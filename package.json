@@ -10,6 +10,10 @@
     "./devtools": {
       "types": "./dist/devtools/index.d.ts",
       "default": "./dist/devtools/index.js"
+    },
+    "./tweaks": {
+      "types": "./dist/tweaks/index.d.ts",
+      "default": "./dist/tweaks/index.js"
     }
   },
   "files": [
