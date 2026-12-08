@@ -1,0 +1,8 @@
+{
+  "files": {
+    "includes": ["**", "!**/dist", "!**/bun.lock"]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  }
+}

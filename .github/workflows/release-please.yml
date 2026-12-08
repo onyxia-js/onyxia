@@ -1,0 +1,17 @@
+name: Update release PR
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency: release-please-main
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@f7f7fa2afd052aeba1c0538747a50853d95972f5 # v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}

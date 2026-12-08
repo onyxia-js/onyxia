@@ -13,9 +13,13 @@
   ],
   "scripts": {
     "build": "tsc",
-    "prepack": "bun run build"
+    "prepack": "bun run build",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "test": "bun run build && bun test"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "typescript": "beta"
   },
   "packageManager": "bun@1.4.5"
