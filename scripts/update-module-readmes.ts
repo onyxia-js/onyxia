@@ -15,13 +15,20 @@ const updates = await Promise.all(
     const declaration = fileURLToPath(new URL(types, root));
     const [existing, { markdown }] = await Promise.all([
       readFile(readme, "utf8"),
-      generateMarkdownForModule(declaration, { cwd, followReExports: true }),
+      generateMarkdownForModule(declaration, {
+        cwd,
+        followImports: true,
+        followReExports: true,
+        groupBySyntax: true,
+        sortByName: true,
+        propertyDocs: "list",
+      }),
     ]);
 
     const [intro] = existing.split(boundary, 1);
     const prefix = intro === existing ? `${intro.trimEnd()}\n` : intro;
     const api = markdown
-      .replace(/^## (?=`)/gm, "### ")
+      .replace(/^#{2,3} /gm, "#$&")
       .replace(/^# .+/, "## API reference");
     const formatted =
       await $`${process.execPath} run biome format --stdin-file-path=README.md < ${new Response(api)}`

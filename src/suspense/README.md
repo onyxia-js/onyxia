@@ -30,24 +30,9 @@ The One sandbox demonstrates success and failure at `/blocking-image`.
 import type { JSX } from "one/jsx";
 ```
 
-### `BlockingImageProps`
+### Functions
 
-Attributes for an image that blocks its Suspense boundary on the client.
-
-```ts
-export interface BlockingImageProps
-  extends Pick<
-    JSX.IntrinsicElements["img"],
-    "className" | "style" | "width" | "height"
-  > {
-  /** A single image URL. Use an absolute URL or a root-relative asset path. */
-  src: string;
-  /** Accessible image description, or an empty string for a decorative image. */
-  alt: string;
-}
-```
-
-### `BlockingImage`
+#### `BlockingImage`
 
 Wait for One to load the image before revealing the nearest React
 Suspense boundary. A failed load reaches the nearest Error Boundary.
@@ -60,3 +45,28 @@ export function BlockingImage({
   ...props
 }: BlockingImageProps): JSX.Element;
 ```
+
+### Types
+
+#### `BlockingImageProps`
+
+Attributes for an image that blocks its Suspense boundary on the client.
+
+```ts
+export interface BlockingImageProps
+  extends Pick<
+    JSX.IntrinsicElements["img"],
+    "className" | "style" | "width" | "height"
+  > {
+  src: string;
+  alt: string;
+}
+```
+
+**Properties**
+
+- `src`
+  A single image URL. Use an absolute URL or a root-relative asset path.
+
+- `alt`
+  Accessible image description, or an empty string for a decorative image.

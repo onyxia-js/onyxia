@@ -35,15 +35,81 @@ A local editor can discover mounted entries with `tweaks.entries()`, subscribe t
 import { type ReactNode } from "react";
 ```
 
-### `TweakValue`
+### Functions
 
-The primitive values supported by a tweak.
+#### `createTweakStore`
+
+Create an isolated tweak store for a development app or preview.
 
 ```ts
-export type TweakValue = number | string | boolean;
+export function createTweakStore(): TweakStore;
 ```
 
-### `TweakInput`
+#### `useTweak`
+
+Mark a value as live-tweakable inside a development tweak scope.
+
+```ts
+export function useTweak<T extends TweakValue>(
+  value: T,
+  options?: TweakOptions,
+): Widen<T>;
+export function useTweak<T extends TweakValue>(
+  value: T,
+  options: TweakOptions | undefined,
+  id: string,
+): Widen<T>;
+```
+
+#### `TweakProvider`
+
+Enable live tweaks for descendant components using an explicit app-local store.
+
+```ts
+export function TweakProvider({
+  store,
+  children,
+}: TweakProviderProps): import("one/jsx").JSX.Element;
+```
+
+### Types
+
+#### `TweakEntry`
+
+Metadata and current value for a mounted tweak.
+
+```ts
+export interface TweakEntry {
+  id: string;
+  name: string;
+  group?: string;
+  input: TweakInput;
+  value: TweakValue;
+  override: TweakValue | null;
+}
+```
+
+**Properties**
+
+- `id`
+  Identity used by the store to address this tweak.
+
+- `name`
+  Editor label.
+
+- `group`
+  Editor section label, when provided.
+
+- `input`
+  Editor control settings.
+
+- `value`
+  Baseline value reported by the first mounted owner.
+
+- `override`
+  Current override, or null when the baseline applies.
+
+#### `TweakInput`
 
 The editor control and optional limits for a tweak.
 
@@ -70,109 +136,85 @@ export type TweakInput =
     };
 ```
 
-### `TweakOptions`
+#### `TweakOptions`
 
 Display metadata and editor settings for a tweak.
 
 ```ts
 export interface TweakOptions {
-  /** Label shared by mounted instances with the same group and name. */
   name?: string;
-  /** Section label for the editor. */
   group?: string;
-  /** Explicit editor settings. Defaults to the value's primitive type. */
   input?: TweakInput;
 }
 ```
 
-### `Widen`
+**Properties**
 
-```ts
-type Widen<T> = T extends string ? string : T extends number ? number : boolean;
-```
+- `name`
+  Label shared by mounted instances with the same group and name.
 
-### `TweakEntry`
+- `group`
+  Section label for the editor.
 
-Metadata and current value for a mounted tweak.
+- `input`
+  Explicit editor settings. Defaults to the value's primitive type.
 
-```ts
-export interface TweakEntry {
-  /** Identity used by the store to address this tweak. */
-  id: string;
-  /** Editor label. */
-  name: string;
-  /** Editor section label, when provided. */
-  group?: string;
-  /** Editor control settings. */
-  input: TweakInput;
-  /** Baseline value reported by the first mounted owner. */
-  value: TweakValue;
-  /** Current override, or null when the baseline applies. */
-  override: TweakValue | null;
-}
-```
-
-### `TweakStore`
-
-App-local store for mounted tweaks and their live overrides.
-
-```ts
-export interface TweakStore {
-  /** Return the current mounted entries. */
-  entries(): readonly TweakEntry[];
-  /** Subscribe to entry and override changes. */
-  subscribe(listener: () => void): () => void;
-  /** Preview a type-compatible value. Returns false for invalid edits. */
-  set(id: string, value: TweakValue): boolean;
-  /** Discard the override for one entry or for all entries. */
-  revert(id?: string): void;
-}
-```
-
-### `createTweakStore`
-
-Create an isolated tweak store for a development app or preview.
-
-```ts
-export function createTweakStore(): TweakStore;
-```
-
-### `TweakProviderProps`
+#### `TweakProviderProps`
 
 Props for a development tweak scope.
 
 ```ts
 export interface TweakProviderProps {
-  /** Scope created by createTweakStore. Pass null to disable edits. */
   store: TweakStore | null;
-  /** Components that can register live tweaks. */
   children?: ReactNode;
 }
 ```
 
-### `TweakProvider`
+**Properties**
 
-Enable live tweaks for descendant components using an explicit app-local store.
+- `store`
+  Scope created by createTweakStore. Pass null to disable edits.
+
+- `children`
+  Components that can register live tweaks.
+
+#### `TweakStore`
+
+App-local store for mounted tweaks and their live overrides.
 
 ```ts
-export function TweakProvider({
-  store,
-  children,
-}: TweakProviderProps): import("one/jsx").JSX.Element;
+export interface TweakStore {
+  entries(): readonly TweakEntry[];
+  subscribe(listener: () => void): () => void;
+  set(id: string, value: TweakValue): boolean;
+  revert(id?: string): void;
+}
 ```
 
-### `useTweak`
+**Properties**
 
-Mark a value as live-tweakable inside a development tweak scope.
+- `entries`
+  Return the current mounted entries.
+
+- `subscribe`
+  Subscribe to entry and override changes.
+
+- `set`
+  Preview a type-compatible value. Returns false for invalid edits.
+
+- `revert`
+  Discard the override for one entry or for all entries.
+
+#### `TweakValue`
+
+The primitive values supported by a tweak.
 
 ```ts
-export function useTweak<T extends TweakValue>(
-  value: T,
-  options?: TweakOptions,
-): Widen<T>;
-export function useTweak<T extends TweakValue>(
-  value: T,
-  options: TweakOptions | undefined,
-  id: string,
-): Widen<T>;
+export type TweakValue = number | string | boolean;
+```
+
+#### `Widen`
+
+```ts
+type Widen<T> = T extends string ? string : T extends number ? number : boolean;
 ```

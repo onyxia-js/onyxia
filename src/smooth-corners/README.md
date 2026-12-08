@@ -31,26 +31,9 @@ import { type SmoothCornerOptions as LisseCornerOptions } from "@lisse/core/path
 import type { JSX } from "one/jsx";
 ```
 
-### `SmoothCornerOptions`
+### Functions
 
-Options for configuring all four corners together or each corner individually.
-
-```ts
-export type SmoothCornerOptions = LisseCornerOptions;
-```
-
-### `SmoothCornersProps`
-
-Props for the wrapper div. The `ref` prop receives the same div used for measurement.
-
-```ts
-export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
-  /** The corner geometry to apply to the wrapper div. */
-  corners: SmoothCornerOptions;
-};
-```
-
-### `SmoothCorners`
+#### `SmoothCorners`
 
 A div that clips its background and children to smooth corners as it resizes.
 
@@ -70,3 +53,28 @@ positive measured size. It then applies a Lisse clip path and restores the
 caller's overflow style. The component controls `borderRadius` and `clipPath`.
 Keep focus indicators and other content that must stay visible inside the
 clipped area.
+
+### Types
+
+#### `SmoothCornerOptions`
+
+Options for configuring all four corners together or each corner individually.
+
+```ts
+export type SmoothCornerOptions = LisseCornerOptions;
+```
+
+#### `SmoothCornersProps`
+
+Props for the wrapper div. The `ref` prop receives the same div used for measurement.
+
+```ts
+export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
+  corners: SmoothCornerOptions;
+};
+```
+
+**Properties**
+
+- `corners`
+  The corner geometry to apply to the wrapper div.

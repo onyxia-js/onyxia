@@ -25,16 +25,9 @@ function Toggle() {
 
 ## API reference
 
-```ts
-import type {
-  Machine,
-  SendFunction,
-  Service,
-  GetMachineTransitions,
-} from "../index.js";
-```
+### Functions
 
-### `useMachine`
+#### `useMachine`
 
 Runs a Robot machine in a React component and re-renders on state transitions.
 

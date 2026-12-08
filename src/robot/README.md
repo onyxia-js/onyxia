@@ -24,53 +24,23 @@ The core, React adapter, and shared hook source come from [matthewp/robot at `4e
 
 ## API reference
 
-### `NestedKeys`
+### Functions
 
-Collects the property keys of an object's string-keyed values.
+#### `action`
 
-```ts
-type NestedKeys<T> = T extends object
-  ? {
-      [P in keyof T]-?: P extends string ? keyof T[P] : never;
-    }[keyof T]
-  : never;
-```
-
-### `AllStateKeys`
-
-Collects top-level and nested keys from a state definition.
+An `action` function takes a function that will be run during a transition. The primary purpose of using action is to perform side-effects.
 
 ```ts
-type AllStateKeys<T> = NestedKeys<T> | keyof T;
+export function action<C, E>(
+  actionFunction?: ActionFunction<C, E>,
+): Action<C, E>;
 ```
 
-### `MachineStates`
+**Parameters**
 
-Describes the shape required of each state in a machine.
+- `actionFunction`: A function that receives context and the event. Robot discards its return value.
 
-```ts
-type MachineStates<S = {}, F extends string = string> = {
-  [K in keyof S]: {
-    final: boolean;
-    transitions: Map<string, Transition<F>[]>;
-    immediates?: Map<string, Immediate<F>[]>;
-    enter?: any;
-  };
-};
-```
-
-### `d`
-
-Configures a callback that runs on every transition.
-
-```ts
-export const d: {
-  /** Runs before the service enters the destination state. */
-  _onEnter?: OnEnterFunction<Machine<any>>;
-};
-```
-
-### `createMachine`
+#### `createMachine`
 
 The `createMachine` function creates a state machine. It takes an object of _states_ with the key being the state name.
 The value is usually _state_ but might also be _invoke_.
@@ -98,42 +68,20 @@ export function createMachine<
 - `states`: An object of states, where each key is a state name, and the values are one of _state_ or _invoke_.
 - `context`: A function that returns an object of extended state values. The function can receive an `event` argument.
 
-### `state`
+#### `guard`
 
-The `state` function returns a state object. A state can take transitions, immediates, reducers and actions as arguments.
-Reducers and actions run when the state is entered (but not on a transition from the state to itself).
+A `guard` is a method that determines if a transition can proceed.
+Returning true allows the transition to occur, returning false prevents it from doing so and leaves the state in its current place.
 
 ```ts
-export function state<
-  T extends ReadonlyArray<
-    Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
-  >,
->(...args: T): MachineState<ExtractTransitionOrImmediateTypes<T>[number]>;
+export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>;
 ```
 
 **Parameters**
 
-- `args`: Any argument needs to be of type Transition, Immediate, Reducer or Action.
+- `guardFunction`: A function that receives context and the event and returns a boolean.
 
-### `transition`
-
-A `transition` function is used to move from one state to another.
-
-```ts
-export function transition<F extends string, C, E>(
-  event: F,
-  state: string,
-  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
-): Transition<F>;
-```
-
-**Parameters**
-
-- `event`: This will give the name of the event that triggers this transition.
-- `state`: The name of the destination state.
-- `args`: Any extra argument will be evaluated to check if they are one of Reducer, Guard or Action.
-
-### `immediate`
+#### `immediate`
 
 An `immediate` function is a type of transition that occurs immediately; it doesn't wait for an event to proceed.
 This is a state that immediately proceeds to the next.
@@ -150,48 +98,7 @@ export function immediate<C, E>(
 - `state`: The name of the destination state.
 - `args`: Any extra argument will be evaluated to check if they are a Reducer or a Guard.
 
-### `guard`
-
-A `guard` is a method that determines if a transition can proceed.
-Returning true allows the transition to occur, returning false prevents it from doing so and leaves the state in its current place.
-
-```ts
-export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>;
-```
-
-**Parameters**
-
-- `guardFunction`: A function that receives context and the event and returns a boolean.
-
-### `reduce`
-
-A `reduce` takes a reducer function for changing the context of the machine. A common use case is to set values coming from form fields.
-
-```ts
-export function reduce<C, E>(
-  reduceFunction?: ReduceFunction<C, E>,
-): Reducer<C, E>;
-```
-
-**Parameters**
-
-- `reduceFunction`: A function that receives context and the event and returns the next context.
-
-### `action`
-
-An `action` function takes a function that will be run during a transition. The primary purpose of using action is to perform side-effects.
-
-```ts
-export function action<C, E>(
-  actionFunction?: ActionFunction<C, E>,
-): Action<C, E>;
-```
-
-**Parameters**
-
-- `actionFunction`: A function that receives context and the event. Robot discards its return value.
-
-### `interpret`
+#### `interpret`
 
 The `interpret` function takes a machine and creates a service that can send events into the machine, changing its states.
 A service does not mutate a machine, but rather creates derived machines with the current state set.
@@ -212,7 +119,7 @@ export function interpret<M extends Machine, E>(
 - `initialContext`: The value passed to the machine's context initializer.
 - `event`: The event passed to the machine's context initializer.
 
-### `invoke`
+#### `invoke`
 
 The `invoke` is a special type of state that immediately invokes a Promise-returning or Machine-returning function, or another machine.
 
@@ -237,23 +144,90 @@ MachineState<GetMachineTransitions<M>>;
 - `fn`: Promise-returning function
 - `args`: Any argument needs to be of type Transition or Immediate.
 
-### `ContextFunction`
+#### `reduce`
 
-Initializes a service's context.
-
-```ts
-export type ContextFunction<T> = (initialContext: T) => T;
-```
-
-### `GuardFunction`
-
-Returns whether a transition can run.
+A `reduce` takes a reducer function for changing the context of the machine. A common use case is to set values coming from form fields.
 
 ```ts
-export type GuardFunction<C, E> = (context: C, event: E) => boolean;
+export function reduce<C, E>(
+  reduceFunction?: ReduceFunction<C, E>,
+): Reducer<C, E>;
 ```
 
-### `ActionFunction`
+**Parameters**
+
+- `reduceFunction`: A function that receives context and the event and returns the next context.
+
+#### `state`
+
+The `state` function returns a state object. A state can take transitions, immediates, reducers and actions as arguments.
+Reducers and actions run when the state is entered (but not on a transition from the state to itself).
+
+```ts
+export function state<
+  T extends ReadonlyArray<
+    Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
+  >,
+>(...args: T): MachineState<ExtractTransitionOrImmediateTypes<T>[number]>;
+```
+
+**Parameters**
+
+- `args`: Any argument needs to be of type Transition, Immediate, Reducer or Action.
+
+#### `transition`
+
+A `transition` function is used to move from one state to another.
+
+```ts
+export function transition<F extends string, C, E>(
+  event: F,
+  state: string,
+  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
+): Transition<F>;
+```
+
+**Parameters**
+
+- `event`: This will give the name of the event that triggers this transition.
+- `state`: The name of the destination state.
+- `args`: Any extra argument will be evaluated to check if they are one of Reducer, Guard or Action.
+
+### Constants
+
+#### `d`
+
+Configures a callback that runs on every transition.
+
+```ts
+export const d: {
+  _onEnter?: OnEnterFunction<Machine<any>>;
+};
+```
+
+**Properties**
+
+- `_onEnter`
+  Runs before the service enters the destination state.
+
+### Types
+
+#### `Action`
+
+A side effect attached to a state or transition.
+
+```ts
+export type Action<C, E> = {
+  fn: ActionFunction<C, E>;
+};
+```
+
+**Properties**
+
+- `fn`
+  The callback that performs the action.
+
+#### `ActionFunction`
 
 Performs a side effect for a state or transition.
 
@@ -261,15 +235,112 @@ Performs a side effect for a state or transition.
 export type ActionFunction<C, E> = (context: C, event: E) => unknown;
 ```
 
-### `ReduceFunction`
+#### `AllStateKeys`
 
-Computes the next context from the current context and event.
+Collects top-level and nested keys from a state definition.
 
 ```ts
-export type ReduceFunction<C, E> = (context: C, event: E) => C;
+type AllStateKeys<T> = NestedKeys<T> | keyof T;
 ```
 
-### `InterpretOnChangeFunction`
+#### `ContextFunction`
+
+Initializes a service's context.
+
+```ts
+export type ContextFunction<T> = (initialContext: T) => T;
+```
+
+#### `ExtractNonAnyValues`
+
+Forms a union of the statically known values of an object type.
+
+```ts
+type ExtractNonAnyValues<T> = {
+  [K in keyof T]: IsAny<T[K]> extends true ? never : T[K];
+}[keyof T] & {};
+```
+
+#### `ExtractTransitionOrImmediateTypes`
+
+Extracts the event types from transitions in a tuple of state arguments.
+
+```ts
+type ExtractTransitionOrImmediateTypes<T extends ReadonlyArray<unknown>> = {
+  [K in keyof T]: T[K] extends Transition<infer V>
+    ? V
+    : T[K] extends Immediate<infer V>
+      ? V
+      : never;
+};
+```
+
+#### `GetMachineStateObject`
+
+Extracts the state definitions from a machine.
+
+```ts
+type GetMachineStateObject<M extends Machine> = M["states"];
+```
+
+#### `GetMachineTransitions`
+
+Extracts the event names accepted by a machine.
+
+```ts
+export type GetMachineTransitions<M extends Machine> = ExtractNonAnyValues<
+  GetTransitionsFromStates<GetMachineStateObject<M>>
+>;
+```
+
+#### `GetTransitionsFromStates`
+
+Maps each state to its statically known transition events.
+
+```ts
+type GetTransitionsFromStates<S> = {
+  [K in keyof S]: S[K] extends {
+    transitions: Map<string, Array<Transition<infer F>>>;
+  }
+    ? IsAny<F> extends true
+      ? never
+      : F
+    : never;
+};
+```
+
+#### `Guard`
+
+A condition attached to a transition.
+
+```ts
+export type Guard<C, E> = {
+  fn: GuardFunction<C, E>;
+};
+```
+
+**Properties**
+
+- `fn`
+  The callback that checks the condition.
+
+#### `GuardFunction`
+
+Returns whether a transition can run.
+
+```ts
+export type GuardFunction<C, E> = (context: C, event: E) => boolean;
+```
+
+#### `Immediate`
+
+A transition taken on state entry without an external event.
+
+```ts
+export type Immediate<F extends string> = Transition<F>;
+```
+
+#### `InterpretOnChangeFunction`
 
 Receives the service after a transition.
 
@@ -279,25 +350,110 @@ export type InterpretOnChangeFunction<T extends Machine> = (
 ) => void;
 ```
 
-### `SendEvent`
+#### `IsAny`
 
-An event name or an object containing a type and optional payload.
-
-```ts
-export type SendEvent<T extends string = string> =
-  | T
-  | { type: T; [key: string]: any };
-```
-
-### `SendFunction`
-
-Sends an event to a running machine.
+Detects when a type is any.
 
 ```ts
-export type SendFunction<T extends string> = (event: SendEvent<T> & {}) => void;
+type IsAny<T> = 0 extends 1 & T ? true : false;
 ```
 
-### `OnEnterFunction`
+#### `Machine`
+
+An immutable machine definition with its current state.
+
+```ts
+export type Machine<
+  S extends MachineStates<S, F> = {},
+  C = {},
+  K = string,
+  F extends string = string,
+> = {
+  context: C;
+  current: K;
+  states: S;
+  state: {
+    name: K;
+    value: MachineState<F>;
+  };
+};
+```
+
+**Properties**
+
+- `context`
+  Initializes the context when the machine is interpreted.
+
+- `current`
+  The current state's name.
+
+- `states`
+  State definitions keyed by name.
+
+- `state`
+  The current state's name and definition.
+
+- `name`
+  The current state's name.
+
+- `value`
+  The current state's definition.
+
+#### `MachineState`
+
+A state's configuration.
+
+```ts
+export interface MachineState<F extends string> {
+  final: boolean;
+  transitions: Map<F, Transition<F>[]>;
+  immediates?: Map<F, Immediate<F>[]>;
+  enter?: any;
+}
+```
+
+**Properties**
+
+- `final`
+  Whether the state has no outgoing event or immediate transitions.
+
+- `transitions`
+  Outgoing transitions grouped by event name.
+
+- `immediates`
+  Transitions eligible to run on entry.
+
+- `enter`
+  Runs the state's entry behavior.
+
+#### `MachineStates`
+
+Describes the shape required of each state in a machine.
+
+```ts
+type MachineStates<S = {}, F extends string = string> = {
+  [K in keyof S]: {
+    final: boolean;
+    transitions: Map<string, Transition<F>[]>;
+    immediates?: Map<string, Immediate<F>[]>;
+    enter?: any;
+  };
+};
+```
+
+#### `NestedKeys`
+
+Collects the property keys of an object's string-keyed values.
+
+```ts
+type NestedKeys<T> = T extends object
+  ? {
+      [P in keyof T]-?: P extends string ? keyof T[P] : never;
+    }[keyof T]
+  : never;
+```
+
+#### `OnEnterFunction`
 
 This function is invoked before entering a new state and is bound to the debug
 object. It is usable to inspect or log changes.
@@ -320,189 +476,101 @@ export type OnEnterFunction<M extends Machine<any>> = <C = M["state"]>(
 - `prevState`: Context before the transition's reducers run.
 - `event`: event provoking the state change
 
-### `Machine`
+#### `ReduceFunction`
 
-An immutable machine definition with its current state.
-
-```ts
-export type Machine<
-  S extends MachineStates<S, F> = {},
-  C = {},
-  K = string,
-  F extends string = string,
-> = {
-  /** Initializes the context when the machine is interpreted. */
-  context: C;
-  /** The current state's name. */
-  current: K;
-  /** State definitions keyed by name. */
-  states: S;
-  /** The current state's name and definition. */
-  state: {
-    /** The current state's name. */
-    name: K;
-    /** The current state's definition. */
-    value: MachineState<F>;
-  };
-};
-```
-
-### `Action`
-
-A side effect attached to a state or transition.
+Computes the next context from the current context and event.
 
 ```ts
-export type Action<C, E> = {
-  /** The callback that performs the action. */
-  fn: ActionFunction<C, E>;
-};
+export type ReduceFunction<C, E> = (context: C, event: E) => C;
 ```
 
-### `Reducer`
+#### `Reducer`
 
 A context update attached to a state or transition.
 
 ```ts
 export type Reducer<C, E> = {
-  /** The callback that computes the next context. */
   fn: ReduceFunction<C, E>;
 };
 ```
 
-### `Guard`
+**Properties**
 
-A condition attached to a transition.
+- `fn`
+  The callback that computes the next context.
 
-```ts
-export type Guard<C, E> = {
-  /** The callback that checks the condition. */
-  fn: GuardFunction<C, E>;
-};
-```
+#### `SendEvent`
 
-### `MachineState`
-
-A state's configuration.
+An event name or an object containing a type and optional payload.
 
 ```ts
-export interface MachineState<F extends string> {
-  /** Whether the state has no outgoing event or immediate transitions. */
-  final: boolean;
-  /** Outgoing transitions grouped by event name. */
-  transitions: Map<F, Transition<F>[]>;
-  /** Transitions eligible to run on entry. */
-  immediates?: Map<F, Immediate<F>[]>;
-  /** Runs the state's entry behavior. */
-  enter?: any;
-}
+export type SendEvent<T extends string = string> =
+  | T
+  | { type: T; [key: string]: any };
 ```
 
-### `Transition`
+#### `SendFunction`
 
-A path from the current state to a destination state.
+Sends an event to a running machine.
 
 ```ts
-export interface Transition<F extends string> {
-  /** The triggering event name, or null for an immediate transition. */
-  from: F | null;
-  /** The name of the destination state. */
-  to: string;
-  /** Conditions checked before taking the transition. */
-  guards: any[];
-  /** Context updates applied when the transition runs. */
-  reducers: any[];
-}
+export type SendFunction<T extends string> = (event: SendEvent<T> & {}) => void;
 ```
 
-### `Service`
+#### `Service`
 
 A running instance of a machine.
 
 ```ts
 export interface Service<M extends Machine> {
-  /** The currently invoked child service, when present. */
   child?: Service<M>;
-  /** The machine with its current state. */
   machine: M;
-  /** The service's current context. */
   context: M["context"];
-  /** The callback notified when a transition completes. */
   onChange: InterpretOnChangeFunction<M>;
-  /** Sends an event to the service. */
   send: SendFunction<GetMachineTransitions<M>>;
 }
 ```
 
-### `Immediate`
+**Properties**
 
-A transition taken on state entry without an external event.
+- `child`
+  The currently invoked child service, when present.
 
-```ts
-export type Immediate<F extends string> = Transition<F>;
-```
+- `machine`
+  The machine with its current state.
 
-### `IsAny`
+- `context`
+  The service's current context.
 
-Detects when a type is any.
+- `onChange`
+  The callback notified when a transition completes.
 
-```ts
-type IsAny<T> = 0 extends 1 & T ? true : false;
-```
+- `send`
+  Sends an event to the service.
 
-### `GetMachineStateObject`
+#### `Transition`
 
-Extracts the state definitions from a machine.
-
-```ts
-type GetMachineStateObject<M extends Machine> = M["states"];
-```
-
-### `GetTransitionsFromStates`
-
-Maps each state to its statically known transition events.
+A path from the current state to a destination state.
 
 ```ts
-type GetTransitionsFromStates<S> = {
-  [K in keyof S]: S[K] extends {
-    transitions: Map<string, Array<Transition<infer F>>>;
-  }
-    ? IsAny<F> extends true
-      ? never
-      : F
-    : never;
-};
+export interface Transition<F extends string> {
+  from: F | null;
+  to: string;
+  guards: any[];
+  reducers: any[];
+}
 ```
 
-### `ExtractNonAnyValues`
+**Properties**
 
-Forms a union of the statically known values of an object type.
+- `from`
+  The triggering event name, or null for an immediate transition.
 
-```ts
-type ExtractNonAnyValues<T> = {
-  [K in keyof T]: IsAny<T[K]> extends true ? never : T[K];
-}[keyof T] & {};
-```
+- `to`
+  The name of the destination state.
 
-### `GetMachineTransitions`
+- `guards`
+  Conditions checked before taking the transition.
 
-Extracts the event names accepted by a machine.
-
-```ts
-export type GetMachineTransitions<M extends Machine> = ExtractNonAnyValues<
-  GetTransitionsFromStates<GetMachineStateObject<M>>
->;
-```
-
-### `ExtractTransitionOrImmediateTypes`
-
-Extracts the event types from transitions in a tuple of state arguments.
-
-```ts
-type ExtractTransitionOrImmediateTypes<T extends ReadonlyArray<unknown>> = {
-  [K in keyof T]: T[K] extends Transition<infer V>
-    ? V
-    : T[K] extends Immediate<infer V>
-      ? V
-      : never;
-};
-```
+- `reducers`
+  Context updates applied when the transition runs.

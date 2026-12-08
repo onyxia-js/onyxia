@@ -16,7 +16,9 @@ The preview ships with sample sessions and in-memory actions, logs, tweaks, and 
 
 ## API reference
 
-### `Devtools`
+### Functions
+
+#### `Devtools`
 
 Renders the standalone DevTools preview with sample sessions.
 
