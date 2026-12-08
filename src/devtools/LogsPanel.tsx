@@ -1,54 +1,54 @@
-import { One } from 'one'
-import { useEffect, useRef, useState } from 'react'
-import type { Log } from './demo'
-import { Icon } from './Icon'
+import { One } from "one";
+import { useEffect, useRef, useState } from "react";
+import type { Log } from "./demo.js";
+import { Icon } from "./Icon.js";
 
 export function LogsPanel({
   active,
   logs,
   clear,
 }: {
-  active: boolean
-  logs: Log[]
-  clear: () => void
+  active: boolean;
+  logs: Log[];
+  clear: () => void;
 }) {
-  const [query, setQuery] = useState('')
-  const [selection, setSelection] = useState<{ anchor: number; end: number }>()
-  const [following, setFollowing] = useState(true)
-  const [copyStatus, setCopyStatus] = useState('')
-  const scroll = useRef<HTMLDivElement>(null)
-  const search = useRef<HTMLInputElement>(null)
-  const filter = query.trim().toLowerCase()
+  const [query, setQuery] = useState("");
+  const [selection, setSelection] = useState<{ anchor: number; end: number }>();
+  const [following, setFollowing] = useState(true);
+  const [copyStatus, setCopyStatus] = useState("");
+  const scroll = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const filter = query.trim().toLowerCase();
   const visible = logs.filter((record) =>
     `${record.level} ${record.line}`.toLowerCase().includes(filter),
-  )
+  );
   const selected = selection
     ? visible.filter(
         ({ id }) =>
           id >= Math.min(selection.anchor, selection.end) &&
           id <= Math.max(selection.anchor, selection.end),
       )
-    : []
-  const selectedIds = new Set(selected.map(({ id }) => id))
+    : [];
+  const selectedIds = new Set(selected.map(({ id }) => id));
 
   function jumpToLatest() {
-    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight
-    setFollowing(true)
+    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+    setFollowing(true);
   }
 
   useEffect(() => {
     if (active && following && !filter && scroll.current) {
-      scroll.current.scrollTop = scroll.current.scrollHeight
+      scroll.current.scrollTop = scroll.current.scrollHeight;
     }
-  }, [active, following, filter, logs])
+  }, [active, following, filter, logs]);
 
   async function copy() {
     const success = await One.Clipboard.setString(
       selected
         .map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
-        .join('\n'),
-    )
-    setCopyStatus(success ? 'Copied' : 'Could not copy logs')
+        .join("\n"),
+    );
+    setCopyStatus(success ? "Copied" : "Could not copy logs");
   }
 
   return (
@@ -56,18 +56,18 @@ export function LogsPanel({
       className="dt-panel"
       aria-label="Log viewer"
       onKeyDown={(event) => {
-        if (!(event.metaKey || event.ctrlKey)) return
-        if (event.key.toLowerCase() === 'f') {
-          event.preventDefault()
-          search.current?.focus()
+        if (!(event.metaKey || event.ctrlKey)) return;
+        if (event.key.toLowerCase() === "f") {
+          event.preventDefault();
+          search.current?.focus();
         }
         if (
-          event.key.toLowerCase() === 'c' &&
+          event.key.toLowerCase() === "c" &&
           selected.length &&
           event.target !== search.current
         ) {
-          event.preventDefault()
-          void copy()
+          event.preventDefault();
+          void copy();
         }
       }}
     >
@@ -79,15 +79,15 @@ export function LogsPanel({
           placeholder="Find in logs"
           value={query}
           onChange={(event) => {
-            setQuery(event.currentTarget.value)
-            setSelection(undefined)
-            setCopyStatus('')
+            setQuery(event.currentTarget.value);
+            setSelection(undefined);
+            setCopyStatus("");
           }}
         />
         {selected.length > 0 && (
           <button className="dt-button" type="button" onClick={copy}>
-            <Icon name="copy" /> Copy {selected.length}{' '}
-            {selected.length === 1 ? 'row' : 'rows'}
+            <Icon name="copy" /> Copy {selected.length}{" "}
+            {selected.length === 1 ? "row" : "rows"}
           </button>
         )}
         {copyStatus && (
@@ -100,10 +100,10 @@ export function LogsPanel({
           type="button"
           aria-label="Clear logs"
           onClick={() => {
-            clear()
-            setSelection(undefined)
-            setCopyStatus('')
-            setFollowing(true)
+            clear();
+            setSelection(undefined);
+            setCopyStatus("");
+            setFollowing(true);
           }}
         >
           <Icon name="clear" />
@@ -114,13 +114,13 @@ export function LogsPanel({
         ref={scroll}
         onScroll={(event) => {
           if (!filter && active) {
-            const viewport = event.currentTarget
+            const viewport = event.currentTarget;
             setFollowing(
               viewport.scrollHeight -
                 viewport.clientHeight -
                 viewport.scrollTop <
                 2,
-            )
+            );
           }
         }}
       >
@@ -133,12 +133,12 @@ export function LogsPanel({
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
               onClick={(event) => {
-                setCopyStatus('')
+                setCopyStatus("");
                 setSelection({
                   anchor:
                     event.shiftKey && selection ? selection.anchor : record.id,
                   end: record.id,
-                })
+                });
               }}
             >
               <time>{record.at}</time>
@@ -148,7 +148,7 @@ export function LogsPanel({
           ))
         ) : (
           <p className="dt-empty">
-            {filter ? 'No matching log records.' : 'No log records yet.'}
+            {filter ? "No matching log records." : "No log records yet."}
           </p>
         )}
       </div>
@@ -163,5 +163,5 @@ export function LogsPanel({
         </button>
       )}
     </section>
-  )
+  );
 }

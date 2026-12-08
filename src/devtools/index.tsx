@@ -1,8 +1,8 @@
-import './devtools.css'
-import { One, useWindowSize } from 'one'
-import { Menu, Tabs } from 'one/ui'
-import { useState } from 'react'
-import { ActionsPanel, type ActionResult } from './ActionsPanel'
+import "./devtools.css";
+import { One, useWindowSize } from "one";
+import { Menu, Tabs } from "one/ui";
+import { useState } from "react";
+import { ActionsPanel, type ActionResult } from "./ActionsPanel.js";
 import {
   type Action,
   type Log,
@@ -10,66 +10,67 @@ import {
   sampleLogs,
   type Session,
   sessions,
-} from './demo'
-import { StylesPanel, TweaksPanel } from './Editors'
-import { Icon } from './Icon'
-import { LogsPanel } from './LogsPanel'
+} from "./demo.js";
+import { StylesPanel, TweaksPanel } from "./Editors.js";
+import { Icon } from "./Icon.js";
+import { LogsPanel } from "./LogsPanel.js";
 
 const tabs = [
-  { id: 'tweaks', label: 'Tweaks' },
-  { id: 'styles', label: 'Styles' },
-  { id: 'actions', label: 'Actions' },
-  { id: 'logs', label: 'Logs' },
-  { id: 'sessions', label: 'Sessions' },
-] as const
+  { id: "tweaks", label: "Tweaks" },
+  { id: "styles", label: "Styles" },
+  { id: "actions", label: "Actions" },
+  { id: "logs", label: "Logs" },
+  { id: "sessions", label: "Sessions" },
+] as const;
 
-type Workspace = { route: string; logs: Log[]; results: ActionResult[] }
+type Workspace = { route: string; logs: Log[]; results: ActionResult[] };
 
 function createWorkspace(session: Session): Workspace {
-  return { route: '/', logs: sampleLogs(session), results: [] }
+  return { route: "/", logs: sampleLogs(session), results: [] };
 }
 
+/** Renders the standalone DevTools preview with sample sessions. */
 export default function Devtools() {
-  const [session, setSession] = useState<Session>(sessions[0])
-  const [tab, setTab] = useState('tweaks')
-  const [feedback, setFeedback] = useState('')
+  const [session, setSession] = useState<Session>(sessions[0]);
+  const [tab, setTab] = useState("tweaks");
+  const [feedback, setFeedback] = useState("");
   const [workspaces, setWorkspaces] = useState(() => ({
     web: createWorkspace(sessions[0]),
     ios: createWorkspace(sessions[1]),
-  }))
-  const { width } = useWindowSize()
-  const workspace = workspaces[session.id]
-  const compact = width > 0 && width < 400
-  const thirdTab = tab === 'logs' || tab === 'sessions' ? tab : 'actions'
+  }));
+  const { width } = useWindowSize();
+  const workspace = workspaces[session.id];
+  const compact = width > 0 && width < 400;
+  const thirdTab = tab === "logs" || tab === "sessions" ? tab : "actions";
   const visibleTabs = compact
     ? tabs.filter((item, index) => index < 2 || item.id === thirdTab)
-    : tabs
-  const overflowTabs = tabs.filter((item) => !visibleTabs.includes(item))
+    : tabs;
+  const overflowTabs = tabs.filter((item) => !visibleTabs.includes(item));
 
   function updateWorkspace(update: (current: Workspace) => Workspace) {
     setWorkspaces((current) => ({
       ...current,
       [session.id]: update(current[session.id]),
-    }))
+    }));
   }
 
   function run(action: Action, input: Record<string, string> = {}) {
-    const at = new Date().toISOString().slice(11, 19)
+    const at = new Date().toISOString().slice(11, 19);
     updateWorkspace((current) => {
-      const failed = action.id === 'navigate' && !input.path?.startsWith('/')
+      const failed = action.id === "navigate" && !input.path?.startsWith("/");
       const route =
-        action.id === 'navigate' && !failed ? input.path : current.route
+        action.id === "navigate" && !failed ? input.path : current.route;
       const data = failed
-        ? 'Enter a route starting with /.'
+        ? "Enter a route starting with /."
         : {
             platform: session.platform,
             route,
-            ...(action.id === 'log' && { message: input.message }),
-            ...(action.id === 'ready' && { ready: true }),
-            ...(action.id === 'reload' && { reloaded: true }),
-          }
+            ...(action.id === "log" && { message: input.message }),
+            ...(action.id === "ready" && { ready: true }),
+            ...(action.id === "reload" && { reloaded: true }),
+          };
       const line =
-        action.id === 'log' ? input.message : `[actions] ${action.title}`
+        action.id === "log" ? input.message : `[actions] ${action.title}`;
       return {
         route,
         results: [
@@ -82,11 +83,11 @@ export default function Devtools() {
             id: (current.logs.at(-1)?.id ?? -1) + 1,
             at,
             line,
-            level: failed ? 'error' : 'info',
+            level: failed ? "error" : "info",
           },
         ],
-      }
-    })
+      };
+    });
   }
 
   return (
@@ -128,8 +129,8 @@ export default function Devtools() {
               onClick={async () =>
                 setFeedback(
                   (await One.Clipboard.setString(projectPath))
-                    ? 'Path copied'
-                    : 'Could not copy path',
+                    ? "Path copied"
+                    : "Could not copy path",
                 )
               }
             >
@@ -191,7 +192,7 @@ export default function Devtools() {
         <Tabs.Panel value="logs" className="dt-panel" keepMounted>
           <LogsPanel
             key={session.id}
-            active={tab === 'logs'}
+            active={tab === "logs"}
             logs={workspace.logs}
             clear={() =>
               updateWorkspace((current) => ({ ...current, logs: [] }))
@@ -203,11 +204,11 @@ export default function Devtools() {
         </Tabs.Panel>
       </Tabs.Root>
     </main>
-  )
+  );
 }
 
 function SessionsPanel() {
-  const [diagnostics, setDiagnostics] = useState(false)
+  const [diagnostics, setDiagnostics] = useState(false);
   return (
     <div className="dt-scroll dt-content">
       <h2 className="dt-heading">Sessions ({sessions.length})</h2>
@@ -229,14 +230,14 @@ function SessionsPanel() {
         aria-expanded={diagnostics}
         onClick={() => setDiagnostics(!diagnostics)}
       >
-        <Icon name={diagnostics ? 'down' : 'right'} /> Diagnostics
+        <Icon name={diagnostics ? "down" : "right"} /> Diagnostics
       </button>
       {diagnostics && (
         <div className="dt-row">
-          <code>one:dev-server</code>{' '}
+          <code>one:dev-server</code>{" "}
           <span className="dt-meta">Sample backend</span>
         </div>
       )}
     </div>
-  )
+  );
 }

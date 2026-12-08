@@ -1,12 +1,5 @@
-:root {
-  color-scheme: light dark;
-}
-
-body {
-  margin: 0;
-}
-
 .devtools {
+  color-scheme: light dark;
   --surface: light-dark(#ffffff, #1f1f22);
   --raised: light-dark(#fafafa, #27272b);
   --hover: light-dark(#f0f0f0, #36363c);
@@ -143,13 +136,6 @@ body {
   padding: 3px 6px;
   border-radius: 5px;
   font-size: 12px;
-}
-
-.dt-button:hover,
-.dt-tab:hover,
-.dt-action-row:hover,
-.dt-log:hover {
-  background-color: var(--hover);
 }
 
 .dt-button:disabled {
@@ -399,6 +385,13 @@ body {
 .dt-log > span {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.dt-button:hover,
+.dt-tab:hover,
+.dt-action-row:hover,
+.dt-log:hover {
+  background-color: var(--hover);
 }
 
 .dt-log-warn,

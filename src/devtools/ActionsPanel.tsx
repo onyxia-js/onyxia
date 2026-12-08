@@ -1,50 +1,55 @@
-import { Menu } from 'one/ui'
-import { useState } from 'react'
-import { type Action, actionGroups, type Session } from './demo'
-import { Icon } from './Icon'
+import { Menu } from "one/ui";
+import { useEffect, useRef, useState } from "react";
+import { type Action, actionGroups, type Session } from "./demo.js";
+import { Icon } from "./Icon.js";
 
 export type ActionResult = {
-  action: Action
-  failed: boolean
-  data: string | Record<string, string | boolean>
-}
+  action: Action;
+  failed: boolean;
+  data: string | Record<string, string | boolean>;
+};
 
 export function ActionsPanel({
   session,
   results,
   run,
 }: {
-  session: Session
-  results: ActionResult[]
-  run: (action: Action, input?: Record<string, string>) => void
+  session: Session;
+  results: ActionResult[];
+  run: (action: Action, input?: Record<string, string>) => void;
 }) {
-  const [action, setAction] = useState<Action>()
-  const [detail, setDetail] = useState<string>()
-  const [input, setInput] = useState<Record<string, string>>({})
+  const [action, setAction] = useState<Action>();
+  const [detail, setDetail] = useState<string>();
+  const [input, setInput] = useState<Record<string, string>>({});
+  const firstField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (action) firstField.current?.focus();
+  }, [action]);
+
   const result = results.find(
     (item) => item.action.id === (action?.id ?? detail),
-  )
+  );
 
   if (action) {
     return (
       <form
         className="dt-panel"
         onSubmit={(event) => {
-          event.preventDefault()
-          run(action, input)
+          event.preventDefault();
+          run(action, input);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setAction(undefined)
+          if (event.key === "Escape") setAction(undefined);
         }}
       >
         <div className="dt-scroll dt-content dt-form">
           <button
             type="button"
             className="dt-button"
+            aria-label="Back to actions"
             onClick={() => setAction(undefined)}
           >
-            <Icon name="back" /> Back to actions{' '}
-            <kbd aria-hidden="true">Esc</kbd>
+            <Icon name="back" /> Back to actions <kbd>Esc</kbd>
           </button>
           <h2>{action.title}</h2>
           <p className="dt-meta">{action.description}</p>
@@ -53,9 +58,9 @@ export function ActionsPanel({
               {field.label}
               <input
                 className="dt-input"
+                ref={index === 0 ? firstField : undefined}
                 value={input[field.id]}
                 required
-                autoFocus={index === 0}
                 onChange={(event) =>
                   setInput({ ...input, [field.id]: event.currentTarget.value })
                 }
@@ -73,11 +78,11 @@ export function ActionsPanel({
             type="submit"
             aria-label="Run action"
           >
-            <Icon name="play" /> Run action <kbd aria-hidden="true">Enter</kbd>
+            <Icon name="play" /> Run action <kbd>Enter</kbd>
           </button>
         </footer>
       </form>
-    )
+    );
   }
 
   return (
@@ -89,7 +94,7 @@ export function ActionsPanel({
             {group.actions.map((item) => {
               const outcome = results.find(
                 (result) => result.action.id === item.id,
-              )
+              );
               return (
                 <button
                   key={item.id}
@@ -101,10 +106,10 @@ export function ActionsPanel({
                         Object.fromEntries(
                           item.fields.map((field) => [field.id, field.initial]),
                         ),
-                      )
-                      setAction(item)
+                      );
+                      setAction(item);
                     } else {
-                      run(item)
+                      run(item);
                     }
                   }}
                 >
@@ -112,14 +117,14 @@ export function ActionsPanel({
                   <span className="dt-meta">
                     {outcome
                       ? outcome.failed
-                        ? 'Failed'
-                        : 'Succeeded'
+                        ? "Failed"
+                        : "Succeeded"
                       : item.fields
-                        ? 'Configure'
-                        : 'Run'}
+                        ? "Configure"
+                        : "Run"}
                   </span>
                 </button>
-              )
+              );
             })}
           </section>
         ))}
@@ -152,17 +157,17 @@ export function ActionsPanel({
         </footer>
       )}
     </>
-  )
+  );
 }
 
 function Result({
   result,
   close,
 }: {
-  result: ActionResult
-  close?: () => void
+  result: ActionResult;
+  close?: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(false);
   return (
     <section
       className="dt-outcome"
@@ -170,10 +175,10 @@ function Result({
     >
       <div className="dt-inline">
         <strong
-          className={result.failed ? 'dt-error dt-fill' : 'dt-success dt-fill'}
+          className={result.failed ? "dt-error dt-fill" : "dt-success dt-fill"}
           role="status"
         >
-          {result.failed ? 'Failed' : 'Succeeded'}
+          {result.failed ? "Failed" : "Succeeded"}
         </strong>
         {!result.failed && (
           <button
@@ -182,7 +187,7 @@ function Result({
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
-            <Icon name={expanded ? 'down' : 'right'} /> Details
+            <Icon name={expanded ? "down" : "right"} /> Details
           </button>
         )}
         {close && (
@@ -193,11 +198,11 @@ function Result({
       </div>
       {(expanded || result.failed) && (
         <pre>
-          {typeof result.data === 'string'
+          {typeof result.data === "string"
             ? result.data
             : JSON.stringify(result.data, null, 2)}
         </pre>
       )}
     </section>
-  )
+  );
 }

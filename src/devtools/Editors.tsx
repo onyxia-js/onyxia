@@ -1,53 +1,53 @@
-import { Menu } from 'one/ui'
-import { type ReactNode, useState } from 'react'
-import { sampleElements, type Session, tweakDefaults } from './demo'
-import { Icon } from './Icon'
+import { Menu } from "one/ui";
+import { type ReactNode, useState } from "react";
+import { sampleElements, type Session, tweakDefaults } from "./demo.js";
+import { Icon } from "./Icon.js";
 
 const tweakGroups = [
-  { title: 'Framework', keys: ['Slow animations'] },
+  { title: "Framework", keys: ["Slow animations"] },
   {
-    title: 'Appearance',
-    keys: ['Card spacing', 'Corner radius', 'Accent color'],
+    title: "Appearance",
+    keys: ["Card spacing", "Corner radius", "Accent color"],
   },
-  { title: 'Debug', keys: ['Show layout guides'] },
-] as const
+  { title: "Debug", keys: ["Show layout guides"] },
+] as const;
 
-type Value = string | boolean
+type Value = string | boolean;
 
 function useEdits<T extends Record<string, Value>>(initial: T) {
-  const [saved, setSaved] = useState(initial)
-  const [values, setValues] = useState(initial)
-  const [status, setStatus] = useState('')
-  const dirty = Object.keys(values).filter((key) => values[key] !== saved[key])
+  const [saved, setSaved] = useState(initial);
+  const [values, setValues] = useState(initial);
+  const [status, setStatus] = useState("");
+  const dirty = Object.keys(values).filter((key) => values[key] !== saved[key]);
   function change<K extends keyof T>(key: K, value: T[K]) {
-    setValues((current) => ({ ...current, [key]: value }))
-    setStatus('')
+    setValues((current) => ({ ...current, [key]: value }));
+    setStatus("");
   }
   function remove(key: keyof T) {
     setValues((current) => {
-      const next = { ...current }
-      delete next[key]
-      return next
-    })
-    setStatus('')
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setStatus("");
   }
   function revert() {
-    setValues(saved)
-    setStatus('')
+    setValues(saved);
+    setStatus("");
   }
   function save() {
-    setSaved(values)
-    setStatus('Saved in this preview')
+    setSaved(values);
+    setStatus("Saved in this preview");
   }
-  return { values, saved, dirty, status, change, remove, revert, save }
+  return { values, saved, dirty, status, change, remove, revert, save };
 }
 
 export function TweaksPanel({ session }: { session: Session }) {
-  const [query, setQuery] = useState('')
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState<string[]>([]);
   const edits =
-    useEdits<Record<keyof typeof tweakDefaults, Value>>(tweakDefaults)
-  const filter = query.trim().toLowerCase()
+    useEdits<Record<keyof typeof tweakDefaults, Value>>(tweakDefaults);
+  const filter = query.trim().toLowerCase();
   const groups = tweakGroups
     .map(({ title, keys }) => ({
       title,
@@ -57,7 +57,7 @@ export function TweaksPanel({ session }: { session: Session }) {
           key.toLowerCase().includes(filter),
       ),
     }))
-    .filter(({ keys }) => keys.length)
+    .filter(({ keys }) => keys.length);
 
   return (
     <>
@@ -69,7 +69,7 @@ export function TweaksPanel({ session }: { session: Session }) {
       />
       <div className="dt-scroll dt-content">
         {groups.map(({ title, keys }) => {
-          const open = Boolean(filter) || !collapsed.includes(title)
+          const open = Boolean(filter) || !collapsed.includes(title);
           return (
             <section className="dt-editor-group" key={title}>
               <h2>
@@ -86,7 +86,7 @@ export function TweaksPanel({ session }: { session: Session }) {
                     )
                   }
                 >
-                  <Icon name={open ? 'down' : 'right'} /> {title}
+                  <Icon name={open ? "down" : "right"} /> {title}
                 </button>
               </h2>
               {open &&
@@ -101,7 +101,7 @@ export function TweaksPanel({ session }: { session: Session }) {
                   />
                 ))}
             </section>
-          )
+          );
         })}
         {!groups.length && (
           <p className="dt-empty">No tweaks match your filter.</p>
@@ -109,13 +109,13 @@ export function TweaksPanel({ session }: { session: Session }) {
       </div>
       <EditorFooter {...edits} />
     </>
-  )
+  );
 }
 
 export function StylesPanel({ session }: { session: Session }) {
-  const [element, setElement] = useState(0)
-  const [query, setQuery] = useState('')
-  const [expanded, setExpanded] = useState(false)
+  const [element, setElement] = useState(0);
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <>
@@ -138,9 +138,9 @@ export function StylesPanel({ session }: { session: Session }) {
                 className="dt-menu-item"
                 key={item.selector}
                 onClick={() => {
-                  setElement(index)
-                  setQuery('')
-                  setExpanded(false)
+                  setElement(index);
+                  setQuery("");
+                  setExpanded(false);
                 }}
               >
                 {item.name} <code>{item.selector}</code>
@@ -163,7 +163,7 @@ export function StylesPanel({ session }: { session: Session }) {
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
-              <Icon name={expanded ? 'down' : 'right'} />
+              <Icon name={expanded ? "down" : "right"} />
               <span>
                 <strong>{item.name}</strong>
                 <code>{item.selector}</code>
@@ -183,7 +183,7 @@ export function StylesPanel({ session }: { session: Session }) {
         </StyleProperties>
       ))}
     </>
-  )
+  );
 }
 
 function StyleProperties({
@@ -192,20 +192,20 @@ function StyleProperties({
   query,
   children,
 }: {
-  active: boolean
-  properties: Record<string, string>
-  query: string
-  children: ReactNode
+  active: boolean;
+  properties: Record<string, string>;
+  query: string;
+  children: ReactNode;
 }) {
-  const edits = useEdits(properties)
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [value, setValue] = useState('')
-  if (!active) return null
+  const edits = useEdits(properties);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const [value, setValue] = useState("");
+  if (!active) return null;
 
   const visible = Object.entries(edits.values).filter(([key]) =>
     key.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  );
 
   return (
     <>
@@ -222,9 +222,9 @@ function StyleProperties({
               change={(next) => edits.change(key, String(next))}
               revert={() => {
                 if (edits.saved[key] === undefined) {
-                  edits.remove(key)
+                  edits.remove(key);
                 } else {
-                  edits.change(key, edits.saved[key])
+                  edits.change(key, edits.saved[key]);
                 }
               }}
             />
@@ -237,12 +237,12 @@ function StyleProperties({
           <form
             className="dt-add-property"
             onSubmit={(event) => {
-              event.preventDefault()
-              if (!name.trim() || !value.trim()) return
-              edits.change(name.trim(), value.trim())
-              setName('')
-              setValue('')
-              setAdding(false)
+              event.preventDefault();
+              if (!name.trim() || !value.trim()) return;
+              edits.change(name.trim(), value.trim());
+              setName("");
+              setValue("");
+              setAdding(false);
             }}
           >
             <input
@@ -284,7 +284,7 @@ function StyleProperties({
       </div>
       <EditorFooter {...edits} />
     </>
-  )
+  );
 }
 
 function EditorToolbar({
@@ -294,11 +294,11 @@ function EditorToolbar({
   session,
   children,
 }: {
-  label: string
-  query: string
-  setQuery: (query: string) => void
-  session: Session
-  children?: ReactNode
+  label: string;
+  query: string;
+  setQuery: (query: string) => void;
+  session: Session;
+  children?: ReactNode;
 }) {
   return (
     <div className="dt-toolbar">
@@ -314,7 +314,7 @@ function EditorToolbar({
       </span>
       {children}
     </div>
-  )
+  );
 }
 
 function EditorRow({
@@ -324,16 +324,16 @@ function EditorRow({
   change,
   revert,
 }: {
-  name: string
-  value: Value
-  dirty: boolean
-  change: (value: Value) => void
-  revert: () => void
+  name: string;
+  value: Value;
+  dirty: boolean;
+  change: (value: Value) => void;
+  revert: () => void;
 }) {
   return (
-    <div className={`dt-editor-row${dirty ? ' dt-dirty' : ''}`}>
+    <div className={`dt-editor-row${dirty ? " dt-dirty" : ""}`}>
       <span className="dt-fill">{name}</span>
-      {typeof value === 'boolean' ? (
+      {typeof value === "boolean" ? (
         <button
           type="button"
           role="switch"
@@ -362,7 +362,7 @@ function EditorRow({
         <Icon name="revert" />
       </button>
     </div>
-  )
+  );
 }
 
 function EditorFooter({
@@ -371,12 +371,12 @@ function EditorFooter({
   revert,
   save,
 }: {
-  dirty: string[]
-  status: string
-  revert: () => void
-  save: () => void
+  dirty: string[];
+  status: string;
+  revert: () => void;
+  save: () => void;
 }) {
-  if (!dirty.length && !status) return null
+  if (!dirty.length && !status) return null;
   return (
     <footer className="dt-footer">
       <span
@@ -385,7 +385,7 @@ function EditorFooter({
         data-testid="editor-status"
       >
         {dirty.length
-          ? `${dirty.length} unsaved ${dirty.length === 1 ? 'change' : 'changes'}`
+          ? `${dirty.length} unsaved ${dirty.length === 1 ? "change" : "changes"}`
           : status}
       </span>
       {dirty.length > 0 && (
@@ -399,5 +399,5 @@ function EditorFooter({
         </>
       )}
     </footer>
-  )
+  );
 }

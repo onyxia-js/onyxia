@@ -1,3 +1,4 @@
+import '../components/Home.css'
 import { Head, Slot, usePathname } from 'one'
 
 export default function Layout() {
