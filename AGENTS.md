@@ -2,6 +2,8 @@
 
 Onyxia is an optional package that builds on One's standard library. Onyxia itself is not a One app. Use `bun run lint`, `bun run format:check`, and `bun run test` to check changes in this repository.
 
+One's documentation is available at `sandbox/.one/docs/`. Start with `sandbox/.one/docs/README.md`.
+
 ## One app reference
 
 The starter guidance below applies when working in a One app that uses Onyxia.
