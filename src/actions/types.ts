@@ -138,27 +138,10 @@ export interface DevActionFailure {
   stack?: string;
 }
 
-/** A readiness owner that can report and await work after a handler runs. */
-export interface DevActionReadiness {
-  /** Current diagnostic snapshot for this owner's work. */
-  snapshot(): unknown;
-  /** Wait for registered work to finish before reporting success. */
-  wait(options: {
-    /** Cancel this wait. */
-    signal: AbortSignal;
-    /** Upper bound for the wait, in milliseconds. */
-    timeoutMs: number;
-    /** Include in-flight background work. */
-    includeBackground: boolean;
-  }): Promise<unknown>;
-}
-
 /** Options for an attached handler. */
 export interface DevActionHandlerOptions {
   /** Static owner label shown in diagnostics. */
   label?: string;
-  /** Readiness owner to await after execution. */
-  readiness?: DevActionReadiness;
 }
 
 /** An app router's response to a development navigation request. */
@@ -223,8 +206,6 @@ export interface DevActionInfo {
     /** Platforms the action supports. */
     platforms?: DevPlatform[];
   };
-  /** Diagnostic snapshots from the selected handlers. */
-  readiness?: unknown[];
   /** Declared execution policy. */
   execution: DevActionExecution | undefined;
 }
@@ -258,8 +239,6 @@ export interface DevActionOutcome {
   partialEffects?: string[];
   /** Outcome of each selected handler. */
   handlers?: DevActionHandlerOutcome[];
-  /** Readiness snapshots collected after execution. */
-  readiness?: unknown[];
   /** ISO timestamp at outcome time. */
   completedAt: string;
 }

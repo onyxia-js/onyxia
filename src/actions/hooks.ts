@@ -1,11 +1,4 @@
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   attachDevActionHandler,
   attachDevEffectHandler,
@@ -14,42 +7,16 @@ import {
 } from "./registry.js";
 import type {
   DevActionDefinition,
-  DevActionReadiness,
+  DevActionHandlerOptions,
   DevActionRun,
   DevActionSpec,
   DevEffectDefinition,
 } from "./types.js";
 
-const ReadinessContext = createContext<DevActionReadiness | undefined>(
-  undefined,
-);
-
-/** Props for scoping action handlers to an app's readiness owner. */
-export interface DevActionReadinessProviderProps {
-  /** Owner to wait on after a handler runs. */
-  readiness: DevActionReadiness;
-  /** Descendants whose handlers are scoped to this owner. */
-  children?: ReactNode;
-}
-
-/** Associate development action and effect hooks with registered app work. */
-export function DevActionReadinessProvider({
-  readiness,
-  children,
-}: DevActionReadinessProviderProps) {
-  return (
-    <ReadinessContext.Provider value={readiness}>
-      {children}
-    </ReadinessContext.Provider>
-  );
-}
-
 /** Options for a mounted development action or effect. */
 export interface DevActionHookOptions {
   /** Set false to detach the handler while keeping its component mounted. */
   enabled?: boolean;
-  /** Set false for diagnostics that should return before registered work settles. */
-  waitForReadiness?: boolean;
   /** Static component label for handler diagnostics. */
   label?: string;
 }
@@ -59,8 +26,6 @@ export function useDevAction(
   spec: DevActionSpec,
   options?: DevActionHookOptions,
 ): void {
-  const owner = useContext(ReadinessContext);
-  const readiness = options?.waitForReadiness === false ? undefined : owner;
   const enabled = options?.enabled !== false;
   const label = options?.label;
   const latest = useRef(spec);
@@ -106,7 +71,7 @@ export function useDevAction(
       detach = attachDevActionHandler(
         current.id,
         (input, context) => latest.current.run(input, context),
-        { label, readiness },
+        { label },
       );
     } catch (error) {
       release();
@@ -117,21 +82,19 @@ export function useDevAction(
       detach();
       release();
     };
-  }, [key, enabled, label, readiness]);
+  }, [key, enabled, label]);
 }
 
 function useHandler<T extends DevActionDefinition | DevEffectDefinition>(
   attach: (
     definition: T,
     run: DevActionRun,
-    options: { label?: string; readiness?: DevActionReadiness },
+    options: DevActionHandlerOptions,
   ) => () => void,
   definition: T,
   run: DevActionRun,
   options?: DevActionHookOptions,
 ) {
-  const owner = useContext(ReadinessContext);
-  const readiness = options?.waitForReadiness === false ? undefined : owner;
   const enabled = options?.enabled !== false;
   const label = options?.label;
   const latest = useRef(run);
@@ -144,9 +107,9 @@ function useHandler<T extends DevActionDefinition | DevEffectDefinition>(
     return attach(
       definition,
       (input, context) => latest.current(input, context),
-      { label, readiness },
+      { label },
     );
-  }, [attach, definition, enabled, label, readiness]);
+  }, [attach, definition, enabled, label]);
 }
 
 /** Attach an action handler that reads the latest render's state. */

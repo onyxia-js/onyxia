@@ -125,7 +125,7 @@ test("a timeout reports promptly while holding the serial slot until the handler
   }
 });
 
-test("route-owned actions navigate, wait on readiness, and validate output", async () => {
+test("route-owned actions navigate and validate the awaited handler result", async () => {
   const action = defineDevAction({
     ...contract("test.route"),
     route: "/checkout",
@@ -136,14 +136,9 @@ test("route-owned actions navigate, wait on readiness, and validate output", asy
   const removeNavigator = setDevActionNavigator({
     async navigate(url) {
       visited.push(url);
-      detach = attachDevActionHandler(action, () => ({ count: "invalid" }), {
-        readiness: {
-          snapshot: () => "waiting",
-          async wait() {
-            return "ready";
-          },
-        },
-      });
+      detach = attachDevActionHandler(action, async () => ({
+        count: "invalid",
+      }));
       return { ok: true, route: url };
     },
     location: () => undefined,
@@ -155,7 +150,6 @@ test("route-owned actions navigate, wait on readiness, and validate output", asy
     expect(outcome).toMatchObject({
       status: "failed",
       error: { code: "execution_failure" },
-      readiness: ["ready"],
       partialEffects: ["navigated to /checkout"],
     });
     expect(

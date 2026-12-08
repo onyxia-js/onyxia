@@ -28,7 +28,7 @@ Use `defineDevAction` with `useDevActionHandler` when a screen owns the handler,
 
 Place development registrations behind your app's development gate and dispose module-level registrations on hot reload. Use `listDevActions()` to discover contracts for the current app and `runDevAction()` to invoke them in-process. Dispatch validates inputs and outputs, serializes actions by default, and records individual failures for broadcast effects. A handler should honor its abort signal so queued actions can proceed after a timeout or cancellation.
 
-Install `setDevActionNavigator` to open a route before invoking a screen-owned action. Pass a readiness owner to `DevActionReadinessProvider` to wait on registered work after a handler succeeds. The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
+Install `setDevActionNavigator` to open a route before invoking a screen-owned action. Await any asynchronous work the action must complete in its handler. The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
 
 The One sandbox exercises tweak overrides and component-owned actions at `/devtools-api`.
 
@@ -37,10 +37,8 @@ The One sandbox exercises tweak overrides and component-owned actions at `/devto
 ## API reference
 
 ```ts
-import { type ReactNode } from "react";
 import type {
   DevActionDefinition,
-  DevActionReadiness,
   DevActionRun,
   DevActionSpec,
   DevEffectDefinition,
@@ -68,30 +66,6 @@ import {
 import type { DevActionFields } from "./schema.js";
 ```
 
-### `DevActionReadinessProviderProps`
-
-Props for scoping action handlers to an app's readiness owner.
-
-```ts
-export interface DevActionReadinessProviderProps {
-  /** Owner to wait on after a handler runs. */
-  readiness: DevActionReadiness;
-  /** Descendants whose handlers are scoped to this owner. */
-  children?: ReactNode;
-}
-```
-
-### `DevActionReadinessProvider`
-
-Associate development action and effect hooks with registered app work.
-
-```ts
-export function DevActionReadinessProvider({
-  readiness,
-  children,
-}: DevActionReadinessProviderProps): import("one/jsx").JSX.Element;
-```
-
 ### `DevActionHookOptions`
 
 Options for a mounted development action or effect.
@@ -100,8 +74,6 @@ Options for a mounted development action or effect.
 export interface DevActionHookOptions {
   /** Set false to detach the handler while keeping its component mounted. */
   enabled?: boolean;
-  /** Set false for diagnostics that should return before registered work settles. */
-  waitForReadiness?: boolean;
   /** Static component label for handler diagnostics. */
   label?: string;
 }
@@ -516,26 +488,6 @@ export interface DevActionFailure {
 }
 ```
 
-### `DevActionReadiness`
-
-A readiness owner that can report and await work after a handler runs.
-
-```ts
-export interface DevActionReadiness {
-  /** Current diagnostic snapshot for this owner's work. */
-  snapshot(): unknown;
-  /** Wait for registered work to finish before reporting success. */
-  wait(options: {
-    /** Cancel this wait. */
-    signal: AbortSignal;
-    /** Upper bound for the wait, in milliseconds. */
-    timeoutMs: number;
-    /** Include in-flight background work. */
-    includeBackground: boolean;
-  }): Promise<unknown>;
-}
-```
-
 ### `DevActionHandlerOptions`
 
 Options for an attached handler.
@@ -544,8 +496,6 @@ Options for an attached handler.
 export interface DevActionHandlerOptions {
   /** Static owner label shown in diagnostics. */
   label?: string;
-  /** Readiness owner to await after execution. */
-  readiness?: DevActionReadiness;
 }
 ```
 
@@ -639,8 +589,6 @@ export interface DevActionInfo {
     /** Platforms the action supports. */
     platforms?: DevPlatform[];
   };
-  /** Diagnostic snapshots from the selected handlers. */
-  readiness?: unknown[];
   /** Declared execution policy. */
   execution: DevActionExecution | undefined;
 }
@@ -684,8 +632,6 @@ export interface DevActionOutcome {
   partialEffects?: string[];
   /** Outcome of each selected handler. */
   handlers?: DevActionHandlerOutcome[];
-  /** Readiness snapshots collected after execution. */
-  readiness?: unknown[];
   /** ISO timestamp at outcome time. */
   completedAt: string;
 }

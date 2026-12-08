@@ -258,12 +258,6 @@ export function listDevActions(): DevActionInfo[] {
   return [...state.entries.values()].map((entry) => {
     const { spec, kind } = entry;
     const handlers = attachedHandlers(entry);
-    const selected = kind === "effect" ? handlers : handlers.slice(-1);
-    const scopes = new Set(
-      selected.flatMap((handler) =>
-        handler.readiness ? [handler.readiness] : [],
-      ),
-    );
     const { route } = spec;
     const live =
       kind === "action" && !handlers.length
@@ -293,7 +287,6 @@ export function listDevActions(): DevActionInfo[] {
         platforms: spec.availability?.platforms,
         readyWhen: spec.availability?.readyWhen,
       },
-      readiness: [...scopes].map((scope) => scope.snapshot()),
       execution: spec.execution,
     };
   });
@@ -402,7 +395,6 @@ export async function runDevAction(
   const cancel = () => controller.abort("cancelled");
   const timeout = setTimeout(() => controller.abort("timeout"), duration);
   const handlers: DevActionHandlerOutcome[] = [];
-  const readiness: unknown[] = [];
   const partialEffects: string[] = [];
   const failures: DevActionFailure[] = [];
   let current: DevActionHandlerOutcome | undefined;
@@ -421,7 +413,6 @@ export async function runDevAction(
         ? { handlers: handlers.map((handler) => ({ ...handler })) }
         : {}),
       ...(partialEffects.length ? { partialEffects: [...partialEffects] } : {}),
-      ...(readiness.length ? { readiness: [...readiness] } : {}),
     });
   }
 
@@ -544,38 +535,6 @@ export async function runDevAction(
         return;
       }
 
-      const scopes = new Set(
-        cohort.flatMap((handler) =>
-          handler.readiness ? [handler.readiness] : [],
-        ),
-      );
-      if (scopes.size) {
-        try {
-          readiness.push(
-            ...(await Promise.all(
-              [...scopes].map((scope) =>
-                scope.wait({
-                  signal,
-                  timeoutMs: Math.min(
-                    10_000,
-                    Math.max(1, Math.floor((deadline - Date.now()) / 2)),
-                  ),
-                  includeBackground: true,
-                }),
-              ),
-            )),
-          );
-        } catch (error) {
-          if (signal.aborted) return;
-          readiness.push(...[...scopes].map((scope) => scope.snapshot()));
-          partialEffects.push(
-            "handlers completed; registered work did not settle",
-          );
-          complete(fail("readiness_failed", errorMessage(error)));
-          return;
-        }
-      }
-      if (signal.aborted) return;
       const output = validateActionOutput(spec.result, result);
       if (output.ok) {
         complete({ status: "succeeded", result: output.value });

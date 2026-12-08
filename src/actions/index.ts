@@ -1,10 +1,6 @@
 export {
-  /** Associate handler hooks with a readiness owner. */
-  DevActionReadinessProvider,
   /** Options for component-owned declarations and handlers. */
   type DevActionHookOptions,
-  /** Provider props for scoping readiness. */
-  type DevActionReadinessProviderProps,
   /** Declare an action inline and attach its handler. */
   useDevAction,
   /** Attach a component-owned action handler. */
@@ -69,8 +65,6 @@ export {
   type DevActionNavigator,
   /** Confirmed result of dispatch. */
   type DevActionOutcome,
-  /** Adapter for work scoped to an action handler. */
-  type DevActionReadiness,
   /** Implementation of an action or effect. */
   type DevActionRun,
   /** Action contract and handler. */
