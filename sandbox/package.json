@@ -11,6 +11,10 @@
     "verify": "one verify"
   },
   "dependencies": {
-    "one": "^3.0.0"
+    "one": "^3.0.0",
+    "onyxia": "link:.."
+  },
+  "devDependencies": {
+    "react": "19.3.0"
   }
 }

@@ -2,7 +2,12 @@
   "name": "onyxia",
   "version": "0.1.0",
   "type": "module",
-  "exports": {},
+  "exports": {
+    "./smooth-corners": {
+      "types": "./dist/smooth-corners.d.ts",
+      "default": "./dist/smooth-corners.js"
+    }
+  },
   "files": [
     "dist"
   ],
@@ -15,11 +20,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "typescript": "beta",
-    "one": "^3.0.0"
+    "one": "^3.0.0",
+    "typescript": "beta"
   },
   "packageManager": "bun@1.4.5",
   "peerDependencies": {
     "one": "^3.0.0"
+  },
+  "dependencies": {
+    "@lisse/core": "^0.7.3"
   }
 }

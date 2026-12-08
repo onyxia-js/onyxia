@@ -1,11 +1,13 @@
 {
+  "extends": "one/tsconfig/app",
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
     "strict": true,
     "declaration": true,
     "rootDir": "src",
-    "outDir": "dist"
+    "outDir": "dist",
+    "noEmit": false,
+    "allowImportingTsExtensions": false
   },
   "include": ["src"]
 }

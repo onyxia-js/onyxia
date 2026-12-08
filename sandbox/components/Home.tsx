@@ -1,4 +1,5 @@
 import './Home.css'
+import { SmoothCorners } from 'onyxia/smooth-corners'
 import { useState } from 'react'
 
 const title = 'My One app'
@@ -20,25 +21,31 @@ export default function Home() {
   return (
     <main style={pageStyle}>
       <h1 style={{ margin: '0 0 16px', fontSize: 34, lineHeight: '41px' }}>{title}</h1>
-      <button
-        type="button"
-        style={{
-          color: 'light-dark(#000, #fff)',
-          backgroundColor: 'light-dark(#eee, #3a3a3c)',
-          border: 0,
-          borderRadius: 12,
-          minHeight: 44,
-          minWidth: 64,
-          padding: '10px 16px',
-          fontFamily: 'inherit',
-          fontSize: 17,
-          fontWeight: 600,
-          lineHeight: '24px',
-        }}
-        onClick={() => setCount((current) => current + 1)}
+      <SmoothCorners
+        corners={{ radius: 24, smoothing: 0.6 }}
+        style={{ width: count % 2 === 0 ? 120 : 160 }}
       >
-        Count {count}
-      </button>
+        <button
+          type="button"
+          style={{
+            color: 'light-dark(#000, #fff)',
+            backgroundColor: 'light-dark(#eee, #3a3a3c)',
+            border: 0,
+            boxSizing: 'border-box',
+            display: 'block',
+            minHeight: 56,
+            width: '100%',
+            padding: '10px 16px',
+            fontFamily: 'inherit',
+            fontSize: 17,
+            fontWeight: 600,
+            lineHeight: '24px',
+          }}
+          onClick={() => setCount((current) => current + 1)}
+        >
+          Count {count}
+        </button>
+      </SmoothCorners>
     </main>
   )
 }
