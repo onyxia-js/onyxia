@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 
-test("the built package can be imported by name", async () => {
-  const entry = await import("onyxia");
-  expect(entry).toBeDefined();
+test("the package has no root entry point", async () => {
+  await expect(import("onyxia")).rejects.toThrow();
 });

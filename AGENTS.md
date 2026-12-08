@@ -4,6 +4,8 @@ Onyxia is an optional package that builds on One's standard library. Onyxia itse
 
 One's documentation is available at `sandbox/.one/docs/`. Start with `sandbox/.one/docs/README.md`.
 
+Onyxia exposes public modules only through subpath imports such as `onyxia/<module>`. Add each public subpath explicitly to `package.json` under `exports`, with entries for its built JavaScript and type declarations. Keep the root export (`"."`) absent.
+
 ## One app reference
 
 The starter guidance below applies when working in a One app that uses Onyxia.
