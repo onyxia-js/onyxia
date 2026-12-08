@@ -30,6 +30,10 @@
     "./robot/react": {
       "types": "./dist/robot/react/index.d.ts",
       "default": "./dist/robot/react/index.js"
+    },
+    "./valtio": {
+      "types": "./dist/valtio/index.d.ts",
+      "default": "./dist/valtio/index.js"
     }
   },
   "files": [
@@ -48,15 +52,21 @@
     "@biomejs/biome": "2.6.10",
     "exports-md": "^0.2.20",
     "one": "^3.0.0",
-    "typescript": "^6.0.3"
+    "react": "19.3.0",
+    "typescript": "^6.0.3",
+    "valtio": "^2.3.2"
   },
   "packageManager": "bun@1.4.5",
   "peerDependencies": {
     "one": "^3.0.0",
-    "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0"
+    "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
+    "valtio": "^2.3.2"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "valtio": {
       "optional": true
     }
   },
