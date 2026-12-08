@@ -13,9 +13,10 @@
   ],
   "scripts": {
     "build": "tsc",
-    "prepack": "npm run build"
+    "prepack": "bun run build"
   },
   "devDependencies": {
     "typescript": "beta"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }
