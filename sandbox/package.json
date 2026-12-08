@@ -1,0 +1,16 @@
+{
+  "name": "one-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "one dev",
+    "build": "one build",
+    "serve": "one serve",
+    "check": "one check",
+    "test": "one test",
+    "verify": "one verify"
+  },
+  "dependencies": {
+    "one": "^3.0.0"
+  }
+}

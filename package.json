@@ -16,7 +16,7 @@
     "prepack": "bun run build",
     "lint": "biome lint .",
     "format:check": "biome format .",
-    "test": "bun run build && bun test"
+    "test": "bun run build && bun test ./test/"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

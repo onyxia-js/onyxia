@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "one-app",
+      "dependencies": {
+        "one": "^3.0.0",
+      },
+    },
+  },
+  "packages": {
+    "one": ["one@3.2.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-l1wqnIR8C9FA+fAbJYOTm0PGlKfUuEMOVuq/0WjjOKCSMt+EoGKnGYGrE1GSokXeFRKjVS9TepOCGiyUoD75cA=="],
+  }
+}
