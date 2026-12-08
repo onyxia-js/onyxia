@@ -27,9 +27,16 @@ The sandbox demonstrates resizing with an interactive counter in [Home.tsx](../.
 ## API reference
 
 ```ts
-import { type SmoothCornerOptions } from "@lisse/core/path";
+import { type SmoothCornerOptions as LisseCornerOptions } from "@lisse/core/path";
 import type { JSX } from "one/jsx";
-export type { SmoothCornerOptions } from "@lisse/core/path";
+```
+
+### `SmoothCornerOptions`
+
+Options for configuring all four corners together or each corner individually.
+
+```ts
+export type SmoothCornerOptions = LisseCornerOptions;
 ```
 
 ### `SmoothCornersProps`
@@ -38,7 +45,7 @@ Props for the wrapper div. The `ref` prop receives the same div used for measure
 
 ```ts
 export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
-  /** Lisse corner options for all four corners or for each corner individually. */
+  /** The corner geometry to apply to the wrapper div. */
   corners: SmoothCornerOptions;
 };
 ```

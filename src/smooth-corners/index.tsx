@@ -1,13 +1,17 @@
 import { cornerOptionsToBorderRadius } from "@lisse/core";
-import { generateClipPath, type SmoothCornerOptions } from "@lisse/core/path";
+import {
+  generateClipPath,
+  type SmoothCornerOptions as LisseCornerOptions,
+} from "@lisse/core/path";
 import type { JSX } from "one/jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type { SmoothCornerOptions } from "@lisse/core/path";
+/** Options for configuring all four corners together or each corner individually. */
+export type SmoothCornerOptions = LisseCornerOptions;
 
 /** Props for the wrapper div. The `ref` prop receives the same div used for measurement. */
 export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
-  /** Lisse corner options for all four corners or for each corner individually. */
+  /** The corner geometry to apply to the wrapper div. */
   corners: SmoothCornerOptions;
 };
 
