@@ -36,6 +36,7 @@ export function LogsPanel({
     setFollowing(true);
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: New logs trigger auto-scroll.
   useEffect(() => {
     if (active && following && !filter && scroll.current) {
       scroll.current.scrollTop = scroll.current.scrollHeight;
