@@ -18,6 +18,10 @@
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "default": "./dist/actions/index.js"
+    },
+    "./suspense": {
+      "types": "./dist/suspense/index.d.ts",
+      "default": "./dist/suspense/index.js"
     }
   },
   "files": [
