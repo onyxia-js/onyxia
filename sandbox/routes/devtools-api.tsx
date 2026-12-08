@@ -1,0 +1,44 @@
+import { runDevAction, useDevAction } from 'onyxia/actions'
+import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
+import { useState } from 'react'
+
+function Counter() {
+  const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } })
+  const [count, setCount] = useState(0)
+  useDevAction({
+    id: 'demo.increment',
+    title: 'Increment',
+    description: 'Increment the demo counter by the current step.',
+    effects: { summary: 'Changes the count', appState: true },
+    run() {
+      setCount((previous) => previous + step)
+    },
+  })
+
+  return <p data-testid="api-count">Count {count}</p>
+}
+
+export default function DevtoolsApiExample() {
+  const [tweaks] = useState(createTweakStore)
+  const [mounted, setMounted] = useState(true)
+  const [status, setStatus] = useState('')
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>DevTools API example</h1>
+      <TweakProvider store={tweaks}>{mounted && <Counter />}</TweakProvider>
+      <button type="button" onClick={() => {
+        const step = tweaks.entries().find((entry) => entry.name === 'Step')
+        if (step) tweaks.set(step.id, 2)
+      }}>Set step to 2</button>
+      <button type="button" onClick={() => tweaks.revert()}>Revert step</button>
+      <button type="button" onClick={async () => {
+        const result = await runDevAction('demo.increment')
+        setStatus(result.status)
+      }}>Run increment</button>
+      <button type="button" onClick={() => setMounted(!mounted)}>
+        {mounted ? 'Unmount counter' : 'Mount counter'}
+      </button>
+      <p role="status" data-testid="api-status">{status}</p>
+    </main>
+  )
+}

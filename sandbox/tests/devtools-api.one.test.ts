@@ -1,0 +1,22 @@
+import { expect, open, test } from 'one/test'
+
+test('a tweak override reaches the latest mounted action handler', async () => {
+  const app = await open('/devtools-api')
+  const count = app.getByTestId('api-count')
+  const run = app.getByRole('button', { name: 'Run increment' })
+  await run.tap()
+  await app.clock.settle()
+  await expect(count).toHaveText('Count 1')
+  await app.getByRole('button', { name: 'Set step to 2' }).tap()
+  await run.tap()
+  await app.clock.settle()
+  await expect(count).toHaveText('Count 3')
+  await app.getByRole('button', { name: 'Revert step' }).tap()
+  await run.tap()
+  await app.clock.settle()
+  await expect(count).toHaveText('Count 4')
+  await app.getByRole('button', { name: 'Unmount counter' }).tap()
+  await run.tap()
+  await app.clock.settle()
+  await expect(app.getByTestId('api-status')).toHaveText('failed')
+})

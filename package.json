@@ -14,13 +14,17 @@
     "./tweaks": {
       "types": "./dist/tweaks/index.d.ts",
       "default": "./dist/tweaks/index.js"
+    },
+    "./actions": {
+      "types": "./dist/actions/index.d.ts",
+      "default": "./dist/actions/index.js"
     }
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/",
+    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/actions/OCTANE-LICENSE dist/actions/",
     "docs": "bun run build && bun scripts/update-module-readmes.ts",
     "prepack": "bun run build",
     "lint": "biome lint .",

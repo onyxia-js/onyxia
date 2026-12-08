@@ -15,7 +15,7 @@ const updates = await Promise.all(
     const declaration = fileURLToPath(new URL(types, root));
     const [existing, { markdown }] = await Promise.all([
       readFile(readme, "utf8"),
-      generateMarkdownForModule(declaration, { cwd }),
+      generateMarkdownForModule(declaration, { cwd, followReExports: true }),
     ]);
 
     const [intro] = existing.split(boundary, 1);
