@@ -6,6 +6,8 @@ One's documentation is available at `sandbox/.one/docs/`. Start with `sandbox/.o
 
 Onyxia exposes public modules only through subpath imports such as `onyxia/<module>`. Add each public subpath explicitly to `package.json` under `exports`, with entries for its built JavaScript and type declarations. Keep the root export (`"."`) absent.
 
+Put each public module's usage guide in `src/<module>/README.md`. Run `bun run docs` after editing its exports or TSDoc to regenerate the API reference at the end of the README.
+
 ## One app reference
 
 The starter guidance below applies when working in a One app that uses Onyxia.

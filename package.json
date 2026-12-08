@@ -4,8 +4,8 @@
   "type": "module",
   "exports": {
     "./smooth-corners": {
-      "types": "./dist/smooth-corners.d.ts",
-      "default": "./dist/smooth-corners.js"
+      "types": "./dist/smooth-corners/index.d.ts",
+      "default": "./dist/smooth-corners/index.js"
     }
   },
   "files": [
@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "docs": "bun run build && bun scripts/update-module-readmes.ts",
     "prepack": "bun run build",
     "lint": "biome lint .",
     "format:check": "biome format .",
@@ -20,8 +21,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "exports-md": "^0.2.20",
     "one": "^3.0.0",
-    "typescript": "beta"
+    "typescript": "^6.0.3"
   },
   "packageManager": "bun@1.4.5",
   "peerDependencies": {
