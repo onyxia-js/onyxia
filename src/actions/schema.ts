@@ -1,4 +1,4 @@
-// Adapted from Octane Xplat. See OCTANE-LICENSE.
+// Adapted from Octane Xplat.
 
 /** One form field in a dev action. */
 export type DevActionFieldType =
