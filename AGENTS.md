@@ -8,6 +8,17 @@ Onyxia exposes public modules only through subpath imports such as `onyxia/<modu
 
 Every Onyxia module must live in its own `src/<module>/` folder. Each module folder must include a `README.md` with a usage guide followed by a generated API reference. Document every publicly visible symbol with a TSDoc comment in the source, including re-exports and public members. Run `bun run docs` when adding a module or changing its exports or TSDoc, and commit the regenerated README with the change.
 
+## Choose when to use a state machine
+
+Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
+
+- Use derived values for data you can compute from existing inputs. Use local state for independent values such as a toggle or selected tab.
+- Use one named status for mutually exclusive modes such as `editing`, `saving`, and `saved`. A short async handler is usually enough when it owns the sequence and recovery is straightforward.
+- Use a plain reducer when several events update related data. A reducer or transition table can also implement a state machine. Use `onyxia/robot` when declaring transitions by state makes the rules easier to review and test, and `onyxia/robot/react` to run that machine in a React component.
+- Keep independent concerns separate. Keep IDs, counters, progress, and payloads in ordinary data or machine context unless they change which events the workflow accepts.
+
+Write down the trickiest event sequence before choosing. For an upload, try start, cancel, restart, then completion of the old attempt. Only the current attempt may complete the upload. Robot's promise-based `invoke` discards results from an exited invocation. Aborting the underlying request requires a transport mechanism such as an abort signal. Test the sequence when event order matters.
+
 ## One app reference
 
 The starter guidance below applies when working in a One app that uses Onyxia.
