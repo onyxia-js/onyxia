@@ -1,12 +1,12 @@
 import { cornerOptionsToBorderRadius } from "@lisse/core";
 import { generateClipPath, type SmoothCornerOptions } from "@lisse/core/path";
 import type { JSX } from "one/jsx";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type { SmoothCornerOptions } from "@lisse/core/path";
 
-/** Props for the wrapper div. Standard One div props such as `className`, `style`, and `children` are supported. */
-export type SmoothCornersProps = Omit<JSX.IntrinsicElements["div"], "ref"> & {
+/** Props for the wrapper div. The `ref` prop receives the same div used for measurement. */
+export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
   /** Lisse corner options for all four corners or for each corner individually. */
   corners: SmoothCornerOptions;
 };
@@ -23,14 +23,23 @@ export type SmoothCornersProps = Omit<JSX.IntrinsicElements["div"], "ref"> & {
  */
 export function SmoothCorners({
   corners,
+  ref,
   style,
   ...props
 }: SmoothCornersProps) {
-  const ref = useRef<HTMLDivElement>(null);
+  const elementRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number }>();
+  const setElement = useCallback(
+    (element: HTMLDivElement | null) => {
+      elementRef.current = element;
+      if (typeof ref === "function") return ref(element);
+      if (ref) ref.current = element;
+    },
+    [ref],
+  );
 
   useEffect(() => {
-    const element = ref.current;
+    const element = elementRef.current;
     if (!element || typeof ResizeObserver === "undefined") return;
 
     const observer = new ResizeObserver(([entry]) => {
@@ -56,7 +65,7 @@ export function SmoothCorners({
   return (
     <div
       {...props}
-      ref={ref}
+      ref={setElement}
       style={{
         ...style,
         borderRadius: clipPath

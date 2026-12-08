@@ -34,10 +34,10 @@ export type { SmoothCornerOptions } from "@lisse/core/path";
 
 ### `SmoothCornersProps`
 
-Props for the wrapper div. Standard One div props such as `className`, `style`, and `children` are supported.
+Props for the wrapper div. The `ref` prop receives the same div used for measurement.
 
 ```ts
-export type SmoothCornersProps = Omit<JSX.IntrinsicElements["div"], "ref"> & {
+export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
   /** Lisse corner options for all four corners or for each corner individually. */
   corners: SmoothCornerOptions;
 };
@@ -50,6 +50,7 @@ A div that clips its background and children to smooth corners as it resizes.
 ```ts
 export function SmoothCorners({
   corners,
+  ref,
   style,
   ...props
 }: SmoothCornersProps): JSX.Element;
