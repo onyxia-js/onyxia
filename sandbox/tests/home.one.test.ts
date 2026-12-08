@@ -1,13 +1,13 @@
 import { expect, open, test } from 'one/test'
 
 test('the counter increments', async () => {
-  const app = await open('/')
+  const app = await open('/smooth-corners')
   await app.getByRole('button', { name: 'Count 0' }).tap()
   await expect(app.getByRole('button', { name: 'Count 1' })).toExist()
 })
 
 test('smooth corners clip the hit area and follow the button size', async () => {
-  const app = await open('/')
+  const app = await open('/smooth-corners')
   const first = app.getByRole('button', { name: 'Count 0' })
   const corner = { locator: first, x: 2, y: 2 }
   await app.clock.advance(100)

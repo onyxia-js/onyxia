@@ -1,0 +1,203 @@
+import { Menu } from 'one/ui'
+import { useState } from 'react'
+import { type Action, actionGroups, type Session } from './demo'
+import { Icon } from './Icon'
+
+export type ActionResult = {
+  action: Action
+  failed: boolean
+  data: string | Record<string, string | boolean>
+}
+
+export function ActionsPanel({
+  session,
+  results,
+  run,
+}: {
+  session: Session
+  results: ActionResult[]
+  run: (action: Action, input?: Record<string, string>) => void
+}) {
+  const [action, setAction] = useState<Action>()
+  const [detail, setDetail] = useState<string>()
+  const [input, setInput] = useState<Record<string, string>>({})
+  const result = results.find(
+    (item) => item.action.id === (action?.id ?? detail),
+  )
+
+  if (action) {
+    return (
+      <form
+        className="dt-panel"
+        onSubmit={(event) => {
+          event.preventDefault()
+          run(action, input)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setAction(undefined)
+        }}
+      >
+        <div className="dt-scroll dt-content dt-form">
+          <button
+            type="button"
+            className="dt-button"
+            onClick={() => setAction(undefined)}
+          >
+            <Icon name="back" /> Back to actions{' '}
+            <kbd aria-hidden="true">Esc</kbd>
+          </button>
+          <h2>{action.title}</h2>
+          <p className="dt-meta">{action.description}</p>
+          {action.fields?.map((field, index) => (
+            <label key={field.id} className="dt-field">
+              {field.label}
+              <input
+                className="dt-input"
+                value={input[field.id]}
+                required
+                autoFocus={index === 0}
+                onChange={(event) =>
+                  setInput({ ...input, [field.id]: event.currentTarget.value })
+                }
+              />
+            </label>
+          ))}
+          <p className="dt-meta">
+            Target: {session.name} ({session.platform})
+          </p>
+          {result && <Result result={result} />}
+        </div>
+        <footer className="dt-footer">
+          <button
+            className="dt-button dt-primary"
+            type="submit"
+            aria-label="Run action"
+          >
+            <Icon name="play" /> Run action <kbd aria-hidden="true">Enter</kbd>
+          </button>
+        </footer>
+      </form>
+    )
+  }
+
+  return (
+    <>
+      <div className="dt-scroll dt-content dt-action-list">
+        {actionGroups.map((group) => (
+          <section key={group.title}>
+            <h2 className="dt-action-group">{group.title}</h2>
+            {group.actions.map((item) => {
+              const outcome = results.find(
+                (result) => result.action.id === item.id,
+              )
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="dt-action-row"
+                  onClick={() => {
+                    if (item.fields) {
+                      setInput(
+                        Object.fromEntries(
+                          item.fields.map((field) => [field.id, field.initial]),
+                        ),
+                      )
+                      setAction(item)
+                    } else {
+                      run(item)
+                    }
+                  }}
+                >
+                  <span>{item.title}</span>
+                  <span className="dt-meta">
+                    {outcome
+                      ? outcome.failed
+                        ? 'Failed'
+                        : 'Succeeded'
+                      : item.fields
+                        ? 'Configure'
+                        : 'Run'}
+                  </span>
+                </button>
+              )
+            })}
+          </section>
+        ))}
+        {result && (
+          <Result
+            key={result.action.id}
+            result={result}
+            close={() => setDetail(undefined)}
+          />
+        )}
+      </div>
+      {results.length > 0 && (
+        <footer className="dt-footer">
+          <Menu.Root>
+            <Menu.Trigger className="dt-button">
+              Results <Icon name="down" />
+            </Menu.Trigger>
+            <Menu.Popup className="dt-menu" side="top" align="end">
+              {results.map(({ action }) => (
+                <Menu.Item
+                  className="dt-menu-item"
+                  key={action.id}
+                  onClick={() => setDetail(action.id)}
+                >
+                  {action.title}
+                </Menu.Item>
+              ))}
+            </Menu.Popup>
+          </Menu.Root>
+        </footer>
+      )}
+    </>
+  )
+}
+
+function Result({
+  result,
+  close,
+}: {
+  result: ActionResult
+  close?: () => void
+}) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <section
+      className="dt-outcome"
+      aria-label={`${result.action.title} result`}
+    >
+      <div className="dt-inline">
+        <strong
+          className={result.failed ? 'dt-error dt-fill' : 'dt-success dt-fill'}
+          role="status"
+        >
+          {result.failed ? 'Failed' : 'Succeeded'}
+        </strong>
+        {!result.failed && (
+          <button
+            className="dt-button"
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Icon name={expanded ? 'down' : 'right'} /> Details
+          </button>
+        )}
+        {close && (
+          <button type="button" className="dt-button" onClick={close}>
+            Dismiss
+          </button>
+        )}
+      </div>
+      {(expanded || result.failed) && (
+        <pre>
+          {typeof result.data === 'string'
+            ? result.data
+            : JSON.stringify(result.data, null, 2)}
+        </pre>
+      )}
+    </section>
+  )
+}
