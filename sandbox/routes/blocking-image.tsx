@@ -1,4 +1,4 @@
-import { Head } from 'one'
+import { getURL } from 'one'
 import { BlockingImage } from 'onyxia/suspense'
 import { Component, type ReactNode, Suspense, useState } from 'react'
 
@@ -18,10 +18,9 @@ export default function BlockingImageExample() {
   const [source, setSource] = useState<string>()
   return (
     <main style={{ padding: 16 }}>
-      <Head><title>Blocking image example</title></Head>
       <h1>Blocking image example</h1>
-      <button type="button" onClick={() => setSource('/blocking-image-fixture')}>Load image</button>
-      <button type="button" onClick={() => setSource('/blocking-image-fixture?broken')}>Load broken image</button>
+      <button type="button" onClick={() => setSource(`${getURL()}/blocking-image-fixture`)}>Load image</button>
+      <button type="button" onClick={() => setSource(`${getURL()}/blocking-image-fixture?broken`)}>Load broken image</button>
       {source && (
         <ImageErrorBoundary key={source}>
           <Suspense fallback={<p role="status">Loading image…</p>}>

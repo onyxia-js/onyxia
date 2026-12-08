@@ -22,7 +22,7 @@ One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one m
 
 - Build screens from HTML elements (`main`, `section`, `header`, `nav`, `button`, `input`, `ul`, `a`, `img`). Style them with camelCase inline styles typed as `One.CSSProperties`, with CSS files, or with `style()` classes from `one`. CSS variables and `light-dark()` work on every platform.
 - Never import React Native components (`View`, `Text`, `Pressable`, `ScrollView`, `FlatList`, `StyleSheet`).
-- A shared file runs on every platform. Code that needs `window`, `document` or `navigator` goes in a `*.web.tsx` file. Code for one native platform goes in `*.ios.tsx`, `*.android.tsx` or `*.macos.tsx`, imported without the suffix.
+- Prefer shared `.ts` and `.tsx` implementations and use One's cross-platform APIs when they cover the behavior. Use `.<platform>.ts` or `.<platform>.tsx` only for the implementation that must differ because One has no shared way to support it. Keep callers and shared UI in ordinary files and import platform implementations without the platform suffix.
 - Pad the top and bottom of a screen with `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`, or use `SafeArea.View` from `one/ui`.
 - Keep `tsconfig.json` on One's app preset. It is what flags browser-only code in shared files.
 

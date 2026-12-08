@@ -1,12 +1,16 @@
 import '../components/Home.css'
 import { Head, Slot, usePathname } from 'one'
 
+const titles: Record<string, string> = {
+  '/blocking-image': 'Blocking image example',
+  '/devtools-api': 'DevTools API example',
+  '/smooth-corners': 'Smooth Corners',
+}
+
 export default function Layout() {
   const pathname = usePathname()
 
-  const title = pathname === '/smooth-corners'
-    ? 'Smooth Corners'
-    : pathname === '/devtools-api' ? 'DevTools API example' : 'DevTools'
+  const title = titles[pathname] ?? 'DevTools'
 
   return (
     <>

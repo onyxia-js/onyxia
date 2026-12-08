@@ -1,6 +1,6 @@
 # Suspense
 
-Use `BlockingImage` when a browser image and the content around it should appear together. The component loads and decodes the image before the closest React Suspense boundary reveals it.
+Use `BlockingImage` when an image and the content around it should appear together. The component waits for One’s `getImageSize` to load the source before the closest React Suspense boundary reveals it.
 
 ```tsx
 import { BlockingImage } from "onyxia/suspense";
@@ -16,7 +16,7 @@ export function AlbumCard({ cover }: { cover: string }) {
 }
 ```
 
-Use this component in a One web file. The browser caches one decode promise per resolved URL for the lifetime of the page. If loading or decoding fails, the closest Error Boundary can show a failure state.
+The component caches one load promise per source for the lifetime of the app. On a host without `getImageSize`, the component renders a regular image. If loading fails, the closest Error Boundary can show a failure state.
 
 Server-rendered pages emit a normal image so the browser can start loading it before hydration. Use a client-rendered route or mount the boundary on the client when you need the fallback to gate the entire first reveal.
 
@@ -32,7 +32,7 @@ import type { JSX } from "one/jsx";
 
 ### `BlockingImageProps`
 
-Attributes for an image that blocks its Suspense boundary on the web.
+Attributes for an image that blocks its Suspense boundary on the client.
 
 ```ts
 export interface BlockingImageProps
@@ -40,7 +40,7 @@ export interface BlockingImageProps
     JSX.IntrinsicElements["img"],
     "className" | "style" | "width" | "height"
   > {
-  /** A single image URL. The browser resolves relative URLs against the document. */
+  /** A single image URL. Use an absolute URL or a root-relative asset path. */
   src: string;
   /** Accessible image description, or an empty string for a decorative image. */
   alt: string;
@@ -49,8 +49,8 @@ export interface BlockingImageProps
 
 ### `BlockingImage`
 
-Wait for a browser image to decode before revealing the nearest React
-Suspense boundary. A failed decode reaches the nearest Error Boundary.
+Wait for One to load the image before revealing the nearest React
+Suspense boundary. A failed load reaches the nearest Error Boundary.
 Server rendering emits a normal image so it can load before hydration.
 
 ```ts
