@@ -41,9 +41,20 @@ export async function createLinuxFileWriter(
     async abort() {
       try {
         await handle.close()
-      } finally {
-        await rm(stage, { force: true })
+      } catch (error) {
+        try {
+          await rm(stage, { force: true })
+        } catch (cleanup) {
+          throw new AggregateError(
+            [error, cleanup],
+            'Could not close or remove the Linux staging file',
+          )
+        }
+
+        throw error
       }
+
+      await rm(stage, { force: true })
     },
   }
 }

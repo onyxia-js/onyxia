@@ -361,3 +361,7 @@ If a picker returns multiple attachments for a single-file request, Onyxia relea
 ### Keep stored-file operations tied to the original record
 
 `openStoredFile(record)` and `removeStoredFile(record)` capture the storage location when called. Editing the record while an operation is pending cannot redirect it to a different copy. Reopening also retains the original display metadata.
+
+### Retain Linux staging cleanup errors
+
+If both closing and removing a failed Linux staging file fail, Onyxia includes both filesystem errors in the cleanup error alongside the original write or commit failure.
