@@ -21,6 +21,7 @@ import {
   readBytes,
   readChunks,
   readPrefix,
+  readRange,
   readText,
   release,
   releaseAll,
@@ -550,6 +551,60 @@ test('release waits for all URI borrowers and prevents new borrows', async () =>
 
   expect(revoked).toEqual([a.uri])
   await expect(fetch(a.uri)).rejects.toThrow()
+})
+
+test('a bounded range reads from the requested offset and falls back when Range is ignored', async () => {
+  chooseFiles([new File(['abcdefgh'], 'range.txt')])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [attachment] = selected.attachments
+  const fetchAttachment = globalThis.fetch
+  const progress: number[] = []
+  const chunk = (text: string) => new TextEncoder().encode(text)
+
+  try {
+    expect(await readRange(attachment, 2, { maxBytes: 3 })).toEqual(
+      chunk('cde'),
+    )
+
+    expect(await readRange(attachment, 7, { maxBytes: 2 })).toEqual(chunk('h'))
+    expect(await readRange(attachment, 9, { maxBytes: 2 })).toHaveLength(0)
+    await expect(
+      readRange(attachment, -1, { maxBytes: 1 }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_INVALID_LIMIT')
+
+    globalThis.fetch = async (_uri, options) => {
+      expect(new Headers(options?.headers).get('Range')).toBe('bytes=3-4')
+
+      return new Response(
+        new ReadableStream({
+          start(output) {
+            output.enqueue(chunk('ab'))
+            output.enqueue(chunk('cde'))
+            output.enqueue(chunk('fgh'))
+            output.close()
+          },
+        }),
+      )
+    }
+
+    expect(
+      await readRange(attachment, 3, {
+        maxBytes: 2,
+        onProgress: ({ bytesRead }) => progress.push(bytesRead),
+      }),
+    ).toEqual(chunk('de'))
+
+    expect(progress).toEqual([2])
+  } finally {
+    globalThis.fetch = fetchAttachment
+    await release(attachment)
+  }
 })
 
 test('a pending prefix read retains its initial size limit from a getter', async () => {

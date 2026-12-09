@@ -17,6 +17,7 @@ import {
   getFileCapabilities,
   openLocalAttachment,
   readBytes,
+  readRange,
   release,
   releaseAll,
   saveAs,
@@ -73,6 +74,9 @@ test('Linux opens caller-owned files without deleting their contents on release'
     try {
       expect(attachment.name).toBe('report # draft.txt')
       expect(await readBytes(attachment, { maxBytes: 3 })).toEqual(bytes)
+      expect(await readRange(attachment, 1, { maxBytes: 4 })).toEqual(
+        Uint8Array.of(2, 3),
+      )
     } finally {
       await release(attachment)
     }

@@ -280,6 +280,18 @@ const signature = await readPrefix(file, { maxBytes: 5, signal })
 const looksLikePdf = new TextDecoder().decode(signature) === '%PDF-'
 ```
 
+Use `readRange(file, offset, { maxBytes, signal })` to read at most one part from a zero-based byte offset. A range near EOF can return fewer bytes, and a range starting at or beyond EOF returns an empty array. Browser blob reads request the byte range. If the browser ignores the range, Onyxia discards the preceding bytes as it streams them.
+
+```ts
+import { readRange } from 'onyxia/files'
+
+const offset = await fetchCommittedByteCount(uploadId, signal)
+const part = await readRange(file, offset, { maxBytes: 1024 * 1024, signal })
+if (part.byteLength > 0) {
+  await uploadPart(uploadId, offset, part, signal)
+}
+```
+
 Use `readChunks` to process a larger file a chunk at a time. It waits for the consumer before reading again. Pass the same abort signal to the consumer's own I/O. If a read fails, earlier chunks may already have reached the destination, so commit the result only after the read resolves. Release outside the chunk callback.
 
 ```ts
@@ -926,6 +938,18 @@ Read up to maxBytes from the beginning, even when the whole attachment is larger
 ```ts
 export function readPrefix(
   attachment: Attachment,
+  options: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>>
+```
+
+#### `readRange`
+
+Read up to maxBytes from a zero-based byte offset. A range can end at or beyond EOF.
+
+```ts
+export function readRange(
+  attachment: Attachment,
+  start: number,
   options: ReadOptions,
 ): Promise<Uint8Array<ArrayBuffer>>
 ```

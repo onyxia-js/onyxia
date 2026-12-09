@@ -777,16 +777,16 @@ async function consumeChunks(
 async function fetchAttachment(
   uri: string,
   { signal, maxBytes }: ReadOptions,
-  prefix: boolean,
+  start?: number,
 ) {
-  if (prefix && uri.startsWith('blob:')) {
+  if (start !== undefined && uri.startsWith('blob:')) {
     const response = await fetch(uri, {
       signal,
-      headers: { Range: `bytes=0-${maxBytes - 1}` },
+      headers: { Range: `bytes=${start}-${start + (maxBytes - 1)}` },
     }).catch(() => undefined)
 
     if (response?.ok) {
-      return response
+      return { response, skip: response.status === 206 ? 0 : start }
     }
 
     // Empty blobs and implementations without range support can reject the range request.
@@ -794,15 +794,16 @@ async function fetchAttachment(
     checkAbort(signal)
   }
 
-  return fetch(uri, { signal })
+  return { response: await fetch(uri, { signal }), skip: start ?? 0 }
 }
 
 async function readResource(
   resource: Resource,
   options: ReadOptions,
   consume: ChunkConsumer,
-  prefix: boolean,
+  start?: number,
 ) {
+  const partial = start !== undefined
   let consumerFailed = false
   const deliver: ChunkConsumer = async (bytes) => {
     try {
@@ -815,23 +816,28 @@ async function readResource(
 
   try {
     if (resource.backend === 'web') {
-      const response = await fetchAttachment(resource.uri, options, prefix)
+      const { response, skip } = await fetchAttachment(
+        resource.uri,
+        options,
+        start,
+      )
 
       if (!response.ok || !response.body) {
         void response.body?.cancel().catch(() => {})
         throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment')
       }
 
-      return await consumeStream(response.body, options, deliver, prefix)
+      return await consumeStream(response.body, options, deliver, partial, skip)
     }
 
     if (resource.backend === 'linux') {
       const file = linuxFile(resource.uri)
-      const stream = prefix
-        ? file.slice(0, options.maxBytes).stream()
-        : file.stream()
+      const stream =
+        start !== undefined
+          ? file.slice(start, start + options.maxBytes).stream()
+          : file.stream()
 
-      return await consumeStream(stream, options, deliver, prefix)
+      return await consumeStream(stream, options, deliver, partial)
     }
 
     const handle = new One.FileSystem.File(resource.uri).open(
@@ -839,17 +845,21 @@ async function readResource(
     )
 
     try {
+      if (start) {
+        handle.offset = start
+      }
+
       await consumeChunks(
         async (remaining) => {
           const bytes = await handle.readBytes(
-            Math.min(64 * 1024, prefix ? remaining : remaining + 1),
+            Math.min(64 * 1024, partial ? remaining : remaining + 1),
           )
 
           return bytes.length === 0 ? undefined : bytes
         },
         options,
         deliver,
-        prefix,
+        partial,
       )
     } catch (error) {
       try {
@@ -879,6 +889,7 @@ async function consumeStream(
   options: ReadOptions,
   consume: ChunkConsumer,
   prefix = false,
+  skip = 0,
 ) {
   const reader = stream.getReader()
   const { signal } = options
@@ -898,7 +909,28 @@ async function consumeStream(
   signal?.addEventListener('abort', abort, { once: true })
   try {
     await consumeChunks(
-      async () => (await reader.read()).value,
+      async () => {
+        while (skip > 0) {
+          checkAbort(signal)
+
+          const bytes = (await reader.read()).value
+
+          if (!bytes) {
+            return
+          }
+
+          if (bytes.length > skip) {
+            const remaining = bytes.subarray(skip)
+
+            skip = 0
+            return remaining
+          }
+
+          skip -= bytes.length
+        }
+
+        return (await reader.read()).value
+      },
       options,
       consume,
       prefix,
@@ -930,13 +962,16 @@ async function readBoundedChunks(
   attachment: Attachment,
   { maxBytes, signal, onProgress }: ReadOptions,
   consume: ChunkConsumer,
-  prefix = false,
+  start?: number,
 ) {
   const resource = activeResource(attachment)
   const options = { maxBytes, signal, onProgress }
 
-  if (prefix) {
+  if (start !== undefined) {
     validateReadOptions(options)
+    validateByteLimit(start, 'start')
+    validateByteLimit(start + maxBytes, 'range end')
+
     if (options.maxBytes === 0) {
       return
     }
@@ -948,7 +983,7 @@ async function readBoundedChunks(
     resource,
     options,
     withReadProgress(consume, options, attachment.size),
-    prefix,
+    start,
   )
 
   resource.uses.add(reading)
@@ -1092,13 +1127,22 @@ export async function readPrefix(
   attachment: Attachment,
   options: ReadOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  return collectReadBytes(attachment, options, true)
+  return collectReadBytes(attachment, options, 0)
+}
+
+/** Read up to maxBytes from a zero-based byte offset. A range can end at or beyond EOF. */
+export async function readRange(
+  attachment: Attachment,
+  start: number,
+  options: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return collectReadBytes(attachment, options, start ?? NaN)
 }
 
 async function collectReadBytes(
   attachment: Attachment,
   options: ReadOptions,
-  prefix = false,
+  start?: number,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const chunks: Uint8Array[] = []
   let length = 0
@@ -1110,7 +1154,7 @@ async function collectReadBytes(
       chunks.push(bytes)
       length += bytes.length
     },
-    prefix,
+    start,
   )
 
   const result = new Uint8Array(length)

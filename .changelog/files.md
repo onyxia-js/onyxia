@@ -385,3 +385,7 @@ If opening temporary storage fails while generating an attachment, an abort that
 ### Preserve the current selection when a custom picker yields no files
 
 An empty successful result from a custom React picker is treated as dismissal. A controlled file field keeps its current selection.
+
+### Read attachment bytes from an offset
+
+`readRange(file, offset, { maxBytes, signal })` reads a bounded byte range. Use it to retry a specific part of an upload or inspect bytes beyond the file header.
