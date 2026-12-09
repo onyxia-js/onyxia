@@ -774,10 +774,14 @@ test('save-as confirms commits and preserves the destination on cancellation or 
         value: async ({ suggestedName, types }) => {
           window.savePickerTypes = types
           if (window.failSavePicker) throw new DOMException('Save picker is blocked', 'SecurityError')
+          if (window.holdSavePicker) {
+            await new Promise((resolve) => { window.finishSavePicker = resolve })
+          }
           const directory = await navigator.storage.getDirectory()
           const file = await directory.getFileHandle(suggestedName, { create: true })
           return {
             async createWritable() {
+              window.saveWritersOpened = (window.saveWritersOpened ?? 0) + 1
               const output = await file.createWritable()
               return {
                 async write(bytes) {
@@ -820,6 +824,20 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     await filesPage.evaluate(() => { window.failSavePicker = false })
 
     await chooseTextFile(filesPage, Buffer.from('discard this update'))
+    await filesPage.evaluate(() => { window.holdSavePicker = true })
+    await save.click()
+    await filesPage.waitForFunction(() => typeof window.finishSavePicker === 'function')
+    await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
+    await expect(save).toBeDisabled()
+    await filesPage.evaluate(() => {
+      window.holdSavePicker = false
+      window.finishSavePicker()
+    })
+    await expect(status).toHaveText('Save cancelled.')
+    await expect(save).toBeEnabled()
+    expect(await savedText()).toBe('attachment fixture')
+    expect(await filesPage.evaluate(() => window.saveWritersOpened)).toBe(1)
+
     await filesPage.evaluate(() => { window.holdSaveWrite = true })
     await save.click()
     await filesPage.waitForFunction(() => typeof window.finishSaveWrite === 'function')
