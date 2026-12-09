@@ -1,6 +1,10 @@
 {
   "name": "onyxia",
   "version": "1.0.0-beta.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onyxia-js/onyxia.git"
+  },
   "type": "module",
   "exports": {
     "./smooth-corners": {
