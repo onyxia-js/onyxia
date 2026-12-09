@@ -845,6 +845,7 @@ export function openAttachmentStream(
 
 Open a caller-owned local file URL for bounded attachment reads.
 Keep the source available until release settles. Releasing the attachment leaves the original in place.
+On Apple and Linux targets, paths that do not resolve to regular files return `missing`.
 Percent-encode whitespace that URL parsing would discard, such as a trailing space in a filename.
 
 ```ts

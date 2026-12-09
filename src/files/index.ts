@@ -2090,6 +2090,7 @@ export type OpenLocalAttachmentResult =
 /**
  * Open a caller-owned local file URL for bounded attachment reads.
  * Keep the source available until release settles. Releasing the attachment leaves the original in place.
+ * On Apple and Linux targets, paths that do not resolve to regular files return `missing`.
  * Percent-encode whitespace that URL parsing would discard, such as a trailing space in a filename.
  */
 export async function openLocalAttachment(
@@ -2276,7 +2277,37 @@ async function localFileInfo(
     }
   }
 
-  const info = await One.FileSystem.getInfo(url.href)
+  let info = await One.FileSystem.getInfo(url.href)
+
+  if (!info.exists || info.isDirectory) {
+    return { exists: false }
+  }
+
+  const foundation =
+    process.env.ONE_PLATFORM === 'macos'
+      ? await import('one/macos/Foundation')
+      : process.env.ONE_PLATFORM === 'ios'
+        ? await import('one/ios/Foundation')
+        : undefined
+
+  if (foundation) {
+    const target = foundation.NSURL.initFileURLWithPath(
+      decodeURIComponent(url.pathname),
+    )
+
+    const resolved = target.resolvingSymlinksInPath
+    const regular = (
+      resolved ? foundation.NSURL.initString(resolved) : target
+    )?.getResourceValue('isRegularFileKey').$out.value
+
+    if (regular !== true && regular !== 1) {
+      return { exists: false }
+    }
+
+    if (resolved && resolved !== url.href) {
+      info = await One.FileSystem.getInfo(resolved)
+    }
+  }
 
   return { exists: info.exists && !info.isDirectory, size: info.size }
 }

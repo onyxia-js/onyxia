@@ -461,3 +461,7 @@ If an iterable passed to `releaseAll(files)` throws, Onyxia still releases each 
 Buffered `saveAs(name, bytes)` now writes a sibling staging file and uses the same destination checks as `saveStreamAs`. A detected concurrent change or cancellation before publication leaves the selected file intact.
 
 On macOS, both save methods refuse to overwrite special filesystem entries such as named pipes.
+
+### Reject special files during Apple local attachment intake
+
+`openLocalAttachment(uri)` returns `{ status: 'missing' }` for named pipes and other non-regular files on macOS and iOS, matching the Linux backend.
