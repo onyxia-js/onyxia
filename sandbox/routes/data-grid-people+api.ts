@@ -1,3 +1,4 @@
+import { createGridTable, streamGridCsv } from 'onyxia/data-grid'
 import { people } from '../components/grid-people'
 
 export function GET(request: Request) {
@@ -50,7 +51,23 @@ export async function POST(request: Request) {
 
   const excluded = new Set<string>(body.excludedIds)
   const { matching } = matchPeople(params)
-  return Response.json({ count: matching.filter(({ id }) => !excluded.has(id)).length })
+  const selected = matching.filter(({ id }) => !excluded.has(id))
+
+  if (params.get('format') === 'csv') {
+    if (params.get('sort') === 'desc') selected.reverse()
+    const table = createGridTable({
+      data: selected,
+      columns: [
+        { accessorKey: 'name', header: 'Name' },
+        { accessorKey: 'team', header: 'Team' },
+      ],
+    })
+    return new Response(streamGridCsv(table), {
+      headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+    })
+  }
+
+  return Response.json({ count: selected.length })
 }
 
 function matchPeople(params: URLSearchParams) {

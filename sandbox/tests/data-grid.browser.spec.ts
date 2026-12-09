@@ -1374,6 +1374,91 @@ test('server previews all matching rows and respects exclusions from unloaded pa
   await expect(page.getByText('Server preview: 399 people')).toBeVisible()
 })
 
+test('the server exports all matching rows and honors off-page exclusions', async ({ page }) => {
+  let saved: { name: string; csv: string } | undefined
+  await page.exposeFunction('recordMatchingGridCsv', (name: string, csv: string) => {
+    saved = { name, csv }
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async ({ suggestedName }: { suggestedName: string }) => ({
+        createWritable: async () => {
+          const decoder = new TextDecoder()
+          let csv = ''
+          return {
+            write: async (bytes: Uint8Array) => { csv += decoder.decode(bytes, { stream: true }) },
+            close: () => Reflect.get(window, 'recordMatchingGridCsv')(suggestedName, csv + decoder.decode()),
+            abort: async () => {},
+          }
+        },
+      }),
+    })
+  })
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people' })
+  const first = table.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  await expect(first).toBeEnabled()
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 00')
+  await expect(table).toHaveAttribute('aria-rowcount', '100')
+  await table.getByRole('button', { name: 'Filter team', exact: true }).click()
+  await table.getByRole('checkbox', { name: 'Design (33)', exact: true }).check()
+  await expect(table).toHaveAttribute('aria-rowcount', '34')
+  await page.getByRole('button', { name: 'Select all matching people', exact: true }).click()
+  await first.uncheck()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0031', exact: true })).toBeChecked()
+
+  const request = page.waitForRequest((candidate) =>
+    candidate.method() === 'POST' && new URL(candidate.url()).searchParams.get('format') === 'csv')
+  await page.getByRole('button', { name: 'Save matching people as CSV', exact: true }).click()
+  expect((await request).postDataJSON()).toEqual({ excludedIds: ['1'] })
+  await expect(page.getByText('Saved matching people', { exact: true })).toBeVisible()
+  expect(saved?.name).toBe('matching-people.csv')
+  const lines = saved?.csv.trimEnd().split('\r\n')
+  expect(lines).toHaveLength(33)
+  expect(lines).not.toContain('Person 0001,Design')
+  expect(lines?.slice(0, 2)).toEqual(['Name,Team', 'Person 0004,Design'])
+  expect(lines?.at(-1)).toBe('Person 0097,Design')
+})
+
+test('cancelling the export picker skips the server request and a server failure is reported', async ({ page }) => {
+  let exports = 0
+  await page.route('**/data-grid-people?*', async (route) => {
+    if (route.request().method() === 'POST' &&
+        new URL(route.request().url()).searchParams.get('format') === 'csv') {
+      exports++
+      await route.fulfill({ status: 503 })
+      return
+    }
+    await route.continue()
+  })
+  await page.addInitScript(() => {
+    let first = true
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () => {
+        if (first) {
+          first = false
+          throw new DOMException('Dismissed', 'AbortError')
+        }
+        return {
+          createWritable: async () => { throw new Error('No output should open') },
+        }
+      },
+    })
+  })
+  await page.goto('/data-grid-remote')
+  await page.getByRole('button', { name: 'Select all matching people', exact: true }).click()
+  const save = page.getByRole('button', { name: 'Save matching people as CSV', exact: true })
+  await save.click()
+  await expect(page.getByText('Save cancelled', { exact: true })).toBeVisible()
+  expect(exports).toBe(0)
+
+  await save.click()
+  await expect(page.getByText('Could not save matching people', { exact: true })).toBeVisible()
+  await expect(save).toBeEnabled()
+  expect(exports).toBe(1)
+})
+
 test('custom grid markup reuses keyboard focus and virtual row reveal', async ({ page }) => {
   await page.goto('/data-grid-headless')
   const grid = page.getByRole('grid', { name: 'Custom people' })
