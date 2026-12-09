@@ -58,7 +58,7 @@ function RepeatPreview({
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
-The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader.
+The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader. A macOS app built with One’s pending slider accessibility changes also verified the slider’s AppKit increment and decrement actions against AVPlayer.
 
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
 
