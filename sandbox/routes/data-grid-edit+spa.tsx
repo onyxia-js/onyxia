@@ -13,6 +13,8 @@ export default function EditableGridExample() {
   const params = useSearchParams()
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
+  const showDirty = params.has('dirty-edit')
+  const trimDirty = params.has('trim-dirty')
   const showSaveResult = params.has('save-result')
   const [saveResult, setSaveResult] = useState('')
   const [pasteError, setPasteError] = useState('')
@@ -26,18 +28,19 @@ export default function EditableGridExample() {
     if (!signal.aborted) {
       setData((rows) => rows.map((row) => row.id === rowId ? { ...row, name } : row))
     }
-  })
+  }, trimDirty ? { isEqual: (baseline, draft) => baseline.trim() === draft.trim() } : undefined)
 
-  function startDraft(rowId: string, columnId: string, value: string) {
+  function startDraft(rowId: string, columnId: string, value: string, baseline = value) {
     pasteAttempt.current++
     setPasteError('')
     draftToFocus.current = rowId
-    editor.begin({ rowId, columnId, value })
+    editor.begin({ rowId, columnId, value }, { baseline })
   }
 
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1>Edit people</h1>
+      {showDirty && editor.dirty && <p role="status" data-testid="unsaved-edit">Unsaved edit</p>}
       {showSaveResult && saveResult && <p role="status" data-testid="edit-save-result">{saveResult}</p>}
       <button type="button" onClick={() => grid.current?.scrollToRow('1', { animated: false })}>Jump to first person</button>
       <button type="button" onClick={() => grid.current?.scrollToRow('120', { animated: false })}>Jump to last person</button>
@@ -53,7 +56,7 @@ export default function EditableGridExample() {
         getRowLabel={(row) => row.original.name}
         onPasteText={One.platform !== 'web' ? undefined : (cell, value) => {
           if (cell.column.id !== 'name' || editor.edit) return false
-          startDraft(cell.row.id, cell.column.id, value)
+          startDraft(cell.row.id, cell.column.id, value, cell.row.original.name)
           return true
         }}
         onPasteCell={One.platform === 'web' ? undefined : (cell, source) => {
@@ -63,7 +66,7 @@ export default function EditableGridExample() {
           void One.Clipboard.getString().then((value) => {
             if (!value || pasteAttempt.current !== attempt ||
                 source.ownerDocument.activeElement !== source) return
-            startDraft(cell.row.id, cell.column.id, value)
+            startDraft(cell.row.id, cell.column.id, value, cell.row.original.name)
           }, () => {
             if (pasteAttempt.current === attempt && source.ownerDocument.activeElement === source) {
               setPasteError('Could not read clipboard')

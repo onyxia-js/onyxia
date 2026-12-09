@@ -1657,7 +1657,7 @@ test('Shift-click and Shift+Space select and clear ranges from the same anchor',
 })
 
 test('a focused grid cell accepts plain text and leaves nested editors in control', async ({ page }) => {
-  await page.goto('/data-grid-edit')
+  await page.goto('/data-grid-edit?dirty-edit')
   const grid = page.getByRole('grid', { name: 'Editable people', exact: true })
   const cell = grid.getByRole('gridcell', { name: 'Edit Person 0001', exact: true })
   const draft = grid.getByRole('textbox', { name: 'Draft name' })
@@ -1680,9 +1680,11 @@ test('a focused grid cell accepts plain text and leaves nested editors in contro
   await expect.poll(() => dispatchPaste(cell, '  Updated person  ')).toBe(false)
   await expect(draft).toHaveValue('  Updated person  ')
   await expect(draft).toBeFocused()
+  await expect(page.getByTestId('unsaved-edit')).toBeVisible()
   expect(await dispatchPaste(draft, 'Input-owned paste')).toBe(true)
   await draft.press('Enter')
   await expect(grid.getByRole('button', { name: 'Edit Updated person', exact: true })).toBeVisible()
+  await expect(page.getByTestId('unsaved-edit')).toHaveCount(0)
 })
 
 test('Chromium pastes text from its clipboard into a focused grid cell', async ({
@@ -1719,6 +1721,35 @@ test('keyboard editing retains an invalid draft and restores focus after save', 
   await expect(grid.getByRole('gridcell', { name: 'Edit Edited with keyboard' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
+})
+
+test('cell dirty state follows edits, reversions, failed saves, and cancellation', async ({ page }) => {
+  await page.goto('/data-grid-edit?dirty-edit')
+  const unsaved = page.getByTestId('unsaved-edit')
+  await page.getByRole('button', { name: 'Edit Person 0001', exact: true }).click()
+  const draft = page.getByRole('textbox', { name: 'Draft name' })
+  await expect(unsaved).toHaveCount(0)
+  await draft.fill('A')
+  await expect(unsaved).toBeVisible()
+  await draft.fill('Person 0001')
+  await expect(unsaved).toHaveCount(0)
+  await draft.fill('A')
+  await page.getByRole('button', { name: 'Save name', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('Enter at least two characters')
+  await expect(unsaved).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel edit' }).click()
+  await expect(unsaved).toHaveCount(0)
+})
+
+test('a cell editor can use app equality rules to report unsaved changes', async ({ page }) => {
+  await page.goto('/data-grid-edit?dirty-edit&trim-dirty')
+  const unsaved = page.getByTestId('unsaved-edit')
+  await page.getByRole('button', { name: 'Edit Person 0001', exact: true }).click()
+  const draft = page.getByRole('textbox', { name: 'Draft name' })
+  await draft.fill('Person 0001 revised')
+  await expect(unsaved).toBeVisible()
+  await draft.fill('  Person 0001  ')
+  await expect(unsaved).toHaveCount(0)
 })
 
 test('canceling an edit settles its save before an unresponsive handler returns', async ({ page }) => {

@@ -299,6 +299,22 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
+Use `editor.dirty` to show unsaved changes or decide whether navigation needs confirmation. A draft becomes clean again when its starting value is restored. If an edit starts with a proposed value, such as pasted text, supply the original cell value in `begin`. For structured drafts, pass `{ isEqual: (baseline, draft) => baseline.name === draft.name }` to the hook.
+
+```tsx
+import { useGridCellEditor } from 'onyxia/data-grid'
+
+const editor = useGridCellEditor<string>(savePersonCell)
+function beginPaste(pastedText: string) {
+  editor.begin(
+    { rowId, columnId, value: pastedText },
+    { baseline: currentName },
+  )
+}
+
+const unsaved = editor.dirty ? <p role="status">Unsaved edit</p> : null
+```
+
 When an edit is canceled or replaced, its pending `commit()` resolves to `false` immediately. Pass the editor’s abort signal to your save transport so it can stop work, and use the return value to advance your workflow only after a successful save.
 
 ```ts
@@ -2390,6 +2406,7 @@ Keeps a single draft above the virtualized body and delegates persistence to the
 ```ts
 export function useGridCellEditor<T>(
   save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
+  { isEqual }?: GridCellEditorOptions<T>,
 ): GridCellEditor<T>
 ```
 
@@ -3722,7 +3739,8 @@ Behavior for an app-owned cell editor.
 ```ts
 export interface GridCellEditor<T> {
   edit: GridCellEdit<T> | null
-  begin: (draft: GridCellDraft<T>) => void
+  dirty: boolean
+  begin: (draft: GridCellDraft<T>, start?: GridCellEditStart<T>) => void
   setValue: (value: T) => void
   commit: () => Promise<boolean>
   cancel: () => void
@@ -3733,6 +3751,9 @@ export interface GridCellEditor<T> {
 
 - `edit`
   The current edit, retained while its virtual row is unmounted.
+
+- `dirty`
+  Whether the active draft differs from its starting value.
 
 - `begin`
   Starts or replaces the active edit.
@@ -3753,7 +3774,8 @@ Behavior for an app-owned cell editor.
 ```ts
 export interface GridCellEditor<T> {
   edit: GridCellEdit<T> | null
-  begin: (draft: GridCellDraft<T>) => void
+  dirty: boolean
+  begin: (draft: GridCellDraft<T>, start?: GridCellEditStart<T>) => void
   setValue: (value: T) => void
   commit: () => Promise<boolean>
   cancel: () => void
@@ -3764,6 +3786,9 @@ export interface GridCellEditor<T> {
 
 - `edit`
   The current edit, retained while its virtual row is unmounted.
+
+- `dirty`
+  Whether the active draft differs from its starting value.
 
 - `begin`
   Starts or replaces the active edit.
@@ -3776,6 +3801,81 @@ export interface GridCellEditor<T> {
 
 - `cancel`
   Discards the edit and aborts an in-flight save signal.
+
+#### `GridCellEditorOptions`
+
+Controls how a cell editor detects unsaved changes.
+
+```ts
+export interface GridCellEditorOptions<T> {
+  isEqual?: (baseline: T, draft: T) => boolean
+}
+```
+
+**Properties**
+
+- `isEqual`
+  Compares the starting value and draft. Defaults to Object.is.
+
+#### `GridCellEditorOptions`
+
+Controls how a cell editor detects unsaved changes.
+
+```ts
+export interface GridCellEditorOptions<T> {
+  isEqual?: (baseline: T, draft: T) => boolean
+}
+```
+
+**Properties**
+
+- `isEqual`
+  Compares the starting value and draft. Defaults to Object.is.
+
+#### `GridCellEditStart`
+
+Supplies a distinct starting value when an edit begins with a proposed value.
+
+```ts
+export interface GridCellEditStart<T> {
+  baseline: T
+}
+```
+
+**Properties**
+
+- `baseline`
+  Value before the edit, such as the cell value before a paste.
+
+#### `GridCellEditStart`
+
+Supplies a distinct starting value when an edit begins with a proposed value.
+
+```ts
+export interface GridCellEditStart<T> {
+  baseline: T
+}
+```
+
+**Properties**
+
+- `baseline`
+  Value before the edit, such as the cell value before a paste.
+
+#### `GridCellEditStart`
+
+Supplies a distinct starting value when an edit begins with a proposed value.
+
+```ts
+export interface GridCellEditStart<T> {
+  baseline: T
+}
+```
+
+**Properties**
+
+- `baseline`
+  Value before the edit, such as the cell value before a paste.
 
 #### `GridCellProps`
 

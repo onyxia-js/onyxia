@@ -225,6 +225,8 @@ export type {
   GridCellEditor,
 } from './cell-editor.ts'
 
+/** Starting-value override and equality options for headless cell editing. */
+export type { GridCellEditStart, GridCellEditorOptions } from './cell-editor.ts'
 /** Holds a cell draft independently of its virtual row. */
 export { useGridCellEditor } from './cell-editor.ts'
 /** Column preference types for app-owned storage. */

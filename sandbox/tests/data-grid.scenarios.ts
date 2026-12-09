@@ -614,6 +614,21 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('textbox', { name: 'Draft name' })).toExist()
     await expect(app.getByRole('button', { name: 'Edit Person 0001' })).toExist()
   }, { targets })
+  test('reverting a cell edit removes its unsaved status', async () => {
+    const app = await open('/data-grid-edit?dirty-edit')
+    const edit = app.getByRole('button', { name: 'Edit Person 0001' })
+    const status = app.getByTestId('unsaved-edit')
+
+    await waitForGridElement(app, edit)
+    await edit.tap()
+    await expect(status).toHaveCount(0)
+    const draft = app.getByRole('textbox', { name: 'Draft name' })
+    await draft.fill('Updated person')
+    await waitForGridElement(app, status)
+    await draft.fill('Person 0001')
+    await expect(status).toHaveCount(0)
+  }, { targets })
+
   test('cancel settles the caller while the save handler is still pending', async () => {
     const app = await open('/data-grid-edit?save-result')
     const edit = app.getByRole('button', { name: 'Edit Person 0001' })

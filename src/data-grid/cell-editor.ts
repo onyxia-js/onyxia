@@ -27,12 +27,26 @@ export type GridCellEdit<T> = GridCellDraft<T> &
       }
   )
 
+/** Controls how a cell editor detects unsaved changes. */
+export interface GridCellEditorOptions<T> {
+  /** Compares the starting value and draft. Defaults to Object.is. */
+  isEqual?: (baseline: T, draft: T) => boolean
+}
+
+/** Supplies a distinct starting value when an edit begins with a proposed value. */
+export interface GridCellEditStart<T> {
+  /** Value before the edit, such as the cell value before a paste. */
+  baseline: T
+}
+
 /** Behavior for an app-owned cell editor. */
 export interface GridCellEditor<T> {
   /** The current edit, retained while its virtual row is unmounted. */
   edit: GridCellEdit<T> | null
+  /** Whether the active draft differs from its starting value. */
+  dirty: boolean
   /** Starts or replaces the active edit. */
-  begin: (draft: GridCellDraft<T>) => void
+  begin: (draft: GridCellDraft<T>, start?: GridCellEditStart<T>) => void
   /** Updates the active draft when it is not saving. */
   setValue: (value: T) => void
   /** Saves the active draft. Cancellation resolves false even if the handler keeps running. */
@@ -44,9 +58,11 @@ export interface GridCellEditor<T> {
 /** Keeps a single draft above the virtualized body and delegates persistence to the app. */
 export function useGridCellEditor<T>(
   save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
+  { isEqual = Object.is }: GridCellEditorOptions<T> = {},
 ): GridCellEditor<T> {
-  const [edit, setEdit] = useState<GridCellEdit<T> | null>(null)
-  const current = useRef<GridCellEdit<T> | null>(null)
+  type ActiveEdit = { edit: GridCellEdit<T>; baseline: T }
+  const [snapshot, setSnapshot] = useState<ActiveEdit | null>(null)
+  const current = useRef<ActiveEdit | null>(null)
   const inFlight = useRef<AbortController | null>(null)
 
   useEffect(
@@ -59,12 +75,12 @@ export function useGridCellEditor<T>(
     [],
   )
 
-  function update(next: GridCellEdit<T> | null) {
+  function update(next: ActiveEdit | null) {
     current.current = next
-    setEdit(next)
+    setSnapshot(next)
   }
 
-  function stop(next: GridCellEdit<T> | null) {
+  function stop(next: ActiveEdit | null) {
     const controller = inFlight.current
 
     inFlight.current = null
@@ -73,31 +89,41 @@ export function useGridCellEditor<T>(
   }
 
   return {
-    edit,
-    begin: (draft) => stop({ ...draft, status: 'editing' }),
+    edit: snapshot?.edit ?? null,
+    dirty:
+      snapshot !== null && !isEqual(snapshot.baseline, snapshot.edit.value),
+    begin(draft, start) {
+      stop({
+        edit: { ...draft, status: 'editing' },
+        baseline: start ? start.baseline : draft.value,
+      })
+    },
     cancel: () => stop(null),
     setValue(value) {
       const active = current.current
 
-      if (!active || active.status === 'saving') {
+      if (!active || active.edit.status === 'saving') {
         return
       }
 
       update({
-        rowId: active.rowId,
-        columnId: active.columnId,
-        value,
-        status: 'editing',
+        baseline: active.baseline,
+        edit: {
+          rowId: active.edit.rowId,
+          columnId: active.edit.columnId,
+          value,
+          status: 'editing',
+        },
       })
     },
     async commit() {
       const active = current.current
 
-      if (!active || active.status === 'saving') {
+      if (!active || active.edit.status === 'saving') {
         return false
       }
 
-      const { rowId, columnId, value } = active
+      const { rowId, columnId, value } = active.edit
       const draft = { rowId, columnId, value }
       const controller = new AbortController()
       const { signal } = controller
@@ -108,7 +134,11 @@ export function useGridCellEditor<T>(
       })
 
       inFlight.current = controller
-      update({ ...draft, status: 'saving' })
+      update({
+        baseline: active.baseline,
+        edit: { ...draft, status: 'saving' },
+      })
+
       try {
         await Promise.race([save(draft, signal), canceled])
         if (inFlight.current !== controller) {
@@ -121,7 +151,10 @@ export function useGridCellEditor<T>(
       } catch (error) {
         if (inFlight.current === controller) {
           inFlight.current = null
-          update({ ...draft, status: 'error', error })
+          update({
+            baseline: active.baseline,
+            edit: { ...draft, status: 'error', error },
+          })
         }
 
         return false
