@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import {
   arrayMove,
+  closestOrderedRow,
+  closestRow,
   edgeScrollStep,
   projectedIndex,
   reorderNeighbors,
@@ -93,4 +95,31 @@ test("window selection retains the active row once and preserves order", () => {
 test("window selection retains keyboard focus independently of drag source", () => {
   expect(windowIndices(1000, 24, 27, 7, 4)).toEqual([4, 7, 24, 25, 26]);
   expect(windowIndices(1000, 24, 27, 7, 7)).toEqual([7, 24, 25, 26]);
+});
+
+test("ordered collision lookup matches the scan for ties and uneven rows", () => {
+  for (const centers of [[15], [2, 6, 11], [0, 5, 38, 50, 134, 135]]) {
+    for (const source of centers.keys()) {
+      for (let y = -5; y <= 150; y += 0.5) {
+        expect(closestOrderedRow(centers, source, y)).toBe(
+          closestRow(centers, source, y),
+        );
+      }
+    }
+  }
+});
+
+test("ordered collision uses bounded reads in a large list", () => {
+  let reads = 0;
+  const centers = new Proxy(
+    Array.from({ length: 100_000 }, (_, index) => index * 48),
+    {
+      get(target, property, receiver) {
+        if (typeof property === "string" && /^\d+$/.test(property)) reads++;
+        return Reflect.get(target, property, receiver);
+      },
+    },
+  );
+  expect(closestOrderedRow(centers, 0, 3_600_002)).toBe(75_000);
+  expect(reads).toBeLessThan(24);
 });

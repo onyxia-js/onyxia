@@ -91,6 +91,31 @@ export function closestRow(
   return best;
 }
 
+/** Find the closest row in strictly ascending centers without scanning the list. */
+export function closestOrderedRow(
+  centers: readonly number[],
+  source: number,
+  y: number,
+) {
+  const sourceCenter = centers[source];
+  if (sourceCenter === undefined) return source;
+  let low = 0;
+  let high = centers.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if ((centers[middle] as number) < y) low = middle + 1;
+    else high = middle;
+  }
+
+  const before = centers[low - 1];
+  const after = centers[low];
+  const beforeDistance = before === undefined ? Infinity : Math.abs(before - y);
+  const afterDistance = after === undefined ? Infinity : Math.abs(after - y);
+  const nearestDistance = Math.min(beforeDistance, afterDistance);
+  if (!(nearestDistance < Math.abs(sourceCenter - y))) return source;
+  return beforeDistance <= afterDistance ? low - 1 : low;
+}
+
 /** Find the first eligible index starting at candidate and stepping toward the list boundary. */
 export function findDestination(
   candidate: number,

@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   arrayMove,
+  closestOrderedRow,
   closestRow,
   edgeScrollStep,
   findDestination,
@@ -214,6 +215,7 @@ type FocusRequest = {
 
 type RowGeometry = {
   centers: number[];
+  ordered: boolean;
   bottom: number;
 };
 
@@ -393,6 +395,8 @@ export function SortableList<T>({
 
   function measure(top: number, offset: number): RowGeometry | undefined {
     const centers: number[] = [];
+    let ordered = true;
+    let previousCenter = -Infinity;
     let bottom = 0;
     const layouts = committedLayouts.current;
     if (layouts && layouts.length !== ids.length) return;
@@ -413,10 +417,13 @@ export function SortableList<T>({
         height < 0
       )
         return;
-      centers.push(rowTop + height / 2);
+      const center = rowTop + height / 2;
+      ordered = ordered && center > previousCenter;
+      previousCenter = center;
+      centers.push(center);
       bottom = Math.max(bottom, rowTop + height);
     }
-    return { centers, bottom };
+    return { centers, ordered, bottom };
   }
 
   function refresh(active: PointerSort<T>, top: number, offset: number) {
@@ -436,10 +443,12 @@ export function SortableList<T>({
     if (center === undefined) return;
     const y = active.pointerY + active.grabOffset - top + offset;
     translateY.set(y - center);
-    select(
-      active,
-      closestRow(active.geometry.centers, active.from, y, active.allowed),
-    );
+    const { centers, ordered } = active.geometry;
+    const to =
+      ordered && !active.allowed
+        ? closestOrderedRow(centers, active.from, y)
+        : closestRow(centers, active.from, y, active.allowed);
+    select(active, to);
   }
 
   function hasPointerElements(active: PointerSort<T>) {
