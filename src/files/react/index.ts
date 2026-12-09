@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { type Attachment, borrowAttachmentUri } from '../index.ts'
 
 /** Props for the controlled file picker and drop target. */
@@ -38,7 +38,7 @@ export function useAttachmentUri(
     state: AttachmentUriState
   }>()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!attachment) {
       setCurrent(undefined)
       return
