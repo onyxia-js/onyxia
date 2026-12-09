@@ -149,7 +149,7 @@ The part attributes let your stylesheet target individual controls. The track an
 }
 ```
 
-Render your controls above the surface when the host supports that layout. Chromium verified this example. The GTK and WinUI hosts composite the video surface above the app's drawn content, so place the controls outside the video as in the lesson example for those hosts.
+Render your controls above the surface when the host supports that layout. Chromium verified this example. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. The Linux compositor path still needs a full app run, and the current WinUI source uses a separate video layer.
 
 ```tsx
 import { useVideo } from "onyxia/video";
