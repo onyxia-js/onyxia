@@ -136,6 +136,7 @@ function createSession(initialOptions: VideoOptions) {
     [kind: VideoCommand, position?: number]
   >();
   const listeners = new Set<() => void>();
+  const reportsBeforeConfiguration: Partial<VideoState>[] = [];
 
   function dispatch(kind: VideoCommand, position?: number) {
     if (send) {
@@ -148,7 +149,7 @@ function createSession(initialOptions: VideoOptions) {
     }
   }
 
-  return {
+  const session = {
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -167,6 +168,8 @@ function createSession(initialOptions: VideoOptions) {
     },
     configure(next: VideoOptions) {
       options = next;
+      for (const update of reportsBeforeConfiguration.splice(0))
+        session.report(update);
     },
     disconnect() {
       options = undefined;
@@ -175,6 +178,7 @@ function createSession(initialOptions: VideoOptions) {
       if (!next) {
         if (!send) return;
         send = null;
+        reportsBeforeConfiguration.length = 0;
         state = initial;
         readyReported = false;
         for (const listener of listeners) listener();
@@ -206,7 +210,11 @@ function createSession(initialOptions: VideoOptions) {
       options?.onPlayingChange?.(next);
     },
     report(update: Partial<VideoState>) {
-      if (!options) return;
+      if (!options) {
+        // Strict Mode can reconnect the surface before its owner's layout effect.
+        if (send) reportsBeforeConfiguration.push(update);
+        return;
+      }
       const previous = state;
       const playbackBeforeReport = playbackRequests;
       const next = {
@@ -247,6 +255,7 @@ function createSession(initialOptions: VideoOptions) {
       }
     },
   };
+  return session;
 }
 
 function MountedVideoSurface({
