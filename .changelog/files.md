@@ -345,3 +345,7 @@ A picker that reports `AbortError` from another browser context, such as a same-
 ### Preserve symbolic links at macOS export destinations
 
 If the macOS save panel returns a symbolic link as the destination, Onyxia rejects the export and leaves the link and its target in place. Streamed exports check again before publishing their staged bytes.
+
+### Reopen legacy file records after the native app directory moves
+
+Older records without an explicit `id` can reopen the same stored copy after a native app directory move. Onyxia derives the ID from the old URI and still requires the same storage directory suffix.

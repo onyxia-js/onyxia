@@ -26,7 +26,6 @@ export function matchesStoredLocation(
   }
 
   if (
-    stored.id === undefined ||
     !stored.uri.startsWith('file:///') ||
     !currentUri.startsWith('file:///')
   ) {
@@ -37,6 +36,7 @@ export function matchesStoredLocation(
     const previous = new URL(stored.uri)
     const current = new URL(currentUri)
 
+    // The URI also contains the ID in older records without an explicit ID.
     // Retain the documents-directory name, Onyxia subdirectory and file ID.
     // Only the prefix leading to the app's documents directory may change.
     return (

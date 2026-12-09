@@ -386,7 +386,7 @@ if (result.status === 'stored') await saveRecord(result.file)
 else await response.body.cancel()
 ```
 
-To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. Retain the complete record to preserve the display name, MIME type, and media metadata, as in `await saveRecord(stored.file)`. Records with an `id` follow the file if the native app’s documents directory moves. Older records that contain only a URI still open at their original location. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
+To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. Retain the complete record to preserve the display name, MIME type, and media metadata, as in `await saveRecord(stored.file)`. Records follow the file if the native app’s documents directory moves. For an older record without an explicit `id`, Onyxia derives the ID from its stored URI and checks that the storage directory suffix still matches. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
 
 ```ts
 import { openStoredFile, readBytes, release } from 'onyxia/files'

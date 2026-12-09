@@ -14,7 +14,7 @@ test('stored IDs allow app-container relocation while keeping the same file scop
   expect(storedFileId(relocated)).toBe(id)
   expect(matchesStoredLocation(relocated, current)).toBe(true)
   expect(matchesStoredLocation({ uri: current }, current)).toBe(true)
-  expect(matchesStoredLocation({ uri: relocated.uri }, current)).toBe(false)
+  expect(matchesStoredLocation({ uri: relocated.uri }, current)).toBe(true)
   expect(storedFileId({ ...relocated, id: 'another-id' })).toBeUndefined()
   expect(storedFileId({ id, uri: 'file:///old/../elsewhere' })).toBeUndefined()
 })
@@ -32,6 +32,7 @@ test('relocation never crosses into another storage directory, scheme, or host',
     web,
   ]) {
     expect(matchesStoredLocation({ id, uri }, current)).toBe(false)
+    expect(matchesStoredLocation({ uri }, current)).toBe(false)
   }
 
   expect(matchesStoredLocation({ id, uri: web }, web)).toBe(true)
