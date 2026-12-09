@@ -117,10 +117,11 @@ test('app-private storage can reopen a file after the temporary attachment was r
   })
 })
 
-test('controlled file input keeps the current selection after a rejected drop', async ({ page }) => {
+test('controlled file input announces custom feedback and keeps the previous selection', async ({ page }) => {
   await page.goto('/files-input')
-  const field = page.getByRole('button', { name: 'Choose files', exact: true }).locator('..')
-  await expect(field.getByText('or drop here')).toBeVisible()
+  const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')
+  await expect(field.getByText('or drop PDFs and text files here')).toBeVisible()
+  await expect(field.getByRole('status')).toBeEmpty()
 
   const drop = async (name, type) => {
     const dataTransfer = await page.evaluateHandle(({ name, type }) => {
@@ -140,9 +141,9 @@ test('controlled file input keeps the current selection after a rejected drop', 
   await expect(field.getByText('accepted.txt')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open selected file' })).toBeVisible()
   await drop('rejected.bin', 'application/octet-stream')
-  await expect(field.getByRole('status')).toHaveText('A selected file type is unavailable for this field.')
+  await expect(field.getByRole('status')).toHaveText('Choose a PDF or plain text file.')
   await expect(field.getByText('accepted.txt')).toBeVisible()
-  await field.getByRole('button', { name: 'Clear selection' }).click()
+  await field.getByRole('button', { name: 'Clear attachments' }).click()
   await expect(field.getByText('accepted.txt')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Open selected file' })).toHaveCount(0)
 })

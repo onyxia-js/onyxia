@@ -14,6 +14,27 @@ import {
   useAttachmentPicker,
 } from './useAttachmentPicker.ts'
 
+/** Feedback codes whose displayed text can be customized. */
+export type FileInputStatus =
+  | PickRejection
+  | 'picker-unavailable'
+  | 'drop-unavailable'
+  | 'selection-failed'
+
+/** Optional text overrides for a controlled file field. */
+export interface FileInputMessages {
+  /** Picker button for a single file. */
+  chooseFile?: string
+  /** Picker button when multiple files are allowed. */
+  chooseFiles?: string
+  /** Text displayed next to the picker button when browser drops are enabled. */
+  dropHint?: string
+  /** Button that clears the current selection. */
+  clearSelection?: string
+  /** Announcements keyed by selection failure or unsupported action. */
+  status?: Partial<Record<FileInputStatus, string>>
+}
+
 /** Inputs for a controlled file field. The caller owns the attachments. */
 export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   /** Current selection, displayed until the caller replaces or clears it. */
@@ -28,8 +49,10 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   acceptDrop?: boolean
   /** Disable selecting, dropping, or clearing files and discard pending selections. */
   disabled?: boolean
-  /** Text for the picker trigger. */
+  /** Text for the picker trigger. Takes precedence over messages. */
   label?: string
+  /** Localized labels and feedback. Unspecified text keeps its default. */
+  messages?: FileInputMessages
   /** CSS class for the field wrapper. */
   className?: string
 }
@@ -39,7 +62,7 @@ type BrowserFileEvent = {
   dataTransfer: { files: Iterable<BrowserFile> }
 }
 
-const rejectionMessages: Record<PickRejection, string> = {
+const statusMessages: Record<FileInputStatus, string> = {
   'too-many-files': 'Too many files selected.',
   'file-too-large': 'A selected file exceeds the size limit.',
   'total-too-large': 'The selection exceeds the combined size limit.',
@@ -47,6 +70,9 @@ const rejectionMessages: Record<PickRejection, string> = {
   'mime-type-not-allowed':
     'A selected file type is unavailable for this field.',
   'unknown-mime-type': 'A selected file has no reported type.',
+  'picker-unavailable': 'File selection is unavailable.',
+  'drop-unavailable': 'File drop is unavailable.',
+  'selection-failed': 'Could not select files.',
 }
 
 /** Choose or drop files into a controlled field. Cancelling leaves the current selection in place. */
@@ -58,6 +84,7 @@ export function FileInput({
   acceptDrop,
   disabled,
   label,
+  messages,
   className,
   type,
   multiple,
@@ -71,7 +98,7 @@ export function FileInput({
   const [capabilities, setCapabilities] =
     useState<ReturnType<typeof getFileCapabilities>>()
 
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<FileInputStatus>()
 
   useEffect(() => setCapabilities(getFileCapabilities()), [])
   useLayoutEffect(() => {
@@ -97,12 +124,12 @@ export function FileInput({
   }
 
   function handleError(error: unknown) {
-    setMessage('Could not select files.')
+    setStatus('selection-failed')
     onError?.(error)
   }
 
   async function choose() {
-    setMessage('')
+    setStatus(undefined)
     try {
       const result = await open({ type, multiple, ...limits })
 
@@ -119,9 +146,9 @@ export function FileInput({
       if (result.status === 'picked') {
         receive(result.attachments)
       } else if (result.status === 'rejected') {
-        setMessage(rejectionMessages[result.reason])
+        setStatus(result.reason)
       } else if (result.status === 'unsupported') {
-        setMessage('File selection is unavailable.')
+        setStatus('picker-unavailable')
       }
     } catch (error) {
       handleError(error)
@@ -134,16 +161,16 @@ export function FileInput({
       return
     }
 
-    setMessage('')
+    setStatus(undefined)
     try {
       const result = attachFiles(event.dataTransfer.files, limits)
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         onChange(result.attachments)
       } else if (result.status === 'rejected') {
-        setMessage(rejectionMessages[result.reason])
+        setStatus(result.reason)
       } else if (result.status === 'unsupported') {
-        setMessage('File drop is unavailable.')
+        setStatus('drop-unavailable')
       }
     } catch (error) {
       handleError(error)
@@ -165,9 +192,12 @@ export function FileInput({
         disabled={blocked || (!pick && !capabilities?.pick)}
         onClick={choose}
       >
-        {label ?? (multiple ? 'Choose files' : 'Choose file')}
+        {label ??
+          (multiple
+            ? (messages?.chooseFiles ?? 'Choose files')
+            : (messages?.chooseFile ?? 'Choose file'))}
       </button>
-      {dropAvailable && <span> or drop here</span>}
+      {dropAvailable && <span> {messages?.dropHint ?? 'or drop here'}</span>}
       {value.length > 0 && (
         <>
           <p>{value.map((file) => file.name).join(', ')}</p>
@@ -175,15 +205,17 @@ export function FileInput({
             type="button"
             disabled={blocked}
             onClick={() => {
-              setMessage('')
+              setStatus(undefined)
               onChange([])
             }}
           >
-            Clear selection
+            {messages?.clearSelection ?? 'Clear selection'}
           </button>
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      <span role="status" style={{ display: 'block' }}>
+        {status && (messages?.status?.[status] ?? statusMessages[status])}
+      </span>
     </div>
   )
 }

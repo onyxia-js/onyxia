@@ -109,3 +109,5 @@ Use `openAttachmentStream(file, { maxBytes, signal })` to pass bounded attachmen
 Use `readBlob(file, { maxBytes, signal })` to prepare an attachment for multipart upload while retaining its reported MIME type.
 
 Use `saveAs(name, bytes, { destinationPicker })` or the streamed save APIs with an app-provided destination that confirms commits.
+
+Pass `messages` to `FileInput` to localize file-picker labels, drop hints, and feedback.

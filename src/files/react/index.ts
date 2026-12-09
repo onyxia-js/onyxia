@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import { type Attachment, borrowAttachmentUri } from '../index.ts'
 
 /** Props for the controlled file picker and drop target. */
-export type { FileInputProps } from './FileInput.tsx'
+export type {
+  FileInputMessages,
+  FileInputProps,
+  FileInputStatus,
+} from './FileInput.tsx'
+
 /** Render a controlled file picker and optional browser drop target. */
 export { FileInput } from './FileInput.tsx'
 /** Controls and optional backend for a React attachment picker. */

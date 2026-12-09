@@ -40,7 +40,7 @@ A picker can reject if its platform is busy or the operation fails. Handle rejec
 
 ## Controlled field
 
-Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes.
+Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
 ```tsx
 import { type Attachment, release } from 'onyxia/files'
@@ -70,6 +70,10 @@ export function PdfField() {
     <FileInput
       value={files}
       onChange={replace}
+      messages={{
+        chooseFile: 'Choose PDF',
+        status: { 'mime-type-not-allowed': 'Choose a PDF file.' },
+      }}
       type="application/pdf"
       maxFileBytes={5 * 1024 * 1024}
       acceptDrop
@@ -138,6 +142,7 @@ export function FileInput({
   acceptDrop,
   disabled,
   label,
+  messages,
   className,
   type,
   multiple,
@@ -235,6 +240,68 @@ export type AttachmentUriState =
     }
 ```
 
+#### `FileInputMessages`
+
+Optional text overrides for a controlled file field.
+
+```ts
+export interface FileInputMessages {
+  chooseFile?: string
+  chooseFiles?: string
+  dropHint?: string
+  clearSelection?: string
+  status?: Partial<Record<FileInputStatus, string>>
+}
+```
+
+**Properties**
+
+- `chooseFile`
+  Picker button for a single file.
+
+- `chooseFiles`
+  Picker button when multiple files are allowed.
+
+- `dropHint`
+  Text displayed next to the picker button when browser drops are enabled.
+
+- `clearSelection`
+  Button that clears the current selection.
+
+- `status`
+  Announcements keyed by selection failure or unsupported action.
+
+#### `FileInputMessages`
+
+Optional text overrides for a controlled file field.
+
+```ts
+export interface FileInputMessages {
+  chooseFile?: string
+  chooseFiles?: string
+  dropHint?: string
+  clearSelection?: string
+  status?: Partial<Record<FileInputStatus, string>>
+}
+```
+
+**Properties**
+
+- `chooseFile`
+  Picker button for a single file.
+
+- `chooseFiles`
+  Picker button when multiple files are allowed.
+
+- `dropHint`
+  Text displayed next to the picker button when browser drops are enabled.
+
+- `clearSelection`
+  Button that clears the current selection.
+
+- `status`
+  Announcements keyed by selection failure or unsupported action.
+
 #### `FileInputProps`
 
 Inputs for a controlled file field. The caller owns the attachments.
@@ -248,6 +315,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   acceptDrop?: boolean
   disabled?: boolean
   label?: string
+  messages?: FileInputMessages
   className?: string
 }
 ```
@@ -273,7 +341,10 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Disable selecting, dropping, or clearing files and discard pending selections.
 
 - `label`
-  Text for the picker trigger.
+  Text for the picker trigger. Takes precedence over messages.
+
+- `messages`
+  Localized labels and feedback. Unspecified text keeps its default.
 
 - `className`
   CSS class for the field wrapper.
@@ -291,6 +362,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   acceptDrop?: boolean
   disabled?: boolean
   label?: string
+  messages?: FileInputMessages
   className?: string
 }
 ```
@@ -316,7 +388,34 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Disable selecting, dropping, or clearing files and discard pending selections.
 
 - `label`
-  Text for the picker trigger.
+  Text for the picker trigger. Takes precedence over messages.
+
+- `messages`
+  Localized labels and feedback. Unspecified text keeps its default.
 
 - `className`
   CSS class for the field wrapper.
+
+#### `FileInputStatus`
+
+Feedback codes whose displayed text can be customized.
+
+```ts
+export type FileInputStatus =
+  | PickRejection
+  | 'picker-unavailable'
+  | 'drop-unavailable'
+  | 'selection-failed'
+```
+
+#### `FileInputStatus`
+
+Feedback codes whose displayed text can be customized.
+
+```ts
+export type FileInputStatus =
+  | PickRejection
+  | 'picker-unavailable'
+  | 'drop-unavailable'
+  | 'selection-failed'
+```

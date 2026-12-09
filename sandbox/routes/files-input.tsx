@@ -69,6 +69,12 @@ export default function FilesInputExample() {
       <FileInput
         value={files}
         onChange={replace}
+        messages={{
+          chooseFiles: 'Choose attachments',
+          dropHint: 'or drop PDFs and text files here',
+          clearSelection: 'Clear attachments',
+          status: { 'mime-type-not-allowed': 'Choose a PDF or plain text file.' },
+        }}
         type={['application/pdf', 'text/plain']}
         multiple
         acceptDrop
