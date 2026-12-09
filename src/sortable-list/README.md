@@ -165,7 +165,18 @@ onSortEvent={({ phase, item, to, count }) => {
 }}
 ```
 
-The tested One macOS build exposed the CSS scroll viewport in the accessibility tree, but the native accessibility probe could not find the row controls inside it. The native mouse drag still reordered the list. Check that your app’s chosen viewport exposes controls like `<button aria-label="Move this item up" {...moveUpProps} />` when validating VoiceOver navigation on macOS.
+For a toolbar outside the scroll area, use `getMoveProps` from the viewport renderer. It takes an item ID and works even when that item is outside the rendered window. The buttons follow the same disabled rules and destination constraints as the row controls. A missing ID produces a disabled action.
+
+```tsx
+<button type="button" {...getMoveProps(selectedId, "up")}>
+  Move selected item up
+</button>
+<button type="button" {...getMoveProps(selectedId, "down")}>
+  Move selected item down
+</button>
+```
+
+In the tested One macOS build, the native accessibility tree exposed the toolbar buttons outside the CSS scroll viewport. The row controls inside the viewport were absent from that tree. Validate both paths when testing VoiceOver navigation.
 
 ## Sandbox
 
@@ -552,6 +563,7 @@ State and controls passed to the caller-owned viewport renderer.
 export interface SortableViewportBindings {
   preview: SortablePreview | null;
   cancel: () => void;
+  getMoveProps: (id: string, direction: "up" | "down") => SortableMoveProps;
 }
 ```
 
@@ -562,3 +574,6 @@ export interface SortableViewportBindings {
 
 - `cancel`
   Discards an active sort without requesting a reorder.
+
+- `getMoveProps`
+  Get props for a move button by stable item ID, including an unmounted item.

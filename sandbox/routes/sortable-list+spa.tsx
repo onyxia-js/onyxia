@@ -5,6 +5,7 @@ const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
 
 export default function SortableListExample() {
   const [items, setItems] = useState(initial);
+  const [selectedId, setSelectedId] = useState("Item 1");
   const [viewportVersion, setViewportVersion] = useState(0);
   const [lastMove, setLastMove] = useState<SortableReorder>();
   const [announcement, setAnnouncement] = useState("");
@@ -26,6 +27,7 @@ export default function SortableListExample() {
         type="button"
         onClick={() => {
           setItems(initial);
+          setSelectedId("Item 1");
           setLastMove(undefined);
           setViewportVersion((version) => version + 1);
         }}
@@ -55,7 +57,7 @@ export default function SortableListExample() {
             (firstLocked && item === "Item 1") || (firstPinned && index === 0)
           }
           canReorder={({ from, to }) => !firstPinned || (from > 0 && to > 0)}
-          renderViewport={(ref, rows, { preview, cancel }) => (
+          renderViewport={(ref, rows, { preview, cancel, getMoveProps }) => (
             <>
               <div
                 key={viewportVersion}
@@ -77,6 +79,25 @@ export default function SortableListExample() {
               <button type="button" disabled={!preview} onClick={cancel}>
                 Cancel sort
               </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <select
+                  aria-label="Item to move"
+                  value={selectedId}
+                  onChange={(event) => setSelectedId(event.currentTarget.value)}
+                >
+                  {items.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" {...getMoveProps(selectedId, "up")}>
+                  Move selected item up
+                </button>
+                <button type="button" {...getMoveProps(selectedId, "down")}>
+                  Move selected item down
+                </button>
+              </div>
             </>
           )}
           renderItem={(

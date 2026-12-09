@@ -185,3 +185,21 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "a toolbar outside the viewport can reorder a selected item",
+  async () => {
+    const app = await open("/sortable-list");
+    const first = app.getByTestId("sortable-position-0");
+    const second = app.getByTestId("sortable-position-1");
+    await app.getByRole("button", { name: "Move selected item up" }).tap();
+    await expect(first).toHaveText("Item 1");
+    await app.getByRole("button", { name: "Move selected item down" }).tap();
+    await expect(first).toHaveText("Item 2");
+    await expect(second).toHaveText("Item 1");
+    await expect(app.getByTestId("sortable-announcement")).toHaveText(
+      "Dropped Item 1, position 2 of 18.",
+    );
+  },
+  { targets: ["headless", "ios"] },
+);

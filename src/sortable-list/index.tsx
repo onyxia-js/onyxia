@@ -132,6 +132,8 @@ export interface SortableViewportBindings {
   preview: SortablePreview | null;
   /** Discards an active sort without requesting a reorder. */
   cancel: () => void;
+  /** Get props for a move button by stable item ID, including an unmounted item. */
+  getMoveProps: (id: string, direction: "up" | "down") => SortableMoveProps;
 }
 
 /** Behavior and state to bind to caller-owned row and handle elements. */
@@ -593,6 +595,15 @@ export function SortableList<T>({
     };
   }
 
+  function getMoveProps(
+    id: string,
+    direction: "up" | "down",
+  ): SortableMoveProps {
+    const index = ids.indexOf(id);
+    if (index < 0) return { "aria-disabled": true, onClick: () => {} };
+    return moveProps(id, items[index] as T, index, direction === "up" ? -1 : 1);
+  }
+
   function revealRow(index: number) {
     const view = viewport.current;
     const rowId = ids[index];
@@ -763,7 +774,7 @@ export function SortableList<T>({
       viewport.current = node;
     },
     renderedRows,
-    { preview, cancel },
+    { preview, cancel, getMoveProps },
   );
 }
 
