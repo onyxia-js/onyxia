@@ -77,7 +77,7 @@ Provide one `itemLayouts` entry per controlled item when the viewport renders on
 const itemLayouts = items.map((_, index) => ({ top: index * 48, height: 48 }));
 ```
 
-Pass `renderRange` with the visible range and any overscan. Its start is inclusive and end is exclusive. The viewport receives the requested rows plus the active source if it is outside that range. Render a spacer at the full content height and position the supplied rows using their original indices and layout offsets. A semantic list can expose `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row.
+Pass `renderRange` with the visible range and any overscan. Its start is inclusive and end is exclusive. The viewport receives the requested rows plus any active source or focused handle outside that range. Render a spacer at the full content height and position the supplied rows using their original indices and layout offsets. A semantic list can expose `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row.
 
 ```tsx
 itemLayouts={itemLayouts}
@@ -142,7 +142,7 @@ renderViewport={(ref, rows, { preview, cancel }) => (
 
 ## Accessibility
 
-Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
+Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape cancels a keyboard sort and scrolls the original handle into view. Leaving the handle also cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
 
 Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Use the optional move bindings for users whose assistive technology intercepts keyboard commands. These buttons remain focusable at a boundary and expose `aria-disabled` when moving is unavailable. A successful move requests an order change and emits a `drop` event with `input: "action"`.
 
@@ -276,6 +276,7 @@ export interface SortableHandleProps {
     touchAction: "auto" | "none";
   };
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  onFocus: () => void;
   onBlur: () => void;
 }
 ```
@@ -294,8 +295,11 @@ export interface SortableHandleProps {
 - `onKeyDown`
   Handles Space, Enter, Escape, ArrowUp, ArrowDown, Home, and End.
 
+- `onFocus`
+  Keeps a focused handle mounted when renderRange is supplied.
+
 - `onBlur`
-  Cancels a keyboard sort when the handle loses focus.
+  Releases retained focus and cancels a keyboard sort when the handle loses focus.
 
 #### `SortableItemLayout`
 

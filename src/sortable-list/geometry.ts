@@ -23,12 +23,12 @@ export function arrayMove<T>(
   return result;
 }
 
-/** Return the requested window and its retained source in controlled order. */
+/** Return the requested window and retained rows in controlled order. */
 export function windowIndices(
   count: number,
   start: number,
   end: number,
-  retain?: number,
+  ...retained: (number | undefined)[]
 ) {
   const first = Number.isFinite(start)
     ? Math.max(0, Math.min(count, Math.trunc(start)))
@@ -36,15 +36,20 @@ export function windowIndices(
   const last = Number.isFinite(end)
     ? Math.max(first, Math.min(count, Math.trunc(end)))
     : count;
-  const window = Array.from(
-    { length: last - first },
-    (_, index) => first + index,
-  );
-  if (retain !== undefined && retain >= 0 && retain < count) {
-    if (retain < first) window.unshift(retain);
-    if (retain >= last) window.push(retain);
-  }
-  return window;
+  const outside = [...new Set(retained)]
+    .filter(
+      (index): index is number =>
+        index !== undefined &&
+        index >= 0 &&
+        index < count &&
+        (index < first || index >= last),
+    )
+    .sort((a, b) => a - b);
+  return [
+    ...outside.filter((index) => index < first),
+    ...Array.from({ length: last - first }, (_, index) => first + index),
+    ...outside.filter((index) => index >= last),
+  ];
 }
 
 /** Read the neighbors of a moved ID from the original order. */

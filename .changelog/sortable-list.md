@@ -50,3 +50,5 @@ Use `dropPosition` and `projectedIndex` for custom insertion feedback. The viewp
 Use `onReorder={(items, { id, previousId, nextId }) => saveMove(id, previousId, nextId)}` to persist a move using stable IDs.
 
 Pass `itemLayouts={items.map((_, index) => ({ top: index * 48, height: 48 }))}` so a windowed renderer can sort across unmounted rows. Use `renderRange={{ start, end }}` to create only the visible row elements and retain the active row automatically.
+
+Escape brings the original handle back into view after a keyboard preview. Lists using `renderRange` keep a focused handle mounted after it scrolls out of the window.

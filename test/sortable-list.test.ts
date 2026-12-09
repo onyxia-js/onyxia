@@ -89,3 +89,8 @@ test("window selection retains the active row once and preserves order", () => {
   expect(windowIndices(1000, 24, 27, 25)).toEqual([24, 25, 26]);
   expect(windowIndices(3, -4, 9, 2)).toEqual([0, 1, 2]);
 });
+
+test("window selection retains keyboard focus independently of drag source", () => {
+  expect(windowIndices(1000, 24, 27, 7, 4)).toEqual([4, 7, 24, 25, 26]);
+  expect(windowIndices(1000, 24, 27, 7, 7)).toEqual([7, 24, 25, 26]);
+});

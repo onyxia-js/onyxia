@@ -174,7 +174,9 @@ export interface SortableHandleProps {
   style: { touchAction: "auto" | "none" };
   /** Handles Space, Enter, Escape, ArrowUp, ArrowDown, Home, and End. */
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-  /** Cancels a keyboard sort when the handle loses focus. */
+  /** Keeps a focused handle mounted when renderRange is supplied. */
+  onFocus: () => void;
+  /** Releases retained focus and cancels a keyboard sort when the handle loses focus. */
   onBlur: () => void;
 }
 
@@ -245,6 +247,7 @@ export function SortableList<T>({
   } | null>(null);
   const translateY = useValue(0);
   const [preview, setPreview] = useState<SortablePreview | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
 
   function publishPreview(active: ActiveSort<T>, overId: string) {
     setPreview({
@@ -590,6 +593,30 @@ export function SortableList<T>({
     };
   }
 
+  function revealRow(index: number) {
+    const view = viewport.current;
+    const rowId = ids[index];
+    const row = rowId === undefined ? undefined : rows.current.get(rowId);
+    if (view) {
+      const layout = committedLayouts.current?.[index];
+      if (layout) {
+        if (layout.top < view.scrollTop) view.scrollTop = layout.top;
+        else if (
+          layout.top + layout.height >
+          view.scrollTop + view.clientHeight
+        ) {
+          view.scrollTop = layout.top + layout.height - view.clientHeight;
+        }
+      } else if (row) {
+        const bounds = view.getBoundingClientRect();
+        const rect = row.getBoundingClientRect();
+        if (rect.top < bounds.top) view.scrollTop += rect.top - bounds.top;
+        else if (rect.bottom > bounds.bottom)
+          view.scrollTop += rect.bottom - bounds.bottom;
+      }
+    }
+  }
+
   function keyDown(id: string, item: T, event: KeyboardEvent<HTMLElement>) {
     const active = drag.current;
     if (
@@ -603,6 +630,7 @@ export function SortableList<T>({
       return;
     if (event.key === "Escape" && active?.id === id) {
       event.preventDefault();
+      if (active.input === "keyboard") revealRow(active.from);
       cancel();
       return;
     }
@@ -665,27 +693,7 @@ export function SortableList<T>({
     );
     if (to === undefined) return;
     select(active, to);
-    const view = viewport.current;
-    const rowId = ids[to];
-    const row = rowId === undefined ? undefined : rows.current.get(rowId);
-    if (view) {
-      const layout = committedLayouts.current?.[to];
-      if (layout) {
-        if (layout.top < view.scrollTop) view.scrollTop = layout.top;
-        else if (
-          layout.top + layout.height >
-          view.scrollTop + view.clientHeight
-        ) {
-          view.scrollTop = layout.top + layout.height - view.clientHeight;
-        }
-      } else if (row) {
-        const bounds = view.getBoundingClientRect();
-        const rect = row.getBoundingClientRect();
-        if (rect.top < bounds.top) view.scrollTop += rect.top - bounds.top;
-        else if (rect.bottom > bounds.bottom)
-          view.scrollTop += rect.bottom - bounds.bottom;
-      }
-    }
+    revealRow(to);
   }
 
   function renderRow(item: T, index: number) {
@@ -700,7 +708,13 @@ export function SortableList<T>({
         onChange={(event) => move(id, event)}
         onEnd={(event, success) => finish(id, event, success)}
         onKeyDown={(event) => keyDown(id, item, event)}
+        onFocus={() => {
+          if (renderRange && itemLayouts) setFocusedId(id);
+        }}
         onBlur={() => {
+          if (renderRange && itemLayouts) {
+            setFocusedId((current) => (current === id ? null : current));
+          }
           if (drag.current?.input === "keyboard" && drag.current.id === id)
             cancel();
         }}
@@ -741,6 +755,7 @@ export function SortableList<T>({
           renderRange.start,
           renderRange.end,
           preview?.from,
+          focusedId === null ? undefined : ids.indexOf(focusedId),
         ).map((index) => renderRow(items[index] as T, index))
       : items.map(renderRow);
   return renderViewport(
@@ -755,6 +770,7 @@ export function SortableList<T>({
 function SortableRow({
   disabled,
   onKeyDown,
+  onFocus,
   onBlur,
   onStart,
   onChange,
@@ -763,6 +779,7 @@ function SortableRow({
 }: {
   disabled: boolean;
   onKeyDown: SortableHandleProps["onKeyDown"];
+  onFocus: SortableHandleProps["onFocus"];
   onBlur: SortableHandleProps["onBlur"];
   onStart: (event: GestureEvent) => void;
   onChange: (event: GestureEvent) => void;
@@ -785,6 +802,7 @@ function SortableRow({
     disabled,
     style: { touchAction: disabled ? "auto" : "none" },
     onKeyDown,
+    onFocus,
     onBlur,
   });
 }
