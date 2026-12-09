@@ -97,6 +97,17 @@ try {
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
+Pass `onProgress` to `readBytes`, `readText`, `readChunks`, or `storeAttachment` to report completed chunks. `reportedSize` comes from attachment metadata and can be missing or inaccurate. For a copy, wait for the operation's result to confirm storage.
+
+```ts
+await storeAttachment(file, {
+  maxBytes: 20 * 1024 * 1024,
+  signal,
+  onProgress: ({ bytesRead, reportedSize }) =>
+    showCopyProgress(bytesRead, reportedSize),
+});
+```
+
 Use `readText` for UTF-8 documents. The limit still counts bytes. Pass `fatal: true` if a malformed sequence should reject the read.
 
 ```ts
@@ -337,7 +348,7 @@ Release the attachment after this promise settles. A consumer must finish before
 ```ts
 export function readChunks(
   attachment: Attachment,
-  { maxBytes, signal }: ReadOptions,
+  { maxBytes, signal, onProgress }: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void>;
 ```
@@ -617,12 +628,13 @@ export type PickResult =
 
 #### `ReadOptions`
 
-Limits and cancellation for a single read.
+Limits, cancellation, and progress for a single read.
 
 ```ts
 export interface ReadOptions {
   maxBytes: number;
   signal?: AbortSignal;
+  onProgress?(progress: ReadProgress): void;
 }
 ```
 
@@ -633,6 +645,28 @@ export interface ReadOptions {
 
 - `signal`
   Cancels the read with an AbortError. Native reads observe it between chunks.
+
+- `onProgress`
+  Called after each successfully delivered chunk. An exception stops the operation.
+
+#### `ReadProgress`
+
+Bytes delivered to the reader or copy destination so far.
+
+```ts
+export interface ReadProgress {
+  readonly bytesRead: number;
+  readonly reportedSize?: number;
+}
+```
+
+**Properties**
+
+- `bytesRead`
+  Cumulative bytes delivered, within the requested bound.
+
+- `reportedSize`
+  Size metadata from the attachment, when known. The actual byte count may differ.
 
 #### `ReadTextOptions`
 

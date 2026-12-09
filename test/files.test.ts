@@ -6,6 +6,7 @@ import {
   pick,
   readBytes,
   readChunks,
+  type ReadProgress,
   readText,
   release,
 } from "onyxia/files";
@@ -376,6 +377,74 @@ test("text reads can reject malformed UTF-8", async () => {
     await expect(readText(file, { maxBytes: 1, fatal: true })).rejects.toThrow(
       TypeError,
     );
+  } finally {
+    await release(file);
+  }
+});
+
+test("progress follows delivery and never includes an over-limit chunk", async () => {
+  const unknownSize = new File(["abc"], "unknown.txt");
+  Object.defineProperty(unknownSize, "size", { value: undefined });
+  chooseFiles([unknownSize]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(Uint8Array.of(1, 2));
+          controller.enqueue(Uint8Array.of(3, 4));
+          controller.close();
+        },
+      }),
+    );
+  let delivered = 0;
+  const progress: ReadProgress[] = [];
+  try {
+    await expect(
+      readChunks(
+        file,
+        {
+          maxBytes: 3,
+          onProgress(event) {
+            expect(event.bytesRead).toBe(delivered);
+            progress.push(event);
+          },
+        },
+        async (chunk) => {
+          await Promise.resolve();
+          delivered += chunk.byteLength;
+        },
+      ),
+    ).rejects.toThrow(RangeError);
+    expect(progress).toEqual([{ bytesRead: 2, reportedSize: undefined }]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await release(file);
+  }
+});
+
+test("progress can cancel a read without reporting more bytes", async () => {
+  chooseFiles([first]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  const controller = new AbortController();
+  const progress: ReadProgress[] = [];
+  try {
+    await expect(
+      readBytes(file, {
+        maxBytes: 3,
+        signal: controller.signal,
+        onProgress(event) {
+          progress.push(event);
+          controller.abort();
+        },
+      }),
+    ).rejects.toHaveProperty("name", "AbortError");
+    expect(progress).toEqual([{ bytesRead: 3, reportedSize: 3 }]);
   } finally {
     await release(file);
   }

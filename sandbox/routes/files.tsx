@@ -42,6 +42,7 @@ export default function FilesExample() {
           const saved = await storeAttachment(attachment, {
             maxBytes: 5 * 1024 * 1024,
             signal: controller.signal,
+            onProgress: ({ bytesRead }) => setStatus(`Keeping attachment… ${bytesRead} bytes copied.`),
           })
           if (saved.status === 'stored') setLastStored(saved.file)
           setStatus(saved.status === 'stored'
@@ -50,7 +51,11 @@ export default function FilesExample() {
           return
         }
         setStatus('Reading attachment…')
-        bytes = await readBytes(attachment, { maxBytes: 5 * 1024 * 1024, signal: controller.signal })
+        bytes = await readBytes(attachment, {
+          maxBytes: 5 * 1024 * 1024,
+          signal: controller.signal,
+          onProgress: ({ bytesRead }) => setStatus(`Reading attachment… ${bytesRead} bytes read.`),
+        })
       } finally {
         await release(attachment)
       }

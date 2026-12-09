@@ -33,3 +33,5 @@ Use `removeStoredFile(record)` to remove a stored copy. The operation reports bu
 Use `useAttachmentPicker()` from `onyxia/files/react` to track a pending picker and discard late selections when a React screen unmounts.
 
 Use `FileInput` from `onyxia/files/react` for a controlled picker button with optional browser drop, selection limits, and a custom picker backend.
+
+Pass `onProgress` in read and attachment-copy options to track bytes delivered after each completed chunk.

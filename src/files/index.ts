@@ -54,12 +54,22 @@ export type PickResult =
   | { status: "rejected"; reason: PickRejection }
   | { status: "cancelled" | "unsupported" };
 
-/** Limits and cancellation for a single read. */
+/** Bytes delivered to the reader or copy destination so far. */
+export interface ReadProgress {
+  /** Cumulative bytes delivered, within the requested bound. */
+  readonly bytesRead: number;
+  /** Size metadata from the attachment, when known. The actual byte count may differ. */
+  readonly reportedSize?: number;
+}
+
+/** Limits, cancellation, and progress for a single read. */
 export interface ReadOptions {
   /** Required non-negative safe integer limiting bytes returned by the read. */
   maxBytes: number;
   /** Cancels the read with an AbortError. Native reads observe it between chunks. */
   signal?: AbortSignal;
+  /** Called after each successfully delivered chunk. An exception stops the operation. */
+  onProgress?(progress: ReadProgress): void;
 }
 
 type Resource = {
@@ -346,7 +356,7 @@ async function readResource(
  */
 export async function readChunks(
   attachment: Attachment,
-  { maxBytes, signal }: ReadOptions,
+  { maxBytes, signal, onProgress }: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void> {
   const resource = activeResource(attachment);
@@ -356,7 +366,16 @@ export async function readChunks(
   if (attachment.size !== undefined && attachment.size > maxBytes) {
     throw new RangeError("Attachment exceeds maxBytes");
   }
-  const reading = readResource(resource, { maxBytes, signal }, consume);
+  let bytesRead = 0;
+  const deliver = onProgress
+    ? async (bytes: Uint8Array) => {
+        await consume(bytes);
+        checkAbort(signal);
+        bytesRead += bytes.byteLength;
+        onProgress({ bytesRead, reportedSize: attachment.size });
+      }
+    : consume;
+  const reading = readResource(resource, { maxBytes, signal }, deliver);
   resource.uses.add(reading);
   try {
     return await reading;
