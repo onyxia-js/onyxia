@@ -116,6 +116,35 @@ test('explicit column sorting preserves priority and respects removal settings',
   expect(table.store.get().sorting).toEqual([{ id: 'name', desc: true }])
 })
 
+test('controlled explicit sort actions compose before the owner renders', () => {
+  let sorting = [{ id: 'name', desc: false }]
+  const table = createGridTable({
+    ...options,
+    state: { sorting },
+    maxMultiSortColCount: 2,
+    onSortingChange(update) {
+      sorting = typeof update === 'function' ? update(sorting) : update
+    },
+  })
+
+  const name = getGridColumnSort(table, 'name')
+  const team = getGridColumnSort(table, 'team')
+  const points = getGridColumnSort(table, 'points')
+
+  name?.setDirection('desc')
+  name?.setDirection('asc')
+  expect(sorting).toEqual([{ id: 'name', desc: false }])
+  team?.setDirection('asc')
+  points?.setDirection('desc')
+  expect(sorting).toEqual([
+    { id: 'team', desc: false },
+    { id: 'points', desc: true },
+  ])
+
+  team?.clear()
+  expect(sorting).toEqual([{ id: 'points', desc: true }])
+})
+
 test('sort priority moves preserve directions and recheck the current sort order', () => {
   const table = createGridTable({
     ...options,

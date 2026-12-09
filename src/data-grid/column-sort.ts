@@ -33,10 +33,9 @@ export function getGridColumnSort<T extends RowData>(
     return
   }
 
-  const canRemove = () =>
+  const canRemove = (count: number) =>
     (table.options.enableSortingRemoval ?? true) &&
-    (table.store.get().sorting.length <= 1 ||
-      (table.options.enableMultiRemove ?? true))
+    (count <= 1 || (table.options.enableMultiRemove ?? true))
 
   const sortIndex = column.getSortIndex()
   const sortCount = table.store.get().sorting.length
@@ -60,17 +59,41 @@ export function getGridColumnSort<T extends RowData>(
       sortIndex >= 0 && sortIndex < sortCount - 1
         ? () => movePriority(1)
         : undefined,
-    canRemove: canRemove(),
+    canRemove: canRemove(sortCount),
     cycle: (multi = false) => column.toggleSorting(undefined, multi),
     setDirection(direction) {
-      if (column.getIsSorted() !== direction) {
-        column.toggleSorting(direction === 'desc', true)
-      }
+      const desc = direction === 'desc'
+
+      table.setSorting((current) => {
+        const index = current.findIndex(({ id }) => id === columnId)
+        const entry = { id: columnId, desc }
+
+        if (current[index]?.desc === desc) {
+          return current
+        }
+
+        if (!column.getCanMultiSort()) {
+          return [entry]
+        }
+
+        if (index >= 0) {
+          return current.map((sort, position) =>
+            position === index ? entry : sort,
+          )
+        }
+
+        const next = [...current, entry]
+        const limit = table.options.maxMultiSortColCount ?? next.length
+
+        return next.slice(Math.max(0, next.length - limit))
+      })
     },
     clear() {
-      if (canRemove() && column.getIsSorted()) {
-        column.clearSorting()
-      }
+      table.setSorting((current) =>
+        canRemove(current.length) && current.some(({ id }) => id === columnId)
+          ? current.filter(({ id }) => id !== columnId)
+          : current,
+      )
     },
   }
 }
