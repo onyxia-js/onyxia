@@ -3,6 +3,7 @@
     "includes": ["**", "!**/dist", "!**/bun.lock", "!!sandbox"]
   },
   "formatter": {
+    "includes": ["**", "!CHANGELOG.md"],
     "indentStyle": "space"
   }
 }
