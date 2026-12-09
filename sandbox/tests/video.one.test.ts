@@ -355,3 +355,18 @@ test('a controlled player can request pause before replaying at the end', async 
   await expect(app.getByText('Position 2000')).toExist()
   await button('Apply pause').tap()
 }, { targets: ['web'] })
+
+test('first frame readiness fires once per load and resets when the source clears', async () => {
+  const app = await open('/video')
+  const button = (name: string) => app.getByRole('button', { name })
+  await appears(app.getByText('First frame ready'))
+  await appears(app.getByText('First frame events 1'))
+  await button('Seek to one second').tap()
+  await appears(app.getByText('Position 1000'))
+  await expect(app.getByText('First frame events 1')).toExist()
+  await button('Clear clip').tap()
+  await appears(app.getByText('First frame pending'))
+  await button('Long clip').tap()
+  await appears(app.getByText('First frame ready'))
+  await appears(app.getByText('First frame events 2'))
+}, { targets: ['web'] })

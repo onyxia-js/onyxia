@@ -20,6 +20,7 @@ function Trailer({ src }: { src: string }) {
       loop
       surfaceStyle={{ height: 220 }}
       onReady={({ duration }) => console.log("Metadata duration", duration)}
+      onFirstFrame={() => console.log("Frame ready")}
       onTimeUpdate={({ position }) => console.log("Position", position)}
       onDurationChange={({ duration }) =>
         console.log("Duration changed", duration)
@@ -60,6 +61,38 @@ function RepeatPreview({
 ```
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
+
+Use `state.frameReady` to swap an app-owned poster when the host signals first-frame readiness. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. Some fallback hosts do not send a frame signal.
+
+```tsx
+import { useVideo, VideoControls } from "onyxia/video";
+
+function Trailer({ src, poster }: { src: string; poster: string }) {
+  const player = useVideo({ src, fit: "cover" });
+  return (
+    <>
+      <div style={{ position: "relative", height: 220 }}>
+        {player.surface}
+        {!player.state.frameReady && (
+          <img
+            src={poster}
+            alt=""
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              pointerEvents: "none",
+            }}
+          />
+        )}
+      </div>
+      <VideoControls player={player} />
+    </>
+  );
+}
+```
 
 The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader. A macOS app built with One’s pending slider accessibility changes also verified the slider’s AppKit increment and decrement actions against AVPlayer.
 
@@ -715,6 +748,7 @@ export interface VideoOptions {
   adapter?: VideoAdapter;
   surfaceStyle?: CSSProperties;
   onReady?: (state: VideoState) => void;
+  onFirstFrame?: (state: VideoState) => void;
   onTimeUpdate?: (state: VideoState) => void;
   onDurationChange?: (state: VideoState) => void;
   onEnded?: (state: VideoState) => void;
@@ -758,6 +792,9 @@ export interface VideoOptions {
 
 - `onReady`
   Called once per load when the host reports metadata readiness.
+
+- `onFirstFrame`
+  Called once per load if the host signals first-frame readiness.
 
 - `onTimeUpdate`
   Called when the observed position changes, including after a paused seek. Times are in milliseconds.
@@ -811,6 +848,7 @@ A playback snapshot. Times are in milliseconds.
 ```ts
 export interface VideoState {
   ready: boolean;
+  frameReady: boolean;
   playing: boolean;
   loading: boolean;
   ended: boolean;
@@ -824,6 +862,9 @@ export interface VideoState {
 
 - `ready`
   Metadata has become available for the current source.
+
+- `frameReady`
+  The host has signaled first-frame readiness for this load.
 
 - `playing`
   The host is playing or waiting for data with playback enabled.

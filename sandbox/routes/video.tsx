@@ -22,6 +22,7 @@ export default function VideoDemo() {
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
   const [muteRequests, setMuteRequests] = useState(0)
+  const [frames, setFrames] = useState(0)
   const [errors, setErrors] = useState(0)
   const [readyDuration, setReadyDuration] = useState(0)
   const [observedPosition, setObservedPosition] = useState(0)
@@ -41,6 +42,7 @@ export default function VideoDemo() {
     playing: controlled ? playing : undefined,
     onPlayingChange: setLastRequest,
     onMutedChange: () => setMuteRequests((count) => count + 1),
+    onFirstFrame: () => setFrames((count) => count + 1),
     onReady: ({ duration }) => setReadyDuration(Math.round(duration)),
     onTimeUpdate: ({ position }) => setObservedPosition(Math.round(position)),
     onDurationChange: ({ duration }) => setObservedDuration(Math.round(duration)),
@@ -166,6 +168,8 @@ export default function VideoDemo() {
       <button type="button" onClick={() => setClip(2)}>Missing clip</button>
       <button type="button" onClick={() => setClip(3)}>Clear clip</button>
       <p>{state.ready ? 'Metadata ready' : 'Metadata pending'}</p>
+      <p>{state.frameReady ? 'First frame ready' : 'First frame pending'}</p>
+      <p>{`First frame events ${frames}`}</p>
       <p>{state.playing ? 'Playing' : 'Stopped'}</p>
       <p>{`Position ${Math.round(state.position)}`}</p>
       <p>{`Duration ${Math.round(state.duration)}`}</p>

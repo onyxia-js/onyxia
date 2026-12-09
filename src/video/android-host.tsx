@@ -155,7 +155,9 @@ export function Host({
           seekToMs={command?.position}
           style={{ width: "100%", height: "100%", pointerEvents: "none" }}
           onFirstFrame={() => {
-            if (attached.current) setFirstFrame(true);
+            if (!attached.current) return;
+            setFirstFrame(true);
+            report({ frameReady: true });
           }}
           onVideoReady={(width, height, durationMs) => {
             if (!attached.current) return;

@@ -70,6 +70,7 @@ export function Host({
       resize: size,
       loadeddata: () => {
         hasFrame = true;
+        report({ frameReady: true });
         showPlaybackFrame();
       },
       canplay: () => report({ loading: false }),
@@ -126,6 +127,8 @@ export function Host({
       if (!attached) return;
       if (video.error) events.error();
       if (video.readyState >= 1) events.loadedmetadata();
+      // A browser can have loaded a cached frame before listeners attached.
+      if (One.platform === "web" && video.readyState >= 2) events.loadeddata();
       if (video.readyState >= 3) events.canplay();
     });
     return () => {

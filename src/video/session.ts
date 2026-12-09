@@ -2,6 +2,8 @@
 export interface VideoState {
   /** Metadata has become available for the current source. */
   ready: boolean;
+  /** The host has signaled first-frame readiness for this load. */
+  frameReady: boolean;
   /** The host is playing or waiting for data with playback enabled. */
   playing: boolean;
   /** The host is waiting for data or preparing the source. */
@@ -18,6 +20,7 @@ export interface VideoState {
 
 export const initial: VideoState = {
   ready: false,
+  frameReady: false,
   playing: false,
   loading: true,
   ended: false,

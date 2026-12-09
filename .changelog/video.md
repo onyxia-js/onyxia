@@ -42,4 +42,6 @@ Use `<Video src="" poster="/lesson.jpg" fit="cover" />` to keep a fitted poster 
 
 With `useVideoControlVisibility({ playing: player.state.playing })`, render your overlay when `transport.visible` and keep a reveal button wired to `transport.toggle`.
 
+Use `<Video src="/lesson.mp4" onFirstFrame={() => console.log("Frame ready")} />` to react to a host frame-ready signal.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.

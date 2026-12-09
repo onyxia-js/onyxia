@@ -63,6 +63,8 @@ export interface VideoOptions {
   surfaceStyle?: CSSProperties;
   /** Called once per load when the host reports metadata readiness. */
   onReady?: (state: VideoState) => void;
+  /** Called once per load if the host signals first-frame readiness. */
+  onFirstFrame?: (state: VideoState) => void;
   /** Called when the observed position changes, including after a paused seek. Times are in milliseconds. */
   onTimeUpdate?: (state: VideoState) => void;
   /** Called when the observed duration changes. Zero represents an unknown duration. */
@@ -207,7 +209,11 @@ function createSession(initialOptions: VideoOptions) {
       if (!options) return;
       const previous = state;
       const playbackBeforeReport = playbackRequests;
-      const next = { ...previous, ...update };
+      const next = {
+        ...previous,
+        ...update,
+        frameReady: previous.frameReady || update.frameReady === true,
+      };
       if (
         Object.keys(update).every((key) =>
           Object.is(
@@ -223,6 +229,8 @@ function createSession(initialOptions: VideoOptions) {
         readyReported = true;
         options?.onReady?.(next);
       }
+      if (next.frameReady && !previous.frameReady)
+        options?.onFirstFrame?.(next);
       if (next.duration !== previous.duration)
         options?.onDurationChange?.(next);
       if (next.position !== previous.position) options?.onTimeUpdate?.(next);
