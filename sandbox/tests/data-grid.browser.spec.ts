@@ -87,6 +87,69 @@ test('an app-owned clear action works in both the toolbar and the empty state', 
   await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
 })
 
+test('a copied remote grid link restores the query before fetching its first results', async ({ page }) => {
+  let copied = ''
+  await page.exposeFunction('recordRemoteGridLink', (value: string) => { copied = value })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: Reflect.get(window, 'recordRemoteGridLink') },
+    })
+  })
+  await page.goto('/data-grid-remote')
+  const grid = page.getByRole('table', { name: 'Remote people' })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+  await search.fill('Person 00')
+  await expect(grid).toHaveAttribute('aria-rowcount', '100')
+  await grid.getByRole('button', { name: 'Filter team', exact: true }).click()
+  await grid.getByRole('checkbox', { name: 'Design (33)', exact: true }).check()
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await grid.getByRole('button', { name: 'Name (ascending)', exact: true }).click()
+  const next = page.getByRole('button', { name: 'Next page', exact: true })
+  await next.click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 2')
+  await page.getByRole('button', { name: 'Copy query link', exact: true }).click()
+  await expect(page.getByText('Copied query link', { exact: true })).toBeVisible()
+  const firstRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/data-grid-people')
+  await page.goto(copied)
+
+  const params = new URL((await firstRequest).url()).searchParams
+  expect(params.get('query')).toBe('Person 00')
+  expect(params.getAll('team')).toEqual(['Design'])
+  expect(params.get('sort')).toBe('desc')
+  expect(params.get('page')).toBe('1')
+  await expect(search).toHaveValue('Person 00')
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0067', exact: true })).toBeEnabled()
+
+  await page.goto('/data-grid-remote?view=%7Bbroken')
+  await expect(page.getByText('Could not open shared query', { exact: true })).toBeVisible()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+})
+
+test('opening a copied cursor query starts at the first batch without a session token', async ({ page }) => {
+  let copied = ''
+  await page.exposeFunction('recordCursorGridLink', (value: string) => { copied = value })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: Reflect.get(window, 'recordCursorGridLink') },
+    })
+  })
+  await page.goto('/data-grid-remote')
+  await page.getByRole('button', { name: 'Use cursor pagination' }).click()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 2')
+  await page.getByRole('button', { name: 'Copy query link', exact: true }).click()
+  await expect(page.getByText('Copied query link', { exact: true })).toBeVisible()
+
+  const firstRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/data-grid-people')
+  await page.goto(copied)
+  const params = new URL((await firstRequest).url()).searchParams
+  expect(params.get('mode')).toBe('cursor')
+  expect(params.has('after')).toBe(false)
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  await expect(page.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+})
+
 test('server cursor pages use continuation tokens and preserve selection', async ({
   page,
 }) => {

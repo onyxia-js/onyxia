@@ -125,6 +125,21 @@ const restored =
 if (restored) setQuery(restored)
 ```
 
+The remote sandbox uses **Copy query link** to put a saved query in a URL and resolves it before sending the first request. A numbered page is preserved. For cursors, start at page one with a fresh token cache.
+
+```ts
+import { captureGridQuery, resolveGridQuery } from 'onyxia/data-grid'
+
+const snapshot = captureGridQuery(table)
+if (cursorMode) snapshot.query.pagination.pageIndex = 0
+const params = new URLSearchParams({ view: JSON.stringify(snapshot) })
+const restored = resolveGridQuery(
+  table,
+  JSON.parse(params.get('view') ?? 'null'),
+  validation,
+)
+```
+
 To bookmark a keyboard position alongside a query, store `gridRef.current?.getLastFocusedCell()` with the snapshot. After the restored results commit, call `gridRef.current?.focusCell(savedCell)` from a layout effect or the app's ready callback. An unavailable address leaves focus with the current control. A headless renderer can read the same position with `keyboard.getLastFocusedCell()` and restore it with `keyboard.focus(savedCell.rowId, savedCell.columnId)`.
 
 Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.

@@ -1,4 +1,5 @@
-import { DataGrid, getGridMatchingSelection, gridFacetFilter, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { One, useSearchParams } from 'one'
+import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useEffect, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
@@ -16,6 +17,37 @@ const columns: DataGridOptions<Person>['columns'] = [
 ]
 const getRowId = (person: Person) => person.id
 
+const pageSizes = [10, 25, 50]
+const defaultQuery: Query = {
+  pagination: { pageIndex: 0, pageSize: 10 },
+  sorting: [],
+  globalFilter: '',
+  columnFilters: [],
+}
+
+function readSharedQuery(view: string | null, cursor: boolean): Query | undefined {
+  if (view === null) return defaultQuery
+
+  try {
+    const table = createGridTable({ data: [], columns, getRowId, enableMultiSort: false })
+    const restored = resolveGridQuery(table, JSON.parse(view), {
+      globalFilter: (value) => typeof value === 'string',
+      columnFilter: (id, value) =>
+        id === 'team' && Array.isArray(value) && value.every((team) => typeof team === 'string'),
+    })
+    if (!restored || !pageSizes.includes(restored.pagination.pageSize)) return undefined
+
+    return {
+      ...restored,
+      globalFilter: typeof restored.globalFilter === 'string' ? restored.globalFilter : '',
+      pagination: cursor ? { ...restored.pagination, pageIndex: 0 } : restored.pagination,
+      cursors: cursor ? {} : undefined,
+    }
+  } catch {
+    return undefined
+  }
+}
+
 function filterParams(query: Query) {
   const params = new URLSearchParams({ query: query.globalFilter })
   const teams = query.columnFilters.find(({ id }) => id === 'team')?.value
@@ -28,12 +60,10 @@ function filterParams(query: Query) {
 }
 
 export default function RemoteGridExample() {
-  const [query, setQuery] = useState<Query>({
-    pagination: { pageIndex: 0, pageSize: 10 },
-    sorting: [],
-    globalFilter: '',
-    columnFilters: [],
-  })
+  const params = useSearchParams()
+  const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
+  const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
+  const [linkStatus, setLinkStatus] = useState(sharedQuery ? '' : 'Could not open shared query')
   const [response, setResponse] = useState<{
     query: Query
     attempt: number
@@ -173,11 +203,33 @@ export default function RemoteGridExample() {
         selection
         pagination
         pageNavigation
+        pageSizeOptions={pageSizes}
         rowIndexOffset={response?.rowIndexOffset}
         facetCounts={new Map([['team', new Map(response?.teamCounts)]])}
         renderColumnFilter={({ column }, defaults) => column.id === 'team' ? defaults : null}
         hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
+        renderToolbar={(table, defaults) => (
+          <>
+            {defaults}
+            <button type="button" onClick={async () => {
+              const snapshot = captureGridQuery(table)
+              const link = new URL('/data-grid-remote', window.location.origin)
+              if (cursorMode) {
+                snapshot.query.pagination.pageIndex = 0
+                link.searchParams.set('mode', 'cursor')
+              }
+              link.searchParams.set('view', JSON.stringify(snapshot))
+              try {
+                const copied = await One.Clipboard.setString(link.href)
+                setLinkStatus(copied ? 'Copied query link' : 'Could not copy query link')
+              } catch {
+                setLinkStatus('Could not copy query link')
+              }
+            }}>Copy query link</button>
+            <span role="status">{linkStatus}</span>
+          </>
+        )}
         renderSelectionSummary={(_selection, defaults) => excludedIds ? (
           <>
             <span role="status">
