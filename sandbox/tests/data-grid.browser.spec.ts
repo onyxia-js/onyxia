@@ -751,6 +751,35 @@ test('Previous recovers a remote page after a server total shrinks', async ({ pa
   await expect(page.getByRole('checkbox', { name: 'Select Person 0001' })).toBeEnabled()
 })
 
+test('open row details resize the virtual row and survive scrolling away', async ({ page }) => {
+  await page.goto('/data-grid-variable')
+  const grid = page.getByRole('grid', { name: 'People with variable row heights', exact: true })
+  const toggle = grid.getByRole('button', { name: 'Details for Person 0001', exact: true })
+  const detail = grid.getByRole('region', { name: 'Details for Person 0001', exact: true })
+  const first = grid.getByRole('row').filter({
+    has: page.getByRole('button', { name: 'Details for Person 0001', exact: true }),
+  })
+  const second = grid.getByRole('row').filter({
+    has: page.getByRole('checkbox', { name: 'Select Person 0002', exact: true }),
+  })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  const height = (await first.boundingBox())!.height
+  const nextPosition = (await second.boundingBox())!.y
+  await toggle.press('Enter')
+  await expect(detail).toHaveText(/Member ID 1/)
+  await expect.poll(async () => (await first.boundingBox())?.height ?? 0).toBeGreaterThan(height)
+  await expect.poll(async () => (await second.boundingBox())?.y ?? 0).toBeGreaterThan(nextPosition)
+
+  await page.getByRole('button', { name: 'Jump to end of people', exact: true }).click()
+  await expect(toggle).toHaveCount(0)
+  await page.getByRole('button', { name: 'Jump to start of people', exact: true }).click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(detail).toBeVisible()
+  await toggle.press('Enter')
+  await expect(detail).toHaveCount(0)
+  await expect.poll(async () => (await first.boundingBox())?.height).toBe(height)
+})
+
 test('app control focuses a virtual row and column by stable IDs', async ({ page }) => {
   await page.goto('/data-grid-wide')
   const grid = page.getByRole('grid', { name: 'People metrics' })
