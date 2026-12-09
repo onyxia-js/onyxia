@@ -2353,6 +2353,40 @@ test('batch release waits for active borrows and reports each failed cleanup onc
   }
 })
 
+test('batch release cleans up attachments yielded before the iterator throws', async () => {
+  const revoked = chooseFiles([first, second])
+  const result = await pick({ multiple: true })
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file, remaining] = result.attachments
+  const iterationError = new Error('Cannot iterate attachment collection')
+
+  function* files() {
+    yield file
+    yield file
+    throw iterationError
+  }
+
+  try {
+    await expect(releaseAll(files())).rejects.toMatchObject({
+      errors: [iterationError],
+    })
+
+    expect(revoked).toHaveLength(1)
+    await expect(readText(file, { maxBytes: 3 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_RELEASED',
+    )
+
+    expect(await readText(remaining, { maxBytes: 4 })).toBe(await second.text())
+  } finally {
+    await releaseAll(result.attachments)
+  }
+})
+
 test('extension rules match case-insensitive suffixes across picker and browser intake', async () => {
   const archive = new File(['fixture'], 'Backup.TAR.GZ')
   const disguised = new File(['fixture'], 'Backup.TAR.GZ.exe')

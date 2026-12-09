@@ -447,3 +447,7 @@ Releasing a streamed browser attachment attempts both URL revocation and tempora
 ### Avoid creating browser URLs for cancelled stored-file reopens
 
 If `openStoredFile(record, { signal })` is cancelled while waiting for the browser to load the file, it releases the storage lock without creating a temporary URL.
+
+### Release attachments yielded by a failing iterator
+
+If an iterable passed to `releaseAll(files)` throws, Onyxia still releases each attachment already yielded and reports the iteration error alongside any cleanup failures.

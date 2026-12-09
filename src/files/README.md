@@ -988,6 +988,7 @@ export function release(attachment: Attachment): Promise<void>
 
 Release every attachment in the collection before settling.
 Failed cleanups are reported together in an AggregateError and can be retried.
+If iteration fails, release all attachments yielded so far and include the iteration error.
 
 ```ts
 export function releaseAll(attachments: Iterable<Attachment>): Promise<void>

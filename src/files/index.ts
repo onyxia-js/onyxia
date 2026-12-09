@@ -1405,17 +1405,29 @@ export async function release(attachment: Attachment): Promise<void> {
 /**
  * Release every attachment in the collection before settling.
  * Failed cleanups are reported together in an AggregateError and can be retried.
+ * If iteration fails, release all attachments yielded so far and include the iteration error.
  */
 export async function releaseAll(
   attachments: Iterable<Attachment>,
 ): Promise<void> {
-  const cleanup = await Promise.allSettled(
-    Array.from(new Set(attachments), release),
-  )
+  const unique = new Set<Attachment>()
+  const failures: unknown[] = []
 
-  const failures = cleanup.flatMap((outcome) =>
-    outcome.status === 'rejected' ? [outcome.reason] : [],
-  )
+  try {
+    for (const attachment of attachments) {
+      unique.add(attachment)
+    }
+  } catch (error) {
+    failures.push(error)
+  }
+
+  const cleanup = await Promise.allSettled(Array.from(unique, release))
+
+  for (const outcome of cleanup) {
+    if (outcome.status === 'rejected') {
+      failures.push(outcome.reason)
+    }
+  }
 
   if (failures.length) {
     throw new AggregateError(failures, 'Could not release attachments')
