@@ -1152,6 +1152,31 @@ test('a lazy tree branch can close during loading, retry and reopen from cache',
   await expect(loading).toHaveCount(0)
 })
 
+test('resetting one column width preserves other widths and pinning', async ({ page }) => {
+  await page.goto('/data-grid')
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  const settings = page.getByRole('region', { name: 'People column settings' })
+  const reset = settings.getByRole('button', { name: 'Reset name width', exact: true })
+  const widen = (column: string, width: number) => settings.getByRole('button', {
+    name: `Widen ${column}, current width ${width} pixels`,
+    exact: true,
+  })
+  const pin = settings.getByRole('button', { name: 'Pin name left', exact: true })
+  await expect(reset).toBeDisabled()
+  await widen('name', 260).click()
+  await widen('team', 260).click()
+  await pin.click()
+  await expect(widen('name', 270)).toBeEnabled()
+  await expect(widen('team', 270)).toBeEnabled()
+  await reset.press('Enter')
+
+  await expect(reset).toBeFocused()
+  await expect(reset).toBeDisabled()
+  await expect(widen('name', 260)).toBeEnabled()
+  await expect(widen('team', 270)).toBeEnabled()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('column preferences survive a reload and can be cleared', async ({ page }) => {
   await page.goto('/data-grid-layout')
   const grid = page.getByRole('table', { name: 'People layout' })

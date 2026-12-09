@@ -351,6 +351,7 @@ export function ColumnSettings<T extends RowData>({
           setVisible,
           toggleGrouping,
           setPinned,
+          resetWidth,
         } = settings
 
         return (
@@ -375,7 +376,16 @@ export function ColumnSettings<T extends RowData>({
               </button>
             )}
             {resize && visible && column.getCanResize() && (
-              <ColumnSteps table={table} columnId={id} action="resize" />
+              <>
+                <ColumnSteps table={table} columnId={id} action="resize" />
+                <button
+                  type="button"
+                  aria-disabled={!resetWidth}
+                  onClick={resetWidth}
+                >
+                  {labels.resetColumnWidth(id)}
+                </button>
+              </>
             )}
             {reorder && visible && !grouped && !pinned && (
               <ColumnSteps table={table} columnId={id} action="reorder" />

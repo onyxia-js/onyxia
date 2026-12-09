@@ -890,6 +890,8 @@ import { DataGrid } from 'onyxia/data-grid'
 
 ### Build an app-owned column settings panel
 
+The settings panel includes a reset for each resizable column. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
+
 Use `renderColumnSettings` to render column settings inside the toolbar.
 `getGridColumnSettings(table, 'team')` exposes the current state and the
 actions the column permits. A retained action such as `column.setVisible?.(false)` checks the current column permissions when called. Pinning uses logical edges, so
@@ -1567,7 +1569,7 @@ export function getGridColumnFilter<T extends RowData>(
 
 #### `getGridColumnSettings`
 
-Reads visibility, grouping, and logical pinning controls for a column.
+Reads visibility, grouping, logical pinning, and width reset controls for a column.
 
 ```ts
 export function getGridColumnSettings<T extends RowData>(
@@ -3147,6 +3149,7 @@ export interface GridColumnSettings {
   visible: boolean
   grouped: boolean
   pinned: 'start' | 'end' | false
+  resetWidth?: () => void
   setVisible?: (visible: boolean) => void
   toggleGrouping?: () => void
   setPinned?: (position: 'start' | 'end' | false) => void
@@ -3163,6 +3166,9 @@ export interface GridColumnSettings {
 
 - `pinned`
   Logical pinned edge, or false for an unpinned column.
+
+- `resetWidth`
+  Restores this column’s initial width when resizing is permitted and a reset would change its override.
 
 - `setVisible`
   Updates visibility when hiding is permitted.
@@ -5078,6 +5084,7 @@ export const defaultGridMessages: {
     groupColumn: (column: string) => string;
     pinColumn: (column: string, edge: "left" | "right") => string;
     resetColumns: string;
+    resetColumnWidth: (column: string) => string;
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
     columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
@@ -5242,6 +5249,9 @@ export const defaultGridMessages: {
 
 - `resetColumns`
   Restore default column settings.
+
+- `resetColumnWidth`
+  Restores the initial width for a single column.
 
 - `columnHandle`
   Pointer and keyboard handle label.
@@ -5337,6 +5347,7 @@ export const defaultGridMessages: {
     groupColumn: (column: string) => string;
     pinColumn: (column: string, edge: "left" | "right") => string;
     resetColumns: string;
+    resetColumnWidth: (column: string) => string;
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
     columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
@@ -5501,6 +5512,9 @@ export const defaultGridMessages: {
 
 - `resetColumns`
   Restore default column settings.
+
+- `resetColumnWidth`
+  Restores the initial width for a single column.
 
 - `columnHandle`
   Pointer and keyboard handle label.

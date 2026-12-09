@@ -291,6 +291,9 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('button', { name: 'Narrow name, current width 270 pixels' })).toExist()
     await app.getByRole('button', { name: 'Narrow name, current width 270 pixels' }).tap()
     await expect(app.getByRole('button', { name: 'Widen name, current width 260 pixels' })).toExist()
+    await app.getByRole('button', { name: 'Widen name, current width 260 pixels' }).tap()
+    await app.getByRole('button', { name: 'Reset name width' }).tap()
+    await expect(app.getByRole('button', { name: 'Widen name, current width 260 pixels' })).toExist()
   }, { targets })
   if (stage) test('restores and clears preferences from the modeled storage service', async () => {
     const app = await open({

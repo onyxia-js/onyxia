@@ -1471,8 +1471,25 @@ test('column settings honor permissions and restore initial layout independently
   expect(table.store.get().globalFilter).toBe('Ada')
 })
 
+test('resetting a column width restores its initial override and preserves other widths', () => {
+  const table = createGridTable({
+    ...options,
+    initialState: { columnSizing: { name: 190 } },
+  })
+
+  expect(getGridColumnSettings(table, 'name')?.resetWidth).toBeUndefined()
+  table.setColumnSizing({ name: 220, team: 140 })
+  getGridColumnSettings(table, 'name')?.resetWidth?.()
+  expect(table.store.get().columnSizing).toEqual({ name: 190, team: 140 })
+  getGridColumnSettings(table, 'team')?.resetWidth?.()
+  expect(table.store.get().columnSizing).toEqual({ name: 190 })
+})
+
 test('retained column settings recheck the permissions of a replacement column', () => {
   const table = createGridTable(options)
+
+  table.setColumnSizing({ name: 200 })
+
   const settings = getGridColumnSettings(table, 'name')
 
   table.setOptions((current) => ({
@@ -1481,6 +1498,7 @@ test('retained column settings recheck the permissions of a replacement column',
       {
         accessorKey: 'name',
         enableHiding: false,
+        enableResizing: false,
         enableGrouping: false,
         enablePinning: false,
       },
@@ -1491,6 +1509,8 @@ test('retained column settings recheck the permissions of a replacement column',
   settings?.setVisible?.(false)
   settings?.toggleGrouping?.()
   settings?.setPinned?.('end')
+  settings?.resetWidth?.()
+  expect(table.store.get().columnSizing).toEqual({ name: 200 })
   expect(getGridColumnSettings(table, 'name')).toMatchObject({
     visible: true,
     grouped: false,

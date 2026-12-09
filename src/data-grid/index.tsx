@@ -99,7 +99,7 @@ export { getGridLoadMore } from './load-more.ts'
 export { getGridRefresh } from './refresh.ts'
 /** Gets available manual moves for a row in the client-owned data order. */
 export { getGridRowSteps } from './row-reorder.ts'
-/** Reads visibility, grouping, and logical pinning controls for a column. */
+/** Reads visibility, grouping, logical pinning, and width reset controls for a column. */
 export { getGridColumnSettings } from './column-settings.ts'
 /** Restores initial order, visibility, sizing, pinning, and grouping. */
 export { resetGridColumnSettings } from './column-settings.ts'
@@ -370,6 +370,8 @@ export interface GridColumnSettings {
   grouped: boolean
   /** Logical pinned edge, or false for an unpinned column. */
   pinned: 'start' | 'end' | false
+  /** Restores this column’s initial width when resizing is permitted and a reset would change its override. */
+  resetWidth?: () => void
   /** Updates visibility when hiding is permitted. */
   setVisible?: (visible: boolean) => void
   /** Toggles grouping when grouping is permitted. */
