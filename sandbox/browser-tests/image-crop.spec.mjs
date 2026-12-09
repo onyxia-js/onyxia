@@ -1,0 +1,157 @@
+import { Buffer } from "node:buffer";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "@playwright/test";
+
+const sampleFile = fileURLToPath(
+  new URL("../assets/image-crop-fixture.png", import.meta.url),
+);
+
+async function pressCenter(page, target) {
+  const { x, y, width, height } = await target.boundingBox();
+  const center = { x: x + width / 2, y: y + height / 2 };
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  return center;
+}
+
+async function choosePhoto(page, file) {
+  const choose = page.getByRole("button", { name: "Choose photo" });
+  const [picker] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    choose.click(),
+  ]);
+  if (file) await picker.setFiles(file);
+  else await picker.element().dispatchEvent("cancel");
+  await expect(choose).toBeEnabled();
+}
+
+for (const mode of ["default", "headless"]) {
+  test(`${mode} crop gestures resize continuously and preserve control on cancellation`, async ({
+    page,
+  }) => {
+    await page.goto("/image-crop");
+    await page
+      .getByRole("img", { name: "Color grid" })
+      .evaluate((image) => image.decode());
+    if (mode === "headless")
+      await page.getByRole("button", { name: "Show custom cropper" }).click();
+
+    const crop = page.getByTestId("crop");
+    const completed = page.getByTestId("completed");
+    const move = page.getByRole("button", { name: "Move crop" });
+    const resize = page.getByRole("button", { name: "Resize crop se" });
+
+    const corner = await pressCenter(page, resize);
+    await page.mouse.move(corner.x + 20, corner.y - 19, { steps: 10 });
+    await expect(crop).toHaveText("100, 80, 161, 161");
+    await page.mouse.move(corner.x + 20, corner.y - 21);
+    await expect(crop).toHaveText("100, 80, 159, 159");
+    await page.mouse.up();
+    await expect(completed).toHaveText("100, 80, 159, 159");
+
+    await move.focus();
+    const center = await pressCenter(page, move);
+    await page.mouse.move(center.x + 16, center.y + 10, { steps: 10 });
+    await expect(crop).toHaveText("132, 100, 159, 159");
+    await page.keyboard.press("Escape");
+    await expect(crop).toHaveText("100, 80, 159, 159");
+    await page.mouse.move(center.x + 20, center.y + 16);
+    await page.mouse.up();
+    await expect(completed).toHaveText("100, 80, 159, 159");
+
+    await move.press("ArrowRight");
+    await expect(completed).toHaveText("102, 80, 159, 159");
+    await page.getByRole("button", { name: "Disable editing" }).click();
+    await expect(move).toBeDisabled();
+    const disabledCenter = await pressCenter(page, move);
+    await page.mouse.move(disabledCenter.x + 16, disabledCenter.y + 10, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    await expect(crop).toHaveText("102, 80, 159, 159");
+  });
+}
+
+test("a small selection remains draggable and keeps its pixel bounds on viewport resize", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 280, height: 850 });
+  await page.goto("/image-crop");
+  await page.getByRole("button", { name: "Fit small square" }).click();
+  await expect(page.getByTestId("crop")).toHaveText("288, 168, 64, 64");
+
+  const center = await pressCenter(
+    page,
+    page.getByRole("button", { name: "Move crop" }),
+  );
+  await page.mouse.move(center.x + 12, center.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByTestId("completed")).toHaveText("319, 168, 64, 64");
+  await page.setViewportSize({ width: 390, height: 850 });
+  await expect(page.getByTestId("crop")).toHaveText("319, 168, 64, 64");
+});
+
+test("cancelling photo selection preserves the current crop", async ({
+  page,
+}) => {
+  await page.goto("/image-crop");
+  const crop = page.getByTestId("crop");
+  await choosePhoto(page);
+  await expect(crop).toHaveText("100, 80, 160, 160");
+});
+
+test("corrupt files preserve the selection, and replacing a photo releases its URL", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === "firefox",
+    "Firefox cancels One's detached file input before Playwright can supply a file.",
+  );
+  await page.goto("/image-crop");
+  const crop = page.getByTestId("crop");
+  await choosePhoto(page, sampleFile);
+  const selected = page.getByRole("img", { name: "Selected photo" });
+  await expect(crop).toHaveText("120, 0, 400, 400");
+  const url = await selected.getAttribute("src");
+  await page.getByRole("button", { name: "Use crop" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Export bounds 120, 0, 400, 400",
+  );
+
+  await choosePhoto(page, {
+    name: "broken.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("corrupt image"),
+  });
+  await expect(page.getByRole("alert")).toHaveText(
+    "Could not open that photo.",
+  );
+  await expect(selected).toHaveAttribute("src", url);
+  await expect(crop).toHaveText("120, 0, 400, 400");
+
+  await page.getByRole("button", { name: "Restore sample" }).click();
+  await expect(page.getByRole("img", { name: "Color grid" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(crop).toHaveText("100, 80, 160, 160");
+  const released = await page.evaluate(
+    async (src) =>
+      fetch(src).then(
+        () => false,
+        () => true,
+      ),
+    url,
+  );
+  expect(released).toBe(true);
+});
+
+test("a preview failure prevents confirming the crop", async ({ page }) => {
+  await page.route(/image-crop-fixture\.png$/, (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.goto("/image-crop");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Could not display this photo.",
+  );
+  await expect(page.getByRole("button", { name: "Use crop" })).toBeDisabled();
+});

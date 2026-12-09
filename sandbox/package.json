@@ -9,6 +9,7 @@
     "check": "one check",
     "test": "one test",
     "verify": "one verify",
+    "test:crop:web": "playwright test",
     "test:sortable:web": "playwright test --config sortable-playwright.config.ts"
   },
   "dependencies": {
