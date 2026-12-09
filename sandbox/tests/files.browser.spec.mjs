@@ -308,3 +308,33 @@ test('a lost temporary attachment asks the user to choose again', async ({ page 
   await chooseTextFile(page)
   await expect(status).toHaveText('Read attachment.txt (18 bytes). Temporary attachment released.')
 })
+
+test('custom picker results obey the field policy and rejected files are released', async ({ page }) => {
+  await page.addInitScript(() => {
+    const revoke = URL.revokeObjectURL
+    window.releasedSampleFiles = 0
+    URL.revokeObjectURL = (uri) => {
+      revoke.call(URL, uri)
+      window.releasedSampleFiles++
+    }
+  })
+
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  const sample = page.getByRole('checkbox', { name: 'Use sample picker' })
+  const pdfOnly = page.getByRole('checkbox', { name: 'PDFs only' })
+  const field = choose.locator('..')
+
+  await sample.check()
+  await pdfOnly.check()
+  await choose.click()
+  await expect(field.getByRole('status')).toHaveText('Choose a PDF file.')
+  await expect(field.getByText('sample.txt')).toHaveCount(0)
+  expect(await page.evaluate(() => window.releasedSampleFiles)).toBe(1)
+
+  await pdfOnly.uncheck()
+  await choose.click()
+  await expect(field.getByText('sample.txt')).toBeVisible()
+  await field.getByRole('button', { name: 'Clear attachments' }).click()
+  await expect.poll(() => page.evaluate(() => window.releasedSampleFiles)).toBe(2)
+})

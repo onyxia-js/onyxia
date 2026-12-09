@@ -7,7 +7,9 @@ import {
   releaseAll,
 } from '../index.ts'
 
-/** A custom picker that applies the options and transfers ownership on a picked result. */
+import { rejectSelection, resolveSelectionLimits } from '../selection-limits.ts'
+
+/** A custom picker that transfers ownership of its picked attachments to the hook. */
 export type AttachmentPickerBackend = (
   options: PickOptions,
 ) => Promise<PickResult>
@@ -56,6 +58,7 @@ export function useAttachmentPicker(
         )
       }
 
+      const limits = resolveSelectionLimits(options ?? {})
       const controller = new AbortController()
 
       active.current = controller
@@ -66,15 +69,21 @@ export function useAttachmentPicker(
           signal: controller.signal,
         })
 
-        if (controller.signal.aborted) {
-          if (result.status === 'picked') {
-            await releaseAll(result.attachments)
-          }
+        if (result.status === 'picked') {
+          const reason = controller.signal.aborted
+            ? undefined
+            : rejectSelection(result.attachments, limits)
 
-          return { status: 'cancelled' }
+          if (reason || controller.signal.aborted) {
+            await releaseAll(result.attachments)
+
+            return reason && !controller.signal.aborted
+              ? { status: 'rejected', reason }
+              : { status: 'cancelled' }
+          }
         }
 
-        return result
+        return controller.signal.aborted ? { status: 'cancelled' } : result
       } finally {
         active.current = null
         if (mounted.current) {

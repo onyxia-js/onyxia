@@ -133,3 +133,5 @@ Call `releaseAll(files)` to wait for every attachment’s cleanup and report fai
 Use `allowedExtensions: ["pdf", "tar.gz"]` to apply case-insensitive filename rules to picked or dropped files.
 
 Use `getFileCapabilities()` to check whether the client supports generated attachments, app-owned local files, stored-file reads, and storage inventory.
+
+`FileInput` and `useAttachmentPicker` now enforce selection limits on attachments returned by custom pickers and release rejected files.

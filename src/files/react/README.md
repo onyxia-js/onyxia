@@ -82,7 +82,7 @@ export function PdfField() {
 }
 ```
 
-By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` must apply the options and return owned attachments. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
+By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
 
 ## Attachment previews
 
@@ -204,7 +204,7 @@ export interface AttachmentPicker {
 
 #### `AttachmentPickerBackend`
 
-A custom picker that applies the options and transfers ownership on a picked result.
+A custom picker that transfers ownership of its picked attachments to the hook.
 
 ```ts
 export type AttachmentPickerBackend = (
@@ -214,7 +214,7 @@ export type AttachmentPickerBackend = (
 
 #### `AttachmentPickerBackend`
 
-A custom picker that applies the options and transfers ownership on a picked result.
+A custom picker that transfers ownership of its picked attachments to the hook.
 
 ```ts
 export type AttachmentPickerBackend = (
@@ -333,7 +333,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Called when opening the picker or accepting a drop fails.
 
 - `pick`
-  Custom picker that applies supplied options and returns owned attachments.
+  Custom picker that returns owned attachments for the field to validate.
 
 - `acceptDrop`
   Enable a drop target where browser file intake is available.
@@ -380,7 +380,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Called when opening the picker or accepting a drop fails.
 
 - `pick`
-  Custom picker that applies supplied options and returns owned attachments.
+  Custom picker that returns owned attachments for the field to validate.
 
 - `acceptDrop`
   Enable a drop target where browser file intake is available.

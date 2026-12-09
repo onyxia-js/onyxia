@@ -1,6 +1,6 @@
 import { Link } from 'one'
-import { type Attachment, downloadAttachment, getFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
-import { FileInput } from 'onyxia/files/react'
+import { type Attachment, createAttachment, downloadAttachment, getFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
+import { type AttachmentPickerBackend, FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
 
@@ -9,6 +9,7 @@ export default function FilesInputExample() {
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [saving, setSaving] = useState(false)
   const [pdfOnly, setPdfOnly] = useState(false)
+  const [useSample, setUseSample] = useState(false)
   const [status, setStatus] = useState('')
   const exportController = useRef<AbortController | null>(null)
   const owned = useRef<readonly Attachment[]>([])
@@ -27,6 +28,16 @@ export default function FilesInputExample() {
     owned.current = next
     setFiles(next)
     void releaseAll(removed).catch(console.error)
+  }
+
+  const pickSample: AttachmentPickerBackend = async ({ signal }) => {
+    const result = await createAttachment('sample.txt', new TextEncoder().encode('Sample attachment'), {
+      mimeType: 'text/plain',
+      signal,
+    })
+    return result.status === 'attached'
+      ? { status: 'picked', attachments: [result.attachment] }
+      : result
   }
 
   async function exportSelection() {
@@ -71,9 +82,16 @@ export default function FilesInputExample() {
         <input type="checkbox" checked={pdfOnly} onChange={(event) => setPdfOnly(event.currentTarget.checked)} />
         PDFs only
       </label>
+      {capabilities?.createAttachment && (
+        <label>
+          <input type="checkbox" checked={useSample} onChange={(event) => setUseSample(event.currentTarget.checked)} />
+          Use sample picker
+        </label>
+      )}
       <FileInput
         value={files}
         onChange={replace}
+        pick={useSample ? pickSample : undefined}
         messages={{
           chooseFiles: 'Choose attachments',
           dropHint: pdfOnly ? 'or drop PDFs here' : 'or drop PDFs and text files here',
