@@ -18,6 +18,7 @@ const getRowId = (person: Person) => person.id
 export default function GridExample() {
   const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([])
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
+  const [rtl, setRtl] = useState(false)
   const [settings, setSettings] = useState(false)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
@@ -37,7 +38,8 @@ export default function GridExample() {
           : { status: 'error', message: 'Could not refresh people', retry: () => setRequest({ status: 'ready' }) })
       }}>{request.status === 'ready' ? 'Preview loading' : 'Preview request failure'}</button>
       <button type="button" onClick={() => gridRef.current?.scrollToRow("1200", { animated: false })}>Jump to Person 1200</button>
-      <DataGrid keyboardNavigation gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+      <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left layout</button>
+      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
         options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (

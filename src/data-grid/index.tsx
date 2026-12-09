@@ -4,10 +4,12 @@ import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle } from "one";
 import { Checkbox, Scroll, VirtualList } from "one/ui";
 import {
+  type ComponentRef,
   isValidElement,
   type ReactNode,
   type Ref,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -80,6 +82,8 @@ export interface DataGridProps<T extends RowData> {
   onEndReached?: () => void;
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean;
+  /** Reading direction for column layout, pinning and horizontal navigation. */
+  direction?: "ltr" | "rtl";
   /** Accessible name of the table. */
   label: string;
   /** Bounded viewport height in pixels. */
@@ -166,6 +170,7 @@ export function DataGrid<T extends RowData>({
   gridRef,
   onEndReached,
   keyboardNavigation = false,
+  direction = "ltr",
   label,
   height = 360,
   estimatedRowHeight = 44,
@@ -245,6 +250,7 @@ export function DataGrid<T extends RowData>({
   ];
   const keyboard = useGridKeyboard(
     keyboardNavigation,
+    direction,
     topRows,
     centerRows,
     bottomRows,
@@ -258,15 +264,32 @@ export function DataGrid<T extends RowData>({
     leaves.reduce((total, col) => total + col.getSize(), 0) +
     (selection ? actionWidth : 0) +
     (showActions ? rowActionsWidth : 0);
+  const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null);
+  const positionedDirection = useRef<"ltr" | "rtl" | null>(null);
+  const horizontalOverflow = viewportWidth
+    ? Math.max(0, width - viewportWidth)
+    : 0;
+  useLayoutEffect(() => {
+    if (
+      !horizontalRef.current ||
+      !viewportWidth ||
+      positionedDirection.current === direction
+    )
+      return;
+    positionedDirection.current = direction;
+    const x = direction === "rtl" ? horizontalOverflow : 0;
+    horizontalRef.current.scrollTo({ x, y: 0, animated: false });
+    setOffset(x);
+  }, [direction, horizontalOverflow, viewportWidth]);
   function pinned(side: false | "start" | "end"): One.CSSProperties {
     if (!side) return {};
-    const distance = viewportWidth ? Math.max(0, width - viewportWidth) : 0;
-    const x = Math.max(0, Math.min(distance, offset));
+    const x = Math.max(0, Math.min(horizontalOverflow, offset));
+    const pinsLeft = side === (direction === "rtl" ? "end" : "start");
     return {
       position: "relative",
       zIndex: 1,
       backgroundColor: "light-dark(#fff, #202020)",
-      transform: `translateX(${side === "start" ? x : x - distance}px)`,
+      transform: `translateX(${pinsLeft ? x : x - horizontalOverflow}px)`,
     };
   }
   const pageOffset = state.pagination.pageIndex * state.pagination.pageSize;
@@ -288,7 +311,7 @@ export function DataGrid<T extends RowData>({
           }}
         />
       )}
-      {columnSettings && <ColumnSettings table={table} />}
+      {columnSettings && <ColumnSettings table={table} direction={direction} />}
       {selection && (
         <div>
           <span role="status">{selectedCount} selected</span>{" "}
@@ -476,13 +499,15 @@ export function DataGrid<T extends RowData>({
       {request && renderRequest ? renderRequest(request, notice) : notice}
       <Scroll
         axis="x"
-        style={{ height }}
+        ref={horizontalRef}
+        style={{ height, direction: "ltr" }}
         onViewportLayout={({ width }) => setViewportWidth(width)}
         onScroll={(event) => setOffset(event.offset.x)}
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
         <div
           data-grid-table=""
+          dir={direction}
           role={keyboardNavigation ? "grid" : "table"}
           tabIndex={keyboardNavigation ? 0 : undefined}
           onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
@@ -496,7 +521,13 @@ export function DataGrid<T extends RowData>({
           aria-colcount={
             leaves.length + Number(Boolean(selection)) + Number(showActions)
           }
-          style={{ display: "flex", flexDirection: "column", width, height }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            direction,
+            width: direction === "rtl" ? Math.max(width, viewportWidth) : width,
+            height,
+          }}
         >
           <div data-grid-header="" role="rowgroup" style={{ flexShrink: 0 }}>
             {groups.map((group, index) => (
@@ -550,6 +581,7 @@ export function DataGrid<T extends RowData>({
                     <HeaderActions
                       header={header}
                       table={table}
+                      direction={direction}
                       filters={columnFilters}
                       renderFilter={renderColumnFilter}
                       resize={resizeColumns}

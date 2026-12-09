@@ -8,6 +8,7 @@ import {
 
 export function useGridKeyboard(
   enabled: boolean,
+  direction: "ltr" | "rtl",
   top: readonly { id: string }[],
   center: readonly { id: string }[],
   bottom: readonly { id: string }[],
@@ -90,10 +91,10 @@ export function useGridKeyboard(
               nextRow++;
               break;
             case "ArrowLeft":
-              nextColumn--;
+              nextColumn += direction === "rtl" ? 1 : -1;
               break;
             case "ArrowRight":
-              nextColumn++;
+              nextColumn += direction === "rtl" ? -1 : 1;
               break;
             case "Home":
               nextColumn = 0;

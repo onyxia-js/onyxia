@@ -8,6 +8,7 @@ export function HeaderActions<T extends RowData>({
   header,
   table,
   filters,
+  direction,
   renderFilter,
   resize,
   reorder,
@@ -15,6 +16,7 @@ export function HeaderActions<T extends RowData>({
   header: Header<typeof dataGridFeatures, T, unknown>;
   table: GridTable<T>;
   filters?: boolean;
+  direction: "ltr" | "rtl";
   renderFilter?: (
     filter: DataGridColumnFilter<T>,
     defaults: ReactNode,
@@ -49,10 +51,20 @@ export function HeaderActions<T extends RowData>({
         <ColumnFilter column={column} table={table} render={renderFilter} />
       )}
       {leaf && resize && (
-        <ColumnHandle table={table} columnId={column.id} action="resize" />
+        <ColumnHandle
+          table={table}
+          columnId={column.id}
+          direction={direction}
+          action="resize"
+        />
       )}
       {leaf && reorder && !column.getIsPinned() && !column.getIsGrouped() && (
-        <ColumnHandle table={table} columnId={column.id} action="reorder" />
+        <ColumnHandle
+          table={table}
+          columnId={column.id}
+          direction={direction}
+          action="reorder"
+        />
       )}
     </>
   );
@@ -85,13 +97,15 @@ function ColumnFilter<T extends RowData>({
 function ColumnHandle<T extends RowData>({
   table,
   columnId,
+  direction,
   action,
 }: {
   table: GridTable<T>;
   columnId: string;
+  direction: "ltr" | "rtl";
   action: "resize" | "reorder";
 }) {
-  const bindings = useGridColumnHandle(table, columnId, action);
+  const bindings = useGridColumnHandle(table, columnId, action, direction);
   return (
     <button type="button" {...bindings}>
       {bindings["aria-label"]}
@@ -101,8 +115,10 @@ function ColumnHandle<T extends RowData>({
 
 export function ColumnSettings<T extends RowData>({
   table,
+  direction,
 }: {
   table: GridTable<T>;
+  direction: "ltr" | "rtl";
 }) {
   return (
     <div>
@@ -136,7 +152,7 @@ export function ColumnSettings<T extends RowData>({
                   col.pin(col.getIsPinned() === "start" ? false : "start")
                 }
               >
-                Pin {col.id} left
+                Pin {col.id} {direction === "rtl" ? "right" : "left"}
               </button>
               <button
                 type="button"
@@ -145,7 +161,7 @@ export function ColumnSettings<T extends RowData>({
                   col.pin(col.getIsPinned() === "end" ? false : "end")
                 }
               >
-                Pin {col.id} right
+                Pin {col.id} {direction === "rtl" ? "left" : "right"}
               </button>
             </>
           )}

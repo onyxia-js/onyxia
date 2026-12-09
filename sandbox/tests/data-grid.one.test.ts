@@ -79,3 +79,12 @@ test('a custom numeric filter preserves header sorting and resets pagination', a
   await app.getByRole('button', { name: 'Points' }).tap()
   await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
 }, { targets: ['web', 'ios'] })
+
+test('right-to-left layout exposes logical pinning on the right', async () => {
+  const app = await open('/data-grid')
+  await app.getByRole('button', { name: 'Right-to-left layout' }).tap()
+  await app.getByRole('button', { name: 'Column settings' }).tap()
+  await app.getByRole('button', { name: 'Pin name right' }).tap()
+  await expect(app.getByText('Person 0001')).toHaveCount(1)
+  await expect(app.getByRole('button', { name: 'Name' })).toExist()
+}, { targets: ['web', 'ios'] })
