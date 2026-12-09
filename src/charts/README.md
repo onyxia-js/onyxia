@@ -9,15 +9,15 @@ Render a bar chart with `Chart` in React or a One app. Supply dimensions such as
 import { Chart } from 'onyxia/charts'
 
 ;<Chart
-	type="bar"
-	data={[
-		{ x: 'Jan', y: 12 },
-		{ x: 'Feb', y: -5 },
-	]}
-	width={280}
-	height={180}
-	accessibilityLabel="Monthly balance"
-	onPress={({ index, x, y }) => console.log(index, x, y)}
+  type="bar"
+  data={[
+    { x: 'Jan', y: 12 },
+    { x: 'Feb', y: -5 },
+  ]}
+  width={280}
+  height={180}
+  accessibilityLabel="Monthly balance"
+  onPress={({ index, x, y }) => console.log(index, x, y)}
 />
 ```
 
@@ -27,11 +27,11 @@ Omit `onPress` for a read-only chart with individually named marks.
 
 ```tsx
 ;<Chart
-	type="bar"
-	data={[{ x: 'Feb', y: -5 }]}
-	width={280}
-	height={180}
-	accessibilityLabel="February balance"
+  type="bar"
+  data={[{ x: 'Feb', y: -5 }]}
+  width={280}
+  height={180}
+  accessibilityLabel="February balance"
 />
 ```
 
@@ -43,18 +43,18 @@ Pass `series` for named data groups. Use `stacked` to accumulate values by categ
 
 ```tsx
 ;<Chart
-	type="bar"
-	series={[
-		{ name: 'Budget', values: [{ x: 'Jan', y: 10 }] },
-		{ name: 'Actual', values: [{ x: 'Jan', y: 5 }] },
-	]}
-	stacked
-	legend
-	width={280}
-	aspectRatio={1.6}
-	accessibilityLabel="January balance"
-	yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
-	onPress={({ series, index }) => console.log(series, index)}
+  type="bar"
+  series={[
+    { name: 'Budget', values: [{ x: 'Jan', y: 10 }] },
+    { name: 'Actual', values: [{ x: 'Jan', y: 5 }] },
+  ]}
+  stacked
+  legend
+  width={280}
+  aspectRatio={1.6}
+  accessibilityLabel="January balance"
+  yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
+  onPress={({ series, index }) => console.log(series, index)}
 />
 ```
 
@@ -64,20 +64,20 @@ Use `type="line"` or `type="area"` to connect points in series order, and `type=
 
 ```tsx
 ;<Chart
-	type="line"
-	series={[
-		{
-			name: 'Daily visits',
-			values: [
-				{ x: new Date('2025-01-01'), y: 12 },
-				{ x: new Date('2025-01-02'), y: null },
-				{ x: new Date('2025-01-03'), y: 18 },
-			],
-		},
-	]}
-	width={300}
-	accessibilityLabel="Daily visits"
-	onPress={({ series, index, x, y }) => console.log(series, index, x, y)}
+  type="line"
+  series={[
+    {
+      name: 'Daily visits',
+      values: [
+        { x: new Date('2025-01-01'), y: 12 },
+        { x: new Date('2025-01-02'), y: null },
+        { x: new Date('2025-01-03'), y: 18 },
+      ],
+    },
+  ]}
+  width={300}
+  accessibilityLabel="Daily visits"
+  onPress={({ series, index, x, y }) => console.log(series, index, x, y)}
 />
 ```
 
@@ -89,17 +89,17 @@ Omit `width` to follow the chart container. Set `height={160}` for a fixed plot 
 
 ```tsx
 ;<Chart
-	type="bar"
-	data={[
-		{ x: 'Jan', y: 12 },
-		{ x: 'Feb', y: 18 },
-	]}
-	height={160}
-	accessibilityLabel="Monthly volume"
-	tooltip
-	crosshair
-	onScrub={(hit) => console.log(hit?.x)}
-	onPress={(hit) => console.log('Selected', hit.x)}
+  type="bar"
+  data={[
+    { x: 'Jan', y: 12 },
+    { x: 'Feb', y: 18 },
+  ]}
+  height={160}
+  accessibilityLabel="Monthly volume"
+  tooltip
+  crosshair
+  onScrub={(hit) => console.log(hit?.x)}
+  onPress={(hit) => console.log('Selected', hit.x)}
 />
 ```
 
@@ -114,18 +114,18 @@ import { useState } from 'react'
 import { Chart, type ChartSelection } from 'onyxia/charts'
 
 function VolumeChart() {
-	const [selection, setSelection] = useState<ChartSelection | null>(null)
+  const [selection, setSelection] = useState<ChartSelection | null>(null)
 
-	return (
-		<Chart
-			type="bar"
-			data={[{ x: 'Jan', y: 12 }]}
-			width={280}
-			accessibilityLabel="January volume"
-			selected={selection}
-			onPress={setSelection}
-		/>
-	)
+  return (
+    <Chart
+      type="bar"
+      data={[{ x: 'Jan', y: 12 }]}
+      width={280}
+      accessibilityLabel="January volume"
+      selected={selection}
+      onPress={setSelection}
+    />
+  )
 }
 ```
 
@@ -173,7 +173,7 @@ Render an accessible bar, line, area, scatter, or pie chart.
 
 ```ts
 export function Chart(
-	props: ChartProps | SeriesChartProps | PlotChartProps,
+  props: ChartProps | SeriesChartProps | PlotChartProps,
 ): import('one/jsx').JSX.Element
 ```
 
@@ -185,11 +185,11 @@ Presentation options for an axis.
 
 ```ts
 export interface AxisSpec<Value> {
-	labels?: boolean
-	ticks?: boolean
-	grid?: boolean
-	tickCount?: number
-	format?: (value: Value) => string
+  labels?: boolean
+  ticks?: boolean
+  grid?: boolean
+  tickCount?: number
+  format?: (value: Value) => string
 }
 ```
 
@@ -216,8 +216,8 @@ Dimensions and presentation shared by bar charts.
 
 ```ts
 export interface BarChartOptions extends ChartOptions {
-	type: 'bar'
-	xAxis?: AxisSpec<string>
+  type: 'bar'
+  xAxis?: AxisSpec<string>
 }
 ```
 
@@ -235,9 +235,9 @@ A category and its numeric value.
 
 ```ts
 export interface ChartDatum {
-	x: string
-	y: number
-	color?: string
+  x: string
+  y: number
+  color?: string
 }
 ```
 
@@ -258,9 +258,9 @@ The datum activated through the chart.
 
 ```ts
 export interface ChartHit<X = string> {
-	index: number
-	x: X
-	y: number
+  index: number
+  x: X
+  y: number
 }
 ```
 
@@ -281,10 +281,10 @@ Space inside the chart reserved for axes and labels.
 
 ```ts
 export interface ChartMargin {
-	top?: number
-	right?: number
-	bottom?: number
-	left?: number
+  top?: number
+  right?: number
+  bottom?: number
+  left?: number
 }
 ```
 
@@ -308,18 +308,18 @@ Dimensions and presentation shared by charts.
 
 ```ts
 export interface ChartOptions {
-	width?: number
-	height?: number
-	aspectRatio?: number
-	accessibilityLabel: string
-	margin?: ChartMargin
-	yAxis?: AxisSpec<number>
-	className?: string
-	style?: import('react').CSSProperties
-	selected?: ChartSelection | null
-	tooltip?: boolean
-	crosshair?: boolean
-	id?: string
+  width?: number
+  height?: number
+  aspectRatio?: number
+  accessibilityLabel: string
+  margin?: ChartMargin
+  yAxis?: AxisSpec<number>
+  className?: string
+  style?: import('react').CSSProperties
+  selected?: ChartSelection | null
+  tooltip?: boolean
+  crosshair?: boolean
+  id?: string
 }
 ```
 
@@ -367,11 +367,11 @@ Props for a single series supplied as a flat list.
 
 ```ts
 export interface ChartProps extends BarChartOptions {
-	data: readonly ChartDatum[]
-	color?: string
-	onPress?: (hit: ChartHit) => void
-	onScrub?: (hit: ChartHit | null) => void
-	series?: never
+  data: readonly ChartDatum[]
+  color?: string
+  onPress?: (hit: ChartHit) => void
+  onScrub?: (hit: ChartHit | null) => void
+  series?: never
 }
 ```
 
@@ -398,8 +398,8 @@ Identity of a selected point, bar, or slice.
 
 ```ts
 export interface ChartSelection {
-	index: number
-	series?: number
+  index: number
+  series?: number
 }
 ```
 
@@ -425,14 +425,14 @@ Props for continuous, categorical, and radial charts.
 
 ```ts
 export interface PlotChartProps extends ChartOptions {
-	type: 'line' | 'area' | 'scatter' | 'pie'
-	series: readonly PlotSeries[]
-	xScale?: 'category' | 'linear' | 'time'
-	xAxis?: AxisSpec<ChartX>
-	legend?: boolean
-	innerRadiusRatio?: number
-	onPress?: (hit: SeriesHit<ChartX>) => void
-	onScrub?: (hit: SeriesHit<ChartX> | null) => void
+  type: 'line' | 'area' | 'scatter' | 'pie'
+  series: readonly PlotSeries[]
+  xScale?: 'category' | 'linear' | 'time'
+  xAxis?: AxisSpec<ChartX>
+  legend?: boolean
+  innerRadiusRatio?: number
+  onPress?: (hit: SeriesHit<ChartX>) => void
+  onScrub?: (hit: SeriesHit<ChartX> | null) => void
 }
 ```
 
@@ -468,9 +468,9 @@ A point or slice supplied to a plot.
 
 ```ts
 export interface PlotDatum {
-	x: ChartX
-	y: number | null
-	color?: string
+  x: ChartX
+  y: number | null
+  color?: string
 }
 ```
 
@@ -491,9 +491,9 @@ A named collection of points or slices.
 
 ```ts
 export interface PlotSeries {
-	name: string
-	color?: string
-	values: readonly PlotDatum[]
+  name: string
+  color?: string
+  values: readonly PlotDatum[]
 }
 ```
 
@@ -514,12 +514,12 @@ Props for grouped or stacked named series.
 
 ```ts
 export interface SeriesChartProps extends BarChartOptions {
-	series: readonly SeriesSpec[]
-	stacked?: boolean
-	legend?: boolean
-	onPress?: (hit: SeriesHit) => void
-	onScrub?: (hit: SeriesHit | null) => void
-	data?: never
+  series: readonly SeriesSpec[]
+  stacked?: boolean
+  legend?: boolean
+  onPress?: (hit: SeriesHit) => void
+  onScrub?: (hit: SeriesHit | null) => void
+  data?: never
 }
 ```
 
@@ -549,7 +549,7 @@ An activated datum in a named series.
 
 ```ts
 export interface SeriesHit<X = string> extends ChartHit<X> {
-	series: number
+  series: number
 }
 ```
 
@@ -564,9 +564,9 @@ A named collection of bar values.
 
 ```ts
 export interface SeriesSpec {
-	name: string
-	color?: string
-	values: readonly ChartDatum[]
+  name: string
+  color?: string
+  values: readonly ChartDatum[]
 }
 ```
 

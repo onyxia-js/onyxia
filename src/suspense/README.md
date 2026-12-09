@@ -10,12 +10,12 @@ import { BlockingImage } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function AlbumCard({ cover }: { cover: string }) {
-	return (
-		<Suspense fallback={<p>Loading cover…</p>}>
-			<BlockingImage src={cover} alt="Album cover" width={160} height={160} />
-			<h2>Album details</h2>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading cover…</p>}>
+      <BlockingImage src={cover} alt="Album cover" width={160} height={160} />
+      <h2>Album details</h2>
+    </Suspense>
+  )
 }
 ```
 
@@ -26,23 +26,23 @@ import { BlockingImages } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function Comparison({
-	before,
-	after,
+  before,
+  after,
 }: {
-	before: string
-	after: string
+  before: string
+  after: string
 }) {
-	return (
-		<Suspense fallback={<p>Loading comparison…</p>}>
-			<BlockingImages sources={[before, after]}>
-				<figure>
-					<img src={before} alt="Before restoration" width={320} height={200} />
-					<img src={after} alt="After restoration" width={320} height={200} />
-					<figcaption>Chair restoration</figcaption>
-				</figure>
-			</BlockingImages>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading comparison…</p>}>
+      <BlockingImages sources={[before, after]}>
+        <figure>
+          <img src={before} alt="Before restoration" width={320} height={200} />
+          <img src={after} alt="After restoration" width={320} height={200} />
+          <figcaption>Chair restoration</figcaption>
+        </figure>
+      </BlockingImages>
+    </Suspense>
+  )
 }
 ```
 
@@ -55,16 +55,16 @@ import { BlockingBackgroundImage } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function Hero() {
-	return (
-		<Suspense fallback={<p>Loading preview…</p>}>
-			<BlockingBackgroundImage
-				src="/images/hero.webp"
-				style={{ minHeight: 240, backgroundPosition: 'center top' }}
-			>
-				<h2>Explore the collection</h2>
-			</BlockingBackgroundImage>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading preview…</p>}>
+      <BlockingBackgroundImage
+        src="/images/hero.webp"
+        style={{ minHeight: 240, backgroundPosition: 'center top' }}
+      >
+        <h2>Explore the collection</h2>
+      </BlockingBackgroundImage>
+    </Suspense>
+  )
 }
 ```
 
@@ -77,18 +77,18 @@ import { BlockingVideoPoster } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function Trailer() {
-	return (
-		<Suspense fallback={<p>Loading trailer preview…</p>}>
-			<BlockingVideoPoster
-				src="/video/trailer.mp4"
-				poster="/images/trailer.webp"
-				controls
-				preload="none"
-				width={640}
-				height={360}
-			/>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading trailer preview…</p>}>
+      <BlockingVideoPoster
+        src="/video/trailer.mp4"
+        poster="/images/trailer.webp"
+        controls
+        preload="none"
+        width={640}
+        height={360}
+      />
+    </Suspense>
+  )
 }
 ```
 
@@ -101,13 +101,13 @@ import { BlockingFonts } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function Title({ fontUrl }: { fontUrl: string }) {
-	return (
-		<Suspense fallback={<p>Loading title…</p>}>
-			<BlockingFonts fonts={{ 'Display-Bold': fontUrl }}>
-				<h1 style={{ fontFamily: 'Display-Bold' }}>Design archive</h1>
-			</BlockingFonts>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading title…</p>}>
+      <BlockingFonts fonts={{ 'Display-Bold': fontUrl }}>
+        <h1 style={{ fontFamily: 'Display-Bold' }}>Design archive</h1>
+      </BlockingFonts>
+    </Suspense>
+  )
 }
 ```
 
@@ -120,12 +120,12 @@ import { preloadFonts, preloadImage } from 'onyxia/suspense'
 import { startTransition } from 'react'
 
 function openNextPhoto(src: string, setPhoto: (src: string) => void) {
-	void preloadImage(src)
-	startTransition(() => setPhoto(src))
+  void preloadImage(src)
+  startTransition(() => setPhoto(src))
 }
 
 function prepareTitle(fontUrl: string) {
-	void preloadFonts({ 'Display-Bold': fontUrl })
+  void preloadFonts({ 'Display-Bold': fontUrl })
 }
 ```
 
@@ -135,13 +135,13 @@ A load failure reaches the closest Error Boundary. To retry the same URL, clear 
 import { resetFontErrors, resetImageError } from 'onyxia/suspense'
 
 function retryImages(sources: readonly string[], resetBoundary: () => void) {
-	sources.forEach(resetImageError)
-	resetBoundary()
+  sources.forEach(resetImageError)
+  resetBoundary()
 }
 
 function retryTitle(fontUrl: string, resetBoundary: () => void) {
-	resetFontErrors({ 'Display-Bold': fontUrl })
-	resetBoundary()
+  resetFontErrors({ 'Display-Bold': fontUrl })
+  resetBoundary()
 }
 ```
 
@@ -149,15 +149,15 @@ Server-rendered pages emit their image markup immediately so the browser can sta
 
 ```tsx
 function ComparisonPanel({
-	show,
-	before,
-	after,
+  show,
+  before,
+  after,
 }: {
-	show: boolean
-	before: string
-	after: string
+  show: boolean
+  before: string
+  after: string
 }) {
-	return show ? <Comparison before={before} after={after} /> : null
+  return show ? <Comparison before={before} after={after} /> : null
 }
 ```
 
@@ -233,10 +233,10 @@ backgroundPosition in style to change the crop.
 
 ```ts
 export function BlockingBackgroundImage({
-	src,
-	children,
-	style,
-	className,
+  src,
+  children,
+  style,
+  className,
 }: BlockingBackgroundImageProps): JSX.Element
 ```
 
@@ -248,8 +248,8 @@ directly on the server.
 
 ```ts
 export function BlockingFonts({
-	fonts,
-	children,
+  fonts,
+  children,
 }: BlockingFontsProps): import('one/jsx').JSX.Element
 ```
 
@@ -261,9 +261,9 @@ Server rendering emits a normal image so it can load before hydration.
 
 ```ts
 export function BlockingImage({
-	src,
-	alt,
-	...props
+  src,
+  alt,
+  ...props
 }: BlockingImageProps): JSX.Element
 ```
 
@@ -274,8 +274,8 @@ boundary. Renders children directly on the server.
 
 ```ts
 export function BlockingImages({
-	sources,
-	children,
+  sources,
+  children,
 }: BlockingImagesProps): import('one/jsx').JSX.Element
 ```
 
@@ -286,8 +286,8 @@ player loads and plays the video according to its own media props.
 
 ```ts
 export function BlockingVideoPoster({
-	poster,
-	...props
+  poster,
+  ...props
 }: BlockingVideoPosterProps): JSX.Element
 ```
 
@@ -299,9 +299,9 @@ Attributes for content with a decorative background image.
 
 ```ts
 export interface BlockingBackgroundImageProps
-	extends Pick<JSX.IntrinsicElements['div'], 'className' | 'style'> {
-	src: string
-	children?: ReactNode
+  extends Pick<JSX.IntrinsicElements['div'], 'className' | 'style'> {
+  src: string
+  children?: ReactNode
 }
 ```
 
@@ -319,8 +319,8 @@ Runtime fonts and the content that should reveal with them.
 
 ```ts
 export interface BlockingFontsProps {
-	fonts: Readonly<Record<string, string>>
-	children: ReactNode
+  fonts: Readonly<Record<string, string>>
+  children: ReactNode
 }
 ```
 
@@ -338,12 +338,12 @@ Attributes for an image that blocks its Suspense boundary on the client.
 
 ```ts
 export interface BlockingImageProps
-	extends Pick<
-		JSX.IntrinsicElements['img'],
-		'className' | 'style' | 'width' | 'height'
-	> {
-	src: string
-	alt: string
+  extends Pick<
+    JSX.IntrinsicElements['img'],
+    'className' | 'style' | 'width' | 'height'
+  > {
+  src: string
+  alt: string
 }
 ```
 
@@ -361,8 +361,8 @@ The image URLs and content to reveal together.
 
 ```ts
 export interface BlockingImagesProps {
-	sources: readonly string[]
-	children: ReactNode
+  sources: readonly string[]
+  children: ReactNode
 }
 ```
 
@@ -380,7 +380,7 @@ HTML video props with a required preview image.
 
 ```ts
 export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {
-	poster: string
+  poster: string
 }
 ```
 

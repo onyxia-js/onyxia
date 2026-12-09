@@ -1,13 +1,13 @@
 {
-	"extends": "one/tsconfig/app",
-	"compilerOptions": {
-		"target": "ES2022",
-		"strict": true,
-		"declaration": true,
-		"rootDir": "src",
-		"outDir": "dist",
-		"noEmit": false,
-		"rewriteRelativeImportExtensions": true
-	},
-	"include": ["src"]
+  "extends": "one/tsconfig/app",
+  "compilerOptions": {
+    "target": "ES2022",
+    "strict": true,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src"]
 }

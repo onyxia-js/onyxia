@@ -16,10 +16,10 @@ In One, run `bunx panda build` with your existing Panda config and import the ge
 import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
 
 export default {
-	bun: {
-		plugins:
-			process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
-	},
+  bun: {
+    plugins:
+      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+  },
 }
 ```
 
@@ -30,11 +30,11 @@ import '../styled-system/styles.css'
 import { css } from '../styled-system/css'
 
 export function Card() {
-	return (
-		<section className={css({ padding: '4', _hover: { opacity: 0.8 } })}>
-			Card
-		</section>
-	)
+  return (
+    <section className={css({ padding: '4', _hover: { opacity: 0.8 } })}>
+      Card
+    </section>
+  )
 }
 ```
 
@@ -44,8 +44,8 @@ The plugin recognizes `styled-system/css` imports by default, including relative
 import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
 
 const plugin = devtoolsStylesPlugin({
-	root: import.meta.dir,
-	cssImportSources: ['@app/theme'],
+  root: import.meta.dir,
+  cssImportSources: ['@app/theme'],
 })
 ```
 
@@ -76,8 +76,8 @@ Configure which Panda CSS imports the DevTools Bun plugin instruments.
 
 ```ts
 export interface DevtoolsStylesOptions {
-	root?: string
-	cssImportSources?: readonly string[]
+  root?: string
+  cssImportSources?: readonly string[]
 }
 ```
 

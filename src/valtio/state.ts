@@ -19,56 +19,56 @@ type AnyFunction = (...args: never[]) => unknown
  * than inherited from a string index signature.
  */
 export type DeepReadonly<T> = T extends {
-	readonly [readonlyProxyBrand]: infer V
+  readonly [readonlyProxyBrand]: infer V
 }
-	? DeepReadonly<V>
-	: T extends { readonly [mutableProxyBrand]: infer V }
-		? DeepReadonly<V>
-		: T extends { $$valtioSnapshot: infer S }
-			? S
-			: '$$valtioSnapshot' extends keyof T
-				? string extends keyof T
-					? DeepReadonlyValue<T>
-					: T extends { $$valtioSnapshot?: infer S }
-						? Exclude<S, undefined>
-						: DeepReadonlyValue<T>
-				: DeepReadonlyValue<T>
+  ? DeepReadonly<V>
+  : T extends { readonly [mutableProxyBrand]: infer V }
+    ? DeepReadonly<V>
+    : T extends { $$valtioSnapshot: infer S }
+      ? S
+      : '$$valtioSnapshot' extends keyof T
+        ? string extends keyof T
+          ? DeepReadonlyValue<T>
+          : T extends { $$valtioSnapshot?: infer S }
+            ? Exclude<S, undefined>
+            : DeepReadonlyValue<T>
+        : DeepReadonlyValue<T>
 
 type DeepReadonlyValue<T> = T extends
-	| Primitive
-	| AnyFunction
-	| Date
-	| Error
-	| RegExp
-	? T
-	: T extends Promise<infer V>
-		? Promise<DeepReadonly<V>>
-		: T extends ReadonlyMap<infer K, infer V>
-			? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
-			: T extends ReadonlySet<infer V>
-				? ReadonlySet<DeepReadonly<V>>
-				: T extends object
-					? { readonly [K in keyof T]: DeepReadonly<T[K]> }
-					: T
+  | Primitive
+  | AnyFunction
+  | Date
+  | Error
+  | RegExp
+  ? T
+  : T extends Promise<infer V>
+    ? Promise<DeepReadonly<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
+      : T extends ReadonlySet<infer V>
+        ? ReadonlySet<DeepReadonly<V>>
+        : T extends object
+          ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+          : T
 
 type ProxyValue<T extends object> = {
-	[K in keyof T as K extends '$$valtioSnapshot' ? never : K]: T[K]
+  [K in keyof T as K extends '$$valtioSnapshot' ? never : K]: T[K]
 }
 
 type ReadonlyProxyValue<T extends object> = {
-	readonly [K in keyof T as K extends '$$valtioSnapshot'
-		? never
-		: K]: DeepReadonly<T[K]>
+  readonly [K in keyof T as K extends '$$valtioSnapshot'
+    ? never
+    : K]: DeepReadonly<T[K]>
 }
 
 /** Mutable proxy identity returned by {@link proxy}. */
 export type Proxy<T extends object> = ProxyValue<T> & {
-	readonly [mutableProxyBrand]: T
+  readonly [mutableProxyBrand]: T
 }
 
 /** Public read-only view of a live proxy returned by {@link readonly}. */
 export type ReadonlyProxy<T extends object> = ReadonlyProxyValue<T> & {
-	readonly [readonlyProxyBrand]: T
+  readonly [readonlyProxyBrand]: T
 }
 
 /**
@@ -77,17 +77,17 @@ export type ReadonlyProxy<T extends object> = ReadonlyProxyValue<T> & {
  * The type-only brand prevents snapshots from being passed back to proxy read APIs.
  */
 export type Snapshot<T> = DeepReadonly<T> & {
-	readonly [snapshotBrand]: true
+  readonly [snapshotBrand]: true
 }
 
 /** Cleanup value returned by an {@link onMount} callback. */
 export type MountDisposable =
-	| (() => void)
-	| {
-			/** Release the resources acquired by setup. */
-			dispose(): void
-	  }
-	| Disposable
+  | (() => void)
+  | {
+      /** Release the resources acquired by setup. */
+      dispose(): void
+    }
+  | Disposable
 
 /** Result accepted from an {@link onMount} callback. */
 // biome-ignore lint/suspicious/noConfusingVoidType: Setup callbacks can return nothing and infer void.
@@ -97,13 +97,13 @@ export type MountResult = void | MountDisposable | readonly MountDisposable[]
 export type MountCallback = () => MountResult
 
 type ProxyMetadata = {
-	mounts: MountCallback[]
-	sealed: boolean
+  mounts: MountCallback[]
+  sealed: boolean
 }
 
 type ActiveRoot = {
-	refs: number
-	unsubscribe: () => void
+  refs: number
+  unsubscribe: () => void
 }
 
 const proxyMetadata = new WeakMap<object, ProxyMetadata>()
@@ -115,14 +115,14 @@ let reconcileScheduled = false
 
 /** Create an explicitly composable Valtio proxy. */
 export function proxy<T extends object>(baseObject: T = {} as T): Proxy<T> {
-	const proxyObject = valtio.proxy(baseObject) as Proxy<T>
+  const proxyObject = valtio.proxy(baseObject) as Proxy<T>
 
-	proxyMetadata.set(proxyObject, {
-		mounts: [],
-		sealed: false,
-	})
+  proxyMetadata.set(proxyObject, {
+    mounts: [],
+    sealed: false,
+  })
 
-	return proxyObject
+  return proxyObject
 }
 
 /**
@@ -132,273 +132,273 @@ export function proxy<T extends object>(baseObject: T = {} as T): Proxy<T> {
  * Multiple callbacks run in registration order and clean up in reverse order.
  */
 export function onMount<T extends object>(
-	proxyObject: Proxy<T>,
-	callback: MountCallback,
+  proxyObject: Proxy<T>,
+  callback: MountCallback,
 ): void {
-	const metadata = proxyMetadata.get(proxyObject)
+  const metadata = proxyMetadata.get(proxyObject)
 
-	if (!metadata) {
-		throw new Error('onMount() requires a proxy created by onyxia/valtio.')
-	}
+  if (!metadata) {
+    throw new Error('onMount() requires a proxy created by onyxia/valtio.')
+  }
 
-	if (metadata.sealed) {
-		throw new Error('onMount() must be called before the proxy is mounted.')
-	}
+  if (metadata.sealed) {
+    throw new Error('onMount() must be called before the proxy is mounted.')
+  }
 
-	metadata.mounts.push(callback)
+  metadata.mounts.push(callback)
 }
 
 /** Return the same live proxy with recursive read-only authority at the type level. */
 export function readonly<T extends object>(
-	proxyObject: Proxy<T>,
+  proxyObject: Proxy<T>,
 ): ReadonlyProxy<T> {
-	const production =
-		(import.meta.env as { readonly PROD?: boolean } | undefined)?.PROD === true
+  const production =
+    (import.meta.env as { readonly PROD?: boolean } | undefined)?.PROD === true
 
-	if (!production && !proxyMetadata.has(proxyObject)) {
-		throw new Error('readonly() requires a proxy created by onyxia/valtio.')
-	}
+  if (!production && !proxyMetadata.has(proxyObject)) {
+    throw new Error('readonly() requires a proxy created by onyxia/valtio.')
+  }
 
-	return proxyObject as unknown as ReadonlyProxy<T>
+  return proxyObject as unknown as ReadonlyProxy<T>
 }
 
 /** Create an immutable, branded point-in-time snapshot of a live proxy. */
 export function snapshot<T extends object>(
-	proxyObject: Proxy<T> | ReadonlyProxy<T>,
+  proxyObject: Proxy<T> | ReadonlyProxy<T>,
 ): Snapshot<T> {
-	return valtio.snapshot(proxyObject) as Snapshot<T>
+  return valtio.snapshot(proxyObject) as Snapshot<T>
 }
 
 /** Mark an object as an opaque Valtio reference and a proxy-composition boundary. */
 export function ref<T extends object>(value: T) {
-	referenceObjects.add(value)
-	return valtio.ref(value)
+  referenceObjects.add(value)
+  return valtio.ref(value)
 }
 
 /** Subscribe to changes in a live Valtio proxy. */
 export const subscribe: typeof valtio.subscribe = valtio.subscribe
 
 export function acquireProxyRoot(proxyObject: object) {
-	const existing = activeRoots.get(proxyObject)
+  const existing = activeRoots.get(proxyObject)
 
-	if (existing) {
-		existing.refs += 1
-	} else {
-		activeRoots.set(proxyObject, {
-			refs: 1,
-			unsubscribe: valtio.subscribe(proxyObject, scheduleReconcile),
-		})
+  if (existing) {
+    existing.refs += 1
+  } else {
+    activeRoots.set(proxyObject, {
+      refs: 1,
+      unsubscribe: valtio.subscribe(proxyObject, scheduleReconcile),
+    })
 
-		try {
-			reconcile()
-		} catch (error) {
-			// A failed effect setup registers no React cleanup.
-			try {
-				release()
-			} catch (cleanupError) {
-				throwCollectedErrors([error, cleanupError])
-			}
+    try {
+      reconcile()
+    } catch (error) {
+      // A failed effect setup registers no React cleanup.
+      try {
+        release()
+      } catch (cleanupError) {
+        throwCollectedErrors([error, cleanupError])
+      }
 
-			throw error
-		}
-	}
+      throw error
+    }
+  }
 
-	return release
+  return release
 
-	function release() {
-		const activeRoot = activeRoots.get(proxyObject)
+  function release() {
+    const activeRoot = activeRoots.get(proxyObject)
 
-		if (!activeRoot) {
-			return
-		}
+    if (!activeRoot) {
+      return
+    }
 
-		activeRoot.refs -= 1
+    activeRoot.refs -= 1
 
-		if (activeRoot.refs > 0) {
-			return
-		}
+    if (activeRoot.refs > 0) {
+      return
+    }
 
-		activeRoot.unsubscribe()
-		activeRoots.delete(proxyObject)
-		reconcile()
-	}
+    activeRoot.unsubscribe()
+    activeRoots.delete(proxyObject)
+    reconcile()
+  }
 }
 
 function scheduleReconcile() {
-	if (reconcileScheduled) {
-		return
-	}
+  if (reconcileScheduled) {
+    return
+  }
 
-	reconcileScheduled = true
-	queueMicrotask(() => {
-		reconcileScheduled = false
-		reconcile()
-	})
+  reconcileScheduled = true
+  queueMicrotask(() => {
+    reconcileScheduled = false
+    reconcile()
+  })
 }
 
 function reconcile() {
-	const nextReachable = collectReachableProxies()
-	const settledReachable = new Set<object>()
-	const errors: unknown[] = []
+  const nextReachable = collectReachableProxies()
+  const settledReachable = new Set<object>()
+  const errors: unknown[] = []
 
-	try {
-		for (const proxyObject of reachableProxies) {
-			if (!nextReachable.has(proxyObject)) {
-				try {
-					deactivate(proxyObject)
-				} catch (error) {
-					errors.push(error)
-				}
-			} else {
-				settledReachable.add(proxyObject)
-			}
-		}
+  try {
+    for (const proxyObject of reachableProxies) {
+      if (!nextReachable.has(proxyObject)) {
+        try {
+          deactivate(proxyObject)
+        } catch (error) {
+          errors.push(error)
+        }
+      } else {
+        settledReachable.add(proxyObject)
+      }
+    }
 
-		for (const proxyObject of nextReachable) {
-			if (reachableProxies.has(proxyObject)) {
-				continue
-			}
+    for (const proxyObject of nextReachable) {
+      if (reachableProxies.has(proxyObject)) {
+        continue
+      }
 
-			try {
-				activate(proxyObject)
-				settledReachable.add(proxyObject)
-			} catch (error) {
-				errors.push(error)
-			}
-		}
-	} finally {
-		reachableProxies = settledReachable
-	}
+      try {
+        activate(proxyObject)
+        settledReachable.add(proxyObject)
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+  } finally {
+    reachableProxies = settledReachable
+  }
 
-	throwCollectedErrors(errors)
+  throwCollectedErrors(errors)
 }
 
 function collectReachableProxies() {
-	const reachable = new Set<object>()
-	const pending = [...activeRoots.keys()]
+  const reachable = new Set<object>()
+  const pending = [...activeRoots.keys()]
 
-	for (let index = 0; index < pending.length; index += 1) {
-		const proxyObject = pending[index]
+  for (let index = 0; index < pending.length; index += 1) {
+    const proxyObject = pending[index]
 
-		if (reachable.has(proxyObject)) {
-			continue
-		}
+    if (reachable.has(proxyObject)) {
+      continue
+    }
 
-		const metadata = proxyMetadata.get(proxyObject)
+    const metadata = proxyMetadata.get(proxyObject)
 
-		if (!metadata) {
-			continue
-		}
+    if (!metadata) {
+      continue
+    }
 
-		reachable.add(proxyObject)
+    reachable.add(proxyObject)
 
-		for (const key of Reflect.ownKeys(proxyObject)) {
-			const descriptor = Reflect.getOwnPropertyDescriptor(proxyObject, key)
+    for (const key of Reflect.ownKeys(proxyObject)) {
+      const descriptor = Reflect.getOwnPropertyDescriptor(proxyObject, key)
 
-			if (!descriptor || !('value' in descriptor)) {
-				continue
-			}
+      if (!descriptor || !('value' in descriptor)) {
+        continue
+      }
 
-			const value = descriptor.value
+      const value = descriptor.value
 
-			if (
-				typeof value === 'object' &&
-				value !== null &&
-				!referenceObjects.has(value) &&
-				proxyMetadata.has(value)
-			) {
-				pending.push(value)
-			}
-		}
-	}
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        !referenceObjects.has(value) &&
+        proxyMetadata.has(value)
+      ) {
+        pending.push(value)
+      }
+    }
+  }
 
-	return reachable
+  return reachable
 }
 
 function activate(proxyObject: object) {
-	const metadata = proxyMetadata.get(proxyObject)
+  const metadata = proxyMetadata.get(proxyObject)
 
-	if (!metadata) {
-		return
-	}
+  if (!metadata) {
+    return
+  }
 
-	metadata.sealed = true
+  metadata.sealed = true
 
-	if (metadata.mounts.length === 0) {
-		return
-	}
+  if (metadata.mounts.length === 0) {
+    return
+  }
 
-	const disposables: MountDisposable[] = []
+  const disposables: MountDisposable[] = []
 
-	try {
-		for (const mount of metadata.mounts) {
-			const result = mount()
+  try {
+    for (const mount of metadata.mounts) {
+      const result = mount()
 
-			if (Array.isArray(result)) {
-				disposables.push(...result)
-			} else if (result) {
-				disposables.push(result as MountDisposable)
-			}
-		}
-	} catch (error) {
-		const errors = [error]
+      if (Array.isArray(result)) {
+        disposables.push(...result)
+      } else if (result) {
+        disposables.push(result as MountDisposable)
+      }
+    }
+  } catch (error) {
+    const errors = [error]
 
-		try {
-			disposeAll(disposables)
-		} catch (cleanupError) {
-			errors.push(cleanupError)
-		}
+    try {
+      disposeAll(disposables)
+    } catch (cleanupError) {
+      errors.push(cleanupError)
+    }
 
-		throwCollectedErrors(errors)
-	}
+    throwCollectedErrors(errors)
+  }
 
-	activeMounts.set(proxyObject, disposables)
+  activeMounts.set(proxyObject, disposables)
 }
 
 function deactivate(proxyObject: object) {
-	const disposables = activeMounts.get(proxyObject)
+  const disposables = activeMounts.get(proxyObject)
 
-	if (!disposables) {
-		return
-	}
+  if (!disposables) {
+    return
+  }
 
-	activeMounts.delete(proxyObject)
-	disposeAll(disposables)
+  activeMounts.delete(proxyObject)
+  disposeAll(disposables)
 }
 
 function disposeAll(disposables: readonly MountDisposable[]) {
-	const errors: unknown[] = []
+  const errors: unknown[] = []
 
-	for (let index = disposables.length - 1; index >= 0; index -= 1) {
-		const disposable = disposables[index]
+  for (let index = disposables.length - 1; index >= 0; index -= 1) {
+    const disposable = disposables[index]
 
-		try {
-			if (typeof disposable === 'function') {
-				disposable()
-			} else if (Symbol.dispose in disposable) {
-				disposable[Symbol.dispose]()
-			} else {
-				disposable.dispose()
-			}
-		} catch (error) {
-			errors.push(error)
-		}
-	}
+    try {
+      if (typeof disposable === 'function') {
+        disposable()
+      } else if (Symbol.dispose in disposable) {
+        disposable[Symbol.dispose]()
+      } else {
+        disposable.dispose()
+      }
+    } catch (error) {
+      errors.push(error)
+    }
+  }
 
-	throwCollectedErrors(errors)
+  throwCollectedErrors(errors)
 }
 
 function throwCollectedErrors(errors: readonly unknown[]) {
-	if (errors.length === 0) {
-		return
-	}
+  if (errors.length === 0) {
+    return
+  }
 
-	if (errors.length === 1) {
-		throw errors[0]
-	}
+  if (errors.length === 1) {
+    throw errors[0]
+  }
 
-	throw new AggregateError(
-		errors,
-		'Multiple state lifecycle operations failed.',
-	)
+  throw new AggregateError(
+    errors,
+    'Multiple state lifecycle operations failed.',
+  )
 }

@@ -9,15 +9,15 @@ Use `SmoothCorners` for cards, panels, and other content that needs smooth corne
 import { SmoothCorners } from 'onyxia/smooth-corners'
 
 export function Card() {
-	return (
-		<SmoothCorners
-			corners={{ radius: 24, smoothing: 0.6 }}
-			style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
-		>
-			<h2>Details</h2>
-			<p>The surface resizes with its content.</p>
-		</SmoothCorners>
-	)
+  return (
+    <SmoothCorners
+      corners={{ radius: 24, smoothing: 0.6 }}
+      style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
+    >
+      <h2>Details</h2>
+      <p>The surface resizes with its content.</p>
+    </SmoothCorners>
+  )
 }
 ```
 
@@ -25,10 +25,10 @@ For different corners on the same surface, pass a per-corner configuration to `c
 
 ```tsx
 ;<SmoothCorners
-	corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
-	style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
+  corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
+  style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
 >
-	<h2>Details</h2>
+  <h2>Details</h2>
 </SmoothCorners>
 ```
 
@@ -51,10 +51,10 @@ A div that clips its background and children to smooth corners as it resizes.
 
 ```ts
 export function SmoothCorners({
-	corners,
-	ref,
-	style,
-	...props
+  corners,
+  ref,
+  style,
+  ...props
 }: SmoothCornersProps): JSX.Element
 ```
 
@@ -82,7 +82,7 @@ Props for the wrapper div. The `ref` prop receives the same div used for measure
 
 ```ts
 export type SmoothCornersProps = JSX.IntrinsicElements['div'] & {
-	corners: SmoothCornerOptions
+  corners: SmoothCornerOptions
 }
 ```
 

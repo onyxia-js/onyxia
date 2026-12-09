@@ -1,15 +1,15 @@
 import type {
-	OptionsOf,
-	Primitive,
-	PropsOf,
-	SlotName,
-	StateOf,
+  OptionsOf,
+  Primitive,
+  PropsOf,
+  SlotName,
+  StateOf,
 } from '@ui-sdk/core'
 
 import {
-	createParts as createReactParts,
-	type Parts,
-	type RenderProp,
+  createParts as createReactParts,
+  type Parts,
+  type RenderProp,
 } from '@ui-sdk/react/primitive'
 
 import type { JSX } from 'one/jsx'
@@ -20,40 +20,40 @@ import { installFieldsetInterface } from './compat.js'
 type Tag = keyof JSX.IntrinsicElements & keyof ReactJSX.IntrinsicElements
 type SlotTags<P extends Primitive> = { [Slot in SlotName<P>]?: Tag }
 type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}`
-	? `${Capitalize<Head>}${Pascal<Tail>}`
-	: Capitalize<Name>
+  ? `${Capitalize<Head>}${Pascal<Tail>}`
+  : Capitalize<Name>
 
 type ElementProps<T extends Tag, State> = Omit<
-	JSX.IntrinsicElements[T],
-	'children' | 'className' | 'style'
+  JSX.IntrinsicElements[T],
+  'children' | 'className' | 'style'
 > & {
-	children?: ReactNode | ((state: State) => ReactNode)
-	className?: string | ((state: State) => string | undefined)
-	style?:
-		| JSX.IntrinsicElements[T]['style']
-		| ((state: State) => JSX.IntrinsicElements[T]['style'])
-	render?: RenderProp<State>
+  children?: ReactNode | ((state: State) => ReactNode)
+  className?: string | ((state: State) => string | undefined)
+  style?:
+    | JSX.IntrinsicElements[T]['style']
+    | ((state: State) => JSX.IntrinsicElements[T]['style'])
+  render?: RenderProp<State>
 }
 
 type Part<
-	P extends Primitive,
-	Slot extends SlotName<P>,
-	T extends Tag,
-	Named,
+  P extends Primitive,
+  Slot extends SlotName<P>,
+  T extends Tag,
+  Named,
 > = (
-	props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
+  props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
 ) => ReactElement | null
 
 type RootSlot<P extends Primitive> = 'root' & SlotName<P>
 
 type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
-	Root: Tags extends { root: infer T extends Tag }
-		? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
-		: Parts<P, Tags>['Root']
+  Root: Tags extends { root: infer T extends Tag }
+    ? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
+    : Parts<P, Tags>['Root']
 } & {
-	[Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
-		? Pascal<Slot>
-		: never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
+  [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
+    ? Pascal<Slot>
+    : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
 }
 
 /**
@@ -67,16 +67,16 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
  * ```
  */
 export function createParts<
-	P extends Primitive,
-	const Tags extends SlotTags<P>,
+  P extends Primitive,
+  const Tags extends SlotTags<P>,
 >(
-	primitive: P,
-	tags: Tags,
+  primitive: P,
+  tags: Tags,
 ): P extends { generic?: object } ? Parts<P, Tags> : OneParts<P, Tags> {
-	// Both runtimes render the same React elements. One supplies the host
-	// implementation and accepts its own event, ref, style and motion props.
-	installFieldsetInterface()
-	return createReactParts(primitive, tags) as ReturnType<
-		typeof createParts<P, Tags>
-	>
+  // Both runtimes render the same React elements. One supplies the host
+  // implementation and accepts its own event, ref, style and motion props.
+  installFieldsetInterface()
+  return createReactParts(primitive, tags) as ReturnType<
+    typeof createParts<P, Tags>
+  >
 }

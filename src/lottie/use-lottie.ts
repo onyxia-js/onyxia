@@ -1,304 +1,304 @@
 import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
 } from 'react'
 
 import type {
-	LottieController,
-	LottieEngine,
-	LottieOptions,
-	LottiePlayer,
-	LottieState,
+  LottieController,
+  LottieEngine,
+  LottieOptions,
+  LottiePlayer,
+  LottieState,
 } from './types.ts'
 
 const idle: LottieState = {
-	status: 'idle',
-	duration: 0,
-	progress: 0,
-	playing: false,
+  status: 'idle',
+  duration: 0,
+  progress: 0,
+  playing: false,
 }
 
 function clamp(progress: number) {
-	return Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
+  return Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
 }
 
 function configure(player: LottiePlayer, options: LottieOptions) {
-	const { fit = 'contain', speed = 1, loop = false } = options
+  const { fit = 'contain', speed = 1, loop = false } = options
 
-	player.configure({
-		fit,
-		speed: Number.isFinite(speed) && speed > 0 ? speed : 1,
-		loop,
-	})
+  player.configure({
+    fit,
+    speed: Number.isFinite(speed) && speed > 0 ? speed : 1,
+    loop,
+  })
 }
 
 /** Run Lottie playback independently of presentation with a supplied rendering engine. */
 export function useLottie<Host>(
-	options: LottieOptions,
-	engine: LottieEngine<Host>,
+  options: LottieOptions,
+  engine: LottieEngine<Host>,
 ): LottieController<Host> {
-	return useLottieSession(options, engine)
+  return useLottieSession(options, engine)
 }
 
 export function useLottieSession<Host>(
-	options: LottieOptions,
-	engine: LottieEngine<Host>,
-	externalHost?: Host | null,
+  options: LottieOptions,
+  engine: LottieEngine<Host>,
+  externalHost?: Host | null,
 ): LottieController<Host> {
-	const [attached, attach] = useState<Host | null>(null)
-	const host = externalHost === undefined ? attached : externalHost
-	const [state, setState] = useState(idle)
-	const current = useRef(idle)
-	const latest = useRef(options)
-	const session = useRef<{
-		player?: LottiePlayer
-		intent: boolean
-		position?: number
-		fail(error: unknown): void
-	} | null>(null)
+  const [attached, attach] = useState<Host | null>(null)
+  const host = externalHost === undefined ? attached : externalHost
+  const [state, setState] = useState(idle)
+  const current = useRef(idle)
+  const latest = useRef(options)
+  const session = useRef<{
+    player?: LottiePlayer
+    intent: boolean
+    position?: number
+    fail(error: unknown): void
+  } | null>(null)
 
-	const { reloadKey } = options
-	const url =
-		options.source && 'url' in options.source ? options.source.url : undefined
+  const { reloadKey } = options
+  const url =
+    options.source && 'url' in options.source ? options.source.url : undefined
 
-	const data =
-		options.source && 'data' in options.source ? options.source.data : undefined
+  const data =
+    options.source && 'data' in options.source ? options.source.data : undefined
 
-	const source = useMemo(() => {
-		if (data !== undefined) {
-			return { data, reloadKey }
-		}
+  const source = useMemo(() => {
+    if (data !== undefined) {
+      return { data, reloadKey }
+    }
 
-		if (url !== undefined) {
-			return { url, reloadKey }
-		}
-	}, [data, url, reloadKey])
+    if (url !== undefined) {
+      return { url, reloadKey }
+    }
+  }, [data, url, reloadKey])
 
-	useLayoutEffect(() => {
-		latest.current = options
-	})
+  useLayoutEffect(() => {
+    latest.current = options
+  })
 
-	const update = useCallback((next: LottieState) => {
-		current.current = next
-		setState(next)
-	}, [])
+  const update = useCallback((next: LottieState) => {
+    current.current = next
+    setState(next)
+  }, [])
 
-	const position = useCallback(
-		(progress: number) => {
-			const next = clamp(progress)
+  const position = useCallback(
+    (progress: number) => {
+      const next = clamp(progress)
 
-			if (current.current.progress !== next) {
-				update({ ...current.current, progress: next })
-				latest.current.onProgress?.(next)
-			}
-		},
-		[update],
-	)
+      if (current.current.progress !== next) {
+        update({ ...current.current, progress: next })
+        latest.current.onProgress?.(next)
+      }
+    },
+    [update],
+  )
 
-	const seek = useCallback(
-		(progress: number) => {
-			const active = session.current
+  const seek = useCallback(
+    (progress: number) => {
+      const active = session.current
 
-			if (!active) {
-				return
-			}
+      if (!active) {
+        return
+      }
 
-			active.position = clamp(progress)
-			if (!active.player) {
-				return
-			}
+      active.position = clamp(progress)
+      if (!active.player) {
+        return
+      }
 
-			try {
-				active.player.seek(active.position)
-				if (current.current.status === 'ended') {
-					update({ ...current.current, status: 'ready' })
-				}
+      try {
+        active.player.seek(active.position)
+        if (current.current.status === 'ended') {
+          update({ ...current.current, status: 'ready' })
+        }
 
-				position(active.position)
-			} catch (error) {
-				active.fail(error)
-			}
-		},
-		[position, update],
-	)
+        position(active.position)
+      } catch (error) {
+        active.fail(error)
+      }
+    },
+    [position, update],
+  )
 
-	const playback = useCallback(() => {
-		const active = session.current
+  const playback = useCallback(() => {
+    const active = session.current
 
-		if (!active?.player) {
-			return
-		}
+    if (!active?.player) {
+      return
+    }
 
-		const playing = latest.current.playing ?? active.intent
+    const playing = latest.current.playing ?? active.intent
 
-		try {
-			if (playing && current.current.status === 'ended') {
-				seek(0)
-			}
+    try {
+      if (playing && current.current.status === 'ended') {
+        seek(0)
+      }
 
-			if (!active.player) {
-				return
-			}
+      if (!active.player) {
+        return
+      }
 
-			if (playing) {
-				active.player.play()
-			} else {
-				active.player.pause()
-			}
+      if (playing) {
+        active.player.play()
+      } else {
+        active.player.pause()
+      }
 
-			update({ ...current.current, playing })
-		} catch (error) {
-			active.fail(error)
-		}
-	}, [seek, update])
+      update({ ...current.current, playing })
+    } catch (error) {
+      active.fail(error)
+    }
+  }, [seek, update])
 
-	useLayoutEffect(() => {
-		if (host === null || !source) {
-			update(idle)
-			return
-		}
+  useLayoutEffect(() => {
+    if (host === null || !source) {
+      update(idle)
+      return
+    }
 
-		const abort = new AbortController()
-		const active: NonNullable<typeof session.current> = {
-			intent: latest.current.autoPlay ?? true,
-			fail(error) {
-				if (abort.signal.aborted) {
-					return
-				}
+    const abort = new AbortController()
+    const active: NonNullable<typeof session.current> = {
+      intent: latest.current.autoPlay ?? true,
+      fail(error) {
+        if (abort.signal.aborted) {
+          return
+        }
 
-				dispose()
+        dispose()
 
-				const failure =
-					error instanceof Error ? error : new Error(String(error))
+        const failure =
+          error instanceof Error ? error : new Error(String(error))
 
-				update({ ...idle, status: 'error', error: failure })
-				latest.current.onError?.(failure)
-			},
-		}
+        update({ ...idle, status: 'error', error: failure })
+        latest.current.onError?.(failure)
+      },
+    }
 
-		function dispose() {
-			const player = active.player
+    function dispose() {
+      const player = active.player
 
-			active.player = undefined
-			abort.abort()
-			player?.destroy()
-		}
+      active.player = undefined
+      abort.abort()
+      player?.destroy()
+    }
 
-		session.current = active
-		update({ ...idle, status: 'loading' })
+    session.current = active
+    update({ ...idle, status: 'loading' })
 
-		void (async () => {
-			try {
-				const result = await engine({
-					host,
-					source,
-					signal: abort.signal,
-					onProgress: (progress) => {
-						if (active.player) {
-							position(progress)
-						}
-					},
-					onEnded: () => {
-						if (!active.player || current.current.status === 'ended') {
-							return
-						}
+    void (async () => {
+      try {
+        const result = await engine({
+          host,
+          source,
+          signal: abort.signal,
+          onProgress: (progress) => {
+            if (active.player) {
+              position(progress)
+            }
+          },
+          onEnded: () => {
+            if (!active.player || current.current.status === 'ended') {
+              return
+            }
 
-						active.intent = false
-						update({ ...current.current, status: 'ended', playing: false })
-						position(1)
-						latest.current.onEnded?.()
-					},
-					onError: active.fail,
-				})
+            active.intent = false
+            update({ ...current.current, status: 'ended', playing: false })
+            position(1)
+            latest.current.onEnded?.()
+          },
+          onError: active.fail,
+        })
 
-				if (abort.signal.aborted) {
-					result.player.destroy()
-					return
-				}
+        if (abort.signal.aborted) {
+          result.player.destroy()
+          return
+        }
 
-				active.player = result.player
-				configure(result.player, latest.current)
-				update({ ...idle, status: 'ready', duration: result.duration })
-				seek(latest.current.progress ?? active.position ?? 0)
-				if (abort.signal.aborted) {
-					return
-				}
+        active.player = result.player
+        configure(result.player, latest.current)
+        update({ ...idle, status: 'ready', duration: result.duration })
+        seek(latest.current.progress ?? active.position ?? 0)
+        if (abort.signal.aborted) {
+          return
+        }
 
-				playback()
-				if (!abort.signal.aborted) {
-					latest.current.onLoaded?.(result.duration)
-				}
-			} catch (error) {
-				active.fail(error)
-			}
-		})()
+        playback()
+        if (!abort.signal.aborted) {
+          latest.current.onLoaded?.(result.duration)
+        }
+      } catch (error) {
+        active.fail(error)
+      }
+    })()
 
-		return () => {
-			session.current = null
-			dispose()
-		}
-	}, [host, source, engine, position, update, seek, playback])
+    return () => {
+      session.current = null
+      dispose()
+    }
+  }, [host, source, engine, position, update, seek, playback])
 
-	const { fit, speed, loop } = options
+  const { fit, speed, loop } = options
 
-	useEffect(() => {
-		const active = session.current
+  useEffect(() => {
+    const active = session.current
 
-		if (!active?.player) {
-			return
-		}
+    if (!active?.player) {
+      return
+    }
 
-		try {
-			configure(active.player, { fit, speed, loop })
-		} catch (error) {
-			active.fail(error)
-		}
-	}, [fit, speed, loop])
+    try {
+      configure(active.player, { fit, speed, loop })
+    } catch (error) {
+      active.fail(error)
+    }
+  }, [fit, speed, loop])
 
-	useEffect(() => {
-		if (options.progress !== undefined) {
-			seek(options.progress)
-		}
-	}, [options.progress, seek])
+  useEffect(() => {
+    if (options.progress !== undefined) {
+      seek(options.progress)
+    }
+  }, [options.progress, seek])
 
-	useEffect(() => {
-		if (session.current && options.playing !== undefined) {
-			session.current.intent = options.playing
-		}
+  useEffect(() => {
+    if (session.current && options.playing !== undefined) {
+      session.current.intent = options.playing
+    }
 
-		playback()
-	}, [options.playing, playback])
+    playback()
+  }, [options.playing, playback])
 
-	const commands = useMemo(
-		() => ({
-			play() {
-				if (session.current && latest.current.playing === undefined) {
-					session.current.intent = true
-					playback()
-				}
-			},
-			pause() {
-				if (session.current && latest.current.playing === undefined) {
-					session.current.intent = false
-					playback()
-				}
-			},
-			stop() {
-				if (session.current && latest.current.playing === undefined) {
-					session.current.intent = false
-					playback()
-				}
+  const commands = useMemo(
+    () => ({
+      play() {
+        if (session.current && latest.current.playing === undefined) {
+          session.current.intent = true
+          playback()
+        }
+      },
+      pause() {
+        if (session.current && latest.current.playing === undefined) {
+          session.current.intent = false
+          playback()
+        }
+      },
+      stop() {
+        if (session.current && latest.current.playing === undefined) {
+          session.current.intent = false
+          playback()
+        }
 
-				seek(0)
-			},
-			seek,
-		}),
-		[playback, seek],
-	)
+        seek(0)
+      },
+      seek,
+    }),
+    [playback, seek],
+  )
 
-	return { attach, state, ...commands }
+  return { attach, state, ...commands }
 }

@@ -1,31 +1,32 @@
 {
-	"files": {
-		"includes": [
-			"**",
-			"!**/dist",
-			"!**/bun.lock",
-			"!!sandbox",
-			"!!devtools-app/.one",
-			"!devtools-app/routes/routes.d.ts",
-			"!!src/robot/vendor"
-		]
-	},
-	"formatter": {
-		"includes": ["**", "!CHANGELOG.md", "!.changelog/*.md"],
-		"indentStyle": "tab"
-	},
-	"plugins": ["./.biome/octane-statement-spacing.grit"],
-	"linter": {
-		"rules": {
-			"style": {
-				"useBlockStatements": "error"
-			}
-		}
-	},
-	"javascript": {
-		"formatter": {
-			"quoteStyle": "single",
-			"semicolons": "asNeeded"
-		}
-	}
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/bun.lock",
+      "!!sandbox",
+      "!!devtools-app/.one",
+      "!devtools-app/routes/routes.d.ts",
+      "!!src/robot/vendor"
+    ]
+  },
+  "formatter": {
+    "includes": ["**", "!CHANGELOG.md", "!.changelog/*.md"],
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "plugins": ["./.biome/octane-statement-spacing.grit"],
+  "linter": {
+    "rules": {
+      "style": {
+        "useBlockStatements": "error"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  }
 }

@@ -2,17 +2,17 @@ import { useEffect } from 'react'
 import { useSnapshot as valtioUseSnapshot } from 'valtio/react'
 
 import {
-	acquireProxyRoot,
-	type Proxy as MutableProxy,
-	type ReadonlyProxy,
-	type Snapshot,
+  acquireProxyRoot,
+  type Proxy as MutableProxy,
+  type ReadonlyProxy,
+  type Snapshot,
 } from './state.js'
 
 /** Subscribe to a live proxy and activate its reachable lifecycle graph for this consumer. */
 export function useSnapshot<T extends object>(
-	proxyObject: MutableProxy<T> | ReadonlyProxy<T>,
-	options?: { sync?: boolean },
+  proxyObject: MutableProxy<T> | ReadonlyProxy<T>,
+  options?: { sync?: boolean },
 ): Snapshot<T> {
-	useEffect(() => acquireProxyRoot(proxyObject), [proxyObject])
-	return valtioUseSnapshot(proxyObject, options) as Snapshot<T>
+  useEffect(() => acquireProxyRoot(proxyObject), [proxyObject])
+  return valtioUseSnapshot(proxyObject, options) as Snapshot<T>
 }

@@ -12,29 +12,29 @@ import { ImageCrop, type PixelCrop } from 'onyxia/image-crop'
 import { useState } from 'react'
 
 export function Editor({ src }: { src: string }) {
-	const [crop, setCrop] = useState<PixelCrop>({
-		unit: 'px',
-		x: 100,
-		y: 80,
-		width: 160,
-		height: 160,
-	})
+  const [crop, setCrop] = useState<PixelCrop>({
+    unit: 'px',
+    x: 100,
+    y: 80,
+    width: 160,
+    height: 160,
+  })
 
-	return (
-		<ImageCrop
-			src={src}
-			alt="Photo to crop"
-			width={320}
-			height={260}
-			imageWidth={640}
-			imageHeight={400}
-			crop={crop}
-			onChange={setCrop}
-			aspect={1}
-			minWidth={64}
-			ruleOfThirds
-		/>
-	)
+  return (
+    <ImageCrop
+      src={src}
+      alt="Photo to crop"
+      width={320}
+      height={260}
+      imageWidth={640}
+      imageHeight={400}
+      crop={crop}
+      onChange={setCrop}
+      aspect={1}
+      minWidth={64}
+      ruleOfThirds
+    />
+  )
 }
 ```
 
@@ -45,11 +45,11 @@ import type { Crop } from 'onyxia/image-crop'
 
 // Replace the initial state in Editor with this percentage crop.
 const [crop, setCrop] = useState<Crop>({
-	unit: '%',
-	x: 25,
-	y: 25,
-	width: 50,
-	height: 50,
+  unit: '%',
+  x: 25,
+  y: 25,
+  width: 50,
+  height: 50,
 })
 ```
 
@@ -60,15 +60,15 @@ Drag the selection to move it or drag any edge or corner handle to resize it. Fo
 const [exportRegion, setExportRegion] = useState<PixelCrop | null>(null)
 
 ;<ImageCrop
-	src={src}
-	alt="Photo to crop"
-	width={320}
-	height={260}
-	imageWidth={640}
-	imageHeight={400}
-	crop={crop}
-	onChange={setCrop}
-	onComplete={setExportRegion}
+  src={src}
+  alt="Photo to crop"
+  width={320}
+  height={260}
+  imageWidth={640}
+  imageHeight={400}
+  crop={crop}
+  onChange={setCrop}
+  onComplete={setExportRegion}
 />
 ```
 
@@ -90,9 +90,9 @@ Clamp external controlled input. Impossible minimums yield to bounds/maxima.
 
 ```ts
 export function constrainCrop(
-	crop: Crop,
-	size: Size,
-	limits?: CropConstraints,
+  crop: Crop,
+  size: Size,
+  limits?: CropConstraints,
 ): PixelCrop
 ```
 
@@ -127,12 +127,12 @@ Resize from a frozen gesture origin using cumulative view-space deltas.
 
 ```ts
 export function dragCrop(
-	start: Crop,
-	handle: CropHandle,
-	dx: number,
-	dy: number,
-	size: Size,
-	limits?: CropConstraints,
+  start: Crop,
+  handle: CropHandle,
+  dx: number,
+  dy: number,
+  size: Size,
+  limits?: CropConstraints,
 ): PixelCrop
 ```
 
@@ -143,9 +143,9 @@ inverse of toNaturalCrop.
 
 ```ts
 export function fromNaturalCrop(
-	crop: PixelCrop,
-	natural: Size,
-	displayed: Size,
+  crop: PixelCrop,
+  natural: Size,
+  displayed: Size,
 ): PixelCrop
 ```
 
@@ -155,9 +155,9 @@ Convert displayed-image coordinates to natural pixels for a separate pixel expor
 
 ```ts
 export function toNaturalCrop(
-	crop: Crop,
-	displayed: Size,
-	natural: Size,
+  crop: Crop,
+  displayed: Size,
+  natural: Size,
 ): PixelCrop
 ```
 
@@ -193,11 +193,11 @@ Geometry limits in the same pixel space as the reference image.
 
 ```ts
 export interface CropConstraints {
-	aspect?: number
-	minWidth?: number
-	minHeight?: number
-	maxWidth?: number
-	maxHeight?: number
+  aspect?: number
+  minWidth?: number
+  minHeight?: number
+  maxWidth?: number
+  maxHeight?: number
 }
 ```
 
@@ -224,15 +224,15 @@ Move target or compass direction of a resize handle.
 
 ```ts
 export type CropHandle =
-	| 'move'
-	| 'n'
-	| 'ne'
-	| 'e'
-	| 'se'
-	| 's'
-	| 'sw'
-	| 'w'
-	| 'nw'
+  | 'move'
+  | 'n'
+  | 'ne'
+  | 'e'
+  | 'se'
+  | 's'
+  | 'sw'
+  | 'w'
+  | 'nw'
 ```
 
 #### `CropTargetProps`
@@ -241,14 +241,14 @@ Bindings for a One button that moves or resizes the selection.
 
 ```ts
 export type CropTargetProps = Pick<
-	JSX.IntrinsicElements['button'],
-	| 'ref'
-	| 'type'
-	| 'aria-label'
-	| 'disabled'
-	| 'onPointerDown'
-	| 'onKeyDown'
-	| 'style'
+  JSX.IntrinsicElements['button'],
+  | 'ref'
+  | 'type'
+  | 'aria-label'
+  | 'disabled'
+  | 'onPointerDown'
+  | 'onKeyDown'
+  | 'style'
 >
 ```
 
@@ -258,13 +258,13 @@ Geometry and input bindings for a custom crop editor.
 
 ```ts
 export interface ImageCropEditor {
-	frame: ImageFrame
-	selection: ImageFrame
-	targets: Record<CropHandle, CropTargetProps>
-	getHandleFrame: (
-		handle: Exclude<CropHandle, 'move'>,
-		size?: number,
-	) => ImageFrame
+  frame: ImageFrame
+  selection: ImageFrame
+  targets: Record<CropHandle, CropTargetProps>
+  getHandleFrame: (
+    handle: Exclude<CropHandle, 'move'>,
+    size?: number,
+  ) => ImageFrame
 }
 ```
 
@@ -288,9 +288,9 @@ Props for the ready-to-use crop editor.
 
 ```ts
 export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
-	src: string
-	alt: string
-	ruleOfThirds?: boolean
+  src: string
+  alt: string
+  ruleOfThirds?: boolean
 }
 ```
 
@@ -311,8 +311,8 @@ Rectangle with an origin and dimensions.
 
 ```ts
 export interface ImageFrame extends Size {
-	x: number
-	y: number
+  x: number
+  y: number
 }
 ```
 
@@ -330,7 +330,7 @@ Rectangle in percentages of the corresponding image axes.
 
 ```ts
 export type PercentCrop = ImageFrame & {
-	unit: '%'
+  unit: '%'
 }
 ```
 
@@ -345,7 +345,7 @@ Rectangle in image-local pixels.
 
 ```ts
 export type PixelCrop = ImageFrame & {
-	unit: 'px'
+  unit: 'px'
 }
 ```
 
@@ -360,8 +360,8 @@ Width and height of an image or viewport.
 
 ```ts
 export interface Size {
-	width: number
-	height: number
+  width: number
+  height: number
 }
 ```
 
@@ -379,15 +379,15 @@ Inputs to the headless crop editor. Size limits use original-image pixels.
 
 ```ts
 export interface UseImageCropOptions extends CropConstraints {
-	imageWidth: number
-	imageHeight: number
-	width: number
-	height: number
-	crop: Crop
-	onChange: (crop: PixelCrop) => void
-	onComplete?: (crop: PixelCrop) => void
-	disabled?: boolean
-	sourceKey?: string
+  imageWidth: number
+  imageHeight: number
+  width: number
+  height: number
+  crop: Crop
+  onChange: (crop: PixelCrop) => void
+  onComplete?: (crop: PixelCrop) => void
+  disabled?: boolean
+  sourceKey?: string
 }
 ```
 

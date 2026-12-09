@@ -2,254 +2,254 @@ import { useRef, useState } from 'react'
 import type { ChartOptions, ChartSelection, SeriesHit } from './types.ts'
 
 type PositionEvent = {
-	clientX: number
-	clientY: number
-	currentTarget: {
-		getBoundingClientRect(): {
-			left: number
-			top: number
-			width: number
-			height: number
-		}
-	}
+  clientX: number
+  clientY: number
+  currentTarget: {
+    getBoundingClientRect(): {
+      left: number
+      top: number
+      width: number
+      height: number
+    }
+  }
 }
 
 type ChartPointerEvent = PositionEvent & {
-	pointerId: number
-	pointerType: string
-	button: number
+  pointerId: number
+  pointerType: string
+  button: number
 }
 
 export function plotCoordinates(
-	event: PositionEvent,
-	width: number,
-	height: number,
+  event: PositionEvent,
+  width: number,
+  height: number,
 ) {
-	const rect = event.currentTarget.getBoundingClientRect()
+  const rect = event.currentTarget.getBoundingClientRect()
 
-	return {
-		x: (event.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1),
-		y:
-			(event.clientY - rect.top) * (rect.height > 0 ? height / rect.height : 1),
-	}
+  return {
+    x: (event.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1),
+    y:
+      (event.clientY - rect.top) * (rect.height > 0 ? height / rect.height : 1),
+  }
 }
 
 export function isSelected(
-	selection: ChartSelection | null | undefined,
-	hit: { series: number; index: number },
+  selection: ChartSelection | null | undefined,
+  hit: { series: number; index: number },
 ) {
-	return (
-		selection?.index === hit.index && (selection.series ?? 0) === hit.series
-	)
+  return (
+    selection?.index === hit.index && (selection.series ?? 0) === hit.series
+  )
 }
 
 function samePoint<X>(a: SeriesHit<X> | null, b: SeriesHit<X> | null) {
-	return (
-		a === b ||
-		(a &&
-			b &&
-			a.series === b.series &&
-			a.index === b.index &&
-			a.y === b.y &&
-			String(a.x) === String(b.x))
-	)
+  return (
+    a === b ||
+    (a &&
+      b &&
+      a.series === b.series &&
+      a.index === b.index &&
+      a.y === b.y &&
+      String(a.x) === String(b.x))
+  )
 }
 
 /** Pointer phases adapted from @octane-xplat/charts. See XPLAT-LICENSE. */
 export function useChartCursor<X>({
-	tooltip,
-	crosshair,
-	onScrub,
-	width,
-	height,
-	hitAt,
+  tooltip,
+  crosshair,
+  onScrub,
+  width,
+  height,
+  hitAt,
 }: Pick<ChartOptions, 'tooltip' | 'crosshair'> & {
-	onScrub?: (hit: SeriesHit<X> | null) => void
-	width: number
-	height: number
-	hitAt: (x: number, y: number) => SeriesHit<X> | null
+  onScrub?: (hit: SeriesHit<X> | null) => void
+  width: number
+  height: number
+  hitAt: (x: number, y: number) => SeriesHit<X> | null
 }) {
-	const visible = tooltip || crosshair
-	const [active, setActive] = useState<SeriesHit<X> | null>(null)
-	const press = useRef<{ id: number; x: number; y: number } | null>(null)
-	const lastScrub = useRef<SeriesHit<X> | null>(null)
-	const dragged = useRef(false)
+  const visible = tooltip || crosshair
+  const [active, setActive] = useState<SeriesHit<X> | null>(null)
+  const press = useRef<{ id: number; x: number; y: number } | null>(null)
+  const lastScrub = useRef<SeriesHit<X> | null>(null)
+  const dragged = useRef(false)
 
-	function preview(hit: SeriesHit<X> | null) {
-		if (visible) {
-			setActive((previous) => (samePoint(previous, hit) ? previous : hit))
-		}
-	}
+  function preview(hit: SeriesHit<X> | null) {
+    if (visible) {
+      setActive((previous) => (samePoint(previous, hit) ? previous : hit))
+    }
+  }
 
-	function emit(hit: SeriesHit<X> | null) {
-		preview(hit)
-		if (samePoint(lastScrub.current, hit)) {
-			return
-		}
+  function emit(hit: SeriesHit<X> | null) {
+    preview(hit)
+    if (samePoint(lastScrub.current, hit)) {
+      return
+    }
 
-		lastScrub.current = hit
-		onScrub?.(hit)
-	}
+    lastScrub.current = hit
+    onScrub?.(hit)
+  }
 
-	function locate(event: ChartPointerEvent) {
-		const { x, y } = plotCoordinates(event, width, height)
+  function locate(event: ChartPointerEvent) {
+    const { x, y } = plotCoordinates(event, width, height)
 
-		return hitAt(x, y)
-	}
+    return hitAt(x, y)
+  }
 
-	function clear() {
-		if (press.current) {
-			press.current = null
-			emit(null)
-		} else {
-			preview(null)
-		}
-	}
+  function clear() {
+    if (press.current) {
+      press.current = null
+      emit(null)
+    } else {
+      preview(null)
+    }
+  }
 
-	const handlers =
-		visible || onScrub
-			? {
-					onPointerDown(event: ChartPointerEvent) {
-						if (event.button !== 0 || press.current) {
-							return
-						}
+  const handlers =
+    visible || onScrub
+      ? {
+          onPointerDown(event: ChartPointerEvent) {
+            if (event.button !== 0 || press.current) {
+              return
+            }
 
-						dragged.current = false
-						press.current = {
-							id: event.pointerId,
-							x: event.clientX,
-							y: event.clientY,
-						}
+            dragged.current = false
+            press.current = {
+              id: event.pointerId,
+              x: event.clientX,
+              y: event.clientY,
+            }
 
-						emit(locate(event))
-					},
-					onPointerMove(event: ChartPointerEvent) {
-						const start = press.current
+            emit(locate(event))
+          },
+          onPointerMove(event: ChartPointerEvent) {
+            const start = press.current
 
-						if (!start) {
-							if (
-								event.pointerType === 'mouse' ||
-								event.pointerType === 'pen'
-							) {
-								preview(locate(event))
-							}
+            if (!start) {
+              if (
+                event.pointerType === 'mouse' ||
+                event.pointerType === 'pen'
+              ) {
+                preview(locate(event))
+              }
 
-							return
-						}
+              return
+            }
 
-						if (start.id !== event.pointerId) {
-							return
-						}
+            if (start.id !== event.pointerId) {
+              return
+            }
 
-						dragged.current ||=
-							Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
+            dragged.current ||=
+              Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
 
-						emit(locate(event))
-					},
-					onPointerUp(event: ChartPointerEvent) {
-						if (press.current?.id === event.pointerId) {
-							clear()
-						}
-					},
-					onPointerCancel(event: ChartPointerEvent) {
-						if (press.current?.id !== event.pointerId) {
-							return
-						}
+            emit(locate(event))
+          },
+          onPointerUp(event: ChartPointerEvent) {
+            if (press.current?.id === event.pointerId) {
+              clear()
+            }
+          },
+          onPointerCancel(event: ChartPointerEvent) {
+            if (press.current?.id !== event.pointerId) {
+              return
+            }
 
-						dragged.current = true
-						clear()
-					},
-					onPointerLeave(event: ChartPointerEvent) {
-						if (press.current && press.current.id !== event.pointerId) {
-							return
-						}
+            dragged.current = true
+            clear()
+          },
+          onPointerLeave(event: ChartPointerEvent) {
+            if (press.current && press.current.id !== event.pointerId) {
+              return
+            }
 
-						dragged.current ||= press.current !== null
-						clear()
-					},
-				}
-			: {}
+            dragged.current ||= press.current !== null
+            clear()
+          },
+        }
+      : {}
 
-	return {
-		active: visible ? active : null,
-		handlers,
-		preview,
-		allowClick(event: { detail: number }) {
-			const allowed = !dragged.current || event.detail === 0
+  return {
+    active: visible ? active : null,
+    handlers,
+    preview,
+    allowClick(event: { detail: number }) {
+      const allowed = !dragged.current || event.detail === 0
 
-			dragged.current = false
-			return allowed
-		},
-	}
+      dragged.current = false
+      return allowed
+    },
+  }
 }
 
 export function ChartCursor({
-	datum,
-	tooltip,
-	crosshair,
-	width,
-	plot,
+  datum,
+  tooltip,
+  crosshair,
+  width,
+  plot,
 }: Pick<ChartOptions, 'tooltip' | 'crosshair'> & {
-	datum: { x: number; y: number; label: string } | undefined
-	width: number
-	plot: { x: number; y: number; width: number; height: number }
+  datum: { x: number; y: number; label: string } | undefined
+  width: number
+  plot: { x: number; y: number; width: number; height: number }
 }) {
-	if (!datum) {
-		return null
-	}
+  if (!datum) {
+    return null
+  }
 
-	const maxWidth = Math.min(180, width)
+  const maxWidth = Math.min(180, width)
 
-	return (
-		<>
-			{crosshair && (
-				<>
-					<span
-						aria-hidden="true"
-						style={{
-							pointerEvents: 'none',
-							position: 'absolute',
-							left: datum.x,
-							top: plot.y,
-							width: 1,
-							height: plot.height,
-							backgroundColor: '#9aa3ad',
-						}}
-					/>
-					<span
-						aria-hidden="true"
-						style={{
-							pointerEvents: 'none',
-							position: 'absolute',
-							left: plot.x,
-							top: datum.y,
-							width: plot.width,
-							height: 1,
-							backgroundColor: '#9aa3ad',
-						}}
-					/>
-				</>
-			)}
-			{tooltip && (
-				<span
-					aria-hidden="true"
-					style={{
-						pointerEvents: 'none',
-						position: 'absolute',
-						top: 0,
-						left: Math.min(width - maxWidth, Math.max(0, datum.x + 8)),
-						maxWidth,
-						padding: '3px 6px',
-						borderRadius: 4,
-						fontSize: 12,
-						color: '#fff',
-						backgroundColor: '#222a36',
-						overflowWrap: 'anywhere',
-					}}
-				>
-					{datum.label}
-				</span>
-			)}
-		</>
-	)
+  return (
+    <>
+      {crosshair && (
+        <>
+          <span
+            aria-hidden="true"
+            style={{
+              pointerEvents: 'none',
+              position: 'absolute',
+              left: datum.x,
+              top: plot.y,
+              width: 1,
+              height: plot.height,
+              backgroundColor: '#9aa3ad',
+            }}
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              pointerEvents: 'none',
+              position: 'absolute',
+              left: plot.x,
+              top: datum.y,
+              width: plot.width,
+              height: 1,
+              backgroundColor: '#9aa3ad',
+            }}
+          />
+        </>
+      )}
+      {tooltip && (
+        <span
+          aria-hidden="true"
+          style={{
+            pointerEvents: 'none',
+            position: 'absolute',
+            top: 0,
+            left: Math.min(width - maxWidth, Math.max(0, datum.x + 8)),
+            maxWidth,
+            padding: '3px 6px',
+            borderRadius: 4,
+            fontSize: 12,
+            color: '#fff',
+            backgroundColor: '#222a36',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {datum.label}
+        </span>
+      )}
+    </>
+  )
 }

@@ -1,137 +1,137 @@
 {
-	"version": 1,
-	"targets": {
-		"web": {
-			"settings": {
-				"port": "4177"
-			},
-			"dependencies": {
-				"command": [
-					"sh",
-					"-c",
-					"bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
-				],
-				"inputs": [
-					"package.json",
-					"bun.lock",
-					"sandbox/package.json",
-					"sandbox/bun.lock"
-				],
-				"outputs": ["node_modules", "sandbox/node_modules"]
-			},
-			"build": {
-				"command": ["sh", "-c", "bun run build && bun run --cwd sandbox build"],
-				"outputs": ["dist", "docs", "sandbox/dist"]
-			},
-			"server": {
-				"command": [
-					"bun",
-					"run",
-					"--cwd",
-					"sandbox",
-					"serve",
-					"--port",
-					"${port}"
-				],
-				"readiness_url": "http://127.0.0.1:${port}/smooth-corners",
-				"timeout": "90s"
-			}
-		},
-		"ios": {
-			"dependencies": {
-				"command": [
-					"sh",
-					"-c",
-					"bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
-				],
-				"inputs": [
-					"package.json",
-					"bun.lock",
-					"sandbox/package.json",
-					"sandbox/bun.lock"
-				],
-				"outputs": ["node_modules", "sandbox/node_modules"]
-			},
-			"build": {
-				"command": [
-					"sh",
-					"-c",
-					"bun run build && bun run --cwd sandbox build --target ios-simulator --outdir .one/qa"
-				],
-				"outputs": ["dist", "docs", "sandbox/.one/qa"]
-			}
-		},
-		"macos": {
-			"dependencies": {
-				"command": [
-					"sh",
-					"-c",
-					"bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
-				],
-				"inputs": [
-					"package.json",
-					"bun.lock",
-					"sandbox/package.json",
-					"sandbox/bun.lock"
-				],
-				"outputs": ["node_modules", "sandbox/node_modules"]
-			},
-			"build": {
-				"command": [
-					"sh",
-					"-c",
-					"bun run build && bun run --cwd sandbox build --target macos --outdir .one/qa"
-				],
-				"outputs": ["dist", "docs", "sandbox/.one/qa"]
-			}
-		},
-		"android": {
-			"dependencies": {
-				"command": [
-					"sh",
-					"-c",
-					"bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
-				],
-				"inputs": [
-					"package.json",
-					"bun.lock",
-					"sandbox/package.json",
-					"sandbox/bun.lock"
-				],
-				"outputs": ["node_modules", "sandbox/node_modules"]
-			},
-			"build": {
-				"command": [
-					"sh",
-					"-c",
-					"bun run build && bun run --cwd sandbox build --target android --outdir .one/qa"
-				],
-				"outputs": ["dist", "docs", "sandbox/.one/qa"]
-			}
-		},
-		"linux": {
-			"dependencies": {
-				"command": [
-					"sh",
-					"-c",
-					"bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
-				],
-				"inputs": [
-					"package.json",
-					"bun.lock",
-					"sandbox/package.json",
-					"sandbox/bun.lock"
-				],
-				"outputs": ["node_modules", "sandbox/node_modules"]
-			},
-			"build": {
-				"command": [
-					"sh",
-					"-c",
-					"bun run build && bun run --cwd sandbox build --target linux --outdir .one/qa"
-				],
-				"outputs": ["dist", "docs", "sandbox/.one/qa"]
-			}
-		}
-	}
+  "version": 1,
+  "targets": {
+    "web": {
+      "settings": {
+        "port": "4177"
+      },
+      "dependencies": {
+        "command": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
+        ],
+        "inputs": [
+          "package.json",
+          "bun.lock",
+          "sandbox/package.json",
+          "sandbox/bun.lock"
+        ],
+        "outputs": ["node_modules", "sandbox/node_modules"]
+      },
+      "build": {
+        "command": ["sh", "-c", "bun run build && bun run --cwd sandbox build"],
+        "outputs": ["dist", "docs", "sandbox/dist"]
+      },
+      "server": {
+        "command": [
+          "bun",
+          "run",
+          "--cwd",
+          "sandbox",
+          "serve",
+          "--port",
+          "${port}"
+        ],
+        "readiness_url": "http://127.0.0.1:${port}/smooth-corners",
+        "timeout": "90s"
+      }
+    },
+    "ios": {
+      "dependencies": {
+        "command": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
+        ],
+        "inputs": [
+          "package.json",
+          "bun.lock",
+          "sandbox/package.json",
+          "sandbox/bun.lock"
+        ],
+        "outputs": ["node_modules", "sandbox/node_modules"]
+      },
+      "build": {
+        "command": [
+          "sh",
+          "-c",
+          "bun run build && bun run --cwd sandbox build --target ios-simulator --outdir .one/qa"
+        ],
+        "outputs": ["dist", "docs", "sandbox/.one/qa"]
+      }
+    },
+    "macos": {
+      "dependencies": {
+        "command": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
+        ],
+        "inputs": [
+          "package.json",
+          "bun.lock",
+          "sandbox/package.json",
+          "sandbox/bun.lock"
+        ],
+        "outputs": ["node_modules", "sandbox/node_modules"]
+      },
+      "build": {
+        "command": [
+          "sh",
+          "-c",
+          "bun run build && bun run --cwd sandbox build --target macos --outdir .one/qa"
+        ],
+        "outputs": ["dist", "docs", "sandbox/.one/qa"]
+      }
+    },
+    "android": {
+      "dependencies": {
+        "command": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
+        ],
+        "inputs": [
+          "package.json",
+          "bun.lock",
+          "sandbox/package.json",
+          "sandbox/bun.lock"
+        ],
+        "outputs": ["node_modules", "sandbox/node_modules"]
+      },
+      "build": {
+        "command": [
+          "sh",
+          "-c",
+          "bun run build && bun run --cwd sandbox build --target android --outdir .one/qa"
+        ],
+        "outputs": ["dist", "docs", "sandbox/.one/qa"]
+      }
+    },
+    "linux": {
+      "dependencies": {
+        "command": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun install --cwd sandbox --frozen-lockfile"
+        ],
+        "inputs": [
+          "package.json",
+          "bun.lock",
+          "sandbox/package.json",
+          "sandbox/bun.lock"
+        ],
+        "outputs": ["node_modules", "sandbox/node_modules"]
+      },
+      "build": {
+        "command": [
+          "sh",
+          "-c",
+          "bun run build && bun run --cwd sandbox build --target linux --outdir .one/qa"
+        ],
+        "outputs": ["dist", "docs", "sandbox/.one/qa"]
+      }
+    }
+  }
 }

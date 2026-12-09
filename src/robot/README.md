@@ -9,12 +9,12 @@ Use `onyxia/robot` to define and run finite state machines.
 import { createMachine, interpret, state, transition } from 'onyxia/robot'
 
 const machine = createMachine({
-	idle: state(transition('start', 'running')),
-	running: state(transition('stop', 'idle')),
+  idle: state(transition('start', 'running')),
+  running: state(transition('stop', 'idle')),
 })
 
 const service = interpret(machine, ({ machine }) => {
-	console.log(machine.state.name)
+  console.log(machine.state.name)
 })
 service.send('start')
 ```
@@ -25,13 +25,13 @@ Use `onyxia/robot/react` to run a machine in a React component. This button send
 import { useMachine } from 'onyxia/robot/react'
 
 function RunButton() {
-	const [current, send] = useMachine(machine)
-	const running = current.name === 'running'
-	return (
-		<button onClick={() => send(running ? 'stop' : 'start')}>
-			{running ? 'Stop' : 'Start'}
-		</button>
-	)
+  const [current, send] = useMachine(machine)
+  const running = current.name === 'running'
+  return (
+    <button onClick={() => send(running ? 'stop' : 'start')}>
+      {running ? 'Stop' : 'Start'}
+    </button>
+  )
 }
 ```
 
@@ -49,7 +49,7 @@ An `action` function takes a function that will be run during a transition. The 
 
 ```ts
 export function action<C, E>(
-	actionFunction?: ActionFunction<C, E>,
+  actionFunction?: ActionFunction<C, E>,
 ): Action<C, E>
 ```
 
@@ -64,18 +64,18 @@ The value is usually _state_ but might also be _invoke_.
 
 ```ts
 export function createMachine<
-	S extends MachineStates<S, F>,
-	C = {},
-	F extends string = string,
+  S extends MachineStates<S, F>,
+  C = {},
+  F extends string = string,
 >(
-	initial: keyof S,
-	states: S,
-	context?: ContextFunction<C>,
+  initial: keyof S,
+  states: S,
+  context?: ContextFunction<C>,
 ): Machine<S, C, AllStateKeys<S>>
 export function createMachine<
-	S extends MachineStates<S, F>,
-	C = {},
-	F extends string = string,
+  S extends MachineStates<S, F>,
+  C = {},
+  F extends string = string,
 >(states: S, context?: ContextFunction<C>): Machine<S, C, AllStateKeys<S>>
 ```
 
@@ -105,8 +105,8 @@ This is a state that immediately proceeds to the next.
 
 ```ts
 export function immediate<C, E>(
-	state: string,
-	...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
+  state: string,
+  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
 ): Immediate<never>
 ```
 
@@ -122,10 +122,10 @@ A service does not mutate a machine, but rather creates derived machines with th
 
 ```ts
 export function interpret<M extends Machine, E>(
-	machine: M,
-	onChange?: InterpretOnChangeFunction<typeof machine>,
-	initialContext?: M['context'],
-	event?: { [K in keyof E]: any },
+  machine: M,
+  onChange?: InterpretOnChangeFunction<typeof machine>,
+  initialContext?: M['context'],
+  event?: { [K in keyof E]: any },
 ): Service<typeof machine>
 ```
 
@@ -142,16 +142,16 @@ The `invoke` is a special type of state that immediately invokes a Promise-retur
 
 ```ts
 export function invoke<C, T, E extends {} = any>(
-	fn: (ctx: C, e?: E) => Promise<T>,
-	...args: (Transition<any> | Immediate<any>)[]
+  fn: (ctx: C, e?: E) => Promise<T>,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): MachineState<any>
 export function invoke<C, E extends {} = any, M extends Machine = any>(
-	fn: (ctx: C, e?: E) => M,
-	...args: (Transition<any> | Immediate<any>)[]
+  fn: (ctx: C, e?: E) => M,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): MachineState<any>
 export function invoke<M extends Machine>(
-	machine: M,
-	...args: (Transition<any> | Immediate<any>)[]
+  machine: M,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): // fixme: this type isn't 100% correct, as it adds the child's transitions to the parent.
 MachineState<GetMachineTransitions<M>>
 ```
@@ -167,7 +167,7 @@ A `reduce` takes a reducer function for changing the context of the machine. A c
 
 ```ts
 export function reduce<C, E>(
-	reduceFunction?: ReduceFunction<C, E>,
+  reduceFunction?: ReduceFunction<C, E>,
 ): Reducer<C, E>
 ```
 
@@ -182,9 +182,9 @@ Reducers and actions run when the state is entered (but not on a transition from
 
 ```ts
 export function state<
-	T extends ReadonlyArray<
-		Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
-	>,
+  T extends ReadonlyArray<
+    Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
+  >,
 >(...args: T): MachineState<ExtractTransitionOrImmediateTypes<T>[number]>
 ```
 
@@ -198,9 +198,9 @@ A `transition` function is used to move from one state to another.
 
 ```ts
 export function transition<F extends string, C, E>(
-	event: F,
-	state: string,
-	...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
+  event: F,
+  state: string,
+  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
 ): Transition<F>
 ```
 
@@ -235,7 +235,7 @@ A side effect attached to a state or transition.
 
 ```ts
 export type Action<C, E> = {
-	fn: ActionFunction<C, E>
+  fn: ActionFunction<C, E>
 }
 ```
 
@@ -274,7 +274,7 @@ Forms a union of the statically known values of an object type.
 
 ```ts
 type ExtractNonAnyValues<T> = {
-	[K in keyof T]: IsAny<T[K]> extends true ? never : T[K]
+  [K in keyof T]: IsAny<T[K]> extends true ? never : T[K]
 }[keyof T] & {}
 ```
 
@@ -284,11 +284,11 @@ Extracts the event types from transitions in a tuple of state arguments.
 
 ```ts
 type ExtractTransitionOrImmediateTypes<T extends ReadonlyArray<unknown>> = {
-	[K in keyof T]: T[K] extends Transition<infer V>
-		? V
-		: T[K] extends Immediate<infer V>
-			? V
-			: never
+  [K in keyof T]: T[K] extends Transition<infer V>
+    ? V
+    : T[K] extends Immediate<infer V>
+      ? V
+      : never
 }
 ```
 
@@ -306,7 +306,7 @@ Extracts the event names accepted by a machine.
 
 ```ts
 export type GetMachineTransitions<M extends Machine> = ExtractNonAnyValues<
-	GetTransitionsFromStates<GetMachineStateObject<M>>
+  GetTransitionsFromStates<GetMachineStateObject<M>>
 >
 ```
 
@@ -316,13 +316,13 @@ Maps each state to its statically known transition events.
 
 ```ts
 type GetTransitionsFromStates<S> = {
-	[K in keyof S]: S[K] extends {
-		transitions: Map<string, Array<Transition<infer F>>>
-	}
-		? IsAny<F> extends true
-			? never
-			: F
-		: never
+  [K in keyof S]: S[K] extends {
+    transitions: Map<string, Array<Transition<infer F>>>
+  }
+    ? IsAny<F> extends true
+      ? never
+      : F
+    : never
 }
 ```
 
@@ -332,7 +332,7 @@ A condition attached to a transition.
 
 ```ts
 export type Guard<C, E> = {
-	fn: GuardFunction<C, E>
+  fn: GuardFunction<C, E>
 }
 ```
 
@@ -363,7 +363,7 @@ Receives the service after a transition.
 
 ```ts
 export type InterpretOnChangeFunction<T extends Machine> = (
-	service: Service<T>,
+  service: Service<T>,
 ) => void
 ```
 
@@ -381,18 +381,18 @@ An immutable machine definition with its current state.
 
 ```ts
 export type Machine<
-	S extends MachineStates<S, F> = {},
-	C = {},
-	K = string,
-	F extends string = string,
+  S extends MachineStates<S, F> = {},
+  C = {},
+  K = string,
+  F extends string = string,
 > = {
-	context: C
-	current: K
-	states: S
-	state: {
-		name: K
-		value: MachineState<F>
-	}
+  context: C
+  current: K
+  states: S
+  state: {
+    name: K
+    value: MachineState<F>
+  }
 }
 ```
 
@@ -422,10 +422,10 @@ A state's configuration.
 
 ```ts
 export interface MachineState<F extends string> {
-	final: boolean
-	transitions: Map<F, Transition<F>[]>
-	immediates?: Map<F, Immediate<F>[]>
-	enter?: any
+  final: boolean
+  transitions: Map<F, Transition<F>[]>
+  immediates?: Map<F, Immediate<F>[]>
+  enter?: any
 }
 ```
 
@@ -449,12 +449,12 @@ Describes the shape required of each state in a machine.
 
 ```ts
 type MachineStates<S = {}, F extends string = string> = {
-	[K in keyof S]: {
-		final: boolean
-		transitions: Map<string, Transition<F>[]>
-		immediates?: Map<string, Immediate<F>[]>
-		enter?: any
-	}
+  [K in keyof S]: {
+    final: boolean
+    transitions: Map<string, Transition<F>[]>
+    immediates?: Map<string, Immediate<F>[]>
+    enter?: any
+  }
 }
 ```
 
@@ -464,10 +464,10 @@ Collects the property keys of an object's string-keyed values.
 
 ```ts
 type NestedKeys<T> = T extends object
-	? {
-			[P in keyof T]-?: P extends string ? keyof T[P] : never
-		}[keyof T]
-	: never
+  ? {
+      [P in keyof T]-?: P extends string ? keyof T[P] : never
+    }[keyof T]
+  : never
 ```
 
 #### `OnEnterFunction`
@@ -477,11 +477,11 @@ object. It is usable to inspect or log changes.
 
 ```ts
 export type OnEnterFunction<M extends Machine<any>> = <C = M['state']>(
-	machine: M,
-	to: string,
-	state: C,
-	prevState: C,
-	event?: SendEvent,
+  machine: M,
+  to: string,
+  state: C,
+  prevState: C,
+  event?: SendEvent,
 ) => void
 ```
 
@@ -507,7 +507,7 @@ A context update attached to a state or transition.
 
 ```ts
 export type Reducer<C, E> = {
-	fn: ReduceFunction<C, E>
+  fn: ReduceFunction<C, E>
 }
 ```
 
@@ -522,8 +522,8 @@ An event name or an object containing a type and optional payload.
 
 ```ts
 export type SendEvent<T extends string = string> =
-	| T
-	| { type: T; [key: string]: any }
+  | T
+  | { type: T; [key: string]: any }
 ```
 
 #### `SendFunction`
@@ -540,11 +540,11 @@ A running instance of a machine.
 
 ```ts
 export interface Service<M extends Machine> {
-	child?: Service<M>
-	machine: M
-	context: M['context']
-	onChange: InterpretOnChangeFunction<M>
-	send: SendFunction<GetMachineTransitions<M>>
+  child?: Service<M>
+  machine: M
+  context: M['context']
+  onChange: InterpretOnChangeFunction<M>
+  send: SendFunction<GetMachineTransitions<M>>
 }
 ```
 
@@ -571,10 +571,10 @@ A path from the current state to a destination state.
 
 ```ts
 export interface Transition<F extends string> {
-	from: F | null
-	to: string
-	guards: any[]
-	reducers: any[]
+  from: F | null
+  to: string
+  guards: any[]
+  reducers: any[]
 }
 ```
 

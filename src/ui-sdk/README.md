@@ -25,11 +25,11 @@ import { createParts } from 'onyxia/ui-sdk'
 const { Root: MuteButton } = createParts(toggle, { root: 'button' })
 
 export function AudioControls() {
-	return (
-		<MuteButton aria-label="Mute audio" style={{ minHeight: 44 }}>
-			{({ pressed }) => (pressed ? 'Muted' : 'Mute')}
-		</MuteButton>
-	)
+  return (
+    <MuteButton aria-label="Mute audio" style={{ minHeight: 44 }}>
+      {({ pressed }) => (pressed ? 'Muted' : 'Mute')}
+    </MuteButton>
+  )
 }
 ```
 
@@ -40,28 +40,28 @@ import { definePrimitive } from '@ui-sdk/core'
 import { createParts } from 'onyxia/ui-sdk'
 
 const counter = definePrimitive({
-	name: 'counter',
-	state: () => ({ count: 0 }),
-	api: () => ({}),
-	slots: (slot) => ({
-		increment: slot({
-			attrs: () => ({ type: 'button' }),
-			press: ({ store }) => store.set({ count: store.get().count + 1 }),
-		}),
-		'count-label': slot<object, { count: number }>({
-			state: ({ count }) => ({ count }),
-		}),
-	}),
+  name: 'counter',
+  state: () => ({ count: 0 }),
+  api: () => ({}),
+  slots: (slot) => ({
+    increment: slot({
+      attrs: () => ({ type: 'button' }),
+      press: ({ store }) => store.set({ count: store.get().count + 1 }),
+    }),
+    'count-label': slot<object, { count: number }>({
+      state: ({ count }) => ({ count }),
+    }),
+  }),
 })
 
 const Counter = createParts(counter, {
-	increment: 'button',
-	'count-label': 'output',
+  increment: 'button',
+  'count-label': 'output',
 })
 
 ;<Counter.Root>
-	<Counter.Increment>Increment</Counter.Increment>
-	<Counter.CountLabel>{({ count }) => count}</Counter.CountLabel>
+  <Counter.Increment>Increment</Counter.Increment>
+  <Counter.CountLabel>{({ count }) => count}</Counter.CountLabel>
 </Counter.Root>
 ```
 
@@ -91,11 +91,11 @@ Pass `disabled` directly to form controls on native. UI SDK checks for disabled 
 
 ```ts
 import type {
-	OptionsOf,
-	Primitive,
-	PropsOf,
-	SlotName,
-	StateOf,
+  OptionsOf,
+  Primitive,
+  PropsOf,
+  SlotName,
+  StateOf,
 } from '@ui-sdk/core'
 import { type Parts, type RenderProp } from '@ui-sdk/react/primitive'
 import type { JSX } from 'one/jsx'
@@ -111,16 +111,16 @@ primitive instance and shares it with the other parts.
 
 ```ts
 export function createParts<
-	P extends Primitive,
-	const Tags extends SlotTags<P>,
+  P extends Primitive,
+  const Tags extends SlotTags<P>,
 >(
-	primitive: P,
-	tags: Tags,
+  primitive: P,
+  tags: Tags,
 ): P extends {
-	generic?: object
+  generic?: object
 }
-	? Parts<P, Tags>
-	: OneParts<P, Tags>
+  ? Parts<P, Tags>
+  : OneParts<P, Tags>
 ```
 
 **Examples**
@@ -136,15 +136,15 @@ const { Root: ToggleButton } = createParts(toggle, { root: 'button' })
 
 ```ts
 type ElementProps<T extends Tag, State> = Omit<
-	JSX.IntrinsicElements[T],
-	'children' | 'className' | 'style'
+  JSX.IntrinsicElements[T],
+  'children' | 'className' | 'style'
 > & {
-	children?: ReactNode | ((state: State) => ReactNode)
-	className?: string | ((state: State) => string | undefined)
-	style?:
-		| JSX.IntrinsicElements[T]['style']
-		| ((state: State) => JSX.IntrinsicElements[T]['style'])
-	render?: RenderProp<State>
+  children?: ReactNode | ((state: State) => ReactNode)
+  className?: string | ((state: State) => string | undefined)
+  style?:
+    | JSX.IntrinsicElements[T]['style']
+    | ((state: State) => JSX.IntrinsicElements[T]['style'])
+  render?: RenderProp<State>
 }
 ```
 
@@ -152,15 +152,15 @@ type ElementProps<T extends Tag, State> = Omit<
 
 ```ts
 type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
-	Root: Tags extends {
-		root: infer T extends Tag
-	}
-		? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
-		: Parts<P, Tags>['Root']
+  Root: Tags extends {
+    root: infer T extends Tag
+  }
+    ? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
+    : Parts<P, Tags>['Root']
 } & {
-	[Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
-		? Pascal<Slot>
-		: never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
+  [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
+    ? Pascal<Slot>
+    : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
 }
 ```
 
@@ -168,12 +168,12 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
 
 ```ts
 type Part<
-	P extends Primitive,
-	Slot extends SlotName<P>,
-	T extends Tag,
-	Named,
+  P extends Primitive,
+  Slot extends SlotName<P>,
+  T extends Tag,
+  Named,
 > = (
-	props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
+  props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
 ) => ReactElement | null
 ```
 
@@ -181,8 +181,8 @@ type Part<
 
 ```ts
 type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}`
-	? `${Capitalize<Head>}${Pascal<Tail>}`
-	: Capitalize<Name>
+  ? `${Capitalize<Head>}${Pascal<Tail>}`
+  : Capitalize<Name>
 ```
 
 #### `RootSlot`
@@ -195,7 +195,7 @@ type RootSlot<P extends Primitive> = 'root' & SlotName<P>
 
 ```ts
 type SlotTags<P extends Primitive> = {
-	[Slot in SlotName<P>]?: Tag
+  [Slot in SlotName<P>]?: Tag
 }
 ```
 

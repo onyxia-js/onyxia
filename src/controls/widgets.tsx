@@ -1,22 +1,22 @@
 import { platform } from 'one'
 import { defineSkin, SkinProvider } from 'one/skin'
 import {
-	Focus,
-	Progress,
-	Slider as OneSlider,
-	Switch as OneSwitch,
-	Toggle,
-	ToggleGroup,
+  Focus,
+  Progress,
+  Slider as OneSlider,
+  Switch as OneSwitch,
+  Toggle,
+  ToggleGroup,
 } from 'one/ui'
 
 import {
-	type ComponentProps,
-	createContext,
-	use,
-	type ReactNode,
-	useId,
-	useRef,
-	useState,
+  type ComponentProps,
+  createContext,
+  use,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
 } from 'react'
 
 import { partClass, classNames } from './editors'
@@ -24,328 +24,328 @@ import { partClass, classNames } from './editors'
 // A matching role makes One use its shared control parts on iOS and Android.
 // CSS supplies geometry and lets the caller override paint via the cascade.
 const shared = defineSkin({
-	name: 'onyxia-controls',
-	parts: {
-		'onyxia-switch': { style: { display: 'flex' } },
-		'onyxia-slider': { style: { display: 'flex' } },
-		'onyxia-toggle': { style: { display: 'inline-flex' } },
-		'onyxia-progress': { style: { display: 'flex' } },
-	},
+  name: 'onyxia-controls',
+  parts: {
+    'onyxia-switch': { style: { display: 'flex' } },
+    'onyxia-slider': { style: { display: 'flex' } },
+    'onyxia-toggle': { style: { display: 'inline-flex' } },
+    'onyxia-progress': { style: { display: 'flex' } },
+  },
 })
 
 /** Switch state and labeling props from One's switch, with optional commit. */
 export type SwitchProps = Omit<
-	ComponentProps<typeof OneSwitch.Root>,
-	'children' | 'skin' | 'render' | 'size'
+  ComponentProps<typeof OneSwitch.Root>,
+  'children' | 'skin' | 'render' | 'size'
 > & {
-	/** Visible label beside the track. */
-	label?: string
-	/** Put the label before or after the track. */
-	labelPosition?: 'start' | 'end'
-	/** Smaller track and thumb. */
-	size?: 'small' | 'regular'
-	/** Persists the new value. A rejection restores the previous check state. */
-	changeAction?: (checked: boolean) => void | Promise<void>
-	/** Receives an error after a rejected change. */
-	onChangeError?: (error: unknown) => void
+  /** Visible label beside the track. */
+  label?: string
+  /** Put the label before or after the track. */
+  labelPosition?: 'start' | 'end'
+  /** Smaller track and thumb. */
+  size?: 'small' | 'regular'
+  /** Persists the new value. A rejection restores the previous check state. */
+  changeAction?: (checked: boolean) => void | Promise<void>
+  /** Receives an error after a rejected change. */
+  onChangeError?: (error: unknown) => void
 }
 
 /** A toggle switch drawn with shared One parts and switch semantics. */
 export function Switch({
-	label,
-	labelPosition = 'end',
-	size = 'regular',
-	className,
-	checked,
-	defaultChecked = false,
-	disabled,
-	onCheckedChange,
-	changeAction,
-	onChangeError,
-	...props
+  label,
+  labelPosition = 'end',
+  size = 'regular',
+  className,
+  checked,
+  defaultChecked = false,
+  disabled,
+  onCheckedChange,
+  changeAction,
+  onChangeError,
+  ...props
 }: SwitchProps) {
-	const [inner, setInner] = useState(defaultChecked)
-	const [pending, setPending] = useState(false)
-	const inFlight = useRef(false)
-	const current = checked ?? inner
-	const generated = useId()
-	const id = props.id ?? generated
-	const change: NonNullable<SwitchProps['onCheckedChange']> = async (
-		next,
-		details,
-	) => {
-		if (inFlight.current) {
-			return
-		}
+  const [inner, setInner] = useState(defaultChecked)
+  const [pending, setPending] = useState(false)
+  const inFlight = useRef(false)
+  const current = checked ?? inner
+  const generated = useId()
+  const id = props.id ?? generated
+  const change: NonNullable<SwitchProps['onCheckedChange']> = async (
+    next,
+    details,
+  ) => {
+    if (inFlight.current) {
+      return
+    }
 
-		onCheckedChange?.(next, details)
-		if (details.canceled) {
-			return
-		}
+    onCheckedChange?.(next, details)
+    if (details.canceled) {
+      return
+    }
 
-		setInner(next)
-		if (!changeAction || details.reason === 'form-reset') {
-			return
-		}
+    setInner(next)
+    if (!changeAction || details.reason === 'form-reset') {
+      return
+    }
 
-		inFlight.current = true
-		setPending(true)
-		try {
-			await changeAction(next)
-		} catch (error) {
-			setInner(current)
-			if (checked !== undefined) {
-				onCheckedChange?.(current, details)
-			}
+    inFlight.current = true
+    setPending(true)
+    try {
+      await changeAction(next)
+    } catch (error) {
+      setInner(current)
+      if (checked !== undefined) {
+        onCheckedChange?.(current, details)
+      }
 
-			onChangeError?.(error)
-		} finally {
-			inFlight.current = false
-			setPending(false)
-		}
-	}
+      onChangeError?.(error)
+    } finally {
+      inFlight.current = false
+      setPending(false)
+    }
+  }
 
-	const caption = label && <label htmlFor={id}>{label}</label>
+  const caption = label && <label htmlFor={id}>{label}</label>
 
-	return (
-		<div className="ox-control-switch-row">
-			{labelPosition === 'start' && caption}
-			<SkinProvider skin={shared}>
-				<OneSwitch.Root
-					{...props}
-					id={id}
-					aria-label={
-						props['aria-label'] ??
-						(props['aria-labelledby'] ? undefined : label)
-					}
-					aria-busy={pending || undefined}
-					checked={current}
-					defaultChecked={defaultChecked}
-					disabled={disabled}
-					readOnly={props.readOnly || pending}
-					onCheckedChange={change}
-					skin="onyxia-switch"
-					className={partClass('ox-control-switch', className)}
-					data-size={size}
-				>
-					<OneSwitch.Thumb className="ox-control-switch-thumb" />
-				</OneSwitch.Root>
-			</SkinProvider>
-			{labelPosition === 'end' && caption}
-		</div>
-	)
+  return (
+    <div className="ox-control-switch-row">
+      {labelPosition === 'start' && caption}
+      <SkinProvider skin={shared}>
+        <OneSwitch.Root
+          {...props}
+          id={id}
+          aria-label={
+            props['aria-label'] ??
+            (props['aria-labelledby'] ? undefined : label)
+          }
+          aria-busy={pending || undefined}
+          checked={current}
+          defaultChecked={defaultChecked}
+          disabled={disabled}
+          readOnly={props.readOnly || pending}
+          onCheckedChange={change}
+          skin="onyxia-switch"
+          className={partClass('ox-control-switch', className)}
+          data-size={size}
+        >
+          <OneSwitch.Thumb className="ox-control-switch-thumb" />
+        </OneSwitch.Root>
+      </SkinProvider>
+      {labelPosition === 'end' && caption}
+    </div>
+  )
 }
 
 type SliderValue = number | readonly number[]
 
 /** A single value or range, with One's dragging and keyboard APIs. */
 export type SliderProps<Value extends SliderValue = number> = Omit<
-	ComponentProps<typeof OneSlider.Root<Value>>,
-	'children' | 'skin' | 'render'
+  ComponentProps<typeof OneSlider.Root<Value>>,
+  'children' | 'skin' | 'render'
 > & {
-	/** Visible label and base accessible name for the thumbs. */
-	label?: string
-	/** Displays the formatted value beside the label. */
-	showValue?: boolean
+  /** Visible label and base accessible name for the thumbs. */
+  label?: string
+  /** Displays the formatted value beside the label. */
+  showValue?: boolean
 }
 
 /** A single- or multi-thumb slider drawn with One's shared slider parts. */
 export function Slider<Value extends SliderValue = number>({
-	label,
-	showValue,
-	className,
-	...props
+  label,
+  showValue,
+  className,
+  ...props
 }: SliderProps<Value>) {
-	const value = props.value ?? props.defaultValue
-	const count = Array.isArray(value) ? value.length : 1
-	const name = props['aria-label'] ?? label
+  const value = props.value ?? props.defaultValue
+  const count = Array.isArray(value) ? value.length : 1
+  const name = props['aria-label'] ?? label
 
-	return (
-		<SkinProvider skin={shared}>
-			<OneSlider.Root<Value>
-				{...props}
-				skin="onyxia-slider"
-				className={partClass('ox-control-slider', className)}
-			>
-				{(label || showValue) && (
-					<div className="ox-control-readout">
-						{label && <span>{label}</span>}
-						{showValue && <OneSlider.Value />}
-					</div>
-				)}
-				<OneSlider.Control className="ox-control-slider-target">
-					<OneSlider.Track className="ox-control-slider-track">
-						<OneSlider.Indicator className="ox-control-slider-fill" />
-						{Array.from({ length: count }, (_, index) => (
-							<OneSlider.Thumb
-								// One identifies each ordered thumb by index.
-								key={index}
-								index={index}
-								className="ox-control-slider-thumb"
-								aria-label={
-									count === 1 ? name : name ? `${name} ${index + 1}` : undefined
-								}
-								aria-labelledby={props['aria-labelledby']}
-							/>
-						))}
-					</OneSlider.Track>
-				</OneSlider.Control>
-			</OneSlider.Root>
-		</SkinProvider>
-	)
+  return (
+    <SkinProvider skin={shared}>
+      <OneSlider.Root<Value>
+        {...props}
+        skin="onyxia-slider"
+        className={partClass('ox-control-slider', className)}
+      >
+        {(label || showValue) && (
+          <div className="ox-control-readout">
+            {label && <span>{label}</span>}
+            {showValue && <OneSlider.Value />}
+          </div>
+        )}
+        <OneSlider.Control className="ox-control-slider-target">
+          <OneSlider.Track className="ox-control-slider-track">
+            <OneSlider.Indicator className="ox-control-slider-fill" />
+            {Array.from({ length: count }, (_, index) => (
+              <OneSlider.Thumb
+                // One identifies each ordered thumb by index.
+                key={index}
+                index={index}
+                className="ox-control-slider-thumb"
+                aria-label={
+                  count === 1 ? name : name ? `${name} ${index + 1}` : undefined
+                }
+                aria-labelledby={props['aria-labelledby']}
+              />
+            ))}
+          </OneSlider.Track>
+        </OneSlider.Control>
+      </OneSlider.Root>
+    </SkinProvider>
+  )
 }
 
 /** Toggle button props, including controlled or uncontrolled pressed state. */
 export type ToggleButtonProps = Omit<
-	ComponentProps<typeof Toggle>,
-	'skin' | 'render'
+  ComponentProps<typeof Toggle>,
+  'skin' | 'render'
 >
 
 const IOSGroup = createContext<{ disabled: boolean } | null>(null)
 
 /** A pressed/unpressed button with shared visuals and One toggle semantics. */
 export function ToggleButton({ className, ...props }: ToggleButtonProps) {
-	const group = use(IOSGroup)
-	const toggle = (
-		<Toggle
-			{...props}
-			skin="onyxia-toggle"
-			className={partClass('ox-control-box ox-control-toggle', className)}
-		/>
-	)
+  const group = use(IOSGroup)
+  const toggle = (
+    <Toggle
+      {...props}
+      skin="onyxia-toggle"
+      className={partClass('ox-control-box ox-control-toggle', className)}
+    />
+  )
 
-	return (
-		<SkinProvider skin={shared}>
-			{group ? (
-				<Focus.Item
-					disabled={group.disabled || props.disabled}
-					render={toggle}
-				/>
-			) : (
-				toggle
-			)}
-		</SkinProvider>
-	)
+  return (
+    <SkinProvider skin={shared}>
+      {group ? (
+        <Focus.Item
+          disabled={group.disabled || props.disabled}
+          render={toggle}
+        />
+      ) : (
+        toggle
+      )}
+    </SkinProvider>
+  )
 }
 
 /** Single- or multiple-press group props with One's roving keyboard navigation. */
 export type ToggleButtonGroupProps = Omit<
-	ComponentProps<typeof ToggleGroup>,
-	'skin' | 'render'
+  ComponentProps<typeof ToggleGroup>,
+  'skin' | 'render'
 >
 
 /** Groups toggle buttons into one keyboard stop. */
 export function ToggleButtonGroup({
-	className,
-	children,
-	orientation = 'horizontal',
-	loopFocus = true,
-	...props
+  className,
+  children,
+  orientation = 'horizontal',
+  loopFocus = true,
+  ...props
 }: ToggleButtonGroupProps) {
-	if (platform === 'ios') {
-		// One's iOS ToggleGroup owns group state but only the system widget handles
-		// navigation. Supply One's roving focus group for the themed HTML buttons.
-		return (
-			<Focus.Group orientation={orientation} loop={loopFocus}>
-				<IOSGroup value={{ disabled: props.disabled ?? false }}>
-					<ToggleGroup
-						{...props}
-						orientation={orientation}
-						className={partClass('ox-control-toggle-group', className)}
-					>
-						{children}
-					</ToggleGroup>
-				</IOSGroup>
-			</Focus.Group>
-		)
-	}
+  if (platform === 'ios') {
+    // One's iOS ToggleGroup owns group state but only the system widget handles
+    // navigation. Supply One's roving focus group for the themed HTML buttons.
+    return (
+      <Focus.Group orientation={orientation} loop={loopFocus}>
+        <IOSGroup value={{ disabled: props.disabled ?? false }}>
+          <ToggleGroup
+            {...props}
+            orientation={orientation}
+            className={partClass('ox-control-toggle-group', className)}
+          >
+            {children}
+          </ToggleGroup>
+        </IOSGroup>
+      </Focus.Group>
+    )
+  }
 
-	return (
-		<ToggleGroup
-			{...props}
-			orientation={orientation}
-			loopFocus={loopFocus}
-			className={partClass('ox-control-toggle-group', className)}
-		>
-			{children}
-		</ToggleGroup>
-	)
+  return (
+    <ToggleGroup
+      {...props}
+      orientation={orientation}
+      loopFocus={loopFocus}
+      className={partClass('ox-control-toggle-group', className)}
+    >
+      {children}
+    </ToggleGroup>
+  )
 }
 
 /** Progress props, with a null value for indeterminate progress. */
 export type ProgressBarProps = Omit<
-	ComponentProps<typeof Progress.Root>,
-	'children' | 'skin' | 'render'
+  ComponentProps<typeof Progress.Root>,
+  'children' | 'skin' | 'render'
 > & {
-	/** Accessible name and optional visible caption. */
-	label: string
-	/** Hides the caption while retaining its accessible name. */
-	hideLabel?: boolean
-	/** Shows the formatted value. */
-	showValue?: boolean
-	/** The track fill's semantic color. */
-	variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
+  /** Accessible name and optional visible caption. */
+  label: string
+  /** Hides the caption while retaining its accessible name. */
+  hideLabel?: boolean
+  /** Shows the formatted value. */
+  showValue?: boolean
+  /** The track fill's semantic color. */
+  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
 }
 
 /** A themed determinate or indeterminate task indicator. */
 export function ProgressBar({
-	label,
-	hideLabel,
-	showValue,
-	variant = 'accent',
-	className,
-	...props
+  label,
+  hideLabel,
+  showValue,
+  variant = 'accent',
+  className,
+  ...props
 }: ProgressBarProps) {
-	return (
-		<SkinProvider skin={shared}>
-			<Progress.Root
-				{...props}
-				aria-label={props['aria-label'] ?? label}
-				skin="onyxia-progress"
-				className={partClass('ox-control-progress', className)}
-				data-variant={variant}
-			>
-				{(!hideLabel || showValue) && (
-					<div className="ox-control-readout">
-						{!hideLabel && <span>{label}</span>}
-						{showValue && <Progress.Value />}
-					</div>
-				)}
-				<Progress.Track className="ox-control-progress-track">
-					<Progress.Indicator className="ox-control-progress-fill" />
-				</Progress.Track>
-			</Progress.Root>
-		</SkinProvider>
-	)
+  return (
+    <SkinProvider skin={shared}>
+      <Progress.Root
+        {...props}
+        aria-label={props['aria-label'] ?? label}
+        skin="onyxia-progress"
+        className={partClass('ox-control-progress', className)}
+        data-variant={variant}
+      >
+        {(!hideLabel || showValue) && (
+          <div className="ox-control-readout">
+            {!hideLabel && <span>{label}</span>}
+            {showValue && <Progress.Value />}
+          </div>
+        )}
+        <Progress.Track className="ox-control-progress-track">
+          <Progress.Indicator className="ox-control-progress-fill" />
+        </Progress.Track>
+      </Progress.Root>
+    </SkinProvider>
+  )
 }
 
 /** Spinner appearance and accessible status. */
 export type SpinnerProps = {
-	/** Text announced as the status. */
-	label?: string
-	/** Visible caption shown beside the animation. */
-	children?: ReactNode
-	/** Diameter preset. */
-	size?: 'small' | 'regular' | 'large'
-	/** CSS class on the status element. */
-	className?: string
+  /** Text announced as the status. */
+  label?: string
+  /** Visible caption shown beside the animation. */
+  children?: ReactNode
+  /** Diameter preset. */
+  size?: 'small' | 'regular' | 'large'
+  /** CSS class on the status element. */
+  className?: string
 }
 
 /** A shared activity indicator with a reduced-motion treatment. */
 export function Spinner({
-	label = 'Loading',
-	children,
-	size = 'regular',
-	className,
+  label = 'Loading',
+  children,
+  size = 'regular',
+  className,
 }: SpinnerProps) {
-	return (
-		<span
-			role="status"
-			aria-label={label}
-			className={classNames('ox-control-spinner', className)}
-		>
-			<span className="ox-control-spinner-ring" data-size={size} aria-hidden />
-			{children}
-		</span>
-	)
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={classNames('ox-control-spinner', className)}
+    >
+      <span className="ox-control-spinner-ring" data-size={size} aria-hidden />
+      {children}
+    </span>
+  )
 }

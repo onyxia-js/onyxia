@@ -4,43 +4,43 @@ const attachmentBrand: unique symbol = Symbol('attachment')
 
 /** An owned, temporary attachment. Release it when its last consumer finishes. */
 export interface Attachment {
-	/** Internal identity marker. */
-	readonly [attachmentBrand]: true
-	/** Display name supplied by the picker. */
-	readonly name: string
-	/** MIME type, when reported by the picker. */
-	readonly mimeType?: string
-	/** Byte size, when reported by the picker. */
-	readonly size?: number
+  /** Internal identity marker. */
+  readonly [attachmentBrand]: true
+  /** Display name supplied by the picker. */
+  readonly name: string
+  /** MIME type, when reported by the picker. */
+  readonly mimeType?: string
+  /** Byte size, when reported by the picker. */
+  readonly size?: number
 }
 
 /** Options forwarded to One's document picker. */
 export interface PickOptions {
-	/** MIME types to offer, including wildcards. */
-	type?: string | string[]
-	/** Whether to allow multiple selections. Defaults to false. */
-	multiple?: boolean
+  /** MIME types to offer, including wildcards. */
+  type?: string | string[]
+  /** Whether to allow multiple selections. Defaults to false. */
+  multiple?: boolean
 }
 
 /** A selection with caller-owned attachments, a dismissal, or an unavailable capability. */
 export type PickResult =
-	| { status: 'picked'; attachments: readonly Attachment[] }
-	| { status: 'cancelled' | 'unsupported' }
+  | { status: 'picked'; attachments: readonly Attachment[] }
+  | { status: 'cancelled' | 'unsupported' }
 
 /** Limits and cancellation for a single read. */
 export interface ReadOptions {
-	/** Required non-negative safe integer limiting bytes returned by the read. */
-	maxBytes: number
-	/** Cancels the read with an AbortError. Native reads observe it between chunks. */
-	signal?: AbortSignal
+  /** Required non-negative safe integer limiting bytes returned by the read. */
+  maxBytes: number
+  /** Cancels the read with an AbortError. Native reads observe it between chunks. */
+  signal?: AbortSignal
 }
 
 type Resource = {
-	uri: string
-	web: boolean
-	reads: Set<Promise<Uint8Array>>
-	released: boolean
-	cleanup?: Promise<void>
+  uri: string
+  web: boolean
+  reads: Set<Promise<Uint8Array>>
+  released: boolean
+  cleanup?: Promise<void>
 }
 
 const resources = new WeakMap<Attachment, Resource>()
@@ -48,259 +48,259 @@ let picking = false
 
 /** Pick attachments in a client event. Rejects if another pick is active or the picker fails. */
 export async function pick(options?: PickOptions): Promise<PickResult> {
-	const platform = One.platform
-	const web = platform === 'web'
+  const platform = One.platform
+  const web = platform === 'web'
 
-	if (
-		web
-			? !('document' in globalThis)
-			: !['ios', 'android', 'macos'].includes(platform)
-	) {
-		return { status: 'unsupported' }
-	}
+  if (
+    web
+      ? !('document' in globalThis)
+      : !['ios', 'android', 'macos'].includes(platform)
+  ) {
+    return { status: 'unsupported' }
+  }
 
-	if (picking) {
-		throw new Error('An attachment picker is already open')
-	}
+  if (picking) {
+    throw new Error('An attachment picker is already open')
+  }
 
-	picking = true
-	try {
-		const result = await One.DocumentPicker.getDocument(options)
+  picking = true
+  try {
+    const result = await One.DocumentPicker.getDocument(options)
 
-		if (result.canceled) {
-			return { status: 'cancelled' }
-		}
+    if (result.canceled) {
+      return { status: 'cancelled' }
+    }
 
-		return {
-			status: 'picked',
-			attachments: result.assets.map(({ uri, name, mimeType, size }) => {
-				const attachment = Object.freeze({
-					[attachmentBrand]: true as const,
-					name,
-					mimeType,
-					size,
-				})
+    return {
+      status: 'picked',
+      attachments: result.assets.map(({ uri, name, mimeType, size }) => {
+        const attachment = Object.freeze({
+          [attachmentBrand]: true as const,
+          name,
+          mimeType,
+          size,
+        })
 
-				resources.set(attachment, {
-					uri,
-					web,
-					reads: new Set(),
-					released: false,
-				})
+        resources.set(attachment, {
+          uri,
+          web,
+          reads: new Set(),
+          released: false,
+        })
 
-				return attachment
-			}),
-		}
-	} finally {
-		picking = false
-	}
+        return attachment
+      }),
+    }
+  } finally {
+    picking = false
+  }
 }
 
 function checkAbort(signal?: AbortSignal) {
-	if (signal?.aborted) {
-		const error = new Error('Attachment read aborted')
+  if (signal?.aborted) {
+    const error = new Error('Attachment read aborted')
 
-		error.name = 'AbortError'
-		throw error
-	}
+    error.name = 'AbortError'
+    throw error
+  }
 }
 
 async function collect(
-	next: (remaining: number) => Promise<Uint8Array | undefined>,
-	{ maxBytes, signal }: ReadOptions,
+  next: (remaining: number) => Promise<Uint8Array | undefined>,
+  { maxBytes, signal }: ReadOptions,
 ) {
-	const chunks: Uint8Array[] = []
-	let length = 0
+  const chunks: Uint8Array[] = []
+  let length = 0
 
-	for (;;) {
-		checkAbort(signal)
+  for (;;) {
+    checkAbort(signal)
 
-		const bytes = await next(maxBytes - length)
+    const bytes = await next(maxBytes - length)
 
-		checkAbort(signal)
-		if (!bytes?.length) {
-			break
-		}
+    checkAbort(signal)
+    if (!bytes?.length) {
+      break
+    }
 
-		if (bytes.length > maxBytes - length) {
-			throw new RangeError('Attachment exceeds maxBytes')
-		}
+    if (bytes.length > maxBytes - length) {
+      throw new RangeError('Attachment exceeds maxBytes')
+    }
 
-		chunks.push(bytes)
-		length += bytes.length
-	}
+    chunks.push(bytes)
+    length += bytes.length
+  }
 
-	const result = new Uint8Array(length)
-	let offset = 0
+  const result = new Uint8Array(length)
+  let offset = 0
 
-	for (const chunk of chunks) {
-		result.set(chunk, offset)
-		offset += chunk.length
-	}
+  for (const chunk of chunks) {
+    result.set(chunk, offset)
+    offset += chunk.length
+  }
 
-	return result
+  return result
 }
 
 async function readResource(resource: Resource, options: ReadOptions) {
-	try {
-		if (resource.web) {
-			const response = await fetch(resource.uri, { signal: options.signal })
+  try {
+    if (resource.web) {
+      const response = await fetch(resource.uri, { signal: options.signal })
 
-			if (!response.ok || !response.body) {
-				throw new Error('Cannot read attachment')
-			}
+      if (!response.ok || !response.body) {
+        throw new Error('Cannot read attachment')
+      }
 
-			const reader = response.body.getReader()
+      const reader = response.body.getReader()
 
-			try {
-				return await collect(async () => (await reader.read()).value, options)
-			} finally {
-				try {
-					await reader.cancel()
-				} catch {
-					// An aborted or failed stream can also reject cancellation.
-				} finally {
-					reader.releaseLock()
-				}
-			}
-		}
+      try {
+        return await collect(async () => (await reader.read()).value, options)
+      } finally {
+        try {
+          await reader.cancel()
+        } catch {
+          // An aborted or failed stream can also reject cancellation.
+        } finally {
+          reader.releaseLock()
+        }
+      }
+    }
 
-		const handle = new One.FileSystem.File(resource.uri).open(
-			One.FileSystem.FileMode.ReadOnly,
-		)
+    const handle = new One.FileSystem.File(resource.uri).open(
+      One.FileSystem.FileMode.ReadOnly,
+    )
 
-		try {
-			return await collect(
-				(remaining) => handle.readBytes(Math.min(64 * 1024, remaining + 1)),
-				options,
-			)
-		} finally {
-			handle.close()
-		}
-	} catch (error) {
-		checkAbort(options.signal)
-		throw error
-	}
+    try {
+      return await collect(
+        (remaining) => handle.readBytes(Math.min(64 * 1024, remaining + 1)),
+        options,
+      )
+    } finally {
+      handle.close()
+    }
+  } catch (error) {
+    checkAbort(options.signal)
+    throw error
+  }
 }
 
 /** Read independent bytes. Rejects with RangeError if the file exceeds the limit. */
 export async function readBytes(
-	attachment: Attachment,
-	{ maxBytes, signal }: ReadOptions,
+  attachment: Attachment,
+  { maxBytes, signal }: ReadOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
-	const resource = resources.get(attachment)
+  const resource = resources.get(attachment)
 
-	if (!resource || resource.released) {
-		throw new Error('Attachment is invalid or released')
-	}
+  if (!resource || resource.released) {
+    throw new Error('Attachment is invalid or released')
+  }
 
-	if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
-		throw new RangeError('Invalid maxBytes')
-	}
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
+    throw new RangeError('Invalid maxBytes')
+  }
 
-	checkAbort(signal)
-	if (attachment.size !== undefined && attachment.size > maxBytes) {
-		throw new RangeError('Attachment exceeds maxBytes')
-	}
+  checkAbort(signal)
+  if (attachment.size !== undefined && attachment.size > maxBytes) {
+    throw new RangeError('Attachment exceeds maxBytes')
+  }
 
-	const reading = readResource(resource, { maxBytes, signal })
+  const reading = readResource(resource, { maxBytes, signal })
 
-	resource.reads.add(reading)
-	try {
-		return await reading
-	} finally {
-		resource.reads.delete(reading)
-	}
+  resource.reads.add(reading)
+  try {
+    return await reading
+  } finally {
+    resource.reads.delete(reading)
+  }
 }
 
 /** Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails. */
 export async function release(attachment: Attachment): Promise<void> {
-	const resource = resources.get(attachment)
+  const resource = resources.get(attachment)
 
-	if (!resource) {
-		throw new Error('Invalid attachment')
-	}
+  if (!resource) {
+    throw new Error('Invalid attachment')
+  }
 
-	resource.released = true
-	resource.cleanup ??= (async () => {
-		await Promise.allSettled(resource.reads)
-		if (resource.web) {
-			URL.revokeObjectURL(resource.uri)
-		} else {
-			const info = await One.FileSystem.getInfo(resource.uri)
+  resource.released = true
+  resource.cleanup ??= (async () => {
+    await Promise.allSettled(resource.reads)
+    if (resource.web) {
+      URL.revokeObjectURL(resource.uri)
+    } else {
+      const info = await One.FileSystem.getInfo(resource.uri)
 
-			if (info.exists) {
-				await One.FileSystem.delete(resource.uri)
-			}
-		}
-	})().catch((error) => {
-		resource.cleanup = undefined
-		throw error
-	})
+      if (info.exists) {
+        await One.FileSystem.delete(resource.uri)
+      }
+    }
+  })().catch((error) => {
+    resource.cleanup = undefined
+    throw error
+  })
 
-	await resource.cleanup
+  await resource.cleanup
 }
 
 /** Whether the destination committed the bytes, was dismissed, or is unavailable. */
 export type SaveResult = 'saved' | 'cancelled' | 'unsupported'
 
 type SavePicker = (options: { suggestedName: string }) => Promise<{
-	createWritable(): Promise<{
-		write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
-		close(): Promise<void>
-		abort(): Promise<void>
-	}>
+  createWritable(): Promise<{
+    write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
+    close(): Promise<void>
+    abort(): Promise<void>
+  }>
 }>
 
 let saving = false
 
 /** Save bytes from a client event. Resolves to saved only after the destination closes successfully. */
 export async function saveAs(
-	name: string,
-	bytes: Uint8Array,
+  name: string,
+  bytes: Uint8Array,
 ): Promise<SaveResult> {
-	const picker = (globalThis as { showSaveFilePicker?: SavePicker })
-		.showSaveFilePicker
+  const picker = (globalThis as { showSaveFilePicker?: SavePicker })
+    .showSaveFilePicker
 
-	if (One.platform !== 'web' || typeof picker !== 'function') {
-		return 'unsupported'
-	}
+  if (One.platform !== 'web' || typeof picker !== 'function') {
+    return 'unsupported'
+  }
 
-	if (!name || name === '.' || name === '..' || /[/\\\0]/.test(name)) {
-		throw new Error('Expected a file name without path separators')
-	}
+  if (!name || name === '.' || name === '..' || /[/\\\0]/.test(name)) {
+    throw new Error('Expected a file name without path separators')
+  }
 
-	if (saving) {
-		throw new Error('A save dialog is already active')
-	}
+  if (saving) {
+    throw new Error('A save dialog is already active')
+  }
 
-	saving = true
-	try {
-		const snapshot = new Uint8Array(bytes)
-		let destination: Awaited<ReturnType<SavePicker>>
+  saving = true
+  try {
+    const snapshot = new Uint8Array(bytes)
+    let destination: Awaited<ReturnType<SavePicker>>
 
-		try {
-			destination = await picker.call(globalThis, { suggestedName: name })
-		} catch (error) {
-			if (error instanceof Error && error.name === 'AbortError') {
-				return 'cancelled'
-			}
+    try {
+      destination = await picker.call(globalThis, { suggestedName: name })
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return 'cancelled'
+      }
 
-			throw error
-		}
+      throw error
+    }
 
-		const output = await destination.createWritable()
+    const output = await destination.createWritable()
 
-		try {
-			await output.write(snapshot)
-			await output.close()
-		} catch (error) {
-			await output.abort().catch(() => {})
-			throw error
-		}
+    try {
+      await output.write(snapshot)
+      await output.close()
+    } catch (error) {
+      await output.abort().catch(() => {})
+      throw error
+    }
 
-		return 'saved'
-	} finally {
-		saving = false
-	}
+    return 'saved'
+  } finally {
+    saving = false
+  }
 }

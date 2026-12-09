@@ -3,30 +3,30 @@
 
 /** Collects the property keys of an object's string-keyed values. */
 type NestedKeys<T> = T extends object
-	? {
-			[P in keyof T]-?: P extends string ? keyof T[P] : never
-		}[keyof T]
-	: never
+  ? {
+      [P in keyof T]-?: P extends string ? keyof T[P] : never
+    }[keyof T]
+  : never
 
 /** Collects top-level and nested keys from a state definition. */
 type AllStateKeys<T> = NestedKeys<T> | keyof T
 
 /** Describes the shape required of each state in a machine. */
 type MachineStates<S = {}, F extends string = string> = {
-	[K in keyof S]: {
-		final: boolean
-		transitions: Map<string, Transition<F>[]>
-		immediates?: Map<string, Immediate<F>[]>
-		enter?: any
-	}
+  [K in keyof S]: {
+    final: boolean
+    transitions: Map<string, Transition<F>[]>
+    immediates?: Map<string, Immediate<F>[]>
+    enter?: any
+  }
 }
 
 /**
  * Configures a callback that runs on every transition.
  */
 export const d: {
-	/** Runs before the service enters the destination state. */
-	_onEnter?: OnEnterFunction<Machine<any>>
+  /** Runs before the service enters the destination state. */
+  _onEnter?: OnEnterFunction<Machine<any>>
 }
 
 /**
@@ -38,13 +38,13 @@ export const d: {
  * @param context - A function that returns an object of extended state values. The function can receive an `event` argument.
  */
 export function createMachine<
-	S extends MachineStates<S, F>,
-	C = {},
-	F extends string = string,
+  S extends MachineStates<S, F>,
+  C = {},
+  F extends string = string,
 >(
-	initial: keyof S,
-	states: S,
-	context?: ContextFunction<C>,
+  initial: keyof S,
+  states: S,
+  context?: ContextFunction<C>,
 ): Machine<S, C, AllStateKeys<S>>
 
 /**
@@ -55,9 +55,9 @@ export function createMachine<
  * @param context - A function that returns an object of extended state values. The function can receive an `event` argument.
  */
 export function createMachine<
-	S extends MachineStates<S, F>,
-	C = {},
-	F extends string = string,
+  S extends MachineStates<S, F>,
+  C = {},
+  F extends string = string,
 >(states: S, context?: ContextFunction<C>): Machine<S, C, AllStateKeys<S>>
 
 /**
@@ -67,9 +67,9 @@ export function createMachine<
  * @param args - Any argument needs to be of type Transition, Immediate, Reducer or Action.
  */
 export function state<
-	T extends ReadonlyArray<
-		Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
-	>,
+  T extends ReadonlyArray<
+    Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
+  >,
 >(...args: T): MachineState<ExtractTransitionOrImmediateTypes<T>[number]>
 
 /**
@@ -80,9 +80,9 @@ export function state<
  * @param args - Any extra argument will be evaluated to check if they are one of Reducer, Guard or Action.
  */
 export function transition<F extends string, C, E>(
-	event: F,
-	state: string,
-	...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
+  event: F,
+  state: string,
+  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
 ): Transition<F>
 
 /**
@@ -93,8 +93,8 @@ export function transition<F extends string, C, E>(
  * @param args - Any extra argument will be evaluated to check if they are a Reducer or a Guard.
  */
 export function immediate<C, E>(
-	state: string,
-	...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
+  state: string,
+  ...args: (Reducer<C, E> | Guard<C, E> | Action<C, E>)[]
 ): Immediate<never>
 
 /**
@@ -111,7 +111,7 @@ export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>
  * @param reduceFunction - A function that receives context and the event and returns the next context.
  */
 export function reduce<C, E>(
-	reduceFunction?: ReduceFunction<C, E>,
+  reduceFunction?: ReduceFunction<C, E>,
 ): Reducer<C, E>
 
 /**
@@ -120,7 +120,7 @@ export function reduce<C, E>(
  * @param actionFunction - A function that receives context and the event. Robot discards its return value.
  */
 export function action<C, E>(
-	actionFunction?: ActionFunction<C, E>,
+  actionFunction?: ActionFunction<C, E>,
 ): Action<C, E>
 
 /**
@@ -133,10 +133,10 @@ export function action<C, E>(
  * @param event - The event passed to the machine's context initializer.
  */
 export function interpret<M extends Machine, E>(
-	machine: M,
-	onChange?: InterpretOnChangeFunction<typeof machine>,
-	initialContext?: M['context'],
-	event?: { [K in keyof E]: any },
+  machine: M,
+  onChange?: InterpretOnChangeFunction<typeof machine>,
+  initialContext?: M['context'],
+  event?: { [K in keyof E]: any },
 ): Service<typeof machine>
 
 /**
@@ -146,8 +146,8 @@ export function interpret<M extends Machine, E>(
  * @param args - Any argument needs to be of type Transition or Immediate.
  */
 export function invoke<C, T, E extends {} = any>(
-	fn: (ctx: C, e?: E) => Promise<T>,
-	...args: (Transition<any> | Immediate<any>)[]
+  fn: (ctx: C, e?: E) => Promise<T>,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): MachineState<any>
 
 /**
@@ -157,8 +157,8 @@ export function invoke<C, T, E extends {} = any>(
  * @param args - Any argument needs to be of type Transition or Immediate.
  */
 export function invoke<C, E extends {} = any, M extends Machine = any>(
-	fn: (ctx: C, e?: E) => M,
-	...args: (Transition<any> | Immediate<any>)[]
+  fn: (ctx: C, e?: E) => M,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): MachineState<any>
 
 /**
@@ -168,8 +168,8 @@ export function invoke<C, E extends {} = any, M extends Machine = any>(
  * @param args - Any argument needs to be of type Transition or Immediate.
  */
 export function invoke<M extends Machine>(
-	machine: M,
-	...args: (Transition<any> | Immediate<any>)[]
+  machine: M,
+  ...args: (Transition<any> | Immediate<any>)[]
 ): // fixme: this type isn't 100% correct, as it adds the child's transitions to the parent.
 MachineState<GetMachineTransitions<M>>
 
@@ -189,13 +189,13 @@ export type ReduceFunction<C, E> = (context: C, event: E) => C
 
 /** Receives the service after a transition. */
 export type InterpretOnChangeFunction<T extends Machine> = (
-	service: Service<T>,
+  service: Service<T>,
 ) => void
 
 /** An event name or an object containing a type and optional payload. */
 export type SendEvent<T extends string = string> =
-	| T
-	| { type: T; [key: string]: any }
+  | T
+  | { type: T; [key: string]: any }
 
 /** Sends an event to a running machine. */
 export type SendFunction<T extends string> = (event: SendEvent<T> & {}) => void
@@ -211,89 +211,89 @@ export type SendFunction<T extends string> = (event: SendEvent<T> & {}) => void
  * @param event - event provoking the state change
  */
 export type OnEnterFunction<M extends Machine<any>> = <C = M['state']>(
-	machine: M,
-	to: string,
-	state: C,
-	prevState: C,
-	event?: SendEvent,
+  machine: M,
+  to: string,
+  state: C,
+  prevState: C,
+  event?: SendEvent,
 ) => void
 
 /** An immutable machine definition with its current state. */
 export type Machine<
-	S extends MachineStates<S, F> = {},
-	C = {},
-	K = string,
-	F extends string = string,
+  S extends MachineStates<S, F> = {},
+  C = {},
+  K = string,
+  F extends string = string,
 > = {
-	/** Initializes the context when the machine is interpreted. */
-	context: C
-	/** The current state's name. */
-	current: K
-	/** State definitions keyed by name. */
-	states: S
-	/** The current state's name and definition. */
-	state: {
-		/** The current state's name. */
-		name: K
-		/** The current state's definition. */
-		value: MachineState<F>
-	}
+  /** Initializes the context when the machine is interpreted. */
+  context: C
+  /** The current state's name. */
+  current: K
+  /** State definitions keyed by name. */
+  states: S
+  /** The current state's name and definition. */
+  state: {
+    /** The current state's name. */
+    name: K
+    /** The current state's definition. */
+    value: MachineState<F>
+  }
 }
 
 /** A side effect attached to a state or transition. */
 export type Action<C, E> = {
-	/** The callback that performs the action. */
-	fn: ActionFunction<C, E>
+  /** The callback that performs the action. */
+  fn: ActionFunction<C, E>
 }
 
 /** A context update attached to a state or transition. */
 export type Reducer<C, E> = {
-	/** The callback that computes the next context. */
-	fn: ReduceFunction<C, E>
+  /** The callback that computes the next context. */
+  fn: ReduceFunction<C, E>
 }
 
 /** A condition attached to a transition. */
 export type Guard<C, E> = {
-	/** The callback that checks the condition. */
-	fn: GuardFunction<C, E>
+  /** The callback that checks the condition. */
+  fn: GuardFunction<C, E>
 }
 
 /** A state's configuration. */
 export interface MachineState<F extends string> {
-	/** Whether the state has no outgoing event or immediate transitions. */
-	final: boolean
-	/** Outgoing transitions grouped by event name. */
-	transitions: Map<F, Transition<F>[]>
-	/** Transitions eligible to run on entry. */
-	immediates?: Map<F, Immediate<F>[]>
-	/** Runs the state's entry behavior. */
-	enter?: any
+  /** Whether the state has no outgoing event or immediate transitions. */
+  final: boolean
+  /** Outgoing transitions grouped by event name. */
+  transitions: Map<F, Transition<F>[]>
+  /** Transitions eligible to run on entry. */
+  immediates?: Map<F, Immediate<F>[]>
+  /** Runs the state's entry behavior. */
+  enter?: any
 }
 
 /** A path from the current state to a destination state. */
 export interface Transition<F extends string> {
-	/** The triggering event name, or null for an immediate transition. */
-	from: F | null
-	/** The name of the destination state. */
-	to: string
-	/** Conditions checked before taking the transition. */
-	guards: any[]
-	/** Context updates applied when the transition runs. */
-	reducers: any[]
+  /** The triggering event name, or null for an immediate transition. */
+  from: F | null
+  /** The name of the destination state. */
+  to: string
+  /** Conditions checked before taking the transition. */
+  guards: any[]
+  /** Context updates applied when the transition runs. */
+  reducers: any[]
 }
 
 /** A running instance of a machine. */
 export interface Service<M extends Machine> {
-	/** The currently invoked child service, when present. */
-	child?: Service<M>
-	/** The machine with its current state. */
-	machine: M
-	/** The service's current context. */
-	context: M['context']
-	/** The callback notified when a transition completes. */
-	onChange: InterpretOnChangeFunction<M>
-	/** Sends an event to the service. */
-	send: SendFunction<GetMachineTransitions<M>>
+  /** The currently invoked child service, when present. */
+  child?: Service<M>
+  /** The machine with its current state. */
+  machine: M
+  /** The service's current context. */
+  context: M['context']
+  /** The callback notified when a transition completes. */
+  onChange: InterpretOnChangeFunction<M>
+  /** Sends an event to the service. */
+  send: SendFunction<GetMachineTransitions<M>>
 }
 
 /** A transition taken on state entry without an external event. */
@@ -307,30 +307,30 @@ type GetMachineStateObject<M extends Machine> = M['states']
 
 /** Maps each state to its statically known transition events. */
 type GetTransitionsFromStates<S> = {
-	[K in keyof S]: S[K] extends {
-		transitions: Map<string, Array<Transition<infer F>>>
-	}
-		? IsAny<F> extends true
-			? never
-			: F
-		: never
+  [K in keyof S]: S[K] extends {
+    transitions: Map<string, Array<Transition<infer F>>>
+  }
+    ? IsAny<F> extends true
+      ? never
+      : F
+    : never
 }
 
 /** Forms a union of the statically known values of an object type. */
 type ExtractNonAnyValues<T> = {
-	[K in keyof T]: IsAny<T[K]> extends true ? never : T[K]
+  [K in keyof T]: IsAny<T[K]> extends true ? never : T[K]
 }[keyof T] & {}
 
 /** Extracts the event names accepted by a machine. */
 export type GetMachineTransitions<M extends Machine> = ExtractNonAnyValues<
-	GetTransitionsFromStates<GetMachineStateObject<M>>
+  GetTransitionsFromStates<GetMachineStateObject<M>>
 >
 
 /** Extracts the event types from transitions in a tuple of state arguments. */
 type ExtractTransitionOrImmediateTypes<T extends ReadonlyArray<unknown>> = {
-	[K in keyof T]: T[K] extends Transition<infer V>
-		? V
-		: T[K] extends Immediate<infer V>
-			? V
-			: never
+  [K in keyof T]: T[K] extends Transition<infer V>
+    ? V
+    : T[K] extends Immediate<infer V>
+      ? V
+      : never
 }

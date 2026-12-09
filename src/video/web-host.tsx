@@ -3,142 +3,142 @@ import type { VideoSurfaceProps } from './host-types.ts'
 import { milliseconds } from './session.ts'
 
 export const capabilities = {
-	playback: true,
-	mute: true,
-	fill: true,
-	nativeControls: false,
+  playback: true,
+  mute: true,
+  fill: true,
+  nativeControls: false,
 }
 
 function timing(video: HTMLVideoElement) {
-	return {
-		position: milliseconds(video.currentTime * 1000),
-		duration: milliseconds(video.duration * 1000),
-	}
+  return {
+    position: milliseconds(video.currentTime * 1000),
+    duration: milliseconds(video.duration * 1000),
+  }
 }
 
 export function Host({
-	src,
-	poster,
-	fit,
-	muted,
-	label,
-	style,
-	report,
-	connect,
+  src,
+  poster,
+  fit,
+  muted,
+  label,
+  style,
+  report,
+  connect,
 }: VideoSurfaceProps) {
-	const ref = useRef<
-		HTMLVideoElement & {
-			readonly readyState: number
-			readonly error: { message: string } | null
-		}
-	>(null)
+  const ref = useRef<
+    HTMLVideoElement & {
+      readonly readyState: number
+      readonly error: { message: string } | null
+    }
+  >(null)
 
-	const failure = useRef(0)
+  const failure = useRef(0)
 
-	useLayoutEffect(() => {
-		const video = ref.current
+  useLayoutEffect(() => {
+    const video = ref.current
 
-		if (!video) {
-			return
-		}
+    if (!video) {
+      return
+    }
 
-		connect((kind, position = 0) => {
-			const attempt = kind === 'seek' ? failure.current : ++failure.current
+    connect((kind, position = 0) => {
+      const attempt = kind === 'seek' ? failure.current : ++failure.current
 
-			switch (kind) {
-				case 'play':
-					void video.play().catch((error: unknown) => {
-						if (failure.current === attempt) {
-							report({ playing: false, loading: false, error: String(error) })
-						}
-					})
+      switch (kind) {
+        case 'play':
+          void video.play().catch((error: unknown) => {
+            if (failure.current === attempt) {
+              report({ playing: false, loading: false, error: String(error) })
+            }
+          })
 
-					break
-				case 'pause':
-					video.pause()
-					break
-				case 'seek':
-					video.currentTime = position / 1000
-					break
-			}
-		})
+          break
+        case 'pause':
+          video.pause()
+          break
+        case 'seek':
+          video.currentTime = position / 1000
+          break
+      }
+    })
 
-		const events = {
-			loadedmetadata: () => report({ ...timing(video), ready: true }),
-			canplay: () => report({ loading: false }),
-			waiting: () => report({ loading: true }),
-			playing: () =>
-				report({ playing: true, loading: false, ended: false, error: null }),
-			pause: () => report({ ...timing(video), playing: false, loading: false }),
-			timeupdate: () => report(timing(video)),
-			seeked: () => report({ ...timing(video), ended: video.ended }),
-			durationchange: () => report(timing(video)),
-			ended: () =>
-				report({
-					...timing(video),
-					ended: true,
-					playing: false,
-					loading: false,
-				}),
-			error: () =>
-				report({
-					playing: false,
-					loading: false,
-					error: video.error?.message || 'Video could not be loaded',
-				}),
-		}
+    const events = {
+      loadedmetadata: () => report({ ...timing(video), ready: true }),
+      canplay: () => report({ loading: false }),
+      waiting: () => report({ loading: true }),
+      playing: () =>
+        report({ playing: true, loading: false, ended: false, error: null }),
+      pause: () => report({ ...timing(video), playing: false, loading: false }),
+      timeupdate: () => report(timing(video)),
+      seeked: () => report({ ...timing(video), ended: video.ended }),
+      durationchange: () => report(timing(video)),
+      ended: () =>
+        report({
+          ...timing(video),
+          ended: true,
+          playing: false,
+          loading: false,
+        }),
+      error: () =>
+        report({
+          playing: false,
+          loading: false,
+          error: video.error?.message || 'Video could not be loaded',
+        }),
+    }
 
-		for (const [name, listener] of Object.entries(events)) {
-			video.addEventListener(name, listener)
-		}
+    for (const [name, listener] of Object.entries(events)) {
+      video.addEventListener(name, listener)
+    }
 
-		let attached = true
+    let attached = true
 
-		queueMicrotask(() => {
-			if (!attached) {
-				return
-			}
+    queueMicrotask(() => {
+      if (!attached) {
+        return
+      }
 
-			if (video.error) {
-				events.error()
-			}
+      if (video.error) {
+        events.error()
+      }
 
-			if (video.readyState >= 1) {
-				events.loadedmetadata()
-			}
+      if (video.readyState >= 1) {
+        events.loadedmetadata()
+      }
 
-			if (video.readyState >= 3) {
-				events.canplay()
-			}
-		})
+      if (video.readyState >= 3) {
+        events.canplay()
+      }
+    })
 
-		return () => {
-			attached = false
-			for (const [name, listener] of Object.entries(events)) {
-				video.removeEventListener(name, listener)
-			}
+    return () => {
+      attached = false
+      for (const [name, listener] of Object.entries(events)) {
+        video.removeEventListener(name, listener)
+      }
 
-			++failure.current
-			video.pause()
-			connect(null)
-		}
-	}, [connect, report])
+      ++failure.current
+      video.pause()
+      connect(null)
+    }
+  }, [connect, report])
 
-	return (
-		<video
-			ref={ref}
-			src={src}
-			poster={poster}
-			muted={muted}
-			playsInline
-			aria-label={label}
-			style={{
-				display: 'block',
-				width: '100%',
-				height: '100%',
-				objectFit: fit,
-				...style,
-			}}
-		/>
-	)
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted={muted}
+      playsInline
+      aria-label={label}
+      style={{
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        objectFit: fit,
+        ...style,
+      }}
+    />
+  )
 }

@@ -63,11 +63,11 @@ For Iconify icons, install a collection such as `bun add -d @iconify-json/heroic
 import CheckIcon from 'icons:heroicons/check'
 
 export function Confirm() {
-	return (
-		<button aria-label="Confirm">
-			<CheckIcon aria-hidden />
-		</button>
-	)
+  return (
+    <button aria-label="Confirm">
+      <CheckIcon aria-hidden />
+    </button>
+  )
 }
 ```
 
@@ -79,19 +79,19 @@ The experimental `onyxia/controls` module provides styled defaults. Install the 
 import { Select, Switch } from 'onyxia/controls'
 
 export function Preferences() {
-	return (
-		<section style={{ '--onyxia-control-accent': '#225bd2' }}>
-			<Switch label="Send reminders" defaultChecked />
-			<Select
-				label="Tags"
-				multiple
-				searchable
-				selectAll
-				clearable
-				options={[{ value: 'inbox', label: 'Inbox' }]}
-			/>
-		</section>
-	)
+  return (
+    <section style={{ '--onyxia-control-accent': '#225bd2' }}>
+      <Switch label="Send reminders" defaultChecked />
+      <Select
+        label="Tags"
+        multiple
+        searchable
+        selectAll
+        clearable
+        options={[{ value: 'inbox', label: 'Inbox' }]}
+      />
+    </section>
+  )
 }
 ```
 
@@ -103,14 +103,14 @@ Use `SmoothCorners` for a card, panel, or other surface whose outline should fol
 import { SmoothCorners } from 'onyxia/smooth-corners'
 
 export function SettingsCard() {
-	return (
-		<SmoothCorners
-			corners={{ radius: 24, smoothing: 0.6 }}
-			style={{ backgroundColor: 'light-dark(white, #24262b)', padding: 16 }}
-		>
-			<h2>Settings</h2>
-		</SmoothCorners>
-	)
+  return (
+    <SmoothCorners
+      corners={{ radius: 24, smoothing: 0.6 }}
+      style={{ backgroundColor: 'light-dark(white, #24262b)', padding: 16 }}
+    >
+      <h2>Settings</h2>
+    </SmoothCorners>
+  )
 }
 ```
 
@@ -123,12 +123,12 @@ import { BlockingImage } from 'onyxia/suspense'
 import { Suspense } from 'react'
 
 export function AlbumCard({ cover, title }: { cover: string; title: string }) {
-	return (
-		<Suspense fallback={<p>Loading album…</p>}>
-			<BlockingImage src={cover} alt="" width={160} height={160} />
-			<h2>{title}</h2>
-		</Suspense>
-	)
+  return (
+    <Suspense fallback={<p>Loading album…</p>}>
+      <BlockingImage src={cover} alt="" width={160} height={160} />
+      <h2>{title}</h2>
+    </Suspense>
+  )
 }
 ```
 
@@ -145,11 +145,11 @@ import { createParts } from 'onyxia/ui-sdk'
 const { Root: MuteButton } = createParts(toggle, { root: 'button' })
 
 export function AudioControls({ locked }: { locked: boolean }) {
-	return (
-		<MuteButton aria-label="Mute audio" disabled={locked}>
-			{({ pressed }) => (pressed ? 'Muted' : 'Mute')}
-		</MuteButton>
-	)
+  return (
+    <MuteButton aria-label="Mute audio" disabled={locked}>
+      {({ pressed }) => (pressed ? 'Muted' : 'Mute')}
+    </MuteButton>
+  )
 }
 ```
 
@@ -163,42 +163,42 @@ Use `useState(false)` for an independent toggle. Reach for Robot when events hav
 
 ```tsx
 import {
-	createMachine,
-	invoke,
-	type MachineState,
-	state,
-	transition,
+  createMachine,
+  invoke,
+  type MachineState,
+  state,
+  transition,
 } from 'onyxia/robot'
 import { useMachine } from 'onyxia/robot/react'
 
 export function createLoadMachine(load: () => Promise<void>) {
-	const loading: MachineState<'done' | 'error' | 'cancel'> = invoke(
-		load,
-		transition('done', 'loaded'),
-		transition('error', 'idle'),
-		transition('cancel', 'idle'),
-	)
+  const loading: MachineState<'done' | 'error' | 'cancel'> = invoke(
+    load,
+    transition('done', 'loaded'),
+    transition('error', 'idle'),
+    transition('cancel', 'idle'),
+  )
 
-	return createMachine({
-		idle: state(transition('start', 'loading')),
-		loading,
-		loaded: state(transition('reset', 'idle')),
-	})
+  return createMachine({
+    idle: state(transition('start', 'loading')),
+    loading,
+    loaded: state(transition('reset', 'idle')),
+  })
 }
 
 export function LoadControls({
-	machine,
+  machine,
 }: {
-	machine: ReturnType<typeof createLoadMachine>
+  machine: ReturnType<typeof createLoadMachine>
 }) {
-	const [current, send] = useMachine(machine)
-	if (current.name === 'loading') {
-		return <button onClick={() => send('cancel')}>Cancel</button>
-	}
-	if (current.name === 'loaded') {
-		return <button onClick={() => send('reset')}>Reset</button>
-	}
-	return <button onClick={() => send('start')}>Load</button>
+  const [current, send] = useMachine(machine)
+  if (current.name === 'loading') {
+    return <button onClick={() => send('cancel')}>Cancel</button>
+  }
+  if (current.name === 'loaded') {
+    return <button onClick={() => send('reset')}>Reset</button>
+  }
+  return <button onClick={() => send('start')}>Load</button>
 }
 ```
 
@@ -212,22 +212,22 @@ Run `bun add valtio@^2.3.2` if you use this module. Keep the mutable `proxy` ins
 import { proxy, readonly, useSnapshot } from 'onyxia/valtio'
 
 export function createCounter() {
-	const state$ = proxy({
-		count: 0,
-		increment() {
-			state$.count += 1
-		},
-	})
-	return readonly(state$)
+  const state$ = proxy({
+    count: 0,
+    increment() {
+      state$.count += 1
+    },
+  })
+  return readonly(state$)
 }
 
 export function Counter({
-	counter$,
+  counter$,
 }: {
-	counter$: ReturnType<typeof createCounter>
+  counter$: ReturnType<typeof createCounter>
 }) {
-	const counter = useSnapshot(counter$)
-	return <button onClick={counter.increment}>{counter.count}</button>
+  const counter = useSnapshot(counter$)
+  return <button onClick={counter.increment}>{counter.count}</button>
 }
 ```
 
@@ -248,22 +248,22 @@ import { registerAction, runAction } from 'onyxia/actions'
 
 let count = 3
 const registration = registerAction({
-	id: 'counter.reset',
-	title: 'Reset counter',
-	description: 'Set the current count back to zero.',
-	effects: { summary: 'Updates the current count', appState: true },
-	result: { fields: { count: { type: 'integer' } } },
-	run() {
-		count = 0
-		return { count }
-	},
+  id: 'counter.reset',
+  title: 'Reset counter',
+  description: 'Set the current count back to zero.',
+  effects: { summary: 'Updates the current count', appState: true },
+  result: { fields: { count: { type: 'integer' } } },
+  run() {
+    count = 0
+    return { count }
+  },
 })
 
 try {
-	const outcome = await runAction('counter.reset')
-	if (outcome.status === 'succeeded') console.log(outcome.result) // { count: 0 }
+  const outcome = await runAction('counter.reset')
+  if (outcome.status === 'succeeded') console.log(outcome.result) // { count: 0 }
 } finally {
-	registration.dispose()
+  registration.dispose()
 }
 ```
 
@@ -281,25 +281,25 @@ import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 const tweaks = createTweakStore()
 
 function Card() {
-	const padding = useTweak(12, {
-		group: 'Card',
-		name: 'Padding',
-		input: { type: 'number', min: 0, max: 32 },
-	})
-	return <section style={{ padding }}>Preview</section>
+  const padding = useTweak(12, {
+    group: 'Card',
+    name: 'Padding',
+    input: { type: 'number', min: 0, max: 32 },
+  })
+  return <section style={{ padding }}>Preview</section>
 }
 
 export function CardPreview({ dev }: { dev: boolean }) {
-	return (
-		<TweakProvider store={dev ? tweaks : null}>
-			<Card />
-		</TweakProvider>
-	)
+  return (
+    <TweakProvider store={dev ? tweaks : null}>
+      <Card />
+    </TweakProvider>
+  )
 }
 
 export function previewPadding(value: number) {
-	const entry = tweaks.entries().find((entry) => entry.name === 'Padding')
-	return entry ? tweaks.set(entry.id, value) : false
+  const entry = tweaks.entries().find((entry) => entry.name === 'Padding')
+  return entry ? tweaks.set(entry.id, value) : false
 }
 ```
 
@@ -313,7 +313,7 @@ The experimental `Devtools` component shows sample sessions, tweaks, styles, act
 import Devtools from 'onyxia/devtools'
 
 export default function DevtoolsRoute() {
-	return <Devtools />
+  return <Devtools />
 }
 ```
 
@@ -324,10 +324,10 @@ In a connected development app, the experimental [Styles plugin](../../src/devto
 import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
 
 export default {
-	bun: {
-		plugins:
-			process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
-	},
+  bun: {
+    plugins:
+      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+  },
 }
 ```
 
@@ -365,11 +365,11 @@ import { pick, readBytes, release } from 'onyxia/files'
 
 const result = await pick()
 if (result.status === 'picked') {
-	const [file] = result.attachments
-	try {
-		console.log(await readBytes(file, { maxBytes: 1024 * 1024 }))
-	} finally {
-		await release(file)
-	}
+  const [file] = result.attachments
+  try {
+    console.log(await readBytes(file, { maxBytes: 1024 * 1024 }))
+  } finally {
+    await release(file)
+  }
 }
 ```

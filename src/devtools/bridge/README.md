@@ -7,50 +7,50 @@ Connect a mounted development app to an Onyxia DevTools relay. Supply the same s
 
 ```tsx
 import {
-	connectDevtoolsBridge,
-	type DevtoolsSocket,
+  connectDevtoolsBridge,
+  type DevtoolsSocket,
 } from 'onyxia/devtools/bridge'
 import { TweakProvider, createTweakStore } from 'onyxia/tweaks'
 import { useEffect, useState, type ReactNode } from 'react'
 
 function openSocket(url: string): DevtoolsSocket {
-	const socket = new WebSocket(url)
-	const bridgeSocket: DevtoolsSocket = {
-		onopen: null,
-		onmessage: null,
-		onclose: null,
-		send: (text) => socket.send(text),
-		close: () => socket.close(),
-	}
-	socket.onopen = () => bridgeSocket.onopen?.()
-	socket.onmessage = ({ data }) => bridgeSocket.onmessage?.({ data })
-	socket.onclose = ({ code }) => bridgeSocket.onclose?.({ code })
-	return bridgeSocket
+  const socket = new WebSocket(url)
+  const bridgeSocket: DevtoolsSocket = {
+    onopen: null,
+    onmessage: null,
+    onclose: null,
+    send: (text) => socket.send(text),
+    close: () => socket.close(),
+  }
+  socket.onopen = () => bridgeSocket.onopen?.()
+  socket.onmessage = ({ data }) => bridgeSocket.onmessage?.({ data })
+  socket.onclose = ({ code }) => bridgeSocket.onclose?.({ code })
+  return bridgeSocket
 }
 
 function DebugApp({
-	endpoint,
-	grant,
-	children,
+  endpoint,
+  grant,
+  children,
 }: {
-	endpoint: string
-	grant: string
-	children: ReactNode
+  endpoint: string
+  grant: string
+  children: ReactNode
 }) {
-	const [tweaks] = useState(createTweakStore)
+  const [tweaks] = useState(createTweakStore)
 
-	useEffect(() => {
-		if (process.env.NODE_ENV !== 'development') return
-		return connectDevtoolsBridge({
-			endpoint,
-			grant,
-			label: 'My app',
-			tweaks,
-			openSocket,
-		})
-	}, [endpoint, grant, tweaks])
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return
+    return connectDevtoolsBridge({
+      endpoint,
+      grant,
+      label: 'My app',
+      tweaks,
+      openSocket,
+    })
+  }, [endpoint, grant, tweaks])
 
-	return <TweakProvider store={tweaks}>{children}</TweakProvider>
+  return <TweakProvider store={tweaks}>{children}</TweakProvider>
 }
 ```
 
@@ -60,10 +60,10 @@ Use the [DevTools Styles Bun plugin](../styles/README.md) in the app's developme
 import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
 
 export default {
-	bun: {
-		plugins:
-			process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
-	},
+  bun: {
+    plugins:
+      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+  },
 }
 ```
 
@@ -80,7 +80,7 @@ reconnect timer, and tweak subscription.
 
 ```ts
 export function connectDevtoolsBridge(
-	options: DevtoolsBridgeOptions,
+  options: DevtoolsBridgeOptions,
 ): () => void
 ```
 
@@ -90,9 +90,9 @@ Used by the DevTools Bun plugin to record a style call and return its original r
 
 ```ts
 export function recordDevtoolsStyle<T>(
-	result: T,
-	location: string,
-	source: string,
+  result: T,
+  location: string,
+  source: string,
 ): T
 ```
 
@@ -104,10 +104,10 @@ Connects the running app's action registry and tweak store to a local relay.
 
 ```ts
 export interface DevtoolsBridgeOptions extends DevtoolsResume {
-	label: string
-	tweaks: TweakStore
-	openSocket(url: string): DevtoolsSocket
-	onResume?(resume: DevtoolsResume): void
+  label: string
+  tweaks: TweakStore
+  openSocket(url: string): DevtoolsSocket
+  onResume?(resume: DevtoolsResume): void
 }
 ```
 
@@ -131,8 +131,8 @@ A connected app's credential for resuming its session after a reload.
 
 ```ts
 export interface DevtoolsResume {
-	endpoint: string
-	grant: string
+  endpoint: string
+  grant: string
 }
 ```
 
@@ -150,11 +150,11 @@ A WebSocket opened by the app's platform.
 
 ```ts
 export interface DevtoolsSocket {
-	onopen: (() => void) | null
-	onmessage: ((event: { data: unknown }) => void) | null
-	onclose: ((event: { code: number }) => void) | null
-	send(text: string): void
-	close(): void
+  onopen: (() => void) | null
+  onmessage: ((event: { data: unknown }) => void) | null
+  onclose: ((event: { code: number }) => void) | null
+  send(text: string): void
+  close(): void
 }
 ```
 

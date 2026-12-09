@@ -3,8 +3,8 @@ import { useImagesReady } from './image-loads.js'
 
 /** HTML video props with a required preview image. */
 export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {
-	/** Absolute URL or root-relative asset path to wait for. */
-	poster: string
+  /** Absolute URL or root-relative asset path to wait for. */
+  poster: string
 }
 
 /**
@@ -12,9 +12,9 @@ export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {
  * player loads and plays the video according to its own media props.
  */
 export function BlockingVideoPoster({
-	poster,
-	...props
+  poster,
+  ...props
 }: BlockingVideoPosterProps) {
-	useImagesReady([poster])
-	return <video {...props} poster={poster} />
+  useImagesReady([poster])
+  return <video {...props} poster={poster} />
 }

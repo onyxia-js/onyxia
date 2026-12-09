@@ -3,33 +3,33 @@ import { createAssetCache, useAssetLoads } from './asset-loads.js'
 
 // Only browsers expose an Image constructor with HTML image decoding.
 const { Image: BrowserImage } = globalThis as typeof globalThis & {
-	Image?: new () => { src: string; decode?: () => Promise<void> }
+  Image?: new () => { src: string; decode?: () => Promise<void> }
 }
 
 function canLoadImages() {
-	if (OneApp.platform === 'web') {
-		return typeof BrowserImage === 'function'
-	}
+  if (OneApp.platform === 'web') {
+    return typeof BrowserImage === 'function'
+  }
 
-	return typeof OneApp.getImageSize === 'function'
+  return typeof OneApp.getImageSize === 'function'
 }
 
 const imageLoads = createAssetCache(async (src: string) => {
-	if (OneApp.platform === 'web' && BrowserImage) {
-		const image = new BrowserImage()
+  if (OneApp.platform === 'web' && BrowserImage) {
+    const image = new BrowserImage()
 
-		if (typeof image.decode === 'function') {
-			image.src = src
-			await image.decode()
-			return
-		}
-	}
+    if (typeof image.decode === 'function') {
+      image.src = src
+      await image.decode()
+      return
+    }
+  }
 
-	await OneApp.getImageSize(src)
+  await OneApp.getImageSize(src)
 })
 
 function getImageLoad(src: string) {
-	return imageLoads.load(src, src)
+  return imageLoads.load(src, src)
 }
 
 /**
@@ -38,7 +38,7 @@ function getImageLoad(src: string) {
  * It resolves immediately on the server and on unsupported hosts.
  */
 export function preloadImage(src: string): Promise<void> {
-	return canLoadImages() ? getImageLoad(src) : Promise.resolve()
+  return canLoadImages() ? getImageLoad(src) : Promise.resolve()
 }
 
 /**
@@ -46,9 +46,9 @@ export function preloadImage(src: string): Promise<void> {
  * before resetting the Error Boundary that caught the failure.
  */
 export function resetImageError(src: string): void {
-	imageLoads.resetError(src)
+  imageLoads.resetError(src)
 }
 
 export function useImagesReady(sources: readonly string[]) {
-	useAssetLoads(canLoadImages, () => sources.map(getImageLoad))
+  useAssetLoads(canLoadImages, () => sources.map(getImageLoad))
 }

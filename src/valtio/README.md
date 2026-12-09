@@ -17,13 +17,13 @@ Create a proxy inside a factory and expose the same live proxy with `readonly()`
 import { proxy, readonly, snapshot } from 'onyxia/valtio'
 
 function createCounter() {
-	const state$ = proxy({ count: 0, increment })
+  const state$ = proxy({ count: 0, increment })
 
-	function increment() {
-		state$.count += 1
-	}
+  function increment() {
+    state$.count += 1
+  }
 
-	return readonly(state$)
+  return readonly(state$)
 }
 
 const counter$ = createCounter()
@@ -41,8 +41,8 @@ console.log(counter.count, snapshot(counter$).count) // 0, 1
 import { useSnapshot } from 'onyxia/valtio'
 
 function Counter() {
-	const counter = useSnapshot(counter$)
-	return <button onClick={counter.increment}>{counter.count}</button>
+  const counter = useSnapshot(counter$)
+  return <button onClick={counter.increment}>{counter.count}</button>
 }
 ```
 
@@ -52,12 +52,12 @@ Outside React, use `subscribe(counter$, listener)` to observe changes and call t
 import { subscribe } from 'onyxia/valtio'
 
 const unsubscribe = subscribe(
-	counter$,
-	() => {
-		const counter = snapshot(counter$)
-		console.log(counter.count)
-	},
-	true,
+  counter$,
+  () => {
+    const counter = snapshot(counter$)
+    console.log(counter.count)
+  },
+  true,
 )
 counter$.increment() // Logs the new count.
 unsubscribe()
@@ -96,29 +96,29 @@ Register `onMount(state$, setup)` inside the factory. When either of the two com
 import { onMount, proxy, readonly, useSnapshot } from 'onyxia/valtio'
 
 function createClock() {
-	const state$ = proxy({ seconds: 0 })
+  const state$ = proxy({ seconds: 0 })
 
-	onMount(state$, () => {
-		const timer = setInterval(() => {
-			state$.seconds += 1
-		}, 1000)
-		return () => clearInterval(timer)
-	})
+  onMount(state$, () => {
+    const timer = setInterval(() => {
+      state$.seconds += 1
+    }, 1000)
+    return () => clearInterval(timer)
+  })
 
-	return readonly(state$)
+  return readonly(state$)
 }
 
 const clock$ = createClock()
 const panel$ = readonly(proxy({ clock: clock$ }))
 
 function ClockPanel() {
-	const panel = useSnapshot(panel$)
-	return <p>{panel.clock.seconds}</p>
+  const panel = useSnapshot(panel$)
+  return <p>{panel.clock.seconds}</p>
 }
 
 function ClockBadge() {
-	const clock = useSnapshot(clock$)
-	return <span>{clock.seconds}</span>
+  const clock = useSnapshot(clock$)
+  return <span>{clock.seconds}</span>
 }
 ```
 
@@ -126,17 +126,17 @@ Setup can also return a disposable object or an array of cleanup functions and d
 
 ```ts
 function createTickingCounter() {
-	const state$ = proxy({ count: 0 })
+  const state$ = proxy({ count: 0 })
 
-	onMount(state$, () => {
-		const unsubscribe = subscribe(state$, () => console.log(state$.count))
-		const timer = setInterval(() => {
-			state$.count += 1
-		}, 1000)
-		return [unsubscribe, { dispose: () => clearInterval(timer) }]
-	})
+  onMount(state$, () => {
+    const unsubscribe = subscribe(state$, () => console.log(state$.count))
+    const timer = setInterval(() => {
+      state$.count += 1
+    }, 1000)
+    return [unsubscribe, { dispose: () => clearInterval(timer) }]
+  })
 
-	return readonly(state$)
+  return readonly(state$)
 }
 ```
 
@@ -146,32 +146,32 @@ Create a context with `createPinnedProxyStore<State>()` and give it to both `Pin
 
 ```tsx
 import {
-	createPinnedProxyStore,
-	PinnedProxyScope,
-	usePinnedProxy,
-	useSnapshot,
+  createPinnedProxyStore,
+  PinnedProxyScope,
+  usePinnedProxy,
+  useSnapshot,
 } from 'onyxia/valtio'
 
 const rowStore = createPinnedProxyStore<{ count: number }>()
 
 function CounterRow({ id }: { id: string }) {
-	const counter$ = usePinnedProxy(rowStore, id, () => ({ count: 0 }))
-	const counter = useSnapshot(counter$)
+  const counter$ = usePinnedProxy(rowStore, id, () => ({ count: 0 }))
+  const counter = useSnapshot(counter$)
 
-	return (
-		<button onClick={() => counter$.count++}>
-			{id} ({counter.count})
-		</button>
-	)
+  return (
+    <button onClick={() => counter$.count++}>
+      {id} ({counter.count})
+    </button>
+  )
 }
 
 function CounterList({ showB }: { showB: boolean }) {
-	return (
-		<PinnedProxyScope context={rowStore} retainIds={['a', 'b']}>
-			<CounterRow id="a" />
-			{showB && <CounterRow id="b" />}
-		</PinnedProxyScope>
-	)
+  return (
+    <PinnedProxyScope context={rowStore} retainIds={['a', 'b']}>
+      <CounterRow id="a" />
+      {showB && <CounterRow id="b" />}
+    </PinnedProxyScope>
+  )
 }
 ```
 
@@ -179,12 +179,12 @@ Without the scope, the hook keeps a proxy local to the mounted component. Each r
 
 ```tsx
 function StandaloneCounters() {
-	return (
-		<>
-			<CounterRow id="a" />
-			<CounterRow id="a" />
-		</>
-	)
+  return (
+    <>
+      <CounterRow id="a" />
+      <CounterRow id="a" />
+    </>
+  )
 }
 ```
 
@@ -204,7 +204,7 @@ Create a typed context handle for a {@link PinnedProxyScope}.
 
 ```ts
 export function createPinnedProxyStore<
-	T extends object,
+  T extends object,
 >(): PinnedProxyContext<T>
 ```
 
@@ -217,8 +217,8 @@ Multiple callbacks run in registration order and clean up in reverse order.
 
 ```ts
 export function onMount<T extends object>(
-	proxyObject: Proxy<T>,
-	callback: MountCallback,
+  proxyObject: Proxy<T>,
+  callback: MountCallback,
 ): void
 ```
 
@@ -236,7 +236,7 @@ Return the same live proxy with recursive read-only authority at the type level.
 
 ```ts
 export function readonly<T extends object>(
-	proxyObject: Proxy<T>,
+  proxyObject: Proxy<T>,
 ): ReadonlyProxy<T>
 ```
 
@@ -246,9 +246,9 @@ Mark an object as an opaque Valtio reference and a proxy-composition boundary.
 
 ```ts
 export function ref<T extends object>(
-	value: T,
+  value: T,
 ): T & {
-	$$valtioSnapshot: T
+  $$valtioSnapshot: T
 }
 ```
 
@@ -258,7 +258,7 @@ Create an immutable, branded point-in-time snapshot of a live proxy.
 
 ```ts
 export function snapshot<T extends object>(
-	proxyObject: Proxy<T> | ReadonlyProxy<T>,
+  proxyObject: Proxy<T> | ReadonlyProxy<T>,
 ): Snapshot<T>
 ```
 
@@ -271,9 +271,9 @@ scope, the hook keeps one component-local proxy so the same hook remains useful 
 
 ```ts
 export function usePinnedProxy<T extends object>(
-	context: PinnedProxyContext<T>,
-	id: string,
-	createInitialState: () => T,
+  context: PinnedProxyContext<T>,
+  id: string,
+  createInitialState: () => T,
 ): MutableProxy<T>
 ```
 
@@ -283,10 +283,10 @@ Subscribe to a live proxy and activate its reachable lifecycle graph for this co
 
 ```ts
 export function useSnapshot<T extends object>(
-	proxyObject: MutableProxy<T> | ReadonlyProxy<T>,
-	options?: {
-		sync?: boolean
-	},
+  proxyObject: MutableProxy<T> | ReadonlyProxy<T>,
+  options?: {
+    sync?: boolean
+  },
 ): Snapshot<T>
 ```
 
@@ -299,15 +299,15 @@ currently visible virtualization window. Entries outside the set are pruned afte
 
 ```ts
 export function PinnedProxyScope<T extends object>({
-	children,
-	context,
-	retainIds,
+  children,
+  context,
+  retainIds,
 }: {
-	children: ReactNode
-	context: PinnedProxyContext<T>
-	retainIds: readonly string[]
+  children: ReactNode
+  context: PinnedProxyContext<T>
+  retainIds: readonly string[]
 }): import('react').FunctionComponentElement<
-	import('react').ProviderProps<PinnedProxyRegistry<T> | null>
+  import('react').ProviderProps<PinnedProxyRegistry<T> | null>
 >
 ```
 
@@ -342,49 +342,49 @@ than inherited from a string index signature.
 
 ```ts
 export type DeepReadonly<T> = T extends {
-	readonly [readonlyProxyBrand]: infer V
+  readonly [readonlyProxyBrand]: infer V
 }
-	? DeepReadonly<V>
-	: T extends {
-				readonly [mutableProxyBrand]: infer V
-			}
-		? DeepReadonly<V>
-		: T extends {
-					$$valtioSnapshot: infer S
-				}
-			? S
-			: '$$valtioSnapshot' extends keyof T
-				? string extends keyof T
-					? DeepReadonlyValue<T>
-					: T extends {
-								$$valtioSnapshot?: infer S
-							}
-						? Exclude<S, undefined>
-						: DeepReadonlyValue<T>
-				: DeepReadonlyValue<T>
+  ? DeepReadonly<V>
+  : T extends {
+        readonly [mutableProxyBrand]: infer V
+      }
+    ? DeepReadonly<V>
+    : T extends {
+          $$valtioSnapshot: infer S
+        }
+      ? S
+      : '$$valtioSnapshot' extends keyof T
+        ? string extends keyof T
+          ? DeepReadonlyValue<T>
+          : T extends {
+                $$valtioSnapshot?: infer S
+              }
+            ? Exclude<S, undefined>
+            : DeepReadonlyValue<T>
+        : DeepReadonlyValue<T>
 ```
 
 #### `DeepReadonlyValue`
 
 ```ts
 type DeepReadonlyValue<T> = T extends
-	| Primitive
-	| AnyFunction
-	| Date
-	| Error
-	| RegExp
-	? T
-	: T extends Promise<infer V>
-		? Promise<DeepReadonly<V>>
-		: T extends ReadonlyMap<infer K, infer V>
-			? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
-			: T extends ReadonlySet<infer V>
-				? ReadonlySet<DeepReadonly<V>>
-				: T extends object
-					? {
-							readonly [K in keyof T]: DeepReadonly<T[K]>
-						}
-					: T
+  | Primitive
+  | AnyFunction
+  | Date
+  | Error
+  | RegExp
+  ? T
+  : T extends Promise<infer V>
+    ? Promise<DeepReadonly<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
+      : T extends ReadonlySet<infer V>
+        ? ReadonlySet<DeepReadonly<V>>
+        : T extends object
+          ? {
+              readonly [K in keyof T]: DeepReadonly<T[K]>
+            }
+          : T
 ```
 
 #### `MountCallback`
@@ -401,11 +401,11 @@ Cleanup value returned by an {@link onMount} callback.
 
 ```ts
 export type MountDisposable =
-	| (() => void)
-	| {
-			dispose(): void
-	  }
-	| Disposable
+  | (() => void)
+  | {
+      dispose(): void
+    }
+  | Disposable
 ```
 
 **Properties**
@@ -427,7 +427,7 @@ Context handle created by {@link createPinnedProxyStore}.
 
 ```ts
 export type PinnedProxyContext<T extends object> =
-	Context<PinnedProxyRegistry<T> | null>
+  Context<PinnedProxyRegistry<T> | null>
 ```
 
 #### `PinnedProxyRegistry`
@@ -436,9 +436,9 @@ Registry of Valtio proxies retained by stable string identity.
 
 ```ts
 export type PinnedProxyRegistry<T extends object> = {
-	delete(id: string): boolean
-	get(id: string, create: () => T): MutableProxy<T>
-	retain(ids: Iterable<string>): void
+  delete(id: string): boolean
+  get(id: string, create: () => T): MutableProxy<T>
+  retain(ids: Iterable<string>): void
 }
 ```
 
@@ -465,7 +465,7 @@ Mutable proxy identity returned by {@link proxy}.
 
 ```ts
 export type Proxy<T extends object> = ProxyValue<T> & {
-	readonly [mutableProxyBrand]: T
+  readonly [mutableProxyBrand]: T
 }
 ```
 
@@ -473,7 +473,7 @@ export type Proxy<T extends object> = ProxyValue<T> & {
 
 ```ts
 type ProxyValue<T extends object> = {
-	[K in keyof T as K extends '$$valtioSnapshot' ? never : K]: T[K]
+  [K in keyof T as K extends '$$valtioSnapshot' ? never : K]: T[K]
 }
 ```
 
@@ -483,7 +483,7 @@ Public read-only view of a live proxy returned by {@link readonly}.
 
 ```ts
 export type ReadonlyProxy<T extends object> = ReadonlyProxyValue<T> & {
-	readonly [readonlyProxyBrand]: T
+  readonly [readonlyProxyBrand]: T
 }
 ```
 
@@ -491,9 +491,9 @@ export type ReadonlyProxy<T extends object> = ReadonlyProxyValue<T> & {
 
 ```ts
 type ReadonlyProxyValue<T extends object> = {
-	readonly [K in keyof T as K extends '$$valtioSnapshot'
-		? never
-		: K]: DeepReadonly<T[K]>
+  readonly [K in keyof T as K extends '$$valtioSnapshot'
+    ? never
+    : K]: DeepReadonly<T[K]>
 }
 ```
 
@@ -505,7 +505,7 @@ The type-only brand prevents snapshots from being passed back to proxy read APIs
 
 ```ts
 export type Snapshot<T> = DeepReadonly<T> & {
-	readonly [snapshotBrand]: true
+  readonly [snapshotBrand]: true
 }
 ```
 

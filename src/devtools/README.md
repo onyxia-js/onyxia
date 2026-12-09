@@ -11,7 +11,7 @@ The `<Devtools />` preview opens with sample sessions and in-memory actions, log
 import Devtools from 'onyxia/devtools'
 
 export default function DevtoolsRoute() {
-	return <Devtools />
+  return <Devtools />
 }
 ```
 
@@ -22,12 +22,12 @@ import Devtools from 'onyxia/devtools'
 import { useWindow } from 'one/desktop'
 
 export default function DevtoolsWindow() {
-	const { setLevel } = useWindow()
-	return (
-		<Devtools
-			onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}
-		/>
-	)
+  const { setLevel } = useWindow()
+  return (
+    <Devtools
+      onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}
+    />
+  )
 }
 ```
 
@@ -40,10 +40,10 @@ Use `devtoolsStylesPlugin()` from `onyxia/devtools/styles` to report executed Pa
 import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
 
 export default {
-	bun: {
-		plugins:
-			process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
-	},
+  bun: {
+    plugins:
+      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+  },
 }
 ```
 
@@ -59,9 +59,9 @@ Renders the standalone DevTools preview with sample sessions.
 
 ```ts
 export default function Devtools({
-	onKeepOnTopChange,
+  onKeepOnTopChange,
 }?: {
-	onKeepOnTopChange?: (pinned: boolean) => void
+  onKeepOnTopChange?: (pinned: boolean) => void
 }): import('one/jsx').JSX.Element
 ```
 

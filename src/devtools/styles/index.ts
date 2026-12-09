@@ -5,10 +5,10 @@ import ts from 'typescript'
 
 /** Configure which Panda CSS imports the DevTools Bun plugin instruments. */
 export interface DevtoolsStylesOptions {
-	/** App directory used to restrict instrumentation and display relative paths. */
-	root?: string
-	/** Additional exact module specifiers exporting Panda's `css` function. */
-	cssImportSources?: readonly string[]
+  /** App directory used to restrict instrumentation and display relative paths. */
+  root?: string
+  /** Additional exact module specifiers exporting Panda's `css` function. */
+  cssImportSources?: readonly string[]
 }
 
 const defaultSource = /(?:^|\/)styled-system\/css(?:\/index)?(?:\.[cm]?[jt]s)?$/
@@ -20,168 +20,168 @@ const printer = ts.createPrinter({ removeComments: true })
  * Register this plugin in the app's development build, alongside Panda's CSS generation.
  */
 export function devtoolsStylesPlugin(
-	options: DevtoolsStylesOptions = {},
+  options: DevtoolsStylesOptions = {},
 ): BunPlugin {
-	const root = resolve(options.root ?? process.cwd())
-	const extraSources = new Set(options.cssImportSources)
+  const root = resolve(options.root ?? process.cwd())
+  const extraSources = new Set(options.cssImportSources)
 
-	return {
-		name: 'onyxia-devtools-styles',
-		setup(build) {
-			build.onLoad({ filter: sourceFiles }, ({ path }) => {
-				const localPath = relative(root, path)
+  return {
+    name: 'onyxia-devtools-styles',
+    setup(build) {
+      build.onLoad({ filter: sourceFiles }, ({ path }) => {
+        const localPath = relative(root, path)
 
-				if (
-					isAbsolute(localPath) ||
-					localPath === '..' ||
-					localPath.startsWith(`..${sep}`) ||
-					localPath.split(sep).includes('node_modules')
-				) {
-					return
-				}
+        if (
+          isAbsolute(localPath) ||
+          localPath === '..' ||
+          localPath.startsWith(`..${sep}`) ||
+          localPath.split(sep).includes('node_modules')
+        ) {
+          return
+        }
 
-				const source = readFileSync(path, 'utf8')
-				const contents = wrapCssCalls(path, localPath, source, extraSources)
+        const source = readFileSync(path, 'utf8')
+        const contents = wrapCssCalls(path, localPath, source, extraSources)
 
-				if (contents === undefined) {
-					return
-				}
+        if (contents === undefined) {
+          return
+        }
 
-				const loader = path.endsWith('.tsx')
-					? 'tsx'
-					: path.endsWith('.jsx')
-						? 'jsx'
-						: path.endsWith('ts')
-							? 'ts'
-							: 'js'
+        const loader = path.endsWith('.tsx')
+          ? 'tsx'
+          : path.endsWith('.jsx')
+            ? 'jsx'
+            : path.endsWith('ts')
+              ? 'ts'
+              : 'js'
 
-				return { contents, loader }
-			})
-		},
-	}
+        return { contents, loader }
+      })
+    },
+  }
 }
 
 function wrapCssCalls(
-	path: string,
-	localPath: string,
-	source: string,
-	extraSources: Set<string>,
+  path: string,
+  localPath: string,
+  source: string,
+  extraSources: Set<string>,
 ) {
-	const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
-	const bindings = new Map<ts.Node, 'namespace' | 'named'>()
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
+  const bindings = new Map<ts.Node, 'namespace' | 'named'>()
 
-	for (const statement of file.statements) {
-		if (
-			!ts.isImportDeclaration(statement) ||
-			!ts.isStringLiteral(statement.moduleSpecifier) ||
-			(!defaultSource.test(statement.moduleSpecifier.text) &&
-				!extraSources.has(statement.moduleSpecifier.text))
-		) {
-			continue
-		}
+  for (const statement of file.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier) ||
+      (!defaultSource.test(statement.moduleSpecifier.text) &&
+        !extraSources.has(statement.moduleSpecifier.text))
+    ) {
+      continue
+    }
 
-		const clause = statement.importClause
-		const imports = clause?.namedBindings
+    const clause = statement.importClause
+    const imports = clause?.namedBindings
 
-		if (!imports || clause.isTypeOnly) {
-			continue
-		}
+    if (!imports || clause.isTypeOnly) {
+      continue
+    }
 
-		if (ts.isNamespaceImport(imports)) {
-			bindings.set(imports, 'namespace')
-		} else {
-			for (const item of imports.elements) {
-				if (
-					!item.isTypeOnly &&
-					(item.propertyName ?? item.name).text === 'css'
-				) {
-					bindings.set(item, 'named')
-				}
-			}
-		}
-	}
+    if (ts.isNamespaceImport(imports)) {
+      bindings.set(imports, 'namespace')
+    } else {
+      for (const item of imports.elements) {
+        if (
+          !item.isTypeOnly &&
+          (item.propertyName ?? item.name).text === 'css'
+        ) {
+          bindings.set(item, 'named')
+        }
+      }
+    }
+  }
 
-	if (!bindings.size) {
-		return
-	}
+  if (!bindings.size) {
+    return
+  }
 
-	// Bind this file to distinguish imports from shadowed locals, without resolving
-	// dependencies or loading a project-wide TypeScript program for each module.
-	const program = ts.createProgram(
-		[path],
-		{ noLib: true, noResolve: true },
-		{
-			...ts.createCompilerHost({}),
-			getSourceFile: (name) => (name === path ? file : undefined),
-		},
-	)
+  // Bind this file to distinguish imports from shadowed locals, without resolving
+  // dependencies or loading a project-wide TypeScript program for each module.
+  const program = ts.createProgram(
+    [path],
+    { noLib: true, noResolve: true },
+    {
+      ...ts.createCompilerHost({}),
+      getSourceFile: (name) => (name === path ? file : undefined),
+    },
+  )
 
-	const checker = program.getTypeChecker()
-	let helper = '__onyxiaRecordStyle'
+  const checker = program.getTypeChecker()
+  let helper = '__onyxiaRecordStyle'
 
-	while (source.includes(helper)) {
-		helper += '_'
-	}
+  while (source.includes(helper)) {
+    helper += '_'
+  }
 
-	const inserts: { at: number; text: string }[] = []
+  const inserts: { at: number; text: string }[] = []
 
-	function isImportedCss(expression: ts.Expression) {
-		if (ts.isIdentifier(expression)) {
-			const declaration =
-				checker.getSymbolAtLocation(expression)?.declarations?.[0]
+  function isImportedCss(expression: ts.Expression) {
+    if (ts.isIdentifier(expression)) {
+      const declaration =
+        checker.getSymbolAtLocation(expression)?.declarations?.[0]
 
-			return declaration && bindings.get(declaration) === 'named'
-		}
+      return declaration && bindings.get(declaration) === 'named'
+    }
 
-		if (
-			ts.isPropertyAccessExpression(expression) &&
-			expression.name.text === 'css' &&
-			ts.isIdentifier(expression.expression)
-		) {
-			const declaration = checker.getSymbolAtLocation(expression.expression)
-				?.declarations?.[0]
+    if (
+      ts.isPropertyAccessExpression(expression) &&
+      expression.name.text === 'css' &&
+      ts.isIdentifier(expression.expression)
+    ) {
+      const declaration = checker.getSymbolAtLocation(expression.expression)
+        ?.declarations?.[0]
 
-			return declaration && bindings.get(declaration) === 'namespace'
-		}
+      return declaration && bindings.get(declaration) === 'namespace'
+    }
 
-		return false
-	}
+    return false
+  }
 
-	function visit(node: ts.Node) {
-		if (ts.isCallExpression(node) && isImportedCss(node.expression)) {
-			const start = node.getStart(file)
-			const { line, character } = file.getLineAndCharacterOfPosition(start)
-			const location = `${localPath.split(sep).join('/')}:${line + 1}:${character + 1}`
-			const printed = printer.printNode(ts.EmitHint.Expression, node, file)
-			const authored =
-				printed.length > 1024 ? `${printed.slice(0, 1023)}…` : printed
+  function visit(node: ts.Node) {
+    if (ts.isCallExpression(node) && isImportedCss(node.expression)) {
+      const start = node.getStart(file)
+      const { line, character } = file.getLineAndCharacterOfPosition(start)
+      const location = `${localPath.split(sep).join('/')}:${line + 1}:${character + 1}`
+      const printed = printer.printNode(ts.EmitHint.Expression, node, file)
+      const authored =
+        printed.length > 1024 ? `${printed.slice(0, 1023)}…` : printed
 
-			inserts.push(
-				{ at: start, text: `${helper}(` },
-				{
-					at: node.end,
-					text: `,${JSON.stringify(location)},${JSON.stringify(authored)})`,
-				},
-			)
-		}
+      inserts.push(
+        { at: start, text: `${helper}(` },
+        {
+          at: node.end,
+          text: `,${JSON.stringify(location)},${JSON.stringify(authored)})`,
+        },
+      )
+    }
 
-		ts.forEachChild(node, visit)
-	}
+    ts.forEachChild(node, visit)
+  }
 
-	visit(file)
-	if (!inserts.length) {
-		return
-	}
+  visit(file)
+  if (!inserts.length) {
+    return
+  }
 
-	let code = ''
-	let cursor = 0
+  let code = ''
+  let cursor = 0
 
-	for (const { at, text } of inserts.sort(
-		(left, right) => left.at - right.at,
-	)) {
-		code += source.slice(cursor, at) + text
-		cursor = at
-	}
+  for (const { at, text } of inserts.sort(
+    (left, right) => left.at - right.at,
+  )) {
+    code += source.slice(cursor, at) + text
+    cursor = at
+  }
 
-	return `${code}${source.slice(cursor)}\nimport { recordDevtoolsStyle as ${helper} } from "onyxia/devtools/bridge";\n`
+  return `${code}${source.slice(cursor)}\nimport { recordDevtoolsStyle as ${helper} } from "onyxia/devtools/bridge";\n`
 }

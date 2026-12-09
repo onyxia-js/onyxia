@@ -14,7 +14,7 @@ Install each collection your app imports. For Heroicons, run `bun add -d @iconif
 import { iconsPlugin } from 'onyxia/icons'
 
 export default {
-	bun: { plugins: [iconsPlugin({ localDir: 'assets/icons' })] },
+  bun: { plugins: [iconsPlugin({ localDir: 'assets/icons' })] },
 }
 ```
 
@@ -23,10 +23,10 @@ Declare the import pattern in an app-level `.d.ts` file included by your TypeScr
 ```ts
 // icons.d.ts
 declare module 'icons:*' {
-	const Icon: import('react').ComponentType<
-		import('react').ComponentPropsWithoutRef<'svg'>
-	>
-	export default Icon
+  const Icon: import('react').ComponentType<
+    import('react').ComponentPropsWithoutRef<'svg'>
+  >
+  export default Icon
 }
 ```
 
@@ -39,14 +39,14 @@ import LogoIcon from 'icons:app/logo'
 import CheckIcon from 'icons:heroicons/check'
 
 export function Confirmation() {
-	return (
-		<section>
-			<LogoIcon width={32} height={32} aria-label="Acme" />
-			<button aria-label="Confirm">
-				<CheckIcon width={20} height={20} aria-hidden />
-			</button>
-		</section>
-	)
+  return (
+    <section>
+      <LogoIcon width={32} height={32} aria-label="Acme" />
+      <button aria-label="Confirm">
+        <CheckIcon width={20} height={20} aria-hidden />
+      </button>
+    </section>
+  )
 }
 ```
 
@@ -57,9 +57,9 @@ export function Confirmation() {
 import { iconsPlugin } from 'onyxia/icons'
 
 export default {
-	bun: {
-		plugins: [iconsPlugin({ root: import.meta.dir, localDir: 'assets/icons' })],
-	},
+  bun: {
+    plugins: [iconsPlugin({ root: import.meta.dir, localDir: 'assets/icons' })],
+  },
 }
 ```
 
@@ -97,8 +97,8 @@ Configure where the plugin looks for icon sources.
 
 ```ts
 export interface IconsPluginOptions {
-	root?: string
-	localDir?: string
+  root?: string
+  localDir?: string
 }
 ```
 

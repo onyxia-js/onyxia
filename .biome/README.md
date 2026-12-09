@@ -1,6 +1,6 @@
 # Octane-style formatting with Biome
 
-Onyxia uses Biome's formatter with tabs, single quotes, and semicolons as needed. The GritQL plugin then adds blank lines after multiline statements and between runs of imports, exports, directives, declarations, and other statements. It keeps attached line comments with their statements and preserves block comment text.
+Onyxia uses Biome's formatter with two-space indentation, single quotes, and semicolons as needed. The GritQL plugin then adds blank lines after multiline statements and between runs of imports, exports, directives, declarations, and other statements. It keeps attached line comments with their statements and preserves block comment text.
 
 ```sh
 # Check spacing on a file

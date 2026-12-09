@@ -4,29 +4,29 @@ import './controls.css'
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
 /** Integration props for native-backed editors. */
 export type {
-	NumberInputProps,
-	TextAreaProps,
-	TextInputProps,
+  NumberInputProps,
+  TextAreaProps,
+  TextInputProps,
 } from './editors'
 
 /** Shared switches, sliders, toggles and feedback indicators. */
 export {
-	ProgressBar,
-	Slider,
-	Spinner,
-	Switch,
-	ToggleButton,
-	ToggleButtonGroup,
+  ProgressBar,
+  Slider,
+  Spinner,
+  Switch,
+  ToggleButton,
+  ToggleButtonGroup,
 } from './widgets'
 
 /** Integration props for shared widgets. */
 export type {
-	ProgressBarProps,
-	SliderProps,
-	SpinnerProps,
-	SwitchProps,
-	ToggleButtonProps,
-	ToggleButtonGroupProps,
+  ProgressBarProps,
+  SliderProps,
+  SpinnerProps,
+  SwitchProps,
+  ToggleButtonProps,
+  ToggleButtonGroupProps,
 } from './widgets'
 
 /** A single- or multiple-selection field. */
@@ -43,15 +43,15 @@ export { SegmentedControl, Tabs } from './segments'
 export type { SegmentedControlProps, TabsProps, TabOption } from './segments'
 /** Themed content and triggers for One platform presentations. */
 export {
-	AlertDialog,
-	BottomSheet,
-	ContextMenu,
-	Dialog,
-	DropdownMenu,
-	MenuItem,
-	Popover,
-	ToastViewport,
-	Tooltip,
+  AlertDialog,
+  BottomSheet,
+  ContextMenu,
+  Dialog,
+  DropdownMenu,
+  MenuItem,
+  Popover,
+  ToastViewport,
+  Tooltip,
 } from './presentations'
 
 /** Props for theming platform presentation content and triggers. */

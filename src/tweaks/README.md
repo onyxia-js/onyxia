@@ -11,23 +11,23 @@ import { TweakProvider, createTweakStore, useTweak } from 'onyxia/tweaks'
 const tweaks = createTweakStore()
 
 function Card() {
-	const radius = useTweak(8, {
-		name: 'Corner radius',
-		group: 'Card',
-		input: { type: 'number', min: 0, max: 40, step: 1 },
-	})
-	const padding = useTweak(12)
-	return <div style={{ borderRadius: radius, padding }}>Preview</div>
+  const radius = useTweak(8, {
+    name: 'Corner radius',
+    group: 'Card',
+    input: { type: 'number', min: 0, max: 40, step: 1 },
+  })
+  const padding = useTweak(12)
+  return <div style={{ borderRadius: radius, padding }}>Preview</div>
 }
 
 export function App({ development }: { development: boolean }) {
-	if (!development) return <Card />
-	return (
-		<TweakProvider store={tweaks}>
-			<Card />
-			<Card />
-		</TweakProvider>
-	)
+  if (!development) return <Card />
+  return (
+    <TweakProvider store={tweaks}>
+      <Card />
+      <Card />
+    </TweakProvider>
+  )
 }
 ```
 
@@ -39,12 +39,12 @@ In development, a local editor can subscribe to mounted entries and change or re
 // Run after Card mounts under TweakProvider, using the same tweaks store.
 const unsubscribe = tweaks.subscribe(() => console.log(tweaks.entries()))
 const radius = tweaks
-	.entries()
-	.find((entry) => entry.name === 'Corner radius' && entry.group === 'Card')
+  .entries()
+  .find((entry) => entry.name === 'Corner radius' && entry.group === 'Card')
 
 if (radius) {
-	tweaks.set(radius.id, 16)
-	tweaks.revert(radius.id)
+  tweaks.set(radius.id, 16)
+  tweaks.revert(radius.id)
 }
 
 unsubscribe()
@@ -74,13 +74,13 @@ Mark a value as live-tweakable inside a development tweak scope.
 
 ```ts
 export function useTweak<T extends TweakValue>(
-	value: T,
-	options?: TweakOptions,
+  value: T,
+  options?: TweakOptions,
 ): Widen<T>
 export function useTweak<T extends TweakValue>(
-	value: T,
-	options: TweakOptions | undefined,
-	id: string,
+  value: T,
+  options: TweakOptions | undefined,
+  id: string,
 ): Widen<T>
 ```
 
@@ -90,8 +90,8 @@ Enable live tweaks for descendant components using an explicit app-local store.
 
 ```ts
 export function TweakProvider({
-	store,
-	children,
+  store,
+  children,
 }: TweakProviderProps): import('one/jsx').JSX.Element
 ```
 
@@ -103,12 +103,12 @@ Metadata and current value for a mounted tweak.
 
 ```ts
 export interface TweakEntry {
-	id: string
-	name: string
-	group?: string
-	input: TweakInput
-	value: TweakValue
-	override: TweakValue | null
+  id: string
+  name: string
+  group?: string
+  input: TweakInput
+  value: TweakValue
+  override: TweakValue | null
 }
 ```
 
@@ -138,25 +138,25 @@ The editor control and optional limits for a tweak.
 
 ```ts
 export type TweakInput =
-	| {
-			type: 'number'
-			min?: number
-			max?: number
-			step?: number
-	  }
-	| {
-			type: 'boolean'
-	  }
-	| {
-			type: 'string'
-	  }
-	| {
-			type: 'color'
-	  }
-	| {
-			type: 'select'
-			options: readonly (string | number)[]
-	  }
+  | {
+      type: 'number'
+      min?: number
+      max?: number
+      step?: number
+    }
+  | {
+      type: 'boolean'
+    }
+  | {
+      type: 'string'
+    }
+  | {
+      type: 'color'
+    }
+  | {
+      type: 'select'
+      options: readonly (string | number)[]
+    }
 ```
 
 #### `TweakOptions`
@@ -165,9 +165,9 @@ Display metadata and editor settings for a tweak.
 
 ```ts
 export interface TweakOptions {
-	name?: string
-	group?: string
-	input?: TweakInput
+  name?: string
+  group?: string
+  input?: TweakInput
 }
 ```
 
@@ -188,8 +188,8 @@ Props for a development tweak scope.
 
 ```ts
 export interface TweakProviderProps {
-	store: TweakStore | null
-	children?: ReactNode
+  store: TweakStore | null
+  children?: ReactNode
 }
 ```
 
@@ -207,10 +207,10 @@ App-local store for mounted tweaks and their live overrides.
 
 ```ts
 export interface TweakStore {
-	entries(): readonly TweakEntry[]
-	subscribe(listener: () => void): () => void
-	set(id: string, value: TweakValue): boolean
-	revert(id?: string): void
+  entries(): readonly TweakEntry[]
+  subscribe(listener: () => void): () => void
+  set(id: string, value: TweakValue): boolean
+  revert(id?: string): void
 }
 ```
 
