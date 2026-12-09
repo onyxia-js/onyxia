@@ -1,7 +1,11 @@
-### Preload, retry, and reveal images together
+### Reveal images, video posters, and runtime fonts together
 
-Use `preloadImage(src)` to start a shared load ahead of a reveal and
-`resetImageError(src)` before resetting an Error Boundary to retry a failed URL.
-Wrap a comparison in `<BlockingImages sources={[before, after]}>` to start both
-loads in parallel and reveal the comparison together. On the web,
-`BlockingImage` and `BlockingImages` wait for image decoding.
+Use `<BlockingImages sources={[before, after]}>` to load both images in
+parallel and reveal a comparison together. `BlockingBackgroundImage` gates
+a decorative background, `BlockingVideoPoster` gates a web player on its
+poster, and `BlockingFonts` waits for runtime fonts.
+
+Use `preloadImage(src)` or `preloadFonts(fonts)` to start loading ahead of a
+reveal. Call `resetImageError(src)` or `resetFontErrors(fonts)` before resetting
+an Error Boundary to retry a failed load. In the browser, image gates wait for
+decoding.
