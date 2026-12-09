@@ -944,6 +944,7 @@ export function openAttachmentStream(
       output.error(
         fileError('E_ONYXIA_FILE_ABORTED', 'Attachment read aborted'),
       )
+
       void stop()
     }
 
