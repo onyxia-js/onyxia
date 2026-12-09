@@ -426,7 +426,7 @@ const result = await saveStreamAs('report.csv', csvStream, {
 if (result === 'saved') console.log('Report saved')
 ```
 
-When an app has its own save dialog or destination, pass a `destinationPicker` to `saveAs`, `saveAttachmentAs`, or `saveStreamAs`. This works even when `getFileCapabilities().saveAs` reports that the target has no built-in picker. The backend opens a staged writer. Its `close()` must confirm the commit, and its `abort()` discards new bytes while preserving previous output.
+When an app has its own save dialog or destination, pass a `destinationPicker` to `saveAs`, `saveAttachmentAs`, or `saveStreamAs`. This works even when `getFileCapabilities().saveAs` reports that the target has no built-in picker. The backend opens a staged writer. Its `close()` must confirm the commit, and its `abort()` discards new bytes while preserving previous output. If writing and discarding both fail, `error instanceof AggregateError` lets the app inspect the original failure and cleanup failure in `error.errors`.
 
 ```ts
 import { saveStreamAs, type SaveDestinationPicker } from 'onyxia/files'
@@ -1503,7 +1503,7 @@ export interface SaveWriter {
   Commit staged bytes. Resolve only after the output is in place.
 
 - `abort`
-  Discard staged bytes and preserve any prior destination contents.
+  Discard staged bytes, preserve any prior destination contents, and reject if cleanup fails.
 
 #### `SelectionLimits`
 

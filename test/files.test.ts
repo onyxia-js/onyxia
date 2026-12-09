@@ -1654,3 +1654,40 @@ test('extension rules match case-insensitive suffixes across picker and browser 
     'E_ONYXIA_FILE_INVALID_EXTENSION',
   )
 })
+
+test('file exports report both write and discard failures', async () => {
+  const writeError = new Error('Could not stage bytes')
+  const cleanupError = new Error('Could not discard staged output')
+  const destinationPicker: SaveDestinationPicker = async () => ({
+    async createWritable() {
+      return {
+        async write() {
+          throw writeError
+        },
+        async close() {
+          throw new Error('A failed write must never commit')
+        },
+        async abort() {
+          throw cleanupError
+        },
+      }
+    },
+  })
+
+  const bytes = new Uint8Array([1, 2])
+  const source = new Blob([bytes]).stream()
+
+  for (const save of [
+    () => saveAs('failed.txt', bytes, { destinationPicker }),
+    () =>
+      saveStreamAs('failed.txt', source, { maxBytes: 2, destinationPicker }),
+  ]) {
+    await expect(save()).rejects.toMatchObject({
+      name: 'AggregateError',
+      errors: [
+        { code: 'E_ONYXIA_FILE_SAVE_FAILED', cause: writeError },
+        cleanupError,
+      ],
+    })
+  }
+})

@@ -1074,7 +1074,7 @@ export interface SaveWriter {
   write(bytes: Uint8Array): Promise<void>
   /** Commit staged bytes. Resolve only after the output is in place. */
   close(): Promise<void>
-  /** Discard staged bytes and preserve any prior destination contents. */
+  /** Discard staged bytes, preserve any prior destination contents, and reject if cleanup fails. */
   abort(): Promise<void>
 }
 
@@ -1155,8 +1155,7 @@ export async function saveAs(
       checkSaveAbort(signal)
       await output.close()
     } catch (error) {
-      await output.abort().catch(() => {})
-      throw error
+      return await discardFailedOutput(output, error)
     }
 
     return 'saved'
@@ -1862,11 +1861,27 @@ async function writeChunks(
     return size
   } catch (error) {
     if (output) {
-      await output.abort().catch(() => {})
+      return discardFailedOutput(output, error)
     }
 
     throw error
   }
+}
+
+async function discardFailedOutput(
+  output: SaveWriter,
+  failure: unknown,
+): Promise<never> {
+  try {
+    await output.abort()
+  } catch (cleanup) {
+    throw new AggregateError(
+      [failure, cleanup],
+      'Could not write or discard the file output',
+    )
+  }
+
+  throw failure
 }
 
 type StorageFile = InstanceType<typeof One.FileSystem.File>
