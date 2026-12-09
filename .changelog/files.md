@@ -397,3 +397,7 @@ The macOS sandbox’s file drop target rejects the whole batch when local file U
 ### Pause macOS drop intake while the sandbox reads a batch
 
 The macOS sandbox’s native drop target declines additional drops while it reads the accepted batch. It accepts drops again when the read finishes.
+
+### Keep macOS open and save dialogs from overlapping
+
+A macOS pick or Save As holds the shared dialog slot until it finishes. An overlapping operation reports `E_ONYXIA_FILE_BUSY`.

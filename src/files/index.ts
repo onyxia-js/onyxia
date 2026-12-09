@@ -161,6 +161,10 @@ type Resource = {
 const resources = new WeakMap<Attachment, Resource>()
 let picking = false
 
+function usesSharedNativeFileDialogs() {
+  return One.platform === 'ios' || One.platform === 'macos'
+}
+
 /** Pick attachments in a client event. Platform picker failures reject with E_ONYXIA_FILE_PICK_FAILED. */
 export async function pick({
   type,
@@ -303,10 +307,12 @@ async function runPicker(
 
   const limits = resolvePickerLimits(selectionLimits)
 
-  if (picking || (One.platform === 'ios' && saving)) {
+  if (picking || (usesSharedNativeFileDialogs() && saving)) {
     throw fileError(
       'E_ONYXIA_FILE_BUSY',
-      'An attachment picker is already open',
+      picking
+        ? 'An attachment picker is already open'
+        : 'A save dialog is already active',
     )
   }
 
@@ -1655,8 +1661,13 @@ async function withSaveDialog(
   save: () => Promise<SaveResult>,
 ): Promise<SaveResult> {
   assertFileName(name)
-  if (saving || (One.platform === 'ios' && picking)) {
-    throw fileError('E_ONYXIA_FILE_BUSY', 'A save dialog is already active')
+  if (saving || (usesSharedNativeFileDialogs() && picking)) {
+    throw fileError(
+      'E_ONYXIA_FILE_BUSY',
+      saving
+        ? 'A save dialog is already active'
+        : 'An attachment picker is already open',
+    )
   }
 
   saving = true
