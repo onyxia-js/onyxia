@@ -1919,10 +1919,11 @@ export function DataGrid<T extends RowData>({
   }
 
   const emptyState =
-    !displayedCount && (!request || request.status === 'ready')
+    !centerRows.length && (!request || request.status === 'ready')
       ? getGridEmptyState(table)
       : undefined
 
+  const showEmptyBody = displayedCount === 0 || emptyState?.reason === 'page'
   let emptyContent: ReactNode = null
 
   if (emptyState) {
@@ -1970,7 +1971,7 @@ export function DataGrid<T extends RowData>({
   > = {
     onEndReached: displayedCount > 0 ? handleEndReached : undefined,
     items: centerRows,
-    empty: displayedCount === 0 ? emptyContent : undefined,
+    empty: showEmptyBody ? emptyContent : undefined,
     refresh: refreshControl
       ? {
           refreshing: refreshControl.refreshing,
@@ -2176,7 +2177,7 @@ export function DataGrid<T extends RowData>({
               {topRows.map((row, index) => displayRow(row, index))}
             </div>
           )}
-          {displayedCount === 0 && !refreshControl ? (
+          {showEmptyBody && !refreshControl ? (
             <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>
               {emptyContent}
             </div>

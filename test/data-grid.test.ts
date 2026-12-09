@@ -1220,6 +1220,31 @@ test('server empty-state recovery honors explicit page counts', () => {
   expect(getGridEmptyState(table)?.reason).toBe('page')
 })
 
+test('a retained pin does not hide recovery for an empty page', () => {
+  const table = createGridTable({
+    ...options,
+    autoResetPageIndex: false,
+    keepPinnedRows: true,
+    initialState: {
+      pagination: { pageIndex: 6, pageSize: 1 },
+      rowPinning: { top: ['a'], bottom: [] },
+    },
+  })
+
+  expect(table.getTopRows().map((row) => row.id)).toEqual(['a'])
+
+  const empty = getGridEmptyState(table)
+  const lastPage = empty?.reason === 'page' ? empty.lastPage : undefined
+
+  expect(lastPage).toBeDefined()
+  lastPage?.()
+  expect(getGridPagination(table).page).toBe(3)
+  expect(getGridEmptyState(table)).toBeUndefined()
+  table.setPageIndex(0)
+  expect(table.getCenterRows()).toEqual([])
+  expect(getGridEmptyState(table)).toBeUndefined()
+})
+
 test('empty-page recovery reads the latest known total when invoked', () => {
   const table = createGridTable({
     ...options,

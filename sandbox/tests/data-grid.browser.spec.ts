@@ -979,6 +979,31 @@ test('the empty page can return directly to the latest last available page', asy
   await expect(page.getByRole('checkbox', { name: 'Select Person 0011', exact: true })).toBeEnabled()
 })
 
+test('a pinned row stays visible beside out-of-range page recovery', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [],
+        columnFilters: [],
+        pagination: { pageIndex: 90, pageSize: 25 },
+      },
+    }))
+  })
+  await page.goto('/data-grid?saved-query')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const pinned = grid.locator('[data-grid-pinned-rows="top"]')
+    .getByRole('gridcell', { name: 'Person 0001', exact: true })
+  await grid.getByRole('button', { name: 'Pin Person 0001 to top', exact: true }).click()
+  await expect(pinned).toBeVisible()
+  await page.getByRole('button', { name: 'Restore query', exact: true }).press('Enter')
+  await expect(pinned).toBeVisible()
+  await grid.getByRole('button', { name: 'Return to last available page', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 48')
+  await expect(pinned).toBeVisible()
+  await expect(grid.getByRole('gridcell', { name: 'Person 1176', exact: true })).toBeVisible()
+})
+
 test('open row details resize the virtual row and survive scrolling away', async ({ page }) => {
   await page.goto('/data-grid-variable')
   const grid = page.getByRole('grid', { name: 'People with variable row heights', exact: true })

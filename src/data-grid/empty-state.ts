@@ -22,15 +22,11 @@ export type GridEmptyState =
       lastPage?: () => void
     }
 
-/** Reads the empty state from a ready table, including any retained pinned rows. */
+/** Reads the empty state from a ready table. Retained pinned rows can coexist with empty-page recovery. */
 export function getGridEmptyState<T extends RowData>(
   table: GridTable<T>,
 ): GridEmptyState | undefined {
-  if (
-    table.getTopRows().length ||
-    table.getCenterRows().length ||
-    table.getBottomRows().length
-  ) {
+  if (table.getCenterRows().length) {
     return
   }
 
@@ -40,6 +36,7 @@ export function getGridEmptyState<T extends RowData>(
 
   if (
     paging.page > 1 &&
+    !table.getRowModel().rows.length &&
     (table.getPrePaginatedRowModel().rows.length ||
       (manualPagination && paging.pageCount !== 0))
   ) {
@@ -61,6 +58,10 @@ export function getGridEmptyState<T extends RowData>(
           }
         : undefined,
     }
+  }
+
+  if (table.getTopRows().length || table.getBottomRows().length) {
+    return
   }
 
   if (filters.active && (manualFiltering || data.length)) {

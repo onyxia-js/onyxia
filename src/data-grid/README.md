@@ -527,7 +527,7 @@ renderer owns widths, pin positioning, and a configured fixed row height.
 When a request is ready, the grid distinguishes an empty dataset, a filter
 with no matches, and an empty page. Use `renderEmpty` to supply app-specific
 content and keep the built-in recovery action. With a headless renderer,
-`getGridEmptyState(table)?.reason` reads the same result from a ready table. With `manualPagination: true, pageCount: 0`, the grid shows an empty dataset or a filter with no matches, even when the requested page is past page one. If the current page is beyond a smaller known total, the default empty state can return to the last available page. Custom empty renderers can call `state.lastPage?.()` when `state.reason === "page"`.
+`getGridEmptyState(table)?.reason` reads the same result from a ready table. With `manualPagination: true, pageCount: 0`, the grid shows an empty dataset or a filter with no matches, even when the requested page is past page one. If the current page is beyond a smaller known total, the default empty state can return to the last available page. Custom empty renderers can call `state.lastPage?.()` when `state.reason === "page"`. With `options={{ ...options, keepPinnedRows: true }}`, the pinned rows remain visible beside the recovery action on an empty page.
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
@@ -1667,7 +1667,7 @@ export function getGridColumnSteps<T extends RowData>(
 
 #### `getGridEmptyState`
 
-Reads the empty state from a ready table, including any retained pinned rows.
+Reads the empty state from a ready table. Retained pinned rows can coexist with empty-page recovery.
 
 ```ts
 export function getGridEmptyState<T extends RowData>(
