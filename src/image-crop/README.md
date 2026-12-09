@@ -298,6 +298,12 @@ bun run test --target web tests/image-crop.one.test.ts
 bun run test --platform ios tests/image-crop-native.ts
 ```
 
+To test an existing production sandbox, set `CROP_TEST_URL` to its origin. Playwright sends the same crop checks to that server.
+
+```sh
+CROP_TEST_URL=http://127.0.0.1:44010 bun run test:crop:web
+```
+
 For installed iOS gesture coverage, build the sandbox and run the same test on an available simulator. Set `CROP_IOS_UDID` to its existing UDID and put a One-enabled AXe binary on `PATH`. The binary must support `one-test-input`. The sandbox enables iOS diagnostics and registers the deep-link scheme used to open `/image-crop`.
 
 ```sh
