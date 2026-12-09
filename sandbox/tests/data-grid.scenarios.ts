@@ -214,4 +214,15 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('checkbox', { name: 'Seleccionar Person 0001' })).toExist()
     await expect(app.getByTestId('data-grid-page')).toHaveText('Página 1')
   }, { targets })
+  test('known totals allow direct, first, and last page navigation', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Paginate rows' }).tap()
+    await app.getByRole('textbox', { name: 'Jump to page' }).fill('13')
+    await app.getByRole('button', { name: 'Go to page' }).tap()
+    await expect(app.getByTestId('data-grid-page')).toHaveText('Page 13')
+    await app.getByRole('button', { name: 'Last page' }).tap()
+    await expect(app.getByTestId('data-grid-page')).toHaveText('Page 48')
+    await app.getByRole('button', { name: 'First page' }).tap()
+    await expect(app.getByTestId('data-grid-page')).toHaveText('Page 1')
+  }, { targets })
 }

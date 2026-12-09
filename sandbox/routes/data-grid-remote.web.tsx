@@ -81,6 +81,7 @@ export default function RemoteGridExample() {
         search
         selection
         pagination
+        pageNavigation
         getRowLabel={(row) => row.original.name}
         options={{
           data: response?.rows ?? [],

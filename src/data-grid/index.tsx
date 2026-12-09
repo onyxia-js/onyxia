@@ -183,6 +183,8 @@ export interface DataGridProps<T extends RowData> {
   pagination?: boolean;
   /** Page-size choices used by the default footer. */
   pageSizeOptions?: readonly number[];
+  /** Show first, last, and direct page controls when the page count is known. */
+  pageNavigation?: boolean;
   /** Enable resize handles. */
   resizeColumns?: boolean;
   /** Enable horizontal reorder handles. */
@@ -278,6 +280,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   pagination,
   pageSizeOptions,
+  pageNavigation,
   resizeColumns,
   reorderColumns,
   pinRows,
@@ -510,6 +513,7 @@ export function DataGrid<T extends RowData>({
     <Pagination
       table={table}
       pageSizeOptions={pageSizeOptions}
+      pageNavigation={pageNavigation}
       disabled={loading}
       hasNextPage={hasNextPage}
     />

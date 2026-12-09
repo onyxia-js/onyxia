@@ -95,6 +95,8 @@ The default column filter searches text with `includesString` unless the column 
 />;
 ```
 
+Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next.
+
 The server-paginated sandbox example at `/data-grid-remote` uses `manualPagination: true`, `manualSorting: true`, and `manualFiltering: true` with a real endpoint. It updates sorting or search together with `pageIndex: 0`, cancels superseded requests, and keeps `rowSelection` keyed by stable IDs across responses.
 
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
@@ -715,6 +717,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   pagination,
   pageSizeOptions,
+  pageNavigation,
   resizeColumns,
   reorderColumns,
   pinRows,
@@ -865,6 +868,7 @@ export interface DataGridProps<T extends RowData> {
   sortControls?: boolean;
   pagination?: boolean;
   pageSizeOptions?: readonly number[];
+  pageNavigation?: boolean;
   resizeColumns?: boolean;
   reorderColumns?: boolean;
   pinRows?: boolean;
@@ -966,6 +970,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `pageSizeOptions`
   Page-size choices used by the default footer.
+
+- `pageNavigation`
+  Show first, last, and direct page controls when the page count is known.
 
 - `resizeColumns`
   Enable resize handles.
@@ -1870,6 +1877,11 @@ export const defaultGridMessages: {
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
     columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
+    firstPage: string;
+    lastPage: string;
+    jumpToPage: string;
+    goToPage: string;
+    pageCount: (count: number) => string;
     previousPage: string;
     nextPage: string;
     page: (page: number) => string;
@@ -1966,6 +1978,21 @@ export const defaultGridMessages: {
 
 - `columnStepLabel`
   Accessible label for a discrete resize or reorder action.
+
+- `firstPage`
+  First page button.
+
+- `lastPage`
+  Last page button.
+
+- `jumpToPage`
+  Direct page input label.
+
+- `goToPage`
+  Direct page submit button.
+
+- `pageCount`
+  Label for a known total number of pages.
 
 - `previousPage`
   Previous page button.
@@ -2017,6 +2044,11 @@ export const defaultGridMessages: {
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
     columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
+    firstPage: string;
+    lastPage: string;
+    jumpToPage: string;
+    goToPage: string;
+    pageCount: (count: number) => string;
     previousPage: string;
     nextPage: string;
     page: (page: number) => string;
@@ -2113,6 +2145,21 @@ export const defaultGridMessages: {
 
 - `columnStepLabel`
   Accessible label for a discrete resize or reorder action.
+
+- `firstPage`
+  First page button.
+
+- `lastPage`
+  Last page button.
+
+- `jumpToPage`
+  Direct page input label.
+
+- `goToPage`
+  Direct page submit button.
+
+- `pageCount`
+  Label for a known total number of pages.
 
 - `previousPage`
   Previous page button.

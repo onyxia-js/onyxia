@@ -88,6 +88,16 @@ export const defaultGridMessages = {
     action === "resize"
       ? `${increase ? "Widen" : "Narrow"} ${column}, current width ${width} pixels`
       : `Move ${column} ${increase ? "later" : "earlier"}`,
+  /** First page button. */
+  firstPage: "First page",
+  /** Last page button. */
+  lastPage: "Last page",
+  /** Direct page input label. */
+  jumpToPage: "Jump to page",
+  /** Direct page submit button. */
+  goToPage: "Go to page",
+  /** Label for a known total number of pages. */
+  pageCount: (count: number): string => `${count} pages`,
   /** Previous page button. */
   previousPage: "Previous page",
   /** Next page button. */

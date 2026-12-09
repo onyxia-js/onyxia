@@ -1,5 +1,5 @@
 import type { Header, RowData } from "@tanstack/table-core";
-import { isValidElement, type ReactNode, useState } from "react";
+import { isValidElement, type ReactNode, useEffect, useState } from "react";
 import { getGridColumnSteps, useGridColumnHandle } from "./column-handle.ts";
 import type { DataGridColumnFilter, GridTable } from "./index.tsx";
 import { useGridMessages } from "./messages.ts";
@@ -317,14 +317,21 @@ export function Pagination<T extends RowData>({
   pageSizeOptions = [10, 25, 50],
   disabled = false,
   hasNextPage,
+  pageNavigation,
 }: {
   table: GridTable<T>;
   pageSizeOptions?: readonly number[];
   disabled?: boolean;
   hasNextPage?: boolean;
+  pageNavigation?: boolean;
 }) {
   const labels = useGridMessages();
   const { pageIndex, pageSize } = table.store.get().pagination;
+  const pageCount = table.getPageCount();
+  const hasKnownTotal =
+    !table.options.manualPagination ||
+    table.options.rowCount != null ||
+    table.options.pageCount != null;
   const sizes = [
     ...new Set([
       ...pageSizeOptions.filter(
@@ -352,6 +359,17 @@ export function Pagination<T extends RowData>({
       >
         {labels.nextPage}
       </button>
+      {pageNavigation &&
+        hasKnownTotal &&
+        Number.isSafeInteger(pageCount) &&
+        pageCount > 1 && (
+          <PageNavigation
+            pageIndex={pageIndex}
+            pageCount={pageCount}
+            disabled={disabled}
+            setPageIndex={(index) => table.setPageIndex(index)}
+          />
+        )}
       <select
         aria-label={labels.rowsPerPage}
         disabled={disabled}
@@ -367,5 +385,75 @@ export function Pagination<T extends RowData>({
         ))}
       </select>
     </div>
+  );
+}
+
+function PageNavigation({
+  pageIndex,
+  pageCount,
+  disabled,
+  setPageIndex,
+}: {
+  pageIndex: number;
+  pageCount: number;
+  disabled: boolean;
+  setPageIndex: (index: number) => void;
+}) {
+  const labels = useGridMessages();
+  const [draft, setDraft] = useState<{ pageIndex: number; text: string }>();
+  useEffect(() => {
+    setDraft((previous) =>
+      previous?.pageIndex === pageIndex ? previous : undefined,
+    );
+  }, [pageIndex]);
+  const text =
+    draft?.pageIndex === pageIndex ? draft.text : String(pageIndex + 1);
+  const page = Number(text);
+  const canJump =
+    !disabled &&
+    /^\d+$/.test(text) &&
+    Number.isSafeInteger(page) &&
+    page >= 1 &&
+    page <= pageCount &&
+    page !== pageIndex + 1;
+  function jump() {
+    if (!canJump) return;
+    setPageIndex(page - 1);
+  }
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled || pageIndex === 0}
+        onClick={() => setPageIndex(0)}
+      >
+        {labels.firstPage}
+      </button>
+      <button
+        type="button"
+        disabled={disabled || pageIndex >= pageCount - 1}
+        onClick={() => setPageIndex(pageCount - 1)}
+      >
+        {labels.lastPage}
+      </button>
+      <input
+        aria-label={labels.jumpToPage}
+        inputMode="numeric"
+        value={text}
+        disabled={disabled}
+        onChange={(event) =>
+          setDraft({ pageIndex, text: event.currentTarget.value })
+        }
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          jump();
+        }}
+      />
+      <button type="button" disabled={!canJump} onClick={jump}>
+        {labels.goToPage}
+      </button>
+      <span>{labels.pageCount(pageCount)}</span>
+    </>
   );
 }
