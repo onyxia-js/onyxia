@@ -95,6 +95,23 @@ try {
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
+Use `readText` for UTF-8 documents. The limit still counts bytes. Pass `fatal: true` if a malformed sequence should reject the read.
+
+```ts
+import { readText, release } from "onyxia/files";
+
+try {
+  const json = await readText(file, {
+    maxBytes: 1024 * 1024,
+    signal,
+    fatal: true,
+  });
+  console.log(JSON.parse(json));
+} finally {
+  await release(file);
+}
+```
+
 Use `readChunks` to process a larger file a chunk at a time. It waits for the consumer before reading again. Pass the same abort signal to the consumer's own I/O. If a read fails, earlier chunks may already have reached the destination, so commit the result only after the read resolves. Release outside the chunk callback.
 
 ```ts
@@ -313,6 +330,17 @@ export function readChunks(
   { maxBytes, signal }: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void>;
+```
+
+#### `readText`
+
+Decode a bounded attachment as UTF-8, including sequences split across chunks.
+
+```ts
+export function readText(
+  attachment: Attachment,
+  { fatal, ...options }: ReadTextOptions,
+): Promise<string>;
 ```
 
 #### `release`
@@ -584,6 +612,21 @@ export interface ReadOptions {
 
 - `signal`
   Cancels the read with an AbortError. Native reads observe it between chunks.
+
+#### `ReadTextOptions`
+
+Byte limit, cancellation, and UTF-8 decoding options for a text read.
+
+```ts
+export interface ReadTextOptions extends ReadOptions {
+  fatal?: boolean;
+}
+```
+
+**Properties**
+
+- `fatal`
+  Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false.
 
 #### `SaveResult`
 

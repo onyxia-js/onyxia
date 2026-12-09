@@ -6,6 +6,7 @@ import {
   pick,
   readBytes,
   readChunks,
+  readText,
   release,
 } from "onyxia/files";
 
@@ -336,4 +337,46 @@ test("release waits for all URI borrowers and prevents new borrows", async () =>
   }
   expect(revoked).toEqual([a.uri]);
   await expect(fetch(a.uri)).rejects.toThrow();
+});
+
+test("text reads decode UTF-8 across chunk boundaries and retain the byte limit", async () => {
+  const bytes = new TextEncoder().encode("駅🙂");
+  chooseFiles([new File([bytes], "utf8.txt")]);
+  const selected = await pick();
+  if (selected.status !== "picked") throw new Error("Expected selection");
+  const [file] = selected.attachments;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+          controller.close();
+        },
+      }),
+    );
+  try {
+    expect(await readText(file, { maxBytes: bytes.length })).toBe("駅🙂");
+    await expect(
+      readText(file, { maxBytes: bytes.length - 1 }),
+    ).rejects.toThrow(RangeError);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await release(file);
+  }
+});
+
+test("text reads can reject malformed UTF-8", async () => {
+  chooseFiles([new File([Uint8Array.of(0xc3)], "invalid.txt")]);
+  const selected = await pick();
+  if (selected.status !== "picked") throw new Error("Expected selection");
+  const [file] = selected.attachments;
+  try {
+    expect(await readText(file, { maxBytes: 1 })).toBe("�");
+    await expect(readText(file, { maxBytes: 1, fatal: true })).rejects.toThrow(
+      TypeError,
+    );
+  } finally {
+    await release(file);
+  }
 });

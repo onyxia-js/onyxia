@@ -25,3 +25,5 @@ Pass `signal` to `pick` to abandon a pending selection and release any files ret
 On iOS, `saveAs(name, bytes)` exports a staged copy through the system document picker and reports success after UIKit confirms the destination.
 
 Use `borrowAttachmentUri(file)` to keep an attachment's temporary URI readable for a preview or another URI-based API.
+
+Use `readText(file, { maxBytes, signal })` to decode a bounded UTF-8 attachment.

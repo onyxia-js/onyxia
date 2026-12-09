@@ -386,6 +386,26 @@ export async function readBytes(
   return result;
 }
 
+/** Byte limit, cancellation, and UTF-8 decoding options for a text read. */
+export interface ReadTextOptions extends ReadOptions {
+  /** Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false. */
+  fatal?: boolean;
+}
+
+/** Decode a bounded attachment as UTF-8, including sequences split across chunks. */
+export async function readText(
+  attachment: Attachment,
+  { fatal, ...options }: ReadTextOptions,
+): Promise<string> {
+  const decoder = new TextDecoder("utf-8", { fatal });
+  const chunks: string[] = [];
+  await readChunks(attachment, options, (bytes) => {
+    chunks.push(decoder.decode(bytes, { stream: true }));
+  });
+  chunks.push(decoder.decode());
+  return chunks.join("");
+}
+
 /** A URI borrow keeps an attachment's backing resource alive until the borrower releases it. */
 export interface AttachmentUri {
   /** Temporary read-only URI for an API that requires a URL or path. */
