@@ -269,3 +269,7 @@ Use `saveAs("backup.tar.gz", bytes, { mimeType: "application/gzip", extension: "
 ### Reject locked file source streams before opening output
 
 `saveStreamAs(name, source, options)` rejects with `TypeError` before presenting a save dialog if another consumer already holds the source reader. Streamed storage and temporary attachment creation check for the same conflict before opening output.
+
+### Attach batches of local files from native integrations
+
+Pass accessible file URLs to `attachLocalFiles(files, { maxFiles, maxTotalBytes, signal })` to apply one selection policy to the batch. Release the returned references when done. The caller's original files are preserved.

@@ -12,7 +12,14 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { openLocalAttachment, readBytes, release } from 'onyxia/files'
+import {
+  attachLocalFiles,
+  openLocalAttachment,
+  readBytes,
+  release,
+  releaseAll,
+} from 'onyxia/files'
+
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
 import { chooseLinuxSaveDestination } from '../dist/files/linux-save.js'
 import { createLinuxFileWriter } from '../dist/files/linux-writer.js'
@@ -66,6 +73,48 @@ test('Linux opens caller-owned files without deleting their contents on release'
       expect(await readBytes(attachment, { maxBytes: 3 })).toEqual(bytes)
     } finally {
       await release(attachment)
+    }
+
+    expect(await Bun.file(path).bytes()).toEqual(bytes)
+
+    const files = [
+      { uri, mimeType: 'text/plain' },
+      { uri, name: 'second.txt', mimeType: 'text/plain' },
+    ]
+
+    expect(await attachLocalFiles(files, { maxTotalBytes: 5 })).toEqual({
+      status: 'rejected',
+      reason: 'total-too-large',
+    })
+
+    expect(
+      await attachLocalFiles([files[0], { uri: pathToFileURL(root).href }]),
+    ).toEqual({
+      status: 'missing',
+      index: 1,
+    })
+
+    const batch = await attachLocalFiles(files, {
+      allowedExtensions: ['txt'],
+      allowedMimeTypes: ['text/plain'],
+      maxTotalBytes: 6,
+    })
+
+    if (batch.status !== 'attached') {
+      throw new Error('Expected a batch of local attachments')
+    }
+
+    try {
+      expect(batch.attachments.map((file) => file.name)).toEqual([
+        'report # draft.txt',
+        'second.txt',
+      ])
+
+      expect(await readBytes(batch.attachments[1], { maxBytes: 3 })).toEqual(
+        bytes,
+      )
+    } finally {
+      await releaseAll(batch.attachments)
     }
 
     expect(await Bun.file(path).bytes()).toEqual(bytes)

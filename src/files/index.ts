@@ -1891,6 +1891,81 @@ export async function openLocalAttachment(
   }
 }
 
+/** A readable local file URL and metadata supplied by a native integration. */
+export interface LocalFileInput
+  extends Omit<OpenLocalAttachmentOptions, 'signal'> {
+  /** Absolute file URL that the caller has permission to read. */
+  uri: string
+}
+
+/** Limit and cancel a batch of caller-owned local files. */
+export interface AttachLocalFilesOptions extends SelectionLimits {
+  /** Abort before handing the attachments to the caller. */
+  signal?: AbortSignal
+}
+
+/** Result of local intake. A missing entry includes its zero-based input index. */
+export type AttachLocalFilesResult =
+  | AttachResult
+  | { status: 'missing'; index: number }
+
+/**
+ * Attach local files from a native integration and validate them as one selection.
+ * Keep the original files accessible until every returned attachment is released.
+ * Releasing the attachments leaves the originals in place.
+ */
+export async function attachLocalFiles(
+  files: readonly LocalFileInput[],
+  { signal, ...selectionLimits }: AttachLocalFilesOptions = {},
+): Promise<AttachLocalFilesResult> {
+  if (!localAttachmentBackend()) {
+    return { status: 'unsupported' }
+  }
+
+  const abortMessage = 'Opening local attachments was aborted'
+  const limits = resolveSelectionLimits(selectionLimits)
+
+  checkAbort(signal, abortMessage)
+  if (limits.maxFiles !== undefined && files.length > limits.maxFiles) {
+    return { status: 'rejected', reason: 'too-many-files' }
+  }
+
+  const attachments: Attachment[] = []
+  let transferred = false
+
+  try {
+    for (const [index, { uri, ...metadata }] of files.entries()) {
+      const result = await openLocalAttachment(uri, { ...metadata, signal })
+
+      if (result.status === 'opened') {
+        attachments.push(result.attachment)
+      }
+
+      checkAbort(signal, abortMessage)
+      if (result.status === 'missing') {
+        return { status: 'missing', index }
+      }
+
+      if (result.status === 'unsupported') {
+        return { status: 'unsupported' }
+      }
+    }
+
+    const reason = rejectSelection(attachments, limits)
+
+    if (reason) {
+      return { status: 'rejected', reason }
+    }
+
+    transferred = true
+    return { status: 'attached', attachments }
+  } finally {
+    if (!transferred) {
+      await releaseAll(attachments)
+    }
+  }
+}
+
 function parseLocalAttachmentUri(uri: string): URL {
   try {
     const url = new URL(uri)

@@ -190,6 +190,26 @@ if (result.status === 'opened') {
 }
 ```
 
+Use `attachLocalFiles` when a native integration supplies several accessible file URLs, such as an app-provided desktop drop handler. It applies selection limits to the batch and reports the input index if a file is missing. The app supplies the event and keeps its file access available until release.
+
+```ts
+import { attachLocalFiles, releaseAll } from 'onyxia/files'
+
+const batch = await attachLocalFiles(
+  droppedUris.map((uri) => ({ uri })),
+  { maxFiles: 5, maxTotalBytes: 20 * 1024 * 1024, signal },
+)
+if (batch.status === 'attached') {
+  try {
+    await uploadAttachments(batch.attachments)
+  } finally {
+    await releaseAll(batch.attachments)
+  }
+} else if (batch.status === 'missing') {
+  showUnavailableFile(droppedUris[batch.index])
+}
+```
+
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release. Use `await releaseAll(files)` for batch cleanup. It waits for every attachment and reports failed cleanups together in an `AggregateError`.
 
 Use `borrowAttachment(file)` to give a separate consumer a readable reference. Release the borrowed reference when that consumer finishes. Releasing the original invalidates it immediately and waits for existing borrows.
@@ -661,6 +681,19 @@ export function attachFiles(
 ): AttachResult
 ```
 
+#### `attachLocalFiles`
+
+Attach local files from a native integration and validate them as one selection.
+Keep the original files accessible until every returned attachment is released.
+Releasing the attachments leaves the originals in place.
+
+```ts
+export function attachLocalFiles(
+  files: readonly LocalFileInput[],
+  { signal, ...selectionLimits }?: AttachLocalFilesOptions,
+): Promise<AttachLocalFilesResult>
+```
+
 #### `borrowAttachment`
 
 Borrow a readable attachment for a separate consumer. The original owner's release
@@ -1011,6 +1044,34 @@ const attachmentBrand: unique symbol;
 
 ### Types
 
+#### `AttachLocalFilesOptions`
+
+Limit and cancel a batch of caller-owned local files.
+
+```ts
+export interface AttachLocalFilesOptions extends SelectionLimits {
+  signal?: AbortSignal
+}
+```
+
+**Properties**
+
+- `signal`
+  Abort before handing the attachments to the caller.
+
+#### `AttachLocalFilesResult`
+
+Result of local intake. A missing entry includes its zero-based input index.
+
+```ts
+export type AttachLocalFilesResult =
+  | AttachResult
+  | {
+      status: 'missing'
+      index: number
+    }
+```
+
 #### `Attachment`
 
 An owned, temporary attachment. Release it when its last consumer finishes.
@@ -1326,6 +1387,22 @@ export type ListStoredResult =
       status: 'unsupported'
     }
 ```
+
+#### `LocalFileInput`
+
+A readable local file URL and metadata supplied by a native integration.
+
+```ts
+export interface LocalFileInput
+  extends Omit<OpenLocalAttachmentOptions, 'signal'> {
+  uri: string
+}
+```
+
+**Properties**
+
+- `uri`
+  Absolute file URL that the caller has permission to read.
 
 #### `OpenLocalAttachmentOptions`
 
