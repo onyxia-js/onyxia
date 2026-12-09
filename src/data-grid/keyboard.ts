@@ -1,5 +1,6 @@
 import type { VirtualListHandle } from 'one'
 import {
+  type ClipboardEvent,
   type ComponentPropsWithRef,
   type FocusEvent,
   type KeyboardEvent,
@@ -45,6 +46,8 @@ export interface GridKeyboardOptions {
   selectPage?: () => void
   /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
   copyCell?: (rowId: string, columnId: string) => boolean
+  /** Receives plain text from a paste event on a focused data cell. Return true to consume it. */
+  pasteText?: (rowId: string, columnId: string, text: string) => boolean
   /** Handles Control+V or Meta+V on a focused data cell. Return true to consume the shortcut. */
   pasteCell?: (
     rowId: string,
@@ -65,7 +68,7 @@ type FocusBoundaryProps = Pick<
 
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
 >
 
 /** DOM bindings for composing grid keyboard navigation with app-owned presentation. */
@@ -135,6 +138,7 @@ export function useGridKeyboard({
   selectPage,
   copyCell,
   pasteCell,
+  pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
@@ -431,7 +435,9 @@ export function useGridKeyboard({
           select && 'Space Shift+Space',
           selectPage && 'Control+A Meta+A',
           copyCell && typeof column === 'string' && 'Control+C Meta+C',
-          pasteCell && typeof column === 'string' && 'Control+V Meta+V',
+          (pasteCell || pasteText) &&
+            typeof column === 'string' &&
+            'Control+V Meta+V',
           activate && 'Enter',
           navigate && 'ArrowLeft ArrowRight',
         ]
@@ -491,6 +497,30 @@ export function useGridKeyboard({
             focusedCell.current = id
           }
         },
+        onPaste:
+          pasteText && typeof column === 'string'
+            ? (event: ClipboardEvent<HTMLDivElement>) => {
+                if (
+                  event.defaultPrevented ||
+                  event.target !== event.currentTarget ||
+                  event.currentTarget.ownerDocument.activeElement !==
+                    event.currentTarget
+                ) {
+                  return
+                }
+
+                const clipboard =
+                  event.clipboardData as ClipboardEvent['clipboardData'] & {
+                    getData?: (type: string) => string
+                  }
+
+                const text = clipboard?.getData?.('text/plain')
+
+                if (text && pasteText(row, column, text)) {
+                  event.preventDefault()
+                }
+              }
+            : undefined,
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
           if (selectPageFromKeyboard(event)) {
             return

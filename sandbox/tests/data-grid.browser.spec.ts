@@ -698,65 +698,48 @@ test('Shift-click and Shift+Space select and clear ranges from the same anchor',
   await expect(select('0001')).toBeChecked()
 })
 
-test('pasting into a focused cell opens a draft for validation and save', async ({ page }) => {
-  let reads = 0
-  await page.exposeFunction('readGridClipboard', () => {
-    reads++
-    return '  Updated person  '
-  })
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { readText: Reflect.get(window, 'readGridClipboard') },
-    })
-  })
+test('a focused grid cell accepts plain text and leaves nested editors in control', async ({ page }) => {
   await page.goto('/data-grid-edit')
   const grid = page.getByRole('grid', { name: 'Editable people', exact: true })
-  await grid.getByRole('gridcell', { name: 'Edit Person 0001', exact: true }).press('Control+v')
+  const cell = grid.getByRole('gridcell', { name: 'Edit Person 0001', exact: true })
   const draft = grid.getByRole('textbox', { name: 'Draft name' })
+  const dispatchPaste = (target: typeof cell, text: string) =>
+    target.evaluate((element, value) => {
+      const clipboardData = Reflect.construct(Reflect.get(globalThis, 'DataTransfer'), []) as {
+        setData(type: string, value: string): void
+      }
+      clipboardData.setData('text/plain', value)
+      const event = Reflect.construct(Reflect.get(globalThis, 'ClipboardEvent'), [
+        'paste', { bubbles: true, cancelable: true },
+      ])
+      Object.defineProperty(event, 'clipboardData', { value: clipboardData })
+      return element.dispatchEvent(event as Event)
+    }, text)
+
+  expect(await dispatchPaste(cell, 'Unfocused paste')).toBe(true)
+  await cell.focus()
+  expect(await dispatchPaste(cell, '')).toBe(true)
+  await expect.poll(() => dispatchPaste(cell, '  Updated person  ')).toBe(false)
   await expect(draft).toHaveValue('  Updated person  ')
   await expect(draft).toBeFocused()
-  await draft.press('Meta+v')
-  expect(reads).toBe(1)
+  expect(await dispatchPaste(draft, 'Input-owned paste')).toBe(true)
   await draft.press('Enter')
-  await expect(grid.getByRole('button', { name: 'Edit Updated person', exact: true })).toHaveCount(1)
+  await expect(grid.getByRole('button', { name: 'Edit Updated person', exact: true })).toBeVisible()
 })
 
-test('a pending clipboard read leaves focus on the control the user moved to', async ({ page }) => {
-  let finishRead!: (value: string) => void
-  const pendingRead = new Promise<string>((resolve) => {
-    finishRead = resolve
-  })
-  let reads = 0
-  await page.exposeFunction('readGridClipboard', () => (++reads === 1 ? pendingRead : 'Second paste'))
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        readText: async () => {
-          const value = await Reflect.get(window, 'readGridClipboard')()
-          document.documentElement?.setAttribute('data-clipboard-read', value)
-          return value
-        },
-      },
-    })
-  })
+test('Chromium pastes text from its clipboard into a focused grid cell', async ({
+  page, context, browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'This clipboard permission API is available in Chromium')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/data-grid-edit')
+  await page.evaluate(async () => {
+    await Reflect.get(navigator, 'clipboard').writeText('From the clipboard')
+  })
   const grid = page.getByRole('grid', { name: 'Editable people', exact: true })
-  const firstCell = grid.getByRole('gridcell', { name: 'Edit Person 0001', exact: true })
-  const jump = page.getByRole('button', { name: 'Jump to first person' })
-  const draft = grid.getByRole('textbox', { name: 'Draft name' })
-
-  try {
-    await firstCell.press('Meta+v')
-    await expect.poll(() => reads).toBe(1)
-    await jump.focus()
-  } finally {
-    finishRead('First paste')
-  }
-  await expect(page.locator('html')).toHaveAttribute('data-clipboard-read', 'First paste')
-  await expect(draft).toHaveCount(0)
-  await expect(jump).toBeFocused()
-  await firstCell.press('Meta+v')
-  await expect(draft).toHaveValue('Second paste')
+  const cell = grid.getByRole('gridcell', { name: 'Edit Person 0001', exact: true })
+  await cell.press('ControlOrMeta+v')
+  await expect(grid.getByRole('textbox', { name: 'Draft name' })).toHaveValue('From the clipboard')
 })
 
 test('keyboard editing retains an invalid draft and restores focus after save', async ({ page }) => {

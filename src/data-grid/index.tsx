@@ -604,6 +604,8 @@ export interface DataGridProps<T extends RowData> {
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
   /** Handles the copy shortcut on a focused data cell. Return true when the app handles copying. */
   onCopyCell?: (cell: GridCell<T>) => boolean
+  /** Receives plain text from a paste event on a focused data cell. Return true to consume it. */
+  onPasteText?: (cell: GridCell<T>, text: string) => boolean
   /** Handles the paste shortcut on a focused data cell. Return true when the app handles pasting. */
   onPasteCell?: (cell: GridCell<T>, source: HTMLDivElement) => boolean
   /** Replaces the disclosure button in an expandable group's or tree row's cell. */
@@ -726,6 +728,7 @@ export function DataGrid<T extends RowData>({
   renderCell,
   onCopyCell,
   onPasteCell,
+  onPasteText,
   renderRowExpansion,
   renderRow,
   renderPageSelection,
@@ -1032,6 +1035,13 @@ export function DataGrid<T extends RowData>({
           const cell = getFocusedDataCell(rowId, columnId)
 
           return Boolean(cell && onPasteCell(cell, source))
+        }
+      : undefined,
+    pasteText: onPasteText
+      ? (rowId, columnId, text) => {
+          const cell = getFocusedDataCell(rowId, columnId)
+
+          return Boolean(cell && onPasteText(cell, text))
         }
       : undefined,
     selectPage:

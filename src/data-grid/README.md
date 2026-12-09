@@ -166,7 +166,9 @@ When `gridRef.current?.focusCell({ rowId, columnId })` has to mount a distant ce
 
 Use `onCopyCell` with `keyboardNavigation` to handle Ctrl+C or Cmd+C on a focused data cell. Return `true` after dispatching your copy action and `false` if the cell should keep normal platform behavior. For example, `onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}` can exclude certain columns. In a headless renderer, supply `copyCell: (rowId, columnId) => copyValue(rowId, columnId)` to `useGridKeyboard`.
 
-Use `onPasteCell={(cell, source) => startPaste(cell, source)}` with keyboard navigation to handle Ctrl+V and Cmd+V on a focused data cell. Return `true` to handle the shortcut. The editable sandbox reads text with `One.Clipboard.getString()` and opens a draft only if `source.ownerDocument.activeElement === source` when the read completes. Use `pasteCell` for a headless keyboard renderer.
+Use `onPasteText={(cell, text) => startDraft(cell, text)}` to receive plain text directly from a browser paste event on a focused data cell. Return `true` to consume the event. A nested input or other cell control keeps its own paste behavior. Use `pasteText` for a headless keyboard renderer. Enable one paste path per host, for example `onPasteCell={One.platform === "web" ? undefined : startPaste}`, so the shortcut callback leaves the browser paste event available.
+
+Use `onPasteCell={(cell, source) => startPaste(cell, source)}` with keyboard navigation to handle Ctrl+V and Cmd+V on a focused data cell. Return `true` to handle the shortcut. The editable sandbox uses this shortcut callback on native targets and reads text with `One.Clipboard.getString()` and opens a draft only if `source.ownerDocument.activeElement === source` when the read completes. Use `pasteCell` for a headless keyboard renderer.
 
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
@@ -1629,6 +1631,7 @@ export function useGridKeyboard({
   selectPage,
   copyCell,
   pasteCell,
+  pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
@@ -1870,6 +1873,7 @@ export function DataGrid<T extends RowData>({
   renderCell,
   onCopyCell,
   onPasteCell,
+  onPasteText,
   renderRowExpansion,
   renderRow,
   renderPageSelection,
@@ -2114,6 +2118,7 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
   onCopyCell?: (cell: GridCell<T>) => boolean
+  onPasteText?: (cell: GridCell<T>, text: string) => boolean
   onPasteCell?: (cell: GridCell<T>, source: HTMLDivElement) => boolean
   renderRowExpansion?: (
     row: GridRow<T>,
@@ -2324,6 +2329,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `onCopyCell`
   Handles the copy shortcut on a focused data cell. Return true when the app handles copying.
+
+- `onPasteText`
+  Receives plain text from a paste event on a focused data cell. Return true to consume it.
 
 - `onPasteCell`
   Handles the paste shortcut on a focused data cell. Return true when the app handles pasting.
@@ -2736,7 +2744,7 @@ export interface GridCellEditor<T> {
 ```ts
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
 >
 ```
 
@@ -2745,7 +2753,7 @@ type GridCellProps = Pick<
 ```ts
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
 >
 ```
 
@@ -3459,6 +3467,7 @@ export interface GridKeyboardOptions {
   recoverRow?: (rowId: string) => string | undefined
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
+  pasteText?: (rowId: string, columnId: string, text: string) => boolean
   pasteCell?: (
     rowId: string,
     columnId: string,
@@ -3504,6 +3513,9 @@ export interface GridKeyboardOptions {
 
 - `copyCell`
   Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.
+
+- `pasteText`
+  Receives plain text from a paste event on a focused data cell. Return true to consume it.
 
 - `pasteCell`
   Handles Control+V or Meta+V on a focused data cell. Return true to consume the shortcut.
@@ -3532,6 +3544,7 @@ export interface GridKeyboardOptions {
   recoverRow?: (rowId: string) => string | undefined
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
+  pasteText?: (rowId: string, columnId: string, text: string) => boolean
   pasteCell?: (
     rowId: string,
     columnId: string,
@@ -3577,6 +3590,9 @@ export interface GridKeyboardOptions {
 
 - `copyCell`
   Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.
+
+- `pasteText`
+  Receives plain text from a paste event on a focused data cell. Return true to consume it.
 
 - `pasteCell`
   Handles Control+V or Meta+V on a focused data cell. Return true to consume the shortcut.

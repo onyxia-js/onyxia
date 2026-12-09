@@ -25,6 +25,13 @@ export default function EditableGridExample() {
     }
   })
 
+  function startDraft(rowId: string, columnId: string, value: string) {
+    pasteAttempt.current++
+    setPasteError('')
+    draftToFocus.current = rowId
+    editor.begin({ rowId, columnId, value })
+  }
+
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1>Edit people</h1>
@@ -35,15 +42,19 @@ export default function EditableGridExample() {
         label="Editable people"
         keyboardNavigation
         getRowLabel={(row) => row.original.name}
-        onPasteCell={(cell, source) => {
+        onPasteText={One.platform !== 'web' ? undefined : (cell, value) => {
+          if (cell.column.id !== 'name' || editor.edit) return false
+          startDraft(cell.row.id, cell.column.id, value)
+          return true
+        }}
+        onPasteCell={One.platform === 'web' ? undefined : (cell, source) => {
           if (cell.column.id !== 'name' || editor.edit) return false
           const attempt = ++pasteAttempt.current
           setPasteError('')
           void One.Clipboard.getString().then((value) => {
             if (!value || pasteAttempt.current !== attempt ||
                 source.ownerDocument.activeElement !== source) return
-            draftToFocus.current = cell.row.id
-            editor.begin({ rowId: cell.row.id, columnId: cell.column.id, value })
+            startDraft(cell.row.id, cell.column.id, value)
           }, () => {
             if (pasteAttempt.current === attempt && source.ownerDocument.activeElement === source) {
               setPasteError('Could not read clipboard')
@@ -72,12 +83,7 @@ export default function EditableGridExample() {
           if (!edit || edit.rowId !== row.id || edit.columnId !== cell.column.id) {
             return (
               <button type="button" aria-label={`Edit ${row.name}`}
-                onClick={() => {
-                  pasteAttempt.current++
-                  setPasteError('')
-                  draftToFocus.current = row.id
-                  editor.begin({ rowId: row.id, columnId: cell.column.id, value: row.name })
-                }}
+                onClick={() => startDraft(row.id, cell.column.id, row.name)}
               >
                 {row.name}
               </button>
