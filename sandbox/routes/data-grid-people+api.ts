@@ -71,10 +71,11 @@ export async function POST(request: Request) {
     })
   }
 
-  return Response.json({
-    count: selected.length,
-    ...(explicit ? { missingCount: ids.size - selected.length } : {}),
-  })
+  if (!explicit) return Response.json({ count: selected.length })
+
+  const available = new Set(selected.map(({ id }) => id))
+  const missingIds = [...ids].filter((id) => !available.has(id))
+  return Response.json({ count: selected.length, missingCount: missingIds.length, missingIds })
 }
 
 function matchPeople(params: URLSearchParams) {

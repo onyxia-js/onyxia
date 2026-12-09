@@ -851,7 +851,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 Use `getGridSelection(table)` for a selected count and bulk actions. Send
 `selected.ids` to the server to include IDs from other responses. Call
-`selected.getLoadedRows()` when the action needs row data already in memory. Use `selected.getUnloadedIds()` or the `unloadedIds` passed to `renderSelectionActions` to find selected IDs whose records are absent from the loaded dataset. The server example uses those IDs to clear only unloaded selections. Its preview posts `{ selectedIds: selected.ids }` to distinguish records omitted from the current response from records that no longer exist on the server.
+`selected.getLoadedRows()` when the action needs row data already in memory. Use `selected.getUnloadedIds()` or the `unloadedIds` passed to `renderSelectionActions` to find selected IDs whose records are absent from the loaded dataset. The server example uses those IDs to clear only unloaded selections. Its preview posts `{ selectedIds: selected.ids }` to distinguish records omitted from the current response from records that no longer exist on the server. **Clear unavailable selection** removes only the IDs returned as `missingIds` for that selection snapshot.
 For a custom row checkbox, `getGridRowSelection(row)` provides its checked,
 mixed, and disabled states, plus `setChecked(true)` to select the row.
 

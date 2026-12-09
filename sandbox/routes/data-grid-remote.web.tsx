@@ -122,7 +122,10 @@ export default function RemoteGridExample() {
     scope: typeof previewScope
     message: string
     pending?: boolean
+    missingIds?: readonly string[]
   }>()
+  const previewButton = useRef<HTMLButtonElement>(null)
+  const selectMatchingButton = useRef<HTMLButtonElement>(null)
   const previewRequest = useRef<AbortController | null>(null)
   useLayoutEffect(() => () => {
     previewRequest.current?.abort()
@@ -221,6 +224,7 @@ export default function RemoteGridExample() {
   const loadedIds = loaded.map(getRowId)
   const matchingSelection = excludedIds ? getGridMatchingSelection(loadedIds, excludedIds) : undefined
   const selectionPreview = preview?.scope === previewScope ? preview : undefined
+  const unavailableIds = selectionPreview?.missingIds
 
   async function previewSelection(selection: SelectionRequest) {
     if (previewRequest.current) return
@@ -230,11 +234,14 @@ export default function RemoteGridExample() {
     previewRequest.current = controller
     setPreview({ scope, message: 'Checking selection…', pending: true })
     let message: string
+    let missingIds: readonly string[] | undefined
 
     try {
       const result = await requestSelection(query, selection, { signal: controller.signal })
       if (!result.ok) throw new Error('Selection preview failed')
-      const { count, missingCount } = await result.json() as { count: number; missingCount?: number }
+      const payload = await result.json() as { count: number; missingCount?: number; missingIds?: string[] }
+      const { count, missingCount } = payload
+      missingIds = payload.missingIds
       message = `Server preview: ${count} ${count === 1 ? 'person' : 'people'}${missingCount ? `, ${missingCount} unavailable` : ''}`
     } catch {
       message = 'Could not preview selection'
@@ -243,8 +250,17 @@ export default function RemoteGridExample() {
     }
 
     if (!controller.signal.aborted) {
-      setPreview((current) => current?.scope === scope ? { scope, message } : current)
+      setPreview((current) => current?.scope === scope ? { scope, message, missingIds } : current)
     }
+  }
+
+  function clearSelectedIds(ids: readonly string[], expected?: typeof rowSelection) {
+    setRowSelection((current) => {
+      if (expected && current !== expected) return current
+      const next = { ...current }
+      for (const id of ids) delete next[id]
+      return next
+    })
   }
 
   async function saveSelection(selection: SelectionRequest) {
@@ -400,7 +416,7 @@ export default function RemoteGridExample() {
           <>
             {ids.length > 0 && (
               <>
-                <button type="button" disabled={!canActOnResults || selectionPreview?.pending} onClick={() => void previewSelection({ selectedIds: ids })}>
+                <button ref={previewButton} type="button" disabled={!canActOnResults || selectionPreview?.pending} onClick={() => void previewSelection({ selectedIds: ids })}>
                   Preview selected people
                 </button>
                 <button type="button" disabled={!canActOnResults || exporting} onClick={() => void saveSelection({ selectedIds: ids })}>
@@ -408,18 +424,22 @@ export default function RemoteGridExample() {
                 </button>
               </>
             )}
-            {unloadedIds.length > 0 && (
+            {unavailableIds && unavailableIds.length > 0 && (
               <button type="button" disabled={!canActOnResults} onClick={() => {
-                setRowSelection((current) => {
-                  const next = { ...current }
-                  for (const id of unloadedIds) delete next[id]
-                  return next
-                })
+                const nextControl = unavailableIds.length < ids.length ? previewButton : selectMatchingButton
+                nextControl.current?.focus()
+                clearSelectedIds(unavailableIds, rowSelection)
               }}>
+                Clear unavailable selection
+              </button>
+            )}
+            {unloadedIds.length > 0 && (
+              <button type="button" disabled={!canActOnResults} onClick={() => clearSelectedIds(unloadedIds)}>
                 Clear unloaded selection
               </button>
             )}
             <button
+              ref={selectMatchingButton}
               type="button"
               disabled={!canActOnResults || (!loaded.length && !response?.rowCount)}
               onClick={() => {
