@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, pick, readBytes, release, saveAs } from 'onyxia/files'
+import { download, getFileCapabilities, pick, readBytes, release, saveAs, storeFile } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -76,12 +76,28 @@ export default function FilesExample() {
     }
   }
 
+  async function store() {
+    if (!file) return
+    setBusy(true)
+    try {
+      const result = await storeFile(file.name, file.bytes)
+      setStatus(result.status === 'stored'
+        ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
+        : 'App-private storage is unavailable.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>File attachments</h1>
       <button type="button" disabled={busy || !capabilities?.pick} onClick={attach}>Choose file</button>
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
+      {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       <p role="status">{status}</p>

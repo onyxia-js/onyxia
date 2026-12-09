@@ -88,6 +88,24 @@ try {
 }
 ```
 
+Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new URI. Save that URI and the display name with your app data. The app owns the stored file and can reopen or remove it through One.
+
+```ts
+import { One } from "one";
+import { storeFile } from "onyxia/files";
+
+const stored = await storeFile("report.pdf", bytes);
+if (stored.status === "stored") {
+  await saveRecord(stored.file);
+  const copy = await new One.FileSystem.File(stored.file.uri).bytes();
+  console.log(copy.byteLength);
+  // When the user removes the record, delete the stored copy.
+  // await One.FileSystem.delete(stored.file.uri);
+}
+```
+
+On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
+
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
 ```ts
@@ -233,6 +251,18 @@ Save bytes from a client event. Resolves to saved only after the destination clo
 export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
 ```
 
+#### `storeFile`
+
+Save an independent copy in app-private storage. Each call uses a new URI.
+The result is returned after One confirms the write. Use One.FileSystem to reopen or delete it.
+
+```ts
+export function storeFile(
+  name: string,
+  bytes: Uint8Array,
+): Promise<StoreResult>;
+```
+
 ### Constants
 
 #### `attachmentBrand`
@@ -332,6 +362,7 @@ export interface FileCapabilities {
   readonly pick: boolean;
   readonly attachFiles: boolean;
   readonly saveAs: boolean;
+  readonly storeFile: boolean;
   readonly download: boolean;
 }
 ```
@@ -346,6 +377,9 @@ export interface FileCapabilities {
 
 - `saveAs`
   Can ask for a destination that confirms a committed write.
+
+- `storeFile`
+  Can write an independent durable file in app-private documents.
 
 - `download`
   Can request a browser-managed download.
@@ -456,3 +490,41 @@ export interface SelectionLimits {
 - `allowedMimeTypes`
   Permitted reported MIME types, including patterns such as image/*.
   A restricted allowlist rejects missing MIME metadata. This checks metadata only.
+
+#### `StoredFile`
+
+A durable app-private file. The caller owns its URI and is responsible for deleting it.
+
+```ts
+export interface StoredFile {
+  readonly name: string;
+  readonly uri: string;
+  readonly size: number;
+}
+```
+
+**Properties**
+
+- `name`
+  Display name to persist alongside the URI.
+
+- `uri`
+  Storage URI for One.FileSystem. Keep it to reopen the file in a later session.
+
+- `size`
+  Number of bytes committed.
+
+#### `StoreResult`
+
+Whether the current client stored the bytes in the app's private documents folder.
+
+```ts
+export type StoreResult =
+  | {
+      status: "stored";
+      file: StoredFile;
+    }
+  | {
+      status: "unsupported";
+    };
+```

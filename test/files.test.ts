@@ -165,6 +165,7 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       pick: false,
       attachFiles: false,
       saveAs: false,
+      storeFile: false,
       download: false,
     });
     Object.defineProperty(globalThis, "document", {
@@ -175,6 +176,7 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       pick: true,
       attachFiles: true,
       saveAs: true,
+      storeFile: false,
       download: true,
     });
     Reflect.deleteProperty(globalThis, "showSaveFilePicker");
@@ -182,6 +184,7 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       pick: true,
       attachFiles: true,
       saveAs: false,
+      storeFile: false,
       download: true,
     });
   } finally {

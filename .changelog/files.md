@@ -11,3 +11,5 @@ Use `getFileCapabilities()` to offer only the file actions available in the curr
 Pass browser file input or drag-and-drop values to `attachFiles(files, limits)` to read and release them through the attachment API.
 
 Set `allowedMimeTypes` to enforce a shared MIME metadata policy on picker, drop, and file input selections.
+
+Use `storeFile(name, bytes)` to keep an independent copy in app-private storage and reopen it through One.FileSystem.

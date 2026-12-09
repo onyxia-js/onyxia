@@ -445,6 +445,56 @@ function assertFileName(name: string) {
   }
 }
 
+/** A durable app-private file. The caller owns its URI and is responsible for deleting it. */
+export interface StoredFile {
+  /** Display name to persist alongside the URI. */
+  readonly name: string;
+  /** Storage URI for One.FileSystem. Keep it to reopen the file in a later session. */
+  readonly uri: string;
+  /** Number of bytes committed. */
+  readonly size: number;
+}
+
+/** Whether the current client stored the bytes in the app's private documents folder. */
+export type StoreResult =
+  | { status: "stored"; file: StoredFile }
+  | { status: "unsupported" };
+
+/**
+ * Save an independent copy in app-private storage. Each call uses a new URI.
+ * The result is returned after One confirms the write. Use One.FileSystem to reopen or delete it.
+ */
+export async function storeFile(
+  name: string,
+  bytes: Uint8Array,
+): Promise<StoreResult> {
+  if (!canStoreFiles()) return { status: "unsupported" };
+  assertFileName(name);
+  const snapshot = new Uint8Array(bytes);
+  const { Directory, File, Paths } = One.FileSystem;
+  const directory = new Directory(Paths.document, "onyxia-files");
+  const file = new File(directory, crypto.randomUUID());
+  await One.FileSystem.makeDirectory(directory.uri);
+  try {
+    await file.write(snapshot);
+  } catch (error) {
+    try {
+      if ((await One.FileSystem.getInfo(file.uri)).exists)
+        await One.FileSystem.delete(file.uri);
+    } catch (cleanup) {
+      throw new AggregateError(
+        [error, cleanup],
+        "Could not write or clean up the stored file",
+      );
+    }
+    throw error;
+  }
+  return {
+    status: "stored",
+    file: { name, uri: file.uri, size: snapshot.byteLength },
+  };
+}
+
 /** Options for handing bytes to the browser download manager. */
 export interface DownloadOptions {
   /** Media type of the download. Defaults to application/octet-stream. */
@@ -501,6 +551,8 @@ export interface FileCapabilities {
   readonly attachFiles: boolean;
   /** Can ask for a destination that confirms a committed write. */
   readonly saveAs: boolean;
+  /** Can write an independent durable file in app-private documents. */
+  readonly storeFile: boolean;
   /** Can request a browser-managed download. */
   readonly download: boolean;
 }
@@ -511,6 +563,7 @@ export function getFileCapabilities(): FileCapabilities {
     pick: canPickAttachments(),
     attachFiles: canAttachBrowserFiles(),
     saveAs: !!browserSavePicker(),
+    storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   };
 }
@@ -528,6 +581,16 @@ function canAttachBrowserFiles() {
     typeof URL.createObjectURL === "function" &&
     typeof URL.revokeObjectURL === "function"
   );
+}
+
+function canStoreFiles() {
+  if (typeof globalThis.crypto?.randomUUID !== "function") return false;
+  if (One.platform !== "web") return canPickAttachments();
+  if (!("document" in globalThis)) return false;
+  const navigator = (
+    globalThis as { navigator?: { storage?: { getDirectory?: unknown } } }
+  ).navigator;
+  return typeof navigator?.storage?.getDirectory === "function";
 }
 
 function browserSavePicker(): SavePicker | undefined {
