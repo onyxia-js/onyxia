@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { fileError } from '../file-error.ts'
 import {
   type PickOptions,
@@ -36,7 +36,7 @@ export function useAttachmentPicker(
   const active = useRef<AbortController | null>(null)
   const mounted = useRef(true)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false

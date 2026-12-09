@@ -273,3 +273,7 @@ Use `saveAs("backup.tar.gz", bytes, { mimeType: "application/gzip", extension: "
 ### Attach batches of local files from native integrations
 
 Pass accessible file URLs to `attachLocalFiles(files, { maxFiles, maxTotalBytes, signal })` to apply one selection policy to the batch. Release the returned references when done. The caller's original files are preserved.
+
+### Discard picker results as soon as their React owner unmounts
+
+A pending `useAttachmentPicker().open()` call releases attachments that arrive after its component unmounts, even when the result arrives during the same render commit.
