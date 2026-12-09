@@ -125,3 +125,5 @@ Use `createAttachmentFromStream(name, source, { maxBytes, signal })` to turn a s
 Use `openLocalAttachment(uri)` to read an app-owned local file through the attachment API. Releasing the reference preserves the source file.
 
 Handle `E_ONYXIA_FILE_SAVE_FAILED` when a destination fails to open, write, or commit. The error retains the destination failure as its cause.
+
+Use `listStoredFiles()` to reconcile app-private copies with your app’s persisted records by storage ID.

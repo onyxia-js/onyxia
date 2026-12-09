@@ -1425,29 +1425,87 @@ function assertFileName(name: string) {
   }
 }
 
-/** A durable app-private file owned by the caller. Persist the full record to reopen it. */
-export interface StoredFile {
+/** Location of an app-private copy managed by Onyxia. */
+export interface StoredFileLocation {
   /** Stable storage ID. Records created before this field was introduced may omit it. */
   readonly id?: string
+  /** Storage URI at the time this location was recorded. */
+  readonly uri: string
+}
+
+/** A durable app-private file owned by the caller. Persist the full record to reopen it. */
+export interface StoredFile extends StoredFileLocation {
   /** Original display name. */
   readonly name: string
   /** Original or caller-supplied media type, when known. */
   readonly mimeType?: string
   /** Dimensions and duration saved with the record, when known. */
   readonly media?: AttachmentMedia
-  /** Storage URI at the time of writing. Use openStoredFile to resolve the current location. */
-  readonly uri: string
   /** Number of bytes committed. */
   readonly size: number
 }
 
-/** Whether an app-owned file was reopened, was missing, is being removed, or is unsupported. */
+/** A stored location discovered in the app's current documents directory. */
+export interface StoredFileEntry extends StoredFileLocation {
+  /** Stable storage ID used to match the entry to an app record. */
+  readonly id: string
+}
+
+/** Result of listing the copies currently present in app-private storage. */
+export type ListStoredResult =
+  | { status: 'listed'; files: readonly StoredFileEntry[] }
+  | { status: 'unsupported' }
+
+/**
+ * List current Onyxia file locations for reconciliation with the app's own records.
+ * Run after any in-flight storage work in other instances of the app has settled.
+ */
+export async function listStoredFiles(): Promise<ListStoredResult> {
+  if (
+    !canAccessStoredFiles() ||
+    typeof One.FileSystem.readDirectory !== 'function'
+  ) {
+    return { status: 'unsupported' }
+  }
+
+  const directory = storedFilesDirectory()
+  const info = await One.FileSystem.getInfo(directory.uri)
+
+  if (!info.exists) {
+    return { status: 'listed', files: [] }
+  }
+
+  const entries = await One.FileSystem.readDirectory(directory.uri)
+  const files: StoredFileEntry[] = []
+
+  for (const entry of entries) {
+    if (entry.isDirectory) {
+      continue
+    }
+
+    const id = storedFileId(entry)
+
+    if (!id || entry.name !== id) {
+      continue
+    }
+
+    const { uri } = new One.FileSystem.File(directory, id)
+
+    if (entry.uri === uri && typeof storedAccess.get(uri) !== 'string') {
+      files.push({ id, uri })
+    }
+  }
+
+  return { status: 'listed', files }
+}
+
+/** Whether an app-owned file was reopened, was missing, is busy, or is unsupported. */
 export type OpenStoredResult =
   | { status: 'opened'; attachment: Attachment }
   | { status: 'missing' | 'busy' | 'unsupported' }
 
-// Only references opened through this module participate in this coordination.
-const storedAccess = new Map<string, number | 'removing'>()
+// Only operations through this module in the current runtime participate.
+const storedAccess = new Map<string, number | 'removing' | 'writing'>()
 
 /**
  * Open a stored copy for bounded reads. Release the returned attachment when done.
@@ -1464,7 +1522,7 @@ export async function openStoredFile(
   const file = resolveStoredFile(stored, directory)
   const access = storedAccess.get(file.uri)
 
-  if (access === 'removing') {
+  if (typeof access === 'string') {
     return { status: 'busy' }
   }
 
@@ -1667,7 +1725,7 @@ async function localFileInfo(
   return { exists: info.exists && !info.isDirectory, size: info.size }
 }
 
-/** Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress. */
+/** Result of removing a stored copy. Busy means this runtime has an open reference or a write or removal in progress. */
 export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 
 /**
@@ -1675,7 +1733,7 @@ export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
  * Resolves the record inside this module's current app-private storage directory.
  */
 export async function removeStoredFile(
-  stored: StoredFile,
+  stored: StoredFileLocation,
 ): Promise<RemoveStoredResult> {
   if (!canAccessStoredFiles()) {
     return 'unsupported'
@@ -1703,7 +1761,7 @@ export async function removeStoredFile(
 }
 
 function resolveStoredFile(
-  stored: StoredFile,
+  stored: StoredFileLocation,
   directory: StorageDirectory,
 ): StorageFile {
   const id = storedFileId(stored)
@@ -1914,6 +1972,7 @@ async function writeStoredFile(
   const id = crypto.randomUUID()
   const file = new One.FileSystem.File(directory, id)
 
+  storedAccess.set(file.uri, 'writing')
   try {
     const size = await write(file, directory)
 
@@ -1941,6 +2000,8 @@ async function writeStoredFile(
     }
 
     throw error
+  } finally {
+    storedAccess.delete(file.uri)
   }
 }
 

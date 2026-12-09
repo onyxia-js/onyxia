@@ -337,6 +337,20 @@ if (result === 'removed' || result === 'missing')
   await deleteRecord(savedRecord)
 ```
 
+Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. In apps with multiple windows or tabs, run reconciliation after their pending writes have settled.
+
+```ts
+import { listStoredFiles } from 'onyxia/files'
+
+const result = await listStoredFiles()
+if (result.status === 'listed') {
+  const unmatched = result.files.filter(
+    ({ id, uri }) => !knownStorageIds.has(id) && !legacyStorageUris.has(uri),
+  )
+  showUnmatchedCopies(unmatched)
+}
+```
+
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Destination write and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
@@ -588,6 +602,15 @@ Identify an error with an Onyxia files code. Platform errors can have their own 
 export function isFileError(error: unknown): error is FileError
 ```
 
+#### `listStoredFiles`
+
+List current Onyxia file locations for reconciliation with the app's own records.
+Run after any in-flight storage work in other instances of the app has settled.
+
+```ts
+export function listStoredFiles(): Promise<ListStoredResult>
+```
+
 #### `openAttachmentStream`
 
 Open a bounded byte stream for a stream consumer. Reading starts on the first pull.
@@ -722,7 +745,7 @@ Resolves the record inside this module's current app-private storage directory.
 
 ```ts
 export function removeStoredFile(
-  stored: StoredFile,
+  stored: StoredFileLocation,
 ): Promise<RemoveStoredResult>
 ```
 
@@ -1063,6 +1086,21 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_TOO_LARGE'
 ```
 
+#### `ListStoredResult`
+
+Result of listing the copies currently present in app-private storage.
+
+```ts
+export type ListStoredResult =
+  | {
+      status: 'listed'
+      files: readonly StoredFileEntry[]
+    }
+  | {
+      status: 'unsupported'
+    }
+```
+
 #### `OpenLocalAttachmentOptions`
 
 Optional display metadata and cancellation when opening an app-owned local file.
@@ -1099,7 +1137,7 @@ export type OpenLocalAttachmentResult =
 
 #### `OpenStoredResult`
 
-Whether an app-owned file was reopened, was missing, is being removed, or is unsupported.
+Whether an app-owned file was reopened, was missing, is busy, or is unsupported.
 
 ```ts
 export type OpenStoredResult =
@@ -1258,7 +1296,7 @@ export interface ReadTextOptions extends ReadOptions {
 
 #### `RemoveStoredResult`
 
-Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress.
+Result of removing a stored copy. Busy means this runtime has an open reference or a write or removal in progress.
 
 ```ts
 export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
@@ -1411,20 +1449,15 @@ export interface SelectionLimits {
 A durable app-private file owned by the caller. Persist the full record to reopen it.
 
 ```ts
-export interface StoredFile {
-  readonly id?: string
+export interface StoredFile extends StoredFileLocation {
   readonly name: string
   readonly mimeType?: string
   readonly media?: AttachmentMedia
-  readonly uri: string
   readonly size: number
 }
 ```
 
 **Properties**
-
-- `id`
-  Stable storage ID. Records created before this field was introduced may omit it.
 
 - `name`
   Original display name.
@@ -1435,11 +1468,42 @@ export interface StoredFile {
 - `media`
   Dimensions and duration saved with the record, when known.
 
-- `uri`
-  Storage URI at the time of writing. Use openStoredFile to resolve the current location.
-
 - `size`
   Number of bytes committed.
+
+#### `StoredFileEntry`
+
+A stored location discovered in the app's current documents directory.
+
+```ts
+export interface StoredFileEntry extends StoredFileLocation {
+  readonly id: string
+}
+```
+
+**Properties**
+
+- `id`
+  Stable storage ID used to match the entry to an app record.
+
+#### `StoredFileLocation`
+
+Location of an app-private copy managed by Onyxia.
+
+```ts
+export interface StoredFileLocation {
+  readonly id?: string
+  readonly uri: string
+}
+```
+
+**Properties**
+
+- `id`
+  Stable storage ID. Records created before this field was introduced may omit it.
+
+- `uri`
+  Storage URI at the time this location was recorded.
 
 #### `StoreFileOptions`
 

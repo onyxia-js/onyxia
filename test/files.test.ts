@@ -7,6 +7,7 @@ import {
   downloadAttachment,
   getFileCapabilities,
   isFileError,
+  listStoredFiles,
   openAttachmentStream,
   openLocalAttachment,
   openStoredFile,
@@ -743,6 +744,12 @@ test('browser download hands off the existing URL and holds it through early rel
   }
 
   expect(revoked).toEqual([anchor.href])
+})
+
+test('stored-file inventory reports unavailable storage explicitly', async () => {
+  Reflect.deleteProperty(globalThis, 'document')
+
+  expect(await listStoredFiles()).toEqual({ status: 'unsupported' })
 })
 
 test('browser capabilities require a writable handle for storing and still allow reopening', async () => {
