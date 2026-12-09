@@ -1,4 +1,5 @@
 import { UIApplication, UIDocumentPickerViewController } from 'one/ios/UIKit'
+import { checkSaveAbort } from './file-error.ts'
 import { withStagedFile } from './staged-file.ts'
 
 type ExportResult = 'saved' | 'cancelled'
@@ -6,14 +7,21 @@ type ExportResult = 'saved' | 'cancelled'
 export async function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
+  signal?: AbortSignal,
 ): Promise<ExportResult> {
   return withStagedFile(name, async (source) => {
+    checkSaveAbort(signal)
     await source.write(new Uint8Array(bytes))
-    return exportCopy(source.uri)
+    return exportCopy(source.uri, signal)
   })
 }
 
-export async function exportCopy(uri: string): Promise<ExportResult> {
+export async function exportCopy(
+  uri: string,
+  signal?: AbortSignal,
+): Promise<ExportResult> {
+  checkSaveAbort(signal)
+
   const application = await UIApplication.shared
   const window = await application.keyWindow
   let presenter = window ? await window.rootViewController : null
@@ -84,8 +92,10 @@ export async function exportCopy(uri: string): Promise<ExportResult> {
         },
         documentPickerWasCancelled: () => finish('cancelled'),
       })
-      .then(() =>
-        presenter.present(picker, true, () => {
+      .then(() => {
+        checkSaveAbort(signal)
+
+        return presenter.present(picker, true, () => {
           void picker.presentationController
             .then((presentation) =>
               presentation?.setDelegate({
@@ -93,8 +103,8 @@ export async function exportCopy(uri: string): Promise<ExportResult> {
               }),
             )
             .catch(fail)
-        }),
-      )
+        })
+      })
       .catch(fail)
   })
 }

@@ -910,3 +910,72 @@ test('media records omit unknown dimensions and preserve video duration in milli
     await release(file)
   }
 })
+
+test('cancelled generated saves avoid committing buffered bytes', async () => {
+  chooseFiles([])
+
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'showSaveFilePicker',
+  )
+
+  const started = Promise.withResolvers<void>()
+  const finishWrite = Promise.withResolvers<void>()
+  let dialogs = 0
+  let commits = 0
+  let discarded = 0
+
+  Object.defineProperty(globalThis, 'showSaveFilePicker', {
+    configurable: true,
+    value: async () => {
+      dialogs++
+
+      return {
+        async createWritable() {
+          return {
+            async write() {
+              started.resolve()
+              await finishWrite.promise
+            },
+            async close() {
+              commits++
+            },
+            async abort() {
+              discarded++
+            },
+          }
+        },
+      }
+    },
+  })
+
+  const bytes = new Uint8Array([1, 2, 3])
+
+  try {
+    await expect(
+      saveAs('report.pdf', bytes, { signal: AbortSignal.abort() }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
+
+    expect(dialogs).toBe(0)
+
+    const controller = new AbortController()
+    const saving = saveAs('report.pdf', bytes, { signal: controller.signal })
+
+    await Promise.race([started.promise, saving])
+    controller.abort()
+    finishWrite.resolve()
+    await expect(saving).rejects.toHaveProperty('name', 'AbortError')
+    expect(commits).toBe(0)
+    expect(discarded).toBe(1)
+    expect(await saveAs('report.pdf', bytes)).toBe('saved')
+    expect(commits).toBe(1)
+  } finally {
+    finishWrite.resolve()
+
+    if (original) {
+      Object.defineProperty(globalThis, 'showSaveFilePicker', original)
+    } else {
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
+    }
+  }
+})

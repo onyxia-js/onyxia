@@ -95,3 +95,5 @@ Media attachments expose reported pixel dimensions and video duration. Stored co
 Persist the complete `StoredFile` record with `await saveRecord(result.file)`. Its storage ID lets `openStoredFile(record)` and `removeStoredFile(record)` find the copy if the native app directory moves.
 
 `FileInput` delivers a pending pick to the latest `onChange` callback. Setting `disabled` while the dialog is open discards and releases the pending selection.
+
+Pass `{ signal }` to `saveAs(name, bytes, { signal })` to abandon a generated-file save before the destination commits.

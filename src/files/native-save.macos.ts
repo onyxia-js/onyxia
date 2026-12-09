@@ -1,12 +1,14 @@
 import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
 
 import { FileManager, NSData } from 'one/macos/Foundation'
+import { checkSaveAbort } from './file-error.ts'
 
 export function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
+  signal?: AbortSignal,
 ): Promise<'saved' | 'cancelled'> {
-  return saveToDestination(name, (destination) => {
+  return saveToDestination(name, signal, (destination) => {
     if (!NSData.initData(bytes).writeToAtomically(destination, true)) {
       throw new Error('Could not write the selected destination')
     }
@@ -16,8 +18,9 @@ export function nativeSaveAs(
 export function saveStagedCopy(
   name: string,
   uri: string,
+  signal?: AbortSignal,
 ): Promise<'saved' | 'cancelled'> {
-  return saveToDestination(name, (destination) => {
+  return saveToDestination(name, signal, (destination) => {
     const manager = FileManager.default
     const url = new URL(destination)
 
@@ -55,12 +58,17 @@ export function saveStagedCopy(
 
 async function saveToDestination(
   name: string,
+  signal: AbortSignal | undefined,
   write: (destination: string) => void,
 ): Promise<'saved' | 'cancelled'> {
+  checkSaveAbort(signal)
+
   const panel = await NSSavePanel.init()
 
   await panel.setNameFieldStringValue(name)
   await panel.setCanCreateDirectories(true)
+
+  checkSaveAbort(signal)
 
   const response = await new Promise<NSApplication_ModalResponse>(
     (resolve, reject) => {
@@ -82,6 +90,7 @@ async function saveToDestination(
     throw new Error('The save dialog returned no destination')
   }
 
+  checkSaveAbort(signal)
   write(destination)
   return 'saved'
 }

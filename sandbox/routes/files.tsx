@@ -92,13 +92,21 @@ export default function FilesExample() {
 
   async function save() {
     if (!file) return
+    const controller = new AbortController()
+    active.current = controller
     setBusy(true)
+    setStatus('Choosing a save destination…')
     try {
-      const result = await saveAs(file.name, file.bytes)
+      const result = await saveAs(file.name, file.bytes, { signal: controller.signal })
       setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'This browser cannot confirm a save. Use Download instead.' }[result])
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error))
+      if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
+        setStatus('Save cancelled.')
+      } else {
+        setStatus(error instanceof Error ? error.message : String(error))
+      }
     } finally {
+      active.current = null
       setBusy(false)
     }
   }
@@ -167,7 +175,7 @@ export default function FilesExample() {
       <button type="button" disabled={busy || !capabilities?.pick} onClick={() => attach()}>Choose file</button>
       {capabilities?.pickMedia && <button type="button" disabled={busy} onClick={() => attach(false, true)}>Choose photo</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !capabilities.pick} onClick={() => attach(true)}>Choose and keep</button>}
-      <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); mediaPicker.cancel(); active.current?.abort() }}>Cancel attachment</button>
+      <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); mediaPicker.cancel(); active.current?.abort() }}>Cancel operation</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
