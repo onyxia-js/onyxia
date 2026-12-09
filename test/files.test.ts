@@ -601,6 +601,42 @@ test('a bounded range reads from the requested offset and falls back when Range 
     ).toEqual(chunk('de'))
 
     expect(progress).toEqual([2])
+
+    for (const status of [200, 416]) {
+      let requests = 0
+      let pulls = 0
+      let cancelled = false
+
+      globalThis.fetch = async () => {
+        requests++
+        return new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull(output) {
+                pulls++
+                output.close()
+              },
+              cancel() {
+                cancelled = true
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+          {
+            status,
+            headers:
+              status === 200
+                ? { 'Content-Length': '8' }
+                : { 'Content-Range': 'bytes */8' },
+          },
+        )
+      }
+
+      expect(await readRange(attachment, 8, { maxBytes: 2 })).toHaveLength(0)
+      expect(requests).toBe(1)
+      expect(pulls).toBe(0)
+      expect(cancelled).toBe(true)
+    }
   } finally {
     globalThis.fetch = fetchAttachment
     await release(attachment)

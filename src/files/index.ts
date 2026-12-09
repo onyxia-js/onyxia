@@ -792,9 +792,23 @@ async function fetchAttachment(
     // Empty blobs and implementations without range support can reject the range request.
     void response?.body?.cancel().catch(() => {})
     checkAbort(signal)
+
+    if (response?.status === 416) {
+      const length = /^bytes \*\/(\d+)$/i.exec(
+        response.headers.get('Content-Range') ?? '',
+      )?.[1]
+
+      if (isPastBlobEnd(start, length)) {
+        return
+      }
+    }
   }
 
   return { response: await fetch(uri, { signal }), skip: start ?? 0 }
+}
+
+function isPastBlobEnd(start: number, length: string | null | undefined) {
+  return length != null && /^\d+$/.test(length) && start >= Number(length)
 }
 
 async function readResource(
@@ -816,11 +830,26 @@ async function readResource(
 
   try {
     if (resource.backend === 'web') {
-      const { response, skip } = await fetchAttachment(
-        resource.uri,
-        options,
-        start,
-      )
+      const selected = await fetchAttachment(resource.uri, options, start)
+
+      if (!selected) {
+        checkAbort(options.signal)
+        return
+      }
+
+      const { response, skip } = selected
+
+      if (
+        response.ok &&
+        response.status === 200 &&
+        skip > 0 &&
+        resource.uri.startsWith('blob:') &&
+        isPastBlobEnd(skip, response.headers.get('Content-Length'))
+      ) {
+        void response.body?.cancel().catch(() => {})
+        checkAbort(options.signal)
+        return
+      }
 
       if (!response.ok || !response.body) {
         void response.body?.cancel().catch(() => {})
