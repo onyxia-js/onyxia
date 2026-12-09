@@ -5,6 +5,7 @@ const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
 
 export default function SortableListExample() {
   const [items, setItems] = useState(initial);
+  const [announcement, setAnnouncement] = useState("");
   const [disabled, setDisabled] = useState(false);
 
   function move(from: number, to: number) {
@@ -17,7 +18,7 @@ export default function SortableListExample() {
   return (
     <main style={{ padding: 16, maxWidth: 520 }}>
       <h1>Sortable list</h1>
-      <p>Drag a handle to reorder. Swipe the row body to scroll.</p>
+      <p>Drag a handle, or use Space to pick up, arrow keys to move, and Space to drop. Swipe the row body to scroll.</p>
       <button type="button" onClick={() => setDisabled(!disabled)}>
         {disabled ? "Enable dragging" : "Disable dragging"}
       </button>
@@ -29,6 +30,16 @@ export default function SortableListExample() {
           items={items}
           getId={(item) => item}
           onReorder={setItems}
+          onSortEvent={({ phase, item, to, count }) => {
+            const position = `position ${to + 1} of ${count}`;
+            const message = {
+              start: `Picked up ${item}, ${position}.`,
+              move: `${item}, ${position}.`,
+              drop: `Dropped ${item}, ${position}.`,
+              cancel: `Canceled moving ${item}.`,
+            };
+            setAnnouncement(message[phase]);
+          }}
           disabled={disabled}
           renderViewport={(ref, rows) => (
             <div
@@ -121,6 +132,7 @@ export default function SortableListExample() {
           )}
         />
       </div>
+      <p role="status">{announcement}</p>
     </main>
   );
 }

@@ -60,23 +60,18 @@ The list reports a changed order once on a successful drop, so `onReorder={setIt
 
 ## Accessibility
 
-Name the handle with ``aria-label={`Drag ${item.name}`}``. Supply buttons in `renderItem` so users can reorder with a keyboard or screen reader. This button moves a row up using the example's `setItems`. For a Down button, use `index + 1` as the insertion index and disable it on the last row.
+Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
+
+Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Keep explicit move controls available for users whose assistive technology intercepts keyboard commands.
 
 ```tsx
-<button
-  type="button"
-  onClick={() =>
-    setItems((current) => {
-      const next = [...current];
-      next.splice(index, 1);
-      next.splice(index - 1, 0, item);
-      return next;
-    })
-  }
-  disabled={index === 0}
->
-  Move up
-</button>;
+onSortEvent={({ phase, item, to, count }) => {
+  setAnnouncement(
+    phase === "cancel"
+      ? `Canceled moving ${item}.`
+      : `${item}: ${phase}, position ${to + 1} of ${count}.`,
+  );
+}}
 ```
 
 ## Sandbox
@@ -112,11 +107,47 @@ export function SortableList<T>({
   renderItem,
   renderViewport,
   onReorder,
+  onSortEvent,
   disabled,
 }: SortableListProps<T>): ReactNode;
 ```
 
 ### Types
+
+#### `SortableEvent`
+
+A lifecycle event for a pointer or keyboard sort. Indices are zero-based.
+
+```ts
+export interface SortableEvent<T> {
+  phase: "start" | "move" | "drop" | "cancel";
+  input: "pointer" | "keyboard";
+  item: T;
+  from: number;
+  to: number;
+  count: number;
+}
+```
+
+**Properties**
+
+- `phase`
+  Sorting stage. A drop can leave the order unchanged.
+
+- `input`
+  Input that started this sort.
+
+- `item`
+  The item as it was when sorting began.
+
+- `from`
+  Original item index.
+
+- `to`
+  Current destination index, or the last destination on cancellation.
+
+- `count`
+  Number of items when sorting began.
 
 #### `SortableHandleProps`
 
@@ -130,6 +161,7 @@ export interface SortableHandleProps {
     touchAction: "auto" | "none";
   };
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  onBlur: () => void;
 }
 ```
 
@@ -145,7 +177,10 @@ export interface SortableHandleProps {
   Preserves touch drag versus scroll arbitration.
 
 - `onKeyDown`
-  Handles Escape on the focused handle.
+  Handles Space, Enter, Escape, ArrowUp, ArrowDown, Home, and End.
+
+- `onBlur`
+  Cancels a keyboard sort when the handle loses focus.
 
 #### `SortableListProps`
 
@@ -165,6 +200,7 @@ export interface SortableListProps<T> {
     bindings: SortableRowBindings,
   ) => ReactNode;
   onReorder: (items: T[]) => void;
+  onSortEvent?: (event: SortableEvent<T>) => void;
   disabled?: boolean;
 }
 ```
@@ -185,6 +221,9 @@ export interface SortableListProps<T> {
 
 - `onReorder`
   Receives a new array after a successful drop that changed the order.
+
+- `onSortEvent`
+  Reports sorting changes for custom feedback, including live announcements.
 
 - `disabled`
   Disables new drags and cancels a drag already in progress.

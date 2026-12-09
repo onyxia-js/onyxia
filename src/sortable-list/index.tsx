@@ -28,8 +28,26 @@ export interface SortableListProps<T> {
   ) => ReactNode;
   /** Receives a new array after a successful drop that changed the order. */
   onReorder: (items: T[]) => void;
+  /** Reports sorting changes for custom feedback, including live announcements. */
+  onSortEvent?: (event: SortableEvent<T>) => void;
   /** Disables new drags and cancels a drag already in progress. */
   disabled?: boolean;
+}
+
+/** A lifecycle event for a pointer or keyboard sort. Indices are zero-based. */
+export interface SortableEvent<T> {
+  /** Sorting stage. A drop can leave the order unchanged. */
+  phase: "start" | "move" | "drop" | "cancel";
+  /** Input that started this sort. */
+  input: "pointer" | "keyboard";
+  /** The item as it was when sorting began. */
+  item: T;
+  /** Original item index. */
+  from: number;
+  /** Current destination index, or the last destination on cancellation. */
+  to: number;
+  /** Number of items when sorting began. */
+  count: number;
 }
 
 /** Behavior and state to bind to caller-owned row and handle elements. */
@@ -54,22 +72,31 @@ export interface SortableHandleProps {
   disabled: boolean;
   /** Preserves touch drag versus scroll arbitration. */
   style: { touchAction: "auto" | "none" };
-  /** Handles Escape on the focused handle. */
+  /** Handles Space, Enter, Escape, ArrowUp, ArrowDown, Home, and End. */
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  /** Cancels a keyboard sort when the handle loses focus. */
+  onBlur: () => void;
 }
 
-type Drag = {
+type Sort<T> = {
   ids: string[];
   id: string;
-  center: number;
+  item: T;
   from: number;
   to: number;
+};
+
+type PointerSort<T> = Sort<T> & {
+  input: "pointer";
+  center: number;
   centers: number[];
   startOffset: number;
   maxOffset: number;
   translation: number;
   pointerY: number;
 };
+
+type ActiveSort<T> = PointerSort<T> | (Sort<T> & { input: "keyboard" });
 
 /** Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks. */
 export function SortableList<T>({
@@ -78,27 +105,80 @@ export function SortableList<T>({
   renderItem,
   renderViewport,
   onReorder,
+  onSortEvent,
   disabled = false,
 }: SortableListProps<T>) {
   const ids = items.map(getId);
   const viewport = useRef<HTMLElement | null>(null);
   const rows = useRef(new Map<string, HTMLElement>());
-  const drag = useRef<Drag | null>(null);
+  const drag = useRef<ActiveSort<T> | null>(null);
   const frame = useRef(0);
+  const sortListener = useRef(onSortEvent);
+  const focusAfterDrop = useRef<{
+    handle: HTMLElement;
+    before: string[];
+    after: string[];
+  } | null>(null);
   const translateY = useValue(0);
   const [preview, setPreview] = useState<{ id: string; target: string } | null>(
     null,
   );
 
-  function cancel() {
-    if (!drag.current) return;
+  function report(active: ActiveSort<T>, phase: SortableEvent<T>["phase"]) {
+    sortListener.current?.({
+      phase,
+      input: active.input,
+      item: active.item,
+      from: active.from,
+      to: active.to,
+      count: active.ids.length,
+    });
+  }
+
+  function finishSort(active: ActiveSort<T>, success: boolean) {
     drag.current = null;
     cancelAnimationFrame(frame.current);
     translateY.set(0);
     setPreview(null);
+    report(active, success ? "drop" : "cancel");
+    if (success && active.from !== active.to) {
+      onReorder(arrayMove(items, active.from, active.to));
+    }
+  }
+
+  function cancel() {
+    if (drag.current) finishSort(drag.current, false);
+  }
+
+  function select(active: ActiveSort<T>, to: number) {
+    const target = active.ids[to];
+    if (target === undefined || to === active.to) return;
+    active.to = to;
+    setPreview({ id: active.id, target });
+    report(active, "move");
   }
 
   useLayoutEffect(() => {
+    sortListener.current = onSortEvent;
+    const pending = focusAfterDrop.current;
+    if (
+      pending &&
+      (disabled ||
+        ids.length !== pending.before.length ||
+        ids.some((id, index) => id !== pending.before[index]))
+    ) {
+      focusAfterDrop.current = null;
+      const { handle } = pending;
+      const { activeElement, body } = handle.ownerDocument;
+      if (
+        !disabled &&
+        ids.length === pending.after.length &&
+        ids.every((id, index) => id === pending.after[index]) &&
+        (!activeElement || activeElement === body || activeElement === handle)
+      ) {
+        handle.focus({ preventScroll: true });
+      }
+    }
     const active = drag.current;
     if (
       active &&
@@ -112,7 +192,7 @@ export function SortableList<T>({
 
   useLayoutEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  function update(active: Drag, offset: number) {
+  function update(active: PointerSort<T>, offset: number) {
     const displacement = active.translation + offset - active.startOffset;
     translateY.set(displacement);
     const to = closestRow(
@@ -120,14 +200,10 @@ export function SortableList<T>({
       active.from,
       active.center + displacement,
     );
-    const target = active.ids[to];
-    if (target !== undefined && to !== active.to) {
-      active.to = to;
-      setPreview({ id: active.id, target });
-    }
+    select(active, to);
   }
 
-  function start(id: string, event: GestureEvent) {
+  function start(id: string, item: T, event: GestureEvent) {
     const view = viewport.current;
     if (disabled || drag.current || !view || rows.current.size !== ids.length)
       return;
@@ -141,7 +217,9 @@ export function SortableList<T>({
     }
     const center = centers[from];
     if (center === undefined) return;
-    const active: Drag = {
+    const active: PointerSort<T> = {
+      input: "pointer",
+      item,
       ids,
       id,
       center,
@@ -155,6 +233,7 @@ export function SortableList<T>({
     };
     drag.current = active;
     setPreview({ id, target: id });
+    report(active, "start");
     update(active, view.scrollTop);
 
     function tick() {
@@ -177,7 +256,8 @@ export function SortableList<T>({
 
   function move(id: string, event: GestureEvent) {
     const active = drag.current;
-    if (!active || active.id !== id || !viewport.current) return;
+    if (active?.input !== "pointer" || active.id !== id || !viewport.current)
+      return;
     active.translation = event.translation.y;
     active.pointerY = event.windowY;
     update(active, viewport.current.scrollTop);
@@ -185,11 +265,86 @@ export function SortableList<T>({
 
   function finish(id: string, event: GestureEvent, success: boolean) {
     const active = drag.current;
-    if (!active || active.id !== id) return;
+    if (active?.input !== "pointer" || active.id !== id) return;
     if (success) move(id, event);
-    cancel();
-    if (success && active.from !== active.to) {
-      onReorder(arrayMove(items, active.from, active.to));
+    if (drag.current === active) finishSort(active, success);
+  }
+
+  function keyDown(id: string, item: T, event: KeyboardEvent<HTMLElement>) {
+    const active = drag.current;
+    if (
+      disabled ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
+    if (event.key === "Escape" && active?.id === id) {
+      event.preventDefault();
+      cancel();
+      return;
+    }
+    if (active && (active.input !== "keyboard" || active.id !== id)) return;
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (active) {
+        if (active.from !== active.to) {
+          focusAfterDrop.current = {
+            handle: event.currentTarget,
+            before: active.ids,
+            after: arrayMove(active.ids, active.from, active.to),
+          };
+        }
+        finishSort(active, true);
+        return;
+      }
+      focusAfterDrop.current = null;
+      const from = ids.indexOf(id);
+      if (from < 0) return;
+      const next: ActiveSort<T> = {
+        input: "keyboard",
+        ids,
+        id,
+        item,
+        from,
+        to: from,
+      };
+      drag.current = next;
+      setPreview({ id, target: id });
+      report(next, "start");
+      return;
+    }
+    if (!active) return;
+    let to: number;
+    switch (event.key) {
+      case "ArrowUp":
+        to = Math.max(0, active.to - 1);
+        break;
+      case "ArrowDown":
+        to = Math.min(ids.length - 1, active.to + 1);
+        break;
+      case "Home":
+        to = 0;
+        break;
+      case "End":
+        to = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    select(active, to);
+    const view = viewport.current;
+    const rowId = ids[to];
+    const row = rowId === undefined ? undefined : rows.current.get(rowId);
+    if (view && row) {
+      const bounds = view.getBoundingClientRect();
+      const rect = row.getBoundingClientRect();
+      if (rect.top < bounds.top) view.scrollTop += rect.top - bounds.top;
+      else if (rect.bottom > bounds.bottom)
+        view.scrollTop += rect.bottom - bounds.bottom;
     }
   }
 
@@ -204,17 +359,24 @@ export function SortableList<T>({
         <SortableRow
           key={id}
           disabled={disabled}
-          onStart={(event) => start(id, event)}
+          onStart={(event) => start(id, item, event)}
           onChange={(event) => move(id, event)}
           onEnd={(event, success) => finish(id, event, success)}
-          onCancel={cancel}
+          onKeyDown={(event) => keyDown(id, item, event)}
+          onBlur={() => {
+            if (drag.current?.input === "keyboard" && drag.current.id === id)
+              cancel();
+          }}
           render={(handleProps) =>
             renderItem(item, index, {
               rowRef: (node) => {
                 if (node) rows.current.set(id, node);
                 else rows.current.delete(id);
               },
-              motion: isDragging ? { translateY } : undefined,
+              motion:
+                isDragging && drag.current?.input === "pointer"
+                  ? { translateY }
+                  : undefined,
               isDragging,
               isOver: preview?.target === id,
               handleProps,
@@ -228,14 +390,16 @@ export function SortableList<T>({
 
 function SortableRow({
   disabled,
-  onCancel,
+  onKeyDown,
+  onBlur,
   onStart,
   onChange,
   onEnd,
   render,
 }: {
   disabled: boolean;
-  onCancel: () => void;
+  onKeyDown: SortableHandleProps["onKeyDown"];
+  onBlur: SortableHandleProps["onBlur"];
   onStart: (event: GestureEvent) => void;
   onChange: (event: GestureEvent) => void;
   onEnd: (event: GestureEvent, success: boolean) => void;
@@ -256,8 +420,7 @@ function SortableRow({
     ref,
     disabled,
     style: { touchAction: disabled ? "auto" : "none" },
-    onKeyDown: (event) => {
-      if (event.key === "Escape") onCancel();
-    },
+    onKeyDown,
+    onBlur,
   });
 }
