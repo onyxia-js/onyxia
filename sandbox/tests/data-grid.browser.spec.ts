@@ -786,3 +786,28 @@ test('custom grid markup reuses keyboard focus and virtual row reveal', async ({
   await focusId.press('Enter')
   await expect(first).toBeFocused()
 })
+
+test('changing sort priority updates the reordered header semantics', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await page.getByRole('button', { name: 'Sort columns' }).click()
+  await page.getByRole('button', { name: 'Sort Team ascending' }).click()
+  await page.getByRole('button', { name: 'Sort Name descending' }).click()
+
+  const header = (name: string) =>
+    grid.getByRole('columnheader').filter({ has: page.getByRole('button', { name, exact: true }) })
+
+  await expect(header('Team (ascending) (priority 1)')).toHaveAttribute('aria-sort', 'ascending')
+  await expect(header('Name (descending) (priority 2)')).not.toHaveAttribute('aria-sort', /./)
+
+  const move = page.getByRole('button', { name: 'Move Name sort earlier' })
+  await move.focus()
+  await move.press('Enter')
+  await expect(move).toBeDisabled()
+  await expect(move).toBeFocused()
+  await expect(header('Name (descending) (priority 1)')).toHaveAttribute('aria-sort', 'descending')
+  await expect(header('Team (ascending) (priority 2)')).not.toHaveAttribute('aria-sort', /./)
+  await grid.press('Enter')
+  const first = grid.getByRole('row').filter({ has: page.getByRole('gridcell', { name: 'Person 1200', exact: true }) })
+  await expect(first).toHaveAttribute('aria-rowindex', '2')
+})

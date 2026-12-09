@@ -53,7 +53,7 @@ Use `columnSettings` to show visibility, grouping, and pinning controls. Enable 
 
 Use a grouped column definition such as `{ id: "identity", header: "Identity", columns: [{ accessorKey: "name" }, { accessorKey: "team" }] }` to render nested headers. When pinning puts children in separate regions, each region renders its own group segment so the pinned header stays above its pinned cells.
 
-Enable `sortControls` to show a Sort columns panel with explicit ascending, descending, and removal buttons. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
+Enable `sortControls` to show a Sort columns panel with explicit ascending, descending, priority, and removal controls. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. When several columns are sorted, headers show their priority and the panel lets users move a sort earlier or later. The primary header reports its direction through `aria-sort`. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
 
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
@@ -500,7 +500,7 @@ const options = {
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
 renderer. It returns the column's direction and priority with the same actions
 as the default controls. For example, use `sort.cycle(event.shiftKey)` on a
-header button or `sort.setDirection('desc')` for an explicit toolbar action.
+header button or `sort.setDirection('desc')` for an explicit toolbar action or `sort.earlier?.()` to promote a secondary sort.
 
 ```tsx
 import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
@@ -2748,6 +2748,8 @@ State and actions for an app-owned column sort control.
 export interface GridColumnSort {
   direction: 'asc' | 'desc' | false
   priority: number
+  earlier?: () => void
+  later?: () => void
   canRemove: boolean
   cycle: (multi?: boolean) => void
   setDirection: (direction: 'asc' | 'desc') => void
@@ -2762,6 +2764,12 @@ export interface GridColumnSort {
 
 - `priority`
   One-based priority, or zero when the column is unsorted.
+
+- `earlier`
+  Moves this sort one place toward the primary sort, when available.
+
+- `later`
+  Moves this sort one place away from the primary sort, when available.
 
 - `canRemove`
   Whether sorting options permit explicit removal.
@@ -2783,6 +2791,8 @@ State and actions for an app-owned column sort control.
 export interface GridColumnSort {
   direction: 'asc' | 'desc' | false
   priority: number
+  earlier?: () => void
+  later?: () => void
   canRemove: boolean
   cycle: (multi?: boolean) => void
   setDirection: (direction: 'asc' | 'desc') => void
@@ -2797,6 +2807,12 @@ export interface GridColumnSort {
 
 - `priority`
   One-based priority, or zero when the column is unsorted.
+
+- `earlier`
+  Moves this sort one place toward the primary sort, when available.
+
+- `later`
+  Moves this sort one place away from the primary sort, when available.
 
 - `canRemove`
   Whether sorting options permit explicit removal.
@@ -4140,6 +4156,8 @@ export const defaultGridMessages: {
     sorted: (direction: "asc" | "desc") => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
+    sortPriorityStep: (direction: "earlier" | "later") => string;
+    moveColumnSort: (column: string, direction: "earlier" | "later") => string;
     sortDirection: (direction: "asc" | "desc") => string;
     sortColumn: (column: string, direction: "asc" | "desc") => string;
     removeSort: string;
@@ -4261,6 +4279,12 @@ export const defaultGridMessages: {
 
 - `sortPriority`
   Sort priority annotation, including its spacing.
+
+- `sortPriorityStep`
+  Visible label for a sort-priority move.
+
+- `moveColumnSort`
+  Accessible sort-priority move label.
 
 - `sortDirection`
   Visible direction button in the sort panel.
@@ -4363,6 +4387,8 @@ export const defaultGridMessages: {
     sorted: (direction: "asc" | "desc") => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
+    sortPriorityStep: (direction: "earlier" | "later") => string;
+    moveColumnSort: (column: string, direction: "earlier" | "later") => string;
     sortDirection: (direction: "asc" | "desc") => string;
     sortColumn: (column: string, direction: "asc" | "desc") => string;
     removeSort: string;
@@ -4484,6 +4510,12 @@ export const defaultGridMessages: {
 
 - `sortPriority`
   Sort priority annotation, including its spacing.
+
+- `sortPriorityStep`
+  Visible label for a sort-priority move.
+
+- `moveColumnSort`
+  Accessible sort-priority move label.
 
 - `sortDirection`
   Visible direction button in the sort panel.

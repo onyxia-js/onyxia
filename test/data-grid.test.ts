@@ -115,6 +115,36 @@ test('explicit column sorting preserves priority and respects removal settings',
   expect(table.store.get().sorting).toEqual([{ id: 'name', desc: true }])
 })
 
+test('sort priority moves preserve directions and recheck the current sort order', () => {
+  const table = createGridTable({
+    ...options,
+    initialState: {
+      sorting: [
+        { id: 'team', desc: false },
+        { id: 'name', desc: true },
+      ],
+    },
+  })
+
+  const name = getGridColumnSort(table, 'name')
+
+  expect(name?.priority).toBe(2)
+  expect(name?.later).toBeUndefined()
+  name?.earlier?.()
+  name?.earlier?.()
+  expect(table.store.get().sorting).toEqual([
+    { id: 'name', desc: true },
+    { id: 'team', desc: false },
+  ])
+
+  expect(getGridColumnSort(table, 'name')?.priority).toBe(1)
+  getGridColumnSort(table, 'name')?.later?.()
+  expect(table.store.get().sorting.map(({ id }) => id)).toEqual([
+    'team',
+    'name',
+  ])
+})
+
 test('grouping aggregates before expansion and preserves the aligned pinned leaf order', () => {
   const table = createGridTable(options)
 

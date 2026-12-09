@@ -67,6 +67,9 @@ export function HeaderActions<T extends RowData>({
         <button type="button" onClick={(event) => sort.cycle(event.shiftKey)}>
           {title}
           {sort.direction ? labels.sorted(sort.direction) : ''}
+          {sort.priority > 0 && table.store.get().sorting.length > 1
+            ? labels.sortPriority(sort.priority)
+            : ''}
         </button>
       ) : (
         title
@@ -194,6 +197,7 @@ export function SortSettings<T extends RowData>({
 }) {
   const labels = useGridMessages()
   const [expanded, setExpanded] = useState(false)
+  const multipleSorts = table.store.get().sorting.length > 1
   const columns = table.getAllLeafColumns().flatMap((column) => {
     const sort = getGridColumnSort(table, column.id)
 
@@ -241,6 +245,26 @@ export function SortSettings<T extends RowData>({
                 >
                   {labels.sortDirection('desc')}
                 </button>
+                {sort.direction && multipleSorts && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={labels.moveColumnSort(label, 'earlier')}
+                      aria-disabled={!sort.earlier}
+                      onClick={sort.earlier}
+                    >
+                      {labels.sortPriorityStep('earlier')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={labels.moveColumnSort(label, 'later')}
+                      aria-disabled={!sort.later}
+                      onClick={sort.later}
+                    >
+                      {labels.sortPriorityStep('later')}
+                    </button>
+                  </>
+                )}
                 {sort.canRemove && (
                   <button
                     type="button"

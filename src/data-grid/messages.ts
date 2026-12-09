@@ -101,6 +101,12 @@ export const defaultGridMessages = {
   sortColumns: 'Sort columns',
   /** Sort priority annotation, including its spacing. */
   sortPriority: (priority: number): string => ` (priority ${priority})`,
+  /** Visible label for a sort-priority move. */
+  sortPriorityStep: (direction: 'earlier' | 'later'): string =>
+    direction === 'earlier' ? 'Earlier' : 'Later',
+  /** Accessible sort-priority move label. */
+  moveColumnSort: (column: string, direction: 'earlier' | 'later'): string =>
+    `Move ${column} sort ${direction}`,
   /** Visible direction button in the sort panel. */
   sortDirection: (direction: 'asc' | 'desc'): string =>
     direction === 'asc' ? 'Ascending' : 'Descending',

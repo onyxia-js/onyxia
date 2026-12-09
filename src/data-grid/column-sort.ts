@@ -1,4 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
+import { arrayMove } from '../sortable-list/geometry.ts'
 import type { GridTable } from './index.tsx'
 
 /** State and actions for an app-owned column sort control. */
@@ -7,6 +8,10 @@ export interface GridColumnSort {
   direction: 'asc' | 'desc' | false
   /** One-based priority, or zero when the column is unsorted. */
   priority: number
+  /** Moves this sort one place toward the primary sort, when available. */
+  earlier?: () => void
+  /** Moves this sort one place away from the primary sort, when available. */
+  later?: () => void
   /** Whether sorting options permit explicit removal. */
   canRemove: boolean
   /** Cycles the direction using TanStack's sorting and multi-sort settings. */
@@ -33,9 +38,28 @@ export function getGridColumnSort<T extends RowData>(
     (table.store.get().sorting.length <= 1 ||
       (table.options.enableMultiRemove ?? true))
 
+  const sortIndex = column.getSortIndex()
+  const sortCount = table.store.get().sorting.length
+
+  function movePriority(offset: -1 | 1) {
+    table.setSorting((current) => {
+      const from = current.findIndex(({ id }) => id === columnId)
+      const to = from + offset
+
+      return from >= 0 && to >= 0 && to < current.length
+        ? arrayMove(current, from, to)
+        : current
+    })
+  }
+
   return {
     direction: column.getIsSorted(),
-    priority: column.getSortIndex() + 1,
+    priority: sortIndex + 1,
+    earlier: sortIndex > 0 ? () => movePriority(-1) : undefined,
+    later:
+      sortIndex >= 0 && sortIndex < sortCount - 1
+        ? () => movePriority(1)
+        : undefined,
     canRemove: canRemove(),
     cycle: (multi = false) => column.toggleSorting(undefined, multi),
     setDirection(direction) {
