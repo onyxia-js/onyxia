@@ -1471,7 +1471,9 @@ export async function saveAs(
 
     checkSaveAbort(signal)
 
-    const output = await openFileOutput(() => destination.createWritable())
+    const output = await openFileOutput(() => destination.createWritable(), {
+      signal,
+    })
 
     try {
       checkSaveAbort(signal)
@@ -1574,7 +1576,9 @@ async function saveFromWriter(
       const { withStagedFile } = await import('./staged-file.ts')
 
       return withStagedFile(name, signal, async (source) => {
-        await write(() => openFileOutput(() => openNativeOutput(source)))
+        await write(() =>
+          openFileOutput(() => openNativeOutput(source), { signal }),
+        )
 
         checkAbort(signal)
         if (process.env.ONE_PLATFORM === 'macos') {
@@ -1611,7 +1615,9 @@ async function saveFromWriter(
       return destination
     }
 
-    await write(() => openFileOutput(() => destination.createWritable()))
+    await write(() =>
+      openFileOutput(() => destination.createWritable(), { signal }),
+    )
 
     return 'saved'
   })
@@ -1623,9 +1629,19 @@ type DestinationErrorCode =
 
 async function openFileOutput(
   open: () => Promise<SaveWriter>,
-  code?: DestinationErrorCode,
+  { code, signal }: { code?: DestinationErrorCode; signal?: AbortSignal } = {},
 ): Promise<SaveWriter> {
-  const writer = await destinationOperation(open, code)
+  const writer = await destinationOperation(open, code).catch(
+    (error: unknown) => {
+      if (code === 'E_ONYXIA_FILE_STORE_FAILED') {
+        checkAbort(signal, 'File storage aborted')
+      } else {
+        checkSaveAbort(signal)
+      }
+
+      throw error
+    },
+  )
 
   return {
     write: (bytes) => destinationOperation(() => writer.write(bytes), code),
@@ -2481,7 +2497,7 @@ async function writeStoredFile(
           file.createWritable(signal, () => {
             attemptedOutput = true
           }),
-        'E_ONYXIA_FILE_STORE_FAILED',
+        { code: 'E_ONYXIA_FILE_STORE_FAILED', signal },
       ),
     )
 

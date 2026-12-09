@@ -2050,6 +2050,50 @@ test('opening a local file explicitly reports unsupported in browser clients', a
   })
 })
 
+test('save cancellation preserves its reason when a destination writer fails to open', async () => {
+  for (const streamed of [false, true]) {
+    const controller = new AbortController()
+    const reason = new Error('The export view closed')
+    let sourceCancellation: unknown
+    const source = new ReadableStream<Uint8Array>(
+      {
+        pull(output) {
+          output.enqueue(Uint8Array.of(1))
+        },
+        cancel(cause) {
+          sourceCancellation = cause
+        },
+      },
+      { highWaterMark: 0 },
+    )
+
+    const options = {
+      signal: controller.signal,
+      destinationPicker: async () => ({
+        async createWritable() {
+          controller.abort(reason)
+          throw new DOMException('Permission revoked', 'NotAllowedError')
+        },
+      }),
+    }
+
+    const saving = streamed
+      ? saveStreamAs('report.txt', source, { ...options, maxBytes: 1 })
+      : saveAs('report.txt', Uint8Array.of(1), options)
+
+    await expect(saving).rejects.toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+      cause: reason,
+    })
+
+    expect(source.locked).toBe(false)
+    if (streamed) {
+      expect(sourceCancellation).toBe(reason)
+    }
+  }
+})
+
 test('save commit failures retain the destination cause without replacing source failures', async () => {
   const commitError = new Error('Commit failed')
   const sourceError = new Error('Producer failed')

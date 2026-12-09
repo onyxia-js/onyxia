@@ -401,3 +401,7 @@ The macOS sandbox’s native drop target declines additional drops while it read
 ### Keep macOS open and save dialogs from overlapping
 
 A macOS pick or Save As holds the shared dialog slot until it finishes. An overlapping operation reports `E_ONYXIA_FILE_BUSY`.
+
+### Preserve cancellation when an export writer fails to open
+
+If the caller cancels before a writer opens and opening also fails, the operation reports the original abort reason. Streamed exports pass that reason to their byte source.

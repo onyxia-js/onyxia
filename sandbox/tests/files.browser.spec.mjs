@@ -866,6 +866,10 @@ test('save-as confirms commits and preserves the destination on cancellation or 
           const file = await directory.getFileHandle(suggestedName, { create: true })
           return {
             async createWritable() {
+              if (window.holdSaveOpen) {
+                await new Promise((resolve) => { window.finishSaveOpen = resolve })
+                throw new DOMException('Permission revoked during writer setup', 'NotAllowedError')
+              }
               window.saveWritersOpened = (window.saveWritersOpened ?? 0) + 1
               const output = await file.createWritable()
               return {
@@ -933,6 +937,18 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     })
     await expect(status).toHaveText('Save cancelled.')
     await expect(save).toBeEnabled()
+    expect(await savedText()).toBe('attachment fixture')
+    expect(await filesPage.evaluate(() => window.saveWritersOpened)).toBe(1)
+
+    await filesPage.evaluate(() => { window.holdSaveOpen = true })
+    await save.click()
+    await filesPage.waitForFunction(() => typeof window.finishSaveOpen === 'function')
+    await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
+    await filesPage.evaluate(() => {
+      window.holdSaveOpen = false
+      window.finishSaveOpen()
+    })
+    await expect(status).toHaveText('Save cancelled.')
     expect(await savedText()).toBe('attachment fixture')
     expect(await filesPage.evaluate(() => window.saveWritersOpened)).toBe(1)
 
