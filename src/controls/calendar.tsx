@@ -1,4 +1,7 @@
+import { calendar } from '@ui-sdk/core/calendar'
+import { addMonths, formatDate, monthGrid, todayDate } from '@ui-sdk/core/date'
 import { type ReactNode, useState } from 'react'
+import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
 
 /** ISO date strings bounding a selected period, inclusive. */
@@ -25,32 +28,6 @@ export type CalendarOptions = {
   isDateDisabled?: (date: string) => boolean
 }
 
-function today() {
-  const date = new Date()
-
-  return [
-    String(date.getFullYear()).padStart(4, '0'),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
-}
-
-function dayDate(date: string) {
-  return new Date(`${date}T00:00:00Z`)
-}
-
-function isoDay(date: Date) {
-  return date.toISOString().slice(0, 10)
-}
-
-function changeMonth(month: string, offset: number) {
-  const date = dayDate(month)
-
-  date.setUTCMonth(date.getUTCMonth() + offset)
-
-  return isoDay(date)
-}
-
 /** Builds a local-date month grid and exposes navigation for a custom calendar. */
 export function useCalendar({
   initialMonth,
@@ -60,7 +37,7 @@ export function useCalendar({
   weekStartsOn = 0,
   isDateDisabled,
 }: CalendarOptions = {}) {
-  const current = today()
+  const current = todayDate()
   const [month, setMonth] = useState(() => {
     const candidate = initialMonth ?? current
     const bounded =
@@ -69,63 +46,41 @@ export function useCalendar({
     return `${bounded.slice(0, 7)}-01`
   })
 
-  const monthDate = dayDate(month)
-  const monthEnd = changeMonth(month, 1)
-  const firstDay = dayDate(month)
+  const monthEnd = addMonths(month, 1)
+  const title = formatDate(month, locale, { month: 'long', year: 'numeric' })
 
-  firstDay.setUTCDate(1 - ((monthDate.getUTCDay() + 7 - weekStartsOn) % 7))
+  const days = monthGrid(month, { weekStartsOn })
+    .flat()
+    .map((value) => {
+      const outside = value < month || value >= monthEnd
 
-  const weekdayFormat = new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
-
-  const dayFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'full',
-    timeZone: 'UTC',
-  })
-
-  const monthFormat = new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-
-  const days = Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(firstDay)
-
-    date.setUTCDate(date.getUTCDate() + index)
-
-    const value = isoDay(date)
-    const outside = value < month || value >= monthEnd
-
-    return {
-      value,
-      number: date.getUTCDate(),
-      label: dayFormat.format(date),
-      weekday: weekdayFormat.format(date),
-      today: value === current,
-      outside,
-      disabled:
-        outside ||
-        (min != null && value < min) ||
-        (max != null && value > max) ||
-        Boolean(isDateDisabled?.(value)),
-    }
-  })
+      return {
+        value,
+        number: Number(value.slice(-2)),
+        label: formatDate(value, locale),
+        weekday: formatDate(value, locale, { weekday: 'short' }),
+        today: value === current,
+        outside,
+        disabled:
+          outside ||
+          (min != null && value < min) ||
+          (max != null && value > max) ||
+          Boolean(isDateDisabled?.(value)),
+      }
+    })
 
   const canPrevious = !min || min < month
   const canNext = !max || max >= monthEnd
 
   function move(offset: -1 | 1) {
     if (offset === -1 ? canPrevious : canNext) {
-      setMonth(changeMonth(month, offset))
+      setMonth(addMonths(month, offset))
     }
   }
 
   return {
     month,
-    title: monthFormat.format(monthDate),
+    title,
     days,
     move,
     canPrevious,
@@ -166,99 +121,103 @@ type RangeCalendar = {
 export type CalendarProps = CalendarPresentation &
   (SingleCalendar | RangeCalendar)
 
+const CalendarParts = createParts(calendar, {
+  root: 'fieldset',
+  previous: 'button',
+  heading: 'span',
+  next: 'button',
+  grid: 'table',
+  weekday: 'th',
+  day: 'td',
+})
+
+function calendarValue(value: CalendarRange | string | null | undefined) {
+  return value && typeof value === 'object' ? [value.start, value.end] : value
+}
+
 /** An inline month calendar for picking dates and inclusive ranges. */
 export function Calendar(props: CalendarProps) {
-  const [selection, setSelection] = useState(props.defaultValue ?? null)
-  const [anchor, setAnchor] = useState<string>()
-  const selected = props.value === undefined ? selection : props.value
-  const calendar = useCalendar({
-    ...props,
-    initialMonth:
-      props.initialMonth ??
-      (typeof selected === 'string' ? selected : selected?.start),
-  })
-
-  function choose(date: string) {
-    if (props.mode !== 'range') {
-      if (props.value === undefined) {
-        setSelection(date)
-      }
-
-      props.onValueChange?.(date)
-      return
-    }
-
-    if (!anchor) {
-      setAnchor(date)
-      return
-    }
-
-    const [start, end] = [anchor, date].sort()
-
-    if (props.value === undefined) {
-      setSelection({ start, end })
-    }
-
-    setAnchor(undefined)
-    props.onValueChange?.({ start, end })
-  }
-
   return (
-    <fieldset
+    <CalendarParts.Root
+      mode={props.mode}
+      fixedWeeks
+      showOutsideDays={false}
+      allowUnavailable
+      value={calendarValue(props.value)}
+      defaultValue={calendarValue(props.defaultValue)}
+      defaultMonth={props.initialMonth?.slice(0, 7)}
+      onValueChange={(value) => {
+        if (
+          props.mode === 'range' &&
+          Array.isArray(value) &&
+          value.length === 2
+        ) {
+          props.onValueChange?.({ start: value[0], end: value[1] })
+        } else if (props.mode !== 'range' && typeof value === 'string') {
+          props.onValueChange?.(value)
+        }
+      }}
+      min={props.min}
+      max={props.max}
+      unavailable={props.isDateDisabled}
+      locale={props.locale}
+      weekStartsOn={props.weekStartsOn ?? 0}
       aria-label={props.label ?? 'Calendar'}
       className={styles['ox-control-calendar']}
     >
       <div className={styles['ox-control-calendar-header']}>
-        <button
-          type="button"
-          disabled={!calendar.canPrevious}
-          onClick={() => calendar.move(-1)}
-        >
-          Previous month
-        </button>
-        <span aria-live="polite">{calendar.title}</span>
-        <button
-          type="button"
-          disabled={!calendar.canNext}
-          onClick={() => calendar.move(1)}
-        >
-          Next month
-        </button>
+        <CalendarParts.Previous>Previous month</CalendarParts.Previous>
+        <CalendarParts.Heading>{(state) => state.label}</CalendarParts.Heading>
+        <CalendarParts.Next>Next month</CalendarParts.Next>
       </div>
-      <div className={styles['ox-control-calendar-grid']}>
-        {calendar.days.slice(0, 7).map((day) => (
-          <span key={day.value}>{day.weekday}</span>
-        ))}
-        {calendar.days.map((day) => {
-          const marked = anchor
-            ? day.value === anchor
-            : typeof selected === 'string'
-              ? day.value === selected
-              : Boolean(
-                  selected &&
-                    day.value >= selected.start &&
-                    day.value <= selected.end,
-                )
-
-          return day.outside ? (
-            <span key={day.value} />
-          ) : (
-            <button
-              key={day.value}
-              type="button"
-              className={styles['ox-control-toggle']}
-              aria-label={day.label}
-              aria-pressed={marked}
-              aria-current={day.today ? 'date' : undefined}
-              disabled={day.disabled}
-              onClick={() => choose(day.value)}
-            >
-              {props.renderDay ? props.renderDay(day) : day.number}
-            </button>
-          )
-        })}
-      </div>
-      {anchor && <div role="status">Choose the other date in the range.</div>}
-    </fieldset>
+      <CalendarParts.Grid className={styles['ox-control-calendar-grid']}>
+        {(grid) => (
+          <>
+            <thead>
+              <tr>
+                {grid.weekdays.map((weekday, index) => (
+                  <CalendarParts.Weekday key={weekday} index={index}>
+                    {(state) => state.label}
+                  </CalendarParts.Weekday>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {grid.weeks.map((week) => (
+                <tr key={week[0].date}>
+                  {week.map((cell) =>
+                    cell.hidden ? (
+                      <td key={cell.date} />
+                    ) : (
+                      <CalendarParts.Day
+                        key={cell.date}
+                        value={cell.date}
+                        className={styles['ox-control-calendar-day']}
+                      >
+                        {(state) =>
+                          props.renderDay
+                            ? props.renderDay({
+                                value: state.date,
+                                number: Number(state.date.slice(-2)),
+                                label: formatDate(state.date, props.locale),
+                                weekday: formatDate(state.date, props.locale, {
+                                  weekday: 'short',
+                                }),
+                                today: state.today,
+                                outside: state.outside,
+                                disabled: state.disabled,
+                              })
+                            : state.label
+                        }
+                      </CalendarParts.Day>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </>
+        )}
+      </CalendarParts.Grid>
+    </CalendarParts.Root>
   )
 }

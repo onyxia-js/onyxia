@@ -18,3 +18,83 @@ export function installFieldsetInterface() {
     },
   })
 }
+
+// Hosts that do not expose paint timings have no entries for the SDK to read.
+export function installPerformanceEntries() {
+  if (typeof performance !== 'undefined' && !performance.getEntriesByType) {
+    Object.defineProperty(performance, 'getEntriesByType', {
+      configurable: true,
+      value: () => [],
+    })
+  }
+}
+
+// One exposes element and document objects for each mounted root.
+export function installRootDocumentMethods(element: HTMLElement | null) {
+  if (!element || typeof document === 'undefined') {
+    return
+  }
+
+  if (!('hasFocus' in document)) {
+    Object.defineProperty(document, 'hasFocus', {
+      configurable: true,
+      value: () => document.visibilityState === 'visible',
+    })
+  }
+
+  const rootDocument = element.ownerDocument
+
+  for (const candidate of [element, rootDocument]) {
+    if ('getRootNode' in candidate) {
+      continue
+    }
+
+    // The root document is a plain object on One. Extend the instance
+    // rather than changing Object.prototype.
+    const target =
+      candidate === rootDocument ? candidate : Object.getPrototypeOf(candidate)
+
+    Object.defineProperty(target, 'getRootNode', {
+      configurable: true,
+      writable: true,
+      value(this: Element | Document) {
+        return 'ownerDocument' in this ? this.ownerDocument : this
+      },
+    })
+  }
+
+  if (typeof rootDocument.addEventListener !== 'function') {
+    Object.defineProperties(rootDocument, {
+      addEventListener: {
+        configurable: true,
+        value: document.addEventListener.bind(document),
+      },
+      removeEventListener: {
+        configurable: true,
+        value: document.removeEventListener.bind(document),
+      },
+    })
+  }
+
+  if (!('createTreeWalker' in rootDocument)) {
+    Object.defineProperty(rootDocument, 'createTreeWalker', {
+      configurable: true,
+      value(root: Element) {
+        // The SDK walks elements in depth-first document order.
+        const pending = Array.from(root.children).reverse()
+
+        return {
+          nextNode() {
+            const next = pending.pop()
+
+            if (next) {
+              pending.push(...Array.from(next.children).reverse())
+            }
+
+            return next ?? null
+          },
+        }
+      },
+    })
+  }
+}

@@ -13,9 +13,20 @@ import {
 } from '@ui-sdk/react/primitive'
 
 import type { JSX } from 'one/jsx'
-import type { JSX as ReactJSX, ReactElement, ReactNode } from 'react'
+import {
+  createElement,
+  type ReactElement,
+  type JSX as ReactJSX,
+  type ReactNode,
+  type Ref,
+  useCallback,
+} from 'react'
 
-import { installFieldsetInterface } from './compat.js'
+import {
+  installFieldsetInterface,
+  installPerformanceEntries,
+  installRootDocumentMethods,
+} from './compat.js'
 
 type Tag = keyof JSX.IntrinsicElements & keyof ReactJSX.IntrinsicElements
 type SlotTags<P extends Primitive> = { [Slot in SlotName<P>]?: Tag }
@@ -82,7 +93,41 @@ export function createParts<
   // Both runtimes render the same React elements. One supplies the host
   // implementation and accepts its own event, ref, style and motion props.
   installFieldsetInterface()
-  return createReactParts(primitive, tags) as ReturnType<
-    typeof createParts<P, Tags>
-  >
+  installPerformanceEntries()
+
+  const parts = createReactParts(primitive, tags)
+
+  if (typeof document !== 'undefined' && !('createElement' in document)) {
+    for (const [name, Part] of Object.entries(parts)) {
+      if (name === 'Root' && !tags.root) {
+        continue
+      }
+
+      type RefProps = { ref?: Ref<HTMLElement> }
+      const HostPart = Part as (props: RefProps) => ReactElement | null
+
+      function OneHostPart({ ref, ...props }: RefProps) {
+        // Install the root's host methods before the SDK binds the element.
+        const hostRef = useCallback(
+          (element: HTMLElement | null) => {
+            installRootDocumentMethods(element)
+            if (typeof ref === 'function') {
+              return ref(element)
+            }
+
+            if (ref) {
+              ref.current = element
+            }
+          },
+          [ref],
+        )
+
+        return createElement(HostPart, { ...props, ref: hostRef })
+      }
+
+      Object.assign(parts, { [name]: OneHostPart })
+    }
+  }
+
+  return parts as ReturnType<typeof createParts<P, Tags>>
 }

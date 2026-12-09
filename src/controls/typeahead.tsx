@@ -1,6 +1,17 @@
-import { type ReactNode, useEffect, useId, useState } from 'react'
+import { createAsyncOptions } from '@ui-sdk/core/async-options'
+import { combobox } from '@ui-sdk/core/combobox'
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+
+import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { containsFocus, TextInput } from './editors'
+import { containsFocus, FieldFrame } from './editors'
 import type { ControlOption } from './select'
 
 /** Configuration for searching and navigating a list of suggestions. */
@@ -26,75 +37,63 @@ export function useTypeahead({
   minQueryLength = 1,
 }: TypeaheadSearchOptions) {
   const [draft, setDraft] = useState<string>()
+  const [composing, setComposing] = useState(false)
   const [highlight, setHighlight] = useState<string>()
-  const [request, setRequest] = useState<{
-    query: string
-    loader: NonNullable<TypeaheadSearchOptions['loadOptions']>
-    options?: readonly ControlOption[]
-  }>()
-
   const query = draft?.trim()
   const open = query !== undefined && Array.from(query).length >= minQueryLength
+  const search = useMemo(
+    () =>
+      createAsyncOptions<ControlOption>(
+        async (query, { signal }) => [
+          ...((await loadOptions?.(query, signal)) ?? []),
+        ],
+        { debounce: debounceMs },
+      ),
+    [loadOptions, debounceMs],
+  )
+
+  const response = useSyncExternalStore(
+    search.subscribe,
+    search.getState,
+    search.getState,
+  )
+
+  useEffect(() => () => search.cancel(), [search])
 
   useEffect(() => {
-    if (!open || query === undefined || !loadOptions) {
+    if (!loadOptions || !open || composing || query === undefined) {
+      search.cancel()
       return
     }
 
-    const controller = new AbortController()
+    search.setQuery(query)
+  }, [search, loadOptions, open, composing, query])
 
-    setRequest(undefined)
-
-    const timer = setTimeout(async () => {
-      try {
-        const options = await loadOptions(query, controller.signal)
-
-        if (!controller.signal.aborted) {
-          setRequest({ query, loader: loadOptions, options })
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setRequest({ query, loader: loadOptions })
-        }
-      }
-    }, debounceMs)
-
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [open, query, loadOptions, debounceMs])
-
-  const response =
-    request?.query === query && request?.loader === loadOptions
-      ? request
-      : undefined
-
+  const current = !composing && response.query === query
   const results = !open
     ? []
     : loadOptions
-      ? (response?.options ?? [])
+      ? current && response.status === 'idle'
+        ? response.items
+        : []
       : (options ?? []).filter((option) =>
           option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
         )
 
   const enabled = results.filter((option) => !option.disabled)
   const active = enabled.find((option) => option.value === highlight)
-  const status =
+  const status: 'ready' | 'error' | 'loading' =
     !open || !loadOptions
       ? 'ready'
-      : !response
-        ? 'loading'
-        : response.options
+      : current && response.status === 'error'
+        ? 'error'
+        : current && response.status === 'idle'
           ? 'ready'
-          : 'error'
+          : 'loading'
 
-  function changeQuery(next: string | undefined) {
-    if (next?.trim() !== query) {
-      setRequest(undefined)
-    }
-
+  function changeQuery(next: string | undefined, isComposing = false) {
     setDraft(next)
+    setComposing(isComposing)
     setHighlight(undefined)
   }
 
@@ -131,127 +130,190 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
   renderOption?: (option: ControlOption) => ReactNode
 }
 
-/** Search-as-you-type field that commits one suggestion. */
-export function Typeahead({
-  label,
-  value,
-  defaultValue = null,
-  onValueChange,
-  placeholder,
-  disabled,
-  renderOption,
-  ...search
-}: TypeaheadProps) {
+const SuggestionParts = createParts(combobox, {
+  root: 'fieldset',
+  input: 'input',
+  content: 'div',
+  list: 'div',
+  item: 'div',
+  status: 'div',
+})
+
+type SuggestionFieldProps = Omit<
+  TypeaheadProps,
+  'value' | 'defaultValue' | 'onValueChange'
+> &
+  (
+    | {
+        multiple?: false
+        selection: ControlOption | null
+        onSelection: (next: ControlOption | null) => void
+      }
+    | {
+        multiple: true
+        selection: readonly ControlOption[]
+        onSelection: (next: ControlOption[]) => void
+      }
+  )
+
+export function SuggestionField(props: SuggestionFieldProps) {
+  const { label, placeholder, disabled, renderOption } = props
   const id = useId()
-  const listId = `${id}-list`
-  const [selection, setSelection] = useState(defaultValue)
-  const selected = value === undefined ? selection : value
-  const state = useTypeahead(search)
-  const open = state.open && !disabled
-  const activeIndex = state.active ? state.results.indexOf(state.active) : -1
+  const search = useTypeahead(props)
+  const [expanded, setExpanded] = useState(false)
+  const selected = props.multiple
+    ? props.selection
+    : props.selection
+      ? [props.selection]
+      : []
 
-  function choose(option: ControlOption | null) {
-    if (value === undefined) {
-      setSelection(option)
+  const results = props.multiple
+    ? search.results.filter(
+        (option) => !selected.some((item) => item.value === option.value),
+      )
+    : search.results
+
+  const display = props.multiple ? '' : (props.selection?.label ?? '')
+
+  function changeSelection(value: string | string[] | null) {
+    if (props.multiple && Array.isArray(value)) {
+      const known = new Map(
+        [...props.selection, ...results].map((option) => [
+          option.value,
+          option,
+        ]),
+      )
+
+      props.onSelection(
+        value.flatMap((key) => {
+          const option = known.get(key)
+
+          return option ? [option] : []
+        }),
+      )
+
+      setExpanded(false)
+      search.changeQuery(undefined)
+    } else if (!props.multiple) {
+      const option = results.find((result) => result.value === value)
+
+      if (option || value === null) {
+        props.onSelection(option ?? null)
+        setExpanded(false)
+        search.changeQuery(undefined)
+      }
     }
-
-    onValueChange?.(option)
-    state.changeQuery(undefined)
   }
 
   return (
-    <fieldset
-      aria-label={label}
-      className={styles['ox-control-select']}
-      onBlur={(event) => {
-        if (!containsFocus(event.currentTarget, event.relatedTarget)) {
-          state.changeQuery(undefined)
-        }
-      }}
-    >
-      <TextInput
-        id={id}
-        label={label}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-activedescendant={
-          open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
-        }
-        value={state.draft ?? selected?.label ?? ''}
-        onValueChange={state.changeQuery}
-        placeholder={placeholder}
-        disabled={disabled}
-        onFocus={() => state.changeQuery(selected?.label ?? '')}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault()
-            if (state.draft === undefined) {
-              state.changeQuery('')
-            } else {
-              state.move(event.key === 'ArrowDown' ? 1 : -1)
+    <FieldFrame id={id} label={label} disabled={disabled}>
+      <SuggestionParts.Root
+        className={styles['ox-control-select']}
+        {...(props.multiple
+          ? {
+              multiple: true as const,
+              value: selected.map((option) => option.value),
             }
-          } else if (open && event.key === 'Escape') {
-            event.preventDefault()
-            state.changeQuery(undefined)
-          } else if (
-            open &&
-            event.key === 'Enter' &&
-            !event.nativeEvent.isComposing
-          ) {
-            const option =
-              state.active ?? state.results.find((result) => !result.disabled)
-
-            if (option) {
-              event.preventDefault()
-              choose(option)
-            }
+          : { multiple: false as const, value: selected[0]?.value ?? null })}
+        onValueChange={changeSelection}
+        itemToLabel={(value) =>
+          [...selected, ...results].find((option) => option.value === value)
+            ?.label ?? value
+        }
+        query={search.draft ?? display}
+        onQueryChange={(query, details) => {
+          if (details.reason === 'input-change') {
+            search.changeQuery(query, details.composing)
+            setExpanded(true)
           }
         }}
-      />
-      {selected && !disabled && (
-        <button type="button" onClick={() => choose(null)}>
-          Clear {label}
-        </button>
-      )}
-      {open && (
-        <div className={styles['ox-control-select-panel']}>
-          <div
-            id={listId}
-            role="listbox"
-            aria-label={label}
+        open={expanded && search.open && !disabled}
+        onOpenChange={(open) => {
+          setExpanded(open)
+          if (!open) {
+            search.changeQuery(undefined)
+          }
+        }}
+        filter={false}
+        items={results}
+        status={search.status === 'ready' ? 'idle' : search.status}
+        onBlur={(event) => {
+          if (!containsFocus(event.currentTarget, event.relatedTarget)) {
+            setExpanded(false)
+            search.changeQuery(undefined)
+          }
+        }}
+        autoHighlight
+        modal={false}
+        disabled={disabled}
+      >
+        <SuggestionParts.Input
+          id={id}
+          aria-labelledby={`${id}-label`}
+          className={styles['ox-control-box']}
+          placeholder={placeholder}
+          onFocus={() => {
+            search.changeQuery(display)
+            setExpanded(true)
+          }}
+        />
+        {!props.multiple && props.selection && !disabled && (
+          <button type="button" onClick={() => changeSelection(null)}>
+            Clear {label}
+          </button>
+        )}
+        <SuggestionParts.Content className={styles['ox-control-select-panel']}>
+          <SuggestionParts.List
+            aria-labelledby={`${id}-label`}
             className={styles['ox-control-select-list']}
           >
-            {state.results.map((option, index) => (
-              <button
+            {results.map((option) => (
+              <SuggestionParts.Item
                 key={option.value}
-                id={`${listId}-${index}`}
-                type="button"
-                role="option"
-                aria-selected={selected?.value === option.value}
+                value={option.value}
+                label={option.label}
                 disabled={option.disabled}
-                tabIndex={-1}
-                data-active={activeIndex === index || undefined}
                 className={styles['ox-control-option']}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => choose(option)}
               >
                 {renderOption ? renderOption(option) : option.label}
-              </button>
+              </SuggestionParts.Item>
             ))}
-          </div>
-          {(state.status !== 'ready' || !state.results.length) && (
-            <div role="status" className={styles['ox-control-help']}>
-              {state.status === 'loading'
+          </SuggestionParts.List>
+          {(search.status !== 'ready' || !results.length) && (
+            <SuggestionParts.Status className={styles['ox-control-help']}>
+              {search.status === 'loading'
                 ? 'Searching…'
-                : state.status === 'error'
+                : search.status === 'error'
                   ? 'Search failed'
                   : 'No results'}
-            </div>
+            </SuggestionParts.Status>
           )}
-        </div>
-      )}
-    </fieldset>
+        </SuggestionParts.Content>
+      </SuggestionParts.Root>
+    </FieldFrame>
+  )
+}
+
+/** Search-as-you-type field that commits one suggestion. */
+export function Typeahead({
+  value,
+  defaultValue = null,
+  onValueChange,
+  ...props
+}: TypeaheadProps) {
+  const [selection, setSelection] = useState(defaultValue)
+
+  return (
+    <SuggestionField
+      {...props}
+      selection={value === undefined ? selection : value}
+      onSelection={(option) => {
+        if (value === undefined) {
+          setSelection(option)
+        }
+
+        onValueChange?.(option)
+      }}
+    />
   )
 }

@@ -1,7 +1,7 @@
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import styles from './controls.module.css'
 import type { ControlOption } from './select'
-import { Typeahead, type TypeaheadProps } from './typeahead'
+import { SuggestionField, type TypeaheadProps } from './typeahead'
 
 /** Props for a searchable field with removable selections. */
 export type TokenizerProps = Omit<
@@ -33,19 +33,6 @@ export function Tokenizer({
 }: TokenizerProps) {
   const [selection, setSelection] = useState(defaultValue)
   const selected = value ?? selection
-  const selectedKeys = useMemo(
-    () => new Set(selected.map((option) => option.value)),
-    [selected],
-  )
-
-  const search = useCallback<NonNullable<TypeaheadProps['loadOptions']>>(
-    async (query, signal) =>
-      (await loadOptions?.(query, signal))?.filter(
-        (option) => !selectedKeys.has(option.value),
-      ) ?? [],
-    [loadOptions, selectedKeys],
-  )
-
   function change(next: readonly ControlOption[]) {
     if (value === undefined) {
       setSelection(next)
@@ -75,16 +62,13 @@ export function Tokenizer({
           ))}
         </ul>
       )}
-      <Typeahead
+      <SuggestionField
         {...field}
-        value={null}
-        options={options?.filter((option) => !selectedKeys.has(option.value))}
-        loadOptions={loadOptions ? search : undefined}
-        onValueChange={(option) => {
-          if (option && !selectedKeys.has(option.value)) {
-            change([...selected, option])
-          }
-        }}
+        multiple
+        selection={selected}
+        options={options}
+        loadOptions={loadOptions}
+        onSelection={change}
       />
     </div>
   )

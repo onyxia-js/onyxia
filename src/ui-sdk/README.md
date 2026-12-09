@@ -117,7 +117,7 @@ import type {
 } from '@ui-sdk/core'
 import { type Parts, type RenderProp } from '@ui-sdk/react/primitive'
 import type { JSX } from 'one/jsx'
-import type { JSX as ReactJSX, ReactElement, ReactNode } from 'react'
+import { type ReactElement, type JSX as ReactJSX, type ReactNode } from 'react'
 ```
 
 ### Functions

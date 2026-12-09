@@ -397,6 +397,7 @@
   .ox-control-slider-thumb:focus-visible,
   .ox-control-segment:focus-visible,
   .ox-control-option[data-active],
+  .ox-control-option[data-highlighted],
   .ox-control-option:focus-visible,
   .ox-control-clear:focus-visible {
     outline: 2px solid
@@ -515,8 +516,24 @@
 }
 
 .ox-control-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  table-layout: fixed;
+  width: 100%;
+  border-spacing: 3px;
   text-align: center;
+}
+
+.ox-control-calendar-day {
+  padding: 6px;
+  border-radius: var(--onyxia-control-radius, 6px);
+  cursor: pointer;
+}
+
+.ox-control-calendar-day[data-selected],
+.ox-control-calendar-day[data-preview] {
+  background: var(--onyxia-control-selected, light-dark(#e1ebff, #333f5c));
+}
+
+.ox-control-calendar-day[data-disabled] {
+  opacity: 0.6;
+  cursor: default;
 }

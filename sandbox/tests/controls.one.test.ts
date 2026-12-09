@@ -48,3 +48,17 @@ test('controls preserve dialog dismissal and menu actions', async () => {
   await app.getByRole('menuitem', { name: 'Rename' }).tap()
   await expect(app.getByTestId('last-action')).toHaveText('Renamed')
 }, { targets: ['web'] })
+
+test('controls choose suggestions and a calendar range', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await app.getByRole('combobox', { name: 'Find mailbox' }).fill('Lat')
+  await app.getByRole('option', { name: 'Later' }).tap()
+  await expect(app.getByTestId('suggestion-value')).toHaveText('later')
+  await app.getByRole('combobox', { name: 'Pinned mailboxes' }).fill('In')
+  await app.getByRole('option', { name: 'Inbox' }).tap()
+  await app.getByRole('button', { name: 'Remove Inbox' }).tap()
+  await expect(app.getByRole('button', { name: 'Remove Inbox' })).toHaveCount(0)
+  await app.getByRole('gridcell', { name: 'Tuesday, December 15, 2026' }).tap()
+  await app.getByRole('gridcell', { name: 'Thursday, December 17, 2026' }).tap()
+  await expect(app.getByTestId('calendar-value')).toHaveText('2026-12-15 to 2026-12-17')
+}, { targets: ['headless', 'web'] })

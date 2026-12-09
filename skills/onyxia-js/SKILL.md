@@ -103,6 +103,10 @@ export function Preferences() {
 }
 ```
 
+For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
+
+For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.
@@ -384,7 +388,3 @@ if (result.status === 'picked') {
   }
 }
 ```
-
-For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
-
-For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints.
