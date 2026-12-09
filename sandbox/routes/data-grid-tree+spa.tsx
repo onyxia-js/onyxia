@@ -1,3 +1,4 @@
+import { useSearchParams } from 'one'
 import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -38,6 +39,7 @@ const getRowId = (project: Project) => project.id
 const getSubRows = (project: Project) => project.children
 
 export default function ProjectTree() {
+  const rtl = useSearchParams().has('rtl')
   const [expanded, setExpanded] = useState<true | Record<string, boolean>>({})
   const [attempt, setAttempt] = useState(0)
   const [archive, setArchive] = useState<
@@ -67,6 +69,7 @@ export default function ProjectTree() {
       <h1>Projects</h1>
       <DataGrid
         treeGrid
+        direction={rtl ? 'rtl' : 'ltr'}
         label="Projects"
         getRowLabel={(row) => row.original.name}
         renderRowExpansion={(row, { expanded }, defaults) => (

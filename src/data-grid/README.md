@@ -434,6 +434,8 @@ When a branch closes while focus is still on a child, `<DataGrid treeGrid ... />
 
 ### Customize group and tree disclosure
 
+In the hierarchy cell of a `<DataGrid treeGrid ... />`, ArrowRight opens a collapsed branch or focuses its first visible child. ArrowLeft closes an open branch or focuses its visible parent. With `direction="rtl"` the arrows reverse. When an arrow has no tree action, it still moves between columns where possible.
+
 Set `options.initialState.grouping` to group rows, or pass `getSubRows` to show
 a tree. Customize the disclosure with `renderRowExpansion` and label groups with
 `getRowLabel={(row) => String(row.groupingValue ?? row.id)}`. The binding
@@ -3282,6 +3284,7 @@ export interface GridKeyboardBindings {
     columnId: GridKeyboardColumn,
     select?: (range: boolean) => void,
     activate?: () => void,
+    navigate?: (edge: 'start' | 'end') => boolean,
   ) => GridCellProps
 }
 ```
@@ -3307,7 +3310,7 @@ export interface GridKeyboardBindings {
   Accepts the virtual list range to configure Page Up and Page Down distance.
 
 - `cell`
-  Binds a cell with optional row selection and activation callbacks.
+  Binds a cell with optional selection, activation, and logical arrow handling. Return true from navigate to consume the arrow.
 
 #### `GridKeyboardBindings`
 
@@ -3326,6 +3329,7 @@ export interface GridKeyboardBindings {
     columnId: GridKeyboardColumn,
     select?: (range: boolean) => void,
     activate?: () => void,
+    navigate?: (edge: 'start' | 'end') => boolean,
   ) => GridCellProps
 }
 ```
@@ -3351,7 +3355,7 @@ export interface GridKeyboardBindings {
   Accepts the virtual list range to configure Page Up and Page Down distance.
 
 - `cell`
-  Binds a cell with optional row selection and activation callbacks.
+  Binds a cell with optional selection, activation, and logical arrow handling. Return true from navigate to consume the arrow.
 
 #### `GridKeyboardColumn`
 

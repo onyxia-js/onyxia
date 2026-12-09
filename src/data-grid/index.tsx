@@ -1329,6 +1329,21 @@ export function DataGrid<T extends RowData>({
     const expansion = getGridRowExpansion(row)
     const hierarchyCell = cells.find((cell) => cell.getIsGrouped()) ?? cells[0]
 
+    function navigateBranch(edge: 'start' | 'end', columnId: string) {
+      if (expansion && expansion.expanded === (edge === 'start')) {
+        expansion.setExpanded(edge === 'end')
+        return true
+      }
+
+      if (edge === 'end') {
+        return row.subRows.some((child) => keyboard.focus(child.id, columnId))
+      }
+
+      return (
+        row.parentId !== undefined && keyboard.focus(row.parentId, columnId)
+      )
+    }
+
     function renderValue(cell: GridCell<T>, index: number) {
       const pin = cell.column.getIsPinned()
       const Template = cell.getIsAggregated()
@@ -1398,6 +1413,9 @@ export function DataGrid<T extends RowData>({
               : onRowActivate
                 ? () => onRowActivate(row)
                 : undefined,
+            treeGrid && isHierarchyCell
+              ? (edge) => navigateBranch(edge, cell.column.id)
+              : undefined,
           )}
           role={bodyCellRole}
           aria-expanded={

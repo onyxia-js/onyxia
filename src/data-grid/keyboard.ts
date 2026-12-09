@@ -71,12 +71,13 @@ export interface GridKeyboardBindings {
   focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
   /** Accepts the virtual list range to configure Page Up and Page Down distance. */
   rangeChanged: (range: { first: number; end: number }) => void
-  /** Binds a cell with optional row selection and activation callbacks. */
+  /** Binds a cell with optional selection, activation, and logical arrow handling. Return true from navigate to consume the arrow. */
   cell: (
     rowId: string,
     columnId: GridKeyboardColumn,
     select?: (range: boolean) => void,
     activate?: () => void,
+    navigate?: (edge: 'start' | 'end') => boolean,
   ) => GridCellProps
 }
 
@@ -311,6 +312,7 @@ export function useGridKeyboard({
       column: GridKeyboardColumn,
       select?: (range: boolean) => void,
       activate?: () => void,
+      navigate?: (edge: 'start' | 'end') => boolean,
     ) {
       if (!enabled) {
         return retainColumn
@@ -329,6 +331,7 @@ export function useGridKeyboard({
           'F2',
           select && 'Space Shift+Space',
           activate && 'Enter',
+          navigate && 'ArrowLeft ArrowRight',
         ]
           .filter(Boolean)
           .join(' '),
@@ -421,6 +424,20 @@ export function useGridKeyboard({
             }
 
             return
+          }
+
+          if (
+            navigate &&
+            !event.ctrlKey &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+          ) {
+            const towardEnd =
+              (event.key === 'ArrowRight') === (direction === 'ltr')
+
+            if (navigate(towardEnd ? 'end' : 'start')) {
+              event.preventDefault()
+              return
+            }
           }
 
           const rowIndex = rows.findIndex((item) => item.id === row)

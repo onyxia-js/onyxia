@@ -614,6 +614,42 @@ test('treegrid exposes hierarchy levels and toggles the focused parent with Ente
   await expect(website).toHaveAttribute('aria-expanded', 'false')
 })
 
+for (const direction of ['ltr', 'rtl']) {
+  test(`treegrid arrows navigate branches and ordinary cells in ${direction}`, async ({ page }) => {
+    await page.goto(direction === 'rtl' ? '/data-grid-tree?rtl' : '/data-grid-tree')
+    const tree = page.getByRole('treegrid', { name: 'Projects' })
+    const launch = tree.getByRole('gridcell', { name: /Launch/ })
+    const website = tree.getByRole('gridcell', { name: /Website/ })
+    const review = tree.getByRole('gridcell', { name: 'Accessibility review' })
+    const owner = tree.getByRole('gridcell', { name: 'Design', exact: true })
+    const towardEnd = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const towardStart = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+
+    await tree.press('Enter')
+    await expect(launch).toBeFocused()
+    await page.keyboard.press(towardEnd)
+    await expect(launch).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press(towardEnd)
+    await expect(website).toBeFocused()
+    await page.keyboard.press(towardEnd)
+    await expect(website).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press(towardEnd)
+    await expect(review).toBeFocused()
+    await page.keyboard.press(towardEnd)
+    await expect(owner).toBeFocused()
+    await page.keyboard.press(towardStart)
+    await expect(review).toBeFocused()
+    await page.keyboard.press(towardStart)
+    await expect(website).toBeFocused()
+    await page.keyboard.press(towardStart)
+    await expect(website).toHaveAttribute('aria-expanded', 'false')
+    await page.keyboard.press(towardStart)
+    await expect(launch).toBeFocused()
+    await page.keyboard.press(towardStart)
+    await expect(launch).toHaveAttribute('aria-expanded', 'false')
+  })
+}
+
 test('collapsing a branch recovers focus to its visible ancestor', async ({ page }) => {
   await page.goto('/data-grid-tree')
   const tree = page.getByRole('treegrid', { name: 'Projects' })
