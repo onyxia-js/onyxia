@@ -97,7 +97,7 @@ The default column filter searches text with `includesString` unless the column 
 />
 ```
 
-Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready.
+Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready. Invalid jump entries show the valid range. Press Escape to restore the current page in the input, or customize the message with `messages={{ invalidPage: formatPageRange }}`.
 
 Sorting and filtering also return the unpinned body to its first row when results are ready. Use `<DataGrid resetScrollOnQueryChange={false} ... />` to preserve scroll anchoring when the query changes.
 
@@ -5492,6 +5492,7 @@ export const defaultGridMessages: {
     firstPage: string;
     lastPage: string;
     jumpToPage: string;
+    invalidPage: (count: number) => string;
     goToPage: string;
     pageCount: (count: number) => string;
     previousPage: string;
@@ -5677,6 +5678,9 @@ export const defaultGridMessages: {
 
 - `jumpToPage`
   Direct page input label.
+
+- `invalidPage`
+  Describes the valid range when the jump input contains an invalid page.
 
 - `goToPage`
   Direct page submit button.
@@ -5763,6 +5767,7 @@ export const defaultGridMessages: {
     firstPage: string;
     lastPage: string;
     jumpToPage: string;
+    invalidPage: (count: number) => string;
     goToPage: string;
     pageCount: (count: number) => string;
     previousPage: string;
@@ -5948,6 +5953,9 @@ export const defaultGridMessages: {
 
 - `jumpToPage`
   Direct page input label.
+
+- `invalidPage`
+  Describes the valid range when the jump input contains an invalid page.
 
 - `goToPage`
   Direct page submit button.

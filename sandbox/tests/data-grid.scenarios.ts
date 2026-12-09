@@ -530,7 +530,10 @@ export function registerDataGridScenarios(stage = false) {
   test('known totals allow direct, first, and last page navigation', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Paginate rows' }).tap()
-    await app.getByRole('textbox', { name: 'Jump to page' }).fill('13')
+    const jump = app.getByRole('textbox', { name: 'Jump to page' })
+    await jump.fill('49')
+    await expect(app.getByTestId('data-grid-page-range')).toHaveText('Enter a page from 1 to 48.')
+    await jump.fill('13')
     await app.getByRole('button', { name: 'Go to page' }).tap()
     await expect(app.getByTestId('data-grid-page')).toHaveText('Page 13')
     await app.getByRole('button', { name: 'Last page' }).tap()

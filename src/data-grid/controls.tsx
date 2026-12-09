@@ -573,16 +573,32 @@ function PageNavigation({
   disabled: boolean
 }) {
   const labels = useGridMessages()
-  const { page, canGoToPage, goToPage } = paging
-  const [draft, setDraft] = useState<{ page: number; text: string }>()
+  const { page, pageSize, canGoToPage, goToPage } = paging
+  const descriptionId = useId()
+  const [draft, setDraft] = useState<{
+    page: number
+    pageSize: number
+    text: string
+  }>()
 
   useEffect(() => {
-    setDraft((previous) => (previous?.page === page ? previous : undefined))
-  }, [page])
+    setDraft((previous) =>
+      previous?.page === page && previous.pageSize === pageSize
+        ? previous
+        : undefined,
+    )
+  }, [page, pageSize])
 
-  const text = draft?.page === page ? draft.text : String(page)
+  const currentDraft =
+    draft?.page === page && draft.pageSize === pageSize ? draft : undefined
+
+  const text = currentDraft?.text ?? String(page)
   const destination = Number(text)
-  const canJump = /^\d+$/.test(text) && canGoToPage(destination)
+  const inRange =
+    /^\d+$/.test(text) && destination >= 1 && destination <= pageCount
+
+  const invalid = Boolean(currentDraft && text && !inRange)
+  const canJump = inRange && canGoToPage(destination)
 
   function jump() {
     if (canJump) {
@@ -608,25 +624,34 @@ function PageNavigation({
       </button>
       <input
         aria-label={labels.jumpToPage}
+        aria-describedby={descriptionId}
+        aria-invalid={invalid || undefined}
         inputMode="numeric"
         value={text}
         disabled={disabled}
         onChange={(event) =>
-          setDraft({ page, text: event.currentTarget.value })
+          setDraft({ page, pageSize, text: event.currentTarget.value })
         }
         onKeyDown={(event) => {
-          if (event.key !== 'Enter') {
+          if (event.defaultPrevented || event.nativeEvent.isComposing) {
             return
           }
 
-          event.preventDefault()
-          jump()
+          if (event.key === 'Escape' && currentDraft) {
+            event.preventDefault()
+            setDraft(undefined)
+          } else if (event.key === 'Enter') {
+            event.preventDefault()
+            jump()
+          }
         }}
       />
       <button type="button" disabled={!canJump} onClick={jump}>
         {labels.goToPage}
       </button>
-      <span>{labels.pageCount(pageCount)}</span>
+      <span id={descriptionId} role="status" data-testid="data-grid-page-range">
+        {invalid ? labels.invalidPage(pageCount) : labels.pageCount(pageCount)}
+      </span>
     </>
   )
 }

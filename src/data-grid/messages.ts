@@ -177,6 +177,8 @@ export const defaultGridMessages = {
   lastPage: 'Last page',
   /** Direct page input label. */
   jumpToPage: 'Jump to page',
+  /** Describes the valid range when the jump input contains an invalid page. */
+  invalidPage: (count: number): string => `Enter a page from 1 to ${count}.`,
   /** Direct page submit button. */
   goToPage: 'Go to page',
   /** Label for a known total number of pages. */
