@@ -140,7 +140,7 @@ if (result.status === "opened") {
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
 
-Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
+Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
 ```ts
 import { saveAs } from "onyxia/files";
@@ -189,7 +189,8 @@ function FileActions({
 | Target                 | `pick` and attachment lifetime                                      | `saveAs`                                |
 | ---------------------- | ------------------------------------------------------------------- | --------------------------------------- |
 | Web client             | One document picker, streamed blob read, URL revocation             | Where `showSaveFilePicker` is available |
-| iOS, Android, macOS    | One document picker, bounded file-handle reads, cache copy deletion | Unsupported                             |
+| macOS                  | One document picker, bounded file-handle reads, cache copy deletion | AppKit save panel and atomic write      |
+| iOS, Android           | One document picker, bounded file-handle reads, cache copy deletion | Unsupported                             |
 | Linux, Windows, server | Unsupported                                                         | Unsupported                             |
 
 Linux has a One picker but lacks the One filesystem backend required for bounded attachment reads and cache cleanup. Test for this outcome with `result.status === "unsupported"` before accessing attachments. Concurrent calls to the same picker operation reject while its earlier call is active.

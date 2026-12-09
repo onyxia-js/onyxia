@@ -358,7 +358,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 
 ## Attach files
 
-With the preview `onyxia/files` module, release every successful selection after use. Use `readChunks(file, options, consume)` to process larger files incrementally. Use `saveAs(name, bytes)` to confirm a write where supported, or `download(name, bytes)` to hand the file to the browser. Use `getFileCapabilities()` after mount to show available actions. Use `storeFile(name, bytes)` to keep an independent copy in app-private documents, or pass the attachment to `storeAttachment(file, { maxBytes, signal })` to copy it in chunks. Save the returned record and use `openStoredFile(record)` for bounded reads later. On web, pass a drop or file input’s files to `attachFiles(files, limits)` to use the same read and release API.
+With the preview `onyxia/files` module, release every successful selection after use. Use `readChunks(file, options, consume)` to process larger files incrementally. Use `saveAs(name, bytes)` to confirm a write on macOS or browsers with a save picker, or `download(name, bytes)` to hand the file to the browser. Use `getFileCapabilities()` after mount to show available actions. Use `storeFile(name, bytes)` to keep an independent copy in app-private documents, or pass the attachment to `storeAttachment(file, { maxBytes, signal })` to copy it in chunks. Save the returned record and use `openStoredFile(record)` for bounded reads later. On web, pass a drop or file input’s files to `attachFiles(files, limits)` to use the same read and release API.
 
 ```ts
 import { pick, readBytes, release } from "onyxia/files";

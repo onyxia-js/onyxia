@@ -417,13 +417,21 @@ export async function saveAs(
   bytes: Uint8Array,
 ): Promise<SaveResult> {
   const picker = browserSavePicker();
-  if (!picker) return "unsupported";
+  const macOS = process.env.ONE_PLATFORM === "macos";
+  if (!picker && !macOS) return "unsupported";
   assertFileName(name);
   if (saving) throw new Error("A save dialog is already active");
 
   saving = true;
   try {
     const snapshot = new Uint8Array(bytes);
+    if (!picker) {
+      if (process.env.ONE_PLATFORM === "macos") {
+        const { nativeSaveAs } = await import("./native-save.macos.ts");
+        return await nativeSaveAs(name, snapshot.buffer);
+      }
+      return "unsupported";
+    }
     let destination: Awaited<ReturnType<SavePicker>>;
     try {
       destination = await picker.call(globalThis, { suggestedName: name });
@@ -712,7 +720,7 @@ export function getFileCapabilities(): FileCapabilities {
   return {
     pick: canPickAttachments(),
     attachFiles: canAttachBrowserFiles(),
-    saveAs: !!browserSavePicker(),
+    saveAs: process.env.ONE_PLATFORM === "macos" || !!browserSavePicker(),
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   };
