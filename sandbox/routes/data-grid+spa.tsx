@@ -167,6 +167,8 @@ export default function GridExample() {
   const [copyStatus, setCopyStatus] = useState('')
   const [saveStatus, setSaveStatus] = useState('')
   const [saving, setSaving] = useState(false)
+  const localSave = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => localSave.current?.abort(), [])
   const [copying, setCopying] = useState(false)
   const [nested, setNested] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -419,18 +421,23 @@ export default function GridExample() {
               }
             }}>Copy selected rows as CSV</button>
             <button type="button" disabled={saving || loadedRows.length === 0} onClick={async () => {
+              if (localSave.current) return
+              const controller = new AbortController()
+              const { signal } = controller
+              localSave.current = controller
               setSaving(true)
               setSaveStatus('')
               try {
                 const result = await saveStreamAs('people.csv',
-                  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'] }),
-                  { mimeType: 'text/csv', maxBytes: 1024 * 1024 },
+                  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'], signal }),
+                  { mimeType: 'text/csv', maxBytes: 1024 * 1024, signal },
                 )
                 setSaveStatus(result === 'saved' ? 'Saved selected rows' :
                   result === 'cancelled' ? 'Save cancelled' : 'Saving files is unavailable')
               } catch {
-                setSaveStatus('Could not save selected rows')
+                setSaveStatus(signal.aborted ? 'Save cancelled' : 'Could not save selected rows')
               } finally {
+                localSave.current = null
                 setSaving(false)
               }
             }}>Save selected rows as CSV</button>
@@ -466,6 +473,7 @@ export default function GridExample() {
         )}
         getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
+      {saving && <button type="button" onClick={() => localSave.current?.abort()}>Cancel selected CSV export</button>}
       {saveStatus && <p role="status">{saveStatus}</p>}
       {copyStatus && <p role="status">{copyStatus}</p>}
       {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}

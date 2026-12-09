@@ -1260,6 +1260,41 @@ test('saves selected grid records as streamed CSV', async ({ page }) => {
   })
 })
 
+test('the local CSV cancel action discards a partial save', async ({ page }) => {
+  const events: string[] = []
+  const writeGate = Promise.withResolvers<void>()
+  await page.exposeFunction('holdLocalCsvWrite', () => {
+    events.push('write')
+    return writeGate.promise
+  })
+  await page.exposeFunction('recordLocalCsvEvent', (event: string) => { events.push(event) })
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () => ({
+        createWritable: async () => ({
+          write: () => Reflect.get(window, 'holdLocalCsvWrite')(),
+          close: () => Reflect.get(window, 'recordLocalCsvEvent')('close'),
+          abort: () => Reflect.get(window, 'recordLocalCsvEvent')('abort'),
+        }),
+      }),
+    })
+  })
+
+  await page.goto('/data-grid')
+  await page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).check()
+  const save = page.getByRole('button', { name: 'Save selected rows as CSV', exact: true })
+  await save.click()
+  try {
+    await expect.poll(() => events).toContain('write')
+    await page.getByRole('button', { name: 'Cancel selected CSV export', exact: true }).click()
+  } finally {
+    writeGate.resolve()
+  }
+  await expect(page.getByText('Save cancelled', { exact: true })).toBeVisible()
+  expect(events).toEqual(['write', 'abort'])
+  await expect(save).toBeEnabled()
+})
+
 test('a schema change during CSV save discards the partial file', async ({ page }) => {
   let finishWrite!: () => void
   const blockedWrite = new Promise<void>((resolve) => { finishWrite = resolve })

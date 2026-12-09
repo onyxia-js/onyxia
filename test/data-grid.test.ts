@@ -1162,6 +1162,44 @@ test('cancelling a CSV stream stops formatting later records', async () => {
   ).toBe('')
 })
 
+test('aborting a CSV signal rejects reads and stops formatting', async () => {
+  const controller = new AbortController()
+  const reason = new Error('Export canceled by caller')
+  const values: unknown[] = []
+  const reader = streamGridCsv(createGridTable(options), {
+    signal: controller.signal,
+    formatValue(value) {
+      values.push(value)
+      return String(value)
+    },
+  }).getReader()
+
+  expect((await reader.read()).done).toBe(false)
+  controller.abort(reason)
+  await expect(reader.read()).rejects.toBe(reason)
+  expect(values).toEqual([])
+
+  const aborted = streamGridCsv(createGridTable(options), {
+    signal: controller.signal,
+  }).getReader()
+
+  await expect(aborted.read()).rejects.toBe(reason)
+})
+
+test('a CSV formatter can abort the stream before its record is delivered', async () => {
+  const controller = new AbortController()
+  const reason = new Error('Cancel during formatting')
+  const reader = streamGridCsv(createGridTable(options), {
+    signal: controller.signal,
+    formatHeader(column) {
+      controller.abort(reason)
+      return column.id
+    },
+  }).getReader()
+
+  await expect(reader.read()).rejects.toBe(reason)
+})
+
 test('page selection changes only expanded rows actually on that page', () => {
   type RecordRow = { id: string; children?: RecordRow[] }
   const data: RecordRow[] = [

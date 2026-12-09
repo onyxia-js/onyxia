@@ -251,6 +251,20 @@ const result = await saveStreamAs(
 )
 ```
 
+For a cancellable local export, give `streamGridCsv` and `saveStreamAs` the same signal. Calling `controller.abort()` stops future CSV reads and lets the save operation discard partial output.
+
+```ts
+const controller = new AbortController()
+const source = streamGridCsv(table, {
+  rows: 'selected',
+  signal: controller.signal,
+})
+const saving = saveStreamAs('people.csv', source, { signal: controller.signal })
+
+// Wire this action to Cancel during the save.
+const cancel = () => controller.abort()
+```
+
 For a server-wide selection, send the active query and excluded IDs to the backend. For an explicit selection, send `{ selectedIds: getGridSelection(table).ids }` so the backend can export records outside the current filter and page. The remote sandbox offers **Save selected people as CSV** for that case. The remote sandbox's **Save matching people as CSV** action reads the server response into `saveStreamAs` after the user chooses a destination. The endpoint builds the CSV with `new Response(streamGridCsv(matchingTable), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })`, where `matchingTable` contains the matching rows after exclusions. For cancellable exports, pass the same signal to `fetch(url, { signal: controller.signal })` and `saveStreamAs(name, source, { maxBytes, signal: controller.signal })`. Keep the cancel action available outside selection-dependent controls while the export is active.
 
 If `saveStreamAs(name, source, options)` returns `"unsupported"` and `getFileCapabilities().download` is true, the remote sandbox prepares at most 1 MiB in memory. A separate click calls `download(name, bytes, { mimeType: "text/csv" })`. The browser manages the destination, so the sandbox reports that it requested the download.
@@ -2423,7 +2437,7 @@ The stream errors if the table replaces its column definitions before a read.
 ```ts
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,
-  options?: GridCsvOptions<T>,
+  { signal, ...options }?: GridCsvStreamOptions<T>,
 ): ReadableStream<Uint8Array>
 ```
 
@@ -4556,6 +4570,38 @@ export interface GridCsvOptions<T extends RowData> {
 
 - `formatValue`
   Formats a data value. Return a number to preserve a numeric field or null for a blank field.
+
+#### `GridCsvStreamOptions`
+
+Options for generating a cancellable CSV stream.
+
+```ts
+export interface GridCsvStreamOptions<T extends RowData>
+  extends GridCsvOptions<T> {
+  signal?: AbortSignal
+}
+```
+
+**Properties**
+
+- `signal`
+  Aborts the stream and rejects pending and subsequent reads.
+
+#### `GridCsvStreamOptions`
+
+Options for generating a cancellable CSV stream.
+
+```ts
+export interface GridCsvStreamOptions<T extends RowData>
+  extends GridCsvOptions<T> {
+  signal?: AbortSignal
+}
+```
+
+**Properties**
+
+- `signal`
+  Aborts the stream and rejects pending and subsequent reads.
 
 #### `GridDateRange`
 

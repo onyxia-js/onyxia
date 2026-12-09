@@ -46,23 +46,54 @@ export function exportGridCsv<T extends RowData>(
   return Array.from(csvRecords(table, options)).join('')
 }
 
+/** Options for generating a cancellable CSV stream. */
+export interface GridCsvStreamOptions<T extends RowData>
+  extends GridCsvOptions<T> {
+  /** Aborts the stream and rejects pending and subsequent reads. */
+  signal?: AbortSignal
+}
+
 /**
  * Streams UTF-8 CSV one record at a time using the rows and columns captured at creation.
  * The stream errors if the table replaces its column definitions before a read.
  */
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,
-  options: GridCsvOptions<T> = {},
+  { signal, ...options }: GridCsvStreamOptions<T> = {},
 ): ReadableStream<Uint8Array> {
   const columnDefs = table.options.columns
-  const records = csvRecords(table, options)
+  let records = signal?.aborted ? undefined : csvRecords(table, options)
   const encoder = new TextEncoder()
+  let detachAbort: (() => void) | undefined
+
+  function release() {
+    records = undefined
+    detachAbort?.()
+    detachAbort = undefined
+  }
 
   return new ReadableStream(
     {
+      start(controller) {
+        if (!signal) {
+          return
+        }
+
+        function abort() {
+          release()
+          controller.error(signal?.reason)
+        }
+
+        if (signal.aborted) {
+          abort()
+        } else {
+          signal.addEventListener('abort', abort, { once: true })
+          detachAbort = () => signal.removeEventListener('abort', abort)
+        }
+      },
       pull(controller) {
         if (table.options.columns !== columnDefs) {
-          records.return(undefined)
+          release()
           controller.error(
             new Error('Grid column definitions changed during CSV export'),
           )
@@ -70,17 +101,25 @@ export function streamGridCsv<T extends RowData>(
           return
         }
 
-        const record = records.next()
+        try {
+          const record = records?.next()
 
-        if (record.done) {
-          controller.close()
-        } else {
-          controller.enqueue(encoder.encode(record.value))
+          if (!records || !record) {
+            return
+          }
+
+          if (record.done) {
+            release()
+            controller.close()
+          } else {
+            controller.enqueue(encoder.encode(record.value))
+          }
+        } catch (error) {
+          release()
+          controller.error(error)
         }
       },
-      cancel() {
-        records.return(undefined)
-      },
+      cancel: release,
     },
     { highWaterMark: 0 },
   )
