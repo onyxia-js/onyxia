@@ -71,7 +71,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 type BrowserFileEvent = {
   preventDefault(): void
-  dataTransfer: BrowserFileDrop
+  dataTransfer: BrowserFileDrop & { types: readonly string[] }
 }
 
 const statusMessages: Record<FileInputStatus, string> = {
@@ -324,10 +324,16 @@ export function FileInput({
   // These DOM events are supplied only when browser file intake is present.
   const dropEvents = dropAvailable
     ? {
-        onDragOver: (event: BrowserFileEvent) => event.preventDefault(),
+        onDragOver: (event: BrowserFileEvent) => {
+          if (event.dataTransfer.types.includes('Files')) {
+            event.preventDefault()
+          }
+        },
         onDrop: (event: BrowserFileEvent) => {
-          event.preventDefault()
-          void acceptTransfer(event.dataTransfer, 'drop-unavailable')
+          if (event.dataTransfer.types.includes('Files')) {
+            event.preventDefault()
+            void acceptTransfer(event.dataTransfer, 'drop-unavailable')
+          }
         },
       }
     : undefined

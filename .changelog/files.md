@@ -233,3 +233,7 @@ Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.caus
 ### Read text attachments in other encodings
 
 `readText(file, { maxBytes, encoding: "windows-1252" })` can decode legacy text exports. UTF-8 remains the default.
+
+### Keep text and link drops available to the app
+
+`<FileInput acceptDrop />` leaves text and link drops available to surrounding controls. File and folder drops continue through the attachment field's validation.

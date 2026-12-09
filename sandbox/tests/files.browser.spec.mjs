@@ -286,6 +286,38 @@ test('Choose and keep bounds actual bytes when the picker omits the size', async
   })
 })
 
+test('controlled file input only claims file drags', async ({ page }) => {
+  await page.goto('/files-input')
+  const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')
+  await expect(field.getByText('or drop PDFs and text files here')).toBeVisible()
+
+  const cancelled = await field.evaluate((element) => {
+    const text = new DataTransfer()
+    text.setData('text/plain', 'example')
+    text.setData('text/uri-list', 'https://example.com/')
+    const files = new DataTransfer()
+    files.items.add(new File(['fixture'], 'claimed.txt', { type: 'text/plain' }))
+
+    function isCancelled(type, dataTransfer) {
+      return !element.dispatchEvent(new DragEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer,
+      }))
+    }
+
+    return [
+      isCancelled('dragover', text),
+      isCancelled('drop', text),
+      isCancelled('dragover', files),
+      isCancelled('drop', files),
+    ]
+  })
+
+  expect(cancelled).toEqual([false, false, true, true])
+  await expect(field.getByText('claimed.txt')).toBeVisible()
+})
+
 test('controlled file input announces custom feedback and keeps the previous selection', async ({ page }) => {
   await page.goto('/files-input')
   const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')
