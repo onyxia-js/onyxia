@@ -59,7 +59,7 @@ export interface VideoOptions {
   adapter?: VideoAdapter;
   /** Styles for the playback surface. */
   surfaceStyle?: CSSProperties;
-  /** Called once per source when the host reports metadata readiness. */
+  /** Called once per load when the host reports metadata readiness. */
   onReady?: (state: VideoState) => void;
   /** Called each time playback reaches the end, including when looping. */
   onEnded?: (state: VideoState) => void;
@@ -81,6 +81,8 @@ export interface VideoHandle {
   seekTo(position: number): void;
   /** Set mute where supported, or request a controlled update. */
   setMuted(muted: boolean): void;
+  /** Start a fresh load of the current URL, retaining playback options and mute. */
+  reload(): void;
 }
 
 /** Host features that callers can use to adapt their controls. */
@@ -137,6 +139,7 @@ function createSession(initialOptions: VideoOptions) {
       };
     },
     snapshot: () => state,
+    isActive: () => options !== undefined,
     start() {
       if (
         options?.autoPlay &&
@@ -191,9 +194,10 @@ function createSession(initialOptions: VideoOptions) {
 export function useVideo(options: VideoOptions): VideoController {
   const { capabilities, Host } = options.adapter ?? getHost();
   const { src, playing } = options;
+  const [load, setLoad] = useState(0);
   // A new source must never receive a late event from the previous host.
   // biome-ignore lint/correctness/useExhaustiveDependencies: A replacement host needs its own session.
-  const session = useMemo(() => createSession(options), [src, Host]);
+  const session = useMemo(() => createSession(options), [src, Host, load]);
   const state = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -237,9 +241,13 @@ export function useVideo(options: VideoOptions): VideoController {
       if (options.muted === undefined) setLocalMuted(next);
       options.onMutedChange?.(next);
     },
+    reload() {
+      if (src && capabilities.playback && session.isActive())
+        setLoad((revision) => revision + 1);
+    },
     surface: src ? (
       <Host
-        key={src}
+        key={`${load}:${src}`}
         src={src}
         poster={options.poster}
         fit={options.fit ?? "contain"}
@@ -289,6 +297,8 @@ export interface VideoControlLabels {
   seek: string;
   /** Stable label for the mute toggle. Its pressed state indicates mute. */
   mute: string;
+  /** Reload the current source after a playback failure. */
+  retry: string;
   /** Displayed duration when the host does not know it. */
   unknownDuration: string;
 }
@@ -301,6 +311,7 @@ const defaultLabels: VideoControlLabels = {
   forward: "Forward 5 seconds",
   seek: "Seek in seconds",
   mute: "Mute",
+  retry: "Retry",
   unknownDuration: "–",
 };
 
@@ -448,9 +459,18 @@ export function VideoControls({
         </button>
       )}
       {state.error && (
-        <span role="status" data-video-control="error">
-          {state.error}
-        </span>
+        <>
+          <span role="status" data-video-control="error">
+            {state.error}
+          </span>
+          <button
+            type="button"
+            data-video-control="retry"
+            onClick={player.reload}
+          >
+            {text.retry}
+          </button>
+        </>
       )}
     </fieldset>
   );

@@ -31,4 +31,6 @@ With `useVideo({ src })`, call `player.seekTo(30_000)` before rendering `player.
 
 Reuse the default transport with translated labels, for example `<VideoControls player={player} labels={{ play: "Reproducir" }} />`.
 
+Retry failed media at the same URL with `player.reload()` from `useVideo({ src })`.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.

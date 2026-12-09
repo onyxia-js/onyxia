@@ -79,6 +79,7 @@ export default function VideoDemo() {
             forward: 'Avanzar 5 segundos',
             seek: 'Posición en segundos',
             mute: 'Silenciar',
+            retry: 'Reintentar',
             unknownDuration: 'Duración desconocida',
           } : undefined}
           formatTime={localizedControls ? (milliseconds) => `${Math.floor(milliseconds / 1000)} s` : undefined}

@@ -119,6 +119,7 @@ function PreviewInSpanish({ src }: { src: string }) {
             forward: "Avanzar 5 segundos",
             seek: "Posición en segundos",
             mute: "Silenciar",
+            retry: "Reintentar",
             unknownDuration: "Duración desconocida",
           }}
           formatTime={(ms) => `${Math.floor(ms / 1000)} s`}
@@ -222,7 +223,30 @@ function usePlaybackBridge(
 
 For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />` with the same `Video` import above.
 
-A source failure reaches `onError` once even if a pending play request also fails. Changing the source clears the error and lets the new source report its own failure. When the host supplies a diagnostic message, the controller exposes it as `state.error`.
+A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. The default transport offers **Retry** after a failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
+
+```tsx
+import { Video } from "onyxia/video";
+
+function RetryableLesson({ src }: { src: string }) {
+  return (
+    <Video
+      src={src}
+      controls={({ state, play, reload }) =>
+        state.error ? (
+          <button type="button" onClick={reload}>
+            Try again
+          </button>
+        ) : (
+          <button type="button" onClick={play} disabled={!state.ready}>
+            Play
+          </button>
+        )
+      }
+    />
+  );
+}
+```
 
 ## Host support
 
@@ -373,6 +397,7 @@ export interface VideoControlLabels {
   forward: string;
   seek: string;
   mute: string;
+  retry: string;
   unknownDuration: string;
 }
 ```
@@ -399,6 +424,9 @@ export interface VideoControlLabels {
 
 - `mute`
   Stable label for the mute toggle. Its pressed state indicates mute.
+
+- `retry`
+  Reload the current source after a playback failure.
 
 - `unknownDuration`
   Displayed duration when the host does not know it.
@@ -479,6 +507,7 @@ export interface VideoHandle {
   pause(): void;
   seekTo(position: number): void;
   setMuted(muted: boolean): void;
+  reload(): void;
 }
 ```
 
@@ -495,6 +524,9 @@ export interface VideoHandle {
 
 - `setMuted`
   Set mute where supported, or request a controlled update.
+
+- `reload`
+  Start a fresh load of the current URL, retaining playback options and mute.
 
 #### `VideoOptions`
 
@@ -553,7 +585,7 @@ export interface VideoOptions {
   Styles for the playback surface.
 
 - `onReady`
-  Called once per source when the host reports metadata readiness.
+  Called once per load when the host reports metadata readiness.
 
 - `onEnded`
   Called each time playback reaches the end, including when looping.

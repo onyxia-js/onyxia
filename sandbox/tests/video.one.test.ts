@@ -48,6 +48,9 @@ test('video plays, seeks, replaces its source, loops, and reports failure', asyn
   await tap('Missing clip')
   await appears(app.getByText('Playback failed'))
   await expect(app.getByText('Errors 2')).toExist()
+  await tap('Retry')
+  await appears(app.getByText('Errors 3'))
+  await expect(app.getByText('Playback failed')).toExist()
 }, { targets: ['web'] })
 
 test('controlled video reports transport requests and waits for the playing prop', async () => {
@@ -132,6 +135,8 @@ test('native video reports one failure per source and recovers with app-owned co
   await tap('Missing clip')
   await appears(app.getByText('Playback failed'))
   await appears(app.getByText('Errors 1'))
+  await tap('Retry')
+  await appears(app.getByText('Errors 2'))
   await tap('Long clip')
   await appears(app.getByText('Prepared at 4000'))
   await expect(app.getByText('Playback failed')).toHaveCount(0)
@@ -143,7 +148,7 @@ test('native video reports one failure per source and recovers with app-owned co
   await appears(app.getByText('Stopped'))
   await tap('Missing clip')
   await appears(app.getByText('Playback failed'))
-  await appears(app.getByText('Errors 2'))
+  await appears(app.getByText('Errors 3'))
 }, { targets: ['ios', 'android', 'macos', 'linux'] })
 
 test('video queues commands for a detached surface and drops them on source change', async () => {
