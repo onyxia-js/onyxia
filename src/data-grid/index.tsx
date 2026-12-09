@@ -45,6 +45,10 @@ import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 
+/** State and actions for an app-owned column sort control. */
+export type { GridColumnSort } from './column-sort.ts'
+/** Gets controls for a sortable column without rendering UI. */
+export { getGridColumnSort } from './column-sort.ts'
 /** State and actions for an expandable group or tree row. */
 export type { GridRowExpansion } from './row-expansion.ts'
 /** Reads expansion controls without rendering UI. */

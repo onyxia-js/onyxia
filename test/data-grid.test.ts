@@ -7,6 +7,7 @@ import {
 } from '../src/data-grid/column-layout.ts'
 
 import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
+import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
@@ -55,6 +56,32 @@ test('controlled sorting waits for the owner and page selection preserves stable
   expect(table.store.get().rowSelection).toEqual({ a: true, c: true })
   table.toggleAllPageRowsSelected(false)
   expect(table.store.get().rowSelection).toEqual({ a: true })
+})
+
+test('explicit column sorting preserves priority and respects removal settings', () => {
+  const table = createGridTable({ ...options, enableMultiRemove: false })
+  const team = getGridColumnSort(table, 'team')
+  const name = getGridColumnSort(table, 'name')
+
+  team?.setDirection('asc')
+  name?.setDirection('desc')
+  name?.setDirection('desc')
+  expect(table.store.get().sorting).toEqual([
+    { id: 'team', desc: false },
+    { id: 'name', desc: true },
+  ])
+
+  expect(getGridColumnSort(table, 'name')?.priority).toBe(2)
+  expect(getGridColumnSort(table, 'name')?.canRemove).toBe(false)
+  name?.clear()
+  expect(table.store.get().sorting).toHaveLength(2)
+  table.setOptions((prev) => ({ ...prev, enableMultiRemove: true }))
+  name?.clear()
+  expect(table.store.get().sorting).toEqual([{ id: 'team', desc: false }])
+
+  table.setOptions((prev) => ({ ...prev, enableMultiSort: false }))
+  name?.setDirection('desc')
+  expect(table.store.get().sorting).toEqual([{ id: 'name', desc: true }])
 })
 
 test('grouping aggregates before expansion and preserves the aligned pinned leaf order', () => {

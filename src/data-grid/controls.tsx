@@ -1,6 +1,7 @@
 import type { Header, RowData } from '@tanstack/table-core'
 import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
+import { getGridColumnSort } from './column-sort.ts'
 import type { DataGridColumnFilter, GridTable } from './index.tsx'
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
@@ -36,17 +37,14 @@ export function HeaderActions<T extends RowData>({
     )
 
   const leaf = column.columns.length === 0
-  const sort = column.getIsSorted()
+  const sort = getGridColumnSort(table, column.id)
 
   return (
     <>
-      {column.getCanSort() ? (
-        <button
-          type="button"
-          onClick={(event) => column.toggleSorting(undefined, event.shiftKey)}
-        >
+      {sort ? (
+        <button type="button" onClick={(event) => sort.cycle(event.shiftKey)}>
           {title}
-          {sort ? labels.sorted(sort) : ''}
+          {sort.direction ? labels.sorted(sort.direction) : ''}
         </button>
       ) : (
         title
@@ -128,18 +126,15 @@ export function SortSettings<T extends RowData>({
 }) {
   const labels = useGridMessages()
   const [expanded, setExpanded] = useState(false)
-  const columns = table
-    .getAllLeafColumns()
-    .filter((column) => column.getCanSort())
+  const columns = table.getAllLeafColumns().flatMap((column) => {
+    const sort = getGridColumnSort(table, column.id)
+
+    return sort ? [{ column, sort }] : []
+  })
 
   if (!columns.length) {
     return null
   }
-
-  const canRemove =
-    (table.options.enableSortingRemoval ?? true) &&
-    (table.store.get().sorting.length <= 1 ||
-      (table.options.enableMultiRemove ?? true))
 
   return (
     <div>
@@ -152,40 +147,38 @@ export function SortSettings<T extends RowData>({
       </button>
       {expanded && (
         <div>
-          {columns.map((column) => {
+          {columns.map(({ column, sort }) => {
             const header = column.columnDef.header
             const label = typeof header === 'string' ? header : column.id
-            const sort = column.getIsSorted()
-            const priority = column.getSortIndex() + 1
 
             return (
               <div key={column.id}>
                 <span>
                   {label}
-                  {sort ? labels.sortPriority(priority) : ''}
+                  {sort.direction ? labels.sortPriority(sort.priority) : ''}
                 </span>{' '}
                 <button
                   type="button"
                   aria-label={labels.sortColumn(label, 'asc')}
-                  aria-pressed={sort === 'asc'}
-                  onClick={() => column.toggleSorting(false, true)}
+                  aria-pressed={sort.direction === 'asc'}
+                  onClick={() => sort.setDirection('asc')}
                 >
                   {labels.sortDirection('asc')}
                 </button>
                 <button
                   type="button"
                   aria-label={labels.sortColumn(label, 'desc')}
-                  aria-pressed={sort === 'desc'}
-                  onClick={() => column.toggleSorting(true, true)}
+                  aria-pressed={sort.direction === 'desc'}
+                  onClick={() => sort.setDirection('desc')}
                 >
                   {labels.sortDirection('desc')}
                 </button>
-                {canRemove && (
+                {sort.canRemove && (
                   <button
                     type="button"
                     aria-label={labels.removeColumnSort(label)}
-                    disabled={!sort}
-                    onClick={() => column.clearSorting()}
+                    disabled={!sort.direction}
+                    onClick={sort.clear}
                   >
                     {labels.removeSort}
                   </button>
