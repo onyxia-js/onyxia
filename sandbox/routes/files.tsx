@@ -154,6 +154,7 @@ export default function FilesExample() {
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
       {lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
+      <p><Link href="/files-input">Try the controlled file input</Link></p>
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       <p role="status">{status}</p>
     </main>

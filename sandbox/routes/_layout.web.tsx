@@ -11,6 +11,7 @@ const titles: Record<string, string> = {
   '/sortable-windowed': 'Windowed sortable list example',
   '/smooth-corners': 'Smooth Corners',
   '/richtext': 'Rich text',
+  '/files-input': 'Controlled file input',
   '/files-drop': 'Attach browser files',
   '/files': 'File attachments',
   '/charts': 'Bar charts',
