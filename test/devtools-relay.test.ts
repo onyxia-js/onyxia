@@ -104,10 +104,19 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
 
 		const resumeGrant = (await app.next('ready'))?.resumeGrant
 		const snapshot = { actions: [], tweaks: [] }
+		const styles = [
+			{
+				location: 'app.tsx:4:21',
+				source: 'css({ padding: "4" })',
+				className: 'p_4',
+			},
+		]
 
-		app.send('snapshot', { snapshot })
+		app.send('snapshot', { snapshot: { ...snapshot, styles } })
 
 		const session = (await panel.next('session'))?.session as { id: string }
+
+		expect(session).toMatchObject({ snapshot: { styles } })
 
 		const command = { type: 'action.run', id: 'demo.increment', input: {} }
 

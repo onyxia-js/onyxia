@@ -223,7 +223,7 @@ function StyleProperties({
 			<div className="dt-scroll dt-editor-content">
 				{children}
 				<section className="dt-editor-group">
-					<h2 className="dt-heading">Inline styles</h2>
+					<h2 className="dt-heading">Sample CSS properties</h2>
 					{visible.map(([key, current]) => (
 						<EditorRow
 							key={key}

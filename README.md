@@ -26,6 +26,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/data-grid`](src/data-grid/README.md) — Use `DataGrid` for an aligned header and a virtualized body. Pass stable row IDs with `getRowId: (row) => row.id` so selection survives sorting, filtering, paging, and replacement of the data.
 - [`onyxia/devtools`](src/devtools/README.md) — Render the standalone DevTools preview inside a One app.
 - [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`.
+- [`onyxia/devtools/styles`](src/devtools/styles/README.md) — Inspect Bamboo CSS and Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location, authored call, and most recent class string for each captured call site.
 - [`onyxia/files`](src/files/README.md) — Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 - [`onyxia/icons`](src/icons/README.md) — Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
 - [`onyxia/image-crop`](src/image-crop/README.md)

@@ -664,6 +664,18 @@
 	visibility: hidden;
 }
 
+.dt-style-filter {
+	width: 100%;
+}
+
+.dt-style-call {
+	overflow-wrap: anywhere;
+}
+
+.dt-style-call pre {
+	white-space: pre-wrap;
+}
+
 .dt-element {
 	margin-bottom: 8px;
 	background-color: var(--dt-color-surface-raised);

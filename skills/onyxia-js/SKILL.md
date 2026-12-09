@@ -12,27 +12,28 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
-| What you want to do                                        | Public import and usage guide                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------- |
-| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)           |
-| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                 |
-| Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                   |
-| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
-| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
-| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                   |
-| Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)             |
-| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                 |
-| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)   |
-| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
-| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)             |
-| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
-| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                   |
-| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)       |
-| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                 |
-| Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)               |
-| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                 |
-| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                   |
-| Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)             |
+| What you want to do                                        | Public import and usage guide                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)             |
+| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                   |
+| Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                     |
+| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)   |
+| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)           |
+| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                     |
+| Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)               |
+| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                   |
+| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)     |
+| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)               |
+| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)               |
+| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                   |
+| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                     |
+| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)         |
+| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                   |
+| Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)                 |
+| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                   |
+| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                     |
+| Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)               |
+| Inspect Bamboo CSS or Panda CSS calls in DevTools          | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md) |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
@@ -306,13 +307,27 @@ A local editor can use `tweaks.subscribe(listener)` to track mounted entries and
 
 ### Explore the DevTools preview
 
-The experimental `Devtools` component shows sample sessions, tweaks, styles, actions, and logs in a One route. Use it to explore the interface. Its panels operate on sample data. To expose your own controls, wire a local editor to `tweaks.entries()` and `listActions()` or supply a transport in your tooling.
+The experimental `Devtools` component shows sample sessions, tweaks, styles, actions, and logs in a One route. Use the [DevTools bridge](../../src/devtools/bridge/README.md) for a connected development session.
 
 ```tsx
 import Devtools from 'onyxia/devtools'
 
 export default function DevtoolsRoute() {
 	return <Devtools />
+}
+```
+
+In a connected development app, the experimental [Styles plugin](../../src/devtools/styles/README.md) reports Bamboo CSS and Panda CSS calls. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
+
+```ts
+// one.config.ts
+import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
+
+export default {
+	bun: {
+		plugins:
+			process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+	},
 }
 ```
 

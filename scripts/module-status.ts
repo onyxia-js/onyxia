@@ -31,6 +31,7 @@ const moduleStatuses = {
 	'./data-grid': 'experimental',
 	'./devtools': 'experimental',
 	'./devtools/bridge': 'experimental',
+	'./devtools/styles': 'experimental',
 	'./files': 'preview',
 	'./icons': 'experimental',
 	'./image-crop': 'preview',

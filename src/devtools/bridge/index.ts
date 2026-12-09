@@ -6,10 +6,23 @@ import {
 	isGrant,
 	isId,
 	isLoopbackSocket,
+	maxFrameSize,
 	type Outcome,
 	parseCommand,
 	parseFrame,
 } from '../protocol.js'
+
+import { recordStyle, styleCalls } from '../style-calls.js'
+
+/** Used by the DevTools Bun plugin to record a style call and return its original result. */
+export function recordDevtoolsStyle<T>(
+	result: T,
+	location: string,
+	source: string,
+): T {
+	recordStyle(result, location, source)
+	return result
+}
 
 /** A connected app's credential for resuming its session after a reload. */
 export interface DevtoolsResume {
@@ -119,9 +132,19 @@ export function connectDevtoolsBridge(
 			}
 
 			try {
-				const text = encodeFrame('snapshot', {
-					snapshot: { actions: listActions(), tweaks: tweaks.entries() },
-				})
+				const snapshot = { actions: listActions(), tweaks: tweaks.entries() }
+				let text = encodeFrame('snapshot', { snapshot })
+				// Preserve room for actions and tweaks when style data approaches the frame limit.
+				const styles = styleCalls(
+					Math.min(
+						48 * 1024,
+						maxFrameSize - text.length - ',"styles":[]'.length,
+					),
+				)
+
+				if (styles.length) {
+					text = encodeFrame('snapshot', { snapshot: { ...snapshot, styles } })
+				}
 
 				if (text !== lastSnapshot) {
 					connection.send(text)

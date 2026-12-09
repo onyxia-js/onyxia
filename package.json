@@ -31,6 +31,10 @@
 			"types": "./dist/devtools/bridge/index.d.ts",
 			"default": "./dist/devtools/bridge/index.js"
 		},
+		"./devtools/styles": {
+			"types": "./dist/devtools/styles/index.d.ts",
+			"default": "./dist/devtools/styles/index.js"
+		},
 		"./tweaks": {
 			"types": "./dist/tweaks/index.d.ts",
 			"default": "./dist/tweaks/index.js"
@@ -115,7 +119,6 @@
 		"one": "3.2.2",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
-		"typescript": "^6.0.3",
 		"valtio": "^2.3.2"
 	},
 	"packageManager": "bun@1.4.5",
@@ -153,6 +156,7 @@
 		"lottie-web": "5.13.0",
 		"property-information": "^7.2.0",
 		"saxes": "^6.0.0",
-		"style-to-object": "^2.0.2"
+		"style-to-object": "^2.0.2",
+		"typescript": "^6.0.3"
 	}
 }

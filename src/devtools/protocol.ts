@@ -1,5 +1,6 @@
 import type { ActionInfo } from '../actions/types.js'
 import type { TweakEntry, TweakValue } from '../tweaks/index.js'
+import type { StyleCall } from './style-calls.js'
 
 export const maxFrameSize = 256 * 1024
 
@@ -11,6 +12,7 @@ export type Command =
 export type Snapshot = {
 	actions: ActionInfo[]
 	tweaks: readonly TweakEntry[]
+	styles?: StyleCall[]
 }
 
 export type Outcome =
@@ -116,6 +118,15 @@ export function parseCommand(value: unknown): Command | undefined {
 export function isSnapshot(value: unknown): value is Snapshot {
 	return (
 		isRecord(value) &&
+		(value.styles === undefined ||
+			(Array.isArray(value.styles) &&
+				value.styles.every(
+					(style) =>
+						isRecord(style) &&
+						typeof style.location === 'string' &&
+						typeof style.source === 'string' &&
+						typeof style.className === 'string',
+				))) &&
 		Array.isArray(value.actions) &&
 		value.actions.every(
 			(action) =>
