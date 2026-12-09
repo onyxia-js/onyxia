@@ -429,3 +429,7 @@ A custom React picker that returns the same attachment reference more than once 
 ### Stop browser intake when it reaches the file-count limit
 
 When `attachFiles(files, { maxFiles })` encounters the first excess file, it closes the iterator and rejects the selection without creating temporary URLs.
+
+### Clean up browser file batches after a partial failure
+
+If `attachFiles(files)` fails partway through a batch, it attempts to revoke every URL it created. Any cleanup failures are reported alongside the original error.

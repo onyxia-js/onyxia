@@ -445,6 +445,58 @@ test('browser intake revokes URLs already created if a later file fails', () => 
   }
 })
 
+test('browser intake tries every URL cleanup and preserves both failures', async () => {
+  chooseFiles([])
+
+  const create = URL.createObjectURL
+  const urls: string[] = []
+  const cleanupAttempts: string[] = []
+  const createError = new Error('Failed to create URL')
+  const cleanupError = new Error('Failed to revoke URL')
+  const third = new File(['ghi'], 'third.txt')
+
+  URL.createObjectURL = (file) => {
+    if (file === third) {
+      throw createError
+    }
+
+    const uri = create(file)
+
+    urls.push(uri)
+    return uri
+  }
+
+  URL.revokeObjectURL = (uri) => {
+    cleanupAttempts.push(uri)
+    if (uri === urls[0]) {
+      throw cleanupError
+    }
+
+    originalRevoke(uri)
+  }
+
+  try {
+    let failure: unknown
+
+    try {
+      attachFiles([first, second, third])
+    } catch (error) {
+      failure = error
+    }
+
+    expect(failure).toBeInstanceOf(AggregateError)
+    expect(failure).toMatchObject({ errors: [createError, cleanupError] })
+    expect(urls).toHaveLength(2)
+    expect(cleanupAttempts).toEqual(urls)
+    await expect(fetch(urls[1])).rejects.toThrow()
+  } finally {
+    URL.createObjectURL = create
+    for (const uri of urls) {
+      originalRevoke(uri)
+    }
+  }
+})
+
 test('picker and browser intake enforce MIME policy and release rejected picks', async () => {
   const image = new File(['fixture'], 'image.png', { type: 'image/png' })
   const text = new File(['fixture'], 'note.txt', { type: 'text/plain' })

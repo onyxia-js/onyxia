@@ -462,8 +462,21 @@ export function attachFiles(
 
     return { status: 'attached', attachments }
   } catch (error) {
+    const cleanupErrors: unknown[] = []
+
     for (const uri of urls) {
-      URL.revokeObjectURL(uri)
+      try {
+        URL.revokeObjectURL(uri)
+      } catch (cleanupError) {
+        cleanupErrors.push(cleanupError)
+      }
+    }
+
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError(
+        [error, ...cleanupErrors],
+        'Could not attach browser files and release their temporary URLs',
+      )
     }
 
     throw error
