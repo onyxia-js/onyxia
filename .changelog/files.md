@@ -257,3 +257,7 @@ On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file c
 ### Preserve file operation abort reasons
 
 Call `controller.abort(reason)` to keep the reason in `error.cause` when a file operation rejects with `AbortError`.
+
+### Report picker failures to the current React callback
+
+`<FileInput onError={handleError} />` uses the current error callback if its parent rerenders while a picker is open.

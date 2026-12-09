@@ -132,7 +132,11 @@ export function FileInput({
   allowedExtensions,
 }: FileInputProps) {
   const { open, pending, cancel } = useAttachmentPicker(pick)
-  const selectionTarget = useRef<typeof onChange | null>(null)
+  const selectionTarget = useRef<Pick<
+    FileInputProps,
+    'onChange' | 'onError'
+  > | null>(null)
+
   const pickerVersion = useRef(0)
   const committedValue = useRef(value)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -175,12 +179,12 @@ export function FileInput({
 
   useEffect(() => setCapabilities(getFileCapabilities()), [])
   useLayoutEffect(() => {
-    selectionTarget.current = disabled ? null : onChange
+    selectionTarget.current = disabled ? null : { onChange, onError }
 
     return () => {
       selectionTarget.current = null
     }
-  }, [disabled, onChange])
+  }, [disabled, onChange, onError])
 
   useLayoutEffect(
     () => () => {
@@ -244,7 +248,7 @@ export function FileInput({
 
   function handleError(error: unknown) {
     setStatus('selection-failed')
-    onError?.(error)
+    selectionTarget.current?.onError?.(error)
   }
 
   async function deliver(
@@ -275,7 +279,7 @@ export function FileInput({
     try {
       const result = await open({ type, multiple, ...limits })
 
-      const receive = selectionTarget.current
+      const receive = selectionTarget.current?.onChange
 
       if (!receive || pickerVersion.current !== version) {
         if (result.status === 'picked') {
