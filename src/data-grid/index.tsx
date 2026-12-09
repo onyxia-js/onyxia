@@ -1184,11 +1184,14 @@ export function DataGrid<T extends RowData>({
       if (range && row.getCanMultiSelect()) {
         const anchor = selectionAnchor.current
 
-        if (anchor !== null && setGridRowRangeSelected(table, anchor, row.id)) {
+        if (
+          anchor !== null &&
+          setGridRowRangeSelected(table, anchor, row.id, checked)
+        ) {
           return
         }
 
-        setGridRowRangeSelected(table, row.id, row.id)
+        setGridRowRangeSelected(table, row.id, row.id, checked)
       } else {
         rowSelection.setChecked(checked)
       }

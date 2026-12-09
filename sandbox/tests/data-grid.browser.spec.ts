@@ -415,23 +415,34 @@ test('Shift+Space selects an inclusive range in the controlled grid', async ({ p
   await expect(select('0004')).not.toBeChecked()
 })
 
-test('Shift-click and Shift+Space share a row selection anchor', async ({ page }) => {
+test('Shift-click and Shift+Space select and clear ranges from the same anchor', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
   const select = (row: string) => grid.getByRole('checkbox', { name: `Select Person ${row}` })
 
+  await select('0001').click()
   await select('0004').click()
   await select('0002').click({ modifiers: ['Shift'] })
   for (const row of ['0002', '0003', '0004']) {
     await expect(select(row)).toBeChecked()
   }
-  await expect(select('0001')).not.toBeChecked()
+  await expect(select('0001')).toBeChecked()
 
   await grid.getByRole('gridcell', { name: 'Select Person 0006' }).focus()
   await page.keyboard.press('Shift+Space')
   await expect(select('0005')).toBeChecked()
   await expect(select('0006')).toBeChecked()
-  await expect(select('0001')).not.toBeChecked()
+  await page.keyboard.press('Shift+Space')
+  for (const row of ['0004', '0005', '0006']) {
+    await expect(select(row)).not.toBeChecked()
+  }
+  await expect(select('0002')).toBeChecked()
+  await expect(select('0003')).toBeChecked()
+
+  await select('0002').click({ modifiers: ['Shift'] })
+  await expect(select('0002')).not.toBeChecked()
+  await expect(select('0003')).not.toBeChecked()
+  await expect(select('0001')).toBeChecked()
 })
 
 
