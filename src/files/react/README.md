@@ -46,7 +46,7 @@ A picker can reject if its platform is busy or the operation fails. A custom pic
 
 ## Controlled field
 
-Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. If the browser identifies a folder in a drop, the field rejects the entire drop and announces `directory-not-allowed`. A successful pick or drop sends a replacement selection to `onChange` by default. Set `multiple` and `selectionMode="append"` to build a selection across picks and drops. Limits apply to the combined selection, and a rejected addition releases the new attachments. In append mode each row can be removed on its own. `onChange` receives the remaining attachments and the caller releases the removed one. Use `messages.removeFile(name)` to label these buttons. In a browser, focus moves to the next remaining row, the previous row, or the picker trigger after removing a focused row. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
+Use `FileInput` to offer a picker button, with `acceptDrop` for browser drops and `acceptPaste` for clipboard files pasted while the field has focus. Set `value` to the current selection. If the browser identifies a folder in a drop, the field rejects the entire drop and announces `directory-not-allowed`. A successful pick or drop sends a replacement selection to `onChange` by default. Set `multiple` and `selectionMode="append"` to build a selection across picks and drops. Limits apply to the combined selection, and a rejected addition releases the new attachments. In append mode each row can be removed on its own. `onChange` receives the remaining attachments and the caller releases the removed one. Use `messages.removeFile(name)` to label these buttons. In a browser, focus moves to the next remaining row, the previous row, or the picker trigger after removing a focused row. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
 ```tsx
 import { type Attachment, releaseAll } from 'onyxia/files'
@@ -87,6 +87,7 @@ export function PdfField() {
       maxFiles={3}
       maxFileBytes={5 * 1024 * 1024}
       acceptDrop
+      acceptPaste
     />
   )
 }
@@ -153,6 +154,7 @@ export function FileInput({
   onError,
   pick,
   acceptDrop,
+  acceptPaste,
   disabled,
   label,
   messages,
@@ -263,6 +265,7 @@ export interface FileInputMessages {
   chooseFile?: string
   chooseFiles?: string
   dropHint?: string
+  pasteHint?: string
   clearSelection?: string
   removeFile?(name: string): string
   status?: Partial<Record<FileInputStatus, string>>
@@ -279,6 +282,9 @@ export interface FileInputMessages {
 
 - `dropHint`
   Text displayed next to the picker button when browser drops are enabled.
+
+- `pasteHint`
+  Text displayed next to the picker button when pasting files is enabled.
 
 - `clearSelection`
   Button that clears the current selection.
@@ -298,6 +304,7 @@ export interface FileInputMessages {
   chooseFile?: string
   chooseFiles?: string
   dropHint?: string
+  pasteHint?: string
   clearSelection?: string
   removeFile?(name: string): string
   status?: Partial<Record<FileInputStatus, string>>
@@ -314,6 +321,9 @@ export interface FileInputMessages {
 
 - `dropHint`
   Text displayed next to the picker button when browser drops are enabled.
+
+- `pasteHint`
+  Text displayed next to the picker button when pasting files is enabled.
 
 - `clearSelection`
   Button that clears the current selection.
@@ -336,6 +346,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   onError?(error: unknown): void
   pick?: AttachmentPickerBackend
   acceptDrop?: boolean
+  acceptPaste?: boolean
   disabled?: boolean
   label?: string
   messages?: FileInputMessages
@@ -355,7 +366,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Receives the complete next selection. Release removed attachments in the caller.
 
 - `onError`
-  Called when opening the picker or accepting a drop fails.
+  Called when opening the picker or accepting files fails.
 
 - `pick`
   Custom picker that returns owned attachments for the field to validate.
@@ -363,8 +374,11 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 - `acceptDrop`
   Enable a drop target where browser file intake is available.
 
+- `acceptPaste`
+  Accept clipboard files when focus is inside the field on web.
+
 - `disabled`
-  Disable selecting, dropping, or removing files and discard pending selections.
+  Disable selecting, dropping, pasting, or removing files and discard pending selections.
 
 - `label`
   Text for the picker trigger. Takes precedence over messages.
@@ -387,6 +401,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   onError?(error: unknown): void
   pick?: AttachmentPickerBackend
   acceptDrop?: boolean
+  acceptPaste?: boolean
   disabled?: boolean
   label?: string
   messages?: FileInputMessages
@@ -406,7 +421,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Receives the complete next selection. Release removed attachments in the caller.
 
 - `onError`
-  Called when opening the picker or accepting a drop fails.
+  Called when opening the picker or accepting files fails.
 
 - `pick`
   Custom picker that returns owned attachments for the field to validate.
@@ -414,8 +429,11 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 - `acceptDrop`
   Enable a drop target where browser file intake is available.
 
+- `acceptPaste`
+  Accept clipboard files when focus is inside the field on web.
+
 - `disabled`
-  Disable selecting, dropping, or removing files and discard pending selections.
+  Disable selecting, dropping, pasting, or removing files and discard pending selections.
 
 - `label`
   Text for the picker trigger. Takes precedence over messages.
@@ -435,6 +453,7 @@ export type FileInputStatus =
   | PickRejection
   | 'picker-unavailable'
   | 'drop-unavailable'
+  | 'paste-unavailable'
   | 'directory-not-allowed'
   | 'selection-failed'
 ```
@@ -448,6 +467,7 @@ export type FileInputStatus =
   | PickRejection
   | 'picker-unavailable'
   | 'drop-unavailable'
+  | 'paste-unavailable'
   | 'directory-not-allowed'
   | 'selection-failed'
 ```

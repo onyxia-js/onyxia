@@ -314,6 +314,39 @@ async function folderDrop(page) {
   })
 }
 
+test('pasting files uses attachment limits and leaves ordinary text paste untouched', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  await expect(choose).toBeEnabled()
+  const field = choose.locator('..')
+  const preview = page.getByRole('link', { name: 'Open selected file' })
+
+  async function paste(name, type) {
+    return choose.evaluate((button, { name, type }) => {
+      const transfer = new DataTransfer()
+      if (name) {
+        transfer.items.add(new File(['clipboard fixture'], name, { type }))
+      } else {
+        transfer.setData('text/plain', 'ordinary text')
+      }
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: transfer })
+      return !button.dispatchEvent(event)
+    }, { name, type })
+  }
+
+  await choose.focus()
+  expect(await paste()).toBe(false)
+  expect(await paste('clipboard.txt', 'text/plain')).toBe(true)
+  await expect(field.getByText('clipboard.txt')).toBeVisible()
+  const uri = await preview.getAttribute('href')
+  expect(await paste('blocked.bin', 'application/octet-stream')).toBe(true)
+  await expect(field.getByRole('status')).toHaveText('Choose a PDF or plain text file.')
+  await expect(preview).toHaveAttribute('href', uri)
+  expect(await paste()).toBe(false)
+  await expect(field.getByText('clipboard.txt')).toBeVisible()
+})
+
 test('append mode enforces limits across existing and incoming attachments', async ({ page }) => {
   await page.goto('/files-input')
   await page.evaluate(() => {

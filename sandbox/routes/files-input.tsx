@@ -108,6 +108,7 @@ export default function FilesInputExample() {
         allowedExtensions={pdfOnly ? ['pdf'] : ['pdf', 'txt']}
         multiple
         acceptDrop
+        acceptPaste
         disabled={saving}
         maxFiles={3}
         maxTotalBytes={5 * 1024 * 1024}

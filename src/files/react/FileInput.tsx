@@ -21,6 +21,7 @@ export type FileInputStatus =
   | PickRejection
   | 'picker-unavailable'
   | 'drop-unavailable'
+  | 'paste-unavailable'
   | 'directory-not-allowed'
   | 'selection-failed'
 
@@ -32,6 +33,8 @@ export interface FileInputMessages {
   chooseFiles?: string
   /** Text displayed next to the picker button when browser drops are enabled. */
   dropHint?: string
+  /** Text displayed next to the picker button when pasting files is enabled. */
+  pasteHint?: string
   /** Button that clears the current selection. */
   clearSelection?: string
   /** Button label for removing one attachment in append mode. */
@@ -48,13 +51,15 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   selectionMode?: 'replace' | 'append'
   /** Receives the complete next selection. Release removed attachments in the caller. */
   onChange(value: readonly Attachment[]): void
-  /** Called when opening the picker or accepting a drop fails. */
+  /** Called when opening the picker or accepting files fails. */
   onError?(error: unknown): void
   /** Custom picker that returns owned attachments for the field to validate. */
   pick?: AttachmentPickerBackend
   /** Enable a drop target where browser file intake is available. */
   acceptDrop?: boolean
-  /** Disable selecting, dropping, or removing files and discard pending selections. */
+  /** Accept clipboard files when focus is inside the field on web. */
+  acceptPaste?: boolean
+  /** Disable selecting, dropping, pasting, or removing files and discard pending selections. */
   disabled?: boolean
   /** Text for the picker trigger. Takes precedence over messages. */
   label?: string
@@ -80,6 +85,7 @@ const statusMessages: Record<FileInputStatus, string> = {
   'extension-not-allowed': 'A selected file has an unsupported extension.',
   'picker-unavailable': 'File selection is unavailable.',
   'drop-unavailable': 'File drop is unavailable.',
+  'paste-unavailable': 'Pasting files is unavailable.',
   'directory-not-allowed':
     'Folders cannot be attached. Choose individual files.',
   'selection-failed': 'Could not select files.',
@@ -112,6 +118,7 @@ export function FileInput({
   onError,
   pick,
   acceptDrop,
+  acceptPaste,
   disabled,
   label,
   messages,
@@ -144,6 +151,7 @@ export function FileInput({
   const blocked = disabled || pending
   const append = multiple && selectionMode === 'append'
   const dropAvailable = acceptDrop && capabilities?.attachFiles
+  const pasteAvailable = acceptPaste && capabilities?.attachFiles
   const limits = {
     maxFiles: multiple ? maxFiles : Math.min(maxFiles ?? 1, 1),
     maxFileBytes,
@@ -289,22 +297,24 @@ export function FileInput({
     }
   }
 
-  async function drop(event: BrowserFileEvent) {
-    event.preventDefault()
+  async function acceptTransfer(
+    transfer: BrowserFileDrop,
+    unavailable: 'drop-unavailable' | 'paste-unavailable',
+  ) {
     if (blocked) {
       return
     }
 
     setStatus(undefined)
     try {
-      const result = attachDroppedFiles(event.dataTransfer, limits)
+      const result = attachDroppedFiles(transfer, limits)
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         await deliver(result.attachments, onChange)
       } else if (result.status === 'rejected') {
         setStatus(result.reason)
       } else if (result.status === 'unsupported') {
-        setStatus('drop-unavailable')
+        setStatus(unavailable)
       }
     } catch (error) {
       handleError(error)
@@ -315,12 +325,33 @@ export function FileInput({
   const dropEvents = dropAvailable
     ? {
         onDragOver: (event: BrowserFileEvent) => event.preventDefault(),
-        onDrop: drop,
+        onDrop: (event: BrowserFileEvent) => {
+          event.preventDefault()
+          void acceptTransfer(event.dataTransfer, 'drop-unavailable')
+        },
+      }
+    : undefined
+
+  const pasteEvents = pasteAvailable
+    ? {
+        onPaste: (event: {
+          preventDefault(): void
+          clipboardData:
+            | (BrowserFileDrop & { files: { length: number } })
+            | null
+        }) => {
+          if (blocked || !event.clipboardData?.files.length) {
+            return
+          }
+
+          event.preventDefault()
+          void acceptTransfer(event.clipboardData, 'paste-unavailable')
+        },
       }
     : undefined
 
   return (
-    <div className={className} {...dropEvents}>
+    <div className={className} {...dropEvents} {...pasteEvents}>
       <button
         type="button"
         disabled={blocked || (!pick && !capabilities?.pick)}
@@ -333,6 +364,9 @@ export function FileInput({
             : (messages?.chooseFile ?? 'Choose file'))}
       </button>
       {dropAvailable && <span> {messages?.dropHint ?? 'or drop here'}</span>}
+      {pasteAvailable && (
+        <span> {messages?.pasteHint ?? 'or paste files here'}</span>
+      )}
       {value.length > 0 && (
         <>
           {append ? (
