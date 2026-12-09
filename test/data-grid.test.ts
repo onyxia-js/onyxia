@@ -5,6 +5,7 @@ import {
 } from "../src/data-grid/column-layout.ts";
 import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
 import { exportGridCsv } from "../src/data-grid/csv.ts";
+import { getGridPageSelection } from "../src/data-grid/page-selection.ts";
 import { gridHeaderRows } from "../src/data-grid/header-rows.ts";
 import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
 import {
@@ -298,4 +299,52 @@ test("CSV export quotes fields and treats formula-like strings as text", () => {
   ).toBe(
     'Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n',
   );
+});
+
+test("page selection changes only expanded rows actually on that page", () => {
+  type RecordRow = { id: string; children?: RecordRow[] };
+  const data: RecordRow[] = [
+    { id: "parent", children: [{ id: "child" }] },
+    { id: "other" },
+  ];
+  const table = createGridTable({
+    data,
+    columns: [{ accessorKey: "id" }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+    initialState: {
+      expanded: true,
+      pagination: { pageIndex: 0, pageSize: 1 },
+      rowSelection: { "earlier-response": true },
+    },
+  });
+
+  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(["parent"]);
+  getGridPageSelection(table).setChecked(true);
+  expect(table.store.get().rowSelection).toEqual({
+    "earlier-response": true,
+    parent: true,
+  });
+  expect(getGridPageSelection(table).checked).toBe(true);
+  table.nextPage();
+  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(["child"]);
+  expect(getGridPageSelection(table).checked).toBe(false);
+  getGridPageSelection(table).setChecked(true);
+  expect(table.store.get().rowSelection).toEqual({
+    "earlier-response": true,
+    parent: true,
+    child: true,
+  });
+});
+
+test("mixed page selection preserves single-select and off-page row IDs", () => {
+  const table = createGridTable({
+    ...options,
+    enableMultiRowSelection: (row) => row.id !== "b",
+    initialState: { rowSelection: { a: true, b: true, outside: true } },
+  });
+  expect(getGridPageSelection(table).indeterminate).toBe(true);
+  getGridPageSelection(table).setChecked(false);
+  expect(table.store.get().rowSelection).toEqual({ b: true, outside: true });
+  expect(getGridPageSelection(table).indeterminate).toBe(false);
 });

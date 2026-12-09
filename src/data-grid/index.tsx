@@ -30,12 +30,17 @@ import {
   defaultGridMessages,
   GridMessagesContext,
 } from "./messages.ts";
+import { getGridPageSelection } from "./page-selection.ts";
 import {
   type DataGridOptions,
   type dataGridFeatures,
   useGridTable,
 } from "./model.ts";
 
+/** State and actions for an app-owned page selection control. */
+export type { GridPageSelection } from "./page-selection.ts";
+/** Reads selection state and updates only eligible IDs on the current page. */
+export { getGridPageSelection } from "./page-selection.ts";
 /** Options for exporting loaded grid rows. */
 export type { GridCsvOptions } from "./csv.ts";
 /** Produces CSV from loaded rows and visible columns. */
@@ -450,6 +455,7 @@ export function DataGrid<T extends RowData>({
   const selectedIds = selection
     ? Object.keys(state.rowSelection).filter((id) => state.rowSelection[id])
     : [];
+  const pageSelection = selection ? getGridPageSelection(table) : undefined;
   const clearSelection = () => table.resetRowSelection(true);
   const toolbar = (
     <>
@@ -729,18 +735,10 @@ export function DataGrid<T extends RowData>({
                         table,
                         <Checkbox.Root
                           aria-label={labels.selectPage}
-                          checked={table.getIsAllPageRowsSelected()}
-                          indeterminate={
-                            !table.getIsAllPageRowsSelected() &&
-                            table.getIsSomePageRowsSelected()
-                          }
-                          disabled={
-                            table.options.enableMultiRowSelection === false ||
-                            !rows.some((row) => row.getCanSelect())
-                          }
-                          onCheckedChange={(checked) =>
-                            table.toggleAllPageRowsSelected(checked)
-                          }
+                          checked={pageSelection?.checked}
+                          indeterminate={pageSelection?.indeterminate}
+                          disabled={pageSelection?.disabled}
+                          onCheckedChange={pageSelection?.setChecked}
                         />,
                       )}
                   </div>

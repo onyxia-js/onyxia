@@ -47,7 +47,7 @@ export function People() {
 }
 ```
 
-Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects selectable rows on the current filtered page and preserves IDs on other pages.
+Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox.
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
@@ -201,6 +201,11 @@ The default renderer uses table semantics and Tab navigation through mounted con
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle, VirtualListProps } from "one";
 import { type ReactNode, type Ref } from "react";
+```
+
+```ts
+import type { RowData } from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
 ```
 
 ```ts
@@ -471,6 +476,16 @@ export function getGridColumnSteps<T extends RowData>(
   columnId: string,
   action: "resize" | "reorder",
 ): GridColumnSteps;
+```
+
+#### `getGridPageSelection`
+
+Reads or changes page selection without traversing descendants outside the page.
+
+```ts
+export function getGridPageSelection<T extends RowData>(
+  table: GridTable<T>,
+): GridPageSelection;
 ```
 
 #### `resolveGridColumnLayout`
@@ -1495,6 +1510,60 @@ export interface GridCsvOptions<T extends RowData> {
 ```ts
 type GridHeader<T extends RowData> = Header<Features, T, unknown>;
 ```
+
+#### `GridPageSelection`
+
+Bindings for a checkbox that selects only eligible rows on the current page.
+
+```ts
+export interface GridPageSelection {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+  setChecked: (checked: boolean) => void;
+}
+```
+
+**Properties**
+
+- `checked`
+  Every eligible row on this page is selected.
+
+- `indeterminate`
+  At least one eligible row is selected, with other eligible rows unselected.
+
+- `disabled`
+  The page contains no rows eligible for bulk selection.
+
+- `setChecked`
+  Selects or deselects eligible page IDs through the table's state callback.
+
+#### `GridPageSelection`
+
+Bindings for a checkbox that selects only eligible rows on the current page.
+
+```ts
+export interface GridPageSelection {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+  setChecked: (checked: boolean) => void;
+}
+```
+
+**Properties**
+
+- `checked`
+  Every eligible row on this page is selected.
+
+- `indeterminate`
+  At least one eligible row is selected, with other eligible rows unselected.
+
+- `disabled`
+  The page contains no rows eligible for bulk selection.
+
+- `setChecked`
+  Selects or deselects eligible page IDs through the table's state callback.
 
 #### `GridRow`
 
