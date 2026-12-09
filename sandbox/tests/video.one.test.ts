@@ -3,7 +3,7 @@ import { expect, open, test } from 'one/test'
 async function appears(locator: ReturnType<Awaited<ReturnType<typeof open>>['getByText']>) {
   for (let attempt = 0; attempt < 50; attempt++) {
     if (await locator.count() === 1) return
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await new Promise<void>((resolve) => setTimeout(() => resolve(), 100))
   }
   await expect(locator).toExist()
 }
