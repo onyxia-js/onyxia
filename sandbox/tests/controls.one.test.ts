@@ -133,3 +133,14 @@ test('themed field updates validation feedback', async () => {
   await app.getByTestId('field-input').tap()
   await expect(app.getByTestId('field-error')).toHaveCount(0)
 }, { targets: ['headless', 'web'] })
+
+test('collapsible opens and closes a detail panel', async () => {
+  const app = await open('/controls-choices')
+  const details = app.getByTestId('delivery-details')
+  const trigger = app.getByRole('button', { name: 'Delivery details' })
+  await expect(details).toHaveCount(0)
+  await trigger.tap()
+  await expect(details).toHaveText('We send updates on Fridays.')
+  await trigger.tap()
+  await expect(details).toHaveCount(0)
+}, { targets: ['headless', 'web'] })

@@ -113,3 +113,13 @@ export function DisplayName() {
   return <Field label="Display name" name="displayName"><Input /></Field>
 }
 ```
+
+Show or hide a section with a themed `Collapsible` trigger.
+
+```tsx
+import { Collapsible } from 'onyxia/controls'
+
+export function DeliveryDetails() {
+  return <Collapsible trigger="Delivery details"><p>We send updates on Fridays.</p></Collapsible>
+}
+```

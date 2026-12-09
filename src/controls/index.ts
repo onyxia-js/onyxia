@@ -4,6 +4,8 @@ export type { CheckboxInputProps } from './checkbox-input'
 export { CheckboxInput } from './checkbox-input'
 export type { CheckboxListProps } from './checkbox-list'
 export { CheckboxList } from './checkbox-list'
+export type { CollapsibleProps } from './collapsible'
+export { Collapsible } from './collapsible'
 export type {
   ColorPickerProps,
   ColorPreset,

@@ -1,4 +1,4 @@
-import { CheckboxList, Field, RadioList, Switch } from 'onyxia/controls'
+import { CheckboxList, Collapsible, Field, RadioList, Switch } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -35,6 +35,9 @@ export default function ChoicesFixture() {
         >
           <Switch checked={accepted} onCheckedChange={setAccepted} data-testid="field-input" />
         </Field>
+        <Collapsible trigger="Delivery details">
+          <p data-testid="delivery-details">We send updates on Fridays.</p>
+        </Collapsible>
       </div>
     </main>
   )

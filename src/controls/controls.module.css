@@ -785,3 +785,28 @@
   border-radius: 50%;
   background: var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
 }
+
+.disclosure {
+  min-width: 0;
+}
+
+.disclosureTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+}
+
+.disclosureChevron {
+  flex-shrink: 0;
+}
+
+.disclosureTrigger[aria-expanded="true"] .disclosureChevron {
+  transform: rotate(180deg);
+}
+
+.disclosurePanel {
+  padding: 8px 12px;
+}
