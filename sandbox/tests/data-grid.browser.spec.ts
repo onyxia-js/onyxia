@@ -3132,6 +3132,22 @@ test('local sorting and filtering return the virtual body to the first result', 
   await expect(grid.getByRole('gridcell', { name: 'Person 1000', exact: true })).toHaveCount(1)
 })
 
+test('an app locates a row on another page and focuses its cell', async ({ page }) => {
+  await page.goto('/data-grid?locate-row')
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const destination = grid.getByRole('gridcell', { name: 'Person 0042', exact: true })
+  const jump = page.getByRole('button', { name: 'Go to Person 0042', exact: true })
+
+  await expect(destination).toHaveCount(0)
+  await jump.click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 2')
+  await expect(destination).toBeFocused()
+
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 0001')
+  await expect(jump).toBeDisabled()
+})
+
 test('query scroll waits through a failed request and resets on recovery', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

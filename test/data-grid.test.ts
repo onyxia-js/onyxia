@@ -55,7 +55,11 @@ import {
 } from '../src/data-grid/model.ts'
 
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
-import { getGridPagination } from '../src/data-grid/pagination.ts'
+import {
+  getGridPagination,
+  getGridRowPage,
+} from '../src/data-grid/pagination.ts'
+
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
 import {
@@ -1704,6 +1708,48 @@ test('grid result changes compare the requested view without resetting on equiva
       false,
     ),
   ).toBe(true)
+})
+
+test('row page lookup follows sort and filter order and respects retained pins', () => {
+  const table = createGridTable({
+    ...options,
+    keepPinnedRows: true,
+    initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
+  })
+
+  expect(getGridRowPage(table, 'c')).toBe(3)
+  table.setSorting([{ id: 'points', desc: true }])
+  expect(getGridRowPage(table, 'c')).toBe(1)
+  table.setGlobalFilter('Bob')
+  expect(getGridRowPage(table, 'c')).toBeUndefined()
+  expect(getGridRowPage(table, 'b')).toBe(1)
+  table.getRow('c').pin('top')
+  expect(getGridRowPage(table, 'c')).toBe(1)
+  table.setOptions((current) => ({ ...current, manualPagination: true }))
+  expect(getGridRowPage(table, 'b')).toBeUndefined()
+})
+
+test('row page lookup counts expanded descendants according to the pagination mode', () => {
+  type TreeRow = { id: string; children?: TreeRow[] }
+  const data: TreeRow[] = [
+    { id: 'a', children: [{ id: 'child' }] },
+    { id: 'b' },
+  ]
+
+  const table = createGridTable<TreeRow>({
+    data,
+    columns: [{ accessorKey: 'id' }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+    initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
+  })
+
+  expect(getGridRowPage(table, 'child')).toBeUndefined()
+  table.setExpanded({ a: true })
+  expect(getGridRowPage(table, 'child')).toBe(2)
+  table.setOptions((current) => ({ ...current, paginateExpandedRows: false }))
+  expect(getGridRowPage(table, 'child')).toBe(1)
+  expect(getGridRowPage(table, 'b')).toBe(2)
 })
 
 test('pagination bindings validate destinations and support server cursors', () => {

@@ -1,6 +1,6 @@
 import { One, useSearchParams } from 'one'
 import { Checkbox } from 'one/ui'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, getGridPagination, getGridRowPage, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -184,6 +184,7 @@ export default function GridExample() {
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
+  const locateRow = searchParams.has('locate-row')
   const csvReport = searchParams.has('csv-report')
   const copyFiltered = searchParams.has('csv-filtered-records')
   const customFacet = searchParams.has('custom-facet')
@@ -455,25 +456,41 @@ export default function GridExample() {
           return true
         }}
         onBodyRangeChange={paged ? ({ first }) => setFirstVisible(first) : undefined}
-        renderFooter={(table, defaults) => (
-          <>
-            {defaults}
-            {copyFiltered && <button type="button" onClick={async () => {
-              try {
-                const csv = exportGridCsv(table, { rows: 'filtered-records', orderedColumnIds: ['name', 'team'] })
-                const copied = csv && await One.Clipboard.setString(csv)
-                setCopyStatus(copied ? 'Copied matching records' : 'Could not copy matching records')
-              } catch {
-                setCopyStatus('Could not copy matching records')
-              }
-            }}>Copy matching records as CSV</button>}
-            {paged && <span data-testid="grid-page-first-visible">First visible row on page: {firstVisible + 1}</span>}
-            {paged && <button type="button" onClick={() => {
-              const lastRow = table.getRowModel().rows.at(-1)
-              if (lastRow) gridRef.current?.scrollToRow(lastRow.id, { animated: false })
-            }}>Jump to last row on page</button>}
-          </>
-        )}
+        renderFooter={(table, defaults) => {
+          const page = locateRow && paged ? getGridRowPage(table, '42') : undefined
+          return (
+            <>
+              {defaults}
+              {copyFiltered && <button type="button" onClick={async () => {
+                try {
+                  const csv = exportGridCsv(table, { rows: 'filtered-records', orderedColumnIds: ['name', 'team'] })
+                  const copied = csv && await One.Clipboard.setString(csv)
+                  setCopyStatus(copied ? 'Copied matching records' : 'Could not copy matching records')
+                } catch {
+                  setCopyStatus('Could not copy matching records')
+                }
+              }}>Copy matching records as CSV</button>}
+              {locateRow && paged && (
+                <button type="button" disabled={page === undefined} onClick={() => {
+                  if (page === undefined) return
+                  const cell = { rowId: '42', columnId: 'name' }
+                  const paging = getGridPagination(table)
+                  if (page === paging.page) {
+                    gridRef.current?.focusCell(cell)
+                  } else if (paging.canGoToPage(page)) {
+                    cellToRestore.current = cell
+                    paging.goToPage(page)
+                  }
+                }}>Go to Person 0042</button>
+              )}
+              {paged && <span data-testid="grid-page-first-visible">First visible row on page: {firstVisible + 1}</span>}
+              {paged && <button type="button" onClick={() => {
+                const lastRow = table.getRowModel().rows.at(-1)
+                if (lastRow) gridRef.current?.scrollToRow(lastRow.id, { animated: false })
+              }}>Jump to last row on page</button>}
+            </>
+          )
+        }}
         getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
       {saving && saveProgress && saveProgress.totalRows > 0 && (

@@ -135,6 +135,8 @@ export type { GridMatchingSelection } from './matching-selection.ts'
 export { getGridMatchingSelection } from './matching-selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
+/** Locates a row's page in the current client-side results. */
+export { getGridRowPage } from './pagination.ts'
 /** Headless visibility and element bindings for grid disclosures. */
 export type { GridDisclosure } from './disclosure.ts'
 /** Shares disclosure visibility and focus behavior with custom panels. */

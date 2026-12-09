@@ -118,3 +118,46 @@ export function getGridPagination<T extends RowData>(
     },
   }
 }
+
+/**
+ * Finds the one-based page of a row in the current client-side results.
+ * Displayed pins are on the current page. Filtered or collapsed rows and server
+ * pagination return undefined.
+ */
+export function getGridRowPage<T extends RowData>(
+  table: GridTable<T>,
+  rowId: string,
+): number | undefined {
+  const { pageIndex, pageSize } = table.store.get().pagination
+
+  if (
+    table.options.manualPagination ||
+    !Number.isSafeInteger(pageSize) ||
+    pageSize < 1
+  ) {
+    return
+  }
+
+  if (
+    table.getTopRows().some((row) => row.id === rowId) ||
+    table.getBottomRows().some((row) => row.id === rowId)
+  ) {
+    return pageIndex + 1
+  }
+
+  const { rows } = table.getPrePaginatedRowModel()
+
+  function containsExpandedRow(row: (typeof rows)[number]): boolean {
+    return (
+      row.id === rowId ||
+      (row.getIsExpanded() && row.subRows.some(containsExpandedRow))
+    )
+  }
+
+  const index =
+    table.options.paginateExpandedRows === false
+      ? rows.findIndex(containsExpandedRow)
+      : rows.findIndex((row) => row.id === rowId)
+
+  return index < 0 ? undefined : Math.floor(index / pageSize) + 1
+}
