@@ -46,8 +46,8 @@ export interface DevtoolsTab {
   id: string
   /** Visible tab label. */
   label: string
-  /** Icon from the DevTools icon set. */
-  icon?: Parameters<typeof Icon>[0]['name']
+  /** Required rail icon. Use a built-in Tabler icon name or a custom icon component. */
+  icon: Parameters<typeof Icon>[0]['name'] | ComponentType
   /** Session modes where the panel is available. Defaults to both. */
   modes?: readonly DevtoolsTabProps['mode'][]
   /** Render the panel's content. */

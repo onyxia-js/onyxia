@@ -30,7 +30,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — A live connection between a running app and DevTools (remote actions, live tweaks, captured style calls, optional console forwarding)
 - [`onyxia/devtools/bridge/web`](src/devtools/bridge/web/README.md) — Web element picking for connected development apps (hover highlight, registered tweaks and props, computed CSS)
 - [`onyxia/devtools/styles`](src/devtools/styles/README.md) — Element and Panda CSS inspection for running apps (tweaks, props, computed styles, captured style calls)
-- [`onyxia/devtools/ui`](src/devtools/ui/README.md) — Styled primitives and a tab interface for the DevTools app (reusable workspace chrome, contributed panels, sample sessions)
+- [`onyxia/devtools/ui`](src/devtools/ui/README.md) — A shared workspace for the DevTools app (icon rail navigation, contributed panels, sample sessions)
 - [`onyxia/devtools/workspace`](src/devtools/workspace/README.md) — The built-in workspace contribution for DevTools (live tweaks, live actions, app console logs, connected sessions)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)

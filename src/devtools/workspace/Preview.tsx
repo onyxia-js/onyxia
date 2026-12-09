@@ -1,6 +1,5 @@
 import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { useWindowSize } from 'one'
 import { Menu } from 'one/ui'
 import { createContext, useContext, useState } from 'react'
 import { ProjectBar } from '../ui/Chrome.js'
@@ -53,12 +52,7 @@ export function DevtoolsPreview({
     ios: createWorkspace(sessions[1]),
   }))
 
-  const { width } = useWindowSize()
   const workspace = workspaces[session.id]
-  const visibleCount =
-    width > 0 && width < 370
-      ? Math.min(4, Math.max(1, Math.floor((width - 40) / 70)))
-      : undefined
 
   function updateWorkspace(update: (current: Workspace) => Workspace) {
     setWorkspaces((current) => ({
@@ -148,11 +142,7 @@ export function DevtoolsPreview({
             updateWorkspace((current) => ({ ...current, logs: [] })),
         }}
       >
-        <WorkspaceTabs
-          mode="preview"
-          sessionId={session.id}
-          visibleCount={visibleCount}
-        />
+        <WorkspaceTabs mode="preview" sessionId={session.id} />
       </PreviewContext.Provider>
     </main>
   )

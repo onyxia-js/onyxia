@@ -65,16 +65,19 @@ test(
 )
 
 test(
-  'narrow windows can open hidden tabs and expand session diagnostics',
+  'narrow windows can switch panels directly from the rail',
   async () => {
-    const app = await open({ path: '/', width: 360 })
-    await app.getByRole('button', { name: 'More tabs' }).tap()
-    await app.getByRole('menuitem', { name: 'Styles' }).tap()
+    const app = await open({ path: '/', width: 380, height: 360 })
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('retained filter')
+    await app.getByRole('tab', { name: 'Styles' }).tap()
     await expect(app.getByRole('button', { name: 'Pick element' })).toExist()
     await app.getByRole('tab', { name: 'Sessions' }).tap()
     await expect(app.getByText('Sessions (2)')).toExist()
     await app.getByRole('button', { name: 'Diagnostics' }).tap()
     await expect(app.getByText('one:dev-server')).toExist()
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await expect(app.getByText('No matching log records.')).toExist()
   },
   { targets: ['web'] },
 )

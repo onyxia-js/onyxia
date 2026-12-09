@@ -27,7 +27,8 @@
 /* Keep the devtools and dt-content class hooks available to contributed panels. */
 .devtools,
 [class~="devtools"],
-.menu {
+.menu,
+.tabTooltip {
   color-scheme: light dark;
   --dt-color-surface: light-dark(#ffffff, #1f1f22);
   --dt-color-surface-raised: light-dark(#fafafa, #27272b);
@@ -117,8 +118,6 @@
 
 .projectBar,
 .sessionHeading,
-.nav,
-.tabList,
 .inline,
 .toolbar,
 .row,
@@ -130,14 +129,12 @@
 }
 
 .projectBar,
-.nav,
 .toolbar {
   flex-shrink: 0;
   border-bottom: 1px solid var(--dt-color-border);
 }
 
-.projectBar,
-.nav {
+.projectBar {
   background-color: var(--dt-color-surface-raised);
 }
 
@@ -176,18 +173,6 @@
   font-weight: 600;
 }
 
-.nav {
-  min-height: 30px;
-  padding: 0 8px;
-  gap: 0;
-}
-
-.tabList {
-  gap: 0;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
 .button,
 .tab,
 .actionRow,
@@ -200,8 +185,7 @@
   cursor: pointer;
 }
 
-.button,
-.tab {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -218,52 +202,75 @@
   opacity: 0.5;
 }
 
-.tab {
-  position: relative;
-  flex-shrink: 0;
-  min-height: 28px;
-  padding: 2px 6px;
-  gap: 4px;
-  border-radius: 0;
-  color: var(--dt-color-control-text);
-  white-space: nowrap;
-}
-
-.tabLabel {
+.rail {
+  box-sizing: border-box;
   display: flex;
+  flex: 0 0 48px;
   flex-direction: column;
   align-items: center;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+  border-right: 1px solid var(--dt-color-border);
+  background-color: var(--dt-color-surface-raised);
 }
 
-.tabLabelSizer {
-  height: 0;
-  visibility: hidden;
-  font-weight: 600;
+.tab {
+  position: relative;
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 40px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--dt-color-control-text);
 }
 
-.tabSelected {
-  font-weight: 600;
+.tab:hover {
+  background-color: var(--dt-color-surface-hover);
 }
 
-.tabIndicator {
+.tab:focus-visible {
+  outline: 2px solid var(--dt-color-tab-active);
+  outline-offset: -2px;
+}
+
+.tab[aria-selected="true"] {
+  background-color: var(--dt-color-chip-surface);
+  color: var(--dt-color-chip-text);
+}
+
+.tab[aria-selected="true"]::before {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  border-radius: 1px;
-  background-color: var(--dt-color-control-text);
+  left: -4px;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 2px 2px 0;
+  background-color: var(--dt-color-tab-active);
+  content: "";
 }
 
-.tabHover {
-  position: absolute;
-  inset: 4px 3px 5px;
+.tabIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tabTooltip {
+  padding: 4px 8px;
+  border: 1px solid var(--dt-color-border);
   border-radius: 5px;
-  pointer-events: none;
-}
-
-.tab:hover .tabHover {
-  background-color: var(--dt-color-control-hover);
+  background-color: var(--dt-color-surface-raised);
+  font-size: 12px;
 }
 
 .iconButton {
@@ -333,6 +340,19 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
+}
+
+.tabs {
+  flex-direction: row;
+}
+
+.panelTitle {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--dt-color-border);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .panel {
