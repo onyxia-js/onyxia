@@ -429,6 +429,8 @@ export interface GridRowSelection {
 export interface GridSelection<T extends RowData> {
   /** All selected IDs, including IDs outside the current data or page. */
   ids: readonly string[]
+  /** Reads selected IDs in the displayed page and pinned regions, including virtualized rows. */
+  getDisplayedIds: () => readonly string[]
   /** Reads the currently loaded selected rows when needed. */
   getLoadedRows: () => readonly GridRow<T>[]
   /** Clears selection through the table's state callback. */
@@ -439,6 +441,8 @@ export interface GridSelection<T extends RowData> {
 export interface DataGridSelection<T extends RowData> {
   /** All selected IDs, including IDs outside the current data or page. */
   ids: readonly string[]
+  /** Selected row IDs in the displayed page and pinned regions, including virtualized rows. */
+  displayedIds: readonly string[]
   /** Selected rows available in the loaded dataset. */
   loadedRows: readonly GridRow<T>[]
   /** Clears the current selection through TanStack's state callback. */
@@ -1130,6 +1134,10 @@ export function DataGrid<T extends RowData>({
     : table.getRowCount()
 
   const selected = selection ? getGridSelection(table) : undefined
+  const displayedSelectedIds = selected?.getDisplayedIds() ?? []
+  const selectedOutsideView =
+    (selected?.ids.length ?? 0) - displayedSelectedIds.length
+
   const showSearch = search || Boolean(renderSearch)
   const filters =
     showSearch || showFilters || renderClearFilters
@@ -1225,8 +1233,18 @@ export function DataGrid<T extends RowData>({
             renderSelectionSummary,
             selected,
             <>
-              <span role="status" data-testid="data-grid-selection-count">
-                {labels.selected(selected.ids.length)}
+              <span role="status">
+                <span data-testid="data-grid-selection-count">
+                  {labels.selected(selected.ids.length)}
+                </span>
+                {selectedOutsideView > 0 && (
+                  <>
+                    {', '}
+                    <span>
+                      {labels.selectedOutsideView(selectedOutsideView)}
+                    </span>
+                  </>
+                )}
               </span>{' '}
               <button
                 type="button"
@@ -1240,6 +1258,7 @@ export function DataGrid<T extends RowData>({
           {renderSelectionActions?.(
             {
               ids: selected.ids,
+              displayedIds: displayedSelectedIds,
               loadedRows: selected.getLoadedRows(),
               clear: selected.clear,
             },

@@ -1274,6 +1274,23 @@ test('row and bulk selection bindings preserve mixed and unloaded selection stat
   expect(getGridSelection(table).ids).toEqual([])
 })
 
+test('displayed selection includes retained pins and excludes other pages and unloaded IDs', () => {
+  const table = createGridTable({
+    ...options,
+    keepPinnedRows: true,
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: 1 },
+      rowSelection: { a: true, b: true, c: true, remote: true },
+      rowPinning: { top: ['c'], bottom: [] },
+    },
+  })
+
+  expect(getGridSelection(table).getDisplayedIds()).toEqual(['c', 'a'])
+  table.setGlobalFilter('Bob')
+  expect(getGridSelection(table).getDisplayedIds()).toEqual(['c', 'b'])
+  expect(getGridSelection(table).ids).toEqual(['a', 'b', 'c', 'remote'])
+})
+
 test('all-matching selection projects loaded IDs and preserves unloaded exceptions', () => {
   const exclusions = new Set(['off-page', 'b'])
   const selection = getGridMatchingSelection(

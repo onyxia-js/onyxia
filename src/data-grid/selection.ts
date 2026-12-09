@@ -8,9 +8,32 @@ export function getGridSelection<T extends RowData>(
   table: GridTable<T>,
 ): GridSelection<T> {
   const { rowSelection } = table.store.get()
+  const ids = Object.keys(rowSelection).filter((id) => rowSelection[id])
 
   return {
-    ids: Object.keys(rowSelection).filter((id) => rowSelection[id]),
+    ids,
+    getDisplayedIds() {
+      if (!ids.length) {
+        return []
+      }
+
+      const remaining = new Set(ids)
+      const displayed: string[] = []
+
+      for (const rows of [
+        table.getTopRows(),
+        table.getCenterRows(),
+        table.getBottomRows(),
+      ]) {
+        for (const { id } of rows) {
+          if (remaining.delete(id)) {
+            displayed.push(id)
+          }
+        }
+      }
+
+      return displayed
+    },
     getLoadedRows: () => table.getSelectedRowModel().flatRows,
     clear: () => table.resetRowSelection(true),
   }

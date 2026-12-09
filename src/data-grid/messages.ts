@@ -14,6 +14,8 @@ export const defaultGridMessages = {
   ): string => `${value ?? 'Blank'} (${count})`,
   /** Selection count announcement. */
   selected: (count: number): string => `${count} selected`,
+  /** Counts selected rows outside the current page or view. */
+  selectedOutsideView: (count: number): string => `${count} outside this view`,
   /** Clear selection button. */
   clearSelection: 'Clear selection',
   /** Page selection checkbox label. */

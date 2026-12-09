@@ -740,6 +740,27 @@ import { DataGrid, getGridPagination } from 'onyxia/data-grid'
 
 ### Build app-owned selection controls
 
+The default toolbar counts selected rows outside the displayed page, including unloaded server rows. Use `getGridSelection(table).getDisplayedIds()` in a headless grid, or use `displayedIds` in `renderSelectionActions` to distinguish the current view from the full selection. A virtual row still belongs to the view when it scrolls offscreen.
+
+```tsx
+import { DataGrid } from 'onyxia/data-grid'
+
+;<DataGrid
+  label="People"
+  options={options}
+  selection
+  messages={{ selectedOutsideView: (count) => `${count} selected elsewhere` }}
+  renderSelectionActions={({ displayedIds }) => (
+    <button
+      disabled={!displayedIds.length}
+      onClick={() => inspect(displayedIds)}
+    >
+      Inspect selected rows in this view
+    </button>
+  )}
+/>
+```
+
 Use `getGridSelection(table)` for a selected count and bulk actions. Send
 `selected.ids` to the server to include IDs from other responses. Call
 `selected.getLoadedRows()` when the action needs row data already in memory.
@@ -2636,6 +2657,7 @@ Selection information for an app-owned bulk action.
 ```ts
 export interface DataGridSelection<T extends RowData> {
   ids: readonly string[]
+  displayedIds: readonly string[]
   loadedRows: readonly GridRow<T>[]
   clear: () => void
 }
@@ -2645,6 +2667,9 @@ export interface DataGridSelection<T extends RowData> {
 
 - `ids`
   All selected IDs, including IDs outside the current data or page.
+
+- `displayedIds`
+  Selected row IDs in the displayed page and pinned regions, including virtualized rows.
 
 - `loadedRows`
   Selected rows available in the loaded dataset.
@@ -4488,6 +4513,7 @@ Selection summary and actions for app-owned bulk controls.
 ```ts
 export interface GridSelection<T extends RowData> {
   ids: readonly string[]
+  getDisplayedIds: () => readonly string[]
   getLoadedRows: () => readonly GridRow<T>[]
   clear: () => void
 }
@@ -4497,6 +4523,9 @@ export interface GridSelection<T extends RowData> {
 
 - `ids`
   All selected IDs, including IDs outside the current data or page.
+
+- `getDisplayedIds`
+  Reads selected IDs in the displayed page and pinned regions, including virtualized rows.
 
 - `getLoadedRows`
   Reads the currently loaded selected rows when needed.
@@ -4964,6 +4993,7 @@ export const defaultGridMessages: {
     filter: (column: string) => string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
+    selectedOutsideView: (count: number) => string;
     clearSelection: string;
     selectPage: string;
     selectRow: (row: string) => string;
@@ -5036,6 +5066,9 @@ export const defaultGridMessages: {
 
 - `selected`
   Selection count announcement.
+
+- `selectedOutsideView`
+  Counts selected rows outside the current page or view.
 
 - `clearSelection`
   Clear selection button.
@@ -5215,6 +5248,7 @@ export const defaultGridMessages: {
     filter: (column: string) => string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
+    selectedOutsideView: (count: number) => string;
     clearSelection: string;
     selectPage: string;
     selectRow: (row: string) => string;
@@ -5287,6 +5321,9 @@ export const defaultGridMessages: {
 
 - `selected`
   Selection count announcement.
+
+- `selectedOutsideView`
+  Counts selected rows outside the current page or view.
 
 - `clearSelection`
   Clear selection button.

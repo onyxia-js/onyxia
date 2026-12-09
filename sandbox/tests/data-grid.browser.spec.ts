@@ -815,6 +815,30 @@ test('removing the focused row returns focus to the grid entry point', async ({ 
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
 })
 
+test('selection reports rows outside the current view without treating virtual rows as hidden', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const count = page.getByTestId('data-grid-selection-count')
+  const first = grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  const outside = page.getByText('1 outside this view', { exact: true })
+  await first.check()
+  await page.getByRole('button', { name: 'Jump to Person 1200', exact: true }).click()
+  await expect(first).toHaveCount(0)
+  await expect(count).toHaveText('1 selected')
+  await expect(outside).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(outside).toBeVisible()
+  await grid.getByRole('checkbox', { name: 'Select Person 0026', exact: true }).check()
+  await expect(count).toHaveText('2 selected')
+  await expect(outside).toBeVisible()
+
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 1200')
+  await expect(page.getByText('2 outside this view', { exact: true })).toBeVisible()
+  await expect(count).toHaveText('2 selected')
+})
+
 test('keyboard Select current page preserves off-page selections and input shortcuts', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
