@@ -657,7 +657,7 @@ export type VideoFit = "contain" | "cover" | "fill";
 
 #### `VideoHandle`
 
-Imperative actions for the current source.
+Imperative actions for a source session. Actions from a retired session are ignored.
 
 ```ts
 export interface VideoHandle {

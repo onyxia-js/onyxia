@@ -286,3 +286,17 @@ test('detached adapters cannot publish stale playback events', async () => {
   await appears(app.getByText('Duration 3000'))
   await expect(app.getByText('Stopped')).toExist()
 }, { targets: ['web'] })
+
+test('a handle from an old source cannot change replacement playback or mute', async () => {
+  const app = await open('/video')
+  const button = (name: string) => app.getByRole('button', { name })
+  await appears(app.getByText('Duration 2000'))
+  await button('Save playback handle').tap()
+  await button('Long clip').tap()
+  await appears(app.getByText('Duration 4000'))
+  await button('Send commands through saved handle').tap()
+  await expect(app.getByText('Stopped')).toExist()
+  await expect(app.getByText('Position 0')).toExist()
+  await expect(app.getByText('Play requested')).toHaveCount(0)
+  await expect(app.getByText('Audio muted')).toHaveCount(0)
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })

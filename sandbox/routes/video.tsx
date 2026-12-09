@@ -1,6 +1,6 @@
 import { One } from 'one'
-import { useLayoutEffect, useState } from 'react'
-import { useVideo, useVideoControlVisibility, VideoControls, type VideoAdapter, type VideoFit, type VideoSurfaceProps } from 'onyxia/video'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useVideo, useVideoControlVisibility, VideoControls, type VideoAdapter, type VideoFit, type VideoHandle, type VideoSurfaceProps } from 'onyxia/video'
 
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
@@ -64,6 +64,7 @@ export default function VideoDemo() {
     },
     onError: () => setErrors((count) => count + 1),
   })
+  const oldPlayer = useRef<VideoHandle>(null)
   const { state } = player
   const overlay = useVideoControlVisibility({ playing: state.playing, hideAfter: autoHideOverlay ? 500 : 0 })
   return (
@@ -82,6 +83,16 @@ export default function VideoDemo() {
           </button>
         )}
       </div>
+      <button type="button" onClick={() => { oldPlayer.current = player }}>
+        Save playback handle
+      </button>
+      <button type="button" onClick={() => {
+        oldPlayer.current?.setMuted(true)
+        oldPlayer.current?.play()
+        oldPlayer.current?.seekTo(1000)
+      }}>
+        Send commands through saved handle
+      </button>
       <button type="button" onClick={() => setTimingRead(`${Math.round(player.currentTime())} of ${Math.round(player.duration())}`)}>
         Read playback times
       </button>

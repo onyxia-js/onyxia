@@ -76,7 +76,7 @@ export interface VideoOptions {
   onMutedChange?: (muted: boolean) => void;
 }
 
-/** Imperative actions for the current source. */
+/** Imperative actions for a source session. Actions from a retired session are ignored. */
 export interface VideoHandle {
   /** Start or resume playback, or request a controlled update. */
   play(): void;
@@ -286,7 +286,7 @@ export function useVideo(options: VideoOptions): VideoController {
   }, [session, playing]);
 
   const requestPlaying = (next: boolean) => {
-    if (!src || !capabilities.playback) return;
+    if (!src || !capabilities.playback || !session.isActive()) return;
     if (playing === undefined) session.command(next ? "play" : "pause");
     options.onPlayingChange?.(next);
   };
@@ -298,7 +298,12 @@ export function useVideo(options: VideoOptions): VideoController {
     play: () => requestPlaying(true),
     pause: () => requestPlaying(false),
     seekTo(position) {
-      if (src && capabilities.playback && Number.isFinite(position))
+      if (
+        src &&
+        capabilities.playback &&
+        session.isActive() &&
+        Number.isFinite(position)
+      )
         session.command(
           "seek",
           seekPosition(position, session.snapshot().duration),
@@ -307,7 +312,7 @@ export function useVideo(options: VideoOptions): VideoController {
     currentTime: () => session.snapshot().position,
     duration: () => session.snapshot().duration,
     setMuted(next) {
-      if (!capabilities.mute || next === muted) return;
+      if (!capabilities.mute || next === muted || !session.isActive()) return;
       if (options.muted === undefined) setLocalMuted(next);
       options.onMutedChange?.(next);
     },
