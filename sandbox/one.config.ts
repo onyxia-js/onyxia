@@ -1,5 +1,8 @@
 export default {
-  app: { name: 'sandbox' },
+  app: {
+    name: 'sandbox',
+    meta: { onyxiaFilesNamespace: 'dev.onyxia.sandbox' },
+  },
   web: { defaultRenderMode: 'ssg' },
   native: {
     app: {

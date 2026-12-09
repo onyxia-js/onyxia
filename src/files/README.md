@@ -517,7 +517,18 @@ try {
 | Linux           | One GTK document picker, streamed cache reads, cache file deletion  | Unsupported                             |
 | Windows, server | Unsupported                                                         | Unsupported                             |
 
-On Linux, `pick()`, `readBytes()`, and `release()` use the files copied by One’s GTK picker. App-private storage and built-in save-as return `"unsupported"`. An app can still export with `saveAs(name, bytes, { destinationPicker })`. Concurrent calls to the same picker operation reject while its earlier call is active.
+On Linux, `pick()`, `readBytes()`, and `release()` use the files copied by One’s GTK picker. App-private storage is available with a configured Linux namespace. Built-in save-as returns `"unsupported"`. An app can still export with `saveAs(name, bytes, { destinationPicker })`. Concurrent calls to the same picker operation reject while its earlier call is active.
+
+On Linux, set a stable reverse-DNS namespace in `app.meta.onyxiaFilesNamespace` when One does not report an installed app ID. Stored files live under `$XDG_DATA_HOME/<namespace>/onyxia-files`, with `~/.local/share` as the default base. Keep the namespace constant across app versions so existing records continue to resolve.
+
+```ts
+// one.config.ts
+export default {
+  app: {
+    meta: { onyxiaFilesNamespace: 'com.example.myapp' },
+  },
+}
+```
 
 Run the production sandbox's attachment workflow tests in Chromium, Firefox, and WebKit.
 
@@ -825,7 +836,7 @@ export function storeAttachment(
 #### `storeFile`
 
 Save an independent copy in app-private storage. Each call uses a new URI.
-The result is returned after One confirms the write. Persist it for openStoredFile and removeStoredFile.
+The result is returned after the storage backend commits the copy. Persist it for openStoredFile and removeStoredFile.
 
 ```ts
 export function storeFile(

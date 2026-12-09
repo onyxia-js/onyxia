@@ -7,6 +7,7 @@ import {
   validateByteLimit,
 } from './selection-limits.ts'
 
+import type { StoredBackend, StoredTarget } from './stored-backend.ts'
 import { matchesStoredLocation, storedFileId } from './stored-location.ts'
 
 /** Stable codes for errors raised by the files API itself. */
@@ -1383,21 +1384,20 @@ export type ListStoredResult =
  * Run after any in-flight storage work in other instances of the app has settled.
  */
 export async function listStoredFiles(): Promise<ListStoredResult> {
-  if (
-    !canAccessStoredFiles() ||
-    typeof One.FileSystem.readDirectory !== 'function'
-  ) {
+  const backend = await storedFilesBackend()
+
+  if (!backend?.readDirectory) {
     return { status: 'unsupported' }
   }
 
-  const directory = storedFilesDirectory()
-  const info = await One.FileSystem.getInfo(directory.uri)
+  const { directory } = backend
+  const info = await backend.getInfo(directory.uri)
 
   if (!info.exists) {
     return { status: 'listed', files: [] }
   }
 
-  const entries = await One.FileSystem.readDirectory(directory.uri)
+  const entries = await backend.readDirectory(directory.uri)
   const files: StoredFileEntry[] = []
 
   for (const entry of entries) {
@@ -1411,7 +1411,7 @@ export async function listStoredFiles(): Promise<ListStoredResult> {
       continue
     }
 
-    const { uri } = new One.FileSystem.File(directory, id)
+    const { uri } = backend.file(id)
 
     if (entry.uri === uri && typeof storedAccess.get(uri) !== 'string') {
       files.push({ id, uri })
@@ -1436,12 +1436,13 @@ const storedAccess = new Map<string, number | 'removing' | 'writing'>()
 export async function openStoredFile(
   stored: StoredFile,
 ): Promise<OpenStoredResult> {
-  if (!canAccessStoredFiles()) {
+  const backend = await storedFilesBackend()
+
+  if (!backend) {
     return { status: 'unsupported' }
   }
 
-  const directory = storedFilesDirectory()
-  const file = resolveStoredFile(stored, directory)
+  const file = resolveStoredFile(stored, backend)
   const access = storedAccess.get(file.uri)
 
   if (typeof access === 'string') {
@@ -1462,7 +1463,7 @@ export async function openStoredFile(
   }
 
   try {
-    attachment = await openStoredAttachment(stored, file, directory, close)
+    attachment = await openStoredAttachment(stored, file, backend, close)
     return attachment ? { status: 'opened', attachment } : { status: 'missing' }
   } finally {
     if (!attachment) {
@@ -1473,8 +1474,8 @@ export async function openStoredFile(
 
 async function openStoredAttachment(
   { name, mimeType, media }: StoredFile,
-  file: StorageFile,
-  directory: StorageDirectory,
+  file: StoredTarget,
+  backend: StoredBackend,
   close: () => void,
 ): Promise<Attachment | undefined> {
   const storage = browserStorage()
@@ -1483,7 +1484,7 @@ async function openStoredAttachment(
     let blob: Blob
 
     try {
-      const parent = await browserStoredDirectory(storage, directory)
+      const parent = await browserStoredDirectory(storage, backend.directory)
       const entry = await parent.getFileHandle(file.name, { create: false })
 
       blob = await entry.getFile()
@@ -1516,7 +1517,7 @@ async function openStoredAttachment(
     )
   }
 
-  const info = await One.FileSystem.getInfo(file.uri)
+  const info = await backend.getInfo(file.uri)
 
   if (!info.exists || info.isDirectory) {
     return
@@ -1525,7 +1526,7 @@ async function openStoredAttachment(
   return ownAttachment(
     { name, size: info.size, mimeType, media },
     file.uri,
-    'native',
+    backend.kind,
     close,
   )
 }
@@ -1657,11 +1658,13 @@ export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 export async function removeStoredFile(
   stored: StoredFileLocation,
 ): Promise<RemoveStoredResult> {
-  if (!canAccessStoredFiles()) {
+  const backend = await storedFilesBackend()
+
+  if (!backend) {
     return 'unsupported'
   }
 
-  const { uri } = resolveStoredFile(stored, storedFilesDirectory())
+  const { uri } = resolveStoredFile(stored, backend)
 
   if (storedAccess.has(uri)) {
     return 'busy'
@@ -1669,13 +1672,13 @@ export async function removeStoredFile(
 
   storedAccess.set(uri, 'removing')
   try {
-    const info = await One.FileSystem.getInfo(uri)
+    const info = await backend.getInfo(uri)
 
     if (!info.exists || info.isDirectory) {
       return 'missing'
     }
 
-    await One.FileSystem.delete(uri)
+    await backend.delete(uri)
     return 'removed'
   } finally {
     storedAccess.delete(uri)
@@ -1684,8 +1687,8 @@ export async function removeStoredFile(
 
 function resolveStoredFile(
   stored: StoredFileLocation,
-  directory: StorageDirectory,
-): StorageFile {
+  backend: StoredBackend,
+): StoredTarget {
   const id = storedFileId(stored)
 
   if (!id) {
@@ -1695,7 +1698,7 @@ function resolveStoredFile(
     )
   }
 
-  const file = new One.FileSystem.File(directory, id)
+  const file = backend.file(id)
 
   if (!matchesStoredLocation(stored, file.uri)) {
     throw fileError(
@@ -1722,7 +1725,7 @@ export interface StoreFileOptions {
 
 /**
  * Save an independent copy in app-private storage. Each call uses a new URI.
- * The result is returned after One confirms the write. Persist it for openStoredFile and removeStoredFile.
+ * The result is returned after the storage backend commits the copy. Persist it for openStoredFile and removeStoredFile.
  */
 export async function storeFile(
   name: string,
@@ -1739,8 +1742,7 @@ export async function storeFile(
 
   return writeStoredFile(
     { name, mimeType: options?.mimeType, media: options?.media },
-    async (file, directory) => {
-      await One.FileSystem.makeDirectory(directory.uri)
+    async (file) => {
       await file.write(snapshot)
       return snapshot.byteLength
     },
@@ -1768,10 +1770,8 @@ export async function storeStream(
 
   const { mimeType, media, signal } = options
 
-  return writeStoredFile({ name, mimeType, media }, async (file, directory) => {
-    const size = await writeStream(source, options, () =>
-      openStoredOutput(file, directory),
-    )
+  return writeStoredFile({ name, mimeType, media }, async (file) => {
+    const size = await writeStream(source, options, file.createWritable)
 
     checkAbort(signal)
     return size
@@ -1790,10 +1790,8 @@ export async function storeAttachment(
     return { status: 'unsupported' }
   }
 
-  return writeStoredFile(attachment, async (file, directory) => {
-    const size = await writeAttachment(attachment, options, () =>
-      openStoredOutput(file, directory),
-    )
+  return writeStoredFile(attachment, async (file) => {
+    const size = await writeAttachment(attachment, options, file.createWritable)
 
     checkAbort(options.signal)
     return size
@@ -1887,16 +1885,21 @@ async function openNativeOutput(file: StorageFile): Promise<SaveWriter> {
 
 async function writeStoredFile(
   { name, mimeType, media }: Pick<StoredFile, 'name' | 'mimeType' | 'media'>,
-  write: (file: StorageFile, directory: StorageDirectory) => Promise<number>,
+  write: (file: StoredTarget) => Promise<number>,
 ): Promise<StoreResult> {
   const mediaSnapshot = media ? Object.freeze({ ...media }) : undefined
-  const directory = storedFilesDirectory()
+  const backend = await storedFilesBackend()
+
+  if (!backend) {
+    return { status: 'unsupported' }
+  }
+
   const id = crypto.randomUUID()
-  const file = new One.FileSystem.File(directory, id)
+  const file = backend.file(id)
 
   storedAccess.set(file.uri, 'writing')
   try {
-    const size = await write(file, directory)
+    const size = await write(file)
 
     return {
       status: 'stored',
@@ -1911,8 +1914,8 @@ async function writeStoredFile(
     }
   } catch (error) {
     try {
-      if ((await One.FileSystem.getInfo(file.uri)).exists) {
-        await One.FileSystem.delete(file.uri)
+      if ((await backend.getInfo(file.uri)).exists) {
+        await backend.delete(file.uri)
       }
     } catch (cleanup) {
       throw new AggregateError(
@@ -1927,15 +1930,54 @@ async function writeStoredFile(
   }
 }
 
-function storedFilesDirectory(): StorageDirectory {
-  const { Directory, Paths } = One.FileSystem
+async function storedFilesBackend(): Promise<StoredBackend | undefined> {
+  if (process.env.ONE_PLATFORM === 'linux') {
+    const namespace = linuxFilesNamespace()
 
-  return new Directory(Paths.document, 'onyxia-files')
+    if (namespace) {
+      const { linuxStoredFiles } = await import('./linux-store.ts')
+
+      return linuxStoredFiles(namespace)
+    }
+
+    return
+  }
+
+  if (!canAccessStoredFiles()) {
+    return
+  }
+
+  const { Directory, File, Paths } = One.FileSystem
+  const directory = new Directory(Paths.document, 'onyxia-files')
+
+  return {
+    directory,
+    kind: One.platform === 'web' ? 'web' : 'native',
+    file(id) {
+      const file = new File(directory, id)
+
+      return {
+        name: file.name,
+        uri: file.uri,
+        async write(bytes) {
+          await One.FileSystem.makeDirectory(directory.uri)
+          await file.write(bytes)
+        },
+        createWritable: () => openStoredOutput(file, directory),
+      }
+    },
+    getInfo: (uri) => One.FileSystem.getInfo(uri),
+    readDirectory:
+      typeof One.FileSystem.readDirectory === 'function'
+        ? (uri) => One.FileSystem.readDirectory(uri)
+        : undefined,
+    delete: (uri) => One.FileSystem.delete(uri),
+  }
 }
 
 async function browserStoredDirectory(
   storage: BrowserStorage,
-  directory: StorageDirectory,
+  directory: { uri: string },
 ): Promise<StorageDirectoryHandle> {
   let parent = await storage.getDirectory()
 
@@ -2085,8 +2127,7 @@ export function getFileCapabilities(): FileCapabilities {
     createAttachmentFromStream: generatedAttachmentBackend(true) !== undefined,
     openLocalAttachment: localAttachmentBackend() !== undefined,
     openStoredFile,
-    listStoredFiles:
-      openStoredFile && typeof One.FileSystem.readDirectory === 'function',
+    listStoredFiles: openStoredFile && canListStoredFiles(),
     saveAs: canSaveNatively() || !!browserSavePicker(),
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
@@ -2228,7 +2269,35 @@ function canAttachBrowserFiles() {
   )
 }
 
+function linuxFilesNamespace(): string | undefined {
+  if (process.env.ONE_PLATFORM !== 'linux' || !hasLinuxFiles()) {
+    return
+  }
+
+  const app = One.AppInfo
+  const meta = app?.meta as { onyxiaFilesNamespace?: unknown } | undefined
+  const namespace = meta?.onyxiaFilesNamespace ?? app?.applicationId
+
+  if (
+    typeof namespace === 'string' &&
+    /^[a-zA-Z][\w-]*(?:\.[a-zA-Z][\w-]*)+$/.test(namespace)
+  ) {
+    return namespace
+  }
+}
+
+function canListStoredFiles() {
+  return (
+    process.env.ONE_PLATFORM === 'linux' ||
+    typeof One.FileSystem?.readDirectory === 'function'
+  )
+}
+
 function canAccessStoredFiles() {
+  if (process.env.ONE_PLATFORM === 'linux') {
+    return linuxFilesNamespace() !== undefined
+  }
+
   if (One.platform !== 'web') {
     return hasOneFileSystem()
   }
@@ -2242,6 +2311,10 @@ function canStoreFiles() {
     !canAccessStoredFiles()
   ) {
     return false
+  }
+
+  if (process.env.ONE_PLATFORM === 'linux') {
+    return true
   }
 
   if (One.platform !== 'web') {

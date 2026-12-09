@@ -135,3 +135,5 @@ Use `allowedExtensions: ["pdf", "tar.gz"]` to apply case-insensitive filename ru
 Use `getFileCapabilities()` to check whether the client supports generated attachments, app-owned local files, stored-file reads, and storage inventory.
 
 `FileInput` and `useAttachmentPicker` now enforce selection limits on attachments returned by custom pickers and release rejected files.
+
+On Linux, configure `app.meta.onyxiaFilesNamespace` to enable storing, reopening, listing, and removing app-private files under the app’s XDG data directory.
