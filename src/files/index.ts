@@ -887,11 +887,29 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
 /** Whether the destination committed the bytes, was dismissed, or is unavailable. */
 export type SaveResult = 'saved' | 'cancelled' | 'unsupported'
 
-type SaveDestination = { createWritable(): Promise<StorageWriter> }
+/** A staged writer for a chosen destination. */
+export interface SaveWriter {
+  /** Stage bytes in order. Each write finishes before the next chunk is sent. */
+  write(bytes: Uint8Array): Promise<void>
+  /** Commit staged bytes. Resolve only after the output is in place. */
+  close(): Promise<void>
+  /** Discard staged bytes and preserve any prior destination contents. */
+  abort(): Promise<void>
+}
 
-type SavePicker = (options: {
+/** A destination chosen by the app or platform. */
+export interface SaveDestination {
+  /** Open a writer without committing or replacing existing contents. */
+  createWritable(): Promise<SaveWriter>
+}
+
+/** Ask the app for a destination, a dismissal, or an unavailable capability. */
+export type SaveDestinationPicker = (options: {
+  /** Suggested base name for the exported file. */
   suggestedName: string
-}) => Promise<SaveDestination>
+  /** Cancellation requested by the caller. */
+  signal?: AbortSignal
+}) => Promise<SaveDestination | 'cancelled' | 'unsupported'>
 
 let saving = false
 
@@ -899,15 +917,17 @@ let saving = false
 export interface SaveOptions {
   /** Abort before committing the destination with an AbortError. */
   signal?: AbortSignal
+  /** Supply the destination selection backend for this call. */
+  destinationPicker?: SaveDestinationPicker
 }
 
 /** Save bytes from a client event. Resolves to saved only after the platform confirms the output. */
 export async function saveAs(
   name: string,
   bytes: Uint8Array,
-  { signal }: SaveOptions = {},
+  { signal, destinationPicker }: SaveOptions = {},
 ): Promise<SaveResult> {
-  const picker = browserSavePicker()
+  const picker = destinationPicker ?? browserSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -918,13 +938,13 @@ export async function saveAs(
 
     const snapshot = new Uint8Array(bytes)
 
-    if (process.env.ONE_PLATFORM === 'macos') {
+    if (!picker && process.env.ONE_PLATFORM === 'macos') {
       const { nativeSaveAs } = await import('./native-save.macos.ts')
 
       return nativeSaveAs(name, snapshot.buffer, signal)
     }
 
-    if (process.env.ONE_PLATFORM === 'ios') {
+    if (!picker && process.env.ONE_PLATFORM === 'ios') {
       const { nativeSaveAs } = await import('./native-save.ios.ts')
 
       return nativeSaveAs(name, snapshot.buffer, signal)
@@ -934,10 +954,10 @@ export async function saveAs(
       return 'unsupported'
     }
 
-    const destination = await chooseBrowserDestination(picker, name)
+    const destination = await chooseSaveDestination(picker, name, signal)
 
-    if (!destination) {
-      return 'cancelled'
+    if (typeof destination === 'string') {
+      return destination
     }
 
     checkSaveAbort(signal)
@@ -958,8 +978,14 @@ export async function saveAs(
   })
 }
 
+/** Size limit, progress, cancellation, and optional destination picker for a streamed export. */
+export interface SaveStreamOptions extends ReadOptions {
+  /** Supply the destination selection backend for this call. */
+  destinationPicker?: SaveDestinationPicker
+}
+
 /** Size limit, progress, cancellation, and optional suggested name for an attachment export. */
-export interface SaveAttachmentOptions extends ReadOptions {
+export interface SaveAttachmentOptions extends SaveStreamOptions {
   /** Suggested destination name. Defaults to the attachment name. */
   name?: string
 }
@@ -972,7 +998,7 @@ export async function saveAttachmentAs(
   attachment: Attachment,
   { name = attachment.name, ...options }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
-  const picker = browserSavePicker()
+  const picker = options.destinationPicker ?? browserSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -992,9 +1018,9 @@ export async function saveAttachmentAs(
 export async function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: ReadOptions,
+  options: SaveStreamOptions,
 ): Promise<SaveResult> {
-  const picker = browserSavePicker()
+  const picker = options.destinationPicker ?? browserSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -1008,14 +1034,15 @@ export async function saveStreamAs(
 
 async function saveFromWriter(
   name: string,
-  picker: SavePicker | undefined,
+  picker: SaveDestinationPicker | undefined,
   signal: AbortSignal | undefined,
-  write: (openOutput: () => Promise<StorageWriter>) => Promise<number>,
+  write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
 ): Promise<SaveResult> {
   return withSaveDialog(name, async () => {
     if (
-      process.env.ONE_PLATFORM === 'macos' ||
-      process.env.ONE_PLATFORM === 'ios'
+      !picker &&
+      (process.env.ONE_PLATFORM === 'macos' ||
+        process.env.ONE_PLATFORM === 'ios')
     ) {
       const { withStagedFile } = await import('./staged-file.ts')
 
@@ -1045,10 +1072,10 @@ async function saveFromWriter(
       return 'unsupported'
     }
 
-    const destination = await chooseBrowserDestination(picker, name)
+    const destination = await chooseSaveDestination(picker, name, signal)
 
-    if (!destination) {
-      return 'cancelled'
+    if (typeof destination === 'string') {
+      return destination
     }
 
     await write(() => destination.createWritable())
@@ -1074,12 +1101,17 @@ async function withSaveDialog(
   }
 }
 
-async function chooseBrowserDestination(picker: SavePicker, name: string) {
+async function chooseSaveDestination(
+  picker: SaveDestinationPicker,
+  name: string,
+  signal?: AbortSignal,
+) {
   try {
-    return await picker.call(globalThis, { suggestedName: name })
+    return await picker.call(globalThis, { suggestedName: name, signal })
   } catch (error) {
+    checkSaveAbort(signal)
     if (error instanceof Error && error.name === 'AbortError') {
-      return
+      return 'cancelled' as const
     }
 
     throw error
@@ -1382,7 +1414,7 @@ export async function storeAttachment(
 function writeAttachment(
   attachment: Attachment,
   options: ReadOptions,
-  openOutput: () => Promise<StorageWriter>,
+  openOutput: () => Promise<SaveWriter>,
 ) {
   return writeChunks(
     (consume) => readChunks(attachment, options, consume),
@@ -1394,7 +1426,7 @@ function writeAttachment(
 function writeStream(
   source: ReadableStream<Uint8Array>,
   options: ReadOptions,
-  openOutput: () => Promise<StorageWriter>,
+  openOutput: () => Promise<SaveWriter>,
 ) {
   return writeChunks(
     (consume) =>
@@ -1407,9 +1439,9 @@ function writeStream(
 async function writeChunks(
   read: (consume: ChunkConsumer) => Promise<void>,
   signal: AbortSignal | undefined,
-  openOutput: () => Promise<StorageWriter>,
+  openOutput: () => Promise<SaveWriter>,
 ) {
-  let output: StorageWriter | undefined
+  let output: SaveWriter | undefined
   let size = 0
 
   try {
@@ -1438,16 +1470,10 @@ async function writeChunks(
 type StorageFile = InstanceType<typeof One.FileSystem.File>
 type StorageDirectory = InstanceType<typeof One.FileSystem.Directory>
 
-type StorageWriter = {
-  write(bytes: Uint8Array): Promise<void>
-  close(): Promise<void>
-  abort(): Promise<void>
-}
-
 async function openStoredOutput(
   file: StorageFile,
   directory: StorageDirectory,
-): Promise<StorageWriter> {
+): Promise<SaveWriter> {
   await One.FileSystem.makeDirectory(directory.uri)
 
   const storage = browserStorage()
@@ -1464,7 +1490,7 @@ async function openStoredOutput(
   return openNativeOutput(file)
 }
 
-async function openNativeOutput(file: StorageFile): Promise<StorageWriter> {
+async function openNativeOutput(file: StorageFile): Promise<SaveWriter> {
   // A native stream may never create the file when the input is empty.
   await file.write(new Uint8Array())
   return file.writableStream().getWriter()
@@ -1789,7 +1815,7 @@ type StorageDirectoryHandle = {
     name: string,
     options: { create: boolean },
   ): Promise<{
-    createWritable(): Promise<StorageWriter>
+    createWritable(): Promise<SaveWriter>
     getFile(): Promise<Blob>
   }>
 }
@@ -1814,12 +1840,12 @@ function browserStorage(): BrowserStorage | undefined {
   }
 }
 
-function browserSavePicker(): SavePicker | undefined {
+function browserSavePicker(): SaveDestinationPicker | undefined {
   if (One.platform !== 'web' || typeof globalThis.document === 'undefined') {
     return
   }
 
-  const picker = (globalThis as { showSaveFilePicker?: SavePicker })
+  const picker = (globalThis as { showSaveFilePicker?: SaveDestinationPicker })
     .showSaveFilePicker
 
   if (typeof picker === 'function') {

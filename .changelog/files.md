@@ -107,3 +107,5 @@ Use `await probeFileCapabilities()` to check browser storage access before showi
 Use `openAttachmentStream(file, { maxBytes, signal })` to pass bounded attachment bytes to a stream consumer.
 
 Use `readBlob(file, { maxBytes, signal })` to prepare an attachment for multipart upload while retaining its reported MIME type.
+
+Use `saveAs(name, bytes, { destinationPicker })` or the streamed save APIs with an app-provided destination that confirms commits.

@@ -15,6 +15,7 @@ import {
   readChunks,
   readText,
   release,
+  type SaveDestinationPicker,
   saveAs,
   saveAttachmentAs,
   saveStreamAs,
@@ -1242,4 +1243,88 @@ test('bounded attachment blobs retain multipart bytes and type after release', a
   expect(attachment.name).toBe(text.name)
   expect(attachment.type).toBe(text.type)
   expect(await attachment.text()).toBe('abc')
+})
+
+test('an app destination exports bytes without a built-in picker and can roll back overflow', async () => {
+  Reflect.deleteProperty(globalThis, 'document')
+  expect(getFileCapabilities().saveAs).toBe(false)
+
+  const controller = new AbortController()
+  const closed = Promise.withResolvers<void>()
+  const commit = Promise.withResolvers<void>()
+  let destination = [0]
+  let aborted = 0
+  const destinationPicker: SaveDestinationPicker = async ({
+    suggestedName,
+    signal,
+  }) => {
+    expect(suggestedName).toBe('generated.txt')
+    expect(signal).toBe(controller.signal)
+
+    return {
+      async createWritable() {
+        const staged: number[] = []
+
+        return {
+          async write(bytes) {
+            staged.push(...bytes)
+          },
+          async close() {
+            closed.resolve()
+            await commit.promise
+            destination = staged
+          },
+          async abort() {
+            aborted++
+          },
+        }
+      },
+    }
+  }
+
+  const saving = saveAs('generated.txt', new Uint8Array([1, 2, 3]), {
+    signal: controller.signal,
+    destinationPicker,
+  })
+
+  try {
+    await Promise.race([closed.promise, saving])
+    expect(destination).toEqual([0])
+  } finally {
+    commit.resolve()
+  }
+
+  expect(await saving).toBe('saved')
+  expect(destination).toEqual([1, 2, 3])
+
+  let bytesProduced = 0
+  const source = new ReadableStream<Uint8Array>(
+    {
+      pull(writer) {
+        writer.enqueue(new Uint8Array([++bytesProduced]))
+      },
+    },
+    { highWaterMark: 0 },
+  )
+
+  expect(
+    await saveStreamAs('generated.txt', source, {
+      maxBytes: 1,
+      destinationPicker: async () => 'unsupported',
+    }),
+  ).toBe('unsupported')
+
+  expect(bytesProduced).toBe(0)
+
+  await expect(
+    saveStreamAs('generated.txt', source, {
+      maxBytes: 1,
+      signal: controller.signal,
+      destinationPicker,
+    }),
+  ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+
+  expect(destination).toEqual([1, 2, 3])
+  expect(aborted).toBe(1)
+  expect(source.locked).toBe(false)
 })
