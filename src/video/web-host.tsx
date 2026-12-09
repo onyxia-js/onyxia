@@ -1,3 +1,4 @@
+import { One } from "one";
 import { useLayoutEffect, useRef } from "react";
 import type { VideoSurfaceProps } from "./host-types.ts";
 import { milliseconds } from "./session.ts";
@@ -119,7 +120,8 @@ export function Host({
       for (const [name, listener] of Object.entries(events))
         video.removeEventListener(name, listener);
       ++failure.current;
-      video.pause();
+      // Native teardown already disposes the player before this cleanup.
+      if (One.platform === "web") video.pause();
       connect(null);
     };
   }, [connect, report, onVideoSize, onPlaybackFrame]);
