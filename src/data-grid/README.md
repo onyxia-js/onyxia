@@ -1734,6 +1734,12 @@ function restoreRows(updatedTable: typeof table) {
 }
 ```
 
+To keep each open branch together on a client page, set
+`options={{ ...options, paginateExpandedRows: false }}`. Page size counts
+root rows, while accessible row numbers count each visible descendant.
+Try `/data-grid-tree?page-by-branch` to expand Launch on the first page and
+see Archive's row number update on the next page.
+
 ### Save open branches
 
 Use `captureGridExpansion(table)` and `resolveGridExpansion(table, saved)` to restore open tree branches or groups. Resolve after the app loads data and applies the saved grouping and filters so branch IDs can be checked against the current results. The snapshot names existing open branches explicitly, so newly added branches start closed when the saved state is restored. The sandbox at `/data-grid-tree?save-expansion` saves and restores this state via One Storage.

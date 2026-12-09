@@ -71,7 +71,7 @@ import {
 } from './model.ts'
 
 import { getGridPageSelection } from './page-selection.ts'
-import { getGridPagination } from './pagination.ts'
+import { getExpandedGridPageRange, getGridPagination } from './pagination.ts'
 
 import { type GridSearchDraft, useGridSearchDraft } from './search-draft.ts'
 import { getGridRefresh } from './refresh.ts'
@@ -1346,7 +1346,13 @@ export function DataGrid<T extends RowData>({
     )
   }
 
-  const nominalPageOffset = pageIndex * pageSize
+  const rootOffset = pageIndex * pageSize
+  const expandedPageRange =
+    !options.manualPagination && table.options.paginateExpandedRows === false
+      ? getExpandedGridPageRange(table, rootOffset)
+      : undefined
+
+  const nominalPageOffset = expandedPageRange?.offset ?? rootOffset
   const pageOffset = validRowIndexOffset(rowIndexOffset)
     ? rowIndexOffset
     : validRowIndexOffset(nominalPageOffset)
@@ -1355,7 +1361,7 @@ export function DataGrid<T extends RowData>({
 
   const count = options.manualPagination
     ? options.rowCount
-    : table.getRowCount()
+    : (expandedPageRange?.count ?? table.getRowCount())
 
   const selected = selection ? getGridSelection(table) : undefined
   const displayedSelectedIds = selected?.getDisplayedIds() ?? []

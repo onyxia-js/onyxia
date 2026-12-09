@@ -1939,6 +1939,28 @@ test('a completed save leaves focus on a control the user moved to', async ({ pa
   await expect(jump).toBeFocused()
 })
 
+test('tree pages count expanded descendants when numbering rows', async ({ page }) => {
+  await page.goto('/data-grid-tree?page-by-branch')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const archive = tree.getByRole('row').filter({ has: page.getByTestId('project-archive') })
+  const review = tree.getByRole('row').filter({ has: page.getByTestId('project-review') })
+  const next = page.getByRole('button', { name: 'Next page', exact: true })
+
+  await tree.getByRole('button', { name: 'Expand Launch (2)', exact: true }).click()
+  await tree.getByRole('button', { name: 'Expand Website (1)', exact: true }).click()
+  await expect(review).toHaveAttribute('aria-rowindex', '4')
+  await expect(tree).toHaveAttribute('aria-rowcount', '6')
+  await next.click()
+  await expect(archive).toHaveAttribute('aria-rowindex', '6')
+  await expect(tree).toHaveAttribute('aria-rowcount', '6')
+
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await tree.getByRole('button', { name: 'Collapse Launch (2)', exact: true }).click()
+  await next.click()
+  await expect(archive).toHaveAttribute('aria-rowindex', '3')
+  await expect(tree).toHaveAttribute('aria-rowcount', '3')
+})
+
 test('a tree restores saved open branches after reload', async ({ page }) => {
   await page.goto('/data-grid-tree?save-expansion')
   const tree = page.getByRole('treegrid', { name: 'Projects' })
