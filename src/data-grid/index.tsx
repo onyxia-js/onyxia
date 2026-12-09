@@ -984,29 +984,32 @@ export function DataGrid<T extends RowData>({
     const end = row.getEndVisibleCells()
     const cells = [...start, ...center, ...end]
     const rowSelection = selection ? getGridRowSelection(row) : undefined
+    function selectRow(checked: boolean, range = false) {
+      if (!rowSelection || rowSelection.disabled) {
+        return
+      }
+
+      if (range && row.getCanMultiSelect()) {
+        const anchor = selectionAnchor.current
+
+        if (anchor !== null && setGridRowRangeSelected(table, anchor, row.id)) {
+          return
+        }
+
+        setGridRowRangeSelected(table, row.id, row.id)
+      } else {
+        rowSelection.setChecked(checked)
+      }
+
+      selectionAnchor.current = row.id
+    }
+
     const selectByKeyboard =
       rowSelection && !rowSelection.disabled
         ? (range: boolean) => {
-            if (range) {
-              if (!row.getCanMultiSelect()) {
-                return
-              }
-
-              const anchor = selectionAnchor.current
-
-              if (
-                anchor !== null &&
-                setGridRowRangeSelected(table, anchor, row.id)
-              ) {
-                return
-              }
-
-              setGridRowRangeSelected(table, row.id, row.id)
-            } else {
-              rowSelection.setChecked(!rowSelection.checked)
+            if (!range || row.getCanMultiSelect()) {
+              selectRow(!rowSelection.checked, range)
             }
-
-            selectionAnchor.current = row.id
           }
         : undefined
 
@@ -1128,7 +1131,21 @@ export function DataGrid<T extends RowData>({
                 disabled={rowSelection.disabled}
                 checked={rowSelection.checked}
                 indeterminate={rowSelection.indeterminate}
-                onCheckedChange={rowSelection.setChecked}
+                onCheckedChange={(checked, details) => {
+                  const event = details.event
+                  const range =
+                    details.reason === 'press' &&
+                    event !== undefined &&
+                    'shiftKey' in event &&
+                    event.shiftKey === true &&
+                    row.getCanMultiSelect()
+
+                  if (range) {
+                    details.cancel()
+                  }
+
+                  selectRow(checked, range)
+                }}
               />,
             )}
           </div>
