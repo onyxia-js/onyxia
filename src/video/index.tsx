@@ -13,6 +13,7 @@ import {
 } from "react";
 import { getHost } from "./host.ts";
 import type { VideoCommand, VideoSurfaceProps } from "./host-types.ts";
+import { Poster } from "./poster.tsx";
 import { initial, seekPosition, type VideoState } from "./session.ts";
 
 type CSSProperties = One.CSSProperties;
@@ -294,16 +295,11 @@ export function useVideo(options: VideoOptions): VideoController {
         report={session.report}
       />
     ) : options.poster ? (
-      <img
+      <Poster
         src={options.poster}
-        alt={options.label ?? "Video"}
-        style={{
-          display: "block",
-          width: "100%",
-          height: "100%",
-          objectFit: options.fit ?? "contain",
-          ...options.surfaceStyle,
-        }}
+        label={options.label ?? "Video"}
+        fit={options.fit ?? "contain"}
+        style={options.surfaceStyle}
       />
     ) : null,
   };
