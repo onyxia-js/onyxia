@@ -59,7 +59,8 @@ export function resolveSelectionLimits({
   }
 }
 
-const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/
+export const mimePattern =
+  /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/
 
 const extensionPattern = /^[a-z0-9][a-z0-9_+-]*(?:\.[a-z0-9][a-z0-9_+-]*)*$/
 

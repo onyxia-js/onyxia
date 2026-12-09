@@ -614,7 +614,9 @@ test('progress can cancel a read without reporting more bytes', async () => {
 })
 
 test('streamed and buffered saves share the dialog slot until commit', async () => {
-  chooseFiles([new File(['abc'], 'first\\part.txt')])
+  chooseFiles([
+    new File(['abc'], 'first\\part.txt', { type: 'text/plain;charset=utf-8' }),
+  ])
 
   const selected = await pick()
 
@@ -635,9 +637,16 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
 
   Object.defineProperty(globalThis, 'showSaveFilePicker', {
     configurable: true,
-    value: async ({ suggestedName }: { suggestedName: string }) => {
+    value: async ({
+      suggestedName,
+      types,
+    }: {
+      suggestedName: string
+      types: unknown
+    }) => {
       dialogs++
       expect(suggestedName).toBe('first_part.txt')
+      expect(types).toEqual([{ accept: { 'text/plain': ['.txt'] } }])
       return {
         async createWritable() {
           return {
@@ -1841,7 +1850,9 @@ test('attachment export keeps its source alive while the destination picker is p
 
   const saving = saveAttachmentAs(file, {
     maxBytes: 3,
-    async destinationPicker() {
+    mimeType: 'application/octet-stream',
+    async destinationPicker({ mimeType }) {
+      expect(mimeType).toBe('application/octet-stream')
       await selectedDestination.promise
 
       return {

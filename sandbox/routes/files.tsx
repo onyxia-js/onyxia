@@ -108,7 +108,7 @@ export default function FilesExample() {
     setBusy(true)
     setStatus('Choosing a save destination…')
     try {
-      const result = await saveAs(suggestFileName(file.name), file.bytes, { signal: controller.signal })
+      const result = await saveAs(suggestFileName(file.name), file.bytes, { signal: controller.signal, mimeType: file.mimeType })
       setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'This browser cannot confirm a save. Use Download instead.' }[result])
     } catch (error) {
       if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {

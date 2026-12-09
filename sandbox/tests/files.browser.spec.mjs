@@ -348,7 +348,8 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     await filesPage.addInitScript(() => {
       Object.defineProperty(window, 'showSaveFilePicker', {
         configurable: true,
-        value: async ({ suggestedName }) => {
+        value: async ({ suggestedName, types }) => {
+          window.savePickerTypes = types
           if (window.failSavePicker) throw new DOMException('Save picker is blocked', 'SecurityError')
           const directory = await navigator.storage.getDirectory()
           const file = await directory.getFileHandle(suggestedName, { create: true })
@@ -387,6 +388,7 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     await save.click()
     await expect(status).toHaveText('File saved.')
     expect(await savedText()).toBe('attachment fixture')
+    expect(await filesPage.evaluate(() => window.savePickerTypes)).toEqual([{ accept: { 'text/plain': ['.txt'] } }])
 
     await filesPage.evaluate(() => { window.failSavePicker = true })
     await save.click()

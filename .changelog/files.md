@@ -185,3 +185,7 @@ When the browser identifies a folder in a drop onto `FileInput`, the existing se
 ### Keep the source available while saving or storing an attachment
 
 `saveAttachmentAs` and `storeAttachment` hold a borrow until the operation settles. Releasing the original selection can start while the operation is pending.
+
+### Suggest a format when saving files
+
+Pass `mimeType` to the save APIs to suggest an output format to browser and app-provided destination pickers. Attachment exports use their reported type by default.
