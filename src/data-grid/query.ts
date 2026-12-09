@@ -1,0 +1,154 @@
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  RowData,
+  SortingState,
+} from '@tanstack/table-core'
+
+import type { GridTable } from './index.tsx'
+
+/** Controlled state slices that determine a grid's result query. */
+export interface GridQuery {
+  /** Active sort keys in priority order. */
+  sorting: SortingState
+  /** Active column filters and their app-owned values. */
+  columnFilters: ColumnFiltersState
+  /** Current search value. */
+  globalFilter: unknown
+  /** Requested page and page size. */
+  pagination: PaginationState
+}
+
+/** Versioned query snapshot for app-owned persistence. */
+export interface SavedGridQuery {
+  /** Snapshot format version. */
+  version: 1
+  /** Search, filter, sort, and pagination state. */
+  query: GridQuery
+}
+
+/** Application rules for accepting decoded filter values. */
+export interface GridQueryValidation {
+  /** Accepts a decoded search value. Omit for trusted values. */
+  globalFilter?: (value: unknown) => boolean
+  /** Accepts a decoded filter value for the specific column. Omit for trusted values. */
+  columnFilter?: (columnId: string, value: unknown) => boolean
+}
+
+/** Captures the current query without retaining table-owned state arrays or records. Filter values remain app-owned. */
+export function captureGridQuery<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridQuery {
+  const { sorting, columnFilters, globalFilter, pagination } = table.store.get()
+
+  return {
+    version: 1,
+    query: {
+      sorting: sorting.map(({ id, desc }) => ({ id, desc })),
+      columnFilters: columnFilters.map(({ id, value }) => ({ id, value })),
+      globalFilter,
+      pagination: { ...pagination },
+    },
+  }
+}
+
+/** Resolves a saved query against current column capabilities. The app applies the returned state. */
+export function resolveGridQuery<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+  validation: GridQueryValidation = {},
+): GridQuery | undefined {
+  const snapshot = record(saved)
+  const query = record(snapshot?.query)
+  const pagination = record(query?.pagination)
+
+  if (
+    snapshot?.version !== 1 ||
+    !query ||
+    !Array.isArray(query.sorting) ||
+    !Array.isArray(query.columnFilters) ||
+    !validInteger(pagination?.pageIndex, 0) ||
+    !validInteger(pagination?.pageSize, 1)
+  ) {
+    return
+  }
+
+  const columns = new Map(
+    table.getAllFlatColumns().map((column) => [column.id, column]),
+  )
+
+  const sorting: SortingState = []
+  const columnFilters: ColumnFiltersState = []
+  const seenSorts = new Set<string>()
+  const seenFilters = new Set<string>()
+  const sortLimit =
+    table.options.enableMultiSort === false
+      ? 1
+      : (table.options.maxMultiSortColCount ?? Number.MAX_SAFE_INTEGER)
+
+  for (const entry of query.sorting) {
+    const sort = record(entry)
+
+    if (
+      !sort ||
+      typeof sort.id !== 'string' ||
+      typeof sort.desc !== 'boolean'
+    ) {
+      continue
+    }
+
+    const column = columns.get(sort.id)
+
+    if (
+      column?.getCanSort() &&
+      !seenSorts.has(sort.id) &&
+      sorting.length < sortLimit &&
+      (sorting.length === 0 || column.getCanMultiSort())
+    ) {
+      sorting.push({ id: sort.id, desc: sort.desc })
+      seenSorts.add(sort.id)
+    }
+  }
+
+  for (const entry of query.columnFilters) {
+    const filter = record(entry)
+
+    if (
+      filter &&
+      typeof filter.id === 'string' &&
+      Object.hasOwn(filter, 'value') &&
+      columns.get(filter.id)?.getCanFilter() &&
+      !seenFilters.has(filter.id) &&
+      (!validation.columnFilter ||
+        validation.columnFilter(filter.id, filter.value))
+    ) {
+      columnFilters.push({ id: filter.id, value: filter.value })
+      seenFilters.add(filter.id)
+    }
+  }
+
+  return {
+    sorting,
+    columnFilters,
+    globalFilter:
+      !validation.globalFilter || validation.globalFilter(query.globalFilter)
+        ? query.globalFilter
+        : undefined,
+    pagination: {
+      pageIndex: pagination.pageIndex,
+      pageSize: pagination.pageSize,
+    },
+  }
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined
+}
+
+function validInteger(value: unknown, minimum: number): value is number {
+  return (
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
+  )
+}

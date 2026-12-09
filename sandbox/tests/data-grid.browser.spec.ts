@@ -1300,6 +1300,33 @@ test('a custom header reuses sort event handling and accessible sort labels', as
     .toHaveAttribute('aria-sort', 'descending')
 })
 
+test('restoring a saved query updates search, filters, sort, and page together', async ({ page }) => {
+  await page.goto('/data-grid?saved-query')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  const minimum = grid.getByRole('textbox', { name: 'Minimum points', exact: true })
+  const pageStatus = page.getByTestId('data-grid-page')
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+  await search.fill('Person 00')
+  await minimum.fill('20')
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await grid.getByRole('button', { name: 'Name (ascending)', exact: true }).click()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(pageStatus).toHaveText('Page 2')
+  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await grid.getByRole('button', { name: 'Name (descending)', exact: true }).click()
+  await expect(pageStatus).toHaveText('Page 1')
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+
+  await expect(search).toHaveValue('Person 00')
+  await expect(minimum).toHaveValue('20')
+  await expect(grid.getByRole('button', { name: 'Name (descending)', exact: true })).toBeVisible()
+  await expect(pageStatus).toHaveText('Page 2')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0074', exact: true })).toBeVisible()
+})
+
 test('a hidden column filter can be cleared independently from its status notice', async ({ page }) => {
   await page.goto('/data-grid?accessible')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

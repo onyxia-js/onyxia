@@ -106,6 +106,21 @@ pagination** in that example to send `?mode=cursor&after=10` and receive
 `{ rows, nextCursor }`. The app keeps cursor tokens for visited pages and
 resets them on search, sort, or page-size changes.
 
+Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own the four query slices together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox demonstrates saving and restoring from `/data-grid?saved-query`.
+
+```ts
+import { captureGridQuery, resolveGridQuery } from 'onyxia/data-grid'
+
+const saved = captureGridQuery(table)
+const restored = resolveGridQuery(table, saved, {
+  globalFilter: (value) => value === undefined || typeof value === 'string',
+  columnFilter: (id, value) => id === 'name' && typeof value === 'string',
+})
+if (restored) setQuery(restored)
+```
+
+Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.
+
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
 ```tsx
@@ -1136,6 +1151,35 @@ import type { GridTable } from './index.tsx'
 ```
 
 ```ts
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  RowData,
+  SortingState,
+} from '@tanstack/table-core'
+```
+
+```ts
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  RowData,
+  SortingState,
+} from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  RowData,
+  SortingState,
+} from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
 import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
 ```
@@ -1229,6 +1273,16 @@ Captures column preferences without retaining mutable table state references.
 export function captureGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridColumnLayout
+```
+
+#### `captureGridQuery`
+
+Captures the current query without retaining table-owned state arrays or records. Filter values remain app-owned.
+
+```ts
+export function captureGridQuery<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridQuery
 ```
 
 #### `createGridTable`
@@ -1642,6 +1696,18 @@ export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
 ): GridColumnLayout | undefined
+```
+
+#### `resolveGridQuery`
+
+Resolves a saved query against current column capabilities. The app applies the returned state.
+
+```ts
+export function resolveGridQuery<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+  validation?: GridQueryValidation,
+): GridQuery | undefined
 ```
 
 #### `setGridRowRangeSelected`
@@ -4065,6 +4131,125 @@ export interface GridPaginationOptions {
 - `hasNextPage`
   Supplies Next availability from a server cursor.
 
+#### `GridQuery`
+
+Controlled state slices that determine a grid's result query.
+
+```ts
+export interface GridQuery {
+  sorting: SortingState
+  columnFilters: ColumnFiltersState
+  globalFilter: unknown
+  pagination: PaginationState
+}
+```
+
+**Properties**
+
+- `sorting`
+  Active sort keys in priority order.
+
+- `columnFilters`
+  Active column filters and their app-owned values.
+
+- `globalFilter`
+  Current search value.
+
+- `pagination`
+  Requested page and page size.
+
+#### `GridQuery`
+
+Controlled state slices that determine a grid's result query.
+
+```ts
+export interface GridQuery {
+  sorting: SortingState
+  columnFilters: ColumnFiltersState
+  globalFilter: unknown
+  pagination: PaginationState
+}
+```
+
+**Properties**
+
+- `sorting`
+  Active sort keys in priority order.
+
+- `columnFilters`
+  Active column filters and their app-owned values.
+
+- `globalFilter`
+  Current search value.
+
+- `pagination`
+  Requested page and page size.
+
+#### `GridQuery`
+
+Controlled state slices that determine a grid's result query.
+
+```ts
+export interface GridQuery {
+  sorting: SortingState
+  columnFilters: ColumnFiltersState
+  globalFilter: unknown
+  pagination: PaginationState
+}
+```
+
+**Properties**
+
+- `sorting`
+  Active sort keys in priority order.
+
+- `columnFilters`
+  Active column filters and their app-owned values.
+
+- `globalFilter`
+  Current search value.
+
+- `pagination`
+  Requested page and page size.
+
+#### `GridQueryValidation`
+
+Application rules for accepting decoded filter values.
+
+```ts
+export interface GridQueryValidation {
+  globalFilter?: (value: unknown) => boolean
+  columnFilter?: (columnId: string, value: unknown) => boolean
+}
+```
+
+**Properties**
+
+- `globalFilter`
+  Accepts a decoded search value. Omit for trusted values.
+
+- `columnFilter`
+  Accepts a decoded filter value for the specific column. Omit for trusted values.
+
+#### `GridQueryValidation`
+
+Application rules for accepting decoded filter values.
+
+```ts
+export interface GridQueryValidation {
+  globalFilter?: (value: unknown) => boolean
+  columnFilter?: (columnId: string, value: unknown) => boolean
+}
+```
+
+**Properties**
+
+- `globalFilter`
+  Accepts a decoded search value. Omit for trusted values.
+
+- `columnFilter`
+  Accepts a decoded filter value for the specific column. Omit for trusted values.
+
 #### `GridRefreshControls`
 
 State and action for an app-owned grid refresh control.
@@ -4330,6 +4515,44 @@ export interface SavedGridColumnLayout {
 
 - `layout`
   Layout values captured from the table.
+
+#### `SavedGridQuery`
+
+Versioned query snapshot for app-owned persistence.
+
+```ts
+export interface SavedGridQuery {
+  version: 1
+  query: GridQuery
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `query`
+  Search, filter, sort, and pagination state.
+
+#### `SavedGridQuery`
+
+Versioned query snapshot for app-owned persistence.
+
+```ts
+export interface SavedGridQuery {
+  version: 1
+  query: GridQuery
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `query`
+  Search, filter, sort, and pagination state.
 
 #### `SortMessages`
 

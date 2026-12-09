@@ -1,3 +1,4 @@
+import { captureGridQuery, resolveGridQuery } from '../src/data-grid/query.ts'
 import { expect, test } from 'bun:test'
 import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
 import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
@@ -92,6 +93,57 @@ test('controlled sorting waits for the owner and page selection preserves stable
   expect(table.store.get().rowSelection).toEqual({ a: true, c: true })
   table.toggleAllPageRowsSelected(false)
   expect(table.store.get().rowSelection).toEqual({ a: true })
+})
+
+test('a saved query restores valid filters and sort priority against the current schema', () => {
+  const table = createGridTable({
+    ...options,
+    initialState: {
+      sorting: [
+        { id: 'name', desc: true },
+        { id: 'team', desc: false },
+      ],
+      columnFilters: [
+        { id: 'name', value: 'Ada' },
+        { id: 'points', value: [2, 10] },
+      ],
+      globalFilter: 'Design',
+      pagination: { pageIndex: 3, pageSize: 10 },
+    },
+  })
+
+  const saved = captureGridQuery(table)
+
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [
+      { accessorKey: 'name', enableSorting: false },
+      ...options.columns.slice(1),
+    ],
+  }))
+
+  table.setSorting([])
+  table.setGlobalFilter(undefined)
+
+  expect(
+    resolveGridQuery(table, saved, {
+      columnFilter: (id, value) => id === 'name' && typeof value === 'string',
+      globalFilter: (value) => typeof value === 'string',
+    }),
+  ).toEqual({
+    sorting: [{ id: 'team', desc: false }],
+    columnFilters: [{ id: 'name', value: 'Ada' }],
+    globalFilter: 'Design',
+    pagination: { pageIndex: 3, pageSize: 10 },
+  })
+
+  expect(resolveGridQuery(table, { ...saved, version: 2 })).toBeUndefined()
+  expect(
+    resolveGridQuery(table, {
+      ...saved,
+      query: { ...saved.query, pagination: { pageIndex: 0, pageSize: 0 } },
+    }),
+  ).toBeUndefined()
 })
 
 test('explicit column sorting preserves priority and respects removal settings', () => {

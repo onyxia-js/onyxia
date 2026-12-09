@@ -151,6 +151,12 @@ export { getGridEmptyState } from './empty-state.ts'
 export type { GridPageSelection } from './page-selection.ts'
 /** Reads selection state and updates only eligible IDs on the current page. */
 export { getGridPageSelection } from './page-selection.ts'
+/** Controlled query state, saved snapshot, and filter value validation. */
+export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
+/** Captures search, filter, sort, and pagination state for a saved view. */
+export { captureGridQuery } from './query.ts'
+/** Resolves a saved query against the current grid schema. */
+export { resolveGridQuery } from './query.ts'
 /** Options for exporting loaded grid rows. */
 export type { GridCsvOptions } from './csv.ts'
 /** Produces CSV from loaded rows and visible columns. */

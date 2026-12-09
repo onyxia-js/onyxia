@@ -1,19 +1,8 @@
-import type {
-  ColumnFiltersState,
-  PaginationState,
-  SortingState,
-} from '@tanstack/table-core'
-
-interface GridResultView {
-  pagination: PaginationState
-  sorting: SortingState
-  columnFilters: ColumnFiltersState
-  globalFilter: unknown
-}
+import type { GridQuery } from './query.ts'
 
 export function gridResultViewChanged(
-  previous: GridResultView,
-  next: GridResultView,
+  previous: GridQuery,
+  next: GridQuery,
   resetOnQueryChange: boolean,
 ): boolean {
   if (

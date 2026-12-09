@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridQuery, type SavedGridQuery } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -16,7 +16,13 @@ const nestedColumns: DataGridOptions<Person>['columns'] = [
 const getRowId = (person: Person) => person.id
 
 export default function GridExample() {
-  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([])
+  const [query, setQuery] = useState<GridQuery>({
+    sorting: [],
+    columnFilters: [],
+    globalFilter: undefined,
+    pagination: { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER },
+  })
+  const [savedQuery, setSavedQuery] = useState<SavedGridQuery>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [rtl, setRtl] = useState(false)
   const [inspectedPerson, setInspectedPerson] = useState<string>()
@@ -29,19 +35,31 @@ export default function GridExample() {
   const [settings, setSettings] = useState(false)
   const [firstVisible, setFirstVisible] = useState(0)
   const [paged, setPaged] = useState(false)
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
   const searchParams = useSearchParams()
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
+  const showSavedQuery = searchParams.has('saved-query')
   const gridRef = useRef<DataGridHandle>(null)
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
+  function updateQuery<K extends keyof GridQuery>(
+    key: K,
+    update: GridQuery[K] | ((current: GridQuery[K]) => GridQuery[K]),
+  ) {
+    setQuery((current) => ({
+      ...current,
+      [key]: typeof update === 'function'
+        ? (update as (value: GridQuery[K]) => GridQuery[K])(current[key])
+        : update,
+    }))
+  }
+
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1 id="people-grid-title">People</h1>
       {showAccessibilityLinks && <p id="people-grid-instructions">Press Enter to enter the grid, then use arrow keys to move between cells.</p>}
       <button type="button" aria-expanded={settings} onClick={() => setSettings(!settings)}>Column settings</button>
       <button type="button" aria-pressed={paged} onClick={() => {
-        setPagination({ pageIndex: 0, pageSize: paged ? Number.MAX_SAFE_INTEGER : 25 })
+        updateQuery('pagination', { pageIndex: 0, pageSize: paged ? Number.MAX_SAFE_INTEGER : 25 })
         setPaged(!paged)
       }}>Paginate rows</button>
       <button type="button" disabled={request.status === 'error'} onClick={() => {
@@ -63,13 +81,34 @@ export default function GridExample() {
             {defaults}
           </section>
         ) : undefined}
-        options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
+        options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
+          autoResetPageIndex: showSavedQuery ? false : undefined,
+          onPaginationChange: (update) => updateQuery('pagination', update),
+          onSortingChange: (update) => {
+            updateQuery('sorting', update)
+            if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
+          },
+          onGlobalFilterChange: (update) => updateQuery('globalFilter', update),
+          onColumnFiltersChange: (update) => updateQuery('columnFilters', update),
           onRowSelectionChange: setRowSelection,
           isMultiSortEvent: (event) => Boolean(
             event && typeof event === 'object' &&
             (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
           ),
         }}
+        renderToolbar={showSavedQuery ? (table, defaults) => (
+          <>
+            {defaults}
+            <button type="button" onClick={() => setSavedQuery(captureGridQuery(table))}>Save query</button>
+            <button type="button" disabled={!savedQuery} onClick={() => {
+              const restored = resolveGridQuery(table, savedQuery)
+              if (restored) {
+                setQuery(restored)
+                setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
+              }
+            }}>Restore query</button>
+          </>
+        ) : undefined}
         renderHeader={customHeader ? (header, table, defaults) => {
           if (header.isPlaceholder || header.column.id !== 'team') return defaults
           const sort = getGridColumnSort(table, header.column.id)
