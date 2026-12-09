@@ -249,7 +249,11 @@ function sameOrder(ids: readonly string[], expected: readonly string[]) {
   )
 }
 
-/** Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks. */
+/**
+ * Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks.
+ *
+ * @featured
+ */
 export function SortableList<T>({
   items,
   getId,

@@ -153,7 +153,11 @@ function bind(editor: Editor): RichTextEditorHandle {
   }
 }
 
-/** Mounts the headless browser editor in a React or One web app. The ref is populated after mounting. */
+/**
+ * Mounts the headless browser editor in a React or One web app. The ref is populated after mounting.
+ *
+ * @featured
+ */
 export const RichTextEditor = forwardRef<
   RichTextEditorHandle,
   RichTextEditorProps

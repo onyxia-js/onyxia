@@ -12,6 +12,8 @@ export interface BlockingImagesProps {
 /**
  * Wait for several images before revealing this content's Suspense
  * boundary. Renders children directly on the server.
+ *
+ * @featured
  */
 export function BlockingImages({ sources, children }: BlockingImagesProps) {
   useImagesReady(sources)

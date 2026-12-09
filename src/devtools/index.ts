@@ -19,7 +19,11 @@ export interface DevtoolsModule {
   setup?(build: Parameters<BunPlugin['setup']>[0], root: string): void
 }
 
-/** Resolve DevTools modules, register their build hooks, and supply their tabs to the workspace. */
+/**
+ * Resolve DevTools modules, register their build hooks, and supply their tabs to the workspace.
+ *
+ * @featured
+ */
 export function devtoolsPlugin({
   modules,
   root = process.cwd(),

@@ -125,6 +125,8 @@ async function execute(
 /**
  * Attach DevTools from a mounted development app. Returns cleanup for the socket,
  * reconnect timer, and tweak subscription.
+ *
+ * @featured
  */
 export function connectDevtoolsBridge(
   options: DevtoolsBridgeOptions,

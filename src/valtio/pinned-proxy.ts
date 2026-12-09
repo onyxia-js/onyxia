@@ -62,6 +62,8 @@ export function PinnedProxyScope<T extends object>({
  *
  * The initializer returns a plain object and is only called when a proxy must be created. Without a
  * scope, the hook keeps one component-local proxy so the same hook remains useful standalone.
+ *
+ * @featured
  */
 export function usePinnedProxy<T extends object>(
   context: PinnedProxyContext<T>,

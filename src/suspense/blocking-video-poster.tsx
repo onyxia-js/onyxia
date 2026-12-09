@@ -10,6 +10,8 @@ export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {
 /**
  * Reveal an HTML video player once its poster is ready. The mounted
  * player loads and plays the video according to its own media props.
+ *
+ * @featured
  */
 export function BlockingVideoPoster({
   poster,

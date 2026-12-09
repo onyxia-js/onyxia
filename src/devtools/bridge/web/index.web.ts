@@ -14,7 +14,11 @@ export interface DevtoolsElementOptions {
 
 const registrations = new WeakMap<Element, DevtoolsElementOptions>()
 
-/** Attach to a web element's ref to expose component props and related tweaks in development. */
+/**
+ * Attach to a web element's ref to expose component props and related tweaks in development.
+ *
+ * @featured
+ */
 export function useDevtoolsElement(options: DevtoolsElementOptions) {
   const current = useRef<Element | null>(null)
 
@@ -133,7 +137,11 @@ function captureStyles(element: Element, view: Window) {
   return styles
 }
 
-/** Create an inspector for the current browser document to pass to the DevTools bridge. */
+/**
+ * Create an inspector for the current browser document to pass to the DevTools bridge.
+ *
+ * @featured
+ */
 export function createWebDevtoolsInspector(): DevtoolsInspector {
   let selection: { element: Element; id: number } | undefined
   let nextId = 0

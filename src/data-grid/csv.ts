@@ -38,7 +38,11 @@ export interface GridCsvOptions<T extends RowData> {
   ) => string | number | boolean | null | undefined
 }
 
-/** Produces CSV from loaded data using the requested accessor columns. */
+/**
+ * Produces CSV from loaded data using the requested accessor columns.
+ *
+ * @featured
+ */
 export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
@@ -66,6 +70,8 @@ export interface GridCsvStreamOptions<T extends RowData>
 /**
  * Streams UTF-8 CSV one record at a time using the rows and columns captured at creation.
  * The stream errors if the table replaces its column definitions before a read.
+ *
+ * @featured
  */
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,

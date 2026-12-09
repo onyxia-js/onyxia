@@ -87,7 +87,11 @@ const SelectParts = createParts(select, {
   status: 'div',
 })
 
-/** A themed single- or multiple-choice picker with optional search. */
+/**
+ * A themed single- or multiple-choice picker with optional search.
+ *
+ * @featured
+ */
 export function Select(props: SelectProps) {
   const generated = useId()
   const id = props.id ?? generated

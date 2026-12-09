@@ -61,7 +61,11 @@ function DateControl({
   )
 }
 
-/** A date field with a shared frame and One's platform date editor. */
+/**
+ * A date field with a shared frame and One's platform date editor.
+ *
+ * @featured
+ */
 export function DateInput(props: DateInputProps) {
   return <DateControl {...props} type="date" />
 }

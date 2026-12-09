@@ -5,7 +5,11 @@ import {
   release,
 } from '../files/index.ts'
 
-/** Iroh application protocol identifier for one-file transfers. */
+/**
+ * Iroh application protocol identifier for one-file transfers.
+ *
+ * @featured
+ */
 export const transferAlpn = 'onyxia-file/1'
 
 /** Metadata shown to the recipient before accepting the file. */
@@ -65,7 +69,11 @@ export type TransferResult =
   | { status: 'sent' | 'declined' }
   | { status: 'received'; attachment: Attachment }
 
-/** Generate a secret to include alongside the host's Iroh ticket. */
+/**
+ * Generate a secret to include alongside the host's Iroh ticket.
+ *
+ * @featured
+ */
 export function createTransferSecret(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) =>
     byte.toString(16).padStart(2, '0'),
@@ -75,6 +83,8 @@ export function createTransferSecret(): string {
 /**
  * Transfer a single attachment over an already connected Iroh peer.
  * Each side must use the same invite secret and a dedicated connection.
+ *
+ * @featured
  */
 export async function transferFile(
   connection: TransferConnection,

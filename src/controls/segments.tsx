@@ -28,7 +28,11 @@ export type SegmentedControlProps = Choices & {
   name?: string
 }
 
-/** A shared segmented choice with One's radio selection and arrow-key navigation. */
+/**
+ * A shared segmented choice with One's radio selection and arrow-key navigation.
+ *
+ * @featured
+ */
 export function SegmentedControl({
   label,
   options,
@@ -83,7 +87,11 @@ const TabParts = createParts(tabs, {
   panel: 'div',
 })
 
-/** A shared tab strip with UI SDK's roving focus and panel semantics. */
+/**
+ * A shared tab strip with UI SDK's roving focus and panel semantics.
+ *
+ * @featured
+ */
 export function Tabs({
   label,
   options,

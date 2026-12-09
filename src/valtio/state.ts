@@ -113,7 +113,11 @@ const activeMounts = new Map<object, readonly MountDisposable[]>()
 let reachableProxies = new Set<object>()
 let reconcileScheduled = false
 
-/** Create an explicitly composable Valtio proxy. */
+/**
+ * Create an explicitly composable Valtio proxy.
+ *
+ * @featured
+ */
 export function proxy<T extends object>(baseObject: T = {} as T): Proxy<T> {
   const proxyObject = valtio.proxy(baseObject) as Proxy<T>
 
@@ -148,7 +152,11 @@ export function onMount<T extends object>(
   metadata.mounts.push(callback)
 }
 
-/** Return the same live proxy with recursive read-only authority at the type level. */
+/**
+ * Return the same live proxy with recursive read-only authority at the type level.
+ *
+ * @featured
+ */
 export function readonly<T extends object>(
   proxyObject: Proxy<T>,
 ): ReadonlyProxy<T> {

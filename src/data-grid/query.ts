@@ -54,7 +54,11 @@ export interface GridQueryValidation {
   columnFilter?: (columnId: string, value: unknown) => boolean
 }
 
-/** Captures the current query without retaining table-owned state arrays or records. Filter values remain app-owned. */
+/**
+ * Captures the current query without retaining table-owned state arrays or records. Filter values remain app-owned.
+ *
+ * @featured
+ */
 export function captureGridQuery<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridQuery {
@@ -76,6 +80,8 @@ export function captureGridQuery<T extends RowData>(
 /**
  * Resolves a saved query against current table capabilities.
  * Starts at page one when migration changes a value or page size, or validation discards a sort, filter, or grouping. The app applies the returned state.
+ *
+ * @featured
  */
 export function resolveGridQuery<T extends RowData>(
   table: GridTable<T>,

@@ -58,6 +58,8 @@ export interface GridCellEditor<T> {
 /**
  * Keeps a single draft above the virtualized body and delegates persistence to the app.
  * The save handler receives the starting value so it can detect concurrent changes.
+ *
+ * @featured
  */
 export function useGridCellEditor<T>(
   save: (

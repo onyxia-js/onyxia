@@ -128,7 +128,11 @@ export type TextAreaProps = Omit<
 > &
   EditorFrameProps
 
-/** A themed single-line editor with native editing and secure entry. */
+/**
+ * A themed single-line editor with native editing and secure entry.
+ *
+ * @featured
+ */
 export function TextInput({
   id,
   label,
@@ -228,12 +232,20 @@ export function TextInput({
   )
 }
 
-/** A search editor with the same frame, labeling and clearing behavior. */
+/**
+ * A search editor with the same frame, labeling and clearing behavior.
+ *
+ * @featured
+ */
 export function SearchInput(props: Omit<TextInputProps, 'type'>) {
   return <TextInput clearable {...props} type="search" />
 }
 
-/** A themed multiline editor with native input methods and selection. */
+/**
+ * A themed multiline editor with native input methods and selection.
+ *
+ * @featured
+ */
 export function TextArea({
   id,
   label,
@@ -293,7 +305,11 @@ export type NumberInputProps = Omit<
   onValueChange?: (value: number | null) => void
 }
 
-/** A numeric input with shared chrome and a native editing surface. */
+/**
+ * A numeric input with shared chrome and a native editing surface.
+ *
+ * @featured
+ */
 export function NumberInput({
   value,
   defaultValue,

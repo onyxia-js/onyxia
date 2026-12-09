@@ -22,7 +22,11 @@ export interface ActionHookOptions {
   label?: string
 }
 
-/** Declare and handle a action for the lifetime of a component. */
+/**
+ * Declare and handle a action for the lifetime of a component.
+ *
+ * @featured
+ */
 export function useAction(spec: ActionSpec, options?: ActionHookOptions): void {
   const enabled = options?.enabled !== false
   const label = options?.label
@@ -120,7 +124,11 @@ function useHandler<T extends ActionDefinition | EffectDefinition>(
   }, [attach, definition, enabled, label])
 }
 
-/** Attach an action handler that reads the latest render's state. */
+/**
+ * Attach an action handler that reads the latest render's state.
+ *
+ * @featured
+ */
 export function useActionHandler(
   action: ActionDefinition,
   run: ActionRun,
@@ -129,7 +137,11 @@ export function useActionHandler(
   useHandler(attachActionHandler, action, run, options)
 }
 
-/** Attach a broadcast effect handler that reads the latest render's state. */
+/**
+ * Attach a broadcast effect handler that reads the latest render's state.
+ *
+ * @featured
+ */
 export function useEffectHandler(
   effect: EffectDefinition,
   run: ActionRun,

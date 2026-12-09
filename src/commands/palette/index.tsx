@@ -75,7 +75,11 @@ const CommandParts = createParts(command, {
   shortcut: 'kbd',
 })
 
-/** Searches and runs app commands in a keyboard-accessible dialog. */
+/**
+ * Searches and runs app commands in a keyboard-accessible dialog.
+ *
+ * @featured
+ */
 export function CommandPalette({
   commands,
   title = 'Command palette',

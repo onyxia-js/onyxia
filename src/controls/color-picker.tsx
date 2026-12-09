@@ -130,7 +130,11 @@ export function ColorField({
   )
 }
 
-/** A themed color editor with a preview, presets, and app-owned composition. */
+/**
+ * A themed color editor with a preview, presets, and app-owned composition.
+ *
+ * @featured
+ */
 export function ColorPicker({
   label,
   children,

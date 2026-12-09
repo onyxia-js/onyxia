@@ -82,6 +82,8 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
  *   return <ToggleButton aria-label="Mute" />
  * }
  * ```
+ *
+ * @featured
  */
 export function createParts<
   P extends Primitive,

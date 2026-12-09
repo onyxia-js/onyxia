@@ -27,7 +27,11 @@ export type {
   SeriesSpec,
 } from './types.ts'
 
-/** Render an accessible bar, line, area, scatter, or pie chart. */
+/**
+ * Render an accessible bar, line, area, scatter, or pie chart.
+ *
+ * @featured
+ */
 export function Chart(props: ChartProps | SeriesChartProps | PlotChartProps) {
   const ref = useRef<HTMLElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState<number>()

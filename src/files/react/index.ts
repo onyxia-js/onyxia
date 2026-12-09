@@ -25,6 +25,8 @@ export type AttachmentUriState =
  * Borrow an attachment URI for a component's preview.
  * The borrow ends when the attachment changes or the component unmounts.
  * The caller still owns and releases the attachment.
+ *
+ * @featured
  */
 export function useAttachmentUri(
   attachment?: Attachment | null,

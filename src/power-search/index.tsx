@@ -106,7 +106,11 @@ function formatOperand(
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
-/** Composes, edits, and removes structured search filters. */
+/**
+ * Composes, edits, and removes structured search filters.
+ *
+ * @featured
+ */
 export function PowerSearch({
   label = 'Search filters',
   config,

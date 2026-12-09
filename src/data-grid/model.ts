@@ -71,7 +71,11 @@ export const dataGridFeatures = tableFeatures({
   aggregationFns,
 })
 
-/** TanStack options for the grid, including controlled state and change callbacks. */
+/**
+ * TanStack options for the grid, including controlled state and change callbacks.
+ *
+ * @featured
+ */
 export type DataGridOptions<T extends RowData> = Omit<
   TableOptions<typeof dataGridFeatures, T>,
   'features'
@@ -107,7 +111,11 @@ export function useGridTableState<T extends RowData>(
   return useSyncExternalStore(subscribe, table.store.get, table.store.get)
 }
 
-/** Binds the headless model to React and keeps caller-owned options current. */
+/**
+ * Binds the headless model to React and keeps caller-owned options current.
+ *
+ * @featured
+ */
 export function useGridTable<T extends RowData>(options: DataGridOptions<T>) {
   const [table] = useState(() => createGridTable(options))
 

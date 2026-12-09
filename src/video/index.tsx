@@ -343,7 +343,11 @@ function MountedVideoSurface({
   return <Host {...props} {...callbacks} />
 }
 
-/** Create a source-scoped playback controller and render its surface in your layout. */
+/**
+ * Create a source-scoped playback controller and render its surface in your layout.
+ *
+ * @featured
+ */
 export function useVideo(options: VideoOptions): VideoController {
   const { capabilities, Host } = options.adapter ?? getHost()
   const { src, playing } = options
@@ -643,7 +647,11 @@ export function useVideoControlVisibility({
   }
 }
 
-/** Accessible play, pause, seek, time, and mute controls for a controller. */
+/**
+ * Accessible play, pause, seek, time, and mute controls for a controller.
+ *
+ * @featured
+ */
 export function VideoControls({
   player,
   className,
@@ -745,7 +753,11 @@ export interface VideoProps extends VideoOptions {
   videoRef?: Ref<VideoHandle>
 }
 
-/** Render the host surface and default or app-owned controls. */
+/**
+ * Render the host surface and default or app-owned controls.
+ *
+ * @featured
+ */
 export function Video({
   controls,
   className,

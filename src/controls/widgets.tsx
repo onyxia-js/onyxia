@@ -54,7 +54,11 @@ export type SwitchProps = Omit<
   onChangeError?: (error: unknown) => void
 }
 
-/** A toggle switch drawn with shared One parts and switch semantics. */
+/**
+ * A toggle switch drawn with shared One parts and switch semantics.
+ *
+ * @featured
+ */
 export function Switch({
   label,
   labelPosition = 'end',
@@ -153,7 +157,11 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   showValue?: boolean
 }
 
-/** A single- or multi-thumb slider drawn with One's shared slider parts. */
+/**
+ * A single- or multi-thumb slider drawn with One's shared slider parts.
+ *
+ * @featured
+ */
 export function Slider<Value extends SliderValue = number>({
   label,
   showValue,

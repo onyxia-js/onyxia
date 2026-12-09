@@ -10,6 +10,8 @@ import type {
  * @param machine - The machine definition to interpret.
  * @param initialContext - The value passed to the machine's context initializer.
  * @returns The current state with context, the send function, and the service.
+ *
+ * @featured
  */
 export function useMachine<M extends Machine>(
   machine: M,

@@ -121,7 +121,11 @@ export type PowerSearchConfig = {
   fields: readonly PowerSearchField[]
 }
 
-/** Preserves literal field and operator keys when declaring a catalog. */
+/**
+ * Preserves literal field and operator keys when declaring a catalog.
+ *
+ * @featured
+ */
 export function createPowerSearchConfig<const Config extends PowerSearchConfig>(
   config: Config,
 ): Config {

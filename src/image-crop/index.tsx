@@ -34,7 +34,11 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
 
 const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
 
-/** Render a selection editor whose callbacks return original-image pixel rectangles. */
+/**
+ * Render a selection editor whose callbacks return original-image pixel rectangles.
+ *
+ * @featured
+ */
 export function ImageCrop(props: ImageCropProps) {
   const {
     frame,

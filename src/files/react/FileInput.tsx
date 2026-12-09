@@ -114,6 +114,8 @@ function attachmentKey(attachment: Attachment) {
 /**
  * Choose or drop files into a controlled field. Cancelling leaves the current selection in place.
  * Changing the controlled attachments discards a pending picker result.
+ *
+ * @featured
  */
 export function FileInput({
   value,

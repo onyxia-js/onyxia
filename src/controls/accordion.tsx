@@ -35,7 +35,11 @@ export type AccordionProps = Pick<
   className?: string
 }
 
-/** A group of collapsible sections with shared One keyboard navigation. */
+/**
+ * A group of collapsible sections with shared One keyboard navigation.
+ *
+ * @featured
+ */
 export function Accordion({
   sections,
   label,

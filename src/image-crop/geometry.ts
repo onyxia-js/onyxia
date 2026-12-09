@@ -141,7 +141,11 @@ export function constrainCrop(
   }
 }
 
-/** Create the largest centered crop allowed by the image size and constraints. */
+/**
+ * Create the largest centered crop allowed by the image size and constraints.
+ *
+ * @featured
+ */
 export function createCenteredCrop(
   size: Size,
   limits: CropConstraints = {},
@@ -173,7 +177,11 @@ function clippedAxis(
     : [start, end]
 }
 
-/** Clip to the original image and round outward to whole pixels. Returns null when the clipped selection is empty. */
+/**
+ * Clip to the original image and round outward to whole pixels. Returns null when the clipped selection is empty.
+ *
+ * @featured
+ */
 export function getCropPixelBounds(crop: Crop, size: Size): PixelCrop | null {
   const width = Math.floor(positive(size.width))
   const height = Math.floor(positive(size.height))

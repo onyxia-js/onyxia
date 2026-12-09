@@ -133,7 +133,11 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
   }
 }
 
-/** Create an isolated tweak store for a development app or preview. */
+/**
+ * Create an isolated tweak store for a development app or preview.
+ *
+ * @featured
+ */
 export function createTweakStore(): TweakStore {
   const owners = new Map<string, Set<Omit<TweakEntry, 'override'>>>()
   const overrides = new Map<string, TweakValue>()
@@ -247,7 +251,11 @@ export interface TweakProviderProps {
   children?: ReactNode
 }
 
-/** Enable live tweaks for descendant components using an explicit app-local store. */
+/**
+ * Enable live tweaks for descendant components using an explicit app-local store.
+ *
+ * @featured
+ */
 export function TweakProvider({ store, children }: TweakProviderProps) {
   return (
     <TweakContext.Provider value={store ? (stores.get(store) ?? null) : null}>
@@ -256,7 +264,11 @@ export function TweakProvider({ store, children }: TweakProviderProps) {
   )
 }
 
-/** Mark a value as live-tweakable inside a development tweak scope. */
+/**
+ * Mark a value as live-tweakable inside a development tweak scope.
+ *
+ * @featured
+ */
 export function useTweak<T extends TweakValue>(
   value: T,
   options?: TweakOptions,

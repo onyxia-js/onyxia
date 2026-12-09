@@ -38,6 +38,8 @@ export type SmoothCornersProps = JSX.IntrinsicElements['div'] & {
  * either options object defined to update effects without remounting content.
  * Keep focus indicators and other content that must stay visible inside the
  * clipped area.
+ *
+ * @featured
  */
 export function SmoothCorners({
   corners,

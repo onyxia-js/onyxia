@@ -773,7 +773,11 @@ const actionWidth = 96
 const pinnedStyle: One.CSSProperties = { position: 'relative', zIndex: 1 }
 const pinnedBackground = 'light-dark(#fff, #202020)'
 
-/** Renders a TanStack table through One's shared virtual list. */
+/**
+ * Renders a TanStack table through One's shared virtual list.
+ *
+ * @featured
+ */
 export function DataGrid<T extends RowData>({
   options,
   gridRef,

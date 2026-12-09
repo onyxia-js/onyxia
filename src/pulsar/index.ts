@@ -27,12 +27,20 @@ function unit(value: number) {
   return Number.isFinite(value) && value >= 0 && value <= 1
 }
 
-/** Check whether the current device supports Pulsar playback. */
+/**
+ * Check whether the current device supports Pulsar playback.
+ *
+ * @featured
+ */
 export async function isHapticsSupported(): Promise<boolean> {
   return backend.isSupported()
 }
 
-/** Play a system preset. Returns false when playback is unavailable. */
+/**
+ * Play a system preset. Returns false when playback is unavailable.
+ *
+ * @featured
+ */
 export async function playHaptic(preset: HapticPreset): Promise<boolean> {
   return backend.play(presets[preset])
 }
@@ -40,6 +48,8 @@ export async function playHaptic(preset: HapticPreset): Promise<boolean> {
 /**
  * Play a continuous envelope from time zero to its last control point.
  * Returns false for unavailable playback or an invalid envelope.
+ *
+ * @featured
  */
 export async function playHapticPattern(
   points: readonly HapticPoint[],

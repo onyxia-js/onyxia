@@ -28,7 +28,11 @@ export interface LottieProps
   ): ReactNode
 }
 
-/** Render Lottie with a styleable host and no built-in controls. */
+/**
+ * Render Lottie with a styleable host and no built-in controls.
+ *
+ * @featured
+ */
 export function Lottie(props: LottieProps) {
   if (
     !props.engine &&

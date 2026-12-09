@@ -17,6 +17,8 @@ export interface BlockingImageProps
  * Wait for the image to load before revealing the nearest React
  * Suspense boundary. A failed load reaches the nearest Error Boundary.
  * Server rendering emits a normal image so it can load before hydration.
+ *
+ * @featured
  */
 export function BlockingImage({ src, alt, ...props }: BlockingImageProps) {
   useImagesReady([src])

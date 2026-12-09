@@ -28,6 +28,8 @@ export interface AttachmentPicker {
  * Open a document picker from React. Unmounting cancels the pending selection.
  * After an open call returns a successful selection, the caller releases its attachments.
  * An empty selection or a cancelled custom picker rejecting with AbortError returns a cancelled result.
+ *
+ * @featured
  */
 export function useAttachmentPicker(
   pickDocuments: AttachmentPickerBackend = pick,

@@ -139,7 +139,11 @@ function calendarValue(value: CalendarRange | string | null | undefined) {
   return value && typeof value === 'object' ? [value.start, value.end] : value
 }
 
-/** An inline month calendar for picking dates and inclusive ranges. */
+/**
+ * An inline month calendar for picking dates and inclusive ranges.
+ *
+ * @featured
+ */
 export function Calendar(props: CalendarProps) {
   return (
     <CalendarParts.Root

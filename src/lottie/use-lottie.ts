@@ -36,7 +36,11 @@ function configure(player: LottiePlayer, options: LottieOptions) {
   })
 }
 
-/** Run Lottie playback independently of presentation with a supplied rendering engine. */
+/**
+ * Run Lottie playback independently of presentation with a supplied rendering engine.
+ *
+ * @featured
+ */
 export function useLottie<Host>(
   options: LottieOptions,
   engine: LottieEngine<Host>,

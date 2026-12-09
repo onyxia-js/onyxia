@@ -47,7 +47,11 @@ const PinParts = createParts(otpInput, {
   slot: 'span',
 })
 
-/** Enters a short verification code or PIN with paste and autofill support. */
+/**
+ * Enters a short verification code or PIN with paste and autofill support.
+ *
+ * @featured
+ */
 export function PinInput({
   label,
   id: givenId,

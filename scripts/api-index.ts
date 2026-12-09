@@ -1,6 +1,8 @@
 import { join, relative, sep } from 'node:path'
 import ts from 'typescript'
 
+type ApiLink = { subpath: string; featured: boolean }
+
 export function renderApiIndex(
   cwd: string,
   packageName: string,
@@ -41,7 +43,20 @@ export function renderApiIndex(
   )
 
   const checker = program.getTypeChecker()
-  const links = new Map<string, Map<string, string>>()
+  const links = new Map<string, Map<string, ApiLink>>()
+
+  function isLocal(node: ts.Declaration) {
+    return relative(cwd, node.getSourceFile().fileName).startsWith(`src${sep}`)
+  }
+
+  function localDeclarations(symbol: ts.Symbol) {
+    const resolved =
+      symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol
+
+    return (resolved.declarations ?? []).filter(isLocal)
+  }
 
   for (const { subpath, entry, implementation } of entries) {
     const source = program.getSourceFile(entry)
@@ -57,20 +72,19 @@ export function renderApiIndex(
 
     for (const symbol of checker.getExportsOfModule(module)) {
       const name = symbol.getName()
-      const exported =
-        jsExports.find((candidate) => candidate.getName() === name) ?? symbol
+      const jsExport = jsExports.find(
+        (candidate) => candidate.getName() === name,
+      )
 
-      const resolved =
-        exported.flags & ts.SymbolFlags.Alias
-          ? checker.getAliasedSymbol(exported)
-          : exported
+      const declarations = jsExport
+        ? [...localDeclarations(jsExport), ...localDeclarations(symbol)]
+        : localDeclarations(symbol)
 
-      const declaration = [resolved, exported, symbol]
-        .flatMap((candidate) => candidate.declarations ?? [])
-        .find((node) =>
-          relative(cwd, node.getSourceFile().fileName).startsWith(`src${sep}`),
-        )
+      const featured = declarations.some((node) =>
+        ts.getJSDocTags(node).some((tag) => tag.tagName.text === 'featured'),
+      )
 
+      const declaration = declarations[0] ?? symbol.declarations?.find(isLocal)
       const file = declaration?.getSourceFile() ?? source
       const path = relative(cwd, file.fileName).split(sep).join('/')
       const line =
@@ -79,24 +93,39 @@ export function renderApiIndex(
 
       const target = line ? `${path}#L${line}` : path
 
-      const targets = links.get(name) ?? new Map<string, string>()
+      const targets = links.get(name) ?? new Map<string, ApiLink>()
+      const existing = targets.get(target)
 
-      if (!targets.has(target)) {
-        targets.set(target, `${packageName}${subpath.slice(1)}`)
-      }
+      targets.set(target, {
+        subpath: existing?.subpath ?? `${packageName}${subpath.slice(1)}`,
+        featured: existing?.featured || featured,
+      })
 
       links.set(name, targets)
     }
   }
 
-  return [...links]
-    .sort(([left], [right]) => left.localeCompare(right, 'en'))
-    .flatMap(([name, targets]) =>
-      [...targets].map(([target, subpath]) => {
-        const title = targets.size > 1 ? ` "${subpath}"` : ''
+  const featuredLinks: string[] = []
+  const otherLinks: string[] = []
 
-        return `[\`${name}\`](${target}${title})`
-      }),
+  for (const [name, targets] of [...links].sort(([left], [right]) =>
+    left.localeCompare(right, 'en'),
+  )) {
+    for (const [target, { subpath, featured }] of targets) {
+      const title = targets.size > 1 ? ` "${subpath}"` : ''
+      const section = featured ? featuredLinks : otherLinks
+
+      section.push(`[\`${name}\`](${target}${title})`)
+    }
+  }
+
+  const sections = [featuredLinks.join(',\n')]
+
+  if (otherLinks.length) {
+    sections.push(
+      `<details>\n<summary>More APIs (${otherLinks.length})</summary>\n\n${otherLinks.join(',\n')}\n\n</details>`,
     )
-    .join(',\n')
+  }
+
+  return sections.filter(Boolean).join('\n\n')
 }

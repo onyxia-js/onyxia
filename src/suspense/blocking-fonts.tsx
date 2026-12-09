@@ -61,6 +61,8 @@ export function resetFontErrors(fonts: BlockingFontsProps['fonts']): void {
  * Wait for specific runtime fonts before revealing a Suspense boundary.
  * One registers each font under its supplied name. Children render
  * directly on the server.
+ *
+ * @featured
  */
 export function BlockingFonts({ fonts, children }: BlockingFontsProps) {
   useAssetLoads(canLoadFonts, () => getFontLoads(fonts))

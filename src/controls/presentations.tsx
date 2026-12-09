@@ -68,7 +68,11 @@ function DialogContent({
   )
 }
 
-/** A themed dialog panel with One's modality, focus handling and dismissal. */
+/**
+ * A themed dialog panel with One's modality, focus handling and dismissal.
+ *
+ * @featured
+ */
 export function Dialog({
   trigger,
   title,
@@ -91,7 +95,11 @@ export function Dialog({
   )
 }
 
-/** A bottom sheet with the dialog panel's theme and One's snap point props. */
+/**
+ * A bottom sheet with the dialog panel's theme and One's snap point props.
+ *
+ * @featured
+ */
 export function BottomSheet({
   trigger,
   title,
@@ -160,7 +168,11 @@ export type MenuProps = {
   children: ReactNode
 }
 
-/** A command menu whose trigger and shared popup take the controls theme. */
+/**
+ * A command menu whose trigger and shared popup take the controls theme.
+ *
+ * @featured
+ */
 export function DropdownMenu({ trigger, children }: MenuProps) {
   return (
     <OneMenu.Root>
@@ -176,7 +188,11 @@ export function DropdownMenu({ trigger, children }: MenuProps) {
   )
 }
 
-/** Right-click or long-press command menu with themed shared menu parts. */
+/**
+ * Right-click or long-press command menu with themed shared menu parts.
+ *
+ * @featured
+ */
 export function ContextMenu({
   trigger,
   children,
@@ -218,7 +234,11 @@ export function MenuItem({
   )
 }
 
-/** Tooltip text, styled where One renders the tooltip bubble. */
+/**
+ * Tooltip text, styled where One renders the tooltip bubble.
+ *
+ * @featured
+ */
 export function Tooltip({
   text,
   children,
@@ -259,7 +279,11 @@ export function ToastViewport(
   )
 }
 
-/** An explicit confirmation with a themed shared card and native system alert where provided. */
+/**
+ * An explicit confirmation with a themed shared card and native system alert where provided.
+ *
+ * @featured
+ */
 export function AlertDialog({
   open,
   onOpenChange,

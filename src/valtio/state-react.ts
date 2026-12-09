@@ -8,7 +8,11 @@ import {
   type Snapshot,
 } from './state.js'
 
-/** Subscribe to a live proxy and activate its reachable lifecycle graph for this consumer. */
+/**
+ * Subscribe to a live proxy and activate its reachable lifecycle graph for this consumer.
+ *
+ * @featured
+ */
 export function useSnapshot<T extends object>(
   proxyObject: MutableProxy<T> | ReadonlyProxy<T>,
   options?: { sync?: boolean },

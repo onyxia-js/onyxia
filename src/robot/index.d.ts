@@ -36,6 +36,8 @@ export const d: {
  * @param initial - Creates a machine that has *initial* as it's initial state.
  * @param states - An object of states, where each key is a state name, and the values are one of *state* or *invoke*.
  * @param context - A function that returns an object of extended state values. The function can receive an `event` argument.
+ *
+ * @featured
  */
 export function createMachine<
   S extends MachineStates<S, F>,
@@ -65,6 +67,8 @@ export function createMachine<
  * Reducers and actions run when the state is entered (but not on a transition from the state to itself).
  *
  * @param args - Any argument needs to be of type Transition, Immediate, Reducer or Action.
+ *
+ * @featured
  */
 export function state<
   T extends ReadonlyArray<
@@ -78,6 +82,8 @@ export function state<
  * @param event - This will give the name of the event that triggers this transition.
  * @param state - The name of the destination state.
  * @param args - Any extra argument will be evaluated to check if they are one of Reducer, Guard or Action.
+ *
+ * @featured
  */
 export function transition<F extends string, C, E>(
   event: F,
@@ -102,6 +108,8 @@ export function immediate<C, E>(
  * Returning true allows the transition to occur, returning false prevents it from doing so and leaves the state in its current place.
  *
  * @param guardFunction - A function that receives context and the event and returns a boolean.
+ *
+ * @featured
  */
 export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>
 
@@ -109,6 +117,8 @@ export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>
  * A `reduce` takes a reducer function for changing the context of the machine. A common use case is to set values coming from form fields.
  *
  * @param reduceFunction - A function that receives context and the event and returns the next context.
+ *
+ * @featured
  */
 export function reduce<C, E>(
   reduceFunction?: ReduceFunction<C, E>,
@@ -131,6 +141,8 @@ export function action<C, E>(
  * @param onChange - A callback that runs after a transition, including a transition back to the same state.
  * @param initialContext - The value passed to the machine's context initializer.
  * @param event - The event passed to the machine's context initializer.
+ *
+ * @featured
  */
 export function interpret<M extends Machine, E>(
   machine: M,
@@ -144,6 +156,8 @@ export function interpret<M extends Machine, E>(
  *
  * @param fn - Promise-returning function
  * @param args - Any argument needs to be of type Transition or Immediate.
+ *
+ * @featured
  */
 export function invoke<C, T, E extends {} = any>(
   fn: (ctx: C, e?: E) => Promise<T>,

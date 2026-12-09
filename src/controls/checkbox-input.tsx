@@ -18,7 +18,11 @@ export type CheckboxInputProps = Omit<
   renderIndicator?: (state: { indeterminate: boolean }) => ReactNode
 }
 
-/** A pressable option row with One's checkbox and form behavior. */
+/**
+ * A pressable option row with One's checkbox and form behavior.
+ *
+ * @featured
+ */
 export function CheckboxInput({
   label,
   description,

@@ -23,6 +23,8 @@ const iconImport =
  * ```ts
  * export default { bun: { plugins: [iconsPlugin({ localDir: "assets/icons" })] } };
  * ```
+ *
+ * @featured
  */
 export function iconsPlugin(options: IconsPluginOptions = {}): BunPlugin {
   const root = resolve(options.root ?? process.cwd())

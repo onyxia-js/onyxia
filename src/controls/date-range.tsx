@@ -78,7 +78,11 @@ function tuple(
   return value ? [value.start, value.end] : value
 }
 
-/** A themed date range field with a calendar, preset shortcuts, and clearing. */
+/**
+ * A themed date range field with a calendar, preset shortcuts, and clearing.
+ *
+ * @featured
+ */
 export function DateRangeInput({
   id: givenId,
   label,

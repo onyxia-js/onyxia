@@ -294,7 +294,11 @@ export function SuggestionField(props: SuggestionFieldProps) {
   )
 }
 
-/** Search-as-you-type field that commits one suggestion. */
+/**
+ * Search-as-you-type field that commits one suggestion.
+ *
+ * @featured
+ */
 export function Typeahead({
   value,
   defaultValue = null,

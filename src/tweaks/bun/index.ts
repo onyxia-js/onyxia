@@ -1,7 +1,11 @@
 import { fileURLToPath } from 'node:url'
 import type { BunPlugin } from 'bun'
 
-/** Use tweak defaults in production builds and keep live tweaks in development. */
+/**
+ * Use tweak defaults in production builds and keep live tweaks in development.
+ *
+ * @featured
+ */
 export function productionTweaks(): BunPlugin {
   return { name: 'onyxia-production-tweaks', setup: setupTweaks }
 }

@@ -118,12 +118,20 @@ function define(spec: ActionDeclaration, kind: Kind): Definition {
   } as Definition
 }
 
-/** Declare a action. The newest attached handler runs on invocation. */
+/**
+ * Declare a action. The newest attached handler runs on invocation.
+ *
+ * @featured
+ */
 export function defineAction(declaration: ActionDeclaration): ActionDefinition {
   return define(declaration, 'action') as ActionDefinition
 }
 
-/** Declare a broadcast effect. All attached handlers run in attachment order. */
+/**
+ * Declare a broadcast effect. All attached handlers run in attachment order.
+ *
+ * @featured
+ */
 export function defineEffect(declaration: EffectDeclaration): EffectDefinition {
   return define(declaration, 'effect') as EffectDefinition
 }
@@ -183,7 +191,11 @@ export function attachEffectHandler(
   return attach(effect, 'effect', run, options)
 }
 
-/** Declare an action together with its handler. */
+/**
+ * Declare an action together with its handler.
+ *
+ * @featured
+ */
 export function registerAction({ run, ...spec }: ActionSpec): ActionHandle {
   if (typeof run !== 'function') {
     throw new Error(`Invalid action handler for "${spec.id}"`)
@@ -412,7 +424,11 @@ async function resolveHandlers(
   }
 }
 
-/** Invoke a registered action or effect in the current app and return its outcome. */
+/**
+ * Invoke a registered action or effect in the current app and return its outcome.
+ *
+ * @featured
+ */
 export async function runAction(
   action: string | Definition,
   input?: Record<string, unknown>,

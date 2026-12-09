@@ -27,7 +27,11 @@ type DragOrigin = {
 
 type DragState = { origin: DragOrigin | null; generation: number }
 
-/** Compute crop layout and provide drag and keyboard bindings without rendering any elements. */
+/**
+ * Compute crop layout and provide drag and keyboard bindings without rendering any elements.
+ *
+ * @featured
+ */
 export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
   const natural = { width: props.imageWidth, height: props.imageHeight }
   const frame = containFrame(props, natural)
