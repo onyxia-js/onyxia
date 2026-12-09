@@ -1246,3 +1246,32 @@ test('facet filters match any selected value and keep zero-count choices availab
   expect(getGridColumnFilter(table, 'team')?.value).toBeUndefined()
   expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['a'])
 })
+
+test('controlled facet updates compose before the owner renders', () => {
+  let columnFilters: { id: string; value: unknown }[] = []
+  const table = createGridTable({
+    ...options,
+    columns: [{ accessorKey: 'team', filterFn: gridFacetFilter }],
+    state: { columnFilters },
+    onColumnFiltersChange(update) {
+      columnFilters =
+        typeof update === 'function' ? update(columnFilters) : update
+    },
+  })
+
+  const filter = getGridColumnFilter(table, 'team')
+
+  if (!filter) {
+    throw new Error('Expected an eligible team facet filter')
+  }
+
+  const facets = getGridColumnFacets(filter)
+
+  facets.setSelected('Design', true)
+  facets.setSelected('Ops', true)
+  expect(columnFilters).toEqual([{ id: 'team', value: ['Design', 'Ops'] }])
+  facets.setSelected('Design', false)
+  expect(columnFilters).toEqual([{ id: 'team', value: ['Ops'] }])
+  facets.setSelected('Ops', false)
+  expect(columnFilters).toEqual([])
+})

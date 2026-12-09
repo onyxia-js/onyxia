@@ -46,15 +46,17 @@ export function getGridColumnFacets<T extends RowData>(
       selected: selected.has(value),
     })),
     setSelected(value, checked) {
-      const next = readSelection(filter.column.getFilterValue())
+      filter.setValue((current: unknown) => {
+        const next = readSelection(current)
 
-      if (checked) {
-        next.add(value)
-      } else {
-        next.delete(value)
-      }
+        if (checked) {
+          next.add(value)
+        } else {
+          next.delete(value)
+        }
 
-      filter.setValue(next.size > 0 ? [...next] : undefined)
+        return next.size > 0 ? [...next] : undefined
+      })
     },
   }
 }

@@ -266,7 +266,7 @@ export interface DataGridColumnFilter<T extends RowData> {
   column: NonNullable<ReturnType<GridTable<T>['getColumn']>>
   /** Current filter value. */
   value: unknown
-  /** Applies a filter value and returns the grid to the first page. Pass undefined to clear it. */
+  /** Applies a filter value or a functional update and returns to the first page. Pass undefined to clear it. */
   setValue: (value: unknown) => void
 }
 
