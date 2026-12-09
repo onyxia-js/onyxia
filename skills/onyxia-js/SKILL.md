@@ -45,7 +45,7 @@ Check maturity before adopting an API. The module links above lead to the usage 
 
 For embedded playback, import `{ Video, useVideo } from "onyxia/video"` (experimental). Use `<Video src={clipUrl} surfaceStyle={{ height: 220 }} />` for the default transport. For a custom layout, call `const player = useVideo({ src: clipUrl })`, render `player.surface`, and wire controls such as `<button onClick={player.play}>Play</button>`. Check the host capability flags before offering mute or stretch-to-fill.
 
-For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
+For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons. Use `createCenteredCrop(image, limits)` for the initial selection and `getCropPixelBounds(crop, image)` before encoding.
 
 For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a One `.web.tsx` route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, and use `onStateChange={setToolbarState}` and the editor ref for app-owned controls.
 

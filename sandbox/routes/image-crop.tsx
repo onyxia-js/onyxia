@@ -1,11 +1,13 @@
-import { ImageCrop, type ImageCropProps, type PixelCrop, useImageCrop } from "onyxia/image-crop";
+import { createCenteredCrop, getCropPixelBounds, ImageCrop, type ImageCropProps, type PixelCrop, useImageCrop } from "onyxia/image-crop";
 import { useState } from "react";
 
+const image = { width: 640, height: 400 };
 const initial: PixelCrop = { unit: "px", x: 100, y: 80, width: 160, height: 160 };
 
 export default function ImageCropExample() {
   const [crop, setCrop] = useState(initial);
   const [completed, setCompleted] = useState<PixelCrop>();
+  const [applied, setApplied] = useState<PixelCrop | null>(null);
   const [disabled, setDisabled] = useState(false);
 
   const [custom, setCustom] = useState(false);
@@ -20,13 +22,14 @@ export default function ImageCropExample() {
         alt="Color grid"
         width={320}
         height={260}
-        imageWidth={640}
-        imageHeight={400}
+        imageWidth={image.width}
+        imageHeight={image.height}
         aspect={1}
         minWidth={64}
         crop={crop}
         onChange={setCrop}
         onComplete={setCompleted}
+        onCancel={setCrop}
         disabled={disabled}
         ruleOfThirds
       />
@@ -36,6 +39,13 @@ export default function ImageCropExample() {
       <button type="button" onClick={() => setCustom(!custom)}>
         {custom ? "Show default cropper" : "Show custom cropper"}
       </button>
+      <button type="button" disabled={disabled} onClick={() => setCrop(createCenteredCrop(image, { aspect: 1 }))}>
+        Fit square
+      </button>
+      <button type="button" onClick={() => setApplied(getCropPixelBounds(crop, image))}>
+        Use crop
+      </button>
+      {applied && <p role="status">Export bounds {describeCrop(applied)}</p>}
       <p data-testid="crop">{describeCrop(crop)}</p>
       <p data-testid="completed">{completed ? describeCrop(completed) : "No completed edit"}</p>
     </main>

@@ -131,8 +131,10 @@ export {
   containFrame,
   convertToPercentCrop,
   convertToPixelCrop,
+  createCenteredCrop,
   dragCrop,
   fromNaturalCrop,
+  getCropPixelBounds,
   toNaturalCrop,
 } from './geometry.ts'
 

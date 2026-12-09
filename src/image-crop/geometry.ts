@@ -126,6 +126,41 @@ export function constrainCrop(
   }
 }
 
+/** Create the largest centered crop allowed by the image size and constraints. */
+export function createCenteredCrop(
+  size: Size,
+  limits: CropConstraints = {},
+): PixelCrop {
+  const crop = constrainCrop({ unit: "px", x: 0, y: 0, ...size }, size, limits);
+  return {
+    ...crop,
+    x: (positive(size.width) - crop.width) / 2,
+    y: (positive(size.height) - crop.height) / 2,
+  };
+}
+
+/** Clip to the original image and round outward to whole pixels. Returns null when the clipped selection is empty. */
+export function getCropPixelBounds(crop: Crop, size: Size): PixelCrop | null {
+  const width = Math.floor(positive(size.width));
+  const height = Math.floor(positive(size.height));
+  const pixels = convertToPixelCrop(crop, { width, height });
+  const left = clamp(pixels.x, 0, width);
+  const top = clamp(pixels.y, 0, height);
+  const right = clamp(pixels.x + pixels.width, 0, width);
+  const bottom = clamp(pixels.y + pixels.height, 0, height);
+  if (right <= left || bottom <= top) return null;
+
+  const x = Math.floor(left);
+  const y = Math.floor(top);
+  return {
+    unit: "px",
+    x,
+    y,
+    width: Math.ceil(right) - x,
+    height: Math.ceil(bottom) - y,
+  };
+}
+
 /** Resize from a frozen gesture origin using cumulative view-space deltas. */
 export function dragCrop(
   start: Crop,
