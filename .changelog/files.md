@@ -253,3 +253,7 @@ After `openAttachmentStream(file, { maxBytes, signal })` starts reading, abortin
 ### Flush Linux file contents before publication
 
 On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file contents before publishing the result so delayed write failures can surface before the destination changes. Linux Save as and app-private storage also check for cancellation after flushing and before publishing.
+
+### Preserve file operation abort reasons
+
+Call `controller.abort(reason)` to keep the reason in `error.cause` when a file operation rejects with `AbortError`.

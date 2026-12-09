@@ -570,7 +570,7 @@ function FileActions({
 }
 ```
 
-Use `isFileError(error)` to handle errors raised by Onyxia. Size-bound failures are `RangeError` instances and cancellation during reads uses the name `AbortError`. Picker dismissal, unsupported targets, and selection policy rejections continue to return result statuses. An unreadable temporary file rejects with `E_ONYXIA_FILE_READ_FAILED` and retains the underlying I/O error in `error.cause` when available. Consumer callbacks can still throw their own errors.
+Use `isFileError(error)` to handle errors raised by Onyxia. Size-bound failures are `RangeError` instances and cancellation during reads uses the name `AbortError`. If you pass an abort reason to `controller.abort(reason)`, file operations that reject on cancellation retain it in `error.cause`. Picker dismissal, unsupported targets, and selection policy rejections continue to return result statuses. An unreadable temporary file rejects with `E_ONYXIA_FILE_READ_FAILED` and retains the underlying I/O error in `error.cause` when available. Consumer callbacks can still throw their own errors.
 
 ```ts
 import { isFileError, readBytes } from 'onyxia/files'

@@ -1,5 +1,11 @@
 import { One } from 'one'
-import { checkSaveAbort, fileError, hasFileErrorCode } from './file-error.ts'
+import {
+  checkSaveAbort,
+  fileAbortError,
+  fileError,
+  hasFileErrorCode,
+} from './file-error.ts'
+
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from './linux-file.ts'
 import {
   mimePattern,
@@ -701,7 +707,7 @@ function ownAttachment(
 
 function checkAbort(signal?: AbortSignal, message = 'Attachment read aborted') {
   if (signal?.aborted) {
-    throw fileError('E_ONYXIA_FILE_ABORTED', message)
+    throw fileAbortError(signal, message)
   }
 }
 
@@ -948,9 +954,9 @@ export function openAttachmentStream(
     output: ReadableStreamDefaultController<Uint8Array>,
   ): Promise<void> {
     const abort = () => {
-      output.error(
-        fileError('E_ONYXIA_FILE_ABORTED', 'Attachment read aborted'),
-      )
+      if (signal) {
+        output.error(fileAbortError(signal, 'Attachment read aborted'))
+      }
 
       void stop()
     }

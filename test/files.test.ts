@@ -1425,16 +1425,18 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
 
     const releasing = release(file)
 
+    const reason = new Error('The upload was cancelled')
     let closeError: unknown
 
     void reader.closed.catch((error: unknown) => {
       closeError = error
     })
 
-    controller.abort()
+    controller.abort(reason)
     await releasing
     expect(cancelled).toBe(true)
     expect(closeError).toMatchObject({
+      cause: reason,
       name: 'AbortError',
       code: 'E_ONYXIA_FILE_ABORTED',
     })
@@ -1915,16 +1917,21 @@ test('save picker failures retain their cause and caller abort takes precedence 
   ).rejects.toMatchObject({ code: 'E_ONYXIA_FILE_SAVE_FAILED', cause: denied })
 
   const controller = new AbortController()
+  const timeout = new DOMException('Save timed out', 'TimeoutError')
 
   await expect(
     saveAs('report.txt', bytes, {
       signal: controller.signal,
       destinationPicker: async () => {
-        controller.abort()
+        controller.abort(timeout)
         return 'cancelled'
       },
     }),
-  ).rejects.toMatchObject({ name: 'AbortError', code: 'E_ONYXIA_FILE_ABORTED' })
+  ).rejects.toMatchObject({
+    name: 'AbortError',
+    code: 'E_ONYXIA_FILE_ABORTED',
+    cause: timeout,
+  })
 })
 
 test('picker failures retain their cause and a dismissed picker can be reopened', async () => {

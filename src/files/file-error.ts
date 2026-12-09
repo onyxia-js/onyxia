@@ -43,8 +43,12 @@ export function fileError(
   return Object.assign(error, { code })
 }
 
+export function fileAbortError(signal: AbortSignal, message: string) {
+  return fileError('E_ONYXIA_FILE_ABORTED', message, { cause: signal.reason })
+}
+
 export function checkSaveAbort(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw fileError('E_ONYXIA_FILE_ABORTED', 'File save aborted')
+    throw fileAbortError(signal, 'File save aborted')
   }
 }
