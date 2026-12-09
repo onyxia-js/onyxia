@@ -552,6 +552,8 @@ export interface DataGridProps<T extends RowData> {
   search?: boolean
   /** Delays applying text from the default search input. Enter applies it immediately. Defaults to zero. */
   searchDebounceMs?: number
+  /** Reports whether the default search input has an unapplied draft. */
+  onSearchPendingChange?: (pending: boolean) => void
   /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   /** Replaces or wraps the search input using the shared search and clear actions. */
@@ -756,6 +758,7 @@ export function DataGrid<T extends RowData>({
   search,
   searchShortcut,
   searchDebounceMs,
+  onSearchPendingChange,
   renderSearch,
   renderClearFilters,
   columnFilters,
@@ -1207,6 +1210,11 @@ export function DataGrid<T extends RowData>({
   )
 
   const composingSearch = useRef(false)
+  const { pending: searchPending } = searchDraft
+
+  useLayoutEffect(() => {
+    onSearchPendingChange?.(searchPending)
+  }, [onSearchPendingChange, searchPending])
 
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (

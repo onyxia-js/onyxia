@@ -84,6 +84,7 @@ export default function RemoteGridExample() {
   const params = useSearchParams()
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
   const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
+  const [searchPending, setSearchPending] = useState(false)
   const [linkStatus, setLinkStatus] = useState(sharedQuery ? '' : 'Could not open shared query')
   const [response, setResponse] = useState<{
     query: Query
@@ -111,6 +112,7 @@ export default function RemoteGridExample() {
   const requestStatus = response?.query === query && response.attempt === attempt
     ? response.status
     : 'loading'
+  const canActOnResults = requestStatus === 'ready' && !searchPending
 
   useEffect(() => {
     const params = filterParams(query)
@@ -280,6 +282,7 @@ export default function RemoteGridExample() {
         request={request}
         search
         searchDebounceMs={200}
+        onSearchPendingChange={setSearchPending}
         selection
         pagination
         pageNavigation
@@ -292,7 +295,7 @@ export default function RemoteGridExample() {
         renderToolbar={(table, defaults) => (
           <>
             {defaults}
-            <button type="button" onClick={async () => {
+            <button type="button" disabled={searchPending} onClick={async () => {
               const snapshot = captureGridQuery(table)
               const link = new URL('/data-grid-remote', window.location.origin)
               if (cursorMode) {
@@ -322,14 +325,14 @@ export default function RemoteGridExample() {
           <>
             <button
               type="button"
-              disabled={requestStatus !== 'ready' || selectionPreview?.pending}
+              disabled={!canActOnResults || selectionPreview?.pending}
               onClick={() => void previewMatchingSelection()}
             >
               Preview matching selection
             </button>
             <button
               type="button"
-              disabled={requestStatus !== 'ready' || exporting}
+              disabled={!canActOnResults || exporting}
               onClick={() => void saveMatchingSelection()}
             >
               Save matching people as CSV
@@ -338,7 +341,7 @@ export default function RemoteGridExample() {
         ) : (
           <button
             type="button"
-            disabled={requestStatus !== 'ready' || (!loaded.length && !response?.rowCount)}
+            disabled={!canActOnResults || (!loaded.length && !response?.rowCount)}
             onClick={() => {
               setRowSelection({})
               setExcludedIds(new Set())
@@ -358,7 +361,7 @@ export default function RemoteGridExample() {
           manualFiltering: true,
           enableMultiSort: false,
           enableGrouping: false,
-          enableRowSelection: requestStatus === 'ready',
+          enableRowSelection: canActOnResults,
           state: { ...query, rowSelection: matchingSelection?.rowSelection ?? rowSelection },
           onRowSelectionChange: (update) => {
             if (matchingSelection) {
