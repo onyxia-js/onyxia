@@ -170,6 +170,8 @@ export function Counter({
 
 ## Add local app controls
 
+When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAction("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
+
 ### Invoke named actions and broadcast effects
 
 Use `registerAction` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listActions()` exposes contracts and availability. `runAction` validates input and output and returns a status with a result or error.
