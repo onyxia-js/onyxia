@@ -792,6 +792,44 @@ test('the default numeric filter applies inclusive and open bounds and rejects a
   await expect(grid).toHaveAttribute('aria-rowcount', '1201')
 })
 
+test('remote range filters reset paging and scope facets and matching selection', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })
+  })
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people', exact: true })
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0011', exact: true })).toBeEnabled()
+  await table.getByRole('textbox', { name: 'Minimum points', exact: true }).fill('20')
+  await table.getByRole('textbox', { name: 'Maximum points', exact: true }).fill('22')
+  await table.getByRole('button', { name: 'Apply points filter', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  await expect(table).toHaveAttribute('aria-rowcount', '4')
+  await table.getByRole('button', { name: 'Filter team', exact: true }).click()
+  await expect(table.getByRole('checkbox', { name: 'Engineering (1)', exact: true })).toBeVisible()
+  await table.getByRole('checkbox', { name: 'Design (1)', exact: true }).check()
+  await expect(table).toHaveAttribute('aria-rowcount', '2')
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0022', exact: true })).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Select all matching people', exact: true }).click()
+  const request = page.waitForRequest((entry) =>
+    entry.method() === 'POST' && new URL(entry.url()).pathname === '/data-grid-people',
+  )
+  await page.getByRole('button', { name: 'Preview matching selection', exact: true }).click()
+  const { searchParams } = new URL((await request).url())
+  expect(searchParams.get('minPoints')).toBe('20')
+  expect(searchParams.get('maxPoints')).toBe('22')
+  expect(searchParams.getAll('team')).toEqual(['Design'])
+  await expect(page.getByText('Server preview: 1 person', { exact: true })).toBeVisible()
+
+  const csvResponse = page.waitForResponse((response) =>
+    new URL(response.url()).searchParams.get('format') === 'csv',
+  )
+  await page.getByRole('button', { name: 'Save matching people as CSV', exact: true }).click()
+  const csv = await (await csvResponse).text()
+  expect(csv.trim().split(/\r?\n/)).toEqual(['Name,Team', 'Person 0022,Design'])
+})
+
 test('remote facets use server counts and reset paging when a choice changes', async ({
   page,
 }) => {

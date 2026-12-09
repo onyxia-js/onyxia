@@ -15,6 +15,7 @@ type Query = {
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 180 },
   { accessorKey: 'team', header: 'Team', size: 160, enableSorting: false, filterFn: gridFacetFilter },
+  { accessorKey: 'points', header: 'Points', size: 160, enableSorting: false, filterFn: 'inNumberRange' },
 ]
 const getRowId = (person: Person) => person.id
 
@@ -29,6 +30,12 @@ const defaultQuery: Query = {
   columnFilters: [],
 }
 
+function isPointsRange(value: unknown): value is [number | null, number | null] {
+  return Array.isArray(value) && value.length === 2 &&
+    value.every((bound) => bound === null || (typeof bound === 'number' && Number.isFinite(bound))) &&
+    (value[0] === null || value[1] === null || value[0] <= value[1])
+}
+
 function readSharedQuery(view: string | null, cursor: boolean): Query | undefined {
   if (view === null) return defaultQuery
 
@@ -36,8 +43,9 @@ function readSharedQuery(view: string | null, cursor: boolean): Query | undefine
     const table = createGridTable({ data: [], columns, getRowId, enableMultiSort: false, enableGrouping: false })
     const restored = resolveGridQuery(table, JSON.parse(view), {
       globalFilter: (value) => typeof value === 'string',
-      columnFilter: (id, value) =>
-        id === 'team' && Array.isArray(value) && value.every((team) => typeof team === 'string'),
+      columnFilter: (id, value) => id === 'points'
+        ? isPointsRange(value)
+        : id === 'team' && Array.isArray(value) && value.every((team) => typeof team === 'string'),
     })
     if (!restored) return undefined
     const { pageIndex, pageSize } = restored.pagination
@@ -61,6 +69,12 @@ function filterParams(query: Query) {
     for (const team of teams) {
       if (typeof team === 'string') params.append('team', team)
     }
+  }
+  const range = query.columnFilters.find(({ id }) => id === 'points')?.value
+  if (isPointsRange(range)) {
+    const [min, max] = range
+    if (min !== null) params.set('minPoints', String(min))
+    if (max !== null) params.set('maxPoints', String(max))
   }
   return params
 }
@@ -363,7 +377,7 @@ export default function RemoteGridExample() {
         pageSizeOptions={pageSizes}
         rowIndexOffset={response?.rowIndexOffset}
         facetCounts={new Map([['team', new Map(response?.teamCounts)]])}
-        renderColumnFilter={({ column }, defaults) => column.id === 'team' ? defaults : null}
+        renderColumnFilter={({ column }, defaults) => column.id === 'name' ? null : defaults}
         hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
         renderToolbar={(table, defaults) => (
