@@ -282,3 +282,38 @@ test('facet counts respond to other filters and keep zero-count choices clearabl
   await expect(operations).toHaveCount(0)
   await expect(first).toBeVisible()
 })
+
+test('remote facets use server counts and reset paging when a choice changes', async ({
+  page,
+}) => {
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people' })
+  const pageStatus = page.getByTestId('data-grid-page')
+  const pageOne = table.getByRole('checkbox', { name: 'Select Person 0001' })
+
+  await expect(pageOne).toBeEnabled()
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(pageStatus).toHaveText('Page 2')
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0011' })).toBeEnabled()
+  await table.getByRole('button', { name: 'Filter team' }).click()
+
+  const filtered = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/data-grid-people' &&
+      url.searchParams.get('team') === 'Engineering' &&
+      url.searchParams.get('page') === '0'
+  })
+  await table.getByRole('checkbox', { name: 'Engineering (400)' }).check()
+  expect((await (await filtered).json()).rowCount).toBe(400)
+  await expect(pageStatus).toHaveText('Page 1')
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0002' })).toBeEnabled()
+  await expect(pageOne).toHaveCount(0)
+
+  await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 0001')
+  const engineering = table.getByRole('checkbox', { name: 'Engineering (0)' })
+  await expect(engineering).toBeChecked()
+  await expect(table.getByRole('checkbox', { name: 'Design (1)' })).toBeEnabled()
+  await engineering.click()
+  await expect(engineering).toHaveCount(0)
+  await expect(pageOne).toBeEnabled()
+})

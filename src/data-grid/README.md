@@ -568,7 +568,11 @@ the failed cursor.
 Use `gridFacetFilter` for columns with scalar values and enable
 `columnFilters` to show a multi-select facet picker. Counts include the
 other active filters and search. A selected value stays visible when its count
-drops to zero, so users can still clear it.
+drops to zero, so users can still clear it. For server-backed data, pass
+`facetCounts={new Map([['team', new Map(teamCounts)]])}` to the default picker.
+`teamCounts` is a list of value-count pairs returned by the server after applying
+other filters and before pagination. The `/data-grid-remote` example uses
+this flow for the Team column.
 
 ```tsx
 import { DataGrid, gridFacetFilter } from 'onyxia/data-grid'
@@ -1346,6 +1350,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   columnFilters,
+  facetCounts,
   renderColumnFilter,
   columnSettings,
   renderColumnSettings,
@@ -1530,6 +1535,7 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   search?: boolean
   columnFilters?: boolean
+  facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   renderColumnFilter?: (
     filter: DataGridColumnFilter<T>,
     defaults: ReactNode,
@@ -1653,6 +1659,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnFilters`
   Show filter inputs in eligible leaf headers.
+
+- `facetCounts`
+  Supplies server-provided facet counts by column ID for the default picker.
 
 - `renderColumnFilter`
   Replace a leaf column's filter input while keeping its other header controls.

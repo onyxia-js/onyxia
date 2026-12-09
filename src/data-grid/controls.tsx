@@ -13,6 +13,7 @@ import { getGridColumnFilter } from './filters.ts'
 import type {
   DataGridColumnFilter,
   GridPagination,
+  GridFacetValue,
   GridTable,
 } from './index.tsx'
 
@@ -24,6 +25,7 @@ export function HeaderActions<T extends RowData>({
   header,
   table,
   filters,
+  facetCounts,
   direction,
   renderFilter,
   resize,
@@ -32,6 +34,7 @@ export function HeaderActions<T extends RowData>({
   header: Header<typeof dataGridFeatures, T, unknown>
   table: GridTable<T>
   filters?: boolean
+  facetCounts?: ReadonlyMap<GridFacetValue, number>
   direction: 'ltr' | 'rtl'
   renderFilter?: (
     filter: DataGridColumnFilter<T>,
@@ -68,7 +71,13 @@ export function HeaderActions<T extends RowData>({
       ) : (
         title
       )}
-      {filter && <ColumnFilter filter={filter} render={renderFilter} />}
+      {filter && (
+        <ColumnFilter
+          filter={filter}
+          facetCounts={facetCounts}
+          render={renderFilter}
+        />
+      )}
       {leaf && resize && (
         <ColumnHandle
           table={table}
@@ -91,16 +100,18 @@ export function HeaderActions<T extends RowData>({
 
 function ColumnFilter<T extends RowData>({
   filter,
+  facetCounts,
   render,
 }: {
   filter: DataGridColumnFilter<T>
+  facetCounts?: ReadonlyMap<GridFacetValue, number>
   render?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode
 }) {
   const labels = useGridMessages()
   const { column, value, setValue } = filter
 
   const defaults = Object.is(column.columnDef.filterFn, gridFacetFilter) ? (
-    <FacetFilter filter={filter} />
+    <FacetFilter filter={filter} counts={facetCounts} />
   ) : (
     <input
       aria-label={labels.filter(column.id)}
@@ -114,12 +125,14 @@ function ColumnFilter<T extends RowData>({
 
 function FacetFilter<T extends RowData>({
   filter,
+  counts,
 }: {
   filter: DataGridColumnFilter<T>
+  counts?: ReadonlyMap<GridFacetValue, number>
 }) {
   const labels = useGridMessages()
   const [open, setOpen] = useState(false)
-  const facets = open ? getGridColumnFacets(filter) : undefined
+  const facets = open ? getGridColumnFacets(filter, counts) : undefined
   const label = labels.filter(filter.column.id)
 
   return (

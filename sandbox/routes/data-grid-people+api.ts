@@ -9,7 +9,11 @@ export function GET(request: Request) {
   }
 
   const query = (params.get('query') ?? '').trim().toLowerCase()
-  const matching = people.filter((person) => person.name.toLowerCase().includes(query))
+  const searched = people.filter((person) => person.name.toLowerCase().includes(query))
+  const teams = new Set(params.getAll('team'))
+  const matching = teams.size ? searched.filter((person) => teams.has(person.team)) : searched
+  const facets = params.get('facets') === 'team' ? { teamCounts: countTeams(searched) } : {}
+
   if (params.get('sort') === 'desc') matching.reverse()
 
   if (params.get('mode') === 'cursor') {
@@ -22,13 +26,22 @@ export function GET(request: Request) {
     const start = previous + 1
     const rows = matching.slice(start, start + size)
     return Response.json({
+      ...facets,
       rows,
       nextCursor: start + rows.length < matching.length ? rows.at(-1)?.id ?? null : null,
     })
   }
 
   return Response.json({
+    ...facets,
     rows: matching.slice(page * size, (page + 1) * size),
     rowCount: matching.length,
   })
+}
+
+
+function countTeams(people: readonly { team: string }[]) {
+  const counts = new Map<string, number>()
+  for (const { team } of people) counts.set(team, (counts.get(team) ?? 0) + 1)
+  return [...counts]
 }

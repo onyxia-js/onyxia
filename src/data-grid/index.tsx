@@ -396,6 +396,8 @@ export interface DataGridProps<T extends RowData> {
   search?: boolean
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
+  /** Supplies server-provided facet counts by column ID for the default picker. */
+  facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   /** Replace a leaf column's filter input while keeping its other header controls. */
   renderColumnFilter?: (
     filter: DataGridColumnFilter<T>,
@@ -522,6 +524,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   columnFilters,
+  facetCounts,
   renderColumnFilter,
   columnSettings,
   renderColumnSettings,
@@ -1310,6 +1313,7 @@ export function DataGrid<T extends RowData>({
                       table={table}
                       direction={direction}
                       filters={columnFilters}
+                      facetCounts={facetCounts?.get(header.column.id)}
                       renderFilter={renderColumnFilter}
                       resize={resizeColumns}
                       reorder={reorderColumns}

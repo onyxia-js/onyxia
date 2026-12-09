@@ -1,4 +1,4 @@
-import { DataGrid, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { DataGrid, gridFacetFilter, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useEffect, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
@@ -6,12 +6,13 @@ type Query = {
   pagination: { pageIndex: number; pageSize: number }
   sorting: { id: string; desc: boolean }[]
   globalFilter: string
+  columnFilters: { id: string; value: unknown }[]
   cursors?: Readonly<Record<number, string>>
 }
 
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 180 },
-  { accessorKey: 'team', header: 'Team', size: 160, enableSorting: false },
+  { accessorKey: 'team', header: 'Team', size: 160, enableSorting: false, filterFn: gridFacetFilter },
 ]
 const getRowId = (person: Person) => person.id
 
@@ -20,6 +21,7 @@ export default function RemoteGridExample() {
     pagination: { pageIndex: 0, pageSize: 10 },
     sorting: [],
     globalFilter: '',
+    columnFilters: [],
   })
   const [response, setResponse] = useState<{
     query: Query
@@ -28,6 +30,7 @@ export default function RemoteGridExample() {
     rows: Person[]
     rowCount?: number
     nextCursor?: string | null
+    teamCounts?: [string, number][]
   }>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [attempt, setAttempt] = useState(0)
@@ -40,8 +43,16 @@ export default function RemoteGridExample() {
     const params = new URLSearchParams({
       size: String(query.pagination.pageSize),
       query: query.globalFilter,
+      facets: 'team',
       sort: query.sorting[0]?.desc ? 'desc' : 'asc',
     })
+    const teams = query.columnFilters.find(({ id }) => id === 'team')?.value
+    if (Array.isArray(teams)) {
+      for (const team of teams) {
+        if (typeof team === 'string') params.append('team', team)
+      }
+    }
+
     if (query.cursors) {
       params.set('mode', 'cursor')
       const after = query.cursors[query.pagination.pageIndex]
@@ -55,7 +66,7 @@ export default function RemoteGridExample() {
       try {
         const response = await fetch(`/data-grid-people?${params}`, { signal: controller.signal })
         if (!response.ok) throw new Error(`People request failed: ${response.status}`)
-        const payload = await response.json() as { rows: Person[]; rowCount?: number; nextCursor?: string | null }
+        const payload = await response.json() as { rows: Person[]; rowCount?: number; nextCursor?: string | null; teamCounts?: [string, number][] }
         if (controller.signal.aborted) return
         setResponse({ ...payload, query, attempt, status: 'ready' })
       } catch {
@@ -64,6 +75,7 @@ export default function RemoteGridExample() {
             rows: previous?.rows ?? [],
             rowCount: previous?.rowCount,
             nextCursor: previous?.nextCursor,
+            teamCounts: previous?.teamCounts,
             query,
             attempt,
             status: 'error',
@@ -122,6 +134,8 @@ export default function RemoteGridExample() {
         selection
         pagination
         pageNavigation
+        facetCounts={new Map([['team', new Map(response?.teamCounts)]])}
+        renderColumnFilter={({ column }, defaults) => column.id === 'team' ? defaults : null}
         hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
         options={{
@@ -141,6 +155,12 @@ export default function RemoteGridExample() {
           onSortingChange: (update) => setQuery((current) => ({
             ...current,
             sorting: typeof update === 'function' ? update(current.sorting) : update,
+            pagination: { ...current.pagination, pageIndex: 0 },
+            cursors: current.cursors ? {} : undefined,
+          })),
+          onColumnFiltersChange: (update) => setQuery((current) => ({
+            ...current,
+            columnFilters: typeof update === 'function' ? update(current.columnFilters) : update,
             pagination: { ...current.pagination, pageIndex: 0 },
             cursors: current.cursors ? {} : undefined,
           })),
