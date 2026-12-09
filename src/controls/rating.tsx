@@ -6,9 +6,10 @@ import {
 } from '@ui-sdk/core/rating'
 
 import { Fragment, type ReactNode, useId } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { classNames, describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from './editors'
 
 /** Configuration for an editable or read-only rating. */
 export type InputRatingProps = Pick<
@@ -100,7 +101,7 @@ export function InputRating({
         aria-labelledby={options.readOnly ? undefined : `${id}-label`}
         aria-describedby={describedBy(id, description, error)}
         aria-invalid={error != null || undefined}
-        className={classNames(styles.rating, className)}
+        className={cx(styles.rating, className)}
       >
         {Array.from({ length: count }, (_, offset) => {
           const index = offset + 1

@@ -19,9 +19,11 @@ import {
   useState,
 } from 'react'
 
+import { cx } from '../cx/index.js'
+
 import styles from './controls.module.css'
 
-import { classNames, partClass } from './editors'
+import { partClass } from './editors'
 
 // A matching role makes One use its shared control parts on iOS and Android.
 // CSS supplies geometry and lets the caller override paint via the cascade.
@@ -212,7 +214,7 @@ export function ToggleButton({ className, ...props }: ToggleButtonProps) {
     <Toggle
       {...props}
       skin="onyxia-toggle"
-      className={partClass(`${styles.box} ${styles.toggle}`, className)}
+      className={partClass(cx(styles.box, styles.toggle), className)}
     />
   )
 
@@ -344,7 +346,7 @@ export function Spinner({
     <span
       role="status"
       aria-label={label}
-      className={classNames(styles.spinner, className)}
+      className={cx(styles.spinner, className)}
     >
       <span className={styles.spinnerRing} data-size={size} aria-hidden />
       {children}

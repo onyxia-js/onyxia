@@ -1,5 +1,6 @@
 import type { JSX } from 'one/jsx-runtime'
 import { type ReactNode, useId, useRef, useState } from 'react'
+import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 
 type FieldFrameProps = {
@@ -58,10 +59,6 @@ export function describedBy(
   )
 }
 
-export function classNames(...names: (string | undefined)[]) {
-  return names.filter(Boolean).join(' ')
-}
-
 type EditorElement = NonNullable<
   Extract<
     JSX.IntrinsicElements['input']['ref'],
@@ -91,8 +88,8 @@ export function partClass<State>(
   extra?: string | ((state: State) => string | undefined),
 ) {
   return typeof extra === 'function'
-    ? (state: State) => classNames(base, extra(state))
-    : classNames(base, extra)
+    ? (state: State) => cx(base, extra(state))
+    : cx(base, extra)
 }
 
 type EditorFrameProps = {
@@ -187,7 +184,7 @@ export function TextInput({
               : ref
           }
           id={editorId}
-          className={classNames(styles.box, styles.editor, className)}
+          className={cx(styles.box, styles.editor, className)}
           disabled={disabled}
           type={type}
           value={clearable || value !== undefined ? current : undefined}
@@ -264,7 +261,7 @@ export function TextArea({
       <textarea
         {...props}
         id={editorId}
-        className={classNames(styles.box, styles.textarea, className)}
+        className={cx(styles.box, styles.textarea, className)}
         disabled={disabled}
         rows={rows}
         style={{ height: rows * 22 + 18, ...props.style }}

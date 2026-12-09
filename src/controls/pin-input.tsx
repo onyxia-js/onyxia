@@ -1,8 +1,9 @@
 import { type OTPInputOptions, otpInput } from '@ui-sdk/core/otp-input'
 import { type ReactNode, useId } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { classNames, describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from './editors'
 
 /** Configuration for a fixed-length code field backed by one native input. */
 export type PinInputProps = Pick<
@@ -75,14 +76,14 @@ export function PinInput({
         {...options}
         maxLength={maxLength}
         onValueCommit={onComplete}
-        className={classNames(styles.pin, className)}
+        className={cx(styles.pin, className)}
       >
         <PinParts.Group className={styles.pinSlots}>
           {Array.from({ length: maxLength }, (_, index) => (
             <PinParts.Slot
               key={index}
               index={index}
-              className={classNames(styles.box, styles.pinSlot)}
+              className={cx(styles.box, styles.pinSlot)}
             >
               {({ char }) => {
                 const display = secure && char ? '•' : char

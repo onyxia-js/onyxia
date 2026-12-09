@@ -10,6 +10,7 @@ import {
 } from 'one/ui'
 
 import type { ComponentProps, ReactNode } from 'react'
+import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 
 /** A modal presentation with shared content chrome and One's native presentation behavior. */
@@ -167,7 +168,7 @@ export function DropdownMenu({ trigger, children }: MenuProps) {
       <OneMenu.Popup
         side="bottom"
         align="start"
-        className={`${styles.surface} ${styles.menu}`}
+        className={cx(styles.surface, styles.menu)}
       >
         {children}
       </OneMenu.Popup>
@@ -186,7 +187,7 @@ export function ContextMenu({
   return (
     <OneContextMenu.Root>
       <OneContextMenu.Trigger>{trigger}</OneContextMenu.Trigger>
-      <OneContextMenu.Popup className={`${styles.surface} ${styles.menu}`}>
+      <OneContextMenu.Popup className={cx(styles.surface, styles.menu)}>
         {children}
       </OneContextMenu.Popup>
     </OneContextMenu.Root>
@@ -231,7 +232,7 @@ export function Tooltip({
     <OneTooltip.Root>
       <OneTooltip.Trigger render={children} />
       <OneTooltip.Viewport>
-        <OneTooltip.Popup className={`${styles.surface} ${styles.tooltip}`}>
+        <OneTooltip.Popup className={cx(styles.surface, styles.tooltip)}>
           {text}
         </OneTooltip.Popup>
       </OneTooltip.Viewport>

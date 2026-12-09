@@ -5,9 +5,9 @@ import {
 } from '@ui-sdk/core/hover-card'
 
 import type { ReactNode } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { classNames } from './editors'
 
 /** A link and its optional hover or keyboard-focus preview. */
 export type HoverCardProps = Pick<
@@ -57,7 +57,7 @@ export function HoverCard({
         align={align}
         sideOffset={sideOffset}
         aria-label={label}
-        className={classNames(styles.surface, styles.hoverCard, className)}
+        className={cx(styles.surface, styles.hoverCard, className)}
       >
         {content}
       </HoverParts.Content>

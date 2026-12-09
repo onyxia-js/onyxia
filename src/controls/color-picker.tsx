@@ -1,9 +1,8 @@
 import { type ColorPickerOptions, colorPicker } from '@ui-sdk/core/color-picker'
-
 import { type ReactNode, useId } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { classNames } from './editors'
 
 /** A named color offered as a quick selection. */
 export type ColorPreset = {
@@ -72,7 +71,7 @@ export function ColorArea({
   label?: string
 } = {}) {
   return (
-    <ColorParts.Area className={classNames(styles.colorArea, className)}>
+    <ColorParts.Area className={cx(styles.colorArea, className)}>
       <ColorParts.AreaThumb className={styles.colorThumb} aria-label={label} />
     </ColorParts.Area>
   )
@@ -87,7 +86,7 @@ export function ColorSlider({
   return (
     <ColorParts.Slider
       channel={channel}
-      className={classNames(styles.colorSlider, className)}
+      className={cx(styles.colorSlider, className)}
     >
       <ColorParts.SliderThumb
         className={styles.colorThumb}
@@ -104,9 +103,7 @@ export function ColorSwatch({
   /** Extra CSS class on the swatch. */
   className?: string
 } = {}) {
-  return (
-    <ColorParts.Swatch className={classNames(styles.colorSwatch, className)} />
-  )
+  return <ColorParts.Swatch className={cx(styles.colorSwatch, className)} />
 }
 
 /** Edits the current color as a CSS string inside a ColorPicker. */
@@ -125,7 +122,7 @@ export function ColorField({
     <ColorParts.Input
       id={id}
       aria-label={label}
-      className={classNames(styles.box, styles.colorField, className)}
+      className={cx(styles.box, styles.colorField, className)}
       render={(props) => (
         <input {...props} value={undefined} defaultValue={props.value} />
       )}
@@ -146,7 +143,7 @@ export function ColorPicker({
     <ColorParts.Root
       {...options}
       aria-label={label}
-      className={classNames(styles.colorPicker, className)}
+      className={cx(styles.colorPicker, className)}
     >
       {children ?? (
         <>

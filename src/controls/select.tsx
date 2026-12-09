@@ -1,8 +1,9 @@
 import { select } from '@ui-sdk/core/select'
 import { type ReactNode, useId, useRef, useState } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
-import { classNames, describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from './editors'
 
 /** An option for a selection or segmented control. */
 export type ControlOption = {
@@ -172,7 +173,7 @@ export function Select(props: SelectProps) {
     >
       <SelectParts.Root
         aria-labelledby={`${id}-label`}
-        className={classNames(styles.select, props.className)}
+        className={cx(styles.select, props.className)}
         {...(props.multiple
           ? { multiple: true as const, value: [...values] }
           : {
@@ -207,7 +208,7 @@ export function Select(props: SelectProps) {
             )}
             aria-invalid={props.error != null || undefined}
             aria-describedby={describedBy(id, props.description, props.error)}
-            className={classNames(styles.box, styles.selectTrigger)}
+            className={cx(styles.box, styles.selectTrigger)}
             onKeyDown={(event) => {
               if (
                 !open &&

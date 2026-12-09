@@ -1,6 +1,7 @@
 import { formatDateRange } from '@ui-sdk/core/date'
 import { datePicker } from '@ui-sdk/core/date-picker'
 import { type ReactNode, useId } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import {
   type CalendarOptions,
@@ -11,7 +12,7 @@ import {
 } from './calendar'
 
 import styles from './controls.module.css'
-import { classNames, describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from './editors'
 
 /** A named shortcut to a complete inclusive date range. */
 export type DateRangePreset = {
@@ -116,7 +117,7 @@ export function DateRangeInput({
       disabled={disabled}
     >
       <DateRangeParts.Root
-        className={classNames(styles.select, className)}
+        className={cx(styles.select, className)}
         mode="range"
         fixedWeeks
         showOutsideDays={false}
@@ -146,7 +147,7 @@ export function DateRangeInput({
             <div className={styles.selectActions}>
               <DateRangeParts.Trigger
                 id={id}
-                className={classNames(styles.box, styles.selectTrigger)}
+                className={cx(styles.box, styles.selectTrigger)}
                 aria-invalid={error != null || undefined}
                 aria-labelledby={`${id}-label ${id}-summary`}
                 aria-describedby={describedBy(id, description, error)}
@@ -183,7 +184,7 @@ export function DateRangeInput({
                     <DateRangeParts.Preset
                       key={preset.label}
                       value={[preset.value.start, preset.value.end]}
-                      className={classNames(styles.box, styles.toggle)}
+                      className={cx(styles.box, styles.toggle)}
                     >
                       {preset.label}
                     </DateRangeParts.Preset>

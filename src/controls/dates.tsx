@@ -1,5 +1,6 @@
 import { DateField } from 'one/ui'
 import { type ComponentProps, type ReactNode, useId } from 'react'
+import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 import { describedBy, FieldFrame, partClass } from './editors'
 
@@ -44,7 +45,7 @@ function DateControl({
         id={controlId}
         type={type}
         disabled={disabled}
-        className={partClass(`${styles.box} ${styles.date}`, className)}
+        className={partClass(cx(styles.box, styles.date), className)}
         aria-invalid={error != null || props['aria-invalid']}
         aria-label={
           props['aria-label'] ?? (props['aria-labelledby'] ? undefined : label)
