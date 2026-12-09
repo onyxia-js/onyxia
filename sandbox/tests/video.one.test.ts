@@ -300,3 +300,24 @@ test('a handle from an old source cannot change replacement playback or mute', a
   await expect(app.getByText('Play requested')).toHaveCount(0)
   await expect(app.getByText('Audio muted')).toHaveCount(0)
 }, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
+
+test('a saved handle for the current source follows the latest controlled playback setting', async () => {
+  const app = await open('/video')
+  const button = (name: string) => app.getByRole('button', { name })
+  await appears(app.getByText('Duration 2000'))
+  await button('Save playback handle').tap()
+  const mute = button('Mute')
+  const hasMute = await mute.count() === 1
+  if (hasMute) {
+    await mute.tap()
+    await appears(app.getByText('Mute requests 1'))
+  }
+  await button('Control playback').tap()
+  await button('Send commands through saved handle').tap()
+  await appears(app.getByText('Position 1000'))
+  await appears(app.getByText('Play requested'))
+  await expect(app.getByText('Stopped')).toExist()
+  if (hasMute) await expect(app.getByText('Mute requests 1')).toExist()
+  await button('Apply play').tap()
+  await appears(app.getByText('Playing'))
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })

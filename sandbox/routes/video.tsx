@@ -37,6 +37,7 @@ export default function VideoDemo() {
   const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
+  const [muteRequests, setMuteRequests] = useState(0)
   const [errors, setErrors] = useState(0)
   const [readyDuration, setReadyDuration] = useState(0)
   const [observedPosition, setObservedPosition] = useState(0)
@@ -55,6 +56,7 @@ export default function VideoDemo() {
     autoPlay: clip === 2,
     playing: controlled ? playing : undefined,
     onPlayingChange: setLastRequest,
+    onMutedChange: () => setMuteRequests((count) => count + 1),
     onReady: ({ duration }) => setReadyDuration(Math.round(duration)),
     onTimeUpdate: ({ position }) => setObservedPosition(Math.round(position)),
     onDurationChange: ({ duration }) => setObservedDuration(Math.round(duration)),
@@ -190,6 +192,7 @@ export default function VideoDemo() {
       <p>{`Errors ${errors}`}</p>
       {lastRequest !== null && <p>{lastRequest ? 'Play requested' : 'Pause requested'}</p>}
       {player.muted && <p>Audio muted</p>}
+      <p>{`Mute requests ${muteRequests}`}</p>
       {state.error && <p>Playback failed</p>}
     </main>
   )

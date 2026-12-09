@@ -8,6 +8,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -76,7 +77,10 @@ export interface VideoOptions {
   onMutedChange?: (muted: boolean) => void;
 }
 
-/** Imperative actions for a source session. Actions from a retired session are ignored. */
+/**
+ * Imperative actions for a source session. Actions use the latest playback options.
+ * Actions from a retired session are ignored.
+ */
 export interface VideoHandle {
   /** Start or resume playback, or request a controlled update. */
   play(): void;
@@ -150,7 +154,7 @@ function createSession(initialOptions: VideoOptions) {
       };
     },
     snapshot: () => state,
-    isActive: () => options !== undefined,
+    configuration: () => options,
     start() {
       if (
         options?.autoPlay &&
@@ -272,6 +276,8 @@ export function useVideo(options: VideoOptions): VideoController {
     session.snapshot,
   );
   const [localMuted, setLocalMuted] = useState(false);
+  // A retained handle must see mute requests before React commits the new state.
+  const requestedMute = useRef(localMuted);
   const muted = capabilities.mute && (options.muted ?? localMuted);
 
   useLayoutEffect(() => {
@@ -286,9 +292,10 @@ export function useVideo(options: VideoOptions): VideoController {
   }, [session, playing]);
 
   const requestPlaying = (next: boolean) => {
-    if (!src || !capabilities.playback || !session.isActive()) return;
-    if (playing === undefined) session.command(next ? "play" : "pause");
-    options.onPlayingChange?.(next);
+    const current = session.configuration();
+    if (!current?.src || !capabilities.playback) return;
+    if (current.playing === undefined) session.command(next ? "play" : "pause");
+    current.onPlayingChange?.(next);
   };
 
   return {
@@ -301,7 +308,7 @@ export function useVideo(options: VideoOptions): VideoController {
       if (
         src &&
         capabilities.playback &&
-        session.isActive() &&
+        session.configuration() &&
         Number.isFinite(position)
       )
         session.command(
@@ -312,12 +319,21 @@ export function useVideo(options: VideoOptions): VideoController {
     currentTime: () => session.snapshot().position,
     duration: () => session.snapshot().duration,
     setMuted(next) {
-      if (!capabilities.mute || next === muted || !session.isActive()) return;
-      if (options.muted === undefined) setLocalMuted(next);
-      options.onMutedChange?.(next);
+      const current = session.configuration();
+      if (
+        !current ||
+        !capabilities.mute ||
+        next === (current.muted ?? requestedMute.current)
+      )
+        return;
+      if (current.muted === undefined) {
+        requestedMute.current = next;
+        setLocalMuted(next);
+      }
+      current.onMutedChange?.(next);
     },
     reload() {
-      if (src && capabilities.playback && session.isActive())
+      if (src && capabilities.playback && session.configuration())
         setLoad((revision) => revision + 1);
     },
     surface: src ? (
