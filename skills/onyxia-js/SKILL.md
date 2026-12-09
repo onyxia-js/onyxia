@@ -317,7 +317,7 @@ Use [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md) to connect a
 export { DevtoolsPreview as default } from 'onyxia/devtools/ui'
 ```
 
-In a connected development app, the experimental [Styles plugin](../../src/devtools/styles/README.md) reports Panda CSS calls. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
+In a connected development app, the experimental [Styles module](../../src/devtools/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
 
 ```ts
 // one.config.ts

@@ -6,6 +6,8 @@ hype: 38
 
 Inspect the source location, authored styles, and generated class string for Panda CSS calls from the connected DevTools Styles tab.
 
+Configure Styles through `devtoolsPlugin` in One or Bun. The standalone `devtoolsStylesPlugin` export and its custom CSS import option have been removed. Import Panda’s `css` from `styled-system/css` (relative and scoped paths work).
+
 ```ts
 import { devtoolsPlugin } from "onyxia/devtools";
 

@@ -1,72 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
-import type { BunPlugin } from 'bun'
+import { isAbsolute, relative, sep } from 'node:path'
 import ts from 'typescript'
-
-/** Configure which Panda CSS imports the DevTools Bun plugin instruments. */
-export interface DevtoolsStylesOptions {
-  /** App directory used to restrict instrumentation and display relative paths. */
-  root?: string
-  /** Additional exact module specifiers exporting Panda's `css` function. */
-  cssImportSources?: readonly string[]
-}
 
 const defaultSource = /(?:^|\/)styled-system\/css(?:\/index)?(?:\.[cm]?[jt]s)?$/
 const sourceFiles = /\.(?:[cm]?[jt]s|[jt]sx)$/
 const printer = ts.createPrinter({ removeComments: true })
 
-/**
- * Report executed Panda CSS calls to the connected DevTools Styles tab.
- * Register this plugin in the app's development build, alongside Panda's CSS generation.
- */
-export function devtoolsStylesPlugin(
-  options: DevtoolsStylesOptions = {},
-): BunPlugin {
-  const root = resolve(options.root ?? process.cwd())
-  const extraSources = new Set(options.cssImportSources)
-
-  return {
-    name: 'onyxia-devtools-styles',
-    setup(build) {
-      build.onLoad({ filter: sourceFiles }, ({ path }) => {
-        const localPath = relative(root, path)
-
-        if (
-          isAbsolute(localPath) ||
-          localPath === '..' ||
-          localPath.startsWith(`..${sep}`) ||
-          localPath.split(sep).includes('node_modules')
-        ) {
-          return
-        }
-
-        const source = readFileSync(path, 'utf8')
-        const contents = wrapCssCalls(path, localPath, source, extraSources)
-
-        if (contents === undefined) {
-          return
-        }
-
-        const loader = path.endsWith('.tsx')
-          ? 'tsx'
-          : path.endsWith('.jsx')
-            ? 'jsx'
-            : path.endsWith('ts')
-              ? 'ts'
-              : 'js'
-
-        return { contents, loader }
-      })
-    },
-  }
-}
-
-function wrapCssCalls(
-  path: string,
-  localPath: string,
-  source: string,
-  extraSources: Set<string>,
-) {
+function wrapCssCalls(path: string, localPath: string, source: string) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
   const bindings = new Map<ts.Node, 'namespace' | 'named'>()
 
@@ -74,8 +14,7 @@ function wrapCssCalls(
     if (
       !ts.isImportDeclaration(statement) ||
       !ts.isStringLiteral(statement.moduleSpecifier) ||
-      (!defaultSource.test(statement.moduleSpecifier.text) &&
-        !extraSources.has(statement.moduleSpecifier.text))
+      !defaultSource.test(statement.moduleSpecifier.text)
     ) {
       continue
     }
@@ -190,6 +129,34 @@ function wrapCssCalls(
 export const devtoolsModule: import('../index.js').DevtoolsModule = {
   tabs: new URL('./tabs.js', import.meta.url),
   setup(build, root) {
-    devtoolsStylesPlugin({ root }).setup(build)
+    build.onLoad({ filter: sourceFiles }, ({ path }) => {
+      const localPath = relative(root, path)
+
+      if (
+        isAbsolute(localPath) ||
+        localPath === '..' ||
+        localPath.startsWith(`..${sep}`) ||
+        localPath.split(sep).includes('node_modules')
+      ) {
+        return
+      }
+
+      const source = readFileSync(path, 'utf8')
+      const contents = wrapCssCalls(path, localPath, source)
+
+      if (contents === undefined) {
+        return
+      }
+
+      const loader = path.endsWith('.tsx')
+        ? 'tsx'
+        : path.endsWith('.jsx')
+          ? 'jsx'
+          : path.endsWith('ts')
+            ? 'ts'
+            : 'js'
+
+      return { contents, loader }
+    })
   },
 }

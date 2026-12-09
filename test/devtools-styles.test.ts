@@ -6,7 +6,7 @@ import {
   type DevtoolsSocket,
 } from 'onyxia/devtools/bridge'
 
-import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
+import { devtoolsPlugin } from 'onyxia/devtools'
 import { createTweakStore } from 'onyxia/tweaks'
 import {
   encodeFrame,
@@ -30,7 +30,7 @@ test('the Bun plugin preserves css calls and publishes executed sites through th
       entrypoint,
       `
 import { css as style } from "./styled-system/css";
-import * as theme from "./custom-css";
+import * as theme from "./styled-system/css";
 import { css } from "./unrelated";
 export const nested = style(theme.css("token"));
 export const other = css("other");
@@ -39,20 +39,16 @@ export const inactive = () => style("inactive");
     `,
     )
 
-    for (const name of ['custom-css', 'unrelated']) {
-      await writeFile(
-        join(root, `${name}.ts`),
-        `export { css } from "./styled-system/css";`,
-      )
-    }
+    await writeFile(
+      join(root, 'unrelated.ts'),
+      `export { css } from "./styled-system/css";`,
+    )
 
     const build = await Bun.build({
       entrypoints: [entrypoint],
       outdir: join(root, 'build'),
       external: ['onyxia/devtools/bridge'],
-      plugins: [
-        devtoolsStylesPlugin({ root, cssImportSources: ['./custom-css'] }),
-      ],
+      plugins: [devtoolsPlugin({ root, modules: ['onyxia/devtools/styles'] })],
     })
 
     expect(build.success).toBe(true)

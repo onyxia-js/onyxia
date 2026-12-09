@@ -12,6 +12,8 @@ Every module README must open with a short description paragraph directly after 
 
 Give every public subpath an explicit API maturity status in `scripts/module-status.ts`, including nested exports such as `"./robot/react": "preview"`. Choose `experimental` when an API may change substantially or be removed, `preview` when it is ready to try and can still break, and `stable` when breaking changes follow the package’s major-version policy. For `deprecated` modules, link to migration instructions in the usage guide.
 
+Breaking changes and direct cutovers are normal for experimental modules at any package version and for all modules while Onyxia is in beta. Remove superseded exports when making a direct cutover, and update usage examples and release notes in the same change.
+
 Run `bun run docs` after changing a status. It generates the banner directly below the module README title and updates the SVGs under `assets/module-status/`. Commit the regenerated files and make future banner edits in the status script.
 
 The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
