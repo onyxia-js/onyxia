@@ -1,0 +1,47 @@
+.richtext-example {
+  box-sizing: border-box;
+  max-width: 50rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.richtext-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.richtext-toolbar button[aria-pressed="true"] {
+  background: Highlight;
+  color: HighlightText;
+}
+
+.richtext-surface {
+  margin: 0.75rem 0;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+}
+
+.richtext-surface:focus-within {
+  outline: 2px solid Highlight;
+}
+
+.richtext-surface .onyxia-richtext-content {
+  min-height: 12rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+}
+
+.richtext-surface [data-empty][data-placeholder]::before {
+  content: attr(data-placeholder);
+  color: GrayText;
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.richtext-example pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

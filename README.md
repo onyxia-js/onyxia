@@ -28,6 +28,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/files`](src/files/README.md) — Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 - [`onyxia/icons`](src/icons/README.md) — Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
 - [`onyxia/image-crop`](src/image-crop/README.md) — ## Usage
+- [`onyxia/richtext`](src/richtext/README.md) — Use `RichTextEditor` in React on the web, or in a One web route such as `routes/editor.web.tsx`. Onyxia mounts the editing surface and leaves toolbars, dialogs, save controls and styling to the app. The accessible name comes from `label="Article body"`.
 - [`onyxia/robot`](src/robot/README.md) — Use `onyxia/robot` to define and run finite state machines.
 - [`onyxia/robot/react`](src/robot/react/README.md) — Pass a machine from `onyxia/robot` to `useMachine` to read its current state and send events from a React component.
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Use `SmoothCorners` for cards, panels, and other content that needs smooth corners in a One app. The same import works on web and native and uses the element's layout dimensions.

@@ -9,6 +9,7 @@ const titles: Record<string, string> = {
   '/image-crop': 'Image crop example',
   '/sortable-list': 'Sortable list example',
   '/smooth-corners': 'Smooth Corners',
+  '/richtext': 'Rich text',
   '/files': 'File attachments',
 }
 
