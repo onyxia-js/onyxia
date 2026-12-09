@@ -102,6 +102,37 @@ test.each([
   },
 )
 
+test('picker returns one owner per temporary URI in first-seen order', async () => {
+  const later = new File(['abc'], 'alias.txt')
+  const revoked = chooseFiles([first, second, later])
+  const create = URL.createObjectURL
+  const firstUri = create(first)
+
+  URL.createObjectURL = (blob) => (blob === second ? create(blob) : firstUri)
+  try {
+    const result = await pick({ multiple: true, maxFiles: 2 })
+
+    if (result.status !== 'picked') {
+      throw new Error('Expected selection')
+    }
+
+    try {
+      expect(result.attachments.map((attachment) => attachment.name)).toEqual([
+        first.name,
+        second.name,
+      ])
+    } finally {
+      await releaseAll(result.attachments)
+    }
+
+    expect(revoked).toHaveLength(2)
+    expect(revoked.filter((uri) => uri === firstUri)).toHaveLength(1)
+  } finally {
+    URL.createObjectURL = create
+    originalRevoke(firstUri)
+  }
+})
+
 test('fails closed when a requested byte limit cannot be evaluated', async () => {
   const unknownSize = new File(['abc'], 'unknown.txt')
 

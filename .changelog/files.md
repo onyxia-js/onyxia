@@ -245,3 +245,7 @@ Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.caus
 ### Notify idle stream consumers when a read is aborted
 
 After `openAttachmentStream(file, { maxBytes, signal })` starts reading, aborting the signal rejects `reader.closed` even if no read is pending.
+
+### Keep one attachment owner per picker URI
+
+`pick({ multiple: true })` returns one attachment when a platform picker repeats the same temporary URI. The first entry supplies its metadata.

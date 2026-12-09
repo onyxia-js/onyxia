@@ -324,9 +324,15 @@ async function runPicker(
       return { status: 'cancelled' }
     }
 
-    const attachments = assets.map((asset) =>
-      ownAttachment(asset, asset.uri, backend),
-    )
+    const seen = new Set<string>()
+    const attachments: Attachment[] = []
+
+    for (const asset of assets) {
+      if (!seen.has(asset.uri)) {
+        seen.add(asset.uri)
+        attachments.push(ownAttachment(asset, asset.uri, backend))
+      }
+    }
 
     const reason = signal?.aborted
       ? undefined
