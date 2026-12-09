@@ -1,6 +1,6 @@
 import { One, useSearchParams } from 'one'
 import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
-import { saveStreamAs } from 'onyxia/files'
+import { isFileError, saveStreamAs } from 'onyxia/files'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
@@ -18,6 +18,7 @@ const columns: DataGridOptions<Person>['columns'] = [
 ]
 const getRowId = (person: Person) => person.id
 
+const cancelExportReason = new Error('Matching export cancelled')
 const pageSizes = [10, 25, 50]
 const defaultQuery: Query = {
   pagination: { pageIndex: 0, pageSize: 10 },
@@ -232,7 +233,7 @@ export default function RemoteGridExample() {
     const selected = excludedIds
     const controller = new AbortController()
     selectionSave.current = controller
-    setExportStatus('')
+    setExportStatus('Saving matching people…')
     setExporting(true)
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 
@@ -265,8 +266,10 @@ export default function RemoteGridExample() {
       })
       setExportStatus(result === 'saved' ? 'Saved matching people' :
         result === 'cancelled' ? 'Save cancelled' : 'Saving files is unavailable')
-    } catch {
-      setExportStatus('Could not save matching people')
+    } catch (error) {
+      const cancelled = controller.signal.reason === cancelExportReason &&
+        isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
+      setExportStatus(cancelled ? 'Save cancelled' : 'Could not save matching people')
     } finally {
       controller.abort()
       selectionSave.current = null
@@ -409,6 +412,11 @@ export default function RemoteGridExample() {
         }}
       />
       {exportStatus && <p role="status">{exportStatus}</p>}
+      {exporting && (
+        <button type="button" onClick={() => selectionSave.current?.abort(cancelExportReason)}>
+          Cancel CSV export
+        </button>
+      )}
       {selectionPreview && <p role="status">{selectionPreview.message}</p>}
     </main>
   )

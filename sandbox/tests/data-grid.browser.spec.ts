@@ -1760,6 +1760,60 @@ test('cancelling the export picker skips the server request and a server failure
   expect(exports).toBe(1)
 })
 
+test('canceling a streaming export discards partial output and allows a new save', async ({ page }) => {
+  const events: string[] = []
+  await page.exposeFunction('recordGridExportEvent', (event: string) => { events.push(event) })
+  await page.addInitScript(() => {
+    const record = (event: string) => Reflect.get(window, 'recordGridExportEvent')(event)
+    const fetch = window.fetch
+    let firstExport = true
+    Reflect.set(window, 'fetch', (...[input, init]: Parameters<typeof fetch>): Promise<Response> => {
+      if (firstExport && String(input).includes('format=csv') && init?.method === 'POST') {
+        firstExport = false
+        const stream = new ReadableStream<Uint8Array>({
+          start(output) {
+            output.enqueue(new TextEncoder().encode('Name,Team\r\n'))
+            init.signal?.addEventListener('abort', () => {
+              record('request aborted')
+              output.error(init.signal?.reason)
+            }, { once: true })
+          },
+        })
+        return Promise.resolve(new Response(stream))
+      }
+
+      return fetch(input, init)
+    })
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () => ({
+        createWritable: async () => ({
+          write: () => record('wrote bytes'),
+          close: () => record('committed'),
+          abort: () => record('discarded'),
+        }),
+      }),
+    })
+  })
+  await page.goto('/data-grid-remote')
+  const selectMatching = page.getByRole('button', { name: 'Select all matching people', exact: true })
+  const save = page.getByRole('button', { name: 'Save matching people as CSV', exact: true })
+  const cancel = page.getByRole('button', { name: 'Cancel CSV export', exact: true })
+  await selectMatching.click()
+  await save.click()
+  await expect.poll(() => events).toContain('wrote bytes')
+  await page.getByRole('button', { name: 'Clear selection', exact: true }).click()
+  await expect(save).toHaveCount(0)
+  await cancel.click()
+  await expect(page.getByText('Save cancelled', { exact: true })).toBeVisible()
+  await expect(cancel).toHaveCount(0)
+  expect(events).toEqual(['wrote bytes', 'request aborted', 'discarded'])
+
+  await selectMatching.click()
+  await save.click()
+  await expect(page.getByText('Saved matching people', { exact: true })).toBeVisible()
+  expect(events.at(-1)).toBe('committed')
+})
+
 test('custom grid markup reuses keyboard focus and virtual row reveal', async ({ page }) => {
   await page.goto('/data-grid-headless')
   const grid = page.getByRole('grid', { name: 'Custom people' })
