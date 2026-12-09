@@ -54,18 +54,22 @@ Use the app’s visible heading and instructions as the grid’s accessible name
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<>
-  <h2 id="people-title">People</h2>
-  <p id="people-keys">Press Enter to navigate the grid.</p>
-  <DataGrid
-    options={options}
-    id="people-grid"
-    label="People"
-    keyboardNavigation
-    aria-labelledby="people-title"
-    aria-describedby="people-keys"
-  />
-</>
+function DataGridExample() {
+  return (
+    <>
+      <h2 id="people-title">People</h2>
+      <p id="people-keys">Press Enter to navigate the grid.</p>
+      <DataGrid
+        options={options}
+        id="people-grid"
+        label="People"
+        keyboardNavigation
+        aria-labelledby="people-title"
+        aria-describedby="people-keys"
+      />
+    </>
+  )
+}
 ```
 
 Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox. Calling `pageSelection.setChecked(true)` uses the page and eligibility at the time of the action.
@@ -73,16 +77,20 @@ Pass TanStack state slices and their change callbacks together. For example, `st
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  pagination
-  options={{
-    ...options,
-    state: { pagination },
-    onPaginationChange: setPagination,
-    manualPagination: true,
-    rowCount: total,
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      pagination
+      options={{
+        ...options,
+        state: { pagination },
+        onPaginationChange: setPagination,
+        manualPagination: true,
+        rowCount: total,
+      }}
+    />
+  )
+}
 ```
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
@@ -90,7 +98,11 @@ Use `columnSettings` to show visibility, grouping, and pinning controls. Enable 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid options={options} columnSettings resizeColumns reorderColumns />
+function DataGridExample() {
+  return (
+    <DataGrid options={options} columnSettings resizeColumns reorderColumns />
+  )
+}
 ```
 
 Use a grouped column definition such as `{ id: "identity", header: "Identity", columns: [{ accessorKey: "name" }, { accessorKey: "team" }] }` to render nested headers. When pinning puts children in separate regions, each region renders its own group segment so the pinned header stays above its pinned cells.
@@ -98,19 +110,23 @@ Use a grouped column definition such as `{ id: "identity", header: "Identity", c
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={{
-    data,
-    columns: [
-      {
-        id: 'identity',
-        header: 'Identity',
-        columns: [{ accessorKey: 'name' }, { accessorKey: 'team' }],
-      },
-      { accessorKey: 'points', aggregationFn: 'sum' },
-    ],
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={{
+        data,
+        columns: [
+          {
+            id: 'identity',
+            header: 'Identity',
+            columns: [{ accessorKey: 'name' }, { accessorKey: 'team' }],
+          },
+          { accessorKey: 'points', aggregationFn: 'sum' },
+        ],
+      }}
+    />
+  )
+}
 ```
 
 Use `<DataGrid options={options} sortControls />` to show a Sort columns panel with explicit ascending, descending, priority, and removal controls. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. When several columns are sorted, headers show their priority and the panel lets users move a sort earlier or later. The primary header reports its direction through `aria-sort`. When pinning splits that header across regions, the first segment in reading order carries the attribute. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
@@ -118,23 +134,33 @@ Use `<DataGrid options={options} sortControls />` to show a Sort columns panel w
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid options={{ ...options, maxMultiSortColCount: 2 }} sortControls />
+function DataGridExample() {
+  return (
+    <DataGrid options={{ ...options, maxMultiSortColCount: 2 }} sortControls />
+  )
+}
 ```
 
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. With `keyboardNavigation`, focus follows the active cell when pinning moves its row or returns it to the body. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={{ data, columns }}
-  renderCell={(cell, defaults) => <strong>{defaults}</strong>}
-  renderToolbar={(table, defaults) => (
-    <div>
-      {defaults}
-      <button onClick={() => table.resetSorting()}>Reset sorting</button>
-    </div>
-  )}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ data, columns }}
+      renderCell={(cell, defaults) => <strong>{defaults}</strong>}
+      renderToolbar={(table, defaults) => (
+        <div>
+          {defaults}
+          <button onClick={() => table.resetSorting()}>Reset sorting</button>
+        </div>
+      )}
+    />
+  )
+}
 ```
 
 The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `{ accessorKey: "points", filterFn: "inNumberRange" }` for built-in minimum and maximum inputs. Leave either bound blank for an open range, then press Enter or Apply to commit. Escape discards the draft. Use `renderColumnFilter` to replace the inputs and `filter.setValue([minimum, maximum])` to apply a range, with `null` for an open bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
@@ -158,25 +184,31 @@ const openStart = parseGridDateRange('', '2024-02-29')
 Use `{ accessorKey: "reviewed", filterFn: gridBooleanFilter }` for an Any, Yes, or No filter. The column should return boolean values. An app-owned control can call `filter.setValue(false)` for No or `filter.setValue(undefined)` for Any. Customize the option labels through `messages={{ booleanFilterAny: anyLabel, booleanFilterValue: formatBoolean }}`.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={options}
-  renderColumnFilter={({ column, value, setValue }, defaults) =>
-    column.id === 'points' ? (
-      <input
-        aria-label="Minimum points"
-        inputMode="numeric"
-        value={Array.isArray(value) ? String(value[0] ?? '') : ''}
-        onChange={(event) => {
-          const min = event.currentTarget.value
-          setValue(min ? [min, null] : undefined)
-        }}
-      />
-    ) : (
-      defaults
-    )
-  }
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderColumnFilter={({ column, value, setValue }, defaults) =>
+        column.id === 'points' ? (
+          <input
+            aria-label="Minimum points"
+            inputMode="numeric"
+            value={Array.isArray(value) ? String(value[0] ?? '') : ''}
+            onChange={(event) => {
+              const min = event.currentTarget.value
+              setValue(min ? [min, null] : undefined)
+            }}
+          />
+        ) : (
+          defaults
+        )
+      }
+    />
+  )
+}
 ```
 
 Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready. Invalid jump entries show the valid range. Press Escape to restore the current page in the input, or customize the message with `messages={{ invalidPage: formatPageRange }}`.
@@ -184,12 +216,16 @@ Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  pagination
-  pageNavigation
-  options={{ ...options, manualPagination: true, rowCount: total }}
-  messages={{ invalidPage: formatPageRange }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      pagination
+      pageNavigation
+      options={{ ...options, manualPagination: true, rowCount: total }}
+      messages={{ invalidPage: formatPageRange }}
+    />
+  )
+}
 ```
 
 Sorting and filtering also return the unpinned body to its first row when results are ready. Use `<DataGrid resetScrollOnQueryChange={false} ... />` to preserve scroll anchoring when the query changes.
@@ -197,7 +233,9 @@ Sorting and filtering also return the unpinned body to its first row when result
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid options={options} resetScrollOnQueryChange={false} />
+function DataGridExample() {
+  return <DataGrid options={options} resetScrollOnQueryChange={false} />
+}
 ```
 
 <!-- markdown-lint: context -->
@@ -268,16 +306,22 @@ if (restored) setQuery((current) => ({ ...current, ...restored }))
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={options}
-  selection
-  renderSelectionActions={({ ids }) => (
-    <button disabled={!ids.length} onClick={() => archivePeople(ids)}>
-      Archive selected
-    </button>
-  )}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      selection
+      renderSelectionActions={({ ids }) => (
+        <button disabled={!ids.length} onClick={() => archivePeople(ids)}>
+          Archive selected
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior. For custom button-based settings, use `getGridColumnSteps(table, columnId, "resize")` or `getGridColumnSteps(table, columnId, "reorder")`. The returned `decrease` and `increase` handlers are absent at the corresponding size or order limits.
@@ -285,17 +329,22 @@ Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(tab
 ```tsx
 import { useGridColumnHandle, getGridColumnSteps } from 'onyxia/data-grid'
 
-const handle = useGridColumnHandle(table, columnId, 'resize')
-const { decrease, increase } = getGridColumnSteps(table, columnId, 'resize')
-;<>
-  <button {...handle}>Resize column</button>
-  <button disabled={!decrease} onClick={decrease}>
-    Narrow
-  </button>
-  <button disabled={!increase} onClick={increase}>
-    Widen
-  </button>
-</>
+function Example() {
+  const handle = useGridColumnHandle(table, columnId, 'resize')
+
+  const { decrease, increase } = getGridColumnSteps(table, columnId, 'resize')
+  return (
+    <>
+      <button {...handle}>Resize column</button>
+      <button disabled={!decrease} onClick={decrease}>
+        Narrow
+      </button>
+      <button disabled={!increase} onClick={increase}>
+        Widen
+      </button>
+    </>
+  )
+}
 ```
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
@@ -303,16 +352,24 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={{ ...options, pageCount: -1 }}
-  pagination
-  hasNextPage={nextCursor != null}
-  request={
-    failed
-      ? { status: 'error', message: 'Could not load people', retry: refetch }
-      : { status: fetching ? 'loading' : 'ready' }
-  }
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={{ ...options, pageCount: -1 }}
+      pagination
+      hasNextPage={nextCursor != null}
+      request={
+        failed
+          ? {
+              status: 'error',
+              message: 'Could not load people',
+              retry: refetch,
+            }
+          : { status: fetching ? 'loading' : 'ready' }
+      }
+    />
+  )
+}
 ```
 
 Pass `refresh={{ refresh: refetch }}` to enable a toolbar button and One’s
@@ -324,53 +381,68 @@ The `/data-grid-refresh` sandbox demonstrates retaining selection through a
 simulated failure and retry.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={options}
-  request={request}
-  refresh={{ refresh: refetch }}
-  renderRefresh={({ disabled, refresh }) => (
-    <button type="button" disabled={disabled} onClick={refresh}>
-      Check for updates
-    </button>
-  )}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      request={request}
+      refresh={{ refresh: refetch }}
+      renderRefresh={({ disabled, refresh }) => (
+        <button type="button" disabled={disabled} onClick={refresh}>
+          Check for updates
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
 ```tsx
 import { DataGrid, type DataGridHandle } from 'onyxia/data-grid'
-
 import { useRef } from 'react'
 
-const gridRef = useRef<DataGridHandle>(null)
-;<>
-  <button onClick={() => gridRef.current?.scrollToRow(id, { animated: false })}>
-    Find row
-  </button>
-  <button
-    onClick={() =>
-      gridRef.current?.scrollToColumn(columnId, { animated: false })
-    }
-  >
-    Find column
-  </button>
-  <DataGrid options={options} gridRef={gridRef} onEndReached={loadMore} />
-</>
+function DataGridExample() {
+  const gridRef = useRef<DataGridHandle>(null)
+  return (
+    <>
+      <button
+        onClick={() => gridRef.current?.scrollToRow(id, { animated: false })}
+      >
+        Find row
+      </button>
+      <button
+        onClick={() =>
+          gridRef.current?.scrollToColumn(columnId, { animated: false })
+        }
+      >
+        Find column
+      </button>
+      <DataGrid options={options} gridRef={gridRef} onEndReached={loadMore} />
+    </>
+  )
+}
 ```
 
 With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused row leaves the model, the grid returns focus to its entry point so Enter can resume navigation. Set `<DataGrid keyboardNavigation focusNearestRow {...props} />` to keep focus in the same column at the previous displayed position, or the last row if that position is gone. Headless renderers can pass `focusNearestRow: true` to `useGridKeyboard`. Use `recoverFocusedRow={(rowId, table) => findRelatedRow(rowId, table)?.id}` to choose a displayed replacement in the default renderer. If the app declines, a tree grid tries a visible ancestor before trying `focusNearestRow`. A headless renderer can provide the same policy as `recoverRow: (rowId) => findRelatedRow(rowId, table)?.id`. If a data update also removes the focused column, the replacement row receives focus at the nearest remaining column position.
 
 ```tsx
-;<button
-  type="button"
-  onClick={() =>
-    gridRef.current?.focusCell({ rowId: invalidPersonId, columnId: 'name' })
-  }
->
-  Review invalid name
-</button>
+function Example() {
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        gridRef.current?.focusCell({ rowId: invalidPersonId, columnId: 'name' })
+      }
+    >
+      Review invalid name
+    </button>
+  )
+}
 ```
 
 <!-- markdown-lint: context -->
@@ -383,20 +455,23 @@ Use `onPasteCell={(cell, source) => startPaste(cell, source)}` with keyboard nav
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
-
 import { One } from 'one'
 
-;<DataGrid
-  options={options}
-  keyboardNavigation
-  onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}
-  onPasteText={(cell, text) => startDraft(cell, text)}
-  onPasteCell={
-    One.platform === 'web'
-      ? undefined
-      : (cell, source) => startPaste(cell, source)
-  }
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      keyboardNavigation
+      onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}
+      onPasteText={(cell, text) => startDraft(cell, text)}
+      onPasteCell={
+        One.platform === 'web'
+          ? undefined
+          : (cell, source) => startPaste(cell, source)
+      }
+    />
+  )
+}
 ```
 
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
@@ -422,19 +497,23 @@ Use `orderedColumnIds` for a report with a specific field order. For example, `e
 ```tsx
 import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  selection
-  renderSelectionActions={({ loadedRows }, table) => (
-    <button
-      disabled={!loadedRows.length}
-      onClick={() => saveCsv(exportGridCsv(table, { rows: 'selected' }))}
-    >
-      Save selected rows
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      selection
+      renderSelectionActions={({ loadedRows }, table) => (
+        <button
+          disabled={!loadedRows.length}
+          onClick={() => saveCsv(exportGridCsv(table, { rows: 'selected' }))}
+        >
+          Save selected rows
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `streamGridCsv(table, options)` to send UTF-8 records to a file writer without building the entire CSV string. It captures row membership and column order when called, then reads values and formats each record as the consumer pulls. Keep row data immutable and pass a stable column definitions array, such as `options={{ data, columns: memoizedColumns }}`. Replacing that array during the export rejects the next read, and `saveStreamAs` discards the incomplete output. Start `saveStreamAs` from a user gesture, and handle the result in the application.
@@ -515,30 +594,36 @@ Use One’s clipboard from an app-owned selection action to copy CSV. Disable th
 import { One } from 'one'
 import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  selection
-  renderSelectionActions={({ loadedRows }, table) => (
-    <button
-      type="button"
-      disabled={loadedRows.length === 0}
-      onClick={async () => {
-        try {
-          const csv = exportGridCsv(table, { rows: 'selected' })
-          const copied = csv && (await One.Clipboard.setString(csv))
-          announce(
-            copied ? 'Copied selected rows' : 'Could not copy selected rows',
-          )
-        } catch {
-          announce('Could not copy selected rows')
-        }
-      }}
-    >
-      Copy selected rows as CSV
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      selection
+      renderSelectionActions={({ loadedRows }, table) => (
+        <button
+          type="button"
+          disabled={loadedRows.length === 0}
+          onClick={async () => {
+            try {
+              const csv = exportGridCsv(table, { rows: 'selected' })
+              const copied = csv && (await One.Clipboard.setString(csv))
+              announce(
+                copied
+                  ? 'Copied selected rows'
+                  : 'Could not copy selected rows',
+              )
+            } catch {
+              announce('Could not copy selected rows')
+            }
+          }}
+        >
+          Copy selected rows as CSV
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
@@ -553,17 +638,21 @@ editor.begin({ rowId, columnId, value })
 With an app-owned editor, use `event.preventDefault()` when Escape cancels a draft. The editable sandbox at `/data-grid-edit` focuses the input when a draft starts and returns focus to the cell when the editor closes. It keeps focus where the user moved it during an asynchronous save.
 
 ```tsx
-;<input
-  value={edit.value}
-  onChange={(event) => editor.setValue(event.currentTarget.value)}
-  onKeyDown={(event) => {
-    if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
-      event.preventDefault()
-      editor.cancel()
-      gridRef.current?.focusCell(edit)
-    }
-  }}
-/>
+function Example() {
+  return (
+    <input
+      value={edit.value}
+      onChange={(event) => editor.setValue(event.currentTarget.value)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          editor.cancel()
+          gridRef.current?.focusCell(edit)
+        }
+      }}
+    />
+  )
+}
 ```
 
 Use `editor.dirty` to show unsaved changes or decide whether navigation needs confirmation. A draft becomes clean again when its starting value is restored. If an edit starts with a proposed value, such as pasted text, supply the original cell value in `begin`. For structured drafts, pass `{ isEqual: (baseline, draft) => baseline.name === draft.name }` to the hook.
@@ -571,15 +660,18 @@ Use `editor.dirty` to show unsaved changes or decide whether navigation needs co
 ```tsx
 import { useGridCellEditor } from 'onyxia/data-grid'
 
-const editor = useGridCellEditor<string>(savePersonCell)
-function beginPaste(pastedText: string) {
-  editor.begin(
-    { rowId, columnId, value: pastedText },
-    { baseline: currentName },
-  )
-}
+function Example() {
+  const editor = useGridCellEditor<string>(savePersonCell)
 
-const unsaved = editor.dirty ? <p role="status">Unsaved edit</p> : null
+  function beginPaste(pastedText: string) {
+    editor.begin(
+      { rowId, columnId, value: pastedText },
+      { baseline: currentName },
+    )
+  }
+
+  return editor.dirty ? <p role="status">Unsaved edit</p> : null
+}
 ```
 
 The save handler receives the starting value as its third argument. Send
@@ -599,19 +691,23 @@ Use `onEditCell` with `keyboardNavigation` to open your editor directly when F2 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  keyboardNavigation
-  onEditCell={(cell) => {
-    if (cell.column.id !== 'name' || editor.edit) return false
-    editor.begin({
-      rowId: cell.row.id,
-      columnId: cell.column.id,
-      value: cell.row.original.name,
-    })
-    return true
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      keyboardNavigation
+      onEditCell={(cell) => {
+        if (cell.column.id !== 'name' || editor.edit) return false
+        editor.begin({
+          rowId: cell.row.id,
+          columnId: cell.column.id,
+          value: cell.row.original.name,
+        })
+        return true
+      }}
+    />
+  )
+}
 ```
 
 In a fully headless renderer, use `useGridKeyboard({ rows, columns, editCell: (rowId, columnId) => openEditor(rowId, columnId) })` to handle the same shortcut with app-owned markup.
@@ -646,49 +742,57 @@ import {
   resolveGridColumnLayout,
   type GridColumnLayout,
 } from 'onyxia/data-grid'
+
 import { useState } from 'react'
 
-const [layout, setLayout] = useState(() => {
-  const table = createGridTable(options)
+function DataGridExample() {
+  const [layout, setLayout] = useState(() => {
+    const table = createGridTable(options)
+    return (
+      resolveGridColumnLayout(table, saved) ??
+      captureGridColumnLayout(table).layout
+    )
+  })
+
+  function updateLayout<K extends keyof GridColumnLayout>(
+    key: K,
+    update:
+      | GridColumnLayout[K]
+      | ((current: GridColumnLayout[K]) => GridColumnLayout[K]),
+  ) {
+    setLayout((current) => ({
+      ...current,
+      [key]: typeof update === 'function' ? update(current[key]) : update,
+    }))
+  }
+
   return (
-    resolveGridColumnLayout(table, saved) ??
-    captureGridColumnLayout(table).layout
+    <DataGrid
+      label="People"
+      columnSettings
+      options={{
+        ...options,
+        state: { ...options.state, ...layout },
+        onColumnOrderChange: (update) => updateLayout('columnOrder', update),
+        onColumnVisibilityChange: (update) =>
+          updateLayout('columnVisibility', update),
+        onColumnSizingChange: (update) => updateLayout('columnSizing', update),
+        onColumnPinningChange: (update) =>
+          updateLayout('columnPinning', update),
+      }}
+      renderToolbar={(table, defaults) => (
+        <>
+          {defaults}
+          <button
+            onClick={() => savePreferences(captureGridColumnLayout(table))}
+          >
+            Save column layout
+          </button>
+        </>
+      )}
+    />
   )
-})
-
-function updateLayout<K extends keyof GridColumnLayout>(
-  key: K,
-  update:
-    | GridColumnLayout[K]
-    | ((current: GridColumnLayout[K]) => GridColumnLayout[K]),
-) {
-  setLayout((current) => ({
-    ...current,
-    [key]: typeof update === 'function' ? update(current[key]) : update,
-  }))
 }
-
-;<DataGrid
-  label="People"
-  columnSettings
-  options={{
-    ...options,
-    state: { ...options.state, ...layout },
-    onColumnOrderChange: (update) => updateLayout('columnOrder', update),
-    onColumnVisibilityChange: (update) =>
-      updateLayout('columnVisibility', update),
-    onColumnSizingChange: (update) => updateLayout('columnSizing', update),
-    onColumnPinningChange: (update) => updateLayout('columnPinning', update),
-  }}
-  renderToolbar={(table, defaults) => (
-    <>
-      {defaults}
-      <button onClick={() => savePreferences(captureGridColumnLayout(table))}>
-        Save column layout
-      </button>
-    </>
-  )}
-/>
 ```
 
 For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
@@ -696,29 +800,39 @@ For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  rowMeasurement="exact"
-  rowOverscan={3}
-  onBodyRangeChange={({ first, end }) => prefetch(first, end)}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      rowMeasurement="exact"
+      rowOverscan={3}
+      onBodyRangeChange={({ first, end }) => prefetch(first, end)}
+    />
+  )
+}
 ```
 
 Pass a partial `messages` object to localize built-in visible labels and announcements. The grid fills omitted keys from `defaultGridMessages`. Keep column titles and row names in your app data or renderers, and pass the appropriate `direction` for the locale.
 
 ```tsx
-;<DataGrid
-  label="Personas"
-  options={options}
-  selection
-  search
-  messages={{
-    search: 'Buscar personas',
-    selectRow: (name) => `Seleccionar ${name}`,
-    selected: (count) => `${count} seleccionadas`,
-    clearSelection: 'Borrar selección',
-  }}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="Personas"
+      options={options}
+      selection
+      search
+      messages={{
+        search: 'Buscar personas',
+        selectRow: (name) => `Seleccionar ${name}`,
+        selected: (count) => `${count} seleccionadas`,
+        clearSelection: 'Borrar selección',
+      }}
+    />
+  )
+}
 ```
 
 For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body cells. The full header and pinned columns stay mounted. Use `rowHeight={36}` for consistent vertical geometry when different columns enter the window. Keyboard navigation reveals offscreen cells by column ID, and `aria-colindex` reports each mounted cell's position in the full grid.
@@ -728,14 +842,18 @@ The default renderer uses table semantics and Tab navigation through mounted con
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  rowHeight={36}
-  columnOverscan={2}
-  direction="rtl"
-  keyboardNavigation
-  selection
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      rowHeight={36}
+      columnOverscan={2}
+      direction="rtl"
+      keyboardNavigation
+      selection
+    />
+  )
+}
 ```
 
 For row details, keep the expanded row IDs in the app and render the disclosure and details in a cell. The sandbox returns to the first row with `gridRef.current?.scrollToRow("1", { animated: true, viewPosition: 0 })`. With One 3.2.2, the same return with `animated: false` left the viewport at the end in iOS Stage. The `/data-grid-variable` sandbox uses `rowMeasurement="exact"` so the row grows with its contents and the details stay open when a virtual row unmounts.
@@ -743,29 +861,33 @@ For row details, keep the expanded row IDs in the app and render the disclosure 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  rowMeasurement="exact"
-  renderCell={(cell, defaults) => {
-    if (cell.column.id !== 'name') return defaults
-    const row = cell.row
-    const open = expandedIds.has(row.id)
-    return (
-      <div>
-        {defaults}
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => toggleDetails(row.id)}
-        >
-          Details
-        </button>
-        {open && <p>Member ID {row.id}</p>}
-      </div>
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      rowMeasurement="exact"
+      renderCell={(cell, defaults) => {
+        if (cell.column.id !== 'name') return defaults
+        const row = cell.row
+        const open = expandedIds.has(row.id)
+        return (
+          <div>
+            {defaults}
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => toggleDetails(row.id)}
+            >
+              Details
+            </button>
+            {open && <p>Member ID {row.id}</p>}
+          </div>
+        )
+      }}
+    />
+  )
+}
 ```
 
 ### Subscribe a custom control to an existing table
@@ -778,27 +900,32 @@ import {
   getGridColumnSort,
   useGridTableState,
 } from 'onyxia/data-grid'
+
 import type { GridTable } from 'onyxia/data-grid'
 
-function SortNameButton({ table }: { table: GridTable<Person> }) {
-  const { sorting } = useGridTableState(table)
-  const pressed = sorting.some(({ id, desc }) => id === 'name' && desc)
+function DataGridExample() {
+  function SortNameButton({ table }: { table: GridTable<Person> }) {
+    const { sorting } = useGridTableState(table)
+    const pressed = sorting.some(({ id, desc }) => id === 'name' && desc)
+
+    return (
+      <button
+        type="button"
+        aria-pressed={pressed}
+        onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
+      >
+        Sort Name descending
+      </button>
+    )
+  }
 
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
-    >
-      Sort Name descending
-    </button>
+    <DataGrid
+      options={options}
+      renderSortControls={(table) => <SortNameButton table={table} />}
+    />
   )
 }
-
-;<DataGrid
-  options={options}
-  renderSortControls={(table) => <SortNameButton table={table} />}
-/>
 ```
 
 ### Reuse keyboard navigation in a custom renderer
@@ -910,18 +1037,24 @@ and set the padding of every cell, including selection and action cells. The
 renderer owns widths, pin positioning, and a configured fixed row height.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={options}
-  styles={{
-    headerCell: { backgroundColor: 'light-dark(#e9eef5, #293241)' },
-    cell: { paddingInline: 10 },
-    row: (row) => ({
-      backgroundColor:
-        row.index % 2 ? 'light-dark(#f3f6fb, #222831)' : undefined,
-    }),
-  }}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      styles={{
+        headerCell: { backgroundColor: 'light-dark(#e9eef5, #293241)' },
+        cell: { paddingInline: 10 },
+        row: (row) => ({
+          backgroundColor:
+            row.index % 2 ? 'light-dark(#f3f6fb, #222831)' : undefined,
+        }),
+      }}
+    />
+  )
+}
 ```
 
 ### Handle empty results
@@ -934,18 +1067,22 @@ content and keep the built-in recovery action. With a headless renderer,
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  search
-  renderEmpty={(state, defaults) =>
-    state.reason === 'empty' ? (
-      <a href="/people/new">Add your first person</a>
-    ) : (
-      defaults
-    )
-  }
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      search
+      renderEmpty={(state, defaults) =>
+        state.reason === 'empty' ? (
+          <a href="/people/new">Add your first person</a>
+        ) : (
+          defaults
+        )
+      }
+    />
+  )
+}
 ```
 
 ### Expand or collapse all branches
@@ -955,11 +1092,15 @@ Add `<DataGrid expansionControls ... />` for toolbar actions in a grouped grid. 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  expansionControls
-  renderExpansionControls={(_controls, defaults) => defaults}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      expansionControls
+      renderExpansionControls={(_controls, defaults) => defaults}
+    />
+  )
+}
 ```
 
 When a branch closes while focus is still on a child, `<DataGrid treeGrid ... />` recovers focus to the same column of its nearest visible ancestor. In a custom keyboard renderer, pass `recoverRow: (rowId) => visibleAncestorId(rowId)` to `useGridKeyboard` for this recovery behavior.
@@ -981,7 +1122,11 @@ In the hierarchy cell of a `<DataGrid treeGrid ... />`, ArrowRight opens a colla
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid options={options} treeGrid keyboardNavigation direction="rtl" />
+function DataGridExample() {
+  return (
+    <DataGrid options={options} treeGrid keyboardNavigation direction="rtl" />
+  )
+}
 ```
 
 Set `options.initialState.grouping` to group rows, or pass `getSubRows` to show
@@ -994,20 +1139,24 @@ the table's state callback. In a headless renderer, use
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={{ ...options, initialState: { grouping: ['team'] } }}
-  renderRowExpansion={(row, { expanded, childCount, setExpanded }) => (
-    <button
-      type="button"
-      aria-expanded={expanded}
-      onClick={() => setExpanded(!expanded)}
-    >
-      {expanded ? 'Close' : 'Open'} {String(row.groupingValue ?? row.id)} (
-      {childCount})
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, initialState: { grouping: ['team'] } }}
+      renderRowExpansion={(row, { expanded, childCount, setExpanded }) => (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Close' : 'Open'} {String(row.groupingValue ?? row.id)} (
+          {childCount})
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `treeGrid` for a hierarchical table. It enables keyboard navigation, indents
@@ -1016,18 +1165,24 @@ state. Press Enter on the hierarchy cell to toggle that parent. The
 `/data-grid-tree` sandbox keeps expansion in app-owned React state.
 
 ```tsx
-;<DataGrid
-  treeGrid
-  label="Projects"
-  options={{
-    data: projects,
-    columns,
-    getRowId: (project) => project.id,
-    getSubRows: (project) => project.children,
-    state: { expanded },
-    onExpandedChange: setExpanded,
-  }}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      treeGrid
+      label="Projects"
+      options={{
+        data: projects,
+        columns,
+        getRowId: (project) => project.id,
+        getSubRows: (project) => project.children,
+        state: { expanded },
+        onExpandedChange: setExpanded,
+      }}
+    />
+  )
+}
 ```
 
 For lazy children, use `getRowCanExpand` to make an unloaded parent expandable
@@ -1039,20 +1194,27 @@ to see the loading state, then retry the simulated failure. Closing a branch
 cancels pending work, and reopening a loaded branch uses its cached children.
 
 ```tsx
-const options = {
-  ...projectOptions,
-  getRowCanExpand: (row) => row.original.hasChildren || row.subRows.length > 0,
-  autoResetExpanded: false,
-  state: { expanded },
-  onExpandedChange: setExpanded,
-}
+import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  treeGrid
-  label="Projects"
-  options={options}
-  renderRowExpansion={renderBranchStatus}
-/>
+function DataGridExample() {
+  const options = {
+    ...projectOptions,
+    getRowCanExpand: (row) =>
+      row.original.hasChildren || row.subRows.length > 0,
+    autoResetExpanded: false,
+    state: { expanded },
+    onExpandedChange: setExpanded,
+  }
+
+  return (
+    <DataGrid
+      treeGrid
+      label="Projects"
+      options={options}
+      renderRowExpansion={renderBranchStatus}
+    />
+  )
+}
 ```
 
 ### Build a custom sort control
@@ -1062,7 +1224,9 @@ Add `<DataGrid sortControls ... />` for a sort panel. Press Escape inside the op
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid options={options} sortControls />
+function DataGridExample() {
+  return <DataGrid options={options} sortControls />
+}
 ```
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
@@ -1072,24 +1236,28 @@ as the default controls. The default header uses `<button onClick={sort.toggleFr
 ```tsx
 import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderToolbar={(table, defaults) => {
-    const sort = getGridColumnSort(table, 'name')
-    return sort ? (
-      <button
-        type="button"
-        aria-pressed={sort.direction === 'desc'}
-        onClick={() => sort.setDirection('desc')}
-      >
-        Sort name descending
-      </button>
-    ) : (
-      defaults
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderToolbar={(table, defaults) => {
+        const sort = getGridColumnSort(table, 'name')
+        return sort ? (
+          <button
+            type="button"
+            aria-pressed={sort.direction === 'desc'}
+            onClick={() => sort.setDirection('desc')}
+          >
+            Sort name descending
+          </button>
+        ) : (
+          defaults
+        )
+      }}
+    />
+  )
+}
 ```
 
 When a sorted column is hidden, the default grid names it in a status message and includes that message in the grid's accessible description. Customize the notice with `renderHiddenSorts`, or read `getGridHiddenSorts(table)` in a headless grid. The reported priorities include visible sorts.
@@ -1097,13 +1265,17 @@ When a sorted column is hidden, the default grid names it in a status message an
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderHiddenSorts={(sorts, defaults) => (
-    <span data-hidden-sort-count={sorts.length}>{defaults}</span>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderHiddenSorts={(sorts, defaults) => (
+        <span data-hidden-sort-count={sorts.length}>{defaults}</span>
+      )}
+    />
+  )
+}
 ```
 
 The Sort columns panel includes sortable groups and hidden columns. Use `getGridSortControls(table).columns` to build your own panel with one entry per logical column, even when the grid splits a group header across pin regions.
@@ -1131,25 +1303,29 @@ Pass `renderSearch` or `renderSortControls` to replace just that control. Provid
 ```tsx
 import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderSearch={({ search, setSearch }) => (
-    <input
-      aria-label="Find people"
-      value={String(search ?? '')}
-      onChange={(event) => setSearch(event.currentTarget.value)}
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderSearch={({ search, setSearch }) => (
+        <input
+          aria-label="Find people"
+          value={String(search ?? '')}
+          onChange={(event) => setSearch(event.currentTarget.value)}
+        />
+      )}
+      renderSortControls={(table) => (
+        <button
+          type="button"
+          onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
+        >
+          Sort by name descending
+        </button>
+      )}
     />
-  )}
-  renderSortControls={(table) => (
-    <button
-      type="button"
-      onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
-    >
-      Sort by name descending
-    </button>
-  )}
-/>
+  )
+}
 ```
 
 ### Build custom search and filter controls
@@ -1162,19 +1338,23 @@ Use `<DataGrid activeColumnFilters {...props} />` to show each applied column fi
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  keyboardNavigation
-  search
-  searchShortcut
-  searchDebounceMs={200}
-  onSearchPendingChange={setSearchPending}
-  searchResetKey={queryRevision}
-  columnFilterResetKey={queryRevision}
-  onColumnFilterPendingChange={setColumnFilterPending}
-  activeColumnFilters
-  messages={{ activeFilterRange: formatRange }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      keyboardNavigation
+      search
+      searchShortcut
+      searchDebounceMs={200}
+      onSearchPendingChange={setSearchPending}
+      searchResetKey={queryRevision}
+      columnFilterResetKey={queryRevision}
+      onColumnFilterPendingChange={setColumnFilterPending}
+      activeColumnFilters
+      messages={{ activeFilterRange: formatRange }}
+    />
+  )
+}
 ```
 
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
@@ -1182,17 +1362,21 @@ When a filtered column is hidden, the default grid names it in a status notice a
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderHiddenFilters={(filters) =>
-    filters.map(({ columnId, label, clear }) => (
-      <button key={columnId} type="button" onClick={clear}>
-        Remove hidden {label} filter
-      </button>
-    ))
-  }
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderHiddenFilters={(filters) =>
+        filters.map(({ columnId, label, clear }) => (
+          <button key={columnId} type="button" onClick={clear}>
+            Remove hidden {label} filter
+          </button>
+        ))
+      }
+    />
+  )
+}
 ```
 
 When search and a column filter are both in use, **Clear search** keeps the column filters and cancels any pending search draft. If there is an applied search, clearing returns to page one. Use `renderClearSearch={(clear) => <button onClick={clear}>Reset search</button>}` to customize the action, or call `getGridFilters(table).clearSearch()` in a headless renderer.
@@ -1206,23 +1390,29 @@ If your app changes filtering permissions, use `disabled={!filters.canSearch}` o
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={options}
-  search
-  columnFilters
-  renderClearSearch={(clear) => <button onClick={clear}>Reset search</button>}
-  renderClearFilters={(clear) => (
-    <button onClick={clear}>Reset all filters</button>
-  )}
-  renderSearch={(filters, _defaults, draft) => (
-    <input
-      aria-label="Search"
-      disabled={!filters.canSearch}
-      value={draft.text}
-      onChange={(event) => draft.setText(event.currentTarget.value, false)}
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={options}
+      search
+      columnFilters
+      renderClearSearch={(clear) => (
+        <button onClick={clear}>Reset search</button>
+      )}
+      renderClearFilters={(clear) => (
+        <button onClick={clear}>Reset all filters</button>
+      )}
+      renderSearch={(filters, _defaults, draft) => (
+        <input
+          aria-label="Search"
+          disabled={!filters.canSearch}
+          value={draft.text}
+          onChange={(event) => draft.setText(event.currentTarget.value, false)}
+        />
+      )}
     />
-  )}
-/>
+  )
+}
 ```
 
 With `manualFiltering: true`, calls such as `getGridFilters(table).setSearch(false)` can send typed values to the server. The grid treats `false` and `0` as active filters and uses `undefined`, `null`, or an empty string for no global filter.
@@ -1230,31 +1420,35 @@ With `manualFiltering: true`, calls such as `getGridFilters(table).setSearch(fal
 ```tsx
 import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderToolbar={(table, defaults) => {
-    const filters = getGridFilters(table)
-    return (
-      <>
-        {defaults}
-        <input
-          aria-label="Search people"
-          disabled={!filters.canSearch}
-          value={String(filters.search ?? '')}
-          onChange={(event) => filters.setSearch(event.currentTarget.value)}
-        />
-        <button
-          type="button"
-          disabled={!filters.active}
-          onClick={filters.clear}
-        >
-          Clear filters
-        </button>
-      </>
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderToolbar={(table, defaults) => {
+        const filters = getGridFilters(table)
+        return (
+          <>
+            {defaults}
+            <input
+              aria-label="Search people"
+              disabled={!filters.canSearch}
+              value={String(filters.search ?? '')}
+              onChange={(event) => filters.setSearch(event.currentTarget.value)}
+            />
+            <button
+              type="button"
+              disabled={!filters.active}
+              onClick={filters.clear}
+            >
+              Clear filters
+            </button>
+          </>
+        )
+      }}
+    />
+  )
+}
 ```
 
 ### Build a custom pagination control
@@ -1265,16 +1459,20 @@ Use `renderPagination={(paging, defaults) => ...}` to enable or replace just the
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  options={{ ...options, data: response.rows }}
-  pagination
-  rowIndexOffset={response.rowIndexOffset}
-  renderPagination={(paging) => (
-    <button disabled={!paging.canNext} onClick={paging.next}>
-      Next
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      options={{ ...options, data: response.rows }}
+      pagination
+      rowIndexOffset={response.rowIndexOffset}
+      renderPagination={(paging) => (
+        <button disabled={!paging.canNext} onClick={paging.next}>
+          Next
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `getGridPagination(table)` in an app-owned footer. For known totals,
@@ -1285,31 +1483,39 @@ is loading. A retained `paging.next` callback can advance only the page and size
 ```tsx
 import { DataGrid, getGridPagination } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={{ ...options, manualPagination: true, pageCount: -1 }}
-  renderFooter={(table) => {
-    const paging = getGridPagination(table, {
-      disabled: loading,
-      hasNextPage: nextCursor != null,
-    })
-    return (
-      <>
-        <button
-          type="button"
-          disabled={!paging.canPrevious}
-          onClick={paging.previous}
-        >
-          Previous
-        </button>
-        <span>Page {paging.page}</span>
-        <button type="button" disabled={!paging.canNext} onClick={paging.next}>
-          Next
-        </button>
-      </>
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, manualPagination: true, pageCount: -1 }}
+      renderFooter={(table) => {
+        const paging = getGridPagination(table, {
+          disabled: loading,
+          hasNextPage: nextCursor != null,
+        })
+        return (
+          <>
+            <button
+              type="button"
+              disabled={!paging.canPrevious}
+              onClick={paging.previous}
+            >
+              Previous
+            </button>
+            <span>Page {paging.page}</span>
+            <button
+              type="button"
+              disabled={!paging.canNext}
+              onClick={paging.next}
+            >
+              Next
+            </button>
+          </>
+        )
+      }}
+    />
+  )
+}
 ```
 
 ### Build app-owned selection controls
@@ -1329,20 +1535,26 @@ The default toolbar counts selected rows outside the displayed page, including u
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  selection
-  messages={{ selectedOutsideView: (count) => `${count} selected elsewhere` }}
-  renderSelectionActions={({ displayedIds }) => (
-    <button
-      disabled={!displayedIds.length}
-      onClick={() => inspect(displayedIds)}
-    >
-      Inspect selected rows in this view
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      selection
+      messages={{
+        selectedOutsideView: (count) => `${count} selected elsewhere`,
+      }}
+      renderSelectionActions={({ displayedIds }) => (
+        <button
+          disabled={!displayedIds.length}
+          onClick={() => inspect(displayedIds)}
+        >
+          Inspect selected rows in this view
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `getGridSelection(table)` for a selected count and bulk actions. Send
@@ -1354,23 +1566,27 @@ mixed, and disabled states, plus `setChecked(true)` to select the row.
 ```tsx
 import { DataGrid, getGridSelection } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  selection
-  renderToolbar={(table) => {
-    const selected = getGridSelection(table)
-    return (
-      <button
-        type="button"
-        disabled={!selected.ids.length}
-        onClick={() => archivePeople(selected.ids)}
-      >
-        Archive {selected.ids.length} selected
-      </button>
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      selection
+      renderToolbar={(table) => {
+        const selected = getGridSelection(table)
+        return (
+          <button
+            type="button"
+            disabled={!selected.ids.length}
+            onClick={() => archivePeople(selected.ids)}
+          >
+            Archive {selected.ids.length} selected
+          </button>
+        )
+      }}
+    />
+  )
+}
 ```
 
 For an app-owned range action, use `setGridRowRangeSelected(table, anchorId, targetId)`. It follows the displayed row order, including pins, and keeps selections outside the range. Pass `false` as the last argument to clear the same range.
@@ -1378,12 +1594,16 @@ For an app-owned range action, use `setGridRowRangeSelected(table, anchorId, tar
 ```tsx
 import { setGridRowRangeSelected } from 'onyxia/data-grid'
 
-;<button
-  type="button"
-  onClick={() => setGridRowRangeSelected(table, firstId, lastId)}
->
-  Select these rows
-</button>
+function Example() {
+  return (
+    <button
+      type="button"
+      onClick={() => setGridRowRangeSelected(table, firstId, lastId)}
+    >
+      Select these rows
+    </button>
+  )
+}
 ```
 
 To select all records matching a server query, keep the query and its excluded
@@ -1397,25 +1617,34 @@ or matching filters change. `updateExclusions(update)` returns the same set
 when the update leaves the selection unchanged.
 
 ```tsx
-const loadedIds = rows.map((row) => row.id)
-const { rowSelection } = getGridMatchingSelection(loadedIds, excludedIds)
+import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  selection
-  options={{
-    ...options,
-    data: rows,
-    state: { rowSelection },
-    onRowSelectionChange: (update) =>
-      setExcludedIds((current) =>
-        getGridMatchingSelection(loadedIds, current).updateExclusions(update),
-      ),
-  }}
-  renderSelectionSummary={() => (
-    <MatchingSelectionSummary exclusions={excludedIds} />
-  )}
-/>
+function DataGridExample() {
+  const loadedIds = rows.map((row) => row.id)
+
+  const { rowSelection } = getGridMatchingSelection(loadedIds, excludedIds)
+
+  return (
+    <DataGrid
+      label="People"
+      selection
+      options={{
+        ...options,
+        data: rows,
+        state: { rowSelection },
+        onRowSelectionChange: (update) =>
+          setExcludedIds((current) =>
+            getGridMatchingSelection(loadedIds, current).updateExclusions(
+              update,
+            ),
+          ),
+      }}
+      renderSelectionSummary={() => (
+        <MatchingSelectionSummary exclusions={excludedIds} />
+      )}
+    />
+  )
+}
 ```
 
 ### Customize row pinning controls
@@ -1429,18 +1658,22 @@ buttons inside the action cell, or call
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={{ ...options, keepPinnedRows: true }}
-  renderRowPinning={(_row, { position, setPosition }) => (
-    <button
-      type="button"
-      onClick={() => setPosition(position === 'bottom' ? false : 'bottom')}
-    >
-      {position === 'bottom' ? 'Unpin row' : 'Keep row at bottom'}
-    </button>
-  )}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, keepPinnedRows: true }}
+      renderRowPinning={(_row, { position, setPosition }) => (
+        <button
+          type="button"
+          onClick={() => setPosition(position === 'bottom' ? false : 'bottom')}
+        >
+          {position === 'bottom' ? 'Unpin row' : 'Keep row at bottom'}
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 ### Save pinned rows
@@ -1472,20 +1705,26 @@ Apps can control the pin state with `options.state.rowPinning` and
 setter directly to handle both replacement values and functional updates.
 
 ```tsx
-const [rowPinning, setRowPinning] = useState({
-  top: [] as string[],
-  bottom: [] as string[],
-})
+import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  pinRows
-  options={{
-    ...options,
-    state: { ...options.state, rowPinning },
-    onRowPinningChange: setRowPinning,
-  }}
-/>
+function DataGridExample() {
+  const [rowPinning, setRowPinning] = useState({
+    top: [] as string[],
+    bottom: [] as string[],
+  })
+
+  return (
+    <DataGrid
+      label="People"
+      pinRows
+      options={{
+        ...options,
+        state: { ...options.state, rowPinning },
+        onRowPinningChange: setRowPinning,
+      }}
+    />
+  )
+}
 ```
 
 ### Build an app-owned column settings panel
@@ -1495,13 +1734,17 @@ The settings panel accepts a width in pixels and includes a reset for each resiz
 ```tsx
 import { getGridColumnSettings } from 'onyxia/data-grid'
 
-const settings = getGridColumnSettings(table, columnId)
-;<>
-  <button onClick={() => settings?.setWidth?.(208)}>Set width</button>
-  <button disabled={!settings?.resetWidth} onClick={settings?.resetWidth}>
-    Reset width
-  </button>
-</>
+function Example() {
+  const settings = getGridColumnSettings(table, columnId)
+  return (
+    <>
+      <button onClick={() => settings?.setWidth?.(208)}>Set width</button>
+      <button disabled={!settings?.resetWidth} onClick={settings?.resetWidth}>
+        Reset width
+      </button>
+    </>
+  )
+}
 ```
 
 Use `renderColumnSettings` to render column settings inside the toolbar.
@@ -1517,27 +1760,34 @@ import {
   resetGridColumnSettings,
 } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  renderColumnSettings={(table) => {
-    const team = getGridColumnSettings(table, 'team')
-    return (
-      <>
-        <button
-          type="button"
-          disabled={!team?.setVisible}
-          onClick={() => team?.setVisible?.(!team.visible)}
-        >
-          {team?.visible ? 'Hide team' : 'Show team'}
-        </button>
-        <button type="button" onClick={() => resetGridColumnSettings(table)}>
-          Reset columns
-        </button>
-      </>
-    )
-  }}
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      renderColumnSettings={(table) => {
+        const team = getGridColumnSettings(table, 'team')
+        return (
+          <>
+            <button
+              type="button"
+              disabled={!team?.setVisible}
+              onClick={() => team?.setVisible?.(!team.visible)}
+            >
+              {team?.visible ? 'Hide team' : 'Show team'}
+            </button>
+            <button
+              type="button"
+              onClick={() => resetGridColumnSettings(table)}
+            >
+              Reset columns
+            </button>
+          </>
+        )
+      }}
+    />
+  )
+}
 ```
 
 ### Let users reorder rows
@@ -1591,25 +1841,31 @@ Drag pauses when the current view cannot represent the app-owned order, such
 as when the table is sorted or filtered. Try it at `/data-grid-reorder`.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={{ ...options, data: rows }}
-  dragRows
-  rowHeight={48}
-  onRowReorder={(next, move) => {
-    setRows(next)
-    announce(`Moved row ${move.id} to position ${move.to + 1}`)
-  }}
-  renderRowDragHandle={(row, bindings) => (
-    <button
-      {...bindings}
-      type="button"
-      aria-label={`Drag ${row.original.name}`}
-    >
-      Drag
-    </button>
-  )}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, data: rows }}
+      dragRows
+      rowHeight={48}
+      onRowReorder={(next, move) => {
+        setRows(next)
+        announce(`Moved row ${move.id} to position ${move.to + 1}`)
+      }}
+      renderRowDragHandle={(row, bindings) => (
+        <button
+          {...bindings}
+          type="button"
+          aria-label={`Drag ${row.original.name}`}
+        >
+          Drag
+        </button>
+      )}
+    />
+  )
+}
 ```
 
 Use `rowReorderPolicy` to disable selected handles and constrain destinations
@@ -1618,19 +1874,25 @@ An Earlier or Later move skips denied positions and uses the next allowed
 destination. Pass the same policy to `getGridRowSteps` in custom rendering.
 
 ```tsx
-const rowReorderPolicy = {
-  isDisabled: (row) => row.id === firstRowId,
-  canMove: (_row, _from, to) => to > 0,
-}
+import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={options}
-  dragRows
-  rowHeight={48}
-  rowReorderPolicy={rowReorderPolicy}
-  onRowReorder={setRows}
-/>
+function DataGridExample() {
+  const rowReorderPolicy = {
+    isDisabled: (row) => row.id === firstRowId,
+    canMove: (_row, _from, to) => to > 0,
+  }
+
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      dragRows
+      rowHeight={48}
+      rowReorderPolicy={rowReorderPolicy}
+      onRowReorder={setRows}
+    />
+  )
+}
 ```
 
 The grid announces pickup, moves, drop, and cancellation for drag handles.
@@ -1639,19 +1901,25 @@ Read the same events with `onRowDragEvent` or replace the live region through
 Use `onRowReorder` for the proposed full-data order and any persistence.
 
 ```tsx
-;<DataGrid
-  label="People"
-  options={options}
-  dragRows
-  rowHeight={48}
-  onRowReorder={setRows}
-  onRowDragEvent={(event) => recordDrag(event.id, event.phase)}
-  renderRowDragStatus={(event) => (
-    <p role="status">
-      {event && describeMove(event.item, event.phase, event.to + 1)}
-    </p>
-  )}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={options}
+      dragRows
+      rowHeight={48}
+      onRowReorder={setRows}
+      onRowDragEvent={(event) => recordDrag(event.id, event.phase)}
+      renderRowDragStatus={(event) => (
+        <p role="status">
+          {event && describeMove(event.item, event.phase, event.to + 1)}
+        </p>
+      )}
+    />
+  )
+}
 ```
 
 ### Append rows as users scroll
@@ -1665,19 +1933,23 @@ button, or `getGridLoadMore({ hasMore, load }, request)` in a headless renderer.
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={{ ...options, data: loadedPeople, manualPagination: true }}
-  request={request}
-  loadMore={{ hasMore: nextCursor != null, load: requestNext }}
-  renderLoadMore={(controls, defaults) =>
-    !controls.hasMore && request.status === 'ready' ? (
-      <span>All people loaded</span>
-    ) : (
-      defaults
-    )
-  }
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, data: loadedPeople, manualPagination: true }}
+      request={request}
+      loadMore={{ hasMore: nextCursor != null, load: requestNext }}
+      renderLoadMore={(controls, defaults) =>
+        !controls.hasMore && request.status === 'ready' ? (
+          <span>All people loaded</span>
+        ) : (
+          defaults
+        )
+      }
+    />
+  )
+}
 ```
 
 Keep the existing rows in the request handler and guard concurrent requests with
@@ -1721,16 +1993,20 @@ this flow for the Team column.
 ```tsx
 import { DataGrid, gridFacetFilter } from 'onyxia/data-grid'
 
-;<DataGrid
-  label="People"
-  options={{
-    data: people,
-    columns: [
-      { accessorKey: 'team', header: 'Team', filterFn: gridFacetFilter },
-    ],
-  }}
-  columnFilters
-/>
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="People"
+      options={{
+        data: people,
+        columns: [
+          { accessorKey: 'team', header: 'Team', filterFn: gridFacetFilter },
+        ],
+      }}
+      columnFilters
+    />
+  )
+}
 ```
 
 The default picker shows **Select matching choices** and **Clear matching choices** while a search is active. Both actions preserve selections outside the search. App-owned pickers can apply the same update in one call.
@@ -1746,29 +2022,34 @@ Use `getGridFacetSearch(facets, text, formatChoice)` to share the match list and
 ```tsx
 import { getGridColumnFacets, getGridFacetSearch } from 'onyxia/data-grid'
 
-const facets = getGridColumnFacets(filter)
-const matches = getGridFacetSearch(facets, text, ({ value }) =>
-  String(value ?? 'Blank'),
-)
+function Example() {
+  const facets = getGridColumnFacets(filter)
 
-matches.active && (
-  <>
-    <button
-      type="button"
-      disabled={!matches.canSelectMatching}
-      onClick={matches.selectMatching}
-    >
-      Select matches
-    </button>
-    <button
-      type="button"
-      disabled={!matches.canClearMatching}
-      onClick={matches.clearMatching}
-    >
-      Clear matches
-    </button>
-  </>
-)
+  const matches = getGridFacetSearch(facets, text, ({ value }) =>
+    String(value ?? 'Blank'),
+  )
+
+  return (
+    matches.active && (
+      <>
+        <button
+          type="button"
+          disabled={!matches.canSelectMatching}
+          onClick={matches.selectMatching}
+        >
+          Select matches
+        </button>
+        <button
+          type="button"
+          disabled={!matches.canClearMatching}
+          onClick={matches.clearMatching}
+        >
+          Clear matches
+        </button>
+      </>
+    )
+  )
+}
 ```
 
 In an app-owned picker, call `getGridColumnFacets(filter).setSelected('Design', true)`
@@ -1789,18 +2070,22 @@ Use `useGridRequest(query, loadPeople, 'Could not load people')` when the grid o
 ```tsx
 import { DataGrid, useGridRequest } from 'onyxia/data-grid'
 
-const { data, request, reload } = useGridRequest(
-  query,
-  loadPeople,
-  'Could not load people',
-)
+function DataGridExample() {
+  const { data, request, reload } = useGridRequest(
+    query,
+    loadPeople,
+    'Could not load people',
+  )
 
-;<DataGrid
-  label="People"
-  options={{ ...options, data: data?.rows ?? [], rowCount: data?.total }}
-  request={request}
-  refresh={{ refresh: reload }}
-/>
+  return (
+    <DataGrid
+      label="People"
+      options={{ ...options, data: data?.rows ?? [], rowCount: data?.total }}
+      request={request}
+      refresh={{ refresh: reload }}
+    />
+  )
+}
 ```
 
 If the app already has data for the first query, pass it as `initialData`. The hook reads it once and waits for a query change or `reload()` before fetching. Set `revalidateOnMount: true` to check for newer results immediately while keeping the supplied data visible. The `/data-grid-refresh?revalidate` sandbox shows this flow through a failed refresh and retry.
@@ -1808,21 +2093,25 @@ If the app already has data for the first query, pass it as `initialData`. The h
 ```tsx
 import { DataGrid, useGridRequest } from 'onyxia/data-grid'
 
-const { data, request, reload } = useGridRequest(
-  query,
-  loadPeople,
-  'Could not refresh people',
-  {
-    initialData: prefetchedPeople,
-    revalidateOnMount: true,
-  },
-)
+function DataGridExample() {
+  const { data, request, reload } = useGridRequest(
+    query,
+    loadPeople,
+    'Could not refresh people',
+    {
+      initialData: prefetchedPeople,
+      revalidateOnMount: true,
+    },
+  )
 
-;<DataGrid
-  options={{ ...options, data: data?.rows ?? [] }}
-  request={request}
-  refresh={{ refresh: reload }}
-/>
+  return (
+    <DataGrid
+      options={{ ...options, data: data?.rows ?? [] }}
+      request={request}
+      refresh={{ refresh: reload }}
+    />
+  )
+}
 ```
 
 Pass `{ enabled: accountId !== undefined }` to wait for a required input. Disabling aborts active work and retains the last successful data. The grid leaves paging, refresh, and load more inactive while idle. Use `renderRequest` to explain what the user needs to do.
@@ -1830,21 +2119,25 @@ Pass `{ enabled: accountId !== undefined }` to wait for a required input. Disabl
 ```tsx
 import { DataGrid, useGridRequest } from 'onyxia/data-grid'
 
-const result = useGridRequest(query, loadPeople, 'Could not load people', {
-  enabled: accountId !== undefined,
-})
+function DataGridExample() {
+  const result = useGridRequest(query, loadPeople, 'Could not load people', {
+    enabled: accountId !== undefined,
+  })
 
-;<DataGrid
-  options={{ ...options, data: result.data?.rows ?? [] }}
-  request={result.request}
-  renderRequest={(state, defaults) =>
-    state.status === 'idle' ? (
-      <p>Choose an account to load people.</p>
-    ) : (
-      defaults
-    )
-  }
-/>
+  return (
+    <DataGrid
+      options={{ ...options, data: result.data?.rows ?? [] }}
+      request={result.request}
+      renderRequest={(state, defaults) =>
+        state.status === 'idle' ? (
+          <p>Choose an account to load people.</p>
+        ) : (
+          defaults
+        )
+      }
+    />
+  )
+}
 ```
 
 When the dataset changes, pass a new `dataScope` to discard the previous rows immediately. Keep the scope stable across sorting, paging, and filtering within the same dataset. The remote sandbox demonstrates a switch at `/data-grid-remote?switch-dataset`.
@@ -1868,48 +2161,53 @@ import {
   getGridColumnSort,
   useGridDisclosure,
 } from 'onyxia/data-grid'
+
 import type { ReactNode } from 'react'
 
-function SortDisclosure({ children }: { children: ReactNode }) {
-  const { open, trigger, panel, dismiss } = useGridDisclosure()
+function DataGridExample() {
+  function SortDisclosure({ children }: { children: ReactNode }) {
+    const { open, trigger, panel, dismiss } = useGridDisclosure()
+
+    return (
+      <>
+        <button type="button" {...trigger}>
+          Sort columns
+        </button>
+        {open && (
+          <fieldset {...panel} aria-label="Sort columns">
+            {children}
+            <button type="button" onClick={dismiss}>
+              Close and return to Sort columns
+            </button>
+            <button type="button" onClick={() => setOpen(false)}>
+              Close panel
+            </button>
+          </fieldset>
+        )}
+      </>
+    )
+  }
 
   return (
-    <>
-      <button type="button" {...trigger}>
-        Sort columns
-      </button>
-      {open && (
-        <fieldset {...panel} aria-label="Sort columns">
-          {children}
-          <button type="button" onClick={dismiss}>
-            Close and return to Sort columns
-          </button>
-          <button type="button" onClick={() => setOpen(false)}>
-            Close panel
-          </button>
-        </fieldset>
-      )}
-    </>
+    <DataGrid
+      options={options}
+      renderSortControls={(table) => {
+        const sort = getGridColumnSort(table, 'name')
+        return (
+          <SortDisclosure>
+            <button
+              type="button"
+              aria-pressed={sort?.direction === 'desc'}
+              onClick={() => sort?.setDirection('desc')}
+            >
+              Sort Name descending
+            </button>
+          </SortDisclosure>
+        )
+      }}
+    />
   )
 }
-
-;<DataGrid
-  options={options}
-  renderSortControls={(table) => {
-    const sort = getGridColumnSort(table, 'name')
-    return (
-      <SortDisclosure>
-        <button
-          type="button"
-          aria-pressed={sort?.direction === 'desc'}
-          onClick={() => sort?.setDirection('desc')}
-        >
-          Sort Name descending
-        </button>
-      </SortDisclosure>
-    )
-  }}
-/>
 ```
 
 ### Build a custom column width editor
@@ -1998,53 +2296,57 @@ Render a component from `renderColumnFilter` and call `useGridRangeDraft(value, 
 ```tsx
 import { DataGrid, useGridRangeDraft } from 'onyxia/data-grid'
 
-function PointsRange({
-  value,
-  setValue,
-}: {
-  value: unknown
-  setValue: (value: unknown) => void
-}) {
-  const draft = useGridRangeDraft(value, setValue, 'number')
+function DataGridExample() {
+  function PointsRange({
+    value,
+    setValue,
+  }: {
+    value: unknown
+    setValue: (value: unknown) => void
+  }) {
+    const draft = useGridRangeDraft(value, setValue, 'number')
 
-  return (
-    <>
-      <input
-        aria-label="Minimum points"
-        value={draft.min}
-        onChange={(event) => draft.setMin(event.currentTarget.value)}
-      />
-      <input
-        aria-label="Maximum points"
-        value={draft.max}
-        onChange={(event) => draft.setMax(event.currentTarget.value)}
-      />
-      {draft.invalid && <p role="status">Enter a valid points range.</p>}
-      <button
-        type="button"
-        disabled={!draft.changed || draft.invalid}
-        onClick={draft.apply}
-      >
-        Apply
-      </button>
-      <button type="button" disabled={!draft.changed} onClick={draft.discard}>
-        Discard
-      </button>
-    </>
-  )
-}
-
-;<DataGrid
-  options={options}
-  columnFilters
-  renderColumnFilter={({ column, value, setValue }, defaults) =>
-    column.id === 'points' ? (
-      <PointsRange value={value} setValue={setValue} />
-    ) : (
-      defaults
+    return (
+      <>
+        <input
+          aria-label="Minimum points"
+          value={draft.min}
+          onChange={(event) => draft.setMin(event.currentTarget.value)}
+        />
+        <input
+          aria-label="Maximum points"
+          value={draft.max}
+          onChange={(event) => draft.setMax(event.currentTarget.value)}
+        />
+        {draft.invalid && <p role="status">Enter a valid points range.</p>}
+        <button
+          type="button"
+          disabled={!draft.changed || draft.invalid}
+          onClick={draft.apply}
+        >
+          Apply
+        </button>
+        <button type="button" disabled={!draft.changed} onClick={draft.discard}>
+          Discard
+        </button>
+      </>
     )
   }
-/>
+
+  return (
+    <DataGrid
+      options={options}
+      columnFilters
+      renderColumnFilter={({ column, value, setValue }, defaults) =>
+        column.id === 'points' ? (
+          <PointsRange value={value} setValue={setValue} />
+        ) : (
+          defaults
+        )
+      }
+    />
+  )
+}
 ```
 
 ### Keep saved views after a column rename
@@ -2147,12 +2449,18 @@ means the total is unknown. If a row lacks metadata or its position falls
 outside the supplied count, the grid omits both attributes.
 
 ```tsx
-;<DataGrid
-  label="Projects"
-  treeGrid
-  options={{ ...options, manualPagination: true }}
-  getTreeRowPosition={(row) => row.original.siblingPosition}
-/>
+import { DataGrid } from 'onyxia/data-grid'
+
+function DataGridExample() {
+  return (
+    <DataGrid
+      label="Projects"
+      treeGrid
+      options={{ ...options, manualPagination: true }}
+      getTreeRowPosition={(row) => row.original.siblingPosition}
+    />
+  )
+}
 ```
 
 <!-- markdown-lint: context -->

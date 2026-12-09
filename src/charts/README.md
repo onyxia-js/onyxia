@@ -10,17 +10,21 @@ Render a bar chart with `Chart` in React or a One app. Supply dimensions such as
 ```tsx
 import { Chart } from 'onyxia/charts'
 
-;<Chart
-  type="bar"
-  data={[
-    { x: 'Jan', y: 12 },
-    { x: 'Feb', y: -5 },
-  ]}
-  width={280}
-  height={180}
-  accessibilityLabel="Monthly balance"
-  onPress={({ index, x, y }) => console.log(index, x, y)}
-/>
+function ChartExample() {
+  return (
+    <Chart
+      type="bar"
+      data={[
+        { x: 'Jan', y: 12 },
+        { x: 'Feb', y: -5 },
+      ]}
+      width={280}
+      height={180}
+      accessibilityLabel="Monthly balance"
+      onPress={({ index, x, y }) => console.log(index, x, y)}
+    />
+  )
+}
 ```
 
 With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The names include both category and value, such as `Feb: -5`.
@@ -28,25 +32,35 @@ With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and key
 ```tsx
 import { Chart } from 'onyxia/charts'
 
-;<Chart
-  type="bar"
-  data={[{ x: 'Feb', y: -5 }]}
-  width={280}
-  height={180}
-  onPress={({ x, y }) => console.log(x, y)}
-/>
+function ChartExample() {
+  return (
+    <Chart
+      type="bar"
+      data={[{ x: 'Feb', y: -5 }]}
+      width={280}
+      height={180}
+      onPress={({ x, y }) => console.log(x, y)}
+    />
+  )
+}
 ```
 
 Omit `onPress` for a read-only chart with individually named marks.
 
 ```tsx
-;<Chart
-  type="bar"
-  data={[{ x: 'Feb', y: -5 }]}
-  width={280}
-  height={180}
-  accessibilityLabel="February balance"
-/>
+import { Chart } from 'onyxia/charts'
+
+function ChartExample() {
+  return (
+    <Chart
+      type="bar"
+      data={[{ x: 'Feb', y: -5 }]}
+      width={280}
+      height={180}
+      accessibilityLabel="February balance"
+    />
+  )
+}
 ```
 
 <!-- markdown-lint: context -->
@@ -58,20 +72,26 @@ The chart uses positioned One-compatible HTML elements for marks and axis text. 
 Pass `series` for named data groups. Use `stacked` to accumulate values by category and sign. The callback includes the original `series` and `index`, and `legend` shows each series name. Try the sandbox example at `/chart-series`.
 
 ```tsx
-;<Chart
-  type="bar"
-  series={[
-    { name: 'Budget', values: [{ x: 'Jan', y: 10 }] },
-    { name: 'Actual', values: [{ x: 'Jan', y: 5 }] },
-  ]}
-  stacked
-  legend
-  width={280}
-  aspectRatio={1.6}
-  accessibilityLabel="January balance"
-  yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
-  onPress={({ series, index }) => console.log(series, index)}
-/>
+import { Chart } from 'onyxia/charts'
+
+function ChartExample() {
+  return (
+    <Chart
+      type="bar"
+      series={[
+        { name: 'Budget', values: [{ x: 'Jan', y: 10 }] },
+        { name: 'Actual', values: [{ x: 'Jan', y: 5 }] },
+      ]}
+      stacked
+      legend
+      width={280}
+      aspectRatio={1.6}
+      accessibilityLabel="January balance"
+      yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
+      onPress={({ series, index }) => console.log(series, index)}
+    />
+  )
+}
 ```
 
 ## Line, area, scatter, and pie
@@ -79,22 +99,28 @@ Pass `series` for named data groups. Use `stacked` to accumulate values by categ
 Use `type="line"` or `type="area"` to connect points in series order, and `type="scatter"` to show individual points. A `y: null` value breaks a line or area path. The default horizontal scale follows the first valid coordinate, or you can specify `xScale="time"`, `xScale="linear"`, or `xScale="category"`.
 
 ```tsx
-;<Chart
-  type="line"
-  series={[
-    {
-      name: 'Daily visits',
-      values: [
-        { x: new Date('2025-01-01'), y: 12 },
-        { x: new Date('2025-01-02'), y: null },
-        { x: new Date('2025-01-03'), y: 18 },
-      ],
-    },
-  ]}
-  width={300}
-  accessibilityLabel="Daily visits"
-  onPress={({ series, index, x, y }) => console.log(series, index, x, y)}
-/>
+import { Chart } from 'onyxia/charts'
+
+function ChartExample() {
+  return (
+    <Chart
+      type="line"
+      series={[
+        {
+          name: 'Daily visits',
+          values: [
+            { x: new Date('2025-01-01'), y: 12 },
+            { x: new Date('2025-01-02'), y: null },
+            { x: new Date('2025-01-03'), y: 18 },
+          ],
+        },
+      ]}
+      width={300}
+      accessibilityLabel="Daily visits"
+      onPress={({ series, index, x, y }) => console.log(series, index, x, y)}
+    />
+  )
+}
 ```
 
 Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
@@ -102,14 +128,18 @@ Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a do
 ```tsx
 import { Chart } from 'onyxia/charts'
 
-;<Chart
-  type="pie"
-  data={[{ x: 'Feb', y: 12 }]}
-  width={280}
-  height={180}
-  innerRadiusRatio={0.5}
-  onPress={({ x }) => console.log(x)}
-/>
+function ChartExample() {
+  return (
+    <Chart
+      type="pie"
+      data={[{ x: 'Feb', y: 12 }]}
+      width={280}
+      height={180}
+      innerRadiusRatio={0.5}
+      onPress={({ x }) => console.log(x)}
+    />
+  )
+}
 ```
 
 ## Fit a container and inspect values
@@ -117,19 +147,25 @@ import { Chart } from 'onyxia/charts'
 Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout. With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
 
 ```tsx
-;<Chart
-  type="bar"
-  data={[
-    { x: 'Jan', y: 12 },
-    { x: 'Feb', y: 18 },
-  ]}
-  height={160}
-  accessibilityLabel="Monthly volume"
-  tooltip
-  crosshair
-  onScrub={(hit) => console.log(hit?.x)}
-  onPress={(hit) => console.log('Selected', hit.x)}
-/>
+import { Chart } from 'onyxia/charts'
+
+function ChartExample() {
+  return (
+    <Chart
+      type="bar"
+      data={[
+        { x: 'Jan', y: 12 },
+        { x: 'Feb', y: 18 },
+      ]}
+      height={160}
+      accessibilityLabel="Monthly volume"
+      tooltip
+      crosshair
+      onScrub={(hit) => console.log(hit?.x)}
+      onPress={(hit) => console.log('Selected', hit.x)}
+    />
+  )
+}
 ```
 
 ## Keep a selection

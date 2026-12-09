@@ -10,7 +10,9 @@ Use `onyxia/icons` to turn imports such as `import Check from 'icons:heroicons/c
 ```tsx
 import Check from 'icons:heroicons/check'
 
-;<Check aria-hidden />
+function CheckExample() {
+  return <Check aria-hidden />
+}
 ```
 
 ## Setup

@@ -26,12 +26,18 @@ export function Card() {
 For different corners on the same surface, pass a per-corner configuration to `corners`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
 
 ```tsx
-;<SmoothCorners
-  corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
-  style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
->
-  <h2>Details</h2>
-</SmoothCorners>
+import { SmoothCorners } from 'onyxia/smooth-corners'
+
+function SmoothCornersExample() {
+  return (
+    <SmoothCorners
+      corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
+      style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
+    >
+      <h2>Details</h2>
+    </SmoothCorners>
+  )
+}
 ```
 
 <!-- markdown-lint: context -->

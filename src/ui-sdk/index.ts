@@ -62,8 +62,14 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
  *
  * @example
  * ```tsx
- * const { Root: ToggleButton } = createParts(toggle, { root: "button" });
- * <ToggleButton aria-label="Mute" />;
+ * import { toggle } from '@ui-sdk/core/toggle'
+ * import { createParts } from 'onyxia/ui-sdk'
+ *
+ * const { Root: ToggleButton } = createParts(toggle, { root: 'button' })
+ *
+ * function MuteControl() {
+ *   return <ToggleButton aria-label="Mute" />
+ * }
  * ```
  */
 export function createParts<

@@ -105,33 +105,39 @@ virtual list call `renderRowAt(index)` for each row it needs.
 See the [virtual sortable example](../../sandbox/routes/sortable-virtual+spa.tsx).
 
 ```tsx
-;<SortableList
-  items={items}
-  getId={getId}
-  onReorder={setItems}
-  itemLayouts={itemLayouts}
-  renderRange="external"
-  scrollAdapter={{
-    readOffset: () => offset.get(),
-    scrollTo: (y) => listRef.current?.scrollTo({ y, animated: false }),
-    readContentHeight: () => items.length * rowHeight,
-  }}
-  renderItem={renderSortableRow}
-  renderViewport={(measure, _rows, { retainedIndices, renderRowAt }) => (
-    <div ref={measure} style={{ height: 288, display: 'flex' }}>
-      <VirtualList
-        ref={listRef}
-        items={items}
-        itemKey={getId}
-        estimatedRowHeight={rowHeight}
-        scrollOffset={offset}
-        pinnedIndices={retainedIndices}
-        renderItem={(_item, index) => renderRowAt(index)}
-        style={{ flex: 1, minHeight: 0 }}
-      />
-    </div>
-  )}
-/>
+import { SortableList } from 'onyxia/sortable-list'
+
+function SortableListExample() {
+  return (
+    <SortableList
+      items={items}
+      getId={getId}
+      onReorder={setItems}
+      itemLayouts={itemLayouts}
+      renderRange="external"
+      scrollAdapter={{
+        readOffset: () => offset.get(),
+        scrollTo: (y) => listRef.current?.scrollTo({ y, animated: false }),
+        readContentHeight: () => items.length * rowHeight,
+      }}
+      renderItem={renderSortableRow}
+      renderViewport={(measure, _rows, { retainedIndices, renderRowAt }) => (
+        <div ref={measure} style={{ height: 288, display: 'flex' }}>
+          <VirtualList
+            ref={listRef}
+            items={items}
+            itemKey={getId}
+            estimatedRowHeight={rowHeight}
+            scrollOffset={offset}
+            pinnedIndices={retainedIndices}
+            renderItem={(_item, index) => renderRowAt(index)}
+            style={{ flex: 1, minHeight: 0 }}
+          />
+        </div>
+      )}
+    />
+  )
+}
 ```
 
 ## Saving the order
@@ -165,39 +171,52 @@ onSortEvent={(event) => console.log(event.phase)}
 Use `dropPosition` on the destination row to display a before-or-after insertion marker. `projectedIndex` provides each row’s proposed index for custom feedback. Keep the callers’ rendered rows in the controlled `items` order until `onReorder` fires, so the measurements represent the original layout.
 
 ```tsx
-{
-  dropPosition && <InsertionLine side={dropPosition} />
+function DropIndicator() {
+  return dropPosition ? <InsertionLine side={dropPosition} /> : null
 }
 ```
 
 To preview surrounding rows moving into place, apply `layoutOffset` to the inner row alongside its `motion` binding. The offset supports unequal row heights and gaps. The active pointer row uses its continuous gesture motion. Keep `rowRef` on the stationary outer row so transforms do not affect collision measurements.
 
 ```tsx
-;<li ref={rowRef}>
-  <div
-    motion={motion}
-    style={{
-      transform: layoutOffset ? `translateY(${layoutOffset}px)` : undefined,
-    }}
-  >
-    {content}
-  </div>
-</li>
+function Example() {
+  return (
+    <li ref={rowRef}>
+      <div
+        motion={motion}
+        style={{
+          transform: layoutOffset ? `translateY(${layoutOffset}px)` : undefined,
+        }}
+      >
+        {content}
+      </div>
+    </li>
+  )
+}
 ```
 
 The viewport renderer receives the active ID, destination ID, indices, and input in `preview`. Use `cancel` for an app-owned cancel action, such as a toolbar button. Cancel clears the preview and emits a cancel event without requesting a reorder.
 
 ```tsx
-renderViewport={(ref, rows, { preview, cancel }) => (
-  <>
-    <div ref={ref} style={{ height: 240, overflowY: "auto" }}>
-      <ul>{rows}</ul>
-    </div>
-    <button type="button" onClick={cancel} disabled={!preview}>
-      Cancel sort
-    </button>
-  </>
-)}
+import { SortableList, type SortableListProps } from 'onyxia/sortable-list'
+
+function CancellableList<T>(props: SortableListProps<T>) {
+  return (
+    <SortableList
+      {...props}
+      renderViewport={(ref, rows, { preview, cancel }) => (
+        <>
+          <div ref={ref} style={{ height: 240, overflowY: 'auto' }}>
+            <ul>{rows}</ul>
+          </div>
+          <button type="button" onClick={cancel} disabled={!preview}>
+            Cancel sort
+          </button>
+        </>
+      )}
+    />
+  )
+}
 ```
 
 ## Accessibility
@@ -206,12 +225,26 @@ Name a focusable handle with `aria-label={itemLabel}` and apply all of `handlePr
 Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Use the optional move bindings for users whose assistive technology intercepts keyboard commands. These buttons remain focusable at a boundary and expose `aria-disabled` when moving is unavailable. A successful move requests an order change and emits a `drop` event with `input: "action"`.
 
 ```tsx
-<button type="button" aria-label={`Move ${itemLabel} up`} {...moveUpProps}>
-  Up
-</button>
-<button type="button" aria-label={`Move ${itemLabel} down`} {...moveDownProps}>
-  Down
-</button>
+function RowMoveButtons() {
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Move ${itemLabel} up`}
+        {...moveUpProps}
+      >
+        Up
+      </button>
+      <button
+        type="button"
+        aria-label={`Move ${itemLabel} down`}
+        {...moveDownProps}
+      >
+        Down
+      </button>
+    </>
+  )
+}
 ```
 
 ```tsx
@@ -227,12 +260,18 @@ onSortEvent={({ phase, item, to, count }) => {
 For a toolbar outside the scroll area, use `getMoveProps` from the viewport renderer. It takes an item ID and works even when that item is outside the rendered window. The buttons follow the same disabled rules and destination constraints as the row controls. A missing ID produces a disabled action.
 
 ```tsx
-<button type="button" {...getMoveProps(selectedId, "up")}>
-  Move selected item up
-</button>
-<button type="button" {...getMoveProps(selectedId, "down")}>
-  Move selected item down
-</button>
+function MoveToolbar() {
+  return (
+    <>
+      <button type="button" {...getMoveProps(selectedId, 'up')}>
+        Move selected item up
+      </button>
+      <button type="button" {...getMoveProps(selectedId, 'down')}>
+        Move selected item down
+      </button>
+    </>
+  )
+}
 ```
 
 <!-- markdown-lint: context -->

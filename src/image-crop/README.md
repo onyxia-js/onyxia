@@ -46,29 +46,33 @@ Drag the selection to move it or drag any edge or corner handle to resize it. Wi
 import { useState } from 'react'
 import { ImageCrop, type Crop } from 'onyxia/image-crop'
 
-const [crop, setCrop] = useState<Crop>({
-  unit: '%',
-  x: 25,
-  y: 25,
-  width: 50,
-  height: 50,
-})
+function ImageCropExample() {
+  const [crop, setCrop] = useState<Crop>({
+    unit: '%',
+    x: 25,
+    y: 25,
+    width: 50,
+    height: 50,
+  })
 
-;<ImageCrop
-  src={uri}
-  imageWidth={image.width}
-  imageHeight={image.height}
-  width={320}
-  height={240}
-  id="avatar-crop"
-  aria-label="Avatar crop"
-  aspect={1}
-  minWidth={64}
-  crop={crop}
-  onChange={setCrop}
-  onCancel={setCrop}
-  onComplete={saveSelection}
-/>
+  return (
+    <ImageCrop
+      src={uri}
+      imageWidth={image.width}
+      imageHeight={image.height}
+      width={320}
+      height={240}
+      id="avatar-crop"
+      aria-label="Avatar crop"
+      aspect={1}
+      minWidth={64}
+      crop={crop}
+      onChange={setCrop}
+      onCancel={setCrop}
+      onComplete={saveSelection}
+    />
+  )
+}
 ```
 
 ## Load a source with unknown dimensions
@@ -156,17 +160,21 @@ Use `onImageLoad={setDecodedSize}` to observe the size reported when One display
 ```tsx
 import { ImageCrop } from 'onyxia/image-crop'
 
-;<ImageCrop
-  src={uri}
-  imageWidth={image.width}
-  imageHeight={image.height}
-  width={320}
-  height={240}
-  crop={crop}
-  onChange={setCrop}
-  onImageLoad={setDecodedSize}
-  onImageError={setImageError}
-/>
+function ImageCropExample() {
+  return (
+    <ImageCrop
+      src={uri}
+      imageWidth={image.width}
+      imageHeight={image.height}
+      width={320}
+      height={240}
+      crop={crop}
+      onChange={setCrop}
+      onImageLoad={setDecodedSize}
+      onImageError={setImageError}
+    />
+  )
+}
 ```
 
 ## Initialize and apply a crop
@@ -306,15 +314,31 @@ export function CustomCrop(props: ImageCropProps) {
 Change `resetKey` when the app replaces the crop during a drag, such as when applying a reset or undo. Normal `onChange` updates keep the current key. When the key changes, the editor discards pending and active drags without calling `onCancel`, so the app's replacement stays in place.
 
 ```tsx
-const [resetKey, setResetKey] = useState(0)
+import { useState } from 'react'
+import { createCenteredCrop, ImageCrop } from 'onyxia/image-crop'
 
-function resetSelection() {
-  setCrop(createCenteredCrop(image, { aspect: 1 }))
-  setResetKey((key) => key + 1)
+function ImageCropExample() {
+  const [resetKey, setResetKey] = useState(0)
+
+  function resetSelection() {
+    setCrop(createCenteredCrop(image, { aspect: 1 }))
+    setResetKey((key) => key + 1)
+  }
+
+  return (
+    <>
+      <ImageCrop
+        {...props}
+        crop={crop}
+        onChange={setCrop}
+        resetKey={resetKey}
+      />
+      <button type="button" onClick={resetSelection}>
+        Reset crop
+      </button>
+    </>
+  )
 }
-
-<ImageCrop {...props} crop={crop} onChange={setCrop} resetKey={resetKey} />
-<button type="button" onClick={resetSelection}>Reset crop</button>
 ```
 
 ## Responsive layout and alternate controls

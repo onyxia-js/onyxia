@@ -62,17 +62,21 @@ import {
   TimeInput,
 } from 'onyxia/controls'
 
-;<>
-  <TextInput label="Password" type="password" autoComplete="new-password" />
-  <NumberInput label="Quantity" defaultValue={1} />
-  <TextArea label="Notes" rows={4} error="Add delivery instructions" />
-  <DateInput label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
-  <TimeInput label="Opening time" defaultValue={new Date(2026, 11, 8, 9)} />
-  <DateTimeInput
-    label="Pickup appointment"
-    defaultValue={new Date(2026, 11, 8, 9)}
-  />
-</>
+function TextInputExample() {
+  return (
+    <>
+      <TextInput label="Password" type="password" autoComplete="new-password" />
+      <NumberInput label="Quantity" defaultValue={1} />
+      <TextArea label="Notes" rows={4} error="Add delivery instructions" />
+      <DateInput label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
+      <TimeInput label="Opening time" defaultValue={new Date(2026, 11, 8, 9)} />
+      <DateTimeInput
+        label="Pickup appointment"
+        defaultValue={new Date(2026, 11, 8, 9)}
+      />
+    </>
+  )
+}
 ```
 
 Themed switches, sliders, toggles and progress bars use the shared parts enabled by a One skin. Select renders a shared anchored listbox with disabled choices, optional filtering, and single or multiple selection. Segmented choices use One's radio semantics. Tabs use the UI SDK tabs behavior through `onyxia/ui-sdk`.
@@ -87,26 +91,43 @@ import {
   ToggleButton,
 } from 'onyxia/controls'
 
-;<>
-  <Switch label="Send reminders" defaultChecked />
-  <Slider label="Budget range" defaultValue={[20, 80]} showValue />
-  <ToggleButton defaultPressed>Include archived</ToggleButton>
-  <ProgressBar label="Storage used" value={75} showValue variant="warning" />
-  <SegmentedControl
-    label="Sort by"
-    options={[
-      { value: 'date', label: 'Date' },
-      { value: 'name', label: 'Name' },
-    ]}
-  />
-  <Tabs
-    label="Settings"
-    options={[
-      { value: 'account', label: 'Account', panel: <p>Account settings</p> },
-      { value: 'privacy', label: 'Privacy', panel: <p>Privacy settings</p> },
-    ]}
-  />
-</>
+function SwitchExample() {
+  return (
+    <>
+      <Switch label="Send reminders" defaultChecked />
+      <Slider label="Budget range" defaultValue={[20, 80]} showValue />
+      <ToggleButton defaultPressed>Include archived</ToggleButton>
+      <ProgressBar
+        label="Storage used"
+        value={75}
+        showValue
+        variant="warning"
+      />
+      <SegmentedControl
+        label="Sort by"
+        options={[
+          { value: 'date', label: 'Date' },
+          { value: 'name', label: 'Name' },
+        ]}
+      />
+      <Tabs
+        label="Settings"
+        options={[
+          {
+            value: 'account',
+            label: 'Account',
+            panel: <p>Account settings</p>,
+          },
+          {
+            value: 'privacy',
+            label: 'Privacy',
+            panel: <p>Privacy settings</p>,
+          },
+        ]}
+      />
+    </>
+  )
+}
 ```
 
 Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
@@ -114,19 +135,23 @@ Searchable selectors keep focus in the filter. Arrow keys highlight enabled resu
 ```tsx
 import { Select } from 'onyxia/controls'
 
-;<Select
-  label="Labels"
-  multiple
-  searchable
-  selectAll
-  clearable
-  options={[
-    { value: 'home', label: 'Home' },
-    { value: 'work', label: 'Work' },
-    { value: 'system', label: 'System', disabled: true },
-  ]}
-  onValueChange={(labels) => console.log(labels)}
-/>
+function SelectExample() {
+  return (
+    <Select
+      label="Labels"
+      multiple
+      searchable
+      selectAll
+      clearable
+      options={[
+        { value: 'home', label: 'Home' },
+        { value: 'work', label: 'Work' },
+        { value: 'system', label: 'System', disabled: true },
+      ]}
+      onValueChange={(labels) => console.log(labels)}
+    />
+  )
+}
 ```
 
 Presentations use One controls so focus restoration, modality, native actions, and sheet gestures follow host behavior. The theme reaches rendered triggers and shared popup content. The OS can still draw picker menus, context menus, alerts, sheet decorations, and tooltip bubbles.

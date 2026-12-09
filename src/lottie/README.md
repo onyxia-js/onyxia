@@ -45,12 +45,16 @@ The default starts each source, plays once at normal speed, and keeps the whole 
 ```tsx
 import { Lottie } from 'onyxia/lottie'
 
-;<Lottie
-  source={{ url }}
-  playing={false}
-  progress={0.5}
-  onEnded={() => console.log('Finished')}
-/>
+function LottieExample({ url }: { url: string }) {
+  return (
+    <Lottie
+      source={{ url }}
+      playing={false}
+      progress={0.5}
+      onEnded={() => console.log('Finished')}
+    />
+  )
+}
 ```
 
 For continuous playback with a stretched composition, enable `loop` and set `fit="fill"`. Use `reloadKey` to retry the same URL. Native hosts require an absolute URL, as in this example.

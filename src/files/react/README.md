@@ -109,13 +109,17 @@ By default, `type` filters the picker and checks reported MIME types for the fie
 ```tsx
 import { FileInput } from 'onyxia/files/react'
 
-;<FileInput
-  value={attachments}
-  onChange={setAttachments}
-  allowedMimeTypes={['application/pdf', 'application/octet-stream']}
-  allowedExtensions={['pdf']}
-  pick={chooseFromLibrary}
-/>
+function FileInputExample() {
+  return (
+    <FileInput
+      value={attachments}
+      onChange={setAttachments}
+      allowedMimeTypes={['application/pdf', 'application/octet-stream']}
+      allowedExtensions={['pdf']}
+      pick={chooseFromLibrary}
+    />
+  )
+}
 ```
 
 ## Attachment previews

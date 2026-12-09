@@ -57,6 +57,12 @@ Import the modules you use from their individual `onyxia/<module>` subpaths.
 Use `createParts` from `onyxia/ui-sdk` to turn a UI SDK primitive's slots into One elements that share state.
 
 ```tsx
+import { toggle } from '@ui-sdk/core/toggle'
+import { createParts } from 'onyxia/ui-sdk'
+
 const { Root: MuteButton } = createParts(toggle, { root: "button" });
-<MuteButton aria-label="Mute audio" />;
+
+function MuteButtonExample() {
+  return <MuteButton aria-label="Mute audio" />
+}
 ```

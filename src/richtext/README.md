@@ -66,13 +66,17 @@ Persist `onChange={saveDraft}` and initialize with `defaultHTML={article.html}`.
 ```tsx
 import { RichTextEditor } from 'onyxia/richtext'
 
-;<RichTextEditor
-  key={article.id}
-  label="Article body"
-  defaultHTML={article.html}
-  onChange={saveDraft}
-  ref={editor}
-/>
+function RichTextEditorExample() {
+  return (
+    <RichTextEditor
+      key={article.id}
+      label="Article body"
+      defaultHTML={article.html}
+      onChange={saveDraft}
+      ref={editor}
+    />
+  )
+}
 ```
 
 HTML round trips through the editor schema. For example, `<p><b>Hi</b></p>` serializes as `<p><strong>Hi</strong></p>`. The schema covers paragraphs, headings 1–3, quotes, bullet and numbered lists, code blocks, line breaks, bold, italic, underline, strike, inline code and links. Extra structure and attributes can be normalized or dropped. Apply your app's HTML policy when accepting and displaying untrusted content.
@@ -95,11 +99,15 @@ Use `editable={false}` for read-only mode and `state.canIndent`, `state.canOutde
 ```tsx
 import { RichTextEditor } from 'onyxia/richtext'
 
-;<RichTextEditor
-  label="Article body"
-  defaultHTML={article.html}
-  editable={false}
-/>
+function RichTextEditorExample() {
+  return (
+    <RichTextEditor
+      label="Article body"
+      defaultHTML={article.html}
+      editable={false}
+    />
+  )
+}
 ```
 
 ### Styling
