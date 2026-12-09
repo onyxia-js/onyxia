@@ -1087,6 +1087,29 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+### Save pinned rows
+
+Use `captureGridRowPinning(table)` to store ordered row IDs for both edges.
+After loading the records and applying any saved grouping, use
+`resolveGridRowPinning(table, saved)` to check the snapshot and skip IDs
+that are missing or can no longer be pinned. With `keepPinnedRows: true`,
+the grid also displays restored pins for loaded records hidden by filters.
+Try it at `/data-grid?save-pins` in the sandbox.
+
+```tsx
+import { One } from 'one'
+import { captureGridRowPinning, resolveGridRowPinning } from 'onyxia/data-grid'
+
+const key = 'people.row-pins'
+One.Storage.setItem(key, JSON.stringify(captureGridRowPinning(table)))
+
+const saved = One.Storage.getItem(key)
+if (saved !== null) {
+  const restored = resolveGridRowPinning(table, JSON.parse(saved))
+  if (restored) table.setRowPinning(restored)
+}
+```
+
 ### Build an app-owned column settings panel
 
 The settings panel accepts a width in pixels and includes a reset for each resizable column. Use `getGridColumnSettings(table, columnId)?.setWidth?.(208)` to apply a clamped width from a custom control. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
@@ -1766,8 +1789,18 @@ import type { GridColumnSettings, GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { Row, RowData } from '@tanstack/table-core'
-import type { GridRowPinning } from './index.tsx'
+import type { Row, RowData, RowPinningState } from '@tanstack/table-core'
+import type { GridRowPinning, GridTable } from './index.tsx'
+```
+
+```ts
+import type { Row, RowData, RowPinningState } from '@tanstack/table-core'
+import type { GridRowPinning, GridTable } from './index.tsx'
+```
+
+```ts
+import type { Row, RowData, RowPinningState } from '@tanstack/table-core'
+import type { GridRowPinning, GridTable } from './index.tsx'
 ```
 
 ```ts
@@ -2115,6 +2148,16 @@ Captures the current query without retaining table-owned state arrays or records
 export function captureGridQuery<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridQuery
+```
+
+#### `captureGridRowPinning`
+
+Captures pinned row IDs and edge order for app-owned persistence.
+
+```ts
+export function captureGridRowPinning<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridRowPinning
 ```
 
 #### `captureGridView`
@@ -2628,6 +2671,18 @@ export function resolveGridQuery<T extends RowData>(
   saved: unknown,
   validation?: GridQueryValidation,
 ): GridQuery | undefined
+```
+
+#### `resolveGridRowPinning`
+
+Resolves pins against current loaded records and groups.
+Skips missing and restricted IDs. If an ID appears twice, the first top-to-bottom occurrence wins.
+
+```ts
+export function resolveGridRowPinning<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+): RowPinningState | undefined
 ```
 
 #### `resolveGridView`
@@ -7157,6 +7212,52 @@ export interface SavedGridQuery {
 
 - `query`
   Search, filter, sort, grouping, and pagination state.
+
+#### `SavedGridRowPinning`
+
+Versioned snapshot of the ordered row IDs pinned to each edge.
+
+```ts
+export interface SavedGridRowPinning {
+  version: 1
+  top: string[]
+  bottom: string[]
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `top`
+  Rows pinned above the scrolling body.
+
+- `bottom`
+  Rows pinned below the scrolling body.
+
+#### `SavedGridRowPinning`
+
+Versioned snapshot of the ordered row IDs pinned to each edge.
+
+```ts
+export interface SavedGridRowPinning {
+  version: 1
+  top: string[]
+  bottom: string[]
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `top`
+  Rows pinned above the scrolling body.
+
+- `bottom`
+  Rows pinned below the scrolling body.
 
 #### `SavedGridView`
 

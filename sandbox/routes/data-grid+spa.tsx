@@ -1,6 +1,6 @@
 import { One, useSearchParams } from 'one'
 import { Checkbox } from 'one/ui'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, getGridPagination, getGridRowPage, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
+import { captureGridQuery, captureGridRowPinning, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, getGridPagination, getGridRowPage, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, resolveGridRowPinning, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -54,6 +54,7 @@ const sortableGroupColumns: DataGridOptions<Person>['columns'] = [
 const getRowId = (person: Person) => person.id
 
 const queryKey = 'sandbox.people-query'
+const rowPinsKey = 'sandbox.people-row-pins'
 const columnAliases = new Map([['department', 'team']])
 const queryValidation: GridQueryValidation = {
   columnAliases,
@@ -184,6 +185,8 @@ export default function GridExample() {
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
+  const savePins = searchParams.has('save-pins')
+  const [pinStatus, setPinStatus] = useState('')
   const locateRow = searchParams.has('locate-row')
   const csvReport = searchParams.has('csv-report')
   const copyFiltered = searchParams.has('csv-filtered-records')
@@ -461,6 +464,28 @@ export default function GridExample() {
           return (
             <>
               {defaults}
+              {savePins && (
+                <>
+                  <button type="button" onClick={() => {
+                    try {
+                      One.Storage.setItem(rowPinsKey, JSON.stringify(captureGridRowPinning(table)))
+                      setPinStatus('Saved row pins')
+                    } catch {
+                      setPinStatus('Could not save row pins')
+                    }
+                  }}>Save row pins</button>
+                  <button type="button" onClick={() => {
+                    try {
+                      const saved = One.Storage.getItem(rowPinsKey)
+                      const restored = saved === null ? undefined : resolveGridRowPinning(table, JSON.parse(saved))
+                      if (restored) table.setRowPinning(restored)
+                      setPinStatus(restored ? 'Restored row pins' : 'Could not restore row pins')
+                    } catch {
+                      setPinStatus('Could not restore row pins')
+                    }
+                  }}>Restore row pins</button>
+                </>
+              )}
               {copyFiltered && <button type="button" onClick={async () => {
                 try {
                   const csv = exportGridCsv(table, { rows: 'filtered-records', orderedColumnIds: ['name', 'team'] })
@@ -504,6 +529,7 @@ export default function GridExample() {
         </div>
       )}
       {saving && <button type="button" onClick={() => localSave.current?.abort()}>Cancel selected CSV export</button>}
+      {pinStatus && <p role="status">{pinStatus}</p>}
       {saveStatus && <p role="status">{saveStatus}</p>}
       {copyStatus && <p role="status">{copyStatus}</p>}
       {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}

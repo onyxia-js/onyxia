@@ -123,6 +123,12 @@ export { getGridColumnSettings } from './column-settings.ts'
 export { resetGridColumnSettings } from './column-settings.ts'
 /** Reads row pinning controls when the model allows pinning. */
 export { getGridRowPinning } from './row-pinning.ts'
+/** Versioned snapshot of pinned row IDs and order. */
+export type { SavedGridRowPinning } from './row-pinning.ts'
+/** Captures pins for app-owned persistence. */
+export { captureGridRowPinning } from './row-pinning.ts'
+/** Resolves pins without changing the current grid. */
+export { resolveGridRowPinning } from './row-pinning.ts'
 /** Gets selection controls for a row, including mixed state for descendants. */
 export { getGridRowSelection } from './selection.ts'
 /** Selects a displayed range without affecting IDs outside it. */

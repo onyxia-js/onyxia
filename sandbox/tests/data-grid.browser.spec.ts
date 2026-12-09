@@ -725,6 +725,27 @@ test('pinned rows retain selection when moving between edges and back to the bod
   await expect(checkbox).toBeChecked()
 })
 
+test('saved pins return to both edges after reload and filtering', async ({ page }) => {
+  await page.goto('/data-grid?save-pins')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const top = grid.locator('[data-grid-pinned-rows="top"]')
+  const bottom = grid.locator('[data-grid-pinned-rows="bottom"]')
+
+  await grid.getByRole('button', { name: 'Pin Person 0001 to top', exact: true }).click()
+  await grid.getByRole('button', { name: 'Pin Person 0002 to bottom', exact: true }).click()
+  await page.getByRole('button', { name: 'Save row pins', exact: true }).click()
+  await expect(page.getByText('Saved row pins', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 0003')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0003', exact: true })).toBeVisible()
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Restore row pins', exact: true }).click()
+  await expect(page.getByText('Restored row pins', { exact: true })).toBeVisible()
+  await expect(top.getByRole('gridcell', { name: 'Person 0001', exact: true })).toBeVisible()
+  await expect(bottom.getByRole('gridcell', { name: 'Person 0002', exact: true })).toBeVisible()
+})
+
 test('keyboard pinning restores focus to the relocated actions cell', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

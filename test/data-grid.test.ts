@@ -70,7 +70,12 @@ import {
   resolveGridExpansion,
 } from '../src/data-grid/row-expansion.ts'
 
-import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
+import {
+  captureGridRowPinning,
+  getGridRowPinning,
+  resolveGridRowPinning,
+} from '../src/data-grid/row-pinning.ts'
+
 import {
   getGridRowSteps,
   requestGridRowMove,
@@ -2093,6 +2098,36 @@ test('a retained row moves across pinned edges without losing its selection', ()
   getGridRowPinning(table.getBottomRows()[0])?.setPosition(false)
   expect(table.getBottomRows()).toEqual([])
   expect(table.getCenterRows().map(({ id }) => id)).toEqual(['c'])
+})
+
+test('saved row pins preserve edge order, including loaded rows hidden by filters', () => {
+  const original = createGridTable({
+    ...options,
+    initialState: { rowPinning: { top: ['c', 'a'], bottom: ['b'] } },
+  })
+
+  const saved = captureGridRowPinning(original)
+
+  original.setRowPinning({ top: [], bottom: [] })
+
+  const table = createGridTable({
+    ...options,
+    enableRowPinning: (row) => row.id !== 'b',
+  })
+
+  table.setGlobalFilter('Bob')
+  expect(
+    resolveGridRowPinning(table, {
+      ...saved,
+      top: [...saved.top, 'c', 'missing', 'toString'],
+      bottom: [...saved.bottom, 'a'],
+    }),
+  ).toEqual({ top: ['c', 'a'], bottom: [] })
+
+  expect(table.store.get().rowPinning).toEqual({ top: [], bottom: [] })
+  expect(
+    resolveGridRowPinning(table, { ...saved, bottom: null }),
+  ).toBeUndefined()
 })
 
 test('controlled row pinning actions compose without reordering an unchanged pin', () => {
