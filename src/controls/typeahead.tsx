@@ -208,7 +208,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
   return (
     <FieldFrame id={id} label={label} disabled={disabled}>
       <SuggestionParts.Root
-        className={styles['ox-control-select']}
+        className={styles.select}
         {...(props.multiple
           ? {
               multiple: true as const,
@@ -250,7 +250,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
         <SuggestionParts.Input
           id={id}
           aria-labelledby={`${id}-label`}
-          className={styles['ox-control-box']}
+          className={styles.box}
           placeholder={placeholder}
           onFocus={() => {
             search.changeQuery(display)
@@ -262,10 +262,10 @@ export function SuggestionField(props: SuggestionFieldProps) {
             Clear {label}
           </button>
         )}
-        <SuggestionParts.Content className={styles['ox-control-select-panel']}>
+        <SuggestionParts.Content className={styles.selectPanel}>
           <SuggestionParts.List
             aria-labelledby={`${id}-label`}
-            className={styles['ox-control-select-list']}
+            className={styles.selectList}
           >
             {results.map((option) => (
               <SuggestionParts.Item
@@ -273,14 +273,14 @@ export function SuggestionField(props: SuggestionFieldProps) {
                 value={option.value}
                 label={option.label}
                 disabled={option.disabled}
-                className={styles['ox-control-option']}
+                className={styles.option}
               >
                 {renderOption ? renderOption(option) : option.label}
               </SuggestionParts.Item>
             ))}
           </SuggestionParts.List>
           {(search.status !== 'ready' || !results.length) && (
-            <SuggestionParts.Status className={styles['ox-control-help']}>
+            <SuggestionParts.Status className={styles.help}>
               {search.status === 'loading'
                 ? 'Searching…'
                 : search.status === 'error'

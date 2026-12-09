@@ -172,7 +172,7 @@ export function Select(props: SelectProps) {
     >
       <SelectParts.Root
         aria-labelledby={`${id}-label`}
-        className={classNames(styles['ox-control-select'], props.className)}
+        className={classNames(styles.select, props.className)}
         {...(props.multiple
           ? { multiple: true as const, value: [...values] }
           : {
@@ -194,7 +194,7 @@ export function Select(props: SelectProps) {
         disabled={props.disabled}
         virtualFocus
       >
-        <div className={styles['ox-control-select-actions']}>
+        <div className={styles.selectActions}>
           <SelectParts.Trigger
             id={id}
             ref={trigger}
@@ -207,10 +207,7 @@ export function Select(props: SelectProps) {
             )}
             aria-invalid={props.error != null || undefined}
             aria-describedby={describedBy(id, props.description, props.error)}
-            className={classNames(
-              styles['ox-control-box'],
-              styles['ox-control-select-trigger'],
-            )}
+            className={classNames(styles.box, styles.selectTrigger)}
             onKeyDown={(event) => {
               if (
                 !open &&
@@ -240,7 +237,7 @@ export function Select(props: SelectProps) {
           {showClear && !open && (
             <button
               type="button"
-              className={styles['ox-control-clear']}
+              className={styles.clear}
               aria-label={props.clearLabel ?? `Clear ${props.label}`}
               onClick={() => {
                 trigger.current?.focus()
@@ -269,19 +266,19 @@ export function Select(props: SelectProps) {
           ))}
         <SelectParts.Content
           alignItemWithTrigger={false}
-          className={styles['ox-control-select-panel']}
+          className={styles.selectPanel}
         >
           {props.searchable && (
             <SelectParts.Input
               role="combobox"
               aria-label={`${props.label}: ${props.searchLabel ?? 'Filter options'}`}
               placeholder={props.searchLabel ?? 'Filter options'}
-              className={styles['ox-control-box']}
+              className={styles.box}
             />
           )}
           <SelectParts.List
             aria-labelledby={`${id}-label`}
-            className={styles['ox-control-select-list']}
+            className={styles.selectList}
           >
             {rows.map((option) => (
               <SelectParts.Item
@@ -292,19 +289,17 @@ export function Select(props: SelectProps) {
                 aria-selected={
                   option.value === bulkKey ? allSelected : undefined
                 }
-                className={styles['ox-control-option']}
+                className={styles.option}
               >
                 <span>{option.label}</span>
                 {option.description && (
-                  <span className={styles['ox-control-help']}>
-                    {option.description}
-                  </span>
+                  <span className={styles.help}>{option.description}</span>
                 )}
               </SelectParts.Item>
             ))}
           </SelectParts.List>
           {visible.length === 0 && (
-            <SelectParts.Status className={styles['ox-control-help']}>
+            <SelectParts.Status className={styles.help}>
               {props.emptyText ?? 'No options'}
             </SelectParts.Status>
           )}

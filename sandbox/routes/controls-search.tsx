@@ -14,8 +14,8 @@ export default function SearchControlsFixture() {
   const [stay, setStay] = useState('')
 
   return (
-    <main className={styles['controls-fixture']}>
-      <div className={styles['controls-fixture-stack']}>
+    <main className={styles.fixture}>
+      <div className={styles.stack}>
         <Typeahead
           label="Find mailbox"
           options={choices}

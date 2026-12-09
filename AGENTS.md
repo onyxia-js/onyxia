@@ -28,7 +28,7 @@ Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the
 
 ## Module development
 
-Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the module’s class names in the component that uses them.
+Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the module’s class names in the component that uses them. Name local classes in camelCase without a module prefix and access them with dot notation, such as `styles.selectTrigger`.
 
 - Continue developing each module until it covers the functionality, states, interactions, and integration points a real app needs. Treat a first slice or proof of concept as a milestone. Verify it against the target app workflows and document the remaining gaps you confirm.
 - Make every UI element headless and customizable, with sensible defaults. Expose state and behavior independently of presentation so consumers can replace the rendering and styling while reusing the behavior.

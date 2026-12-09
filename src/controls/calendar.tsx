@@ -167,7 +167,7 @@ export function Calendar(props: CalendarProps) {
       locale={props.locale}
       weekStartsOn={props.weekStartsOn ?? 0}
       aria-label={props.label ?? 'Calendar'}
-      className={styles['ox-control-calendar']}
+      className={styles.calendar}
     >
       <CalendarPanel
         parts={CalendarParts}
@@ -189,12 +189,12 @@ export function CalendarPanel({
 }) {
   return (
     <>
-      <div className={styles['ox-control-calendar-header']}>
+      <div className={styles.calendarHeader}>
         <parts.Previous>Previous month</parts.Previous>
         <parts.Heading>{(state) => state.label}</parts.Heading>
         <parts.Next>Next month</parts.Next>
       </div>
-      <parts.Grid className={styles['ox-control-calendar-grid']}>
+      <parts.Grid className={styles.calendarGrid}>
         {(grid) => (
           <>
             <thead>
@@ -216,7 +216,7 @@ export function CalendarPanel({
                       <parts.Day
                         key={cell.date}
                         value={cell.date}
-                        className={styles['ox-control-calendar-day']}
+                        className={styles.calendarDay}
                       >
                         {(state) =>
                           renderDay

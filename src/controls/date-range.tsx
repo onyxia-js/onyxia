@@ -116,7 +116,7 @@ export function DateRangeInput({
       disabled={disabled}
     >
       <DateRangeParts.Root
-        className={classNames(styles['ox-control-select'], className)}
+        className={classNames(styles.select, className)}
         mode="range"
         fixedWeeks
         showOutsideDays={false}
@@ -143,13 +143,10 @@ export function DateRangeInput({
       >
         {(state) => (
           <>
-            <div className={styles['ox-control-select-actions']}>
+            <div className={styles.selectActions}>
               <DateRangeParts.Trigger
                 id={id}
-                className={classNames(
-                  styles['ox-control-box'],
-                  styles['ox-control-select-trigger'],
-                )}
+                className={classNames(styles.box, styles.selectTrigger)}
                 aria-invalid={error != null || undefined}
                 aria-labelledby={`${id}-label ${id}-summary`}
                 aria-describedby={describedBy(id, description, error)}
@@ -164,7 +161,7 @@ export function DateRangeInput({
                 </span>
               </DateRangeParts.Trigger>
               {clearable && state.value && !disabled && (
-                <DateRangeParts.Clear className={styles['ox-control-box']}>
+                <DateRangeParts.Clear className={styles.box}>
                   {clearLabel}
                 </DateRangeParts.Clear>
               )}
@@ -172,7 +169,7 @@ export function DateRangeInput({
             {startName && <DateRangeParts.HiddenInput />}
             {endName && <DateRangeParts.HiddenInput end />}
             <DateRangeParts.Content
-              className={styles['ox-control-select-panel']}
+              className={styles.selectPanel}
               aria-label={label}
             >
               <CalendarPanel
@@ -181,15 +178,12 @@ export function DateRangeInput({
                 renderDay={renderDay}
               />
               {presets?.length ? (
-                <div className={styles['ox-control-date-presets']}>
+                <div className={styles.datePresets}>
                   {presets.map((preset) => (
                     <DateRangeParts.Preset
                       key={preset.label}
                       value={[preset.value.start, preset.value.end]}
-                      className={classNames(
-                        styles['ox-control-box'],
-                        styles['ox-control-toggle'],
-                      )}
+                      className={classNames(styles.box, styles.toggle)}
                     >
                       {preset.label}
                     </DateRangeParts.Preset>

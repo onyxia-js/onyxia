@@ -1,16 +1,16 @@
-import styles from './controls.module.css'
 import {
   AlertDialog as OneAlertDialog,
   ContextMenu as OneContextMenu,
   Dialog as OneDialog,
   Menu as OneMenu,
   Popover as OnePopover,
+  Tooltip as OneTooltip,
   Sheet,
   Toast,
-  Tooltip as OneTooltip,
 } from 'one/ui'
 
 import type { ComponentProps, ReactNode } from 'react'
+import styles from './controls.module.css'
 
 /** A modal presentation with shared content chrome and One's native presentation behavior. */
 export type DialogProps = Omit<
@@ -42,24 +42,22 @@ function DialogContent({
   return (
     <>
       {trigger && (
-        <OneDialog.Trigger className={styles['ox-control-box']}>
-          {trigger}
-        </OneDialog.Trigger>
+        <OneDialog.Trigger className={styles.box}>{trigger}</OneDialog.Trigger>
       )}
       <OneDialog.Viewport>
         <OneDialog.Backdrop />
-        <OneDialog.Popup className={styles['ox-control-surface']}>
-          <OneDialog.Title className={styles['ox-control-surface-title']}>
+        <OneDialog.Popup className={styles.surface}>
+          <OneDialog.Title className={styles.surfaceTitle}>
             {title}
           </OneDialog.Title>
           {description && (
-            <OneDialog.Description className={styles['ox-control-help']}>
+            <OneDialog.Description className={styles.help}>
               {description}
             </OneDialog.Description>
           )}
           {children}
           {closeLabel != null && (
-            <OneDialog.Close className={styles['ox-control-box']}>
+            <OneDialog.Close className={styles.box}>
               {closeLabel}
             </OneDialog.Close>
           )}
@@ -140,12 +138,10 @@ export function Popover({
 }: PopoverProps) {
   return (
     <OnePopover.Root {...props}>
-      <OnePopover.Trigger className={styles['ox-control-box']}>
-        {trigger}
-      </OnePopover.Trigger>
+      <OnePopover.Trigger className={styles.box}>{trigger}</OnePopover.Trigger>
       <OnePopover.Viewport>
-        <OnePopover.Popup side={side} className={styles['ox-control-surface']}>
-          <OnePopover.Title className={styles['ox-control-surface-title']}>
+        <OnePopover.Popup side={side} className={styles.surface}>
+          <OnePopover.Title className={styles.surfaceTitle}>
             {title}
           </OnePopover.Title>
           {children}
@@ -167,13 +163,11 @@ export type MenuProps = {
 export function DropdownMenu({ trigger, children }: MenuProps) {
   return (
     <OneMenu.Root>
-      <OneMenu.Trigger className={styles['ox-control-box']}>
-        {trigger}
-      </OneMenu.Trigger>
+      <OneMenu.Trigger className={styles.box}>{trigger}</OneMenu.Trigger>
       <OneMenu.Popup
         side="bottom"
         align="start"
-        className={`${styles['ox-control-surface']} ${styles['ox-control-menu']}`}
+        className={`${styles.surface} ${styles.menu}`}
       >
         {children}
       </OneMenu.Popup>
@@ -192,9 +186,7 @@ export function ContextMenu({
   return (
     <OneContextMenu.Root>
       <OneContextMenu.Trigger>{trigger}</OneContextMenu.Trigger>
-      <OneContextMenu.Popup
-        className={`${styles['ox-control-surface']} ${styles['ox-control-menu']}`}
-      >
+      <OneContextMenu.Popup className={`${styles.surface} ${styles.menu}`}>
         {children}
       </OneContextMenu.Popup>
     </OneContextMenu.Root>
@@ -216,7 +208,7 @@ export function MenuItem({
 }) {
   return (
     <OneMenu.Item
-      className={styles['ox-control-menu-item']}
+      className={styles.menuItem}
       disabled={disabled}
       onClick={onClick}
     >
@@ -239,9 +231,7 @@ export function Tooltip({
     <OneTooltip.Root>
       <OneTooltip.Trigger render={children} />
       <OneTooltip.Viewport>
-        <OneTooltip.Popup
-          className={`${styles['ox-control-surface']} ${styles['ox-control-tooltip']}`}
-        >
+        <OneTooltip.Popup className={`${styles.surface} ${styles.tooltip}`}>
           {text}
         </OneTooltip.Popup>
       </OneTooltip.Viewport>
@@ -257,12 +247,10 @@ export function ToastViewport(
     <Toast.Viewport {...props}>
       <Toast.List
         renderItem={({ toast }) => (
-          <Toast.Content className={styles['ox-control-surface']}>
-            <Toast.Title className={styles['ox-control-surface-title']} />
-            <Toast.Description className={styles['ox-control-help']} />
-            {toast.actionProps && (
-              <Toast.Action className={styles['ox-control-box']} />
-            )}
+          <Toast.Content className={styles.surface}>
+            <Toast.Title className={styles.surfaceTitle} />
+            <Toast.Description className={styles.help} />
+            {toast.actionProps && <Toast.Action className={styles.box} />}
           </Toast.Content>
         )}
       />
@@ -304,27 +292,27 @@ export function AlertDialog({
   return (
     <OneAlertDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && (
-        <OneAlertDialog.Trigger className={styles['ox-control-box']}>
+        <OneAlertDialog.Trigger className={styles.box}>
           {trigger}
         </OneAlertDialog.Trigger>
       )}
       <OneAlertDialog.Viewport>
         <OneAlertDialog.Backdrop />
-        <OneAlertDialog.Popup className={styles['ox-control-surface']}>
-          <OneAlertDialog.Title className={styles['ox-control-surface-title']}>
+        <OneAlertDialog.Popup className={styles.surface}>
+          <OneAlertDialog.Title className={styles.surfaceTitle}>
             {title}
           </OneAlertDialog.Title>
           {description && (
-            <OneAlertDialog.Description className={styles['ox-control-help']}>
+            <OneAlertDialog.Description className={styles.help}>
               {description}
             </OneAlertDialog.Description>
           )}
-          <div className={styles['ox-control-actions']}>
-            <OneAlertDialog.Close className={styles['ox-control-box']} cancel>
+          <div className={styles.actions}>
+            <OneAlertDialog.Close className={styles.box} cancel>
               {cancelLabel}
             </OneAlertDialog.Close>
             <OneAlertDialog.Close
-              className={styles['ox-control-box']}
+              className={styles.box}
               destructive={destructive}
               data-destructive={destructive || undefined}
               onClick={onConfirm}

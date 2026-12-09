@@ -1,11 +1,10 @@
-import styles from './controls.module.css'
 import { platform } from 'one'
 import { defineSkin, SkinProvider } from 'one/skin'
 import {
   Focus,
-  Progress,
   Slider as OneSlider,
   Switch as OneSwitch,
+  Progress,
   Toggle,
   ToggleGroup,
 } from 'one/ui'
@@ -13,14 +12,16 @@ import {
 import {
   type ComponentProps,
   createContext,
-  use,
   type ReactNode,
+  use,
   useId,
   useRef,
   useState,
 } from 'react'
 
-import { partClass, classNames } from './editors'
+import styles from './controls.module.css'
+
+import { classNames, partClass } from './editors'
 
 // A matching role makes One use its shared control parts on iOS and Android.
 // CSS supplies geometry and lets the caller override paint via the cascade.
@@ -109,7 +110,7 @@ export function Switch({
   const caption = label && <label htmlFor={id}>{label}</label>
 
   return (
-    <div className={styles['ox-control-switch-row']}>
+    <div className={styles.switchRow}>
       {labelPosition === 'start' && caption}
       <SkinProvider skin={shared}>
         <OneSwitch.Root
@@ -126,10 +127,10 @@ export function Switch({
           readOnly={props.readOnly || pending}
           onCheckedChange={change}
           skin="onyxia-switch"
-          className={partClass(styles['ox-control-switch'], className)}
+          className={partClass(styles.switch, className)}
           data-size={size}
         >
-          <OneSwitch.Thumb className={styles['ox-control-switch-thumb']} />
+          <OneSwitch.Thumb className={styles.switchThumb} />
         </OneSwitch.Root>
       </SkinProvider>
       {labelPosition === 'end' && caption}
@@ -166,23 +167,23 @@ export function Slider<Value extends SliderValue = number>({
       <OneSlider.Root<Value>
         {...props}
         skin="onyxia-slider"
-        className={partClass(styles['ox-control-slider'], className)}
+        className={partClass(styles.slider, className)}
       >
         {(label || showValue) && (
-          <div className={styles['ox-control-readout']}>
+          <div className={styles.readout}>
             {label && <span>{label}</span>}
             {showValue && <OneSlider.Value />}
           </div>
         )}
-        <OneSlider.Control className={styles['ox-control-slider-target']}>
-          <OneSlider.Track className={styles['ox-control-slider-track']}>
-            <OneSlider.Indicator className={styles['ox-control-slider-fill']} />
+        <OneSlider.Control className={styles.sliderTarget}>
+          <OneSlider.Track className={styles.sliderTrack}>
+            <OneSlider.Indicator className={styles.sliderFill} />
             {Array.from({ length: count }, (_, index) => (
               <OneSlider.Thumb
                 // One identifies each ordered thumb by index.
                 key={index}
                 index={index}
-                className={styles['ox-control-slider-thumb']}
+                className={styles.sliderThumb}
                 aria-label={
                   count === 1 ? name : name ? `${name} ${index + 1}` : undefined
                 }
@@ -211,10 +212,7 @@ export function ToggleButton({ className, ...props }: ToggleButtonProps) {
     <Toggle
       {...props}
       skin="onyxia-toggle"
-      className={partClass(
-        `${styles['ox-control-box']} ${styles['ox-control-toggle']}`,
-        className,
-      )}
+      className={partClass(`${styles.box} ${styles.toggle}`, className)}
     />
   )
 
@@ -255,7 +253,7 @@ export function ToggleButtonGroup({
           <ToggleGroup
             {...props}
             orientation={orientation}
-            className={partClass(styles['ox-control-toggle-group'], className)}
+            className={partClass(styles.toggleGroup, className)}
           >
             {children}
           </ToggleGroup>
@@ -269,7 +267,7 @@ export function ToggleButtonGroup({
       {...props}
       orientation={orientation}
       loopFocus={loopFocus}
-      className={partClass(styles['ox-control-toggle-group'], className)}
+      className={partClass(styles.toggleGroup, className)}
     >
       {children}
     </ToggleGroup>
@@ -306,17 +304,17 @@ export function ProgressBar({
         {...props}
         aria-label={props['aria-label'] ?? label}
         skin="onyxia-progress"
-        className={partClass(styles['ox-control-progress'], className)}
+        className={partClass(styles.progress, className)}
         data-variant={variant}
       >
         {(!hideLabel || showValue) && (
-          <div className={styles['ox-control-readout']}>
+          <div className={styles.readout}>
             {!hideLabel && <span>{label}</span>}
             {showValue && <Progress.Value />}
           </div>
         )}
-        <Progress.Track className={styles['ox-control-progress-track']}>
-          <Progress.Indicator className={styles['ox-control-progress-fill']} />
+        <Progress.Track className={styles.progressTrack}>
+          <Progress.Indicator className={styles.progressFill} />
         </Progress.Track>
       </Progress.Root>
     </SkinProvider>
@@ -346,13 +344,9 @@ export function Spinner({
     <span
       role="status"
       aria-label={label}
-      className={classNames(styles['ox-control-spinner'], className)}
+      className={classNames(styles.spinner, className)}
     >
-      <span
-        className={styles['ox-control-spinner-ring']}
-        data-size={size}
-        aria-hidden
-      />
+      <span className={styles.spinnerRing} data-size={size} aria-hidden />
       {children}
     </span>
   )

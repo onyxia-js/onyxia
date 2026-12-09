@@ -1,7 +1,7 @@
-import styles from './controls.module.css'
 import { DateField } from 'one/ui'
 import { type ComponentProps, type ReactNode, useId } from 'react'
-import { partClass, describedBy, FieldFrame } from './editors'
+import styles from './controls.module.css'
+import { describedBy, FieldFrame, partClass } from './editors'
 
 /** A local date/time value, bounds and form integration from One.DateField. */
 export type DateInputProps = Omit<
@@ -44,10 +44,7 @@ function DateControl({
         id={controlId}
         type={type}
         disabled={disabled}
-        className={partClass(
-          `${styles['ox-control-box']} ${styles['ox-control-date']}`,
-          className,
-        )}
+        className={partClass(`${styles.box} ${styles.date}`, className)}
         aria-invalid={error != null || props['aria-invalid']}
         aria-label={
           props['aria-label'] ?? (props['aria-labelledby'] ? undefined : label)

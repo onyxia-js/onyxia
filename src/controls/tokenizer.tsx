@@ -42,11 +42,11 @@ export function Tokenizer({
   }
 
   return (
-    <div className={styles['ox-control-tokenizer']}>
+    <div className={styles.tokenizer}>
       {selected.length > 0 && (
-        <ul aria-label={field.label} className={styles['ox-control-tokens']}>
+        <ul aria-label={field.label} className={styles.tokens}>
           {selected.map((option) => (
-            <li key={option.value} className={styles['ox-control-token']}>
+            <li key={option.value} className={styles.token}>
               {renderToken ? renderToken(option) : option.label}
               <button
                 type="button"
