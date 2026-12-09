@@ -435,3 +435,7 @@ When `attachFiles(files, { maxFiles })` encounters the first excess file, it clo
 If `attachFiles(files)` fails partway through a batch, it attempts to revoke every URL it created. Any cleanup failures are reported alongside the original error.
 
 Releasing a streamed browser attachment attempts both URL revocation and temporary file removal. A retry runs only the cleanup steps that failed.
+
+### Reject local file URLs that would silently open a different path
+
+`openLocalAttachment(uri)` rejects raw tabs, line breaks, and trailing ASCII whitespace that URL parsing would discard. Percent-encoded filenames such as `file:///tmp/report.txt%20` still work.

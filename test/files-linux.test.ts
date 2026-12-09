@@ -127,6 +127,32 @@ test('Linux opens caller-owned files without deleting their contents on release'
 
     expect(await Bun.file(path).bytes()).toEqual(bytes)
 
+    for (const malformed of [`${uri} `, uri.replace('draft', 'dra\tft')]) {
+      await expect(openLocalAttachment(malformed)).rejects.toHaveProperty(
+        'code',
+        'E_ONYXIA_FILE_INVALID_LOCAL_URI',
+      )
+    }
+
+    const spacedPath = `${path} `
+
+    await Bun.write(spacedPath, Uint8Array.of(4))
+
+    const spaced = await openLocalAttachment(pathToFileURL(spacedPath).href)
+
+    if (spaced.status !== 'opened') {
+      throw new Error('Expected a local attachment with a trailing space')
+    }
+
+    try {
+      expect(spaced.attachment.name).toBe('report # draft.txt ')
+      expect(await readBytes(spaced.attachment, { maxBytes: 1 })).toEqual(
+        Uint8Array.of(4),
+      )
+    } finally {
+      await release(spaced.attachment)
+    }
+
     const files = [
       { uri, mimeType: 'text/plain' },
       { uri, name: 'second.txt', mimeType: 'text/plain' },

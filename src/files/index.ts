@@ -2073,6 +2073,7 @@ export type OpenLocalAttachmentResult =
 /**
  * Open a caller-owned local file URL for bounded attachment reads.
  * Keep the source available until release settles. Releasing the attachment leaves the original in place.
+ * Percent-encode whitespace that URL parsing would discard, such as a trailing space in a filename.
  */
 export async function openLocalAttachment(
   uri: string,
@@ -2212,7 +2213,8 @@ function parseLocalAttachmentUri(uri: string): URL {
       url.protocol === 'file:' &&
       uri.startsWith('file:///') &&
       !url.host &&
-      !/[?#\\]/.test(uri)
+      !/[?#\\\t\r\n]/.test(uri) &&
+      uri.charCodeAt(uri.length - 1) > 32
     ) {
       const path = decodeURIComponent(url.pathname)
 
