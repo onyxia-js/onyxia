@@ -1,24 +1,28 @@
 import { useMemo, useRef, useState } from "react";
 import { Android } from "one/android";
-import { IOSWebView } from "./ios-webview.ts";
+import { embedAppleImages } from "./apple-assets.ts";
 import { loadComposition } from "./composition.ts";
 import type { Playback } from "./page.ts";
 import type { LottieController, LottieEngine, LottieFit } from "./types.ts";
 import { useLottieSession } from "./use-lottie.ts";
+import type { AppleView } from "./apple-view.tsx";
 import type { LottieProps } from "./index.tsx";
 
-interface Page {
-  html: string;
-  script: string;
+type NativeSurface =
+  | { kind: "apple"; json: string; View: typeof AppleView }
+  | { kind: "android"; html: string; script: string };
+
+type NativeSession = NativeSurface & {
   message(value: string): void;
   fail(message: string): void;
-}
-interface MobileHost {
-  open(page: Page): () => void;
+};
+
+interface NativeHost {
+  open(page: NativeSession): () => void;
   send(playback: Playback): void;
 }
 
-const mobileEngine: LottieEngine<MobileHost> = async ({
+const nativeEngine: LottieEngine<NativeHost> = async ({
   host,
   source,
   signal,
@@ -27,11 +31,21 @@ const mobileEngine: LottieEngine<MobileHost> = async ({
   onEnded,
 }) => {
   const composition = await loadComposition(source, signal);
-  const { default: script } = await import("./page-script.js");
+  const apple =
+    process.env.ONE_PLATFORM === "ios" || process.env.ONE_PLATFORM === "macos";
+  let surface: NativeSurface;
+  if (apple) {
+    await embedAppleImages(composition, signal);
+    const { AppleView: View } = await import("./apple-view.tsx");
+    surface = { kind: "apple", json: JSON.stringify(composition), View };
+  } else {
+    const { default: script } = await import("./page-script.js");
+    const json = JSON.stringify(composition);
+    const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}</style><body><script>globalThis.onyxiaComposition=${json.replaceAll("<", "\\u003c")};</script>`;
+    surface = { kind: "android", html, script };
+  }
   signal.throwIfAborted();
 
-  const json = JSON.stringify(composition).replaceAll("<", "\\u003c");
-  const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}</style><body><script>globalThis.onyxiaComposition=${json};</script>`;
   const playback: Playback = {
     fit: "contain",
     speed: 1,
@@ -76,7 +90,7 @@ const mobileEngine: LottieEngine<MobileHost> = async ({
   return new Promise((resolve, reject) => {
     let ready = false;
     const timer = setTimeout(
-      () => fail("Lottie WebView initialization timed out."),
+      () => fail("Lottie native renderer initialization timed out."),
       15000,
     );
     const cancel = () => {
@@ -97,8 +111,7 @@ const mobileEngine: LottieEngine<MobileHost> = async ({
     }
     signal.addEventListener("abort", cancel, { once: true });
     close = host.open({
-      html,
-      script,
+      ...surface,
       fail,
       message(raw) {
         if (disposed) return;
@@ -134,34 +147,38 @@ const mobileEngine: LottieEngine<MobileHost> = async ({
 
 type AndroidHandle = React.ComponentRef<typeof Android.WebView>;
 
-function MobileView({
+function NativeView({
   props,
   page,
   command,
   androidRef,
 }: {
   props: LottieProps;
-  page: Page | null;
+  page: NativeSession | null;
   command: { revision: number; value: string };
   androidRef: React.RefObject<AndroidHandle | null>;
 }) {
-  const source = useMemo(() => (page ? { html: page.html } : null), [page]);
-  if (!page || !source) return null;
+  const source = useMemo(
+    () => (page?.kind === "android" ? { html: page.html } : null),
+    [page],
+  );
+  if (!page) return null;
+  if (page.kind === "apple") {
+    return (
+      <page.View
+        json={page.json}
+        command={command.value}
+        message={page.message}
+        fail={page.fail}
+      />
+    );
+  }
+  if (!source) return null;
   const style = {
     width: "100%",
     height: "100%",
     pointerEvents: "none",
   } as const;
-  if (process.env.ONE_PLATFORM === "ios") {
-    return (
-      <IOSWebView
-        html={`${page.html}<script>${page.script}</script>`}
-        command={command}
-        onMessage={page.message}
-        onError={page.fail}
-      />
-    );
-  }
   return (
     <Android.WebView
       ref={androidRef}
@@ -176,7 +193,7 @@ function MobileView({
   );
 }
 
-export function MobileLottie({
+export function NativeLottie({
   props,
   renderHost,
 }: {
@@ -187,11 +204,14 @@ export function MobileLottie({
   ): React.ReactNode;
 }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [page, setPage] = useState<{ document: Page; id: number } | null>(null);
+  const [page, setPage] = useState<{
+    document: NativeSession;
+    id: number;
+  } | null>(null);
   const nextId = useRef(0);
   const [command, setCommand] = useState({ revision: 0, value: "" });
   const androidRef = useRef<AndroidHandle>(null);
-  const bridge = useMemo<MobileHost | null>(
+  const bridge = useMemo<NativeHost | null>(
     () =>
       host === null
         ? null
@@ -218,10 +238,10 @@ export function MobileLottie({
           },
     [host],
   );
-  const controller = useLottieSession(props, mobileEngine, bridge);
+  const controller = useLottieSession(props, nativeEngine, bridge);
   return renderHost(
     { ...controller, attach: setHost },
-    <MobileView
+    <NativeView
       props={props}
       key={page?.id}
       page={page?.document ?? null}

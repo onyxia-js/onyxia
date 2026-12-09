@@ -1,6 +1,6 @@
 ### Play Lottie animations
 
-Use `onyxia/lottie` to load JSON compositions and control playback.
+Use `onyxia/lottie` to load JSON compositions and control playback. The same component uses native Airbnb Lottie on iOS and macOS, and SVG on web and Android.
 
 ```tsx
 import { Lottie } from "onyxia/lottie";

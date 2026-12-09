@@ -48,7 +48,7 @@ For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview)
 
 For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a One `.web.tsx` route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, and use `onStateChange={setToolbarState}` and the editor ref for app-owned controls.
 
-For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. For app-owned surfaces and controls, call `useLottie(options, engine)`.
+For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS and macOS. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
 For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
 

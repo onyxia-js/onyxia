@@ -29,6 +29,7 @@
         "@ui-sdk/core": "0.1.0-beta.24",
         "@ui-sdk/react": "0.1.0-beta.24",
         "exports-md": "^0.2.20",
+        "lottie-ios": "4.6.1",
         "one": "3.2.2",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -196,6 +197,8 @@
     "internmap": ["internmap@2.0.3", "", {}, "sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg=="],
 
     "linkifyjs": ["linkifyjs@4.4.0", "", {}, "sha512-InTexvtbai+2c+dEVGcc6O6P2DMVIiwD9a/i4zFroazOIYLOS6FSVmAJ7kFeumnCMx6/gQqNAkbUvgMubV4+MA=="],
+
+    "lottie-ios": ["lottie-ios@4.6.1", "", {}, "sha512-zw4NjGZHEV0d1uE8NsnZPSauUVXVclOgULhXKHbPdt+kq1gu7Bp9jNngonZt+/u/peDAjMZ1tVM5UY7TMBYLdA=="],
 
     "lottie-web": ["lottie-web@5.13.0", "", {}, "sha512-+gfBXl6sxXMPe8tKQm7qzLnUy5DUPJPKIyRHwtpCpyUEYjHYRJC/5gjUvdkuO2c3JllrPtHXH5UJJK8LRYl5yQ=="],
 

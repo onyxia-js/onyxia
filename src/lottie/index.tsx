@@ -1,4 +1,4 @@
-import { MobileLottie } from "./mobile.tsx";
+import { NativeLottie } from "./native-player.tsx";
 import {
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -33,10 +33,11 @@ export function Lottie(props: LottieProps) {
     !props.engine &&
     typeof process !== "undefined" &&
     (process.env.ONE_PLATFORM === "ios" ||
-      process.env.ONE_PLATFORM === "android")
+      process.env.ONE_PLATFORM === "android" ||
+      process.env.ONE_PLATFORM === "macos")
   ) {
     return (
-      <MobileLottie
+      <NativeLottie
         props={props}
         renderHost={(controller, surface) => (
           <Presentation
