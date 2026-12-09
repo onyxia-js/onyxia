@@ -33,7 +33,7 @@ export default function FilesExample() {
     setBusy(true)
     setStatus(media ? 'Choosing media…' : 'Choosing a file…')
     try {
-      const result = await (media ? mediaPicker : picker).open({ maxFileBytes: 5 * 1024 * 1024 })
+      const result = await (media ? mediaPicker : picker).open(keep ? {} : { maxFileBytes: 5 * 1024 * 1024 })
       if (result.status === 'rejected') {
         setStatus(result.reason === 'unknown-size' ? 'The picker could not report the file size.' : 'The file exceeds 5 MiB.')
         return

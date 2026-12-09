@@ -166,6 +166,52 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
   })
 })
 
+test('Choose and keep bounds actual bytes when the picker omits the size', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.goto('/files')
+    const status = filesPage.getByRole('status')
+    const choose = filesPage.getByRole('button', { name: 'Choose and keep' })
+
+    for (const size of [5 * 1024 * 1024 + 1, 3]) {
+      await filesPage.evaluate((size) => {
+        const click = HTMLInputElement.prototype.click
+        HTMLInputElement.prototype.click = function () {
+          if (this.type !== 'file') return click.call(this)
+          HTMLInputElement.prototype.click = click
+          const file = new File([new Uint8Array(size)], 'unknown.txt', { type: 'text/plain' })
+          const transfer = new DataTransfer()
+          transfer.items.add(file)
+          const files = transfer.files
+          Object.defineProperty(files[0], 'size', { value: undefined })
+          Object.defineProperty(this, 'files', { value: files })
+          queueMicrotask(() => this.dispatchEvent(new Event('change')))
+        }
+      }, size)
+      await choose.click()
+      await expect(status).toHaveText(size === 3
+        ? 'Stored unknown.txt (3 bytes) in app-private storage.'
+        : 'The file exceeds 5 MiB.')
+    }
+
+    const sizes = await filesPage.evaluate(async () => {
+      const root = await navigator.storage.getDirectory()
+      const documents = await root.getDirectoryHandle('documents')
+      const directory = await documents.getDirectoryHandle('onyxia-files')
+      const sizes = []
+      for await (const [, entry] of directory.entries()) {
+        sizes.push((await entry.getFile()).size)
+      }
+      return sizes
+    })
+    expect(sizes).toEqual([3])
+  })
+})
+
 test('controlled file input announces custom feedback and keeps the previous selection', async ({ page }) => {
   await page.goto('/files-input')
   const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')

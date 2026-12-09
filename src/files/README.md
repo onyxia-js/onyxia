@@ -287,7 +287,7 @@ if (stored.status === 'stored') {
 }
 ```
 
-Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. A failed or cancelled copy removes incomplete output. The caller still releases the original attachment.
+Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. If the picker may omit the size, omit `maxFileBytes` from `pick()` and enforce `maxBytes` during the copy. A failed or cancelled copy removes incomplete output. The caller still releases the original attachment.
 
 ```ts
 import { release, storeAttachment } from 'onyxia/files'
