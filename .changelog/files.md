@@ -99,3 +99,5 @@ Persist the complete `StoredFile` record with `await saveRecord(result.file)`. I
 Pass `{ signal }` to `saveAs(name, bytes, { signal })` to abandon a generated-file save before the destination commits.
 
 Use `storeStream(name, response.body, { maxBytes, signal })` to store streamed bytes in app-private documents with a size limit and cancellation.
+
+Use `saveStreamAs(name, source, { maxBytes, signal })` to export generated streams to a user-selected destination with a size limit and cancellation.

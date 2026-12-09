@@ -15,6 +15,7 @@ import {
   release,
   saveAs,
   saveAttachmentAs,
+  saveStreamAs,
   storeFile,
   storeStream,
 } from 'onyxia/files'
@@ -1017,6 +1018,85 @@ test('cancelled generated saves avoid committing buffered bytes', async () => {
   } finally {
     finishWrite.resolve()
 
+    if (original) {
+      Object.defineProperty(globalThis, 'showSaveFilePicker', original)
+    } else {
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
+    }
+  }
+})
+
+test('stream export waits for a destination and aborts on overflow', async () => {
+  chooseFiles([])
+
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'showSaveFilePicker',
+  )
+
+  const written: number[] = []
+  let dismissed = true
+  let closed = 0
+  let aborted = 0
+
+  Object.defineProperty(globalThis, 'showSaveFilePicker', {
+    configurable: true,
+    value: async () => {
+      if (dismissed) {
+        throw new DOMException('Dismissed', 'AbortError')
+      }
+
+      return {
+        async createWritable() {
+          return {
+            async write(bytes: Uint8Array) {
+              written.push(...bytes)
+            },
+            async close() {
+              closed++
+            },
+            async abort() {
+              aborted++
+            },
+          }
+        },
+      }
+    },
+  })
+
+  let pulls = 0
+  let cancelled = false
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        controller.enqueue(new Uint8Array([++pulls]))
+      },
+      cancel() {
+        cancelled = true
+      },
+    },
+    { highWaterMark: 0 },
+  )
+
+  try {
+    expect(await saveStreamAs('generated.txt', stream, { maxBytes: 1 })).toBe(
+      'cancelled',
+    )
+
+    expect(pulls).toBe(0)
+    expect(stream.locked).toBe(false)
+
+    dismissed = false
+    await expect(
+      saveStreamAs('generated.txt', stream, { maxBytes: 1 }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+
+    expect(written).toEqual([1])
+    expect(closed).toBe(0)
+    expect(aborted).toBe(1)
+    expect(cancelled).toBe(true)
+    expect(stream.locked).toBe(false)
+  } finally {
     if (original) {
       Object.defineProperty(globalThis, 'showSaveFilePicker', original)
     } else {
