@@ -14,17 +14,21 @@ A customizable grid for large local and server-backed datasets, with row and col
 ```tsx
 import { DataGrid } from "onyxia/data-grid";
 
-<DataGrid
-  label="People"
-  height={320}
-  search
-  selection
-  options={{
-    data: [{ id: "ada", name: "Ada" }],
-    columns: [{ accessorKey: "name", header: "Name" }],
-    getRowId: (person) => person.id,
-  }}
-/>;
+export function PeopleGrid() {
+  return (
+    <DataGrid
+      label="People"
+      height={320}
+      search
+      selection
+      options={{
+        data: [{ id: "ada", name: "Ada" }],
+        columns: [{ accessorKey: "name", header: "Name" }],
+        getRowId: (person) => person.id,
+      }}
+    />
+  );
+}
 ```
 
 See the [data-grid usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/data-grid/README.md).

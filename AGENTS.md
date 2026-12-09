@@ -88,7 +88,7 @@ hype: 75
 ### Release note heading
 ```
 
-Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly. Include a short, representative code snippet in each feature entry to give readers a taste of its public API. Link to the module usage guide for full setup, additional examples, and API details.
+Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly. Include a short, representative code snippet in each feature entry to give readers a taste of its public API. Put JSX inside a component and define the state, data, and callbacks it uses or pass them as typed props. Link to the module usage guide for full setup, additional examples, and API details.
 
 Keep pending `.changelog/` entries accurate as the release evolves. If an unreleased API or behavior changes, revise the existing entry and its examples to describe what will ship. Remove the entry if the change is dropped before release.
 

@@ -9,11 +9,15 @@ Edit and save HTML in React and One web apps. Build a custom toolbar using forma
 ```tsx
 import { RichTextEditor } from "onyxia/richtext";
 
-<RichTextEditor
-  label="Article body"
-  defaultHTML="<p>Start here</p>"
-  onChange={(html) => saveDraft(html)}
-/>;
+export function ArticleEditor({ saveDraft }: { saveDraft: (html: string) => void }) {
+  return (
+    <RichTextEditor
+      label="Article body"
+      defaultHTML="<p>Start here</p>"
+      onChange={saveDraft}
+    />
+  );
+}
 ```
 
 See the [richtext usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/richtext/README.md).

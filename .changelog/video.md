@@ -9,7 +9,9 @@ Play inline video with posters, seeking, and customizable or headless playback c
 ```tsx
 import { Video } from "onyxia/video";
 
-<Video src="/lesson.mp4" poster="/lesson.jpg" />;
+export function LessonVideo() {
+  return <Video src="/lesson.mp4" poster="/lesson.jpg" />;
+}
 ```
 
 See the [video usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md).

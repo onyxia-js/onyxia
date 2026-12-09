@@ -9,8 +9,18 @@ Render responsive bar, line, area, scatter, pie, and donut charts. Group or stac
 ```tsx
 import { Chart } from "onyxia/charts";
 
-<Chart type="bar" data={[{ x: "Jan", y: 12 }]} width={280} height={180}
-  onPress={({ y }) => console.log(y)} />;
+export function RevenueChart() {
+  return (
+    <Chart
+      type="bar"
+      accessibilityLabel="Monthly revenue"
+      data={[{ x: "Jan", y: 12 }]}
+      width={280}
+      height={180}
+      onPress={({ y }) => console.log(y)}
+    />
+  );
+}
 ```
 
 See the [charts usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/charts/README.md).
