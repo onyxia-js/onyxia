@@ -451,3 +451,7 @@ If `openStoredFile(record, { signal })` is cancelled while waiting for the brows
 ### Release attachments yielded by a failing iterator
 
 If an iterable passed to `releaseAll(files)` throws, Onyxia still releases each attachment already yielded and reports the iteration error alongside any cleanup failures.
+
+### Open native files with a backslash in their name
+
+`openLocalAttachment('file:///tmp/report%5Cdraft.txt')` preserves the decoded filename for display. Export helpers still sanitize it when suggesting a destination name.

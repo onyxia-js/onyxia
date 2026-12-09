@@ -2128,7 +2128,6 @@ export async function openLocalAttachment(
   const displayName =
     name ?? decodeURIComponent(url.pathname.split('/').at(-1) ?? '')
 
-  assertFileName(displayName)
   return {
     status: 'opened',
     attachment: ownAttachment(
@@ -2235,7 +2234,7 @@ function parseLocalAttachmentUri(uri: string): URL {
     ) {
       const path = decodeURIComponent(url.pathname)
 
-      if (!path.includes('\0') && !/%(?:2f|5c)/i.test(url.pathname)) {
+      if (!path.includes('\0') && !/%2f/i.test(url.pathname)) {
         return url
       }
     }
