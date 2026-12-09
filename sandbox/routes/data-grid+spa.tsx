@@ -76,6 +76,7 @@ export default function GridExample() {
   const composingSearch = useRef(false)
   const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
   const showSavedQuery = searchParams.has('saved-query')
+  const disableFilters = searchParams.has('disable-filters')
   const debouncedSearch = searchParams.has('debounced-search') || customSearchShortcut
   const [searchResetKey, setSearchResetKey] = useState(0)
   const [searchPending, setSearchPending] = useState(false)
@@ -128,7 +129,7 @@ export default function GridExample() {
       <DataGrid id="people-grid"
         aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
         aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
-        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search searchShortcut={customSearchShortcut ? (returnToGrid) => {
+        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search={!disableFilters} searchShortcut={customSearchShortcut ? (returnToGrid) => {
           const input = searchInput.current
           input?.focus()
           if (input && input.ownerDocument.activeElement === input) {
@@ -144,6 +145,7 @@ export default function GridExample() {
           </section>
         ) : undefined}
         options={{ data, columns: nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns, getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
+          enableFilters: !disableFilters,
           autoResetPageIndex: showSavedQuery ? false : undefined,
           onPaginationChange: (update) => updateQuery('pagination', update),
           onSortingChange: (update) => {

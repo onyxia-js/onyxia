@@ -57,7 +57,10 @@ export function captureGridQuery<T extends RowData>(
   }
 }
 
-/** Resolves a saved query against current column capabilities. The app applies the returned state. */
+/**
+ * Resolves a saved query against current table capabilities.
+ * Starts at page one when validation discards a sort, filter, or grouping. The app applies the returned state.
+ */
 export function resolveGridQuery<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
@@ -143,16 +146,27 @@ export function resolveGridQuery<T extends RowData>(
       ]
     : undefined
 
+  const globalFilter =
+    table.options.enableFilters !== false &&
+    table.options.enableGlobalFilter !== false &&
+    (!validation.globalFilter || validation.globalFilter(query.globalFilter))
+      ? query.globalFilter
+      : undefined
+
+  const queryChanged =
+    sorting.length !== query.sorting.length ||
+    columnFilters.length !== query.columnFilters.length ||
+    (Array.isArray(query.grouping) &&
+      grouping?.length !== query.grouping.length) ||
+    !Object.is(globalFilter, query.globalFilter)
+
   return {
     sorting,
     columnFilters,
     ...(grouping && { grouping }),
-    globalFilter:
-      !validation.globalFilter || validation.globalFilter(query.globalFilter)
-        ? query.globalFilter
-        : undefined,
+    globalFilter,
     pagination: {
-      pageIndex: pagination.pageIndex,
+      pageIndex: queryChanged ? 0 : pagination.pageIndex,
       pageSize: pagination.pageSize,
     },
   }

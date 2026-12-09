@@ -106,7 +106,7 @@ pagination** in that example to send `?mode=cursor&after=10` and receive
 `{ rows, nextCursor }`. The app keeps cursor tokens for visited pages and
 resets them on search, sort, or page-size changes.
 
-Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own search, filters, sorting, grouping, and pagination together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
+Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own search, filters, sorting, grouping, and pagination together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore keeps the saved page for an unchanged query. If validation removes a sort, filter, or grouping, or the table now has `enableGlobalFilter: false` and the snapshot contains search text, restore keeps the page size and returns to page one. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
 
 ```ts
 import { One } from 'one'
@@ -1853,7 +1853,8 @@ export function resolveGridColumnLayout<T extends RowData>(
 
 #### `resolveGridQuery`
 
-Resolves a saved query against current column capabilities. The app applies the returned state.
+Resolves a saved query against current table capabilities.
+Starts at page one when validation discards a sort, filter, or grouping. The app applies the returned state.
 
 ```ts
 export function resolveGridQuery<T extends RowData>(

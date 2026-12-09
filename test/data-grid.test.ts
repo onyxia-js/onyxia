@@ -119,6 +119,8 @@ test('a saved query restores valid filters, grouping, and sort priority against 
 
   const saved = captureGridQuery(table)
 
+  expect(resolveGridQuery(table, saved)).toEqual(saved.query)
+
   table.setOptions((previous) => ({
     ...previous,
     columns: [
@@ -141,7 +143,7 @@ test('a saved query restores valid filters, grouping, and sort priority against 
     columnFilters: [{ id: 'name', value: 'Ada' }],
     grouping: ['team'],
     globalFilter: 'Design',
-    pagination: { pageIndex: 3, pageSize: 10 },
+    pagination: { pageIndex: 0, pageSize: 10 },
   })
 
   expect(
@@ -158,6 +160,35 @@ test('a saved query restores valid filters, grouping, and sort priority against 
       query: { ...saved.query, pagination: { pageIndex: 0, pageSize: 0 } },
     }),
   ).toBeUndefined()
+})
+
+test('saved global search respects filter permissions and resets the page', () => {
+  const table = createGridTable({
+    ...options,
+    manualFiltering: true,
+    initialState: {
+      globalFilter: 0,
+      columnFilters: [{ id: 'name', value: 'Ada' }],
+      pagination: { pageIndex: 3, pageSize: 10 },
+    },
+  })
+
+  const saved = captureGridQuery(table)
+
+  table.setOptions((previous) => ({ ...previous, enableGlobalFilter: false }))
+  expect(resolveGridQuery(table, saved)).toEqual({
+    ...saved.query,
+    globalFilter: undefined,
+    pagination: { pageIndex: 0, pageSize: 10 },
+  })
+
+  table.setOptions((previous) => ({ ...previous, enableFilters: false }))
+  expect(resolveGridQuery(table, saved)).toEqual({
+    ...saved.query,
+    globalFilter: undefined,
+    columnFilters: [],
+    pagination: { pageIndex: 0, pageSize: 10 },
+  })
 })
 
 test('explicit column sorting preserves priority and respects removal settings', () => {

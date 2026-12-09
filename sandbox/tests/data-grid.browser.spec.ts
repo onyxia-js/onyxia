@@ -2008,6 +2008,27 @@ test('a saved query survives reload and restores search, filters, sort, and page
   await expect(page.getByRole('button', { name: 'Restore query', exact: true })).toBeDisabled()
 })
 
+test('restoring a saved query starts on page one when filtering has been disabled', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [],
+        columnFilters: [{ id: 'name', value: 'Old name' }],
+        globalFilter: 'Old name',
+        pagination: { pageIndex: 2, pageSize: 25 },
+      },
+    }))
+  })
+  await page.goto('/data-grid?saved-query&disable-filters')
+  await page.getByRole('button', { name: 'Restore query', exact: true }).press('Enter')
+  await expect(page.getByText('Restored saved query', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toBeVisible()
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+})
+
 test('restoring the same applied search discards an unapplied draft', async ({ page }) => {
   await page.clock.install()
   await page.goto('/data-grid?saved-query&debounced-search')
