@@ -149,6 +149,42 @@ test('fails closed when a requested byte limit cannot be evaluated', async () =>
   expect(revoked).toHaveLength(1)
 })
 
+test.each([-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+  'treats invalid picker byte count %s as unknown',
+  async (size) => {
+    const file = new File(['abc'], 'invalid-size.txt')
+
+    Object.defineProperty(file, 'size', { value: size })
+
+    const revoked = chooseFiles([file])
+
+    expect(await pick({ maxFileBytes: 3 })).toEqual({
+      status: 'rejected',
+      reason: 'unknown-size',
+    })
+
+    const result = await pick()
+
+    if (result.status !== 'picked') {
+      throw new Error('Expected an attachment')
+    }
+
+    const [attachment] = result.attachments
+
+    try {
+      expect(attachment.size).toBeUndefined()
+      expect(await readText(attachment, { maxBytes: 3 })).toBe('abc')
+      await expect(
+        readBytes(attachment, { maxBytes: 2 }),
+      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+    } finally {
+      await release(attachment)
+    }
+
+    expect(revoked).toHaveLength(2)
+  },
+)
+
 test('transfers ownership on exact limits and waits for an active read at release', async () => {
   const revoked = chooseFiles([first, second])
   const result = await pick({

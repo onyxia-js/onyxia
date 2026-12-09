@@ -78,7 +78,7 @@ export interface Attachment {
   readonly name: string
   /** MIME type, when reported by the picker. */
   readonly mimeType?: string
-  /** Byte size, when reported by the picker. */
+  /** Byte size, when the provider reports a nonnegative safe integer. */
   readonly size?: number
   /** Dimensions and duration, when supplied by a media picker. */
   readonly media?: AttachmentMedia
@@ -690,7 +690,10 @@ function ownAttachment(
     [attachmentBrand]: true as const,
     name,
     mimeType,
-    size,
+    size:
+      size !== undefined && Number.isSafeInteger(size) && size >= 0
+        ? size
+        : undefined,
     ...(media ? { media: Object.freeze({ ...media }) } : undefined),
   })
 

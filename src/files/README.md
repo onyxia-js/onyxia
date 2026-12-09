@@ -235,7 +235,7 @@ try {
 }
 ```
 
-Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. One filesystem reads request at most 64 KiB at a time. Linux streams the temporary picker copy through Bun. Native reads observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
+Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent or invalid. A negative, fractional, infinite, or otherwise invalid report leaves `file.size` undefined. Web reads stream from the picked blob URL. One filesystem reads request at most 64 KiB at a time. Linux streams the temporary picker copy through Bun. Native reads observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
 Pass `onProgress` to `readBytes`, `readBlob`, `readText`, `readChunks`, or `storeAttachment` to report completed chunks. `reportedSize` comes from attachment metadata and can be missing or inaccurate. For a copy, wait for the operation's result to confirm storage.
 
@@ -1119,7 +1119,7 @@ export interface Attachment {
   MIME type, when reported by the picker.
 
 - `size`
-  Byte size, when reported by the picker.
+  Byte size, when the provider reports a nonnegative safe integer.
 
 - `media`
   Dimensions and duration, when supplied by a media picker.

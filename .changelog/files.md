@@ -313,3 +313,7 @@ If cancelling an iOS save coincides with a failure while staging bytes, locating
 ### Discard pending selections when the file input switches pickers
 
 When a controlled `FileInput` receives a different `pick` callback, it leaves the current selection in place and releases any attachments returned by the previous picker.
+
+### Treat invalid attachment size reports as unknown
+
+Invalid provider metadata leaves `attachment.size` undefined. A selection with a byte limit reports `unknown-size`. Bounded reads of an attachment selected without a size limit still check the actual bytes.
