@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type Attachment, createAttachment, downloadAttachment, getFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
+import { type Attachment, createAttachment, createAttachmentFromStream, downloadAttachment, getFileCapabilities, probeFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
 import { type AttachmentPickerBackend, FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
@@ -16,8 +16,14 @@ export default function FilesInputExample() {
   const owned = useRef<readonly Attachment[]>([])
 
   useEffect(() => {
-    setCapabilities(getFileCapabilities())
+    const available = getFileCapabilities()
+    let mounted = true
+    setCapabilities({ ...available, createAttachmentFromStream: false })
+    void probeFileCapabilities().then((confirmed) => {
+      if (mounted) setCapabilities(confirmed)
+    })
     return () => {
+      mounted = false
       exportController.current?.abort()
       void releaseAll(owned.current).catch(console.error)
       owned.current = []
@@ -32,10 +38,20 @@ export default function FilesInputExample() {
   }
 
   const pickSample: AttachmentPickerBackend = async ({ signal }) => {
-    const result = await createAttachment('sample.txt', new TextEncoder().encode('Sample attachment'), {
-      mimeType: 'text/plain',
-      signal,
-    })
+    const bytes = new TextEncoder().encode('Sample attachment')
+    const options = { mimeType: 'text/plain', signal }
+    const result = capabilities?.createAttachmentFromStream
+      ? await createAttachmentFromStream(
+          'sample.txt',
+          new ReadableStream<Uint8Array>({
+            start(stream) {
+              stream.enqueue(bytes)
+              stream.close()
+            },
+          }),
+          { ...options, maxBytes: bytes.length },
+        )
+      : await createAttachment('sample.txt', bytes, options)
     return result.status === 'attached'
       ? { status: 'picked', attachments: [result.attachment] }
       : result

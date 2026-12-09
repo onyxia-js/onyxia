@@ -816,6 +816,34 @@ test('a lost temporary attachment asks the user to choose again', async ({ page 
   await expect(status).toHaveText('Read attachment.txt (18 bytes). Temporary attachment released.')
 })
 
+test('the sample picker releases its streamed temporary file when cleared', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.goto('/files-input')
+    const inventory = () => filesPage.evaluate(async () => {
+      const root = await navigator.storage.getDirectory()
+      const directory = await root.getDirectoryHandle('onyxia-temporary-attachments', { create: true })
+      const names = []
+      for await (const name of directory.keys()) names.push(name)
+      return names.sort()
+    })
+
+    const baseline = await inventory()
+    await filesPage.getByRole('checkbox', { name: 'Use sample picker' }).check()
+    const choose = filesPage.getByRole('button', { name: 'Choose attachments', exact: true })
+    await choose.click()
+    await expect(choose.locator('..').getByText('sample.txt')).toBeVisible()
+    expect(await inventory()).toHaveLength(baseline.length + 1)
+
+    await filesPage.getByRole('button', { name: 'Clear attachments' }).click()
+    await expect.poll(inventory).toEqual(baseline)
+  })
+})
+
 test('custom picker results obey the field policy and rejected files are released', async ({ page }) => {
   await page.addInitScript(() => {
     const revoke = URL.revokeObjectURL
