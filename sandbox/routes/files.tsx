@@ -15,7 +15,11 @@ export default function FilesExample() {
     setBusy(true)
     setStatus('Choosing a file…')
     try {
-      const result = await pick()
+      const result = await pick({ maxFileBytes: 5 * 1024 * 1024 })
+      if (result.status === 'rejected') {
+        setStatus(result.reason === 'unknown-size' ? 'The picker could not report the file size.' : 'The file exceeds 5 MiB.')
+        return
+      }
       if (result.status !== 'picked') {
         setStatus(result.status === 'cancelled' ? 'Selection cancelled.' : 'Attachments unavailable.')
         return

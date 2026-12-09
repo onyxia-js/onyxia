@@ -14,17 +14,31 @@ export interface Attachment {
   readonly size?: number;
 }
 
-/** Options forwarded to One's document picker. */
+/** Picker filters and limits applied before ownership transfers to the caller. */
 export interface PickOptions {
   /** MIME types to offer, including wildcards. */
   type?: string | string[];
   /** Whether to allow multiple selections. Defaults to false. */
   multiple?: boolean;
+  /** Maximum files in one selection. Must be a positive safe integer. */
+  maxFiles?: number;
+  /** Maximum reported bytes per file. Requires size metadata for each file. */
+  maxFileBytes?: number;
+  /** Maximum combined reported bytes. Requires size metadata for each file. */
+  maxTotalBytes?: number;
 }
 
-/** A selection with caller-owned attachments, a dismissal, or an unavailable capability. */
+/** Why a selection failed the requested limits. */
+export type PickRejection =
+  | "too-many-files"
+  | "file-too-large"
+  | "total-too-large"
+  | "unknown-size";
+
+/** A selection with caller-owned attachments, a rejected selection, a dismissal, or an unavailable capability. */
 export type PickResult =
   | { status: "picked"; attachments: readonly Attachment[] }
+  | { status: "rejected"; reason: PickRejection }
   | { status: "cancelled" | "unsupported" };
 
 /** Limits and cancellation for a single read. */
@@ -47,7 +61,13 @@ const resources = new WeakMap<Attachment, Resource>();
 let picking = false;
 
 /** Pick attachments in a client event. Rejects if another pick is active or the picker fails. */
-export async function pick(options?: PickOptions): Promise<PickResult> {
+export async function pick({
+  type,
+  multiple,
+  maxFiles,
+  maxFileBytes,
+  maxTotalBytes,
+}: PickOptions = {}): Promise<PickResult> {
   const platform = One.platform;
   const web = platform === "web";
   if (
@@ -58,31 +78,78 @@ export async function pick(options?: PickOptions): Promise<PickResult> {
     return { status: "unsupported" };
   }
 
+  if (
+    maxFiles !== undefined &&
+    (!Number.isSafeInteger(maxFiles) || maxFiles < 1)
+  )
+    throw new RangeError("Invalid maxFiles");
+  validateByteLimit(maxFileBytes, "maxFileBytes");
+  validateByteLimit(maxTotalBytes, "maxTotalBytes");
+
   if (picking) throw new Error("An attachment picker is already open");
   picking = true;
   try {
-    const result = await One.DocumentPicker.getDocument(options);
+    const result = await One.DocumentPicker.getDocument({ type, multiple });
     if (result.canceled) return { status: "cancelled" };
-    return {
-      status: "picked",
-      attachments: result.assets.map(({ uri, name, mimeType, size }) => {
-        const attachment = Object.freeze({
-          [attachmentBrand]: true as const,
-          name,
-          mimeType,
-          size,
-        });
-        resources.set(attachment, {
-          uri,
-          web,
-          reads: new Set(),
-          released: false,
-        });
-        return attachment;
-      }),
-    };
+    const attachments = result.assets.map(({ uri, name, mimeType, size }) => {
+      const attachment = Object.freeze({
+        [attachmentBrand]: true as const,
+        name,
+        mimeType,
+        size,
+      });
+      resources.set(attachment, {
+        uri,
+        web,
+        reads: new Set(),
+        released: false,
+      });
+      return attachment;
+    });
+    const reason = rejectSelection(attachments, {
+      maxFiles,
+      maxFileBytes,
+      maxTotalBytes,
+    });
+    if (reason) {
+      const cleanup = await Promise.allSettled(attachments.map(release));
+      const failures = cleanup.flatMap((outcome) =>
+        outcome.status === "rejected" ? [outcome.reason] : [],
+      );
+      if (failures.length)
+        throw new AggregateError(
+          failures,
+          "Could not release rejected attachments",
+        );
+      return { status: "rejected", reason };
+    }
+    return { status: "picked", attachments };
   } finally {
     picking = false;
+  }
+}
+
+function validateByteLimit(value: number | undefined, name: string) {
+  if (value !== undefined && (!Number.isSafeInteger(value) || value < 0))
+    throw new RangeError(`Invalid ${name}`);
+}
+
+function rejectSelection(
+  attachments: readonly Attachment[],
+  { maxFiles, maxFileBytes, maxTotalBytes }: PickOptions,
+): PickRejection | undefined {
+  if (maxFiles !== undefined && attachments.length > maxFiles)
+    return "too-many-files";
+  if (maxFileBytes === undefined && maxTotalBytes === undefined) return;
+
+  let remaining = maxTotalBytes ?? Infinity;
+  for (const { size } of attachments) {
+    if (size === undefined || !Number.isSafeInteger(size) || size < 0)
+      return "unknown-size";
+    if (maxFileBytes !== undefined && size > maxFileBytes)
+      return "file-too-large";
+    if (size > remaining) return "total-too-large";
+    remaining -= size;
   }
 }
 
@@ -164,8 +231,8 @@ export async function readBytes(
   const resource = resources.get(attachment);
   if (!resource || resource.released)
     throw new Error("Attachment is invalid or released");
-  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0)
-    throw new RangeError("Invalid maxBytes");
+  if (maxBytes === undefined) throw new RangeError("Expected maxBytes");
+  validateByteLimit(maxBytes, "maxBytes");
   checkAbort(signal);
   if (attachment.size !== undefined && attachment.size > maxBytes) {
     throw new RangeError("Attachment exceeds maxBytes");

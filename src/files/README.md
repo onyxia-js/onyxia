@@ -6,51 +6,44 @@
 Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 
 ```ts
-import { pick, readBytes, release } from 'onyxia/files'
+import { pick, readBytes, release } from "onyxia/files";
 
 async function attachPdf(signal: AbortSignal) {
-  const result = await pick({ type: 'application/pdf' })
-  if (result.status !== 'picked') return result.status
+  const result = await pick({ type: "application/pdf" });
+  if (result.status !== "picked") return result.status;
   try {
-    const file = result.attachments[0]
-    return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal })
+    const file = result.attachments[0];
+    return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal });
   } finally {
-    await Promise.all(result.attachments.map(release))
+    await Promise.all(result.attachments.map(release));
   }
 }
 ```
 
-An attachment works only in the current session. The `attachPdf` example returns the bytes for use after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
+Use `maxFiles`, `maxFileBytes`, and `maxTotalBytes` to enforce attachment policy before adding a selection to app state. Byte limits at pick time require size metadata. Rejected selections release every temporary reference before returning. Keep a bound on each `readBytes` call to enforce the actual byte count.
+
+```ts
+const selection = await pick({
+  multiple: true,
+  maxFiles: 4,
+  maxFileBytes: 5 * 1024 * 1024,
+  maxTotalBytes: 10 * 1024 * 1024,
+});
+if (selection.status === "rejected") console.log(selection.reason);
+```
+
+An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
-```ts
-function startAttachmentRead() {
-  const controller = new AbortController()
-  return {
-    result: attachPdf(controller.signal),
-    cancel: () => controller.abort(),
-  }
-}
-```
-
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
-```tsx
-import { saveAs } from 'onyxia/files'
+```ts
+import { saveAs } from "onyxia/files";
 
-function ExportReport({ bytes }: { bytes: Uint8Array }) {
-  async function handleSave() {
-    try {
-      const result = await saveAs('report.pdf', bytes)
-      if (result === 'saved') console.log('Report saved')
-      if (result === 'unsupported') console.log('Save picker unavailable')
-    } catch (error) {
-      console.error('Could not save report', error)
-    }
-  }
-
-  return <button onClick={handleSave}>Save report</button>
+async function exportReport(bytes: Uint8Array) {
+  const result = await saveAs("report.pdf", bytes);
+  if (result === "saved") console.log("Report saved");
 }
 ```
 
@@ -94,7 +87,13 @@ export function download(
 Pick attachments in a client event. Rejects if another pick is active or the picker fails.
 
 ```ts
-export function pick(options?: PickOptions): Promise<PickResult>
+export function pick({
+  type,
+  multiple,
+  maxFiles,
+  maxFileBytes,
+  maxTotalBytes,
+}?: PickOptions): Promise<PickResult>;
 ```
 
 #### `readBytes`
@@ -105,7 +104,7 @@ Read independent bytes. Rejects with RangeError if the file exceeds the limit.
 export function readBytes(
   attachment: Attachment,
   { maxBytes, signal }: ReadOptions,
-): Promise<Uint8Array<ArrayBuffer>>
+): Promise<Uint8Array<ArrayBuffer>>;
 ```
 
 #### `release`
@@ -113,7 +112,7 @@ export function readBytes(
 Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails.
 
 ```ts
-export function release(attachment: Attachment): Promise<void>
+export function release(attachment: Attachment): Promise<void>;
 ```
 
 #### `saveAs`
@@ -121,7 +120,7 @@ export function release(attachment: Attachment): Promise<void>
 Save bytes from a client event. Resolves to saved only after the destination closes successfully.
 
 ```ts
-export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>
+export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
 ```
 
 ### Constants
@@ -140,10 +139,10 @@ An owned, temporary attachment. Release it when its last consumer finishes.
 
 ```ts
 export interface Attachment {
-  readonly [attachmentBrand]: true
-  readonly name: string
-  readonly mimeType?: string
-  readonly size?: number
+  readonly [attachmentBrand]: true;
+  readonly name: string;
+  readonly mimeType?: string;
+  readonly size?: number;
 }
 ```
 
@@ -186,12 +185,15 @@ export type DownloadResult = "requested" | "unsupported";
 
 #### `PickOptions`
 
-Options forwarded to One's document picker.
+Picker filters and limits applied before ownership transfers to the caller.
 
 ```ts
 export interface PickOptions {
-  type?: string | string[]
-  multiple?: boolean
+  type?: string | string[];
+  multiple?: boolean;
+  maxFiles?: number;
+  maxFileBytes?: number;
+  maxTotalBytes?: number;
 }
 ```
 
@@ -203,19 +205,44 @@ export interface PickOptions {
 - `multiple`
   Whether to allow multiple selections. Defaults to false.
 
+- `maxFiles`
+  Maximum files in one selection. Must be a positive safe integer.
+
+- `maxFileBytes`
+  Maximum reported bytes per file. Requires size metadata for each file.
+
+- `maxTotalBytes`
+  Maximum combined reported bytes. Requires size metadata for each file.
+
+#### `PickRejection`
+
+Why a selection failed the requested limits.
+
+```ts
+export type PickRejection =
+  | "too-many-files"
+  | "file-too-large"
+  | "total-too-large"
+  | "unknown-size";
+```
+
 #### `PickResult`
 
-A selection with caller-owned attachments, a dismissal, or an unavailable capability.
+A selection with caller-owned attachments, a rejected selection, a dismissal, or an unavailable capability.
 
 ```ts
 export type PickResult =
   | {
-      status: 'picked'
-      attachments: readonly Attachment[]
+      status: "picked";
+      attachments: readonly Attachment[];
     }
   | {
-      status: 'cancelled' | 'unsupported'
+      status: "rejected";
+      reason: PickRejection;
     }
+  | {
+      status: "cancelled" | "unsupported";
+    };
 ```
 
 #### `ReadOptions`
@@ -224,8 +251,8 @@ Limits and cancellation for a single read.
 
 ```ts
 export interface ReadOptions {
-  maxBytes: number
-  signal?: AbortSignal
+  maxBytes: number;
+  signal?: AbortSignal;
 }
 ```
 
@@ -242,5 +269,5 @@ export interface ReadOptions {
 Whether the destination committed the bytes, was dismissed, or is unavailable.
 
 ```ts
-export type SaveResult = 'saved' | 'cancelled' | 'unsupported'
+export type SaveResult = "saved" | "cancelled" | "unsupported";
 ```

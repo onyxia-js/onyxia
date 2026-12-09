@@ -1,3 +1,5 @@
 ### Pick and save file attachments
 
 Use `onyxia/files` to pick temporary attachments with One, read them with an explicit size limit and cancellation, and release their backing resources. Call `saveAs(name, bytes)` from a user gesture on browsers that can confirm a completed save. Use `download(name, bytes)` to hand a file to the browser download manager.
+
+Set `maxFiles`, `maxFileBytes`, or `maxTotalBytes` to reject a picker selection and automatically release its temporary files.

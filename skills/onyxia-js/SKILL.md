@@ -361,15 +361,15 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 With the preview `onyxia/files` module, release every successful selection after use. Use `saveAs(name, bytes)` to confirm a write where supported, or `download(name, bytes)` to hand the file to the browser.
 
 ```ts
-import { pick, readBytes, release } from 'onyxia/files'
+import { pick, readBytes, release } from "onyxia/files";
 
-const result = await pick()
-if (result.status === 'picked') {
-  const [file] = result.attachments
+const result = await pick({ maxFileBytes: 1024 * 1024 });
+if (result.status === "picked") {
+  const [file] = result.attachments;
   try {
-    console.log(await readBytes(file, { maxBytes: 1024 * 1024 }))
+    console.log(await readBytes(file, { maxBytes: 1024 * 1024 }));
   } finally {
-    await release(file)
+    await release(file);
   }
 }
 ```
