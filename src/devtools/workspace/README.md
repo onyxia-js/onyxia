@@ -26,6 +26,82 @@ const disconnect = connectDevtoolsBridge({ ...options, captureConsole: true })
 console.warn('Refresh took longer than expected')
 ```
 
+Use `useTweak` inside the app’s [tweak scope](../../tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function Card({ children }: { children: string }) {
+  const radius = useTweak(12, {
+    name: 'Radius',
+    group: 'Card',
+    input: { type: 'number', min: 0, max: 32, step: 1 },
+  })
+  const border = useTweak('#2563eb', { name: 'Border color', group: 'Card' })
+  const outlined = useTweak(true, { name: 'Show border', group: 'Card' })
+
+  return (
+    <article
+      style={{
+        borderRadius: radius,
+        border: outlined ? `1px solid ${border}` : 'none',
+      }}
+    >
+      {children}
+    </article>
+  )
+}
+```
+
+Register an `xy` tweak to move a point with the pad or enter either coordinate. DevTools sends the pair on release, and the row’s reset button restores both axes.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function OffsetLabel() {
+  const { x, y } = useTweak(
+    { x: 0, y: 0 },
+    {
+      name: 'Label offset',
+      input: {
+        type: 'xy',
+        xAxis: { min: -20, max: 20, step: 1 },
+        yAxis: { min: -20, max: 20, step: 1 },
+      },
+    },
+  )
+
+  return <span style={{ position: 'relative', left: x, top: y }}>Label</span>
+}
+```
+
+Register an `easing` tweak to edit both Bézier handles, apply a preset, or type an exact curve. Use **Replay** to see the transition in DevTools. Revert the tweak to restore the app’s original curve.
+
+```tsx
+import { formatCubicBezier } from 'onyxia/controls'
+import { useTweak } from 'onyxia/tweaks'
+
+export function Fade({ opacity }: { opacity: number }) {
+  const easing = useTweak([0.25, 0.1, 0.25, 1], {
+    name: 'Fade easing',
+    input: { type: 'easing' },
+  })
+
+  return (
+    <p
+      style={{
+        opacity,
+        transitionProperty: 'opacity',
+        transitionDuration: '300ms',
+        transitionTimingFunction: formatCubicBezier(easing),
+      }}
+    >
+      Preview
+    </p>
+  )
+}
+```
+
 <!-- markdown-lint: context -->
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.

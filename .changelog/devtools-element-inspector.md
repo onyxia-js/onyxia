@@ -15,4 +15,6 @@ export function attachWebDevtools(options: DevtoolsBridgeOptions) {
 }
 ```
 
+In both the inspector and the session-wide **Tweaks** tab, use a slider or type an exact value for bounded numbers. Hex colors open a color picker with opacity, and booleans use a switch.
+
 See the [web inspector guide](src/devtools/bridge/web/README.md) to register props and tweaks.

@@ -686,6 +686,37 @@
   width: 100%;
 }
 
+.tweakSlider {
+  margin-left: 6px;
+  margin-right: 24px;
+}
+
+.tweakPad {
+  --onyxia-xy-pad-height: 96px;
+  margin: 2px 24px 6px 6px;
+}
+
+.tweakEasing {
+  --onyxia-easing-graph-height: 104px;
+  margin: 2px 24px 6px 6px;
+}
+
+.tweakColor {
+  border: 1px solid var(--dt-color-border-control);
+}
+
+.tweakSwatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--dt-color-border-control);
+  border-radius: 3px;
+}
+
+.tweakColorPopup {
+  width: 220px;
+  padding: 10px;
+}
+
 .switch {
   display: flex;
   align-items: center;

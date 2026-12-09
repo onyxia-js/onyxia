@@ -2,9 +2,88 @@ import { expect, test } from 'bun:test'
 import { connectDevtoolsBridge } from 'onyxia/devtools/bridge'
 import { createTweakStore } from 'onyxia/tweaks'
 import { startDevtoolsRelay } from '../scripts/devtools-relay.ts'
-import { encodeFrame, parseFrame } from '../src/devtools/protocol.ts'
+import {
+  encodeFrame,
+  isSnapshot,
+  parseCommand,
+  parseFrame,
+} from '../src/devtools/protocol.ts'
 
 const origin = 'http://127.0.0.1:54321'
+
+test('easing tweaks accept finite curves and bound both time coordinates', () => {
+  const value = [0.25, -0.2, 0.75, 1.4]
+  const command = { type: 'tweak.set', id: 'demo.easing', value }
+
+  expect(parseCommand(command)).toEqual(command)
+  expect(parseCommand({ ...command, value: [0.25, 0, 2, 1] })).toBeUndefined()
+  expect(parseCommand({ ...command, value: [-1, 0, 0.75, 1] })).toBeUndefined()
+
+  expect(
+    parseCommand({ ...command, value: [0.25, Infinity, 0.75, 1] }),
+  ).toBeUndefined()
+
+  const entry = {
+    id: command.id,
+    name: 'Easing',
+    input: { type: 'easing' },
+    value,
+    override: null,
+  }
+
+  const snapshot = { actions: [], tweaks: [entry] }
+
+  expect(isSnapshot(snapshot)).toBe(true)
+  expect(
+    isSnapshot({
+      ...snapshot,
+      tweaks: [{ ...entry, override: { x: 0, y: 0 } }],
+    }),
+  ).toBe(false)
+})
+
+test('XY tweaks accept one finite point and require ordered axes in snapshots', () => {
+  const command = {
+    type: 'tweak.set',
+    id: 'demo.offset',
+    value: { x: 4, y: -3 },
+  }
+
+  const axis = { min: -10, max: 10, step: 1 }
+  const entry = {
+    id: command.id,
+    name: 'Offset',
+    input: { type: 'xy', xAxis: axis, yAxis: axis },
+    value: { x: 0, y: 0 },
+    override: command.value,
+  }
+
+  const snapshot = { actions: [], tweaks: [entry] }
+
+  expect(parseCommand(command)).toEqual(command)
+  expect(parseCommand({ ...command, value: { x: 4 } })).toBeUndefined()
+  expect(
+    parseCommand({ ...command, value: { x: 4, y: Infinity } }),
+  ).toBeUndefined()
+
+  expect(
+    parseCommand({ ...command, value: { x: 4, y: -3, z: 0 } }),
+  ).toBeUndefined()
+
+  expect(isSnapshot(snapshot)).toBe(true)
+  expect(isSnapshot({ ...snapshot, tweaks: [{ ...entry, override: 4 }] })).toBe(
+    false,
+  )
+
+  expect(
+    isSnapshot({
+      ...snapshot,
+      tweaks: [
+        { ...entry, input: { ...entry.input, yAxis: { min: 10, max: -10 } } },
+      ],
+    }),
+  ).toBe(false)
+})
 
 function connect(url: string, appOrigin?: string) {
   const socket = appOrigin
