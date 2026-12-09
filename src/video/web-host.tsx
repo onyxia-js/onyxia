@@ -54,17 +54,30 @@ export function Host({
       });
     };
     const size = () => onVideoSize?.(video.videoWidth, video.videoHeight);
+    let hasFrame = false;
+    let hasPlayed = false;
+    let showedFrame = false;
+    const showPlaybackFrame = () => {
+      if (!hasFrame || !hasPlayed || showedFrame) return;
+      showedFrame = true;
+      onPlaybackFrame?.();
+    };
     const events = {
       loadedmetadata: () => {
         size();
         report({ ...timing(video), ready: true });
       },
       resize: size,
+      loadeddata: () => {
+        hasFrame = true;
+        showPlaybackFrame();
+      },
       canplay: () => report({ loading: false }),
       waiting: () => report({ loading: true, playing: !video.paused }),
       playing: () => {
         reportedMediaFailure = false;
-        onPlaybackFrame?.();
+        hasPlayed = true;
+        showPlaybackFrame();
         report({ playing: true, loading: false, ended: false, error: null });
       },
       pause: () => report({ ...timing(video), playing: false, loading: false }),
