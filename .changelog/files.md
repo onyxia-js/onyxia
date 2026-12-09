@@ -241,3 +241,7 @@ Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.caus
 ### Keep attachment feedback current
 
 `<FileInput type={allowedTypes} />` ignores picker failures that arrive after its selection policy or controlled value changes.
+
+### Notify idle stream consumers when a read is aborted
+
+After `openAttachmentStream(file, { maxBytes, signal })` starts reading, aborting the signal rejects `reader.closed` even if no read is pending.

@@ -1369,9 +1369,20 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
 
     const releasing = release(file)
 
+    let closeError: unknown
+
+    void reader.closed.catch((error: unknown) => {
+      closeError = error
+    })
+
     controller.abort()
     await releasing
     expect(cancelled).toBe(true)
+    expect(closeError).toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+    })
+
     await expect(reader.read()).rejects.toHaveProperty(
       'code',
       'E_ONYXIA_FILE_ABORTED',

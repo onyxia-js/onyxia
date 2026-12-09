@@ -937,8 +937,17 @@ export function openAttachmentStream(
     })
   }
 
-  function startReading(): Promise<void> {
-    signal?.addEventListener('abort', stop, { once: true })
+  function startReading(
+    output: ReadableStreamDefaultController<Uint8Array>,
+  ): Promise<void> {
+    const abort = () => {
+      output.error(
+        fileError('E_ONYXIA_FILE_ABORTED', 'Attachment read aborted'),
+      )
+      void stop()
+    }
+
+    signal?.addEventListener('abort', abort, { once: true })
 
     return readChunks(
       attachment,
@@ -947,14 +956,14 @@ export function openAttachmentStream(
     )
       .then(() => writer.close())
       .catch((error) => writer.abort(error).catch(() => {}))
-      .finally(() => signal?.removeEventListener('abort', stop))
+      .finally(() => signal?.removeEventListener('abort', abort))
   }
 
   return new ReadableStream<Uint8Array>(
     {
       async pull(output) {
         checkAbort(signal)
-        pumping ??= startReading()
+        pumping ??= startReading(output)
 
         const next = await reader.read().catch((error: unknown) => {
           checkAbort(signal)
