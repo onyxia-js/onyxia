@@ -55,7 +55,7 @@ export function captureGridColumnLayout<T extends RowData>(
 
 /**
  * Validates a saved layout against the current columns and returns state for the app to apply.
- * New columns retain their default slots. Unknown versions return undefined.
+ * New columns retain their default order and pin positions. Unknown versions return undefined.
  */
 export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
@@ -116,20 +116,24 @@ export function resolveGridColumnLayout<T extends RowData>(
   const pinning = record(layout.columnPinning)
   const savedPins = new Set([...pinnable].filter((id) => !newColumns.has(id)))
   const defaultPins = new Set([...pinnable].filter((id) => newColumns.has(id)))
-  const start = [
-    ...ids(pinning?.start, savedPins),
-    ...ids(defaults.columnPinning.start, defaultPins),
-  ]
+  const start = restorePinOrder(
+    pinning?.start,
+    defaults.columnPinning.start,
+    savedPins,
+    defaultPins,
+  )
 
   for (const id of start) {
     savedPins.delete(id)
     defaultPins.delete(id)
   }
 
-  const end = [
-    ...ids(pinning?.end, savedPins),
-    ...ids(defaults.columnPinning.end, defaultPins),
-  ]
+  const end = restorePinOrder(
+    pinning?.end,
+    defaults.columnPinning.end,
+    savedPins,
+    defaultPins,
+  )
 
   return {
     columnOrder: restoreColumnOrder(
@@ -167,7 +171,28 @@ function restoreColumnOrder(
     [...order, ...columns].filter((id) => !added.has(id)),
   )
 
-  const ordered = existing.values()
+  return fillOrderSlots(slots, existing, added)
+}
+
+function restorePinOrder(
+  saved: unknown,
+  defaults: string[],
+  savedPins: ReadonlySet<string>,
+  defaultPins: ReadonlySet<string>,
+) {
+  const existing = ids(saved, savedPins)
+  const allowed = new Set([...existing, ...defaultPins])
+  const slots = new Set([...ids(defaults, allowed), ...existing])
+
+  return fillOrderSlots(slots, existing, defaultPins)
+}
+
+function fillOrderSlots(
+  slots: Iterable<string>,
+  existing: Iterable<string>,
+  added: ReadonlySet<string>,
+) {
+  const ordered = existing[Symbol.iterator]()
 
   return Array.from(slots, (id) =>
     added.has(id) ? id : (ordered.next().value ?? id),

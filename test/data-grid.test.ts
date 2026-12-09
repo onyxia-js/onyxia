@@ -704,6 +704,32 @@ test('restoring saved preferences keeps default slots, sizing, visibility and pi
   ).toEqual(snapshot.layout)
 })
 
+test('new pins retain their default positions while saved columns keep their pin edges', () => {
+  const previous = createGridTable(options)
+
+  previous.setColumnPinning({ start: ['team', 'name'], end: ['points'] })
+
+  const current = createGridTable({
+    ...options,
+    columns: [
+      ...options.columns,
+      { id: 'status', accessorFn: () => 'Active' },
+      { id: 'owner', accessorFn: () => 'Unknown' },
+    ],
+    initialState: {
+      columnPinning: {
+        start: ['name', 'status', 'team', 'points'],
+        end: ['owner'],
+      },
+    },
+  })
+
+  expect(
+    resolveGridColumnLayout(current, captureGridColumnLayout(previous))
+      ?.columnPinning,
+  ).toEqual({ start: ['team', 'status', 'name'], end: ['owner', 'points'] })
+})
+
 test('saved widths yield to the current defaults of fixed-width columns', () => {
   const previous = createGridTable(options)
 

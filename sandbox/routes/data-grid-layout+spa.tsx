@@ -30,6 +30,11 @@ const expandedOptions: DataGridOptions<Person> = {
   ],
 }
 
+const pinnedOptions: DataGridOptions<Person> = {
+  ...expandedOptions,
+  initialState: { columnPinning: { start: ['id', 'name'], end: [] } },
+}
+
 function loadLayout(options: DataGridOptions<Person>): { layout?: GridColumnLayout; message?: string } {
   try {
     const saved = One.Storage.getItem(layoutKey)
@@ -43,7 +48,9 @@ function loadLayout(options: DataGridOptions<Person>): { layout?: GridColumnLayo
 
 export default function GridLayoutExample() {
   const params = useSearchParams()
-  const gridOptions = params.has('added-column') ? expandedOptions : options
+  const gridOptions = params.has('pinned-column')
+    ? pinnedOptions
+    : params.has('added-column') ? expandedOptions : options
   const [restored] = useState(() => loadLayout(gridOptions))
   const [resetKey, setResetKey] = useState(0)
   const [message, setMessage] = useState(restored.message)
@@ -65,7 +72,7 @@ export default function GridLayoutExample() {
         label="People layout"
         options={{
           ...gridOptions,
-          initialState: resetKey === 0 ? restored.layout : undefined,
+          initialState: (resetKey === 0 ? restored.layout : undefined) ?? gridOptions.initialState,
         }}
         columnSettings
         resizeColumns

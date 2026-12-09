@@ -1438,6 +1438,24 @@ test('a new column keeps its default slot when saved preferences move existing c
   await expect.poll(headers).toEqual(['name', 'id', 'team', 'points'])
 })
 
+test('a new pinned column keeps its default position on the pinned edge', async ({ page }) => {
+  await page.goto('/data-grid-layout')
+  const pinName = page.getByRole('button', { name: 'Pin name left', exact: true })
+  await pinName.click()
+  await expect(pinName).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Save column layout', exact: true }).click()
+  await expect(page.getByTestId('column-layout-status')).toHaveText('Saved column layout')
+
+  await page.goto('/data-grid-layout?pinned-column')
+  const grid = page.getByRole('table', { name: 'People layout', exact: true })
+  const headers = () => grid.getByRole('columnheader').evaluateAll((cells) =>
+    cells.map((cell) => cell.getAttribute('data-grid-column')),
+  )
+  await expect.poll(headers).toEqual(['id', 'name', 'team', 'points'])
+  await expect(page.getByRole('button', { name: 'Pin id left', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(pinName).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('stored column preferences preserve app-owned fixed widths', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-column-layout', JSON.stringify({
