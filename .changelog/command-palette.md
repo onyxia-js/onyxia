@@ -6,8 +6,10 @@ hype: 70
 
 Open a searchable dialog from a button or keyboard shortcut, and run app actions without leaving the current screen.
 
+The module has moved to `onyxia/commands` and the palette to `onyxia/commands/palette`. Update imports from `onyxia/actions` and `onyxia/actions/palette`. Existing function names such as `registerAction` and `runAction` still apply.
+
 ```tsx
-import { CommandPalette } from 'onyxia/actions/palette'
+import { CommandPalette } from 'onyxia/commands/palette'
 
 export function ProjectCommands({ openSettings }: { openSettings: () => void }) {
   return (
@@ -19,4 +21,4 @@ export function ProjectCommands({ openSettings }: { openSettings: () => void }) 
 }
 ```
 
-See the [command palette usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/actions/palette/README.md).
+See the [command palette usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/commands/palette/README.md).

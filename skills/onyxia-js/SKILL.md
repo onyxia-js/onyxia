@@ -31,7 +31,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                           |
 | Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)               |
 | Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                         |
-| Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)                       |
+| Expose a named app operation or broadcast a notification   | [`onyxia/commands`](../../src/commands/README.md)                     |
 | Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                         |
 | Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                           |
 | Render a controlled React file picker                      | [`onyxia/files/react`](../../src/files/react/README.md)               |
@@ -127,7 +127,7 @@ Use `<Accordion sections={sections} />` for related disclosure panels.
 
 For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `renderValue` and render your options as children, calling the supplied `select(value)` when the user chooses a value.
 
-For a searchable action dialog, import `CommandPalette` from `"onyxia/actions/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/actions/palette/README.md).
+For a searchable action dialog, import `CommandPalette` from `"onyxia/commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/commands/palette/README.md).
 
 For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
 
@@ -280,7 +280,7 @@ When working on a One app that already uses Onyxia, actively look for chances to
 Use `registerAction` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listActions()` exposes contracts and availability. `runAction` validates input and output and returns a status with a result or error.
 
 ```ts
-import { registerAction, runAction } from 'onyxia/actions'
+import { registerAction, runAction } from 'onyxia/commands'
 
 let count = 3
 const registration = registerAction({

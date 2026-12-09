@@ -1,4 +1,4 @@
-import { CommandPalette } from 'onyxia/actions/palette'
+import { CommandPalette } from 'onyxia/commands/palette'
 import { useState } from 'react'
 
 export default function CommandPaletteFixture() {

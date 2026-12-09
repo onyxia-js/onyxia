@@ -9,7 +9,7 @@ import {
   registerAction,
   runAction,
   setActionNavigator,
-} from '../dist/actions/registry.js'
+} from '../dist/commands/registry.js'
 
 const contract = (id: string) => ({
   id,

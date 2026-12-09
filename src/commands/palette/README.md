@@ -5,10 +5,10 @@
 
 Searchable action dialog for One apps (keyboard shortcut, fuzzy matching, async command handling)
 
-Import `CommandPalette` from `onyxia/actions/palette` and pass the commands the user can run. Each command has a unique value, a label, and a callback. Pass `shortcut="mod+k"` for a platform-aware opening shortcut. The button remains available on touch hosts.
+Import `CommandPalette` from `onyxia/commands/palette` and pass the commands the user can run. Each command has a unique value, a label, and a callback. Pass `shortcut="mod+k"` for a platform-aware opening shortcut. The button remains available on touch hosts.
 
 ```tsx
-import { CommandPalette } from 'onyxia/actions/palette'
+import { CommandPalette } from 'onyxia/commands/palette'
 
 export function ProjectCommands({
   openSettings,
@@ -34,7 +34,7 @@ export function ProjectCommands({
 Use an async callback to run a command that takes time. The palette closes after successful execution and displays an error if the callback rejects. Provide `onCommandError` to report the cause and `closeOnSelect={false}` when users run several commands in a row.
 
 ```tsx
-import { CommandPalette } from 'onyxia/actions/palette'
+import { CommandPalette } from 'onyxia/commands/palette'
 
 export function RefreshCommands({ refresh }: { refresh: () => Promise<void> }) {
   return (

@@ -1,4 +1,4 @@
-import { runAction, useAction } from 'onyxia/actions'
+import { runAction, useAction } from 'onyxia/commands'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useState } from 'react'
 import { DevtoolsBridge } from '../components/DevtoolsBridge'

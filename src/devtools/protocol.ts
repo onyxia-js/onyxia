@@ -1,4 +1,4 @@
-import type { ActionInfo } from '../actions/types.js'
+import type { ActionInfo } from '../commands/types.js'
 import type { TweakEntry, TweakValue } from '../tweaks/index.js'
 import type { StyleCall } from './style-calls.js'
 

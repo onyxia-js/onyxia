@@ -1,4 +1,4 @@
-import { listActions, runAction } from '../../actions/index.js'
+import { listActions, runAction } from '../../commands/index.js'
 import type { TweakStore } from '../../tweaks/index.js'
 import {
   type Command,
