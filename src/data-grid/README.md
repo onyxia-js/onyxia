@@ -97,6 +97,8 @@ The default column filter searches text with `includesString` unless the column 
 
 Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready.
 
+Sorting and filtering also return the unpinned body to its first row when results are ready. Use `<DataGrid resetScrollOnQueryChange={false} ... />` to preserve scroll anchoring when the query changes.
+
 The server-paginated sandbox example at `/data-grid-remote` uses `manualPagination: true`, `manualSorting: true`, and `manualFiltering: true` with a real endpoint. It updates sorting or search together with `pageIndex: 0`, cancels superseded requests, and keeps `rowSelection` keyed by stable IDs across responses. Select **Use cursor
 pagination** in that example to send `?mode=cursor&after=10` and receive
 `{ rows, nextCursor }`. The app keeps cursor tokens for visited pages and
@@ -1761,6 +1763,7 @@ export function DataGrid<T extends RowData>({
   renderColumnSettings,
   sortControls,
   pagination,
+  resetScrollOnQueryChange,
   pageSizeOptions,
   pageNavigation,
   resizeColumns,
@@ -1965,6 +1968,7 @@ export interface DataGridProps<T extends RowData> {
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   sortControls?: boolean
   pagination?: boolean
+  resetScrollOnQueryChange?: boolean
   pageSizeOptions?: readonly number[]
   pageNavigation?: boolean
   resizeColumns?: boolean
@@ -2123,6 +2127,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.
+
+- `resetScrollOnQueryChange`
+  Returns to the first virtual row after a sort or filter change. Defaults to true.
 
 - `pageSizeOptions`
   Page-size choices used by the default footer.

@@ -811,3 +811,22 @@ test('changing sort priority updates the reordered header semantics', async ({ p
   const first = grid.getByRole('row').filter({ has: page.getByRole('gridcell', { name: 'Person 1200', exact: true }) })
   await expect(first).toHaveAttribute('aria-rowindex', '2')
 })
+
+test('local sorting and filtering return the virtual body to the first result', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const jump = page.getByRole('button', { name: 'Jump to Person 1200' })
+  const last = grid.getByRole('gridcell', { name: 'Person 1200', exact: true })
+
+  const first = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+  await jump.click()
+  await expect(last).toHaveCount(1)
+  await expect(first).toHaveCount(0)
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await expect(first).toHaveCount(1)
+
+  await jump.click()
+  await expect(last).toHaveCount(1)
+  await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 1')
+  await expect(grid.getByRole('gridcell', { name: 'Person 1000', exact: true })).toHaveCount(1)
+})

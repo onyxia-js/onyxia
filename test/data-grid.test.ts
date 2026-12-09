@@ -37,6 +37,7 @@ import {
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
+import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
 import {
@@ -708,6 +709,49 @@ test('pagination recovers after a known total shrinks and bounds a stale next cu
   getGridPagination(table).previous()
   expect(getGridPagination(table).page).toBe(1)
   expect(getGridPagination(table).canPrevious).toBe(false)
+})
+
+test('grid result changes compare the requested view without resetting on equivalent state', () => {
+  const view = {
+    pagination: { pageIndex: 0, pageSize: 25 },
+    sorting: [{ id: 'name', desc: false }],
+    columnFilters: [{ id: 'team', value: ['Design', 'Ops'] }],
+    globalFilter: 'Ada',
+  }
+
+  const same = {
+    ...view,
+    sorting: [{ id: 'name', desc: false }],
+    columnFilters: [{ id: 'team', value: ['Design', 'Ops'] }],
+  }
+
+  expect(gridResultViewChanged(view, same, true)).toBe(false)
+  expect(
+    gridResultViewChanged(view, { ...same, globalFilter: 'Bob' }, true),
+  ).toBe(true)
+
+  expect(
+    gridResultViewChanged(
+      view,
+      { ...same, sorting: [{ id: 'name', desc: true }] },
+      true,
+    ),
+  ).toBe(true)
+
+  expect(
+    gridResultViewChanged(view, { ...same, columnFilters: [] }, false),
+  ).toBe(false)
+
+  expect(
+    gridResultViewChanged(
+      view,
+      {
+        ...same,
+        pagination: { pageIndex: 1, pageSize: 25 },
+      },
+      false,
+    ),
+  ).toBe(true)
 })
 
 test('pagination bindings validate destinations and support server cursors', () => {

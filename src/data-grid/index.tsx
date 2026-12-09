@@ -61,6 +61,7 @@ import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRefresh } from './refresh.ts'
 
+import { gridResultViewChanged } from './result-view.ts'
 import { getGridRowOrder, requestGridRowMove } from './row-reorder.ts'
 import { SortableGridBody } from './sortable-body.tsx'
 
@@ -498,6 +499,8 @@ export interface DataGridProps<T extends RowData> {
   sortControls?: boolean
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
+  /** Returns to the first virtual row after a sort or filter change. Defaults to true. */
+  resetScrollOnQueryChange?: boolean
   /** Page-size choices used by the default footer. */
   pageSizeOptions?: readonly number[]
   /** Show first, last, and direct page controls when the page count is known. */
@@ -650,6 +653,7 @@ export function DataGrid<T extends RowData>({
   renderColumnSettings,
   sortControls,
   pagination,
+  resetScrollOnQueryChange = true,
   pageSizeOptions,
   pageNavigation,
   resizeColumns,
@@ -751,20 +755,25 @@ export function DataGrid<T extends RowData>({
 
   const state = table.store.get()
   const { pageIndex, pageSize } = state.pagination
-  const previousPage = useRef({ pageIndex, pageSize })
-  const scrollToPageStart = useRef(false)
+  const previousView = useRef(state)
+  const pendingScrollReset = useRef<'page' | 'query' | undefined>(undefined)
   const activeRequest = request?.status
 
   useLayoutEffect(() => {
-    const previous = previousPage.current
+    const previous = previousView.current
 
-    if (previous.pageIndex !== pageIndex || previous.pageSize !== pageSize) {
-      previousPage.current = { pageIndex, pageSize }
-      scrollToPageStart.current = true
+    if (gridResultViewChanged(previous, state, false)) {
+      pendingScrollReset.current = 'page'
+    } else if (
+      resetScrollOnQueryChange &&
+      gridResultViewChanged(previous, state, true)
+    ) {
+      pendingScrollReset.current = 'query'
     }
 
+    previousView.current = state
     if (
-      !scrollToPageStart.current ||
+      !pendingScrollReset.current ||
       !listRef.current ||
       !centerRows.length ||
       activeRequest === 'loading' ||
@@ -773,9 +782,20 @@ export function DataGrid<T extends RowData>({
       return
     }
 
-    scrollToPageStart.current = false
-    listRef.current.scrollToIndex({ index: 0, animated: false })
-  }, [pageIndex, pageSize, activeRequest, centerRows.length])
+    if (pendingScrollReset.current === 'page') {
+      pendingScrollReset.current = undefined
+      listRef.current.scrollToIndex({ index: 0, animated: false })
+      return
+    }
+
+    // Let the virtual list apply its automatic anchoring for these rows first.
+    const frame = requestAnimationFrame(() => {
+      pendingScrollReset.current = undefined
+      listRef.current?.scrollTo({ y: 0, animated: false })
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [state, resetScrollOnQueryChange, activeRequest, centerRows.length])
 
   const startColumns = table.getStartVisibleLeafColumns()
   const centerColumns = table.getCenterVisibleLeafColumns()

@@ -120,6 +120,26 @@ export function registerDataGridScenarios(stage = false) {
     await expect(lastRow).toExist()
   }, { targets })
 
+  test('sorting and filtering reveal the first row in the new virtual window', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Paginate rows' }).tap()
+    const jump = app.getByRole('button', { name: 'Jump to last row on page' })
+    const position = app.getByTestId('grid-page-first-visible')
+    await jump.tap()
+    if (stage) await app.clock.advance(300)
+    expect(Number((await position.text()).split(': ').at(-1)) > 1).toBe(true)
+    await app.getByRole('button', { name: 'Points' }).tap()
+    await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
+    if (stage) await app.clock.advance(300)
+    await expect(position).toHaveText('First visible row on page: 1')
+    await jump.tap()
+    if (stage) await app.clock.advance(300)
+    expect(Number((await position.text()).split(': ').at(-1)) > 1).toBe(true)
+    await app.getByRole('textbox', { name: 'Search rows' }).fill('Person 0')
+    if (stage) await app.clock.advance(300)
+    await expect(position).toHaveText('First visible row on page: 1')
+  }, { targets })
+
   test('a custom numeric filter preserves header sorting and resets pagination', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Paginate rows' }).tap()
