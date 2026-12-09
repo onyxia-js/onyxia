@@ -151,6 +151,27 @@ export function registerDataGridScenarios(stage = false) {
     await expect(website).toHaveCount(0)
   }, { targets })
 
+  test('retries an app-owned lazy tree branch after a failed load', async () => {
+    const app = await open('/data-grid-tree')
+    const archive = app.getByRole('button', { name: 'Expand Archive' })
+    const loading = app.getByTestId('archive-loading')
+    const error = app.getByTestId('archive-load-error')
+
+    await archive.tap()
+    await expect(loading).toExist()
+    await app.getByRole('button', { name: 'Collapse Archive' }).tap()
+    await app.clock.advance(450)
+    await expect(error).toHaveCount(0)
+    await archive.tap()
+    await expect(loading).toExist()
+    await app.clock.advance(450)
+    await expect(error).toExist()
+    await app.getByRole('button', { name: 'Retry archive' }).tap()
+    await app.clock.advance(450)
+    await waitForGridElement(app, app.getByTestId('project-handoff'))
+    await expect(error).toHaveCount(0)
+  }, { targets })
+
   test('groups rows and opens and closes the named group', async () => {
     const app = await open('/data-grid')
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })

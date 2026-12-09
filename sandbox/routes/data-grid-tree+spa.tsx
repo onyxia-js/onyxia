@@ -1,5 +1,5 @@
 import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 interface Project {
   id: string
@@ -8,7 +8,7 @@ interface Project {
   children?: Project[]
 }
 
-const data: Project[] = [
+const projects: Project[] = [
   {
     id: 'launch',
     name: 'Launch',
@@ -39,6 +39,29 @@ const getSubRows = (project: Project) => project.children
 
 export default function ProjectTree() {
   const [expanded, setExpanded] = useState<true | Record<string, boolean>>({})
+  const [attempt, setAttempt] = useState(0)
+  const [archive, setArchive] = useState<
+    { attempt: number; status: 'error' } | { status: 'ready'; children: Project[] }
+  >()
+  const archiveOpen = expanded === true || expanded.archive === true
+  const archiveReady = archive?.status === 'ready'
+  const archiveFailed = archive?.status === 'error' && archive.attempt === attempt
+
+  useEffect(() => {
+    if (!archiveOpen || archiveReady || archiveFailed) return
+
+    // Model a request that fails once. Closing the branch cancels in-flight work.
+    const timer = setTimeout(() => {
+      setArchive(attempt === 0
+        ? { attempt, status: 'error' }
+        : { status: 'ready', children: [{ id: 'handoff', name: 'Release handoff', owner: 'Operations' }] })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [archiveOpen, archiveReady, archiveFailed, attempt])
+
+  const data = useMemo(() => archive?.status === 'ready'
+    ? projects.map((project) => project.id === 'archive' ? { ...project, children: archive.children } : project)
+    : projects, [archive])
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1>Projects</h1>
@@ -46,11 +69,26 @@ export default function ProjectTree() {
         treeGrid
         label="Projects"
         getRowLabel={(row) => row.original.name}
+        renderRowExpansion={(row, { expanded }, defaults) => (
+          <>
+            {defaults}
+            {row.id === 'archive' && expanded && !archiveReady && (
+              archiveFailed ? (
+                <>
+                  <span role="alert" data-testid="archive-load-error">Could not load archive</span>
+                  <button type="button" onClick={() => setAttempt((current) => current + 1)}>Retry archive</button>
+                </>
+              ) : <span role="status" data-testid="archive-loading">Loading archive</span>
+            )}
+          </>
+        )}
         options={{
           data,
           columns,
           getRowId,
           getSubRows,
+          getRowCanExpand: (row) => row.id === 'archive' || row.subRows.length > 0,
+          autoResetExpanded: false,
           state: { expanded },
           onExpandedChange: setExpanded,
         }}

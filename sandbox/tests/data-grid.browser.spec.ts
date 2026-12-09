@@ -496,3 +496,31 @@ test('treegrid exposes hierarchy levels and toggles the focused parent with Ente
   await expect(review).toHaveCount(0)
   await expect(website).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('a lazy tree branch can close during loading, retry and reopen from cache', async ({ page }) => {
+  await page.goto('/data-grid-tree')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const open = tree.getByRole('button', { name: 'Expand Archive', exact: true })
+  const close = tree.getByRole('button', { name: 'Collapse Archive', exact: true })
+  const loading = tree.getByTestId('archive-loading')
+  const child = tree.getByTestId('project-handoff')
+
+  await open.click()
+  await expect(loading).toBeVisible()
+  await close.click()
+  await expect(loading).toHaveCount(0)
+  await expect(child).toHaveCount(0)
+
+  await tree.getByRole('gridcell', { name: /Archive/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(tree.getByRole('alert')).toHaveText('Could not load archive')
+  await tree.getByRole('button', { name: 'Retry archive' }).click()
+  await expect(loading).toBeVisible()
+  await expect(child).toHaveText('Release handoff')
+
+  await tree.getByRole('button', { name: 'Collapse Archive (1)' }).click()
+  await expect(child).toHaveCount(0)
+  await tree.getByRole('button', { name: 'Expand Archive (1)' }).click()
+  await expect(child).toBeVisible()
+  await expect(loading).toHaveCount(0)
+})

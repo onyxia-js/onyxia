@@ -383,6 +383,31 @@ state. Press Enter on the hierarchy cell to toggle that parent. The
 />
 ```
 
+For lazy children, use `getRowCanExpand` to make an unloaded parent expandable
+and drive loading from the controlled `expanded` state. Set
+`autoResetExpanded: false` so replacing data with the loaded children keeps
+the branch open. That gives click,
+touch, and Enter the same request path. In the Projects sandbox, open Archive
+to see the loading state, then retry the simulated failure. Closing a branch
+cancels pending work, and reopening a loaded branch uses its cached children.
+
+```tsx
+const options = {
+  ...projectOptions,
+  getRowCanExpand: (row) => row.original.hasChildren || row.subRows.length > 0,
+  autoResetExpanded: false,
+  state: { expanded },
+  onExpandedChange: setExpanded,
+}
+
+;<DataGrid
+  treeGrid
+  label="Projects"
+  options={options}
+  renderRowExpansion={renderBranchStatus}
+/>
+```
+
 ### Build a custom sort control
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
