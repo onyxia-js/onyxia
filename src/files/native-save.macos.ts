@@ -1,3 +1,4 @@
+import { One } from 'one'
 import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
 
 import { FileManager, NSData } from 'one/macos/Foundation'
@@ -28,19 +29,25 @@ export function saveStagedCopy(
       throw new Error('The save dialog returned a non-file destination')
     }
 
-    const target = manager.fileExistsAtPathIsDirectory(
-      decodeURIComponent(url.pathname),
-    )
-
-    if (target.$ret && target.$out.isDirectory) {
-      throw new Error('The selected destination is a directory')
-    }
-
+    const selected = destinationInfo(manager, url)
     const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
 
     try {
       manager.copyItemAtTo(uri, temporary.href)
-      if (target.$ret) {
+      checkSaveAbort(signal)
+
+      const current = destinationInfo(manager, url)
+
+      if (
+        current?.size !== selected?.size ||
+        current?.modificationTime !== selected?.modificationTime ||
+        current?.creationTime !== selected?.creationTime ||
+        Boolean(current) !== Boolean(selected)
+      ) {
+        throw new Error('The selected macOS destination changed while saving')
+      }
+
+      if (selected) {
         manager.replaceItemAt(url.href, temporary.href)
       } else {
         manager.moveItemAtTo(temporary.href, url.href)
@@ -54,6 +61,20 @@ export function saveStagedCopy(
       }
     }
   })
+}
+
+function destinationInfo(manager: FileManager, url: URL) {
+  const target = manager.fileExistsAtPathIsDirectory(
+    decodeURIComponent(url.pathname),
+  )
+
+  if (target.$ret && target.$out.isDirectory) {
+    throw new Error('The selected destination is a directory')
+  }
+
+  const info = new One.FileSystem.File(url.href).info()
+
+  return info.exists ? info : undefined
 }
 
 async function saveToDestination(
