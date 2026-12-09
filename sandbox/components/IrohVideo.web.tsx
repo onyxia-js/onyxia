@@ -1,4 +1,4 @@
-export const sampleVideoType = 'video/mp4; codecs="avc1.42c01e"'
+import { sampleVideoType } from './iroh-format'
 
 export function canWatch(offerType?: string) {
   return (
@@ -62,4 +62,24 @@ function waitFor(target: EventTarget, event: string, signal: AbortSignal) {
     target.addEventListener('error', fail, { once: true })
     signal.addEventListener('abort', abort, { once: true })
   })
+}
+
+export function VideoSurface({
+  url,
+  className,
+}: {
+  url: string
+  className?: string
+}) {
+  return (
+    <video
+      className={className}
+      src={url}
+      controls
+      autoPlay
+      muted
+      playsInline
+      aria-label="Incoming video"
+    />
+  )
 }

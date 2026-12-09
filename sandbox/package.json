@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "one dev",
+    "iroh:desktop": "bun scripts/iroh-desktop.ts",
     "build": "one build",
     "serve": "one serve",
     "check": "one check",

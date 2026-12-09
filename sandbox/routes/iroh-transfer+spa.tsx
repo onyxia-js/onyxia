@@ -1,10 +1,10 @@
-import type { Endpoint } from '@daviroo/iroh-web'
+import { One } from 'one'
+import { Camera } from 'one/ui'
 import {
-  type Attachment,
-  attachFiles,
-  downloadAttachment,
-  release,
-} from 'onyxia/files'
+  type TransferEndpoint,
+  useIrohEndpoint,
+} from '../components/iroh-endpoint'
+import { type Attachment, release } from 'onyxia/files'
 import {
   createTransferSecret,
   type FileOffer,
@@ -15,9 +15,20 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   canWatch,
-  sampleVideoType,
+  createQr,
+  QrCode,
+  initialInvite,
+  inviteURL,
+  sampleAttachment,
+  saveAttachment,
+  saveLabel,
+  scanByCamera,
+  transferAvailable,
+  useFilePicker,
+  VideoSurface,
   watchVideo,
-} from '../components/IrohVideo.web.ts'
+} from '../components/iroh-host'
+import { type InviteQr, sampleVideoType } from '../components/iroh-format'
 import styles from './iroh-transfer.module.css'
 
 const maxBytes = 20 * 1024 * 1024
@@ -28,11 +39,12 @@ type Invite = { ticket: string; secret: string; guest: Direction }
 type Screen =
   | { phase: 'ready' }
   | { phase: 'connecting' }
-  | { phase: 'invite'; url: string; qr: string; guest: Direction }
+  | { phase: 'invite'; url: string; qr: InviteQr; guest: Direction }
   | { phase: 'waiting'; sending: boolean }
   | {
       phase: 'approval'
       offer: FileOffer
+      watchable: boolean
       reply(accepted: boolean | 'watch'): void
     }
   | { phase: 'transfer'; bytes: number; total: number }
@@ -57,6 +69,7 @@ function readInvite(url: URL): Invite {
 }
 
 export default function IrohExample() {
+  const { bind, transport } = useIrohEndpoint()
   const [screen, setScreen] = useState<Screen>({ phase: 'ready' })
   const [videoUrl, setVideoUrl] = useState<string>()
   const [guestInvite, setGuestInvite] = useState<Invite>()
@@ -64,28 +77,31 @@ export default function IrohExample() {
   const [choosing, setChoosing] = useState(false)
   const [paste, setPaste] = useState('')
   const [copied, setCopied] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
+  const [scanning, setScanning] = useState(false)
+  const [notice, setNotice] = useState('')
+  const scanned = useRef(false)
   const localFile = useRef<Attachment>(undefined)
-  const playbackUrl = useRef<string>(undefined)
+  const playback = useRef<{ stop?: () => void }>({})
+  const clearPlayback = useCallback(() => {
+    playback.current.stop?.()
+    playback.current.stop = undefined
+    setVideoUrl(undefined)
+  }, [])
   const receivedFile = useRef<Attachment>(undefined)
   const operation = useRef<AbortController>(undefined)
 
   useEffect(() => {
-    if (window.location.hash) {
+    const initial = initialInvite()
+    if (initial) {
       try {
-        setGuestInvite(readInvite(new URL(window.location.href)))
+        setGuestInvite(readInvite(new URL(initial)))
       } catch (error) {
         setScreen({ phase: 'failed', message: (error as Error).message })
       }
-      window.history.replaceState(
-        null,
-        '',
-        window.location.pathname + window.location.search,
-      )
     }
     return () => {
       operation.current?.abort()
-      if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current)
+      playback.current.stop?.()
       if (localFile.current) void release(localFile.current)
       if (receivedFile.current) void release(receivedFile.current)
     }
@@ -100,7 +116,7 @@ export default function IrohExample() {
     ) => {
       if (operation.current || (direction === 'send' && !attachment && !sample))
         return
-      if (!window.isSecureContext) {
+      if (!transferAvailable()) {
         setScreen({
           phase: 'failed',
           message: 'Open this page over HTTPS to transfer files.',
@@ -111,18 +127,15 @@ export default function IrohExample() {
         void release(receivedFile.current)
         receivedFile.current = undefined
       }
-      if (playbackUrl.current) {
-        URL.revokeObjectURL(playbackUrl.current)
-        playbackUrl.current = undefined
-        setVideoUrl(undefined)
-      }
+      clearPlayback()
       const controller = new AbortController()
       const { signal } = controller
       operation.current = controller
       setCopied(false)
+      setNotice('')
       setScreen({ phase: 'connecting' })
 
-      let endpoint: Endpoint | undefined
+      let endpoint: TransferEndpoint | undefined
       const closeEndpoint = () => {
         if (endpoint) void endpoint.close()
       }
@@ -137,44 +150,35 @@ export default function IrohExample() {
 
       try {
         if (sample) {
-          const response = await fetch('/video/iroh-sample.mp4', { signal })
-          if (!response.ok)
-            throw new Error('The sample video could not be loaded.')
-          const file = new File([await response.blob()], 'Sample video.mp4', {
-            type: sampleVideoType,
-          })
-          signal.throwIfAborted()
-          const result = attachFiles([file], {
-            maxFiles: 1,
-            maxFileBytes: maxBytes,
-          })
+          const result = await sampleAttachment(signal, maxBytes)
           if (result.status !== 'attached')
             throw new Error('The sample video could not be opened.')
+          if (signal.aborted) {
+            await release(result.attachment)
+            signal.throwIfAborted()
+          }
           if (localFile.current) void release(localFile.current)
-          attachment = result.attachments[0]
+          attachment = result.attachment
           localFile.current = attachment
           setSelected(attachment)
         }
-        const { Endpoint } = await import('@daviroo/iroh-web')
-        endpoint = await Endpoint.bindLookupOnly({
-          alpns: invite ? [] : [transferAlpn],
-        })
+        endpoint = await bind(invite ? [] : [transferAlpn], signal)
         signal.throwIfAborted()
         const secret = invite?.secret ?? createTransferSecret()
         if (!invite) {
-          await endpoint.online()
+          const ticket = await endpoint.inviteTicket()
           signal.throwIfAborted()
           const guest = direction === 'send' ? 'receive' : 'send'
-          const url = new URL(window.location.pathname, window.location.origin)
-          url.hash = new URLSearchParams({
-            peer: endpoint.addr.toTicket(),
-            invite: secret,
-            guest,
-          }).toString()
-          const { toDataURL } = await import('qrcode')
-          const qr = await toDataURL(url.href, { width: 320, margin: 4 })
+          const url = inviteURL(
+            new URLSearchParams({
+              peer: ticket,
+              invite: secret,
+              guest,
+            }),
+          )
+          const qr = await createQr(url)
           signal.throwIfAborted()
-          setScreen({ phase: 'invite', url: url.href, qr, guest })
+          setScreen({ phase: 'invite', url, qr, guest })
         }
         const connection = invite
           ? await endpoint.connect(invite.ticket, transferAlpn)
@@ -199,16 +203,30 @@ export default function IrohExample() {
                     setScreen({
                       phase: 'approval',
                       offer,
+                      watchable:
+                        canWatch(offer.mimeType) ||
+                        (offer.mimeType === sampleVideoType &&
+                          !!endpoint?.watchVideo),
                       reply(accepted) {
                         setScreen({ phase: 'waiting', sending: false })
                         reply(
                           accepted === 'watch'
                             ? {
-                                consume: (source) =>
-                                  watchVideo(source, signal, (url) => {
-                                    playbackUrl.current = url
-                                    setVideoUrl(url)
-                                  }),
+                                consume: (source) => {
+                                  if (endpoint?.watchVideo) {
+                                    playback.current.stop = endpoint.stopVideo
+                                    return endpoint.watchVideo(source, signal)
+                                  }
+                                  return watchVideo(
+                                    source,
+                                    offer.size,
+                                    signal,
+                                    (url, dispose) => {
+                                      playback.current.stop = dispose
+                                      setVideoUrl(url)
+                                    },
+                                  )
+                                },
                               }
                             : accepted,
                         )
@@ -243,11 +261,7 @@ export default function IrohExample() {
           })
         }
       } catch (error) {
-        if (playbackUrl.current) {
-          URL.revokeObjectURL(playbackUrl.current)
-          playbackUrl.current = undefined
-          setVideoUrl(undefined)
-        }
+        clearPlayback()
         const cause = signal.aborted ? signal.reason : error
         const message =
           cause instanceof Error && cause.name !== 'IrohError'
@@ -264,7 +278,7 @@ export default function IrohExample() {
         }
       }
     },
-    [],
+    [bind, clearPlayback],
   )
 
   useEffect(() => {
@@ -273,20 +287,30 @@ export default function IrohExample() {
     }
   }, [guestInvite, start])
 
-  function selectFile(files: FileList | null) {
-    if (!files?.length) return
-    const result = attachFiles(files, { maxFiles: 1, maxFileBytes: maxBytes })
-    if (result.status !== 'attached') {
-      setScreen({ phase: 'failed', message: 'Choose one file up to 20 MB.' })
-      return
-    }
+  function selectFile(file: Attachment) {
     if (localFile.current) void release(localFile.current)
-    const [file] = result.attachments
     localFile.current = file
     setSelected(file)
     setChoosing(false)
     void start('send', guestInvite, file)
   }
+
+  function useInvite(value: string) {
+    try {
+      setGuestInvite(readInvite(new URL(value.trim())))
+      setPaste('')
+      setChoosing(false)
+      setScreen({ phase: 'ready' })
+    } catch {
+      setScreen({ phase: 'failed', message: 'Use the full invite link.' })
+    }
+  }
+
+  const { openPicker, picker } = useFilePicker(
+    maxBytes,
+    selectFile,
+    (message) => setScreen({ phase: 'failed', message }),
+  )
 
   const busy =
     screen.phase !== 'ready' &&
@@ -295,37 +319,23 @@ export default function IrohExample() {
   return (
     <main className={styles.panel}>
       <h1>Send to a device</h1>
-      <input
-        ref={fileInput}
-        type="file"
-        hidden
-        onChange={(event) => {
-          selectFile(event.currentTarget.files)
-          event.currentTarget.value = ''
-        }}
-      />
+      {picker}
       {screen.phase === 'connecting' && <p role="status">Connecting…</p>}
       {screen.phase === 'invite' && (
         <section>
           <h2>Scan with your phone</h2>
           <p>
-            {screen.guest === 'send'
-              ? 'Open your phone’s camera to scan, then choose a file.'
-              : 'Open your phone’s camera to scan and receive the file.'}
+            {One.platform === 'web'
+              ? 'Scan with your camera or open File Transfer and choose Scan invite.'
+              : 'Open File Transfer on the other device and choose Scan invite or Paste invite.'}
           </p>
-          <img
-            className={styles.qr}
-            src={screen.qr}
-            alt="File transfer invite QR code"
-            width={320}
-            height={320}
-          />
+          <QrCode className={styles.qr} code={screen.qr} />
           <div className={styles.actions}>
             <button
               type="button"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(screen.url)
+                  await One.Clipboard.setString(screen.url)
                   setCopied(true)
                 } catch {
                   setCopied(false)
@@ -337,11 +347,7 @@ export default function IrohExample() {
           </div>
           <label className={styles.link}>
             Invite link
-            <input
-              readOnly
-              value={screen.url}
-              onFocus={(event) => event.currentTarget.select()}
-            />
+            <input readOnly value={screen.url} />
           </label>
         </section>
       )}
@@ -352,17 +358,8 @@ export default function IrohExample() {
             : 'Waiting for the file…'}
         </p>
       )}
-      {videoUrl && (
-        <video
-          className={styles.video}
-          src={videoUrl}
-          controls
-          autoPlay
-          muted
-          playsInline
-          aria-label="Incoming video"
-        />
-      )}
+      {transport}
+      {videoUrl && <VideoSurface url={videoUrl} className={styles.video} />}
       {screen.phase === 'approval' && (
         <section>
           <h2>Receive this file?</h2>
@@ -385,7 +382,7 @@ export default function IrohExample() {
             >
               Receive file
             </button>
-            {canWatch(screen.offer.mimeType) && (
+            {screen.watchable && (
               <button
                 className={styles.primary}
                 type="button"
@@ -410,15 +407,26 @@ export default function IrohExample() {
             <button
               className={styles.primary}
               type="button"
-              onClick={() => {
-                if (screen.file) downloadAttachment(screen.file)
+              onClick={async () => {
+                if (!screen.file) return
+                try {
+                  const message = await saveAttachment(screen.file, maxBytes)
+                  setNotice(message ?? '')
+                } catch (error) {
+                  setNotice(
+                    error instanceof Error
+                      ? error.message
+                      : 'The file could not be saved.',
+                  )
+                }
               }}
             >
-              Download {screen.file.name}
+              {saveLabel} {screen.file.name}
             </button>
           )}
         </section>
       )}
+      {notice && <p role="status">{notice}</p>}
       {screen.phase === 'failed' && <p role="alert">{screen.message}</p>}
       {busy ? (
         <button
@@ -437,7 +445,7 @@ export default function IrohExample() {
                 <button
                   className={styles.primary}
                   type="button"
-                  onClick={() => fileInput.current?.click()}
+                  onClick={() => void openPicker()}
                 >
                   Choose a file
                 </button>
@@ -467,7 +475,7 @@ export default function IrohExample() {
               <button
                 className={styles.primary}
                 type="button"
-                onClick={() => fileInput.current?.click()}
+                onClick={() => void openPicker()}
               >
                 Send a file
               </button>
@@ -495,22 +503,55 @@ export default function IrohExample() {
               </button>
             )}
           {!guestInvite &&
+            scanByCamera &&
+            (scanning ? (
+              <section>
+                <Camera
+                  style={{ height: 280, width: '100%' }}
+                  active
+                  codeTypes={['qr']}
+                  onCodeScanned={({ data }) => {
+                    if (scanned.current) return
+                    scanned.current = true
+                    setScanning(false)
+                    useInvite(data)
+                  }}
+                />
+                <button type="button" onClick={() => setScanning(false)}>
+                  Cancel scan
+                </button>
+              </section>
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const permission =
+                      await One.ImagePicker.requestCameraPermissions()
+                    if (!permission.granted) {
+                      setNotice('Allow camera access or paste the invite.')
+                      return
+                    }
+                    setNotice('')
+                    scanned.current = false
+                    setScanning(true)
+                  } catch {
+                    setNotice(
+                      'The camera could not open. Paste the invite instead.',
+                    )
+                  }
+                }}
+              >
+                Scan invite
+              </button>
+            ))}
+          {!guestInvite &&
             (choosing ? (
               <form
                 className={styles.link}
                 onSubmit={(event) => {
                   event.preventDefault()
-                  try {
-                    setGuestInvite(readInvite(new URL(paste.trim())))
-                    setPaste('')
-                    setChoosing(false)
-                    setScreen({ phase: 'ready' })
-                  } catch {
-                    setScreen({
-                      phase: 'failed',
-                      message: 'Paste the full invite link.',
-                    })
-                  }
+                  useInvite(paste)
                 }}
               >
                 <label>
@@ -521,6 +562,20 @@ export default function IrohExample() {
                   />
                 </label>
                 <button type="submit">Use invite</button>
+                {One.platform !== 'web' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        useInvite(await One.Clipboard.getString())
+                      } catch {
+                        setNotice('Copy the invite or enter it in the field.')
+                      }
+                    }}
+                  >
+                    Paste from clipboard
+                  </button>
+                )}
               </form>
             ) : (
               <button type="button" onClick={() => setChoosing(true)}>

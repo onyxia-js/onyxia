@@ -2,9 +2,9 @@
 hype: 62
 ---
 
-### Watch an incoming Iroh video as it streams
+### Stream Iroh transfers and scan invites on mobile
 
-Recipients can approve an Iroh file transfer for immediate stream consumption. The One web sandbox demonstrates playback of a fragmented MP4 while it arrives.
+The One sandbox supports file transfers on native targets, with an in-app QR scanner on mobile. Recipients can approve an Iroh file transfer for immediate stream consumption. The One web sandbox demonstrates playback of a fragmented MP4 while it arrives.
 
 ```ts
 import { transferFile, type FileOffer, type TransferConnection } from 'onyxia/iroh'
