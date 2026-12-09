@@ -501,8 +501,7 @@ const options = {
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
 renderer. It returns the column's direction and priority with the same actions
-as the default controls. For example, use `sort.cycle(event.shiftKey)` on a
-header button or `sort.setDirection('desc')` for an explicit toolbar action or `sort.earlier?.()` to promote a secondary sort. In a controlled grid, explicit actions such as `sort.setDirection('desc')` and `sort.clear()` also compose when the owner batches updates.
+as the default controls. The default header uses TanStack’s `column.getToggleSortingHandler()`, including any `options.isMultiSortEvent` supplied by the app. Use that handler on an app-owned header or `sort.setDirection('desc')` for an explicit toolbar action or `sort.earlier?.()` to promote a secondary sort. In a controlled grid, explicit actions such as `sort.setDirection('desc')` and `sort.clear()` also compose when the owner batches updates.
 
 ```tsx
 import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'

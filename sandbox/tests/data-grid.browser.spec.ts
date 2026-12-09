@@ -819,6 +819,16 @@ test('custom grid markup reuses keyboard focus and virtual row reveal', async ({
   await expect(first).toBeFocused()
 })
 
+test('header sorting follows the application multi-sort event policy', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await grid.getByRole('button', { name: 'Team', exact: true }).click({ modifiers: ['Alt'] })
+
+  await expect(grid.getByRole('button', { name: 'Name (ascending) (priority 1)' })).toHaveCount(1)
+  await expect(grid.getByRole('button', { name: 'Team (ascending) (priority 2)' })).toHaveCount(1)
+})
+
 test('changing sort priority updates the reordered header semantics', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

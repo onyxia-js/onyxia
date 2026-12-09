@@ -53,7 +53,12 @@ export default function GridExample() {
           </section>
         ) : undefined}
         options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
-          onRowSelectionChange: setRowSelection }}
+          onRowSelectionChange: setRowSelection,
+          isMultiSortEvent: (event) => Boolean(
+            event && typeof event === 'object' &&
+            (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
+          ),
+        }}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
           <input
             aria-label="Minimum points"

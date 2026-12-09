@@ -64,7 +64,7 @@ export function HeaderActions<T extends RowData>({
   return (
     <>
       {sort ? (
-        <button type="button" onClick={(event) => sort.cycle(event.shiftKey)}>
+        <button type="button" onClick={column.getToggleSortingHandler()}>
           {title}
           {sort.direction ? labels.sorted(sort.direction) : ''}
           {sort.priority > 0 && table.store.get().sorting.length > 1
