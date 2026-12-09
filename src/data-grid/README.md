@@ -289,7 +289,7 @@ The default renderer uses table semantics and Tab navigation through mounted con
 
 ### Reuse keyboard navigation in a custom renderer
 
-Pass the body rows and logical column IDs to `useGridKeyboard`. Spread
+Pass the body rows and logical column IDs to `useGridKeyboard`. Supply a new `rows` array when the displayed row order changes so navigation can rebuild its row index. Spread
 `keyboard.grid`, `keyboard.row`, and `keyboard.cell(row.id, column.id)` onto
 your own elements, and supply their roles and names. Connect One’s
 `VirtualList` through `listRef` and `onRange={keyboard.rangeChanged}`.
