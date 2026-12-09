@@ -189,3 +189,7 @@ When the browser identifies a folder in a drop onto `FileInput`, the existing se
 ### Suggest a format when saving files
 
 Pass `mimeType` to the save APIs to suggest an output format to browser and app-provided destination pickers. Attachment exports use their reported type by default.
+
+### Preserve Linux save destination permissions
+
+Replacing a regular file through Linux Save as preserves its access permissions. Selecting a symbolic link or another non-regular file fails before writing.

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { lstat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { promisify } from 'node:util'
 import { checkSaveAbort } from './file-error.ts'
@@ -64,5 +65,29 @@ export async function chooseLinuxSaveDestination(
     throw new Error('The Linux save dialog did not return a local file path')
   }
 
-  return { createWritable: () => createLinuxFileWriter(path) }
+  return {
+    async createWritable() {
+      const mode = await destinationMode(path)
+
+      return createLinuxFileWriter(path, mode)
+    },
+  }
+}
+
+async function destinationMode(path: string): Promise<number | undefined> {
+  try {
+    const info = await lstat(path)
+
+    if (!info.isFile()) {
+      throw new Error('The selected Linux destination is not a regular file')
+    }
+
+    return info.mode & 0o777
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return
+    }
+
+    throw error
+  }
 }

@@ -1,5 +1,14 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import {
+  chmod,
+  mkdtemp,
+  readdir,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
+
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -122,6 +131,7 @@ esac
     const options = { suggestedName: '--report.txt' }
 
     await writeFile(path, 'original')
+    await chmod(path, 0o640)
 
     const output = await chooseLinuxSaveDestination(command, options)
 
@@ -141,6 +151,7 @@ esac
     await writer.write(new TextEncoder().encode('new'))
     await writer.close()
     expect(await Bun.file(path).text()).toBe('new')
+    expect((await stat(path)).mode & 0o777).toBe(0o640)
     expect((await readdir(root)).sort()).toEqual(['report draft.txt', 'zenity'])
     expect(
       await chooseLinuxSaveDestination(command, {
@@ -161,6 +172,27 @@ esac
     await expect(
       chooseLinuxSaveDestination(command, { suggestedName: 'invalid.txt' }),
     ).rejects.toThrow('did not return a local file path')
+
+    const link = join(root, 'symlink.txt')
+    const linkCommand = join(root, 'link-chooser')
+
+    await symlink(path, link)
+    await writeFile(linkCommand, `#!/bin/sh\nprintf '%s\\n' "${link}"\n`, {
+      mode: 0o700,
+    })
+
+    const symlinkOutput = await chooseLinuxSaveDestination(linkCommand, options)
+
+    if (typeof symlinkOutput === 'string') {
+      throw new Error(symlinkOutput)
+    }
+
+    await expect(symlinkOutput.createWritable()).rejects.toThrow(
+      'not a regular file',
+    )
+
+    expect(await Bun.file(link).text()).toBe('new')
+    expect(await Bun.file(path).text()).toBe('new')
 
     const controller = new AbortController()
     const pending = chooseLinuxSaveDestination(command, {
