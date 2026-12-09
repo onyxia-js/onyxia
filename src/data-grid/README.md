@@ -598,6 +598,8 @@ import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 
 ### Build a custom pagination control
 
+Use `renderPagination={(paging, defaults) => ...}` to enable or replace just the pagination controls. The binding already accounts for `request.status` and `hasNextPage`. For example, use `disabled={paging.disabled}` for a page-size selector and `disabled={!paging.canNext}` on a Next button.
+
 Use `getGridPagination(table)` in an app-owned footer. For known totals,
 `paging.goToPage(3)` requests page three if it exists. For cursor-backed data,
 pass `hasNextPage` from the current response and set `disabled` while a request
@@ -1801,6 +1803,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   renderSortControls,
   pagination,
+  renderPagination,
   resetScrollOnQueryChange,
   pageSizeOptions,
   pageNavigation,
@@ -2011,6 +2014,7 @@ export interface DataGridProps<T extends RowData> {
   sortControls?: boolean
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   pagination?: boolean
+  renderPagination?: (paging: GridPagination, defaults: ReactNode) => ReactNode
   resetScrollOnQueryChange?: boolean
   pageSizeOptions?: readonly number[]
   pageNavigation?: boolean
@@ -2185,6 +2189,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.
+
+- `renderPagination`
+  Replaces or wraps pagination using the shared page state, limits, and actions.
 
 - `resetScrollOnQueryChange`
   Returns to the first virtual row after a sort or filter change. Defaults to true.
@@ -3522,6 +3529,7 @@ export interface GridPagination {
   page: number
   pageSize: number
   pageCount: number | undefined
+  disabled: boolean
   canPrevious: boolean
   canNext: boolean
   canGoToPage: (page: number) => boolean
@@ -3542,6 +3550,9 @@ export interface GridPagination {
 
 - `pageCount`
   Total pages, or undefined when the total is unknown.
+
+- `disabled`
+  Whether all page changes are disabled, such as during a request.
 
 - `canPrevious`
   Whether the previous page is available.

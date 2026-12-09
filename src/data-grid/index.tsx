@@ -58,6 +58,7 @@ import {
 } from './model.ts'
 
 import { getGridPageSelection } from './page-selection.ts'
+import { getGridPagination } from './pagination.ts'
 
 import { getGridRefresh } from './refresh.ts'
 
@@ -286,6 +287,8 @@ export interface GridPagination {
   pageSize: number
   /** Total pages, or undefined when the total is unknown. */
   pageCount: number | undefined
+  /** Whether all page changes are disabled, such as during a request. */
+  disabled: boolean
   /** Whether the previous page is available. */
   canPrevious: boolean
   /** Whether the next page is available. */
@@ -509,6 +512,8 @@ export interface DataGridProps<T extends RowData> {
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
+  /** Replaces or wraps pagination using the shared page state, limits, and actions. */
+  renderPagination?: (paging: GridPagination, defaults: ReactNode) => ReactNode
   /** Returns to the first virtual row after a sort or filter change. Defaults to true. */
   resetScrollOnQueryChange?: boolean
   /** Page-size choices used by the default footer. */
@@ -668,6 +673,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   renderSortControls,
   pagination,
+  renderPagination,
   resetScrollOnQueryChange = true,
   pageSizeOptions,
   pageNavigation,
@@ -727,6 +733,7 @@ export function DataGrid<T extends RowData>({
     [showFilters, options.defaultColumn],
   )
 
+  const showPagination = pagination || Boolean(renderPagination)
   const table = useGridTable({
     keepPinnedRows: false,
     ...options,
@@ -735,7 +742,7 @@ export function DataGrid<T extends RowData>({
       ...options.initialState,
       pagination: options.initialState?.pagination ?? {
         pageIndex: 0,
-        pageSize: pagination ? 25 : Number.MAX_SAFE_INTEGER,
+        pageSize: showPagination ? 25 : Number.MAX_SAFE_INTEGER,
       },
     },
   })
@@ -1107,15 +1114,21 @@ export function DataGrid<T extends RowData>({
       }
     : onEndReached
 
-  const footer = pagination ? (
-    <Pagination
-      table={table}
-      pageSizeOptions={pageSizeOptions}
-      pageNavigation={pageNavigation}
-      disabled={loading}
-      hasNextPage={hasNextPage}
-    />
-  ) : null
+  const paging = showPagination
+    ? getGridPagination(table, { disabled: loading, hasNextPage })
+    : undefined
+
+  const footer = paging
+    ? renderControl(
+        renderPagination,
+        paging,
+        <Pagination
+          paging={paging}
+          pageSizeOptions={pageSizeOptions}
+          pageNavigation={pageNavigation}
+        />,
+      )
+    : null
 
   function renderActions(row: GridRow<T>, handle?: SortableHandleProps) {
     const dragHandle = handle ? (

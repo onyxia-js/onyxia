@@ -34,7 +34,13 @@ export default function LocalizedGridExample() {
         options={options}
         messages={messages}
         selection
-        pagination
+        renderPagination={(paging) => (
+          <div>
+            <button type="button" disabled={!paging.canPrevious} onClick={paging.previous}>Anterior</button>
+            <span role="status" data-testid="data-grid-page">Página {paging.page}</span>
+            <button type="button" disabled={!paging.canNext} onClick={paging.next}>Siguiente</button>
+          </div>
+        )}
         renderSearch={({ search, setSearch }) => (
           <label>
             Buscar personas

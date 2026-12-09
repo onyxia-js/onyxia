@@ -40,7 +40,15 @@ function readPagination<T extends RowData>(
     )
   }
 
-  return { pageIndex, pageSize, pageCount, canPrevious, canNext, canGoToPage }
+  return {
+    pageIndex,
+    pageSize,
+    pageCount,
+    disabled,
+    canPrevious,
+    canNext,
+    canGoToPage,
+  }
 }
 
 /** Gets pagination controls for either a known total or a cursor-backed table. */

@@ -53,10 +53,12 @@ test('the grid uses the app heading and instructions', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Directorio de personal', exact: true })).toHaveCount(1)
 })
 
-test('app-owned search and sort controls share the default grid model', async ({ page }) => {
+test('app-owned search, sort, and pagination controls share the default grid model', async ({ page }) => {
   await page.goto('/data-grid-locale')
   const table = page.getByRole('table', { name: 'Personas', exact: true })
+  await expect(page.getByRole('button', { name: 'Anterior', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Siguiente', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Siguiente', exact: true })).toBeDisabled()
   await expect(page.getByTestId('data-grid-page')).toHaveText('Página 2')
   await page.getByRole('textbox', { name: 'Buscar personas', exact: true }).fill('Person 000')
   await expect(page.getByTestId('data-grid-page')).toHaveText('Página 1')

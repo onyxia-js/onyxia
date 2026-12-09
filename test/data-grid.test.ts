@@ -888,6 +888,7 @@ test('pagination bindings validate destinations and support server cursors', () 
     hasNextPage: true,
   })
 
+  expect(loading.disabled).toBe(true)
   loading.previous()
   loading.setPageSize(5)
   expect(getGridPagination(table).page).toBe(5)

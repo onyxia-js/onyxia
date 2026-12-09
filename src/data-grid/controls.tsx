@@ -27,7 +27,6 @@ import type {
 
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
-import { getGridPagination } from './pagination.ts'
 
 export function HeaderActions<T extends RowData>({
   header,
@@ -448,22 +447,17 @@ function ColumnSteps<T extends RowData>({
   )
 }
 
-export function Pagination<T extends RowData>({
-  table,
+export function Pagination({
+  paging,
   pageSizeOptions = [10, 25, 50],
-  disabled = false,
-  hasNextPage,
   pageNavigation,
 }: {
-  table: GridTable<T>
+  paging: GridPagination
   pageSizeOptions?: readonly number[]
-  disabled?: boolean
-  hasNextPage?: boolean
   pageNavigation?: boolean
 }) {
   const labels = useGridMessages()
-  const paging = getGridPagination(table, { disabled, hasNextPage })
-  const { page, pageSize, pageCount } = paging
+  const { page, pageSize, pageCount, disabled } = paging
 
   const sizes = [
     ...new Set([
