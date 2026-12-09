@@ -713,6 +713,27 @@ test('headless filters reset controlled paging without losing the other filters'
   expect(table.store.get().rowSelection).toEqual({ a: true })
 })
 
+test('manual search recognizes typed filters that a server can treat as active', () => {
+  const table = createGridTable({
+    ...options,
+    data: [],
+    manualFiltering: true,
+  })
+
+  for (const value of [false, 0]) {
+    getGridFilters(table).setSearch(value)
+    expect(getGridFilters(table).search).toBe(value)
+    expect(getGridFilters(table).active).toBe(true)
+    expect(getGridEmptyState(table)?.reason).toBe('filtered')
+  }
+
+  for (const value of ['', null, undefined]) {
+    getGridFilters(table).setSearch(value)
+    expect(getGridFilters(table).active).toBe(false)
+    expect(getGridEmptyState(table)?.reason).toBe('empty')
+  }
+})
+
 test('server empty-state recovery honors explicit page counts', () => {
   const table = createGridTable({
     ...options,

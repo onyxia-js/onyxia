@@ -19,9 +19,13 @@ export function getGridFilters<T extends RowData>(
 ): GridFilters {
   const { globalFilter, columnFilters } = table.store.get()
 
+  const hasSearch = table.options.manualFiltering
+    ? globalFilter != null && globalFilter !== ''
+    : Boolean(globalFilter)
+
   return {
     search: globalFilter,
-    active: Boolean(globalFilter || columnFilters.length),
+    active: hasSearch || columnFilters.length > 0,
     setSearch(value) {
       table.setGlobalFilter(value)
       table.setPageIndex(0)

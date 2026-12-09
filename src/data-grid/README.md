@@ -534,6 +534,8 @@ column control, use `getGridColumnFilter(table, 'team')?.setValue('Design')`.
 Both bindings reset pagination through TanStack's state callbacks. They preserve
 the selected IDs and work with controlled server requests.
 
+With `manualFiltering: true`, calls such as `getGridFilters(table).setSearch(false)` can send typed values to the server. The grid treats `false` and `0` as active filters and uses `undefined`, `null`, or an empty string for no global filter.
+
 ```tsx
 import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 
