@@ -203,7 +203,7 @@ if (result === "removed" || result === "missing")
   await deleteRecord(savedRecord);
 ```
 
-On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
+On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 

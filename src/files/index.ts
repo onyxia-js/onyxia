@@ -707,7 +707,7 @@ const storedAccess = new Map<string, number | "removing">();
 export async function openStoredFile(
   stored: StoredFile,
 ): Promise<OpenStoredResult> {
-  if (!canStoreFiles()) return { status: "unsupported" };
+  if (!canAccessStoredFiles()) return { status: "unsupported" };
   const directory = storedFilesDirectory();
   const file = resolveStoredFile(stored, directory);
   const access = storedAccess.get(file.uri);
@@ -784,7 +784,7 @@ export type RemoveStoredResult = "removed" | "missing" | "busy" | "unsupported";
 export async function removeStoredFile(
   stored: StoredFile,
 ): Promise<RemoveStoredResult> {
-  if (!canStoreFiles()) return "unsupported";
+  if (!canAccessStoredFiles()) return "unsupported";
   const { uri } = resolveStoredFile(stored, storedFilesDirectory());
   if (storedAccess.has(uri)) return "busy";
   storedAccess.set(uri, "removing");
@@ -1080,29 +1080,65 @@ export function getFileCapabilities(): FileCapabilities {
 }
 
 function pickerBackend(): AttachmentBackend | undefined {
+  if (typeof One.DocumentPicker?.getDocument !== "function") return;
   if (One.platform === "web")
-    return "document" in globalThis ? "web" : undefined;
+    return canAttachBrowserFiles() ? "web" : undefined;
   if (One.platform === "linux") return hasLinuxFiles() ? "linux" : undefined;
   if (hasOneFileSystem()) return "native";
 }
 
+function hasFileSystemApi() {
+  return (
+    typeof One.FileSystem?.Directory === "function" &&
+    typeof One.FileSystem?.File === "function" &&
+    typeof One.FileSystem?.Paths === "function" &&
+    typeof One.FileSystem?.getInfo === "function" &&
+    typeof One.FileSystem?.delete === "function"
+  );
+}
+
 function hasOneFileSystem() {
-  return ["ios", "android", "macos"].includes(One.platform);
+  return (
+    ["ios", "android", "macos"].includes(One.platform) &&
+    hasFileSystemApi() &&
+    typeof One.FileSystem.File.prototype.open === "function" &&
+    typeof One.FileSystem.FileMode?.ReadOnly === "string"
+  );
 }
 
 function canAttachBrowserFiles() {
   return (
     One.platform === "web" &&
-    "document" in globalThis &&
+    typeof globalThis.document !== "undefined" &&
     typeof URL.createObjectURL === "function" &&
     typeof URL.revokeObjectURL === "function"
   );
 }
 
-function canStoreFiles() {
-  if (typeof globalThis.crypto?.randomUUID !== "function") return false;
+function canAccessStoredFiles() {
   if (One.platform !== "web") return hasOneFileSystem();
-  return !!browserStorage();
+  return hasFileSystemApi() && canAttachBrowserFiles() && !!browserStorage();
+}
+
+function canStoreFiles() {
+  if (
+    typeof globalThis.crypto?.randomUUID !== "function" ||
+    !canAccessStoredFiles()
+  )
+    return false;
+  if (One.platform !== "web")
+    return (
+      typeof One.FileSystem.makeDirectory === "function" &&
+      typeof One.FileSystem.File.prototype.write === "function" &&
+      typeof One.FileSystem.File.prototype.writableStream === "function"
+    );
+  if (typeof One.FileSystem.makeDirectory !== "function") return false;
+  const fileHandle = (
+    globalThis as {
+      FileSystemFileHandle?: { prototype?: { createWritable?: unknown } };
+    }
+  ).FileSystemFileHandle;
+  return typeof fileHandle?.prototype?.createWritable === "function";
 }
 
 type StorageDirectoryHandle = {
@@ -1119,7 +1155,8 @@ type StorageDirectoryHandle = {
 type BrowserStorage = { getDirectory(): Promise<StorageDirectoryHandle> };
 
 function browserStorage(): BrowserStorage | undefined {
-  if (One.platform !== "web" || !("document" in globalThis)) return;
+  if (One.platform !== "web" || typeof globalThis.document === "undefined")
+    return;
   const navigator = (
     globalThis as {
       navigator?: {
@@ -1132,13 +1169,14 @@ function browserStorage(): BrowserStorage | undefined {
 }
 
 function browserSavePicker(): SavePicker | undefined {
-  if (One.platform !== "web" || !("document" in globalThis)) return;
+  if (One.platform !== "web" || typeof globalThis.document === "undefined")
+    return;
   const picker = (globalThis as { showSaveFilePicker?: SavePicker })
     .showSaveFilePicker;
   if (typeof picker === "function") return picker;
 }
 
 function browserDownloadDocument(): BrowserDownloadDocument | undefined {
-  if (One.platform !== "web" || !("document" in globalThis)) return;
+  if (!canAttachBrowserFiles()) return;
   return globalThis.document as unknown as BrowserDownloadDocument;
 }

@@ -5,6 +5,7 @@ import {
   downloadAttachment,
   getFileCapabilities,
   isFileError,
+  openStoredFile,
   pick,
   readBytes,
   readChunks,
@@ -13,6 +14,7 @@ import {
   release,
   saveAs,
   saveAttachmentAs,
+  storeFile,
 } from "onyxia/files";
 
 const originalDocument = Object.getOwnPropertyDescriptor(
@@ -569,4 +571,74 @@ test("browser download hands off the existing URL and holds it through early rel
     await releasing;
   }
   expect(revoked).toEqual([anchor.href]);
+});
+
+test("browser capabilities require a writable handle for storing and still allow reopening", async () => {
+  const navigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const FileSystemFileHandle = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "FileSystemFileHandle",
+  );
+  const file = new File(["abc"], "existing.txt");
+  const directory = {
+    async getDirectoryHandle() {
+      return directory;
+    },
+    async getFileHandle() {
+      return {
+        async getFile() {
+          return file;
+        },
+      };
+    },
+  };
+  chooseFiles([]);
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      storage: {
+        async getDirectory() {
+          return directory;
+        },
+      },
+    },
+  });
+  Object.defineProperty(globalThis, "FileSystemFileHandle", {
+    configurable: true,
+    value: class {},
+  });
+  try {
+    expect(getFileCapabilities().storeFile).toBe(false);
+    expect(await storeFile("generated.txt", new Uint8Array())).toEqual({
+      status: "unsupported",
+    });
+    const existing = await openStoredFile({
+      uri: "opfs://one/documents/onyxia-files/00000000-0000-0000-0000-000000000001",
+      name: "existing.txt",
+      size: 3,
+    });
+    if (existing.status !== "opened") throw new Error("Expected existing file");
+    try {
+      expect(await readText(existing.attachment, { maxBytes: 3 })).toBe("abc");
+    } finally {
+      await release(existing.attachment);
+    }
+    Object.defineProperty(globalThis, "FileSystemFileHandle", {
+      configurable: true,
+      value: class {
+        createWritable() {}
+      },
+    });
+    expect(getFileCapabilities().storeFile).toBe(true);
+  } finally {
+    if (navigator) Object.defineProperty(globalThis, "navigator", navigator);
+    else Reflect.deleteProperty(globalThis, "navigator");
+    if (FileSystemFileHandle)
+      Object.defineProperty(
+        globalThis,
+        "FileSystemFileHandle",
+        FileSystemFileHandle,
+      );
+    else Reflect.deleteProperty(globalThis, "FileSystemFileHandle");
+  }
 });
