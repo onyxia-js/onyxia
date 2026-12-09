@@ -261,3 +261,7 @@ Call `controller.abort(reason)` to keep the reason in `error.cause` when a file 
 ### Report picker failures to the current React callback
 
 `<FileInput onError={handleError} />` uses the current error callback if its parent rerenders while a picker is open.
+
+### Suggest compound extensions in browser Save as
+
+Use `saveAs("backup.tar.gz", bytes, { mimeType: "application/gzip", extension: ".tar.gz" })` to offer the full compound suffix in the browser's save picker.

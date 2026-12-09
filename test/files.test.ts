@@ -1904,6 +1904,50 @@ test('filename suggestions retain ordinary names and replace path syntax', () =>
   ])
 })
 
+test('browser save filters accept an explicit compound suffix', async () => {
+  chooseFiles([])
+
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'showSaveFilePicker',
+  )
+
+  const options: unknown[] = []
+
+  Object.defineProperty(globalThis, 'showSaveFilePicker', {
+    configurable: true,
+    value: async (value: unknown) => {
+      options.push(value)
+      throw new DOMException('Dismissed', 'AbortError')
+    },
+  })
+
+  try {
+    const bytes = Uint8Array.of(1)
+    const name = 'backup.tar.gz'
+    const mimeType = 'application/gzip'
+
+    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.gz' })).toBe(
+      'cancelled',
+    )
+
+    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.' })).toBe(
+      'cancelled',
+    )
+
+    expect(options).toEqual([
+      { suggestedName: name, types: [{ accept: { [mimeType]: ['.tar.gz'] } }] },
+      { suggestedName: name, types: undefined },
+    ])
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, 'showSaveFilePicker', original)
+    } else {
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
+    }
+  }
+})
+
 test('save picker failures retain their cause and caller abort takes precedence over dismissal', async () => {
   const bytes = new Uint8Array([1])
   const denied = new DOMException('Save picker is blocked', 'SecurityError')
