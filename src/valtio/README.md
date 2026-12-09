@@ -8,12 +8,10 @@ bun add valtio@^2.3.2
 
 ## Create a container
 
-Create a proxy inside a factory, keep its mutable binding private, and expose the live container with `readonly()`. Actions close over the mutable proxy so they work when called from the container or a snapshot.
+Create a proxy inside a factory and expose the same live proxy with `readonly()`, which restricts writes in TypeScript. Keep the mutable binding private so actions like `counter$.increment()` update it through their closure. Use the `$` suffix for live containers and the plain name for snapshots.
 
-Use the `$` suffix for live containers, such as `counter$`. Use the plain name for snapshots, such as `counter`.
-
-```tsx
-import { proxy, readonly, snapshot, useSnapshot } from "onyxia/valtio";
+```ts
+import { proxy, readonly, snapshot } from "onyxia/valtio";
 
 function createCounter() {
   const state$ = proxy({ count: 0, increment });
@@ -26,26 +24,166 @@ function createCounter() {
 }
 
 const counter$ = createCounter();
+const counter = snapshot(counter$);
+
+counter.increment();
+console.log(counter.count, snapshot(counter$).count); // 0, 1
+```
+
+## Read and subscribe
+
+`snapshot(counter$)` captures a point-in-time value. In React, `useSnapshot(counter$)` subscribes to the fields the component reads. This button reads `counter.count` and calls the action from the snapshot.
+
+```tsx
+import { useSnapshot } from "onyxia/valtio";
 
 function Counter() {
   const counter = useSnapshot(counter$);
   return <button onClick={counter.increment}>{counter.count}</button>;
 }
-
-const counter = snapshot(counter$);
 ```
 
-`readonly()` preserves proxy identity and restricts writes in TypeScript. `snapshot()` reads a point-in-time value. `useSnapshot()` subscribes a component to the properties it reads. Use `subscribe()` for an imperative change listener and call the returned function to unsubscribe.
+Outside React, use `subscribe(counter$, listener)` to observe changes and call the returned function when the listener is no longer needed. This example passes `true` to deliver the notification synchronously.
 
-## Compose containers and manage their lifecycle
+```ts
+import { subscribe } from "onyxia/valtio";
 
-Store stable live child proxies directly in a parent proxy. Use an explicit proxy for a collection that holds child proxies. `ref()` keeps a value opaque and ends lifecycle traversal at that value.
+const unsubscribe = subscribe(
+  counter$,
+  () => {
+    const counter = snapshot(counter$);
+    console.log(counter.count);
+  },
+  true,
+);
+counter$.increment(); // Logs the new count.
+unsubscribe();
+```
 
-Register `onMount(state$, setup)` during factory initialization. A mounted component calling `useSnapshot()` keeps its root and reachable children active. A shared child runs setup once while any mounted root can reach it. When the last root stops reaching the child, its cleanup runs. Setup can return cleanup functions, disposable objects, or an array of those values. Cleanup runs in reverse order.
+## Compose containers
+
+Store live child proxies directly in a parent proxy so the parent sees changes to the same children. Wrap a collection in an explicit proxy when it holds child containers, as in `counters$` below.
+
+```ts
+const counters$ = readonly(proxy([counter$]));
+const dashboard$ = readonly(proxy({ counters: counters$ }));
+
+counter$.increment();
+const dashboard = snapshot(dashboard$);
+console.log(dashboard.counters[0].count);
+```
+
+Use `ref(value)` for an opaque reference. For example, `ref(counter$)` leaves that counter available as a live value while excluding it from the parent's reactive and lifecycle traversal.
+
+```ts
+import { ref } from "onyxia/valtio";
+
+const externalCounter$ = createCounter();
+const references$ = readonly(proxy({ counter: ref(externalCounter$) }));
+const references = snapshot(references$);
+
+console.log(references.counter === externalCounter$); // true
+```
+
+## Manage setup and cleanup
+
+Register `onMount(state$, setup)` inside the factory. When either of the two components below mounts, its `useSnapshot()` call starts the shared clock. Both can read the same clock while a single interval runs. The interval stops once both components unmount.
+
+```tsx
+import { onMount, proxy, readonly, useSnapshot } from "onyxia/valtio";
+
+function createClock() {
+  const state$ = proxy({ seconds: 0 });
+
+  onMount(state$, () => {
+    const timer = setInterval(() => {
+      state$.seconds += 1;
+    }, 1000);
+    return () => clearInterval(timer);
+  });
+
+  return readonly(state$);
+}
+
+const clock$ = createClock();
+const panel$ = readonly(proxy({ clock: clock$ }));
+
+function ClockPanel() {
+  const panel = useSnapshot(panel$);
+  return <p>{panel.clock.seconds}</p>;
+}
+
+function ClockBadge() {
+  const clock = useSnapshot(clock$);
+  return <span>{clock.seconds}</span>;
+}
+```
+
+Setup can also return a disposable object or an array of cleanup functions and disposable objects. In this callback, cleanup stops the timer before unsubscribing because entries are disposed in reverse order.
+
+```ts
+function createTickingCounter() {
+  const state$ = proxy({ count: 0 });
+
+  onMount(state$, () => {
+    const unsubscribe = subscribe(state$, () => console.log(state$.count));
+    const timer = setInterval(() => {
+      state$.count += 1;
+    }, 1000);
+    return [unsubscribe, { dispose: () => clearInterval(timer) }];
+  });
+
+  return readonly(state$);
+}
+```
 
 ## Retain proxies by ID
 
-Create a context with `createPinnedProxyStore<State>()` and pass it to `PinnedProxyScope`. Inside the scope, call `usePinnedProxy(context, id, initializer)` with an initializer that returns a plain state object. Pass every ID whose proxy should survive to `retainIds`, including IDs that are currently offscreen. The scope prunes entries outside that set after commit. Without a scope, the hook keeps a component-local proxy.
+Create a context with `createPinnedProxyStore<State>()` and give it to both `PinnedProxyScope` and `usePinnedProxy()`. The hook calls the plain-object initializer when it creates a proxy. In this example, row `b` keeps its count when it goes offscreen because it remains in `retainIds`. Removing `b` from `retainIds` prunes its proxy after commit.
+
+```tsx
+import {
+  createPinnedProxyStore,
+  PinnedProxyScope,
+  usePinnedProxy,
+  useSnapshot,
+} from "onyxia/valtio";
+
+const rowStore = createPinnedProxyStore<{ count: number }>();
+
+function CounterRow({ id }: { id: string }) {
+  const counter$ = usePinnedProxy(rowStore, id, () => ({ count: 0 }));
+  const counter = useSnapshot(counter$);
+
+  return (
+    <button onClick={() => counter$.count++}>
+      {id} ({counter.count})
+    </button>
+  );
+}
+
+function CounterList({ showB }: { showB: boolean }) {
+  return (
+    <PinnedProxyScope context={rowStore} retainIds={["a", "b"]}>
+      <CounterRow id="a" />
+      {showB && <CounterRow id="b" />}
+    </PinnedProxyScope>
+  );
+}
+```
+
+Without the scope, the hook keeps a proxy local to the mounted component. Each row below has its own count even though both use the same ID.
+
+```tsx
+function StandaloneCounters() {
+  return (
+    <>
+      <CounterRow id="a" />
+      <CounterRow id="a" />
+    </>
+  );
+}
+```
 
 <!-- API reference generated by bun run docs. Edit the module TSDoc. -->
 
