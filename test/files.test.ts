@@ -1220,6 +1220,36 @@ test('browser capabilities require a writable handle for storing and still allow
           code: 'E_ONYXIA_FILE_STORE_FAILED',
           cause: storageDenied,
         })
+
+        let pulled = false
+        const pendingSource = new ReadableStream<Uint8Array>(
+          {
+            pull() {
+              pulled = true
+            },
+          },
+          { highWaterMark: 0 },
+        )
+
+        const creation = new AbortController()
+        const reason = new Error('The draft was closed')
+        const creating = createAttachmentFromStream(
+          'draft.txt',
+          pendingSource,
+          {
+            maxBytes: 3,
+            signal: creation.signal,
+          },
+        )
+
+        creation.abort(reason)
+        await expect(creating).rejects.toMatchObject({
+          code: 'E_ONYXIA_FILE_ABORTED',
+          cause: reason,
+        })
+
+        expect(pulled).toBe(false)
+        expect(pendingSource.locked).toBe(false)
       } finally {
         denyStorage = false
       }

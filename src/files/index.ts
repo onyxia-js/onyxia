@@ -498,13 +498,16 @@ export async function createAttachment(
     }
   }
 
-  const temporary = await createNativeTemporaryAttachment(name)
+  const temporary = await creationStep(
+    createNativeTemporaryAttachment(name),
+    signal,
+  )
 
   return disposeOnFailure<CreateAttachmentResult>(
     temporary.dispose,
     async () => {
       checkAbort(signal, 'Attachment creation aborted')
-      await temporary.write(snapshot)
+      await creationStep(temporary.write(snapshot), signal)
       checkAbort(signal, 'Attachment creation aborted')
       return {
         status: 'attached',
@@ -555,7 +558,10 @@ export async function createAttachmentFromStream(
       return { status: 'unsupported' }
     }
 
-    const temporary = await createBrowserTemporaryAttachment(storage, mimeType)
+    const temporary = await creationStep(
+      createBrowserTemporaryAttachment(storage, mimeType),
+      signal,
+    )
 
     return disposeOnFailure<CreateAttachmentResult>(
       temporary.dispose,
@@ -564,7 +570,7 @@ export async function createAttachmentFromStream(
 
         checkAbort(signal, 'Attachment creation aborted')
 
-        const uri = await temporary.createUri()
+        const uri = await creationStep(temporary.createUri(), signal)
 
         checkAbort(signal, 'Attachment creation aborted')
         return {
@@ -580,7 +586,10 @@ export async function createAttachmentFromStream(
     )
   }
 
-  const temporary = await createNativeTemporaryAttachment(name)
+  const temporary = await creationStep(
+    createNativeTemporaryAttachment(name),
+    signal,
+  )
 
   return disposeOnFailure<CreateAttachmentResult>(
     temporary.dispose,
@@ -599,6 +608,18 @@ export async function createAttachmentFromStream(
       }
     },
   )
+}
+
+async function creationStep<T>(
+  pending: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  try {
+    return await pending
+  } catch (error) {
+    checkAbort(signal, 'Attachment creation aborted')
+    throw error
+  }
 }
 
 async function createNativeTemporaryAttachment(name: string) {

@@ -373,3 +373,7 @@ Releasing a native picker attachment reports a cleanup failure if its temporary 
 ### Report storage access failures before a file is created
 
 If app-private storage denies access before an output file is created, Onyxia reports the original storage error as `E_ONYXIA_FILE_STORE_FAILED`. Cleanup is still attempted after an output may have been created.
+
+### Preserve cancellation during temporary attachment setup
+
+If opening temporary storage fails while generating an attachment, an abort that already arrived takes precedence and keeps the caller’s reason. A streamed attachment whose setup fails leaves the stream unread.
