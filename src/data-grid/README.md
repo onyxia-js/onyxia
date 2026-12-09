@@ -726,7 +726,7 @@ When replacing a query from a saved view, render `<DataGrid searchResetKey={quer
 
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
-Use `<DataGrid activeColumnFilters {...props} />` to show an individual clear button for each applied column filter, including hidden columns. Clearing a filter returns to page one and keeps search and other filters applied. Use `renderActiveColumnFilters={(filters, defaults) => <FilterSummary filters={filters}>{defaults}</FilterSummary>}` to customize the controls. Use `getGridActiveColumnFilters(table)` to get each applied value, hidden state, and `clear()` action in a headless grid.
+Use `<DataGrid activeColumnFilters {...props} />` to show each applied column filter and its own clear button, including filters on hidden columns. The default summary shows scalar values, selected choices, and numeric ranges. Localize range descriptions through `messages={{ activeFilterRange: formatRange }}`. Clearing a filter returns to page one and keeps search and other filters applied. Use `renderActiveColumnFilters={(filters, defaults) => <FilterSummary filters={filters}>{defaults}</FilterSummary>}` to customize the controls. Use `getGridActiveColumnFilters(table)` to get each applied value, hidden state, and `clear()` action in a headless grid.
 
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
 
@@ -5625,6 +5625,9 @@ export const defaultGridMessages: {
     hiddenSorts: (items: readonly string[]) => string;
     hiddenFilters: (items: readonly string[]) => string;
     activeColumnFilters: string;
+    activeFilterRange: (minimum: string | undefined, maximum: string | undefined) => string;
+    activeFilterValues: (values: readonly string[]) => string;
+    blankFilterValue: string;
     clearColumnFilter: (column: string) => string;
     clearHiddenFilter: (column: string) => string;
     sortColumns: string;
@@ -5786,6 +5789,15 @@ export const defaultGridMessages: {
 
 - `activeColumnFilters`
   Accessible name for the list of applied column filters.
+
+- `activeFilterRange`
+  Describes an applied numeric range, including open bounds.
+
+- `activeFilterValues`
+  Joins the selected values in an applied filter.
+
+- `blankFilterValue`
+  Represents a selected null or blank facet.
 
 - `clearColumnFilter`
   Clears an applied column filter.
@@ -5928,6 +5940,9 @@ export const defaultGridMessages: {
     hiddenSorts: (items: readonly string[]) => string;
     hiddenFilters: (items: readonly string[]) => string;
     activeColumnFilters: string;
+    activeFilterRange: (minimum: string | undefined, maximum: string | undefined) => string;
+    activeFilterValues: (values: readonly string[]) => string;
+    blankFilterValue: string;
     clearColumnFilter: (column: string) => string;
     clearHiddenFilter: (column: string) => string;
     sortColumns: string;
@@ -6089,6 +6104,15 @@ export const defaultGridMessages: {
 
 - `activeColumnFilters`
   Accessible name for the list of applied column filters.
+
+- `activeFilterRange`
+  Describes an applied numeric range, including open bounds.
+
+- `activeFilterValues`
+  Joins the selected values in an applied filter.
+
+- `blankFilterValue`
+  Represents a selected null or blank facet.
 
 - `clearColumnFilter`
   Clears an applied column filter.

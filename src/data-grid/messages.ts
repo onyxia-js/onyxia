@@ -124,6 +124,20 @@ export const defaultGridMessages = {
     `Filtering by hidden columns: ${items.join(', ')}`,
   /** Accessible name for the list of applied column filters. */
   activeColumnFilters: 'Active column filters',
+  /** Describes an applied numeric range, including open bounds. */
+  activeFilterRange: (
+    minimum: string | undefined,
+    maximum: string | undefined,
+  ): string =>
+    minimum === undefined
+      ? `At most ${maximum ?? ''}`
+      : maximum === undefined
+        ? `At least ${minimum}`
+        : `${minimum} to ${maximum}`,
+  /** Joins the selected values in an applied filter. */
+  activeFilterValues: (values: readonly string[]): string => values.join(', '),
+  /** Represents a selected null or blank facet. */
+  blankFilterValue: 'Blank',
   /** Clears an applied column filter. */
   clearColumnFilter: (column: string): string => `Clear ${column} filter`,
   /** Clears a hidden column's filter. */

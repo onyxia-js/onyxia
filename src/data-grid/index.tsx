@@ -30,6 +30,7 @@ import type { GridCellAddress } from './cell-editor.ts'
 import { columnRevealOffset } from './column-reveal.ts'
 import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
 import {
+  ActiveColumnFilter,
   ColumnSettings,
   HeaderActions,
   Pagination,
@@ -1508,16 +1509,13 @@ export function DataGrid<T extends RowData>({
         renderActiveColumnFilters,
         activeFilters,
         <div role="group" aria-label={labels.activeColumnFilters}>
-          {activeFilters.map(({ columnId, label, clear }) => (
-            <button
-              type="button"
-              key={columnId}
-              onClick={(event) =>
-                clearFilterWithFocus(event.currentTarget, clear)
-              }
-            >
-              {labels.clearColumnFilter(label)}
-            </button>
+          {activeFilters.map((filter) => (
+            <ActiveColumnFilter
+              key={filter.columnId}
+              filter={filter}
+              table={table}
+              onClear={clearFilterWithFocus}
+            />
           ))}
         </div>,
       )

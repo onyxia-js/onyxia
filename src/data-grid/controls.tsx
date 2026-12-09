@@ -17,7 +17,7 @@ import {
 
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
-import { getGridColumnFilter } from './filters.ts'
+import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
 import type {
   DataGridColumnFilter,
   GridPagination,
@@ -102,6 +102,73 @@ export function HeaderActions<T extends RowData>({
         />
       )}
     </>
+  )
+}
+
+export function ActiveColumnFilter<T extends RowData>({
+  filter,
+  table,
+  onClear,
+}: {
+  filter: GridActiveColumnFilter
+  table: GridTable<T>
+  onClear: (button: Element, clear: () => void) => void
+}) {
+  const labels = useGridMessages()
+  const valueId = useId()
+  const { columnId, label, value, clear } = filter
+  const column = table.getColumn(columnId)
+  const isRange = Object.is(column?.getFilterFn(), filterFns.inNumberRange)
+
+  function formatPrimitive(item: unknown) {
+    if (item === null || item === '') {
+      return labels.blankFilterValue
+    }
+
+    if (
+      typeof item === 'string' ||
+      typeof item === 'number' ||
+      typeof item === 'boolean'
+    ) {
+      return String(item)
+    }
+
+    return undefined
+  }
+
+  let text: string | undefined
+
+  if (isRange && Array.isArray(value)) {
+    const [min, max] = value
+    const lower = min == null || min === '' ? undefined : formatPrimitive(min)
+    const upper = max == null || max === '' ? undefined : formatPrimitive(max)
+
+    if (lower !== undefined || upper !== undefined) {
+      text = labels.activeFilterRange(lower, upper)
+    }
+  } else if (Array.isArray(value)) {
+    const values = value
+      .map(formatPrimitive)
+      .filter((item) => item !== undefined)
+
+    if (values.length) {
+      text = labels.activeFilterValues(values)
+    }
+  } else {
+    text = formatPrimitive(value)
+  }
+
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <button
+        type="button"
+        aria-describedby={text ? valueId : undefined}
+        onClick={(event) => onClear(event.currentTarget, clear)}
+      >
+        {labels.clearColumnFilter(label)}
+      </button>
+      {text && <span id={valueId}>{text}</span>}
+    </span>
   )
 }
 

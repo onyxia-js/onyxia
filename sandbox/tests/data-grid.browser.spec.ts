@@ -759,7 +759,7 @@ test('clears active search and column filters from a populated grid', async ({ p
 })
 
 test('the default numeric filter applies inclusive and open bounds and rejects a reversed range', async ({ page }) => {
-  await page.goto('/data-grid?range-filter')
+  await page.goto('/data-grid?range-filter&active-filters')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
   const minimum = grid.getByRole('textbox', { name: 'Minimum points', exact: true })
   const maximum = grid.getByRole('textbox', { name: 'Maximum points', exact: true })
@@ -770,6 +770,7 @@ test('the default numeric filter applies inclusive and open bounds and rejects a
   await expect(grid).toHaveAttribute('aria-rowcount', '1201')
   await apply.click()
   await expect(grid).toHaveAttribute('aria-rowcount', '4')
+  await expect(page.getByRole('button', { name: 'Clear Points filter', exact: true })).toHaveAccessibleDescription('20 to 22')
   await expect(grid.getByRole('gridcell', { name: 'Person 0020', exact: true })).toBeVisible()
   await expect(grid.getByRole('gridcell', { name: 'Person 0022', exact: true })).toBeVisible()
 
@@ -2426,10 +2427,12 @@ test('active column filter controls clear one filter and retain the others', asy
   await grid.getByRole('checkbox', { name: /^Design \(/ }).check()
   const clearTeam = active.getByRole('button', { name: 'Clear Team filter', exact: true })
   const clearPoints = active.getByRole('button', { name: 'Clear Points filter', exact: true })
-  await expect(clearTeam).toBeVisible()
+  await expect(clearTeam).toHaveAccessibleDescription('Design')
+  await expect(clearPoints).toHaveAccessibleDescription('At least 20')
   await page.getByRole('button', { name: 'Column settings', exact: true }).click()
   await page.getByRole('button', { name: 'Hide points', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Clear Points filter', exact: true })).toHaveCount(1)
+  await expect(clearPoints).toHaveAccessibleDescription('At least 20')
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await clearPoints.press('Enter')
   await expect(grid).toBeFocused()
