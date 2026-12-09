@@ -314,6 +314,47 @@ async function folderDrop(page) {
   })
 }
 
+test('append mode enforces limits across existing and incoming attachments', async ({ page }) => {
+  await page.goto('/files-input')
+  await page.evaluate(() => {
+    const revoke = URL.revokeObjectURL
+    window.appendReleases = 0
+    URL.revokeObjectURL = (uri) => {
+      window.appendReleases++
+      revoke.call(URL, uri)
+    }
+  })
+  await page.getByRole('checkbox', { name: 'Add to selection' }).check()
+  await page.getByRole('checkbox', { name: 'Use sample picker' }).check()
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  const field = choose.locator('..')
+  await choose.click()
+  await expect(field.getByText('sample.txt')).toBeVisible()
+
+  async function drop(names, size = 1) {
+    const data = await page.evaluateHandle(({ names, size }) => {
+      const transfer = new DataTransfer()
+      for (const name of names) {
+        transfer.items.add(new File([new Uint8Array(size)], name, { type: 'text/plain' }))
+      }
+      return transfer
+    }, { names, size })
+    await field.dispatchEvent('drop', { dataTransfer: data })
+    await data.dispose()
+  }
+
+  await drop(['other.txt'])
+  await expect(field.getByText('sample.txt, other.txt')).toBeVisible()
+  await drop(['near-limit.txt'], 5 * 1024 * 1024)
+  await expect(field.getByRole('status')).toHaveText('The selection exceeds the combined size limit.')
+  await drop(['third.txt'])
+  await expect(field.getByText('sample.txt, other.txt, third.txt')).toBeVisible()
+  await drop(['fourth.txt'])
+  await expect(field.getByRole('status')).toHaveText('Too many files selected.')
+  await expect.poll(() => page.evaluate(() => window.appendReleases)).toBe(2)
+  await expect(field.getByText('sample.txt, other.txt, third.txt')).toBeVisible()
+})
+
 test('dropping a folder preserves the controlled file selection', async ({ page }) => {
   await page.goto('/files-input')
   const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })

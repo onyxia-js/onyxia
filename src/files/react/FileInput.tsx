@@ -9,6 +9,8 @@ import {
   releaseAll,
 } from '../index.ts'
 
+import { rejectSelection, resolveSelectionLimits } from '../selection-limits.ts'
+
 import {
   type AttachmentPickerBackend,
   useAttachmentPicker,
@@ -40,6 +42,8 @@ export interface FileInputMessages {
 export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   /** Current selection, displayed until the caller replaces or clears it. */
   value: readonly Attachment[]
+  /** Append to the current selection when multiple is enabled. Defaults to replace. */
+  selectionMode?: 'replace' | 'append'
   /** Receives the complete next selection. Release removed attachments in the caller. */
   onChange(value: readonly Attachment[]): void
   /** Called when opening the picker or accepting a drop fails. */
@@ -85,6 +89,7 @@ const statusMessages: Record<FileInputStatus, string> = {
  */
 export function FileInput({
   value,
+  selectionMode = 'replace',
   onChange,
   onError,
   pick,
@@ -111,6 +116,7 @@ export function FileInput({
   const [status, setStatus] = useState<FileInputStatus>()
 
   const blocked = disabled || pending
+  const append = multiple && selectionMode === 'append'
   const dropAvailable = acceptDrop && capabilities?.attachFiles
   const limits = {
     maxFiles: multiple ? maxFiles : Math.min(maxFiles ?? 1, 1),
@@ -125,6 +131,7 @@ export function FileInput({
   const policy = JSON.stringify([
     typeof type === 'string' ? [type] : type,
     multiple ?? false,
+    append ?? false,
     String(limits.maxFiles),
     String(maxFileBytes),
     String(maxTotalBytes),
@@ -167,6 +174,27 @@ export function FileInput({
     onError?.(error)
   }
 
+  async function deliver(
+    attachments: readonly Attachment[],
+    receive: typeof onChange,
+  ) {
+    if (!append) {
+      receive(attachments)
+      return
+    }
+
+    const next = [...committedValue.current, ...attachments]
+    const reason = rejectSelection(next, resolveSelectionLimits(limits))
+
+    if (reason) {
+      setStatus(reason)
+      await releaseAll(attachments)
+      return
+    }
+
+    receive(next)
+  }
+
   async function choose() {
     const version = pickerVersion.current
 
@@ -185,7 +213,7 @@ export function FileInput({
       }
 
       if (result.status === 'picked') {
-        receive(result.attachments)
+        await deliver(result.attachments, receive)
       } else if (result.status === 'rejected') {
         setStatus(result.reason)
       } else if (result.status === 'unsupported') {
@@ -196,7 +224,7 @@ export function FileInput({
     }
   }
 
-  function drop(event: BrowserFileEvent) {
+  async function drop(event: BrowserFileEvent) {
     event.preventDefault()
     if (blocked) {
       return
@@ -207,7 +235,7 @@ export function FileInput({
       const result = attachDroppedFiles(event.dataTransfer, limits)
 
       if (result.status === 'attached' && result.attachments.length > 0) {
-        onChange(result.attachments)
+        await deliver(result.attachments, onChange)
       } else if (result.status === 'rejected') {
         setStatus(result.reason)
       } else if (result.status === 'unsupported') {

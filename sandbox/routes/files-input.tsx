@@ -10,6 +10,7 @@ export default function FilesInputExample() {
   const [saving, setSaving] = useState(false)
   const [pdfOnly, setPdfOnly] = useState(false)
   const [useSample, setUseSample] = useState(false)
+  const [append, setAppend] = useState(false)
   const [status, setStatus] = useState('')
   const exportController = useRef<AbortController | null>(null)
   const owned = useRef<readonly Attachment[]>([])
@@ -88,8 +89,13 @@ export default function FilesInputExample() {
           Use sample picker
         </label>
       )}
+      <label>
+        <input type="checkbox" checked={append} onChange={(event) => setAppend(event.currentTarget.checked)} />
+        Add to selection
+      </label>
       <FileInput
         value={files}
+        selectionMode={append ? 'append' : 'replace'}
         onChange={replace}
         pick={useSample ? pickSample : undefined}
         messages={{

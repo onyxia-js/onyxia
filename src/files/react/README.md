@@ -46,7 +46,7 @@ A picker can reject if its platform is busy or the operation fails. A custom pic
 
 ## Controlled field
 
-Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. If the browser identifies a folder in a drop, the field rejects the entire drop and announces `directory-not-allowed`. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
+Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. If the browser identifies a folder in a drop, the field rejects the entire drop and announces `directory-not-allowed`. A successful pick or drop sends a replacement selection to `onChange` by default. Set `multiple` and `selectionMode="append"` to build a selection across picks and drops. Limits apply to the combined selection, and a rejected addition releases the new attachments. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
 ```tsx
 import { type Attachment, releaseAll } from 'onyxia/files'
@@ -81,6 +81,9 @@ export function PdfField() {
         status: { 'mime-type-not-allowed': 'Choose a PDF file.' },
       }}
       type="application/pdf"
+      multiple
+      selectionMode="append"
+      maxFiles={3}
       maxFileBytes={5 * 1024 * 1024}
       acceptDrop
     />
@@ -144,6 +147,7 @@ Changing the controlled attachments discards a pending picker result.
 ```ts
 export function FileInput({
   value,
+  selectionMode,
   onChange,
   onError,
   pick,
@@ -318,6 +322,7 @@ Inputs for a controlled file field. The caller owns the attachments.
 ```ts
 export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   value: readonly Attachment[]
+  selectionMode?: 'replace' | 'append'
   onChange(value: readonly Attachment[]): void
   onError?(error: unknown): void
   pick?: AttachmentPickerBackend
@@ -333,6 +338,9 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 - `value`
   Current selection, displayed until the caller replaces or clears it.
+
+- `selectionMode`
+  Append to the current selection when multiple is enabled. Defaults to replace.
 
 - `onChange`
   Receives the complete next selection. Release removed attachments in the caller.
@@ -365,6 +373,7 @@ Inputs for a controlled file field. The caller owns the attachments.
 ```ts
 export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   value: readonly Attachment[]
+  selectionMode?: 'replace' | 'append'
   onChange(value: readonly Attachment[]): void
   onError?(error: unknown): void
   pick?: AttachmentPickerBackend
@@ -380,6 +389,9 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 - `value`
   Current selection, displayed until the caller replaces or clears it.
+
+- `selectionMode`
+  Append to the current selection when multiple is enabled. Defaults to replace.
 
 - `onChange`
   Receives the complete next selection. Release removed attachments in the caller.

@@ -213,3 +213,7 @@ Use `readPrefix(file, { maxBytes, signal })` to inspect the first bytes of an at
 ### Pass a caller signal to React attachment pickers
 
 `useAttachmentPicker().open({ signal })` cancels pending selection when the caller aborts and releases any late attachments.
+
+### Add files across multiple selections
+
+Use `<FileInput multiple selectionMode="append" />` to build one selection across picks and drops. Count and byte limits apply to the combined files.
