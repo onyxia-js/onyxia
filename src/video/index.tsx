@@ -426,7 +426,9 @@ function VideoSeekSlider({
   const sliderPosition = Math.min(position, duration);
   const valueText = formatTime?.(sliderPosition);
   const system = One.platform === "ios" || One.platform === "android";
-  const step = duration > 0 ? Math.min(0.1, duration / 1000) : 0.1;
+  const max = duration > 0 ? duration / 1000 : 1;
+  // Make the last step land on the exact end even for fractional durations.
+  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1;
   return (
     <Slider.Root
       aria-label={label}
@@ -435,12 +437,15 @@ function VideoSeekSlider({
         : {})}
       data-video-control="seek"
       min={0}
-      max={duration > 0 ? duration / 1000 : 1}
+      max={max}
       step={step}
       largeStep={5}
       value={sliderPosition / 1000}
       disabled={!ready || duration <= 0}
-      onValueChange={(seconds) => player.seekTo(seconds * 1000)}
+      onValueChange={(seconds) => {
+        const atEnd = max - seconds <= Number.EPSILON * max * 4;
+        player.seekTo(atEnd ? duration : seconds * 1000);
+      }}
       style={{ width: 148 }}
     >
       <Slider.Control

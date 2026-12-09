@@ -10,8 +10,10 @@ const clips = [
 
 function DelayedEventSurface({ connect, report }: VideoSurfaceProps) {
   useLayoutEffect(() => {
-    connect(() => {})
-    report({ ready: true, loading: false, duration: 3000 })
+    connect((command, position) => {
+      if (command === 'seek') report({ position })
+    })
+    report({ ready: true, loading: false, duration: 3034 })
     return () => {
       connect(null)
       queueMicrotask(() => report({ playing: true, position: 2000 }))
