@@ -39,10 +39,37 @@ export function Editor({ src }: { src: string }) {
 ```
 
 Set `id="avatar-crop"` to identify the viewport and `aria-label="Avatar crop"` to give its handles a named group. Group names help distinguish editors when an app shows more than one cropper.
-
 A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 50 }}` is relative to the original image axes. Proposals always use original-image pixels, as do limits like `minWidth={64}`. Bounds and maximums take priority over impossible minimums.
-
 Drag the selection to move it or drag any edge or corner handle to resize it. With `aspect={1}`, a corner follows the closest point on its square-resize diagonal, so a change in drag direction does not jump the crop size. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. On the web, Escape also cancels an active drag when focus is elsewhere. A second touch on the active target also cancels the drag. Without `onCancel={setCrop}`, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
+
+```tsx
+import { useState } from 'react'
+import { ImageCrop, type Crop } from 'onyxia/image-crop'
+
+const [crop, setCrop] = useState<Crop>({
+  unit: '%',
+  x: 25,
+  y: 25,
+  width: 50,
+  height: 50,
+})
+
+;<ImageCrop
+  src={uri}
+  imageWidth={image.width}
+  imageHeight={image.height}
+  width={320}
+  height={240}
+  id="avatar-crop"
+  aria-label="Avatar crop"
+  aspect={1}
+  minWidth={64}
+  crop={crop}
+  onChange={setCrop}
+  onCancel={setCrop}
+  onComplete={saveSelection}
+/>
+```
 
 ## Load a source with unknown dimensions
 
@@ -126,6 +153,22 @@ export async function choosePhoto() {
 
 Use `onImageLoad={setDecodedSize}` to observe the size reported when One displays the photo, or `onImageError={setImageError}` to show a recovery action. The app owns the picked URI. Keep it alive until both the editor and any encoder are finished. For web blob URLs, call `URL.revokeObjectURL(uri)` after the last consumer releases the URI, including when reading dimensions fails.
 
+```tsx
+import { ImageCrop } from 'onyxia/image-crop'
+
+;<ImageCrop
+  src={uri}
+  imageWidth={image.width}
+  imageHeight={image.height}
+  width={320}
+  height={240}
+  crop={crop}
+  onChange={setCrop}
+  onImageLoad={setDecodedSize}
+  onImageError={setImageError}
+/>
+```
+
 ## Initialize and apply a crop
 
 Initialize or reset a selection with `createCenteredCrop(image, limits)`. When the user confirms, `getCropPixelBounds(crop, image)` clips the rectangle and rounds the edges outward for an encoder. The returned bounds can differ slightly from the selection's aspect ratio. An empty selection returns `null`.
@@ -139,6 +182,12 @@ const bounds = getCropPixelBounds(initial, image) // width: 400, height: 400
 ```
 
 Use the dimensions of the displayed image after applying its orientation. Apply `bounds` to the same orientation in your encoder. For a headless editor, `getCropPixelBounds(editor.pixelCrop, image)` uses the constrained crop even before the first interaction.
+
+```ts
+import { getCropPixelBounds } from 'onyxia/image-crop'
+
+const bounds = getCropPixelBounds(editor.pixelCrop, image)
+```
 
 ### Switch aspect presets
 
@@ -186,6 +235,12 @@ export async function encodeCrop(uri: string, crop: Crop, image: Size) {
 ```
 
 Keep the source alive until `await encodeCrop(uri, crop, image)` finishes. The app owns the returned image and releases it after its final use with `URL.revokeObjectURL(output.uri)` on web or `await One.FileSystem.delete(output.uri)` on iOS. Use your app's encoder on other targets.
+
+```ts
+const output = await encodeCrop(uri, crop, image)
+// Release the encoded web image after the preview is finished.
+URL.revokeObjectURL(output.uri)
+```
 
 <!-- markdown-lint: context -->
 
@@ -265,7 +320,6 @@ function resetSelection() {
 ## Responsive layout and alternate controls
 
 The viewport is explicit so the same original-image crop survives layout changes. For a full-width mobile editor, pass `width={Math.min(320, windowWidth - 32)}` after reading `windowWidth` with One's `useWindowSize()`. For a custom panel, pass its measured dimensions. The default editor spreads out the handles on small selections so the center remains draggable.
-
 Use `targetLabels={{ move: "Déplacer le cadrage" }}` to localize the default handles. Add `renderControls` for app-owned buttons next to the default viewport. The callback receives the constrained `pixelCrop`, the editor’s effective `disabled` state, and the same commands as `useImageCrop`.
 
 ```tsx
@@ -290,6 +344,11 @@ export function EditorWithButtons(props: ImageCropProps) {
 ```
 
 `nudge("move", 8, 0)` moves eight original-image pixels and applies the same constraints and completion callback as a drag. A headless editor can call `editor.nudge("se", 8, 8)` from a resize button.
+
+```ts
+editor.nudge('move', 8, 0)
+editor.nudge('se', 8, 8)
+```
 
 ## Sandbox checks
 

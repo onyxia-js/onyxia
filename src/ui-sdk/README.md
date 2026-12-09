@@ -7,6 +7,14 @@ Vercel UI SDK primitives rendered as One elements (shared state across parts, cu
 
 Render Vercel UI SDK primitives as One elements with `createParts(primitive, { root: "button" })`. The parts share the primitive's state and take One's element props, including refs, event handlers, styles and motion.
 
+```tsx
+import { toggle } from '@ui-sdk/core/toggle'
+import { createParts } from 'onyxia/ui-sdk'
+
+const { Root: MuteButton } = createParts(toggle, { root: 'button' })
+;<MuteButton aria-label="Mute audio" />
+```
+
 ## Install
 
 Install the matching UI SDK beta packages in the One app. UI SDK requires React 19 and a matching React DOM version. This example uses the sandbox's React version.

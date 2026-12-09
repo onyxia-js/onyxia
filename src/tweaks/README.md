@@ -33,7 +33,18 @@ export function App({ development }: { development: boolean }) {
 }
 ```
 
-With `<App development={true} />`, both cards share one radius override and each card gets its own padding override. Without the provider, `<App development={false} />` uses the original values. Tooling can supply a stable ID with a call such as `useTweak(12, undefined, "card.padding")`.
+With `<App development={true} />`, both cards share one radius override and each card gets its own padding override. Without the provider, `<App development={false} />` uses the original values. Tooling can supply a stable ID as the third argument to `useTweak`.
+
+```tsx
+// Render with the provider in development.
+;<App development={true} />
+
+// Render the original values without the provider.
+;<App development={false} />
+
+// Inside a component, use the same stable ID across renders.
+const padding = useTweak(12, undefined, 'card.padding')
+```
 
 In development, a local editor can subscribe to mounted entries and change or revert an override. The overrides are in memory. Source instrumentation, source-file writes, and remote transport require separate tooling.
 

@@ -9,25 +9,17 @@ const apiMarker =
 
 const contextMarker = '<!-- markdown-lint: context -->'
 
-const inlineExamplePatterns = [
-  /^<\w[\s\S]*>$/,
-  /^(?:await |new )?[\w?.]+\(\s*[^\s)]/,
-  /^[a-z][\w-]*\s*(?:=(?!=)|:\s)\s*\S/,
-  /^(?:import|const|if|bun|bunx|cd|xcrun)\s+\S/,
-  /^(?:\{\s*[^\s}]|\[\s*[^\s\]])/,
-]
-
 type Block = ReturnType<typeof fromMarkdown>['children'][number]
 
-function lintBlocks(path: string, blocks: Block[]) {
+function lintBlocks(path: string, markdown: string, blocks: Block[]) {
   for (const [index, block] of blocks.entries()) {
     if (block.type === 'blockquote') {
-      lintBlocks(path, block.children)
+      lintBlocks(path, markdown, block.children)
     }
 
     if (block.type === 'list') {
       for (const item of block.children) {
-        lintBlocks(path, item.children)
+        lintBlocks(path, markdown, item.children)
       }
     }
 
@@ -50,15 +42,13 @@ function lintBlocks(path: string, blocks: Block[]) {
 
     const next = blocks[index + 1]
 
-    const hasInlineExample = block.children.some(
-      (inline) =>
-        inline.type === 'inlineCode' &&
-        inlineExamplePatterns.some((pattern) => pattern.test(inline.value)),
-    )
+    const start = next?.position?.start.offset
+    const fenced =
+      start !== undefined && /^(?:`{3,}|~{3,})/.test(markdown.slice(start))
 
-    if (!hasInlineExample && (next?.type !== 'code' || !next.value.trim())) {
+    if (next?.type !== 'code' || !next.value.trim() || !fenced) {
       console.error(
-        `${path}:${block.position?.start.line ?? 1}: Expected an inline example or a code snippet immediately after this paragraph.`,
+        `${path}:${block.position?.start.line ?? 1}: Expected a fenced code block immediately after this paragraph.`,
       )
 
       process.exitCode = 1
@@ -93,6 +83,7 @@ for (const subpath of Object.keys(moduleExports).sort()) {
 
   lintBlocks(
     path,
+    markdown,
     guide.filter((block) => block !== summary),
   )
 }

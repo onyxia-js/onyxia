@@ -18,7 +18,7 @@ Run `bun run docs` after changing a status. It generates the banner directly bel
 
 The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
 
-In each module README's usage guide, show how to use every capability where you first introduce it, including setup, configuration, and behaviors that require caller code. Put a short, accurate code example in the same paragraph or immediately after it. Use a fenced block for multi-line examples and include the public import and any inputs needed to understand new snippets. A single example can cover several capabilities when it exercises each one. A bare API name or signature does not count as a usage example.
+In each module README's usage guide, show how to use every capability where you first introduce it, including setup, configuration, and behaviors that require caller code. Put a short, accurate example in a fenced code block immediately after the paragraph that introduces the capability. Include the public import and any inputs needed to understand new snippets. A single example can cover several capabilities when it exercises each one. A bare API name or signature does not count as a usage example.
 
 For example, introduce press handling with `<Chart type="bar" data={[{ x: "Jan", y: 12 }]} width={280} height={180} onPress={({ y }) => console.log(y)} />` to show how a caller receives the selected value.
 

@@ -25,6 +25,18 @@ import { Chart } from 'onyxia/charts'
 
 With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The names include both category and value, such as `Feb: -5`.
 
+```tsx
+import { Chart } from 'onyxia/charts'
+
+;<Chart
+  type="bar"
+  data={[{ x: 'Feb', y: -5 }]}
+  width={280}
+  height={180}
+  onPress={({ x, y }) => console.log(x, y)}
+/>
+```
+
 Omit `onPress` for a read-only chart with individually named marks.
 
 ```tsx
@@ -36,6 +48,8 @@ Omit `onPress` for a read-only chart with individually named marks.
   accessibilityLabel="February balance"
 />
 ```
+
+<!-- markdown-lint: context -->
 
 The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry. Each mark carries its original input index, so `onPress={selectDatum}` reports the same value after grouping or stacking.
 
@@ -85,6 +99,19 @@ Use `type="line"` or `type="area"` to connect points in series order, and `type=
 
 Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
 
+```tsx
+import { Chart } from 'onyxia/charts'
+
+;<Chart
+  type="pie"
+  data={[{ x: 'Feb', y: 12 }]}
+  width={280}
+  height={180}
+  innerRadiusRatio={0.5}
+  onPress={({ x }) => console.log(x)}
+/>
+```
+
 ## Fit a container and inspect values
 
 Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout. With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
@@ -133,6 +160,12 @@ function VolumeChart() {
 
 From `sandbox/`, run `bun run build` followed by `bun run serve` to open the production example at `/charts`. The checks below used One 3.2.0, which returned a React invalid-hook error when serving `/` and `/charts` with `one dev`.
 
+```sh
+cd sandbox
+bun run build
+bun run serve
+```
+
 | Target         | Evidence                                                                                                                                                                                                                                                       |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web (Chromium) | Production build and runtime passed. Verified the chart region and bar names, axis text, bar fill and positive/negative bounds at zero. Mouse and emulated touch both selected `Feb: -5`. `one verify` passed the light and dark audits at 390 px and 1024 px. |
@@ -153,6 +186,11 @@ At `/chart-interaction`, Chromium passed container resizing, mouse and emulated 
 ### Run the iOS Simulator smoke suite
 
 Build the sandbox with `{ native: { app: { ios: { diagnostics: true } } } }` and use a booted simulator. The sandbox includes a tap-only adapter for [upstream AXe](https://github.com/cameroncooke/AXe/releases/tag/v2.2.0), tested with AXe 2.2.0. It translates One's `locator.tap()` input into a simulator touch. Use One's AXe build directly when available.
+
+```ts
+// one.config.ts
+export default { native: { app: { ios: { diagnostics: true } } } }
+```
 
 From `sandbox/`, set `SIMULATOR_UDID` to your existing simulator's UDID and `ONYXIA_AXE_BINARY` to the absolute path of the unpacked AXe executable. Keep the bundle and frameworks from the release beside that executable.
 

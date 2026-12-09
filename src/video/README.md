@@ -64,6 +64,16 @@ function RepeatPreview({
 
 The timing callbacks report observed changes in milliseconds. For example, `onTimeUpdate={({ position }) => console.log(position)}` can fire during a paused seek, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
+```tsx
+import { Video } from 'onyxia/video'
+
+;<Video
+  src={src}
+  onTimeUpdate={({ position }) => console.log(position)}
+  onDurationChange={({ duration }) => console.log(duration)}
+/>
+```
+
 Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
 
 ```tsx
@@ -126,7 +136,6 @@ function Trailer({
 ```
 
 The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader. A macOS app built with One’s pending slider accessibility changes also verified the slider’s AppKit increment and decrement actions against AVPlayer.
-
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
 
 ```tsx
@@ -305,6 +314,16 @@ function RevealingPlayer({
 
 For a manual reveal, change `hideAfter: 2500` to `hideAfter: 0` in the same player.
 
+```ts
+import { useVideoControlVisibility } from 'onyxia/video'
+
+const transport = useVideoControlVisibility({
+  playing: player.state.playing,
+  hideAfter: 0,
+  interacting,
+})
+```
+
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
 ```tsx
@@ -394,6 +413,12 @@ function usePlaybackBridge(
 
 For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />` with the same `Video` import above.
 
+```tsx
+import { Video } from 'onyxia/video'
+
+;<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />
+```
+
 A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. On a host with playback, the default transport offers **Retry** after a source failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
 
 ```tsx
@@ -425,9 +450,34 @@ function RetryableLesson({ src }: { src: string }) {
 
 The Apple adapters require One 3.2 or newer for native HTML video. Linux and Windows playback require a One runtime built with the GTK or WinUI inline video backend. The released One 3.2.0 runtime used by this workspace does not provide those desktop backends. On those hosts you can ship a fallback link using the `capabilities.playback` check in the preceding example, or pass an app-owned player with `<AppPlayer src={clipUrl} Host={LessonPlayerHost} />` using the adapter example above.
 
+```tsx
+// AppPlayer and LessonPlayerHost come from the adapter example above.
+;<AppPlayer src={clipUrl} Host={LessonPlayerHost} />
+```
+
 - Web, iOS and macOS use inline video with Onyxia's transport. Use `<Video src={clipUrl} muted />` to start muted. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback has started and the current frame is ready on hosts that report frame readiness.
+
+  ```tsx
+  import { Video } from 'onyxia/video'
+
+  <Video src={clipUrl} muted />
+  ```
+
 - Android uses One's Media3 surface. Request fill with `<Video src={clipUrl} fit="fill" />`. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
+
+  ```tsx
+  import { Video } from 'onyxia/video'
+
+  <Video src={clipUrl} fit="fill" />
+  ```
+
 - Linux and Windows can use One hosts that advertise native inline video. The GTK and WinUI surfaces expose mute and all three fit modes with Onyxia-owned transport. Hosts without the inline player expose an unavailable state and render the fitted poster, for example `<Video src={clipUrl} poster={posterUrl} fit="cover" />`. Use the capability check in the lesson example to offer your own fallback. The Linux GTK backend was exercised with bundled MP4 files and HTTP MP4 endpoints that support byte ranges. On Ubuntu 24.04 the tested GTK/GStreamer setup used the `libgtk-4-media-gstreamer` and `gstreamer1.0-gl` packages for video frames. In a GTK integration harness, the mute toggle silenced decoded audio and an assistive-technology client used the shared slider to seek a real clip. A full native Linux One app and Windows playback still need runtime verification.
+
+  ```tsx
+  import { Video } from 'onyxia/video'
+
+  <Video src={clipUrl} poster={posterUrl} fit="cover" />
+  ```
 
 For bundled clips, import the media URL through One. Add an asset declaration if the app’s TypeScript configuration does not already recognize MP4 imports.
 

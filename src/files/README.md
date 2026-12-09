@@ -24,6 +24,12 @@ async function attachPdf(signal: AbortSignal) {
 
 From React, `import { useAttachmentPicker } from "onyxia/files/react"` to track a pending picker and discard late selections on unmount. The guide is packaged at `docs/files/react.md`.
 
+```ts
+import { useAttachmentPicker } from 'onyxia/files/react'
+
+const picker = useAttachmentPicker()
+```
+
 Pass a signal to `pick` when the owning screen or task can end while the picker is open. Aborting before the call prevents the dialog from opening. If it is already open, Onyxia waits for the platform picker to finish, releases any late files, and returns `"cancelled"`.
 
 ```ts
@@ -214,6 +220,15 @@ if (batch.status === 'attached') {
 
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release. Use `await releaseAll(files)` for batch cleanup. It waits for every attachment and reports failed cleanups together in an `AggregateError`.
 
+```ts
+import { readBytes, release } from 'onyxia/files'
+
+const bytes = await readBytes(file)
+await release(file)
+// Use the retained bytes after releasing the attachment.
+console.log(bytes.byteLength)
+```
+
 Use `borrowAttachment(file)` to give a separate consumer a readable reference. Release the borrowed reference when that consumer finishes. Releasing the original invalidates it immediately and waits for existing borrows.
 
 ```ts
@@ -238,6 +253,16 @@ try {
 ```
 
 Set a byte limit on each read with `await readBytes(file, { maxBytes: 1024, signal: controller.signal })`. Oversized reads reject with `RangeError`, including when picker size metadata is absent or invalid. A negative, fractional, infinite, or otherwise invalid report leaves `file.size` undefined. Web reads stream from the picked blob URL. One filesystem reads request at most 64 KiB at a time. Linux streams the temporary picker copy through Bun. Native reads observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
+
+```ts
+import { readBytes } from 'onyxia/files'
+
+const controller = new AbortController()
+const pending = readBytes(file, { maxBytes: 1024, signal: controller.signal })
+// Connect the controller to your cancel action while the read is pending.
+cancelButton.onclick = () => controller.abort()
+const bytes = await pending
+```
 
 Pass `onProgress` to `readBytes`, `readBlob`, `readText`, `readChunks`, or `storeAttachment` to report completed chunks. `reportedSize` comes from attachment metadata and can be missing or inaccurate. For a copy, wait for the operation's result to confirm storage.
 
@@ -494,6 +519,15 @@ if (result.status === 'listed') {
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Destination writer failures reject with `E_ONYXIA_FILE_STORE_FAILED`. Check `error.cause` for details such as quota errors. Source read and producer errors keep their own identity.
 
+```ts
+import { openStoredFile, probeFileCapabilities } from 'onyxia/files'
+
+if ((await probeFileCapabilities()).storeFile) {
+  const reopened = await openStoredFile(record)
+  console.log(reopened)
+}
+```
+
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. If the panel returns a symbolic link or directory as the destination, the write rejects with `E_ONYXIA_FILE_SAVE_FAILED`. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination picker, write, and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. The browser picker stays open until the user responds. While it is open, another save rejects with `E_ONYXIA_FILE_BUSY`. After the picker returns, the cancelled save rejects with the caller’s abort reason in `error.cause` and skips opening the destination writer. On macOS and iOS, a pending pick or save holds the dialog slot and an overlapping operation rejects with `E_ONYXIA_FILE_BUSY`. On macOS, aborting requests dismissal of the open panel. UIKit takes ownership of the export once its dialog is presented.
 
 ```ts
@@ -672,6 +706,13 @@ try {
 | Windows, server | Unsupported                                                         | Unsupported                             |
 
 On Linux, `pick()`, `readBytes()`, and `release()` use the files copied by One’s GTK picker. App-private storage is available with a configured Linux namespace. Call `saveAs(name, bytes)` on a Linux desktop with `zenity` on the app’s `PATH`. The writer needs permission to create a staging file in the destination directory. Onyxia flushes the staged file and reports `"saved"` after publishing it. Replacement preserves an existing regular file’s read, write, and execute permissions. Choosing a symlink or another non-regular file rejects with `E_ONYXIA_FILE_SAVE_FAILED`. Before committing, the writer rechecks the destination and rejects with the same code if it detects a change since selection. For a new destination, the final create uses a hard link and refuses a path that appeared after the recheck. If the destination volume rejects hard links, saving to a new path rejects with `E_ONYXIA_FILE_SAVE_FAILED`. Without Zenity or a desktop display, `saveAs` returns `"unsupported"` unless the app passes `saveAs(name, bytes, { destinationPicker })`. Concurrent calls to the same picker operation reject while its earlier call is active.
+
+```ts
+import { saveAs } from 'onyxia/files'
+
+const result = await saveAs('report.csv', bytes)
+console.log(result)
+```
 
 On Linux, set a stable reverse-DNS namespace in `app.meta.onyxiaFilesNamespace` when One does not report an installed app ID. Stored files live under `$XDG_DATA_HOME/<namespace>/onyxia-files`, with `~/.local/share` as the default base. Keep the namespace constant across app versions so existing records continue to resolve.
 

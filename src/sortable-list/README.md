@@ -22,6 +22,7 @@ function Example() {
       items={items}
       getId={(item) => item.id}
       onReorder={setItems}
+      autoScroll={{ edgeSize: 32, maxSpeed: 480 }}
       renderViewport={(ref, rows) => (
         <div ref={ref} style={{ height: 240, overflowY: 'auto' }}>
           <ul>{rows}</ul>
@@ -55,15 +56,10 @@ function Example() {
 ```
 
 Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Rows can have different heights. By default, mount all rows so the list can measure them. If content grows or shrinks during a drag, the list remeasures the rows and updates the destination.
-
 Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
-
 The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Replacing the viewport, dragged row, or its handle while a pointer sort is active also cancels it. Pointer cancellation keeps the current scroll position.
-
 Tune the edge zone and speed for your viewport with `autoScroll={{ edgeSize: 32, maxSpeed: 480 }}`. Speed is in CSS pixels per second, so it stays consistent across refresh rates. Pass `autoScroll={false}` to disable pointer edge scrolling. Keyboard sorting still scrolls the selected destination into view.
-
 Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. The supplied `moveUpProps` and `moveDownProps` also respect this setting.
-
 To reserve positions, pass a pure `canReorder` rule. For example, this keeps the row at index zero pinned. Pointer sorting chooses the closest eligible row, while keyboard and move buttons skip ineligible positions. An unchanged position is always allowed. If a rule changes during a sort and disallows its current destination, the preview returns to the source position.
 
 ```tsx
@@ -90,6 +86,13 @@ renderRange={{
 ```
 
 If you manage the rendered window yourself, omit `renderRange` and keep the source mounted until the interaction ends by including its index in your render set, for example `new Set([...visibleIndices, ...(preview ? [preview.from] : [])])`.
+
+```ts
+const renderedIndices = new Set([
+  ...visibleIndices,
+  ...(preview ? [preview.from] : []),
+])
+```
 
 <!-- markdown-lint: context -->
 
@@ -151,7 +154,11 @@ onReorder={async (next, { id, previousId, nextId }) => {
 }}
 ```
 
-Use `onSortEvent={(event) => console.log(event.type)}` to observe interactions. A `drop` occurs before the save resolves. Announce the outcome from the save handler, for example with `setError('Could not save the order.')` in its catch block.
+Use `onSortEvent={(event) => console.log(event.phase)}` to observe interactions. A `drop` occurs before the save resolves. Announce the outcome from the save handler, for example with `setError('Could not save the order.')` in its catch block.
+
+```tsx
+onSortEvent={(event) => console.log(event.phase)}
+```
 
 ## Preview and cancellation
 
@@ -196,7 +203,6 @@ renderViewport={(ref, rows, { preview, cancel }) => (
 ## Accessibility
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape cancels a keyboard sort and scrolls the original handle into view. Leaving the handle also cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
-
 Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Use the optional move bindings for users whose assistive technology intercepts keyboard commands. These buttons remain focusable at a boundary and expose `aria-disabled` when moving is unavailable. A successful move requests an order change and emits a `drop` event with `input: "action"`.
 
 ```tsx
@@ -236,6 +242,11 @@ In the tested One macOS build, the native accessibility tree exposed the toolbar
 ## Platform verification
 
 The sandbox has runtime coverage for desktop keyboard and mouse input in Chromium, Firefox, and WebKit, touch input in Chromium and the iPhone 18 Pro simulator, and native mouse input and toolbar accessibility actions on macOS. Android and Linux runtime verification are pending. Run `bun run test:sortable:web` from the sandbox to reproduce the browser checks.
+
+```sh
+cd sandbox
+bun run test:sortable:web
+```
 
 ## Sandbox
 
