@@ -117,8 +117,9 @@ export default function RemoteGridExample() {
   }>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [excludedIds, setExcludedIds] = useState<ReadonlySet<string> | null>(null)
+  const previewScope = excludedIds ?? rowSelection
   const [preview, setPreview] = useState<{
-    excluded: ReadonlySet<string>
+    scope: typeof previewScope
     message: string
     pending?: boolean
   }>()
@@ -126,7 +127,7 @@ export default function RemoteGridExample() {
   useLayoutEffect(() => () => {
     previewRequest.current?.abort()
     previewRequest.current = null
-  }, [excludedIds])
+  }, [previewScope])
   const [attempt, setAttempt] = useState(0)
   const selectionSave = useRef<AbortController | null>(null)
   const [exportStatus, setExportStatus] = useState('')
@@ -219,22 +220,22 @@ export default function RemoteGridExample() {
   const loaded = response?.rows ?? []
   const loadedIds = loaded.map(getRowId)
   const matchingSelection = excludedIds ? getGridMatchingSelection(loadedIds, excludedIds) : undefined
-  const selectionPreview = preview?.excluded === excludedIds ? preview : undefined
+  const selectionPreview = preview?.scope === previewScope ? preview : undefined
 
-  async function previewMatchingSelection() {
-    if (!excludedIds || previewRequest.current) return
+  async function previewSelection(selection: SelectionRequest) {
+    if (previewRequest.current) return
 
-    const selected = excludedIds
+    const scope = previewScope
     const controller = new AbortController()
     previewRequest.current = controller
-    setPreview({ excluded: selected, message: 'Checking selection…', pending: true })
+    setPreview({ scope, message: 'Checking selection…', pending: true })
     let message: string
 
     try {
-      const result = await requestSelection(query, { excludedIds: [...selected] }, { signal: controller.signal })
+      const result = await requestSelection(query, selection, { signal: controller.signal })
       if (!result.ok) throw new Error('Selection preview failed')
-      const { count } = await result.json() as { count: number }
-      message = `Server preview: ${count} people`
+      const { count, missingCount } = await result.json() as { count: number; missingCount?: number }
+      message = `Server preview: ${count} ${count === 1 ? 'person' : 'people'}${missingCount ? `, ${missingCount} unavailable` : ''}`
     } catch {
       message = 'Could not preview selection'
     } finally {
@@ -242,7 +243,7 @@ export default function RemoteGridExample() {
     }
 
     if (!controller.signal.aborted) {
-      setPreview((current) => current?.excluded === selected ? { excluded: selected, message } : current)
+      setPreview((current) => current?.scope === scope ? { scope, message } : current)
     }
   }
 
@@ -383,7 +384,7 @@ export default function RemoteGridExample() {
             <button
               type="button"
               disabled={!canActOnResults || selectionPreview?.pending}
-              onClick={() => void previewMatchingSelection()}
+              onClick={() => void previewSelection({ excludedIds: [...excludedIds] })}
             >
               Preview matching selection
             </button>
@@ -398,9 +399,14 @@ export default function RemoteGridExample() {
         ) : (
           <>
             {ids.length > 0 && (
-              <button type="button" disabled={!canActOnResults || exporting} onClick={() => void saveSelection({ selectedIds: ids })}>
-                Save selected people as CSV
-              </button>
+              <>
+                <button type="button" disabled={!canActOnResults || selectionPreview?.pending} onClick={() => void previewSelection({ selectedIds: ids })}>
+                  Preview selected people
+                </button>
+                <button type="button" disabled={!canActOnResults || exporting} onClick={() => void saveSelection({ selectedIds: ids })}>
+                  Save selected people as CSV
+                </button>
+              </>
             )}
             {unloadedIds.length > 0 && (
               <button type="button" disabled={!canActOnResults} onClick={() => {

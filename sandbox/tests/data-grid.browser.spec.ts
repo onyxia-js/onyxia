@@ -1825,6 +1825,39 @@ test('changing matching selection cancels an outdated server preview', async ({ 
   await expect(page.getByText('Could not preview selection', { exact: true })).toHaveCount(0)
 })
 
+test('the server preview distinguishes unavailable IDs from unloaded selections', async ({ page }) => {
+  await page.route('**/data-grid-people?*', async (route) => {
+    if (route.request().method() === 'GET' && new URL(route.request().url()).searchParams.get('page') === '0') {
+      // The initial page represents a previously loaded record that has since been removed on the server.
+      await route.fulfill({
+        json: {
+          rows: [
+            { id: 'removed', name: 'Former person', team: 'Design', points: 0 },
+            { id: '1', name: 'Person 0001', team: 'Design', points: 1 },
+          ],
+          rowCount: 1200,
+        },
+      })
+    } else {
+      await route.continue()
+    }
+  })
+  await page.goto('/data-grid-remote')
+  await page.getByRole('checkbox', { name: 'Select Former person', exact: true }).check()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  const current = page.getByRole('checkbox', { name: 'Select Person 0011', exact: true })
+  await current.check()
+  const preview = page.getByRole('button', { name: 'Preview selected people', exact: true })
+  const combined = page.getByText('Server preview: 1 person, 1 unavailable', { exact: true })
+  await preview.click()
+  await expect(combined).toBeVisible()
+  await page.getByRole('button', { name: 'Clear unloaded selection', exact: true }).click()
+  await expect(combined).toHaveCount(0)
+  await expect(current).toBeChecked()
+  await preview.click()
+  await expect(page.getByText('Server preview: 1 person', { exact: true })).toBeVisible()
+})
+
 test('the server exports explicit selections across pages and filters', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })

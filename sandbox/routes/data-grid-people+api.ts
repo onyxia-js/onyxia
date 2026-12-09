@@ -71,7 +71,10 @@ export async function POST(request: Request) {
     })
   }
 
-  return Response.json({ count: selected.length })
+  return Response.json({
+    count: selected.length,
+    ...(explicit ? { missingCount: ids.size - selected.length } : {}),
+  })
 }
 
 function matchPeople(params: URLSearchParams) {
