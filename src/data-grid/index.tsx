@@ -1,8 +1,16 @@
 /** biome-ignore-all lint/a11y/useSemanticElements: VirtualList inserts scroll and measurement wrappers that require ARIA table roles. */
 /** biome-ignore-all lint/a11y/useFocusableInteractive: Table rows and headers delegate focus to their controls. */
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
+import type { VirtualListHandle } from "one";
 import { Checkbox, Scroll, VirtualList } from "one/ui";
-import { isValidElement, type ReactNode, useState } from "react";
+import {
+  isValidElement,
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { ColumnSettings, HeaderActions, Pagination } from "./controls.tsx";
 import {
   type DataGridOptions,
@@ -41,10 +49,23 @@ export type DataGridRequest =
     }
   | { /** The latest request succeeded. */ status: "ready" };
 
+/** Imperative access to the grid's virtualized body. */
+export interface DataGridHandle {
+  /** Requests that a row in the current virtual body be brought into view. Returns whether the request was accepted. */
+  scrollToRow: (
+    id: string,
+    options?: Omit<Parameters<VirtualListHandle["scrollToIndex"]>[0], "index">,
+  ) => boolean;
+}
+
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
   options: DataGridOptions<T>;
+  /** Ref for scrolling to a row by its stable ID. */
+  gridRef?: Ref<DataGridHandle>;
+  /** Called when the virtual body reaches its end, for example to request more rows. */
+  onEndReached?: () => void;
   /** Accessible name of the table. */
   label: string;
   /** Bounded viewport height in pixels. */
@@ -123,6 +144,8 @@ const actionWidth = 96;
 /** Renders a TanStack table through One's shared virtual list. */
 export function DataGrid<T extends RowData>({
   options,
+  gridRef,
+  onEndReached,
   label,
   height = 360,
   estimatedRowHeight = 44,
@@ -167,6 +190,19 @@ export function DataGrid<T extends RowData>({
   const rows = table.getRowModel().rows;
   const topRows = table.getTopRows();
   const centerRows = table.getCenterRows();
+  const listRef = useRef<VirtualListHandle>(null);
+  useImperativeHandle(
+    gridRef,
+    () => ({
+      scrollToRow(id, scrollOptions) {
+        const index = centerRows.findIndex((row) => row.id === id);
+        if (index < 0 || !listRef.current) return false;
+        listRef.current.scrollToIndex({ ...scrollOptions, index });
+        return true;
+      },
+    }),
+    [centerRows],
+  );
   const bottomRows = table.getBottomRows();
   const displayedCount = topRows.length + centerRows.length + bottomRows.length;
   const showActions = Boolean(onRowActivate || pinRows);
@@ -522,6 +558,8 @@ export function DataGrid<T extends RowData>({
             </div>
           )}
           <VirtualList
+            ref={listRef}
+            onEndReached={onEndReached}
             items={centerRows}
             itemKey={(row) => row.id}
             estimatedRowHeight={estimatedRowHeight}

@@ -58,3 +58,11 @@ test('pinned rows stay visible through sorting and filtering until unpinned', as
   await app.getByRole('button', { name: 'Unpin Person 0001' }).tap()
   await expect(person).toHaveCount(0)
 }, { targets: ['web', 'ios'] })
+
+test('scrolls to an unmounted row by stable ID', async () => {
+  const app = await open('/data-grid')
+  const lastRow = app.getByRole('checkbox', { name: 'Select Person 1200' })
+  await expect(lastRow).toHaveCount(0)
+  await app.getByRole('button', { name: 'Jump to Person 1200' }).tap()
+  await expect(lastRow).toExist()
+}, { targets: ['web', 'ios'] })

@@ -1,5 +1,5 @@
-import { DataGrid, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
-import { useState } from 'react'
+import { DataGrid, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { useRef, useState } from 'react'
 
 type Person = { id: string; name: string; team: string; points: number }
 const data: Person[] = Array.from({ length: 1200 }, (_, i) => ({
@@ -21,6 +21,7 @@ export default function GridExample() {
   const [settings, setSettings] = useState(false)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
+  const gridRef = useRef<DataGridHandle>(null)
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
@@ -35,7 +36,8 @@ export default function GridExample() {
           ? { status: 'loading' }
           : { status: 'error', message: 'Could not refresh people', retry: () => setRequest({ status: 'ready' }) })
       }}>{request.status === 'ready' ? 'Preview loading' : 'Preview request failure'}</button>
-      <DataGrid pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+      <button type="button" onClick={() => gridRef.current?.scrollToRow("1200", { animated: false })}>Jump to Person 1200</button>
+      <DataGrid gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
         options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         getRowLabel={(row) => row.original.name}
