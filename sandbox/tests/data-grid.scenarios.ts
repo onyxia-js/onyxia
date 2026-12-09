@@ -26,6 +26,21 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
   }, { targets })
 
+  test('facet search narrows choices before applying a selection', async () => {
+    const app = await open('/data-grid?search-facet')
+    const filter = app.getByRole('button', { name: 'Filter name' })
+    await waitForGridElement(app, filter)
+    await filter.tap()
+    const search = app.getByRole('textbox', { name: 'Search name choices' })
+    await waitForGridElement(app, search)
+    await search.fill('Person 0031')
+    const choice = app.getByRole('checkbox', { name: 'Person 0031 (1)' })
+    await waitForGridElement(app, choice)
+    await choice.tap()
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0031' }))
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0001' })).toHaveCount(0)
+  }, { targets })
+
   test('the built-in range filter applies both numeric bounds', async () => {
     const app = await open('/data-grid?range-filter')
     const minimum = app.getByRole('textbox', { name: 'Minimum points' })

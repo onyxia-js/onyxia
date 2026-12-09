@@ -384,6 +384,11 @@ export interface GridFacetOption {
 export interface GridColumnFacets {
   /** Counted choices, including selected values with no matches. */
   options: readonly GridFacetOption[]
+  /** Finds choices by label without changing the counts or selected values. */
+  search: (
+    query: string,
+    label?: (option: GridFacetOption) => string,
+  ) => readonly GridFacetOption[]
   /** Updates this choice and returns to the first page. */
   setSelected: (value: GridFacetValue, selected: boolean) => void
 }

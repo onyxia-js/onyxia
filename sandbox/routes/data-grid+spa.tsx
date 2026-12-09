@@ -9,6 +9,11 @@ const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'team', header: 'Team', size: 260, filterFn: gridFacetFilter },
   { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', filterFn: 'inNumberRange' },
 ]
+const facetExampleRows = data.slice(0, 40)
+const facetExampleColumns: DataGridOptions<Person>['columns'] = [
+  { accessorKey: 'name', header: 'Name', size: 260, filterFn: gridFacetFilter },
+  { accessorKey: 'team', header: 'Team', size: 160 },
+]
 const booleanExampleRows = data.slice(0, 4)
 const booleanColumns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 260 },
@@ -101,6 +106,7 @@ export default function GridExample() {
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
+  const searchFacet = searchParams.has('search-facet')
   const sortGroup = searchParams.has('sortable-group')
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
@@ -179,8 +185,8 @@ export default function GridExample() {
           </section>
         ) : undefined}
         options={{
-          data: booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
-          columns: booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
+          data: searchFacet ? facetExampleRows : booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
+          columns: searchFacet ? facetExampleColumns : booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
           getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
           enableFilters: !disableFilters,
           autoResetPageIndex: showSavedQuery ? false : undefined,

@@ -2082,6 +2082,18 @@ test('facet filters match any selected value and keep zero-count choices availab
     { value: 'Ops', count: 0, selected: true },
   ])
 
+  expect(facets().search(' OPS ')).toEqual([
+    { value: 'Ops', count: 0, selected: true },
+  ])
+
+  expect(
+    facets().search('creative', ({ value }) =>
+      value === 'Design' ? 'Creative' : String(value),
+    ),
+  ).toEqual([{ value: 'Design', count: 1, selected: true }])
+
+  expect(facets().search('missing')).toEqual([])
+
   facets().setSelected('Design', false)
   expect(table.getRowModel().rows).toEqual([])
   facets().setSelected('Ops', false)

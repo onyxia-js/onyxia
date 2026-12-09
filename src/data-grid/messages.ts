@@ -29,6 +29,10 @@ export const defaultGridMessages = {
   booleanFilterAny: 'Any',
   /** Labels true and false in a boolean column filter. */
   booleanFilterValue: (value: boolean): string => (value ? 'Yes' : 'No'),
+  /** Label for searching only the choices in a facet picker. */
+  searchFacetChoices: (column: string): string => `Search ${column} choices`,
+  /** Shown when the facet picker has no matching choices. */
+  noFacetChoices: 'No matching choices',
   /** Counted facet choice label. */
   facetChoice: (
     value: string | number | boolean | null,

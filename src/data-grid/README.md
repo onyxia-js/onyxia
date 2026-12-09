@@ -1135,6 +1135,8 @@ the failed cursor.
 
 ### Filter by counted choices
 
+The default picker adds a choice search when there are at least 12 options. It keeps selected values and counts while narrowing the visible list. Use `getGridColumnFacets(filter).search("design")` in a custom picker, or pass `search(text, ({ value }) => formatChoice(value))` to match the names your app displays.
+
 Use `gridFacetFilter` for columns with scalar values and enable
 `columnFilters` to show a multi-select facet picker. Counts include the
 other active filters and search. Press Escape from an open picker to close it and return to the header’s filter button. A selected value stays visible when its count
@@ -3269,6 +3271,10 @@ State and actions for a controlled facet picker.
 ```ts
 export interface GridColumnFacets {
   options: readonly GridFacetOption[]
+  search: (
+    query: string,
+    label?: (option: GridFacetOption) => string,
+  ) => readonly GridFacetOption[]
   setSelected: (value: GridFacetValue, selected: boolean) => void
 }
 ```
@@ -3277,6 +3283,9 @@ export interface GridColumnFacets {
 
 - `options`
   Counted choices, including selected values with no matches.
+
+- `search`
+  Finds choices by label without changing the counts or selected values.
 
 - `setSelected`
   Updates this choice and returns to the first page.
@@ -5667,6 +5676,8 @@ export const defaultGridMessages: {
     invalidNumberRange: string;
     booleanFilterAny: string;
     booleanFilterValue: (value: boolean) => string;
+    searchFacetChoices: (column: string) => string;
+    noFacetChoices: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -5778,6 +5789,12 @@ export const defaultGridMessages: {
 
 - `booleanFilterValue`
   Labels true and false in a boolean column filter.
+
+- `searchFacetChoices`
+  Label for searching only the choices in a facet picker.
+
+- `noFacetChoices`
+  Shown when the facet picker has no matching choices.
 
 - `facetChoice`
   Counted facet choice label.
@@ -6010,6 +6027,8 @@ export const defaultGridMessages: {
     invalidNumberRange: string;
     booleanFilterAny: string;
     booleanFilterValue: (value: boolean) => string;
+    searchFacetChoices: (column: string) => string;
+    noFacetChoices: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -6121,6 +6140,12 @@ export const defaultGridMessages: {
 
 - `booleanFilterValue`
   Labels true and false in a boolean column filter.
+
+- `searchFacetChoices`
+  Label for searching only the choices in a facet picker.
+
+- `noFacetChoices`
+  Shown when the facet picker has no matching choices.
 
 - `facetChoice`
   Counted facet choice label.

@@ -39,12 +39,21 @@ export function getGridColumnFacets<T extends RowData>(
     values.add(value)
   }
 
+  const options = [...values].map((value) => ({
+    value,
+    count: counts.get(value) ?? 0,
+    selected: selected.has(value),
+  }))
+
   return {
-    options: [...values].map((value) => ({
-      value,
-      count: counts.get(value) ?? 0,
-      selected: selected.has(value),
-    })),
+    options,
+    search(query, label = ({ value }) => String(value ?? 'Blank')) {
+      const term = query.trim().toLowerCase()
+
+      return term
+        ? options.filter((option) => label(option).toLowerCase().includes(term))
+        : options
+    },
     setSelected(value, checked) {
       filter.setValue((current: unknown) => {
         const next = readSelection(current)

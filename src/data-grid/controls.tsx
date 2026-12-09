@@ -26,6 +26,7 @@ import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
 import type {
   DataGridColumnFilter,
   GridPagination,
+  GridColumnFacets,
   GridFacetValue,
   GridTable,
 } from './index.tsx'
@@ -451,36 +452,73 @@ function FacetFilter<T extends RowData>({
         {label}
       </button>
       {facets && (
-        <fieldset
-          {...panel}
-          aria-label={label}
-          style={{ margin: 0, minWidth: 0, maxHeight: 144, overflowY: 'auto' }}
-        >
-          {facets.options.map(({ value, count, selected }, index) => {
-            const choice = labels.facetChoice(value, count)
-            const choiceId = `${panel.id}-${index}`
-
-            return (
-              <label
-                key={`${typeof value}:${String(value)}`}
-                htmlFor={choiceId}
-                style={{ display: 'block' }}
-              >
-                <Checkbox.Root
-                  id={choiceId}
-                  aria-label={choice}
-                  checked={selected}
-                  onCheckedChange={(checked) =>
-                    facets.setSelected(value, checked)
-                  }
-                />
-                <span>{choice}</span>
-              </label>
-            )
-          })}
-        </fieldset>
+        <FacetChoices
+          facets={facets}
+          panel={panel}
+          label={label}
+          column={filter.column.id}
+        />
       )}
     </>
+  )
+}
+
+function FacetChoices({
+  facets,
+  panel,
+  label,
+  column,
+}: {
+  facets: GridColumnFacets
+  panel: ReturnType<typeof useGridDisclosure>['panel']
+  label: string
+  column: string
+}) {
+  const labels = useGridMessages()
+  const [query, setQuery] = useState('')
+  const choices = facets.search(query, ({ value, count }) =>
+    labels.facetChoice(value, count),
+  )
+
+  return (
+    <fieldset {...panel} aria-label={label} style={{ margin: 0, minWidth: 0 }}>
+      {(facets.options.length >= 12 || query.length > 0) && (
+        <input
+          type="text"
+          aria-label={labels.searchFacetChoices(column)}
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          style={{ width: '100%', boxSizing: 'border-box' }}
+        />
+      )}
+      <div style={{ maxHeight: 144, overflowY: 'auto' }}>
+        {choices.map(({ value, count, selected }, index) => {
+          const choice = labels.facetChoice(value, count)
+          const choiceId = `${panel.id}-${index}`
+
+          return (
+            <label
+              key={`${typeof value}:${String(value)}`}
+              htmlFor={choiceId}
+              style={{ display: 'block' }}
+            >
+              <Checkbox.Root
+                id={choiceId}
+                aria-label={choice}
+                checked={selected}
+                onCheckedChange={(checked) =>
+                  facets.setSelected(value, checked)
+                }
+              />
+              <span>{choice}</span>
+            </label>
+          )
+        })}
+        {choices.length === 0 && (
+          <span role="status">{labels.noFacetChoices}</span>
+        )}
+      </div>
+    </fieldset>
   )
 }
 

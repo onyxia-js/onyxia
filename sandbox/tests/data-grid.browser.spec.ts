@@ -964,6 +964,28 @@ test('remote range filters reset paging and scope facets and matching selection'
   expect(csv.trim().split(/\r?\n/)).toEqual(['Name,Team', 'Person 0022,Design'])
 })
 
+test('facet search narrows the choices without changing selection', async ({ page }) => {
+  await page.goto('/data-grid?search-facet&active-filters')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const trigger = grid.getByRole('button', { name: 'Filter name', exact: true })
+  await trigger.click()
+  const search = grid.getByRole('textbox', { name: 'Search name choices', exact: true })
+  const chosen = grid.getByRole('checkbox', { name: 'Person 0031 (1)', exact: true })
+  await search.fill('PERSON 003')
+  await expect(grid.getByRole('checkbox', { name: 'Person 0001 (1)', exact: true })).toHaveCount(0)
+  await chosen.check()
+  await expect(grid).toHaveAttribute('aria-rowcount', '2')
+  await search.fill('no such choice')
+  await expect(grid.getByText('No matching choices', { exact: true })).toBeVisible()
+  await expect(chosen).toHaveCount(0)
+  await expect(grid.getByRole('gridcell', { name: 'Person 0031', exact: true })).toBeVisible()
+  await search.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(search).toHaveValue('')
+  await expect(chosen).toBeChecked()
+})
+
 test('remote facets use server counts and reset paging when a choice changes', async ({
   page,
 }) => {
