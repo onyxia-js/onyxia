@@ -30,7 +30,13 @@ import {
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
 import { getGridFilters } from './filters.ts'
 import { gridHeaderRows } from './header-rows.ts'
-import { useGridKeyboard } from './keyboard.ts'
+import {
+  actionsKeyboardColumn,
+  type GridKeyboardColumn,
+  selectionKeyboardColumn,
+  useGridKeyboard,
+} from './keyboard.ts'
+
 import {
   type DataGridMessages,
   defaultGridMessages,
@@ -702,15 +708,35 @@ export function DataGrid<T extends RowData>({
     [centerRows, scrollToColumn],
   )
 
+  const keyboardColumns: GridKeyboardColumn[] = keyboardNavigation
+    ? [
+        ...(selection ? ([selectionKeyboardColumn] as const) : []),
+        ...leaves.map(({ id }) => id),
+        ...(showActions ? ([actionsKeyboardColumn] as const) : []),
+      ]
+    : []
+
+  function revealKeyboardColumn(column: GridKeyboardColumn) {
+    if (typeof column === 'string') {
+      scrollToColumn(column)
+    } else if (horizontalRef.current) {
+      const start = column === selectionKeyboardColumn
+      const x = start === (direction === 'ltr') ? 0 : horizontalOverflow
+
+      horizontalRef.current.scrollTo({ x, y: 0, animated: false })
+      updateBodyColumns(x)
+    }
+  }
+
   const keyboard = useGridKeyboard(
     keyboardNavigation,
     direction,
     topRows,
     centerRows,
     bottomRows,
-    leaves,
+    keyboardColumns,
     listRef,
-    scrollToColumn,
+    revealKeyboardColumn,
     bodyTracks ? retainColumn : undefined,
   )
 
@@ -967,6 +993,13 @@ export function DataGrid<T extends RowData>({
         {rowSelection && (
           // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
+            {...keyboard.cell(
+              row.id,
+              selectionKeyboardColumn,
+              rowSelection.disabled
+                ? undefined
+                : () => rowSelection.setChecked(!rowSelection.checked),
+            )}
             role={bodyCellRole}
             aria-colindex={1}
             data-grid-cell=""
@@ -1015,6 +1048,12 @@ export function DataGrid<T extends RowData>({
         {showActions && (
           // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
+            {...keyboard.cell(
+              row.id,
+              actionsKeyboardColumn,
+              undefined,
+              onRowActivate ? () => onRowActivate(row) : undefined,
+            )}
             role={bodyCellRole}
             aria-colindex={leaves.length + Number(Boolean(selection)) + 1}
             data-grid-cell=""

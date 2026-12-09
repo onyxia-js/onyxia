@@ -6,7 +6,12 @@ import {
   useRef,
 } from 'react'
 
-import type { DataGridHandle } from './index.tsx'
+export const selectionKeyboardColumn = -1
+export const actionsKeyboardColumn = -2
+export type GridKeyboardColumn =
+  | string
+  | typeof selectionKeyboardColumn
+  | typeof actionsKeyboardColumn
 
 const cellControls =
   'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
@@ -36,42 +41,46 @@ export function useGridKeyboard(
   top: readonly { id: string }[],
   center: readonly { id: string }[],
   bottom: readonly { id: string }[],
-  columns: readonly { id: string }[],
+  columns: readonly GridKeyboardColumn[],
   list: RefObject<VirtualListHandle | null>,
-  scrollToColumn: DataGridHandle['scrollToColumn'],
+  revealColumn: (column: GridKeyboardColumn) => void,
   retainColumn?: (column: string | undefined) => void,
 ) {
   const nodes = useRef(new Map<string, HTMLDivElement>())
   const pending = useRef<string | null>(null)
-  const lastCell = useRef<{ row: string; column: string } | null>(null)
+  const lastCell = useRef<{ row: string; column: GridKeyboardColumn } | null>(
+    null,
+  )
+
   const rowsPerPage = useRef(1)
   const rows = enabled ? [...top, ...center, ...bottom] : []
-  const keyFor = (row: string, column: string) => JSON.stringify([row, column])
+  const keyFor = (row: string, column: GridKeyboardColumn) =>
+    JSON.stringify([row, column])
 
-  function focusCell(node: HTMLDivElement, columnId: string) {
+  function focusCell(node: HTMLDivElement, columnId: GridKeyboardColumn) {
     node.focus()
-    scrollToColumn(columnId, { animated: false })
+    revealColumn(columnId)
   }
 
   function focusAt(rowIndex: number, columnIndex: number) {
     const row = rows[rowIndex]
     const column = columns[columnIndex]
 
-    if (!row || !column) {
+    if (!row || column === undefined) {
       return
     }
 
-    const id = keyFor(row.id, column.id)
+    const id = keyFor(row.id, column)
     const node = nodes.current.get(id)
 
     pending.current = null
     if (node) {
-      focusCell(node, column.id)
+      focusCell(node, column)
     } else {
-      retainColumn?.(column.id)
+      retainColumn?.(typeof column === 'string' ? column : undefined)
       pending.current = id
       if (retainColumn) {
-        scrollToColumn(column.id, { animated: false })
+        revealColumn(column)
       }
 
       if (
@@ -103,9 +112,7 @@ export function useGridKeyboard(
         ? rows.findIndex((item) => item.id === previous.row)
         : -1
 
-      const columnIndex = previous
-        ? columns.findIndex((item) => item.id === previous.column)
-        : -1
+      const columnIndex = previous ? columns.indexOf(previous.column) : -1
 
       if (rowIndex >= 0 && columnIndex >= 0) {
         focusAt(rowIndex, columnIndex)
@@ -127,12 +134,17 @@ export function useGridKeyboard(
     },
     cell(
       row: string,
-      column: string,
+      column: GridKeyboardColumn,
       select?: () => void,
       activate?: () => void,
     ) {
       if (!enabled) {
-        return retainColumn ? { onFocus: () => retainColumn(column) } : {}
+        return retainColumn
+          ? {
+              onFocus: () =>
+                retainColumn(typeof column === 'string' ? column : undefined),
+            }
+          : {}
       }
 
       const id = keyFor(row, column)
@@ -156,7 +168,7 @@ export function useGridKeyboard(
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
           if (event.currentTarget.contains(event.target)) {
-            retainColumn?.(column)
+            retainColumn?.(typeof column === 'string' ? column : undefined)
             pending.current = null
             lastCell.current = { row, column }
           }
@@ -211,7 +223,7 @@ export function useGridKeyboard(
           }
 
           const rowIndex = rows.findIndex((item) => item.id === row)
-          const columnIndex = columns.findIndex((item) => item.id === column)
+          const columnIndex = columns.indexOf(column)
           let nextRow = rowIndex
           let nextColumn = columnIndex
 

@@ -123,3 +123,43 @@ test('manual row moves request a new order and pause while sorted', async ({
   await expect(earlier).toBeDisabled()
   await expect(later).toBeDisabled()
 })
+
+for (const direction of ['ltr', 'rtl']) {
+  test(`keyboard navigation reaches selection and actions on virtual ${direction} rows`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 540, height: 900 })
+    await page.goto('/data-grid')
+    if (direction === 'rtl') {
+      await page.getByRole('button', { name: 'Right-to-left layout' }).click()
+    }
+    const grid = page.getByRole('grid', { name: 'People', exact: true })
+    const select = grid.getByRole('gridcell', { name: 'Select Person 0001' })
+    const name = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+    const pin = grid.getByRole('button', { name: 'Pin Person 0001 to top' })
+    const actions = grid.getByRole('gridcell').filter({
+      has: page.getByRole('button', { name: 'Pin Person 0001 to top' }),
+    })
+
+    await grid.press('Enter')
+    await expect(select).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(grid.getByRole('checkbox', { name: 'Select Person 0001' })).toBeChecked()
+    await page.keyboard.press(direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
+    await expect(name).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(actions).toBeFocused()
+    await expect(actions).toBeInViewport()
+    await page.keyboard.press('F2')
+    await expect(pin).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(actions).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(select).toBeFocused()
+    await expect(select).toBeInViewport()
+    await page.keyboard.press('Control+End')
+    await expect(grid.getByRole('gridcell').filter({
+      has: page.getByRole('button', { name: 'Pin Person 1200 to top' }),
+    })).toBeFocused()
+  })
+}
