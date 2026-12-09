@@ -13,6 +13,7 @@ import {
   openStoredFile,
   pick,
   pickMedia,
+  probeFileCapabilities,
   type ReadProgress,
   readBlob,
   readBytes,
@@ -223,6 +224,11 @@ test('file capabilities distinguish server, browser downloads, and confirmed sav
       pickMedia: false,
       captureMedia: false,
       attachFiles: false,
+      createAttachment: false,
+      createAttachmentFromStream: false,
+      openLocalAttachment: false,
+      openStoredFile: false,
+      listStoredFiles: false,
       saveAs: false,
       storeFile: false,
       download: false,
@@ -238,6 +244,11 @@ test('file capabilities distinguish server, browser downloads, and confirmed sav
       pickMedia: true,
       captureMedia: true,
       attachFiles: true,
+      createAttachment: true,
+      createAttachmentFromStream: false,
+      openLocalAttachment: false,
+      openStoredFile: false,
+      listStoredFiles: false,
       saveAs: true,
       storeFile: false,
       download: true,
@@ -249,6 +260,11 @@ test('file capabilities distinguish server, browser downloads, and confirmed sav
       pickMedia: true,
       captureMedia: true,
       attachFiles: true,
+      createAttachment: true,
+      createAttachmentFromStream: false,
+      openLocalAttachment: false,
+      openStoredFile: false,
+      listStoredFiles: false,
       saveAs: false,
       storeFile: false,
       download: true,
@@ -760,6 +776,7 @@ test('browser capabilities require a writable handle for storing and still allow
     'FileSystemFileHandle',
   )
 
+  let denyStorage = false
   const file = new File(['abc'], 'existing.txt')
   const written: number[] = []
   const directory = {
@@ -790,6 +807,10 @@ test('browser capabilities require a writable handle for storing and still allow
     value: {
       storage: {
         async getDirectory() {
+          if (denyStorage) {
+            throw new DOMException('Storage denied', 'SecurityError')
+          }
+
           return directory
         },
       },
@@ -802,7 +823,24 @@ test('browser capabilities require a writable handle for storing and still allow
   })
 
   try {
-    expect(getFileCapabilities().storeFile).toBe(false)
+    expect(getFileCapabilities()).toMatchObject({
+      createAttachment: true,
+      createAttachmentFromStream: false,
+      openStoredFile: true,
+      listStoredFiles: true,
+      storeFile: false,
+    })
+
+    denyStorage = true
+    expect(await probeFileCapabilities()).toMatchObject({
+      createAttachment: true,
+      createAttachmentFromStream: false,
+      openStoredFile: false,
+      listStoredFiles: false,
+      storeFile: false,
+    })
+
+    denyStorage = false
     expect(await storeFile('generated.txt', new Uint8Array())).toEqual({
       status: 'unsupported',
     })
@@ -831,7 +869,13 @@ test('browser capabilities require a writable handle for storing and still allow
       },
     })
 
-    expect(getFileCapabilities().storeFile).toBe(true)
+    expect(await probeFileCapabilities()).toMatchObject({
+      createAttachment: true,
+      createAttachmentFromStream: true,
+      openStoredFile: true,
+      listStoredFiles: true,
+      storeFile: true,
+    })
 
     const source = new ReadableStream<Uint8Array>({
       start(controller) {

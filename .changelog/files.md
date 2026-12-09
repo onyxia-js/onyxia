@@ -131,3 +131,5 @@ Use `listStoredFiles()` to reconcile app-private copies with your app’s persis
 Call `releaseAll(files)` to wait for every attachment’s cleanup and report failed releases together.
 
 Use `allowedExtensions: ["pdf", "tar.gz"]` to apply case-insensitive filename rules to picked or dropped files.
+
+Use `getFileCapabilities()` to check whether the client supports generated attachments, app-owned local files, stored-file reads, and storage inventory.
