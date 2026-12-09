@@ -1663,7 +1663,7 @@ const restored = resolveGridQuery(table, savedQuery, {
 })
 ```
 
-### Save and restore a complete grid view
+### Save query and column preferences together
 
 Use `captureGridView(table)` to save query and column preferences in one value. Resolve it with `resolveGridView` and apply the returned state in one controlled update. The same column aliases apply to both parts. If either part fails validation, resolution returns `undefined`. The `/data-grid-layout?saved-view` sandbox saves and restores search and column visibility together.
 
@@ -1678,6 +1678,37 @@ const stored = One.Storage.getItem(viewKey)
 if (stored !== null) {
   const restored = resolveGridView(table, JSON.parse(stored), { columnAliases })
   if (restored) setGridState((current) => ({ ...current, ...restored }))
+}
+```
+
+To restore pins and open branches with a saved view, store them alongside
+the view. Resolve the row snapshots after the restored query is active and
+its records are loaded. In a server-backed grid, run this second step when
+the response for the restored query arrives.
+
+```ts
+import {
+  captureGridExpansion,
+  captureGridRowPinning,
+  captureGridView,
+  resolveGridExpansion,
+  resolveGridRowPinning,
+} from 'onyxia/data-grid'
+
+const saved = {
+  view: captureGridView(table),
+  pins: captureGridRowPinning(table),
+  branches: captureGridExpansion(table),
+}
+
+function restoreRows(updatedTable: typeof table) {
+  const rowPinning = resolveGridRowPinning(updatedTable, saved.pins)
+  const expanded = resolveGridExpansion(updatedTable, saved.branches)
+  setGridState((current) => ({
+    ...current,
+    ...(rowPinning && { rowPinning }),
+    ...(expanded && { expanded }),
+  }))
 }
 ```
 

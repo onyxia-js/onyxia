@@ -230,6 +230,29 @@ export function registerDataGridScenarios(stage = false) {
     await expect(person).toHaveCount(0)
   }, { targets })
 
+  test('saved row pins restore after clearing them and filtering the body', async () => {
+    const app = await open('/data-grid?save-pins')
+    const person = app.getByRole('checkbox', { name: 'Select Person 0001' })
+    const unpin = app.getByRole('button', { name: 'Unpin Person 0001' })
+    if (stage) {
+      const grid = app.getByRole('grid', { name: 'People' })
+      await app.swipe({ locator: grid, x: 365, y: 25 }, { locator: grid, x: 30, y: 25 })
+      await app.clock.advance(600)
+    }
+    await app.getByRole('button', { name: 'Pin Person 0001 to top' }).tap()
+    await waitForGridElement(app, unpin)
+    await app.getByRole('button', { name: 'Save row pins' }).tap()
+    await unpin.tap()
+    await app.getByRole('textbox', { name: 'Search rows' }).fill('Person 1200')
+    const match = app.getByRole('checkbox', { name: 'Select Person 1200' })
+    await waitForGridElement(app, match)
+    await expect(person).toHaveCount(0)
+    await app.getByRole('button', { name: 'Restore row pins' }).tap()
+    await waitForGridElement(app, unpin)
+    await expect(person).toHaveCount(1)
+    await expect(match).toHaveCount(1)
+  }, { targets })
+
   test('scrolls to an unmounted row by stable ID', async () => {
     const app = await open('/data-grid')
     const lastRow = app.getByRole('checkbox', { name: 'Select Person 1200' })
