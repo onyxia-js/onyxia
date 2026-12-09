@@ -1,33 +1,34 @@
-import { Gestures, useGesture } from "one/gestures";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { Gestures, useGesture } from 'one/gestures'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import {
   constrainCrop,
   containFrame,
   dragCrop,
   fromNaturalCrop,
-} from "./geometry.ts";
-import { getCropHandleFrame } from "./target-layout.ts";
+} from './geometry.ts'
+
+import { getCropHandleFrame } from './target-layout.ts'
 import type {
-  CropTargetProps,
   CropHandle,
+  CropTargetProps,
   ImageCropEditor,
   PixelCrop,
   UseImageCropOptions,
-} from "./types.ts";
+} from './types.ts'
 
 type DragOrigin = {
-  crop: PixelCrop;
-  x: number;
-  y: number;
-  changed: boolean;
-};
+  crop: PixelCrop
+  x: number
+  y: number
+  changed: boolean
+}
 
 /** Compute crop layout and provide drag and keyboard bindings without rendering any elements. */
 export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
-  const natural = { width: props.imageWidth, height: props.imageHeight };
-  const frame = containFrame(props, natural);
-  const crop = constrainCrop(props.crop, natural, props);
-  const display = fromNaturalCrop(crop, natural, frame);
+  const natural = { width: props.imageWidth, height: props.imageHeight }
+  const frame = containFrame(props, natural)
+  const crop = constrainCrop(props.crop, natural, props)
+  const display = fromNaturalCrop(crop, natural, frame)
   // A drag belongs to the image, coordinate space, and limits it began with.
   const configuration = JSON.stringify([
     props.sourceKey,
@@ -41,15 +42,15 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     props.maxWidth,
     props.maxHeight,
     props.disabled,
-  ]);
+  ])
 
-  const active = useRef<DragOrigin | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Discard active input whenever the committed crop configuration changes.
+  const active = useRef<DragOrigin | null>(null)
+
   useLayoutEffect(() => {
-    active.current = null;
-  }, [configuration]);
+    active.current = null
+  }, [configuration])
 
-  const disabled = !!props.disabled || !frame.width || !frame.height;
+  const disabled = !!props.disabled || !frame.width || !frame.height
 
   function propose(
     start: PixelCrop,
@@ -58,10 +59,16 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     dy: number,
     done: boolean,
   ) {
-    if (disabled) return;
-    const next = dragCrop(start, handle, dx, dy, natural, props);
-    props.onChange(next);
-    if (done) props.onComplete?.(next);
+    if (disabled) {
+      return
+    }
+
+    const next = dragCrop(start, handle, dx, dy, natural, props)
+
+    props.onChange(next)
+    if (done) {
+      props.onComplete?.(next)
+    }
   }
 
   function adjust(
@@ -77,15 +84,22 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
       (x * natural.width) / frame.width,
       (y * natural.height) / frame.height,
       done,
-    );
+    )
   }
 
   function cancelDrag(): boolean {
-    const origin = active.current;
-    if (!origin) return false;
-    active.current = null;
-    if (origin.changed) props.onCancel?.(origin.crop);
-    return true;
+    const origin = active.current
+
+    if (!origin) {
+      return false
+    }
+
+    active.current = null
+    if (origin.changed) {
+      props.onCancel?.(origin.crop)
+    }
+
+    return true
   }
 
   return {
@@ -94,23 +108,25 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     pixelCrop: crop,
     cancelDrag,
     targets: {
-      move: useTarget("move", crop, disabled, active, adjust, cancelDrag),
-      nw: useTarget("nw", crop, disabled, active, adjust, cancelDrag),
-      n: useTarget("n", crop, disabled, active, adjust, cancelDrag),
-      ne: useTarget("ne", crop, disabled, active, adjust, cancelDrag),
-      e: useTarget("e", crop, disabled, active, adjust, cancelDrag),
-      se: useTarget("se", crop, disabled, active, adjust, cancelDrag),
-      s: useTarget("s", crop, disabled, active, adjust, cancelDrag),
-      sw: useTarget("sw", crop, disabled, active, adjust, cancelDrag),
-      w: useTarget("w", crop, disabled, active, adjust, cancelDrag),
+      move: useTarget('move', crop, disabled, active, adjust, cancelDrag),
+      nw: useTarget('nw', crop, disabled, active, adjust, cancelDrag),
+      n: useTarget('n', crop, disabled, active, adjust, cancelDrag),
+      ne: useTarget('ne', crop, disabled, active, adjust, cancelDrag),
+      e: useTarget('e', crop, disabled, active, adjust, cancelDrag),
+      se: useTarget('se', crop, disabled, active, adjust, cancelDrag),
+      s: useTarget('s', crop, disabled, active, adjust, cancelDrag),
+      sw: useTarget('sw', crop, disabled, active, adjust, cancelDrag),
+      w: useTarget('w', crop, disabled, active, adjust, cancelDrag),
     },
     nudge(handle, dx, dy) {
-      if (!active.current) propose(crop, handle, dx, dy, true);
+      if (!active.current) {
+        propose(crop, handle, dx, dy, true)
+      }
     },
     getHandleFrame(handle, size = 20) {
-      return getCropHandleFrame(frame, display, handle, size);
+      return getCropHandleFrame(frame, display, handle, size)
     },
-  };
+  }
 }
 
 function useTarget(
@@ -127,95 +143,117 @@ function useTarget(
   ) => void,
   cancelDrag: () => boolean,
 ): CropTargetProps {
-  const start = useRef<DragOrigin | null>(null);
+  const start = useRef<DragOrigin | null>(null)
   const gestureRef = useGesture(
     Gestures.pan({
       enabled: !disabled,
       maxPointers: 1,
       onBegin: ({ windowX, windowY }) => {
-        start.current = { crop, x: windowX, y: windowY, changed: false };
+        start.current = { crop, x: windowX, y: windowY, changed: false }
       },
       onStart: () => {
-        active.current ??= start.current;
+        active.current ??= start.current
       },
       onChange: ({ windowX, windowY }) => {
-        const origin = start.current;
+        const origin = start.current
+
         if (origin && active.current === origin) {
-          origin.changed = true;
+          origin.changed = true
           adjust(
             origin.crop,
             handle,
             windowX - origin.x,
             windowY - origin.y,
             false,
-          );
+          )
         }
       },
       onFinalize: ({ windowX, windowY }, success) => {
-        const origin = start.current;
-        start.current = null;
-        if (!origin || active.current !== origin) return;
-        if (!success) {
-          cancelDrag();
-          return;
+        const origin = start.current
+
+        start.current = null
+        if (!origin || active.current !== origin) {
+          return
         }
-        active.current = null;
+
+        if (!success) {
+          cancelDrag()
+          return
+        }
+
+        active.current = null
         adjust(
           origin.crop,
           handle,
           windowX - origin.x,
           windowY - origin.y,
           true,
-        );
+        )
       },
     }),
-  );
+  )
 
   const ref = useCallback(
     (element: Parameters<typeof gestureRef>[0]) => {
-      const cleanup = gestureRef(element);
+      const cleanup = gestureRef(element)
+
       if (!element) {
-        if (active.current === start.current) active.current = null;
-        start.current = null;
-        return;
+        if (active.current === start.current) {
+          active.current = null
+        }
+
+        start.current = null
+        return
       }
+
       return () => {
-        if (active.current === start.current) active.current = null;
-        start.current = null;
-        if (typeof cleanup === "function") cleanup();
-        else gestureRef(null);
-      };
+        if (active.current === start.current) {
+          active.current = null
+        }
+
+        start.current = null
+        if (typeof cleanup === 'function') {
+          cleanup()
+        } else {
+          gestureRef(null)
+        }
+      }
     },
     [active, gestureRef],
-  );
+  )
 
   return {
     ref,
-    type: "button",
-    "aria-label": handle === "move" ? "Move crop" : `Resize crop ${handle}`,
+    type: 'button',
+    'aria-label': handle === 'move' ? 'Move crop' : `Resize crop ${handle}`,
     disabled,
     // Preserve focus during a drag. One cancels web pans on blur.
     onPointerDown: (event) => event.preventDefault(),
-    style: { touchAction: "none" },
+    style: { touchAction: 'none' },
     onKeyDown: (event) => {
-      if (event.key === "Escape" && cancelDrag()) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
+      if (event.key === 'Escape' && cancelDrag()) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
       }
-      const step = event.shiftKey ? 10 : 1;
+
+      const step = event.shiftKey ? 10 : 1
       const x =
-        event.key === "ArrowLeft"
+        event.key === 'ArrowLeft'
           ? -step
-          : event.key === "ArrowRight"
+          : event.key === 'ArrowRight'
             ? step
-            : 0;
+            : 0
+
       const y =
-        event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+        event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0
+
       if (x || y) {
-        event.preventDefault();
-        if (!active.current) adjust(crop, handle, x, y, true);
+        event.preventDefault()
+        if (!active.current) {
+          adjust(crop, handle, x, y, true)
+        }
       }
     },
-  };
+  }
 }

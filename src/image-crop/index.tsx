@@ -1,29 +1,29 @@
-import { Fragment, useRef } from "react";
-import { getDefaultCropTargetLayout } from "./target-layout.ts";
-import type { CropHandle, Size, UseImageCropOptions } from "./types.ts";
-import { useImageCrop } from "./use-image-crop.ts";
+import { Fragment, useRef } from 'react'
+import { getDefaultCropTargetLayout } from './target-layout.ts'
+import type { CropHandle, Size, UseImageCropOptions } from './types.ts'
+import { useImageCrop } from './use-image-crop.ts'
 
 /** Props for the ready-to-use crop editor. */
-export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
+export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   /** Identifier of the editor viewport. */
-  id?: string;
+  id?: string
   /** Accessible name for the editor group. */
-  "aria-label"?: string;
+  'aria-label'?: string
   /** Image URI. */
-  src: string;
+  src: string
   /** Alternative text for the image. */
-  alt: string;
+  alt: string
   /** Reports the loaded image dimensions for the current source. */
-  onImageLoad?: (size: Size) => void;
+  onImageLoad?: (size: Size) => void
   /** Reports a failure to display the current source. */
-  onImageError?: (message: string) => void;
+  onImageError?: (message: string) => void
   /** Displays a rule-of-thirds grid. */
-  ruleOfThirds?: boolean;
+  ruleOfThirds?: boolean
   /** Accessible names for the default move and resize targets. */
-  targetLabels?: Partial<Record<CropHandle, string>>;
+  targetLabels?: Partial<Record<CropHandle, string>>
 }
 
-const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
 
 /** Render a selection editor whose callbacks return original-image pixel rectangles. */
 export function ImageCrop(props: ImageCropProps) {
@@ -34,16 +34,16 @@ export function ImageCrop(props: ImageCropProps) {
   } = useImageCrop({
     ...props,
     sourceKey: props.src,
-  });
+  })
 
-  const layout = getDefaultCropTargetLayout(frame, display);
+  const layout = getDefaultCropTargetLayout(frame, display)
 
   return (
     <fieldset
       id={props.id}
-      aria-label={props["aria-label"]}
+      aria-label={props['aria-label']}
       style={{
-        position: "relative",
+        position: 'relative',
         width: props.width,
         height: props.height,
         flexShrink: 0,
@@ -51,13 +51,13 @@ export function ImageCrop(props: ImageCropProps) {
         padding: 0,
         border: 0,
         minWidth: 0,
-        backgroundColor: "#171717",
+        backgroundColor: '#171717',
       }}
     >
       {frame.width > 0 && frame.height > 0 && (
         <div
           style={{
-            position: "absolute",
+            position: 'absolute',
             left: frame.x,
             top: frame.y,
             width: frame.width,
@@ -74,32 +74,32 @@ export function ImageCrop(props: ImageCropProps) {
           />
           <button
             {...targets.move}
-            aria-label={props.targetLabels?.move ?? targets.move["aria-label"]}
+            aria-label={props.targetLabels?.move ?? targets.move['aria-label']}
             style={{
               ...targets.move.style,
-              position: "absolute",
+              position: 'absolute',
               padding: 0,
-              boxSizing: "border-box",
+              boxSizing: 'border-box',
               left: layout.move.x,
               top: layout.move.y,
               width: layout.move.width,
               height: layout.move.height,
               border: 0,
-              backgroundColor: "transparent",
+              backgroundColor: 'transparent',
             }}
           />
           <div
             aria-hidden="true"
             style={{
-              position: "absolute",
-              pointerEvents: "none",
-              boxSizing: "border-box",
+              position: 'absolute',
+              pointerEvents: 'none',
+              boxSizing: 'border-box',
               left: display.x,
               top: display.y,
               width: display.width,
               height: display.height,
-              border: "2px solid white",
-              backgroundColor: "rgba(255,255,255,0.12)",
+              border: '2px solid white',
+              backgroundColor: 'rgba(255,255,255,0.12)',
             }}
           />
           {props.ruleOfThirds &&
@@ -107,56 +107,57 @@ export function ImageCrop(props: ImageCropProps) {
               <Fragment key={fraction}>
                 <div
                   style={{
-                    position: "absolute",
-                    pointerEvents: "none",
+                    position: 'absolute',
+                    pointerEvents: 'none',
                     left: display.x + display.width * fraction,
                     top: display.y,
                     width: 1,
                     height: display.height,
-                    backgroundColor: "white",
+                    backgroundColor: 'white',
                   }}
                 />
                 <div
                   style={{
-                    position: "absolute",
-                    pointerEvents: "none",
+                    position: 'absolute',
+                    pointerEvents: 'none',
                     left: display.x,
                     top: display.y + display.height * fraction,
                     width: display.width,
                     height: 1,
-                    backgroundColor: "white",
+                    backgroundColor: 'white',
                   }}
                 />
               </Fragment>
             ))}
           {handles.map((handle) => {
-            const { x, y, width, height } = layout.resize(handle);
+            const { x, y, width, height } = layout.resize(handle)
+
             return (
               <button
                 key={handle}
                 {...targets[handle]}
                 aria-label={
-                  props.targetLabels?.[handle] ?? targets[handle]["aria-label"]
+                  props.targetLabels?.[handle] ?? targets[handle]['aria-label']
                 }
                 style={{
                   ...targets[handle].style,
-                  position: "absolute",
+                  position: 'absolute',
                   padding: 0,
-                  boxSizing: "border-box",
+                  boxSizing: 'border-box',
                   left: x,
                   top: y,
                   width,
                   height,
-                  border: "1px solid #333",
-                  backgroundColor: "white",
+                  border: '1px solid #333',
+                  backgroundColor: 'white',
                 }}
               />
-            );
+            )
           })}
         </div>
       )}
     </fieldset>
-  );
+  )
 }
 
 function CropImage({
@@ -165,18 +166,21 @@ function CropImage({
   frame,
   onImageLoad,
   onImageError,
-}: Pick<ImageCropProps, "src" | "alt" | "onImageLoad" | "onImageError"> & {
-  frame: Size;
+}: Pick<ImageCropProps, 'src' | 'alt' | 'onImageLoad' | 'onImageError'> & {
+  frame: Size
 }) {
-  const reported = useRef(false);
+  const reported = useRef(false)
 
   function report(image: HTMLImageElement, loaded: boolean) {
-    if (reported.current) return;
-    reported.current = true;
+    if (reported.current) {
+      return
+    }
+
+    reported.current = true
     if (loaded) {
-      onImageLoad?.({ width: image.naturalWidth, height: image.naturalHeight });
+      onImageLoad?.({ width: image.naturalWidth, height: image.naturalHeight })
     } else {
-      onImageError?.("Could not load image");
+      onImageError?.('Could not load image')
     }
   }
 
@@ -186,18 +190,20 @@ function CropImage({
       alt={alt}
       ref={(image) => {
         // An SSR image may have loaded or failed before React attached events.
-        if (image?.complete) report(image, image.naturalWidth > 0);
+        if (image?.complete) {
+          report(image, image.naturalWidth > 0)
+        }
       }}
       onLoad={(event) => report(event.currentTarget, true)}
       onError={(event) => report(event.currentTarget, false)}
       style={{
-        display: "block",
+        display: 'block',
         width: frame.width,
         height: frame.height,
-        pointerEvents: "none",
+        pointerEvents: 'none',
       }}
     />
-  );
+  )
 }
 
 /** Crop geometry and coordinate conversions. */
@@ -211,7 +217,8 @@ export {
   fromNaturalCrop,
   getCropPixelBounds,
   toNaturalCrop,
-} from "./geometry.ts";
+} from './geometry.ts'
+
 /** Coordinate, handle and constraint types for crop geometry. */
 export type {
   Crop,
@@ -224,7 +231,7 @@ export type {
   PixelCrop,
   Size,
   UseImageCropOptions,
-} from "./types.ts";
+} from './types.ts'
 
 /** Headless crop geometry and interaction bindings. */
-export { useImageCrop } from "./use-image-crop.ts";
+export { useImageCrop } from './use-image-crop.ts'

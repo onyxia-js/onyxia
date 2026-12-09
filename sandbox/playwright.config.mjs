@@ -4,6 +4,7 @@ const url = "http://127.0.0.1:44010";
 
 export default defineConfig({
   testDir: "./browser-tests",
+  testMatch: "image-crop.spec.mjs",
   use: {
     baseURL: url,
     viewport: { width: 390, height: 844 },

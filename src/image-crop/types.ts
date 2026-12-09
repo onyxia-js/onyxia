@@ -1,115 +1,115 @@
-import type { JSX } from "one/jsx";
+import type { JSX } from 'one/jsx'
 
 /** Crop rectangle expressed in pixels or percentages of its reference image. */
-export type Crop = PixelCrop | PercentCrop;
+export type Crop = PixelCrop | PercentCrop
 
 /** Rectangle in image-local pixels. */
 export type PixelCrop = ImageFrame & {
   /** Pixel unit discriminator. */
-  unit: "px";
-};
+  unit: 'px'
+}
 
 /** Rectangle in percentages of the corresponding image axes. */
 export type PercentCrop = ImageFrame & {
   /** Percentage unit discriminator. */
-  unit: "%";
-};
+  unit: '%'
+}
 
 /** Width and height of an image or viewport. */
 export interface Size {
   /** Horizontal extent. */
-  width: number;
+  width: number
   /** Vertical extent. */
-  height: number;
+  height: number
 }
 
 /** Rectangle with an origin and dimensions. */
 export interface ImageFrame extends Size {
   /** Horizontal offset from the top-left origin. */
-  x: number;
+  x: number
   /** Vertical offset from the top-left origin. */
-  y: number;
+  y: number
 }
 
 /** Move target or compass direction of a resize handle. */
 export type CropHandle =
-  | "move"
-  | "n"
-  | "ne"
-  | "e"
-  | "se"
-  | "s"
-  | "sw"
-  | "w"
-  | "nw";
+  | 'move'
+  | 'n'
+  | 'ne'
+  | 'e'
+  | 'se'
+  | 's'
+  | 'sw'
+  | 'w'
+  | 'nw'
 
 /** Geometry limits in the same pixel space as the reference image. */
 export interface CropConstraints {
   /** Fixed width-to-height ratio. Omit for free resizing. */
-  aspect?: number;
+  aspect?: number
   /** Minimum width. */
-  minWidth?: number;
+  minWidth?: number
   /** Minimum height. */
-  minHeight?: number;
+  minHeight?: number
   /** Maximum width. */
-  maxWidth?: number;
+  maxWidth?: number
   /** Maximum height. */
-  maxHeight?: number;
+  maxHeight?: number
 }
 
 /** Inputs to the headless crop editor. Size limits use original-image pixels. */
 export interface UseImageCropOptions extends CropConstraints {
   /** Original image width in pixels. */
-  imageWidth: number;
+  imageWidth: number
   /** Original image height in pixels. */
-  imageHeight: number;
+  imageHeight: number
   /** Fixed viewport width in layout units. */
-  width: number;
+  width: number
   /** Fixed viewport height in layout units. */
-  height: number;
+  height: number
   /** Selection in original-image pixels or percentages of the original image. */
-  crop: Crop;
+  crop: Crop
   /** Receives each proposed selection in original-image pixels, which may be fractional. */
-  onChange: (crop: PixelCrop) => void;
+  onChange: (crop: PixelCrop) => void
   /** Receives the final proposal after a successful drag or keyboard step. */
-  onComplete?: (crop: PixelCrop) => void;
+  onComplete?: (crop: PixelCrop) => void
   /** Receives the starting crop when an active drag is cancelled that emitted changes. Configuration changes discard the drag. */
-  onCancel?: (start: PixelCrop) => void;
+  onCancel?: (start: PixelCrop) => void
   /** Disables drag and keyboard interaction. */
-  disabled?: boolean;
+  disabled?: boolean
   /** Change when replacing the image to discard any active gesture on the previous source. */
-  sourceKey?: string;
+  sourceKey?: string
 }
 
 /** Bindings for a One button that moves or resizes the selection. */
 export type CropTargetProps = Pick<
-  JSX.IntrinsicElements["button"],
-  | "ref"
-  | "type"
-  | "aria-label"
-  | "disabled"
-  | "onPointerDown"
-  | "onKeyDown"
-  | "style"
->;
+  JSX.IntrinsicElements['button'],
+  | 'ref'
+  | 'type'
+  | 'aria-label'
+  | 'disabled'
+  | 'onPointerDown'
+  | 'onKeyDown'
+  | 'style'
+>
 
 /** Geometry and input bindings for a custom crop editor. */
 export interface ImageCropEditor {
   /** Contain-fit image rectangle relative to the viewport. */
-  frame: ImageFrame;
+  frame: ImageFrame
   /** Constrained selection in layout units relative to the image frame. */
-  selection: ImageFrame;
+  selection: ImageFrame
   /** Current constrained selection in original-image pixels, including before the first edit. */
-  pixelCrop: PixelCrop;
+  pixelCrop: PixelCrop
   /** Button bindings by handle. Spread onto whichever targets you render. */
-  targets: Record<CropHandle, CropTargetProps>;
+  targets: Record<CropHandle, CropTargetProps>
   /** Cancel an active drag and return whether there was one to cancel. */
-  cancelDrag: () => boolean;
+  cancelDrag: () => boolean
   /** Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging. */
-  nudge: (handle: CropHandle, dx: number, dy: number) => void;
+  nudge: (handle: CropHandle, dx: number, dy: number) => void
   /** Place a square handle inside the image frame, using a 20-layout-unit default. */
   getHandleFrame: (
-    handle: Exclude<CropHandle, "move">,
+    handle: Exclude<CropHandle, 'move'>,
     size?: number,
-  ) => ImageFrame;
+  ) => ImageFrame
 }

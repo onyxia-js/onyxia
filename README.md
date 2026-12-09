@@ -29,7 +29,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/devtools/styles`](src/devtools/styles/README.md) — Inspect Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location, authored call, and most recent class string for each captured call site.
 - [`onyxia/files`](src/files/README.md) — Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 - [`onyxia/icons`](src/icons/README.md) — Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
-- [`onyxia/image-crop`](src/image-crop/README.md)
+- [`onyxia/image-crop`](src/image-crop/README.md) — Use `ImageCrop` to place a controlled selection over a contain-fitted image with `width={320}` and `height={260}` as the viewport and `imageWidth={640}` and `imageHeight={400}` as the original image dimensions.
 - [`onyxia/lottie`](src/lottie/README.md) — Play Lottie JSON compositions with a styleable surface or a headless React controller.
 - [`onyxia/richtext`](src/richtext/README.md) — Use `RichTextEditor` in React on the web, or in a One web route such as `routes/editor.web.tsx`. Onyxia mounts the editing surface and leaves toolbars, dialogs, save controls and styling to the app. The accessible name comes from `label="Article body"`.
 - [`onyxia/robot`](src/robot/README.md) — Use `onyxia/robot` to define and run finite state machines.

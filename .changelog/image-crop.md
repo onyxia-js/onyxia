@@ -41,3 +41,19 @@ const { selection, targets } = useImageCrop(cropOptions);
   }}
 />;
 ```
+
+Use `createCenteredCrop(image, { aspect: 1 })` to initialize a square selection, and `getCropPixelBounds(crop, image)` to prepare whole-pixel bounds for a separate encoder. Pass `onCancel={setCrop}` to restore the selection when a drag is interrupted.
+
+Small selections keep their move and resize targets reachable. Custom editors can call `editor.nudge("move", 8, 0)` from a button to move eight original-image pixels, including when users prefer tapping over dragging.
+
+The default selector reports image load and display errors through `onImageLoad` and `onImageError`. The sandbox can now pick a photo, start a centered crop using its dimensions, and restore the sample.
+
+Aspect-locked corners resize smoothly even when the pointer moves away from the aspect diagonal.
+
+An extra touch on the active crop target cancels the drag so it cannot take over and commit the selection.
+
+The sandbox shows how to switch between square, landscape, and portrait presets while keeping the current crop center.
+
+Pass `id="avatar-crop"` and `aria-label="Avatar crop"` to identify and name the default editor group.
+
+Percentage edges that land on a whole pixel stay exact when calculating export bounds. Aspect-locked selections respect the height ceiling before export rounding.
