@@ -51,6 +51,10 @@
       "types": "./dist/tweaks/index.d.ts",
       "default": "./dist/tweaks/index.js"
     },
+    "./tweaks/bun": {
+      "types": "./dist/tweaks/bun/index.d.ts",
+      "default": "./dist/tweaks/bun/index.js"
+    },
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "default": "./dist/actions/index.js"

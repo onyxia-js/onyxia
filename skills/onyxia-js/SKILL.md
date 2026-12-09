@@ -310,7 +310,7 @@ export function previewPadding(value: number) {
 }
 ```
 
-Apps built with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })` automatically use tweak defaults in production. See the [workspace setup](../../src/devtools/workspace/README.md).
+Apps built with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })` automatically use tweak defaults in production. See the [workspace setup](../../src/devtools/workspace/README.md). Without DevTools, register `productionTweaks()` from [`onyxia/tweaks/bun`](../../src/tweaks/bun/README.md).
 
 A local editor can use `tweaks.subscribe(listener)` to track mounted entries and `tweaks.revert(id)` to reset an override. Without an active provider, `useTweak(12)` returns `12`. The store keeps edits in memory. Saving changes to source files or exposing the store remotely requires separate tooling.
 

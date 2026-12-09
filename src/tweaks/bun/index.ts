@@ -1,12 +1,17 @@
 import { fileURLToPath } from 'node:url'
-import type { DevtoolsModule } from '../index.js'
+import type { BunPlugin } from 'bun'
 
-export const setupTweaks: NonNullable<DevtoolsModule['setup']> = (build) => {
+/** Use tweak defaults in production builds and keep live tweaks in development. */
+export function productionTweaks(): BunPlugin {
+  return { name: 'onyxia-production-tweaks', setup: setupTweaks }
+}
+
+const setupTweaks: BunPlugin['setup'] = (build) => {
   const runtime = JSON.stringify(
-    fileURLToPath(new URL('../../tweaks/index.js', import.meta.url)),
+    fileURLToPath(new URL('../index.js', import.meta.url)),
   )
 
-  const namespace = 'onyxia-workspace-tweaks'
+  const namespace = 'onyxia-production-tweaks'
 
   build.onResolve({ filter: /^onyxia\/tweaks$/ }, () => ({
     path: 'tweaks',

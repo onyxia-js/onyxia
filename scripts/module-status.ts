@@ -47,6 +47,7 @@ const moduleStatuses = {
   './sortable-list': 'preview',
   './suspense': 'preview',
   './tweaks': 'preview',
+  './tweaks/bun': 'experimental',
   './ui-sdk': 'preview',
   './valtio': 'preview',
   './video': 'experimental',

@@ -42,6 +42,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/sortable-list`](src/sortable-list/README.md) — Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)
 - [`onyxia/suspense`](src/suspense/README.md) — React Suspense components for loading visual assets (images, video posters, runtime fonts, parallel preloading)
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)
+- [`onyxia/tweaks/bun`](src/tweaks/bun/README.md) — Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)
 - [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, reusable state by ID)
 - [`onyxia/video`](src/video/README.md) — Customizable video playback for One apps (accessible seek controls, first-frame poster handoff, replaceable playback surfaces)
