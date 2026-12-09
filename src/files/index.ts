@@ -1,6 +1,7 @@
 import { One } from 'one'
 import { fileError, hasFileErrorCode } from './file-error.ts'
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from './linux-file.ts'
+import { matchesStoredLocation, storedFileId } from './stored-location.ts'
 
 /** Stable codes for errors raised by the files API itself. */
 export type FileErrorCode =
@@ -954,15 +955,17 @@ function assertFileName(name: string) {
   }
 }
 
-/** A durable app-private file. The caller owns its URI and is responsible for deleting it. */
+/** A durable app-private file owned by the caller. Persist the full record to reopen it. */
 export interface StoredFile {
-  /** Display name to persist alongside the URI. */
+  /** Stable storage ID. Records created before this field was introduced may omit it. */
+  readonly id?: string
+  /** Original display name. */
   readonly name: string
   /** Original or caller-supplied media type, when known. */
   readonly mimeType?: string
   /** Dimensions and duration saved with the record, when known. */
   readonly media?: AttachmentMedia
-  /** Storage URI for One.FileSystem. Keep it to reopen the file in a later session. */
+  /** Storage URI at the time of writing. Use openStoredFile to resolve the current location. */
   readonly uri: string
   /** Number of bytes committed. */
   readonly size: number
@@ -1082,7 +1085,7 @@ export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 
 /**
  * Remove a stored copy after releasing any attachments opened from it.
- * Rejects URIs outside this module's app-private storage directory.
+ * Resolves the record inside this module's current app-private storage directory.
  */
 export async function removeStoredFile(
   stored: StoredFile,
@@ -1116,10 +1119,9 @@ function resolveStoredFile(
   stored: StoredFile,
   directory: StorageDirectory,
 ): StorageFile {
-  const id =
-    typeof stored?.uri === 'string' ? (stored.uri.split('/').at(-1) ?? '') : ''
+  const id = storedFileId(stored)
 
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
+  if (!id) {
     throw fileError(
       'E_ONYXIA_FILE_INVALID_STORED_URI',
       'Invalid stored file URI',
@@ -1128,7 +1130,7 @@ function resolveStoredFile(
 
   const file = new One.FileSystem.File(directory, id)
 
-  if (file.uri !== stored.uri) {
+  if (!matchesStoredLocation(stored, file.uri)) {
     throw fileError(
       'E_ONYXIA_FILE_INVALID_STORED_URI',
       'Invalid stored file URI',
@@ -1153,7 +1155,7 @@ export interface StoreFileOptions {
 
 /**
  * Save an independent copy in app-private storage. Each call uses a new URI.
- * The result is returned after One confirms the write. Use One.FileSystem to reopen or delete it.
+ * The result is returned after One confirms the write. Persist it for openStoredFile and removeStoredFile.
  */
 export async function storeFile(
   name: string,
@@ -1271,7 +1273,8 @@ async function writeStoredFile(
 ): Promise<StoreResult> {
   const mediaSnapshot = media ? Object.freeze({ ...media }) : undefined
   const directory = storedFilesDirectory()
-  const file = new One.FileSystem.File(directory, crypto.randomUUID())
+  const id = crypto.randomUUID()
+  const file = new One.FileSystem.File(directory, id)
 
   try {
     const size = await write(file, directory)
@@ -1279,6 +1282,7 @@ async function writeStoredFile(
     return {
       status: 'stored',
       file: {
+        id,
         name,
         uri: file.uri,
         size,

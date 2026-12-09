@@ -91,3 +91,5 @@ Use `downloadAttachment(file)` to send a selected file directly to the browserâ€
 Use `pickMedia(options)` to bring photos or videos from Oneâ€™s media picker into the same owned attachment workflow.
 
 Media attachments expose reported pixel dimensions and video duration. Stored copies retain this metadata when reopened.
+
+Persist the complete `StoredFile` record with `await saveRecord(result.file)`. Its storage ID lets `openStoredFile(record)` and `removeStoredFile(record)` find the copy if the native app directory moves.

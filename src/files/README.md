@@ -166,7 +166,7 @@ try {
 }
 ```
 
-Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new URI. Save that URI and the display name with your app data. The app owns the stored file and can reopen it through One or remove it through Onyxia.
+Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new storage ID. Save the full record with `await saveRecord(stored.file)`. The app owns the stored file. Its `uri` points to the location at write time.
 
 ```ts
 import { One } from 'one'
@@ -198,7 +198,7 @@ try {
 }
 ```
 
-To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. Retain the complete record to preserve the display name, MIME type, and media metadata, as in `await saveRecord(stored.file)`. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
+To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. Retain the complete record to preserve the display name, MIME type, and media metadata, as in `await saveRecord(stored.file)`. Records with an `id` follow the file if the native app’s documents directory moves. Older records that contain only a URI still open at their original location. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
 
 ```ts
 import { openStoredFile, readBytes, release } from 'onyxia/files'
@@ -216,7 +216,7 @@ if (result.status === 'opened') {
 }
 ```
 
-Call `removeStoredFile(record)` when the user removes a stored copy. It accepts URIs from this module's storage directory and returns `"busy"` if an attachment reopened by this app instance is still in use. Release the attachment before trying again.
+Call `removeStoredFile(record)` when the user removes a stored copy. It resolves the record inside this module's storage directory and returns `"busy"` if an attachment reopened by this app instance is still in use. Release the attachment before trying again.
 
 ```ts
 import { removeStoredFile } from 'onyxia/files'
@@ -487,7 +487,7 @@ export function release(attachment: Attachment): Promise<void>
 #### `removeStoredFile`
 
 Remove a stored copy after releasing any attachments opened from it.
-Rejects URIs outside this module's app-private storage directory.
+Resolves the record inside this module's current app-private storage directory.
 
 ```ts
 export function removeStoredFile(
@@ -530,7 +530,7 @@ export function storeAttachment(
 #### `storeFile`
 
 Save an independent copy in app-private storage. Each call uses a new URI.
-The result is returned after One confirms the write. Use One.FileSystem to reopen or delete it.
+The result is returned after One confirms the write. Persist it for openStoredFile and removeStoredFile.
 
 ```ts
 export function storeFile(
@@ -980,10 +980,11 @@ export interface SelectionLimits {
 
 #### `StoredFile`
 
-A durable app-private file. The caller owns its URI and is responsible for deleting it.
+A durable app-private file owned by the caller. Persist the full record to reopen it.
 
 ```ts
 export interface StoredFile {
+  readonly id?: string
   readonly name: string
   readonly mimeType?: string
   readonly media?: AttachmentMedia
@@ -994,8 +995,11 @@ export interface StoredFile {
 
 **Properties**
 
+- `id`
+  Stable storage ID. Records created before this field was introduced may omit it.
+
 - `name`
-  Display name to persist alongside the URI.
+  Original display name.
 
 - `mimeType`
   Original or caller-supplied media type, when known.
@@ -1004,7 +1008,7 @@ export interface StoredFile {
   Dimensions and duration saved with the record, when known.
 
 - `uri`
-  Storage URI for One.FileSystem. Keep it to reopen the file in a later session.
+  Storage URI at the time of writing. Use openStoredFile to resolve the current location.
 
 - `size`
   Number of bytes committed.
