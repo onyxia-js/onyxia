@@ -15,6 +15,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
+  | 'E_ONYXIA_FILE_SAVE_FAILED'
   | 'E_ONYXIA_FILE_TOO_LARGE'
 
 /** An error raised by Onyxia, with a code suitable for app-level handling. */
@@ -1198,13 +1199,17 @@ export async function saveAs(
     if (!picker && process.env.ONE_PLATFORM === 'macos') {
       const { nativeSaveAs } = await import('./native-save.macos.ts')
 
-      return nativeSaveAs(name, snapshot.buffer, signal)
+      return saveDestinationOperation(() =>
+        nativeSaveAs(name, snapshot.buffer, signal),
+      )
     }
 
     if (!picker && process.env.ONE_PLATFORM === 'ios') {
       const { nativeSaveAs } = await import('./native-save.ios.ts')
 
-      return nativeSaveAs(name, snapshot.buffer, signal)
+      return saveDestinationOperation(() =>
+        nativeSaveAs(name, snapshot.buffer, signal),
+      )
     }
 
     if (!picker) {
@@ -1219,7 +1224,7 @@ export async function saveAs(
 
     checkSaveAbort(signal)
 
-    const output = await destination.createWritable()
+    const output = await openSaveOutput(() => destination.createWritable())
 
     try {
       checkSaveAbort(signal)
@@ -1304,21 +1309,23 @@ async function saveFromWriter(
       const { withStagedFile } = await import('./staged-file.ts')
 
       return withStagedFile(name, async (source) => {
-        await write(() => openNativeOutput(source))
+        await write(() => openSaveOutput(() => openNativeOutput(source)))
 
         checkAbort(signal)
         if (process.env.ONE_PLATFORM === 'macos') {
           const { saveStagedCopy } = await import('./native-save.macos.ts')
 
           checkAbort(signal)
-          return saveStagedCopy(name, source.uri, signal)
+          return saveDestinationOperation(() =>
+            saveStagedCopy(name, source.uri, signal),
+          )
         }
 
         if (process.env.ONE_PLATFORM === 'ios') {
           const { exportCopy } = await import('./native-save.ios.ts')
 
           checkAbort(signal)
-          return exportCopy(source.uri, signal)
+          return saveDestinationOperation(() => exportCopy(source.uri, signal))
         }
 
         return 'unsupported'
@@ -1335,10 +1342,38 @@ async function saveFromWriter(
       return destination
     }
 
-    await write(() => destination.createWritable())
+    await write(() => openSaveOutput(() => destination.createWritable()))
 
     return 'saved'
   })
+}
+
+async function openSaveOutput(
+  open: () => Promise<SaveWriter>,
+): Promise<SaveWriter> {
+  const writer = await saveDestinationOperation(open)
+
+  return {
+    write: (bytes) => saveDestinationOperation(() => writer.write(bytes)),
+    close: () => saveDestinationOperation(() => writer.close()),
+    abort: () => writer.abort(),
+  }
+}
+
+async function saveDestinationOperation<T>(
+  operation: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await operation()
+  } catch (error) {
+    if (isFileError(error)) {
+      throw error
+    }
+
+    throw fileError('E_ONYXIA_FILE_SAVE_FAILED', 'Could not save file', {
+      cause: error,
+    })
+  }
 }
 
 async function withSaveDialog(

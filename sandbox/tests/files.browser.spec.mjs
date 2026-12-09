@@ -165,7 +165,7 @@ test('sandbox offers file intake when the browser refuses app-private storage', 
   await expect(page.getByRole('status')).toContainText('Temporary attachment released.')
 })
 
-test('save-as confirms committed bytes and preserves the destination when cancelled', async ({
+test('save-as confirms commits and preserves the destination on cancellation or failure', async ({
   page,
   browserName,
   playwright,
@@ -188,7 +188,10 @@ test('save-as confirms committed bytes and preserves the destination when cancel
                     await new Promise((resolve) => { window.finishSaveWrite = resolve })
                   }
                 },
-                close: () => output.close(),
+                close: () => {
+                  if (window.failSaveCommit) throw new DOMException('Storage is full', 'QuotaExceededError')
+                  return output.close()
+                },
                 abort: () => output.abort(),
               }
             },
@@ -220,6 +223,19 @@ test('save-as confirms committed bytes and preserves the destination when cancel
     await filesPage.evaluate(() => window.finishSaveWrite())
     await expect(status).toHaveText('Save cancelled.')
     expect(await savedText()).toBe('attachment fixture')
+
+    await filesPage.evaluate(() => {
+      window.holdSaveWrite = false
+      window.failSaveCommit = true
+    })
+    await save.click()
+    await expect(status).toHaveText('The file could not be saved. Try again.')
+    expect(await savedText()).toBe('attachment fixture')
+
+    await filesPage.evaluate(() => { window.failSaveCommit = false })
+    await save.click()
+    await expect(status).toHaveText('File saved.')
+    expect(await savedText()).toBe('discard this update')
   })
 })
 

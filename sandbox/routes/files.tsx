@@ -111,6 +111,8 @@ export default function FilesExample() {
     } catch (error) {
       if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
         setStatus('Save cancelled.')
+      } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_SAVE_FAILED') {
+        setStatus('The file could not be saved. Try again.')
       } else {
         setStatus(error instanceof Error ? error.message : String(error))
       }

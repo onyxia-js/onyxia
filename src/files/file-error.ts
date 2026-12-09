@@ -11,6 +11,7 @@ const codes: Record<FileErrorCode, true> = {
   E_ONYXIA_FILE_INVALID_STORED_URI: true,
   E_ONYXIA_FILE_READ_FAILED: true,
   E_ONYXIA_FILE_RELEASED: true,
+  E_ONYXIA_FILE_SAVE_FAILED: true,
   E_ONYXIA_FILE_TOO_LARGE: true,
 }
 

@@ -1436,3 +1436,44 @@ test('opening a local file explicitly reports unsupported in browser clients', a
     status: 'unsupported',
   })
 })
+
+test('save commit failures retain the destination cause without replacing source failures', async () => {
+  const commitError = new Error('Commit failed')
+  const sourceError = new Error('Producer failed')
+  let aborted = 0
+  const destinationPicker: SaveDestinationPicker = async () => ({
+    async createWritable() {
+      return {
+        async write() {},
+        async close() {
+          throw commitError
+        },
+        async abort() {
+          aborted++
+        },
+      }
+    },
+  })
+
+  await expect(
+    saveAs('failed.txt', new Uint8Array([1]), { destinationPicker }),
+  ).rejects.toMatchObject({
+    code: 'E_ONYXIA_FILE_SAVE_FAILED',
+    cause: commitError,
+  })
+
+  const failedSource = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.error(sourceError)
+    },
+  })
+
+  await expect(
+    saveStreamAs('failed.txt', failedSource, {
+      maxBytes: 1,
+      destinationPicker,
+    }),
+  ).rejects.toBe(sourceError)
+
+  expect(aborted).toBe(1)
+})

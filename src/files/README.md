@@ -339,14 +339,22 @@ if (result === 'removed' || result === 'missing')
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
-Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
+Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Destination write and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
 
 ```ts
-import { saveAs } from 'onyxia/files'
+import { isFileError, saveAs } from 'onyxia/files'
 
 async function exportReport(bytes: Uint8Array, signal: AbortSignal) {
-  const result = await saveAs('report.pdf', bytes, { signal })
-  if (result === 'saved') console.log('Report saved')
+  try {
+    const result = await saveAs('report.pdf', bytes, { signal })
+    if (result === 'saved') console.log('Report saved')
+  } catch (error) {
+    if (isFileError(error) && error.code === 'E_ONYXIA_FILE_SAVE_FAILED') {
+      showMessage('The file could not be saved. Try again.')
+    } else {
+      throw error
+    }
+  }
 }
 ```
 
@@ -1051,6 +1059,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
+  | 'E_ONYXIA_FILE_SAVE_FAILED'
   | 'E_ONYXIA_FILE_TOO_LARGE'
 ```
 

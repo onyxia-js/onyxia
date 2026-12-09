@@ -123,3 +123,5 @@ On Linux, `createAttachment(name, bytes)` now creates an owned temporary file th
 Use `createAttachmentFromStream(name, source, { maxBytes, signal })` to turn a streamed response or generated file into an owned temporary attachment.
 
 Use `openLocalAttachment(uri)` to read an app-owned local file through the attachment API. Releasing the reference preserves the source file.
+
+Handle `E_ONYXIA_FILE_SAVE_FAILED` when a destination fails to open, write, or commit. The error retains the destination failure as its cause.
