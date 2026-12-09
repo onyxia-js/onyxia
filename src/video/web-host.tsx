@@ -35,6 +35,7 @@ export function Host({
   const ref = useRef<
     HTMLVideoElement & {
       readonly readyState: number;
+      readonly seeking: boolean;
       readonly error: { message: string } | null;
     }
   >(null);
@@ -129,6 +130,8 @@ export function Host({
           break;
         case "seek":
           video.currentTime = position / 1000;
+          // One can deliver the seeking and seeked events in the same batch.
+          if (video.seeking) report({ seeking: true });
           break;
       }
     });
