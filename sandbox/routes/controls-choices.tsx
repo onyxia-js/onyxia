@@ -1,4 +1,4 @@
-import { Accordion, CheckboxList, Collapsible, Field, RadioList, Switch } from 'onyxia/controls'
+import { Accordion, CheckboxList, Collapsible, ComplexSelector, Field, RadioList, Switch } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -12,6 +12,7 @@ export default function ChoicesFixture() {
   const [enabled, setEnabled] = useState(['email'])
   const [primary, setPrimary] = useState('')
   const [accepted, setAccepted] = useState(false)
+  const [selectionError, setSelectionError] = useState(false)
 
   return (
     <main className={styles.fixture}>
@@ -45,6 +46,24 @@ export default function ChoicesFixture() {
             { value: 'channels', title: 'Supported channels', children: <p data-testid="faq-channels">Email and push.</p> },
           ]}
         />
+        <ComplexSelector
+          label="Shipping speed"
+          defaultValue="Standard"
+          renderValue={(value) => value}
+          changeAction={(next) => {
+            setSelectionError(false)
+            if (next === 'Overnight') throw new Error('Overnight shipping unavailable')
+          }}
+          onChangeError={() => setSelectionError(true)}
+        >
+          {({ select }) => (
+            <>
+              <button type="button" onClick={() => void select('Overnight')}>Try overnight</button>
+              <button type="button" onClick={() => void select('Express')}>Choose express</button>
+              {selectionError && <p data-testid="shipping-error">Overnight shipping unavailable</p>}
+            </>
+          )}
+        </ComplexSelector>
       </div>
     </main>
   )

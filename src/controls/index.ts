@@ -22,6 +22,12 @@ export {
   ColorSwatch,
 } from './color-picker'
 
+export type {
+  ComplexSelectorContext,
+  ComplexSelectorProps,
+} from './complex-selector'
+
+export { ComplexSelector } from './complex-selector'
 export type { DateRangeInputProps, DateRangePreset } from './date-range'
 export { DateRangeInput } from './date-range'
 export type { DateInputProps } from './dates'

@@ -44,6 +44,15 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
     })
   }
 
+  // Native One trees have no shadow slots. The SDK checks the interface
+  // while walking focusable elements inside overlays.
+  if (!('HTMLSlotElement' in globalThis)) {
+    Object.defineProperty(globalThis, 'HTMLSlotElement', {
+      configurable: true,
+      value: { [Symbol.hasInstance]: () => false },
+    })
+  }
+
   const rootDocument = element.ownerDocument
 
   oneDocuments.add(rootDocument)

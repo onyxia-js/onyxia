@@ -153,3 +153,13 @@ test('accordion replaces the open section in single-open mode', async () => {
   await expect(app.getByTestId('faq-channels')).toHaveText('Email and push.')
   await expect(app.getByTestId('faq-schedule')).toHaveCount(0)
 }, { targets: ['headless', 'web'] })
+
+test('custom selector retains its selection after a rejected save', async () => {
+  const app = await open({ path: '/controls-choices', height: 1900 })
+  await app.getByRole('button', { name: 'Shipping speed Standard' }).tap()
+  await app.getByRole('button', { name: 'Try overnight' }).tap()
+  await expect(app.getByTestId('shipping-error')).toHaveText('Overnight shipping unavailable')
+  await expect(app.getByRole('button', { name: 'Shipping speed Standard' })).toExist()
+  await app.getByRole('button', { name: 'Choose express' }).tap()
+  await expect(app.getByRole('button', { name: 'Shipping speed Express' })).toExist()
+}, { targets: ['headless', 'web'] })

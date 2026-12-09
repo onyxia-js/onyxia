@@ -123,3 +123,17 @@ export function DeliveryDetails() {
   return <Collapsible trigger="Delivery details"><p>We send updates on Fridays.</p></Collapsible>
 }
 ```
+
+Host an app-owned picker in an anchored `ComplexSelector` field.
+
+```tsx
+import { ComplexSelector } from 'onyxia/controls'
+
+export function ShippingSpeed() {
+  return (
+    <ComplexSelector label="Shipping speed" defaultValue="Standard" renderValue={(value) => value}>
+      {({ select }) => <button type="button" onClick={() => void select('Express')}>Choose express</button>}
+    </ComplexSelector>
+  )
+}
+```
