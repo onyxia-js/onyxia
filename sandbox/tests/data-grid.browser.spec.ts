@@ -1300,7 +1300,7 @@ test('a custom header reuses sort event handling and accessible sort labels', as
     .toHaveAttribute('aria-sort', 'descending')
 })
 
-test('restoring a saved query updates search, filters, sort, and page together', async ({ page }) => {
+test('a saved query survives reload and restores search, filters, sort, and page together', async ({ page }) => {
   await page.goto('/data-grid?saved-query')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
   const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
@@ -1315,9 +1315,9 @@ test('restoring a saved query updates search, filters, sort, and page together',
   await expect(pageStatus).toHaveText('Page 2')
   await page.getByRole('button', { name: 'Save query', exact: true }).click()
 
-  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
-  await grid.getByRole('button', { name: 'Name (descending)', exact: true }).click()
-  await expect(pageStatus).toHaveText('Page 1')
+  await expect(page.getByText('Saved query', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(search).toHaveValue('')
   await page.getByRole('button', { name: 'Restore query', exact: true }).click()
 
   await expect(search).toHaveValue('Person 00')
@@ -1325,6 +1325,29 @@ test('restoring a saved query updates search, filters, sort, and page together',
   await expect(grid.getByRole('button', { name: 'Name (descending)', exact: true })).toBeVisible()
   await expect(pageStatus).toHaveText('Page 2')
   await expect(grid.getByRole('gridcell', { name: 'Person 0074', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Forget saved query', exact: true }).click()
+  await expect(search).toHaveValue('Person 00')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Restore query', exact: true })).toBeDisabled()
+})
+
+test('a malformed saved query leaves active results usable and can be overwritten', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', '{broken')
+  })
+  await page.goto('/data-grid?saved-query')
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await search.fill('Person 0001')
+  const restore = page.getByRole('button', { name: 'Restore query', exact: true })
+  await restore.click()
+  await expect(page.getByText('Could not restore saved query', { exact: true })).toBeVisible()
+  await expect(search).toHaveValue('Person 0001')
+  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+  await expect(page.getByText('Saved query', { exact: true })).toBeVisible()
+  await search.fill('Person 0002')
+  await restore.click()
+  await expect(search).toHaveValue('Person 0001')
 })
 
 test('a hidden column filter can be cleared independently from its status notice', async ({ page }) => {

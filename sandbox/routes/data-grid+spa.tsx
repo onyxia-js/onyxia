@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridQuery, type SavedGridQuery } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -15,6 +15,28 @@ const nestedColumns: DataGridOptions<Person>['columns'] = [
 ]
 const getRowId = (person: Person) => person.id
 
+const queryKey = 'sandbox.people-query'
+const queryValidation: GridQueryValidation = {
+  globalFilter: (value) => value === undefined || typeof value === 'string',
+  columnFilter(id, value) {
+    switch (id) {
+      case 'name':
+        return typeof value === 'string'
+      case 'team':
+        return Array.isArray(value) && value.every((team) => typeof team === 'string')
+      case 'points':
+        return Array.isArray(value) && value.length === 2 && value.every((bound) =>
+          bound === null || (
+            (typeof bound === 'string' || typeof bound === 'number') &&
+            Number.isFinite(Number(bound))
+          ),
+        )
+      default:
+        return false
+    }
+  },
+}
+
 export default function GridExample() {
   const [query, setQuery] = useState<GridQuery>({
     sorting: [],
@@ -22,7 +44,6 @@ export default function GridExample() {
     globalFilter: undefined,
     pagination: { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER },
   })
-  const [savedQuery, setSavedQuery] = useState<SavedGridQuery>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [rtl, setRtl] = useState(false)
   const [inspectedPerson, setInspectedPerson] = useState<string>()
@@ -39,6 +60,13 @@ export default function GridExample() {
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
   const showSavedQuery = searchParams.has('saved-query')
+  const [queryStorage, setQueryStorage] = useState(() => {
+    try {
+      return { available: showSavedQuery && One.Storage.getItem(queryKey) !== null, message: '' }
+    } catch {
+      return { available: false, message: 'Could not read saved query' }
+    }
+  })
   const gridRef = useRef<DataGridHandle>(null)
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
   function updateQuery<K extends keyof GridQuery>(
@@ -99,14 +127,39 @@ export default function GridExample() {
         renderToolbar={showSavedQuery ? (table, defaults) => (
           <>
             {defaults}
-            <button type="button" onClick={() => setSavedQuery(captureGridQuery(table))}>Save query</button>
-            <button type="button" disabled={!savedQuery} onClick={() => {
-              const restored = resolveGridQuery(table, savedQuery)
-              if (restored) {
-                setQuery(restored)
-                setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
+            <button type="button" onClick={() => {
+              try {
+                One.Storage.setItem(queryKey, JSON.stringify(captureGridQuery(table)))
+                setQueryStorage({ available: true, message: 'Saved query' })
+              } catch {
+                setQueryStorage((state) => ({ ...state, message: 'Could not save query' }))
+              }
+            }}>Save query</button>
+            <button type="button" disabled={!queryStorage.available} onClick={() => {
+              try {
+                const saved = One.Storage.getItem(queryKey)
+                const restored = saved === null ? undefined : resolveGridQuery(table, JSON.parse(saved), queryValidation)
+                if (restored) {
+                  setQuery(restored)
+                  setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
+                }
+                setQueryStorage({
+                  available: saved !== null,
+                  message: restored ? 'Restored saved query' : 'Could not restore saved query',
+                })
+              } catch {
+                setQueryStorage((state) => ({ ...state, message: 'Could not restore saved query' }))
               }
             }}>Restore query</button>
+            <button type="button" disabled={!queryStorage.available} onClick={() => {
+              try {
+                One.Storage.removeItem(queryKey)
+                setQueryStorage({ available: false, message: 'Forgot saved query' })
+              } catch {
+                setQueryStorage((state) => ({ ...state, message: 'Could not forget saved query' }))
+              }
+            }}>Forget saved query</button>
+            <span role="status" data-testid="saved-query-status">{queryStorage.message}</span>
           </>
         ) : undefined}
         renderHeader={customHeader ? (header, table, defaults) => {

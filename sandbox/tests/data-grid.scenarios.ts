@@ -26,6 +26,24 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
   }, { targets })
 
+  test('a saved query restores the search after it changes', async () => {
+    const app = await open('/data-grid?saved-query')
+    const save = app.getByRole('button', { name: 'Save query' })
+    const search = app.getByRole('textbox', { name: 'Search rows' })
+    const status = app.getByTestId('saved-query-status')
+
+    await waitForGridElement(app, save)
+    await search.fill('Person 1200')
+    await save.tap()
+    await expect(status).toHaveText('Saved query')
+    await search.fill('Person 0001')
+    await app.getByRole('button', { name: 'Restore query' }).tap()
+    await expect(status).toHaveText('Restored saved query')
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 1200' }))
+    await app.getByRole('button', { name: 'Forget saved query' }).tap()
+    await expect(status).toHaveText('Forgot saved query')
+  }, { targets })
+
   test('clearing a no-match search restores rows and keeps selection', async () => {
     const app = await open('/data-grid')
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })

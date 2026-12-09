@@ -106,16 +106,22 @@ pagination** in that example to send `?mode=cursor&after=10` and receive
 `{ rows, nextCursor }`. The app keeps cursor tokens for visited pages and
 resets them on search, sort, or page-size changes.
 
-Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own the four query slices together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox demonstrates saving and restoring from `/data-grid?saved-query`.
+Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own the four query slices together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
 
 ```ts
+import { One } from 'one'
 import { captureGridQuery, resolveGridQuery } from 'onyxia/data-grid'
 
-const saved = captureGridQuery(table)
-const restored = resolveGridQuery(table, saved, {
-  globalFilter: (value) => value === undefined || typeof value === 'string',
-  columnFilter: (id, value) => id === 'name' && typeof value === 'string',
-})
+One.Storage.setItem('people-query', JSON.stringify(captureGridQuery(table)))
+const saved = One.Storage.getItem('people-query')
+const restored =
+  saved === null
+    ? undefined
+    : resolveGridQuery(table, JSON.parse(saved), {
+        globalFilter: (value) =>
+          value === undefined || typeof value === 'string',
+        columnFilter: (id, value) => id === 'name' && typeof value === 'string',
+      })
 if (restored) setQuery(restored)
 ```
 
