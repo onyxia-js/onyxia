@@ -26,6 +26,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/devtools`](src/devtools/README.md) — Render the standalone DevTools preview inside a One app.
 - [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`.
 - [`onyxia/files`](src/files/README.md) — Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
+- [`onyxia/icons`](src/icons/README.md) — Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
 - [`onyxia/image-crop`](src/image-crop/README.md) — ## Usage
 - [`onyxia/robot`](src/robot/README.md) — Use `onyxia/robot` to define and run finite state machines.
 - [`onyxia/robot/react`](src/robot/react/README.md) — Pass a machine from `onyxia/robot` to `useMachine` to read its current state and send events from a React component.

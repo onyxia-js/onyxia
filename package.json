@@ -66,6 +66,10 @@
     "./sortable-list": {
       "types": "./dist/sortable-list/index.d.ts",
       "default": "./dist/sortable-list/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
     }
   },
   "files": [
@@ -83,6 +87,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@iconify-json/heroicons": "^1.2.3",
+    "@types/bun": "^1.4.5",
     "@types/d3-format": "^3.0.4",
     "@types/d3-scale": "^4.0.9",
     "@ui-sdk/core": "0.1.0-beta.24",
@@ -117,8 +123,12 @@
     }
   },
   "dependencies": {
+    "@iconify/utils": "^3.1.8",
     "@lisse/core": "^0.7.3",
     "d3-format": "3.1.3",
-    "d3-scale": "4.0.3"
+    "d3-scale": "4.0.3",
+    "property-information": "^7.2.0",
+    "saxes": "^6.0.0",
+    "style-to-object": "^2.0.2"
   }
 }
