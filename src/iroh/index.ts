@@ -18,6 +18,14 @@ export interface FileOffer {
   name: string
   /** Exact number of bytes the sender will stream. */
   size: number
+  /** Media type supplied by the sender, including codec information when available. */
+  mimeType?: string
+}
+
+/** Consume an approved file directly from its bounded byte stream. */
+export interface StreamAcceptance {
+  /** Read through end-of-stream before resolving. Honor the transfer's abort signal. */
+  consume(source: ReadableStream<Uint8Array>): Promise<void>
 }
 
 /** A dedicated Iroh connection, compatible with the browser binding. */
@@ -60,13 +68,13 @@ export type TransferOptions = {
   | {
       /** Ask the recipient to accept the offered file. */ accept(
         offer: FileOffer,
-      ): boolean | Promise<boolean>
+      ): boolean | StreamAcceptance | Promise<boolean | StreamAcceptance>
     }
 )
 
 /** Outcome. The caller owns a received attachment and must release it. */
 export type TransferResult =
-  | { status: 'sent' | 'declined' }
+  | { status: 'sent' | 'declined' | 'streamed' }
   | { status: 'received'; attachment: Attachment }
 
 /**
@@ -195,7 +203,11 @@ export async function transferFile(
     if (sending) {
       const { attachment } = options
       const offer = validateOffer(
-        { name: attachment.name, size: attachment.size },
+        {
+          name: attachment.name,
+          size: attachment.size,
+          mimeType: attachment.mimeType,
+        },
         maxBytes,
       )
 
@@ -230,7 +242,7 @@ export async function transferFile(
       }).pipeTo(output, { signal })
 
       if ((await next()) !== 'stored') {
-        throw new Error('The other device could not save the file.')
+        throw new Error('The other device could not finish receiving the file.')
       }
 
       await finishSender()
@@ -258,43 +270,67 @@ export async function transferFile(
     const input = (await connection.acceptUni()).getReader()
     let first = true
     let size = 0
-    const body = new ReadableStream<Uint8Array>({
-      async pull(controller) {
-        const chunk = await input.read()
+    let ended = false
+    const body = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          for (;;) {
+            const chunk = await input.read()
 
-        if (chunk.done) {
-          if (first || size !== offer.size) {
-            throw new Error('The file transfer was incomplete.')
+            if (chunk.done) {
+              if (first || size !== offer.size) {
+                throw new Error('The file transfer was incomplete.')
+              }
+
+              ended = true
+              controller.close()
+              return
+            }
+
+            let bytes = chunk.value
+
+            if (first) {
+              if (bytes[0] !== 1) {
+                throw new Error('Invalid file transfer header.')
+              }
+
+              bytes = bytes.subarray(1)
+              first = false
+            }
+
+            size += bytes.length
+            if (size > offer.size) {
+              throw new Error('The file exceeded its offered size.')
+            }
+
+            if (bytes.length) {
+              if (approved !== true) {
+                options.onProgress?.(size, offer.size)
+              }
+
+              controller.enqueue(bytes)
+              return
+            }
           }
-
-          controller.close()
-          return
-        }
-
-        let bytes = chunk.value
-
-        if (first) {
-          if (bytes[0] !== 1) {
-            throw new Error('Invalid file transfer header.')
-          }
-
-          bytes = bytes.subarray(1)
-          first = false
-        }
-
-        size += bytes.length
-        if (size > offer.size) {
-          throw new Error('The file exceeded its offered size.')
-        }
-
-        if (bytes.length) {
-          controller.enqueue(bytes)
-        }
+        },
+        cancel() {
+          connection.close()
+        },
       },
-      cancel() {
-        connection.close()
-      },
-    })
+      { highWaterMark: 0 },
+    )
+
+    if (approved !== true) {
+      await approved.consume(body)
+      signal?.throwIfAborted()
+      if (!ended) {
+        throw new Error('The receiver stopped before the file finished.')
+      }
+
+      await send('stored')
+      await finishReceiver()
+      return { status: 'streamed' }
+    }
 
     const result = await createAttachmentFromStream(offer.name, body, {
       maxBytes: offer.size,
@@ -354,6 +390,12 @@ function validateOffer(value: unknown, maxBytes: number): FileOffer {
     size > maxBytes
   ) {
     throw new Error('The file is larger than this device allows.')
+  }
+
+  const mimeType = 'mimeType' in value ? value.mimeType : undefined
+
+  if (typeof mimeType === 'string' && /^[ -~]{1,128}$/.test(mimeType)) {
+    return { name, size, mimeType }
   }
 
   return { name, size }

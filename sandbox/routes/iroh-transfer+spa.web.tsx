@@ -8,10 +8,16 @@ import {
 import {
   createTransferSecret,
   type FileOffer,
+  type StreamAcceptance,
   transferAlpn,
   transferFile,
 } from 'onyxia/iroh'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  canWatch,
+  sampleVideoType,
+  watchVideo,
+} from '../components/IrohVideo.web.ts'
 import styles from './iroh-transfer.module.css'
 
 const maxBytes = 20 * 1024 * 1024
@@ -24,7 +30,11 @@ type Screen =
   | { phase: 'connecting' }
   | { phase: 'invite'; url: string; qr: string; guest: Direction }
   | { phase: 'waiting'; sending: boolean }
-  | { phase: 'approval'; offer: FileOffer; reply(accepted: boolean): void }
+  | {
+      phase: 'approval'
+      offer: FileOffer
+      reply(accepted: boolean | 'watch'): void
+    }
   | { phase: 'transfer'; bytes: number; total: number }
   | { phase: 'complete'; message: string; file?: Attachment }
   | { phase: 'failed'; message: string }
@@ -48,6 +58,7 @@ function readInvite(url: URL): Invite {
 
 export default function IrohExample() {
   const [screen, setScreen] = useState<Screen>({ phase: 'ready' })
+  const [videoUrl, setVideoUrl] = useState<string>()
   const [guestInvite, setGuestInvite] = useState<Invite>()
   const [selected, setSelected] = useState<Attachment>()
   const [choosing, setChoosing] = useState(false)
@@ -55,6 +66,7 @@ export default function IrohExample() {
   const [copied, setCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const localFile = useRef<Attachment>(undefined)
+  const playbackUrl = useRef<string>(undefined)
   const receivedFile = useRef<Attachment>(undefined)
   const operation = useRef<AbortController>(undefined)
 
@@ -73,14 +85,21 @@ export default function IrohExample() {
     }
     return () => {
       operation.current?.abort()
+      if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current)
       if (localFile.current) void release(localFile.current)
       if (receivedFile.current) void release(receivedFile.current)
     }
   }, [])
 
   const start = useCallback(
-    async (direction: Direction, invite?: Invite, attachment?: Attachment) => {
-      if (operation.current || (direction === 'send' && !attachment)) return
+    async (
+      direction: Direction,
+      invite?: Invite,
+      attachment?: Attachment,
+      sample = false,
+    ) => {
+      if (operation.current || (direction === 'send' && !attachment && !sample))
+        return
       if (!window.isSecureContext) {
         setScreen({
           phase: 'failed',
@@ -91,6 +110,11 @@ export default function IrohExample() {
       if (receivedFile.current) {
         void release(receivedFile.current)
         receivedFile.current = undefined
+      }
+      if (playbackUrl.current) {
+        URL.revokeObjectURL(playbackUrl.current)
+        playbackUrl.current = undefined
+        setVideoUrl(undefined)
       }
       const controller = new AbortController()
       const { signal } = controller
@@ -112,6 +136,25 @@ export default function IrohExample() {
       )
 
       try {
+        if (sample) {
+          const response = await fetch('/video/iroh-sample.mp4', { signal })
+          if (!response.ok)
+            throw new Error('The sample video could not be loaded.')
+          const file = new File([await response.blob()], 'Sample video.mp4', {
+            type: sampleVideoType,
+          })
+          signal.throwIfAborted()
+          const result = attachFiles([file], {
+            maxFiles: 1,
+            maxFileBytes: maxBytes,
+          })
+          if (result.status !== 'attached')
+            throw new Error('The sample video could not be opened.')
+          if (localFile.current) void release(localFile.current)
+          attachment = result.attachments[0]
+          localFile.current = attachment
+          setSelected(attachment)
+        }
         const { Endpoint } = await import('@daviroo/iroh-web')
         endpoint = await Endpoint.bindLookupOnly({
           alpns: invite ? [] : [transferAlpn],
@@ -152,13 +195,23 @@ export default function IrohExample() {
             ? { attachment }
             : {
                 accept(offer: FileOffer) {
-                  return new Promise<boolean>((reply) => {
+                  return new Promise<boolean | StreamAcceptance>((reply) => {
                     setScreen({
                       phase: 'approval',
                       offer,
                       reply(accepted) {
                         setScreen({ phase: 'waiting', sending: false })
-                        reply(accepted)
+                        reply(
+                          accepted === 'watch'
+                            ? {
+                                consume: (source) =>
+                                  watchVideo(source, signal, (url) => {
+                                    playbackUrl.current = url
+                                    setVideoUrl(url)
+                                  }),
+                              }
+                            : accepted,
+                        )
                       },
                     })
                   })
@@ -181,10 +234,20 @@ export default function IrohExample() {
         } else {
           setScreen({
             phase: 'complete',
-            message: result.status === 'sent' ? 'File sent' : 'File declined',
+            message:
+              result.status === 'sent'
+                ? 'File sent'
+                : result.status === 'streamed'
+                  ? 'Video received'
+                  : 'File declined',
           })
         }
       } catch (error) {
+        if (playbackUrl.current) {
+          URL.revokeObjectURL(playbackUrl.current)
+          playbackUrl.current = undefined
+          setVideoUrl(undefined)
+        }
         const cause = signal.aborted ? signal.reason : error
         const message =
           cause instanceof Error && cause.name !== 'IrohError'
@@ -289,6 +352,17 @@ export default function IrohExample() {
             : 'Waiting for the file…'}
         </p>
       )}
+      {videoUrl && (
+        <video
+          className={styles.video}
+          src={videoUrl}
+          controls
+          autoPlay
+          muted
+          playsInline
+          aria-label="Incoming video"
+        />
+      )}
       {screen.phase === 'approval' && (
         <section>
           <h2>Receive this file?</h2>
@@ -311,6 +385,15 @@ export default function IrohExample() {
             >
               Receive file
             </button>
+            {canWatch(screen.offer.mimeType) && (
+              <button
+                className={styles.primary}
+                type="button"
+                onClick={() => screen.reply('watch')}
+              >
+                Watch video
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -392,6 +475,14 @@ export default function IrohExample() {
                 Receive a file
               </button>
             </div>
+          )}
+          {guestInvite?.guest !== 'receive' && (
+            <button
+              type="button"
+              onClick={() => void start('send', guestInvite, undefined, true)}
+            >
+              Stream sample video
+            </button>
           )}
           {selected &&
             ((screen.phase === 'failed' && !guestInvite) ||

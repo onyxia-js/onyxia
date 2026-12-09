@@ -66,3 +66,11 @@
 .filename {
   font-weight: 600;
 }
+
+.video {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  background: #13151a;
+  border-radius: 0.5rem;
+}

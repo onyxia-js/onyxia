@@ -1,0 +1,34 @@
+---
+hype: 62
+---
+
+### Watch an incoming Iroh video as it streams
+
+Recipients can approve an Iroh file transfer for immediate stream consumption. The One web sandbox demonstrates playback of a fragmented MP4 while it arrives.
+
+```ts
+import { transferFile, type FileOffer, type TransferConnection } from 'onyxia/iroh'
+
+export function receiveStream(
+  connection: TransferConnection,
+  secret: string,
+  approve: (offer: FileOffer) => Promise<boolean>,
+  destination: WritableStream<Uint8Array>,
+  signal: AbortSignal,
+) {
+  return transferFile(connection, {
+    side: 'guest',
+    secret,
+    signal,
+    maxBytes: 20 * 1024 * 1024,
+    async accept(offer) {
+      if (!(await approve(offer))) {
+        return false
+      }
+      return { consume: (source) => source.pipeTo(destination, { signal }) }
+    },
+  })
+}
+```
+
+See the [Iroh usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/iroh/README.md) for setup and receiver approval.

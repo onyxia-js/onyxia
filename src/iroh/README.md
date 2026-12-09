@@ -94,7 +94,38 @@ export async function receiveFile(
 }
 ```
 
-Build and serve the sandbox to try the `/iroh-transfer` page. It demonstrates both directions with a desktop-displayed QR code and a paste fallback. Two local browser tabs work for development. To use the phone's camera, serve the web app at an HTTPS origin the phone can reach. The browser binding uses a relay, and incoming attachments use the browser's origin-private file system. The [sandbox bundler plugin](https://github.com/onyxia-js/onyxia/blob/main/sandbox/iroh-wasm-plugin.ts) initializes the browser binding's Wasm asset.
+Return a stream consumer from `accept` to process an approved file as bytes arrive. The offer includes the sender's media type when available. The consumer reads through EOF before resolving, and successful streaming returns `{ status: 'streamed' }`. For video, the sandbox feeds the approved stream into a browser media buffer.
+
+```ts
+import {
+  transferFile,
+  type FileOffer,
+  type TransferConnection,
+} from 'onyxia/iroh'
+
+export function receiveStream(
+  connection: TransferConnection,
+  secret: string,
+  approve: (offer: FileOffer) => Promise<boolean>,
+  destination: WritableStream<Uint8Array>,
+  signal: AbortSignal,
+) {
+  return transferFile(connection, {
+    side: 'guest',
+    secret,
+    signal,
+    maxBytes: 20 * 1024 * 1024,
+    async accept(offer) {
+      if (!(await approve(offer))) {
+        return false
+      }
+      return { consume: (source) => source.pipeTo(destination, { signal }) }
+    },
+  })
+}
+```
+
+Build and serve the sandbox to try the `/iroh-transfer` page. It demonstrates both directions with a desktop-displayed QR code and a paste fallback. Two local browser tabs work for development. On the sender, choose **Stream sample video**. On the recipient, choose **Watch video** when the browser supports the sample codec, or **Receive file** to download it. To use the phone's camera, serve the web app at an HTTPS origin the phone can reach. The browser binding uses a relay, and incoming attachments use the browser's origin-private file system. The [sandbox bundler plugin](https://github.com/onyxia-js/onyxia/blob/main/sandbox/iroh-wasm-plugin.ts) initializes the browser binding's Wasm asset.
 
 ```sh
 bun install
@@ -150,6 +181,7 @@ Metadata shown to the recipient before accepting the file.
 export interface FileOffer {
   name: string
   size: number
+  mimeType?: string
 }
 ```
 
@@ -160,6 +192,24 @@ export interface FileOffer {
 
 - `size`
   Exact number of bytes the sender will stream.
+
+- `mimeType`
+  Media type supplied by the sender, including codec information when available.
+
+#### `StreamAcceptance`
+
+Consume an approved file directly from its bounded byte stream.
+
+```ts
+export interface StreamAcceptance {
+  consume(source: ReadableStream<Uint8Array>): Promise<void>
+}
+```
+
+**Properties**
+
+- `consume`
+  Read through end-of-stream before resolving. Honor the transfer's abort signal.
 
 #### `TransferConnection`
 
@@ -216,7 +266,9 @@ export type TransferOptions = {
       attachment: Attachment
     }
   | {
-      accept(offer: FileOffer): boolean | Promise<boolean>
+      accept(
+        offer: FileOffer,
+      ): boolean | StreamAcceptance | Promise<boolean | StreamAcceptance>
     }
 )
 ```
@@ -254,7 +306,7 @@ Outcome. The caller owns a received attachment and must release it.
 ```ts
 export type TransferResult =
   | {
-      status: 'sent' | 'declined'
+      status: 'sent' | 'declined' | 'streamed'
     }
   | {
       status: 'received'
