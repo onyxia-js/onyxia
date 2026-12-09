@@ -167,7 +167,7 @@ The part attributes let your stylesheet target individual controls. The track an
 }
 ```
 
-Render your controls above the surface when the host supports that layout. Chromium verified this example. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. A newer Android host can use a Media3 texture in the app view hierarchy for this layout. Native interaction still needs a device run on that host. The Linux and WinUI compositor paths still need full app runs. The WinUI host falls back to a separate native layer when it cannot publish a decoded frame.
+Render your controls above the surface when the host supports that layout. Chromium and a production macOS fixture verified app-owned Play/Pause controls in this layout. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. A newer Android host can use a Media3 texture in the app view hierarchy for this layout. Native interaction still needs a device run on that host. The Linux and WinUI compositor paths still need full app runs. The WinUI host falls back to a separate native layer when it cannot publish a decoded frame.
 
 ```tsx
 import { useVideo } from "onyxia/video";
