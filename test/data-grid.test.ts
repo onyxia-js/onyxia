@@ -40,6 +40,7 @@ import { getGridRowSteps } from '../src/data-grid/row-reorder.ts'
 import {
   getGridRowSelection,
   getGridSelection,
+  setGridRowRangeSelected,
 } from '../src/data-grid/selection.ts'
 
 const data = [
@@ -713,6 +714,31 @@ test('row and bulk selection bindings preserve mixed and unloaded selection stat
 
   selection.clear()
   expect(getGridSelection(table).ids).toEqual([])
+})
+
+test('range selection follows pinned display order and preserves selection beyond the range', () => {
+  const table = createGridTable({
+    ...options,
+    keepPinnedRows: true,
+    enableRowSelection: (row) => row.id !== 'a',
+    initialState: {
+      rowSelection: { remote: true },
+      pagination: { pageIndex: 0, pageSize: 2 },
+      rowPinning: { top: ['c'], bottom: [] },
+    },
+  })
+
+  expect(setGridRowRangeSelected(table, 'b', 'c')).toBe(true)
+  expect(table.store.get().rowSelection).toEqual({
+    remote: true,
+    c: true,
+    b: true,
+  })
+
+  expect(setGridRowRangeSelected(table, 'c', 'remote', false)).toBe(false)
+  expect(setGridRowRangeSelected(table, 'c', 'b', false)).toBe(true)
+  expect(table.store.get().rowSelection).toEqual({ remote: true })
+  expect(setGridRowRangeSelected(table, 'a', 'a')).toBe(false)
 })
 
 test('a retained row moves across pinned edges without losing its selection', () => {

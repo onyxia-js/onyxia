@@ -400,3 +400,20 @@ test('removing the focused row returns focus to the grid entry point', async ({ 
   await page.keyboard.press('Enter')
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
 })
+
+test('Shift+Space selects an inclusive range in the controlled grid', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const select = (row: string) => grid.getByRole('checkbox', { name: `Select Person ${row}` })
+
+  await grid.press('Enter')
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Shift+Space')
+
+  for (const row of ['0001', '0002', '0003']) {
+    await expect(select(row)).toBeChecked()
+  }
+  await expect(select('0004')).not.toBeChecked()
+})

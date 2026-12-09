@@ -32,3 +32,64 @@ export function getGridRowSelection<T extends RowData>(
     },
   }
 }
+
+/** Selects or clears an inclusive range in displayed row order. Returns false when an endpoint is unavailable or no rows are eligible. */
+export function setGridRowRangeSelected<T extends RowData>(
+  table: GridTable<T>,
+  anchorId: string,
+  targetId: string,
+  checked = true,
+): boolean {
+  const rows = [
+    ...table.getTopRows(),
+    ...table.getCenterRows(),
+    ...table.getBottomRows(),
+  ]
+
+  const anchor = rows.findIndex((row) => row.id === anchorId)
+  const target = rows.findIndex((row) => row.id === targetId)
+
+  if (anchor < 0 || target < 0) {
+    return false
+  }
+
+  return setGridSelectedRows(
+    table,
+    rows.slice(Math.min(anchor, target), Math.max(anchor, target) + 1),
+    checked,
+  )
+}
+
+export function setGridSelectedRows<T extends RowData>(
+  table: GridTable<T>,
+  rows: readonly Row<typeof dataGridFeatures, T>[],
+  checked: boolean,
+): boolean {
+  const eligible = rows.filter(
+    (row) => row.getCanSelect() && row.getCanMultiSelect(),
+  )
+
+  if (eligible.length === 0) {
+    return false
+  }
+
+  table.setRowSelection((current) => {
+    if (checked) {
+      const selection = Object.fromEntries(
+        eligible.map((row) => [row.id, true as const]),
+      )
+
+      return { ...current, ...selection }
+    }
+
+    const next = { ...current }
+
+    for (const { id } of eligible) {
+      delete next[id]
+    }
+
+    return next
+  })
+
+  return true
+}

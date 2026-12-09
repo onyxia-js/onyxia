@@ -241,7 +241,7 @@ For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body c
 
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
-The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data, selection, and row action cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Space toggles the focused row when `selection` is enabled. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Press F2 in a cell to focus its first available control. Press Escape inside that control to return to the cell. A control can keep Escape for its own action by calling `event.preventDefault()` in its key handler. Inputs and buttons keep their own arrow-key behavior. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
+The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data, selection, and row action cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Space toggles the focused row when `selection` is enabled and sets the selection anchor. Move to another row and press Shift+Space to select the eligible rows between the anchor and the focused row in display order. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Press F2 in a cell to focus its first available control. Press Escape inside that control to return to the cell. A control can keep Escape for its own action by calling `event.preventDefault()` in its key handler. Inputs and buttons keep their own arrow-key behavior. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
 
 ### Render cells with React components
 
@@ -480,6 +480,19 @@ import { DataGrid, getGridSelection } from 'onyxia/data-grid'
 />
 ```
 
+For an app-owned range action, use `setGridRowRangeSelected(table, anchorId, targetId)`. It follows the displayed row order, including pins, and keeps selections outside the range. Pass `false` as the last argument to clear the same range.
+
+```tsx
+import { setGridRowRangeSelected } from 'onyxia/data-grid'
+
+;<button
+  type="button"
+  onClick={() => setGridRowRangeSelected(table, firstId, lastId)}
+>
+  Select these rows
+</button>
+```
+
 ### Customize row pinning controls
 
 Enable `pinRows` to pin, unpin, or move rows directly between the two edges.
@@ -679,6 +692,11 @@ import type { GridColumnSettings, GridTable } from './index.tsx'
 ```ts
 import type { Row, RowData } from '@tanstack/table-core'
 import type { GridRowPinning } from './index.tsx'
+```
+
+```ts
+import type { Row, RowData } from '@tanstack/table-core'
+import type { GridRowSelection, GridSelection, GridTable } from './index.tsx'
 ```
 
 ```ts
@@ -1163,6 +1181,19 @@ export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
 ): GridColumnLayout | undefined
+```
+
+#### `setGridRowRangeSelected`
+
+Selects or clears an inclusive range in displayed row order. Returns false when an endpoint is unavailable or no rows are eligible.
+
+```ts
+export function setGridRowRangeSelected<T extends RowData>(
+  table: GridTable<T>,
+  anchorId: string,
+  targetId: string,
+  checked?: boolean,
+): boolean
 ```
 
 #### `useGridCellEditor`

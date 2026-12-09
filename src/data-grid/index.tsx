@@ -56,7 +56,11 @@ import { getGridPageSelection } from './page-selection.ts'
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 import { RowMoveControls } from './row-move-controls.tsx'
 import { getGridRowPinning } from './row-pinning.ts'
-import { getGridRowSelection, getGridSelection } from './selection.ts'
+import {
+  getGridRowSelection,
+  getGridSelection,
+  setGridRowRangeSelected,
+} from './selection.ts'
 
 /** Reads available facet counts and selection for a column. */
 export { getGridColumnFacets } from './facets.ts'
@@ -74,6 +78,8 @@ export { resetGridColumnSettings } from './column-settings.ts'
 export { getGridRowPinning } from './row-pinning.ts'
 /** Gets selection controls for a row, including mixed state for descendants. */
 export { getGridRowSelection } from './selection.ts'
+/** Selects a displayed range without affecting IDs outside it. */
+export { setGridRowRangeSelected } from './selection.ts'
 /** Gets selection across pages, including IDs whose rows are not loaded. */
 export { getGridSelection } from './selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
@@ -970,12 +976,40 @@ export function DataGrid<T extends RowData>({
     return renderRowActions ? renderRowActions(row, table, defaults) : defaults
   }
 
+  const selectionAnchor = useRef<string | null>(null)
+
   function displayRow(row: GridRow<T>, index: number) {
     const start = row.getStartVisibleCells()
     const center = row.getCenterVisibleCells()
     const end = row.getEndVisibleCells()
     const cells = [...start, ...center, ...end]
     const rowSelection = selection ? getGridRowSelection(row) : undefined
+    const selectByKeyboard =
+      rowSelection && !rowSelection.disabled
+        ? (range: boolean) => {
+            if (range) {
+              if (!row.getCanMultiSelect()) {
+                return
+              }
+
+              const anchor = selectionAnchor.current
+
+              if (
+                anchor !== null &&
+                setGridRowRangeSelected(table, anchor, row.id)
+              ) {
+                return
+              }
+
+              setGridRowRangeSelected(table, row.id, row.id)
+            } else {
+              rowSelection.setChecked(!rowSelection.checked)
+            }
+
+            selectionAnchor.current = row.id
+          }
+        : undefined
+
     const expansion = getGridRowExpansion(row)
     const expander = expansion
       ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
@@ -1042,9 +1076,7 @@ export function DataGrid<T extends RowData>({
           {...keyboard.cell(
             row.id,
             cell.column.id,
-            rowSelection && !rowSelection.disabled
-              ? () => rowSelection.setChecked(!rowSelection.checked)
-              : undefined,
+            selectByKeyboard,
             onRowActivate ? () => onRowActivate(row) : undefined,
           )}
           role={bodyCellRole}
@@ -1075,9 +1107,7 @@ export function DataGrid<T extends RowData>({
             {...keyboard.cell(
               row.id,
               selectionKeyboardColumn,
-              rowSelection.disabled
-                ? undefined
-                : () => rowSelection.setChecked(!rowSelection.checked),
+              selectByKeyboard,
             )}
             role={bodyCellRole}
             aria-colindex={1}

@@ -1,5 +1,6 @@
 import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
+import { setGridSelectedRows } from './selection.ts'
 
 /** Bindings for a checkbox that selects only eligible rows on the current page. */
 export interface GridPageSelection {
@@ -28,27 +29,7 @@ export function getGridPageSelection<T extends RowData>(
     indeterminate: selected > 0 && selected < rows.length,
     disabled: rows.length === 0,
     setChecked(checked) {
-      if (!rows.length) {
-        return
-      }
-
-      table.setRowSelection((current) => {
-        if (checked) {
-          const selection = Object.fromEntries(
-            rows.map((row) => [row.id, true as const]),
-          )
-
-          return { ...current, ...selection }
-        }
-
-        const next = { ...current }
-
-        for (const row of rows) {
-          delete next[row.id]
-        }
-
-        return next
-      })
+      setGridSelectedRows(table, rows, checked)
     },
   }
 }

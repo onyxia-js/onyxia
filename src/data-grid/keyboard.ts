@@ -176,7 +176,7 @@ export function useGridKeyboard(
     cell(
       row: string,
       column: GridKeyboardColumn,
-      select?: () => void,
+      select?: (range: boolean) => void,
       activate?: () => void,
     ) {
       if (!enabled) {
@@ -192,7 +192,11 @@ export function useGridKeyboard(
 
       return {
         tabIndex: -1,
-        'aria-keyshortcuts': ['F2', select && 'Space', activate && 'Enter']
+        'aria-keyshortcuts': [
+          'F2',
+          select && 'Space Shift+Space',
+          activate && 'Enter',
+        ]
           .filter(Boolean)
           .join(' '),
         ref(node: HTMLDivElement | null) {
@@ -241,7 +245,7 @@ export function useGridKeyboard(
             event.defaultPrevented ||
             event.altKey ||
             event.metaKey ||
-            event.shiftKey
+            (event.shiftKey && event.key !== ' ')
           ) {
             return
           }
@@ -269,17 +273,19 @@ export function useGridKeyboard(
             return
           }
 
-          const action =
-            event.key === ' '
-              ? select
-              : event.key === 'Enter'
-                ? activate
-                : undefined
-
-          if (action && !event.ctrlKey) {
+          if (!event.ctrlKey && event.key === ' ' && select) {
             event.preventDefault()
             if (!event.repeat) {
-              action()
+              select(event.shiftKey)
+            }
+
+            return
+          }
+
+          if (!event.ctrlKey && event.key === 'Enter' && activate) {
+            event.preventDefault()
+            if (!event.repeat) {
+              activate()
             }
 
             return
