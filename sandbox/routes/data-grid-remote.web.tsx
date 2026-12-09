@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, useGridRequest, type DataGridOptions } from 'onyxia/data-grid'
 import { download, getFileCapabilities, isFileError, saveStreamAs } from 'onyxia/files'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Person } from '../components/grid-people'
@@ -113,22 +113,39 @@ async function collectDownload(source: ReadableStream<Uint8Array>, signal: Abort
   return new Uint8Array(await new Response(bounded).arrayBuffer())
 }
 
+type PeopleResponse = {
+  rows: Person[]
+  rowCount?: number
+  rowIndexOffset?: number
+  nextCursor?: string | null
+  teamCounts?: [string, number][]
+}
+
+async function loadPeople(query: Query, signal: AbortSignal): Promise<PeopleResponse> {
+  const params = filterParams(query)
+  params.set('size', String(query.pagination.pageSize))
+  params.set('facets', 'team')
+  params.set('sort', query.sorting[0]?.desc ? 'desc' : 'asc')
+
+  if (query.cursors) {
+    params.set('mode', 'cursor')
+    const after = query.cursors[query.pagination.pageIndex]
+    if (after !== undefined) params.set('after', after)
+  } else {
+    params.set('page', String(query.pagination.pageIndex))
+  }
+
+  const response = await fetch(`/data-grid-people?${params}`, { signal })
+  if (!response.ok) throw new Error(`People request failed: ${response.status}`)
+  return await response.json() as PeopleResponse
+}
+
 export default function RemoteGridExample() {
   const params = useSearchParams()
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
   const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
   const [searchPending, setSearchPending] = useState(false)
   const [linkStatus, setLinkStatus] = useState(sharedQuery ? '' : 'Could not open shared query')
-  const [response, setResponse] = useState<{
-    query: Query
-    attempt: number
-    status: 'error' | 'ready'
-    rows: Person[]
-    rowCount?: number
-    rowIndexOffset?: number
-    nextCursor?: string | null
-    teamCounts?: [string, number][]
-  }>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [excludedIds, setExcludedIds] = useState<ReadonlySet<string> | null>(null)
   const previewScope = excludedIds ?? rowSelection
@@ -145,76 +162,28 @@ export default function RemoteGridExample() {
     previewRequest.current?.abort()
     previewRequest.current = null
   }, [previewScope])
-  const [attempt, setAttempt] = useState(0)
   const selectionSave = useRef<AbortController | null>(null)
   const [exportStatus, setExportStatus] = useState('')
   const [preparedCsv, setPreparedCsv] = useState<{ name: string; bytes: Uint8Array }>()
   const [exporting, setExporting] = useState(false)
   useEffect(() => () => selectionSave.current?.abort(), [])
   const cursorMode = query.cursors !== undefined
-  const requestStatus = response?.query === query && response.attempt === attempt
-    ? response.status
-    : 'loading'
-  const canActOnResults = requestStatus === 'ready' && !searchPending
+  const { data: response, request } = useGridRequest(query, loadPeople, 'Could not load people')
+  const sharedLastPage = request.status === 'ready' && query === sharedQuery && !cursorMode && response?.rowCount !== undefined
+    ? Math.max(0, Math.ceil(response.rowCount / query.pagination.pageSize) - 1)
+    : undefined
+  const correctSharedPage = sharedLastPage !== undefined && query.pagination.pageIndex > sharedLastPage
 
   useEffect(() => {
-    const params = filterParams(query)
-    params.set('size', String(query.pagination.pageSize))
-    params.set('facets', 'team')
-    params.set('sort', query.sorting[0]?.desc ? 'desc' : 'asc')
-
-    if (query.cursors) {
-      params.set('mode', 'cursor')
-      const after = query.cursors[query.pagination.pageIndex]
-      if (after !== undefined) params.set('after', after)
-    } else {
-      params.set('page', String(query.pagination.pageIndex))
+    if (correctSharedPage) {
+      setQuery((current) => current === query
+        ? { ...current, pagination: { ...current.pagination, pageIndex: sharedLastPage } }
+        : current)
     }
+  }, [correctSharedPage, query, sharedLastPage])
 
-    const controller = new AbortController()
-    async function load() {
-      try {
-        const response = await fetch(`/data-grid-people?${params}`, { signal: controller.signal })
-        if (!response.ok) throw new Error(`People request failed: ${response.status}`)
-        const payload = await response.json() as { rows: Person[]; rowCount?: number; rowIndexOffset?: number; nextCursor?: string | null; teamCounts?: [string, number][] }
-        if (controller.signal.aborted) return
-        if (query === sharedQuery && !query.cursors && payload.rowCount !== undefined) {
-          const lastPage = Math.max(0, Math.ceil(payload.rowCount / query.pagination.pageSize) - 1)
-          if (query.pagination.pageIndex > lastPage) {
-            setQuery((current) => current === query
-              ? { ...current, pagination: { ...current.pagination, pageIndex: lastPage } }
-              : current)
-            return
-          }
-        }
-
-        setResponse({ ...payload, query, attempt, status: 'ready' })
-      } catch {
-        if (!controller.signal.aborted) {
-          setResponse((previous) => ({
-            rows: previous?.rows ?? [],
-            rowCount: previous?.rowCount,
-            rowIndexOffset: previous?.rowIndexOffset,
-            nextCursor: previous?.nextCursor,
-            teamCounts: previous?.teamCounts,
-            query,
-            attempt,
-            status: 'error',
-          }))
-        }
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [query, attempt, sharedQuery])
-
-  const request: DataGridRequest = requestStatus === 'error'
-    ? {
-        status: 'error',
-        message: 'Could not load people',
-        retry: () => setAttempt((current) => current + 1),
-      }
-    : { status: requestStatus }
+  const gridRequest = correctSharedPage ? { status: 'loading' as const } : request
+  const canActOnResults = gridRequest.status === 'ready' && !searchPending
 
   function changePage(update: Query['pagination'] | ((current: Query['pagination']) => Query['pagination'])) {
     setQuery((current) => {
@@ -226,7 +195,7 @@ export default function RemoteGridExample() {
 
       const page = pagination.pageIndex
       if (page === 0 || current.cursors[page] !== undefined) return { ...current, pagination }
-      if (page !== current.pagination.pageIndex + 1 || response?.query !== current || response.status !== 'ready' || !response.nextCursor) {
+      if (page !== current.pagination.pageIndex + 1 || query !== current || gridRequest.status !== 'ready' || !response?.nextCursor) {
         return current
       }
 
@@ -367,7 +336,7 @@ export default function RemoteGridExample() {
       </button>
       <DataGrid
         label="Remote people"
-        request={request}
+        request={gridRequest}
         search
         searchDebounceMs={200}
         onSearchPendingChange={setSearchPending}
@@ -378,7 +347,7 @@ export default function RemoteGridExample() {
         rowIndexOffset={response?.rowIndexOffset}
         facetCounts={new Map([['team', new Map(response?.teamCounts)]])}
         renderColumnFilter={({ column }, defaults) => column.id === 'name' ? null : defaults}
-        hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
+        hasNextPage={cursorMode ? gridRequest.status === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
         renderToolbar={(table, defaults) => (
           <>

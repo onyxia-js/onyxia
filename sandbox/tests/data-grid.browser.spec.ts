@@ -250,6 +250,75 @@ test('remote search delays typing, flushes on Enter, and cancels a cleared draft
   expect(requests).toEqual(['Person 0001', 'Person 1200', ''])
 })
 
+test('a replacement query retains rows while loading and ignores a late response', async ({ page }) => {
+  const hold = Promise.withResolvers<void>()
+  const started = Promise.withResolvers<void>()
+  const released = Promise.withResolvers<void>()
+  await page.route('**/data-grid-people?**', async (route) => {
+    if (new URL(route.request().url()).searchParams.get('query') !== 'Person 0002') {
+      await route.continue()
+      return
+    }
+
+    started.resolve()
+    await hold.promise
+    try {
+      const response = await route.fetch()
+      await route.fulfill({ response })
+    } catch {
+      // The browser may already have discarded the aborted request.
+    } finally {
+      released.resolve()
+    }
+  })
+
+  await page.goto('/data-grid-remote')
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  const first = page.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  const newest = page.getByRole('checkbox', { name: 'Select Person 1200', exact: true })
+  await expect(first).toBeEnabled()
+  await search.fill('Person 0002')
+  await search.press('Enter')
+  try {
+    await started.promise
+    await expect(first).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Select all matching people' })).toBeDisabled()
+    await search.fill('Person 1200')
+    await search.press('Enter')
+    await expect(newest).toBeEnabled()
+  } finally {
+    hold.resolve()
+  }
+  await released.promise
+  await expect(newest).toBeEnabled()
+  await expect(page.getByRole('checkbox', { name: 'Select Person 0002', exact: true })).toHaveCount(0)
+})
+
+test('a failed remote query retains rows and retries the current query', async ({ page }) => {
+  const attempts: string[] = []
+  await page.route('**/data-grid-people?**', async (route) => {
+    const query = new URL(route.request().url()).searchParams.get('query')
+    if (query) attempts.push(query)
+    if (query && attempts.length === 1) {
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.continue()
+    }
+  })
+
+  await page.goto('/data-grid-remote')
+  const first = page.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  await expect(first).toBeEnabled()
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await search.fill('Person 1200')
+  await search.press('Enter')
+  await expect(page.getByRole('alert')).toHaveText('Could not load people')
+  await expect(first).toBeVisible()
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Select Person 1200', exact: true })).toBeEnabled()
+  expect(attempts).toEqual(['Person 1200', 'Person 1200'])
+})
+
 test('a copied remote grid link restores the query before fetching its first results', async ({ page }) => {
   let copied = ''
   await page.exposeFunction('recordRemoteGridLink', (value: string) => { copied = value })

@@ -1173,6 +1173,25 @@ In an app-owned picker, call `getGridColumnFacets(filter).setSelected('Design', 
 with the binding from `renderColumnFilter`. For server-provided counts, pass a
 map, for example `getGridColumnFacets(filter, new Map([['Design', 12]]))`.
 
+### Load server results with a headless request
+
+Use `useGridRequest(query, loadPeople, 'Could not load people')` when the grid owns a simple server request. It retains the last successful data while the current query loads or fails. Keep the query identity stable until its inputs change and define the loader outside the component or memoize it. Forward its signal to your transport so it can cancel work when the query changes or the grid unmounts.
+
+```tsx
+const { data, request, reload } = useGridRequest(
+  query,
+  loadPeople,
+  'Could not load people',
+)
+
+;<DataGrid
+  label="People"
+  options={{ ...options, data: data?.rows ?? [], rowCount: data?.total }}
+  request={request}
+  refresh={{ refresh: reload }}
+/>
+```
+
 ### Keep saved views after a column rename
 
 When the same column gets a new ID, pass a map from saved IDs to current IDs. The query validator receives the current ID. The map is applied once per saved ID.
@@ -1323,6 +1342,14 @@ import type { GridTable } from './index.tsx'
 ```ts
 import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
+```
+
+```ts
+import type { DataGridRequest } from './index.tsx'
+```
+
+```ts
+import type { DataGridRequest } from './index.tsx'
 ```
 
 ```ts
@@ -2006,6 +2033,20 @@ export function useGridKeyboard({
   pasteCell,
   pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings
+```
+
+#### `useGridRequest`
+
+Loads data for a query and retains the last successful result between attempts.
+Keep the query identity and loader stable until the request inputs change.
+The signal is aborted on replacement or unmount. Late results are ignored.
+
+```ts
+export function useGridRequest<Query, Data>(
+  query: Query,
+  load: (query: Query, signal: AbortSignal) => Promise<Data>,
+  errorMessage: string,
+): GridRequestResult<Data>
 ```
 
 #### `useGridSearchDraft`
@@ -4891,6 +4932,60 @@ export interface GridRefreshControls {
 
 - `refresh`
   Requests fresh rows when available.
+
+#### `GridRequestResult`
+
+Result of a headless request for grid data.
+
+```ts
+export interface GridRequestResult<Data> {
+  data: Data | undefined
+  request: DataGridRequest
+  error: unknown
+  reload: () => void
+}
+```
+
+**Properties**
+
+- `data`
+  Last successful data, retained during loading and failure.
+
+- `request`
+  Current request state for DataGrid or app-owned status UI.
+
+- `error`
+  Error from the current attempt, if it failed.
+
+- `reload`
+  Reloads the current query and cancels any superseded attempt.
+
+#### `GridRequestResult`
+
+Result of a headless request for grid data.
+
+```ts
+export interface GridRequestResult<Data> {
+  data: Data | undefined
+  request: DataGridRequest
+  error: unknown
+  reload: () => void
+}
+```
+
+**Properties**
+
+- `data`
+  Last successful data, retained during loading and failure.
+
+- `request`
+  Current request state for DataGrid or app-owned status UI.
+
+- `error`
+  Error from the current attempt, if it failed.
+
+- `reload`
+  Reloads the current query and cancels any superseded attempt.
 
 #### `GridRow`
 
