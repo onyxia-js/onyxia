@@ -115,6 +115,8 @@ For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<Co
 
 For a link preview, render `<HoverCard href="/people/ada" content="Verification workflow maintainer">Ada</HoverCard>` from `"onyxia/controls"`. Hovering or keyboard focus reveals the preview.
 
+For a bounded measurement, render `<Meter label="Storage used" value={6} max={10} showValue />` from `"onyxia/controls"`.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

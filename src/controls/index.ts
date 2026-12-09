@@ -27,6 +27,8 @@ export type {
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
 export type { HoverCardProps } from './hover-card'
 export { HoverCard } from './hover-card'
+export type { MeterProps } from './meter'
+export { Meter } from './meter'
 export type { PinInputProps } from './pin-input'
 export { PinInput } from './pin-input'
 export type { DialogProps, MenuProps, PopoverProps } from './presentations'

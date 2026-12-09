@@ -690,3 +690,18 @@
   width: max-content;
   max-width: 280px;
 }
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--onyxia-control-text, light-dark(#17212b, #eef1f4));
+}
+
+.meterTrack {
+  stroke: var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
+}
+
+.meterFill {
+  stroke: var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
+}

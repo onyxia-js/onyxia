@@ -1,4 +1,4 @@
-import { Calendar, ColorPicker, DateRangeInput, InputRating, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, ColorPicker, DateRangeInput, InputRating, Meter, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -59,6 +59,7 @@ export default function SearchControlsFixture() {
           presets={[{ label: 'Ocean blue', value: '#0088cc' }]}
         />
         <output data-testid="color-value">{color}</output>
+        <Meter label="Storage used" value={6} max={10} showValue />
       </div>
     </main>
   )

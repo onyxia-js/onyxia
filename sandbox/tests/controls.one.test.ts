@@ -97,3 +97,8 @@ test('color picker updates the value from a preset', async () => {
   await app.getByRole('option', { name: 'Ocean blue' }).tap()
   await expect(app.getByTestId('color-value')).toHaveText('#0088cc')
 }, { targets: ['headless', 'web'] })
+
+test('meter exposes a named measurement', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await expect(app.getByRole('meter', { name: 'Storage used' })).toExist()
+}, { targets: ['headless', 'web'] })

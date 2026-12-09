@@ -82,3 +82,13 @@ export function AdaLink() {
   return <HoverCard href="/people/ada" content="Verification workflow maintainer">Ada</HoverCard>
 }
 ```
+
+Display a bounded measurement such as used storage with a circular `Meter`.
+
+```tsx
+import { Meter } from 'onyxia/controls'
+
+export function StorageMeter({ used }: { used: number }) {
+  return <Meter label="Storage used" value={used} max={10} showValue />
+}
+```
