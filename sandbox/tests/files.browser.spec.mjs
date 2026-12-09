@@ -282,6 +282,42 @@ test('the app reopens a stored copy after reloading and forgets a removed record
   })
 })
 
+test('removing an older copy in another tab preserves the latest saved record', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (olderTab) => {
+    await olderTab.goto('/files')
+    const baseline = await storedFileInventory(olderTab)
+    await chooseTextFile(olderTab, Buffer.from('old'), 'old.txt')
+    await olderTab.getByRole('button', { name: 'Keep in app' }).click()
+    await expect(olderTab.getByRole('status')).toHaveText('Stored old.txt (3 bytes) in app-private storage.')
+
+    const newerTab = await olderTab.context().newPage()
+    try {
+      await newerTab.goto('/files')
+      await chooseTextFile(newerTab, Buffer.from('new'), 'new.txt')
+      await newerTab.getByRole('button', { name: 'Keep in app' }).click()
+      await expect(newerTab.getByRole('status')).toHaveText('Stored new.txt (3 bytes) in app-private storage.')
+
+      await olderTab.getByRole('button', { name: 'Remove last copy' }).click()
+      await expect(olderTab.getByRole('status')).toHaveText('Stored copy removed.')
+
+      await newerTab.reload()
+      await newerTab.getByRole('button', { name: 'Reopen last copy' }).click()
+      await expect(newerTab.getByRole('status')).toHaveText('Reopened new.txt (3 bytes, text/plain).')
+
+      await newerTab.getByRole('button', { name: 'Remove last copy' }).click()
+      await expect(newerTab.getByRole('status')).toHaveText('Stored copy removed.')
+      expect(await storedFileInventory(newerTab)).toEqual(baseline)
+    } finally {
+      await newerTab.close()
+    }
+  })
+})
+
 test('Choose and keep bounds actual bytes when the picker omits the size', async ({
   page,
   browserName,

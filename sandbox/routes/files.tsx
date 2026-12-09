@@ -5,6 +5,15 @@ import { useEffect, useRef, useState } from 'react'
 
 const lastCopyKey = 'onyxia.sandbox.files.last-copy'
 
+function readLastCopy(): StoredFile | undefined {
+  const record = One.Storage.getItem(lastCopyKey)
+  if (!record) return
+  const stored = JSON.parse(record) as StoredFile | null
+  if (stored && typeof stored.uri === 'string' && typeof stored.name === 'string' && typeof stored.size === 'number') {
+    return stored
+  }
+}
+
 export default function FilesExample() {
   const [status, setStatus] = useState('Choose a file up to 5 MiB.')
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
@@ -22,13 +31,7 @@ export default function FilesExample() {
     if (!available.pick) setStatus('Attachments unavailable.')
     if (available.openStoredFile) {
       try {
-        const record = One.Storage.getItem(lastCopyKey)
-        if (record) {
-          const stored = JSON.parse(record) as StoredFile | null
-          if (stored && typeof stored.uri === 'string' && typeof stored.name === 'string' && typeof stored.size === 'number') {
-            setLastStored(stored)
-          }
-        }
+        setLastStored(readLastCopy())
       } catch {
         setStatus('The last saved file record could not be loaded.')
       }
@@ -42,13 +45,9 @@ export default function FilesExample() {
     }
   }, [])
 
-  function rememberLastCopy(stored?: StoredFile) {
+  function rememberLastCopy(stored: StoredFile) {
     setLastStored(stored)
-    if (stored) {
-      One.Storage.setItem(lastCopyKey, JSON.stringify(stored))
-    } else {
-      One.Storage.removeItem(lastCopyKey)
-    }
+    One.Storage.setItem(lastCopyKey, JSON.stringify(stored))
   }
 
   async function attach(keep = false, media = false) {
@@ -230,7 +229,15 @@ export default function FilesExample() {
     setBusy(true)
     try {
       const result = await removeStoredFile(lastStored)
-      if (result === 'removed' || result === 'missing') rememberLastCopy()
+      if (result === 'removed' || result === 'missing') {
+        setLastStored(undefined)
+        const latest = readLastCopy()
+        if (latest && (lastStored.id && latest.id ? lastStored.id === latest.id : lastStored.uri === latest.uri)) {
+          One.Storage.removeItem(lastCopyKey)
+        } else {
+          setLastStored(latest)
+        }
+      }
       setStatus({ removed: 'Stored copy removed.', missing: 'The stored file is missing.', busy: 'The stored copy is still in use.', unsupported: 'App-private storage is unavailable.' }[result])
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
