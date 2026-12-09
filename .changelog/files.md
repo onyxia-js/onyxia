@@ -421,3 +421,7 @@ Releasing a Linux picker attachment now removes its empty per-selection director
 ### Count each custom picker attachment reference once
 
 A custom React picker that returns the same attachment reference more than once delivers it once, in first-seen order. Selection limits count the unique references.
+
+### Verify partial browser responses before reading an attachment range
+
+`readRange` checks that a partial Blob response starts at the requested offset. If it does not, Onyxia discards that response and reads from the correct offset in the full Blob stream.

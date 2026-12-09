@@ -791,8 +791,16 @@ async function fetchAttachment(
       headers: { Range: `bytes=${start}-${start + (maxBytes - 1)}` },
     }).catch(() => undefined)
 
-    if (response?.ok) {
-      return { response, skip: response.status === 206 ? 0 : start }
+    if (response?.status === 206) {
+      const firstByte = /^bytes (\d+)-\d+\/(?:\d+|\*)$/i.exec(
+        response.headers.get('Content-Range') ?? '',
+      )?.[1]
+
+      if (firstByte !== undefined && Number(firstByte) === start) {
+        return { response, skip: 0 }
+      }
+    } else if (response?.ok) {
+      return { response, skip: start }
     }
 
     // Empty blobs and implementations without range support can reject the range request.
@@ -810,7 +818,17 @@ async function fetchAttachment(
     }
   }
 
-  return { response: await fetch(uri, { signal }), skip: start ?? 0 }
+  const response = await fetch(uri, { signal })
+
+  if (start !== undefined && response.status === 206) {
+    void response.body?.cancel().catch(() => {})
+    throw fileError(
+      'E_ONYXIA_FILE_READ_FAILED',
+      'Unexpected partial attachment response',
+    )
+  }
+
+  return { response, skip: start ?? 0 }
 }
 
 function isPastBlobEnd(start: number, length: string | null | undefined) {

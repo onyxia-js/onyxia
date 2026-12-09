@@ -602,6 +602,26 @@ test('a bounded range reads from the requested offset and falls back when Range 
 
     expect(progress).toEqual([2])
 
+    let discarded = false
+
+    globalThis.fetch = async (_uri, options) => {
+      if (new Headers(options?.headers).has('Range')) {
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            cancel() {
+              discarded = true
+            },
+          }),
+          { status: 206, headers: { 'Content-Range': 'bytes 0-1/8' } },
+        )
+      }
+
+      return new Response(chunk('abcdefgh'))
+    }
+
+    expect(await readRange(attachment, 3, { maxBytes: 2 })).toEqual(chunk('de'))
+    expect(discarded).toBe(true)
+
     for (const status of [200, 416]) {
       let requests = 0
       let pulls = 0
