@@ -6,7 +6,8 @@ export function getGridColumnSettings<T extends RowData>(
   table: GridTable<T>,
   columnId: string,
 ): GridColumnSettings | undefined {
-  const column = table.getColumn(columnId)
+  const readColumn = () => table.getColumn(columnId)
+  const column = readColumn()
 
   if (!column) {
     return
@@ -17,13 +18,31 @@ export function getGridColumnSettings<T extends RowData>(
     grouped: column.getIsGrouped(),
     pinned: column.getIsPinned(),
     setVisible: column.getCanHide()
-      ? (visible) => column.toggleVisibility(visible)
+      ? (visible) => {
+          const current = readColumn()
+
+          if (current?.getCanHide()) {
+            current.toggleVisibility(visible)
+          }
+        }
       : undefined,
     toggleGrouping: column.getCanGroup()
-      ? () => column.toggleGrouping()
+      ? () => {
+          const current = readColumn()
+
+          if (current?.getCanGroup()) {
+            current.toggleGrouping()
+          }
+        }
       : undefined,
     setPinned: column.getCanPin()
-      ? (position) => column.pin(position)
+      ? (position) => {
+          const current = readColumn()
+
+          if (current?.getCanPin()) {
+            current.pin(position)
+          }
+        }
       : undefined,
   }
 }

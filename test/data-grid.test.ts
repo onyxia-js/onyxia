@@ -1075,6 +1075,33 @@ test('column settings honor permissions and restore initial layout independently
   expect(table.store.get().globalFilter).toBe('Ada')
 })
 
+test('retained column settings recheck the permissions of a replacement column', () => {
+  const table = createGridTable(options)
+  const settings = getGridColumnSettings(table, 'name')
+
+  table.setOptions((current) => ({
+    ...current,
+    columns: [
+      {
+        accessorKey: 'name',
+        enableHiding: false,
+        enableGrouping: false,
+        enablePinning: false,
+      },
+      ...options.columns.slice(1),
+    ],
+  }))
+
+  settings?.setVisible?.(false)
+  settings?.toggleGrouping?.()
+  settings?.setPinned?.('end')
+  expect(getGridColumnSettings(table, 'name')).toMatchObject({
+    visible: true,
+    grouped: false,
+    pinned: false,
+  })
+})
+
 test('manual row moves report stable neighbors and wait for the controlled data owner', () => {
   const table = createGridTable(options)
   let proposed = data

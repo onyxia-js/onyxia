@@ -702,7 +702,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 Use `renderColumnSettings` to render column settings inside the toolbar.
 `getGridColumnSettings(table, 'team')` exposes the current state and the
-actions the column permits. Pinning uses logical edges, so
+actions the column permits. A retained action such as `column.setVisible?.(false)` checks the current column permissions when called. Pinning uses logical edges, so
 `column.setPinned?.('start')` mirrors with `direction="rtl"`. Call
 `resetGridColumnSettings(table)` to restore the initial settings.
 
