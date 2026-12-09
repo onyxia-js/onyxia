@@ -1,20 +1,25 @@
 import { Link } from 'one'
-import { attachFiles, readChunks, releaseAll, type BrowserFile } from 'onyxia/files'
-import { useState } from 'react'
+import { attachDroppedFiles, attachFiles, readChunks, releaseAll } from 'onyxia/files'
+import { useEffect, useState } from 'react'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/*', 'application/pdf', 'text/plain']
+const LIMITS = { maxFiles: 4, maxTotalBytes: MAX_BYTES, allowedMimeTypes: ALLOWED_TYPES }
 
 export default function FilesDropExample() {
+  const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('Drop or choose up to four images, PDFs, or text files, 5 MiB total.')
 
-  async function attach(files: Iterable<BrowserFile>) {
+  useEffect(() => setReady(true), [])
+
+  async function attach(takeFiles: () => ReturnType<typeof attachDroppedFiles>) {
     setBusy(true)
     try {
-      const result = attachFiles(files, { maxFiles: 4, maxTotalBytes: MAX_BYTES, allowedMimeTypes: ALLOWED_TYPES })
+      const result = takeFiles()
       if (result.status !== 'attached') {
         setStatus(result.status === 'unsupported' ? 'File intake is unavailable.' : {
+          'directory-not-allowed': 'Folders cannot be attached. Choose individual files.',
           'too-many-files': 'Choose up to four files.',
           'total-too-large': 'The selection exceeds 5 MiB.',
           'file-too-large': 'A file exceeds the size limit.',
@@ -54,13 +59,14 @@ export default function FilesDropExample() {
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault()
-          if (!busy) void attach(event.dataTransfer.files)
+          if (ready && !busy) void attach(() => attachDroppedFiles(event.dataTransfer, LIMITS))
         }}
       >
         <label>
           Choose files
-          <input type="file" accept={ALLOWED_TYPES.join(',')} multiple disabled={busy} onChange={(event) => {
-            if (event.currentTarget.files) void attach(event.currentTarget.files)
+          <input type="file" accept={ALLOWED_TYPES.join(',')} multiple disabled={!ready || busy} onChange={(event) => {
+            const files = event.currentTarget.files
+            if (files) void attach(() => attachFiles(files, LIMITS))
             event.currentTarget.value = ''
           }} />
         </label>

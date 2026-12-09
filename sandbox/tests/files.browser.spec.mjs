@@ -265,6 +265,21 @@ test('controlled file input announces custom feedback and keeps the previous sel
   await expect(page.getByRole('link', { name: 'Open selected file' })).toHaveCount(0)
 })
 
+async function folderDrop(page) {
+  return page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([], 'folder.txt', { type: 'text/plain' }))
+    transfer.items.add(new File(['valid'], 'new.txt', { type: 'text/plain' }))
+    const getEntry = DataTransferItem.prototype.webkitGetAsEntry
+    DataTransferItem.prototype.webkitGetAsEntry = function () {
+      return this.getAsFile()?.name === 'folder.txt'
+        ? { isDirectory: true }
+        : getEntry?.call(this) ?? null
+    }
+    return transfer
+  })
+}
+
 test('dropping a folder preserves the controlled file selection', async ({ page }) => {
   await page.goto('/files-input')
   const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
@@ -282,23 +297,28 @@ test('dropping a folder preserves the controlled file selection', async ({ page 
   await expect(preview).toBeVisible()
   const existingUri = await preview.getAttribute('href')
 
-  const mixed = await page.evaluateHandle(() => {
-    const transfer = new DataTransfer()
-    transfer.items.add(new File([], 'folder.txt', { type: 'text/plain' }))
-    transfer.items.add(new File(['valid'], 'new.txt', { type: 'text/plain' }))
-    const getEntry = DataTransferItem.prototype.webkitGetAsEntry
-    DataTransferItem.prototype.webkitGetAsEntry = function () {
-      return this.getAsFile()?.name === 'folder.txt'
-        ? { isDirectory: true }
-        : getEntry?.call(this) ?? null
-    }
-    return transfer
-  })
+  const mixed = await folderDrop(page)
   await field.dispatchEvent('drop', { dataTransfer: mixed })
   await mixed.dispose()
   await expect(field.getByRole('status')).toHaveText('Folders cannot be attached. Choose individual files.')
   await expect(preview).toHaveAttribute('href', existingUri)
   await expect(field.getByText('new.txt')).toHaveCount(0)
+})
+
+test('the standalone drop zone rejects a mixed folder and file drop', async ({ page }) => {
+  await page.goto('/files-drop')
+  const input = page.getByLabel('Choose files')
+  await expect(input).toBeEnabled()
+  const mixed = await folderDrop(page)
+  await page.getByRole('region', { name: 'Drop files' }).dispatchEvent('drop', { dataTransfer: mixed })
+  await mixed.dispose()
+  await expect(page.getByRole('status')).toHaveText('Folders cannot be attached. Choose individual files.')
+  await input.setInputFiles({
+    name: 'upload.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('abc'),
+  })
+  await expect(page.getByRole('status')).toHaveText('Read 1 file (3 bytes).')
 })
 
 test('sandbox offers file intake when the browser refuses app-private storage', async ({ page }) => {

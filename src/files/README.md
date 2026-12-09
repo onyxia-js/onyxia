@@ -100,19 +100,20 @@ const result = await pick({
 })
 ```
 
-Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
+Use `attachDroppedFiles(event.dataTransfer, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. Both use the same selection limits as `pick`. When the browser reports a directory, `attachDroppedFiles` rejects the whole drop with `directory-not-allowed`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
 
 ```ts
-import { attachFiles, readBytes, releaseAll } from 'onyxia/files'
+import { attachDroppedFiles, readBytes, releaseAll } from 'onyxia/files'
 
 async function readDroppedFiles(event: DragEvent) {
   event.preventDefault()
-  if (!event.dataTransfer?.files.length) return
-  const result = attachFiles(event.dataTransfer.files, {
+  if (!event.dataTransfer) return
+  const result = attachDroppedFiles(event.dataTransfer, {
     maxFiles: 3,
     allowedMimeTypes: ['image/*', 'application/pdf'],
     maxTotalBytes: 5 * 1024 * 1024,
   })
+  if (result.status === 'rejected') return result.reason
   if (result.status !== 'attached') return result.status
   try {
     return await Promise.all(
@@ -587,6 +588,23 @@ bun run --cwd sandbox test:files:web
 
 ### Functions
 
+#### `attachDroppedFiles`
+
+Own the files in a browser drop. Reject the entire drop if it includes a
+reported directory. Call during the drop event and release successful attachments.
+
+```ts
+export function attachDroppedFiles(
+  drop: BrowserFileDrop,
+  selectionLimits?: SelectionLimits,
+):
+  | AttachResult
+  | {
+      status: 'rejected'
+      reason: 'directory-not-allowed'
+    }
+```
+
 #### `attachFiles`
 
 Own temporary references to browser files from an input or drop event.
@@ -1052,6 +1070,32 @@ export type BrowserFile = Blob & {
   readonly name: string
 }
 ```
+
+#### `BrowserFileDrop`
+
+File and directory metadata available during a browser drop event.
+
+```ts
+export interface BrowserFileDrop {
+  files: Iterable<BrowserFile>
+  items?: ArrayLike<{
+    webkitGetAsEntry?(): {
+      isDirectory: boolean
+    } | null
+  }>
+}
+```
+
+**Properties**
+
+- `files`
+  Files exposed by the browser's drag data.
+
+- `items`
+  Optional directory-entry metadata for the dropped items.
+
+- `webkitGetAsEntry`
+  Return the item's entry when the browser exposes it.
 
 #### `CreateAttachmentOptions`
 

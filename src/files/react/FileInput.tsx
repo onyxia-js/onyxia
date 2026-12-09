@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   type Attachment,
-  attachFiles,
-  type BrowserFile,
+  attachDroppedFiles,
+  type BrowserFileDrop,
   getFileCapabilities,
   type PickOptions,
   type PickRejection,
@@ -60,12 +60,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 type BrowserFileEvent = {
   preventDefault(): void
-  dataTransfer: {
-    files: Iterable<BrowserFile>
-    items?: ArrayLike<{
-      webkitGetAsEntry?(): { isDirectory: boolean } | null
-    }>
-  }
+  dataTransfer: BrowserFileDrop
 }
 
 const statusMessages: Record<FileInputStatus, string> = {
@@ -209,17 +204,7 @@ export function FileInput({
 
     setStatus(undefined)
     try {
-      const { files, items } = event.dataTransfer
-      const directories = Array.from(items ?? []).some(
-        (item) => item.webkitGetAsEntry?.()?.isDirectory,
-      )
-
-      if (directories) {
-        setStatus('directory-not-allowed')
-        return
-      }
-
-      const result = attachFiles(files, limits)
+      const result = attachDroppedFiles(event.dataTransfer, limits)
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         onChange(result.attachments)

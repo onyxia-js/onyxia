@@ -345,6 +345,40 @@ async function runPicker(
  */
 export type BrowserFile = Blob & { readonly name: string }
 
+/** File and directory metadata available during a browser drop event. */
+export interface BrowserFileDrop {
+  /** Files exposed by the browser's drag data. */
+  files: Iterable<BrowserFile>
+  /** Optional directory-entry metadata for the dropped items. */
+  items?: ArrayLike<{
+    /** Return the item's entry when the browser exposes it. */
+    webkitGetAsEntry?(): { isDirectory: boolean } | null
+  }>
+}
+
+/**
+ * Own the files in a browser drop. Reject the entire drop if it includes a
+ * reported directory. Call during the drop event and release successful attachments.
+ */
+export function attachDroppedFiles(
+  drop: BrowserFileDrop,
+  selectionLimits: SelectionLimits = {},
+): AttachResult | { status: 'rejected'; reason: 'directory-not-allowed' } {
+  if (!canAttachBrowserFiles()) {
+    return { status: 'unsupported' }
+  }
+
+  const hasDirectory = Array.from(drop.items ?? []).some(
+    (item) => item.webkitGetAsEntry?.()?.isDirectory,
+  )
+
+  if (hasDirectory) {
+    return { status: 'rejected', reason: 'directory-not-allowed' }
+  }
+
+  return attachFiles(drop.files, selectionLimits)
+}
+
 /** Whether browser files became owned attachments, did not meet limits, or require a browser client. */
 export type AttachResult =
   | { status: 'attached'; attachments: readonly Attachment[] }
