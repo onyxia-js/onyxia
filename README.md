@@ -6,15 +6,15 @@
 
 Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. It builds on One’s standard library with tools for developing, styling, and organizing your app.
 
-Import the modules you need through their `onyxia/<module>` subpaths.
+## Installation
 
-## Local development
-
-From the repository root, install dependencies.
+Run this in your One app.
 
 ```sh
-bun install
+bun add onyxia
 ```
+
+Import the modules you need through their `onyxia/<module>` subpaths.
 
 ## Modules
 
