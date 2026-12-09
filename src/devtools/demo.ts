@@ -5,14 +5,12 @@ export const sessions = [
     id: "web",
     name: "One Sandbox",
     platform: "Web",
-    target: "localhost:8081",
     icon: "web",
   },
   {
     id: "ios",
     name: "One Sandbox",
     platform: "iOS",
-    target: "iPhone Simulator",
     icon: "phone",
   },
 ] as const;

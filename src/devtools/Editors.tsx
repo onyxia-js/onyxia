@@ -67,7 +67,7 @@ export function TweaksPanel({ session }: { session: Session }) {
         setQuery={setQuery}
         session={session}
       />
-      <div className="dt-scroll dt-content">
+      <div className="dt-scroll dt-editor-content">
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title);
           return (
@@ -163,11 +163,11 @@ export function StylesPanel({ session }: { session: Session }) {
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
-              <Icon name={expanded ? "down" : "right"} />
-              <span>
+              <span className="dt-fill">
                 <strong>{item.name}</strong>
                 <code>{item.selector}</code>
               </span>
+              <Icon name={expanded ? "down" : "right"} />
             </button>
             {expanded && (
               <div className="dt-element-details">
@@ -209,10 +209,10 @@ function StyleProperties({
 
   return (
     <>
-      <div className="dt-scroll dt-content">
+      <div className="dt-scroll dt-editor-content">
         {children}
         <section className="dt-editor-group">
-          <h2 className="dt-heading dt-style-heading">Inline styles</h2>
+          <h2 className="dt-heading">Inline styles</h2>
           {visible.map(([key, current]) => (
             <EditorRow
               key={key}
@@ -301,7 +301,7 @@ function EditorToolbar({
   children?: ReactNode;
 }) {
   return (
-    <div className="dt-toolbar">
+    <div className="dt-toolbar dt-editor-toolbar">
       <input
         className="dt-input dt-fill"
         aria-label={label}
@@ -333,25 +333,27 @@ function EditorRow({
   return (
     <div className={`dt-editor-row${dirty ? " dt-dirty" : ""}`}>
       <span className="dt-fill">{name}</span>
-      {typeof value === "boolean" ? (
-        <button
-          type="button"
-          role="switch"
-          className="dt-switch"
-          aria-checked={value}
-          aria-label={name}
-          onClick={() => change(!value)}
-        >
-          <span />
-        </button>
-      ) : (
-        <input
-          className="dt-input dt-editor-value"
-          aria-label={name}
-          value={value}
-          onChange={(event) => change(event.currentTarget.value)}
-        />
-      )}
+      <div className="dt-editor-value">
+        {typeof value === "boolean" ? (
+          <button
+            type="button"
+            role="switch"
+            className={value ? "dt-switch dt-switch-on" : "dt-switch"}
+            aria-checked={value}
+            aria-label={name}
+            onClick={() => change(!value)}
+          >
+            <span />
+          </button>
+        ) : (
+          <input
+            className="dt-input"
+            aria-label={name}
+            value={value}
+            onChange={(event) => change(event.currentTarget.value)}
+          />
+        )}
+      </div>
       <button
         className="dt-button dt-icon-button dt-revert"
         type="button"

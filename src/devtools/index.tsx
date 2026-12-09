@@ -1,8 +1,9 @@
 import "./devtools.css";
-import { One, useWindowSize } from "one";
+import { useWindowSize } from "one";
 import { Menu, Tabs } from "one/ui";
 import { useState } from "react";
 import { ActionsPanel, type ActionResult } from "./ActionsPanel.js";
+import { ProjectBar, TabBar } from "./Chrome.js";
 import {
   type Action,
   type Log,
@@ -39,21 +40,17 @@ export default function Devtools({
   onKeepOnTopChange?: (pinned: boolean) => void;
 } = {}) {
   const [session, setSession] = useState<Session>(sessions[0]);
-  const [pinned, setPinned] = useState(false);
   const [tab, setTab] = useState("tweaks");
-  const [feedback, setFeedback] = useState("");
   const [workspaces, setWorkspaces] = useState(() => ({
     web: createWorkspace(sessions[0]),
     ios: createWorkspace(sessions[1]),
   }));
   const { width } = useWindowSize();
   const workspace = workspaces[session.id];
-  const compact = width > 0 && width < 400;
-  const thirdTab = tab === "logs" || tab === "sessions" ? tab : "actions";
-  const visibleTabs = compact
-    ? tabs.filter((item, index) => index < 2 || item.id === thirdTab)
-    : tabs;
-  const overflowTabs = tabs.filter((item) => !visibleTabs.includes(item));
+  const visibleCount =
+    width > 0 && width < 370
+      ? Math.min(4, Math.max(1, Math.floor((width - 40) / 70)))
+      : tabs.length;
 
   function updateWorkspace(update: (current: Workspace) => Workspace) {
     setWorkspaces((current) => ({
@@ -100,17 +97,19 @@ export default function Devtools({
 
   return (
     <main className="devtools">
-      <header className="dt-project">
+      <ProjectBar path={projectPath} onKeepOnTopChange={onKeepOnTopChange}>
         <Menu.Root>
           <Menu.Trigger
-            className="dt-button dt-session"
+            className="dt-button dt-session-trigger"
             aria-label={`App session, ${session.platform} ${session.name}`}
           >
-            <Icon name={session.icon} />
-            <strong>{session.name}</strong>
+            <span className="dt-session-platform-icon">
+              <Icon name={session.icon} />
+            </span>
+            <span className="dt-project-name">{session.name}</span>
             <Icon name="down" />
           </Menu.Trigger>
-          <Menu.Popup className="dt-menu" align="start">
+          <Menu.Popup className="dt-menu dt-session-menu" align="start">
             {sessions.map((item) => (
               <Menu.Item
                 className="dt-menu-item"
@@ -124,79 +123,15 @@ export default function Devtools({
             ))}
           </Menu.Popup>
         </Menu.Root>
-        <Menu.Root>
-          <Menu.Trigger
-            className="dt-button dt-icon-button"
-            aria-label="Project actions"
-          >
-            <Icon name="dots" />
-          </Menu.Trigger>
-          <Menu.Popup className="dt-menu" align="start">
-            <Menu.Item
-              className="dt-menu-item"
-              onClick={async () =>
-                setFeedback(
-                  (await One.Clipboard.setString(projectPath))
-                    ? "Path copied"
-                    : "Could not copy path",
-                )
-              }
-            >
-              <Icon name="copy" /> Copy project path
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Root>
-        <span className="dt-meta" role="status">
-          {feedback}
-        </span>
-        <span className="dt-preview">Sample session</span>
-        {onKeepOnTopChange && (
-          <button
-            className="dt-button dt-icon-button dt-pin"
-            type="button"
-            aria-label="Keep on top"
-            aria-pressed={pinned}
-            onClick={() => {
-              onKeepOnTopChange(!pinned);
-              setPinned(!pinned);
-            }}
-          >
-            <Icon name="pin" />
-          </button>
-        )}
-      </header>
+      </ProjectBar>
 
       <Tabs.Root className="dt-tabs" value={tab} onValueChange={setTab}>
-        <div className="dt-nav">
-          <Tabs.List className="dt-tab-list" aria-label="DevTools panels">
-            {visibleTabs.map((item) => (
-              <Tabs.Tab className="dt-tab" key={item.id} value={item.id}>
-                <Icon name={item.id} /> {item.label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-          {overflowTabs.length > 0 && (
-            <Menu.Root>
-              <Menu.Trigger
-                className="dt-button dt-icon-button"
-                aria-label="More tabs"
-              >
-                <Icon name="dots" />
-              </Menu.Trigger>
-              <Menu.Popup className="dt-menu" align="end">
-                {overflowTabs.map((item) => (
-                  <Menu.Item
-                    className="dt-menu-item"
-                    key={item.id}
-                    onClick={() => setTab(item.id)}
-                  >
-                    <Icon name={item.id} /> {item.label}
-                  </Menu.Item>
-                ))}
-              </Menu.Popup>
-            </Menu.Root>
-          )}
-        </div>
+        <TabBar
+          tabs={tabs}
+          selected={tab}
+          select={setTab}
+          visibleCount={visibleCount}
+        />
         <Tabs.Panel value="tweaks" className="dt-panel" keepMounted>
           <TweaksPanel session={session} />
         </Tabs.Panel>
@@ -206,7 +141,6 @@ export default function Devtools({
         <Tabs.Panel value="actions" className="dt-panel" keepMounted>
           <ActionsPanel
             key={session.id}
-            session={session}
             results={workspace.results}
             run={run}
           />
@@ -233,17 +167,18 @@ function SessionsPanel() {
   const [diagnostics, setDiagnostics] = useState(false);
   return (
     <div className="dt-scroll dt-content">
-      <h2 className="dt-heading">Sessions ({sessions.length})</h2>
+      <h2 className="dt-heading dt-heading-first">
+        Sessions ({sessions.length})
+      </h2>
       {sessions.map((session) => (
         <div className="dt-row" key={session.id}>
-          <div className="dt-fill">
-            <strong>{session.name}</strong>
-            <div className="dt-meta">{session.target}</div>
-          </div>
-          <span className="dt-inline dt-meta">
-            <Icon name={session.icon} /> {session.platform}
+          <div className="dt-fill">{session.name}</div>
+          <span className="dt-inline dt-platform">
+            <span className="dt-session-platform-icon">
+              <Icon name={session.icon} />
+            </span>
+            <span className="dt-meta">{session.platform}</span>
           </span>
-          <span className="dt-badge">Ready</span>
         </div>
       ))}
       <button

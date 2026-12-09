@@ -1,0 +1,134 @@
+import { One } from "one";
+import { Menu, Tabs } from "one/ui";
+import { type ReactNode, useState } from "react";
+import { Icon } from "./Icon.tsx";
+
+export function ProjectBar({
+  children,
+  path,
+  onKeepOnTopChange,
+}: {
+  children: ReactNode;
+  path?: string;
+  onKeepOnTopChange?: (pinned: boolean) => void;
+}) {
+  const [pinned, setPinned] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
+  return (
+    <header className="dt-project-bar">
+      {children}
+      {path && (
+        <Menu.Root>
+          <Menu.Trigger
+            className="dt-button dt-icon-button"
+            aria-label="Project actions"
+          >
+            <Icon name="dots" />
+          </Menu.Trigger>
+          <Menu.Popup className="dt-menu" align="start">
+            <Menu.Item
+              className="dt-menu-item"
+              onClick={async () =>
+                setFeedback(
+                  (await One.Clipboard.setString(path))
+                    ? "Path copied"
+                    : "Could not copy path",
+                )
+              }
+            >
+              <Icon name="copy" /> Copy project path
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Root>
+      )}
+      <span className="dt-project-feedback" role="status">
+        {feedback}
+      </span>
+      {onKeepOnTopChange && (
+        <button
+          className={`dt-button dt-icon-button${pinned ? " dt-project-pinned" : ""}`}
+          type="button"
+          aria-label="Keep on top"
+          aria-pressed={pinned}
+          onClick={() => {
+            onKeepOnTopChange(!pinned);
+            setPinned(!pinned);
+          }}
+        >
+          <Icon name="pin" />
+        </button>
+      )}
+    </header>
+  );
+}
+
+type Tab = {
+  id: "tweaks" | "styles" | "actions" | "logs" | "sessions";
+  label: string;
+};
+
+export function TabBar({
+  tabs,
+  selected,
+  select,
+  visibleCount = tabs.length,
+}: {
+  tabs: readonly Tab[];
+  selected: string;
+  select: (id: string) => void;
+  visibleCount?: number;
+}) {
+  return (
+    <div className="dt-nav">
+      <Tabs.List className="dt-tab-list" aria-label="DevTools panels">
+        {tabs.slice(0, visibleCount).map(({ id, label }) => {
+          const active = selected === id;
+          return (
+            <Tabs.Tab
+              className={`dt-tab${active ? " dt-tab-selected" : ""}`}
+              key={id}
+              value={id}
+              aria-label={label}
+            >
+              <span className="dt-tab-hover" aria-hidden="true" />
+              <Icon name={id} />
+              <span className="dt-tab-label">
+                {label}
+                <span className="dt-tab-label-sizer" aria-hidden="true">
+                  {label}
+                </span>
+              </span>
+              {active && (
+                <span className="dt-tab-indicator" aria-hidden="true" />
+              )}
+            </Tabs.Tab>
+          );
+        })}
+      </Tabs.List>
+      {visibleCount < tabs.length && (
+        <Menu.Root>
+          <Menu.Trigger
+            className="dt-button dt-icon-button"
+            aria-label="More tabs"
+          >
+            <Icon name="dots" />
+          </Menu.Trigger>
+          <Menu.Popup className="dt-menu" align="end">
+            {tabs.slice(visibleCount).map(({ id, label }) => (
+              <Menu.Item
+                className="dt-menu-item"
+                key={id}
+                aria-current={selected === id ? "true" : undefined}
+                onClick={() => select(id)}
+              >
+                <Icon name={id} /> {label}
+                {selected === id && <Icon name="check" />}
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Root>
+      )}
+    </div>
+  );
+}

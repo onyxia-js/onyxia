@@ -86,7 +86,11 @@ export function LogsPanel({
           }}
         />
         {selected.length > 0 && (
-          <button className="dt-button" type="button" onClick={copy}>
+          <button
+            className="dt-button dt-copy-hint"
+            type="button"
+            onClick={copy}
+          >
             <Icon name="copy" /> Copy {selected.length}{" "}
             {selected.length === 1 ? "row" : "rows"}
           </button>

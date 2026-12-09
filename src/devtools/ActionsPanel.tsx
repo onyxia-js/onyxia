@@ -1,6 +1,6 @@
 import { Menu } from "one/ui";
 import { useEffect, useRef, useState } from "react";
-import { type Action, actionGroups, type Session } from "./demo.js";
+import { type Action, actionGroups } from "./demo.js";
 import { Icon } from "./Icon.js";
 
 export type ActionResult = {
@@ -10,11 +10,9 @@ export type ActionResult = {
 };
 
 export function ActionsPanel({
-  session,
   results,
   run,
 }: {
-  session: Session;
   results: ActionResult[];
   run: (action: Action, input?: Record<string, string>) => void;
 }) {
@@ -42,37 +40,40 @@ export function ActionsPanel({
           if (event.key === "Escape") setAction(undefined);
         }}
       >
-        <div className="dt-scroll dt-content dt-form">
-          <button
-            type="button"
-            className="dt-button"
-            aria-label="Back to actions"
-            onClick={() => setAction(undefined)}
-          >
-            <Icon name="back" /> Back to actions <kbd>Esc</kbd>
-          </button>
-          <h2>{action.title}</h2>
-          <p className="dt-meta">{action.description}</p>
-          {action.fields?.map((field, index) => (
-            <label key={field.id} className="dt-field">
-              {field.label}
-              <input
-                className="dt-input"
-                ref={index === 0 ? firstField : undefined}
-                value={input[field.id]}
-                required
-                onChange={(event) =>
-                  setInput({ ...input, [field.id]: event.currentTarget.value })
-                }
-              />
-            </label>
-          ))}
-          <p className="dt-meta">
-            Target: {session.name} ({session.platform})
-          </p>
-          {result && <Result result={result} />}
+        <div className="dt-scroll">
+          <div className="dt-content dt-form">
+            <button
+              type="button"
+              className="dt-button"
+              aria-label="Back to actions"
+              onClick={() => setAction(undefined)}
+            >
+              <Icon name="left" /> Back to actions{" "}
+              <kbd className="dt-meta">Esc</kbd>
+            </button>
+            <h2>{action.title}</h2>
+            <p className="dt-meta">{action.description}</p>
+            {action.fields?.map((field, index) => (
+              <label key={field.id} className="dt-field">
+                {field.label}
+                <input
+                  className="dt-input"
+                  ref={index === 0 ? firstField : undefined}
+                  value={input[field.id]}
+                  required
+                  onChange={(event) =>
+                    setInput({
+                      ...input,
+                      [field.id]: event.currentTarget.value,
+                    })
+                  }
+                />
+              </label>
+            ))}
+            {result && <Result result={result} />}
+          </div>
         </div>
-        <footer className="dt-footer">
+        <footer className="dt-action-footer">
           <button
             className="dt-button dt-primary"
             type="submit"
@@ -87,57 +88,62 @@ export function ActionsPanel({
 
   return (
     <>
-      <div className="dt-scroll dt-content dt-action-list">
-        {actionGroups.map((group) => (
-          <section key={group.title}>
-            <h2 className="dt-action-group">{group.title}</h2>
-            {group.actions.map((item) => {
-              const outcome = results.find(
-                (result) => result.action.id === item.id,
-              );
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="dt-action-row"
-                  onClick={() => {
-                    if (item.fields) {
-                      setInput(
-                        Object.fromEntries(
-                          item.fields.map((field) => [field.id, field.initial]),
-                        ),
-                      );
-                      setAction(item);
-                    } else {
-                      run(item);
-                    }
-                  }}
-                >
-                  <span>{item.title}</span>
-                  <span className="dt-meta">
-                    {outcome
-                      ? outcome.failed
-                        ? "Failed"
-                        : "Succeeded"
-                      : item.fields
-                        ? "Configure"
-                        : "Run"}
-                  </span>
-                </button>
-              );
-            })}
-          </section>
-        ))}
-        {result && (
-          <Result
-            key={result.action.id}
-            result={result}
-            close={() => setDetail(undefined)}
-          />
-        )}
+      <div className="dt-scroll">
+        <div className="dt-content dt-action-list">
+          {actionGroups.map((group) => (
+            <section key={group.title}>
+              <h2 className="dt-action-group-title">{group.title}</h2>
+              {group.actions.map((item) => {
+                const outcome = results.find(
+                  (result) => result.action.id === item.id,
+                );
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="dt-action-row"
+                    onClick={() => {
+                      if (item.fields) {
+                        setInput(
+                          Object.fromEntries(
+                            item.fields.map((field) => [
+                              field.id,
+                              field.initial,
+                            ]),
+                          ),
+                        );
+                        setAction(item);
+                      } else {
+                        run(item);
+                      }
+                    }}
+                  >
+                    <span>{item.title}</span>
+                    <span className="dt-meta">
+                      {outcome
+                        ? outcome.failed
+                          ? "Failed"
+                          : "Succeeded"
+                        : item.fields
+                          ? "Configure"
+                          : "Run"}
+                    </span>
+                  </button>
+                );
+              })}
+            </section>
+          ))}
+          {result && (
+            <Result
+              key={result.action.id}
+              result={result}
+              close={() => setDetail(undefined)}
+            />
+          )}
+        </div>
       </div>
       {results.length > 0 && (
-        <footer className="dt-footer">
+        <footer className="dt-action-footer">
           <Menu.Root>
             <Menu.Trigger className="dt-button">
               Results <Icon name="down" />
@@ -175,7 +181,11 @@ function Result({
     >
       <div className="dt-inline">
         <strong
-          className={result.failed ? "dt-error dt-fill" : "dt-success dt-fill"}
+          className={
+            result.failed
+              ? "dt-error dt-fill dt-outcome-status"
+              : "dt-success dt-fill dt-outcome-status"
+          }
           role="status"
         >
           {result.failed ? "Failed" : "Succeeded"}
@@ -187,7 +197,7 @@ function Result({
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
-            <Icon name={expanded ? "down" : "right"} /> Details
+            {expanded ? "Hide details" : "Details"}
           </button>
         )}
         {close && (
