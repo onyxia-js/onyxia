@@ -33,7 +33,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                   |
 | Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                     |
 | Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)               |
-| Inspect Bamboo CSS or Panda CSS calls in DevTools          | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md) |
+| Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md) |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
@@ -317,7 +317,7 @@ export default function DevtoolsRoute() {
 }
 ```
 
-In a connected development app, the experimental [Styles plugin](../../src/devtools/styles/README.md) reports Bamboo CSS and Panda CSS calls. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
+In a connected development app, the experimental [Styles plugin](../../src/devtools/styles/README.md) reports Panda CSS calls. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
 
 ```ts
 // one.config.ts

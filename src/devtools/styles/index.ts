@@ -3,11 +3,11 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import type { BunPlugin } from 'bun'
 import ts from 'typescript'
 
-/** Configure which style imports the DevTools Bun plugin instruments. */
+/** Configure which Panda CSS imports the DevTools Bun plugin instruments. */
 export interface DevtoolsStylesOptions {
 	/** App directory used to restrict instrumentation and display relative paths. */
 	root?: string
-	/** Additional exact module specifiers exporting the framework's `css` function. */
+	/** Additional exact module specifiers exporting Panda's `css` function. */
 	cssImportSources?: readonly string[]
 }
 
@@ -16,8 +16,8 @@ const sourceFiles = /\.(?:[cm]?[jt]s|[jt]sx)$/
 const printer = ts.createPrinter({ removeComments: true })
 
 /**
- * Report executed Bamboo CSS and Panda CSS calls to the connected DevTools Styles tab.
- * Register this plugin in the app's development build, alongside its CSS generation.
+ * Report executed Panda CSS calls to the connected DevTools Styles tab.
+ * Register this plugin in the app's development build, alongside Panda's CSS generation.
  */
 export function devtoolsStylesPlugin(
 	options: DevtoolsStylesOptions = {},

@@ -4,7 +4,7 @@ hype: 38
 
 ### Inspect `css()` calls in DevTools
 
-Add the DevTools Bun plugin to a development build to see the source location, authored styles, and generated class string for Bamboo CSS and Panda CSS calls in the connected Styles tab.
+Add the DevTools Bun plugin to a development build to see the source location, authored styles, and generated class string for Panda CSS calls in the connected Styles tab.
 
 ```ts
 import { devtoolsStylesPlugin } from "onyxia/devtools/styles";
