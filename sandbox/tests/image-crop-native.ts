@@ -34,6 +34,7 @@ test(
       await app.clock.settle();
     }
 
+    await app.clock.settle();
     await drag(move, 40, 40, "cancel");
     await expect(app.getByTestId("crop")).toHaveText("100, 80, 160, 160");
     await expect(app.getByTestId("completed")).toHaveText("No completed edit");

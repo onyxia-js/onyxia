@@ -5,6 +5,7 @@ test(
   async () => {
     const app = await open("/image-crop");
     await expect(app.getByRole("image", { name: "Color grid" })).toExist();
+    await expect(app.getByRole("alert")).toHaveCount(0);
     await expect(app.getByRole("button", { name: "Move crop" })).toExist();
     await expect(app.getByRole("button", { name: "Resize crop se" })).toExist();
     await expect(app.getByTestId("crop")).toHaveText("100, 80, 160, 160");

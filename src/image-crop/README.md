@@ -40,6 +40,42 @@ A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 
 
 Drag the selection to move it or drag any edge or corner handle to resize it. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. Without that callback, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
 
+## Start from a picked photo
+
+Pass the picked URI and pixel dimensions to the editor. On hosts where the picker omits dimensions, `getImageSize(asset.uri)` can read them. Initialize the replacement crop and source together, and keep the current photo when the picker is cancelled.
+
+```ts
+import { getImageSize, One, platform } from "one";
+import { createCenteredCrop } from "onyxia/image-crop";
+
+export async function choosePhoto() {
+  const result = await One.ImagePicker.launchLibrary({
+    mediaTypes: "images",
+    selectionLimit: 1,
+  });
+  if (result.canceled) return;
+  const asset = result.assets[0];
+  if (!asset) return;
+  try {
+    const { width, height } =
+      asset.width > 0 && asset.height > 0
+        ? asset
+        : await getImageSize(asset.uri);
+    return {
+      src: asset.uri,
+      imageWidth: width,
+      imageHeight: height,
+      crop: createCenteredCrop({ width, height }, { aspect: 1 }),
+    };
+  } catch (error) {
+    if (platform === "web") URL.revokeObjectURL(asset.uri);
+    throw error;
+  }
+}
+```
+
+Use `onImageLoad={setDecodedSize}` to observe the size reported when One displays the photo, or `onImageError={setImageError}` to show a recovery action. The app owns the picked URI. Keep it alive until both the editor and any encoder are finished. For web blob URLs, call `URL.revokeObjectURL(uri)` after the last consumer releases the URI, including when reading dimensions fails.
+
 ## Initialize and apply a crop
 
 Initialize or reset a selection with `createCenteredCrop(image, limits)`. When the user confirms, `getCropPixelBounds(crop, image)` clips the rectangle and rounds the edges outward for an encoder. The returned bounds can differ slightly from the selection's aspect ratio. An empty selection returns `null`.
@@ -128,7 +164,7 @@ const editor = useImageCrop(options);
 
 ## Sandbox checks
 
-From `sandbox/`, run the Chromium smoke test and the separate iOS headless touch test. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels.
+From `sandbox/`, run the Chromium smoke test and the separate iOS headless touch test. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels. To check the image pipeline, choose a photo in the running sandbox and confirm that `Use crop` reports bounds for that photo.
 
 ```sh
 bun run test --target web tests/image-crop.one.test.ts
@@ -382,6 +418,8 @@ Props for the ready-to-use crop editor.
 export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
   src: string;
   alt: string;
+  onImageLoad?: (size: Size) => void;
+  onImageError?: (message: string) => void;
   ruleOfThirds?: boolean;
   targetLabels?: Partial<Record<CropHandle, string>>;
 }
@@ -394,6 +432,12 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
 
 - `alt`
   Alternative text for the image.
+
+- `onImageLoad`
+  Reports the loaded image dimensions for the current source.
+
+- `onImageError`
+  Reports a failure to display the current source.
 
 - `ruleOfThirds`
   Displays a rule-of-thirds grid.

@@ -1,4 +1,4 @@
-import { useWindowSize } from "one";
+import { getImageSize, One, platform, useWindowSize } from "one";
 import {
   createCenteredCrop,
   getCropPixelBounds,
@@ -7,9 +7,15 @@ import {
   type PixelCrop,
   useImageCrop,
 } from "onyxia/image-crop";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import sampleSrc from "../assets/image-crop-fixture.png";
 
-const image = { width: 640, height: 400 };
+const sample = {
+  src: sampleSrc,
+  alt: "Color grid",
+  width: 640,
+  height: 400,
+};
 const minimum = 64;
 const initial: PixelCrop = {
   unit: "px",
@@ -23,6 +29,12 @@ export default function ImageCropExample() {
   const { width: windowWidth } = useWindowSize();
   const viewportWidth =
     windowWidth > 0 ? Math.max(0, Math.min(320, windowWidth - 32)) : 288;
+  const [image, setImage] = useState(sample);
+  const [picking, setPicking] = useState(false);
+  const [pickerError, setPickerError] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const pickerRequest = useRef<AbortController | null>(null);
+  const imageUrl = useRef(sample.src);
   const [crop, setCrop] = useState(initial);
   const [completed, setCompleted] = useState<PixelCrop>();
   const [applied, setApplied] = useState<PixelCrop | null>(null);
@@ -31,16 +43,99 @@ export default function ImageCropExample() {
   const [custom, setCustom] = useState(false);
   const Editor = custom ? CustomCrop : ImageCrop;
 
+  useEffect(() => {
+    return () => {
+      pickerRequest.current?.abort();
+      releaseImageUrl(imageUrl.current);
+    };
+  }, []);
+
+  function selectImage(next: typeof sample, nextCrop: PixelCrop) {
+    const previousUrl = imageUrl.current;
+    imageUrl.current = next.src;
+    setImage(next);
+    setCrop(nextCrop);
+    setCompleted(undefined);
+    setApplied(null);
+    setImageError(false);
+    setPickerError(false);
+    if (previousUrl !== next.src) releaseImageUrl(previousUrl);
+  }
+
+  async function chooseImage() {
+    if (pickerRequest.current) return;
+    const request = new AbortController();
+    pickerRequest.current = request;
+    setPicking(true);
+    setPickerError(false);
+
+    let temporaryUri: string | undefined;
+    try {
+      const result = await One.ImagePicker.launchLibrary({
+        mediaTypes: "images",
+        selectionLimit: 1,
+      });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      if (!asset) return;
+      temporaryUri = asset.uri;
+      if (request.signal.aborted) return;
+      const size =
+        asset.width > 0 && asset.height > 0
+          ? asset
+          : await getImageSize(asset.uri);
+      if (request.signal.aborted) return;
+
+      selectImage(
+        {
+          src: asset.uri,
+          alt: "Selected photo",
+          width: size.width,
+          height: size.height,
+        },
+        createCenteredCrop(size, { aspect: 1 }),
+      );
+      temporaryUri = undefined;
+    } catch {
+      if (!request.signal.aborted) setPickerError(true);
+    } finally {
+      if (temporaryUri) releaseImageUrl(temporaryUri);
+      pickerRequest.current = null;
+      if (!request.signal.aborted) setPicking(false);
+    }
+  }
+
   return (
-    <main style={{ padding: 16 }}>
+    <main
+      style={{
+        padding: 16,
+        paddingTop: "calc(16px + env(safe-area-inset-top))",
+        paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+      }}
+    >
       <h1>Image crop</h1>
       <p>
         Drag the selection or its handles. Use the arrow keys when a target has
         focus.
       </p>
+      <button type="button" onClick={chooseImage} disabled={picking}>
+        Choose photo
+      </button>
+      {image !== sample && (
+        <button
+          type="button"
+          disabled={picking}
+          onClick={() => selectImage(sample, initial)}
+        >
+          Restore sample
+        </button>
+      )}
+      {picking && <p role="status">Opening photo…</p>}
+      {pickerError && <p role="alert">Could not open that photo.</p>}
+      {imageError && <p role="alert">Could not display this photo.</p>}
       <Editor
-        src="/image-crop-fixture.png"
-        alt="Color grid"
+        src={image.src}
+        alt={image.alt}
         width={viewportWidth}
         height={260}
         imageWidth={image.width}
@@ -52,6 +147,9 @@ export default function ImageCropExample() {
         onComplete={setCompleted}
         onCancel={setCrop}
         disabled={disabled}
+        onImageError={() => {
+          if (imageUrl.current === image.src) setImageError(true);
+        }}
         ruleOfThirds
       />
       <button type="button" onClick={() => setDisabled(!disabled)}>
@@ -78,6 +176,7 @@ export default function ImageCropExample() {
       </button>
       <button
         type="button"
+        disabled={imageError}
         onClick={() => setApplied(getCropPixelBounds(crop, image))}
       >
         Use crop
@@ -89,6 +188,10 @@ export default function ImageCropExample() {
       </p>
     </main>
   );
+}
+
+function releaseImageUrl(src: string) {
+  if (platform === "web" && src.startsWith("blob:")) URL.revokeObjectURL(src);
 }
 
 function describeCrop(crop: PixelCrop) {
@@ -122,10 +225,11 @@ function CustomCrop(props: ImageCropProps) {
           }}
         >
           <img
+            key={props.src}
             src={props.src}
+            onError={() => props.onImageError?.("Could not load image")}
             alt={props.alt}
             style={{
-              display: "block",
               width: frame.width,
               height: frame.height,
             }}

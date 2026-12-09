@@ -1,6 +1,6 @@
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import { getDefaultCropTargetLayout } from "./target-layout.ts";
-import type { CropHandle, UseImageCropOptions } from "./types.ts";
+import type { CropHandle, Size, UseImageCropOptions } from "./types.ts";
 import { useImageCrop } from "./use-image-crop.ts";
 
 /** Props for the ready-to-use crop editor. */
@@ -9,6 +9,10 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
   src: string;
   /** Alternative text for the image. */
   alt: string;
+  /** Reports the loaded image dimensions for the current source. */
+  onImageLoad?: (size: Size) => void;
+  /** Reports a failure to display the current source. */
+  onImageError?: (message: string) => void;
   /** Displays a rule-of-thirds grid. */
   ruleOfThirds?: boolean;
   /** Accessible names for the default move and resize targets. */
@@ -50,14 +54,13 @@ export function ImageCrop(props: ImageCropProps) {
             height: frame.height,
           }}
         >
-          <img
+          <CropImage
+            key={props.src}
             src={props.src}
             alt={props.alt}
-            style={{
-              display: "block",
-              width: frame.width,
-              height: frame.height,
-            }}
+            frame={frame}
+            onImageLoad={props.onImageLoad}
+            onImageError={props.onImageError}
           />
           <button
             {...targets.move}
@@ -143,6 +146,47 @@ export function ImageCrop(props: ImageCropProps) {
         </div>
       )}
     </div>
+  );
+}
+
+function CropImage({
+  src,
+  alt,
+  frame,
+  onImageLoad,
+  onImageError,
+}: Pick<ImageCropProps, "src" | "alt" | "onImageLoad" | "onImageError"> & {
+  frame: Size;
+}) {
+  const reported = useRef(false);
+
+  function report(image: HTMLImageElement, loaded: boolean) {
+    if (reported.current) return;
+    reported.current = true;
+    if (loaded) {
+      onImageLoad?.({ width: image.naturalWidth, height: image.naturalHeight });
+    } else {
+      onImageError?.("Could not load image");
+    }
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      ref={(image) => {
+        // An SSR image may have loaded or failed before React attached events.
+        if (image?.complete) report(image, image.naturalWidth > 0);
+      }}
+      onLoad={(event) => report(event.currentTarget, true)}
+      onError={(event) => report(event.currentTarget, false)}
+      style={{
+        display: "block",
+        width: frame.width,
+        height: frame.height,
+        pointerEvents: "none",
+      }}
+    />
   );
 }
 
