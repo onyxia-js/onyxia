@@ -1,8 +1,14 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { $ } from "bun";
 import { generateMarkdownForModule } from "exports-md";
 import { exports as moduleExports, name as packageName } from "../package.json";
+import {
+  moduleStatusAssets,
+  withModuleStatus,
+  withoutModuleStatus,
+} from "./module-status";
 
 const root = new URL("../", import.meta.url);
 const cwd = fileURLToPath(root);
@@ -31,6 +37,11 @@ const updates = await Promise.all(
 
       const [intro] = existing.split(boundary, 1);
       const prefix = intro === existing ? `${intro.trimEnd()}\n` : intro;
+      const assetDirectory = posix.relative(
+        posix.dirname(readmePath),
+        "assets/module-status",
+      );
+      const guide = withModuleStatus(prefix, subpath, assetDirectory);
       const api = markdown
         .replace(/^#{2,3} /gm, "#$&")
         .replace(/^# .+/, "## API reference");
@@ -38,7 +49,7 @@ const updates = await Promise.all(
         await $`${process.execPath} run biome format --stdin-file-path=README.md < ${new Response(api)}`
           .cwd(cwd)
           .text();
-      const [paragraph] = intro
+      const [paragraph] = withoutModuleStatus(intro)
         .replace(/^# .+\r?\n/, "")
         .trim()
         .split(/\r?\n[^\S\r\n]*\r?\n/, 1);
@@ -46,17 +57,22 @@ const updates = await Promise.all(
       return {
         readme,
         existing,
-        updated: `${prefix}${boundary}\n${formatted}`,
+        updated: `${guide}${boundary}\n${formatted}`,
         entry: `- [\`${packageName}/${modulePath}\`](${readmePath}) — ${description}`,
       };
     }),
 );
 
-await Promise.all(
-  updates
+const assets = new URL("assets/module-status/", root);
+await mkdir(assets, { recursive: true });
+await Promise.all([
+  ...updates
     .filter(({ existing, updated }) => existing !== updated)
     .map(({ readme, updated }) => writeFile(readme, updated)),
-);
+  ...moduleStatusAssets().map(({ filename, svg }) =>
+    writeFile(new URL(filename, assets), svg),
+  ),
+]);
 
 const rootReadme = new URL("README.md", root);
 const existingRootReadme = await readFile(rootReadme, "utf8");

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="32" viewBox="0 0 480 32" role="img">
+  <title>Experimental. The API may change substantially or be removed.</title>
+  <rect width="480" height="32" rx="5" fill="#20232b"/>
+  <rect x="8" y="7" width="105" height="18" rx="3" fill="#f0abfc"/>
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <text x="60.5" y="20" text-anchor="middle" font-weight="700" fill="#20232b">Experimental</text>
+    <text x="123" y="20" fill="#f3f4f6">The API may change substantially or be removed.</text>
+  </g>
+</svg>
