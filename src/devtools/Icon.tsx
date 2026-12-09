@@ -27,6 +27,7 @@ const paths = {
   revert: "M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5",
   play: "M7 4v16l13-8z",
   plus: "M12 5v14m-7-7h14",
+  minus: "M5 12h14",
   check: "m5 12 4 4L19 6",
 };
 

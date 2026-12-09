@@ -11,6 +11,10 @@
       "types": "./dist/devtools/index.d.ts",
       "default": "./dist/devtools/index.js"
     },
+    "./devtools/bridge": {
+      "types": "./dist/devtools/bridge/index.d.ts",
+      "default": "./dist/devtools/bridge/index.js"
+    },
     "./tweaks": {
       "types": "./dist/tweaks/index.d.ts",
       "default": "./dist/tweaks/index.js"
@@ -47,6 +51,7 @@
   "scripts": {
     "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
+    "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
     "lint": "biome lint .",
     "format:check": "biome format .",

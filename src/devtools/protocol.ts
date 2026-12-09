@@ -1,0 +1,169 @@
+import type { ActionInfo } from "../actions/types.js";
+import type { TweakEntry, TweakValue } from "../tweaks/index.js";
+
+export const maxFrameSize = 256 * 1024;
+
+export type Command =
+  | { type: "action.run"; id: string; input: Record<string, unknown> }
+  | { type: "tweak.set"; id: string; value: TweakValue }
+  | { type: "tweak.revert"; id: string };
+
+export type Snapshot = {
+  actions: ActionInfo[];
+  tweaks: readonly TweakEntry[];
+};
+
+export type Outcome =
+  | { ok: true; result?: Record<string, unknown> }
+  | { ok: false; message: string };
+
+export type DiscoveryRecord = {
+  v: 1;
+  instanceId: string;
+  project: string;
+  endpoint: string;
+  panelGrant: string;
+};
+
+export type Session = {
+  id: string;
+  label: string;
+  snapshot: Snapshot;
+};
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseFrame(text: unknown) {
+  if (typeof text !== "string" || text.length > maxFrameSize) return;
+  try {
+    const value: unknown = JSON.parse(text);
+    if (isRecord(value) && value.v === 1 && typeof value.type === "string") {
+      return value;
+    }
+  } catch {}
+}
+
+export function encodeFrame(type: string, fields: object = {}) {
+  const text = JSON.stringify({ ...fields, v: 1, type });
+  if (text.length > maxFrameSize)
+    throw new Error("DevTools frame is too large.");
+  return text;
+}
+
+export function isId(value: unknown): value is string {
+  return typeof value === "string" && /^[\w:./-]{1,256}$/.test(value);
+}
+
+export function isGrant(value: unknown): value is string {
+  return typeof value === "string" && /^[\da-f]{64}$/.test(value);
+}
+
+export function isLoopbackSocket(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^ws:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(value) &&
+    Number(value.slice(value.lastIndexOf(":") + 1)) <= 65535
+  );
+}
+
+export function isTweakValue(value: unknown): value is TweakValue {
+  return (
+    typeof value === "string" ||
+    typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+export function parseCommand(value: unknown): Command | undefined {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    value.id.length > 4096
+  )
+    return;
+  const { id } = value;
+  switch (value.type) {
+    case "action.run":
+      if (isRecord(value.input))
+        return { type: value.type, id, input: value.input };
+      break;
+    case "tweak.set":
+      if (isTweakValue(value.value))
+        return { type: value.type, id, value: value.value };
+      break;
+    case "tweak.revert":
+      return { type: value.type, id };
+  }
+}
+
+export function isSnapshot(value: unknown): value is Snapshot {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.actions) &&
+    value.actions.every(
+      (action) =>
+        isRecord(action) &&
+        isId(action.id) &&
+        typeof action.title === "string" &&
+        typeof action.description === "string" &&
+        isRecord(action.effects) &&
+        typeof action.effects.summary === "string" &&
+        isRecord(action.availability) &&
+        typeof action.availability.ready === "boolean" &&
+        (action.availability.reason === undefined ||
+          typeof action.availability.reason === "string") &&
+        (action.input === undefined || isRecord(action.input)),
+    ) &&
+    Array.isArray(value.tweaks) &&
+    value.tweaks.every(
+      (tweak) =>
+        isRecord(tweak) &&
+        typeof tweak.id === "string" &&
+        typeof tweak.name === "string" &&
+        isRecord(tweak.input) &&
+        ["number", "string", "boolean", "color", "select"].includes(
+          String(tweak.input.type),
+        ) &&
+        (tweak.input.type !== "select" ||
+          (Array.isArray(tweak.input.options) &&
+            tweak.input.options.every(
+              (option: unknown) =>
+                typeof option === "string" || typeof option === "number",
+            ))) &&
+        isTweakValue(tweak.value) &&
+        (tweak.override === null || isTweakValue(tweak.override)),
+    )
+  );
+}
+
+export function isOutcome(value: unknown): value is Outcome {
+  if (!isRecord(value)) return false;
+  return (
+    (value.ok === true &&
+      (value.result === undefined || isRecord(value.result))) ||
+    (value.ok === false && typeof value.message === "string")
+  );
+}
+
+export function isDiscoveryRecord(value: unknown): value is DiscoveryRecord {
+  return (
+    isRecord(value) &&
+    value.v === 1 &&
+    isId(value.instanceId) &&
+    typeof value.project === "string" &&
+    isLoopbackSocket(value.endpoint) &&
+    isGrant(value.panelGrant)
+  );
+}
+
+export function isSession(value: unknown): value is Session {
+  return (
+    isRecord(value) &&
+    isId(value.id) &&
+    typeof value.label === "string" &&
+    isSnapshot(value.snapshot)
+  );
+}

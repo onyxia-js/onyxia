@@ -1,6 +1,7 @@
 import { runAction, useAction } from 'onyxia/actions'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useState } from 'react'
+import { DevtoolsBridge } from '../components/DevtoolsBridge'
 
 function Counter() {
   const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } })
@@ -25,6 +26,7 @@ export default function DevtoolsApiExample() {
   return (
     <main style={{ padding: 16 }}>
       <h1>DevTools API example</h1>
+      {process.env.NODE_ENV === 'development' && <DevtoolsBridge tweaks={tweaks} />}
       <TweakProvider store={tweaks}>{mounted && <Counter />}</TweakProvider>
       <button type="button" onClick={() => {
         const step = tweaks.entries().find((entry) => entry.name === 'Step')

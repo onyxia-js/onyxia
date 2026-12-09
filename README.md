@@ -22,6 +22,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 
 - [`onyxia/actions`](src/actions/README.md) — Declare named operations and broadcast effects for your app. Use `registerAction` when a module owns the handler.
 - [`onyxia/devtools`](src/devtools/README.md) — Render the standalone DevTools preview inside a One app.
+- [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`.
 - [`onyxia/robot`](src/robot/README.md) — Use `onyxia/robot` to define and run finite state machines.
 - [`onyxia/robot/react`](src/robot/react/README.md) — Pass a machine from `onyxia/robot` to `useMachine` to read its current state and send events from a React component.
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Use `SmoothCorners` for cards, panels, and other content that needs smooth corners in a One app. The same import works on web and native and uses the element's layout dimensions.
