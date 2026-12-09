@@ -175,6 +175,26 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     await expect(status).toHaveText('Storage cancelled.')
     expect(await storedFileInventory(filesPage)).toEqual(baseline)
 
+    await filesPage.evaluate(() => {
+      const prototype = FileSystemFileHandle.prototype
+      const createWritable = prototype.createWritable
+      prototype.createWritable = async function () {
+        prototype.createWritable = createWritable
+        const writer = await createWritable.call(this)
+        return {
+          async write(bytes) {
+            await writer.write(bytes)
+            throw new DOMException('Storage quota simulated', 'QuotaExceededError')
+          },
+          close: () => writer.close(),
+          abort: () => writer.abort(),
+        }
+      }
+    })
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    await expect(status).toHaveText('App-private storage could not save the file.')
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
     const inventory = await storedFileInventory(filesPage)

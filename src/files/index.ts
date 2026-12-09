@@ -31,6 +31,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
   | 'E_ONYXIA_FILE_SAVE_FAILED'
+  | 'E_ONYXIA_FILE_STORE_FAILED'
   | 'E_ONYXIA_FILE_TOO_LARGE'
 
 /** An error raised by Onyxia, with a code suitable for app-level handling. */
@@ -1288,7 +1289,7 @@ export async function saveAs(
     if (!picker && process.env.ONE_PLATFORM === 'macos') {
       const { nativeSaveAs } = await import('./native-save.macos.ts')
 
-      return saveDestinationOperation(() =>
+      return destinationOperation(() =>
         nativeSaveAs(name, snapshot.buffer, signal),
       )
     }
@@ -1296,7 +1297,7 @@ export async function saveAs(
     if (!picker && process.env.ONE_PLATFORM === 'ios') {
       const { nativeSaveAs } = await import('./native-save.ios.ts')
 
-      return saveDestinationOperation(() =>
+      return destinationOperation(() =>
         nativeSaveAs(name, snapshot.buffer, signal),
       )
     }
@@ -1317,7 +1318,7 @@ export async function saveAs(
 
     checkSaveAbort(signal)
 
-    const output = await openSaveOutput(() => destination.createWritable())
+    const output = await openFileOutput(() => destination.createWritable())
 
     try {
       checkSaveAbort(signal)
@@ -1408,14 +1409,14 @@ async function saveFromWriter(
       const { withStagedFile } = await import('./staged-file.ts')
 
       return withStagedFile(name, async (source) => {
-        await write(() => openSaveOutput(() => openNativeOutput(source)))
+        await write(() => openFileOutput(() => openNativeOutput(source)))
 
         checkAbort(signal)
         if (process.env.ONE_PLATFORM === 'macos') {
           const { saveStagedCopy } = await import('./native-save.macos.ts')
 
           checkAbort(signal)
-          return saveDestinationOperation(() =>
+          return destinationOperation(() =>
             saveStagedCopy(name, source.uri, signal),
           )
         }
@@ -1424,7 +1425,7 @@ async function saveFromWriter(
           const { exportCopy } = await import('./native-save.ios.ts')
 
           checkAbort(signal)
-          return saveDestinationOperation(() => exportCopy(source.uri, signal))
+          return destinationOperation(() => exportCopy(source.uri, signal))
         }
 
         return 'unsupported'
@@ -1445,26 +1446,32 @@ async function saveFromWriter(
       return destination
     }
 
-    await write(() => openSaveOutput(() => destination.createWritable()))
+    await write(() => openFileOutput(() => destination.createWritable()))
 
     return 'saved'
   })
 }
 
-async function openSaveOutput(
+type DestinationErrorCode =
+  | 'E_ONYXIA_FILE_SAVE_FAILED'
+  | 'E_ONYXIA_FILE_STORE_FAILED'
+
+async function openFileOutput(
   open: () => Promise<SaveWriter>,
+  code?: DestinationErrorCode,
 ): Promise<SaveWriter> {
-  const writer = await saveDestinationOperation(open)
+  const writer = await destinationOperation(open, code)
 
   return {
-    write: (bytes) => saveDestinationOperation(() => writer.write(bytes)),
-    close: () => saveDestinationOperation(() => writer.close()),
+    write: (bytes) => destinationOperation(() => writer.write(bytes), code),
+    close: () => destinationOperation(() => writer.close(), code),
     abort: () => writer.abort(),
   }
 }
 
-async function saveDestinationOperation<T>(
+async function destinationOperation<T>(
   operation: () => Promise<T>,
+  code: DestinationErrorCode = 'E_ONYXIA_FILE_SAVE_FAILED',
 ): Promise<T> {
   try {
     return await operation()
@@ -1473,7 +1480,12 @@ async function saveDestinationOperation<T>(
       throw error
     }
 
-    throw fileError('E_ONYXIA_FILE_SAVE_FAILED', 'Could not save file', {
+    const message =
+      code === 'E_ONYXIA_FILE_STORE_FAILED'
+        ? 'Could not store file'
+        : 'Could not save file'
+
+    throw fileError(code, message, {
       cause: error,
     })
   }
@@ -1997,8 +2009,8 @@ export async function storeFile(
 
   const snapshot = new Uint8Array(bytes)
 
-  return writeStoredFile({ name, mimeType, media }, (file) =>
-    writeChunks((consume) => consume(snapshot), signal, file.createWritable),
+  return writeStoredFile({ name, mimeType, media }, (openOutput) =>
+    writeChunks((consume) => consume(snapshot), signal, openOutput),
   )
 }
 
@@ -2023,8 +2035,8 @@ export async function storeStream(
 
   const { mimeType, media } = options
 
-  return writeStoredFile({ name, mimeType, media }, (file) =>
-    writeStream(source, options, file.createWritable),
+  return writeStoredFile({ name, mimeType, media }, (openOutput) =>
+    writeStream(source, options, openOutput),
   )
 }
 
@@ -2041,8 +2053,8 @@ export async function storeAttachment(
   }
 
   return withBorrowedAttachment(attachment, (source) =>
-    writeStoredFile(source, (file) =>
-      writeAttachment(source, options, file.createWritable),
+    writeStoredFile(source, (openOutput) =>
+      writeAttachment(source, options, openOutput),
     ),
   )
 }
@@ -2150,7 +2162,7 @@ async function openNativeOutput(file: StorageFile): Promise<SaveWriter> {
 
 async function writeStoredFile(
   { name, mimeType, media }: Pick<StoredFile, 'name' | 'mimeType' | 'media'>,
-  write: (file: StoredTarget) => Promise<number>,
+  write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
 ): Promise<StoreResult> {
   const mediaSnapshot = media ? Object.freeze({ ...media }) : undefined
   const backend = await storedFilesBackend()
@@ -2173,7 +2185,9 @@ async function writeStoredFile(
       throw fileError('E_ONYXIA_FILE_BUSY', 'The stored file is busy')
     }
 
-    const size = await write(file)
+    const size = await write(() =>
+      openFileOutput(file.createWritable, 'E_ONYXIA_FILE_STORE_FAILED'),
+    )
 
     return {
       status: 'stored',

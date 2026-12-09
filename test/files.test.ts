@@ -796,6 +796,7 @@ test('browser capabilities require a writable handle for storing and still allow
   )
 
   let denyStorage = false
+  let writerFailure: Error | undefined
   let abortOnCommit: (() => void) | undefined
   let readStoredFile = async () => file
   const file = new File(['abc'], 'existing.txt')
@@ -809,6 +810,10 @@ test('browser capabilities require a writable handle for storing and still allow
         async createWritable() {
           return {
             async write(bytes: Uint8Array) {
+              if (writerFailure) {
+                throw writerFailure
+              }
+
               written.push(...bytes)
             },
             async close() {
@@ -988,6 +993,25 @@ test('browser capabilities require a writable handle for storing and still allow
     expect(progress).toEqual([1, 3])
     expect(written).toEqual([1, 2, 3])
     expect(source.locked).toBe(false)
+
+    writerFailure = new DOMException('No space remaining', 'QuotaExceededError')
+    await expect(
+      storeFile('failed.txt', new Uint8Array([3])),
+    ).rejects.toMatchObject({
+      code: 'E_ONYXIA_FILE_STORE_FAILED',
+      cause: writerFailure,
+    })
+
+    const sourceFailure = new Error('The producer stopped')
+    const failedSource = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(sourceFailure)
+      },
+    })
+
+    await expect(
+      storeStream('failed.txt', failedSource, { maxBytes: 3 }),
+    ).rejects.toBe(sourceFailure)
   } finally {
     if (navigator) {
       Object.defineProperty(globalThis, 'navigator', navigator)

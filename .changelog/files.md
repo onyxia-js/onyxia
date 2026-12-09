@@ -225,3 +225,7 @@ Use `<FileInput acceptPaste />` to accept clipboard files while the field has fo
 ### Recheck Linux destinations before committing
 
 Linux Save as discards staged bytes if the destination recheck detects that another process created, replaced, or edited the selected file. New destinations on filesystems with hard links also reject a file created at the commit boundary.
+
+### Identify app-private storage write failures
+
+Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.cause` retains details from the backend, including quota errors.

@@ -78,6 +78,8 @@ export default function FilesExample() {
         setStatus('Attachment cancelled.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_PICK_FAILED') {
         setStatus('The file picker could not open. Try again.')
+      } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_STORE_FAILED') {
+        setStatus('App-private storage could not save the file.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_TOO_LARGE') {
         setStatus('The file exceeds 5 MiB.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_READ_FAILED') {
@@ -139,7 +141,9 @@ export default function FilesExample() {
     } catch (error) {
       setStatus(isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
         ? 'Storage cancelled.'
-        : error instanceof Error ? error.message : String(error))
+        : isFileError(error) && error.code === 'E_ONYXIA_FILE_STORE_FAILED'
+          ? 'App-private storage could not save the file.'
+          : error instanceof Error ? error.message : String(error))
     } finally {
       active.current = null
       setBusy(false)
