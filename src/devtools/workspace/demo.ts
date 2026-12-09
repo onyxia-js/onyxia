@@ -106,6 +106,7 @@ type SampleElement = {
   selector: string
   classes: string
   path: string
+  props: Record<string, string>
   properties: Record<string, string>
 }
 
@@ -115,6 +116,7 @@ export const sampleElements: SampleElement[] = [
     selector: 'main#home',
     classes: 'home content',
     path: 'html > body > main#home',
+    props: { title: 'Home' },
     properties: {
       display: 'flex',
       'flex-direction': 'column',
@@ -127,6 +129,7 @@ export const sampleElements: SampleElement[] = [
     selector: 'button#continue',
     classes: 'button primary',
     path: 'html > body > main#home > button#continue',
+    props: { label: 'Continue', variant: 'primary' },
     properties: {
       display: 'inline-flex',
       'border-radius': '8px',

@@ -247,3 +247,105 @@ test('the bridge forwards real console calls and restores the original console o
     await relay.stop()
   }
 })
+
+test('the bridge publishes one session’s inspector selection and preserves it when canceling a pick', async () => {
+  const relay = startDevtoolsRelay(origin)
+  let dispose: (() => void) | undefined
+  let picking = false
+  let selection:
+    | import('../src/devtools/protocol.ts').InspectedElement
+    | undefined
+
+  let completePick: (() => void) | undefined
+
+  try {
+    const panel = connect(`${relay.endpoint}/panel`)
+
+    await panel.opened
+    panel.send('hello', { grant: relay.panelGrant })
+    await panel.next('ready')
+
+    dispose = connectDevtoolsBridge({
+      endpoint: relay.endpoint,
+      grant: relay.createTicket(),
+      label: 'Web',
+      tweaks: createTweakStore(),
+      openSocket: (url) => new WebSocket(url, { headers: { Origin: origin } }),
+      inspector: {
+        start(onChange) {
+          picking = true
+          completePick = onChange
+        },
+        cancel() {
+          picking = false
+        },
+        clear() {
+          picking = false
+          selection = undefined
+        },
+        read: () => ({ picking, element: selection }),
+      },
+    })
+
+    const session = (await panel.next('session'))?.session as { id: string }
+
+    expect(session).toMatchObject({
+      snapshot: { inspection: { picking: false } },
+    })
+
+    async function request(
+      type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear',
+    ) {
+      panel.send('request', {
+        requestId: type,
+        sessionId: session.id,
+        command: { type },
+      })
+
+      expect(await panel.next('outcome')).toMatchObject({
+        requestId: type,
+        outcome: { ok: true },
+      })
+
+      return (await panel.next('session'))?.session
+    }
+
+    expect(await request('inspect.start')).toMatchObject({
+      snapshot: { inspection: { picking: true } },
+    })
+
+    selection = {
+      id: 1,
+      name: 'Counter',
+      selector: 'p',
+      classes: ['counter'],
+      tweakIds: ['counter.step'],
+      props: { options: { levels: [1, null, true] } },
+      styles: { display: 'block' },
+    }
+
+    picking = false
+    completePick?.()
+    expect((await panel.next('session'))?.session).toMatchObject({
+      snapshot: { inspection: { picking: false, element: selection } },
+    })
+
+    await request('inspect.start')
+    expect(await request('inspect.cancel')).toMatchObject({
+      snapshot: { inspection: { picking: false, element: selection } },
+    })
+
+    const cleared = await request('inspect.clear')
+
+    expect(cleared).toMatchObject({
+      snapshot: { inspection: { picking: false } },
+    })
+
+    expect(cleared).not.toMatchObject({
+      snapshot: { inspection: { element: selection } },
+    })
+  } finally {
+    dispose?.()
+    await relay.stop()
+  }
+})

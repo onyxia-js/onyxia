@@ -57,6 +57,23 @@ function DebugApp({
 }
 ```
 
+Pass the [web inspector](./web/README.md) to let a connected DevTools window pick elements in the browser. Configure the bridge in your browser entry point and use the returned cleanup when it unmounts.
+
+```ts
+import {
+  connectDevtoolsBridge,
+  type DevtoolsBridgeOptions,
+} from 'onyxia/devtools/bridge'
+import { createWebDevtoolsInspector } from 'onyxia/devtools/bridge/web'
+
+export function attachWebDevtools(options: DevtoolsBridgeOptions) {
+  return connectDevtoolsBridge({
+    ...options,
+    inspector: createWebDevtoolsInspector(),
+  })
+}
+```
+
 Use the [DevTools Styles Bun plugin](../styles/README.md) in the app's development build to include executed style calls in the bridge snapshots.
 
 ```ts
@@ -112,6 +129,7 @@ export interface DevtoolsBridgeOptions extends DevtoolsResume {
   label: string
   tweaks: TweakStore
   captureConsole?: boolean
+  inspector?: DevtoolsInspector
   openSocket(url: string): DevtoolsSocket
   onResume?(resume: DevtoolsResume): void
 }
@@ -128,11 +146,41 @@ export interface DevtoolsBridgeOptions extends DevtoolsResume {
 - `captureConsole`
   Forward console.log, console.info, console.warn, and console.error calls to local DevTools. Enable only in development and keep secrets out of captured output.
 
+- `inspector`
+  Enable the element picker with an adapter for the app's host.
+
 - `openSocket`
   Open the app-role socket at the given URL.
 
 - `onResume`
   Save a resume credential in the app's runtime when the relay accepts it.
+
+#### `DevtoolsInspector`
+
+Host adapter for inspecting elements through a connected development app.
+
+```ts
+export interface DevtoolsInspector {
+  start(onChange: () => void): void
+  cancel(): void
+  clear(): void
+  read(): Inspection
+}
+```
+
+**Properties**
+
+- `start`
+  Begin picking and notify the bridge when the pick ends.
+
+- `cancel`
+  Stop picking and preserve the current selection.
+
+- `clear`
+  Stop picking and remove the current selection.
+
+- `read`
+  Read whether picking is active and capture the current selection.
 
 #### `DevtoolsResume`
 

@@ -1,7 +1,7 @@
-import { cx } from '../../cx/index.js'
-import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { type ReactNode, useState } from 'react'
+import { cx } from '../../cx/index.js'
+import styles from '../ui/devtools.module.css'
 import {
   EditorFooter,
   EditorRow,
@@ -11,6 +11,7 @@ import {
 
 import { Icon } from '../ui/Icon.js'
 import { type Session, sampleElements } from '../workspace/demo.js'
+import { InspectorSections } from './InspectorSections.js'
 
 export function PreviewStyles({ session }: { session: Session }) {
   const [element, setElement] = useState(0)
@@ -53,6 +54,7 @@ export function PreviewStyles({ session }: { session: Session }) {
         <StyleProperties
           key={item.selector}
           properties={item.properties}
+          props={item.props}
           active={index === element}
           query={query}
         >
@@ -89,11 +91,13 @@ export function PreviewStyles({ session }: { session: Session }) {
 function StyleProperties({
   active,
   properties,
+  props,
   query,
   children,
 }: {
   active: boolean
   properties: Record<string, string>
+  props: Record<string, string>
   query: string
   children: ReactNode
 }) {
@@ -114,28 +118,33 @@ function StyleProperties({
     <>
       <div className={cx(styles.scroll, styles.editorContent)}>
         {children}
-        <section className={styles.editorGroup}>
-          <h2 className={styles.heading}>Sample CSS properties</h2>
-          {visible.map(([key, current]) => (
-            <EditorRow
-              key={key}
-              name={key}
-              value={current}
-              dirty={edits.dirty.includes(key)}
-              change={(next) => edits.change(key, String(next))}
-              revert={() => {
-                if (edits.saved[key] === undefined) {
-                  edits.remove(key)
-                } else {
-                  edits.change(key, edits.saved[key])
-                }
-              }}
-            />
-          ))}
-          {!visible.length && (
-            <p className={styles.empty}>No properties match your filter.</p>
-          )}
-        </section>
+        <InspectorSections
+          tweaks={null}
+          props={props}
+          styles={
+            <>
+              {visible.map(([key, current]) => (
+                <EditorRow
+                  key={key}
+                  name={key}
+                  value={current}
+                  dirty={edits.dirty.includes(key)}
+                  change={(next) => edits.change(key, String(next))}
+                  revert={() => {
+                    if (edits.saved[key] === undefined) {
+                      edits.remove(key)
+                    } else {
+                      edits.change(key, edits.saved[key])
+                    }
+                  }}
+                />
+              ))}
+              {!visible.length && (
+                <p className={styles.empty}>No properties match your filter.</p>
+              )}
+            </>
+          }
+        />
         {adding ? (
           <form
             className={styles.addProperty}

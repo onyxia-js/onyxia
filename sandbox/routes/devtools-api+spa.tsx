@@ -2,9 +2,10 @@ import { runAction, useAction } from 'onyxia/commands'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useState } from 'react'
 import { DevtoolsBridge } from '../components/DevtoolsBridge'
+import { InspectableCounter } from '../components/InspectableCounter'
 
 function Counter() {
-  const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } })
+  const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } }, 'demo.counter.step')
   const [count, setCount] = useState(0)
   useAction({
     id: 'demo.increment',
@@ -16,7 +17,7 @@ function Counter() {
     },
   })
 
-  return <p data-testid="api-count">Count {count}</p>
+  return <InspectableCounter count={count} step={step} />
 }
 
 export default function DevtoolsApiExample() {

@@ -716,6 +716,59 @@
   padding: 0 8px 6px;
   overflow-wrap: anywhere;
 }
+
+.inspectorSection {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+.inspectorSection > .heading {
+  border-bottom: 1px solid var(--dt-color-border);
+  margin-bottom: 4px;
+  padding: 4px 0;
+}
+
+.inspectFields {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.inspectValue,
+.inspectDisclosure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.inspectValue > :first-child,
+.inspectDisclosure > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.inspectValue > code,
+.inspectValue > dd,
+.inspectDisclosure > code {
+  margin: 0;
+  width: 46%;
+  min-width: 0;
+  color: var(--dt-color-text-muted);
+}
+
+.inspectDisclosure[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+
+.inspectNested {
+  margin-left: 12px;
+  border-left: 1px solid var(--dt-color-border);
+}
 .addProperty {
   flex-wrap: wrap;
 }

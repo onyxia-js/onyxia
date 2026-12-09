@@ -1,9 +1,15 @@
-import { cx } from '../../cx/index.js'
-import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
+import { cx } from '../../cx/index.js'
 import type { StyleCall } from '../style-calls.js'
+import styles from '../ui/devtools.module.css'
 
-export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
+export function StyleCalls({
+  calls,
+  embedded = false,
+}: {
+  calls: readonly StyleCall[]
+  embedded?: boolean
+}) {
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const visible = calls.filter((call) =>
@@ -12,21 +18,27 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
     ),
   )
 
+  const Heading = embedded ? 'h3' : 'h2'
+
   return (
-    <div className={styles.content}>
-      <input
-        className={cx(styles.input, styles.styleFilter)}
-        aria-label="Filter CSS calls"
-        placeholder="Filter CSS calls"
-        value={query}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-      />
+    <div className={embedded ? undefined : styles.content}>
+      {embedded ? (
+        <h3 className={styles.editorHeading}>Panda CSS calls</h3>
+      ) : (
+        <input
+          className={cx(styles.input, styles.styleFilter)}
+          aria-label="Filter CSS calls"
+          placeholder="Filter CSS calls"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+        />
+      )}
       {visible.map(({ location, source, className }) => (
         <section
           className={cx(styles.editorGroup, styles.styleCall)}
           key={location}
         >
-          <h2 className={styles.heading}>{location}</h2>
+          <Heading className={styles.heading}>{location}</Heading>
           <pre>{source}</pre>
           <div>
             Classes <code>{className || 'None'}</code>

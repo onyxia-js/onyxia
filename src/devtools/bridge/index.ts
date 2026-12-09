@@ -3,6 +3,7 @@ import type { TweakStore } from '../../tweaks/index.js'
 import {
   type Command,
   encodeFrame,
+  type Inspection,
   isGrant,
   isId,
   isLoopbackSocket,
@@ -47,6 +48,18 @@ export interface DevtoolsSocket {
   close(): void
 }
 
+/** Host adapter for inspecting elements through a connected development app. */
+export interface DevtoolsInspector {
+  /** Begin picking and notify the bridge when the pick ends. */
+  start(onChange: () => void): void
+  /** Stop picking and preserve the current selection. */
+  cancel(): void
+  /** Stop picking and remove the current selection. */
+  clear(): void
+  /** Read whether picking is active and capture the current selection. */
+  read(): Inspection
+}
+
 /** Connects the running app's action registry and tweak store to a local relay. */
 export interface DevtoolsBridgeOptions extends DevtoolsResume {
   /** Label shown next to this session in DevTools. */
@@ -55,13 +68,19 @@ export interface DevtoolsBridgeOptions extends DevtoolsResume {
   tweaks: TweakStore
   /** Forward console.log, console.info, console.warn, and console.error calls to local DevTools. Enable only in development and keep secrets out of captured output. */
   captureConsole?: boolean
+  /** Enable the element picker with an adapter for the app's host. */
+  inspector?: DevtoolsInspector
   /** Open the app-role socket at the given URL. */
   openSocket(url: string): DevtoolsSocket
   /** Save a resume credential in the app's runtime when the relay accepts it. */
   onResume?(resume: DevtoolsResume): void
 }
 
-async function execute(command: Command, tweaks: TweakStore): Promise<Outcome> {
+async function execute(
+  command: Command,
+  { tweaks, inspector }: DevtoolsBridgeOptions,
+  publish: () => void,
+): Promise<Outcome> {
   switch (command.type) {
     case 'action.run': {
       const outcome = await runAction(command.id, command.input)
@@ -84,6 +103,22 @@ async function execute(command: Command, tweaks: TweakStore): Promise<Outcome> {
 
       tweaks.revert(command.id)
       return { ok: true }
+    case 'inspect.start':
+    case 'inspect.cancel':
+    case 'inspect.clear':
+      if (!inspector) {
+        return { ok: false, message: 'Element picking is unavailable.' }
+      }
+
+      if (command.type === 'inspect.start') {
+        inspector.start(publish)
+      } else if (command.type === 'inspect.cancel') {
+        inspector.cancel()
+      } else {
+        inspector.clear()
+      }
+
+      return { ok: true }
   }
 }
 
@@ -94,7 +129,7 @@ async function execute(command: Command, tweaks: TweakStore): Promise<Outcome> {
 export function connectDevtoolsBridge(
   options: DevtoolsBridgeOptions,
 ): () => void {
-  const { endpoint, label, tweaks, openSocket, onResume } = options
+  const { endpoint, label, tweaks, openSocket, onResume, inspector } = options
   let grant = options.grant
 
   if (!isLoopbackSocket(endpoint) || !isGrant(grant)) {
@@ -150,14 +185,31 @@ export function connectDevtoolsBridge(
       }
 
       try {
-        const snapshot = { actions: listActions(), tweaks: tweaks.entries() }
+        const base = { actions: listActions(), tweaks: tweaks.entries() }
+        let snapshot: typeof base & { inspection?: Inspection } = base
         let text = encodeFrame('snapshot', { snapshot })
-        // Preserve room for actions and tweaks when style data approaches the frame limit.
+        // Preserve room for the relay's session envelope and keep optional data bounded.
+        const budget = maxFrameSize - 1024
+
+        if (inspector) {
+          let inspection: Inspection = { picking: false }
+
+          try {
+            inspection = inspector.read()
+          } catch {
+            // An unavailable element should not interrupt the rest of the session.
+          }
+
+          const field = `,"inspection":${JSON.stringify(inspection)}`
+
+          if (text.length + field.length <= budget) {
+            snapshot = { ...base, inspection }
+            text = encodeFrame('snapshot', { snapshot })
+          }
+        }
+
         const styles = styleCalls(
-          Math.min(
-            48 * 1024,
-            maxFrameSize - text.length - ',"styles":[]'.length,
-          ),
+          Math.min(48 * 1024, budget - text.length - ',"styles":[]'.length),
         )
 
         if (styles.length) {
@@ -230,7 +282,7 @@ export function connectDevtoolsBridge(
           publish()
         }
 
-        void execute(command, tweaks).then(reply, () =>
+        void execute(command, options, publish).then(reply, () =>
           reply({
             ok: false,
             message: 'The app could not complete the request.',
@@ -246,6 +298,7 @@ export function connectDevtoolsBridge(
 
       socket = undefined
       clearInterval(publishTimer)
+      inspector?.cancel()
       if (code !== 1008) {
         reconnect = setTimeout(open, 1000)
       }
@@ -259,6 +312,7 @@ export function connectDevtoolsBridge(
     clearInterval(publishTimer)
     unsubscribe()
     stopCapture?.()
+    inspector?.clear()
     socket?.close()
   }
 }

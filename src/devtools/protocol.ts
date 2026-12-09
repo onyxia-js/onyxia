@@ -8,11 +8,36 @@ export type Command =
   | { type: 'action.run'; id: string; input: Record<string, unknown> }
   | { type: 'tweak.set'; id: string; value: TweakValue }
   | { type: 'tweak.revert'; id: string }
+  | { type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear' }
+
+export type InspectValue =
+  | null
+  | boolean
+  | number
+  | string
+  | InspectValue[]
+  | { [key: string]: InspectValue }
+
+export type InspectedElement = {
+  id: number
+  name: string
+  selector: string
+  classes: string[]
+  tweakIds: string[]
+  props?: Record<string, InspectValue>
+  styles: Record<string, string>
+}
+
+export type Inspection = {
+  picking: boolean
+  element?: InspectedElement
+}
 
 export type Snapshot = {
   actions: ActionInfo[]
   tweaks: readonly TweakEntry[]
   styles?: StyleCall[]
+  inspection?: Inspection
 }
 
 export type Outcome =
@@ -111,6 +136,15 @@ export function isTweakValue(value: unknown): value is TweakValue {
 
 export function parseCommand(value: unknown): Command | undefined {
   if (
+    isRecord(value) &&
+    (value.type === 'inspect.start' ||
+      value.type === 'inspect.cancel' ||
+      value.type === 'inspect.clear')
+  ) {
+    return { type: value.type }
+  }
+
+  if (
     !isRecord(value) ||
     typeof value.id !== 'string' ||
     value.id.length === 0 ||
@@ -139,9 +173,46 @@ export function parseCommand(value: unknown): Command | undefined {
   }
 }
 
+function isInspectValue(value: unknown, depth: number): value is InspectValue {
+  if (value === null || isTweakValue(value)) {
+    return true
+  }
+
+  return (
+    depth > 0 &&
+    (Array.isArray(value) || isRecord(value)) &&
+    Object.values(value).every((child) => isInspectValue(child, depth - 1))
+  )
+}
+
+function isInspection(value: unknown): value is Inspection {
+  if (!isRecord(value) || typeof value.picking !== 'boolean') {
+    return false
+  }
+
+  const element = value.element
+  const isStrings = (items: unknown) =>
+    Array.isArray(items) && items.every((item) => typeof item === 'string')
+
+  return (
+    element === undefined ||
+    (isRecord(element) &&
+      Number.isSafeInteger(element.id) &&
+      typeof element.name === 'string' &&
+      typeof element.selector === 'string' &&
+      isStrings(element.classes) &&
+      isStrings(element.tweakIds) &&
+      (element.props === undefined ||
+        (isRecord(element.props) && isInspectValue(element.props, 6))) &&
+      isRecord(element.styles) &&
+      Object.values(element.styles).every((style) => typeof style === 'string'))
+  )
+}
+
 export function isSnapshot(value: unknown): value is Snapshot {
   return (
     isRecord(value) &&
+    (value.inspection === undefined || isInspection(value.inspection)) &&
     (value.styles === undefined ||
       (Array.isArray(value.styles) &&
         value.styles.every(

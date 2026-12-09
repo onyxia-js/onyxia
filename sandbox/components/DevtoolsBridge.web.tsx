@@ -1,4 +1,5 @@
 import { type DevtoolsResume, connectDevtoolsBridge } from 'onyxia/devtools/bridge'
+import { createWebDevtoolsInspector } from 'onyxia/devtools/bridge/web'
 import type { TweakStore } from 'onyxia/tweaks'
 import { useEffect } from 'react'
 
@@ -47,6 +48,7 @@ export function DevtoolsBridge({ tweaks }: { tweaks: TweakStore }) {
             ...pairing,
             label: 'Web',
             tweaks,
+            inspector: createWebDevtoolsInspector(),
             openSocket: (url) => new WebSocket(url),
             onResume: (resume) => savePairing({ ...resume, ticket: pairing.ticket }),
           })

@@ -12,35 +12,36 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
-| What you want to do                                        | Public import and usage guide                                         |
-| ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                 |
-| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                   |
-| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                         |
-| Send a file between online peers with a one-time invite    | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)              |
-| Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                           |
-| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)         |
-| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)                 |
-| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                           |
-| Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)                     |
-| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                         |
-| Play Pulsar haptics on iOS and Android                     | [`onyxia/pulsar`](../../src/pulsar/README.md)                         |
-| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)           |
-| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)                     |
-| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)                     |
-| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                         |
-| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                           |
-| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)               |
-| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                         |
-| Expose a named app operation or broadcast a notification   | [`onyxia/commands`](../../src/commands/README.md)                     |
-| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                         |
-| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                           |
-| Render a controlled React file picker                      | [`onyxia/files/react`](../../src/files/react/README.md)               |
-| Configure DevTools contributions                           | [`onyxia/devtools`](../../src/devtools/README.md)                     |
-| Connect a development app to DevTools                      | [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md)       |
-| Add the built-in workspace tabs                            | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md) |
-| Render the DevTools web workspace                          | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)               |
-| Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)       |
+| What you want to do                                        | Public import and usage guide                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                   |
+| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                     |
+| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                           |
+| Send a file between online peers with a one-time invite    | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                |
+| Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                             |
+| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)           |
+| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)                   |
+| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                             |
+| Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)                       |
+| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                           |
+| Play Pulsar haptics on iOS and Android                     | [`onyxia/pulsar`](../../src/pulsar/README.md)                           |
+| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)             |
+| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)                       |
+| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)                       |
+| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                           |
+| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                             |
+| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)                 |
+| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                           |
+| Expose a named app operation or broadcast a notification   | [`onyxia/commands`](../../src/commands/README.md)                       |
+| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                           |
+| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                             |
+| Render a controlled React file picker                      | [`onyxia/files/react`](../../src/files/react/README.md)                 |
+| Configure DevTools contributions                           | [`onyxia/devtools`](../../src/devtools/README.md)                       |
+| Connect a development app to DevTools                      | [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md)         |
+| Pick and inspect live web elements                         | [`onyxia/devtools/bridge/web`](../../src/devtools/bridge/web/README.md) |
+| Add the built-in workspace tabs                            | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md)   |
+| Render the DevTools web workspace                          | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)                 |
+| Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)         |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
@@ -351,6 +352,8 @@ Use [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md) to connect a
 ```tsx
 export { DevtoolsPreview as default } from 'onyxia/devtools/ui'
 ```
+
+For the experimental [web element inspector](../../src/devtools/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `onyxia/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
 
 In a connected development app, the experimental [Styles module](../../src/devtools/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
 

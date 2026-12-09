@@ -33,6 +33,7 @@ const moduleStatuses = {
   './data-grid': 'experimental',
   './devtools': 'experimental',
   './devtools/bridge': 'experimental',
+  './devtools/bridge/web': 'experimental',
   './devtools/workspace': 'experimental',
   './devtools/ui': 'experimental',
   './devtools/styles': 'experimental',

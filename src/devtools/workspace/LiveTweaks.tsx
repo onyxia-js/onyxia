@@ -1,9 +1,9 @@
-import { cx } from '../../cx/index.js'
-import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
+import { cx } from '../../cx/index.js'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
-import type { Command } from '../protocol.js'
+import type { Command, Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
+import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({
@@ -11,20 +11,7 @@ export function LiveTweaksPanel({
   send,
 }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
-  const [feedback, setFeedback] = useState('')
-  const [pending, setPending] = useState(false)
-
-  async function submitTweak(command: Command) {
-    setPending(true)
-    setFeedback('')
-    try {
-      const outcome = await send(command)
-
-      setFeedback(outcome.ok ? 'Done' : outcome.message)
-    } finally {
-      setPending(false)
-    }
-  }
+  const { feedback, pending, submit } = useTweakCommands(send)
 
   return (
     <>
@@ -42,7 +29,7 @@ export function LiveTweaksPanel({
           entries={session.snapshot.tweaks}
           query={query}
           pending={pending}
-          submit={submitTweak}
+          submit={submit}
         />
       </div>
       {feedback && (
@@ -54,16 +41,41 @@ export function LiveTweaksPanel({
   )
 }
 
-function LiveTweaks({
+export function useTweakCommands(send: (command: Command) => Promise<Outcome>) {
+  const [feedback, setFeedback] = useState('')
+  const [pending, setPending] = useState(false)
+
+  async function submitTweak(command: Command) {
+    setPending(true)
+    setFeedback('')
+    try {
+      const outcome = await send(command)
+
+      setFeedback(outcome.ok ? 'Done' : outcome.message)
+    } catch {
+      setFeedback('Could not update the tweak.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return { feedback, pending, submit: submitTweak }
+}
+
+export function LiveTweaks({
   entries,
   query,
   pending,
   submit,
+  empty = 'No mounted tweaks.',
+  scoped = false,
 }: {
   entries: readonly TweakEntry[]
   query: string
   pending: boolean
   submit(command: Command): Promise<void>
+  empty?: string
+  scoped?: boolean
 }) {
   const filter = query.trim().toLowerCase()
   const groups = Map.groupBy(
@@ -78,11 +90,13 @@ function LiveTweaks({
       : tweaks.filter(({ name }) => name.toLowerCase().includes(filter)),
   })).filter(({ tweaks }) => tweaks.length > 0)
 
+  const Heading = scoped ? 'h3' : 'h2'
+
   return (
-    <div className={styles.editorContent}>
+    <div className={scoped ? undefined : styles.editorContent}>
       {visibleGroups.map(({ group, tweaks }) => (
         <section className={styles.editorGroup} key={group}>
-          <h2 className={styles.editorHeading}>{group}</h2>
+          <Heading className={styles.editorHeading}>{group}</Heading>
           {tweaks.map((tweak) => (
             <TweakEditor
               key={tweak.id}
@@ -98,9 +112,7 @@ function LiveTweaks({
       ))}
       {visibleGroups.length === 0 && (
         <p className={styles.empty}>
-          {entries.length
-            ? 'No tweaks match your filter.'
-            : 'No mounted tweaks.'}
+          {entries.length ? 'No tweaks match your filter.' : empty}
         </p>
       )}
     </div>
