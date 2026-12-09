@@ -128,6 +128,14 @@ export function FileInput({
   const selectionTarget = useRef<typeof onChange | null>(null)
   const pickerVersion = useRef(0)
   const committedValue = useRef(value)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const removeButtons = useRef(new Map<Attachment, HTMLButtonElement>())
+  const pendingFocus = useRef<{
+    removed: Attachment
+    button: HTMLButtonElement
+    index: number
+  } | null>(null)
+
   const [capabilities, setCapabilities] =
     useState<ReturnType<typeof getFileCapabilities>>()
 
@@ -186,6 +194,45 @@ export function FileInput({
       cancel()
     }
   }, [cancel, value])
+
+  useLayoutEffect(() => {
+    const removal = pendingFocus.current
+
+    if (!removal || value.includes(removal.removed)) {
+      return
+    }
+
+    const document = removal.button.ownerDocument
+    const focused = document.activeElement
+
+    if (focused && focused !== document.body && focused !== removal.button) {
+      pendingFocus.current = null
+      return
+    }
+
+    const next = append ? (value[removal.index] ?? value.at(-1)) : undefined
+    const target = (next && removeButtons.current.get(next)) ?? trigger.current
+
+    if (target?.hasAttribute('disabled')) {
+      return
+    }
+
+    pendingFocus.current = null
+    target?.focus()
+  }, [append, blocked, value])
+
+  function removeFile(
+    file: Attachment,
+    index: number,
+    button: HTMLButtonElement,
+  ) {
+    if (button.ownerDocument?.activeElement === button) {
+      pendingFocus.current = { removed: file, button, index }
+    }
+
+    setStatus(undefined)
+    onChange(value.filter((attachment) => attachment !== file))
+  }
 
   function handleError(error: unknown) {
     setStatus('selection-failed')
@@ -278,6 +325,7 @@ export function FileInput({
         type="button"
         disabled={blocked || (!pick && !capabilities?.pick)}
         onClick={choose}
+        ref={trigger}
       >
         {label ??
           (multiple
@@ -289,17 +337,21 @@ export function FileInput({
         <>
           {append ? (
             <ul>
-              {Array.from(new Set(value), (file) => (
+              {Array.from(new Set(value), (file, index) => (
                 <li key={attachmentKey(file)}>
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={() => {
-                      setStatus(undefined)
-                      onChange(
-                        value.filter((attachment) => attachment !== file),
-                      )
+                    ref={(button) => {
+                      if (button) {
+                        removeButtons.current.set(file, button)
+                      } else {
+                        removeButtons.current.delete(file)
+                      }
                     }}
+                    onClick={(event) =>
+                      removeFile(file, index, event.currentTarget)
+                    }
                   >
                     {messages?.removeFile?.(file.name) ?? `Remove ${file.name}`}
                   </button>

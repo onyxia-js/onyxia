@@ -216,4 +216,4 @@ Use `readPrefix(file, { maxBytes, signal })` to inspect the first bytes of an at
 
 ### Add files across multiple selections
 
-Use `<FileInput multiple selectionMode="append" />` to build one selection across picks and drops. Count and byte limits apply to the combined files. Remove a single file from its row and release it in the controlled caller.
+Use `<FileInput multiple selectionMode="append" />` to build one selection across picks and drops. Count and byte limits apply to the combined files. Remove a single file from its row and release it in the controlled caller. In browsers, removing a focused row moves focus to the next available file or the picker trigger.
