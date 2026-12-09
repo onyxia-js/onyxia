@@ -22,6 +22,7 @@ import {
 } from '../src/data-grid/model.ts'
 
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
+import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 
 const data = [
@@ -539,4 +540,50 @@ test('headless filters reset controlled paging without losing the other filters'
   expect(getGridFilters(table).active).toBe(false)
   expect(getGridColumnFilter(table, 'team')?.value).toBeUndefined()
   expect(table.store.get().rowSelection).toEqual({ a: true })
+})
+
+test('pagination bindings validate destinations and support server cursors', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    rowCount: 32,
+    initialState: { pagination: { pageIndex: 1, pageSize: 10 } },
+  })
+
+  const known = getGridPagination(table)
+
+  expect(known.pageCount).toBe(4)
+  expect(known.page).toBe(2)
+  known.goToPage(5)
+  known.goToPage(1.5)
+  expect(getGridPagination(table).page).toBe(2)
+  known.goToPage(4)
+  expect(getGridPagination(table).page).toBe(4)
+  expect(getGridPagination(table).canNext).toBe(false)
+
+  table.setOptions((previous) => ({
+    ...previous,
+    rowCount: undefined,
+    pageCount: -1,
+  }))
+
+  const cursor = getGridPagination(table, { hasNextPage: false })
+
+  expect(cursor.pageCount).toBeUndefined()
+  expect(cursor.canPrevious).toBe(true)
+  cursor.next()
+  cursor.goToPage(5)
+  expect(getGridPagination(table).page).toBe(4)
+  getGridPagination(table, { hasNextPage: true }).next()
+  expect(getGridPagination(table).page).toBe(5)
+
+  const loading = getGridPagination(table, {
+    disabled: true,
+    hasNextPage: true,
+  })
+
+  loading.previous()
+  loading.setPageSize(5)
+  expect(getGridPagination(table).page).toBe(5)
+  expect(getGridPagination(table).pageSize).toBe(10)
 })

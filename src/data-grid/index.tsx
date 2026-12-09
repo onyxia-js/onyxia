@@ -46,6 +46,8 @@ import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 
+/** Gets pagination controls for either a known total or a cursor-backed table. */
+export { getGridPagination } from './pagination.ts'
 /** Search state and actions for an app-owned filter toolbar. */
 export type { GridFilters } from './filters.ts'
 /** Gets the search and filter reset bindings without rendering UI. */
@@ -157,6 +159,38 @@ export interface DataGridColumnFilter<T extends RowData> {
   value: unknown
   /** Applies a filter value and returns the grid to the first page. Pass undefined to clear it. */
   setValue: (value: unknown) => void
+}
+
+/** Availability overrides for an app-owned pagination control. */
+export interface GridPaginationOptions {
+  /** Suppresses page changes, for example while a request is loading. */
+  disabled?: boolean
+  /** Supplies Next availability from a server cursor. */
+  hasNextPage?: boolean
+}
+
+/** Page state and actions for an app-owned pagination control. */
+export interface GridPagination {
+  /** Current one-based page number. */
+  page: number
+  /** Current page size. */
+  pageSize: number
+  /** Total pages, or undefined when the total is unknown. */
+  pageCount: number | undefined
+  /** Whether the previous page is available. */
+  canPrevious: boolean
+  /** Whether the next page is available. */
+  canNext: boolean
+  /** Checks a one-based page destination. Requires a known total. */
+  canGoToPage: (page: number) => boolean
+  /** Requests the previous page when available. */
+  previous: () => void
+  /** Requests the next page when available. */
+  next: () => void
+  /** Requests a valid one-based page destination. */
+  goToPage: (page: number) => void
+  /** Changes the page size using TanStack's current-row positioning. */
+  setPageSize: (size: number) => void
 }
 
 /** Selection information for an app-owned bulk action. */

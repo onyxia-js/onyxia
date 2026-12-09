@@ -3,9 +3,15 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import { getGridColumnSort } from './column-sort.ts'
 import { getGridColumnFilter } from './filters.ts'
-import type { DataGridColumnFilter, GridTable } from './index.tsx'
+import type {
+  DataGridColumnFilter,
+  GridPagination,
+  GridTable,
+} from './index.tsx'
+
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
+import { getGridPagination } from './pagination.ts'
 
 export function HeaderActions<T extends RowData>({
   header,
@@ -330,12 +336,8 @@ export function Pagination<T extends RowData>({
   pageNavigation?: boolean
 }) {
   const labels = useGridMessages()
-  const { pageIndex, pageSize } = table.store.get().pagination
-  const pageCount = table.getPageCount()
-  const hasKnownTotal =
-    !table.options.manualPagination ||
-    table.options.rowCount != null ||
-    table.options.pageCount != null
+  const paging = getGridPagination(table, { disabled, hasNextPage })
+  const { page, pageSize, pageCount } = paging
 
   const sizes = [
     ...new Set([
@@ -350,38 +352,30 @@ export function Pagination<T extends RowData>({
     <div>
       <button
         type="button"
-        onClick={() => table.previousPage()}
-        disabled={disabled || !table.getCanPreviousPage()}
+        onClick={paging.previous}
+        disabled={!paging.canPrevious}
       >
         {labels.previousPage}
       </button>
       <span role="status" data-testid="data-grid-page">
-        {labels.page(pageIndex + 1)}
+        {labels.page(page)}
       </span>
-      <button
-        type="button"
-        onClick={() => table.nextPage()}
-        disabled={disabled || !(hasNextPage ?? table.getCanNextPage())}
-      >
+      <button type="button" onClick={paging.next} disabled={!paging.canNext}>
         {labels.nextPage}
       </button>
-      {pageNavigation &&
-        hasKnownTotal &&
-        Number.isSafeInteger(pageCount) &&
-        pageCount > 1 && (
-          <PageNavigation
-            pageIndex={pageIndex}
-            pageCount={pageCount}
-            disabled={disabled}
-            setPageIndex={(index) => table.setPageIndex(index)}
-          />
-        )}
+      {pageNavigation && pageCount !== undefined && pageCount > 1 && (
+        <PageNavigation
+          paging={paging}
+          pageCount={pageCount}
+          disabled={disabled}
+        />
+      )}
       <select
         aria-label={labels.rowsPerPage}
         disabled={disabled}
         value={pageSize}
         onChange={(event) =>
-          table.setPageSize(Number(event.currentTarget.value))
+          paging.setPageSize(Number(event.currentTarget.value))
         }
       >
         {sizes.map((size) => (
@@ -395,58 +389,45 @@ export function Pagination<T extends RowData>({
 }
 
 function PageNavigation({
-  pageIndex,
+  paging,
   pageCount,
   disabled,
-  setPageIndex,
 }: {
-  pageIndex: number
+  paging: GridPagination
   pageCount: number
   disabled: boolean
-  setPageIndex: (index: number) => void
 }) {
   const labels = useGridMessages()
-  const [draft, setDraft] = useState<{ pageIndex: number; text: string }>()
+  const { page, canGoToPage, goToPage } = paging
+  const [draft, setDraft] = useState<{ page: number; text: string }>()
 
   useEffect(() => {
-    setDraft((previous) =>
-      previous?.pageIndex === pageIndex ? previous : undefined,
-    )
-  }, [pageIndex])
+    setDraft((previous) => (previous?.page === page ? previous : undefined))
+  }, [page])
 
-  const text =
-    draft?.pageIndex === pageIndex ? draft.text : String(pageIndex + 1)
-
-  const page = Number(text)
-  const canJump =
-    !disabled &&
-    /^\d+$/.test(text) &&
-    Number.isSafeInteger(page) &&
-    page >= 1 &&
-    page <= pageCount &&
-    page !== pageIndex + 1
+  const text = draft?.page === page ? draft.text : String(page)
+  const destination = Number(text)
+  const canJump = /^\d+$/.test(text) && canGoToPage(destination)
 
   function jump() {
-    if (!canJump) {
-      return
+    if (canJump) {
+      goToPage(destination)
     }
-
-    setPageIndex(page - 1)
   }
 
   return (
     <>
       <button
         type="button"
-        disabled={disabled || pageIndex === 0}
-        onClick={() => setPageIndex(0)}
+        disabled={!canGoToPage(1)}
+        onClick={() => goToPage(1)}
       >
         {labels.firstPage}
       </button>
       <button
         type="button"
-        disabled={disabled || pageIndex >= pageCount - 1}
-        onClick={() => setPageIndex(pageCount - 1)}
+        disabled={!canGoToPage(pageCount)}
+        onClick={() => goToPage(pageCount)}
       >
         {labels.lastPage}
       </button>
@@ -456,7 +437,7 @@ function PageNavigation({
         value={text}
         disabled={disabled}
         onChange={(event) =>
-          setDraft({ pageIndex, text: event.currentTarget.value })
+          setDraft({ page, text: event.currentTarget.value })
         }
         onKeyDown={(event) => {
           if (event.key !== 'Enter') {
