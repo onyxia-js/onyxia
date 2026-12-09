@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, isFileError, openStoredFile, pickMedia, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -7,7 +7,7 @@ export default function FilesExample() {
   const [status, setStatus] = useState('Choose a file up to 5 MiB.')
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [busy, setBusy] = useState(false)
-  const [file, setFile] = useState<{ name: string; mimeType?: string; bytes: Uint8Array }>()
+  const [file, setFile] = useState<{ name: string; mimeType?: string; media?: AttachmentMedia; bytes: Uint8Array }>()
   const [lastStored, setLastStored] = useState<StoredFile>()
   const picker = useAttachmentPicker()
   const mediaPicker = useAttachmentPicker(pickMedia)
@@ -64,7 +64,7 @@ export default function FilesExample() {
         setStatus('Read cancelled.')
         return
       }
-      setFile({ name: attachment.name, mimeType: attachment.mimeType, bytes })
+      setFile({ name: attachment.name, mimeType: attachment.mimeType, media: attachment.media, bytes })
       setStatus(`Read ${attachment.name} (${bytes.length} bytes). Temporary attachment released.`)
     } catch (error) {
       if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
@@ -107,7 +107,7 @@ export default function FilesExample() {
     if (!file) return
     setBusy(true)
     try {
-      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType })
+      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType, media: file.media })
       if (result.status === 'stored') setLastStored(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
@@ -130,6 +130,12 @@ export default function FilesExample() {
       }
       try {
         const bytes = await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024 })
+        setFile({
+          name: result.attachment.name,
+          mimeType: result.attachment.mimeType,
+          media: result.attachment.media,
+          bytes,
+        })
         setStatus(`Reopened ${result.attachment.name} (${bytes.length} bytes${result.attachment.mimeType ? `, ${result.attachment.mimeType}` : ''}).`)
       } finally {
         await release(result.attachment)
@@ -169,6 +175,7 @@ export default function FilesExample() {
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
       <p><Link href="/files-input">Try the controlled file input</Link></p>
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
+      {file?.media?.width && file.media.height ? <p>{file.media.width} × {file.media.height} pixels</p> : null}
       <p role="status">{status}</p>
     </main>
   )

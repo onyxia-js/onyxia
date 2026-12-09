@@ -623,6 +623,7 @@ test("browser capabilities require a writable handle for storing and still allow
       uri: "opfs://one/documents/onyxia-files/00000000-0000-0000-0000-000000000001",
       name: "existing.txt",
       size: 3,
+      media: { kind: "image", width: 320, height: 240 },
     });
     if (existing.status !== "opened") throw new Error("Expected existing file");
     try {
@@ -681,4 +682,38 @@ test("abandoned media picks share the picker slot and release late files", async
   submit();
   expect(await selection).toEqual({ status: "cancelled" });
   expect(revoked).toHaveLength(1);
+});
+
+test("media records omit unknown dimensions and preserve video duration in milliseconds", async () => {
+  const video = new File(["fixture"], "clip.mp4", { type: "video/mp4" });
+  chooseFiles([video]);
+  const document = globalThis.document as unknown as {
+    createElement(tag?: string): unknown;
+  };
+  const input = document.createElement;
+  document.createElement = (tag) =>
+    tag === "video"
+      ? {
+          videoWidth: 0,
+          videoHeight: 720,
+          duration: 1.25,
+          onloadedmetadata: undefined as (() => void) | undefined,
+          set src(_uri: string) {
+            this.onloadedmetadata?.();
+          },
+        }
+      : input();
+  const result = await pickMedia({ mediaTypes: "videos" });
+  if (result.status !== "picked") throw new Error("Expected video selection");
+  const [file] = result.attachments;
+  try {
+    expect(file.media).toEqual({
+      kind: "video",
+      height: 720,
+      durationMs: 1250,
+    });
+    expect(Object.isFrozen(file.media)).toBe(true);
+  } finally {
+    await release(file);
+  }
 });

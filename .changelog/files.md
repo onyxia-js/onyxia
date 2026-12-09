@@ -49,3 +49,5 @@ Use `useAttachmentUri(file)` from `onyxia/files/react` to keep a preview’s URI
 Use `downloadAttachment(file)` to send a selected file directly to the browser’s download manager without reading it into a byte array first.
 
 Use `pickMedia(options)` to bring photos or videos from One’s media picker into the same owned attachment workflow.
+
+Media attachments expose reported pixel dimensions and video duration. Stored copies retain this metadata when reopened.
