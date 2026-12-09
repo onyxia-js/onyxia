@@ -356,6 +356,48 @@ test('a saved layout keeps stable preferences across column schema changes', () 
   expect(restored.getColumn('name')?.getSize()).toBe(200)
 })
 
+test('restoring saved preferences keeps initial sizing, visibility and pins for new columns', () => {
+  const old = createGridTable(options)
+
+  old.setColumnOrder(['team', 'points', 'name'])
+  old.setColumnVisibility({ team: false })
+  old.setColumnSizing({ name: 220 })
+
+  const snapshot = captureGridColumnLayout(old)
+  const updated = createGridTable({
+    ...options,
+    columns: [
+      ...options.columns,
+      { id: 'region', accessorFn: () => 'Europe' },
+      { id: 'status', accessorFn: () => 'Active', maxSize: 160 },
+      { id: 'owner', accessorFn: () => 'Unknown', enableHiding: false },
+    ],
+    initialState: {
+      columnVisibility: { name: false, region: false, owner: false },
+      columnSizing: { name: 130, status: 200 },
+      columnPinning: { start: ['name', 'status'], end: ['owner'] },
+    },
+  })
+
+  const serialized = JSON.parse(JSON.stringify(snapshot))
+  const restored = resolveGridColumnLayout(updated, serialized)
+
+  expect(restored).toEqual({
+    columnOrder: ['team', 'points', 'name'],
+    columnVisibility: { team: false, region: false },
+    columnSizing: { name: 220, status: 160 },
+    columnPinning: { start: ['status'], end: ['owner'] },
+  })
+
+  // Layouts captured before the schema IDs were stored still restore.
+  expect(
+    resolveGridColumnLayout(updated, {
+      version: 1,
+      layout: snapshot.layout,
+    }),
+  ).toEqual(snapshot.layout)
+})
+
 test('saved layouts ignore malformed overrides and duplicate pin entries', () => {
   const table = createGridTable(options)
 
@@ -370,6 +412,7 @@ test('saved layouts ignore malformed overrides and duplicate pin entries', () =>
   expect(
     resolveGridColumnLayout(table, {
       version: 1,
+      knownColumnIds: ['name', 42],
       layout: {
         columnOrder: ['team', 'missing', 'team', 2],
         columnVisibility: { name: 'false', points: false },

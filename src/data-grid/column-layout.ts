@@ -24,6 +24,8 @@ export interface GridColumnLayout {
 export interface SavedGridColumnLayout {
   /** Storage format version. */
   version: 1
+  /** Leaf column IDs present when this layout was saved. Older snapshots may omit them. */
+  knownColumnIds?: string[]
   /** Layout values captured from the table. */
   layout: GridColumnLayout
 }
@@ -37,6 +39,7 @@ export function captureGridColumnLayout<T extends RowData>(
 
   return {
     version: 1,
+    knownColumnIds: schemaColumns(table).map((column) => column.id),
     layout: {
       columnOrder: [...columnOrder],
       columnVisibility: { ...columnVisibility },
@@ -61,28 +64,40 @@ export function resolveGridColumnLayout<T extends RowData>(
     return undefined
   }
 
-  const columns = table
-    .getAllFlatColumns()
-    .filter((column) => column.columns.length === 0)
-
+  const columns = schemaColumns(table)
   const all = new Set(columns.map((column) => column.id))
   const pinnable = new Set(
     columns.filter((column) => column.getCanPin()).map((column) => column.id),
   )
 
+  const known = snapshot.knownColumnIds
+  const knownIds =
+    Array.isArray(known) && known.every((id) => typeof id === 'string')
+      ? new Set<string>(known)
+      : undefined
+
+  const newColumns = new Set(
+    knownIds ? [...all].filter((id) => !knownIds.has(id)) : [],
+  )
+
+  const defaults = table.initialState
   const savedVisibility = record(layout.columnVisibility)
   const savedSizing = record(layout.columnSizing)
   const columnVisibility: [string, boolean][] = []
   const columnSizing: [string, number][] = []
 
   for (const column of columns) {
-    const visible = own(savedVisibility, column.id)
+    const newColumn = newColumns.has(column.id)
+    const visible = own(
+      newColumn ? defaults.columnVisibility : savedVisibility,
+      column.id,
+    )
 
     if (typeof visible === 'boolean' && (visible || column.getCanHide())) {
       columnVisibility.push([column.id, visible])
     }
 
-    const size = own(savedSizing, column.id)
+    const size = own(newColumn ? defaults.columnSizing : savedSizing, column.id)
 
     if (typeof size === 'number' && Number.isFinite(size) && size >= 0) {
       const min = column.columnDef.minSize ?? 20
@@ -93,18 +108,35 @@ export function resolveGridColumnLayout<T extends RowData>(
   }
 
   const pinning = record(layout.columnPinning)
-  const start = ids(pinning?.start, pinnable)
+  const savedPins = new Set([...pinnable].filter((id) => !newColumns.has(id)))
+  const defaultPins = new Set([...pinnable].filter((id) => newColumns.has(id)))
+  const start = [
+    ...ids(pinning?.start, savedPins),
+    ...ids(defaults.columnPinning.start, defaultPins),
+  ]
 
   for (const id of start) {
-    pinnable.delete(id)
+    savedPins.delete(id)
+    defaultPins.delete(id)
   }
+
+  const end = [
+    ...ids(pinning?.end, savedPins),
+    ...ids(defaults.columnPinning.end, defaultPins),
+  ]
 
   return {
     columnOrder: ids(layout.columnOrder, all),
     columnVisibility: Object.fromEntries(columnVisibility),
     columnSizing: Object.fromEntries(columnSizing),
-    columnPinning: { start, end: ids(pinning?.end, pinnable) },
+    columnPinning: { start, end },
   }
+}
+
+function schemaColumns<T extends RowData>(table: GridTable<T>) {
+  return table
+    .getAllFlatColumns()
+    .filter((column) => column.columns.length === 0)
 }
 
 function record(value: unknown): Record<string, unknown> | undefined {
