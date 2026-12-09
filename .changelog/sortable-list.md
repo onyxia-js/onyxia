@@ -1,5 +1,28 @@
 ### Experimental vertical sortable list
 
-Use `SortableList` from `onyxia/sortable-list` to reorder a controlled list with dedicated drag handles, cancellation, and edge auto-scroll.
+Use `SortableList` to reorder a controlled list with your own scroll viewport, rows, and drag handles. Drag near the viewport edge to auto-scroll, or press Escape on the focused handle to cancel. A successful drop calls `onReorder` with the new order.
 
-Provide your own scroll viewport, rows, and handles through render callbacks.
+```tsx
+import { SortableList } from "onyxia/sortable-list";
+
+<SortableList
+  items={tasks}
+  getId={(task) => task.id}
+  onReorder={setTasks}
+  renderViewport={(ref, rows) => (
+    <div ref={ref} style={{ height: 240, overflowY: "auto" }}>
+      {rows}
+    </div>
+  )}
+  renderItem={(task, _index, { rowRef, motion, handleProps }) => (
+    <div ref={rowRef}>
+      <div motion={motion}>
+        <button {...handleProps} type="button" aria-label={`Drag ${task.name}`}>
+          Drag
+        </button>
+        {task.name}
+      </div>
+    </div>
+  )}
+/>;
+```
