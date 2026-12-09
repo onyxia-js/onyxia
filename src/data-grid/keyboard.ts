@@ -292,9 +292,9 @@ export function useGridKeyboard({
 
       const previous = lastCell.current
       const nextColumn =
-        columnIndex < 0 && (rowIsDisplayed || focusNearestRow)
-          ? Math.min(previous?.columnIndex ?? 0, columns.length - 1)
-          : columnIndex
+        columnIndex >= 0
+          ? columnIndex
+          : Math.min(previous?.columnIndex ?? 0, columns.length - 1)
 
       focusedCell.current = null
       lastCell.current = null

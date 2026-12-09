@@ -1996,6 +1996,24 @@ test('canceling a streaming export discards partial output and allows a new save
   expect(events.at(-1)).toBe('committed')
 })
 
+test('headless recovery finds a visible column when the row and column both disappear', async ({ page }) => {
+  await page.goto('/data-grid-headless?compact-on-remove')
+  const grid = page.getByRole('grid', { name: 'Custom people', exact: true })
+  const first = grid.getByTestId('custom-cell-1-name')
+  const lastTeam = grid.getByTestId('custom-cell-120-team')
+  await expect(lastTeam).toHaveCount(0)
+  await grid.press('Enter')
+  await expect(first).toBeFocused()
+  await page.keyboard.press('F2')
+  const remove = grid.getByRole('button', { name: 'Remove Person 0001', exact: true })
+  await expect(remove).toBeFocused()
+  await remove.press('Enter')
+  await expect(grid.getByRole('columnheader', { name: 'Name', exact: true })).toHaveCount(0)
+  await expect(lastTeam).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(grid.getByTestId('custom-cell-119-team')).toBeFocused()
+})
+
 test('custom grid markup reuses keyboard focus and virtual row reveal', async ({ page }) => {
   await page.goto('/data-grid-headless')
   const grid = page.getByRole('grid', { name: 'Custom people' })

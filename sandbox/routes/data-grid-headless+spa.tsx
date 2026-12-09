@@ -1,4 +1,4 @@
-import { type VirtualListHandle } from 'one'
+import { useSearchParams, type VirtualListHandle } from 'one'
 import { VirtualList } from 'one/ui'
 import { useGridKeyboard, useGridTable, type DataGridOptions } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
@@ -15,13 +15,21 @@ const options: DataGridOptions<Person> = {
 const hidden = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' } as const
 
 export default function HeadlessPeopleGrid() {
-  const table = useGridTable(options)
+  const params = useSearchParams()
+  const compactOnRemove = params.has('compact-on-remove')
+  const [view, setView] = useState(options)
+  const table = useGridTable(view)
   const listRef = useRef<VirtualListHandle>(null)
   const [inspected, setInspected] = useState('')
   const [targetId, setTargetId] = useState('1')
   const rows = table.getRowModel().rows
   const columns = table.getVisibleLeafColumns()
-  const keyboard = useGridKeyboard({ rows, columns: columns.map(({ id }) => id), listRef })
+  const keyboard = useGridKeyboard({
+    rows,
+    columns: columns.map(({ id }) => id),
+    listRef,
+    recoverRow: compactOnRemove ? () => rows.at(-1)?.id : undefined,
+  })
 
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
@@ -59,7 +67,21 @@ export default function HeadlessPeopleGrid() {
                   style={{ width: cell.column.getSize() }}
                 >
                   {cell.column.id === 'name' ? (
-                    <button type="button" aria-label={`Inspect ${row.original.name}`} onClick={() => setInspected(row.original.name)}>
+                    <button
+                      type="button"
+                      aria-label={`${compactOnRemove ? 'Remove' : 'Inspect'} ${row.original.name}`}
+                      onClick={() => {
+                        if (compactOnRemove) {
+                          setView((current) => ({
+                            ...current,
+                            data: current.data.filter((person) => person.id !== row.id),
+                            columns: options.columns.slice(1),
+                          }))
+                        } else {
+                          setInspected(row.original.name)
+                        }
+                      }}
+                    >
                       {row.original.name}
                     </button>
                   ) : String(cell.getValue())}
