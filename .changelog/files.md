@@ -353,3 +353,7 @@ Older records without an explicit `id` can reopen the same stored copy after a n
 ### Enforce single-file picker requests
 
 If a picker returns multiple attachments for a single-file request, Onyxia releases the entire selection and reports `too-many-files`. This applies to document picks, media capture, and custom React pickers.
+
+### Keep native batch intake tied to the original selection
+
+`attachLocalFiles(files, limits)` captures the file URLs and display metadata at the start. Editing the array while files are opening leaves the pending batch and its missing-entry indexes intact.

@@ -1958,11 +1958,18 @@ export async function attachLocalFiles(
     return { status: 'rejected', reason: 'too-many-files' }
   }
 
+  const requested = files.map(({ uri, name, mimeType, media }) => ({
+    uri,
+    name,
+    mimeType,
+    media: media ? { ...media } : undefined,
+  }))
+
   const attachments: Attachment[] = []
   let transferred = false
 
   try {
-    for (const [index, { uri, ...metadata }] of files.entries()) {
+    for (const [index, { uri, ...metadata }] of requested.entries()) {
       const result = await openLocalAttachment(uri, { ...metadata, signal })
 
       if (result.status === 'opened') {

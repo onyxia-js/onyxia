@@ -96,11 +96,17 @@ test('Linux opens caller-owned files without deleting their contents on release'
       index: 1,
     })
 
-    const batch = await attachLocalFiles(files, {
+    const pendingBatch = attachLocalFiles(files, {
       allowedExtensions: ['txt'],
       allowedMimeTypes: ['text/plain'],
       maxTotalBytes: 6,
     })
+
+    files[1].uri = pathToFileURL(root).href
+    files[1].name = 'changed.txt'
+    files.push({ uri, name: 'added.txt', mimeType: 'text/plain' })
+
+    const batch = await pendingBatch
 
     if (batch.status !== 'attached') {
       throw new Error('Expected a batch of local attachments')
