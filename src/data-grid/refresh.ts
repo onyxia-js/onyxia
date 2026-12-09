@@ -1,0 +1,25 @@
+import type {
+  DataGridRefresh,
+  DataGridRequest,
+  GridRefreshControls,
+} from './index.tsx'
+
+/** Gets the shared refresh state and action for toolbar and pull-to-refresh controls. */
+export function getGridRefresh(
+  options: DataGridRefresh,
+  request?: DataGridRequest,
+): GridRefreshControls {
+  const loading = request?.status === 'loading'
+  const refreshing = options.refreshing ?? loading
+  const disabled = refreshing || loading
+
+  return {
+    refreshing,
+    disabled,
+    refresh() {
+      if (!disabled) {
+        options.refresh()
+      }
+    },
+  }
+}

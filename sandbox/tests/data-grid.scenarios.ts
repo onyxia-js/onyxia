@@ -71,6 +71,21 @@ export function registerDataGridScenarios(stage = false) {
     await expect(firstRow).toExist()
   }, { targets })
 
+  test('refresh keeps selected rows visible and safely retries a failure', async () => {
+    const app = await open('/data-grid-refresh')
+    const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
+
+    await first.tap()
+    await app.getByRole('button', { name: 'Refresh rows' }).tap()
+    await expect(app.getByRole('button', { name: 'Refreshing rows…' })).toExist()
+    await expect(first).toExist()
+    await app.clock.advance(600)
+    await app.getByRole('button', { name: 'Retry' }).tap()
+    await app.clock.advance(600)
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Updated person' }))
+    await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
+  }, { targets })
+
   test('pinned rows stay visible through sorting and filtering until unpinned', async () => {
     const app = await open('/data-grid')
     const person = app.getByRole('checkbox', { name: 'Select Person 0001' })

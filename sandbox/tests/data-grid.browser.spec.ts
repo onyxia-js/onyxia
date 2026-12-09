@@ -692,3 +692,33 @@ test('Tab stays within the active row and then leaves the grid in either directi
   )
   await expect(toolbar.and(page.locator(':focus'))).toHaveCount(1)
 })
+
+test('refresh preserves loaded selection through failure and retry', async ({ page }) => {
+  await page.goto('/data-grid-refresh')
+  const table = page.getByRole('table', { name: 'Refresh people' })
+  const first = table.getByRole('checkbox', { name: 'Select Person 0001' })
+
+  await first.check()
+  await page.getByRole('button', { name: 'Refresh rows' }).click()
+  await expect(page.getByRole('button', { name: 'Refreshing rows…' })).toBeDisabled()
+  await expect(first).toBeChecked()
+  await expect(page.getByText('Could not refresh people')).toBeVisible()
+  await expect(first).toBeChecked()
+
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(table.getByRole('checkbox', { name: 'Select Updated person' })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Refresh rows' })).toBeEnabled()
+})
+
+test('refresh and retry remain usable when the grid starts empty', async ({ page }) => {
+  await page.goto('/data-grid-refresh')
+  await page.getByRole('button', { name: 'Start with no rows' }).click()
+  const table = page.getByRole('table', { name: 'Refresh people' })
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0001' })).toHaveCount(0)
+  await expect(table.getByText('No rows', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Refresh rows' }).click()
+  await expect(page.getByText('Could not refresh people')).toBeVisible()
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(table.getByRole('checkbox', { name: 'Select Updated person' })).toBeEnabled()
+})

@@ -121,6 +121,28 @@ Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(tab
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
 
+Pass `refresh={{ refresh: refetch }}` to enable a toolbar button and One’s
+pull-to-refresh where the host supports it. Keep the old rows in `options.data`
+during the request. The same action uses `request.status` to avoid starting
+another request while the grid is busy. Use `renderRefresh` to replace the
+button or `getGridRefresh({ refresh: refetch }, request)` in a headless toolbar.
+The `/data-grid-refresh` sandbox demonstrates retaining selection through a
+simulated failure and retry.
+
+```tsx
+;<DataGrid
+  label="People"
+  options={options}
+  request={request}
+  refresh={{ refresh: refetch }}
+  renderRefresh={({ disabled, refresh }) => (
+    <button type="button" disabled={disabled} onClick={refresh}>
+      Check for updates
+    </button>
+  )}
+/>
+```
+
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
 With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused cell leaves the model, the grid returns focus to its entry point so Enter can resume navigation.
@@ -809,6 +831,14 @@ import type {
 ```
 
 ```ts
+import type {
+  DataGridRefresh,
+  DataGridRequest,
+  GridRefreshControls,
+} from './index.tsx'
+```
+
+```ts
 import type { RowData } from '@tanstack/table-core'
 import type {
   DataGridProps,
@@ -1249,6 +1279,17 @@ export function getGridPagination<T extends RowData>(
 ): GridPagination
 ```
 
+#### `getGridRefresh`
+
+Gets the shared refresh state and action for toolbar and pull-to-refresh controls.
+
+```ts
+export function getGridRefresh(
+  options: DataGridRefresh,
+  request?: DataGridRequest,
+): GridRefreshControls
+```
+
 #### `getGridRowExpansion`
 
 Reads expansion controls for a row, if the model allows it to expand.
@@ -1549,6 +1590,8 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   loadMore,
   renderLoadMore,
+  refresh,
+  renderRefresh,
   keyboardNavigation: enableKeyboardNavigation,
   treeGrid,
   direction,
@@ -1744,6 +1787,11 @@ export interface DataGridProps<T extends RowData> {
     controls: GridLoadMoreControls,
     defaults: ReactNode,
   ) => ReactNode
+  refresh?: DataGridRefresh
+  renderRefresh?: (
+    controls: GridRefreshControls,
+    defaults: ReactNode,
+  ) => ReactNode
   keyboardNavigation?: boolean
   treeGrid?: boolean
   direction?: 'ltr' | 'rtl'
@@ -1847,6 +1895,12 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderLoadMore`
   Replaces the load-more control with access to its state and action.
+
+- `refresh`
+  Adds a refresh button and connects pull-to-refresh on hosts that support it.
+
+- `renderRefresh`
+  Replaces the refresh button with access to the shared state and action.
 
 - `keyboardNavigation`
   Enables grid semantics and keyboard movement between data cells.
@@ -2012,6 +2066,29 @@ export interface DataGridProps<T extends RowData> {
 
 - `hasNextPage`
   Overrides Next availability for cursor pagination with an unknown total.
+
+#### `DataGridRefresh`
+
+App-owned source for refreshing the loaded rows.
+
+```ts
+export interface DataGridRefresh {
+  refresh: () => void
+  refreshing?: boolean
+  offset?: number
+}
+```
+
+**Properties**
+
+- `refresh`
+  Requests fresh rows. Keep loaded rows in data and deduplicate concurrent requests in the app.
+
+- `refreshing`
+  Whether a refresh is active. Defaults to the request's loading state.
+
+- `offset`
+  Vertical offset of the platform refresh indicator. Defaults to zero.
 
 #### `DataGridRequest`
 
@@ -2942,6 +3019,29 @@ export interface GridPaginationOptions {
 - `hasNextPage`
   Supplies Next availability from a server cursor.
 
+#### `GridRefreshControls`
+
+State and action for an app-owned grid refresh control.
+
+```ts
+export interface GridRefreshControls {
+  refreshing: boolean
+  disabled: boolean
+  refresh: () => void
+}
+```
+
+**Properties**
+
+- `refreshing`
+  Whether the refresh is in progress.
+
+- `disabled`
+  Whether a refresh or another grid request is already in flight.
+
+- `refresh`
+  Requests fresh rows when available.
+
 #### `GridRow`
 
 ```ts
@@ -3499,6 +3599,8 @@ export const defaultGridMessages: {
     returnToFirstPage: string;
     loading: string;
     loadMore: string;
+    refresh: string;
+    refreshing: string;
     retry: string;
     actions: string;
     open: string;
@@ -3582,6 +3684,12 @@ export const defaultGridMessages: {
 
 - `loadMore`
   Button that requests another batch of rows.
+
+- `refresh`
+  Button that requests fresh rows.
+
+- `refreshing`
+  Label of the refresh button while a refresh is in flight.
 
 - `retry`
   Retry button after a request failure.
@@ -3714,6 +3822,8 @@ export const defaultGridMessages: {
     returnToFirstPage: string;
     loading: string;
     loadMore: string;
+    refresh: string;
+    refreshing: string;
     retry: string;
     actions: string;
     open: string;
@@ -3797,6 +3907,12 @@ export const defaultGridMessages: {
 
 - `loadMore`
   Button that requests another batch of rows.
+
+- `refresh`
+  Button that requests fresh rows.
+
+- `refreshing`
+  Label of the refresh button while a refresh is in flight.
 
 - `retry`
   Retry button after a request failure.

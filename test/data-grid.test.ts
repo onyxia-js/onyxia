@@ -34,6 +34,7 @@ import {
 
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
+import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
 import {
@@ -954,6 +955,35 @@ test('manual row policy skips denied positions and rechecks a move at commit', (
   )
 
   expect(moved).toEqual(['d'])
+})
+
+test('refresh controls block overlapping requests and allow retry after a failure', () => {
+  let calls = 0
+  const options = {
+    refresh: () => {
+      calls++
+    },
+  }
+
+  const busy = getGridRefresh(options, { status: 'loading' })
+
+  expect(busy.refreshing).toBe(true)
+  expect(busy.disabled).toBe(true)
+  busy.refresh()
+  getGridRefresh(
+    { ...options, refreshing: false },
+    { status: 'loading' },
+  ).refresh()
+
+  getGridRefresh({ ...options, refreshing: true }).refresh()
+  expect(calls).toBe(0)
+
+  const failed = getGridRefresh(options, { status: 'error', message: 'Failed' })
+
+  expect(failed.refreshing).toBe(false)
+  expect(failed.disabled).toBe(false)
+  failed.refresh()
+  expect(calls).toBe(1)
 })
 
 test('load more is available only when a batch remains and the request is ready', () => {

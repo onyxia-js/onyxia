@@ -34,6 +34,10 @@ export const defaultGridMessages = {
   loading: 'Loading rows…',
   /** Button that requests another batch of rows. */
   loadMore: 'Load more rows',
+  /** Button that requests fresh rows. */
+  refresh: 'Refresh rows',
+  /** Label of the refresh button while a refresh is in flight. */
+  refreshing: 'Refreshing rows…',
   /** Retry button after a request failure. */
   retry: 'Retry',
   /** Row actions column header. */

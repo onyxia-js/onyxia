@@ -59,6 +59,8 @@ import {
 
 import { getGridPageSelection } from './page-selection.ts'
 
+import { getGridRefresh } from './refresh.ts'
+
 import { getGridRowOrder, requestGridRowMove } from './row-reorder.ts'
 import { SortableGridBody } from './sortable-body.tsx'
 
@@ -77,6 +79,8 @@ export { getGridColumnFacets } from './facets.ts'
 export { gridFacetFilter } from './facets.ts'
 /** Gets load-more availability and actions without rendering UI. */
 export { getGridLoadMore } from './load-more.ts'
+/** Reads the refresh action without rendering UI. */
+export { getGridRefresh } from './refresh.ts'
 /** Gets available manual moves for a row in the client-owned data order. */
 export { getGridRowSteps } from './row-reorder.ts'
 /** Reads visibility, grouping, and logical pinning controls for a column. */
@@ -184,6 +188,26 @@ export interface GridLoadMoreControls {
   disabled: boolean
   /** Requests the next batch when available. */
   load: () => void
+}
+
+/** App-owned source for refreshing the loaded rows. */
+export interface DataGridRefresh {
+  /** Requests fresh rows. Keep loaded rows in data and deduplicate concurrent requests in the app. */
+  refresh: () => void
+  /** Whether a refresh is active. Defaults to the request's loading state. */
+  refreshing?: boolean
+  /** Vertical offset of the platform refresh indicator. Defaults to zero. */
+  offset?: number
+}
+
+/** State and action for an app-owned grid refresh control. */
+export interface GridRefreshControls {
+  /** Whether the refresh is in progress. */
+  refreshing: boolean
+  /** Whether a refresh or another grid request is already in flight. */
+  disabled: boolean
+  /** Requests fresh rows when available. */
+  refresh: () => void
 }
 
 /** Caller-owned request state. Existing rows can remain visible during refresh or failure. */
@@ -399,6 +423,13 @@ export interface DataGridProps<T extends RowData> {
     controls: GridLoadMoreControls,
     defaults: ReactNode,
   ) => ReactNode
+  /** Adds a refresh button and connects pull-to-refresh on hosts that support it. */
+  refresh?: DataGridRefresh
+  /** Replaces the refresh button with access to the shared state and action. */
+  renderRefresh?: (
+    controls: GridRefreshControls,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean
   /** Uses treegrid semantics, indents nested rows, and enables keyboard disclosure. */
@@ -571,6 +602,8 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   loadMore,
   renderLoadMore,
+  refresh,
+  renderRefresh,
   keyboardNavigation: enableKeyboardNavigation = false,
   treeGrid = false,
   direction = 'ltr',
@@ -902,6 +935,17 @@ export function DataGrid<T extends RowData>({
   const selected = selection ? getGridSelection(table) : undefined
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const filters = search ? getGridFilters(table) : undefined
+  const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
+  const refreshButton = refreshControl && (
+    <button
+      type="button"
+      disabled={refreshControl.disabled}
+      onClick={refreshControl.refresh}
+    >
+      {refreshControl.refreshing ? labels.refreshing : labels.refresh}
+    </button>
+  )
+
   const toolbar = (
     <>
       {filters && (
@@ -911,6 +955,9 @@ export function DataGrid<T extends RowData>({
           onChange={(event) => filters.setSearch(event.currentTarget.value)}
         />
       )}
+      {refreshControl && renderRefresh
+        ? renderRefresh(refreshControl, refreshButton)
+        : refreshButton}
       {sortControls && <SortSettings table={table} />}
       {(columnSettings || renderColumnSettings) &&
         renderControl(
@@ -1385,8 +1432,16 @@ export function DataGrid<T extends RowData>({
     VirtualListProps<GridRow<T>>,
     'renderItem' | 'measurement' | 'estimatedRowHeight'
   > = {
-    onEndReached: handleEndReached,
+    onEndReached: displayedCount > 0 ? handleEndReached : undefined,
     items: centerRows,
+    empty: displayedCount === 0 ? emptyContent : undefined,
+    refresh: refreshControl
+      ? {
+          refreshing: refreshControl.refreshing,
+          offset: refresh?.offset ?? 0,
+          onRefresh: refreshControl.refresh,
+        }
+      : undefined,
     itemKey: (row) => row.id,
     overscan: rowOverscan,
     onRange:
@@ -1581,7 +1636,7 @@ export function DataGrid<T extends RowData>({
               {topRows.map((row, index) => displayRow(row, index))}
             </div>
           )}
-          {displayedCount === 0 ? (
+          {displayedCount === 0 && !refreshControl ? (
             <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>
               {emptyContent}
             </div>
