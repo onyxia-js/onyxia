@@ -117,7 +117,7 @@ For a link preview, render `<HoverCard href="/people/ada" content="Verification 
 
 For a bounded measurement, render `<Meter label="Storage used" value={6} max={10} showValue />` from `"onyxia/controls"`.
 
-For a themed checkbox row, render `<CheckboxInput label="Product updates" checked={checked} onCheckedChange={setChecked} />` from `"onyxia/controls"`. Use `<CheckboxList label="Channels" options={channels} onValueChange={setChannels} />` for several checked values.
+For a themed checkbox row, render `<CheckboxInput label="Product updates" checked={checked} onCheckedChange={setChecked} />` from `"onyxia/controls"`. Use `<CheckboxList label="Channels" options={channels} onValueChange={setChannels} />` for several checked values. Use `<RadioList label="Primary channel" options={channels} onValueChange={setPrimary} />` to pick one.
 
 ### Shape a surface with SmoothCorners
 

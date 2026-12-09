@@ -93,7 +93,7 @@ export function StorageMeter({ used }: { used: number }) {
 }
 ```
 
-Use `CheckboxInput` for a labeled checkbox row with supporting text and mixed state. Use `CheckboxList` to group related choices.
+Use `CheckboxInput` for a labeled checkbox row with supporting text and mixed state. Use `CheckboxList` to group related choices and `RadioList` to pick one value.
 
 ```tsx
 import { CheckboxInput } from 'onyxia/controls'

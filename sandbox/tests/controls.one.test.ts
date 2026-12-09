@@ -118,3 +118,11 @@ test('checkbox list preserves choices and skips disabled options', async () => {
   await app.getByRole('checkbox', { name: 'Email' }).tap()
   await expect(app.getByTestId('enabled-channels')).toHaveText('push')
 }, { targets: ['headless', 'web'] })
+
+test('radio list switches the selected option', async () => {
+  const app = await open('/controls-choices')
+  await app.getByRole('radio', { name: 'Email' }).tap()
+  await expect(app.getByTestId('primary-channel')).toHaveText('email')
+  await app.getByRole('radio', { name: 'Push notifications' }).tap()
+  await expect(app.getByTestId('primary-channel')).toHaveText('push')
+}, { targets: ['headless', 'web'] })

@@ -48,6 +48,8 @@ export {
   Tooltip,
 } from './presentations'
 
+export type { RadioListProps } from './radio-list'
+export { RadioList } from './radio-list'
 export type { InputRatingProps } from './rating'
 export { InputRating } from './rating'
 export type { SegmentedControlProps, TabOption, TabsProps } from './segments'

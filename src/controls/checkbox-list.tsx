@@ -63,6 +63,7 @@ export function CheckboxList({
             key={option.value}
             name={name}
             value={option.value}
+            aria-label={option.label}
             label={renderOption ? renderOption(option) : option.label}
             description={option.description}
             disabled={disabled || option.disabled}
