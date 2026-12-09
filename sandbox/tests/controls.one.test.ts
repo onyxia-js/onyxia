@@ -102,3 +102,9 @@ test('meter exposes a named measurement', async () => {
   const app = await open({ path: '/controls-search', height: 1900 })
   await expect(app.getByRole('meter', { name: 'Storage used' })).toExist()
 }, { targets: ['headless', 'web'] })
+
+test('checkbox row toggles the associated setting', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await app.getByRole('checkbox', { name: 'Product updates' }).tap()
+  await expect(app.getByTestId('checkbox-value')).toHaveText('Subscribed')
+}, { targets: ['headless', 'web'] })

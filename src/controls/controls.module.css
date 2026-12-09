@@ -705,3 +705,41 @@
 .meterFill {
   stroke: var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
 }
+
+.choiceRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: var(--onyxia-control-height, 40px);
+  border: 0;
+  border-radius: var(--onyxia-control-radius, 6px);
+  background: transparent;
+  color: var(--onyxia-control-text, light-dark(#17212b, #eef1f4));
+  text-align: start;
+}
+
+.choiceRow:focus-visible {
+  outline: 2px solid var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
+}
+
+.choiceRow:disabled,
+.choiceRow[data-disabled] {
+  opacity: 0.6;
+}
+
+.choiceCopy {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkboxBox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
+}

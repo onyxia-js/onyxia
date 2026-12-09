@@ -1,5 +1,7 @@
 export type { CalendarOptions, CalendarProps, CalendarRange } from './calendar'
 export { Calendar, useCalendar } from './calendar'
+export type { CheckboxInputProps } from './checkbox-input'
+export { CheckboxInput } from './checkbox-input'
 export type {
   ColorPickerProps,
   ColorPreset,

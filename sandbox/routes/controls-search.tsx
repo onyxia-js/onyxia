@@ -1,4 +1,4 @@
-import { Calendar, ColorPicker, DateRangeInput, InputRating, Meter, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, CheckboxInput, ColorPicker, DateRangeInput, InputRating, Meter, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -15,6 +15,7 @@ export default function SearchControlsFixture() {
   const [code, setCode] = useState('')
   const [rating, setRating] = useState<number | null>(null)
   const [color, setColor] = useState('#114477')
+  const [subscribed, setSubscribed] = useState(false)
 
   return (
     <main className={styles.fixture}>
@@ -60,6 +61,8 @@ export default function SearchControlsFixture() {
         />
         <output data-testid="color-value">{color}</output>
         <Meter label="Storage used" value={6} max={10} showValue />
+        <CheckboxInput label="Product updates" checked={subscribed} onCheckedChange={setSubscribed} />
+        <output data-testid="checkbox-value">{subscribed ? 'Subscribed' : 'Unsubscribed'}</output>
       </div>
     </main>
   )

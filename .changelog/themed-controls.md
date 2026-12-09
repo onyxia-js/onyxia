@@ -92,3 +92,13 @@ export function StorageMeter({ used }: { used: number }) {
   return <Meter label="Storage used" value={used} max={10} showValue />
 }
 ```
+
+Use `CheckboxInput` for a labeled checkbox row with supporting text and mixed state.
+
+```tsx
+import { CheckboxInput } from 'onyxia/controls'
+
+export function UpdatePreference() {
+  return <CheckboxInput label="Product updates" description="Get an email when a new version ships." />
+}
+```
