@@ -2027,7 +2027,7 @@ export async function storeFile(
 
   const snapshot = new Uint8Array(bytes)
 
-  return writeStoredFile({ name, mimeType, media }, (openOutput) =>
+  return writeStoredFile({ name, mimeType, media }, signal, (openOutput) =>
     writeChunks((consume) => consume(snapshot), signal, openOutput),
   )
 }
@@ -2053,8 +2053,10 @@ export async function storeStream(
 
   const { mimeType, media } = options
 
-  return writeStoredFile({ name, mimeType, media }, (openOutput) =>
-    writeStream(source, options, openOutput),
+  return writeStoredFile(
+    { name, mimeType, media },
+    options.signal,
+    (openOutput) => writeStream(source, options, openOutput),
   )
 }
 
@@ -2071,7 +2073,7 @@ export async function storeAttachment(
   }
 
   return withBorrowedAttachment(attachment, (source) =>
-    writeStoredFile(source, (openOutput) =>
+    writeStoredFile(source, options.signal, (openOutput) =>
       writeAttachment(source, options, openOutput),
     ),
   )
@@ -2180,6 +2182,7 @@ async function openNativeOutput(file: StorageFile): Promise<SaveWriter> {
 
 async function writeStoredFile(
   { name, mimeType, media }: Pick<StoredFile, 'name' | 'mimeType' | 'media'>,
+  signal: AbortSignal | undefined,
   write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
 ): Promise<StoreResult> {
   const mediaSnapshot = media ? Object.freeze({ ...media }) : undefined
@@ -2206,7 +2209,10 @@ async function writeStoredFile(
 
     const size = await write(() => {
       attemptedOutput = true
-      return openFileOutput(file.createWritable, 'E_ONYXIA_FILE_STORE_FAILED')
+      return openFileOutput(
+        () => file.createWritable(signal),
+        'E_ONYXIA_FILE_STORE_FAILED',
+      )
     })
 
     return {

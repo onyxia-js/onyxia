@@ -2,6 +2,7 @@ import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { checkSaveAbort } from './file-error.ts'
 import { createLinuxFileWriter } from './linux-writer.ts'
 import type { StoredBackend } from './stored-backend.ts'
 
@@ -16,7 +17,8 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
     kind: 'linux',
     file(id) {
       const path = join(directory, id)
-      const createWritable = () => createLinuxStoredWriter(directory, path)
+      const createWritable = (signal?: AbortSignal) =>
+        createLinuxStoredWriter(directory, path, signal)
 
       return {
         name: id,
@@ -60,8 +62,16 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
   }
 }
 
-async function createLinuxStoredWriter(directory: string, path: string) {
+async function createLinuxStoredWriter(
+  directory: string,
+  path: string,
+  signal?: AbortSignal,
+) {
   await mkdir(directory, { recursive: true, mode: 0o700 })
 
-  return createLinuxFileWriter(path)
+  return createLinuxFileWriter(path, {
+    async beforeCommit() {
+      checkSaveAbort(signal)
+    },
+  })
 }

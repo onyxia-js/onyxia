@@ -3,7 +3,7 @@ import type { SaveWriter } from './index.ts'
 export interface StoredTarget {
   name: string
   uri: string
-  createWritable(): Promise<SaveWriter>
+  createWritable(signal?: AbortSignal): Promise<SaveWriter>
 }
 
 export interface StoredBackend {

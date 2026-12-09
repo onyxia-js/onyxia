@@ -89,9 +89,16 @@ test('Linux storage stages writes privately and keeps app namespaces separate', 
     expect((await second.getInfo(second.file(id).uri)).exists).toBe(false)
 
     const discarded = first.file('00000000-0000-0000-0000-000000000002')
-    const partial = await discarded.createWritable()
+    const controller = new AbortController()
+    const partial = await discarded.createWritable(controller.signal)
 
     await partial.write(new Uint8Array([4]))
+    controller.abort()
+    await expect(partial.close()).rejects.toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+    })
+
     await partial.abort()
     expect(await first.readDirectory?.(first.directory.uri)).toEqual([
       { name: id, uri: target.uri, isDirectory: false },
