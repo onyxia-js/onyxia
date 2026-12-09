@@ -275,7 +275,6 @@ const paths: {
     styles: string;
     actions: string;
     logs: string;
-    database: string;
     sessions: string;
     web: string;
     phone: string;
