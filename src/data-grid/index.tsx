@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useGridKeyboard } from "./keyboard.ts";
 import { ColumnSettings, HeaderActions, Pagination } from "./controls.tsx";
 import {
   type DataGridOptions,
@@ -66,6 +67,8 @@ export interface DataGridProps<T extends RowData> {
   gridRef?: Ref<DataGridHandle>;
   /** Called when the virtual body reaches its end, for example to request more rows. */
   onEndReached?: () => void;
+  /** Enables grid semantics and keyboard movement between data cells. */
+  keyboardNavigation?: boolean;
   /** Accessible name of the table. */
   label: string;
   /** Bounded viewport height in pixels. */
@@ -146,6 +149,7 @@ export function DataGrid<T extends RowData>({
   options,
   gridRef,
   onEndReached,
+  keyboardNavigation = false,
   label,
   height = 360,
   estimatedRowHeight = 44,
@@ -213,6 +217,15 @@ export function DataGrid<T extends RowData>({
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
   ];
+  const keyboard = useGridKeyboard(
+    keyboardNavigation,
+    topRows,
+    centerRows,
+    bottomRows,
+    leaves,
+    listRef,
+  );
+  const bodyCellRole = keyboardNavigation ? "gridcell" : "cell";
   const [offset, setOffset] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
   const width =
@@ -296,7 +309,7 @@ export function DataGrid<T extends RowData>({
       <>
         {selection && (
           <div
-            role="cell"
+            role={bodyCellRole}
             data-grid-cell=""
             style={{
               ...cellStyle,
@@ -348,7 +361,8 @@ export function DataGrid<T extends RowData>({
           return (
             <div
               key={cell.id}
-              role="cell"
+              {...keyboard.cell(row.id, cell.column.id)}
+              role={bodyCellRole}
               data-grid-cell=""
               data-grid-column={cell.column.id}
               style={{
@@ -364,7 +378,7 @@ export function DataGrid<T extends RowData>({
         })}
         {showActions && (
           <div
-            role="cell"
+            role={bodyCellRole}
             data-grid-cell=""
             style={{
               ...cellStyle,
@@ -420,6 +434,11 @@ export function DataGrid<T extends RowData>({
         aria-rowindex={groups.length + pageOffset + index + 1}
         style={line}
         data-grid-selected={row.getIsSelected() ? "" : undefined}
+        aria-selected={
+          keyboardNavigation && selection && row.getCanSelect()
+            ? row.getIsSelected()
+            : undefined
+        }
       >
         {renderRow ? renderRow(row, content) : content}
       </div>
@@ -435,9 +454,12 @@ export function DataGrid<T extends RowData>({
         onViewportLayout={({ width }) => setViewportWidth(width)}
         onScroll={(event) => setOffset(event.offset.x)}
       >
+        {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
         <div
           data-grid-table=""
-          role="table"
+          role={keyboardNavigation ? "grid" : "table"}
+          tabIndex={keyboardNavigation ? 0 : undefined}
+          onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
           aria-label={label}
           aria-busy={loading}
           aria-rowcount={

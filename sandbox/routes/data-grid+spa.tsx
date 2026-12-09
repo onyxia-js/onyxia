@@ -37,7 +37,7 @@ export default function GridExample() {
           : { status: 'error', message: 'Could not refresh people', retry: () => setRequest({ status: 'ready' }) })
       }}>{request.status === 'ready' ? 'Preview loading' : 'Preview request failure'}</button>
       <button type="button" onClick={() => gridRef.current?.scrollToRow("1200", { animated: false })}>Jump to Person 1200</button>
-      <DataGrid gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+      <DataGrid keyboardNavigation gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
         options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         getRowLabel={(row) => row.original.name}
