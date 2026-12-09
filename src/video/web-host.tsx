@@ -52,32 +52,6 @@ export function Host({
         error: video.error?.message || fallback,
       });
     };
-    connect((kind, position = 0) => {
-      const attempt = kind === "seek" ? failure.current : ++failure.current;
-      switch (kind) {
-        case "play":
-          void video.play().catch((error: unknown) => {
-            if (failure.current !== attempt || reportedMediaFailure) return;
-            const message =
-              error instanceof Error ? error.message : String(error);
-            if (
-              video.error ||
-              (error instanceof Error && error.name === "NotSupportedError")
-            ) {
-              reportMediaError(message);
-            } else {
-              report({ playing: false, loading: false, error: message });
-            }
-          });
-          break;
-        case "pause":
-          video.pause();
-          break;
-        case "seek":
-          video.currentTime = position / 1000;
-          break;
-      }
-    });
     const size = () => onVideoSize?.(video.videoWidth, video.videoHeight);
     const events = {
       loadedmetadata: () => {
@@ -107,6 +81,32 @@ export function Host({
     };
     for (const [name, listener] of Object.entries(events))
       video.addEventListener(name, listener);
+    connect((kind, position = 0) => {
+      const attempt = kind === "seek" ? failure.current : ++failure.current;
+      switch (kind) {
+        case "play":
+          void video.play().catch((error: unknown) => {
+            if (failure.current !== attempt || reportedMediaFailure) return;
+            const message =
+              error instanceof Error ? error.message : String(error);
+            if (
+              video.error ||
+              (error instanceof Error && error.name === "NotSupportedError")
+            ) {
+              reportMediaError(message);
+            } else {
+              report({ playing: false, loading: false, error: message });
+            }
+          });
+          break;
+        case "pause":
+          video.pause();
+          break;
+        case "seek":
+          video.currentTime = position / 1000;
+          break;
+      }
+    });
     let attached = true;
     queueMicrotask(() => {
       if (!attached) return;
