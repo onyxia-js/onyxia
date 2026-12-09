@@ -127,3 +127,5 @@ Use `openLocalAttachment(uri)` to read an app-owned local file through the attac
 Handle `E_ONYXIA_FILE_SAVE_FAILED` when a destination fails to open, write, or commit. The error retains the destination failure as its cause.
 
 Use `listStoredFiles()` to reconcile app-private copies with your app’s persisted records by storage ID.
+
+Call `releaseAll(files)` to wait for every attachment’s cleanup and report failed releases together.

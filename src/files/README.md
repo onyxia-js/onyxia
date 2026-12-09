@@ -6,7 +6,7 @@
 Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 
 ```ts
-import { pick, readBytes, release } from 'onyxia/files'
+import { pick, readBytes, releaseAll } from 'onyxia/files'
 
 async function attachPdf(signal: AbortSignal) {
   const result = await pick({ type: 'application/pdf', signal })
@@ -15,7 +15,7 @@ async function attachPdf(signal: AbortSignal) {
     const file = result.attachments[0]
     return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal })
   } finally {
-    await Promise.all(result.attachments.map(release))
+    await releaseAll(result.attachments)
   }
 }
 ```
@@ -79,7 +79,7 @@ if (selection.status === 'rejected') console.log(selection.reason)
 Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
 
 ```ts
-import { attachFiles, readBytes, release } from 'onyxia/files'
+import { attachFiles, readBytes, releaseAll } from 'onyxia/files'
 
 async function readDroppedFiles(event: DragEvent) {
   event.preventDefault()
@@ -97,7 +97,7 @@ async function readDroppedFiles(event: DragEvent) {
       ),
     )
   } finally {
-    await Promise.all(result.attachments.map(release))
+    await releaseAll(result.attachments)
   }
 }
 ```
@@ -165,7 +165,7 @@ if (result.status === 'opened') {
 }
 ```
 
-An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
+An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release. Use `await releaseAll(files)` for batch cleanup. It waits for every attachment and reports failed cleanups together in an `AggregateError`.
 
 Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
 
@@ -736,6 +736,15 @@ Invalidate the reference, wait for active reads and URI borrows, and release its
 
 ```ts
 export function release(attachment: Attachment): Promise<void>
+```
+
+#### `releaseAll`
+
+Release every attachment in the collection before settling.
+Failed cleanups are reported together in an AggregateError and can be retried.
+
+```ts
+export function releaseAll(attachments: Iterable<Attachment>): Promise<void>
 ```
 
 #### `removeStoredFile`

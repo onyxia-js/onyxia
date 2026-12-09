@@ -19,6 +19,7 @@ import {
   readChunks,
   readText,
   release,
+  releaseAll,
   type SaveDestinationPicker,
   saveAs,
   saveAttachmentAs,
@@ -1483,4 +1484,59 @@ test('save commit failures retain the destination cause without replacing source
   ).rejects.toBe(sourceError)
 
   expect(aborted).toBe(1)
+})
+
+test('batch release waits for active borrows and reports each failed cleanup once', async () => {
+  const revoked = chooseFiles([first, second])
+  const result = await pick({ multiple: true })
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [failing, active] = result.attachments
+  const failingBorrow = borrowAttachmentUri(failing)
+  const activeBorrow = borrowAttachmentUri(active)
+  const revoke = URL.revokeObjectURL
+  const failed = Promise.withResolvers<void>()
+  const cleanupError = new Error('Temporary resource could not be released')
+  let settled = false
+
+  failingBorrow.release()
+  URL.revokeObjectURL = (uri) => {
+    if (uri === failingBorrow.uri) {
+      failed.resolve()
+      throw cleanupError
+    }
+
+    revoke(uri)
+  }
+
+  const cleanup = releaseAll([failing, active, failing]).then(
+    () => {
+      throw new Error('Expected batch cleanup failure')
+    },
+    (error: unknown) => {
+      settled = true
+      return error
+    },
+  )
+
+  try {
+    await failed.promise
+    await Bun.sleep(0)
+    expect(settled).toBe(false)
+    expect(revoked).toEqual([])
+    activeBorrow.release()
+
+    const error = await cleanup
+
+    expect(error).toBeInstanceOf(AggregateError)
+    expect(error).toHaveProperty('errors', [cleanupError])
+    expect(revoked).toEqual([activeBorrow.uri])
+  } finally {
+    activeBorrow.release()
+    URL.revokeObjectURL = revoke
+    await releaseAll(result.attachments)
+  }
 })

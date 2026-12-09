@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { attachFiles, readChunks, release, type BrowserFile } from 'onyxia/files'
+import { attachFiles, readChunks, releaseAll, type BrowserFile } from 'onyxia/files'
 import { useState } from 'react'
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -32,7 +32,7 @@ export default function FilesDropExample() {
           })
         }
       } finally {
-        await Promise.all(result.attachments.map(release))
+        await releaseAll(result.attachments)
       }
       const count = result.attachments.length
       setStatus(`Read ${count} ${count === 1 ? 'file' : 'files'} (${bytes} bytes).`)

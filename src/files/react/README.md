@@ -43,7 +43,7 @@ A picker can reject if its platform is busy or the operation fails. Handle rejec
 Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled` or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
 ```tsx
-import { type Attachment, release } from 'onyxia/files'
+import { type Attachment, releaseAll } from 'onyxia/files'
 import { FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -53,7 +53,7 @@ export function PdfField() {
 
   useEffect(
     () => () => {
-      void Promise.all(owned.current.map(release)).catch(console.error)
+      void releaseAll(owned.current).catch(console.error)
       owned.current = []
     },
     [],
@@ -63,7 +63,7 @@ export function PdfField() {
     const removed = owned.current.filter((file) => !next.includes(file))
     owned.current = next
     setFiles(next)
-    void Promise.all(removed.map(release)).catch(console.error)
+    void releaseAll(removed).catch(console.error)
   }
 
   return (

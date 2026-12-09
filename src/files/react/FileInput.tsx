@@ -6,7 +6,7 @@ import {
   getFileCapabilities,
   type PickOptions,
   type PickRejection,
-  release,
+  releaseAll,
 } from '../index.ts'
 
 import {
@@ -154,7 +154,7 @@ export function FileInput({
 
       if (!receive || pickerVersion.current !== version) {
         if (result.status === 'picked') {
-          await Promise.all(result.attachments.map(release))
+          await releaseAll(result.attachments)
         }
 
         return

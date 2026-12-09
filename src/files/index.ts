@@ -298,17 +298,7 @@ async function runPicker(
       return { status: 'picked', attachments }
     }
 
-    const cleanup = await Promise.allSettled(attachments.map(release))
-    const failures = cleanup.flatMap((outcome) =>
-      outcome.status === 'rejected' ? [outcome.reason] : [],
-    )
-
-    if (failures.length) {
-      throw new AggregateError(
-        failures,
-        'Could not release discarded attachments',
-      )
-    }
+    await releaseAll(attachments)
 
     return reason && !signal?.aborted
       ? { status: 'rejected', reason }
@@ -1124,6 +1114,26 @@ export async function release(attachment: Attachment): Promise<void> {
   })
 
   await resource.cleanup
+}
+
+/**
+ * Release every attachment in the collection before settling.
+ * Failed cleanups are reported together in an AggregateError and can be retried.
+ */
+export async function releaseAll(
+  attachments: Iterable<Attachment>,
+): Promise<void> {
+  const cleanup = await Promise.allSettled(
+    Array.from(new Set(attachments), release),
+  )
+
+  const failures = cleanup.flatMap((outcome) =>
+    outcome.status === 'rejected' ? [outcome.reason] : [],
+  )
+
+  if (failures.length) {
+    throw new AggregateError(failures, 'Could not release attachments')
+  }
 }
 
 function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {

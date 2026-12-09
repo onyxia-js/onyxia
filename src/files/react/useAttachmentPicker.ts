@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fileError } from '../file-error.ts'
-import { type PickOptions, type PickResult, pick, release } from '../index.ts'
+import {
+  type PickOptions,
+  type PickResult,
+  pick,
+  releaseAll,
+} from '../index.ts'
 
 /** A custom picker that applies the options and transfers ownership on a picked result. */
 export type AttachmentPickerBackend = (
@@ -61,8 +66,11 @@ export function useAttachmentPicker(
           signal: controller.signal,
         })
 
-        if (result.status === 'picked' && controller.signal.aborted) {
-          await Promise.all(result.attachments.map(release))
+        if (controller.signal.aborted) {
+          if (result.status === 'picked') {
+            await releaseAll(result.attachments)
+          }
+
           return { status: 'cancelled' }
         }
 

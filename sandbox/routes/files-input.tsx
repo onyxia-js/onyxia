@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type Attachment, downloadAttachment, getFileCapabilities, release, saveAttachmentAs } from 'onyxia/files'
+import { type Attachment, downloadAttachment, getFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
 import { FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
@@ -17,7 +17,7 @@ export default function FilesInputExample() {
     setCapabilities(getFileCapabilities())
     return () => {
       exportController.current?.abort()
-      void Promise.all(owned.current.map(release)).catch(console.error)
+      void releaseAll(owned.current).catch(console.error)
       owned.current = []
     }
   }, [])
@@ -26,7 +26,7 @@ export default function FilesInputExample() {
     const removed = owned.current.filter((file) => !next.includes(file))
     owned.current = next
     setFiles(next)
-    void Promise.all(removed.map(release)).catch(console.error)
+    void releaseAll(removed).catch(console.error)
   }
 
   async function exportSelection() {
