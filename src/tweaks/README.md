@@ -5,7 +5,7 @@
 
 Live editing of app values during development (grouped controls, shared overrides, instant reset)
 
-Use `useTweak(value, options?)` to make primitive values editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
+Use `useTweak(value, options?)` to make scalar values or coordinate pairs editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
 
 ```tsx
 import { TweakProvider, createTweakStore, useTweak } from 'onyxia/tweaks'
@@ -49,6 +49,34 @@ function ProductionPreview() {
 function CardWithStablePadding() {
   const padding = useTweak(12, undefined, 'card.padding')
   return <div style={{ padding }}>Card</div>
+}
+```
+
+Use an XY tweak to edit a coordinate pair together and reset it as one value. Set `xAxis` and `yAxis` for the app’s coordinate system. If you omit `input`, each inferred axis spans zero to one and expands to include the baseline coordinate.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function OffsetCard() {
+  const position = useTweak(
+    { x: 0, y: 0 },
+    {
+      name: 'Card offset',
+      input: {
+        type: 'xy',
+        xAxis: { min: -40, max: 40, step: 1 },
+        yAxis: { min: -20, max: 20, step: 1 },
+      },
+    },
+  )
+
+  return (
+    <article
+      style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
+    >
+      Card
+    </article>
+  )
 }
 ```
 
@@ -196,6 +224,11 @@ export type TweakInput =
       type: 'select'
       options: readonly (string | number)[]
     }
+  | {
+      type: 'xy'
+      xAxis: XYAxis
+      yAxis: XYAxis
+    }
 ```
 
 #### `TweakOptions`
@@ -219,7 +252,7 @@ export interface TweakOptions {
   Section label for the editor.
 
 - `input`
-  Explicit editor settings. Defaults to the value's primitive type.
+  Explicit editor settings. Defaults to an editor inferred from the value.
 
 #### `TweakProviderProps`
 
@@ -269,14 +302,20 @@ export interface TweakStore {
 
 #### `TweakValue`
 
-The primitive values supported by a tweak.
+Values supported by a tweak, including a pair of editable coordinates.
 
 ```ts
-export type TweakValue = number | string | boolean
+export type TweakValue = number | string | boolean | XYPoint
 ```
 
 #### `Widen`
 
 ```ts
-type Widen<T> = T extends string ? string : T extends number ? number : boolean
+type Widen<T> = T extends string
+  ? string
+  : T extends number
+    ? number
+    : T extends boolean
+      ? boolean
+      : XYPoint
 ```

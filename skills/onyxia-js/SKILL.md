@@ -355,6 +355,8 @@ export { DevtoolsPreview as default } from 'onyxia/devtools/ui'
 
 For a numeric slider in DevTools, register both bounds with `useTweak(12, { name: 'Radius', input: { type: 'number', min: 0, max: 32, step: 1 } })`. Hex color defaults open a color picker, and boolean defaults render as switches. See the [workspace guide](../../src/devtools/workspace/README.md).
 
+Use [`XYPad`](../../src/controls/README.md#xy-pad) in app UI with `xAxis`, `yAxis`, and a value shaped like `{ x: 0, y: 0 }`. In DevTools, register the same point with `useTweak({ x: 0, y: 0 }, { name: 'Offset', input: { type: 'xy', xAxis, yAxis } })` to edit and reset both coordinates together.
+
 For the experimental [web element inspector](../../src/devtools/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `onyxia/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
 
 In a connected development app, the experimental [Styles module](../../src/devtools/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.

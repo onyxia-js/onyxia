@@ -1,4 +1,5 @@
 import type { ActionInfo } from '../commands/types.js'
+import { isXYAxis, isXYPoint } from '../controls/xy-value.js'
 import type { TweakEntry, TweakValue } from '../tweaks/index.js'
 import type { StyleCall } from './style-calls.js'
 
@@ -126,12 +127,18 @@ export function isLoopbackSocket(value: unknown): value is string {
   )
 }
 
-export function isTweakValue(value: unknown): value is TweakValue {
+function isScalarTweakValue(
+  value: unknown,
+): value is number | string | boolean {
   return (
     typeof value === 'string' ||
     typeof value === 'boolean' ||
     (typeof value === 'number' && Number.isFinite(value))
   )
+}
+
+export function isTweakValue(value: unknown): value is TweakValue {
+  return isScalarTweakValue(value) || isXYPoint(value)
 }
 
 export function parseCommand(value: unknown): Command | undefined {
@@ -174,7 +181,7 @@ export function parseCommand(value: unknown): Command | undefined {
 }
 
 function isInspectValue(value: unknown, depth: number): value is InspectValue {
-  if (value === null || isTweakValue(value)) {
+  if (value === null || isScalarTweakValue(value)) {
     return true
   }
 
@@ -182,6 +189,42 @@ function isInspectValue(value: unknown, depth: number): value is InspectValue {
     depth > 0 &&
     (Array.isArray(value) || isRecord(value)) &&
     Object.values(value).every((child) => isInspectValue(child, depth - 1))
+  )
+}
+
+function isTweakEntry(value: unknown): value is TweakEntry {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.name !== 'string' ||
+    !isRecord(value.input)
+  ) {
+    return false
+  }
+
+  const { input, override, value: baseline } = value
+
+  if (input.type === 'xy') {
+    return (
+      isXYAxis(input.xAxis) &&
+      isXYAxis(input.yAxis) &&
+      isXYPoint(baseline) &&
+      (override === null || isXYPoint(override))
+    )
+  }
+
+  return (
+    ['number', 'string', 'boolean', 'color', 'select'].includes(
+      String(input.type),
+    ) &&
+    (input.type !== 'select' ||
+      (Array.isArray(input.options) &&
+        input.options.every(
+          (option: unknown) =>
+            typeof option === 'string' || typeof option === 'number',
+        ))) &&
+    isScalarTweakValue(baseline) &&
+    (override === null || isScalarTweakValue(override))
   )
 }
 
@@ -238,24 +281,7 @@ export function isSnapshot(value: unknown): value is Snapshot {
         (action.input === undefined || isRecord(action.input)),
     ) &&
     Array.isArray(value.tweaks) &&
-    value.tweaks.every(
-      (tweak) =>
-        isRecord(tweak) &&
-        typeof tweak.id === 'string' &&
-        typeof tweak.name === 'string' &&
-        isRecord(tweak.input) &&
-        ['number', 'string', 'boolean', 'color', 'select'].includes(
-          String(tweak.input.type),
-        ) &&
-        (tweak.input.type !== 'select' ||
-          (Array.isArray(tweak.input.options) &&
-            tweak.input.options.every(
-              (option: unknown) =>
-                typeof option === 'string' || typeof option === 'number',
-            ))) &&
-        isTweakValue(tweak.value) &&
-        (tweak.override === null || isTweakValue(tweak.override)),
-    )
+    value.tweaks.every(isTweakEntry)
   )
 }
 

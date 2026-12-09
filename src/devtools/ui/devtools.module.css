@@ -650,6 +650,11 @@
   margin-right: 24px;
 }
 
+.tweakPad {
+  --onyxia-xy-pad-height: 96px;
+  margin: 2px 24px 6px 6px;
+}
+
 .tweakColor {
   border: 1px solid var(--dt-color-border-control);
 }

@@ -53,6 +53,28 @@ export function Card({ children }: { children: string }) {
 }
 ```
 
+Register an `xy` tweak to move a point with the pad or enter either coordinate. DevTools sends the pair on release, and the row’s reset button restores both axes.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function OffsetLabel() {
+  const { x, y } = useTweak(
+    { x: 0, y: 0 },
+    {
+      name: 'Label offset',
+      input: {
+        type: 'xy',
+        xAxis: { min: -20, max: 20, step: 1 },
+        yAxis: { min: -20, max: 20, step: 1 },
+      },
+    },
+  )
+
+  return <span style={{ position: 'relative', left: x, top: y }}>Label</span>
+}
+```
+
 <!-- markdown-lint: context -->
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.

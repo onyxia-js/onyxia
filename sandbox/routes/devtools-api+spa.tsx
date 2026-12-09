@@ -8,6 +8,14 @@ function Counter() {
   const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1, max: 10 } }, 'demo.counter.step')
   const accent = useTweak('#2563eb', { name: 'Accent' }, 'demo.counter.accent')
   const emphasized = useTweak(false, { name: 'Emphasize count' }, 'demo.counter.emphasis')
+  const offset = useTweak(
+    { x: 0, y: 0 },
+    {
+      name: 'Count offset',
+      input: { type: 'xy', xAxis: { min: -20, max: 20, step: 1 }, yAxis: { min: -12, max: 12, step: 1 } },
+    },
+    'demo.counter.offset',
+  )
   const [count, setCount] = useState(0)
   useAction({
     id: 'demo.increment',
@@ -20,8 +28,8 @@ function Counter() {
   })
 
   return (
-    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400 }}>
-      <InspectableCounter count={count} step={step} />
+    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400, position: 'relative', left: offset.x, top: offset.y }}>
+      <InspectableCounter count={count} step={step} offset={offset} />
     </div>
   )
 }

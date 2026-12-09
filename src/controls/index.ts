@@ -89,3 +89,7 @@ export {
   ToggleButton,
   ToggleButtonGroup,
 } from './widgets'
+
+export type { XYPadOptions, XYPadProps } from './xy-pad'
+export { useXYPad, XYPad } from './xy-pad'
+export type { XYAxis, XYPoint } from './xy-value'

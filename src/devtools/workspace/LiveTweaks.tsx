@@ -2,6 +2,8 @@ import { Popover } from 'one/ui'
 import { useState } from 'react'
 import { ColorPicker } from '../../controls/color-picker.js'
 import { Slider, Switch } from '../../controls/widgets.js'
+import { XYPad } from '../../controls/xy-pad.js'
+import { isXYPoint } from '../../controls/xy-value.js'
 import { cx } from '../../cx/index.js'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
 import type { Command, Outcome } from '../protocol.js'
@@ -212,7 +214,7 @@ function TweakEditor({
                 </option>
               ))}
             </select>
-          ) : (
+          ) : input.type === 'xy' ? null : (
             <>
               {input.type === 'number' && typeof current === 'number' && (
                 <NumberStep
@@ -271,6 +273,17 @@ function TweakEditor({
           <Icon name="revert" />
         </button>
       </div>
+      {input.type === 'xy' && isXYPoint(current) && (
+        <XYPad
+          className={styles.tweakPad}
+          label={name}
+          value={current}
+          xAxis={input.xAxis}
+          yAxis={input.yAxis}
+          disabled={pending}
+          onValueChange={(point) => void set(point)}
+        />
+      )}
       {input.type === 'number' && bounds && typeof current === 'number' && (
         <TweakSlider
           name={name}

@@ -820,3 +820,63 @@
 .accordionHeader {
   margin: 0;
 }
+
+@layer onyxia-controls {
+  .xyPad {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .xySurface {
+    appearance: none;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--onyxia-xy-pad-height, 120px);
+    border: 1px solid var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
+    border-radius: var(--onyxia-control-radius, 6px);
+    background-color: var(--onyxia-control-surface, light-dark(#fff, #222a33));
+    cursor: crosshair;
+  }
+
+  .xySurface:focus-visible {
+    outline: 2px solid
+      var(--onyxia-control-accent, light-dark(#005fcc, #76b4ff));
+    outline-offset: 2px;
+  }
+
+  .xySurface:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .xyMarker {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--onyxia-control-surface, light-dark(#fff, #222a33));
+    background-color: var(
+      --onyxia-control-accent,
+      light-dark(#005fcc, #76b4ff)
+    );
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .xyFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .xyCoordinate {
+    --onyxia-control-height: 32px;
+    padding: 4px 8px;
+  }
+}

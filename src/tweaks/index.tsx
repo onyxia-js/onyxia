@@ -4,11 +4,21 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useSyncExternalStore,
 } from 'react'
 
-/** The primitive values supported by a tweak. */
-export type TweakValue = number | string | boolean
+import {
+  isXYAxis,
+  isXYPoint,
+  sameXYPoint,
+  withinAxis,
+  type XYAxis,
+  type XYPoint,
+} from '../controls/xy-value.js'
+
+/** Values supported by a tweak, including a pair of editable coordinates. */
+export type TweakValue = number | string | boolean | XYPoint
 
 /** The editor control and optional limits for a tweak. */
 export type TweakInput =
@@ -17,6 +27,7 @@ export type TweakInput =
   | { type: 'string' }
   | { type: 'color' }
   | { type: 'select'; options: readonly (string | number)[] }
+  | { type: 'xy'; xAxis: XYAxis; yAxis: XYAxis }
 
 /** Display metadata and editor settings for a tweak. */
 export interface TweakOptions {
@@ -24,11 +35,17 @@ export interface TweakOptions {
   name?: string
   /** Section label for the editor. */
   group?: string
-  /** Explicit editor settings. Defaults to the value's primitive type. */
+  /** Explicit editor settings. Defaults to an editor inferred from the value. */
   input?: TweakInput
 }
 
-type Widen<T> = T extends string ? string : T extends number ? number : boolean
+type Widen<T> = T extends string
+  ? string
+  : T extends number
+    ? number
+    : T extends boolean
+      ? boolean
+      : XYPoint
 
 /** Metadata and current value for a mounted tweak. */
 export interface TweakEntry {
@@ -91,6 +108,14 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
       )
     case 'color':
       return typeof value === 'string' && hexColor.test(value)
+    case 'xy':
+      return (
+        isXYPoint(value) &&
+        isXYAxis(input.xAxis) &&
+        isXYAxis(input.yAxis) &&
+        withinAxis(value.x, input.xAxis) &&
+        withinAxis(value.y, input.yAxis)
+      )
     default:
       return typeof value === input.type
   }
@@ -134,8 +159,18 @@ export function createTweakStore(): TweakStore {
         return false
       }
 
-      if (!Object.is(overrides.get(id), value)) {
-        overrides.set(id, value)
+      const previous = overrides.get(id)
+      const point = isXYPoint(value)
+      const unchanged =
+        Object.is(previous, value) ||
+        (point && isXYPoint(previous) && sameXYPoint(previous, value))
+
+      if (!unchanged) {
+        overrides.set(
+          id,
+          point ? Object.freeze({ x: value.x, y: value.y }) : value,
+        )
+
         publish()
       }
 
@@ -225,10 +260,34 @@ export function useTweak<T extends TweakValue>(
   const key =
     id ?? (name === undefined ? instance : JSON.stringify([group, name]))
 
-  const inferred =
-    typeof value === 'string' && hexColor.test(value) ? 'color' : typeof value
+  const primitive = typeof value === 'object' ? undefined : value
+  const x = typeof value === 'object' ? value.x : 0
+  const y = typeof value === 'object' ? value.y : 0
+  // Inline coordinate objects should stay mounted while a component rerenders.
+  const baseline = useMemo(
+    () => primitive ?? Object.freeze({ x, y }),
+    [primitive, x, y],
+  )
 
-  const inputKey = JSON.stringify(options?.input ?? { type: inferred })
+  const scalarType =
+    typeof primitive === 'number'
+      ? 'number'
+      : typeof primitive === 'boolean'
+        ? 'boolean'
+        : typeof primitive === 'string' && hexColor.test(primitive)
+          ? 'color'
+          : 'string'
+
+  const inferred: TweakInput =
+    typeof baseline === 'object'
+      ? {
+          type: 'xy',
+          xAxis: { min: Math.min(0, baseline.x), max: Math.max(1, baseline.x) },
+          yAxis: { min: Math.min(0, baseline.y), max: Math.max(1, baseline.y) },
+        }
+      : { type: scalarType }
+
+  const inputKey = JSON.stringify(options?.input ?? inferred)
   const override = useSyncExternalStore(
     store?.subscribe ?? subscribeToNothing,
     () => store?.override(key),
@@ -239,12 +298,14 @@ export function useTweak<T extends TweakValue>(
     () =>
       store?.mount({
         id: key,
-        name: name ?? String(value),
+        name:
+          name ??
+          (typeof baseline === 'object' ? 'Position' : String(baseline)),
         group,
         input: JSON.parse(inputKey) as TweakInput,
-        value,
+        value: baseline,
       }),
-    [store, key, name, group, inputKey, value],
+    [store, key, name, group, inputKey, baseline],
   )
 
   return (typeof override === typeof value ? override : value) as Widen<T>

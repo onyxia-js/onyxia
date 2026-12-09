@@ -2,9 +2,57 @@ import { expect, test } from 'bun:test'
 import { connectDevtoolsBridge } from 'onyxia/devtools/bridge'
 import { createTweakStore } from 'onyxia/tweaks'
 import { startDevtoolsRelay } from '../scripts/devtools-relay.ts'
-import { encodeFrame, parseFrame } from '../src/devtools/protocol.ts'
+import {
+  encodeFrame,
+  isSnapshot,
+  parseCommand,
+  parseFrame,
+} from '../src/devtools/protocol.ts'
 
 const origin = 'http://127.0.0.1:54321'
+
+test('XY tweaks accept one finite point and require ordered axes in snapshots', () => {
+  const command = {
+    type: 'tweak.set',
+    id: 'demo.offset',
+    value: { x: 4, y: -3 },
+  }
+
+  const axis = { min: -10, max: 10, step: 1 }
+  const entry = {
+    id: command.id,
+    name: 'Offset',
+    input: { type: 'xy', xAxis: axis, yAxis: axis },
+    value: { x: 0, y: 0 },
+    override: command.value,
+  }
+
+  const snapshot = { actions: [], tweaks: [entry] }
+
+  expect(parseCommand(command)).toEqual(command)
+  expect(parseCommand({ ...command, value: { x: 4 } })).toBeUndefined()
+  expect(
+    parseCommand({ ...command, value: { x: 4, y: Infinity } }),
+  ).toBeUndefined()
+
+  expect(
+    parseCommand({ ...command, value: { x: 4, y: -3, z: 0 } }),
+  ).toBeUndefined()
+
+  expect(isSnapshot(snapshot)).toBe(true)
+  expect(isSnapshot({ ...snapshot, tweaks: [{ ...entry, override: 4 }] })).toBe(
+    false,
+  )
+
+  expect(
+    isSnapshot({
+      ...snapshot,
+      tweaks: [
+        { ...entry, input: { ...entry.input, yAxis: { min: 10, max: -10 } } },
+      ],
+    }),
+  ).toBe(false)
+})
 
 function connect(url: string, appOrigin?: string) {
   const socket = appOrigin
