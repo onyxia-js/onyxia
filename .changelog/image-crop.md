@@ -67,3 +67,5 @@ Pass `imageWidth={0}` and `imageHeight={0}` to preview a source before its dimen
 Change `resetKey` alongside an app-driven crop reset or undo to prevent a pending drag from overwriting the replacement.
 
 The web sandbox shows how to hand the edited selection to an app-owned PNG encoder and offer the result as a download.
+
+Aspect-locked resizes that leave the selection the same size preserve whole-pixel export edges, including when a size limit stops the handle.

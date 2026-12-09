@@ -77,6 +77,39 @@ describe('selection geometry', () => {
     })
   })
 
+  it('preserves whole-pixel export edges when a resize changes no dimensions', () => {
+    const image = { width: 640, height: 400 }
+    const limits = { aspect: 9 / 16, maxWidth: 139 }
+    const crop = constrainCrop(
+      { unit: 'px', x: 8, y: 5, width: 139, height: 247 },
+      image,
+      limits,
+    )
+
+    const bounds = getCropPixelBounds(crop, image)
+
+    expect(bounds?.y).toBe(5)
+    for (const [dx, dy] of [
+      [0, 0],
+      [0, 20],
+      [10, 0],
+    ]) {
+      const resized = dragCrop(crop, 'e', dx, dy, image, limits)
+
+      expect(resized).toEqual(crop)
+      expect(getCropPixelBounds(resized, image)).toEqual(bounds)
+    }
+
+    const wideLimits = { aspect: 21 / 9 }
+    const wideCrop = constrainCrop(
+      { unit: 'px', x: 1, y: 3, width: 22, height: 9 },
+      image,
+      wideLimits,
+    )
+
+    expect(dragCrop(wideCrop, 'n', 20, 0, image, wideLimits)).toEqual(wideCrop)
+  })
+
   it('anchors the opposite corner and stops at minimum sizes without flipping', () => {
     expect(
       dragCrop(start, 'nw', 1000, 1000, size, { minWidth: 40, minHeight: 30 }),

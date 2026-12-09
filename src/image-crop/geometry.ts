@@ -257,7 +257,7 @@ export function dragCrop(
 
   if (aspect) {
     if (!west && !east) {
-      width = height * aspect
+      width = p.width + heightDelta * aspect
     } else if (north || south) {
       const x = Math.min(1, aspect)
       const y = Math.min(1, 1 / aspect)
@@ -281,10 +281,19 @@ export function dragCrop(
     height = clamp(height, positive(limits.minHeight ?? 0), Math.max(0, maxH))
   }
 
+  // Offset the original edges by the size change. Rebuilding an unchanged
+  // edge from its midpoint can move it across an integer export boundary.
+  const shiftX = p.width - width
+  const shiftY = p.height - height
+
   return {
     unit: 'px',
-    x: west ? ax - width : east ? ax : ax - width / 2,
-    y: north ? ay - height : south ? ay : ay - height / 2,
+    x: clamp(p.x + (west ? shiftX : east ? 0 : shiftX / 2), 0, frameW - width),
+    y: clamp(
+      p.y + (north ? shiftY : south ? 0 : shiftY / 2),
+      0,
+      frameH - height,
+    ),
     width,
     height,
   }
