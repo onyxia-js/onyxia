@@ -455,3 +455,7 @@ If an iterable passed to `releaseAll(files)` throws, Onyxia still releases each 
 ### Open native files with a backslash in their name
 
 `openLocalAttachment('file:///tmp/report%5Cdraft.txt')` preserves the decoded filename for display. Export helpers still sanitize it when suggesting a destination name.
+
+### Recheck macOS destinations before publishing buffered exports
+
+Buffered `saveAs(name, bytes)` now writes a sibling staging file and uses the same destination checks as `saveStreamAs`. A detected concurrent change or cancellation before publication leaves the selected file intact.

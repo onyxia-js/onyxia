@@ -9,10 +9,8 @@ export function nativeSaveAs(
   bytes: ArrayBuffer,
   signal?: AbortSignal,
 ): Promise<'saved' | 'cancelled'> {
-  return saveToDestination(name, signal, (destination) => {
-    assertFileDestination(FileManager.default, new URL(destination))
-
-    if (!NSData.initData(bytes).writeToAtomically(destination, true)) {
+  return saveToDestination(name, signal, (temporary) => {
+    if (!NSData.initData(bytes).writeToAtomically(temporary, true)) {
       throw new Error('Could not write the selected destination')
     }
   })
@@ -23,57 +21,65 @@ export function saveStagedCopy(
   uri: string,
   signal?: AbortSignal,
 ): Promise<'saved' | 'cancelled'> {
-  return saveToDestination(name, signal, (destination) => {
-    const manager = FileManager.default
-    const url = new URL(destination)
+  return saveToDestination(name, signal, (temporary) => {
+    FileManager.default.copyItemAtTo(uri, temporary)
+  })
+}
 
-    const selected = destinationInfo(manager, url)
-    const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
+function publishDestination(
+  destination: string,
+  signal: AbortSignal | undefined,
+  stage: (temporary: string) => void,
+) {
+  const manager = FileManager.default
+  const url = new URL(destination)
+  const selected = destinationInfo(manager, url)
+  const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
 
-    function discardCopy() {
-      if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
-        manager.removeItemAt(temporary.href)
-      }
+  function discardCopy() {
+    if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
+      manager.removeItemAt(temporary.href)
+    }
+  }
+
+  try {
+    stage(temporary.href)
+    checkSaveAbort(signal)
+
+    const current = destinationInfo(manager, url)
+
+    checkSaveAbort(signal)
+    if (
+      current?.size !== selected?.size ||
+      current?.modificationTime !== selected?.modificationTime ||
+      current?.creationTime !== selected?.creationTime ||
+      Boolean(current) !== Boolean(selected)
+    ) {
+      throw new Error('The selected macOS destination changed while saving')
     }
 
-    try {
-      manager.copyItemAtTo(uri, temporary.href)
-      checkSaveAbort(signal)
-
-      const current = destinationInfo(manager, url)
-
-      if (
-        current?.size !== selected?.size ||
-        current?.modificationTime !== selected?.modificationTime ||
-        current?.creationTime !== selected?.creationTime ||
-        Boolean(current) !== Boolean(selected)
-      ) {
-        throw new Error('The selected macOS destination changed while saving')
-      }
-
-      if (selected) {
-        manager.replaceItemAt(url.href, temporary.href)
-      } else {
-        manager.moveItemAtTo(temporary.href, url.href)
-      }
-    } catch (error) {
-      try {
-        discardCopy()
-      } catch (cleanup) {
-        throw new AggregateError(
-          [error, cleanup],
-          'Could not publish or discard the macOS export copy',
-        )
-      }
-
-      throw error
+    if (selected) {
+      manager.replaceItemAt(url.href, temporary.href)
+    } else {
+      manager.moveItemAtTo(temporary.href, url.href)
     }
-
-    // The destination has been committed. A cleanup failure cannot undo it.
+  } catch (error) {
     try {
       discardCopy()
-    } catch {}
-  })
+    } catch (cleanup) {
+      throw new AggregateError(
+        [error, cleanup],
+        'Could not publish or discard the macOS export copy',
+      )
+    }
+
+    throw error
+  }
+
+  // The destination has been committed. A cleanup failure cannot undo it.
+  try {
+    discardCopy()
+  } catch {}
 }
 
 function destinationInfo(manager: FileManager, url: URL) {
@@ -112,7 +118,7 @@ function assertFileDestination(manager: FileManager, url: URL) {
 async function saveToDestination(
   name: string,
   signal: AbortSignal | undefined,
-  write: (destination: string) => void,
+  stage: (temporary: string) => void,
 ): Promise<'saved' | 'cancelled'> {
   checkSaveAbort(signal)
 
@@ -129,7 +135,7 @@ async function saveToDestination(
     return 'cancelled'
   }
 
-  write(destination)
+  publishDestination(destination, signal, stage)
   return 'saved'
 }
 
