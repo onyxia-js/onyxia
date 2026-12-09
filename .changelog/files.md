@@ -377,3 +377,7 @@ If app-private storage denies access before an output file is created, Onyxia re
 ### Preserve cancellation during temporary attachment setup
 
 If opening temporary storage fails while generating an attachment, an abort that already arrived takes precedence and keeps the caller’s reason. A streamed attachment whose setup fails leaves the stream unread.
+
+### Validate file counts consistently in controlled fields
+
+`FileInput` reports `E_ONYXIA_FILE_INVALID_LIMIT` through `onError` for invalid `maxFiles` values, including in single-file mode. Picking, dropping, and pasting use the same single-file limit.

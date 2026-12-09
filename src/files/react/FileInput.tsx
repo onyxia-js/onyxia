@@ -9,7 +9,11 @@ import {
   releaseAll,
 } from '../index.ts'
 
-import { rejectSelection, resolveSelectionLimits } from '../selection-limits.ts'
+import {
+  rejectSelection,
+  resolvePickerLimits,
+  resolveSelectionLimits,
+} from '../selection-limits.ts'
 
 import {
   type AttachmentPickerBackend,
@@ -157,7 +161,7 @@ export function FileInput({
   const dropAvailable = acceptDrop && capabilities?.attachFiles
   const pasteAvailable = acceptPaste && capabilities?.attachFiles
   const limits = {
-    maxFiles: multiple ? maxFiles : Math.min(maxFiles ?? 1, 1),
+    maxFiles,
     maxFileBytes,
     maxTotalBytes,
     allowedMimeTypes:
@@ -313,7 +317,10 @@ export function FileInput({
 
     setStatus(undefined)
     try {
-      const result = attachDroppedFiles(transfer, limits)
+      const result = attachDroppedFiles(
+        transfer,
+        resolvePickerLimits({ ...limits, multiple }),
+      )
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         await deliver(result.attachments, onChange)
