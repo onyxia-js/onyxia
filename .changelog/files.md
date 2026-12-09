@@ -19,3 +19,5 @@ Use `storeAttachment(file, { maxBytes, signal })` to copy a temporary file to ap
 Use `openStoredFile(record)` for bounded reads of a stored copy. Releasing the returned attachment leaves the stored copy in place.
 
 On macOS, `saveAs(name, bytes)` opens the AppKit save panel and reports success after the destination is written atomically.
+
+Pass `signal` to `pick` to abandon a pending selection and release any files returned after cancellation.

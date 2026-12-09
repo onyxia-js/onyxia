@@ -23,7 +23,10 @@ afterEach(() => {
   URL.revokeObjectURL = originalRevoke;
 });
 
-function chooseFiles(files: File[]) {
+function chooseFiles(
+  files: File[],
+  open: (submit: () => void) => void = (submit) => submit(),
+) {
   const revoked: string[] = [];
   URL.revokeObjectURL = (uri) => {
     revoked.push(uri);
@@ -38,7 +41,7 @@ function chooseFiles(files: File[]) {
           addEventListener() {},
           onchange: undefined as (() => void) | undefined,
           click() {
-            this.onchange?.();
+            open(() => this.onchange?.());
           },
         };
       },
@@ -274,4 +277,38 @@ test("MIME policy handles unknown types, exact matches, wildcards, and invalid c
     if (attached.status !== "attached") throw new Error("Expected attachment");
     await release(attached.attachments[0]);
   }
+});
+
+test("pre-aborted picks never open the system picker", async () => {
+  const revoked = chooseFiles([first], () => {
+    throw new Error("Picker opened after cancellation");
+  });
+  expect(await pick({ signal: AbortSignal.abort() })).toEqual({
+    status: "cancelled",
+  });
+  expect(revoked).toHaveLength(0);
+});
+
+test("cancelling a pending pick retains the picker slot and discards all late files", async () => {
+  let submit: () => void = () => {
+    throw new Error("Picker did not open");
+  };
+  const revoked = chooseFiles([first, second], (complete) => {
+    submit = complete;
+  });
+  const controller = new AbortController();
+  const pending = pick({ signal: controller.signal, multiple: true });
+  controller.abort();
+  await expect(pick()).rejects.toThrow("already open");
+  expect(revoked).toHaveLength(0);
+  submit();
+  expect(await pending).toEqual({ status: "cancelled" });
+  expect(revoked).toHaveLength(2);
+  for (const uri of revoked) await expect(fetch(uri)).rejects.toThrow();
+
+  const next = pick();
+  submit();
+  const picked = await next;
+  if (picked.status !== "picked") throw new Error("Expected another selection");
+  await Promise.all(picked.attachments.map(release));
 });

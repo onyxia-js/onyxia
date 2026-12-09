@@ -9,7 +9,7 @@ Use `onyxia/files` to attach documents through One. Each successful pick transfe
 import { pick, readBytes, release } from "onyxia/files";
 
 async function attachPdf(signal: AbortSignal) {
-  const result = await pick({ type: "application/pdf" });
+  const result = await pick({ type: "application/pdf", signal });
   if (result.status !== "picked") return result.status;
   try {
     const file = result.attachments[0];
@@ -18,6 +18,17 @@ async function attachPdf(signal: AbortSignal) {
     await Promise.all(result.attachments.map(release));
   }
 }
+```
+
+Pass a signal to `pick` when the owning screen or task can end while the picker is open. Aborting before the call prevents the dialog from opening. If it is already open, Onyxia waits for the platform picker to finish, releases any late files, and returns `"cancelled"`.
+
+```ts
+const controller = new AbortController();
+const selection = pick({ signal: controller.signal });
+
+// On navigation away from the attachment screen:
+controller.abort();
+console.log((await selection).status);
 ```
 
 Use `maxFiles`, `maxFileBytes`, and `maxTotalBytes` to enforce attachment policy before adding a selection to app state. Byte limits at pick time require size metadata. Rejected selections release every temporary reference before returning. Keep a bound on each `readBytes` call to enforce the actual byte count.
@@ -250,6 +261,7 @@ Pick attachments in a client event. Rejects if another pick is active or the pic
 export function pick({
   type,
   multiple,
+  signal,
   ...selectionLimits
 }?: PickOptions): Promise<PickResult>;
 ```
@@ -463,6 +475,7 @@ Picker filters and limits applied before ownership transfers to the caller.
 export interface PickOptions extends SelectionLimits {
   type?: string | string[];
   multiple?: boolean;
+  signal?: AbortSignal;
 }
 ```
 
@@ -473,6 +486,9 @@ export interface PickOptions extends SelectionLimits {
 
 - `multiple`
   Whether to allow multiple selections. Defaults to false.
+
+- `signal`
+  Discard any selection returned after abort. An open system picker stays open until dismissed.
 
 #### `PickRejection`
 

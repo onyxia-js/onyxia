@@ -35,6 +35,8 @@ export interface PickOptions extends SelectionLimits {
   type?: string | string[];
   /** Whether to allow multiple selections. Defaults to false. */
   multiple?: boolean;
+  /** Discard any selection returned after abort. An open system picker stays open until dismissed. */
+  signal?: AbortSignal;
 }
 
 /** Why a selection failed the requested limits. */
@@ -76,10 +78,12 @@ let picking = false;
 export async function pick({
   type,
   multiple,
+  signal,
   ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
   const web = One.platform === "web";
   if (!canPickAttachments()) return { status: "unsupported" };
+  if (signal?.aborted) return { status: "cancelled" };
 
   const limits = resolveSelectionLimits(selectionLimits);
 
@@ -91,20 +95,24 @@ export async function pick({
     const attachments = result.assets.map((asset) =>
       ownAttachment(asset, asset.uri, web),
     );
-    const reason = rejectSelection(attachments, limits);
-    if (reason) {
-      const cleanup = await Promise.allSettled(attachments.map(release));
-      const failures = cleanup.flatMap((outcome) =>
-        outcome.status === "rejected" ? [outcome.reason] : [],
+    const reason = signal?.aborted
+      ? undefined
+      : rejectSelection(attachments, limits);
+    if (!reason && !signal?.aborted) return { status: "picked", attachments };
+
+    const cleanup = await Promise.allSettled(attachments.map(release));
+    const failures = cleanup.flatMap((outcome) =>
+      outcome.status === "rejected" ? [outcome.reason] : [],
+    );
+    if (failures.length)
+      throw new AggregateError(
+        failures,
+        "Could not release discarded attachments",
       );
-      if (failures.length)
-        throw new AggregateError(
-          failures,
-          "Could not release rejected attachments",
-        );
-      return { status: "rejected", reason };
-    }
-    return { status: "picked", attachments };
+
+    return reason && !signal?.aborted
+      ? { status: "rejected", reason }
+      : { status: "cancelled" };
   } finally {
     picking = false;
   }
