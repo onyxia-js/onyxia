@@ -9,6 +9,7 @@ import {
   isValidElement,
   type ReactNode,
   type Ref,
+  useCallback,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -284,15 +285,6 @@ export function DataGrid<T extends RowData>({
     () => [...startColumns, ...centerColumns, ...endColumns],
     [startColumns, centerColumns, endColumns],
   );
-  const keyboard = useGridKeyboard(
-    keyboardNavigation,
-    direction,
-    topRows,
-    centerRows,
-    bottomRows,
-    leaves,
-    listRef,
-  );
   const bodyCellRole = keyboardNavigation ? "gridcell" : "cell";
   const offset = useValue(0);
   const overflow = useValue(0);
@@ -328,6 +320,31 @@ export function DataGrid<T extends RowData>({
     horizontalRef.current.scrollTo({ x, y: 0, animated: false });
     offset.set(x);
   }, [direction, horizontalOverflow, offset, overflow, viewportWidth]);
+  const scrollToColumn = useCallback<DataGridHandle["scrollToColumn"]>(
+    (id, scrollOptions) => {
+      if (!horizontalRef.current) return false;
+      const current = offset.get();
+      const x = columnRevealOffset({
+        columns: leaves,
+        id,
+        direction,
+        viewport: viewportWidth,
+        offset: current,
+        startGutter,
+        endGutter,
+      });
+      if (x === undefined) return false;
+      if (x !== current) {
+        horizontalRef.current.scrollTo({
+          x,
+          y: 0,
+          animated: scrollOptions?.animated,
+        });
+      }
+      return true;
+    },
+    [leaves, direction, viewportWidth, offset, startGutter, endGutter],
+  );
   useImperativeHandle(
     gridRef,
     () => ({
@@ -337,37 +354,19 @@ export function DataGrid<T extends RowData>({
         listRef.current.scrollToIndex({ ...scrollOptions, index });
         return true;
       },
-      scrollToColumn(id, scrollOptions) {
-        if (!horizontalRef.current) return false;
-        const current = offset.get();
-        const x = columnRevealOffset({
-          columns: leaves,
-          id,
-          direction,
-          viewport: viewportWidth,
-          offset: current,
-          startGutter,
-          endGutter,
-        });
-        if (x === undefined) return false;
-        if (x !== current)
-          horizontalRef.current.scrollTo({
-            x,
-            y: 0,
-            animated: scrollOptions?.animated,
-          });
-        return true;
-      },
+      scrollToColumn,
     }),
-    [
-      centerRows,
-      leaves,
-      direction,
-      viewportWidth,
-      offset,
-      startGutter,
-      endGutter,
-    ],
+    [centerRows, scrollToColumn],
+  );
+  const keyboard = useGridKeyboard(
+    keyboardNavigation,
+    direction,
+    topRows,
+    centerRows,
+    bottomRows,
+    leaves,
+    listRef,
+    scrollToColumn,
   );
   function pinnedMotion(side: false | "start" | "end") {
     if (!side) return undefined;
@@ -620,6 +619,7 @@ export function DataGrid<T extends RowData>({
           role={keyboardNavigation ? "grid" : "table"}
           tabIndex={keyboardNavigation ? 0 : undefined}
           onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
+          onBlur={keyboardNavigation ? keyboard.leave : undefined}
           aria-label={label}
           aria-busy={loading}
           aria-rowcount={

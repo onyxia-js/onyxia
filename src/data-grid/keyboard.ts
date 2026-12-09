@@ -1,4 +1,5 @@
 import type { VirtualListHandle } from "one";
+import type { DataGridHandle } from "./index.tsx";
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -14,11 +15,17 @@ export function useGridKeyboard(
   bottom: readonly { id: string }[],
   columns: readonly { id: string }[],
   list: RefObject<VirtualListHandle | null>,
+  scrollToColumn: DataGridHandle["scrollToColumn"],
 ) {
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const pending = useRef<string | null>(null);
   const rows = enabled ? [...top, ...center, ...bottom] : [];
   const keyFor = (row: string, column: string) => JSON.stringify([row, column]);
+
+  function focusCell(node: HTMLDivElement, columnId: string) {
+    node.focus();
+    scrollToColumn(columnId, { animated: false });
+  }
 
   function focusAt(rowIndex: number, columnIndex: number) {
     const row = rows[rowIndex];
@@ -28,7 +35,7 @@ export function useGridKeyboard(
     const node = nodes.current.get(id);
     pending.current = null;
     if (node) {
-      node.focus();
+      focusCell(node, column.id);
     } else if (
       list.current &&
       rowIndex >= top.length &&
@@ -52,6 +59,14 @@ export function useGridKeyboard(
       event.preventDefault();
       focusAt(0, 0);
     },
+    leave(event: FocusEvent<HTMLDivElement>) {
+      if (
+        event.relatedTarget &&
+        !event.currentTarget.contains(event.relatedTarget)
+      ) {
+        pending.current = null;
+      }
+    },
     cell(row: string, column: string) {
       if (!enabled) return {};
       const id = keyFor(row, column);
@@ -65,7 +80,7 @@ export function useGridKeyboard(
           nodes.current.set(id, node);
           if (pending.current === id) {
             pending.current = null;
-            node.focus();
+            focusCell(node, column);
           }
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
