@@ -2107,6 +2107,23 @@ test('refresh preserves loaded selection through failure and retry', async ({ pa
   await expect(page.getByRole('button', { name: 'Refresh rows' })).toBeEnabled()
 })
 
+test('seeded rows stay visible during mount revalidation and retry', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid-refresh?revalidate')
+  const table = page.getByRole('table', { name: 'Refresh people' })
+  const first = table.getByRole('checkbox', { name: 'Select Person 0001' })
+  await expect(first).toBeVisible()
+  await expect(table).toHaveAttribute('aria-busy', 'true')
+  await page.clock.runFor(600)
+  await expect(page.getByRole('alert')).toHaveText('Could not refresh people')
+  await expect(first).toBeVisible()
+
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await page.clock.runFor(600)
+  await expect(table.getByRole('checkbox', { name: 'Select Updated person' })).toBeEnabled()
+  await expect(table).toHaveAttribute('aria-busy', 'false')
+})
+
 test('refresh and retry remain usable when the grid starts empty', async ({ page }) => {
   await page.goto('/data-grid-refresh')
   await page.getByRole('button', { name: 'Start with no rows' }).click()

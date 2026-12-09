@@ -1194,6 +1194,28 @@ const { data, request, reload } = useGridRequest(
 />
 ```
 
+If the app already has data for the first query, pass it as `initialData`. The hook reads it once and waits for a query change or `reload()` before fetching. Set `revalidateOnMount: true` to check for newer results immediately while keeping the supplied data visible. The `/data-grid-refresh?revalidate` sandbox shows this flow through a failed refresh and retry.
+
+```tsx
+import { DataGrid, useGridRequest } from 'onyxia/data-grid'
+
+const { data, request, reload } = useGridRequest(
+  query,
+  loadPeople,
+  'Could not refresh people',
+  {
+    initialData: prefetchedPeople,
+    revalidateOnMount: true,
+  },
+)
+
+;<DataGrid
+  options={{ ...options, data: data?.rows ?? [] }}
+  request={request}
+  refresh={{ refresh: reload }}
+/>
+```
+
 Pass `{ enabled: accountId !== undefined }` to wait for a required input. Disabling aborts active work and retains the last successful data. The grid leaves paging, refresh, and load more inactive while idle. Use `renderRequest` to explain what the user needs to do.
 
 ```tsx
@@ -2070,7 +2092,7 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
-  { enabled }?: GridRequestOptions,
+  { enabled, initialData, revalidateOnMount }?: GridRequestOptions<Data>,
 ): GridRequestResult<Data>
 ```
 
@@ -4966,8 +4988,10 @@ export interface GridRefreshControls {
 Controls when the headless grid loader may run.
 
 ```ts
-export interface GridRequestOptions {
+export interface GridRequestOptions<Data = unknown> {
   enabled?: boolean
+  initialData?: Data
+  revalidateOnMount?: boolean
 }
 ```
 
@@ -4975,14 +4999,22 @@ export interface GridRequestOptions {
 
 - `enabled`
   Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
+- `initialData`
+  Data for the first query, read once on mount.
+
+- `revalidateOnMount`
+  Reloads seeded data on mount. Defaults to false.
 
 #### `GridRequestOptions`
 
 Controls when the headless grid loader may run.
 
 ```ts
-export interface GridRequestOptions {
+export interface GridRequestOptions<Data = unknown> {
   enabled?: boolean
+  initialData?: Data
+  revalidateOnMount?: boolean
 }
 ```
 
@@ -4990,6 +5022,12 @@ export interface GridRequestOptions {
 
 - `enabled`
   Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
+- `initialData`
+  Data for the first query, read once on mount.
+
+- `revalidateOnMount`
+  Reloads seeded data on mount. Defaults to false.
 
 #### `GridRequestResult`
 

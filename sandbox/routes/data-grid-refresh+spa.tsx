@@ -1,5 +1,6 @@
-import { DataGrid, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
-import { useEffect, useState } from 'react'
+import { useSearchParams } from 'one'
+import { DataGrid, useGridRequest, type DataGridOptions } from 'onyxia/data-grid'
+import { useCallback, useRef, useState } from 'react'
 import { people, type Person } from '../components/grid-people'
 
 const rows = people.slice(0, 60)
@@ -11,25 +12,31 @@ const columns: DataGridOptions<Person>['columns'] = [
 const getRowId = (person: Person) => person.id
 
 export default function RefreshPeople() {
-  const [attempt, setAttempt] = useState(0)
-  const [settled, setSettled] = useState(0)
+  const revalidateOnMount = useSearchParams().has('revalidate')
+  const attempts = useRef(0)
   const [startEmpty, setStartEmpty] = useState(false)
+  const load = useCallback(async (_query: null, signal: AbortSignal) => {
+    const attempt = ++attempts.current
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', abort)
+        resolve()
+      }, 500)
+      function abort() {
+        clearTimeout(timer)
+        reject(signal.reason)
+      }
+      signal.addEventListener('abort', abort, { once: true })
+    })
+    if (attempt === 1) throw new Error('Refresh failed')
+    return refreshedRows
+  }, [])
+  const { data, request, reload } = useGridRequest(null, load, 'Could not refresh people', {
+    initialData: rows,
+    revalidateOnMount,
+  })
 
-  function refresh() {
-    setAttempt((current) => current === settled ? current + 1 : current)
-  }
-
-  useEffect(() => {
-    if (attempt === settled) return
-    const timer = setTimeout(() => setSettled(attempt), 500)
-    return () => clearTimeout(timer)
-  }, [attempt, settled])
-
-  const request: DataGridRequest = attempt !== settled
-    ? { status: 'loading' }
-    : settled === 1
-      ? { status: 'error', message: 'Could not refresh people', retry: refresh }
-      : { status: 'ready' }
+  const displayedRows = startEmpty && data === rows ? [] : data ?? []
 
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
@@ -39,11 +46,11 @@ export default function RefreshPeople() {
       </button>
       <DataGrid
         label="Refresh people"
-        options={{ data: settled >= 2 ? refreshedRows : startEmpty ? [] : rows, columns, getRowId }}
+        options={{ data: displayedRows, columns, getRowId }}
         getRowLabel={(row) => row.original.name}
         selection
         request={request}
-        refresh={{ refresh }}
+        refresh={{ refresh: reload }}
       />
     </main>
   )

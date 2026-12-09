@@ -3,9 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { DataGridRequest } from './index.tsx'
 
 /** Controls when the headless grid loader may run. */
-export interface GridRequestOptions {
+export interface GridRequestOptions<Data = unknown> {
   /** Set false to cancel the current request and wait without clearing retained data. Defaults to true. */
   enabled?: boolean
+  /** Data for the first query, read once on mount. */
+  initialData?: Data
+  /** Reloads seeded data on mount. Defaults to false. */
+  revalidateOnMount?: boolean
 }
 
 /** Result of a headless request for grid data. */
@@ -29,13 +33,23 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
-  { enabled = true }: GridRequestOptions = {},
+  {
+    enabled = true,
+    initialData,
+    revalidateOnMount,
+  }: GridRequestOptions<Data> = {},
 ): GridRequestResult<Data> {
   const [attempt, setAttempt] = useState(0)
   const runInputs = useMemo(
     () => ({ query, load, attempt, enabled }),
     [query, load, attempt, enabled],
   )
+
+  const [seed] = useState(() => ({
+    data: initialData,
+    freshInputs:
+      initialData !== undefined && !revalidateOnMount ? runInputs : undefined,
+  }))
 
   const [settled, setSettled] = useState<{
     inputs: typeof runInputs
@@ -50,7 +64,7 @@ export function useGridRequest<Query, Data>(
   }, [enabled])
 
   useEffect(() => {
-    if (!runInputs.enabled) {
+    if (!runInputs.enabled || seed.freshInputs === runInputs) {
       return
     }
 
@@ -72,7 +86,7 @@ export function useGridRequest<Query, Data>(
           setSettled((previous) => ({
             inputs: runInputs,
             outcome: { status: 'error', error },
-            data: previous?.data,
+            data: previous ? previous.data : seed.data,
           }))
         }
       }
@@ -80,16 +94,22 @@ export function useGridRequest<Query, Data>(
 
     void run()
     return () => controller.abort()
-  }, [runInputs])
+  }, [runInputs, seed])
 
   const outcome = settled?.inputs === runInputs ? settled.outcome : undefined
 
+  const pendingStatus = !enabled
+    ? 'idle'
+    : seed.freshInputs === runInputs
+      ? 'ready'
+      : 'loading'
+
   return {
-    data: settled?.data,
+    data: settled ? settled.data : seed.data,
     request:
       outcome?.status === 'error'
         ? { status: 'error', message: errorMessage, retry: reload }
-        : { status: outcome?.status ?? (enabled ? 'loading' : 'idle') },
+        : { status: outcome?.status ?? pendingStatus },
     error: outcome?.status === 'error' ? outcome.error : undefined,
     reload,
   }
