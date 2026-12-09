@@ -1,10 +1,10 @@
 // Adapted from @octane-xplat/charts. See XPLAT-LICENSE.
 import { format } from "d3-format";
 import { scaleBand, scaleLinear } from "d3-scale";
+import { palette } from "./plot-scene.ts";
 import type { ChartProps, SeriesChartProps, SeriesHit } from "./types.ts";
 
 const formatTick = format("~s");
-const palette = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f"];
 
 type Box = { x: number; y: number; width: number; height: number };
 type Bar = Box & {

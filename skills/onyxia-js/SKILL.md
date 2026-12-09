@@ -15,7 +15,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | What you want to do                                        | Public import and usage guide                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------- |
 | Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)           |
-| Render a bar chart with named, selectable marks            | [`onyxia/charts`](../../src/charts/README.md)                 |
+| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                 |
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                   |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
@@ -32,7 +32,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                   |
 | Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)             |
 
-For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value.
+For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { computeScene } from "./scene.ts";
-import type { ChartProps, SeriesChartProps } from "./types.ts";
+import { PlotChart } from "./plot.tsx";
+import type { ChartProps, PlotChartProps, SeriesChartProps } from "./types.ts";
 
 /** Chart data, presentation, and selection types. */
 export type {
@@ -9,14 +10,27 @@ export type {
   ChartDatum,
   ChartHit,
   ChartMargin,
+  ChartOptions,
+  ChartX,
+  PlotChartProps,
+  PlotDatum,
+  PlotSeries,
   ChartProps,
   SeriesChartProps,
   SeriesHit,
   SeriesSpec,
 } from "./types.ts";
 
-/** Render a zero-baseline bar chart with labeled data marks. */
-export function Chart(props: ChartProps | SeriesChartProps) {
+/** Render an accessible bar, line, area, scatter, or pie chart. */
+export function Chart(props: ChartProps | SeriesChartProps | PlotChartProps) {
+  return props.type === "bar" ? (
+    <BarChart {...props} />
+  ) : (
+    <PlotChart {...props} />
+  );
+}
+
+function BarChart(props: ChartProps | SeriesChartProps) {
   const { width, accessibilityLabel, id, className } = props;
   const ratio = props.aspectRatio ?? 2;
   const height =
@@ -63,7 +77,8 @@ export function Chart(props: ChartProps | SeriesChartProps) {
               width,
               textAlign: align,
               fontSize: 10,
-              lineHeight: 12,
+              lineHeight: "12px",
+              pointerEvents: "none",
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",

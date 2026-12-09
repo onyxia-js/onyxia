@@ -35,3 +35,25 @@ test('stacked bar activation identifies the original series and value', async ()
     await expect(app.getByText('Selected Actual, Feb: -4')).toExist()
   }
 })
+
+test('each plot kind exposes values for accessible activation', async () => {
+  const app = await open('/chart-plots')
+  const details = app.getByRole('button', { name: 'Chart data' })
+  for (let attempt = 0; attempt < 10 && (await details.count()) === 0; attempt++) {
+    await app.clock.advance(100)
+  }
+  for (const kind of ['line', 'area', 'scatter', 'pie']) {
+    await app.getByRole('button', { name: kind }).tap()
+    await details.tap()
+    const value = app.getByRole('button', { name: 'Visits, 2: 12' })
+    await expect(value).toExist()
+    await value.tap()
+    const status = app.getByRole('status')
+    if (await status.count()) {
+      await expect(status).toHaveText('Selected day 2: 12')
+    } else {
+      await expect(app.getByText('Selected day 2: 12')).toExist()
+    }
+    await details.tap()
+  }
+})

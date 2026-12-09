@@ -19,17 +19,17 @@ export interface SeriesSpec {
 }
 
 /** The datum activated through the chart. */
-export interface ChartHit {
+export interface ChartHit<X = string> {
   /** Zero-based index in the supplied values. */
   index: number;
-  /** Category of the activated datum. */
-  x: string;
+  /** Horizontal value of the activated datum. */
+  x: X;
   /** Value of the activated datum. */
   y: number;
 }
 
 /** An activated datum in a named series. */
-export interface SeriesHit extends ChartHit {
+export interface SeriesHit<X = string> extends ChartHit<X> {
   /** Zero-based index in the supplied series. */
   series: number;
 }
@@ -60,10 +60,8 @@ export interface AxisSpec<Value> {
   format?: (value: Value) => string;
 }
 
-/** Dimensions and presentation shared by bar charts. */
-export interface BarChartOptions {
-  /** Chart kind. */
-  type: "bar";
+/** Dimensions and presentation shared by charts. */
+export interface ChartOptions {
   /** Chart width in layout pixels. */
   width: number;
   /** Chart height in layout pixels. Defaults to width divided by aspectRatio. */
@@ -74,14 +72,20 @@ export interface BarChartOptions {
   accessibilityLabel: string;
   /** Space reserved inside the plot frame. */
   margin?: ChartMargin;
-  /** Category axis presentation. */
-  xAxis?: AxisSpec<string>;
   /** Value axis presentation. */
   yAxis?: AxisSpec<number>;
   /** Class applied to the chart region. */
   className?: string;
   /** ID applied to the chart region. */
   id?: string;
+}
+
+/** Dimensions and presentation shared by bar charts. */
+export interface BarChartOptions extends ChartOptions {
+  /** Chart kind. */
+  type: "bar";
+  /** Category axis presentation. */
+  xAxis?: AxisSpec<string>;
 }
 
 /** Props for a single series supplied as a flat list. */
@@ -108,4 +112,45 @@ export interface SeriesChartProps extends BarChartOptions {
   onPress?: (hit: SeriesHit) => void;
   /** Use ChartProps to supply a flat list. */
   data?: never;
+}
+
+/** Horizontal values supported by continuous and categorical plots. */
+export type ChartX = string | number | Date;
+
+/** A point or slice supplied to a plot. */
+export interface PlotDatum {
+  /** Category, numeric coordinate, or date. */
+  x: ChartX;
+  /** Value or a gap. Non-finite values are treated as gaps. */
+  y: number | null;
+  /** Optional point or slice color. */
+  color?: string;
+}
+
+/** A named collection of points or slices. */
+export interface PlotSeries {
+  /** Name used in legends and accessible labels. */
+  name: string;
+  /** Default color of this series. */
+  color?: string;
+  /** Data in input order. */
+  values: readonly PlotDatum[];
+}
+
+/** Props for continuous, categorical, and radial charts. */
+export interface PlotChartProps extends ChartOptions {
+  /** Mark geometry. Pie also supports a donut via innerRadiusRatio. */
+  type: "line" | "area" | "scatter" | "pie";
+  /** Named data series. */
+  series: readonly PlotSeries[];
+  /** Horizontal scale. Defaults to the first valid coordinate's type. */
+  xScale?: "category" | "linear" | "time";
+  /** Horizontal axis presentation. */
+  xAxis?: AxisSpec<ChartX>;
+  /** Show a legend for the series or pie slices. */
+  legend?: boolean;
+  /** Pie hole radius divided by the outer radius. Defaults to zero. */
+  innerRadiusRatio?: number;
+  /** Called with the original series and datum indexes on activation. */
+  onPress?: (hit: SeriesHit<ChartX>) => void;
 }

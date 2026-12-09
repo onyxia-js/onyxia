@@ -58,6 +58,31 @@ Pass `series` for named data groups. Use `stacked` to accumulate values by categ
 />;
 ```
 
+## Line, area, scatter, and pie
+
+Use `type="line"` or `type="area"` to connect points in series order, and `type="scatter"` to show individual points. A `y: null` value breaks a line or area path. The default horizontal scale follows the first valid coordinate, or you can specify `xScale="time"`, `xScale="linear"`, or `xScale="category"`.
+
+```tsx
+<Chart
+  type="line"
+  series={[
+    {
+      name: "Daily visits",
+      values: [
+        { x: new Date("2025-01-01"), y: 12 },
+        { x: new Date("2025-01-02"), y: null },
+        { x: new Date("2025-01-03"), y: 18 },
+      ],
+    },
+  ]}
+  width={300}
+  accessibilityLabel="Daily visits"
+  onPress={({ series, index, x, y }) => console.log(series, index, x, y)}
+/>;
+```
+
+Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
+
 ## Target coverage
 
 The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `bun run build` followed by `bun run serve` to open the production example. In this checkout, `one dev` returned a React invalid-hook error on both `/` and `/charts`.
@@ -70,6 +95,8 @@ The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `b
 | iOS Simulator  | Native build and runtime passed on the iPhone 18 Pro simulator. One found the named bars and AXe sent a touch that selected `Feb: -5`.                                                                                                                         |
 | Android        | This One release reports that it has no Android build support. Runtime coverage is pending.                                                                                                                                                                    |
 | Linux          | One requires a Linux x86_64 build host. Build and runtime coverage are pending.                                                                                                                                                                                |
+
+The `/chart-plots` example passed Chromium mouse and emulated touch selection on the plotted geometry for line, area, scatter, and donut. Its named data controls passed on Chromium, One headless, and macOS. The iOS Simulator build includes these plot types. Runtime evidence on that simulator currently covers the original bar example.
 
 ### Run the iOS Simulator smoke test
 
@@ -94,11 +121,11 @@ ONYXIA_AXE_BINARY="$ONYXIA_AXE_BINARY" PATH="$PWD/scripts/axe-tap:$PATH" bun run
 
 #### `Chart`
 
-Render a zero-baseline bar chart with labeled data marks.
+Render an accessible bar, line, area, scatter, or pie chart.
 
 ```ts
 export function Chart(
-  props: ChartProps | SeriesChartProps,
+  props: ChartProps | SeriesChartProps | PlotChartProps,
 ): import("one/jsx").JSX.Element;
 ```
 
@@ -140,17 +167,9 @@ export interface AxisSpec<Value> {
 Dimensions and presentation shared by bar charts.
 
 ```ts
-export interface BarChartOptions {
+export interface BarChartOptions extends ChartOptions {
   type: "bar";
-  width: number;
-  height?: number;
-  aspectRatio?: number;
-  accessibilityLabel: string;
-  margin?: ChartMargin;
   xAxis?: AxisSpec<string>;
-  yAxis?: AxisSpec<number>;
-  className?: string;
-  id?: string;
 }
 ```
 
@@ -159,32 +178,8 @@ export interface BarChartOptions {
 - `type`
   Chart kind.
 
-- `width`
-  Chart width in layout pixels.
-
-- `height`
-  Chart height in layout pixels. Defaults to width divided by aspectRatio.
-
-- `aspectRatio`
-  Width-to-height ratio used when height is omitted. Defaults to 2.
-
-- `accessibilityLabel`
-  Accessible name for the chart region.
-
-- `margin`
-  Space reserved inside the plot frame.
-
 - `xAxis`
   Category axis presentation.
-
-- `yAxis`
-  Value axis presentation.
-
-- `className`
-  Class applied to the chart region.
-
-- `id`
-  ID applied to the chart region.
 
 #### `ChartDatum`
 
@@ -214,9 +209,9 @@ export interface ChartDatum {
 The datum activated through the chart.
 
 ```ts
-export interface ChartHit {
+export interface ChartHit<X = string> {
   index: number;
-  x: string;
+  x: X;
   y: number;
 }
 ```
@@ -227,7 +222,7 @@ export interface ChartHit {
   Zero-based index in the supplied values.
 
 - `x`
-  Category of the activated datum.
+  Horizontal value of the activated datum.
 
 - `y`
   Value of the activated datum.
@@ -259,6 +254,49 @@ export interface ChartMargin {
 - `left`
   Space left of the plot.
 
+#### `ChartOptions`
+
+Dimensions and presentation shared by charts.
+
+```ts
+export interface ChartOptions {
+  width: number;
+  height?: number;
+  aspectRatio?: number;
+  accessibilityLabel: string;
+  margin?: ChartMargin;
+  yAxis?: AxisSpec<number>;
+  className?: string;
+  id?: string;
+}
+```
+
+**Properties**
+
+- `width`
+  Chart width in layout pixels.
+
+- `height`
+  Chart height in layout pixels. Defaults to width divided by aspectRatio.
+
+- `aspectRatio`
+  Width-to-height ratio used when height is omitted. Defaults to 2.
+
+- `accessibilityLabel`
+  Accessible name for the chart region.
+
+- `margin`
+  Space reserved inside the plot frame.
+
+- `yAxis`
+  Value axis presentation.
+
+- `className`
+  Class applied to the chart region.
+
+- `id`
+  ID applied to the chart region.
+
 #### `ChartProps`
 
 Props for a single series supplied as a flat list.
@@ -285,6 +323,99 @@ export interface ChartProps extends BarChartOptions {
 
 - `series`
   Use SeriesChartProps to supply named series.
+
+#### `ChartX`
+
+Horizontal values supported by continuous and categorical plots.
+
+```ts
+export type ChartX = string | number | Date;
+```
+
+#### `PlotChartProps`
+
+Props for continuous, categorical, and radial charts.
+
+```ts
+export interface PlotChartProps extends ChartOptions {
+  type: "line" | "area" | "scatter" | "pie";
+  series: readonly PlotSeries[];
+  xScale?: "category" | "linear" | "time";
+  xAxis?: AxisSpec<ChartX>;
+  legend?: boolean;
+  innerRadiusRatio?: number;
+  onPress?: (hit: SeriesHit<ChartX>) => void;
+}
+```
+
+**Properties**
+
+- `type`
+  Mark geometry. Pie also supports a donut via innerRadiusRatio.
+
+- `series`
+  Named data series.
+
+- `xScale`
+  Horizontal scale. Defaults to the first valid coordinate's type.
+
+- `xAxis`
+  Horizontal axis presentation.
+
+- `legend`
+  Show a legend for the series or pie slices.
+
+- `innerRadiusRatio`
+  Pie hole radius divided by the outer radius. Defaults to zero.
+
+- `onPress`
+  Called with the original series and datum indexes on activation.
+
+#### `PlotDatum`
+
+A point or slice supplied to a plot.
+
+```ts
+export interface PlotDatum {
+  x: ChartX;
+  y: number | null;
+  color?: string;
+}
+```
+
+**Properties**
+
+- `x`
+  Category, numeric coordinate, or date.
+
+- `y`
+  Value or a gap. Non-finite values are treated as gaps.
+
+- `color`
+  Optional point or slice color.
+
+#### `PlotSeries`
+
+A named collection of points or slices.
+
+```ts
+export interface PlotSeries {
+  name: string;
+  color?: string;
+  values: readonly PlotDatum[];
+}
+```
+
+**Properties**
+
+- `name`
+  Name used in legends and accessible labels.
+
+- `color`
+  Default color of this series.
+
+- `values`
+  Data in input order.
 
 #### `SeriesChartProps`
 
@@ -322,7 +453,7 @@ export interface SeriesChartProps extends BarChartOptions {
 An activated datum in a named series.
 
 ```ts
-export interface SeriesHit extends ChartHit {
+export interface SeriesHit<X = string> extends ChartHit<X> {
   series: number;
 }
 ```
