@@ -310,6 +310,8 @@ export function previewPadding(value: number) {
 }
 ```
 
+For Bun production builds, import `productionTweaks` from `onyxia/devtools/workspace/bun` and use `Bun.build({ entrypoints: ['./src/app.tsx'], plugins: [productionTweaks()] })` to ship tweak defaults. See the [Bun plugin guide](../../src/devtools/workspace/bun/README.md).
+
 A local editor can use `tweaks.subscribe(listener)` to track mounted entries and `tweaks.revert(id)` to reset an override. Without an active provider, `useTweak(12)` returns `12`. The store keeps edits in memory. Saving changes to source files or exposing the store remotely requires separate tooling.
 
 ### Explore the DevTools preview

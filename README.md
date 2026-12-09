@@ -29,6 +29,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/devtools/styles`](src/devtools/styles/README.md) — A Panda CSS inspector for running apps (source locations, original style calls, generated class names)
 - [`onyxia/devtools/ui`](src/devtools/ui/README.md) — Styled primitives and a tab interface for the DevTools app (reusable workspace chrome, contributed panels, sample sessions)
 - [`onyxia/devtools/workspace`](src/devtools/workspace/README.md) — The built-in workspace contribution for DevTools (live tweaks, live actions, app console logs, connected sessions)
+- [`onyxia/devtools/workspace/bun`](src/devtools/workspace/bun/README.md) — Default-only tweaks for Bun production bundles (no live tweak hooks, existing provider and store exports)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
