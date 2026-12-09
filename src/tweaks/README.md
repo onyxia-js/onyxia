@@ -1,6 +1,6 @@
 # Tweaks
 
-Use `useTweak(value, options?)` with the same primitive values, labels, groups, and editor controls as Octane Xplat. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
+Use `useTweak(value, options?)` to make primitive values editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
 
 ```tsx
 import { TweakProvider, createTweakStore, useTweak } from "onyxia/tweaks";
