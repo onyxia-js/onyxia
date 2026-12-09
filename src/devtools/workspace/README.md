@@ -75,6 +75,33 @@ export function OffsetLabel() {
 }
 ```
 
+Register an `easing` tweak to edit both Bézier handles, apply a preset, or type an exact curve. Use **Replay** to see the transition in DevTools. Revert the tweak to restore the app’s original curve.
+
+```tsx
+import { formatCubicBezier } from 'onyxia/controls'
+import { useTweak } from 'onyxia/tweaks'
+
+export function Fade({ opacity }: { opacity: number }) {
+  const easing = useTweak([0.25, 0.1, 0.25, 1], {
+    name: 'Fade easing',
+    input: { type: 'easing' },
+  })
+
+  return (
+    <p
+      style={{
+        opacity,
+        transitionProperty: 'opacity',
+        transitionDuration: '300ms',
+        transitionTimingFunction: formatCubicBezier(easing),
+      }}
+    >
+      Preview
+    </p>
+  )
+}
+```
+
 <!-- markdown-lint: context -->
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.

@@ -9,6 +9,12 @@ import {
 } from 'react'
 
 import {
+  type CubicBezier,
+  isCubicBezier,
+  sameCubicBezier,
+} from '../controls/easing-value.js'
+
+import {
   isXYAxis,
   isXYPoint,
   sameXYPoint,
@@ -17,8 +23,8 @@ import {
   type XYPoint,
 } from '../controls/xy-value.js'
 
-/** Values supported by a tweak, including a pair of editable coordinates. */
-export type TweakValue = number | string | boolean | XYPoint
+/** Values supported by a tweak, including coordinate pairs and cubic Bézier curves. */
+export type TweakValue = number | string | boolean | XYPoint | CubicBezier
 
 /** The editor control and optional limits for a tweak. */
 export type TweakInput =
@@ -28,6 +34,7 @@ export type TweakInput =
   | { type: 'color' }
   | { type: 'select'; options: readonly (string | number)[] }
   | { type: 'xy'; xAxis: XYAxis; yAxis: XYAxis }
+  | { type: 'easing' }
 
 /** Display metadata and editor settings for a tweak. */
 export interface TweakOptions {
@@ -45,7 +52,9 @@ type Widen<T> = T extends string
     ? number
     : T extends boolean
       ? boolean
-      : XYPoint
+      : T extends CubicBezier
+        ? CubicBezier
+        : XYPoint
 
 /** Metadata and current value for a mounted tweak. */
 export interface TweakEntry {
@@ -110,12 +119,15 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
       return typeof value === 'string' && hexColor.test(value)
     case 'xy':
       return (
+        isXYPoint(entry.value) &&
         isXYPoint(value) &&
         isXYAxis(input.xAxis) &&
         isXYAxis(input.yAxis) &&
         withinAxis(value.x, input.xAxis) &&
         withinAxis(value.y, input.yAxis)
       )
+    case 'easing':
+      return isCubicBezier(entry.value) && isCubicBezier(value)
     default:
       return typeof value === input.type
   }
@@ -160,15 +172,23 @@ export function createTweakStore(): TweakStore {
       }
 
       const previous = overrides.get(id)
-      const point = isXYPoint(value)
       const unchanged =
         Object.is(previous, value) ||
-        (point && isXYPoint(previous) && sameXYPoint(previous, value))
+        (isXYPoint(value) &&
+          isXYPoint(previous) &&
+          sameXYPoint(previous, value)) ||
+        (isCubicBezier(value) &&
+          isCubicBezier(previous) &&
+          sameCubicBezier(previous, value))
 
       if (!unchanged) {
         overrides.set(
           id,
-          point ? Object.freeze({ x: value.x, y: value.y }) : value,
+          typeof value !== 'object'
+            ? value
+            : isCubicBezier(value)
+              ? Object.freeze([...value] as const)
+              : Object.freeze({ ...value }),
         )
 
         publish()
@@ -261,12 +281,17 @@ export function useTweak<T extends TweakValue>(
     id ?? (name === undefined ? instance : JSON.stringify([group, name]))
 
   const primitive = typeof value === 'object' ? undefined : value
-  const x = typeof value === 'object' ? value.x : 0
-  const y = typeof value === 'object' ? value.y : 0
-  // Inline coordinate objects should stay mounted while a component rerenders.
+  const structured =
+    typeof value === 'object'
+      ? JSON.stringify('x' in value ? { x: value.x, y: value.y } : value)
+      : ''
+
+  // Inline points and curves should stay mounted while a component rerenders.
   const baseline = useMemo(
-    () => primitive ?? Object.freeze({ x, y }),
-    [primitive, x, y],
+    () =>
+      primitive ??
+      Object.freeze(JSON.parse(structured) as XYPoint | CubicBezier),
+    [primitive, structured],
   )
 
   const scalarType =
@@ -278,8 +303,9 @@ export function useTweak<T extends TweakValue>(
           ? 'color'
           : 'string'
 
-  const inferred: TweakInput =
-    typeof baseline === 'object'
+  const inferred: TweakInput = isCubicBezier(baseline)
+    ? { type: 'easing' }
+    : isXYPoint(baseline)
       ? {
           type: 'xy',
           xAxis: { min: Math.min(0, baseline.x), max: Math.max(1, baseline.x) },
@@ -300,7 +326,11 @@ export function useTweak<T extends TweakValue>(
         id: key,
         name:
           name ??
-          (typeof baseline === 'object' ? 'Position' : String(baseline)),
+          (isCubicBezier(baseline)
+            ? 'Easing'
+            : isXYPoint(baseline)
+              ? 'Position'
+              : String(baseline)),
         group,
         input: JSON.parse(inputKey) as TweakInput,
         value: baseline,
@@ -308,5 +338,10 @@ export function useTweak<T extends TweakValue>(
     [store, key, name, group, inputKey, baseline],
   )
 
-  return (typeof override === typeof value ? override : value) as Widen<T>
+  return (
+    typeof override === typeof value &&
+    Array.isArray(override) === Array.isArray(value)
+      ? override
+      : value
+  ) as Widen<T>
 }

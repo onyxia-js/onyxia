@@ -1,4 +1,5 @@
 import { runAction, useAction } from 'onyxia/commands'
+import { formatCubicBezier } from 'onyxia/controls'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useState } from 'react'
 import { DevtoolsBridge } from '../components/DevtoolsBridge'
@@ -16,6 +17,7 @@ function Counter() {
     },
     'demo.counter.offset',
   )
+  const easing = useTweak([0.25, 0.1, 0.25, 1], { name: 'Count easing', input: { type: 'easing' } }, 'demo.counter.easing')
   const [count, setCount] = useState(0)
   useAction({
     id: 'demo.increment',
@@ -28,8 +30,8 @@ function Counter() {
   })
 
   return (
-    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400, position: 'relative', left: offset.x, top: offset.y }}>
-      <InspectableCounter count={count} step={step} offset={offset} />
+    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400, position: 'relative', left: offset.x, top: offset.y, transitionProperty: 'left, top', transitionDuration: '450ms', transitionTimingFunction: formatCubicBezier(easing) }}>
+      <InspectableCounter count={count} step={step} offset={offset} easing={easing} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { ActionInfo } from '../commands/types.js'
+import { isCubicBezier } from '../controls/easing-value.js'
 import { isXYAxis, isXYPoint } from '../controls/xy-value.js'
 import type { TweakEntry, TweakValue } from '../tweaks/index.js'
 import type { StyleCall } from './style-calls.js'
@@ -138,7 +139,7 @@ function isScalarTweakValue(
 }
 
 export function isTweakValue(value: unknown): value is TweakValue {
-  return isScalarTweakValue(value) || isXYPoint(value)
+  return isScalarTweakValue(value) || isXYPoint(value) || isCubicBezier(value)
 }
 
 export function parseCommand(value: unknown): Command | undefined {
@@ -203,6 +204,12 @@ function isTweakEntry(value: unknown): value is TweakEntry {
   }
 
   const { input, override, value: baseline } = value
+
+  if (input.type === 'easing') {
+    return (
+      isCubicBezier(baseline) && (override === null || isCubicBezier(override))
+    )
+  }
 
   if (input.type === 'xy') {
     return (

@@ -1,6 +1,8 @@
 import { Popover } from 'one/ui'
 import { useState } from 'react'
 import { ColorPicker } from '../../controls/color-picker.js'
+import { EasingEditor } from '../../controls/easing-editor.js'
+import { isCubicBezier } from '../../controls/easing-value.js'
 import { Slider, Switch } from '../../controls/widgets.js'
 import { XYPad } from '../../controls/xy-pad.js'
 import { isXYPoint } from '../../controls/xy-value.js'
@@ -214,7 +216,7 @@ function TweakEditor({
                 </option>
               ))}
             </select>
-          ) : input.type === 'xy' ? null : (
+          ) : input.type === 'xy' || input.type === 'easing' ? null : (
             <>
               {input.type === 'number' && typeof current === 'number' && (
                 <NumberStep
@@ -273,6 +275,15 @@ function TweakEditor({
           <Icon name="revert" />
         </button>
       </div>
+      {input.type === 'easing' && isCubicBezier(current) && (
+        <EasingEditor
+          className={styles.tweakEasing}
+          label={name}
+          value={current}
+          disabled={pending}
+          onValueChange={(curve) => void set(curve)}
+        />
+      )}
       {input.type === 'xy' && isXYPoint(current) && (
         <XYPad
           className={styles.tweakPad}

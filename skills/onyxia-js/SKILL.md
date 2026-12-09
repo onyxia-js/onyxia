@@ -357,6 +357,8 @@ For a numeric slider in DevTools, register both bounds with `useTweak(12, { name
 
 Use [`XYPad`](../../src/controls/README.md#xy-pad) in app UI with `xAxis`, `yAxis`, and a value shaped like `{ x: 0, y: 0 }`. In DevTools, register the same point with `useTweak({ x: 0, y: 0 }, { name: 'Offset', input: { type: 'xy', xAxis, yAxis } })` to edit and reset both coordinates together.
 
+Use [`EasingEditor`](../../src/controls/README.md#easing-editor) to tune a cubic Bézier and replay the motion. Register `useTweak([0.25, 0.1, 0.25, 1], { name: 'Fade easing', input: { type: 'easing' } })` to edit the same curve in DevTools. Apply the result with `formatCubicBezier` from `onyxia/controls`.
+
 For the experimental [web element inspector](../../src/devtools/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `onyxia/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
 
 In a connected development app, the experimental [Styles module](../../src/devtools/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.

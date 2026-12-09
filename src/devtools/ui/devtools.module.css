@@ -655,6 +655,11 @@
   margin: 2px 24px 6px 6px;
 }
 
+.tweakEasing {
+  --onyxia-easing-graph-height: 104px;
+  margin: 2px 24px 6px 6px;
+}
+
 .tweakColor {
   border: 1px solid var(--dt-color-border-control);
 }

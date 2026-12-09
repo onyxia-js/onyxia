@@ -32,6 +32,10 @@ export type { DateRangeInputProps, DateRangePreset } from './date-range'
 export { DateRangeInput } from './date-range'
 export type { DateInputProps } from './dates'
 export { DateInput, DateTimeInput, TimeInput } from './dates'
+export type { EasingEditorOptions, EasingEditorProps } from './easing-editor'
+export { EasingEditor, useEasingEditor } from './easing-editor'
+export type { CubicBezier } from './easing-value'
+export { formatCubicBezier } from './easing-value'
 export type {
   NumberInputProps,
   TextAreaProps,

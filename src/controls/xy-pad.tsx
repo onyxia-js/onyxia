@@ -3,7 +3,7 @@ import type { JSX } from 'one/jsx'
 import { useCallback, useRef, useState } from 'react'
 import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
-import { TextInput } from './editors'
+import { CoordinateField } from './coordinate-field'
 import {
   clampAxis,
   isXYAxis,
@@ -42,16 +42,26 @@ const arrows = {
 } as const
 
 /** Provides the effective point, surface bindings, and setter for custom XY pad rendering. */
-export function useXYPad({
-  label,
-  xAxis,
-  yAxis,
-  value,
-  defaultValue,
-  disabled,
-  onValueChange,
-  onPreview,
-}: XYPadOptions) {
+export function useXYPad(options: XYPadOptions) {
+  return useXYPadSurface(options)
+}
+
+export function useXYPadSurface(
+  {
+    label,
+    xAxis,
+    yAxis,
+    value,
+    defaultValue,
+    disabled,
+    onValueChange,
+    onPreview,
+  }: XYPadOptions,
+  graph?: {
+    ref: { current: HTMLDivElement | null }
+    begin(): boolean
+  },
+) {
   const [inner, setInner] = useState(
     defaultValue ?? { x: xAxis.min, y: yAxis.min },
   )
@@ -80,7 +90,9 @@ export function useXYPad({
   }
 
   function sample(event: GestureEvent) {
-    const rect = surface.current?.getBoundingClientRect()
+    const rect = (
+      graph?.ref.current ?? surface.current
+    )?.getBoundingClientRect()
 
     if (!rect?.width || !rect.height) {
       return
@@ -118,42 +130,50 @@ export function useXYPad({
     return true
   }
 
+  const pan = Gestures.pan({
+    minDist: 3,
+    maxPointers: 1,
+    onStart(event) {
+      if (graph && !graph.begin()) {
+        return
+      }
+
+      dragging.current = true
+      previewAt(event)
+    },
+    onChange(event) {
+      if (dragging.current) {
+        previewAt(event)
+      }
+    },
+    onFinalize(event, success) {
+      if (endDrag() && success) {
+        const point = sample(event)
+
+        if (point) {
+          commit(point)
+        }
+      }
+    },
+  })
+
   const bindGesture = useGesture(
     inactive
       ? undefined
-      : Gestures.exclusive(
-          Gestures.pan({
-            minDist: 3,
-            maxPointers: 1,
-            onStart(event) {
-              dragging.current = true
-              previewAt(event)
-            },
-            onChange(event) {
-              if (dragging.current) {
-                previewAt(event)
-              }
-            },
-            onFinalize(event, success) {
-              if (endDrag() && success) {
-                const point = sample(event)
+      : graph
+        ? pan
+        : Gestures.exclusive(
+            pan,
+            Gestures.tap({
+              onEnd(event, success) {
+                const point = success && sample(event)
 
                 if (point) {
                   commit(point)
                 }
-              }
-            },
-          }),
-          Gestures.tap({
-            onEnd(event, success) {
-              const point = success && sample(event)
-
-              if (point) {
-                commit(point)
-              }
-            },
-          }),
-        ),
+              },
+            }),
+          ),
   )
 
   const ref = useCallback(
@@ -245,14 +265,18 @@ export function XYPad({
       </button>
       <div className={styles.xyFields}>
         <CoordinateField
-          axis={xAxis}
+          min={xAxis.min}
+          max={xAxis.max}
+          className={styles.xyCoordinate}
           label={xLabel}
           value={point.x}
           disabled={surfaceProps.disabled}
           commit={(x) => commit({ x, y: current.y })}
         />
         <CoordinateField
-          axis={yAxis}
+          min={yAxis.min}
+          max={yAxis.max}
+          className={styles.xyCoordinate}
           label={yLabel}
           value={point.y}
           disabled={surfaceProps.disabled}
@@ -260,59 +284,5 @@ export function XYPad({
         />
       </div>
     </fieldset>
-  )
-}
-
-function CoordinateField({
-  axis,
-  label,
-  value,
-  disabled,
-  commit,
-}: {
-  axis: XYAxis
-  label: string
-  value: number
-  disabled?: boolean
-  commit: (value: number) => void
-}) {
-  const [draft, setDraft] = useState<string>()
-  const invalid =
-    draft !== undefined &&
-    (draft.trim() === '' ||
-      !Number.isFinite(Number(draft)) ||
-      !withinAxis(Number(draft), axis))
-
-  return (
-    <TextInput
-      label={label}
-      type="text"
-      inputMode="decimal"
-      className={styles.xyCoordinate}
-      disabled={disabled}
-      value={draft ?? String(value)}
-      error={
-        invalid ? `Enter a value from ${axis.min} to ${axis.max}.` : undefined
-      }
-      onValueChange={setDraft}
-      onBlur={() => {
-        if (draft !== undefined && !invalid && !disabled) {
-          setDraft(undefined)
-          commit(Number(draft))
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          if (draft !== undefined && !invalid) {
-            setDraft(undefined)
-            commit(Number(draft))
-          }
-        } else if (event.key === 'Escape') {
-          event.preventDefault()
-          setDraft(undefined)
-        }
-      }}
-    />
   )
 }

@@ -11,6 +11,37 @@ import {
 
 const origin = 'http://127.0.0.1:54321'
 
+test('easing tweaks accept finite curves and bound both time coordinates', () => {
+  const value = [0.25, -0.2, 0.75, 1.4]
+  const command = { type: 'tweak.set', id: 'demo.easing', value }
+
+  expect(parseCommand(command)).toEqual(command)
+  expect(parseCommand({ ...command, value: [0.25, 0, 2, 1] })).toBeUndefined()
+  expect(parseCommand({ ...command, value: [-1, 0, 0.75, 1] })).toBeUndefined()
+
+  expect(
+    parseCommand({ ...command, value: [0.25, Infinity, 0.75, 1] }),
+  ).toBeUndefined()
+
+  const entry = {
+    id: command.id,
+    name: 'Easing',
+    input: { type: 'easing' },
+    value,
+    override: null,
+  }
+
+  const snapshot = { actions: [], tweaks: [entry] }
+
+  expect(isSnapshot(snapshot)).toBe(true)
+  expect(
+    isSnapshot({
+      ...snapshot,
+      tweaks: [{ ...entry, override: { x: 0, y: 0 } }],
+    }),
+  ).toBe(false)
+})
+
 test('XY tweaks accept one finite point and require ordered axes in snapshots', () => {
   const command = {
     type: 'tweak.set',
