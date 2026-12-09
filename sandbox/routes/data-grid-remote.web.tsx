@@ -35,7 +35,9 @@ function readSharedQuery(view: string | null, cursor: boolean): Query | undefine
       columnFilter: (id, value) =>
         id === 'team' && Array.isArray(value) && value.every((team) => typeof team === 'string'),
     })
-    if (!restored || !pageSizes.includes(restored.pagination.pageSize)) return undefined
+    if (!restored) return undefined
+    const { pageIndex, pageSize } = restored.pagination
+    if (!pageSizes.includes(pageSize) || (!cursor && !Number.isSafeInteger(pageIndex * pageSize))) return undefined
 
     return {
       ...restored,
@@ -108,6 +110,16 @@ export default function RemoteGridExample() {
         if (!response.ok) throw new Error(`People request failed: ${response.status}`)
         const payload = await response.json() as { rows: Person[]; rowCount?: number; rowIndexOffset?: number; nextCursor?: string | null; teamCounts?: [string, number][] }
         if (controller.signal.aborted) return
+        if (query === sharedQuery && !query.cursors && payload.rowCount !== undefined) {
+          const lastPage = Math.max(0, Math.ceil(payload.rowCount / query.pagination.pageSize) - 1)
+          if (query.pagination.pageIndex > lastPage) {
+            setQuery((current) => current === query
+              ? { ...current, pagination: { ...current.pagination, pageIndex: lastPage } }
+              : current)
+            return
+          }
+        }
+
         setResponse({ ...payload, query, attempt, status: 'ready' })
       } catch {
         if (!controller.signal.aborted) {
@@ -126,7 +138,7 @@ export default function RemoteGridExample() {
     }
     void load()
     return () => controller.abort()
-  }, [query, attempt])
+  }, [query, attempt, sharedQuery])
 
   const request: DataGridRequest = requestStatus === 'error'
     ? {

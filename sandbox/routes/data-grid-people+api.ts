@@ -4,7 +4,8 @@ export function GET(request: Request) {
   const params = new URL(request.url).searchParams
   const page = Number(params.get('page') ?? 0)
   const size = Number(params.get('size') ?? 10)
-  if (!Number.isSafeInteger(page) || page < 0 || page > people.length || ![10, 25, 50].includes(size)) {
+  const offset = page * size
+  if (!Number.isSafeInteger(page) || page < 0 || ![10, 25, 50].includes(size) || !Number.isSafeInteger(offset)) {
     return new Response('Invalid pagination', { status: 400 })
   }
 
@@ -32,9 +33,9 @@ export function GET(request: Request) {
 
   return Response.json({
     ...facets,
-    rows: matching.slice(page * size, (page + 1) * size),
+    rows: matching.slice(offset, offset + size),
     rowCount: matching.length,
-    rowIndexOffset: page * size,
+    rowIndexOffset: offset,
   })
 }
 

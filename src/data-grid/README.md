@@ -125,7 +125,7 @@ const restored =
 if (restored) setQuery(restored)
 ```
 
-The remote sandbox uses **Copy query link** to put a saved query in a URL and resolves it before sending the first request. A numbered page is preserved. For cursors, start at page one with a fresh token cache.
+The remote sandbox uses **Copy query link** to put a saved query in a URL and resolves it before sending the first request. A numbered page is preserved when it still exists. If it is past the end, use the returned total to request the last available page, for example `Math.max(0, Math.ceil(rowCount / pageSize) - 1)`. For cursors, start at page one with a fresh token cache.
 
 ```ts
 import { captureGridQuery, resolveGridQuery } from 'onyxia/data-grid'

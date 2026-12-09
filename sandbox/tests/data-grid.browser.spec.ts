@@ -126,6 +126,53 @@ test('a copied remote grid link restores the query before fetching its first res
   await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
 })
 
+test('an out-of-date shared page recovers using the latest server total', async ({ page }) => {
+  const requests: { pageIndex: string | null; query: string | null }[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname === '/data-grid-people') {
+      requests.push({ pageIndex: url.searchParams.get('page'), query: url.searchParams.get('query') })
+    }
+  })
+  const shared = (query: string) => new URLSearchParams({
+    view: JSON.stringify({
+      version: 1,
+      query: {
+        globalFilter: query,
+        sorting: [],
+        columnFilters: [],
+        pagination: { pageIndex: 4200, pageSize: 10 },
+      },
+    }),
+  })
+
+  await page.goto(`/data-grid-remote?${shared('Person 000')}`)
+  const grid = page.getByRole('table', { name: 'Remote people' })
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  expect(requests).toEqual([
+    { pageIndex: '4200', query: 'Person 000' },
+    { pageIndex: '0', query: 'Person 000' },
+  ])
+
+  requests.length = 0
+  await page.goto(`/data-grid-remote?${shared('Person 00')}`)
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0091', exact: true })).toBeEnabled()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 10')
+  expect(requests).toEqual([
+    { pageIndex: '4200', query: 'Person 00' },
+    { pageIndex: '9', query: 'Person 00' },
+  ])
+
+  requests.length = 0
+  await page.goto(`/data-grid-remote?${shared('No such person')}`)
+  await expect(grid.getByText('No matching rows', { exact: true })).toBeVisible()
+  expect(requests).toEqual([
+    { pageIndex: '4200', query: 'No such person' },
+    { pageIndex: '0', query: 'No such person' },
+  ])
+})
+
 test('opening a copied cursor query starts at the first batch without a session token', async ({ page }) => {
   let copied = ''
   await page.exposeFunction('recordCursorGridLink', (value: string) => { copied = value })
