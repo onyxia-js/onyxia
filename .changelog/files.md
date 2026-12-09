@@ -413,3 +413,7 @@ Linux storage checks the `onyxia-files` directory before creating, listing, reop
 ### Keep Apple app-private copies inside their storage directory
 
 On macOS and iOS, app-private storage rejects a symbolic link in place of its `onyxia-files` directory. Symbolic links that replace individual copies are skipped when listing files and treated as missing when reopening or removing a copy.
+
+### Remove empty Linux picker cache directories on release
+
+Releasing a Linux picker attachment now removes its empty per-selection directory when it matches One’s picker cache layout. Any remaining files in the directory are preserved.

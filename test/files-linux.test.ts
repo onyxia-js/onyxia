@@ -25,6 +25,7 @@ import {
 } from 'onyxia/files'
 
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
+import { releaseLinuxPickerFile } from '../dist/files/linux-picker-cleanup.js'
 import { chooseLinuxSaveDestination } from '../dist/files/linux-save.js'
 import { createLinuxFileWriter } from '../dist/files/linux-writer.js'
 import { linuxStoredFiles } from '../dist/files/linux-store.js'
@@ -50,6 +51,48 @@ test('Linux attachment intake streams a local cache copy and tolerates an evicte
     )
   } finally {
     await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('Linux picker release removes only empty One picker cache directories', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-picker-cleanup-'))
+  const original = process.env.XDG_CACHE_HOME
+
+  process.env.XDG_CACHE_HOME = root
+  try {
+    const cache = join(root, 'com.example.app', 'documents')
+    const emptyPick = join(cache, 'pick-aB123c')
+    const sharedPick = join(cache, 'pick-dE456f')
+    const callerDirectory = join(root, 'other', 'pick-gH789i')
+
+    for (const directory of [emptyPick, sharedPick, callerDirectory]) {
+      await mkdir(directory, { recursive: true })
+      await writeFile(join(directory, 'picked.txt'), 'picked')
+    }
+
+    await writeFile(join(sharedPick, 'other.txt'), 'keep')
+    for (const directory of [
+      emptyPick,
+      emptyPick,
+      sharedPick,
+      callerDirectory,
+    ]) {
+      await releaseLinuxPickerFile(
+        pathToFileURL(join(directory, 'picked.txt')).href,
+      )
+    }
+
+    expect(await readdir(cache)).toEqual(['pick-dE456f'])
+    expect(await readdir(sharedPick)).toEqual(['other.txt'])
+    expect(await readdir(callerDirectory)).toEqual([])
+  } finally {
+    if (original === undefined) {
+      delete process.env.XDG_CACHE_HOME
+    } else {
+      process.env.XDG_CACHE_HOME = original
+    }
+
+    await rm(root, { recursive: true, force: true })
   }
 })
 

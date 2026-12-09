@@ -1365,6 +1365,12 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
   }
 
   if (backend === 'linux') {
+    if (process.env.ONE_PLATFORM === 'linux') {
+      return import('./linux-picker-cleanup.ts').then(
+        ({ releaseLinuxPickerFile }) => releaseLinuxPickerFile(uri),
+      )
+    }
+
     return deleteLinuxFile(uri)
   }
 
