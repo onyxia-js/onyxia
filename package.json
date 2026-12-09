@@ -107,7 +107,7 @@
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
     "exports-md": "^0.2.20",
-    "one": "^3.0.0",
+    "one": "3.2.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "typescript": "^6.0.3",

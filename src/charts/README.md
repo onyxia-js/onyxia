@@ -131,7 +131,7 @@ function VolumeChart() {
 
 ## Target coverage
 
-The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `bun run build` followed by `bun run serve` to open the production example. In this checkout, `one dev` returned a React invalid-hook error on both `/` and `/charts`.
+From `sandbox/`, run `bun run build` followed by `bun run serve` to open the production example at `/charts`. The checks below used One 3.2.0, which returned a React invalid-hook error when serving `/` and `/charts` with `one dev`.
 
 | Target         | Evidence                                                                                                                                                                                                                                                       |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

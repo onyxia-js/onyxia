@@ -4,6 +4,8 @@ This app is built with One: React, HTML and CSS in one set of files that runs on
 
 Install dependencies and run `bun run build` from the repository root before running this sandbox. The sandbox imports the local Onyxia build through its package exports.
 
+Use the standalone One CLI version pinned in `sandbox/package.json`. Installing the npm package with Bun does not install that binary. Run `one --version` to check it, or install the matching release with `curl -fsSL https://onestack.dev/install.sh | ONE_VERSION=3.2.2 sh`.
+
 ## Read the docs in this project
 
 One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one mcp` gives a coding agent the same docs with search, plus `one check` and `one verify`. One 3 is not One 2, Vite, Metro or React Native, so look an API up before you use it.

@@ -12,7 +12,7 @@
     "test:sortable:web": "playwright test --config sortable-playwright.config.ts"
   },
   "dependencies": {
-    "one": "^3.0.0",
+    "one": "3.2.2",
     "onyxia": "link:.."
   },
   "devDependencies": {

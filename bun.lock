@@ -28,7 +28,7 @@
         "@ui-sdk/core": "0.1.0-beta.24",
         "@ui-sdk/react": "0.1.0-beta.24",
         "exports-md": "^0.2.20",
-        "one": "^3.0.0",
+        "one": "3.2.2",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "typescript": "^6.0.3",
@@ -202,7 +202,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "one": ["one@3.2.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-l1wqnIR8C9FA+fAbJYOTm0PGlKfUuEMOVuq/0WjjOKCSMt+EoGKnGYGrE1GSokXeFRKjVS9TepOCGiyUoD75cA=="],
+    "one": ["one@3.2.2", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-v5zj5GAAhAnYctA9xmEsHad1U+aE8CuhwuKkAnJRDSsJKu43E+xKvS4MQ+2NhK5aDZufVk+y60NdHeitcxbJPw=="],
 
     "orderedmap": ["orderedmap@2.1.1", "", {}, "sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g=="],
 
