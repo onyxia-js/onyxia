@@ -1,4 +1,5 @@
 import { One } from "one";
+import { deleteLinuxFile, hasLinuxFiles, linuxFile } from "./linux-file.ts";
 
 const attachmentBrand: unique symbol = Symbol("attachment");
 
@@ -72,9 +73,11 @@ export interface ReadOptions {
   onProgress?(progress: ReadProgress): void;
 }
 
+type AttachmentBackend = "web" | "native" | "linux";
+
 type Resource = {
   uri: string;
-  web: boolean;
+  backend: AttachmentBackend;
   dispose(): void | Promise<void>;
   uses: Set<Promise<void>>;
   released: boolean;
@@ -91,8 +94,8 @@ export async function pick({
   signal,
   ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
-  const web = One.platform === "web";
-  if (!canPickAttachments()) return { status: "unsupported" };
+  const backend = pickerBackend();
+  if (!backend) return { status: "unsupported" };
   if (signal?.aborted) return { status: "cancelled" };
 
   const limits = resolveSelectionLimits(selectionLimits);
@@ -104,7 +107,7 @@ export async function pick({
     const result = await One.DocumentPicker.getDocument({ type, multiple });
     if (result.canceled) return { status: "cancelled" };
     const attachments = result.assets.map((asset) =>
-      ownAttachment(asset, asset.uri, web),
+      ownAttachment(asset, asset.uri, backend),
     );
     const reason = signal?.aborted
       ? undefined
@@ -165,7 +168,7 @@ export function attachFiles(
     const attachments = entries.map(({ file, ...metadata }) => {
       const uri = URL.createObjectURL(file);
       urls.push(uri);
-      return ownAttachment(metadata, uri, true);
+      return ownAttachment(metadata, uri, "web");
     });
     return { status: "attached", attachments };
   } catch (error) {
@@ -177,8 +180,8 @@ export function attachFiles(
 function ownAttachment(
   { name, mimeType, size }: Omit<Attachment, typeof attachmentBrand>,
   uri: string,
-  web: boolean,
-  dispose = () => disposeTemporaryFile(uri, web),
+  backend: AttachmentBackend,
+  dispose = () => disposeTemporaryFile(uri, backend),
 ): Attachment {
   const attachment = Object.freeze({
     [attachmentBrand]: true as const,
@@ -188,7 +191,7 @@ function ownAttachment(
   });
   resources.set(attachment, {
     uri,
-    web,
+    backend,
     dispose,
     uses: new Set(),
     released: false,
@@ -304,28 +307,19 @@ async function readResource(
   consume: ChunkConsumer,
 ) {
   try {
-    if (resource.web) {
+    if (resource.backend === "web") {
       const response = await fetch(resource.uri, { signal: options.signal });
       if (!response.ok || !response.body)
         throw new Error("Cannot read attachment");
-      const reader = response.body.getReader();
-      try {
-        await consumeChunks(
-          async () => (await reader.read()).value,
-          options,
-          consume,
-        );
-        return;
-      } finally {
-        try {
-          await reader.cancel();
-        } catch {
-          // An aborted or failed stream can also reject cancellation.
-        } finally {
-          reader.releaseLock();
-        }
-      }
+      return await consumeStream(response.body, options, consume);
     }
+    if (resource.backend === "linux")
+      return await consumeStream(
+        linuxFile(resource.uri).stream(),
+        options,
+        consume,
+      );
+
     const handle = new One.FileSystem.File(resource.uri).open(
       One.FileSystem.FileMode.ReadOnly,
     );
@@ -346,6 +340,29 @@ async function readResource(
   } catch (error) {
     checkAbort(options.signal);
     throw error;
+  }
+}
+
+async function consumeStream(
+  stream: ReadableStream<Uint8Array>,
+  options: ReadOptions,
+  consume: ChunkConsumer,
+) {
+  const reader = stream.getReader();
+  try {
+    await consumeChunks(
+      async () => (await reader.read()).value,
+      options,
+      consume,
+    );
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      // An aborted or failed stream can also reject cancellation.
+    } finally {
+      reader.releaseLock();
+    }
   }
 }
 
@@ -483,8 +500,9 @@ export async function release(attachment: Attachment): Promise<void> {
   await resource.cleanup;
 }
 
-function disposeTemporaryFile(uri: string, web: boolean) {
-  if (web) return URL.revokeObjectURL(uri);
+function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
+  if (backend === "web") return URL.revokeObjectURL(uri);
+  if (backend === "linux") return deleteLinuxFile(uri);
   return One.FileSystem.getInfo(uri).then(async (info) => {
     if (info.exists) await One.FileSystem.delete(uri);
   });
@@ -700,7 +718,7 @@ async function openStoredAttachment(
     return ownAttachment(
       { name, size: blob.size, mimeType: blob.type || undefined },
       uri,
-      true,
+      "web",
       () => {
         URL.revokeObjectURL(uri);
         close();
@@ -710,7 +728,7 @@ async function openStoredAttachment(
 
   const info = await One.FileSystem.getInfo(file.uri);
   if (!info.exists || info.isDirectory) return;
-  return ownAttachment({ name, size: info.size }, file.uri, false, close);
+  return ownAttachment({ name, size: info.size }, file.uri, "native", close);
 }
 
 /** Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress. */
@@ -952,7 +970,7 @@ export interface FileCapabilities {
 /** Query the current client before rendering file actions. On the server all capabilities are false. */
 export function getFileCapabilities(): FileCapabilities {
   return {
-    pick: canPickAttachments(),
+    pick: pickerBackend() !== undefined,
     attachFiles: canAttachBrowserFiles(),
     saveAs: canSaveNatively() || !!browserSavePicker(),
     storeFile: canStoreFiles(),
@@ -960,10 +978,15 @@ export function getFileCapabilities(): FileCapabilities {
   };
 }
 
-function canPickAttachments() {
-  return One.platform === "web"
-    ? "document" in globalThis
-    : ["ios", "android", "macos"].includes(One.platform);
+function pickerBackend(): AttachmentBackend | undefined {
+  if (One.platform === "web")
+    return "document" in globalThis ? "web" : undefined;
+  if (One.platform === "linux") return hasLinuxFiles() ? "linux" : undefined;
+  if (hasOneFileSystem()) return "native";
+}
+
+function hasOneFileSystem() {
+  return ["ios", "android", "macos"].includes(One.platform);
 }
 
 function canAttachBrowserFiles() {
@@ -977,7 +1000,7 @@ function canAttachBrowserFiles() {
 
 function canStoreFiles() {
   if (typeof globalThis.crypto?.randomUUID !== "function") return false;
-  if (One.platform !== "web") return canPickAttachments();
+  if (One.platform !== "web") return hasOneFileSystem();
   return !!browserStorage();
 }
 

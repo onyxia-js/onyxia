@@ -37,3 +37,5 @@ Use `FileInput` from `onyxia/files/react` for a controlled picker button with op
 Pass `onProgress` in read and attachment-copy options to track bytes delivered after each completed chunk.
 
 Use `saveAttachmentAs(file, { maxBytes, signal })` to export an attachment in bounded chunks on web, macOS, and iOS.
+
+On Linux, pick attachments with One’s GTK document picker, read the cached files in bounded chunks, and release your temporary copies.
