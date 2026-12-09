@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, test } from 'bun:test'
 import {
   attachFiles,
   borrowAttachmentUri,
@@ -8,41 +8,42 @@ import {
   openStoredFile,
   pick,
   pickMedia,
+  type ReadProgress,
   readBytes,
   readChunks,
-  type ReadProgress,
   readText,
   release,
   saveAs,
   saveAttachmentAs,
   storeFile,
-} from "onyxia/files";
+} from 'onyxia/files'
 
-const originalDocument = Object.getOwnPropertyDescriptor(
-  globalThis,
-  "document",
-);
-const originalRevoke = URL.revokeObjectURL;
+const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+
+const originalRevoke = URL.revokeObjectURL
 
 afterEach(() => {
   if (originalDocument) {
-    Object.defineProperty(globalThis, "document", originalDocument);
+    Object.defineProperty(globalThis, 'document', originalDocument)
   } else {
-    Reflect.deleteProperty(globalThis, "document");
+    Reflect.deleteProperty(globalThis, 'document')
   }
-  URL.revokeObjectURL = originalRevoke;
-});
+
+  URL.revokeObjectURL = originalRevoke
+})
 
 function chooseFiles(
   files: File[],
   open: (submit: () => void) => void = (submit) => submit(),
 ) {
-  const revoked: string[] = [];
+  const revoked: string[] = []
+
   URL.revokeObjectURL = (uri) => {
-    revoked.push(uri);
-    originalRevoke(uri);
-  };
-  Object.defineProperty(globalThis, "document", {
+    revoked.push(uri)
+    originalRevoke(uri)
+  }
+
+  Object.defineProperty(globalThis, 'document', {
     configurable: true,
     value: {
       createElement() {
@@ -51,129 +52,162 @@ function chooseFiles(
           addEventListener() {},
           onchange: undefined as (() => void) | undefined,
           click() {
-            open(() => this.onchange?.());
+            open(() => this.onchange?.())
           },
-        };
+        }
       },
     },
-  });
-  return revoked;
+  })
+
+  return revoked
 }
 
-const first = new File(["abc"], "first.txt");
-const second = new File(["defg"], "second.txt");
+const first = new File(['abc'], 'first.txt')
+const second = new File(['defg'], 'second.txt')
 
 test.each([
-  [{ maxFiles: 1 }, "too-many-files"],
-  [{ maxFileBytes: 3 }, "file-too-large"],
-  [{ maxTotalBytes: 6 }, "total-too-large"],
+  [{ maxFiles: 1 }, 'too-many-files'],
+  [{ maxFileBytes: 3 }, 'file-too-large'],
+  [{ maxTotalBytes: 6 }, 'total-too-large'],
 ] as const)(
-  "releases the entire selection rejected by %j",
+  'releases the entire selection rejected by %j',
   async (limits, reason) => {
-    const revoked = chooseFiles([first, second]);
+    const revoked = chooseFiles([first, second])
+
     expect(await pick({ multiple: true, ...limits })).toEqual({
-      status: "rejected",
+      status: 'rejected',
       reason,
-    });
-    expect(new Set(revoked).size).toBe(2);
-    for (const uri of revoked) await expect(fetch(uri)).rejects.toThrow();
+    })
+
+    expect(new Set(revoked).size).toBe(2)
+    for (const uri of revoked) {
+      await expect(fetch(uri)).rejects.toThrow()
+    }
   },
-);
+)
 
-test("fails closed when a requested byte limit cannot be evaluated", async () => {
-  const unknownSize = new File(["abc"], "unknown.txt");
-  Object.defineProperty(unknownSize, "size", { value: undefined });
-  const revoked = chooseFiles([unknownSize]);
+test('fails closed when a requested byte limit cannot be evaluated', async () => {
+  const unknownSize = new File(['abc'], 'unknown.txt')
+
+  Object.defineProperty(unknownSize, 'size', { value: undefined })
+
+  const revoked = chooseFiles([unknownSize])
+
   expect(await pick({ maxFileBytes: 3 })).toEqual({
-    status: "rejected",
-    reason: "unknown-size",
-  });
-  expect(revoked).toHaveLength(1);
-});
+    status: 'rejected',
+    reason: 'unknown-size',
+  })
 
-test("transfers ownership on exact limits and waits for an active read at release", async () => {
-  const revoked = chooseFiles([first, second]);
+  expect(revoked).toHaveLength(1)
+})
+
+test('transfers ownership on exact limits and waits for an active read at release', async () => {
+  const revoked = chooseFiles([first, second])
   const result = await pick({
     multiple: true,
     maxFiles: 2,
     maxFileBytes: 4,
     maxTotalBytes: 7,
-  });
-  expect(result.status).toBe("picked");
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file, other] = result.attachments;
-  try {
-    const read = readBytes(file, { maxBytes: 3 });
-    const released = release(file);
-    await expect(readBytes(file, { maxBytes: 3 })).rejects.toThrow("released");
-    expect(await read).toEqual(new Uint8Array([97, 98, 99]));
-    await Promise.all([released, release(file)]);
-    expect(revoked).toHaveLength(1);
-  } finally {
-    await Promise.all(result.attachments.map(release));
-  }
-  expect(other.name).toBe("second.txt");
-  expect(revoked).toHaveLength(2);
-});
+  })
 
-test("chunk consumers apply backpressure and cancellation waits for pending work", async () => {
-  const revoked = chooseFiles([first]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
-  const controller = new AbortController();
-  const entered = Promise.withResolvers<void>();
-  const resume = Promise.withResolvers<void>();
+  expect(result.status).toBe('picked')
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file, other] = result.attachments
+
+  try {
+    const read = readBytes(file, { maxBytes: 3 })
+    const released = release(file)
+
+    await expect(readBytes(file, { maxBytes: 3 })).rejects.toThrow('released')
+    expect(await read).toEqual(new Uint8Array([97, 98, 99]))
+    await Promise.all([released, release(file)])
+    expect(revoked).toHaveLength(1)
+  } finally {
+    await Promise.all(result.attachments.map(release))
+  }
+
+  expect(other.name).toBe('second.txt')
+  expect(revoked).toHaveLength(2)
+})
+
+test('chunk consumers apply backpressure and cancellation waits for pending work', async () => {
+  const revoked = chooseFiles([first])
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
+  const controller = new AbortController()
+  const entered = Promise.withResolvers<void>()
+  const resume = Promise.withResolvers<void>()
   const reading = readChunks(
     file,
     { maxBytes: 3, signal: controller.signal },
     async (bytes) => {
-      expect(bytes).toEqual(new Uint8Array([97, 98, 99]));
-      entered.resolve();
-      await resume.promise;
+      expect(bytes).toEqual(new Uint8Array([97, 98, 99]))
+      entered.resolve()
+      await resume.promise
     },
-  );
-  await entered.promise;
-  const released = release(file);
-  controller.abort();
-  expect(revoked).toHaveLength(0);
-  resume.resolve();
-  await expect(reading).rejects.toHaveProperty("name", "AbortError");
-  await released;
-  expect(revoked).toHaveLength(1);
-});
+  )
 
-test("streamed bytes are bounded even when metadata understates the size", async () => {
-  const wrongSize = new File(["four"], "wrong.txt");
-  Object.defineProperty(wrongSize, "size", { value: 1 });
-  chooseFiles([wrongSize]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
-  let delivered = 0;
+  await entered.promise
+
+  const released = release(file)
+
+  controller.abort()
+  expect(revoked).toHaveLength(0)
+  resume.resolve()
+  await expect(reading).rejects.toHaveProperty('name', 'AbortError')
+  await released
+  expect(revoked).toHaveLength(1)
+})
+
+test('streamed bytes are bounded even when metadata understates the size', async () => {
+  const wrongSize = new File(['four'], 'wrong.txt')
+
+  Object.defineProperty(wrongSize, 'size', { value: 1 })
+  chooseFiles([wrongSize])
+
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
+  let delivered = 0
+
   try {
     await expect(
       readChunks(file, { maxBytes: 3 }, (bytes) => {
-        delivered += bytes.byteLength;
+        delivered += bytes.byteLength
       }),
-    ).rejects.toThrow(RangeError);
-    expect(delivered).toBeLessThanOrEqual(3);
-  } finally {
-    await release(file);
-  }
-});
+    ).rejects.toThrow(RangeError)
 
-test("file capabilities distinguish server, browser downloads, and confirmed saves", () => {
+    expect(delivered).toBeLessThanOrEqual(3)
+  } finally {
+    await release(file)
+  }
+})
+
+test('file capabilities distinguish server, browser downloads, and confirmed saves', () => {
   const savePicker = Object.getOwnPropertyDescriptor(
     globalThis,
-    "showSaveFilePicker",
-  );
+    'showSaveFilePicker',
+  )
+
   try {
-    Reflect.deleteProperty(globalThis, "document");
-    Object.defineProperty(globalThis, "showSaveFilePicker", {
+    Reflect.deleteProperty(globalThis, 'document')
+    Object.defineProperty(globalThis, 'showSaveFilePicker', {
       configurable: true,
       value: () => {},
-    });
+    })
+
     expect(getFileCapabilities()).toEqual({
       pick: false,
       pickMedia: false,
@@ -182,11 +216,13 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       saveAs: false,
       storeFile: false,
       download: false,
-    });
-    Object.defineProperty(globalThis, "document", {
+    })
+
+    Object.defineProperty(globalThis, 'document', {
       configurable: true,
       value: { body: {} },
-    });
+    })
+
     expect(getFileCapabilities()).toEqual({
       pick: true,
       pickMedia: true,
@@ -195,8 +231,9 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       saveAs: true,
       storeFile: false,
       download: true,
-    });
-    Reflect.deleteProperty(globalThis, "showSaveFilePicker");
+    })
+
+    Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
     expect(getFileCapabilities()).toEqual({
       pick: true,
       pickMedia: true,
@@ -205,216 +242,291 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
       saveAs: false,
       storeFile: false,
       download: true,
-    });
+    })
   } finally {
     if (savePicker) {
-      Object.defineProperty(globalThis, "showSaveFilePicker", savePicker);
+      Object.defineProperty(globalThis, 'showSaveFilePicker', savePicker)
     } else {
-      Reflect.deleteProperty(globalThis, "showSaveFilePicker");
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
     }
   }
-});
+})
 
-test("browser intake uses shared limits and leaves the original file usable", async () => {
-  const revoked = chooseFiles([]);
+test('browser intake uses shared limits and leaves the original file usable', async () => {
+  const revoked = chooseFiles([])
+
   expect(attachFiles([first, second], { maxTotalBytes: 6 })).toEqual({
-    status: "rejected",
-    reason: "total-too-large",
-  });
-  expect(revoked).toHaveLength(0);
-  const attached = attachFiles([first], { maxFileBytes: 3 });
-  if (attached.status !== "attached") throw new Error("Expected attachment");
-  const [file] = attached.attachments;
-  expect(file.name).toBe(first.name);
+    status: 'rejected',
+    reason: 'total-too-large',
+  })
+
+  expect(revoked).toHaveLength(0)
+
+  const attached = attachFiles([first], { maxFileBytes: 3 })
+
+  if (attached.status !== 'attached') {
+    throw new Error('Expected attachment')
+  }
+
+  const [file] = attached.attachments
+
+  expect(file.name).toBe(first.name)
   expect(await readBytes(file, { maxBytes: 3 })).toEqual(
     new Uint8Array([97, 98, 99]),
-  );
-  await release(file);
-  expect(revoked).toHaveLength(1);
-  expect(await first.text()).toBe("abc");
-});
+  )
 
-test("browser intake revokes URLs already created if a later file fails", () => {
-  const revoked = chooseFiles([]);
-  const create = URL.createObjectURL;
+  await release(file)
+  expect(revoked).toHaveLength(1)
+  expect(await first.text()).toBe('abc')
+})
+
+test('browser intake revokes URLs already created if a later file fails', () => {
+  const revoked = chooseFiles([])
+  const create = URL.createObjectURL
+
   URL.createObjectURL = (file) => {
-    if (file === second) throw new Error("Failed to attach second file");
-    return create(file);
-  };
+    if (file === second) {
+      throw new Error('Failed to attach second file')
+    }
+
+    return create(file)
+  }
+
   try {
     expect(() => attachFiles([first, second])).toThrow(
-      "Failed to attach second file",
-    );
-    expect(revoked).toHaveLength(1);
+      'Failed to attach second file',
+    )
+
+    expect(revoked).toHaveLength(1)
   } finally {
-    URL.createObjectURL = create;
+    URL.createObjectURL = create
   }
-});
+})
 
-test("picker and browser intake enforce MIME policy and release rejected picks", async () => {
-  const image = new File(["fixture"], "image.png", { type: "image/png" });
-  const text = new File(["fixture"], "note.txt", { type: "text/plain" });
-  const revoked = chooseFiles([image, text]);
-  const limits = { allowedMimeTypes: [" Image/* "] };
-  const rejection = { status: "rejected", reason: "mime-type-not-allowed" };
-  expect(attachFiles([image, text], limits)).toEqual(rejection);
-  expect(revoked).toHaveLength(0);
-  expect(await pick({ multiple: true, ...limits })).toEqual(rejection);
-  expect(revoked).toHaveLength(2);
+test('picker and browser intake enforce MIME policy and release rejected picks', async () => {
+  const image = new File(['fixture'], 'image.png', { type: 'image/png' })
+  const text = new File(['fixture'], 'note.txt', { type: 'text/plain' })
+  const revoked = chooseFiles([image, text])
+  const limits = { allowedMimeTypes: [' Image/* '] }
+  const rejection = { status: 'rejected', reason: 'mime-type-not-allowed' }
 
-  const attached = attachFiles([image], limits);
-  if (attached.status !== "attached") throw new Error("Expected attachment");
-  const [attachment] = attached.attachments;
-  expect(attachment.mimeType).toBe("image/png");
-  await release(attachment);
-});
+  expect(attachFiles([image, text], limits)).toEqual(rejection)
+  expect(revoked).toHaveLength(0)
+  expect(await pick({ multiple: true, ...limits })).toEqual(rejection)
+  expect(revoked).toHaveLength(2)
 
-test("MIME policy handles unknown types, exact matches, wildcards, and invalid configuration", async () => {
-  const typed = new File(["fixture"], "note.txt", {
-    type: "text/plain;charset=utf-8",
-  });
-  const revoked = chooseFiles([first]);
-  expect(attachFiles([first], { allowedMimeTypes: ["text/plain"] })).toEqual({
-    status: "rejected",
-    reason: "unknown-mime-type",
-  });
-  await expect(pick({ allowedMimeTypes: ["*/plain"] })).rejects.toThrow(
+  const attached = attachFiles([image], limits)
+
+  if (attached.status !== 'attached') {
+    throw new Error('Expected attachment')
+  }
+
+  const [attachment] = attached.attachments
+
+  expect(attachment.mimeType).toBe('image/png')
+  await release(attachment)
+})
+
+test('MIME policy handles unknown types, exact matches, wildcards, and invalid configuration', async () => {
+  const typed = new File(['fixture'], 'note.txt', {
+    type: 'text/plain;charset=utf-8',
+  })
+
+  const revoked = chooseFiles([first])
+
+  expect(attachFiles([first], { allowedMimeTypes: ['text/plain'] })).toEqual({
+    status: 'rejected',
+    reason: 'unknown-mime-type',
+  })
+
+  await expect(pick({ allowedMimeTypes: ['*/plain'] })).rejects.toThrow(
     TypeError,
-  );
+  )
+
   expect(() => attachFiles([first], { allowedMimeTypes: [] })).toThrow(
     TypeError,
-  );
-  expect(revoked).toHaveLength(0);
+  )
+
+  expect(revoked).toHaveLength(0)
   for (const [file, allowedMimeTypes] of [
-    [typed, ["text/plain"]],
-    [first, ["*/*"]],
+    [typed, ['text/plain']],
+    [first, ['*/*']],
   ] as const) {
-    const attached = attachFiles([file], { allowedMimeTypes });
-    if (attached.status !== "attached") throw new Error("Expected attachment");
-    await release(attached.attachments[0]);
-  }
-});
+    const attached = attachFiles([file], { allowedMimeTypes })
 
-test("pre-aborted picks never open the system picker", async () => {
+    if (attached.status !== 'attached') {
+      throw new Error('Expected attachment')
+    }
+
+    await release(attached.attachments[0])
+  }
+})
+
+test('pre-aborted picks never open the system picker', async () => {
   const revoked = chooseFiles([first], () => {
-    throw new Error("Picker opened after cancellation");
-  });
+    throw new Error('Picker opened after cancellation')
+  })
+
   expect(await pick({ signal: AbortSignal.abort() })).toEqual({
-    status: "cancelled",
-  });
-  expect(revoked).toHaveLength(0);
-});
+    status: 'cancelled',
+  })
 
-test("cancelling a pending pick retains the picker slot and discards all late files", async () => {
+  expect(revoked).toHaveLength(0)
+})
+
+test('cancelling a pending pick retains the picker slot and discards all late files', async () => {
   let submit: () => void = () => {
-    throw new Error("Picker did not open");
-  };
-  const revoked = chooseFiles([first, second], (complete) => {
-    submit = complete;
-  });
-  const controller = new AbortController();
-  const pending = pick({ signal: controller.signal, multiple: true });
-  controller.abort();
-  await expect(pick()).rejects.toThrow("already open");
-  expect(revoked).toHaveLength(0);
-  submit();
-  expect(await pending).toEqual({ status: "cancelled" });
-  expect(revoked).toHaveLength(2);
-  for (const uri of revoked) await expect(fetch(uri)).rejects.toThrow();
-
-  const next = pick();
-  submit();
-  const picked = await next;
-  if (picked.status !== "picked") throw new Error("Expected another selection");
-  await Promise.all(picked.attachments.map(release));
-});
-
-test("release waits for all URI borrowers and prevents new borrows", async () => {
-  const revoked = chooseFiles([first]);
-  const selected = await pick();
-  if (selected.status !== "picked") throw new Error("Expected selection");
-  const [file] = selected.attachments;
-  const a = borrowAttachmentUri(file);
-  const b = borrowAttachmentUri(file);
-  const releasing = release(file);
-  try {
-    expect(() => borrowAttachmentUri(file)).toThrow("released");
-    expect(await (await fetch(a.uri)).text()).toBe("abc");
-    a.release();
-    a.release();
-    expect(await (await fetch(b.uri)).text()).toBe("abc");
-    expect(revoked).toHaveLength(0);
-  } finally {
-    a.release();
-    b.release();
-    await releasing;
+    throw new Error('Picker did not open')
   }
-  expect(revoked).toEqual([a.uri]);
-  await expect(fetch(a.uri)).rejects.toThrow();
-});
 
-test("text reads decode UTF-8 across chunk boundaries and retain the byte limit", async () => {
-  const bytes = new TextEncoder().encode("駅🙂");
-  chooseFiles([new File([bytes], "utf8.txt")]);
-  const selected = await pick();
-  if (selected.status !== "picked") throw new Error("Expected selection");
-  const [file] = selected.attachments;
-  const originalFetch = globalThis.fetch;
+  const revoked = chooseFiles([first, second], (complete) => {
+    submit = complete
+  })
+
+  const controller = new AbortController()
+  const pending = pick({ signal: controller.signal, multiple: true })
+
+  controller.abort()
+  await expect(pick()).rejects.toThrow('already open')
+  expect(revoked).toHaveLength(0)
+  submit()
+  expect(await pending).toEqual({ status: 'cancelled' })
+  expect(revoked).toHaveLength(2)
+  for (const uri of revoked) {
+    await expect(fetch(uri)).rejects.toThrow()
+  }
+
+  const next = pick()
+
+  submit()
+
+  const picked = await next
+
+  if (picked.status !== 'picked') {
+    throw new Error('Expected another selection')
+  }
+
+  await Promise.all(picked.attachments.map(release))
+})
+
+test('release waits for all URI borrowers and prevents new borrows', async () => {
+  const revoked = chooseFiles([first])
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const a = borrowAttachmentUri(file)
+  const b = borrowAttachmentUri(file)
+  const releasing = release(file)
+
+  try {
+    expect(() => borrowAttachmentUri(file)).toThrow('released')
+    expect(await (await fetch(a.uri)).text()).toBe('abc')
+    a.release()
+    a.release()
+    expect(await (await fetch(b.uri)).text()).toBe('abc')
+    expect(revoked).toHaveLength(0)
+  } finally {
+    a.release()
+    b.release()
+    await releasing
+  }
+
+  expect(revoked).toEqual([a.uri])
+  await expect(fetch(a.uri)).rejects.toThrow()
+})
+
+test('text reads decode UTF-8 across chunk boundaries and retain the byte limit', async () => {
+  const bytes = new TextEncoder().encode('駅🙂')
+
+  chooseFiles([new File([bytes], 'utf8.txt')])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const originalFetch = globalThis.fetch
+
   globalThis.fetch = async () =>
     new Response(
       new ReadableStream({
         start(controller) {
-          for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
-          controller.close();
+          for (const byte of bytes) {
+            controller.enqueue(Uint8Array.of(byte))
+          }
+
+          controller.close()
         },
       }),
-    );
+    )
+
   try {
-    expect(await readText(file, { maxBytes: bytes.length })).toBe("駅🙂");
+    expect(await readText(file, { maxBytes: bytes.length })).toBe('駅🙂')
     await expect(
       readText(file, { maxBytes: bytes.length - 1 }),
-    ).rejects.toThrow(RangeError);
+    ).rejects.toThrow(RangeError)
   } finally {
-    globalThis.fetch = originalFetch;
-    await release(file);
+    globalThis.fetch = originalFetch
+    await release(file)
   }
-});
+})
 
-test("text reads can reject malformed UTF-8", async () => {
-  chooseFiles([new File([Uint8Array.of(0xc3)], "invalid.txt")]);
-  const selected = await pick();
-  if (selected.status !== "picked") throw new Error("Expected selection");
-  const [file] = selected.attachments;
+test('text reads can reject malformed UTF-8', async () => {
+  chooseFiles([new File([Uint8Array.of(0xc3)], 'invalid.txt')])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+
   try {
-    expect(await readText(file, { maxBytes: 1 })).toBe("�");
+    expect(await readText(file, { maxBytes: 1 })).toBe('�')
     await expect(readText(file, { maxBytes: 1, fatal: true })).rejects.toThrow(
       TypeError,
-    );
+    )
   } finally {
-    await release(file);
+    await release(file)
   }
-});
+})
 
-test("progress follows delivery and never includes an over-limit chunk", async () => {
-  const unknownSize = new File(["abc"], "unknown.txt");
-  Object.defineProperty(unknownSize, "size", { value: undefined });
-  chooseFiles([unknownSize]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
-  const originalFetch = globalThis.fetch;
+test('progress follows delivery and never includes an over-limit chunk', async () => {
+  const unknownSize = new File(['abc'], 'unknown.txt')
+
+  Object.defineProperty(unknownSize, 'size', { value: undefined })
+  chooseFiles([unknownSize])
+
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
+  const originalFetch = globalThis.fetch
+
   globalThis.fetch = async () =>
     new Response(
       new ReadableStream({
         start(controller) {
-          controller.enqueue(Uint8Array.of(1, 2));
-          controller.enqueue(Uint8Array.of(3, 4));
-          controller.close();
+          controller.enqueue(Uint8Array.of(1, 2))
+          controller.enqueue(Uint8Array.of(3, 4))
+          controller.close()
         },
       }),
-    );
-  let delivered = 0;
-  const progress: ReadProgress[] = [];
+    )
+
+  let delivered = 0
+  const progress: ReadProgress[] = []
+
   try {
     await expect(
       readChunks(
@@ -422,298 +534,379 @@ test("progress follows delivery and never includes an over-limit chunk", async (
         {
           maxBytes: 3,
           onProgress(event) {
-            expect(event.bytesRead).toBe(delivered);
-            progress.push(event);
+            expect(event.bytesRead).toBe(delivered)
+            progress.push(event)
           },
         },
         async (chunk) => {
-          await Promise.resolve();
-          delivered += chunk.byteLength;
+          await Promise.resolve()
+          delivered += chunk.byteLength
         },
       ),
-    ).rejects.toThrow(RangeError);
-    expect(progress).toEqual([{ bytesRead: 2, reportedSize: undefined }]);
-  } finally {
-    globalThis.fetch = originalFetch;
-    await release(file);
-  }
-});
+    ).rejects.toThrow(RangeError)
 
-test("progress can cancel a read without reporting more bytes", async () => {
-  chooseFiles([first]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
-  const controller = new AbortController();
-  const progress: ReadProgress[] = [];
+    expect(progress).toEqual([{ bytesRead: 2, reportedSize: undefined }])
+  } finally {
+    globalThis.fetch = originalFetch
+    await release(file)
+  }
+})
+
+test('progress can cancel a read without reporting more bytes', async () => {
+  chooseFiles([first])
+
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
+  const controller = new AbortController()
+  const progress: ReadProgress[] = []
+
   try {
     await expect(
       readBytes(file, {
         maxBytes: 3,
         signal: controller.signal,
         onProgress(event) {
-          progress.push(event);
-          controller.abort();
+          progress.push(event)
+          controller.abort()
         },
       }),
-    ).rejects.toHaveProperty("name", "AbortError");
-    expect(progress).toEqual([{ bytesRead: 3, reportedSize: 3 }]);
-  } finally {
-    await release(file);
-  }
-});
+    ).rejects.toHaveProperty('name', 'AbortError')
 
-test("streamed and buffered saves share the dialog slot until commit", async () => {
-  chooseFiles([first]);
-  const selected = await pick();
-  if (selected.status !== "picked") throw new Error("Expected selection");
-  const [file] = selected.attachments;
+    expect(progress).toEqual([{ bytesRead: 3, reportedSize: 3 }])
+  } finally {
+    await release(file)
+  }
+})
+
+test('streamed and buffered saves share the dialog slot until commit', async () => {
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
   const original = Object.getOwnPropertyDescriptor(
     globalThis,
-    "showSaveFilePicker",
-  );
-  const closing = Promise.withResolvers<void>();
-  const committed = Promise.withResolvers<void>();
-  const output: number[] = [];
-  let dialogs = 0;
-  Object.defineProperty(globalThis, "showSaveFilePicker", {
+    'showSaveFilePicker',
+  )
+
+  const closing = Promise.withResolvers<void>()
+  const committed = Promise.withResolvers<void>()
+  const output: number[] = []
+  let dialogs = 0
+
+  Object.defineProperty(globalThis, 'showSaveFilePicker', {
     configurable: true,
     value: async ({ suggestedName }: { suggestedName: string }) => {
-      dialogs++;
-      expect(suggestedName).toBe(file.name);
+      dialogs++
+      expect(suggestedName).toBe(file.name)
       return {
         async createWritable() {
           return {
             async write(bytes: Uint8Array) {
-              output.push(...bytes);
+              output.push(...bytes)
             },
             async close() {
-              closing.resolve();
-              await committed.promise;
+              closing.resolve()
+              await committed.promise
             },
             async abort() {},
-          };
+          }
         },
-      };
+      }
     },
-  });
+  })
+
   try {
     await expect(saveAttachmentAs(file, { maxBytes: 2 })).rejects.toThrow(
       RangeError,
-    );
-    expect(dialogs).toBe(0);
-    const saving = saveAttachmentAs(file, { maxBytes: 3 });
-    try {
-      await Promise.race([closing.promise, saving]);
-      expect(output).toEqual([97, 98, 99]);
-      await expect(saveAs("other.txt", new Uint8Array())).rejects.toThrow(
-        "already active",
-      );
-    } finally {
-      committed.resolve();
-      expect(await saving).toBe("saved");
-    }
-    expect(dialogs).toBe(1);
-  } finally {
-    if (original)
-      Object.defineProperty(globalThis, "showSaveFilePicker", original);
-    else Reflect.deleteProperty(globalThis, "showSaveFilePicker");
-    await release(file);
-  }
-});
+    )
 
-test("files errors expose stable codes while preserving error classes", async () => {
-  chooseFiles([first]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
+    expect(dialogs).toBe(0)
+
+    const saving = saveAttachmentAs(file, { maxBytes: 3 })
+
+    try {
+      await Promise.race([closing.promise, saving])
+      expect(output).toEqual([97, 98, 99])
+      await expect(saveAs('other.txt', new Uint8Array())).rejects.toThrow(
+        'already active',
+      )
+    } finally {
+      committed.resolve()
+      expect(await saving).toBe('saved')
+    }
+
+    expect(dialogs).toBe(1)
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, 'showSaveFilePicker', original)
+    } else {
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
+    }
+
+    await release(file)
+  }
+})
+
+test('files errors expose stable codes while preserving error classes', async () => {
+  chooseFiles([first])
+
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
   const tooLarge = await readBytes(file, { maxBytes: 2 }).catch(
     (error: unknown) => error,
-  );
-  expect(tooLarge).toBeInstanceOf(RangeError);
-  expect(isFileError(tooLarge)).toBe(true);
-  expect(tooLarge).toHaveProperty("code", "E_ONYXIA_FILE_TOO_LARGE");
+  )
+
+  expect(tooLarge).toBeInstanceOf(RangeError)
+  expect(isFileError(tooLarge)).toBe(true)
+  expect(tooLarge).toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
   await expect(
     readBytes(file, { maxBytes: 3, signal: AbortSignal.abort() }),
   ).rejects.toMatchObject({
-    name: "AbortError",
-    code: "E_ONYXIA_FILE_ABORTED",
-  });
-  await release(file);
-  await expect(readBytes(file, { maxBytes: 3 })).rejects.toHaveProperty(
-    "code",
-    "E_ONYXIA_FILE_RELEASED",
-  );
-  expect(isFileError(new Error("Unrelated platform failure"))).toBe(false);
-});
+    name: 'AbortError',
+    code: 'E_ONYXIA_FILE_ABORTED',
+  })
 
-test("browser download hands off the existing URL and holds it through early release", async () => {
-  const revoked = chooseFiles([first]);
-  const result = await pick();
-  if (result.status !== "picked") throw new Error("Expected selection");
-  const [file] = result.attachments;
-  const anchor = { href: "", download: "", click() {}, remove() {} };
-  Object.defineProperty(globalThis, "document", {
+  await release(file)
+  await expect(readBytes(file, { maxBytes: 3 })).rejects.toHaveProperty(
+    'code',
+    'E_ONYXIA_FILE_RELEASED',
+  )
+
+  expect(isFileError(new Error('Unrelated platform failure'))).toBe(false)
+})
+
+test('browser download hands off the existing URL and holds it through early release', async () => {
+  const revoked = chooseFiles([first])
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = result.attachments
+  const anchor = { href: '', download: '', click() {}, remove() {} }
+
+  Object.defineProperty(globalThis, 'document', {
     configurable: true,
     value: { body: { append() {} }, createElement: () => anchor },
-  });
-  const originalTimeout = globalThis.setTimeout;
-  const timers: (() => void)[] = [];
-  globalThis.setTimeout = ((callback: () => void, delay: number) => {
-    expect(delay).toBe(60_000);
-    timers.push(callback);
-  }) as typeof setTimeout;
-  try {
-    expect(downloadAttachment(file)).toBe("requested");
-  } finally {
-    globalThis.setTimeout = originalTimeout;
-  }
-  const releasing = release(file);
-  try {
-    expect(anchor.download).toBe(first.name);
-    expect(await (await fetch(anchor.href)).text()).toBe("abc");
-    expect(revoked).toHaveLength(0);
-  } finally {
-    for (const finish of timers) finish();
-    await releasing;
-  }
-  expect(revoked).toEqual([anchor.href]);
-});
+  })
 
-test("browser capabilities require a writable handle for storing and still allow reopening", async () => {
-  const navigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const originalTimeout = globalThis.setTimeout
+  const timers: (() => void)[] = []
+
+  globalThis.setTimeout = ((callback: () => void, delay: number) => {
+    expect(delay).toBe(60_000)
+    timers.push(callback)
+  }) as typeof setTimeout
+
+  try {
+    expect(downloadAttachment(file)).toBe('requested')
+  } finally {
+    globalThis.setTimeout = originalTimeout
+  }
+
+  const releasing = release(file)
+
+  try {
+    expect(anchor.download).toBe(first.name)
+    expect(await (await fetch(anchor.href)).text()).toBe('abc')
+    expect(revoked).toHaveLength(0)
+  } finally {
+    for (const finish of timers) {
+      finish()
+    }
+
+    await releasing
+  }
+
+  expect(revoked).toEqual([anchor.href])
+})
+
+test('browser capabilities require a writable handle for storing and still allow reopening', async () => {
+  const navigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
   const FileSystemFileHandle = Object.getOwnPropertyDescriptor(
     globalThis,
-    "FileSystemFileHandle",
-  );
-  const file = new File(["abc"], "existing.txt");
+    'FileSystemFileHandle',
+  )
+
+  const file = new File(['abc'], 'existing.txt')
   const directory = {
     async getDirectoryHandle() {
-      return directory;
+      return directory
     },
     async getFileHandle() {
       return {
         async getFile() {
-          return file;
+          return file
         },
-      };
+      }
     },
-  };
-  chooseFiles([]);
-  Object.defineProperty(globalThis, "navigator", {
+  }
+
+  chooseFiles([])
+  Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
     value: {
       storage: {
         async getDirectory() {
-          return directory;
+          return directory
         },
       },
     },
-  });
-  Object.defineProperty(globalThis, "FileSystemFileHandle", {
+  })
+
+  Object.defineProperty(globalThis, 'FileSystemFileHandle', {
     configurable: true,
     value: class {},
-  });
+  })
+
   try {
-    expect(getFileCapabilities().storeFile).toBe(false);
-    expect(await storeFile("generated.txt", new Uint8Array())).toEqual({
-      status: "unsupported",
-    });
+    expect(getFileCapabilities().storeFile).toBe(false)
+    expect(await storeFile('generated.txt', new Uint8Array())).toEqual({
+      status: 'unsupported',
+    })
+
     const existing = await openStoredFile({
-      uri: "opfs://one/documents/onyxia-files/00000000-0000-0000-0000-000000000001",
-      name: "existing.txt",
+      uri: 'opfs://one/documents/onyxia-files/00000000-0000-0000-0000-000000000001',
+      name: 'existing.txt',
       size: 3,
-      media: { kind: "image", width: 320, height: 240 },
-    });
-    if (existing.status !== "opened") throw new Error("Expected existing file");
-    try {
-      expect(await readText(existing.attachment, { maxBytes: 3 })).toBe("abc");
-    } finally {
-      await release(existing.attachment);
+      media: { kind: 'image', width: 320, height: 240 },
+    })
+
+    if (existing.status !== 'opened') {
+      throw new Error('Expected existing file')
     }
-    Object.defineProperty(globalThis, "FileSystemFileHandle", {
+
+    try {
+      expect(await readText(existing.attachment, { maxBytes: 3 })).toBe('abc')
+    } finally {
+      await release(existing.attachment)
+    }
+
+    Object.defineProperty(globalThis, 'FileSystemFileHandle', {
       configurable: true,
       value: class {
         createWritable() {}
       },
-    });
-    expect(getFileCapabilities().storeFile).toBe(true);
+    })
+
+    expect(getFileCapabilities().storeFile).toBe(true)
   } finally {
-    if (navigator) Object.defineProperty(globalThis, "navigator", navigator);
-    else Reflect.deleteProperty(globalThis, "navigator");
-    if (FileSystemFileHandle)
+    if (navigator) {
+      Object.defineProperty(globalThis, 'navigator', navigator)
+    } else {
+      Reflect.deleteProperty(globalThis, 'navigator')
+    }
+
+    if (FileSystemFileHandle) {
       Object.defineProperty(
         globalThis,
-        "FileSystemFileHandle",
+        'FileSystemFileHandle',
         FileSystemFileHandle,
-      );
-    else Reflect.deleteProperty(globalThis, "FileSystemFileHandle");
+      )
+    } else {
+      Reflect.deleteProperty(globalThis, 'FileSystemFileHandle')
+    }
   }
-});
+})
 
 test("media picks return owned references with One's media metadata", async () => {
-  const photo = new File(["fixture"], "photo.jpg", { type: "image/jpeg" });
-  const revoked = chooseFiles([photo]);
-  const result = await pickMedia({ mediaTypes: "images", maxFileBytes: 7 });
-  if (result.status !== "picked") throw new Error("Expected media selection");
-  const [file] = result.attachments;
+  const photo = new File(['fixture'], 'photo.jpg', { type: 'image/jpeg' })
+  const revoked = chooseFiles([photo])
+  const result = await pickMedia({ mediaTypes: 'images', maxFileBytes: 7 })
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected media selection')
+  }
+
+  const [file] = result.attachments
+
   try {
     expect(file).toMatchObject({
-      name: "photo.jpg",
+      name: 'photo.jpg',
       size: 7,
-      mimeType: "image/jpeg",
-    });
-    expect(await readText(file, { maxBytes: 7 })).toBe("fixture");
+      mimeType: 'image/jpeg',
+    })
+
+    expect(await readText(file, { maxBytes: 7 })).toBe('fixture')
   } finally {
-    await release(file);
+    await release(file)
   }
-  expect(revoked).toHaveLength(1);
-});
 
-test("abandoned media picks share the picker slot and release late files", async () => {
-  const photo = new File(["fixture"], "photo.jpg", { type: "image/jpeg" });
-  const opened = Promise.withResolvers<() => void>();
-  const revoked = chooseFiles([photo], opened.resolve);
-  const controller = new AbortController();
-  const selection = pickMedia({ signal: controller.signal });
-  const submit = await opened.promise;
-  await expect(pick()).rejects.toHaveProperty("code", "E_ONYXIA_FILE_BUSY");
-  controller.abort();
-  submit();
-  expect(await selection).toEqual({ status: "cancelled" });
-  expect(revoked).toHaveLength(1);
-});
+  expect(revoked).toHaveLength(1)
+})
 
-test("media records omit unknown dimensions and preserve video duration in milliseconds", async () => {
-  const video = new File(["fixture"], "clip.mp4", { type: "video/mp4" });
-  chooseFiles([video]);
+test('abandoned media picks share the picker slot and release late files', async () => {
+  const photo = new File(['fixture'], 'photo.jpg', { type: 'image/jpeg' })
+  const opened = Promise.withResolvers<() => void>()
+  const revoked = chooseFiles([photo], opened.resolve)
+  const controller = new AbortController()
+  const selection = pickMedia({ signal: controller.signal })
+  const submit = await opened.promise
+
+  await expect(pick()).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_BUSY')
+  controller.abort()
+  submit()
+  expect(await selection).toEqual({ status: 'cancelled' })
+  expect(revoked).toHaveLength(1)
+})
+
+test('media records omit unknown dimensions and preserve video duration in milliseconds', async () => {
+  const video = new File(['fixture'], 'clip.mp4', { type: 'video/mp4' })
+
+  chooseFiles([video])
+
   const document = globalThis.document as unknown as {
-    createElement(tag?: string): unknown;
-  };
-  const input = document.createElement;
+    createElement(tag?: string): unknown
+  }
+
+  const input = document.createElement
+
   document.createElement = (tag) =>
-    tag === "video"
+    tag === 'video'
       ? {
           videoWidth: 0,
           videoHeight: 720,
           duration: 1.25,
           onloadedmetadata: undefined as (() => void) | undefined,
           set src(_uri: string) {
-            this.onloadedmetadata?.();
+            this.onloadedmetadata?.()
           },
         }
-      : input();
-  const result = await pickMedia({ mediaTypes: "videos" });
-  if (result.status !== "picked") throw new Error("Expected video selection");
-  const [file] = result.attachments;
+      : input()
+
+  const result = await pickMedia({ mediaTypes: 'videos' })
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected video selection')
+  }
+
+  const [file] = result.attachments
+
   try {
     expect(file.media).toEqual({
-      kind: "video",
+      kind: 'video',
       height: 720,
       durationMs: 1250,
-    });
-    expect(Object.isFrozen(file.media)).toBe(true);
+    })
+
+    expect(Object.isFrozen(file.media)).toBe(true)
   } finally {
-    await release(file);
+    await release(file)
   }
-});
+})

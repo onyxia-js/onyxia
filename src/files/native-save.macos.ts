@@ -1,69 +1,87 @@
-import {
-  NSSavePanel,
-  type NSApplication_ModalResponse,
-} from "one/macos/AppKit";
-import { FileManager, NSData } from "one/macos/Foundation";
+import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
+
+import { FileManager, NSData } from 'one/macos/Foundation'
 
 export function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
-): Promise<"saved" | "cancelled"> {
+): Promise<'saved' | 'cancelled'> {
   return saveToDestination(name, (destination) => {
-    if (!NSData.initData(bytes).writeToAtomically(destination, true))
-      throw new Error("Could not write the selected destination");
-  });
+    if (!NSData.initData(bytes).writeToAtomically(destination, true)) {
+      throw new Error('Could not write the selected destination')
+    }
+  })
 }
 
 export function saveStagedCopy(
   name: string,
   uri: string,
-): Promise<"saved" | "cancelled"> {
+): Promise<'saved' | 'cancelled'> {
   return saveToDestination(name, (destination) => {
-    const manager = FileManager.default;
-    const url = new URL(destination);
-    if (url.protocol !== "file:")
-      throw new Error("The save dialog returned a non-file destination");
+    const manager = FileManager.default
+    const url = new URL(destination)
+
+    if (url.protocol !== 'file:') {
+      throw new Error('The save dialog returned a non-file destination')
+    }
+
     const target = manager.fileExistsAtPathIsDirectory(
       decodeURIComponent(url.pathname),
-    );
-    if (target.$ret && target.$out.isDirectory)
-      throw new Error("The selected destination is a directory");
+    )
 
-    const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url);
+    if (target.$ret && target.$out.isDirectory) {
+      throw new Error('The selected destination is a directory')
+    }
+
+    const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
+
     try {
-      manager.copyItemAtTo(uri, temporary.href);
-      if (target.$ret) manager.replaceItemAt(url.href, temporary.href);
-      else manager.moveItemAtTo(temporary.href, url.href);
+      manager.copyItemAtTo(uri, temporary.href)
+      if (target.$ret) {
+        manager.replaceItemAt(url.href, temporary.href)
+      } else {
+        manager.moveItemAtTo(temporary.href, url.href)
+      }
     } finally {
       if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
         // The copy may have been consumed by the replacement.
         try {
-          manager.removeItemAt(temporary.href);
+          manager.removeItemAt(temporary.href)
         } catch {}
       }
     }
-  });
+  })
 }
 
 async function saveToDestination(
   name: string,
   write: (destination: string) => void,
-): Promise<"saved" | "cancelled"> {
-  const panel = await NSSavePanel.init();
-  await panel.setNameFieldStringValue(name);
-  await panel.setCanCreateDirectories(true);
+): Promise<'saved' | 'cancelled'> {
+  const panel = await NSSavePanel.init()
+
+  await panel.setNameFieldStringValue(name)
+  await panel.setCanCreateDirectories(true)
 
   const response = await new Promise<NSApplication_ModalResponse>(
     (resolve, reject) => {
-      void panel.begin(resolve).catch(reject);
+      void panel.begin(resolve).catch(reject)
     },
-  );
-  if (response === "cancel" || response === 0) return "cancelled";
-  if (response !== "OK" && response !== 1)
-    throw new Error("Unexpected macOS save dialog response");
+  )
 
-  const destination = await panel.url;
-  if (!destination) throw new Error("The save dialog returned no destination");
-  write(destination);
-  return "saved";
+  if (response === 'cancel' || response === 0) {
+    return 'cancelled'
+  }
+
+  if (response !== 'OK' && response !== 1) {
+    throw new Error('Unexpected macOS save dialog response')
+  }
+
+  const destination = await panel.url
+
+  if (!destination) {
+    throw new Error('The save dialog returned no destination')
+  }
+
+  write(destination)
+  return 'saved'
 }

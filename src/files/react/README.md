@@ -6,20 +6,20 @@
 Use `useAttachmentPicker` to open One's picker from a React event. It exposes `pending` for disabling the trigger while a dialog is outstanding. Canceling or unmounting discards any pending selection and releases late files after the platform picker finishes. Once `open()` returns a successful selection, the caller owns its attachments.
 
 ```tsx
-import { readText, release } from "onyxia/files";
-import { useAttachmentPicker } from "onyxia/files/react";
+import { readText, release } from 'onyxia/files'
+import { useAttachmentPicker } from 'onyxia/files/react'
 
 export function ReadDocument({ onRead }: { onRead(text: string): void }) {
-  const { open, pending, cancel } = useAttachmentPicker();
+  const { open, pending, cancel } = useAttachmentPicker()
 
   async function read() {
-    const result = await open({ type: "text/plain", maxFiles: 1 });
-    if (result.status !== "picked") return;
-    const [file] = result.attachments;
+    const result = await open({ type: 'text/plain', maxFiles: 1 })
+    if (result.status !== 'picked') return
+    const [file] = result.attachments
     try {
-      onRead(await readText(file, { maxBytes: 1024 * 1024 }));
+      onRead(await readText(file, { maxBytes: 1024 * 1024 }))
     } finally {
-      await release(file);
+      await release(file)
     }
   }
 
@@ -32,7 +32,7 @@ export function ReadDocument({ onRead }: { onRead(text: string): void }) {
         Cancel selection
       </button>
     </>
-  );
+  )
 }
 ```
 
@@ -43,27 +43,27 @@ A picker can reject if its platform is busy or the operation fails. Handle rejec
 Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. The app owns the new attachments as soon as `onChange` is called and releases any files it removes.
 
 ```tsx
-import { type Attachment, release } from "onyxia/files";
-import { FileInput } from "onyxia/files/react";
-import { useEffect, useRef, useState } from "react";
+import { type Attachment, release } from 'onyxia/files'
+import { FileInput } from 'onyxia/files/react'
+import { useEffect, useRef, useState } from 'react'
 
 export function PdfField() {
-  const [files, setFiles] = useState<readonly Attachment[]>([]);
-  const owned = useRef<readonly Attachment[]>([]);
+  const [files, setFiles] = useState<readonly Attachment[]>([])
+  const owned = useRef<readonly Attachment[]>([])
 
   useEffect(
     () => () => {
-      void Promise.all(owned.current.map(release)).catch(console.error);
-      owned.current = [];
+      void Promise.all(owned.current.map(release)).catch(console.error)
+      owned.current = []
     },
     [],
-  );
+  )
 
   function replace(next: readonly Attachment[]) {
-    const removed = owned.current.filter((file) => !next.includes(file));
-    owned.current = next;
-    setFiles(next);
-    void Promise.all(removed.map(release)).catch(console.error);
+    const removed = owned.current.filter((file) => !next.includes(file))
+    owned.current = next
+    setFiles(next)
+    void Promise.all(removed.map(release)).catch(console.error)
   }
 
   return (
@@ -74,7 +74,7 @@ export function PdfField() {
       maxFileBytes={5 * 1024 * 1024}
       acceptDrop
     />
-  );
+  )
 }
 ```
 
@@ -85,14 +85,14 @@ By default, `type` filters the picker and checks reported MIME types for the fie
 Use `useAttachmentUri` to hold a temporary URI while a preview is mounted. The hook releases its borrow when the attachment changes or the preview unmounts. The app still owns the attachment and releases it when removing it from the selection.
 
 ```tsx
-import type { Attachment } from "onyxia/files";
-import { useAttachmentUri } from "onyxia/files/react";
+import type { Attachment } from 'onyxia/files'
+import { useAttachmentUri } from 'onyxia/files/react'
 
 export function ImagePreview({ file }: { file?: Attachment }) {
-  const preview = useAttachmentUri(file);
-  if (preview.status === "error") return <p>Preview unavailable.</p>;
-  if (preview.status !== "ready") return null;
-  return <img src={preview.uri} alt={file?.name ?? "Selected image"} />;
+  const preview = useAttachmentUri(file)
+  if (preview.status === 'error') return <p>Preview unavailable.</p>
+  if (preview.status !== 'ready') return null
+  return <img src={preview.uri} alt={file?.name ?? 'Selected image'} />
 }
 ```
 
@@ -110,7 +110,7 @@ After an open call returns a successful selection, the caller releases its attac
 ```ts
 export function useAttachmentPicker(
   pickDocuments?: AttachmentPickerBackend,
-): AttachmentPicker;
+): AttachmentPicker
 ```
 
 #### `useAttachmentUri`
@@ -122,7 +122,7 @@ The caller still owns and releases the attachment.
 ```ts
 export function useAttachmentUri(
   attachment?: Attachment | null,
-): AttachmentUriState;
+): AttachmentUriState
 ```
 
 #### `FileInput`
@@ -145,7 +145,7 @@ export function FileInput({
   maxFileBytes,
   maxTotalBytes,
   allowedMimeTypes,
-}: FileInputProps): import("one/jsx").JSX.Element;
+}: FileInputProps): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -156,9 +156,9 @@ Controls a component's outstanding system document picker.
 
 ```ts
 export interface AttachmentPicker {
-  readonly pending: boolean;
-  open(options?: Omit<PickOptions, "signal">): Promise<PickResult>;
-  cancel(): void;
+  readonly pending: boolean
+  open(options?: Omit<PickOptions, 'signal'>): Promise<PickResult>
+  cancel(): void
 }
 ```
 
@@ -179,9 +179,9 @@ Controls a component's outstanding system document picker.
 
 ```ts
 export interface AttachmentPicker {
-  readonly pending: boolean;
-  open(options?: Omit<PickOptions, "signal">): Promise<PickResult>;
-  cancel(): void;
+  readonly pending: boolean
+  open(options?: Omit<PickOptions, 'signal'>): Promise<PickResult>
+  cancel(): void
 }
 ```
 
@@ -203,7 +203,7 @@ A custom picker that applies the options and transfers ownership on a picked res
 ```ts
 export type AttachmentPickerBackend = (
   options: PickOptions,
-) => Promise<PickResult>;
+) => Promise<PickResult>
 ```
 
 #### `AttachmentPickerBackend`
@@ -213,7 +213,7 @@ A custom picker that applies the options and transfers ownership on a picked res
 ```ts
 export type AttachmentPickerBackend = (
   options: PickOptions,
-) => Promise<PickResult>;
+) => Promise<PickResult>
 ```
 
 #### `AttachmentUriState`
@@ -223,16 +223,16 @@ Whether a component can currently use its attachment URI.
 ```ts
 export type AttachmentUriState =
   | {
-      status: "idle" | "pending";
+      status: 'idle' | 'pending'
     }
   | {
-      status: "ready";
-      uri: string;
+      status: 'ready'
+      uri: string
     }
   | {
-      status: "error";
-      error: unknown;
-    };
+      status: 'error'
+      error: unknown
+    }
 ```
 
 #### `FileInputProps`
@@ -240,15 +240,15 @@ export type AttachmentUriState =
 Inputs for a controlled file field. The caller owns the attachments.
 
 ```ts
-export interface FileInputProps extends Omit<PickOptions, "signal"> {
-  value: readonly Attachment[];
-  onChange(value: readonly Attachment[]): void;
-  onError?(error: unknown): void;
-  pick?: AttachmentPickerBackend;
-  acceptDrop?: boolean;
-  disabled?: boolean;
-  label?: string;
-  className?: string;
+export interface FileInputProps extends Omit<PickOptions, 'signal'> {
+  value: readonly Attachment[]
+  onChange(value: readonly Attachment[]): void
+  onError?(error: unknown): void
+  pick?: AttachmentPickerBackend
+  acceptDrop?: boolean
+  disabled?: boolean
+  label?: string
+  className?: string
 }
 ```
 
@@ -283,15 +283,15 @@ export interface FileInputProps extends Omit<PickOptions, "signal"> {
 Inputs for a controlled file field. The caller owns the attachments.
 
 ```ts
-export interface FileInputProps extends Omit<PickOptions, "signal"> {
-  value: readonly Attachment[];
-  onChange(value: readonly Attachment[]): void;
-  onError?(error: unknown): void;
-  pick?: AttachmentPickerBackend;
-  acceptDrop?: boolean;
-  disabled?: boolean;
-  label?: string;
-  className?: string;
+export interface FileInputProps extends Omit<PickOptions, 'signal'> {
+  value: readonly Attachment[]
+  onChange(value: readonly Attachment[]): void
+  onError?(error: unknown): void
+  pick?: AttachmentPickerBackend
+  acceptDrop?: boolean
+  disabled?: boolean
+  label?: string
+  className?: string
 }
 ```
 

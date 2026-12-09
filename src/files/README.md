@@ -6,16 +6,16 @@
 Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 
 ```ts
-import { pick, readBytes, release } from "onyxia/files";
+import { pick, readBytes, release } from 'onyxia/files'
 
 async function attachPdf(signal: AbortSignal) {
-  const result = await pick({ type: "application/pdf", signal });
-  if (result.status !== "picked") return result.status;
+  const result = await pick({ type: 'application/pdf', signal })
+  if (result.status !== 'picked') return result.status
   try {
-    const file = result.attachments[0];
-    return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal });
+    const file = result.attachments[0]
+    return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal })
   } finally {
-    await Promise.all(result.attachments.map(release));
+    await Promise.all(result.attachments.map(release))
   }
 }
 ```
@@ -25,33 +25,33 @@ From React, `import { useAttachmentPicker } from "onyxia/files/react"` to track 
 Pass a signal to `pick` when the owning screen or task can end while the picker is open. Aborting before the call prevents the dialog from opening. If it is already open, Onyxia waits for the platform picker to finish, releases any late files, and returns `"cancelled"`.
 
 ```ts
-const controller = new AbortController();
-const selection = pick({ signal: controller.signal });
+const controller = new AbortController()
+const selection = pick({ signal: controller.signal })
 
 // On navigation away from the attachment screen:
-controller.abort();
-console.log((await selection).status);
+controller.abort()
+console.log((await selection).status)
 ```
 
 Use `pickMedia` to pick from One’s photo library. The selected copies follow the same limits, cancellation, reads, and release contract as document picks. Read reported dimensions and video duration from `file.media`. Pass `source: "camera"` after following One’s camera permission and usage-description requirements.
 
 ```ts
-import { pickMedia, release, storeAttachment } from "onyxia/files";
+import { pickMedia, release, storeAttachment } from 'onyxia/files'
 
 const result = await pickMedia({
-  mediaTypes: ["images", "videos"],
+  mediaTypes: ['images', 'videos'],
   maxFileBytes: 20 * 1024 * 1024,
   signal,
-});
-if (result.status === "picked") {
-  const [file] = result.attachments;
+})
+if (result.status === 'picked') {
+  const [file] = result.attachments
   try {
     if (file.media?.width && file.media.height) {
-      console.log(file.media.width, file.media.height);
+      console.log(file.media.width, file.media.height)
     }
-    await storeAttachment(file, { maxBytes: 20 * 1024 * 1024, signal });
+    await storeAttachment(file, { maxBytes: 20 * 1024 * 1024, signal })
   } finally {
-    await release(file);
+    await release(file)
   }
 }
 ```
@@ -64,40 +64,40 @@ const selection = await pick({
   maxFiles: 4,
   maxFileBytes: 5 * 1024 * 1024,
   maxTotalBytes: 10 * 1024 * 1024,
-});
-if (selection.status === "rejected") console.log(selection.reason);
+})
+if (selection.status === 'rejected') console.log(selection.reason)
 ```
 
 Use `allowedMimeTypes` to apply the same metadata policy to picker results, drops, and file inputs. Set `type` on `pick` to control what the picker offers. A restricted allowlist rejects missing MIME metadata. Inspect the bytes separately when your app needs to verify the actual file format.
 
 ```ts
-const allowedMimeTypes = ["image/*", "application/pdf"];
-const selection = await pick({ type: allowedMimeTypes, allowedMimeTypes });
-if (selection.status === "rejected") console.log(selection.reason);
+const allowedMimeTypes = ['image/*', 'application/pdf']
+const selection = await pick({ type: allowedMimeTypes, allowedMimeTypes })
+if (selection.status === 'rejected') console.log(selection.reason)
 ```
 
 Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
 
 ```ts
-import { attachFiles, readBytes, release } from "onyxia/files";
+import { attachFiles, readBytes, release } from 'onyxia/files'
 
 async function readDroppedFiles(event: DragEvent) {
-  event.preventDefault();
-  if (!event.dataTransfer?.files.length) return;
+  event.preventDefault()
+  if (!event.dataTransfer?.files.length) return
   const result = attachFiles(event.dataTransfer.files, {
     maxFiles: 3,
-    allowedMimeTypes: ["image/*", "application/pdf"],
+    allowedMimeTypes: ['image/*', 'application/pdf'],
     maxTotalBytes: 5 * 1024 * 1024,
-  });
-  if (result.status !== "attached") return result.status;
+  })
+  if (result.status !== 'attached') return result.status
   try {
     return await Promise.all(
       result.attachments.map((file) =>
         readBytes(file, { maxBytes: 5 * 1024 * 1024 }),
       ),
-    );
+    )
   } finally {
-    await Promise.all(result.attachments.map(release));
+    await Promise.all(result.attachments.map(release))
   }
 }
 ```
@@ -107,14 +107,14 @@ An attachment works only in the current session. Keep the returned bytes if you 
 Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
 
 ```ts
-import { borrowAttachmentUri, release } from "onyxia/files";
+import { borrowAttachmentUri, release } from 'onyxia/files'
 
-const borrowed = borrowAttachmentUri(file);
+const borrowed = borrowAttachmentUri(file)
 try {
-  await uploadFromUri(borrowed.uri);
+  await uploadFromUri(borrowed.uri)
 } finally {
-  borrowed.release();
-  await release(file);
+  borrowed.release()
+  await release(file)
 }
 ```
 
@@ -128,90 +128,90 @@ await storeAttachment(file, {
   signal,
   onProgress: ({ bytesRead, reportedSize }) =>
     showCopyProgress(bytesRead, reportedSize),
-});
+})
 ```
 
 Use `readText` for UTF-8 documents. The limit still counts bytes. Pass `fatal: true` if a malformed sequence should reject the read.
 
 ```ts
-import { readText, release } from "onyxia/files";
+import { readText, release } from 'onyxia/files'
 
 try {
   const json = await readText(file, {
     maxBytes: 1024 * 1024,
     signal,
     fatal: true,
-  });
-  console.log(JSON.parse(json));
+  })
+  console.log(JSON.parse(json))
 } finally {
-  await release(file);
+  await release(file)
 }
 ```
 
 Use `readChunks` to process a larger file a chunk at a time. It waits for the consumer before reading again. Pass the same abort signal to the consumer's own I/O. If a read fails, earlier chunks may already have reached the destination, so commit the result only after the read resolves. Release outside the chunk callback.
 
 ```ts
-import { readChunks, release } from "onyxia/files";
+import { readChunks, release } from 'onyxia/files'
 
 try {
   await readChunks(file, { maxBytes: 100 * 1024 * 1024, signal }, (chunk) =>
     uploadPart(chunk, signal),
-  );
-  await commitUpload();
+  )
+  await commitUpload()
 } catch (error) {
-  await discardUpload();
-  throw error;
+  await discardUpload()
+  throw error
 } finally {
-  await release(file);
+  await release(file)
 }
 ```
 
 Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new URI. Save that URI and the display name with your app data. The app owns the stored file and can reopen it through One or remove it through Onyxia.
 
 ```ts
-import { One } from "one";
-import { storeFile } from "onyxia/files";
+import { One } from 'one'
+import { storeFile } from 'onyxia/files'
 
-const stored = await storeFile("report.pdf", bytes, {
-  mimeType: "application/pdf",
-});
-if (stored.status === "stored") {
-  await saveRecord(stored.file);
-  const copy = await new One.FileSystem.File(stored.file.uri).bytes();
-  console.log(copy.byteLength);
+const stored = await storeFile('report.pdf', bytes, {
+  mimeType: 'application/pdf',
+})
+if (stored.status === 'stored') {
+  await saveRecord(stored.file)
+  const copy = await new One.FileSystem.File(stored.file.uri).bytes()
+  console.log(copy.byteLength)
 }
 ```
 
 Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. A failed or cancelled copy removes incomplete output. The caller still releases the original attachment.
 
 ```ts
-import { release, storeAttachment } from "onyxia/files";
+import { release, storeAttachment } from 'onyxia/files'
 
 try {
   const copy = await storeAttachment(attachment, {
     maxBytes: 100 * 1024 * 1024,
     signal,
-  });
-  if (copy.status === "stored") await saveRecord(copy.file);
+  })
+  if (copy.status === 'stored') await saveRecord(copy.file)
 } finally {
-  await release(attachment);
+  await release(attachment)
 }
 ```
 
 To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. Retain the complete record to preserve the display name, MIME type, and media metadata, as in `await saveRecord(stored.file)`. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
 
 ```ts
-import { openStoredFile, readBytes, release } from "onyxia/files";
+import { openStoredFile, readBytes, release } from 'onyxia/files'
 
-const result = await openStoredFile(savedRecord);
-if (result.status === "opened") {
+const result = await openStoredFile(savedRecord)
+if (result.status === 'opened') {
   try {
     const bytes = await readBytes(result.attachment, {
       maxBytes: 5 * 1024 * 1024,
-    });
-    console.log(bytes.byteLength);
+    })
+    console.log(bytes.byteLength)
   } finally {
-    await release(result.attachment);
+    await release(result.attachment)
   }
 }
 ```
@@ -219,11 +219,11 @@ if (result.status === "opened") {
 Call `removeStoredFile(record)` when the user removes a stored copy. It accepts URIs from this module's storage directory and returns `"busy"` if an attachment reopened by this app instance is still in use. Release the attachment before trying again.
 
 ```ts
-import { removeStoredFile } from "onyxia/files";
+import { removeStoredFile } from 'onyxia/files'
 
-const result = await removeStoredFile(savedRecord);
-if (result === "removed" || result === "missing")
-  await deleteRecord(savedRecord);
+const result = await removeStoredFile(savedRecord)
+if (result === 'removed' || result === 'missing')
+  await deleteRecord(savedRecord)
 ```
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
@@ -231,52 +231,52 @@ On web, stored files belong to the current origin and are subject to browser sto
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
 ```ts
-import { saveAs } from "onyxia/files";
+import { saveAs } from 'onyxia/files'
 
 async function exportReport(bytes: Uint8Array) {
-  const result = await saveAs("report.pdf", bytes);
-  if (result === "saved") console.log("Report saved");
+  const result = await saveAs('report.pdf', bytes)
+  if (result === 'saved') console.log('Report saved')
 }
 ```
 
 Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS and iOS it stages the data in a temporary file before handing it to the native export flow. Keep the attachment until the result settles, and start the export from a user gesture.
 
 ```ts
-import { release, saveAttachmentAs } from "onyxia/files";
+import { release, saveAttachmentAs } from 'onyxia/files'
 
 try {
   const result = await saveAttachmentAs(file, {
     maxBytes: 100 * 1024 * 1024,
     signal,
     onProgress: ({ bytesRead }) => console.log(bytesRead),
-  });
-  if (result === "saved") console.log("File saved");
+  })
+  if (result === 'saved') console.log('File saved')
 } finally {
-  await release(file);
+  await release(file)
 }
 ```
 
 Use `download` from a user gesture if your app can hand the bytes to the browser's download manager. A `"requested"` result means the module dispatched the request. The browser decides where it goes and whether it finishes.
 
 ```ts
-import { download } from "onyxia/files";
+import { download } from 'onyxia/files'
 
-const result = download("report.pdf", bytes, { mimeType: "application/pdf" });
-if (result === "requested") console.log("Check your browser downloads");
+const result = download('report.pdf', bytes, { mimeType: 'application/pdf' })
+if (result === 'requested') console.log('Check your browser downloads')
 ```
 
 Use `downloadAttachment` to hand an existing attachment to the browser without collecting its bytes. The request retains a short URI borrow so the browser can start the download. If the app releases the attachment immediately after the request, cleanup waits for this borrow. The browser manages download completion.
 
 ```ts
-import { type Attachment, downloadAttachment, release } from "onyxia/files";
+import { type Attachment, downloadAttachment, release } from 'onyxia/files'
 
 async function downloadSelection(file: Attachment) {
   try {
-    if (downloadAttachment(file) === "requested") {
-      showMessage("Check your browser downloads");
+    if (downloadAttachment(file) === 'requested') {
+      showMessage('Check your browser downloads')
     }
   } finally {
-    await release(file);
+    await release(file)
   }
 }
 ```
@@ -284,42 +284,42 @@ async function downloadSelection(file: Attachment) {
 Call `getFileCapabilities()` on the client to decide which controls to show. In a server-rendered React route, call it after mount so the first render matches the server HTML.
 
 ```tsx
-import { useEffect, useState } from "react";
-import { getFileCapabilities } from "onyxia/files";
+import { useEffect, useState } from 'react'
+import { getFileCapabilities } from 'onyxia/files'
 
 function FileActions({
   onSave,
   onDownload,
 }: {
-  onSave: () => void;
-  onDownload: () => void;
+  onSave: () => void
+  onDownload: () => void
 }) {
   const [capabilities, setCapabilities] =
-    useState<ReturnType<typeof getFileCapabilities>>();
-  useEffect(() => setCapabilities(getFileCapabilities()), []);
+    useState<ReturnType<typeof getFileCapabilities>>()
+  useEffect(() => setCapabilities(getFileCapabilities()), [])
 
   return (
     <>
       {capabilities?.saveAs && <button onClick={onSave}>Save as</button>}
       {capabilities?.download && <button onClick={onDownload}>Download</button>}
     </>
-  );
+  )
 }
 ```
 
 Use `isFileError(error)` to handle errors raised by Onyxia. Size-bound failures are `RangeError` instances and cancellation during reads uses the name `AbortError`. Picker dismissal, unsupported targets, and selection policy rejections continue to return result statuses.
 
 ```ts
-import { isFileError, readBytes } from "onyxia/files";
+import { isFileError, readBytes } from 'onyxia/files'
 
 try {
-  const bytes = await readBytes(file, { maxBytes: 1024 * 1024, signal });
-  await upload(bytes);
+  const bytes = await readBytes(file, { maxBytes: 1024 * 1024, signal })
+  await upload(bytes)
 } catch (error) {
-  if (isFileError(error) && error.code === "E_ONYXIA_FILE_TOO_LARGE") {
-    showMessage("Choose a file up to 1 MiB.");
+  if (isFileError(error) && error.code === 'E_ONYXIA_FILE_TOO_LARGE') {
+    showMessage('Choose a file up to 1 MiB.')
   } else {
-    throw error;
+    throw error
   }
 }
 ```
@@ -350,7 +350,7 @@ Release every returned attachment. The original files remain usable by their own
 export function attachFiles(
   files: Iterable<BrowserFile>,
   selectionLimits?: SelectionLimits,
-): AttachResult;
+): AttachResult
 ```
 
 #### `borrowAttachmentUri`
@@ -359,7 +359,7 @@ Borrow a temporary URI for a preview or another client API. Release the borrow a
 the consumer stops using the URI. The attachment owner must still release the attachment.
 
 ```ts
-export function borrowAttachmentUri(attachment: Attachment): AttachmentUri;
+export function borrowAttachmentUri(attachment: Attachment): AttachmentUri
 ```
 
 #### `download`
@@ -371,7 +371,7 @@ export function download(
   name: string,
   bytes: Uint8Array,
   options?: DownloadOptions,
-): DownloadResult;
+): DownloadResult
 ```
 
 #### `downloadAttachment`
@@ -383,7 +383,7 @@ Dispatches from a user gesture. Attachment release waits briefly for the URL han
 export function downloadAttachment(
   attachment: Attachment,
   name?: string,
-): DownloadResult;
+): DownloadResult
 ```
 
 #### `getFileCapabilities`
@@ -391,7 +391,7 @@ export function downloadAttachment(
 Query the current client before rendering file actions. On the server all capabilities are false.
 
 ```ts
-export function getFileCapabilities(): FileCapabilities;
+export function getFileCapabilities(): FileCapabilities
 ```
 
 #### `isFileError`
@@ -399,7 +399,7 @@ export function getFileCapabilities(): FileCapabilities;
 Identify an error with an Onyxia files code. Platform errors can have their own codes.
 
 ```ts
-export function isFileError(error: unknown): error is FileError;
+export function isFileError(error: unknown): error is FileError
 ```
 
 #### `openStoredFile`
@@ -408,7 +408,7 @@ Open a stored copy for bounded reads. Release the returned attachment when done.
 That release leaves the stored file in place. Remove it separately with removeStoredFile.
 
 ```ts
-export function openStoredFile(stored: StoredFile): Promise<OpenStoredResult>;
+export function openStoredFile(stored: StoredFile): Promise<OpenStoredResult>
 ```
 
 #### `pick`
@@ -421,7 +421,7 @@ export function pick({
   multiple,
   signal,
   ...selectionLimits
-}?: PickOptions): Promise<PickResult>;
+}?: PickOptions): Promise<PickResult>
 ```
 
 #### `pickMedia`
@@ -437,7 +437,7 @@ export function pickMedia({
   quality,
   signal,
   ...selectionLimits
-}?: PickMediaOptions): Promise<PickResult>;
+}?: PickMediaOptions): Promise<PickResult>
 ```
 
 #### `readBytes`
@@ -448,7 +448,7 @@ Read independent bytes. Rejects with RangeError if the file exceeds the limit.
 export function readBytes(
   attachment: Attachment,
   options: ReadOptions,
-): Promise<Uint8Array<ArrayBuffer>>;
+): Promise<Uint8Array<ArrayBuffer>>
 ```
 
 #### `readChunks`
@@ -462,7 +462,7 @@ export function readChunks(
   attachment: Attachment,
   { maxBytes, signal, onProgress }: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
-): Promise<void>;
+): Promise<void>
 ```
 
 #### `readText`
@@ -473,7 +473,7 @@ Decode a bounded attachment as UTF-8, including sequences split across chunks.
 export function readText(
   attachment: Attachment,
   { fatal, ...options }: ReadTextOptions,
-): Promise<string>;
+): Promise<string>
 ```
 
 #### `release`
@@ -481,7 +481,7 @@ export function readText(
 Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails.
 
 ```ts
-export function release(attachment: Attachment): Promise<void>;
+export function release(attachment: Attachment): Promise<void>
 ```
 
 #### `removeStoredFile`
@@ -492,7 +492,7 @@ Rejects URIs outside this module's app-private storage directory.
 ```ts
 export function removeStoredFile(
   stored: StoredFile,
-): Promise<RemoveStoredResult>;
+): Promise<RemoveStoredResult>
 ```
 
 #### `saveAs`
@@ -500,7 +500,7 @@ export function removeStoredFile(
 Save bytes from a client event. Resolves to saved only after the platform confirms the output.
 
 ```ts
-export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
+export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>
 ```
 
 #### `saveAttachmentAs`
@@ -512,7 +512,7 @@ Aborting stops the data transfer. A native dialog already shown remains under pl
 export function saveAttachmentAs(
   attachment: Attachment,
   { name, ...options }: SaveAttachmentOptions,
-): Promise<SaveResult>;
+): Promise<SaveResult>
 ```
 
 #### `storeAttachment`
@@ -524,7 +524,7 @@ Cancellation or a failed read removes the incomplete copy. Release the source se
 export function storeAttachment(
   attachment: Attachment,
   options: ReadOptions,
-): Promise<StoreResult>;
+): Promise<StoreResult>
 ```
 
 #### `storeFile`
@@ -537,7 +537,7 @@ export function storeFile(
   name: string,
   bytes: Uint8Array,
   options?: StoreFileOptions,
-): Promise<StoreResult>;
+): Promise<StoreResult>
 ```
 
 ### Constants
@@ -556,11 +556,11 @@ An owned, temporary attachment. Release it when its last consumer finishes.
 
 ```ts
 export interface Attachment {
-  readonly [attachmentBrand]: true;
-  readonly name: string;
-  readonly mimeType?: string;
-  readonly size?: number;
-  readonly media?: AttachmentMedia;
+  readonly [attachmentBrand]: true
+  readonly name: string
+  readonly mimeType?: string
+  readonly size?: number
+  readonly media?: AttachmentMedia
 }
 ```
 
@@ -587,10 +587,10 @@ Metadata reported by One when picking a photo or video.
 
 ```ts
 export interface AttachmentMedia {
-  readonly kind: "image" | "video";
-  readonly width?: number;
-  readonly height?: number;
-  readonly durationMs?: number;
+  readonly kind: 'image' | 'video'
+  readonly width?: number
+  readonly height?: number
+  readonly durationMs?: number
 }
 ```
 
@@ -613,7 +613,7 @@ export interface AttachmentMedia {
 Media offered by a photo library or camera picker.
 
 ```ts
-export type AttachmentMediaType = "images" | "videos";
+export type AttachmentMediaType = 'images' | 'videos'
 ```
 
 #### `AttachmentUri`
@@ -622,8 +622,8 @@ A URI borrow keeps an attachment's backing resource alive until the borrower rel
 
 ```ts
 export interface AttachmentUri {
-  readonly uri: string;
-  release(): void;
+  readonly uri: string
+  release(): void
 }
 ```
 
@@ -642,16 +642,16 @@ Whether browser files became owned attachments, did not meet limits, or require 
 ```ts
 export type AttachResult =
   | {
-      status: "attached";
-      attachments: readonly Attachment[];
+      status: 'attached'
+      attachments: readonly Attachment[]
     }
   | {
-      status: "rejected";
-      reason: PickRejection;
+      status: 'rejected'
+      reason: PickRejection
     }
   | {
-      status: "unsupported";
-    };
+      status: 'unsupported'
+    }
 ```
 
 #### `BrowserFile`
@@ -661,8 +661,8 @@ Generated blobs can be given a name with the browser's File constructor.
 
 ```ts
 export type BrowserFile = Blob & {
-  readonly name: string;
-};
+  readonly name: string
+}
 ```
 
 #### `DownloadOptions`
@@ -671,7 +671,7 @@ Options for handing bytes to the browser download manager.
 
 ```ts
 export interface DownloadOptions {
-  mimeType?: string;
+  mimeType?: string
 }
 ```
 
@@ -685,7 +685,7 @@ export interface DownloadOptions {
 Whether the browser received a download request or the target lacks that capability.
 
 ```ts
-export type DownloadResult = "requested" | "unsupported";
+export type DownloadResult = 'requested' | 'unsupported'
 ```
 
 #### `FileCapabilities`
@@ -694,13 +694,13 @@ File operations the current runtime exposes. Permissions and picker outcomes are
 
 ```ts
 export interface FileCapabilities {
-  readonly pick: boolean;
-  readonly pickMedia: boolean;
-  readonly captureMedia: boolean;
-  readonly attachFiles: boolean;
-  readonly saveAs: boolean;
-  readonly storeFile: boolean;
-  readonly download: boolean;
+  readonly pick: boolean
+  readonly pickMedia: boolean
+  readonly captureMedia: boolean
+  readonly attachFiles: boolean
+  readonly saveAs: boolean
+  readonly storeFile: boolean
+  readonly download: boolean
 }
 ```
 
@@ -733,7 +733,7 @@ An error raised by Onyxia, with a code suitable for app-level handling.
 
 ```ts
 export interface FileError extends Error {
-  readonly code: FileErrorCode;
+  readonly code: FileErrorCode
 }
 ```
 
@@ -748,16 +748,16 @@ Stable codes for errors raised by the files API itself.
 
 ```ts
 export type FileErrorCode =
-  | "E_ONYXIA_FILE_ABORTED"
-  | "E_ONYXIA_FILE_BUSY"
-  | "E_ONYXIA_FILE_INVALID_ATTACHMENT"
-  | "E_ONYXIA_FILE_INVALID_LIMIT"
-  | "E_ONYXIA_FILE_INVALID_MIME_TYPE"
-  | "E_ONYXIA_FILE_INVALID_NAME"
-  | "E_ONYXIA_FILE_INVALID_STORED_URI"
-  | "E_ONYXIA_FILE_READ_FAILED"
-  | "E_ONYXIA_FILE_RELEASED"
-  | "E_ONYXIA_FILE_TOO_LARGE";
+  | 'E_ONYXIA_FILE_ABORTED'
+  | 'E_ONYXIA_FILE_BUSY'
+  | 'E_ONYXIA_FILE_INVALID_ATTACHMENT'
+  | 'E_ONYXIA_FILE_INVALID_LIMIT'
+  | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
+  | 'E_ONYXIA_FILE_INVALID_NAME'
+  | 'E_ONYXIA_FILE_INVALID_STORED_URI'
+  | 'E_ONYXIA_FILE_READ_FAILED'
+  | 'E_ONYXIA_FILE_RELEASED'
+  | 'E_ONYXIA_FILE_TOO_LARGE'
 ```
 
 #### `OpenStoredResult`
@@ -767,12 +767,12 @@ Whether an app-owned file was reopened, was missing, is being removed, or is uns
 ```ts
 export type OpenStoredResult =
   | {
-      status: "opened";
-      attachment: Attachment;
+      status: 'opened'
+      attachment: Attachment
     }
   | {
-      status: "missing" | "busy" | "unsupported";
-    };
+      status: 'missing' | 'busy' | 'unsupported'
+    }
 ```
 
 #### `PickMediaOptions`
@@ -781,11 +781,11 @@ Options for picking media attachments with One.
 
 ```ts
 export interface PickMediaOptions extends SelectionLimits {
-  source?: "library" | "camera";
-  mediaTypes?: AttachmentMediaType | AttachmentMediaType[];
-  multiple?: boolean;
-  quality?: number;
-  signal?: AbortSignal;
+  source?: 'library' | 'camera'
+  mediaTypes?: AttachmentMediaType | AttachmentMediaType[]
+  multiple?: boolean
+  quality?: number
+  signal?: AbortSignal
 }
 ```
 
@@ -812,9 +812,9 @@ Picker filters and limits applied before ownership transfers to the caller.
 
 ```ts
 export interface PickOptions extends SelectionLimits {
-  type?: string | string[];
-  multiple?: boolean;
-  signal?: AbortSignal;
+  type?: string | string[]
+  multiple?: boolean
+  signal?: AbortSignal
 }
 ```
 
@@ -835,12 +835,12 @@ Why a selection failed the requested limits.
 
 ```ts
 export type PickRejection =
-  | "too-many-files"
-  | "file-too-large"
-  | "total-too-large"
-  | "unknown-size"
-  | "mime-type-not-allowed"
-  | "unknown-mime-type";
+  | 'too-many-files'
+  | 'file-too-large'
+  | 'total-too-large'
+  | 'unknown-size'
+  | 'mime-type-not-allowed'
+  | 'unknown-mime-type'
 ```
 
 #### `PickResult`
@@ -850,16 +850,16 @@ A selection with caller-owned attachments, a rejected selection, a dismissal, or
 ```ts
 export type PickResult =
   | {
-      status: "picked";
-      attachments: readonly Attachment[];
+      status: 'picked'
+      attachments: readonly Attachment[]
     }
   | {
-      status: "rejected";
-      reason: PickRejection;
+      status: 'rejected'
+      reason: PickRejection
     }
   | {
-      status: "cancelled" | "unsupported";
-    };
+      status: 'cancelled' | 'unsupported'
+    }
 ```
 
 #### `ReadOptions`
@@ -868,9 +868,9 @@ Limits, cancellation, and progress for a single read.
 
 ```ts
 export interface ReadOptions {
-  maxBytes: number;
-  signal?: AbortSignal;
-  onProgress?(progress: ReadProgress): void;
+  maxBytes: number
+  signal?: AbortSignal
+  onProgress?(progress: ReadProgress): void
 }
 ```
 
@@ -891,8 +891,8 @@ Bytes delivered to the reader or copy destination so far.
 
 ```ts
 export interface ReadProgress {
-  readonly bytesRead: number;
-  readonly reportedSize?: number;
+  readonly bytesRead: number
+  readonly reportedSize?: number
 }
 ```
 
@@ -910,7 +910,7 @@ Byte limit, cancellation, and UTF-8 decoding options for a text read.
 
 ```ts
 export interface ReadTextOptions extends ReadOptions {
-  fatal?: boolean;
+  fatal?: boolean
 }
 ```
 
@@ -924,7 +924,7 @@ export interface ReadTextOptions extends ReadOptions {
 Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress.
 
 ```ts
-export type RemoveStoredResult = "removed" | "missing" | "busy" | "unsupported";
+export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 ```
 
 #### `SaveAttachmentOptions`
@@ -933,7 +933,7 @@ Size limit, progress, cancellation, and optional suggested name for an attachmen
 
 ```ts
 export interface SaveAttachmentOptions extends ReadOptions {
-  name?: string;
+  name?: string
 }
 ```
 
@@ -947,7 +947,7 @@ export interface SaveAttachmentOptions extends ReadOptions {
 Whether the destination committed the bytes, was dismissed, or is unavailable.
 
 ```ts
-export type SaveResult = "saved" | "cancelled" | "unsupported";
+export type SaveResult = 'saved' | 'cancelled' | 'unsupported'
 ```
 
 #### `SelectionLimits`
@@ -956,10 +956,10 @@ Limits applied to a selection before the caller receives attachments.
 
 ```ts
 export interface SelectionLimits {
-  maxFiles?: number;
-  maxFileBytes?: number;
-  maxTotalBytes?: number;
-  allowedMimeTypes?: readonly string[];
+  maxFiles?: number
+  maxFileBytes?: number
+  maxTotalBytes?: number
+  allowedMimeTypes?: readonly string[]
 }
 ```
 
@@ -984,11 +984,11 @@ A durable app-private file. The caller owns its URI and is responsible for delet
 
 ```ts
 export interface StoredFile {
-  readonly name: string;
-  readonly mimeType?: string;
-  readonly media?: AttachmentMedia;
-  readonly uri: string;
-  readonly size: number;
+  readonly name: string
+  readonly mimeType?: string
+  readonly media?: AttachmentMedia
+  readonly uri: string
+  readonly size: number
 }
 ```
 
@@ -1015,8 +1015,8 @@ Metadata supplied when saving generated bytes in app-private storage.
 
 ```ts
 export interface StoreFileOptions {
-  mimeType?: string;
-  media?: AttachmentMedia;
+  mimeType?: string
+  media?: AttachmentMedia
 }
 ```
 
@@ -1035,10 +1035,10 @@ Whether the current client stored the bytes in the app's private documents folde
 ```ts
 export type StoreResult =
   | {
-      status: "stored";
-      file: StoredFile;
+      status: 'stored'
+      file: StoredFile
     }
   | {
-      status: "unsupported";
-    };
+      status: 'unsupported'
+    }
 ```

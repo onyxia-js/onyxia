@@ -1,4 +1,4 @@
-import type { FileError, FileErrorCode } from "./index.ts";
+import type { FileError, FileErrorCode } from './index.ts'
 
 const codes: Record<FileErrorCode, true> = {
   E_ONYXIA_FILE_ABORTED: true,
@@ -11,20 +11,25 @@ const codes: Record<FileErrorCode, true> = {
   E_ONYXIA_FILE_READ_FAILED: true,
   E_ONYXIA_FILE_RELEASED: true,
   E_ONYXIA_FILE_TOO_LARGE: true,
-};
+}
 
 export function hasFileErrorCode(code: string): boolean {
-  return Object.hasOwn(codes, code);
+  return Object.hasOwn(codes, code)
 }
 
 export function fileError(code: FileErrorCode, message: string): FileError {
   const ErrorClass =
-    code === "E_ONYXIA_FILE_TOO_LARGE" || code === "E_ONYXIA_FILE_INVALID_LIMIT"
+    code === 'E_ONYXIA_FILE_TOO_LARGE' || code === 'E_ONYXIA_FILE_INVALID_LIMIT'
       ? RangeError
-      : code === "E_ONYXIA_FILE_INVALID_MIME_TYPE"
+      : code === 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
         ? TypeError
-        : Error;
-  const error = new ErrorClass(message);
-  if (code === "E_ONYXIA_FILE_ABORTED") error.name = "AbortError";
-  return Object.assign(error, { code });
+        : Error
+
+  const error = new ErrorClass(message)
+
+  if (code === 'E_ONYXIA_FILE_ABORTED') {
+    error.name = 'AbortError'
+  }
+
+  return Object.assign(error, { code })
 }

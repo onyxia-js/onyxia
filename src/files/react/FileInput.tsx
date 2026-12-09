@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 import {
   type Attachment,
   attachFiles,
@@ -6,46 +6,47 @@ import {
   getFileCapabilities,
   type PickOptions,
   type PickRejection,
-} from "../index.ts";
+} from '../index.ts'
+
 import {
   type AttachmentPickerBackend,
   useAttachmentPicker,
-} from "./useAttachmentPicker.ts";
+} from './useAttachmentPicker.ts'
 
 /** Inputs for a controlled file field. The caller owns the attachments. */
-export interface FileInputProps extends Omit<PickOptions, "signal"> {
+export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   /** Current selection, displayed until the caller replaces or clears it. */
-  value: readonly Attachment[];
+  value: readonly Attachment[]
   /** Receives the complete next selection. Release removed attachments in the caller. */
-  onChange(value: readonly Attachment[]): void;
+  onChange(value: readonly Attachment[]): void
   /** Called when opening the picker or accepting a drop fails. */
-  onError?(error: unknown): void;
+  onError?(error: unknown): void
   /** Custom picker that applies supplied options and returns owned attachments. */
-  pick?: AttachmentPickerBackend;
+  pick?: AttachmentPickerBackend
   /** Enable a drop target where browser file intake is available. */
-  acceptDrop?: boolean;
+  acceptDrop?: boolean
   /** Disable selecting, dropping, or clearing files. */
-  disabled?: boolean;
+  disabled?: boolean
   /** Text for the picker trigger. */
-  label?: string;
+  label?: string
   /** CSS class for the field wrapper. */
-  className?: string;
+  className?: string
 }
 
 type BrowserFileEvent = {
-  preventDefault(): void;
-  dataTransfer: { files: Iterable<BrowserFile> };
-};
+  preventDefault(): void
+  dataTransfer: { files: Iterable<BrowserFile> }
+}
 
 const rejectionMessages: Record<PickRejection, string> = {
-  "too-many-files": "Too many files selected.",
-  "file-too-large": "A selected file exceeds the size limit.",
-  "total-too-large": "The selection exceeds the combined size limit.",
-  "unknown-size": "A selected file has no reported size.",
-  "mime-type-not-allowed":
-    "A selected file type is unavailable for this field.",
-  "unknown-mime-type": "A selected file has no reported type.",
-};
+  'too-many-files': 'Too many files selected.',
+  'file-too-large': 'A selected file exceeds the size limit.',
+  'total-too-large': 'The selection exceeds the combined size limit.',
+  'unknown-size': 'A selected file has no reported size.',
+  'mime-type-not-allowed':
+    'A selected file type is unavailable for this field.',
+  'unknown-mime-type': 'A selected file has no reported type.',
+}
 
 /** Choose or drop files into a controlled field. Cancelling leaves the current selection in place. */
 export function FileInput({
@@ -64,56 +65,65 @@ export function FileInput({
   maxTotalBytes,
   allowedMimeTypes,
 }: FileInputProps) {
-  const { open, pending } = useAttachmentPicker(pick);
+  const { open, pending } = useAttachmentPicker(pick)
   const [capabilities, setCapabilities] =
-    useState<ReturnType<typeof getFileCapabilities>>();
-  const [message, setMessage] = useState("");
-  useEffect(() => setCapabilities(getFileCapabilities()), []);
+    useState<ReturnType<typeof getFileCapabilities>>()
 
-  const blocked = disabled || pending;
-  const dropAvailable = acceptDrop && capabilities?.attachFiles;
+  const [message, setMessage] = useState('')
+
+  useEffect(() => setCapabilities(getFileCapabilities()), [])
+
+  const blocked = disabled || pending
+  const dropAvailable = acceptDrop && capabilities?.attachFiles
   const limits = {
     maxFiles: multiple ? maxFiles : Math.min(maxFiles ?? 1, 1),
     maxFileBytes,
     maxTotalBytes,
     allowedMimeTypes:
-      allowedMimeTypes ?? (typeof type === "string" ? [type] : type),
-  };
+      allowedMimeTypes ?? (typeof type === 'string' ? [type] : type),
+  }
 
   function handleError(error: unknown) {
-    setMessage("Could not select files.");
-    onError?.(error);
+    setMessage('Could not select files.')
+    onError?.(error)
   }
 
   async function choose() {
-    setMessage("");
+    setMessage('')
     try {
-      const result = await open({ type, multiple, ...limits });
-      if (result.status === "picked") onChange(result.attachments);
-      else if (result.status === "rejected")
-        setMessage(rejectionMessages[result.reason]);
-      else if (result.status === "unsupported")
-        setMessage("File selection is unavailable.");
+      const result = await open({ type, multiple, ...limits })
+
+      if (result.status === 'picked') {
+        onChange(result.attachments)
+      } else if (result.status === 'rejected') {
+        setMessage(rejectionMessages[result.reason])
+      } else if (result.status === 'unsupported') {
+        setMessage('File selection is unavailable.')
+      }
     } catch (error) {
-      handleError(error);
+      handleError(error)
     }
   }
 
   function drop(event: BrowserFileEvent) {
-    event.preventDefault();
-    if (blocked) return;
-    setMessage("");
+    event.preventDefault()
+    if (blocked) {
+      return
+    }
+
+    setMessage('')
     try {
-      const result = attachFiles(event.dataTransfer.files, limits);
-      if (result.status === "attached" && result.attachments.length > 0) {
-        onChange(result.attachments);
-      } else if (result.status === "rejected") {
-        setMessage(rejectionMessages[result.reason]);
-      } else if (result.status === "unsupported") {
-        setMessage("File drop is unavailable.");
+      const result = attachFiles(event.dataTransfer.files, limits)
+
+      if (result.status === 'attached' && result.attachments.length > 0) {
+        onChange(result.attachments)
+      } else if (result.status === 'rejected') {
+        setMessage(rejectionMessages[result.reason])
+      } else if (result.status === 'unsupported') {
+        setMessage('File drop is unavailable.')
       }
     } catch (error) {
-      handleError(error);
+      handleError(error)
     }
   }
 
@@ -123,7 +133,7 @@ export function FileInput({
         onDragOver: (event: BrowserFileEvent) => event.preventDefault(),
         onDrop: drop,
       }
-    : undefined;
+    : undefined
 
   return (
     <div className={className} {...dropEvents}>
@@ -132,18 +142,18 @@ export function FileInput({
         disabled={blocked || (!pick && !capabilities?.pick)}
         onClick={choose}
       >
-        {label ?? (multiple ? "Choose files" : "Choose file")}
+        {label ?? (multiple ? 'Choose files' : 'Choose file')}
       </button>
       {dropAvailable && <span> or drop here</span>}
       {value.length > 0 && (
         <>
-          <p>{value.map((file) => file.name).join(", ")}</p>
+          <p>{value.map((file) => file.name).join(', ')}</p>
           <button
             type="button"
             disabled={blocked}
             onClick={() => {
-              setMessage("");
-              onChange([]);
+              setMessage('')
+              onChange([])
             }}
           >
             Clear selection
@@ -152,5 +162,5 @@ export function FileInput({
       )}
       {message && <p role="status">{message}</p>}
     </div>
-  );
+  )
 }

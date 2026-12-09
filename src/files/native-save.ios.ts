@@ -1,82 +1,100 @@
-import { UIApplication, UIDocumentPickerViewController } from "one/ios/UIKit";
-import { withStagedFile } from "./staged-file.ts";
+import { UIApplication, UIDocumentPickerViewController } from 'one/ios/UIKit'
+import { withStagedFile } from './staged-file.ts'
 
-type ExportResult = "saved" | "cancelled";
+type ExportResult = 'saved' | 'cancelled'
 
 export async function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
 ): Promise<ExportResult> {
   return withStagedFile(name, async (source) => {
-    await source.write(new Uint8Array(bytes));
-    return exportCopy(source.uri);
-  });
+    await source.write(new Uint8Array(bytes))
+    return exportCopy(source.uri)
+  })
 }
 
 export async function exportCopy(uri: string): Promise<ExportResult> {
-  const application = await UIApplication.shared;
-  const window = await application.keyWindow;
-  let presenter = window ? await window.rootViewController : null;
+  const application = await UIApplication.shared
+  const window = await application.keyWindow
+  let presenter = window ? await window.rootViewController : null
+
   while (presenter) {
-    const next = await presenter.presentedViewController;
-    if (!next) break;
-    presenter = next;
+    const next = await presenter.presentedViewController
+
+    if (!next) {
+      break
+    }
+
+    presenter = next
   }
-  const view = presenter ? await presenter.view : null;
+
+  const view = presenter ? await presenter.view : null
+
   if (
     !presenter ||
     !view ||
     !(await view.window) ||
-    (await application.applicationState) !== "active" ||
+    (await application.applicationState) !== 'active' ||
     (await presenter.isBeingDismissed) ||
     (await presenter.isBeingPresented) ||
     (await presenter.transitionCoordinator) !== null
   ) {
     throw new Error(
-      "No active iOS view controller can present the export picker",
-    );
+      'No active iOS view controller can present the export picker',
+    )
   }
 
   const picker = await UIDocumentPickerViewController.initForExportingAsCopy(
     [uri],
     true,
-  );
+  )
+
   return new Promise<ExportResult>((resolve, reject) => {
-    let finished = false;
+    let finished = false
     const finish = (result: ExportResult) => {
-      if (finished) return;
-      finished = true;
-      resolve(result);
-    };
+      if (finished) {
+        return
+      }
+
+      finished = true
+      resolve(result)
+    }
+
     const fail = (error: unknown) => {
-      if (finished) return;
-      finished = true;
-      reject(error);
-    };
+      if (finished) {
+        return
+      }
+
+      finished = true
+      reject(error)
+    }
+
     void picker
       .setDelegate({
         documentPickerDidPickDocumentsAt: (_picker, destinations) => {
-          if (destinations.length === 1) finish("saved");
-          else
+          if (destinations.length === 1) {
+            finish('saved')
+          } else {
             fail(
               new Error(
-                "The iOS export picker returned no confirmed destination",
+                'The iOS export picker returned no confirmed destination',
               ),
-            );
+            )
+          }
         },
-        documentPickerWasCancelled: () => finish("cancelled"),
+        documentPickerWasCancelled: () => finish('cancelled'),
       })
       .then(() =>
         presenter.present(picker, true, () => {
           void picker.presentationController
             .then((presentation) =>
               presentation?.setDelegate({
-                presentationControllerDidDismiss: () => finish("cancelled"),
+                presentationControllerDidDismiss: () => finish('cancelled'),
               }),
             )
-            .catch(fail);
+            .catch(fail)
         }),
       )
-      .catch(fail);
-  });
+      .catch(fail)
+  })
 }

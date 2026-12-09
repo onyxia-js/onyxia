@@ -1,6 +1,6 @@
-import { One } from "one";
+import { One } from 'one'
 
-type TemporaryFile = InstanceType<typeof One.FileSystem.File>;
+type TemporaryFile = InstanceType<typeof One.FileSystem.File>
 
 export async function withStagedFile<T>(
   name: string,
@@ -12,19 +12,22 @@ export async function withStagedFile<T>(
     getDirectories,
     makeDirectory,
     delete: remove,
-  } = One.FileSystem;
+  } = One.FileSystem
+
   const temporary = new Directory(
     getDirectories().temporary,
     `onyxia-file-export-${crypto.randomUUID()}`,
-  );
+  )
+
   const source = new File(
-    `${temporary.uri.replace(/\/$/, "")}/${encodeURIComponent(name)}`,
-  );
-  await makeDirectory(temporary.uri);
+    `${temporary.uri.replace(/\/$/, '')}/${encodeURIComponent(name)}`,
+  )
+
+  await makeDirectory(temporary.uri)
   try {
-    return await use(source);
+    return await use(source)
   } finally {
     // Temporary cleanup must not turn a committed external export into a retry.
-    await remove(temporary.uri).catch(() => {});
+    await remove(temporary.uri).catch(() => {})
   }
 }
