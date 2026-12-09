@@ -36,7 +36,7 @@ export function ReadDocument({ onRead }: { onRead(text: string): void }) {
 }
 ```
 
-A picker can reject if its platform is busy or the operation fails. Handle rejected calls with the same error path you use for `await pick(options)`. See the `onyxia/files` guide in `docs/files.md` for platform capabilities and result handling.
+A picker can reject if its platform is busy or the operation fails. A custom picker that rejects with `AbortError` in response to `cancel()` produces a `"cancelled"` result. Handle rejected calls with the same error path you use for `await pick(options)`. See the `onyxia/files` guide in `docs/files.md` for platform capabilities and result handling.
 
 ## Controlled field
 
@@ -110,6 +110,7 @@ export function ImagePreview({ file }: { file?: Attachment }) {
 
 Open a document picker from React. Unmounting cancels the pending selection.
 After an open call returns a successful selection, the caller releases its attachments.
+When a cancelled custom picker rejects with AbortError, open returns a cancelled result.
 
 ```ts
 export function useAttachmentPicker(

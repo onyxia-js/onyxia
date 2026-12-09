@@ -27,6 +27,7 @@ export interface AttachmentPicker {
 /**
  * Open a document picker from React. Unmounting cancels the pending selection.
  * After an open call returns a successful selection, the caller releases its attachments.
+ * When a cancelled custom picker rejects with AbortError, open returns a cancelled result.
  */
 export function useAttachmentPicker(
   pickDocuments: AttachmentPickerBackend = pick,
@@ -84,6 +85,16 @@ export function useAttachmentPicker(
         }
 
         return controller.signal.aborted ? { status: 'cancelled' } : result
+      } catch (error) {
+        if (
+          controller.signal.aborted &&
+          (error === controller.signal.reason ||
+            (error instanceof Error && error.name === 'AbortError'))
+        ) {
+          return { status: 'cancelled' }
+        }
+
+        throw error
       } finally {
         active.current = null
         if (mounted.current) {
