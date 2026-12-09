@@ -144,6 +144,8 @@ export default function RemoteGridExample() {
   const params = useSearchParams()
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
   const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
+  const showLoadingGate = params.has('wait-for-load')
+  const [enabled, setEnabled] = useState(!showLoadingGate)
   const [searchPending, setSearchPending] = useState(false)
   const [linkStatus, setLinkStatus] = useState(sharedQuery ? '' : 'Could not open shared query')
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
@@ -168,7 +170,7 @@ export default function RemoteGridExample() {
   const [exporting, setExporting] = useState(false)
   useEffect(() => () => selectionSave.current?.abort(), [])
   const cursorMode = query.cursors !== undefined
-  const { data: response, request } = useGridRequest(query, loadPeople, 'Could not load people')
+  const { data: response, request } = useGridRequest(query, loadPeople, 'Could not load people', { enabled })
   const sharedLastPage = request.status === 'ready' && query === sharedQuery && !cursorMode && response?.rowCount !== undefined
     ? Math.max(0, Math.ceil(response.rowCount / query.pagination.pageSize) - 1)
     : undefined
@@ -323,6 +325,11 @@ export default function RemoteGridExample() {
   return (
     <main style={{ padding: 12 }}>
       <h1>People from the server</h1>
+      {showLoadingGate && (
+        <button type="button" onClick={() => setEnabled(!enabled)}>
+          {enabled ? 'Pause people loading' : 'Enable people loading'}
+        </button>
+      )}
       <button
         type="button"
         aria-pressed={cursorMode}
@@ -337,6 +344,9 @@ export default function RemoteGridExample() {
       <DataGrid
         label="Remote people"
         request={gridRequest}
+        renderRequest={(state, defaults) => state.status === 'idle'
+          ? <div role="status">People loading is paused</div>
+          : defaults}
         search
         searchDebounceMs={200}
         onSearchPendingChange={setSearchPending}

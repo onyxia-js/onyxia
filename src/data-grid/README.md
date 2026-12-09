@@ -1178,6 +1178,8 @@ map, for example `getGridColumnFacets(filter, new Map([['Design', 12]]))`.
 Use `useGridRequest(query, loadPeople, 'Could not load people')` when the grid owns a simple server request. It retains the last successful data while the current query loads or fails. Keep the query identity stable until its inputs change and define the loader outside the component or memoize it. Forward its signal to your transport so it can cancel work when the query changes or the grid unmounts.
 
 ```tsx
+import { DataGrid, useGridRequest } from 'onyxia/data-grid'
+
 const { data, request, reload } = useGridRequest(
   query,
   loadPeople,
@@ -1189,6 +1191,28 @@ const { data, request, reload } = useGridRequest(
   options={{ ...options, data: data?.rows ?? [], rowCount: data?.total }}
   request={request}
   refresh={{ refresh: reload }}
+/>
+```
+
+Pass `{ enabled: accountId !== undefined }` to wait for a required input. Disabling aborts active work and retains the last successful data. The grid leaves paging, refresh, and load more inactive while idle. Use `renderRequest` to explain what the user needs to do.
+
+```tsx
+import { DataGrid, useGridRequest } from 'onyxia/data-grid'
+
+const result = useGridRequest(query, loadPeople, 'Could not load people', {
+  enabled: accountId !== undefined,
+})
+
+;<DataGrid
+  options={{ ...options, data: result.data?.rows ?? [] }}
+  request={result.request}
+  renderRequest={(state, defaults) =>
+    state.status === 'idle' ? (
+      <p>Choose an account to load people.</p>
+    ) : (
+      defaults
+    )
+  }
 />
 ```
 
@@ -2046,6 +2070,7 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
+  { enabled }?: GridRequestOptions,
 ): GridRequestResult<Data>
 ```
 
@@ -2911,6 +2936,9 @@ Caller-owned request state. Existing rows can remain visible during refresh or f
 
 ```ts
 export type DataGridRequest =
+  | {
+      status: 'idle'
+    }
   | {
       status: 'loading'
     }
@@ -4933,6 +4961,36 @@ export interface GridRefreshControls {
 - `refresh`
   Requests fresh rows when available.
 
+#### `GridRequestOptions`
+
+Controls when the headless grid loader may run.
+
+```ts
+export interface GridRequestOptions {
+  enabled?: boolean
+}
+```
+
+**Properties**
+
+- `enabled`
+  Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
+#### `GridRequestOptions`
+
+Controls when the headless grid loader may run.
+
+```ts
+export interface GridRequestOptions {
+  enabled?: boolean
+}
+```
+
+**Properties**
+
+- `enabled`
+  Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
 #### `GridRequestResult`
 
 Result of a headless request for grid data.
@@ -4958,7 +5016,7 @@ export interface GridRequestResult<Data> {
   Error from the current attempt, if it failed.
 
 - `reload`
-  Reloads the current query and cancels any superseded attempt.
+  Reloads the current query when enabled and cancels any superseded attempt.
 
 #### `GridRequestResult`
 
@@ -4985,7 +5043,7 @@ export interface GridRequestResult<Data> {
   Error from the current attempt, if it failed.
 
 - `reload`
-  Reloads the current query and cancels any superseded attempt.
+  Reloads the current query when enabled and cancels any superseded attempt.
 
 #### `GridRow`
 

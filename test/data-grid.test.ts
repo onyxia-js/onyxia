@@ -2010,6 +2010,13 @@ test('refresh controls block overlapping requests and allow retry after a failur
   getGridRefresh({ ...options, refreshing: true }).refresh()
   expect(calls).toBe(0)
 
+  const idle = getGridRefresh(options, { status: 'idle' })
+
+  expect(idle.refreshing).toBe(false)
+  expect(idle.disabled).toBe(true)
+  idle.refresh()
+  expect(calls).toBe(0)
+
   const failed = getGridRefresh(options, { status: 'error', message: 'Failed' })
 
   expect(failed.refreshing).toBe(false)
@@ -2029,6 +2036,7 @@ test('load more is available only when a batch remains and the request is ready'
   }
 
   for (const request of [
+    { status: 'idle' } as const,
     { status: 'loading' } as const,
     { status: 'error', message: 'Unavailable' } as const,
   ]) {

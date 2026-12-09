@@ -1,3 +1,9 @@
+---
+hype: 45
+---
+
 ### Load remote grid results with cancellation and retry
 
 Call `useGridRequest(query, loadPeople, 'Could not load people')` to retain the last successful data and pass the current request state to the grid. The loader receives an abort signal.
+
+Pass `{ enabled: false }` as the fourth argument to wait for a required input or pause loading. The hook reports idle and keeps the last successful rows.

@@ -177,8 +177,8 @@ export { getGridEmptyState } from './empty-state.ts'
 export type { GridPageSelection } from './page-selection.ts'
 /** Reads selection state and updates only eligible IDs on the current page. */
 export { getGridPageSelection } from './page-selection.ts'
-/** Retained data and current status for a headless grid request. */
-export type { GridRequestResult } from './request.ts'
+/** Options, retained data, and current status for a headless grid request. */
+export type { GridRequestOptions, GridRequestResult } from './request.ts'
 /** Runs replaceable grid requests without rendering UI. */
 export { useGridRequest } from './request.ts'
 /** Controlled query state, saved snapshot, and filter value validation. */
@@ -295,6 +295,7 @@ export interface GridRefreshControls {
 
 /** Caller-owned request state. Existing rows can remain visible during refresh or failure. */
 export type DataGridRequest =
+  | { /** Loading is waiting for an app prerequisite. */ status: 'idle' }
   | { /** A request is in flight. */ status: 'loading' }
   | {
       /** The latest request failed. */
@@ -982,8 +983,7 @@ export function DataGrid<T extends RowData>({
       !pendingScrollReset.current ||
       !listRef.current ||
       !centerRows.length ||
-      activeRequest === 'loading' ||
-      activeRequest === 'error'
+      (activeRequest !== undefined && activeRequest !== 'ready')
     ) {
       return
     }
@@ -1676,7 +1676,10 @@ export function DataGrid<T extends RowData>({
     : onEndReached
 
   const paging = showPagination
-    ? getGridPagination(table, { disabled: loading, hasNextPage })
+    ? getGridPagination(table, {
+        disabled: loading || request?.status === 'idle',
+        hasNextPage,
+      })
     : undefined
 
   const footer = paging

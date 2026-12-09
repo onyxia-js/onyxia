@@ -294,6 +294,52 @@ test('a replacement query retains rows while loading and ignores a late response
   await expect(page.getByRole('checkbox', { name: 'Select Person 0002', exact: true })).toHaveCount(0)
 })
 
+test('a remote grid waits for permission and can pause an in-flight request', async ({ page }) => {
+  let requests = 0
+  const firstStarted = Promise.withResolvers<void>()
+  const releaseFirst = Promise.withResolvers<void>()
+  await page.route('**/data-grid-people?**', async (route) => {
+    requests += 1
+    if (requests === 1) {
+      firstStarted.resolve()
+      await releaseFirst.promise
+      await route.abort().catch(() => {})
+    } else {
+      await route.continue()
+    }
+  })
+
+  await page.goto('/data-grid-remote?wait-for-load')
+  const grid = page.getByRole('table', { name: 'Remote people' })
+  const paused = page.getByText('People loading is paused')
+  const enable = page.getByRole('button', { name: 'Enable people loading' })
+  const pause = page.getByRole('button', { name: 'Pause people loading' })
+  const firstPerson = grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  await expect(paused).toBeVisible()
+  await expect(grid).toHaveAttribute('aria-busy', 'false')
+  await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled()
+  expect(requests).toBe(0)
+
+  await enable.click()
+  try {
+    await firstStarted.promise
+    await expect(grid).toHaveAttribute('aria-busy', 'true')
+    await pause.click()
+    await expect(paused).toBeVisible()
+    await expect(grid).toHaveAttribute('aria-busy', 'false')
+  } finally {
+    releaseFirst.resolve()
+  }
+
+  await enable.click()
+  await expect(firstPerson).toBeEnabled()
+  expect(requests).toBe(2)
+  await pause.click()
+  await expect(firstPerson).toBeVisible()
+  await expect(firstPerson).toBeDisabled()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('a failed remote query retains rows and retries the current query', async ({ page }) => {
   const attempts: string[] = []
   await page.route('**/data-grid-people?**', async (route) => {

@@ -2,6 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import type { DataGridRequest } from './index.tsx'
 
+/** Controls when the headless grid loader may run. */
+export interface GridRequestOptions {
+  /** Set false to cancel the current request and wait without clearing retained data. Defaults to true. */
+  enabled?: boolean
+}
+
 /** Result of a headless request for grid data. */
 export interface GridRequestResult<Data> {
   /** Last successful data, retained during loading and failure. */
@@ -10,7 +16,7 @@ export interface GridRequestResult<Data> {
   request: DataGridRequest
   /** Error from the current attempt, if it failed. */
   error: unknown
-  /** Reloads the current query and cancels any superseded attempt. */
+  /** Reloads the current query when enabled and cancels any superseded attempt. */
   reload: () => void
 }
 
@@ -23,11 +29,12 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
+  { enabled = true }: GridRequestOptions = {},
 ): GridRequestResult<Data> {
   const [attempt, setAttempt] = useState(0)
   const runInputs = useMemo(
-    () => ({ query, load, attempt }),
-    [query, load, attempt],
+    () => ({ query, load, attempt, enabled }),
+    [query, load, attempt, enabled],
   )
 
   const [settled, setSettled] = useState<{
@@ -36,9 +43,17 @@ export function useGridRequest<Query, Data>(
     data: Data | undefined
   }>()
 
-  const reload = useCallback(() => setAttempt((value) => value + 1), [])
+  const reload = useCallback(() => {
+    if (enabled) {
+      setAttempt((value) => value + 1)
+    }
+  }, [enabled])
 
   useEffect(() => {
+    if (!runInputs.enabled) {
+      return
+    }
+
     const controller = new AbortController()
 
     async function run() {
@@ -74,7 +89,7 @@ export function useGridRequest<Query, Data>(
     request:
       outcome?.status === 'error'
         ? { status: 'error', message: errorMessage, retry: reload }
-        : { status: outcome?.status ?? 'loading' },
+        : { status: outcome?.status ?? (enabled ? 'loading' : 'idle') },
     error: outcome?.status === 'error' ? outcome.error : undefined,
     reload,
   }

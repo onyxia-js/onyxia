@@ -11,7 +11,7 @@ export function getGridRefresh(
 ): GridRefreshControls {
   const loading = request?.status === 'loading'
   const refreshing = options.refreshing ?? loading
-  const disabled = refreshing || loading
+  const disabled = refreshing || loading || request?.status === 'idle'
 
   return {
     refreshing,
