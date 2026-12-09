@@ -1,11 +1,11 @@
-import { runDevAction, useDevAction } from 'onyxia/actions'
+import { runAction, useAction } from 'onyxia/actions'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useState } from 'react'
 
 function Counter() {
   const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } })
   const [count, setCount] = useState(0)
-  useDevAction({
+  useAction({
     id: 'demo.increment',
     title: 'Increment',
     description: 'Increment the demo counter by the current step.',
@@ -32,7 +32,7 @@ export default function DevtoolsApiExample() {
       }}>Set step to 2</button>
       <button type="button" onClick={() => tweaks.revert()}>Revert step</button>
       <button type="button" onClick={async () => {
-        const result = await runDevAction('demo.increment')
+        const result = await runAction('demo.increment')
         setStatus(result.status)
       }}>Run increment</button>
       <button type="button" onClick={() => setMounted(!mounted)}>

@@ -1,82 +1,82 @@
 export {
   /** Options for component-owned declarations and handlers. */
-  type DevActionHookOptions,
+  type ActionHookOptions,
   /** Declare an action inline and attach its handler. */
-  useDevAction,
+  useAction,
   /** Attach a component-owned action handler. */
-  useDevActionHandler,
+  useActionHandler,
   /** Attach a component-owned broadcast handler. */
-  useDevEffect,
+  useEffectHandler,
 } from "./hooks.js";
 export {
   /** Attach an action handler directly. */
-  attachDevActionHandler,
+  attachActionHandler,
   /** Attach an effect handler directly. */
-  attachDevEffectHandler,
+  attachEffectHandler,
   /** Declare an action independently of its handlers. */
-  defineDevAction,
+  defineAction,
   /** Declare an effect that broadcasts to attached handlers. */
-  defineDevEffect,
+  defineEffect,
   /** Current declaration revision. */
-  devActionsRevision,
+  actionsRevision,
   /** Discover available declarations and their contracts. */
-  listDevActions,
+  listActions,
   /** Register an action and its handler together. */
-  registerDevAction,
+  registerAction,
   /** Invoke an action or effect locally. */
-  runDevAction,
+  runAction,
   /** Install router integration for route-owned actions. */
-  setDevActionNavigator,
+  setActionNavigator,
 } from "./registry.js";
 export type {
   /** Schema for an individual input or result field. */
-  DevActionField,
+  ActionField,
   /** Supported schema field types. */
-  DevActionFieldType,
+  ActionFieldType,
   /** Named input or result fields. */
-  DevActionFields,
+  ActionFields,
 } from "./schema.js";
 export {
   /** Conditions that control dispatch availability. */
-  type DevActionAvailability,
+  type ActionAvailability,
   /** Context passed to a running handler. */
-  type DevActionContext,
+  type ActionContext,
   /** Action contract without a handler. */
-  type DevActionDeclaration,
+  type ActionDeclaration,
   /** Definition and lifetime of an action. */
-  type DevActionDefinition,
+  type ActionDefinition,
   /** Disclosed effect categories. */
-  type DevActionEffects,
+  type ActionEffects,
   /** Execution policy and metadata. */
-  type DevActionExecution,
+  type ActionExecution,
   /** Structured handler failure. */
-  type DevActionFailure,
+  type ActionFailure,
   /** Registration lifetime handle. */
-  type DevActionHandle,
+  type ActionHandle,
   /** Options for attaching handlers directly. */
-  type DevActionHandlerOptions,
+  type ActionHandlerOptions,
   /** Per-handler outcome. */
-  type DevActionHandlerOutcome,
+  type ActionHandlerOutcome,
   /** Discoverable declaration and availability. */
-  type DevActionInfo,
+  type ActionInfo,
   /** Options for in-process dispatch. */
-  type DevActionInvocationOptions,
+  type ActionInvocationOptions,
   /** Adapter for navigating to route-owned actions. */
-  type DevActionNavigator,
+  type ActionNavigator,
   /** Confirmed result of dispatch. */
-  type DevActionOutcome,
+  type ActionOutcome,
   /** Implementation of an action or effect. */
-  type DevActionRun,
+  type ActionRun,
   /** Action contract and handler. */
-  type DevActionSpec,
+  type ActionSpec,
   /** Broadcast effect contract. */
-  type DevEffectDeclaration,
+  type EffectDeclaration,
   /** Definition and lifetime of an effect. */
-  type DevEffectDefinition,
+  type EffectDefinition,
   /** Router failure with a structured code. */
-  DevNavigationError,
+  ActionNavigationError,
   /** Outcome reported by the navigator. */
-  type DevNavigationResult,
+  type ActionNavigationResult,
   /** Target platforms supported by the declaration. */
-  type DevPlatform,
+  type ActionPlatform,
 } from "./types.js";

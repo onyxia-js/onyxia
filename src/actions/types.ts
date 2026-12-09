@@ -1,7 +1,7 @@
-import type { DevActionFields } from "./schema.js";
+import type { ActionFields } from "./schema.js";
 
-/** Platforms a development action may target. */
-export type DevPlatform =
+/** Platforms a action may target. */
+export type ActionPlatform =
   | "web"
   | "ios"
   | "android"
@@ -10,7 +10,7 @@ export type DevPlatform =
   | "windows";
 
 /** Disclosed categories of changes an action can make. */
-export interface DevActionEffects {
+export interface ActionEffects {
   /** Plain-language description of the action's side effects. */
   summary: string;
   /** Whether it changes authentication. */
@@ -25,18 +25,18 @@ export interface DevActionEffects {
   externalEffects?: boolean;
 }
 
-/** Conditions that determine whether a development action is available. */
-export interface DevActionAvailability {
+/** Conditions that determine whether a action is available. */
+export interface ActionAvailability {
   /** Allowed platforms. Omit to allow all platforms. */
-  platforms?: DevPlatform[];
+  platforms?: ActionPlatform[];
   /** Live availability, evaluated when listing or invoking the action. */
   ready?: boolean | (() => { ready: boolean; reason?: string } | boolean);
   /** Description of the conditions that make the action available. */
   readyWhen?: string;
 }
 
-/** Execution policy declared by a development action. */
-export interface DevActionExecution {
+/** Execution policy declared by a action. */
+export interface ActionExecution {
   /** Serialized actions share one queue. Overlapping actions bypass it. */
   concurrency?: "serialized" | "overlap";
   /** Whether a caller's abort signal can cancel the action. */
@@ -47,8 +47,8 @@ export interface DevActionExecution {
   timeoutMs?: number;
 }
 
-/** Services passed to a development action or effect handler. */
-export interface DevActionContext {
+/** Services passed to a action or effect handler. */
+export interface ActionContext {
   /** Signals cancellation, deadline expiry, or the handler being detached. */
   signal: AbortSignal;
   /** Correlation ID for this invocation. */
@@ -57,8 +57,8 @@ export interface DevActionContext {
   reportPartialEffect(effect: string): void;
 }
 
-/** Contract and implementation of a development action. */
-export interface DevActionSpec {
+/** Contract and implementation of a action. */
+export interface ActionSpec {
   /** Stable machine identity, for example "fixtures.set-counter". */
   id: string;
   /** Display title. */
@@ -68,38 +68,38 @@ export interface DevActionSpec {
   /** When to use the action and what success means. */
   description: string;
   /** Input field contract. */
-  input?: DevActionFields;
+  input?: ActionFields;
   /** Result field contract. */
-  result?: DevActionFields;
+  result?: ActionFields;
   /** Changes the action can make. */
-  effects: DevActionEffects;
+  effects: ActionEffects;
   /** Conditions checked before dispatch. */
-  availability?: DevActionAvailability;
+  availability?: ActionAvailability;
   /** Concurrency, cancellation, retry, and deadline metadata. */
-  execution?: DevActionExecution;
+  execution?: ActionExecution;
   /** Route to open when the action's owning screen is not mounted. */
   route?: string | ((input: Record<string, unknown>) => string);
   /** Execute with validated input. The awaited result is validated on return. */
-  run(input: Record<string, unknown>, context: DevActionContext): unknown;
+  run(input: Record<string, unknown>, context: ActionContext): unknown;
 }
 
-/** Lifetime handle for a development action registration. */
-export interface DevActionHandle {
+/** Lifetime handle for a action registration. */
+export interface ActionHandle {
   /** Remove the registration. Safe to call more than once. */
   dispose(): void;
 }
 
 /** Action contract without its implementation. */
-export type DevActionDeclaration = Omit<DevActionSpec, "run">;
+export type ActionDeclaration = Omit<ActionSpec, "run">;
 
-/** Handler shared by development actions and effects. */
-export type DevActionRun = DevActionSpec["run"];
+/** Handler shared by actions and effects. */
+export type ActionRun = ActionSpec["run"];
 
 /** Effect contract. Effects return a fixed handler count. */
-export type DevEffectDeclaration = Omit<DevActionDeclaration, "result">;
+export type EffectDeclaration = Omit<ActionDeclaration, "result">;
 
 /** Handle for an action declared independently of its handlers. */
-export interface DevActionDefinition extends DevActionHandle {
+export interface ActionDefinition extends ActionHandle {
   /** Stable action ID. */
   readonly id: string;
   /** Discriminates an action from a broadcast effect. */
@@ -107,7 +107,7 @@ export interface DevActionDefinition extends DevActionHandle {
 }
 
 /** Handle for a broadcast effect. */
-export interface DevEffectDefinition extends DevActionHandle {
+export interface EffectDefinition extends ActionHandle {
   /** Stable effect ID. */
   readonly id: string;
   /** Discriminates a broadcast effect from an action. */
@@ -115,7 +115,7 @@ export interface DevEffectDefinition extends DevActionHandle {
 }
 
 /** Outcome of one handler selected at dispatch time. */
-export interface DevActionHandlerOutcome {
+export interface ActionHandlerOutcome {
   /** Position of the handler in attachment order. */
   handler: number;
   /** Optional label supplied by its owner. */
@@ -125,7 +125,7 @@ export interface DevActionHandlerOutcome {
 }
 
 /** A captured handler error. */
-export interface DevActionFailure {
+export interface ActionFailure {
   /** Position in attachment order. */
   handler: number;
   /** Optional label supplied by its owner. */
@@ -139,13 +139,13 @@ export interface DevActionFailure {
 }
 
 /** Options for an attached handler. */
-export interface DevActionHandlerOptions {
+export interface ActionHandlerOptions {
   /** Static owner label shown in diagnostics. */
   label?: string;
 }
 
 /** An app router's response to a development navigation request. */
-export type DevNavigationResult =
+export type ActionNavigationResult =
   | { ok: true; route: string | null }
   | {
       ok: false;
@@ -155,9 +155,9 @@ export type DevNavigationResult =
     };
 
 /** Router integration used by actions that declare a route. */
-export interface DevActionNavigator {
+export interface ActionNavigator {
   /** Navigate to the route and resolve when the router reports an outcome. */
-  navigate(url: string, signal: AbortSignal): Promise<DevNavigationResult>;
+  navigate(url: string, signal: AbortSignal): Promise<ActionNavigationResult>;
   /** Return the current route if the router has a location. */
   location(): { route: string | null; modal: boolean } | undefined;
   /** Subscribe to changes in the router location. */
@@ -165,20 +165,20 @@ export interface DevActionNavigator {
 }
 
 /** Failure carrying a router-specific code. */
-export class DevNavigationError extends Error {
+export class ActionNavigationError extends Error {
   /** Reason navigation stopped. */
   readonly code: "navigation_blocked" | "navigation_failed";
 
   /** Describe a blocked or failed navigation. */
-  constructor(code: DevNavigationError["code"], message: string) {
+  constructor(code: ActionNavigationError["code"], message: string) {
     super(message);
-    this.name = "DevNavigationError";
+    this.name = "ActionNavigationError";
     this.code = code;
   }
 }
 
 /** Snapshot of a discoverable action or effect. */
-export interface DevActionInfo {
+export interface ActionInfo {
   /** Stable ID. */
   id: string;
   /** Display title. */
@@ -188,11 +188,11 @@ export interface DevActionInfo {
   /** Usage description. */
   description: string;
   /** Input contract. */
-  input: DevActionFields | undefined;
+  input: ActionFields | undefined;
   /** Result contract. */
-  result: DevActionFields | undefined;
+  result: ActionFields | undefined;
   /** Disclosed side effects. */
-  effects: DevActionEffects;
+  effects: ActionEffects;
   /** Current availability and routing metadata. */
   availability: {
     /** Whether a handler can run now. */
@@ -204,14 +204,14 @@ export interface DevActionInfo {
     /** Conditions that make the action ready. */
     readyWhen?: string;
     /** Platforms the action supports. */
-    platforms?: DevPlatform[];
+    platforms?: ActionPlatform[];
   };
   /** Declared execution policy. */
-  execution: DevActionExecution | undefined;
+  execution: ActionExecution | undefined;
 }
 
 /** Options passed by an in-process action caller. */
-export interface DevActionInvocationOptions {
+export interface ActionInvocationOptions {
   /** Signal used to cancel an action that opts in to caller cancellation. */
   signal?: AbortSignal;
   /** Reject calls made against an older registry revision. */
@@ -219,7 +219,7 @@ export interface DevActionInvocationOptions {
 }
 
 /** Confirmed result of an in-process action invocation. */
-export interface DevActionOutcome {
+export interface ActionOutcome {
   /** Correlation ID also visible to the handler. */
   requestId: string;
   /** Final invocation status. */
@@ -233,12 +233,12 @@ export interface DevActionOutcome {
     /** Human-readable reason. */
     message: string;
     /** Failures reported by the handlers. */
-    failures?: DevActionFailure[];
+    failures?: ActionFailure[];
   };
   /** Reported changes that may remain after execution. */
   partialEffects?: string[];
   /** Outcome of each selected handler. */
-  handlers?: DevActionHandlerOutcome[];
+  handlers?: ActionHandlerOutcome[];
   /** ISO timestamp at outcome time. */
   completedAt: string;
 }

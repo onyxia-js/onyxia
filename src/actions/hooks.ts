@@ -1,31 +1,28 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
-  attachDevActionHandler,
-  attachDevEffectHandler,
+  attachActionHandler,
+  attachEffectHandler,
   declarationKey,
   retainAction,
 } from "./registry.js";
 import type {
-  DevActionDefinition,
-  DevActionHandlerOptions,
-  DevActionRun,
-  DevActionSpec,
-  DevEffectDefinition,
+  ActionDefinition,
+  ActionHandlerOptions,
+  ActionRun,
+  ActionSpec,
+  EffectDefinition,
 } from "./types.js";
 
-/** Options for a mounted development action or effect. */
-export interface DevActionHookOptions {
+/** Options for a mounted action or effect. */
+export interface ActionHookOptions {
   /** Set false to detach the handler while keeping its component mounted. */
   enabled?: boolean;
   /** Static component label for handler diagnostics. */
   label?: string;
 }
 
-/** Declare and handle a development action for the lifetime of a component. */
-export function useDevAction(
-  spec: DevActionSpec,
-  options?: DevActionHookOptions,
-): void {
+/** Declare and handle a action for the lifetime of a component. */
+export function useAction(spec: ActionSpec, options?: ActionHookOptions): void {
   const enabled = options?.enabled !== false;
   const label = options?.label;
   const latest = useRef(spec);
@@ -68,7 +65,7 @@ export function useDevAction(
 
     let detach: () => void;
     try {
-      detach = attachDevActionHandler(
+      detach = attachActionHandler(
         current.id,
         (input, context) => latest.current.run(input, context),
         { label },
@@ -85,15 +82,15 @@ export function useDevAction(
   }, [key, enabled, label]);
 }
 
-function useHandler<T extends DevActionDefinition | DevEffectDefinition>(
+function useHandler<T extends ActionDefinition | EffectDefinition>(
   attach: (
     definition: T,
-    run: DevActionRun,
-    options: DevActionHandlerOptions,
+    run: ActionRun,
+    options: ActionHandlerOptions,
   ) => () => void,
   definition: T,
-  run: DevActionRun,
-  options?: DevActionHookOptions,
+  run: ActionRun,
+  options?: ActionHookOptions,
 ) {
   const enabled = options?.enabled !== false;
   const label = options?.label;
@@ -113,19 +110,19 @@ function useHandler<T extends DevActionDefinition | DevEffectDefinition>(
 }
 
 /** Attach an action handler that reads the latest render's state. */
-export function useDevActionHandler(
-  action: DevActionDefinition,
-  run: DevActionRun,
-  options?: DevActionHookOptions,
+export function useActionHandler(
+  action: ActionDefinition,
+  run: ActionRun,
+  options?: ActionHookOptions,
 ): void {
-  useHandler(attachDevActionHandler, action, run, options);
+  useHandler(attachActionHandler, action, run, options);
 }
 
 /** Attach a broadcast effect handler that reads the latest render's state. */
-export function useDevEffect(
-  effect: DevEffectDefinition,
-  run: DevActionRun,
-  options?: DevActionHookOptions,
+export function useEffectHandler(
+  effect: EffectDefinition,
+  run: ActionRun,
+  options?: ActionHookOptions,
 ): void {
-  useHandler(attachDevEffectHandler, effect, run, options);
+  useHandler(attachEffectHandler, effect, run, options);
 }

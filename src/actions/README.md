@@ -1,12 +1,12 @@
-# Development actions and effects
+# Actions and effects
 
-Declare named operations with the same action and effect contracts as Octane Xplat. Use `registerDevAction` when a module owns the handler.
+Declare named operations and broadcast effects for your app. Use `registerAction` when a module owns the handler.
 
 ```ts
-import { registerDevAction, runDevAction } from "onyxia/actions";
+import { registerAction, runAction } from "onyxia/actions";
 
 let count = 0;
-const registration = registerDevAction({
+const registration = registerAction({
   id: "fixtures.set-count",
   title: "Set count",
   group: "Fixtures",
@@ -20,15 +20,15 @@ const registration = registerDevAction({
   },
 });
 
-await runDevAction("fixtures.set-count", { count: 3 });
+await runAction("fixtures.set-count", { count: 3 });
 registration.dispose();
 ```
 
-Use `defineDevAction` with `useDevActionHandler` when a screen owns the handler, or declare the whole operation in that screen with `useDevAction`. The most recently attached action handler runs. Use `defineDevEffect` with `useDevEffect` to notify every attached handler and receive a `{ handlerCount }` result. The hooks detach on unmount and always call the latest render's handler.
+Use `defineAction` with `useActionHandler` when a screen owns the handler, or declare the whole operation in that screen with `useAction`. The most recently attached action handler runs. Use `defineEffect` with `useEffectHandler` to notify every attached handler and receive a `{ handlerCount }` result. The hooks detach on unmount and always call the latest render's handler.
 
-Place development registrations behind your app's development gate and dispose module-level registrations on hot reload. Use `listDevActions()` to discover contracts for the current app and `runDevAction()` to invoke them in-process. Dispatch validates inputs and outputs, serializes actions by default, and records individual failures for broadcast effects. A handler should honor its abort signal so queued actions can proceed after a timeout or cancellation.
+Actions and effects are available in production. Gate any development-only registrations in your app and dispose module-level registrations on hot reload. Use `listActions()` to discover contracts for the current app and `runAction()` to invoke them in-process. Dispatch validates inputs and outputs, serializes actions by default, and records individual failures for broadcast effects. A handler should honor its abort signal so queued actions can proceed after a timeout or cancellation.
 
-Install `setDevActionNavigator` to open a route before invoking a screen-owned action. Await any asynchronous work the action must complete in its handler. The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
+Install `setActionNavigator` to open a route before invoking a screen-owned action. Await any asynchronous work the action must complete in its handler. The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
 
 The One sandbox exercises tweak overrides and component-owned actions at `/devtools-api`.
 
@@ -38,149 +38,133 @@ The One sandbox exercises tweak overrides and component-owned actions at `/devto
 
 ### Functions
 
-#### `attachDevActionHandler`
-
-Attach an action handler. Detaching it restores any previous handler.
-
-```ts
-export function attachDevActionHandler(
-  action: DevActionDefinition | string,
-  run: DevActionRun,
-  options?: DevActionHandlerOptions,
-): () => void;
-```
-
-#### `attachDevEffectHandler`
-
-Attach a handler to a broadcast effect and return its cleanup.
-
-```ts
-export function attachDevEffectHandler(
-  effect: DevEffectDefinition | string,
-  run: DevActionRun,
-  options?: DevActionHandlerOptions,
-): () => void;
-```
-
-#### `defineDevAction`
-
-Declare a development action. The newest attached handler runs on invocation.
-
-```ts
-export function defineDevAction(
-  declaration: DevActionDeclaration,
-): DevActionDefinition;
-```
-
-#### `defineDevEffect`
-
-Declare a broadcast effect. All attached handlers run in attachment order.
-
-```ts
-export function defineDevEffect(
-  declaration: DevEffectDeclaration,
-): DevEffectDefinition;
-```
-
-#### `devActionsRevision`
+#### `actionsRevision`
 
 Revision of the discoverable declaration contracts.
 
 ```ts
-export function devActionsRevision(): number;
+export function actionsRevision(): number;
 ```
 
-#### `listDevActions`
+#### `attachActionHandler`
+
+Attach an action handler. Detaching it restores any previous handler.
+
+```ts
+export function attachActionHandler(
+  action: ActionDefinition | string,
+  run: ActionRun,
+  options?: ActionHandlerOptions,
+): () => void;
+```
+
+#### `attachEffectHandler`
+
+Attach a handler to a broadcast effect and return its cleanup.
+
+```ts
+export function attachEffectHandler(
+  effect: EffectDefinition | string,
+  run: ActionRun,
+  options?: ActionHandlerOptions,
+): () => void;
+```
+
+#### `defineAction`
+
+Declare a action. The newest attached handler runs on invocation.
+
+```ts
+export function defineAction(declaration: ActionDeclaration): ActionDefinition;
+```
+
+#### `defineEffect`
+
+Declare a broadcast effect. All attached handlers run in attachment order.
+
+```ts
+export function defineEffect(declaration: EffectDeclaration): EffectDefinition;
+```
+
+#### `listActions`
 
 List declared actions and effects with their live availability.
 
 ```ts
-export function listDevActions(): DevActionInfo[];
+export function listActions(): ActionInfo[];
 ```
 
-#### `registerDevAction`
+#### `registerAction`
 
 Declare an action together with its handler.
 
 ```ts
-export function registerDevAction({
-  run,
-  ...spec
-}: DevActionSpec): DevActionHandle;
+export function registerAction({ run, ...spec }: ActionSpec): ActionHandle;
 ```
 
-#### `runDevAction`
+#### `runAction`
 
 Invoke a registered action or effect in the current app and return its outcome.
 
 ```ts
-export function runDevAction(
+export function runAction(
   action: string | Definition,
   input?: Record<string, unknown>,
-  options?: DevActionInvocationOptions,
-): Promise<DevActionOutcome>;
+  options?: ActionInvocationOptions,
+): Promise<ActionOutcome>;
 ```
 
-#### `setDevActionNavigator`
+#### `setActionNavigator`
 
 Install a router navigator and return a cleanup that restores the prior one.
 
 ```ts
-export function setDevActionNavigator(
-  navigator: DevActionNavigator | undefined,
+export function setActionNavigator(
+  navigator: ActionNavigator | undefined,
 ): () => void;
 ```
 
-#### `useDevAction`
+#### `useAction`
 
-Declare and handle a development action for the lifetime of a component.
+Declare and handle a action for the lifetime of a component.
 
 ```ts
-export function useDevAction(
-  spec: DevActionSpec,
-  options?: DevActionHookOptions,
-): void;
+export function useAction(spec: ActionSpec, options?: ActionHookOptions): void;
 ```
 
-#### `useDevActionHandler`
+#### `useActionHandler`
 
 Attach an action handler that reads the latest render's state.
 
 ```ts
-export function useDevActionHandler(
-  action: DevActionDefinition,
-  run: DevActionRun,
-  options?: DevActionHookOptions,
+export function useActionHandler(
+  action: ActionDefinition,
+  run: ActionRun,
+  options?: ActionHookOptions,
 ): void;
 ```
 
-#### `useDevEffect`
+#### `useEffectHandler`
 
 Attach a broadcast effect handler that reads the latest render's state.
 
 ```ts
-export function useDevEffect(
-  effect: DevEffectDefinition,
-  run: DevActionRun,
-  options?: DevActionHookOptions,
+export function useEffectHandler(
+  effect: EffectDefinition,
+  run: ActionRun,
+  options?: ActionHookOptions,
 ): void;
 ```
 
 ### Types
 
-#### `Definition`
+#### `ActionAvailability`
+
+Conditions that determine whether a action is available.
 
 ```ts
-type Definition = DevActionDefinition | DevEffectDefinition;
-```
-
-#### `DevActionAvailability`
-
-Conditions that determine whether a development action is available.
-
-```ts
-export interface DevActionAvailability {
-  platforms?: DevPlatform[];
+export interface ActionAvailability {
+  platforms?: ActionPlatform[];
   ready?:
     | boolean
     | (() =>
@@ -204,12 +188,12 @@ export interface DevActionAvailability {
 - `readyWhen`
   Description of the conditions that make the action available.
 
-#### `DevActionContext`
+#### `ActionContext`
 
-Services passed to a development action or effect handler.
+Services passed to a action or effect handler.
 
 ```ts
-export interface DevActionContext {
+export interface ActionContext {
   signal: AbortSignal;
   requestId: string;
   reportPartialEffect(effect: string): void;
@@ -227,20 +211,20 @@ export interface DevActionContext {
 - `reportPartialEffect`
   Record a side effect that already occurred.
 
-#### `DevActionDeclaration`
+#### `ActionDeclaration`
 
 Action contract without its implementation.
 
 ```ts
-export type DevActionDeclaration = Omit<DevActionSpec, "run">;
+export type ActionDeclaration = Omit<ActionSpec, "run">;
 ```
 
-#### `DevActionDefinition`
+#### `ActionDefinition`
 
 Handle for an action declared independently of its handlers.
 
 ```ts
-export interface DevActionDefinition extends DevActionHandle {
+export interface ActionDefinition extends ActionHandle {
   readonly id: string;
   readonly kind: "action";
 }
@@ -254,12 +238,12 @@ export interface DevActionDefinition extends DevActionHandle {
 - `kind`
   Discriminates an action from a broadcast effect.
 
-#### `DevActionEffects`
+#### `ActionEffects`
 
 Disclosed categories of changes an action can make.
 
 ```ts
-export interface DevActionEffects {
+export interface ActionEffects {
   summary: string;
   auth?: boolean;
   navigation?: boolean;
@@ -289,12 +273,12 @@ export interface DevActionEffects {
 - `externalEffects`
   Whether it affects services outside the app.
 
-#### `DevActionExecution`
+#### `ActionExecution`
 
-Execution policy declared by a development action.
+Execution policy declared by a action.
 
 ```ts
-export interface DevActionExecution {
+export interface ActionExecution {
   concurrency?: "serialized" | "overlap";
   cancellable?: boolean;
   retryable?: boolean;
@@ -316,12 +300,12 @@ export interface DevActionExecution {
 - `timeoutMs`
   Deadline in milliseconds. Defaults to 30 seconds.
 
-#### `DevActionFailure`
+#### `ActionFailure`
 
 A captured handler error.
 
 ```ts
-export interface DevActionFailure {
+export interface ActionFailure {
   handler: number;
   label?: string;
   name: string;
@@ -347,13 +331,13 @@ export interface DevActionFailure {
 - `stack`
   Stack trace, if supplied by the error.
 
-#### `DevActionField`
+#### `ActionField`
 
-One form field in a dev action.
+One form field in a action.
 
 ```ts
-export interface DevActionField {
-  type: DevActionFieldType;
+export interface ActionField {
+  type: ActionFieldType;
   description?: string;
   default?: unknown;
   enum?: readonly unknown[];
@@ -364,8 +348,8 @@ export interface DevActionField {
   maximum?: number;
   minItems?: number;
   maxItems?: number;
-  fields?: Record<string, DevActionField>;
-  items?: DevActionField;
+  fields?: Record<string, ActionField>;
+  items?: ActionField;
 }
 ```
 
@@ -410,13 +394,13 @@ export interface DevActionField {
 - `items`
   For `array`: element contract.
 
-#### `DevActionFields`
+#### `ActionFields`
 
 Named typed fields. `{}` (or omitted) means the action takes no arguments.
 
 ```ts
-export interface DevActionFields {
-  fields?: Record<string, DevActionField>;
+export interface ActionFields {
+  fields?: Record<string, ActionField>;
 }
 ```
 
@@ -425,12 +409,12 @@ export interface DevActionFields {
 - `fields`
   Child fields for object fields.
 
-#### `DevActionFieldType`
+#### `ActionFieldType`
 
-One form field in a dev action.
+One form field in a action.
 
 ```ts
-export type DevActionFieldType =
+export type ActionFieldType =
   | "string"
   | "number"
   | "integer"
@@ -439,12 +423,12 @@ export type DevActionFieldType =
   | "array";
 ```
 
-#### `DevActionHandle`
+#### `ActionHandle`
 
-Lifetime handle for a development action registration.
+Lifetime handle for a action registration.
 
 ```ts
-export interface DevActionHandle {
+export interface ActionHandle {
   dispose(): void;
 }
 ```
@@ -454,12 +438,12 @@ export interface DevActionHandle {
 - `dispose`
   Remove the registration. Safe to call more than once.
 
-#### `DevActionHandlerOptions`
+#### `ActionHandlerOptions`
 
 Options for an attached handler.
 
 ```ts
-export interface DevActionHandlerOptions {
+export interface ActionHandlerOptions {
   label?: string;
 }
 ```
@@ -469,12 +453,12 @@ export interface DevActionHandlerOptions {
 - `label`
   Static owner label shown in diagnostics.
 
-#### `DevActionHandlerOutcome`
+#### `ActionHandlerOutcome`
 
 Outcome of one handler selected at dispatch time.
 
 ```ts
-export interface DevActionHandlerOutcome {
+export interface ActionHandlerOutcome {
   handler: number;
   label?: string;
   status: "not-run" | "succeeded" | "failed" | "cancelled";
@@ -492,12 +476,12 @@ export interface DevActionHandlerOutcome {
 - `status`
   Current or final handler status.
 
-#### `DevActionHookOptions`
+#### `ActionHookOptions`
 
-Options for a mounted development action or effect.
+Options for a mounted action or effect.
 
 ```ts
-export interface DevActionHookOptions {
+export interface ActionHookOptions {
   enabled?: boolean;
   label?: string;
 }
@@ -511,19 +495,19 @@ export interface DevActionHookOptions {
 - `label`
   Static component label for handler diagnostics.
 
-#### `DevActionInfo`
+#### `ActionInfo`
 
 Snapshot of a discoverable action or effect.
 
 ```ts
-export interface DevActionInfo {
+export interface ActionInfo {
   id: string;
   title: string;
   group?: string;
   description: string;
-  input: DevActionFields | undefined;
-  result: DevActionFields | undefined;
-  effects: DevActionEffects;
+  input: ActionFields | undefined;
+  result: ActionFields | undefined;
+  effects: ActionEffects;
   availability: {
     ready: boolean;
     reason?: string;
@@ -535,9 +519,9 @@ export interface DevActionInfo {
           fromInput: true;
         };
     readyWhen?: string;
-    platforms?: DevPlatform[];
+    platforms?: ActionPlatform[];
   };
-  execution: DevActionExecution | undefined;
+  execution: ActionExecution | undefined;
 }
 ```
 
@@ -585,12 +569,12 @@ export interface DevActionInfo {
 - `platforms`
   Platforms the action supports.
 
-#### `DevActionInvocationOptions`
+#### `ActionInvocationOptions`
 
 Options passed by an in-process action caller.
 
 ```ts
-export interface DevActionInvocationOptions {
+export interface ActionInvocationOptions {
   signal?: AbortSignal;
   registryRevision?: number;
 }
@@ -604,13 +588,31 @@ export interface DevActionInvocationOptions {
 - `registryRevision`
   Reject calls made against an older registry revision.
 
-#### `DevActionNavigator`
+#### `ActionNavigationResult`
+
+An app router's response to a development navigation request.
+
+```ts
+export type ActionNavigationResult =
+  | {
+      ok: true;
+      route: string | null;
+    }
+  | {
+      ok: false;
+      code: "navigation_blocked" | "navigation_failed";
+      status: string;
+      message: string;
+    };
+```
+
+#### `ActionNavigator`
 
 Router integration used by actions that declare a route.
 
 ```ts
-export interface DevActionNavigator {
-  navigate(url: string, signal: AbortSignal): Promise<DevNavigationResult>;
+export interface ActionNavigator {
+  navigate(url: string, signal: AbortSignal): Promise<ActionNavigationResult>;
   location():
     | {
         route: string | null;
@@ -632,22 +634,22 @@ export interface DevActionNavigator {
 - `subscribe`
   Subscribe to changes in the router location.
 
-#### `DevActionOutcome`
+#### `ActionOutcome`
 
 Confirmed result of an in-process action invocation.
 
 ```ts
-export interface DevActionOutcome {
+export interface ActionOutcome {
   requestId: string;
   status: "succeeded" | "failed" | "cancelled";
   result?: Record<string, unknown>;
   error?: {
     code: string;
     message: string;
-    failures?: DevActionFailure[];
+    failures?: ActionFailure[];
   };
   partialEffects?: string[];
-  handlers?: DevActionHandlerOutcome[];
+  handlers?: ActionHandlerOutcome[];
   completedAt: string;
 }
 ```
@@ -684,31 +686,45 @@ export interface DevActionOutcome {
 - `failures`
   Failures reported by the handlers.
 
-#### `DevActionRun`
+#### `ActionPlatform`
 
-Handler shared by development actions and effects.
+Platforms a action may target.
 
 ```ts
-export type DevActionRun = DevActionSpec["run"];
+export type ActionPlatform =
+  | "web"
+  | "ios"
+  | "android"
+  | "macos"
+  | "linux"
+  | "windows";
 ```
 
-#### `DevActionSpec`
+#### `ActionRun`
 
-Contract and implementation of a development action.
+Handler shared by actions and effects.
 
 ```ts
-export interface DevActionSpec {
+export type ActionRun = ActionSpec["run"];
+```
+
+#### `ActionSpec`
+
+Contract and implementation of a action.
+
+```ts
+export interface ActionSpec {
   id: string;
   title: string;
   group?: string;
   description: string;
-  input?: DevActionFields;
-  result?: DevActionFields;
-  effects: DevActionEffects;
-  availability?: DevActionAvailability;
-  execution?: DevActionExecution;
+  input?: ActionFields;
+  result?: ActionFields;
+  effects: ActionEffects;
+  availability?: ActionAvailability;
+  execution?: ActionExecution;
   route?: string | ((input: Record<string, unknown>) => string);
-  run(input: Record<string, unknown>, context: DevActionContext): unknown;
+  run(input: Record<string, unknown>, context: ActionContext): unknown;
 }
 ```
 
@@ -747,20 +763,26 @@ export interface DevActionSpec {
 - `run`
   Execute with validated input. The awaited result is validated on return.
 
-#### `DevEffectDeclaration`
+#### `Definition`
+
+```ts
+type Definition = ActionDefinition | EffectDefinition;
+```
+
+#### `EffectDeclaration`
 
 Effect contract. Effects return a fixed handler count.
 
 ```ts
-export type DevEffectDeclaration = Omit<DevActionDeclaration, "result">;
+export type EffectDeclaration = Omit<ActionDeclaration, "result">;
 ```
 
-#### `DevEffectDefinition`
+#### `EffectDefinition`
 
 Handle for a broadcast effect.
 
 ```ts
-export interface DevEffectDefinition extends DevActionHandle {
+export interface EffectDefinition extends ActionHandle {
   readonly id: string;
   readonly kind: "effect";
 }
@@ -774,49 +796,17 @@ export interface DevEffectDefinition extends DevActionHandle {
 - `kind`
   Discriminates a broadcast effect from an action.
 
-#### `DevNavigationResult`
-
-An app router's response to a development navigation request.
-
-```ts
-export type DevNavigationResult =
-  | {
-      ok: true;
-      route: string | null;
-    }
-  | {
-      ok: false;
-      code: "navigation_blocked" | "navigation_failed";
-      status: string;
-      message: string;
-    };
-```
-
-#### `DevPlatform`
-
-Platforms a development action may target.
-
-```ts
-export type DevPlatform =
-  | "web"
-  | "ios"
-  | "android"
-  | "macos"
-  | "linux"
-  | "windows";
-```
-
 ### Classes
 
-#### `DevNavigationError`
+#### `ActionNavigationError`
 
 Failure carrying a router-specific code.
 
 ```ts
-export class DevNavigationError extends Error {
+export class ActionNavigationError extends Error {
   /** Reason navigation stopped. */
   readonly code: "navigation_blocked" | "navigation_failed";
   /** Describe a blocked or failed navigation. */
-  constructor(code: DevNavigationError["code"], message: string);
+  constructor(code: ActionNavigationError["code"], message: string);
 }
 ```

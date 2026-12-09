@@ -1,46 +1,46 @@
 import { expect, test } from "bun:test";
 import {
-  attachDevActionHandler,
-  attachDevEffectHandler,
-  defineDevAction,
-  defineDevEffect,
-  devActionsRevision,
-  listDevActions,
-  registerDevAction,
-  runDevAction,
-  setDevActionNavigator,
+  attachActionHandler,
+  attachEffectHandler,
+  defineAction,
+  defineEffect,
+  actionsRevision,
+  listActions,
+  registerAction,
+  runAction,
+  setActionNavigator,
 } from "../dist/actions/registry.js";
 
 const contract = (id: string) => ({
   id,
   title: id,
-  description: "Exercise the development action registry.",
+  description: "Exercise the action registry.",
   effects: { summary: "Updates the local test fixture." },
 });
 
 test("actions validate input, apply defaults, and restore older handlers", async () => {
-  const action = defineDevAction({
+  const action = defineAction({
     ...contract("test.handler"),
     input: { fields: { count: { type: "integer", minimum: 0, default: 2 } } },
     result: { fields: { count: { type: "integer" } } },
   });
-  const first = attachDevActionHandler(action, ({ count }) => ({ count }));
-  const last = attachDevActionHandler(action, ({ count }) => ({
+  const first = attachActionHandler(action, ({ count }) => ({ count }));
+  const last = attachActionHandler(action, ({ count }) => ({
     count: Number(count) + 1,
   }));
   try {
-    expect((await runDevAction(action)).result).toEqual({ count: 3 });
-    expect((await runDevAction(action, { count: -1 })).error?.code).toBe(
+    expect((await runAction(action)).result).toEqual({ count: 3 });
+    expect((await runAction(action, { count: -1 })).error?.code).toBe(
       "invalid_selection",
     );
-    expect((await runDevAction(action, { extra: true })).error?.code).toBe(
+    expect((await runAction(action, { extra: true })).error?.code).toBe(
       "invalid_selection",
     );
     last();
-    expect((await runDevAction(action)).result).toEqual({ count: 2 });
+    expect((await runAction(action)).result).toEqual({ count: 2 });
     first();
     expect(
-      listDevActions().find(({ id }) => id === action.id)?.availability.ready,
+      listActions().find(({ id }) => id === action.id)?.availability.ready,
     ).toBe(false);
   } finally {
     last();
@@ -50,9 +50,9 @@ test("actions validate input, apply defaults, and restore older handlers", async
 });
 
 test("effects broadcast in order, even if an earlier handler fails", async () => {
-  const effect = defineDevEffect(contract("test.broadcast"));
+  const effect = defineEffect(contract("test.broadcast"));
   const calls: string[] = [];
-  const first = attachDevEffectHandler(
+  const first = attachEffectHandler(
     effect,
     () => {
       calls.push("first");
@@ -60,11 +60,11 @@ test("effects broadcast in order, even if an earlier handler fails", async () =>
     },
     { label: "First screen" },
   );
-  const second = attachDevEffectHandler(effect, () => {
+  const second = attachEffectHandler(effect, () => {
     calls.push("second");
   });
   try {
-    const outcome = await runDevAction(effect);
+    const outcome = await runAction(effect);
     expect(calls).toEqual(["first", "second"]);
     expect(outcome.handlers?.map(({ status }) => status)).toEqual([
       "failed",
@@ -75,9 +75,9 @@ test("effects broadcast in order, even if an earlier handler fails", async () =>
       message: "Example failure",
     });
     first();
-    expect((await runDevAction(effect)).result).toEqual({ handlerCount: 1 });
+    expect((await runAction(effect)).result).toEqual({ handlerCount: 1 });
     second();
-    expect((await runDevAction(effect)).result).toEqual({ handlerCount: 0 });
+    expect((await runAction(effect)).result).toEqual({ handlerCount: 0 });
   } finally {
     first();
     second();
@@ -88,7 +88,7 @@ test("effects broadcast in order, even if an earlier handler fails", async () =>
 test("a timeout reports promptly while holding the serial slot until the handler settles", async () => {
   const gate = Promise.withResolvers<void>();
   const entered = Promise.withResolvers<AbortSignal>();
-  const first = registerDevAction({
+  const first = registerAction({
     ...contract("test.deadline"),
     execution: { timeoutMs: 30 },
     async run(_input, { signal, reportPartialEffect }) {
@@ -98,16 +98,16 @@ test("a timeout reports promptly while holding the serial slot until the handler
     },
   });
   let secondRan = false;
-  const second = registerDevAction({
+  const second = registerAction({
     ...contract("test.queued"),
     run() {
       secondRan = true;
     },
   });
   try {
-    const pending = runDevAction("test.deadline");
+    const pending = runAction("test.deadline");
     const signal = await entered.promise;
-    const queued = runDevAction("test.queued");
+    const queued = runAction("test.queued");
     expect(await pending).toMatchObject({
       status: "failed",
       error: { code: "timeout" },
@@ -126,17 +126,17 @@ test("a timeout reports promptly while holding the serial slot until the handler
 });
 
 test("route-owned actions navigate and validate the awaited handler result", async () => {
-  const action = defineDevAction({
+  const action = defineAction({
     ...contract("test.route"),
     route: "/checkout",
     result: { fields: { count: { type: "integer" } } },
   });
   const visited: string[] = [];
   let detach: (() => void) | undefined;
-  const removeNavigator = setDevActionNavigator({
+  const removeNavigator = setActionNavigator({
     async navigate(url) {
       visited.push(url);
-      detach = attachDevActionHandler(action, async () => ({
+      detach = attachActionHandler(action, async () => ({
         count: "invalid",
       }));
       return { ok: true, route: url };
@@ -145,7 +145,7 @@ test("route-owned actions navigate and validate the awaited handler result", asy
     subscribe: () => () => {},
   });
   try {
-    const outcome = await runDevAction(action);
+    const outcome = await runAction(action);
     expect(visited).toEqual(["/checkout"]);
     expect(outcome).toMatchObject({
       status: "failed",
@@ -153,13 +153,8 @@ test("route-owned actions navigate and validate the awaited handler result", asy
       partialEffects: ["navigated to /checkout"],
     });
     expect(
-      (
-        await runDevAction(
-          action,
-          {},
-          { registryRevision: devActionsRevision() - 1 },
-        )
-      ).error?.code,
+      (await runAction(action, {}, { registryRevision: actionsRevision() - 1 }))
+        .error?.code,
     ).toBe("stale_identity");
   } finally {
     detach?.();

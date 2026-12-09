@@ -1,7 +1,7 @@
 // Adapted from Octane Xplat.
 
-/** One form field in a dev action. */
-export type DevActionFieldType =
+/** One form field in a action. */
+export type ActionFieldType =
   | "string"
   | "number"
   | "integer"
@@ -9,10 +9,10 @@ export type DevActionFieldType =
   | "object"
   | "array";
 
-/** One form field in a dev action. */
-export interface DevActionField {
+/** One form field in a action. */
+export interface ActionField {
   /** Field value kind. */
-  type: DevActionFieldType;
+  type: ActionFieldType;
   /** Human-readable field help. */
   description?: string;
   /** Applied when the caller omits the field. */
@@ -34,18 +34,18 @@ export interface DevActionField {
   /** Max array length. */
   maxItems?: number;
   /** For `object`: named nested fields. Defaults apply to top-level fields only. */
-  fields?: Record<string, DevActionField>;
+  fields?: Record<string, ActionField>;
   /** For `array`: element contract. */
-  items?: DevActionField;
+  items?: ActionField;
 }
 
 /** Named typed fields. `{}` (or omitted) means the action takes no arguments. */
-export interface DevActionFields {
+export interface ActionFields {
   /** Child fields for object fields. */
-  fields?: Record<string, DevActionField>;
+  fields?: Record<string, ActionField>;
 }
 
-export type DevActionValidation =
+export type ActionValidation =
   | { ok: true; value: Record<string, unknown> }
   | { ok: false; errors: string[] };
 
@@ -171,7 +171,7 @@ export function validateActionDeclaration(action: unknown): string[] {
 }
 
 const checkValue = (
-  field: DevActionField,
+  field: ActionField,
   value: unknown,
   path: string,
   errors: string[],
@@ -261,7 +261,7 @@ const checkValue = (
 };
 
 function checkFields(
-  fields: Record<string, DevActionField>,
+  fields: Record<string, ActionField>,
   value: Record<string, unknown>,
   path: string,
   errors: string[],
@@ -296,10 +296,10 @@ function checkFields(
 }
 
 function validateAgainst(
-  contract: DevActionFields | undefined,
+  contract: ActionFields | undefined,
   value: unknown,
   basePath: string,
-): DevActionValidation {
+): ActionValidation {
   if (!isRecord(value)) {
     return {
       ok: false,
@@ -319,16 +319,16 @@ function validateAgainst(
 
 /** Type-check + apply defaults + reject undeclared fields. */
 export function validateActionInput(
-  contract: DevActionFields | undefined,
+  contract: ActionFields | undefined,
   input: unknown,
-): DevActionValidation {
+): ActionValidation {
   return validateAgainst(contract, input ?? {}, "input");
 }
 
 /** Result-contract validation — invalid output fails explicitly. */
 export function validateActionOutput(
-  contract: DevActionFields | undefined,
+  contract: ActionFields | undefined,
   output: unknown,
-): DevActionValidation {
+): ActionValidation {
   return validateAgainst(contract, output ?? {}, "result");
 }

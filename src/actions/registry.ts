@@ -1,35 +1,35 @@
 import { One } from "one";
 import {
-  type DevActionFields,
+  type ActionFields,
   validateActionDeclaration,
   validateActionInput,
   validateActionOutput,
 } from "./schema.js";
 import {
-  type DevActionDeclaration,
-  type DevActionDefinition,
-  type DevActionFailure,
-  type DevActionHandle,
-  type DevActionHandlerOptions,
-  type DevActionHandlerOutcome,
-  type DevActionInfo,
-  type DevActionInvocationOptions,
-  type DevActionNavigator,
-  type DevActionOutcome,
-  type DevActionRun,
-  type DevActionSpec,
-  type DevEffectDeclaration,
-  type DevEffectDefinition,
-  DevNavigationError,
+  type ActionDeclaration,
+  type ActionDefinition,
+  type ActionFailure,
+  type ActionHandle,
+  type ActionHandlerOptions,
+  type ActionHandlerOutcome,
+  type ActionInfo,
+  type ActionInvocationOptions,
+  type ActionNavigator,
+  type ActionOutcome,
+  type ActionRun,
+  type ActionSpec,
+  type EffectDeclaration,
+  type EffectDefinition,
+  ActionNavigationError,
 } from "./types.js";
 
-type Definition = DevActionDefinition | DevEffectDefinition;
+type Definition = ActionDefinition | EffectDefinition;
 type Kind = Definition["kind"];
-type Owner = { spec: DevActionDeclaration; key: string };
-type Entry = { kind: Kind; spec: DevActionDeclaration; owners?: Owner[] };
-type Handler = DevActionHandlerOptions & {
+type Owner = { spec: ActionDeclaration; key: string };
+type Entry = { kind: Kind; spec: ActionDeclaration; owners?: Owner[] };
+type Handler = ActionHandlerOptions & {
   kind: Kind;
-  run: DevActionRun;
+  run: ActionRun;
   active: Set<AbortController>;
 };
 
@@ -41,7 +41,7 @@ function createRegistry() {
   return {
     entries: new Map<string, Entry>(),
     handlers: new Map<string, Handler[]>(),
-    navigators: [] as { value: DevActionNavigator | undefined }[],
+    navigators: [] as { value: ActionNavigator | undefined }[],
     revision: 0,
     queue: Promise.resolve(),
     sequence: 0,
@@ -50,7 +50,7 @@ function createRegistry() {
 realm[registryKey] ??= createRegistry();
 const state = realm[registryKey];
 const noHandler = "no handler attached; its owning component is not mounted";
-const effectResult: DevActionFields = {
+const effectResult: ActionFields = {
   fields: { handlerCount: { type: "integer" } },
 };
 
@@ -63,10 +63,10 @@ function once(cleanup: () => void) {
   };
 }
 
-function assertDeclaration(spec: DevActionDeclaration, kind: Kind) {
+function assertDeclaration(spec: ActionDeclaration, kind: Kind) {
   const errors = validateActionDeclaration(spec);
   if (kind === "effect" && spec?.route !== undefined)
-    errors.push("route is only supported for dev actions");
+    errors.push("route is only supported for actions");
   const timeout = spec?.execution?.timeoutMs;
   if (
     timeout !== undefined &&
@@ -80,10 +80,10 @@ function assertDeclaration(spec: DevActionDeclaration, kind: Kind) {
     );
 }
 
-function define(spec: DevActionDeclaration, kind: Kind): Definition {
+function define(spec: ActionDeclaration, kind: Kind): Definition {
   assertDeclaration(spec, kind);
   if (state.entries.has(spec.id))
-    throw new Error(`Dev action "${spec.id}" is already registered`);
+    throw new Error(`Action "${spec.id}" is already registered`);
   const id = spec.id;
   const entry = {
     kind,
@@ -101,25 +101,21 @@ function define(spec: DevActionDeclaration, kind: Kind): Definition {
   } as Definition;
 }
 
-/** Declare a development action. The newest attached handler runs on invocation. */
-export function defineDevAction(
-  declaration: DevActionDeclaration,
-): DevActionDefinition {
-  return define(declaration, "action") as DevActionDefinition;
+/** Declare a action. The newest attached handler runs on invocation. */
+export function defineAction(declaration: ActionDeclaration): ActionDefinition {
+  return define(declaration, "action") as ActionDefinition;
 }
 
 /** Declare a broadcast effect. All attached handlers run in attachment order. */
-export function defineDevEffect(
-  declaration: DevEffectDeclaration,
-): DevEffectDefinition {
-  return define(declaration, "effect") as DevEffectDefinition;
+export function defineEffect(declaration: EffectDeclaration): EffectDefinition {
+  return define(declaration, "effect") as EffectDefinition;
 }
 
 function attach(
   definition: Definition | string,
   kind: Kind,
-  run: DevActionRun,
-  options?: DevActionHandlerOptions,
+  run: ActionRun,
+  options?: ActionHandlerOptions,
 ) {
   const id = typeof definition === "string" ? definition : definition.id;
   const declared = state.entries.get(id);
@@ -143,32 +139,29 @@ function attach(
 }
 
 /** Attach an action handler. Detaching it restores any previous handler. */
-export function attachDevActionHandler(
-  action: DevActionDefinition | string,
-  run: DevActionRun,
-  options?: DevActionHandlerOptions,
+export function attachActionHandler(
+  action: ActionDefinition | string,
+  run: ActionRun,
+  options?: ActionHandlerOptions,
 ): () => void {
   return attach(action, "action", run, options);
 }
 
 /** Attach a handler to a broadcast effect and return its cleanup. */
-export function attachDevEffectHandler(
-  effect: DevEffectDefinition | string,
-  run: DevActionRun,
-  options?: DevActionHandlerOptions,
+export function attachEffectHandler(
+  effect: EffectDefinition | string,
+  run: ActionRun,
+  options?: ActionHandlerOptions,
 ): () => void {
   return attach(effect, "effect", run, options);
 }
 
 /** Declare an action together with its handler. */
-export function registerDevAction({
-  run,
-  ...spec
-}: DevActionSpec): DevActionHandle {
+export function registerAction({ run, ...spec }: ActionSpec): ActionHandle {
   if (typeof run !== "function")
-    throw new Error(`Invalid dev action handler for "${spec.id}"`);
-  const definition = defineDevAction(spec);
-  const detach = attachDevActionHandler(definition, run);
+    throw new Error(`Invalid action handler for "${spec.id}"`);
+  const definition = defineAction(spec);
+  const detach = attachActionHandler(definition, run);
   return {
     dispose: once(() => {
       detach();
@@ -177,7 +170,7 @@ export function registerDevAction({
   };
 }
 
-export function declarationKey(declaration: DevActionDeclaration) {
+export function declarationKey(declaration: ActionDeclaration) {
   return JSON.stringify(declaration, (_key, value: unknown) => {
     if (typeof value === "function") return "[function]";
     if (!value || typeof value !== "object" || Array.isArray(value))
@@ -191,7 +184,7 @@ export function declarationKey(declaration: DevActionDeclaration) {
   });
 }
 
-export function retainAction(spec: DevActionDeclaration, key: string) {
+export function retainAction(spec: ActionDeclaration, key: string) {
   assertDeclaration(spec, "action");
   const existing = state.entries.get(spec.id);
   if (existing && !existing.owners) return () => {};
@@ -213,13 +206,13 @@ export function retainAction(spec: DevActionDeclaration, key: string) {
 }
 
 /** Revision of the discoverable declaration contracts. */
-export function devActionsRevision(): number {
+export function actionsRevision(): number {
   return state.revision;
 }
 
 /** Install a router navigator and return a cleanup that restores the prior one. */
-export function setDevActionNavigator(
-  navigator: DevActionNavigator | undefined,
+export function setActionNavigator(
+  navigator: ActionNavigator | undefined,
 ): () => void {
   const registration = { value: navigator };
   state.navigators.push(registration);
@@ -234,7 +227,7 @@ function attachedHandlers(entry: Entry) {
   );
 }
 
-function availability(spec: DevActionDeclaration): {
+function availability(spec: ActionDeclaration): {
   ready: boolean;
   reason?: string;
 } {
@@ -254,7 +247,7 @@ function availability(spec: DevActionDeclaration): {
 }
 
 /** List declared actions and effects with their live availability. */
-export function listDevActions(): DevActionInfo[] {
+export function listActions(): ActionInfo[] {
   return [...state.entries.values()].map((entry) => {
     const { spec, kind } = entry;
     const handlers = attachedHandlers(entry);
@@ -292,11 +285,11 @@ export function listDevActions(): DevActionInfo[] {
   });
 }
 
-type WorkResult = Pick<DevActionOutcome, "status" | "error" | "result">;
+type WorkResult = Pick<ActionOutcome, "status" | "error" | "result">;
 const fail = (
   code: string,
   message: string,
-  failures?: DevActionFailure[],
+  failures?: ActionFailure[],
 ): WorkResult => ({
   status: "failed",
   error: { code, message, ...(failures?.length ? { failures } : {}) },
@@ -329,7 +322,7 @@ async function resolveHandlers(
   try {
     const outcome = await navigator.navigate(url, controller.signal);
     if (!outcome.ok)
-      throw new DevNavigationError(outcome.code, outcome.message);
+      throw new ActionNavigationError(outcome.code, outcome.message);
     partialEffects.push(`navigated to ${url}`);
     while (!controller.signal.aborted) {
       handlers = attachedHandlers(entry);
@@ -344,14 +337,14 @@ async function resolveHandlers(
 }
 
 /** Invoke a registered action or effect in the current app and return its outcome. */
-export async function runDevAction(
+export async function runAction(
   action: string | Definition,
   input?: Record<string, unknown>,
-  options: DevActionInvocationOptions = {},
-): Promise<DevActionOutcome> {
+  options: ActionInvocationOptions = {},
+): Promise<ActionOutcome> {
   const id = typeof action === "string" ? action : action.id;
   const requestId = `onyxia-${++state.sequence}`;
-  const completed = (work: WorkResult): DevActionOutcome => ({
+  const completed = (work: WorkResult): ActionOutcome => ({
     ...work,
     requestId,
     completedAt: new Date().toISOString(),
@@ -370,9 +363,7 @@ export async function runDevAction(
     !registered ||
     (typeof action !== "string" && action.kind !== registered.kind)
   ) {
-    return completed(
-      fail("invalid_selection", `No dev action or effect "${id}"`),
-    );
+    return completed(fail("invalid_selection", `No action or effect "${id}"`));
   }
   const entry = registered;
   const { kind, spec } = entry;
@@ -394,12 +385,12 @@ export async function runDevAction(
   const callerSignal = spec.execution?.cancellable ? options.signal : undefined;
   const cancel = () => controller.abort("cancelled");
   const timeout = setTimeout(() => controller.abort("timeout"), duration);
-  const handlers: DevActionHandlerOutcome[] = [];
+  const handlers: ActionHandlerOutcome[] = [];
   const partialEffects: string[] = [];
-  const failures: DevActionFailure[] = [];
-  let current: DevActionHandlerOutcome | undefined;
-  let finish!: (result: DevActionOutcome) => void;
-  const outcome = new Promise<DevActionOutcome>((resolve) => {
+  const failures: ActionFailure[] = [];
+  let current: ActionHandlerOutcome | undefined;
+  let finish!: (result: ActionOutcome) => void;
+  const outcome = new Promise<ActionOutcome>((resolve) => {
     finish = resolve;
   });
 
@@ -548,7 +539,7 @@ export async function runDevAction(
     } catch (error) {
       if (!signal.aborted) {
         const code =
-          error instanceof DevNavigationError
+          error instanceof ActionNavigationError
             ? error.code
             : "execution_failure";
         complete(fail(code, errorMessage(error), failures));
