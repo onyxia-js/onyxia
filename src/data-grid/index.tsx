@@ -18,7 +18,12 @@ import {
 } from "react";
 import { columnRevealOffset } from "./column-reveal.ts";
 import { useGridKeyboard } from "./keyboard.ts";
-import { ColumnSettings, HeaderActions, Pagination } from "./controls.tsx";
+import {
+  ColumnSettings,
+  HeaderActions,
+  Pagination,
+  SortSettings,
+} from "./controls.tsx";
 import {
   type DataGridOptions,
   type dataGridFeatures,
@@ -138,6 +143,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode;
   /** Show column visibility, order, pinning and grouping controls. */
   columnSettings?: boolean;
+  /** Show a sort panel with explicit direction and removal buttons for touch and assistive input. */
+  sortControls?: boolean;
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean;
   /** Page-size choices used by the default footer. */
@@ -233,6 +240,7 @@ export function DataGrid<T extends RowData>({
   columnFilters,
   renderColumnFilter,
   columnSettings,
+  sortControls,
   pagination,
   pageSizeOptions,
   resizeColumns,
@@ -403,6 +411,7 @@ export function DataGrid<T extends RowData>({
           }}
         />
       )}
+      {sortControls && <SortSettings table={table} />}
       {columnSettings && (
         <ColumnSettings
           table={table}

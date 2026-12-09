@@ -149,4 +149,15 @@ export function registerDataGridScenarios(stage = false) {
     const range = await app.getByTestId('variable-grid-visible-range').text()
     expect(Number(range.split(' ').at(-1)) > 100).toBe(true)
   }, { targets })
+  test('sort controls add a secondary sort and remove it independently', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Sort columns' }).tap()
+    await app.getByRole('button', { name: 'Sort Team ascending' }).tap()
+    await app.getByRole('button', { name: 'Sort Name descending' }).tap()
+    await expect(app.getByText('Team (priority 1)')).toExist()
+    await expect(app.getByText('Name (priority 2)')).toExist()
+    await app.getByRole('button', { name: 'Remove Name sort' }).tap()
+    await expect(app.getByText('Name (priority 2)')).toHaveCount(0)
+    await expect(app.getByText('Team (priority 1)')).toExist()
+  }, { targets })
 }

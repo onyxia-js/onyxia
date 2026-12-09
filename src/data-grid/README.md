@@ -51,6 +51,8 @@ Pass TanStack state slices and their change callbacks together. For example, `st
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
+Enable `sortControls` to show a Sort columns panel with explicit ascending, descending, and removal buttons. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
+
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
 ```tsx
@@ -556,6 +558,7 @@ export function DataGrid<T extends RowData>({
   columnFilters,
   renderColumnFilter,
   columnSettings,
+  sortControls,
   pagination,
   pageSizeOptions,
   resizeColumns,
@@ -718,6 +721,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode;
   columnSettings?: boolean;
+  sortControls?: boolean;
   pagination?: boolean;
   pageSizeOptions?: readonly number[];
   resizeColumns?: boolean;
@@ -809,6 +813,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnSettings`
   Show column visibility, order, pinning and grouping controls.
+
+- `sortControls`
+  Show a sort panel with explicit direction and removal buttons for touch and assistive input.
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.

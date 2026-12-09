@@ -1,5 +1,5 @@
 import type { Header, RowData } from "@tanstack/table-core";
-import { isValidElement, type ReactNode } from "react";
+import { isValidElement, type ReactNode, useState } from "react";
 import { getGridColumnSteps, useGridColumnHandle } from "./column-handle.ts";
 import type { DataGridColumnFilter, GridTable } from "./index.tsx";
 import type { dataGridFeatures } from "./model.ts";
@@ -110,6 +110,77 @@ function ColumnHandle<T extends RowData>({
     <button type="button" {...bindings}>
       {bindings["aria-label"]}
     </button>
+  );
+}
+
+export function SortSettings<T extends RowData>({
+  table,
+}: {
+  table: GridTable<T>;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const columns = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanSort());
+  if (!columns.length) return null;
+  const canRemove =
+    (table.options.enableSortingRemoval ?? true) &&
+    (table.store.get().sorting.length <= 1 ||
+      (table.options.enableMultiRemove ?? true));
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        Sort columns
+      </button>
+      {expanded && (
+        <div>
+          {columns.map((column) => {
+            const header = column.columnDef.header;
+            const label = typeof header === "string" ? header : column.id;
+            const sort = column.getIsSorted();
+            const priority = column.getSortIndex() + 1;
+            return (
+              <div key={column.id}>
+                <span>
+                  {label}
+                  {sort ? ` (priority ${priority})` : ""}
+                </span>{" "}
+                <button
+                  type="button"
+                  aria-label={`Sort ${label} ascending`}
+                  aria-pressed={sort === "asc"}
+                  onClick={() => column.toggleSorting(false, true)}
+                >
+                  Ascending
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Sort ${label} descending`}
+                  aria-pressed={sort === "desc"}
+                  onClick={() => column.toggleSorting(true, true)}
+                >
+                  Descending
+                </button>
+                {canRemove && (
+                  <button
+                    type="button"
+                    aria-label={`Remove ${label} sort`}
+                    disabled={!sort}
+                    onClick={() => column.clearSorting()}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

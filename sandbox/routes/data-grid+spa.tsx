@@ -36,7 +36,7 @@ export default function GridExample() {
       <button type="button" onClick={() => gridRef.current?.scrollToRow("1200", { animated: false })}>Jump to Person 1200</button>
       <button type="button" onClick={() => gridRef.current?.scrollToColumn("points", { animated: false })}>Jump to Points column</button>
       <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left layout</button>
-      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
         options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
