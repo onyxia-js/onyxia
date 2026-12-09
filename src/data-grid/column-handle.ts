@@ -1,4 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
+import { orderColumns } from '@tanstack/table-core/static-functions'
 import { Gestures, useGesture } from 'one/gestures'
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
 import { arrayMove, closestRow } from '../sortable-list/geometry.ts'
@@ -251,21 +252,48 @@ function captureColumn<T extends RowData>(
       return
     }
 
-    const target =
-      ids[
-        step
-          ? from + Math.sign(delta)
-          : closestRow(centers, from, center + delta)
-      ]
+    const target = step
+      ? undefined
+      : ids[closestRow(centers, from, center + delta)]
 
-    if (!target || target === column.id) {
+    if (!step && (!target || target === column.id)) {
       return
     }
 
-    const order = table.getAllLeafColumns().map((item) => item.id)
+    const columns = table
+      .getAllFlatColumns()
+      .filter((item) => !item.columns.length)
 
-    table.setColumnOrder(
-      arrayMove(order, order.indexOf(column.id), order.indexOf(target)),
-    )
+    const schema = new Map(columns.map((item) => [item.id, item]))
+    const movable = new Set(ids)
+
+    table.setColumnOrder((pendingOrder) => {
+      const ordered = new Set([...pendingOrder, ...schema.keys()])
+      const leaves = [...ordered].flatMap((id) => {
+        const item = schema.get(id)
+
+        return item ? [item] : []
+      })
+
+      const order = orderColumns(table, leaves).map((item) => item.id)
+      const visible = order.filter((id) => movable.has(id))
+      const index = visible.indexOf(column.id)
+      const destination = step ? visible[index + Math.sign(delta)] : target
+
+      if (
+        index < 0 ||
+        !destination ||
+        destination === column.id ||
+        (!step && visible.some((id, position) => id !== ids[position]))
+      ) {
+        return pendingOrder
+      }
+
+      return arrayMove(
+        order,
+        order.indexOf(column.id),
+        order.indexOf(destination),
+      )
+    })
   }
 }

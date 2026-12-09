@@ -276,6 +276,43 @@ test('controlled column resize steps accumulate within the current width limits'
   expect(columnSizing).toEqual({ name: 165 })
 })
 
+test('controlled column reorder steps compose across hidden and pinned columns', () => {
+  let columnOrder: string[] = []
+  const table = createGridTable({
+    ...options,
+    columns: [
+      ...options.columns,
+      { id: 'note', accessorFn: () => 'Notes' },
+      { id: 'owner', accessorFn: () => 'Unassigned' },
+    ],
+    initialState: {
+      columnVisibility: { team: false },
+      columnPinning: { start: ['owner'], end: [] },
+    },
+    state: { columnOrder },
+    onColumnOrderChange(update) {
+      columnOrder = typeof update === 'function' ? update(columnOrder) : update
+    },
+  })
+
+  const steps = getGridColumnSteps(table, 'name', 'reorder')
+
+  steps.increase?.()
+  steps.increase?.()
+  steps.increase?.()
+  expect(columnOrder).toEqual(['team', 'points', 'note', 'name', 'owner'])
+  table.setOptions((old) => ({ ...old, state: { columnOrder } }))
+  expect(table.getCenterVisibleLeafColumns().map(({ id }) => id)).toEqual([
+    'points',
+    'note',
+    'name',
+  ])
+
+  expect(table.getStartVisibleLeafColumns().map(({ id }) => id)).toEqual([
+    'owner',
+  ])
+})
+
 test('column reveal accounts for pinned gutters in both reading directions', () => {
   const column = (
     id: string,
