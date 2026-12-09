@@ -4,6 +4,7 @@ import {
   fileAbortError,
   fileError,
   hasFileErrorCode,
+  isAbortError,
 } from './file-error.ts'
 
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from './linux-file.ts'
@@ -306,10 +307,7 @@ async function runPicker(
   picking = true
   try {
     const assets = await open().catch((error: unknown) => {
-      if (
-        signal?.aborted ||
-        (error instanceof Error && error.name === 'AbortError')
-      ) {
+      if (signal?.aborted || isAbortError(error)) {
         return null
       }
 
@@ -1578,7 +1576,7 @@ async function chooseSaveDestination(
     return destination
   } catch (error) {
     checkSaveAbort(signal)
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (isAbortError(error)) {
       return 'cancelled' as const
     }
 

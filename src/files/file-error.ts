@@ -47,6 +47,15 @@ export function fileAbortError(signal: AbortSignal, message: string) {
   return fileError('E_ONYXIA_FILE_ABORTED', message, { cause: signal.reason })
 }
 
+export function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    error.name === 'AbortError'
+  )
+}
+
 export function checkSaveAbort(signal?: AbortSignal): void {
   if (signal?.aborted) {
     throw fileAbortError(signal, 'File save aborted')

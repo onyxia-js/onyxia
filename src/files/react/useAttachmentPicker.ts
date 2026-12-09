@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { fileError } from '../file-error.ts'
+import { fileError, isAbortError } from '../file-error.ts'
 import {
   type PickOptions,
   type PickResult,
@@ -90,8 +90,7 @@ export function useAttachmentPicker(
       } catch (error) {
         if (
           controller.signal.aborted &&
-          (error === controller.signal.reason ||
-            (error instanceof Error && error.name === 'AbortError'))
+          (error === controller.signal.reason || isAbortError(error))
         ) {
           return { status: 'cancelled' }
         }

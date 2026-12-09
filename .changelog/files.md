@@ -337,3 +337,7 @@ Save As fails when a new Linux destination cannot be created atomically without 
 ### Find Linux Save As on the current PATH
 
 `getFileCapabilities().saveAs` and `saveAs()` both look for Zenity on the current `PATH`, including changes made after the app starts.
+
+### Handle picker dismissal from an embedded browser context
+
+A picker that reports `AbortError` from another browser context, such as a same-origin iframe, now has the same dismissal behavior as a picker in the main window.

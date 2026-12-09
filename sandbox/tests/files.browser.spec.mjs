@@ -773,6 +773,7 @@ test('save-as confirms commits and preserves the destination on cancellation or 
         configurable: true,
         value: async ({ suggestedName, types }) => {
           window.savePickerTypes = types
+          if (window.dismissSavePicker) throw window.dismissSavePicker
           if (window.failSavePicker) throw new DOMException('Save picker is blocked', 'SecurityError')
           if (window.holdSavePicker) {
             await new Promise((resolve) => { window.finishSavePicker = resolve })
@@ -816,6 +817,19 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     await expect(status).toHaveText('File saved.')
     expect(await savedText()).toBe('attachment fixture')
     expect(await filesPage.evaluate(() => window.savePickerTypes)).toEqual([{ accept: { 'text/plain': ['.txt'] } }])
+
+    const crossRealm = await filesPage.evaluate(() => {
+      const frame = document.createElement('iframe')
+      document.body.append(frame)
+      window.dismissSavePicker = new frame.contentWindow.DOMException('Dismissed', 'AbortError')
+      frame.remove()
+      return !(window.dismissSavePicker instanceof Error)
+    })
+    expect(crossRealm).toBe(true)
+    await save.click()
+    await expect(status).toHaveText('Save cancelled.')
+    expect(await savedText()).toBe('attachment fixture')
+    await filesPage.evaluate(() => { delete window.dismissSavePicker })
 
     await filesPage.evaluate(() => { window.failSavePicker = true })
     await save.click()
