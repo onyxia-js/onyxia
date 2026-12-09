@@ -20,7 +20,7 @@ export default function VariableGridExample() {
       <button type="button" onClick={() => ref.current?.scrollToRow('120', { animated: false })}>
         Jump to end of people
       </button>
-      <button type="button" onClick={() => ref.current?.scrollToRow('1', { animated: false, viewPosition: 0 })}>
+      <button type="button" onClick={() => ref.current?.scrollToRow('1', { animated: true, viewPosition: 0 })}>
         Jump to start of people
       </button>
       <DataGrid

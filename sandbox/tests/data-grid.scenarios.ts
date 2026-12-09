@@ -335,7 +335,7 @@ export function registerDataGridScenarios(stage = false) {
     await expect(lastRow).toExist()
     expect(await isAtEnd()).toBe(true)
   }, { targets })
-  test('row details can be toggled before a distant virtual jump', async () => {
+  test('expanded row details survive a round trip through the virtual window', async () => {
     const app = await open('/data-grid-variable')
     const detail = app.getByRole('button', { name: 'Details for Person 0001' })
     const panel = app.getByRole('region', { name: 'Details for Person 0001' })
@@ -354,6 +354,15 @@ export function registerDataGridScenarios(stage = false) {
       await app.clock.advance(100)
     }
     expect(await isAtEnd()).toBe(true)
+    await app.getByRole('button', { name: 'Jump to start of people' }).tap()
+    for (let frame = 0; frame < 20 && !(await range.text()).endsWith('row 1'); frame++) {
+      await app.clock.advance(100)
+    }
+    await expect(range).toHaveText('First visible body row 1')
+    if (stage) await app.clock.advance(500)
+    await waitForGridElement(app, panel)
+    await detail.tap()
+    await expect(panel).toHaveCount(0)
   }, { targets })
 
   test('sort controls add a secondary sort and remove it independently', async () => {
