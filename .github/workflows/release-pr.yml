@@ -68,6 +68,7 @@ jobs:
           fi
 
           bun scripts/release.ts notes > "$RUNNER_TEMP/next-release.md"
+          bunx prettier@3.6.2 --write "$RUNNER_TEMP/next-release.md"
           base="$(git rev-parse HEAD)"
           remote="$(git rev-parse --verify --quiet "refs/remotes/origin/$RELEASE_BRANCH" || true)"
           git config user.name 'github-actions[bot]'
