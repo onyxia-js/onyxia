@@ -28,43 +28,96 @@ export default function SortableListExample() {
         <SortableList
           items={items}
           getId={(item) => item}
-          getHandleLabel={(item) => `Drag ${item}`}
           onReorder={setItems}
-          height={320}
           disabled={disabled}
-          renderItem={(item, index) => (
+          renderViewport={(ref, rows) => (
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                padding: 8,
-                minHeight: 44,
-              }}
+              ref={ref}
+              style={{ height: 320, overflowY: "auto", overflowX: "hidden" }}
             >
-              <span
-                data-testid={`sortable-position-${index}`}
-                style={{ flex: 1 }}
+              <ul
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  margin: 0,
+                  padding: 0,
+                  listStyle: "none",
+                }}
               >
-                {item}
-              </span>
-              <button
-                type="button"
-                aria-label={`Move ${item} up`}
-                disabled={index === 0}
-                onClick={() => move(index, index - 1)}
-              >
-                Up
-              </button>
-              <button
-                type="button"
-                aria-label={`Move ${item} down`}
-                disabled={index === items.length - 1}
-                onClick={() => move(index, index + 1)}
-              >
-                Down
-              </button>
+                {rows}
+              </ul>
             </div>
+          )}
+          renderItem={(
+            item,
+            index,
+            { rowRef, motion, isDragging, isOver, handleProps },
+          ) => (
+            <li
+              ref={rowRef}
+              style={{ position: "relative", zIndex: isDragging ? 1 : 0 }}
+            >
+              <div
+                motion={motion}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  opacity: isDragging ? 0.85 : 1,
+                  boxShadow:
+                    isOver && !isDragging
+                      ? "inset 0 0 0 2px currentColor"
+                      : undefined,
+                }}
+              >
+                <button
+                  {...handleProps}
+                  type="button"
+                  aria-label={`Drag ${item}`}
+                  style={{
+                    ...handleProps.style,
+                    cursor: "grab",
+                    minHeight: 44,
+                    minWidth: 48,
+                  }}
+                >
+                  Drag
+                </button>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: 8,
+                    minHeight: 44,
+                    flex: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    data-testid={`sortable-position-${index}`}
+                    style={{ flex: 1 }}
+                  >
+                    {item}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Move ${item} up`}
+                    disabled={index === 0}
+                    onClick={() => move(index, index - 1)}
+                  >
+                    Up
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${item} down`}
+                    disabled={index === items.length - 1}
+                    onClick={() => move(index, index + 1)}
+                  >
+                    Down
+                  </button>
+                </div>
+              </div>
+            </li>
           )}
         />
       </div>

@@ -1,6 +1,12 @@
 import { Gestures, type GestureEvent, useGesture } from "one/gestures";
 import { useValue } from "one/values";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { arrayMove, closestRow, edgeOffset } from "./geometry.ts";
 
 /** Configuration for a controlled vertical list. */
@@ -9,16 +15,47 @@ export interface SortableListProps<T> {
   items: readonly T[];
   /** Returns a unique, stable string for each item. */
   getId: (item: T) => string;
-  /** Renders the row contents alongside the drag handle. */
-  renderItem: (item: T, index: number) => ReactNode;
-  /** Gives the drag handle an item-specific accessible name. */
-  getHandleLabel: (item: T) => string;
+  /** Renders the scroll container. Attach the ref and provide a bounded vertical scrolling area. */
+  renderViewport: (
+    ref: (node: HTMLElement | null) => void,
+    rows: ReactNode,
+  ) => ReactNode;
+  /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
+  renderItem: (
+    item: T,
+    index: number,
+    bindings: SortableRowBindings,
+  ) => ReactNode;
   /** Receives a new array after a successful drop that changed the order. */
   onReorder: (items: T[]) => void;
-  /** Scroll viewport height in CSS pixels. */
-  height: number;
   /** Disables new drags and cancels a drag already in progress. */
   disabled?: boolean;
+}
+
+/** Behavior and state to bind to caller-owned row and handle elements. */
+export interface SortableRowBindings {
+  /** Attach to the outer row, which stays in the list layout during a drag. */
+  rowRef: (node: HTMLElement | null) => void;
+  /** Pass to the One motion prop on the inner row content. */
+  motion?: { translateY: ReturnType<typeof useValue<number>> };
+  /** Whether this is the row being dragged. */
+  isDragging: boolean;
+  /** Whether closest-center collision currently selects this row. */
+  isOver: boolean;
+  /** Bind these props to an accessible handle and merge the supplied touch-action style. */
+  handleProps: SortableHandleProps;
+}
+
+/** Gesture and cancellation bindings for a caller-owned handle. */
+export interface SortableHandleProps {
+  /** Attach to the handle element. */
+  ref: ReturnType<typeof useGesture>;
+  /** Reflect the list's disabled state on the handle. */
+  disabled: boolean;
+  /** Preserves touch drag versus scroll arbitration. */
+  style: { touchAction: "auto" | "none" };
+  /** Handles Escape on the focused handle. */
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 
 type Drag = {
@@ -34,19 +71,18 @@ type Drag = {
   pointerY: number;
 };
 
-/** Renders a vertical list with dedicated drag handles and edge auto-scroll. */
+/** Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks. */
 export function SortableList<T>({
   items,
   getId,
   renderItem,
-  getHandleLabel,
+  renderViewport,
   onReorder,
-  height,
   disabled = false,
 }: SortableListProps<T>) {
   const ids = items.map(getId);
-  const viewport = useRef<HTMLDivElement>(null);
-  const rows = useRef(new Map<string, HTMLLIElement>());
+  const viewport = useRef<HTMLElement | null>(null);
+  const rows = useRef(new Map<string, HTMLElement>());
   const drag = useRef<Drag | null>(null);
   const frame = useRef(0);
   const translateY = useValue(0);
@@ -157,79 +193,53 @@ export function SortableList<T>({
     }
   }
 
-  return (
-    <div
-      ref={viewport}
-      style={{ height, overflowY: "auto", overflowX: "hidden" }}
-    >
-      <ul
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          margin: 0,
-          padding: 0,
-          listStyle: "none",
-        }}
-      >
-        {ids.map((id, index) => {
-          // ids is derived from items in the same render.
-          const item = items[index] as T;
-          const active = preview?.id === id;
-          return (
-            <li
-              key={id}
-              ref={(node) => {
+  return renderViewport(
+    (node) => {
+      viewport.current = node;
+    },
+    items.map((item, index) => {
+      const id = getId(item);
+      const isDragging = preview?.id === id;
+      return (
+        <SortableRow
+          key={id}
+          disabled={disabled}
+          onStart={(event) => start(id, event)}
+          onChange={(event) => move(id, event)}
+          onEnd={(event, success) => finish(id, event, success)}
+          onCancel={cancel}
+          render={(handleProps) =>
+            renderItem(item, index, {
+              rowRef: (node) => {
                 if (node) rows.current.set(id, node);
                 else rows.current.delete(id);
-              }}
-              style={{ position: "relative", zIndex: active ? 1 : 0 }}
-            >
-              <div
-                motion={active ? { translateY } : undefined}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  opacity: active ? 0.85 : 1,
-                  boxShadow:
-                    preview?.target === id && !active
-                      ? "inset 0 0 0 2px currentColor"
-                      : undefined,
-                }}
-              >
-                <DragHandle
-                  label={getHandleLabel(item)}
-                  disabled={disabled}
-                  onCancel={cancel}
-                  onStart={(event) => start(id, event)}
-                  onChange={(event) => move(id, event)}
-                  onEnd={(event, success) => finish(id, event, success)}
-                />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  {renderItem(item, index)}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+              },
+              motion: isDragging ? { translateY } : undefined,
+              isDragging,
+              isOver: preview?.target === id,
+              handleProps,
+            })
+          }
+        />
+      );
+    }),
   );
 }
 
-function DragHandle({
-  label,
+function SortableRow({
   disabled,
   onCancel,
   onStart,
   onChange,
   onEnd,
+  render,
 }: {
-  label: string;
   disabled: boolean;
   onCancel: () => void;
   onStart: (event: GestureEvent) => void;
   onChange: (event: GestureEvent) => void;
   onEnd: (event: GestureEvent, success: boolean) => void;
+  render: (props: SortableHandleProps) => ReactNode;
 }) {
   const ref = useGesture(
     disabled
@@ -242,23 +252,12 @@ function DragHandle({
           onFinalize: onEnd,
         }),
   );
-  return (
-    <button
-      type="button"
-      ref={ref}
-      disabled={disabled}
-      aria-label={label}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onCancel();
-      }}
-      style={{
-        touchAction: disabled ? "auto" : "none",
-        cursor: "grab",
-        minHeight: 44,
-        minWidth: 48,
-      }}
-    >
-      Drag
-    </button>
-  );
+  return render({
+    ref,
+    disabled,
+    style: { touchAction: disabled ? "auto" : "none" },
+    onKeyDown: (event) => {
+      if (event.key === "Escape") onCancel();
+    },
+  });
 }
