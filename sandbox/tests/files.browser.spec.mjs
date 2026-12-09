@@ -34,6 +34,9 @@ async function chooseTextFile(
 }
 
 test('picker reads bounded bytes and hands them to the browser download manager', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined })
+  })
   await page.goto('/files')
   await chooseTextFile(page, Buffer.alloc(5 * 1024 * 1024 + 1), 'oversized.txt')
   await expect(page.getByRole('status')).toHaveText('The file exceeds 5 MiB.')
@@ -43,8 +46,11 @@ test('picker reads bounded bytes and hands them to the browser download manager'
     'Read attachment.txt (18 bytes). Temporary attachment released.',
   )
 
+  await expect(page.getByRole('button', { name: 'Save as', exact: true })).toHaveCount(0)
+  const downloadButton = page.getByRole('button', { name: 'Download', exact: true })
+  await expect(downloadButton).toHaveAccessibleDescription('Your browser chooses where downloads are saved.')
   const requested = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  await downloadButton.click()
   const download = await requested
   expect(download.suggestedFilename()).toBe('attachment.txt')
   const chunks = []
@@ -77,19 +83,26 @@ test('dismissing the browser file picker leaves the previous attachment availabl
   await expect(page.getByRole('button', { name: 'Download', exact: true })).toBeEnabled()
 })
 
+// A persistent WebKit profile provides OPFS. Its ephemeral context rejects getDirectory.
+async function withStoragePage({ page, browserName, playwright, baseURL }, use) {
+  const persistent = browserName === 'webkit'
+    ? await playwright.webkit.launchPersistentContext('', { baseURL })
+    : undefined
+
+  try {
+    await use(persistent?.pages()[0] ?? page)
+  } finally {
+    await persistent?.close()
+  }
+}
+
 test('app-private storage can reopen a file after the temporary attachment was released', async ({
   page,
   browserName,
   playwright,
   baseURL,
 }) => {
-  // A persistent WebKit profile provides OPFS. Its ephemeral context rejects getDirectory.
-  const persistent = browserName === 'webkit'
-    ? await playwright.webkit.launchPersistentContext('', { baseURL })
-    : undefined
-  const filesPage = persistent?.pages()[0] ?? page
-
-  try {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
     await filesPage.goto('/files')
     await chooseTextFile(filesPage)
     const status = filesPage.getByRole('status')
@@ -101,9 +114,7 @@ test('app-private storage can reopen a file after the temporary attachment was r
     await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
     await expect(status).toHaveText('Stored copy removed.')
     await expect(filesPage.getByRole('button', { name: 'Reopen last copy' })).toHaveCount(0)
-  } finally {
-    await persistent?.close()
-  }
+  })
 })
 
 test('controlled file input keeps the current selection after a rejected drop', async ({ page }) => {
@@ -151,4 +162,62 @@ test('sandbox offers file intake when the browser refuses app-private storage', 
   await expect(page.getByRole('button', { name: 'Choose and keep' })).toHaveCount(0)
   await chooseTextFile(page)
   await expect(page.getByRole('status')).toContainText('Temporary attachment released.')
+})
+
+test('save-as confirms committed bytes and preserves the destination when cancelled', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.addInitScript(() => {
+      Object.defineProperty(window, 'showSaveFilePicker', {
+        configurable: true,
+        value: async ({ suggestedName }) => {
+          const directory = await navigator.storage.getDirectory()
+          const file = await directory.getFileHandle(suggestedName, { create: true })
+          return {
+            async createWritable() {
+              const output = await file.createWritable()
+              return {
+                async write(bytes) {
+                  await output.write(bytes)
+                  if (window.holdSaveWrite) {
+                    await new Promise((resolve) => { window.finishSaveWrite = resolve })
+                  }
+                },
+                close: () => output.close(),
+                abort: () => output.abort(),
+              }
+            },
+          }
+        },
+      })
+    })
+
+    await filesPage.goto('/files')
+    await chooseTextFile(filesPage)
+    const save = filesPage.getByRole('button', { name: 'Save as', exact: true })
+    const status = filesPage.getByRole('status')
+    const savedText = () => filesPage.evaluate(async () => {
+      const directory = await navigator.storage.getDirectory()
+      const handle = await directory.getFileHandle('attachment.txt')
+      return (await handle.getFile()).text()
+    })
+
+    await save.click()
+    await expect(status).toHaveText('File saved.')
+    expect(await savedText()).toBe('attachment fixture')
+
+    await chooseTextFile(filesPage, Buffer.from('discard this update'))
+    await filesPage.evaluate(() => { window.holdSaveWrite = true })
+    await save.click()
+    await filesPage.waitForFunction(() => typeof window.finishSaveWrite === 'function')
+    await expect(status).toHaveText('Choosing a save destination…')
+    await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
+    await filesPage.evaluate(() => window.finishSaveWrite())
+    await expect(status).toHaveText('Save cancelled.')
+    expect(await savedText()).toBe('attachment fixture')
+  })
 })

@@ -176,6 +176,8 @@ export default function FilesExample() {
     }
   }
 
+  const explainDownload = file && capabilities?.download && !capabilities.saveAs
+
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>File attachments</h1>
@@ -187,7 +189,8 @@ export default function FilesExample() {
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
       {lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
-      {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
+      {capabilities?.download && <button type="button" disabled={busy || !file} aria-describedby={explainDownload ? 'attachment-download-help' : undefined} onClick={requestDownload}>Download</button>}
+      {explainDownload && <p id="attachment-download-help">Your browser chooses where downloads are saved.</p>}
       <p><Link href="/files-input">Try the controlled file input</Link></p>
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       {file?.media?.width && file.media.height ? <p>{file.media.width} × {file.media.height} pixels</p> : null}
