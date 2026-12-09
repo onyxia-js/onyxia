@@ -1,19 +1,30 @@
 import { cornerOptionsToBorderRadius } from '@lisse/core'
 import {
-  generateClipPath,
+  generatePath,
   type SmoothCornerOptions as LisseCornerOptions,
 } from '@lisse/core/path'
 
 import type { JSX } from 'one/jsx'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { type SmoothCornerBorders, SurfaceOverlay } from './overlay.tsx'
+import type { SmoothCornerShadows } from './shadows.tsx'
+
+export type { SmoothCornerBorder, SmoothCornerBorders } from './overlay.tsx'
+export type { SmoothCornerShadow, SmoothCornerShadows } from './shadows.tsx'
 
 /** Options for configuring all four corners together or each corner individually. */
 export type SmoothCornerOptions = LisseCornerOptions
 
-/** Props for the wrapper div. The `ref` prop receives the same div used for measurement. */
+/** Props for the clipped div. Its ref receives the measured element. */
 export type SmoothCornersProps = JSX.IntrinsicElements['div'] & {
-  /** The corner geometry to apply to the wrapper div. */
+  /** The corner geometry to apply to the clipped div. */
   corners: SmoothCornerOptions
+  /** Draw strokes along the smooth outline. */
+  borders?: SmoothCornerBorders
+  /** Cast shadows along the smooth outline. */
+  shadows?: SmoothCornerShadows
+  /** Style the outer frame when using borders or shadows. Put layout styles such as margins here. */
+  frameStyle?: One.CSSProperties
 }
 
 /**
@@ -23,20 +34,30 @@ export type SmoothCornersProps = JSX.IntrinsicElements['div'] & {
  * The component uses a rounded border and hidden overflow until it has a
  * positive measured size. It then applies a Lisse clip path and restores the
  * caller's overflow style. The component controls `borderRadius` and `clipPath`.
+ * Passing borders or shadows mounts a frame around the clipped div. Keep
+ * either options object defined to update effects without remounting content.
  * Keep focus indicators and other content that must stay visible inside the
  * clipped area.
  */
 export function SmoothCorners({
   corners,
+  borders,
+  shadows,
+  frameStyle,
   ref,
   style,
   ...props
 }: SmoothCornersProps) {
-  const elementRef = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState<{ width: number; height: number }>()
+  const [element, setMeasuredElement] = useState<HTMLDivElement | null>(null)
+  const [measurement, setMeasurement] = useState<{
+    element: HTMLDivElement
+    width: number
+    height: number
+  }>()
+
   const setElement = useCallback(
     (element: HTMLDivElement | null) => {
-      elementRef.current = element
+      setMeasuredElement(element)
       if (typeof ref === 'function') {
         return ref(element)
       }
@@ -49,8 +70,6 @@ export function SmoothCorners({
   )
 
   useEffect(() => {
-    const element = elementRef.current
-
     if (!element || typeof ResizeObserver === 'undefined') {
       return
     }
@@ -64,34 +83,55 @@ export function SmoothCorners({
 
       const { inlineSize: width, blockSize: height } = box
 
-      setSize((previous) =>
-        previous?.width === width && previous.height === height
+      setMeasurement((previous) =>
+        previous?.element === element &&
+        previous.width === width &&
+        previous.height === height
           ? previous
-          : { width, height },
+          : { element, width, height },
       )
     })
 
     observer.observe(element, { box: 'border-box' })
     return () => observer.disconnect()
-  }, [])
+  }, [element])
 
-  const clipPath =
+  const size = measurement?.element === element ? measurement : undefined
+  const path =
     size && size.width > 0 && size.height > 0
-      ? generateClipPath(size.width, size.height, corners)
+      ? generatePath(size.width, size.height, corners)
       : undefined
 
-  return (
+  const surface = (
     <div
       {...props}
       ref={setElement}
       style={{
         ...style,
-        borderRadius: clipPath
-          ? undefined
-          : cornerOptionsToBorderRadius(corners),
-        overflow: clipPath ? style?.overflow : 'hidden',
-        clipPath,
+        borderRadius: path ? undefined : cornerOptionsToBorderRadius(corners),
+        overflow: path ? style?.overflow : 'hidden',
+        clipPath: path ? `path("${path}")` : undefined,
       }}
     />
+  )
+
+  if (!borders && !shadows) {
+    return surface
+  }
+
+  return (
+    <div style={{ position: 'relative', ...frameStyle }}>
+      {surface}
+      {path && size && (
+        <SurfaceOverlay
+          path={path}
+          width={size.width}
+          height={size.height}
+          borders={borders}
+          shadows={shadows}
+          corners={corners}
+        />
+      )}
+    </div>
   )
 }

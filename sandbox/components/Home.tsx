@@ -23,7 +23,26 @@ export default function Home() {
       <h1 style={{ margin: '0 0 16px', fontSize: 34, lineHeight: '41px' }}>{title}</h1>
       <SmoothCorners
         corners={{ radius: 24, smoothing: 0.6 }}
-        style={{ width: count % 2 === 0 ? 120 : 160 }}
+        frameStyle={{ width: count % 2 === 0 ? 120 : 160 }}
+        shadows={{
+          inner: { color: '#4338ca', offsetY: 2, blur: 3, opacity: 0.24 },
+          outer: { color: '#273155', offsetY: 6, blur: 8, spread: 1, opacity: 0.3 },
+        }}
+        borders={{
+          inner: { width: 3, color: '#818cf8' },
+          middle: {
+            width: 2,
+            color: {
+              type: 'linear',
+              angle: 90,
+              stops: [
+                { offset: 0, color: '#4338ca' },
+                { offset: 1, color: '#0891b2' },
+              ],
+            },
+          },
+          outer: { width: 4, color: '#818cf8', style: 'dashed', opacity: 0.6 },
+        }}
       >
         <button
           type="button"

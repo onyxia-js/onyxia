@@ -26,4 +26,4 @@ test('smooth corners clip the hit area and follow the button size', async () => 
     { phase: 'up', atMs: 40, point: expandedEdge },
   ])
   await expect(app.getByRole('button', { name: 'Count 2' })).toExist()
-}, { targets: ['ios'] })
+}, { targets: ['headless', 'ios'] })

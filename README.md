@@ -43,7 +43,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/richtext`](src/richtext/README.md) — A headless rich-text editor for React on the web (HTML drafts, custom toolbars, links, undo and redo)
 - [`onyxia/robot`](src/robot/README.md) — Declarative finite state machines (guarded transitions, shared context, async work tied to a state)
 - [`onyxia/robot/react`](src/robot/react/README.md) — A React hook for running Robot state machines (automatic re-renders on transitions, current context, event dispatch from components)
-- [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, web and native rendering)
+- [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)
 - [`onyxia/sortable-list`](src/sortable-list/README.md) — Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)
 - [`onyxia/suspense`](src/suspense/README.md) — React Suspense components for loading visual assets (images, video posters, runtime fonts, parallel preloading)
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)

@@ -137,6 +137,8 @@ For structured search filters, use the experimental `onyxia/power-search` module
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.
 
+Pass `borders` for strokes and `shadows` for inner or outer shadows that follow the same outline.
+
 ```tsx
 import { SmoothCorners } from 'onyxia/smooth-corners'
 
@@ -144,6 +146,10 @@ export function SettingsCard() {
   return (
     <SmoothCorners
       corners={{ radius: 24, smoothing: 0.6 }}
+      borders={{ inner: { width: 1, color: '#818cf8' } }}
+      shadows={{
+        outer: { color: '#334155', offsetY: 4, blur: 6, opacity: 0.2 },
+      }}
       style={{ backgroundColor: 'light-dark(white, #24262b)', padding: 16 }}
     >
       <h2>Settings</h2>
