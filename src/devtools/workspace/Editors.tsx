@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import {
@@ -48,7 +49,7 @@ export function TweaksPanel({ session }: { session: Session }) {
         setQuery={setQuery}
         session={session}
       />
-      <div className={`${styles.scroll} ${styles.editorContent}`}>
+      <div className={cx(styles.scroll, styles.editorContent)}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)
 
@@ -57,7 +58,7 @@ export function TweaksPanel({ session }: { session: Session }) {
               <h2>
                 <button
                   type="button"
-                  className={`${styles.button} ${styles.disclosure}`}
+                  className={cx(styles.button, styles.disclosure)}
                   aria-expanded={open}
                   disabled={Boolean(filter)}
                   onClick={() =>

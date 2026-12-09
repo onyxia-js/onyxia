@@ -14,6 +14,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 
 | What you want to do                                        | Public import and usage guide                                         |
 | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                 |
 | Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                   |
 | Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                         |
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                           |

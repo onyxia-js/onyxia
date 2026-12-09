@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
@@ -27,16 +28,16 @@ export function LiveTweaksPanel({
 
   return (
     <>
-      <div className={`${styles.toolbar} ${styles.editorToolbar}`}>
+      <div className={cx(styles.toolbar, styles.editorToolbar)}>
         <input
-          className={`${styles.input} ${styles.fill}`}
+          className={cx(styles.input, styles.fill)}
           aria-label="Filter tweaks"
           placeholder="Filter tweaks"
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </div>
-      <div className={`${styles.scroll} ${styles.liveScroll}`}>
+      <div className={cx(styles.scroll, styles.liveScroll)}>
         <LiveTweaks
           entries={session.snapshot.tweaks}
           query={query}
@@ -138,11 +139,10 @@ function TweakEditor({
   return (
     <div>
       <div
-        className={
-          tweak.override === null
-            ? styles.editorRow
-            : `${styles.editorRow} ${styles.dirty}`
-        }
+        className={cx(
+          styles.editorRow,
+          tweak.override !== null && styles.dirty,
+        )}
       >
         <span className={styles.fill}>{name}</span>
         <div className={styles.editorValue}>
@@ -150,11 +150,7 @@ function TweakEditor({
             <button
               type="button"
               role="switch"
-              className={
-                current === true
-                  ? `${styles.switch} ${styles.switchOn}`
-                  : styles.switch
-              }
+              className={cx(styles.switch, current === true && styles.switchOn)}
               aria-label={name}
               aria-checked={current === true}
               disabled={pending}
@@ -234,7 +230,7 @@ function TweakEditor({
           )}
         </div>
         <button
-          className={`${styles.button} ${styles.iconButton} ${styles.revert}`}
+          className={cx(styles.button, styles.iconButton, styles.revert)}
           type="button"
           aria-label={`Revert ${name}`}
           disabled={pending || tweak.override === null}
@@ -276,7 +272,7 @@ function NumberStep({
   return (
     <div className={styles.inline}>
       <button
-        className={`${styles.button} ${styles.iconButton}`}
+        className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Decrease ${tweak}`}
         disabled={
@@ -287,7 +283,7 @@ function NumberStep({
         <Icon name="minus" />
       </button>
       <button
-        className={`${styles.button} ${styles.iconButton}`}
+        className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Increase ${tweak}`}
         disabled={

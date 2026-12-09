@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { useEffect, useRef, useState } from 'react'
@@ -47,7 +48,7 @@ export function ActionsPanel({
         }}
       >
         <div className={styles.scroll}>
-          <div className={`${styles.content} ${styles.form}`}>
+          <div className={cx(styles.content, styles.form)}>
             <button
               type="button"
               className={styles.button}
@@ -81,7 +82,7 @@ export function ActionsPanel({
         </div>
         <footer className={styles.actionFooter}>
           <button
-            className={`${styles.button} ${styles.primary}`}
+            className={cx(styles.button, styles.primary)}
             type="submit"
             aria-label="Run action"
           >
@@ -95,7 +96,7 @@ export function ActionsPanel({
   return (
     <>
       <div className={styles.scroll}>
-        <div className={`${styles.content} ${styles.actionList}`}>
+        <div className={cx(styles.content, styles.actionList)}>
           {actionGroups.map((group) => (
             <section key={group.title}>
               <h2 className={styles.actionGroupTitle}>{group.title}</h2>
@@ -190,11 +191,11 @@ function Result({
     >
       <div className={styles.inline}>
         <strong
-          className={
-            result.failed
-              ? `${styles.error} ${styles.fill} ${styles.outcomeStatus}`
-              : `${styles.success} ${styles.fill} ${styles.outcomeStatus}`
-          }
+          className={cx(
+            result.failed ? styles.error : styles.success,
+            styles.fill,
+            styles.outcomeStatus,
+          )}
           role="status"
         >
           {result.failed ? 'Failed' : 'Succeeded'}

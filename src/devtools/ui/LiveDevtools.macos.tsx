@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
 import { Menu } from 'one/ui'
@@ -42,7 +43,7 @@ export default function LiveDevtools() {
         {sessions.length > 1 || (selected && !current && soleSession) ? (
           <Menu.Root>
             <Menu.Trigger
-              className={`${styles.button} ${styles.sessionTrigger}`}
+              className={cx(styles.button, styles.sessionTrigger)}
               aria-label="App session"
             >
               {current && <SessionIcon label={current.label} />}
@@ -52,7 +53,7 @@ export default function LiveDevtools() {
               <Icon name="down" />
             </Menu.Trigger>
             <Menu.Popup
-              className={`${styles.menu} ${styles.sessionMenu}`}
+              className={cx(styles.menu, styles.sessionMenu)}
               align="start"
             >
               {sessions.map((session) => (
@@ -97,7 +98,7 @@ export default function LiveDevtools() {
           send={(command) => send(current, command)}
         />
       ) : (
-        <div className={`${styles.panel} ${styles.centered}`}>
+        <div className={cx(styles.panel, styles.centered)}>
           <p className={styles.empty} role="status">
             {sessions.length > 0
               ? 'Choose an app session to open its DevTools.'

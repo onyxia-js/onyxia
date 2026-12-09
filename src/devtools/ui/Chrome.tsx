@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from './devtools.module.css'
 import { One } from 'one'
 import { Menu, Tabs } from 'one/ui'
@@ -22,7 +23,7 @@ export function ProjectBar({
       {path && (
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles.button} ${styles.iconButton}`}
+            className={cx(styles.button, styles.iconButton)}
             aria-label="Project actions"
           >
             <Icon name="dots" />
@@ -48,7 +49,11 @@ export function ProjectBar({
       </span>
       {onKeepOnTopChange && (
         <button
-          className={`${styles.button} ${styles.iconButton}${pinned ? ` ${styles.projectPinned}` : ''}`}
+          className={cx(
+            styles.button,
+            styles.iconButton,
+            pinned && styles.projectPinned,
+          )}
           type="button"
           aria-label="Keep on top"
           aria-pressed={pinned}
@@ -89,7 +94,7 @@ export function TabBar({
 
           return (
             <Tabs.Tab
-              className={`${styles.tab}${active ? ` ${styles.tabSelected}` : ''}`}
+              className={cx(styles.tab, active && styles.tabSelected)}
               key={id}
               value={id}
               aria-label={label}
@@ -112,7 +117,7 @@ export function TabBar({
       {visibleCount < tabs.length && (
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles.button} ${styles.iconButton}`}
+            className={cx(styles.button, styles.iconButton)}
             aria-label="More tabs"
           >
             <Icon name="dots" />

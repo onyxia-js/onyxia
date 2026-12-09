@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import { One } from 'one'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { LogRecord } from '../protocol.js'
@@ -113,7 +114,7 @@ export function LogsPanel({
       <div className={styles.toolbar}>
         <input
           ref={search}
-          className={`${styles.input} ${styles.fill}`}
+          className={cx(styles.input, styles.fill)}
           aria-label="Find in logs"
           placeholder="Find in logs"
           value={query}
@@ -125,7 +126,7 @@ export function LogsPanel({
         />
         {selected.length > 0 && (
           <button
-            className={`${styles.button} ${styles.copyHint}`}
+            className={cx(styles.button, styles.copyHint)}
             type="button"
             onClick={copy}
           >
@@ -139,7 +140,7 @@ export function LogsPanel({
           </span>
         )}
         <button
-          className={`${styles.button} ${styles.iconButton}`}
+          className={cx(styles.button, styles.iconButton)}
           type="button"
           aria-label="Clear logs"
           disabled={!clear}
@@ -154,7 +155,7 @@ export function LogsPanel({
         </button>
       </div>
       <div
-        className={`${styles.scroll} ${styles.content}`}
+        className={cx(styles.scroll, styles.content)}
         ref={scroll}
         onScroll={(event) => {
           if (!filter && active) {
@@ -174,7 +175,7 @@ export function LogsPanel({
             <button
               key={record.id}
               type="button"
-              className={`${styles.log} ${logLevelClasses[record.level]}`}
+              className={cx(styles.log, logLevelClasses[record.level])}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
               onDoubleClick={(event) => {
@@ -211,7 +212,7 @@ export function LogsPanel({
         <button
           type="button"
           aria-label="Jump to latest logs"
-          className={`${styles.button} ${styles.primary} ${styles.jump}`}
+          className={cx(styles.button, styles.primary, styles.jump)}
           onClick={jumpToLatest}
         >
           <Icon name="latest" />

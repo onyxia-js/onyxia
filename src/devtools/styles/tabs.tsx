@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import type { DevtoolsTab } from '../ui/contributions.js'
 import { sessions } from '../workspace/demo.js'
@@ -11,7 +12,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
     icon: 'styles',
     Panel: (props) =>
       props.mode === 'live' ? (
-        <div className={`${styles.scroll} ${styles.liveScroll}`}>
+        <div className={cx(styles.scroll, styles.liveScroll)}>
           <StyleCalls calls={props.session.snapshot.styles ?? []} />
         </div>
       ) : (

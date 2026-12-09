@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { useState } from 'react'
@@ -66,7 +67,7 @@ export function LiveActions({
 
   return (
     <>
-      <div className={`${styles.scroll} ${styles.liveScroll}`}>
+      <div className={cx(styles.scroll, styles.liveScroll)}>
         {action ? (
           <ActionEditor
             key={action.id}
@@ -79,7 +80,7 @@ export function LiveActions({
             pending={busy}
           />
         ) : (
-          <div className={`${styles.content} ${styles.actionList}`}>
+          <div className={cx(styles.content, styles.actionList)}>
             <ActionList
               actions={actions}
               pending={busy}
@@ -95,7 +96,7 @@ export function LiveActions({
         <footer className={styles.actionFooter}>
           <button
             type="button"
-            className={`${styles.button} ${styles.primary}`}
+            className={cx(styles.button, styles.primary)}
             aria-label={`Run ${action.title}`}
             disabled={busy || !action.availability.ready}
             onClick={submitAction}
@@ -204,7 +205,11 @@ function LiveOutcome({ outcome }: { outcome: Outcome }) {
     <section className={styles.outcome}>
       <div className={styles.inline}>
         <strong
-          className={`${styles.outcomeStatus} ${styles.fill} ${outcome.ok ? styles.success : styles.error}`}
+          className={cx(
+            styles.outcomeStatus,
+            styles.fill,
+            outcome.ok ? styles.success : styles.error,
+          )}
           role="status"
         >
           {outcome.ok ? 'Succeeded' : 'Failed'}
@@ -247,7 +252,7 @@ function ActionEditor({
 }) {
   return (
     <form
-      className={`${styles.content} ${styles.form}`}
+      className={cx(styles.content, styles.form)}
       aria-label={action.title}
       onSubmit={(event) => event.preventDefault()}
       onKeyDown={(event) => {

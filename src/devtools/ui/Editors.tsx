@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from './devtools.module.css'
 import { type ReactNode, useState } from 'react'
 import { Icon } from './Icon.js'
@@ -52,15 +53,15 @@ export function EditorToolbar({
   children?: ReactNode
 }) {
   return (
-    <div className={`${styles.toolbar} ${styles.editorToolbar}`}>
+    <div className={cx(styles.toolbar, styles.editorToolbar)}>
       <input
-        className={`${styles.input} ${styles.fill}`}
+        className={cx(styles.input, styles.fill)}
         aria-label={label}
         placeholder={label}
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
-      <span className={`${styles.inline} ${styles.meta}`}>
+      <span className={cx(styles.inline, styles.meta)}>
         <Icon name={session.icon} /> {session.platform}
       </span>
       {children}
@@ -82,16 +83,14 @@ export function EditorRow({
   revert: () => void
 }) {
   return (
-    <div className={`${styles.editorRow}${dirty ? ` ${styles.dirty}` : ''}`}>
+    <div className={cx(styles.editorRow, dirty && styles.dirty)}>
       <span className={styles.fill}>{name}</span>
       <div className={styles.editorValue}>
         {typeof value === 'boolean' ? (
           <button
             type="button"
             role="switch"
-            className={
-              value ? `${styles.switch} ${styles.switchOn}` : styles.switch
-            }
+            className={cx(styles.switch, value && styles.switchOn)}
             aria-checked={value}
             aria-label={name}
             onClick={() => change(!value)}
@@ -108,7 +107,7 @@ export function EditorRow({
         )}
       </div>
       <button
-        className={`${styles.button} ${styles.iconButton} ${styles.revert}`}
+        className={cx(styles.button, styles.iconButton, styles.revert)}
         type="button"
         aria-label={`Revert ${name}`}
         disabled={!dirty}
@@ -138,7 +137,7 @@ export function EditorFooter({
   return (
     <footer className={styles.footer}>
       <span
-        className={`${styles.fill} ${styles.meta}`}
+        className={cx(styles.fill, styles.meta)}
         role="status"
         data-testid="editor-status"
       >
@@ -152,7 +151,7 @@ export function EditorFooter({
             Revert
           </button>
           <button
-            className={`${styles.button} ${styles.primary}`}
+            className={cx(styles.button, styles.primary)}
             type="button"
             onClick={save}
           >

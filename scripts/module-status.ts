@@ -28,6 +28,7 @@ const moduleStatuses = {
   './actions': 'preview',
   './charts': 'experimental',
   './controls': 'experimental',
+  './cx': 'preview',
   './data-grid': 'experimental',
   './devtools': 'experimental',
   './devtools/bridge': 'experimental',

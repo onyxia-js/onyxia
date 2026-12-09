@@ -23,6 +23,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/actions`](src/actions/README.md) — Named app commands and events (typed inputs and results, discoverable actions, shared effect listeners)
 - [`onyxia/charts`](src/charts/README.md) — Interactive charts for React and One (bars, lines, areas, scatter plots and pies, stacked series, tap selection)
 - [`onyxia/controls`](src/controls/README.md) — Themed controls for One apps (searchable multi-selects, accessible tabs, native dialogs and sheets)
+- [`onyxia/cx`](src/cx/README.md) — Class name composition for JSX (conditional classes, CSS Module support, plain string output)
 - [`onyxia/data-grid`](src/data-grid/README.md) — A customizable data grid for large tables (virtual rows, aligned headers, selection that survives sorting and filtering)
 - [`onyxia/devtools`](src/devtools/README.md) — A Bun plugin for assembling DevTools (module resolution, contributed tabs, build-time instrumentation)
 - [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — A live connection between a running app and DevTools (remote actions, live tweaks, captured style calls, optional console forwarding)

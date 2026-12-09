@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useWindowSize } from 'one'
 import { Menu } from 'one/ui'
@@ -111,7 +112,7 @@ export function DevtoolsPreview({
       <ProjectBar path={projectPath} onKeepOnTopChange={onKeepOnTopChange}>
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles.button} ${styles.sessionTrigger}`}
+            className={cx(styles.button, styles.sessionTrigger)}
             aria-label={`App session, ${session.platform} ${session.name}`}
           >
             <span className={styles.sessionPlatformIcon}>
@@ -121,7 +122,7 @@ export function DevtoolsPreview({
             <Icon name="down" />
           </Menu.Trigger>
           <Menu.Popup
-            className={`${styles.menu} ${styles.sessionMenu}`}
+            className={cx(styles.menu, styles.sessionMenu)}
             align="start"
           >
             {sessions.map((item) => (
@@ -161,14 +162,14 @@ export function SessionsPanel() {
   const [diagnostics, setDiagnostics] = useState(false)
 
   return (
-    <div className={`${styles.scroll} ${styles.content}`}>
-      <h2 className={`${styles.heading} ${styles.headingFirst}`}>
+    <div className={cx(styles.scroll, styles.content)}>
+      <h2 className={cx(styles.heading, styles.headingFirst)}>
         Sessions ({sessions.length})
       </h2>
       {sessions.map((session) => (
         <div className={styles.row} key={session.id}>
           <div className={styles.fill}>{session.name}</div>
-          <span className={`${styles.inline} ${styles.platform}`}>
+          <span className={cx(styles.inline, styles.platform)}>
             <span className={styles.sessionPlatformIcon}>
               <Icon name={session.icon} />
             </span>
@@ -177,7 +178,7 @@ export function SessionsPanel() {
         </div>
       ))}
       <button
-        className={`${styles.button} ${styles.diagnostics}`}
+        className={cx(styles.button, styles.diagnostics)}
         type="button"
         aria-expanded={diagnostics}
         onClick={() => setDiagnostics(!diagnostics)}

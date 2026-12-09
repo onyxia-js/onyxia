@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import type { DevtoolsTab, DevtoolsTabProps } from '../ui/contributions.js'
 import { ActionsPanel } from './ActionsPanel.js'
@@ -46,12 +47,12 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
 
   return (
     <section
-      className={`${styles.scroll} ${styles.content}`}
+      className={cx(styles.scroll, styles.content)}
       aria-label="Connected sessions"
     >
       {props.sessions?.map(({ key, project, label, selected, select }) => (
         <button
-          className={`${styles.button} ${styles.row}`}
+          className={cx(styles.button, styles.row)}
           key={key}
           type="button"
           aria-pressed={selected}

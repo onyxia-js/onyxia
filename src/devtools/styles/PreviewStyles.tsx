@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { type ReactNode, useState } from 'react'
@@ -26,7 +27,7 @@ export function PreviewStyles({ session }: { session: Session }) {
       >
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles.button} ${styles.iconButton}`}
+            className={cx(styles.button, styles.iconButton)}
             aria-label="Pick element"
           >
             <Icon name="pick" />
@@ -58,7 +59,7 @@ export function PreviewStyles({ session }: { session: Session }) {
           <div className={styles.element}>
             <button
               type="button"
-              className={`${styles.button} ${styles.elementSummary}`}
+              className={cx(styles.button, styles.elementSummary)}
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
@@ -111,7 +112,7 @@ function StyleProperties({
 
   return (
     <>
-      <div className={`${styles.scroll} ${styles.editorContent}`}>
+      <div className={cx(styles.scroll, styles.editorContent)}>
         {children}
         <section className={styles.editorGroup}>
           <h2 className={styles.heading}>Sample CSS properties</h2>
@@ -166,10 +167,7 @@ function StyleProperties({
               value={value}
               onChange={(event) => setValue(event.currentTarget.value)}
             />
-            <button
-              className={`${styles.button} ${styles.primary}`}
-              type="submit"
-            >
+            <button className={cx(styles.button, styles.primary)} type="submit">
               Add
             </button>
             <button

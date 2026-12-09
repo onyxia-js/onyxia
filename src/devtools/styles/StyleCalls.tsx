@@ -1,3 +1,4 @@
+import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import type { StyleCall } from '../style-calls.js'
@@ -14,7 +15,7 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
   return (
     <div className={styles.content}>
       <input
-        className={`${styles.input} ${styles.styleFilter}`}
+        className={cx(styles.input, styles.styleFilter)}
         aria-label="Filter CSS calls"
         placeholder="Filter CSS calls"
         value={query}
@@ -22,7 +23,7 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
       />
       {visible.map(({ location, source, className }) => (
         <section
-          className={`${styles.editorGroup} ${styles.styleCall}`}
+          className={cx(styles.editorGroup, styles.styleCall)}
           key={location}
         >
           <h2 className={styles.heading}>{location}</h2>

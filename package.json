@@ -7,6 +7,10 @@
   },
   "type": "module",
   "exports": {
+    "./cx": {
+      "types": "./dist/cx/index.d.ts",
+      "default": "./dist/cx/index.js"
+    },
     "./files": {
       "types": "./dist/files/index.d.ts",
       "default": "./dist/files/index.js"
