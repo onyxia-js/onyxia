@@ -1,4 +1,4 @@
-// Adapted from @octane-xplat/charts. See XPLAT-LICENSE.
+// Adapted from @octane-xplat/charts. See the root LICENSE.
 import { format } from 'd3-format'
 import { scaleBand, scaleLinear } from 'd3-scale'
 import { palette } from './plot-scene.ts'

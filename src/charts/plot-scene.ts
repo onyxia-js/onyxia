@@ -1,4 +1,4 @@
-// Scale and mark construction adapted from @octane-xplat/charts. See XPLAT-LICENSE.
+// Scale and mark construction adapted from @octane-xplat/charts. See the root LICENSE.
 import { format } from 'd3-format'
 import { scaleLinear, scalePoint, scaleUtc } from 'd3-scale'
 import { arc, area, line, pie } from 'd3-shape'

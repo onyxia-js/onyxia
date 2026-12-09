@@ -1,8 +1,0 @@
-Airbnb Lottie 4.6.1 includes the following source dependencies:
-
-- Airbnb Lottie 4.6.1 — Apache-2.0. See LICENSE-Lottie-Apache-2.0.txt.
-- ZIPFoundation 0.9.20 — MIT. See LICENSE-ZIPFoundation-MIT.txt.
-- LRUCache 1.0.4 — MIT. See LICENSE-LRUCache-MIT.txt.
-
-This file identifies the licenses included with the native engine. The
-individual license texts are included alongside this notice in the Onyxia package.

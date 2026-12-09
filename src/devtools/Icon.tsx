@@ -1,4 +1,4 @@
-// Tabler icons used by Octane DevTools. See TABLER-LICENSE.
+// Tabler icons used by Octane DevTools. See the root LICENSE.
 const paths = {
   tweaks:
     'M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6a2.1 2.1 0 0 0 3 3l6-6a4 4 0 0 0 5.4-5.4L15 12l-3-3z',

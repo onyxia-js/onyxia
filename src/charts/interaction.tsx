@@ -55,7 +55,7 @@ function samePoint<X>(a: SeriesHit<X> | null, b: SeriesHit<X> | null) {
   )
 }
 
-/** Pointer phases adapted from @octane-xplat/charts. See XPLAT-LICENSE. */
+/** Pointer phases adapted from @octane-xplat/charts. See the root LICENSE. */
 export function useChartCursor<X>({
   tooltip,
   crosshair,

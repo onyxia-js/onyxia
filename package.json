@@ -101,7 +101,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && bun scripts/build-lottie-page.ts && cp node_modules/lottie-web/LICENSE.md dist/lottie/LOTTIE-WEB-LICENSE.md && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && bun scripts/build-lottie-page.ts && cp src/devtools/devtools.css dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
