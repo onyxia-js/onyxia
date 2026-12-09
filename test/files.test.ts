@@ -21,6 +21,7 @@ import {
   readText,
   release,
   releaseAll,
+  removeStoredFile,
   type SaveDestinationPicker,
   saveAs,
   saveAttachmentAs,
@@ -777,6 +778,7 @@ test('browser capabilities require a writable handle for storing and still allow
   )
 
   let denyStorage = false
+  let readStoredFile = async () => file
   const file = new File(['abc'], 'existing.txt')
   const written: number[] = []
   const directory = {
@@ -795,13 +797,14 @@ test('browser capabilities require a writable handle for storing and still allow
           }
         },
         async getFile() {
-          return file
+          return readStoredFile()
         },
       }
     },
   }
 
-  chooseFiles([])
+  const revoked = chooseFiles([])
+
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
     value: {
@@ -845,12 +848,36 @@ test('browser capabilities require a writable handle for storing and still allow
       status: 'unsupported',
     })
 
-    const existing = await openStoredFile({
+    const record = {
       uri: 'opfs://one/documents/onyxia-files/00000000-0000-0000-0000-000000000001',
       name: 'existing.txt',
       size: 3,
-      media: { kind: 'image', width: 320, height: 240 },
-    })
+      media: { kind: 'image' as const, width: 320, height: 240 },
+    }
+
+    const entered = Promise.withResolvers<void>()
+    const resume = Promise.withResolvers<File>()
+    const controller = new AbortController()
+
+    readStoredFile = () => {
+      entered.resolve()
+      return resume.promise
+    }
+
+    const reopening = openStoredFile(record, { signal: controller.signal })
+
+    await entered.promise
+    expect(await removeStoredFile(record)).toBe('busy')
+    controller.abort()
+    resume.resolve(file)
+    await expect(reopening).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_ABORTED',
+    )
+
+    expect(revoked).toHaveLength(1)
+
+    const existing = await openStoredFile(record)
 
     if (existing.status !== 'opened') {
       throw new Error('Expected existing file')
@@ -861,6 +888,8 @@ test('browser capabilities require a writable handle for storing and still allow
     } finally {
       await release(existing.attachment)
     }
+
+    expect(await removeStoredFile(record)).toBe('missing')
 
     Object.defineProperty(globalThis, 'FileSystemFileHandle', {
       configurable: true,

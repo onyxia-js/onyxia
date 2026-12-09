@@ -1429,18 +1429,29 @@ export type OpenStoredResult =
 // Only operations through this module in the current runtime participate.
 const storedAccess = new Map<string, number | 'removing' | 'writing'>()
 
+/** Options for reopening an app-private stored file. */
+export interface OpenStoredOptions {
+  /** Abort before handing an attachment to the caller. */
+  signal?: AbortSignal
+}
+
 /**
  * Open a stored copy for bounded reads. Release the returned attachment when done.
  * That release leaves the stored file in place. Remove it separately with removeStoredFile.
  */
 export async function openStoredFile(
   stored: StoredFile,
+  { signal }: OpenStoredOptions = {},
 ): Promise<OpenStoredResult> {
   const backend = await storedFilesBackend()
 
   if (!backend) {
     return { status: 'unsupported' }
   }
+
+  const abortMessage = 'Opening the stored file was aborted'
+
+  checkAbort(signal, abortMessage)
 
   const file = resolveStoredFile(stored, backend)
   const access = storedAccess.get(file.uri)
@@ -1463,7 +1474,18 @@ export async function openStoredFile(
   }
 
   try {
-    attachment = await openStoredAttachment(stored, file, backend, close)
+    attachment = await openStoredAttachment(stored, file, backend, close).catch(
+      (error: unknown) => {
+        checkAbort(signal, abortMessage)
+        throw error
+      },
+    )
+
+    if (signal?.aborted && attachment) {
+      await release(attachment)
+    }
+
+    checkAbort(signal, abortMessage)
     return attachment ? { status: 'opened', attachment } : { status: 'missing' }
   } finally {
     if (!attachment) {

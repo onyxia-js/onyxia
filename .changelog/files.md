@@ -141,3 +141,7 @@ On Linux, configure `app.meta.onyxiaFilesNamespace` to enable storing, reopening
 ### Save files on Linux desktops
 
 Call `saveAs(name, bytes)` on Linux desktops with Zenity on `PATH`. The operation returns `"saved"` after the destination is written atomically.
+
+### Cancel reopening stored files
+
+Pass `openStoredFile(record, { signal })` to abandon reopening when the owning screen closes.

@@ -347,6 +347,19 @@ if (result === 'removed' || result === 'missing')
   await deleteRecord(savedRecord)
 ```
 
+Pass a signal when a screen can close while storage is opening. `openStoredFile(record, { signal })` rejects with `AbortError` if an abort arrives before the reference is returned.
+
+```ts
+const result = await openStoredFile(savedRecord, { signal })
+if (result.status === 'opened') {
+  try {
+    await preview(await readBytes(result.attachment, { maxBytes, signal }))
+  } finally {
+    await release(result.attachment)
+  }
+}
+```
+
 Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. In apps with multiple windows or tabs, run reconciliation after their pending writes have settled.
 
 ```ts
@@ -667,7 +680,10 @@ Open a stored copy for bounded reads. Release the returned attachment when done.
 That release leaves the stored file in place. Remove it separately with removeStoredFile.
 
 ```ts
-export function openStoredFile(stored: StoredFile): Promise<OpenStoredResult>
+export function openStoredFile(
+  stored: StoredFile,
+  { signal }?: OpenStoredOptions,
+): Promise<OpenStoredResult>
 ```
 
 #### `pick`
@@ -1190,6 +1206,21 @@ export type OpenLocalAttachmentResult =
       status: 'missing' | 'unsupported'
     }
 ```
+
+#### `OpenStoredOptions`
+
+Options for reopening an app-private stored file.
+
+```ts
+export interface OpenStoredOptions {
+  signal?: AbortSignal
+}
+```
+
+**Properties**
+
+- `signal`
+  Abort before handing an attachment to the caller.
 
 #### `OpenStoredResult`
 
