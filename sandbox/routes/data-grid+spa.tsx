@@ -139,6 +139,7 @@ export default function GridExample() {
           }
           return false
         } : searchShortcut} columnFilters resizeColumns reorderColumns
+        activeColumnFilters={searchParams.has('active-filters')}
         expansionControls={settings}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">

@@ -39,8 +39,10 @@ import {
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
 import {
   canSetGridSearch,
+  getGridActiveColumnFilters,
   getGridFilters,
   getGridHiddenFilters,
+  type GridActiveColumnFilter,
   type GridFilters,
   type GridHiddenFilter,
 } from './filters.ts'
@@ -127,6 +129,10 @@ export { getGridFilters } from './filters.ts'
 export type { GridSearchDraft } from './search-draft.ts'
 /** Binds an app-owned search draft to its applied value. */
 export { useGridSearchDraft } from './search-draft.ts'
+/** Applied column filter and its independent clear action. */
+export type { GridActiveColumnFilter } from './filters.ts'
+/** Lists applied column filters, including filters on hidden columns. */
+export { getGridActiveColumnFilters } from './filters.ts'
 /** Active filter state and clear action for a hidden column. */
 export type { GridHiddenFilter } from './filters.ts'
 /** Lists active filters on hidden columns for custom controls. */
@@ -577,6 +583,13 @@ export interface DataGridProps<T extends RowData> {
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
+  /** Shows controls for clearing individual applied column filters. */
+  activeColumnFilters?: boolean
+  /** Replaces the summary of applied column filters and their individual clear actions. */
+  renderActiveColumnFilters?: (
+    filters: readonly GridActiveColumnFilter[],
+    defaults: ReactNode,
+  ) => ReactNode
   /** Replaces the hidden-filter notice and individual clear actions. Return null to hide them. */
   renderHiddenFilters?: (
     filters: readonly GridHiddenFilter[],
@@ -787,6 +800,8 @@ export function DataGrid<T extends RowData>({
   renderExpansionControls,
   renderColumnSettings,
   sortControls,
+  activeColumnFilters,
+  renderActiveColumnFilters,
   renderHiddenFilters,
   renderSortControls,
   renderHiddenSorts,
@@ -1469,6 +1484,45 @@ export function DataGrid<T extends RowData>({
   const hasHiddenSortNotice =
     hiddenSortNotice != null && hiddenSortNotice !== false
 
+  function clearFilterWithFocus(button: Element, clear: () => void) {
+    const gridRef = keyboard.grid.ref
+
+    if (
+      button.ownerDocument.activeElement === button &&
+      gridRef &&
+      typeof gridRef === 'object'
+    ) {
+      gridRef.current?.focus()
+    }
+
+    clear()
+  }
+
+  const activeFilters =
+    activeColumnFilters || renderActiveColumnFilters
+      ? getGridActiveColumnFilters(table)
+      : []
+
+  const activeFilterControls = activeFilters.length
+    ? renderControl(
+        renderActiveColumnFilters,
+        activeFilters,
+        <div role="group" aria-label={labels.activeColumnFilters}>
+          {activeFilters.map(({ columnId, label, clear }) => (
+            <button
+              type="button"
+              key={columnId}
+              onClick={(event) =>
+                clearFilterWithFocus(event.currentTarget, clear)
+              }
+            >
+              {labels.clearColumnFilter(label)}
+            </button>
+          ))}
+        </div>,
+      )
+    : null
+
   const hiddenFilterNoticeId = useId()
   const hiddenFilters = getGridHiddenFilters(table)
   let hiddenFilterNotice: ReactNode
@@ -1479,28 +1533,20 @@ export function DataGrid<T extends RowData>({
         <span>
           {labels.hiddenFilters(hiddenFilters.map(({ label }) => label))}
         </span>
-        {hiddenFilters.map(({ columnId, label, clear }) => (
-          <button
-            type="button"
-            key={columnId}
-            onClick={(event) => {
-              const gridRef = keyboard.grid.ref
-
-              if (
-                event.currentTarget.ownerDocument.activeElement ===
-                  event.currentTarget &&
-                gridRef &&
-                typeof gridRef === 'object'
-              ) {
-                gridRef.current?.focus()
+        {(activeFilterControls == null ||
+          activeFilterControls === false ||
+          renderHiddenFilters) &&
+          hiddenFilters.map(({ columnId, label, clear }) => (
+            <button
+              type="button"
+              key={columnId}
+              onClick={(event) =>
+                clearFilterWithFocus(event.currentTarget, clear)
               }
-
-              clear()
-            }}
-          >
-            {labels.clearHiddenFilter(label)}
-          </button>
-        ))}
+            >
+              {labels.clearHiddenFilter(label)}
+            </button>
+          ))}
       </>
     )
 
@@ -2016,6 +2062,7 @@ export function DataGrid<T extends RowData>({
   const grid = (
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
+      {activeFilterControls}
       {request && renderRequest ? renderRequest(request, notice) : notice}
       <div
         id={hiddenSortNoticeId}

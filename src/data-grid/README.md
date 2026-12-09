@@ -726,6 +726,8 @@ When replacing a query from a saved view, render `<DataGrid searchResetKey={quer
 
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
+Use `<DataGrid activeColumnFilters {...props} />` to show an individual clear button for each applied column filter, including hidden columns. Clearing a filter returns to page one and keeps search and other filters applied. Use `renderActiveColumnFilters={(filters, defaults) => <FilterSummary filters={filters}>{defaults}</FilterSummary>}` to customize the controls. Use `getGridActiveColumnFilters(table)` to get each applied value, hidden state, and `clear()` action in a headless grid.
+
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
 
 ```tsx
@@ -1260,6 +1262,11 @@ import type { DataGridColumnFilter, GridTable } from './index.tsx'
 
 ```ts
 import type { RowData } from '@tanstack/table-core'
+import type { DataGridColumnFilter, GridTable } from './index.tsx'
+```
+
+```ts
+import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
 ```
 
@@ -1607,6 +1614,16 @@ export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options?: GridCsvOptions<T>,
 ): string
+```
+
+#### `getGridActiveColumnFilters`
+
+Lists applied column filters in state order, including filters on hidden columns.
+
+```ts
+export function getGridActiveColumnFilters<T extends RowData>(
+  table: GridTable<T>,
+): GridActiveColumnFilter[]
 ```
 
 #### `getGridColumnFacets`
@@ -2183,6 +2200,8 @@ export function DataGrid<T extends RowData>({
   renderExpansionControls,
   renderColumnSettings,
   sortControls,
+  activeColumnFilters,
+  renderActiveColumnFilters,
   renderHiddenFilters,
   renderSortControls,
   renderHiddenSorts,
@@ -2407,6 +2426,11 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
+  activeColumnFilters?: boolean
+  renderActiveColumnFilters?: (
+    filters: readonly GridActiveColumnFilter[],
+    defaults: ReactNode,
+  ) => ReactNode
   renderHiddenFilters?: (
     filters: readonly GridHiddenFilter[],
     defaults: ReactNode,
@@ -2609,6 +2633,12 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnFilters`
   Show filter inputs in eligible leaf headers.
+
+- `activeColumnFilters`
+  Shows controls for clearing individual applied column filters.
+
+- `renderActiveColumnFilters`
+  Replaces the summary of applied column filters and their individual clear actions.
 
 - `renderHiddenFilters`
   Replaces the hidden-filter notice and individual clear actions. Return null to hide them.
@@ -2959,6 +2989,36 @@ type FocusBoundaryProps = Pick<
   'ref' | 'tabIndex'
 >
 ```
+
+#### `GridActiveColumnFilter`
+
+An applied column filter and its independent clear action.
+
+```ts
+export interface GridActiveColumnFilter extends GridHiddenFilter {
+  hidden: boolean
+}
+```
+
+**Properties**
+
+- `hidden`
+  Whether the filtered column is currently hidden.
+
+#### `GridActiveColumnFilter`
+
+An applied column filter and its independent clear action.
+
+```ts
+export interface GridActiveColumnFilter extends GridHiddenFilter {
+  hidden: boolean
+}
+```
+
+**Properties**
+
+- `hidden`
+  Whether the filtered column is currently hidden.
 
 #### `GridCell`
 
@@ -3924,7 +3984,7 @@ export interface GridHiddenFilter {
   Current filter value, which may be an app-owned structured value.
 
 - `clear`
-  Clears this filter and returns to the first page if it remains active and hidden.
+  Clears this filter and returns to the first page if it remains active and applicable.
 
 #### `GridHiddenFilter`
 
@@ -3951,7 +4011,61 @@ export interface GridHiddenFilter {
   Current filter value, which may be an app-owned structured value.
 
 - `clear`
-  Clears this filter and returns to the first page if it remains active and hidden.
+  Clears this filter and returns to the first page if it remains active and applicable.
+
+#### `GridHiddenFilter`
+
+An active filter whose column is hidden.
+
+```ts
+export interface GridHiddenFilter {
+  columnId: string
+  label: string
+  value: unknown
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `value`
+  Current filter value, which may be an app-owned structured value.
+
+- `clear`
+  Clears this filter and returns to the first page if it remains active and applicable.
+
+#### `GridHiddenFilter`
+
+An active filter whose column is hidden.
+
+```ts
+export interface GridHiddenFilter {
+  columnId: string
+  label: string
+  value: unknown
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `value`
+  Current filter value, which may be an app-owned structured value.
+
+- `clear`
+  Clears this filter and returns to the first page if it remains active and applicable.
 
 #### `GridHiddenSort`
 
@@ -5510,6 +5624,8 @@ export const defaultGridMessages: {
     sorted: (direction: "asc" | "desc") => string;
     hiddenSorts: (items: readonly string[]) => string;
     hiddenFilters: (items: readonly string[]) => string;
+    activeColumnFilters: string;
+    clearColumnFilter: (column: string) => string;
     clearHiddenFilter: (column: string) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
@@ -5667,6 +5783,12 @@ export const defaultGridMessages: {
 
 - `hiddenFilters`
   Names columns whose active filters remain hidden.
+
+- `activeColumnFilters`
+  Accessible name for the list of applied column filters.
+
+- `clearColumnFilter`
+  Clears an applied column filter.
 
 - `clearHiddenFilter`
   Clears a hidden column's filter.
@@ -5805,6 +5927,8 @@ export const defaultGridMessages: {
     sorted: (direction: "asc" | "desc") => string;
     hiddenSorts: (items: readonly string[]) => string;
     hiddenFilters: (items: readonly string[]) => string;
+    activeColumnFilters: string;
+    clearColumnFilter: (column: string) => string;
     clearHiddenFilter: (column: string) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
@@ -5962,6 +6086,12 @@ export const defaultGridMessages: {
 
 - `hiddenFilters`
   Names columns whose active filters remain hidden.
+
+- `activeColumnFilters`
+  Accessible name for the list of applied column filters.
+
+- `clearColumnFilter`
+  Clears an applied column filter.
 
 - `clearHiddenFilter`
   Clears a hidden column's filter.

@@ -26,8 +26,10 @@ import {
 } from '../src/data-grid/facets.ts'
 
 import {
+  getGridActiveColumnFilters,
   getGridColumnFilter,
   getGridFilters,
+  getGridHiddenFilters,
 } from '../src/data-grid/filters.ts'
 
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
@@ -1125,6 +1127,42 @@ test('empty state distinguishes empty data, filtered results, and an out-of-rang
   missingPage.firstPage()
   expect(paged.store.get().pagination.pageIndex).toBe(0)
   expect(getGridEmptyState(paged)).toBeUndefined()
+})
+
+test('active column controls clear independently and can clear a filter after its column is shown', () => {
+  const table = createGridTable({
+    ...options,
+    manualFiltering: true,
+    manualPagination: true,
+    initialState: {
+      columnVisibility: { team: false },
+      columnFilters: [
+        { id: 'team', value: 'Design' },
+        { id: 'name', value: 'Ada' },
+      ],
+      globalFilter: 'People',
+      pagination: { pageIndex: 2, pageSize: 1 },
+    },
+  })
+
+  const active = getGridActiveColumnFilters(table)
+  const hidden = getGridHiddenFilters(table)
+
+  expect(active.map(({ columnId, hidden }) => [columnId, hidden])).toEqual([
+    ['team', true],
+    ['name', false],
+  ])
+
+  table.getColumn('team')?.toggleVisibility(true)
+  hidden[0]?.clear()
+  expect(table.store.get().columnFilters).toHaveLength(2)
+  active[0]?.clear()
+  expect(table.store.get().columnFilters).toEqual([
+    { id: 'name', value: 'Ada' },
+  ])
+
+  expect(table.store.get().globalFilter).toBe('People')
+  expect(table.store.get().pagination.pageIndex).toBe(0)
 })
 
 test('headless filters reset controlled paging without losing the other filters', () => {

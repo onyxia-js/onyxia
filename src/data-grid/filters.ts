@@ -58,18 +58,40 @@ export interface GridHiddenFilter {
   label: string
   /** Current filter value, which may be an app-owned structured value. */
   value: unknown
-  /** Clears this filter and returns to the first page if it remains active and hidden. */
+  /** Clears this filter and returns to the first page if it remains active and applicable. */
   clear: () => void
+}
+
+/** An applied column filter and its independent clear action. */
+export interface GridActiveColumnFilter extends GridHiddenFilter {
+  /** Whether the filtered column is currently hidden. */
+  hidden: boolean
+}
+
+/** Lists applied column filters in state order, including filters on hidden columns. */
+export function getGridActiveColumnFilters<T extends RowData>(
+  table: GridTable<T>,
+): GridActiveColumnFilter[] {
+  return readColumnFilters(table, false)
 }
 
 /** Lists active filters on hidden columns with individual clear actions. */
 export function getGridHiddenFilters<T extends RowData>(
   table: GridTable<T>,
 ): GridHiddenFilter[] {
+  return readColumnFilters(table, true).map(
+    ({ hidden: _hidden, ...filter }) => filter,
+  )
+}
+
+function readColumnFilters<T extends RowData>(
+  table: GridTable<T>,
+  hiddenOnly: boolean,
+): GridActiveColumnFilter[] {
   return table.store.get().columnFilters.flatMap(({ id, value }) => {
     const column = table.getColumn(id)
 
-    if (!column || column.getIsVisible()) {
+    if (!column || (hiddenOnly && column.getIsVisible())) {
       return []
     }
 
@@ -78,6 +100,7 @@ export function getGridHiddenFilters<T extends RowData>(
     return [
       {
         columnId: id,
+        hidden: !column.getIsVisible(),
         label: typeof header === 'string' ? header : id,
         value,
         clear() {
@@ -85,7 +108,7 @@ export function getGridHiddenFilters<T extends RowData>(
 
           if (
             current &&
-            !current.getIsVisible() &&
+            (!hiddenOnly || !current.getIsVisible()) &&
             table.store.get().columnFilters.some((filter) => filter.id === id)
           ) {
             table.setColumnFilters((filters) =>

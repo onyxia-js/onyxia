@@ -122,6 +122,10 @@ export const defaultGridMessages = {
   /** Names columns whose active filters remain hidden. */
   hiddenFilters: (items: readonly string[]): string =>
     `Filtering by hidden columns: ${items.join(', ')}`,
+  /** Accessible name for the list of applied column filters. */
+  activeColumnFilters: 'Active column filters',
+  /** Clears an applied column filter. */
+  clearColumnFilter: (column: string): string => `Clear ${column} filter`,
   /** Clears a hidden column's filter. */
   clearHiddenFilter: (column: string): string => `Clear ${column} filter`,
   /** Opens the multi-column sort panel. */
