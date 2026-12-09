@@ -5,6 +5,10 @@ import { useImageCrop } from "./use-image-crop.ts";
 
 /** Props for the ready-to-use crop editor. */
 export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
+  /** Identifier of the editor viewport. */
+  id?: string;
+  /** Accessible name for the editor group. */
+  "aria-label"?: string;
   /** Image URI. */
   src: string;
   /** Alternative text for the image. */
@@ -35,12 +39,18 @@ export function ImageCrop(props: ImageCropProps) {
   const layout = getDefaultCropTargetLayout(frame, display);
 
   return (
-    <div
+    <fieldset
+      id={props.id}
+      aria-label={props["aria-label"]}
       style={{
         position: "relative",
         width: props.width,
         height: props.height,
         flexShrink: 0,
+        margin: 0,
+        padding: 0,
+        border: 0,
+        minWidth: 0,
         backgroundColor: "#171717",
       }}
     >
@@ -145,7 +155,7 @@ export function ImageCrop(props: ImageCropProps) {
           })}
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }
 

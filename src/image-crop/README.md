@@ -36,6 +36,8 @@ export function Editor({ src }: { src: string }) {
 }
 ```
 
+Set `id="avatar-crop"` to identify the viewport and `aria-label="Avatar crop"` to give its handles a named group. Group names help distinguish editors when an app shows more than one cropper.
+
 A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 50 }}` is relative to the original image axes. Proposals always use original-image pixels, as do limits like `minWidth={64}`. Bounds and maximums take priority over impossible minimums.
 
 Drag the selection to move it or drag any edge or corner handle to resize it. With `aspect={1}`, a corner follows the closest point on its square-resize diagonal, so a change in drag direction does not jump the crop size. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. A second touch on the active target also cancels the drag. Without `onCancel={setCrop}`, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
@@ -441,6 +443,8 @@ Props for the ready-to-use crop editor.
 
 ```ts
 export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
+  id?: string;
+  "aria-label"?: string;
   src: string;
   alt: string;
   onImageLoad?: (size: Size) => void;
@@ -451,6 +455,12 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
 ```
 
 **Properties**
+
+- `id`
+  Identifier of the editor viewport.
+
+- `aria-label`
+  Accessible name for the editor group.
 
 - `src`
   Image URI.
