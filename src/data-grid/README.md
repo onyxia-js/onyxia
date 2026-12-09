@@ -315,6 +315,28 @@ function beginPaste(pastedText: string) {
 const unsaved = editor.dirty ? <p role="status">Unsaved edit</p> : null
 ```
 
+Use `onEditCell` with `keyboardNavigation` to open your editor directly when F2 is pressed on a data cell. Return true when the editor opens. Return false for read-only cells or when you want F2 to focus the cell’s first available control. The sandbox at `/data-grid-edit?direct-edit` demonstrates both paths.
+
+```tsx
+import { DataGrid } from 'onyxia/data-grid'
+
+;<DataGrid
+  options={options}
+  keyboardNavigation
+  onEditCell={(cell) => {
+    if (cell.column.id !== 'name' || editor.edit) return false
+    editor.begin({
+      rowId: cell.row.id,
+      columnId: cell.column.id,
+      value: cell.row.original.name,
+    })
+    return true
+  }}
+/>
+```
+
+In a fully headless renderer, use `useGridKeyboard({ rows, columns, editCell: (rowId, columnId) => openEditor(rowId, columnId) })` to handle the same shortcut with app-owned markup.
+
 When an edit is canceled or replaced, its pending `commit()` resolves to `false` immediately. Pass the editor’s abort signal to your save transport so it can stop work, and use the return value to advance your workflow only after a successful save.
 
 ```ts
@@ -2475,6 +2497,7 @@ export function useGridKeyboard({
   selectPage,
   focusSearch,
   copyCell,
+  editCell,
   pasteCell,
   pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings
@@ -2790,6 +2813,7 @@ export function DataGrid<T extends RowData>({
   renderHeader,
   renderCell,
   onCopyCell,
+  onEditCell,
   onPasteCell,
   onPasteText,
   renderRowExpansion,
@@ -3065,6 +3089,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  onEditCell?: (cell: GridCell<T>) => boolean
   onCopyCell?: (cell: GridCell<T>) => boolean
   onPasteText?: (cell: GridCell<T>, text: string) => boolean
   onPasteCell?: (cell: GridCell<T>, source: HTMLDivElement) => boolean
@@ -3313,6 +3338,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderCell`
   Override cell content within the aligned body cell.
+
+- `onEditCell`
+  Opens an app-owned editor with F2. Return true to consume the shortcut.
 
 - `onCopyCell`
   Handles the copy shortcut on a focused data cell. Return true when the app handles copying.
@@ -5292,6 +5320,7 @@ export interface GridKeyboardOptions {
   focusNearestRow?: boolean
   focusSearch?: (returnToGrid: () => boolean) => boolean
   selectPage?: () => void
+  editCell?: (rowId: string, columnId: string) => boolean
   copyCell?: (rowId: string, columnId: string) => boolean
   pasteText?: (rowId: string, columnId: string, text: string) => boolean
   pasteCell?: (
@@ -5342,6 +5371,9 @@ export interface GridKeyboardOptions {
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
+
+- `editCell`
+  Handles F2 on a focused data cell. Return true to consume the shortcut.
 
 - `copyCell`
   Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.
@@ -5377,6 +5409,7 @@ export interface GridKeyboardOptions {
   focusNearestRow?: boolean
   focusSearch?: (returnToGrid: () => boolean) => boolean
   selectPage?: () => void
+  editCell?: (rowId: string, columnId: string) => boolean
   copyCell?: (rowId: string, columnId: string) => boolean
   pasteText?: (rowId: string, columnId: string, text: string) => boolean
   pasteCell?: (
@@ -5427,6 +5460,9 @@ export interface GridKeyboardOptions {
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
+
+- `editCell`
+  Handles F2 on a focused data cell. Return true to consume the shortcut.
 
 - `copyCell`
   Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.

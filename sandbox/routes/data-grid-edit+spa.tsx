@@ -13,6 +13,7 @@ export default function EditableGridExample() {
   const params = useSearchParams()
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
+  const directEdit = params.has('direct-edit')
   const showDirty = params.has('dirty-edit')
   const trimDirty = params.has('trim-dirty')
   const showSaveResult = params.has('save-result')
@@ -54,6 +55,11 @@ export default function EditableGridExample() {
           return table.getCenterRows().find((row) => row.original.team === team)?.id
         } : undefined}
         getRowLabel={(row) => row.original.name}
+        onEditCell={directEdit ? (cell) => {
+          if (cell.row.id !== '1' || cell.column.id !== 'name' || editor.edit) return false
+          startDraft(cell.row.id, cell.column.id, cell.row.original.name)
+          return true
+        } : undefined}
         onPasteText={One.platform !== 'web' ? undefined : (cell, value) => {
           if (cell.column.id !== 'name' || editor.edit) return false
           startDraft(cell.row.id, cell.column.id, value, cell.row.original.name)
@@ -93,6 +99,7 @@ export default function EditableGridExample() {
           const row = cell.row.original
           const edit = editor.edit
           if (!edit || edit.rowId !== row.id || edit.columnId !== cell.column.id) {
+            if (directEdit && row.id === '1') return row.name
             return (
               <button type="button" aria-label={`Edit ${row.name}`}
                 onClick={() => startDraft(row.id, cell.column.id, row.name)}

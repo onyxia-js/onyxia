@@ -766,6 +766,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Override cell content within the aligned body cell. */
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  /** Opens an app-owned editor with F2. Return true to consume the shortcut. */
+  onEditCell?: (cell: GridCell<T>) => boolean
   /** Handles the copy shortcut on a focused data cell. Return true when the app handles copying. */
   onCopyCell?: (cell: GridCell<T>) => boolean
   /** Receives plain text from a paste event on a focused data cell. Return true to consume it. */
@@ -904,6 +906,7 @@ export function DataGrid<T extends RowData>({
   renderHeader,
   renderCell,
   onCopyCell,
+  onEditCell,
   onPasteCell,
   onPasteText,
   renderRowExpansion,
@@ -1242,6 +1245,13 @@ export function DataGrid<T extends RowData>({
         : searchShortcut && (search || renderSearch)
           ? focusDefaultSearch
           : undefined
+      : undefined,
+    editCell: onEditCell
+      ? (rowId, columnId) => {
+          const cell = getFocusedDataCell(rowId, columnId)
+
+          return Boolean(cell && onEditCell(cell))
+        }
       : undefined,
     copyCell: onCopyCell
       ? (rowId, columnId) => {

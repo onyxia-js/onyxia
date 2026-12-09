@@ -1702,6 +1702,29 @@ test('Chromium pastes text from its clipboard into a focused grid cell', async (
   await expect(grid.getByRole('textbox', { name: 'Draft name' })).toHaveValue('From the clipboard')
 })
 
+test('F2 starts an app-owned editor and falls back to an inline control', async ({ page }) => {
+  await page.goto('/data-grid-edit?direct-edit')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  const first = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+  const draft = grid.getByRole('textbox', { name: 'Draft name' })
+
+  await grid.press('Enter')
+  await expect(first).toBeFocused()
+  await expect(first.getByRole('button')).toHaveCount(0)
+  await first.press('F2')
+  await expect(draft).toBeFocused()
+  await draft.fill('Edited directly')
+  await draft.press('Escape')
+  await expect(first).toBeFocused()
+  await expect(draft).toHaveCount(0)
+
+  await first.press('ArrowDown')
+  const second = grid.getByRole('gridcell', { name: 'Edit Person 0002', exact: true })
+  await expect(second).toBeFocused()
+  await second.press('F2')
+  await expect(second.getByRole('button', { name: 'Edit Person 0002', exact: true })).toBeFocused()
+})
+
 test('keyboard editing retains an invalid draft and restores focus after save', async ({ page }) => {
   await page.goto('/data-grid-edit')
   const grid = page.getByRole('grid', { name: 'Editable people' })

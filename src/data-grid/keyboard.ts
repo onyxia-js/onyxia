@@ -50,6 +50,8 @@ export interface GridKeyboardOptions {
   focusSearch?: (returnToGrid: () => boolean) => boolean
   /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
   selectPage?: () => void
+  /** Handles F2 on a focused data cell. Return true to consume the shortcut. */
+  editCell?: (rowId: string, columnId: string) => boolean
   /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
   copyCell?: (rowId: string, columnId: string) => boolean
   /** Receives plain text from a paste event on a focused data cell. Return true to consume it. */
@@ -147,6 +149,7 @@ export function useGridKeyboard({
   selectPage,
   focusSearch,
   copyCell,
+  editCell,
   pasteCell,
   pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings {
@@ -669,7 +672,13 @@ export function useGridKeyboard({
           }
 
           if (event.key === 'F2' && !event.ctrlKey) {
-            if (focusCellControl(cell)) {
+            const editing =
+              !event.repeat &&
+              !event.nativeEvent.isComposing &&
+              typeof column === 'string' &&
+              editCell?.(row, column)
+
+            if (editing || focusCellControl(cell)) {
               event.preventDefault()
             }
 
