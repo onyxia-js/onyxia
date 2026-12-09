@@ -1210,7 +1210,8 @@ export interface SaveAttachmentOptions extends SaveStreamOptions {
 
 /**
  * Save an attachment from a client event using bounded chunks.
- * Aborting stops the data transfer. A native dialog already shown remains under platform control.
+ * Aborting stops the data transfer and requests dismissal of an open macOS save panel.
+ * UIKit takes ownership of the export once its dialog is shown.
  */
 export async function saveAttachmentAs(
   attachment: Attachment,

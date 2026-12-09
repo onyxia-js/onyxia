@@ -70,12 +70,9 @@ async function saveToDestination(
 
   checkSaveAbort(signal)
 
-  const response = await new Promise<NSApplication_ModalResponse>(
-    (resolve, reject) => {
-      void panel.begin(resolve).catch(reject)
-    },
-  )
+  const response = await presentSavePanel(panel, signal)
 
+  checkSaveAbort(signal)
   if (response === 'cancel' || response === 0) {
     return 'cancelled'
   }
@@ -93,4 +90,37 @@ async function saveToDestination(
   checkSaveAbort(signal)
   write(destination)
   return 'saved'
+}
+
+async function presentSavePanel(panel: NSSavePanel, signal?: AbortSignal) {
+  const response = Promise.withResolvers<NSApplication_ModalResponse>()
+  let finished = false
+  const presented = panel.begin((value) => {
+    finished = true
+    response.resolve(value)
+  })
+
+  function cancel() {
+    void presented
+      .then(async () => {
+        if (!finished) {
+          await panel.cancel()
+        }
+      })
+      .catch(() => {
+        // Keep waiting for the dialog if the platform refuses dismissal.
+      })
+  }
+
+  signal?.addEventListener('abort', cancel, { once: true })
+  if (signal?.aborted) {
+    cancel()
+  }
+
+  try {
+    await presented
+    return await response.promise
+  } finally {
+    signal?.removeEventListener('abort', cancel)
+  }
 }

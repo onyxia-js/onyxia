@@ -400,7 +400,7 @@ if (result.status === 'listed') {
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
-Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination picker, write, and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
+Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination picker, write, and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. On macOS, aborting requests dismissal of the open panel. UIKit takes ownership of the export once its dialog is presented.
 
 ```ts
 import { isFileError, saveAs } from 'onyxia/files'
@@ -857,7 +857,8 @@ export function saveAs(
 #### `saveAttachmentAs`
 
 Save an attachment from a client event using bounded chunks.
-Aborting stops the data transfer. A native dialog already shown remains under platform control.
+Aborting stops the data transfer and requests dismissal of an open macOS save panel.
+UIKit takes ownership of the export once its dialog is shown.
 
 ```ts
 export function saveAttachmentAs(

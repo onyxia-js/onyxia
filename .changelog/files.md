@@ -169,3 +169,7 @@ Handle `E_ONYXIA_FILE_PICK_FAILED` when the platform picker fails, with the orig
 ### Share a readable attachment with a separate consumer
 
 Use `borrowAttachment(file)` to keep bounded reads available to a consumer after releasing the original reference. Release the borrowed reference when its consumer finishes.
+
+### Dismiss a macOS save panel on abort
+
+Abort the signal passed to `saveAs(name, bytes, { signal })` to dismiss an open macOS save panel and stop the save before it commits.
