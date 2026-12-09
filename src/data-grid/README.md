@@ -750,6 +750,8 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+When search and a column filter are both in use, **Clear search** keeps the column filters and cancels any pending search draft. If there is an applied search, clearing returns to page one. Use `renderClearSearch={(clear) => <button onClick={clear}>Reset search</button>}` to customize the action, or call `getGridFilters(table).clearSearch()` in a headless renderer.
+
 Use `renderClearFilters={(clear) => <button onClick={clear}>Reset search</button>}` to replace the shared action wherever the default renderer offers it, including the filtered empty state. The localized sandbox returns focus to its search field after clearing.
 
 The default toolbar offers Clear filters when a filter is active and the grid still displays rows. Enable it with `<DataGrid columnFilters ... />` or `<DataGrid search ... />`. Use `getGridFilters(table)` for an app-owned search box or clear-all button. For a custom
@@ -2206,6 +2208,7 @@ export function DataGrid<T extends RowData>({
   searchResetKey,
   onSearchPendingChange,
   renderSearch,
+  renderClearSearch,
   renderClearFilters,
   columnFilters,
   facetCounts,
@@ -2439,6 +2442,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
     draft: GridSearchDraft,
   ) => ReactNode
+  renderClearSearch?: (clear: () => void, defaults: ReactNode) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
   activeColumnFilters?: boolean
@@ -2642,6 +2646,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderSearch`
   Replaces or wraps the search input. Use the draft to share debouncing and Clear filters.
+
+- `renderClearSearch`
+  Replaces the action that clears search while keeping the applied column filters.
 
 - `renderClearFilters`
   Replaces or wraps the shared clear action in the toolbar and filtered empty state.
@@ -3929,9 +3936,12 @@ Search state and actions for an app-owned filter toolbar.
 ```ts
 export interface GridFilters {
   search: unknown
+  hasSearch: boolean
+  hasColumnFilters: boolean
   active: boolean
   canSearch: boolean
   setSearch: (value: unknown) => void
+  clearSearch: () => void
   clear: () => void
 }
 ```
@@ -3941,6 +3951,12 @@ export interface GridFilters {
 - `search`
   Current global filter value.
 
+- `hasSearch`
+  Whether a global search value is applied.
+
+- `hasColumnFilters`
+  Whether any column filters are applied.
+
 - `active`
   Whether a global or column filter is active.
 
@@ -3949,6 +3965,9 @@ export interface GridFilters {
 
 - `setSearch`
   Sets the global filter and returns to the first page when search is permitted.
+
+- `clearSearch`
+  Clears the applied search and returns to the first page, preserving column filters.
 
 - `clear`
   Clears the global and column filters and returns to the first page.
@@ -3960,9 +3979,12 @@ Search state and actions for an app-owned filter toolbar.
 ```ts
 export interface GridFilters {
   search: unknown
+  hasSearch: boolean
+  hasColumnFilters: boolean
   active: boolean
   canSearch: boolean
   setSearch: (value: unknown) => void
+  clearSearch: () => void
   clear: () => void
 }
 ```
@@ -3972,6 +3994,12 @@ export interface GridFilters {
 - `search`
   Current global filter value.
 
+- `hasSearch`
+  Whether a global search value is applied.
+
+- `hasColumnFilters`
+  Whether any column filters are applied.
+
 - `active`
   Whether a global or column filter is active.
 
@@ -3980,6 +4008,9 @@ export interface GridFilters {
 
 - `setSearch`
   Sets the global filter and returns to the first page when search is permitted.
+
+- `clearSearch`
+  Clears the applied search and returns to the first page, preserving column filters.
 
 - `clear`
   Clears the global and column filters and returns to the first page.
@@ -5636,6 +5667,7 @@ export const defaultGridMessages: {
     empty: string;
     noMatches: string;
     clearFilters: string;
+    clearSearch: string;
     emptyPage: string;
     returnToFirstPage: string;
     returnToLastPage: string;
@@ -5766,6 +5798,9 @@ export const defaultGridMessages: {
 
 - `clearFilters`
   Button that clears search and column filters.
+
+- `clearSearch`
+  Button that clears search while keeping column filters.
 
 - `emptyPage`
   Announcement when the current page has no rows.
@@ -5975,6 +6010,7 @@ export const defaultGridMessages: {
     empty: string;
     noMatches: string;
     clearFilters: string;
+    clearSearch: string;
     emptyPage: string;
     returnToFirstPage: string;
     returnToLastPage: string;
@@ -6105,6 +6141,9 @@ export const defaultGridMessages: {
 
 - `clearFilters`
   Button that clears search and column filters.
+
+- `clearSearch`
+  Button that clears search while keeping column filters.
 
 - `emptyPage`
   Announcement when the current page has no rows.

@@ -52,6 +52,8 @@ export const defaultGridMessages = {
   noMatches: 'No matching rows',
   /** Button that clears search and column filters. */
   clearFilters: 'Clear filters',
+  /** Button that clears search while keeping column filters. */
+  clearSearch: 'Clear search',
   /** Announcement when the current page has no rows. */
   emptyPage: 'No rows on this page',
   /** Recovery button in an empty page. */

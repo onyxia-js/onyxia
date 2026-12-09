@@ -170,6 +170,38 @@ test('an app-owned clear action works in both the toolbar and the empty state', 
   await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
 })
 
+test('clearing only search discards a draft and preserves applied column filters', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid?saved-query&debounced-search')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  const clearSearch = page.getByRole('button', { name: 'Clear search', exact: true })
+  const pageNumber = page.getByTestId('data-grid-page')
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+  await grid.getByRole('button', { name: 'Filter team', exact: true }).click()
+  await grid.getByRole('checkbox', { name: 'Design (400)', exact: true }).check()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(pageNumber).toHaveText('Page 2')
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000)
+
+  await search.fill('Person 1200')
+  await clearSearch.press('Enter')
+  await expect(search).toBeFocused()
+  await page.clock.runFor(250)
+  await expect(search).toHaveValue('')
+  await expect(pageNumber).toHaveText('Page 2')
+  await expect(grid).toHaveAttribute('aria-rowcount', '401')
+
+  await search.fill('Person 000')
+  await search.press('Enter')
+  await expect(pageNumber).toHaveText('Page 1')
+  await expect(grid).toHaveAttribute('aria-rowcount', '4')
+  await clearSearch.press('Enter')
+  await expect(search).toHaveValue('')
+  await expect(grid).toHaveAttribute('aria-rowcount', '401')
+  await expect(grid.getByRole('checkbox', { name: 'Design (400)', exact: true })).toBeChecked()
+})
+
 test('remote search delays typing, flushes on Enter, and cancels a cleared draft', async ({ page }) => {
   const requests: string[] = []
   page.on('request', (request) => {

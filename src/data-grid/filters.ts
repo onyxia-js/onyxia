@@ -5,12 +5,18 @@ import type { DataGridColumnFilter, GridTable } from './index.tsx'
 export interface GridFilters {
   /** Current global filter value. */
   search: unknown
+  /** Whether a global search value is applied. */
+  hasSearch: boolean
+  /** Whether any column filters are applied. */
+  hasColumnFilters: boolean
   /** Whether a global or column filter is active. */
   active: boolean
   /** Whether the table currently permits global search. */
   canSearch: boolean
   /** Sets the global filter and returns to the first page when search is permitted. */
   setSearch: (value: unknown) => void
+  /** Clears the applied search and returns to the first page, preserving column filters. */
+  clearSearch: () => void
   /** Clears the global and column filters and returns to the first page. */
   clear: () => void
 }
@@ -22,23 +28,36 @@ export function canSetGridSearch<T extends RowData>(table: GridTable<T>) {
   )
 }
 
+function hasGridSearch<T extends RowData>(table: GridTable<T>, value: unknown) {
+  return table.options.manualFiltering
+    ? value != null && value !== ''
+    : Boolean(value)
+}
+
 /** Gets the search and filter reset bindings without rendering UI. */
 export function getGridFilters<T extends RowData>(
   table: GridTable<T>,
 ): GridFilters {
   const { globalFilter, columnFilters } = table.store.get()
 
-  const hasSearch = table.options.manualFiltering
-    ? globalFilter != null && globalFilter !== ''
-    : Boolean(globalFilter)
+  const hasSearch = hasGridSearch(table, globalFilter)
+  const hasColumnFilters = columnFilters.length > 0
 
   return {
     search: globalFilter,
-    active: hasSearch || columnFilters.length > 0,
+    hasSearch,
+    hasColumnFilters,
+    active: hasSearch || hasColumnFilters,
     canSearch: canSetGridSearch(table),
     setSearch(value) {
       if (canSetGridSearch(table)) {
         table.setGlobalFilter(value)
+        table.setPageIndex(0)
+      }
+    },
+    clearSearch() {
+      if (hasGridSearch(table, table.store.get().globalFilter)) {
+        table.setGlobalFilter(undefined)
         table.setPageIndex(0)
       }
     },

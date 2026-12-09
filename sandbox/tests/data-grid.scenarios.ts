@@ -95,6 +95,20 @@ export function registerDataGridScenarios(stage = false) {
     await expect(status).toHaveText('Forgot saved query')
   }, { targets })
 
+  test('clearing search preserves an applied column filter', async () => {
+    const app = await open('/data-grid')
+    const search = app.getByRole('textbox', { name: 'Search rows' })
+    const minimum = app.getByRole('textbox', { name: 'Minimum points' })
+
+    await waitForGridElement(app, minimum)
+    await minimum.fill('20')
+    await search.fill('Person 1200')
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 1200' }))
+    await app.getByRole('button', { name: 'Clear search' }).tap()
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0020' }))
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0001' })).toHaveCount(0)
+  }, { targets })
+
   test('clearing a no-match search restores rows and keeps selection', async () => {
     const app = await open('/data-grid')
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
