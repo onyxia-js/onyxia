@@ -15,3 +15,5 @@ Set `allowedMimeTypes` to enforce a shared MIME metadata policy on picker, drop,
 Use `storeFile(name, bytes)` to keep an independent copy in app-private storage and reopen it through One.FileSystem.
 
 Use `storeAttachment(file, { maxBytes, signal })` to copy a temporary file to app-private storage in bounded chunks.
+
+Use `openStoredFile(record)` for bounded reads of a stored copy. Releasing the returned attachment leaves the stored copy in place.

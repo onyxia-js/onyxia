@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, pick, readBytes, release, saveAs, storeAttachment, storeFile } from 'onyxia/files'
+import { download, getFileCapabilities, openStoredFile, pick, readBytes, release, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -7,6 +7,7 @@ export default function FilesExample() {
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>()
+  const [lastStored, setLastStored] = useState<StoredFile>()
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function FilesExample() {
             maxBytes: 5 * 1024 * 1024,
             signal: controller.signal,
           })
+          if (saved.status === 'stored') setLastStored(saved.file)
           setStatus(saved.status === 'stored'
             ? `Stored ${saved.file.name} (${saved.file.size} bytes) in app-private storage.`
             : 'App-private storage is unavailable.')
@@ -92,9 +94,32 @@ export default function FilesExample() {
     setBusy(true)
     try {
       const result = await storeFile(file.name, file.bytes)
+      if (result.status === 'stored') setLastStored(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
         : 'App-private storage is unavailable.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function reopen() {
+    if (!lastStored) return
+    setBusy(true)
+    try {
+      const result = await openStoredFile(lastStored)
+      if (result.status !== 'opened') {
+        setStatus(result.status === 'missing' ? 'The stored file is missing.' : 'App-private storage is unavailable.')
+        return
+      }
+      try {
+        const bytes = await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024 })
+        setStatus(`Reopened ${result.attachment.name} (${bytes.length} bytes).`)
+      } finally {
+        await release(result.attachment)
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
     } finally {
@@ -110,6 +135,7 @@ export default function FilesExample() {
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
+      {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       <p role="status">{status}</p>

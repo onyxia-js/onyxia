@@ -63,6 +63,7 @@ export interface ReadOptions {
 type Resource = {
   uri: string;
   web: boolean;
+  removeOnRelease: boolean;
   reads: Set<Promise<void>>;
   released: boolean;
   cleanup?: Promise<void>;
@@ -158,6 +159,7 @@ function ownAttachment(
   { name, mimeType, size }: Omit<Attachment, typeof attachmentBrand>,
   uri: string,
   web: boolean,
+  removeOnRelease = true,
 ): Attachment {
   const attachment = Object.freeze({
     [attachmentBrand]: true as const,
@@ -165,7 +167,13 @@ function ownAttachment(
     mimeType,
     size,
   });
-  resources.set(attachment, { uri, web, reads: new Set(), released: false });
+  resources.set(attachment, {
+    uri,
+    web,
+    removeOnRelease,
+    reads: new Set(),
+    released: false,
+  });
   return attachment;
 }
 
@@ -379,7 +387,7 @@ export async function release(attachment: Attachment): Promise<void> {
   resource.cleanup ??= (async () => {
     await Promise.allSettled(resource.reads);
     if (resource.web) URL.revokeObjectURL(resource.uri);
-    else {
+    else if (resource.removeOnRelease) {
       const info = await One.FileSystem.getInfo(resource.uri);
       if (info.exists) await One.FileSystem.delete(resource.uri);
     }
@@ -455,6 +463,66 @@ export interface StoredFile {
   readonly size: number;
 }
 
+/** Whether an app-owned file was reopened for reading, is missing, or is unsupported. */
+export type OpenStoredResult =
+  | { status: "opened"; attachment: Attachment }
+  | { status: "missing" | "unsupported" };
+
+/**
+ * Open a stored copy for bounded reads. Release the returned attachment when done.
+ * That release leaves the stored file in place. Delete the stored URI separately when the app removes it.
+ */
+export async function openStoredFile(
+  stored: StoredFile,
+): Promise<OpenStoredResult> {
+  if (!canStoreFiles()) return { status: "unsupported" };
+  const directory = storedFilesDirectory();
+  const { File, getInfo } = One.FileSystem;
+  const id = stored.uri.split("/").at(-1) ?? "";
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
+    throw new Error("Invalid stored file URI");
+  const file = new File(directory, id);
+  if (file.uri !== stored.uri) throw new Error("Invalid stored file URI");
+
+  const storage = browserStorage();
+  if (storage) {
+    let blob: Blob;
+    try {
+      const parent = await browserStoredDirectory(storage, directory);
+      const entry = await parent.getFileHandle(id, { create: false });
+      blob = await entry.getFile();
+    } catch (error) {
+      if (error instanceof Error && error.name === "NotFoundError")
+        return { status: "missing" };
+      throw error;
+    }
+    return {
+      status: "opened",
+      attachment: ownAttachment(
+        {
+          name: stored.name,
+          size: blob.size,
+          mimeType: blob.type || undefined,
+        },
+        URL.createObjectURL(blob),
+        true,
+      ),
+    };
+  }
+
+  const info = await getInfo(file.uri);
+  if (!info.exists || info.isDirectory) return { status: "missing" };
+  return {
+    status: "opened",
+    attachment: ownAttachment(
+      { name: stored.name, size: info.size },
+      file.uri,
+      false,
+      false,
+    ),
+  };
+}
+
 /** Whether the current client stored the bytes in the app's private documents folder. */
 export type StoreResult =
   | { status: "stored"; file: StoredFile }
@@ -527,12 +595,7 @@ async function openStoredOutput(
   if (storage) {
     // Keep one OPFS writer open across chunks. Each One web FileHandle.writeBytes
     // call opens a new writable stream that preserves the preceding data.
-    let parent = await storage.getDirectory();
-    for (const segment of new URL(directory.uri).pathname
-      .split("/")
-      .filter(Boolean)) {
-      parent = await parent.getDirectoryHandle(decodeURIComponent(segment));
-    }
+    const parent = await browserStoredDirectory(storage, directory);
     const entry = await parent.getFileHandle(file.name, { create: true });
     return entry.createWritable();
   }
@@ -545,9 +608,8 @@ async function writeStoredFile(
   name: string,
   write: (file: StorageFile, directory: StorageDirectory) => Promise<number>,
 ): Promise<StoreResult> {
-  const { Directory, File, Paths } = One.FileSystem;
-  const directory = new Directory(Paths.document, "onyxia-files");
-  const file = new File(directory, crypto.randomUUID());
+  const directory = storedFilesDirectory();
+  const file = new One.FileSystem.File(directory, crypto.randomUUID());
   try {
     const size = await write(file, directory);
     return { status: "stored", file: { name, uri: file.uri, size } };
@@ -563,6 +625,24 @@ async function writeStoredFile(
     }
     throw error;
   }
+}
+
+function storedFilesDirectory(): StorageDirectory {
+  const { Directory, Paths } = One.FileSystem;
+  return new Directory(Paths.document, "onyxia-files");
+}
+
+async function browserStoredDirectory(
+  storage: BrowserStorage,
+  directory: StorageDirectory,
+): Promise<StorageDirectoryHandle> {
+  let parent = await storage.getDirectory();
+  for (const segment of new URL(directory.uri).pathname
+    .split("/")
+    .filter(Boolean)) {
+    parent = await parent.getDirectoryHandle(decodeURIComponent(segment));
+  }
+  return parent;
 }
 
 /** Options for handing bytes to the browser download manager. */
@@ -666,12 +746,13 @@ type StorageDirectoryHandle = {
     options: { create: boolean },
   ): Promise<{
     createWritable(): Promise<StorageWriter>;
+    getFile(): Promise<Blob>;
   }>;
 };
 
-function browserStorage():
-  | { getDirectory(): Promise<StorageDirectoryHandle> }
-  | undefined {
+type BrowserStorage = { getDirectory(): Promise<StorageDirectoryHandle> };
+
+function browserStorage(): BrowserStorage | undefined {
   if (One.platform !== "web" || !("document" in globalThis)) return;
   const navigator = (
     globalThis as {

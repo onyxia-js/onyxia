@@ -120,6 +120,24 @@ try {
 }
 ```
 
+To reopen a saved record for bounded reads, pass its `StoredFile` metadata to `openStoredFile`. The result reports `"missing"` if the bytes are gone. Releasing the reopened attachment frees the read reference. The app still owns the durable copy.
+
+```ts
+import { openStoredFile, readBytes, release } from "onyxia/files";
+
+const result = await openStoredFile(savedRecord);
+if (result.status === "opened") {
+  try {
+    const bytes = await readBytes(result.attachment, {
+      maxBytes: 5 * 1024 * 1024,
+    });
+    console.log(bytes.byteLength);
+  } finally {
+    await release(result.attachment);
+  }
+}
+```
+
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
@@ -212,6 +230,15 @@ Query the current client before rendering file actions. On the server all capabi
 
 ```ts
 export function getFileCapabilities(): FileCapabilities;
+```
+
+#### `openStoredFile`
+
+Open a stored copy for bounded reads. Release the returned attachment when done.
+That release leaves the stored file in place. Delete the stored URI separately when the app removes it.
+
+```ts
+export function openStoredFile(stored: StoredFile): Promise<OpenStoredResult>;
 ```
 
 #### `pick`
@@ -411,6 +438,21 @@ export interface FileCapabilities {
 
 - `download`
   Can request a browser-managed download.
+
+#### `OpenStoredResult`
+
+Whether an app-owned file was reopened for reading, is missing, or is unsupported.
+
+```ts
+export type OpenStoredResult =
+  | {
+      status: "opened";
+      attachment: Attachment;
+    }
+  | {
+      status: "missing" | "unsupported";
+    };
+```
 
 #### `PickOptions`
 
