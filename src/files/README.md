@@ -278,7 +278,7 @@ try {
 }
 ```
 
-Use `readBlob` for multipart uploads or APIs that accept a Blob. The Blob retains the bytes and reported MIME type after release. Use the attachment's name when adding it to a form.
+Use `readBlob` for multipart uploads or APIs that accept a Blob. The Blob retains the bytes and reported MIME type after release. Use the attachment's name when adding it to a form. Check the server's response before reporting that an upload succeeded.
 
 ```ts
 import { readBlob, release } from 'onyxia/files'
@@ -290,19 +290,26 @@ try {
 } finally {
   await release(file)
 }
-await fetch('/attachments', { method: 'POST', body: form, signal })
+const response = await fetch('/attachments', {
+  method: 'POST',
+  body: form,
+  signal,
+})
+if (!response.ok) {
+  throw new Error(`Upload failed with HTTP ${response.status}`)
+}
 ```
 
-Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and cancels the read when its consumer cancels. Finish or cancel the stream before awaiting `release(file)`.
+Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and cancels the read when its consumer cancels. Open the stream inside the cleanup block so validation failures still release the attachment. Finish or cancel the stream before awaiting `release(file)`.
 
 ```ts
 import { openAttachmentStream, release } from 'onyxia/files'
 
-const stream = openAttachmentStream(file, {
-  maxBytes: 20 * 1024 * 1024,
-  signal,
-})
 try {
+  const stream = openAttachmentStream(file, {
+    maxBytes: 20 * 1024 * 1024,
+    signal,
+  })
   await stream.pipeTo(destination, { signal })
 } finally {
   await release(file)
