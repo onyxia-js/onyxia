@@ -95,156 +95,83 @@ import {
   setGridRowRangeSelected,
 } from './selection.ts'
 
-/** Matches boolean cells exactly, preserving false as a selected filter value. */
 export { gridBooleanFilter } from './boolean-filter.ts'
-/** Reads available facet counts and selection for a column. */
 export { getGridColumnFacets } from './facets.ts'
-/** Search results and scoped actions for counted facet choices. */
 export type { GridFacetSearch } from './facets.ts'
-/** Shares facet search results and bulk-action availability with custom controls. */
 export { getGridFacetSearch } from './facets.ts'
-/** Matches scalar cells against the selected facet values. */
 export { gridFacetFilter } from './facets.ts'
-/** Calendar-date bounds for the date range filter. */
 export type { GridDateRange } from './date-range.ts'
-/** Matches ISO calendar dates against inclusive bounds. */
 export { gridDateRangeFilter } from './date-range.ts'
-/** Validates user-entered ISO calendar-date bounds. */
 export { parseGridDateRange } from './date-range.ts'
-/** Gets load-more availability and actions without rendering UI. */
 export { getGridLoadMore } from './load-more.ts'
-/** Reads the refresh action without rendering UI. */
 export { getGridRefresh } from './refresh.ts'
-/** Gets available manual moves for a row in the client-owned data order. */
 export { getGridRowSteps } from './row-reorder.ts'
-/** Reads visibility, grouping, logical pinning, and width controls for a column. */
 export { getGridColumnSettings } from './column-settings.ts'
-/** Restores initial order, visibility, sizing, pinning, and grouping. */
 export { resetGridColumnSettings } from './column-settings.ts'
-/** Reads row pinning controls when the model allows pinning. */
 export { getGridRowPinning } from './row-pinning.ts'
-/** Versioned snapshot of pinned row IDs and order. */
 export type { SavedGridRowPinning } from './row-pinning.ts'
-/** Captures pins for app-owned persistence. */
 export { captureGridRowPinning } from './row-pinning.ts'
-/** Resolves pins without changing the current grid. */
 export { resolveGridRowPinning } from './row-pinning.ts'
-/** Gets selection controls for a row, including mixed state for descendants. */
 export { getGridRowSelection } from './selection.ts'
-/** Selects a displayed range without affecting IDs outside it. */
 export { setGridRowRangeSelected } from './selection.ts'
-/** Gets selection across pages, including IDs whose rows are not loaded. */
 export { getGridSelection } from './selection.ts'
-/** Projection of an all-matching selection onto the loaded grid rows. */
 export type { GridMatchingSelection } from './matching-selection.ts'
-/** Builds loaded selection state and an exclusion updater for a server query. */
 export { getGridMatchingSelection } from './matching-selection.ts'
-/** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
-/** Locates a row's page in the current client-side results. */
 export { getGridRowPage } from './pagination.ts'
-/** Headless visibility and element bindings for grid disclosures. */
 export type { GridDisclosure } from './disclosure.ts'
-/** Shares disclosure visibility and focus behavior with custom panels. */
 export { useGridDisclosure } from './disclosure.ts'
-/** Editable width input state and actions. */
 export type { GridColumnWidthDraft } from './column-width-draft.ts'
-/** Shares column width editing and validation with custom controls. */
 export { useGridColumnWidthDraft } from './column-width-draft.ts'
-/** Editable jump-to-page input state and actions. */
 export type { GridPageJumpDraft } from './page-jump-draft.ts'
-/** Shares page jump validation and reset behavior with custom controls. */
 export { useGridPageJumpDraft } from './page-jump-draft.ts'
-/** Search state and actions for an app-owned filter toolbar. */
 export type { GridFilters } from './filters.ts'
-/** Gets the search and filter reset bindings without rendering UI. */
 export { getGridFilters } from './filters.ts'
-/** State and actions for a debounced search input. */
 export type { GridSearchDraft } from './search-draft.ts'
-/** Binds an app-owned search draft to its applied value. */
 export { useGridSearchDraft } from './search-draft.ts'
-/** Applied column filter and its independent clear action. */
 export type { GridActiveColumnFilter } from './filters.ts'
-/** Lists applied column filters, including filters on hidden columns. */
 export { getGridActiveColumnFilters } from './filters.ts'
-/** Active filter state and clear action for a hidden column. */
 export type { GridHiddenFilter } from './filters.ts'
-/** Lists active filters on hidden columns for custom controls. */
 export { getGridHiddenFilters } from './filters.ts'
-/** Gets a filter binding for an eligible column. */
 export { getGridColumnFilter } from './filters.ts'
-/** State and actions for an app-owned column sort control. */
 export type { GridColumnSort } from './column-sort.ts'
-/** Gets controls for a sortable column without rendering UI. */
 export { getGridColumnSort } from './column-sort.ts'
-/** Headless sort panel state and per-column controls. */
 export type { GridSortControls, GridSortableColumn } from './column-sort.ts'
-/** Lists sortable columns and groups for an app-owned sort panel. */
 export { getGridSortControls } from './column-sort.ts'
-/** Sort state for an active column that has no visible header. */
 export type { GridHiddenSort } from './column-sort.ts'
-/** Lists active sorts on hidden columns for a custom status message. */
 export { getGridHiddenSorts } from './column-sort.ts'
-/** State and actions for an expandable group or tree row. */
 export type { GridRowExpansion } from './row-expansion.ts'
-/** Reads expansion controls without rendering UI. */
 export { getGridRowExpansion } from './row-expansion.ts'
-/** Versioned snapshot of loaded open branches. */
 export type { SavedGridExpansion } from './row-expansion.ts'
-/** Captures open branches for app-owned persistence. */
 export { captureGridExpansion } from './row-expansion.ts'
-/** Resolves open branches for the current model without mutating it. */
 export { resolveGridExpansion } from './row-expansion.ts'
-/** Opens the loaded ancestors of a filtered grid row. */
 export { expandGridRowAncestors } from './row-expansion.ts'
-/** State and actions for bulk expansion. */
 export type { GridExpansionControls } from './row-expansion.ts'
-/** Gets the shared bulk expansion actions without rendering UI. */
 export { getGridExpansionControls } from './row-expansion.ts'
-/** Reasons and recovery actions for an empty grid. */
 export type { GridEmptyState } from './empty-state.ts'
-/** Reads empty grid state without rendering UI. */
 export { getGridEmptyState } from './empty-state.ts'
-/** State and actions for an app-owned page selection control. */
 export type { GridPageSelection } from './page-selection.ts'
-/** Reads selection state and updates only eligible IDs on the current page. */
 export { getGridPageSelection } from './page-selection.ts'
-/** State and actions for either kind of editable range filter. */
 export type { GridRangeDraft } from './range-draft.ts'
-/** Shares range draft validation and lifecycle with custom filter controls. */
 export { useGridRangeDraft } from './range-draft.ts'
-/** Options, retained data, and current status for a headless grid request. */
 export type { GridRequestOptions, GridRequestResult } from './request.ts'
-/** Runs replaceable grid requests without rendering UI. */
 export { useGridRequest } from './request.ts'
-/** Controlled query state, saved snapshot, and filter value validation. */
 export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
-/** Captures search, filter, sort, grouping, and pagination state for a saved view. */
 export { captureGridQuery } from './query.ts'
-/** Resolves a saved query against the current grid schema. */
 export { resolveGridQuery } from './query.ts'
-/** Versioned snapshot and restored state for a complete grid view. */
 export type { GridView, SavedGridView } from './query.ts'
-/** Captures query and column layout as one saved view. */
 export { captureGridView } from './query.ts'
-/** Resolves a saved query and layout for the app to apply together. */
 export { resolveGridView } from './query.ts'
-/** Options and generation progress for exporting loaded grid rows. */
 export type {
   GridCsvOptions,
   GridCsvProgress,
   GridCsvStreamOptions,
 } from './csv.ts'
 
-/** Produces CSV from the requested loaded rows and accessor columns. */
 export { exportGridCsv } from './csv.ts'
-/** Streams UTF-8 CSV records from loaded rows and visible columns. */
 export { streamGridCsv } from './csv.ts'
-/** Localizable labels and formatters for built-in grid controls. */
 export type { DataGridMessages } from './messages.ts'
-/** English fallback labels and formatters. */
 export { defaultGridMessages } from './messages.ts'
-/** Identity, draft, status, and actions for a headless cell editor. */
 export type {
   GridCellAddress,
   GridCellDraft,
@@ -252,48 +179,29 @@ export type {
   GridCellEditor,
 } from './cell-editor.ts'
 
-/** Starting-value override and equality options for headless cell editing. */
 export type { GridCellEditStart, GridCellEditorOptions } from './cell-editor.ts'
-/** Holds a cell draft independently of its virtual row. */
 export { useGridCellEditor } from './cell-editor.ts'
-/** Column preference types for app-owned storage. */
 export type {
   GridColumnLayout,
   SavedGridColumnLayout,
 } from './column-layout.ts'
 
-/** Shared keyboard bindings for app-owned grid renderers. */
 export { useGridKeyboard } from './keyboard.ts'
-/** Reserved keyboard column ID for the row selection cell. */
 export { selectionKeyboardColumn } from './keyboard.ts'
-/** Reserved keyboard column ID for the row actions cell. */
 export { actionsKeyboardColumn } from './keyboard.ts'
-/** Keyboard column identity, including control columns. */
 export type { GridKeyboardColumn } from './keyboard.ts'
-/** Configuration for headless grid keyboard navigation. */
 export type { GridKeyboardOptions } from './keyboard.ts'
-/** Grid, row, cell, and focus boundary bindings for a custom renderer. */
 export type { GridKeyboardBindings } from './keyboard.ts'
 
-/** Captures the current column layout for persistence. */
 export { captureGridColumnLayout } from './column-layout.ts'
-/** Resolves saved preferences against the current column definitions. */
 export { resolveGridColumnLayout } from './column-layout.ts'
-/** Action availability for a column resize or reorder step. */
 export type { GridColumnSteps } from './column-handle.ts'
-/** Supplies discrete resize or reorder actions to custom column controls. */
 export { getGridColumnSteps } from './column-handle.ts'
-/** Binds caller-owned column handles to resizing or reordering. */
 export { useGridColumnHandle } from './column-handle.ts'
-/** Options including controlled state and callbacks. */
 export type { DataGridOptions } from './model.ts'
-/** Creates a DOM-free table for custom renderers. */
 export { createGridTable } from './model.ts'
-/** Default TanStack feature set. */
 export { dataGridFeatures } from './model.ts'
-/** Binds a table to React without rendering UI. */
 export { useGridTable } from './model.ts'
-/** Subscribes app-owned React UI to an existing table's state. */
 export { useGridTableState } from './model.ts'
 
 /** Table instance available to custom renderers. */

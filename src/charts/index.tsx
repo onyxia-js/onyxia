@@ -9,7 +9,6 @@ import type {
   SeriesHit,
 } from './types.ts'
 
-/** Chart data, presentation, and selection types. */
 export type {
   AxisSpec,
   BarChartOptions,

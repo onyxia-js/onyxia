@@ -111,11 +111,8 @@ function Presentation({
   )
 }
 
-/** Headless playback hook. */
 export { useLottie } from './use-lottie.ts'
-/** Default browser engine. */
 export { lottieWeb } from './web.ts'
-/** Lottie playback and engine contracts. */
 export type {
   LottieController,
   LottieEngine,

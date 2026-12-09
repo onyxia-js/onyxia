@@ -20,10 +20,7 @@ import { initial, seekPosition, type VideoState } from './session.ts'
 
 type CSSProperties = One.CSSProperties
 
-/** Props for a replacement surface component. */
-/** A playback command delivered to a replacement surface. */
 export type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
-/** Observed host playback state. */
 export type { VideoState } from './session.ts'
 
 /** Host implementation for use with the shared controller. */

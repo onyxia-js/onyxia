@@ -1,22 +1,18 @@
 import { useLayoutEffect, useState } from 'react'
 import { type Attachment, borrowAttachmentUri } from '../index.ts'
 
-/** Props for the controlled file picker and drop target. */
 export type {
   FileInputMessages,
   FileInputProps,
   FileInputStatus,
 } from './FileInput.tsx'
 
-/** Render a controlled file picker and optional browser drop target. */
 export { FileInput } from './FileInput.tsx'
-/** Controls and optional backend for a React attachment picker. */
 export type {
   AttachmentPicker,
   AttachmentPickerBackend,
 } from './useAttachmentPicker.ts'
 
-/** Open a document picker whose pending work is tied to a React component. */
 export { useAttachmentPicker } from './useAttachmentPicker.ts'
 
 /** Whether a component can currently use its attachment URI. */

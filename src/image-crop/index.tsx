@@ -231,7 +231,6 @@ function CropImage({
   )
 }
 
-/** Crop geometry and coordinate conversions. */
 export {
   constrainCrop,
   containFrame,
@@ -244,7 +243,6 @@ export {
   toNaturalCrop,
 } from './geometry.ts'
 
-/** Coordinate, handle and constraint types for crop geometry. */
 export type {
   Crop,
   CropConstraints,
@@ -259,5 +257,4 @@ export type {
   UseImageCropOptions,
 } from './types.ts'
 
-/** Headless crop geometry and interaction bindings. */
 export { useImageCrop } from './use-image-crop.ts'
