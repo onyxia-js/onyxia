@@ -1,4 +1,9 @@
-import { UIApplication, UIDocumentPickerViewController } from 'one/ios/UIKit'
+import {
+  UIApplication,
+  UIDocumentPickerViewController,
+  type UIWindow,
+} from 'one/ios/UIKit'
+
 import { checkSaveAbort } from './file-error.ts'
 import { withStagedFile } from './staged-file.ts'
 
@@ -16,6 +21,36 @@ export async function nativeSaveAs(
   })
 }
 
+async function findExportWindow(application: UIApplication) {
+  const key = await application.keyWindow
+
+  if (key && (await isForegroundWindow(key))) {
+    return key
+  }
+
+  let candidate: UIWindow | undefined
+
+  for (const window of await application.windows) {
+    if (!(await window.isKeyWindow) || !(await isForegroundWindow(window))) {
+      continue
+    }
+
+    if (candidate) {
+      return
+    }
+
+    candidate = window
+  }
+
+  return candidate
+}
+
+async function isForegroundWindow(window: UIWindow) {
+  const scene = await window.windowScene
+
+  return !scene || (await scene.activationState) === 'foregroundActive'
+}
+
 export async function exportCopy(
   uri: string,
   signal?: AbortSignal,
@@ -23,7 +58,7 @@ export async function exportCopy(
   checkSaveAbort(signal)
 
   const application = await UIApplication.shared
-  const window = await application.keyWindow
+  const window = await findExportWindow(application)
   let presenter = window ? await window.rootViewController : null
 
   while (presenter) {
