@@ -25,6 +25,35 @@ async function choosePhoto(page, file) {
   await expect(choose).toBeEnabled();
 }
 
+async function supplyPhoto(page, file, browserName) {
+  if (browserName !== "firefox") {
+    await choosePhoto(page, file);
+    return;
+  }
+
+  // Firefox closes One's detached chooser before Playwright can set files.
+  // Deliver the file through the same input and its real change handler.
+  await page.evaluate(() => {
+    const nativeClick = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== "file") return nativeClick.call(this);
+      HTMLInputElement.prototype.click = nativeClick;
+      this.hidden = true;
+      this.dataset.cropTestPicker = "";
+      document.body.append(this);
+    };
+  });
+  const choose = page.getByRole("button", { name: "Choose photo" });
+  const picker = page.locator("input[data-crop-test-picker]");
+  await choose.click();
+  try {
+    await picker.setInputFiles(file);
+    await expect(choose).toBeEnabled();
+  } finally {
+    await picker.evaluate((input) => input.remove());
+  }
+}
+
 test("the app encodes and downloads the adjusted crop", async ({ page }) => {
   await page.goto("/image-crop-export");
   const encode = page.getByRole("button", { name: "Encode PNG" });
@@ -238,13 +267,9 @@ test("corrupt files preserve the selection, and replacing a photo releases its U
   page,
   browserName,
 }) => {
-  test.skip(
-    browserName === "firefox",
-    "Firefox cancels One's detached file input before Playwright can supply a file.",
-  );
   await page.goto("/image-crop");
   const crop = page.getByTestId("crop");
-  await choosePhoto(page, sampleFile);
+  await supplyPhoto(page, sampleFile, browserName);
   const selected = page.getByRole("img", { name: "Selected photo" });
   await expect(crop).toHaveText("120, 0, 400, 400");
   const url = await selected.getAttribute("src");
@@ -253,11 +278,15 @@ test("corrupt files preserve the selection, and replacing a photo releases its U
     "Export bounds 120, 0, 400, 400",
   );
 
-  await choosePhoto(page, {
-    name: "broken.png",
-    mimeType: "image/png",
-    buffer: Buffer.from("corrupt image"),
-  });
+  await supplyPhoto(
+    page,
+    {
+      name: "broken.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("corrupt image"),
+    },
+    browserName,
+  );
   await expect(page.getByRole("alert")).toHaveText(
     "Could not open that photo.",
   );
