@@ -36,6 +36,24 @@ export function AudioControls() {
 For a multipart primitive, map each slot you want to render. Omit the `root` tag to use `Root` as a provider without an extra element. Slot names such as `count-label` become component names such as `CountLabel`.
 
 ```tsx
+import { definePrimitive } from "@ui-sdk/core";
+import { createParts } from "onyxia/ui-sdk";
+
+const counter = definePrimitive({
+  name: "counter",
+  state: () => ({ count: 0 }),
+  api: () => ({}),
+  slots: (slot) => ({
+    increment: slot({
+      attrs: () => ({ type: "button" }),
+      press: ({ store }) => store.set({ count: store.get().count + 1 }),
+    }),
+    "count-label": slot<object, { count: number }>({
+      state: ({ count }) => ({ count }),
+    }),
+  }),
+});
+
 const Counter = createParts(counter, {
   increment: "button",
   "count-label": "output",
@@ -53,10 +71,12 @@ The adapter uses UI SDK's React primitive renderer. Native primitives need to us
 
 ```tsx
 // menu.tsx
-import { Menu } from "one/ui";
+export { Menu } from "one/ui";
+```
 
+```tsx
 // menu.web.tsx
-import * as Menu from "@ui-sdk/react/menu";
+export * as Menu from "@ui-sdk/react/menu";
 ```
 
 Pass `disabled` directly to form controls on native. UI SDK checks for disabled ancestor fieldsets using browser form behavior.

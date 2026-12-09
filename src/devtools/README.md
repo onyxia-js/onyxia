@@ -5,6 +5,8 @@
 
 Render the standalone DevTools preview inside a One app.
 
+The `<Devtools />` preview opens with sample sessions and in-memory actions, logs, tweaks, and styles.
+
 ```tsx
 import Devtools from "onyxia/devtools";
 
@@ -12,8 +14,6 @@ export default function DevtoolsRoute() {
   return <Devtools />;
 }
 ```
-
-The preview ships with sample sessions and in-memory actions, logs, tweaks, and styles.
 
 In a macOS route, connect the Keep on Top button to the native window level.
 

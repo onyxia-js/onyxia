@@ -10,29 +10,40 @@ import { SortableList } from "onyxia/sortable-list";
 import { useState } from "react";
 
 function Example() {
-  const [items, setItems] = useState(["Apples", "Pears", "Plums"]);
+  const [items, setItems] = useState([
+    { id: "apple", name: "Apples" },
+    { id: "pear", name: "Pears" },
+    { id: "plum", name: "Plums" },
+  ]);
   return (
     <SortableList
       items={items}
-      getId={(item) => item}
+      getId={(item) => item.id}
       onReorder={setItems}
       renderViewport={(ref, rows) => (
         <div ref={ref} style={{ height: 240, overflowY: "auto" }}>
           <ul>{rows}</ul>
         </div>
       )}
-      renderItem={(item, index, { rowRef, motion, isOver, handleProps }) => (
-        <li ref={rowRef}>
+      renderItem={(
+        item,
+        _index,
+        { rowRef, motion, isDragging, isOver, handleProps },
+      ) => (
+        <li
+          ref={rowRef}
+          style={{ position: "relative", zIndex: isDragging ? 1 : 0 }}
+        >
           <div motion={motion} style={{ opacity: isOver ? 0.8 : 1 }}>
             <button
               {...handleProps}
               type="button"
-              aria-label={`Drag ${item}`}
+              aria-label={`Drag ${item.name}`}
               style={{ ...handleProps.style, minHeight: 44 }}
             >
               Drag
             </button>
-            {item}
+            {item.name}
           </div>
         </li>
       )}
@@ -43,18 +54,25 @@ function Example() {
 
 Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Keep row geometry stable while dragging. Rows are rendered together and may have different heights.
 
-Preserve `handleProps.style.touchAction` when styling the handle. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. Use `isDragging` and `isOver` for custom layering and drop feedback.
+Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
 
 The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Cancellation keeps the current scroll position.
 
 ## Accessibility
 
-Name the handle with `aria-label={itemLabel}`. Keyboard reordering and screen-reader drag announcements are outside the module’s current API. Supply equivalent controls in `renderItem`, such as the Up and Down buttons in the sandbox.
+Name the handle with ``aria-label={`Drag ${item.name}`}``. Supply buttons in `renderItem` so users can reorder with a keyboard or screen reader. This button moves a row up using the example's `setItems`. For a Down button, use `index + 1` as the insertion index and disable it on the last row.
 
 ```tsx
 <button
   type="button"
-  onClick={() => moveItem(index, index - 1)}
+  onClick={() =>
+    setItems((current) => {
+      const next = [...current];
+      next.splice(index, 1);
+      next.splice(index - 1, 0, item);
+      return next;
+    })
+  }
   disabled={index === 0}
 >
   Move up

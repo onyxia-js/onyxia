@@ -21,9 +21,19 @@ import { Chart } from "onyxia/charts";
 />;
 ```
 
-With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. Omit `onPress` for a read-only chart with individually named marks. The names include both category and value, such as `Feb: -5`.
+With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry and nearest-category hit test. Activating a mark tests its scene anchor, so `onPress={selectDatum}` uses the same selection path for mouse, touch, keyboard, and assistive technology.
 
-The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry and nearest-category hit test. Activating a mark tests its scene anchor, so `onPress={selectDatum}` uses the same selection path for mouse, touch, keyboard, and assistive technology.
+Omit `onPress` for a read-only chart with individually named marks. The names include both category and value, such as `Feb: -5`.
+
+```tsx
+<Chart
+  type="bar"
+  data={[{ x: "Feb", y: -5 }]}
+  width={280}
+  height={180}
+  accessibilityLabel="February balance"
+/>;
+```
 
 ## Target coverage
 

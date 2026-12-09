@@ -20,18 +20,37 @@ async function attachPdf(signal: AbortSignal) {
 }
 ```
 
-An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
+An attachment works only in the current session. The `attachPdf` example returns the bytes for use after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
+```ts
+function startAttachmentRead() {
+  const controller = new AbortController();
+  return {
+    result: attachPdf(controller.signal),
+    cancel: () => controller.abort(),
+  };
+}
+```
+
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
-```ts
+```tsx
 import { saveAs } from "onyxia/files";
 
-async function exportReport(bytes: Uint8Array) {
-  const result = await saveAs("report.pdf", bytes);
-  if (result === "saved") console.log("Report saved");
+function ExportReport({ bytes }: { bytes: Uint8Array }) {
+  async function handleSave() {
+    try {
+      const result = await saveAs("report.pdf", bytes);
+      if (result === "saved") console.log("Report saved");
+      if (result === "unsupported") console.log("Save picker unavailable");
+    } catch (error) {
+      console.error("Could not save report", error);
+    }
+  }
+
+  return <button onClick={handleSave}>Save report</button>;
 }
 ```
 

@@ -19,7 +19,21 @@ const service = interpret(machine, ({ machine }) => {
 service.send("start");
 ```
 
-Use `onyxia/robot/react` to run a machine in a React component.
+Use `onyxia/robot/react` to run a machine in a React component. This button sends an event based on the current state.
+
+```tsx
+import { useMachine } from "onyxia/robot/react";
+
+function RunButton() {
+  const [current, send] = useMachine(machine);
+  const running = current.name === "running";
+  return (
+    <button onClick={() => send(running ? "stop" : "start")}>
+      {running ? "Stop" : "Start"}
+    </button>
+  );
+}
+```
 
 The core, React adapter, and shared hook source come from [matthewp/robot at `4ed41e0`](https://github.com/matthewp/robot/tree/4ed41e00e4c4a70d595a647e57585e44d73c83ce). See [LICENSE](https://github.com/matthewp/robot/blob/4ed41e00e4c4a70d595a647e57585e44d73c83ce/LICENSE) for the BSD 2-Clause license.
 

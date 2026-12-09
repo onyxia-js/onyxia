@@ -7,7 +7,7 @@ Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG comp
 
 ## Setup
 
-Install each collection your app imports. For example, run `bun add -d @iconify-json/heroicons` for Heroicons. Register the plugin in your One config.
+Install each collection your app imports. For Heroicons, run `bun add -d @iconify-json/heroicons`. Register the plugin in your One config.
 
 ```ts
 // one.config.ts
@@ -50,7 +50,18 @@ export function Confirmation() {
 }
 ```
 
-`root` defaults to the build process's working directory. If you invoke One from outside the app directory, use `iconsPlugin({ root: import.meta.dir, localDir: "assets/icons" })` in `one.config.ts` to resolve collections and local SVGs from the config directory.
+`root` defaults to the build process's working directory. If you invoke One from outside the app directory, resolve collections and local SVGs from the config directory instead.
+
+```ts
+// one.config.ts
+import { iconsPlugin } from "onyxia/icons";
+
+export default {
+  bun: {
+    plugins: [iconsPlugin({ root: import.meta.dir, localDir: "assets/icons" })],
+  },
+};
+```
 
 Set the native launcher artwork in One itself with `app: { icon: { source: "assets/launcher.svg" } }` in `one.config.ts`.
 

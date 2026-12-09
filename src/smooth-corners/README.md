@@ -21,7 +21,16 @@ export function Card() {
 }
 ```
 
-For different corners on the same surface, pass a per-corner configuration such as `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
+For different corners on the same surface, pass a per-corner configuration to `corners`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
+
+```tsx
+<SmoothCorners
+  corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
+  style={{ backgroundColor: "light-dark(#eef2ff, #262b3e)", padding: 20 }}
+>
+  <h2>Details</h2>
+</SmoothCorners>;
+```
 
 The sandbox demonstrates resizing at `/smooth-corners` with an interactive counter in [Home.tsx](https://github.com/onyxia-js/onyxia/blob/main/sandbox/components/Home.tsx).
 

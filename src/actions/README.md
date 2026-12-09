@@ -27,11 +27,119 @@ await runAction("fixtures.set-count", { count: 3 });
 registration.dispose();
 ```
 
-Use `defineAction` with `useActionHandler` when a screen owns the handler, or declare the whole operation in that screen with `useAction`. The most recently attached action handler runs. Use `defineEffect` with `useEffectHandler` to notify every attached handler and receive a `{ handlerCount }` result. The hooks detach on unmount and always call the latest render's handler.
+Use `defineAction` with `useActionHandler` when a screen owns the handler but callers need to discover the contract before the screen mounts. The most recently attached action handler runs. A handler can await work and pass its abort signal to that work so the default serialized queue can advance after cancellation or a timeout.
 
-Actions and effects are available in production. Gate any development-only registrations in your app and dispose module-level registrations on hot reload. Use `listActions()` to discover contracts for the current app and `runAction()` to invoke them in-process. Dispatch validates inputs and outputs, serializes actions by default, and records individual failures for broadcast effects. A handler should honor its abort signal so queued actions can proceed after a timeout or cancellation.
+```tsx
+import {
+  defineAction,
+  listActions,
+  runAction,
+  useActionHandler,
+} from "onyxia/actions";
 
-Install `setActionNavigator` to open a route before invoking a screen-owned action. Await any asynchronous work the action must complete in its handler. The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
+const refreshOrders = defineAction({
+  id: "orders.refresh",
+  title: "Refresh orders",
+  description: "Reload the order list.",
+  route: "/orders",
+  result: { fields: { count: { type: "integer" } } },
+  effects: { summary: "Refreshes the order list", appState: true },
+  execution: { cancellable: true },
+});
+
+function OrderTools({
+  refresh,
+}: {
+  refresh: (signal: AbortSignal) => Promise<number>;
+}) {
+  useActionHandler(refreshOrders, async (_input, { signal }) => ({
+    count: await refresh(signal),
+  }));
+
+  return (
+    <button onClick={() => void runAction(refreshOrders)}>
+      Refresh orders
+    </button>
+  );
+}
+
+console.log(listActions().find(({ id }) => id === refreshOrders.id));
+```
+
+Install `setActionNavigator` with your router's adapter to open `/orders` before invoking `refreshOrders` from another screen. Dispatch validates the input and the awaited result before returning the outcome. Use the returned cleanup when the router is removed and dispose `refreshOrders` when its declaring module is replaced on hot reload.
+
+```tsx
+import {
+  runAction,
+  setActionNavigator,
+  type ActionNavigator,
+} from "onyxia/actions";
+import { useEffect } from "react";
+
+function ActionNavigation({ router }: { router: ActionNavigator }) {
+  useEffect(() => setActionNavigator(router), [router]);
+  return null;
+}
+
+async function refreshFromAnotherScreen(signal: AbortSignal) {
+  const outcome = await runAction(refreshOrders, {}, { signal });
+  if (outcome.status === "succeeded") console.log(outcome.result?.count);
+}
+
+// In the declaring module's hot-reload cleanup, call refreshOrders.dispose().
+```
+
+Use `useAction` to declare an operation for the lifetime of a component. Actions and effects are available in production, so pass your app's development flag as `enabled` for a development-only tool. Hooks detach on unmount and read the latest render's handler.
+
+```tsx
+import { useAction } from "onyxia/actions";
+
+function ResetTool({
+  development,
+  reset,
+}: {
+  development: boolean;
+  reset: () => void;
+}) {
+  useAction(
+    {
+      id: "fixtures.reset",
+      title: "Reset fixtures",
+      description: "Restore the fixture data.",
+      effects: { summary: "Resets fixture data", testData: true },
+      run: reset,
+    },
+    { enabled: development },
+  );
+  return null;
+}
+```
+
+Use `defineEffect` with `useEffectHandler` to notify every attached listener. A successful broadcast reports a `handlerCount`. If handlers fail, dispatch records each failure in the outcome.
+
+```tsx
+import { defineEffect, runAction, useEffectHandler } from "onyxia/actions";
+
+const cartChanged = defineEffect({
+  id: "cart.changed",
+  title: "Cart changed",
+  description: "Notify mounted cart views.",
+  effects: { summary: "Refreshes cart views", appState: true },
+});
+
+function CartListener({ refresh }: { refresh: () => void }) {
+  useEffectHandler(cartChanged, () => refresh());
+  return null;
+}
+
+async function notifyCartViews() {
+  const outcome = await runAction(cartChanged);
+  if (outcome.status === "succeeded") console.log(outcome.result?.handlerCount);
+  else console.error(outcome.error?.failures);
+}
+```
+
+The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
 
 The One sandbox exercises tweak overrides and component-owned actions at `/devtools-api`.
 
