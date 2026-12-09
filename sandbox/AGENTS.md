@@ -59,3 +59,28 @@ If the default port is in use, set a local override in the root `.agent-qa.local
 ```json
 { "targets": { "web": { "settings": { "port": "4178" } } } }
 ```
+
+## Test native builds
+
+Prepare each native target explicitly. In agent-qa, `up all` selects targets with managed servers.
+
+```sh
+agent-qa up ios --ref "$(git rev-parse HEAD)"
+agent-qa run ios -- ls sandbox/.one/qa
+```
+
+| Target | Build and test requirements |
+| --- | --- |
+| `ios` | Apple Silicon Mac and Xcode. Builds for the simulator. Use the existing simulator UDID with `one test --target ios --device`. |
+| `macos` | Apple Silicon Mac and Xcode. The test runner needs Accessibility permission. |
+| `android` | Requires a One release with Android build support. The pinned release reports that Android builds are unavailable on macOS. One documents a Linux x86_64 build host for ARM64 APKs. Use the existing ARM64 AVD with `one test --target android --device` and its ADB serial. |
+| `linux` | Linux x86_64. Run tests in a Wayland session with GTK 4, libadwaita, and Vulkan. |
+
+Windows QA needs a separate runner. One requires Windows x64 for `one build --target windows`, and agent-qa currently relies on Unix process and file locking APIs.
+
+Pass the built app, APK, or launcher to One's native test runner from the QA checkout. Use a path relative to `sandbox` because the Bun script runs there.
+
+```sh
+# Set ONYXIA_IOS_DEVICE to the UDID of your existing simulator.
+agent-qa run ios -- bun run --cwd sandbox test --target ios --device "$ONYXIA_IOS_DEVICE" --app .one/qa/ios-simulator/sandbox.app
+```
