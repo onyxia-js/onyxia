@@ -92,8 +92,15 @@ export function Host({
       pause: () => report({ ...timing(video), playing: false, loading: false }),
       timeupdate: () => report(timing(video)),
       seeking: () => report({ seeking: true }),
-      seeked: () =>
-        report({ ...timing(video), seeking: false, ended: video.ended }),
+      seeked: () => {
+        if (video.seeking) return;
+        // A paused seek can reach the endpoint without a playback pass ending.
+        report({
+          ...timing(video),
+          seeking: false,
+          ...(!video.ended ? { ended: false } : {}),
+        });
+      },
       durationchange: () => report(timing(video)),
       ended: () =>
         report({

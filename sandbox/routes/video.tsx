@@ -175,6 +175,7 @@ export default function VideoDemo() {
       <p>{`First frame events ${frames}`}</p>
       <p>{state.playing ? 'Playing' : 'Stopped'}</p>
       <p>{state.started ? 'Playback started' : 'Playback has not started'}</p>
+      <p>{state.seeking ? 'Seek pending' : 'Seek settled'}</p>
       <p>{`Position ${Math.round(state.position)}`}</p>
       <p>{`Duration ${Math.round(state.duration)}`}</p>
       <p>{`Prepared at ${readyDuration}`}</p>
