@@ -1,5 +1,4 @@
-import { One } from 'one'
-import { ios } from './ios.ts'
+import { backend } from './backend'
 
 const presets = {
   selection: 'SystemSelection',
@@ -24,22 +23,18 @@ export type HapticPoint = {
   sharpness?: number
 }
 
-function backend() {
-  return One.platform === 'ios' ? ios() : undefined
-}
-
 function unit(value: number) {
   return Number.isFinite(value) && value >= 0 && value <= 1
 }
 
 /** Check whether the current device supports Pulsar playback. */
 export async function isHapticsSupported(): Promise<boolean> {
-  return (await backend()?.isSupported()) ?? false
+  return backend.isSupported()
 }
 
 /** Play a system preset. Returns false when playback is unavailable. */
 export async function playHaptic(preset: HapticPreset): Promise<boolean> {
-  return (await backend()?.play(presets[preset])) ?? false
+  return backend.play(presets[preset])
 }
 
 /**
@@ -49,9 +44,7 @@ export async function playHaptic(preset: HapticPreset): Promise<boolean> {
 export async function playHapticPattern(
   points: readonly HapticPoint[],
 ): Promise<boolean> {
-  const engine = backend()
-
-  if (!engine || points.length < 2 || points[0].at !== 0) {
+  if (points.length < 2 || points[0].at !== 0) {
     return false
   }
 
@@ -78,7 +71,7 @@ export async function playHapticPattern(
     previous = point.at
   }
 
-  return engine.playPattern(times, intensities, sharpness)
+  return backend.playPattern(times, intensities, sharpness)
 }
 
 /**
@@ -93,10 +86,10 @@ export async function setRealtimeHaptics(
     return false
   }
 
-  return (await backend()?.setRealtime(intensity, sharpness)) ?? false
+  return backend.setRealtime(intensity, sharpness)
 }
 
 /** Stop current pattern or realtime output. */
 export async function stopHaptics(): Promise<void> {
-  await backend()?.stop()
+  await backend.stop()
 }

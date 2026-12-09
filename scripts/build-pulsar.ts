@@ -87,6 +87,11 @@ try {
   await rm(checkout, { recursive: true, force: true })
 }
 
-// One discovers native imports from TypeScript in the consumer's graph.
-await cp('src/pulsar/ios.ts', 'dist/pulsar/ios.ts')
-await writeFile('dist/pulsar/ios.js', 'export { ios } from "./ios.ts";\n')
+await cp('src/pulsar/native/android', 'dist/pulsar/native/android', {
+  recursive: true,
+})
+
+// One resolves platform-suffixed TypeScript in the consumer's build.
+for (const file of ['backend.ts', 'backend.ios.ts', 'backend.android.ts']) {
+  await cp(`src/pulsar/${file}`, `dist/pulsar/${file}`)
+}
