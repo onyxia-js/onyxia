@@ -527,7 +527,7 @@ export interface CreateStreamAttachmentOptions
 export async function createAttachmentFromStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: CreateStreamAttachmentOptions,
+  { ...options }: CreateStreamAttachmentOptions,
 ): Promise<CreateAttachmentResult> {
   const backend = generatedAttachmentBackend(true)
 
@@ -904,7 +904,7 @@ export async function readChunks(
 
 async function readBoundedChunks(
   attachment: Attachment,
-  options: ReadOptions,
+  { ...options }: ReadOptions,
   consume: ChunkConsumer,
   prefix = false,
 ) {
@@ -1426,7 +1426,7 @@ export async function saveAttachmentAs(
 export async function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: SaveStreamOptions,
+  { ...options }: SaveStreamOptions,
 ): Promise<SaveResult> {
   const picker =
     options.destinationPicker ?? defaultSavePicker(options.extension)
@@ -2159,7 +2159,7 @@ export interface StoreStreamOptions extends ReadOptions, StoreFileOptions {}
 export async function storeStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: StoreStreamOptions,
+  { ...options }: StoreStreamOptions,
 ): Promise<StoreResult> {
   if (!canStoreFiles()) {
     return { status: 'unsupported' }
@@ -2183,7 +2183,7 @@ export async function storeStream(
  */
 export async function storeAttachment(
   attachment: Attachment,
-  options: ReadOptions,
+  { ...options }: ReadOptions,
 ): Promise<StoreResult> {
   if (!canStoreFiles()) {
     return { status: 'unsupported' }

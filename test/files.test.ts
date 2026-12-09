@@ -538,6 +538,28 @@ test('release waits for all URI borrowers and prevents new borrows', async () =>
   await expect(fetch(a.uri)).rejects.toThrow()
 })
 
+test('a pending prefix read retains its initial size limit', async () => {
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [attachment] = selected.attachments
+  const options = { maxBytes: 1 }
+
+  try {
+    const pending = readPrefix(attachment, options)
+
+    options.maxBytes = 3
+    expect(await pending).toEqual(Uint8Array.of(97))
+  } finally {
+    await release(attachment)
+  }
+})
+
 test('text reads decode UTF-8 across chunk boundaries and retain the byte limit', async () => {
   const bytes = new TextEncoder().encode('駅🙂')
 
@@ -1382,9 +1404,15 @@ test('stream export waits for a destination and aborts on overflow', async () =>
     expect(stream.locked).toBe(false)
 
     dismissed = false
-    await expect(
-      saveStreamAs('generated.txt', stream, { maxBytes: 1 }),
-    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+
+    const options = { maxBytes: 1 }
+    const pending = saveStreamAs('generated.txt', stream, options)
+
+    options.maxBytes = 2
+    await expect(pending).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_TOO_LARGE',
+    )
 
     expect(written).toEqual([1])
     expect(closed).toBe(0)

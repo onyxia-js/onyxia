@@ -317,3 +317,7 @@ When a controlled `FileInput` receives a different `pick` callback, it leaves th
 ### Treat invalid attachment size reports as unknown
 
 Invalid provider metadata leaves `attachment.size` undefined. A selection with a byte limit reports `unknown-size`. Bounded reads of an attachment selected without a size limit still check the actual bytes.
+
+### Keep byte limits stable during pending file operations
+
+A pending read, streamed save, or storage copy keeps the byte limit and cancellation signal supplied when it started, even if the caller later changes the options object.

@@ -753,7 +753,7 @@ Browsers require writable origin-private storage for the temporary bytes.
 export function createAttachmentFromStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: CreateStreamAttachmentOptions,
+  { ...options }: CreateStreamAttachmentOptions,
 ): Promise<CreateAttachmentResult>
 ```
 
@@ -1003,7 +1003,7 @@ Browsers choose a destination before reading. Apple targets stage the bytes befo
 export function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: SaveStreamOptions,
+  { ...options }: SaveStreamOptions,
 ): Promise<SaveResult>
 ```
 
@@ -1015,7 +1015,7 @@ Cancellation or a failed read removes the incomplete copy. A borrow keeps the so
 ```ts
 export function storeAttachment(
   attachment: Attachment,
-  options: ReadOptions,
+  { ...options }: ReadOptions,
 ): Promise<StoreResult>
 ```
 
@@ -1041,7 +1041,7 @@ Once reading starts, a failure or abort cancels the source and removes incomplet
 export function storeStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  options: StoreStreamOptions,
+  { ...options }: StoreStreamOptions,
 ): Promise<StoreResult>
 ```
 
