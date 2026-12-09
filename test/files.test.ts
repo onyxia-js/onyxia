@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from 'bun:test'
+import { afterEach, expect, mock, spyOn, test } from 'bun:test'
 import { One } from 'one'
 import {
   attachFiles,
@@ -1128,6 +1128,7 @@ test('browser capabilities require a writable handle for storing and still allow
   const storageDenied = new DOMException('Storage denied', 'SecurityError')
   const written: number[] = []
   const directory = {
+    removeEntry: mock(async (_id: string) => {}),
     async getDirectoryHandle() {
       return directory
     },
@@ -1289,6 +1290,33 @@ test('browser capabilities require a writable handle for storing and still allow
       listStoredFiles: true,
       storeFile: true,
     })
+
+    const generated = await createAttachmentFromStream(
+      'draft.txt',
+      new ReadableStream({ start: (controller) => controller.close() }),
+      { maxBytes: 3 },
+    )
+
+    if (generated.status !== 'attached') {
+      throw new Error('Expected a streamed browser attachment')
+    }
+
+    const revoke = URL.revokeObjectURL
+    const revokeFailure = new Error('Could not revoke the draft URL')
+
+    URL.revokeObjectURL = () => {
+      throw revokeFailure
+    }
+
+    try {
+      await expect(release(generated.attachment)).rejects.toBe(revokeFailure)
+      expect(directory.removeEntry).toHaveBeenCalledTimes(1)
+    } finally {
+      URL.revokeObjectURL = revoke
+      await release(generated.attachment)
+    }
+
+    expect(directory.removeEntry).toHaveBeenCalledTimes(1)
 
     chooseFiles([first])
 

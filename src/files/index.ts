@@ -687,6 +687,7 @@ async function createBrowserTemporaryAttachment(
   const id = crypto.randomUUID()
   const file = await directory.getFileHandle(id, { create: true })
   let uri: string | undefined
+  let removed = false
 
   return {
     createWritable: () => file.createWritable(),
@@ -697,17 +698,39 @@ async function createBrowserTemporaryAttachment(
       return uri
     },
     async dispose() {
+      const errors: unknown[] = []
+
       if (uri) {
-        URL.revokeObjectURL(uri)
-        uri = undefined
+        try {
+          URL.revokeObjectURL(uri)
+          uri = undefined
+        } catch (error) {
+          errors.push(error)
+        }
       }
 
-      try {
-        await directory.removeEntry(id)
-      } catch (error) {
-        if (!(error instanceof Error) || error.name !== 'NotFoundError') {
-          throw error
+      if (!removed) {
+        try {
+          await directory.removeEntry(id)
+          removed = true
+        } catch (error) {
+          if (error instanceof Error && error.name === 'NotFoundError') {
+            removed = true
+          } else {
+            errors.push(error)
+          }
         }
+      }
+
+      if (errors.length > 1) {
+        throw new AggregateError(
+          errors,
+          'Could not release the browser attachment',
+        )
+      }
+
+      if (errors.length === 1) {
+        throw errors[0]
       }
     },
   }

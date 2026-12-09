@@ -433,3 +433,5 @@ When `attachFiles(files, { maxFiles })` encounters the first excess file, it clo
 ### Clean up browser file batches after a partial failure
 
 If `attachFiles(files)` fails partway through a batch, it attempts to revoke every URL it created. Any cleanup failures are reported alongside the original error.
+
+Releasing a streamed browser attachment attempts both URL revocation and temporary file removal. A retry runs only the cleanup steps that failed.
