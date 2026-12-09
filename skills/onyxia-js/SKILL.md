@@ -14,6 +14,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 
 | What you want to do                                        | Public import and usage guide                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| Render a bar chart with named, selectable marks            | [`onyxia/charts`](../../src/charts/README.md)                 |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
