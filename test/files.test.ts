@@ -19,6 +19,7 @@ import {
   readBlob,
   readBytes,
   readChunks,
+  readPrefix,
   readText,
   release,
   releaseAll,
@@ -1940,5 +1941,62 @@ test('cancelling a streamed save releases its branch while the sibling remains r
     clearTimeout(timer)
     await sibling.cancel()
     await failure
+  }
+})
+
+test('reading a prefix stops at the bound even when the attachment is larger', async () => {
+  chooseFiles([first])
+
+  const selection = await pick()
+
+  if (selection.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selection.attachments
+  const originalFetch = globalThis.fetch
+  let pulls = 0
+  let cancelled = false
+
+  try {
+    expect(await readPrefix(file, { maxBytes: 8 })).toEqual(
+      new Uint8Array([97, 98, 99]),
+    )
+
+    await expect(readBytes(file, { maxBytes: 2 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_TOO_LARGE',
+    )
+
+    globalThis.fetch = Object.assign(
+      async () =>
+        new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull(controller) {
+                pulls++
+                controller.enqueue(new Uint8Array([97, 98, 99]))
+              },
+              cancel() {
+                cancelled = true
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+        ),
+      originalFetch,
+    )
+
+    expect(await readPrefix(file, { maxBytes: 0 })).toEqual(new Uint8Array())
+    expect(pulls).toBe(0)
+    expect(await readPrefix(file, { maxBytes: 2 })).toEqual(
+      new Uint8Array([97, 98]),
+    )
+
+    expect(pulls).toBe(1)
+    expect(cancelled).toBe(true)
+  } finally {
+    globalThis.fetch = originalFetch
+    await release(file)
   }
 })

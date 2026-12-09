@@ -245,6 +245,15 @@ try {
 }
 ```
 
+Use `readPrefix` to inspect the first few bytes, for example when checking a file signature. It reads up to `maxBytes` and accepts larger files. Use `readBytes` for a whole-file read that rejects when the size limit is exceeded.
+
+```ts
+import { readPrefix } from 'onyxia/files'
+
+const signature = await readPrefix(file, { maxBytes: 5, signal })
+const looksLikePdf = new TextDecoder().decode(signature) === '%PDF-'
+```
+
 Use `readChunks` to process a larger file a chunk at a time. It waits for the consumer before reading again. Pass the same abort signal to the consumer's own I/O. If a read fails, earlier chunks may already have reached the destination, so commit the result only after the read resolves. Release outside the chunk callback.
 
 ```ts
@@ -829,9 +838,20 @@ Release the attachment after this promise settles. A consumer must finish before
 ```ts
 export function readChunks(
   attachment: Attachment,
-  { maxBytes, signal, onProgress }: ReadOptions,
+  options: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void>
+```
+
+#### `readPrefix`
+
+Read up to maxBytes from the beginning, even when the whole attachment is larger.
+
+```ts
+export function readPrefix(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>>
 ```
 
 #### `readText`

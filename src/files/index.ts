@@ -704,10 +704,11 @@ async function consumeChunks(
   next: (remaining: number) => Promise<Uint8Array | undefined>,
   { maxBytes, signal }: ReadOptions,
   consume: ChunkConsumer,
+  prefix: boolean,
 ) {
   let remaining = maxBytes
 
-  for (;;) {
+  while (!prefix || remaining > 0) {
     checkAbort(signal)
 
     const bytes = await next(remaining)
@@ -717,21 +718,27 @@ async function consumeChunks(
       return
     }
 
-    if (bytes.length > remaining) {
+    if (!prefix && bytes.length > remaining) {
       throw fileError('E_ONYXIA_FILE_TOO_LARGE', 'Attachment exceeds maxBytes')
     }
 
     if (bytes.length > 0) {
-      remaining -= bytes.length
-      await consume(bytes)
+      const chunk =
+        bytes.length > remaining ? bytes.subarray(0, remaining) : bytes
+
+      remaining -= chunk.length
+      await consume(chunk)
     }
   }
+
+  checkAbort(signal)
 }
 
 async function readResource(
   resource: Resource,
   options: ReadOptions,
   consume: ChunkConsumer,
+  prefix: boolean,
 ) {
   let consumerFailed = false
   const deliver: ChunkConsumer = async (bytes) => {
@@ -751,7 +758,7 @@ async function readResource(
         throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment')
       }
 
-      return await consumeStream(response.body, options, deliver)
+      return await consumeStream(response.body, options, deliver, prefix)
     }
 
     if (resource.backend === 'linux') {
@@ -759,6 +766,7 @@ async function readResource(
         linuxFile(resource.uri).stream(),
         options,
         deliver,
+        prefix,
       )
     }
 
@@ -770,13 +778,14 @@ async function readResource(
       await consumeChunks(
         async (remaining) => {
           const bytes = await handle.readBytes(
-            Math.min(64 * 1024, remaining + 1),
+            Math.min(64 * 1024, prefix ? remaining : remaining + 1),
           )
 
           return bytes.length === 0 ? undefined : bytes
         },
         options,
         deliver,
+        prefix,
       )
     } catch (error) {
       try {
@@ -805,6 +814,7 @@ async function consumeStream(
   stream: ReadableStream<Uint8Array>,
   options: ReadOptions,
   consume: ChunkConsumer,
+  prefix = false,
 ) {
   const reader = stream.getReader()
   const { signal } = options
@@ -825,6 +835,7 @@ async function consumeStream(
       async () => (await reader.read()).value,
       options,
       consume,
+      prefix,
     )
   } finally {
     signal?.removeEventListener('abort', cancel)
@@ -840,17 +851,34 @@ async function consumeStream(
  */
 export async function readChunks(
   attachment: Attachment,
-  { maxBytes, signal, onProgress }: ReadOptions,
+  options: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void> {
+  return readBoundedChunks(attachment, options, consume)
+}
+
+async function readBoundedChunks(
+  attachment: Attachment,
+  options: ReadOptions,
+  consume: ChunkConsumer,
+  prefix = false,
+) {
   const resource = activeResource(attachment)
 
-  validateRead(attachment, { maxBytes, signal })
+  if (prefix) {
+    validateReadOptions(options)
+    if (options.maxBytes === 0) {
+      return
+    }
+  } else {
+    validateRead(attachment, options)
+  }
 
   const reading = readResource(
     resource,
-    { maxBytes, signal },
-    withReadProgress(consume, { signal, onProgress }, attachment.size),
+    options,
+    withReadProgress(consume, options, attachment.size),
+    prefix,
   )
 
   resource.uses.add(reading)
@@ -966,13 +994,34 @@ export async function readBytes(
   attachment: Attachment,
   options: ReadOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
+  return collectReadBytes(attachment, options)
+}
+
+/** Read up to maxBytes from the beginning, even when the whole attachment is larger. */
+export async function readPrefix(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return collectReadBytes(attachment, options, true)
+}
+
+async function collectReadBytes(
+  attachment: Attachment,
+  options: ReadOptions,
+  prefix = false,
+): Promise<Uint8Array<ArrayBuffer>> {
   const chunks: Uint8Array[] = []
   let length = 0
 
-  await readChunks(attachment, options, (bytes) => {
-    chunks.push(bytes)
-    length += bytes.length
-  })
+  await readBoundedChunks(
+    attachment,
+    options,
+    (bytes) => {
+      chunks.push(bytes)
+      length += bytes.length
+    },
+    prefix,
+  )
 
   const result = new Uint8Array(length)
   let offset = 0
