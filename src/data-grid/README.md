@@ -162,6 +162,8 @@ With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, colu
 </button>
 ```
 
+When `gridRef.current?.focusCell({ rowId, columnId })` has to mount a distant cell, focus stays on another control if the user moves there before the cell mounts.
+
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
 ```tsx

@@ -132,7 +132,10 @@ export function useGridKeyboard({
   >(() => undefined)
 
   const nodes = useRef(new Map<string, HTMLDivElement>())
-  const pending = useRef<{ id: string; recover: boolean } | null>(null)
+  const pending = useRef<{ id: string; requestedFrom?: Element | null } | null>(
+    null,
+  )
+
   const lastCell = useRef<{
     row: string
     column: GridKeyboardColumn
@@ -165,7 +168,13 @@ export function useGridKeyboard({
     if (node) {
       focusCell(node, column)
     } else {
-      pending.current = { id, recover }
+      pending.current = {
+        id,
+        requestedFrom: recover
+          ? undefined
+          : gridRef.current?.ownerDocument.activeElement,
+      }
+
       retainColumn?.(typeof column === 'string' ? column : undefined)
       if (retainColumn) {
         revealColumn?.(column)
@@ -422,15 +431,15 @@ export function useGridKeyboard({
 
           nodes.current.set(id, node)
           if (pending.current?.id === id) {
-            const { recover } = pending.current
+            const { requestedFrom } = pending.current
+            const { activeElement, body } = node.ownerDocument
 
             pending.current = null
 
-            if (
-              !recover ||
-              node.ownerDocument.activeElement === node.ownerDocument.body
-            ) {
+            if (activeElement === requestedFrom || activeElement === body) {
               focusCell(node, column)
+            } else {
+              retainColumn?.(undefined)
             }
           }
         },

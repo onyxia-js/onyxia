@@ -512,6 +512,25 @@ test('app control focuses a virtual row and column by stable IDs', async ({ page
   await expect(grid.getByRole('gridcell', { name: '60 / metric 100' })).toBeFocused()
 })
 
+test('a pending virtual cell focus yields when focus moves to another control', async ({ page }) => {
+  await page.goto('/data-grid-wide')
+  const grid = page.getByRole('grid', { name: 'People metrics' })
+  const requestFocus = page.getByRole('button', { name: 'Focus Person 0060 Metric 99' })
+  const other = page.getByRole('button', { name: 'Jump to Metric 100' })
+  const target = grid.getByRole('gridcell').filter({
+    has: page.getByRole('button', { name: 'Flag 60 / metric 99' }),
+  })
+
+  await expect(target).toHaveCount(0)
+  await requestFocus.evaluate((button) => {
+    button.focus()
+    button.click()
+    button.parentElement?.querySelector('button')?.focus()
+  })
+  await expect(target).toHaveCount(1)
+  await expect(other).toBeFocused()
+})
+
 test('hiding a focused column keeps focus on the same row', async ({ page }) => {
   await page.goto('/data-grid')
   await page.getByRole('button', { name: 'Column settings', exact: true }).click()
