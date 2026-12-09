@@ -16,6 +16,7 @@ import {
   saveAs,
   saveAttachmentAs,
   storeFile,
+  storeStream,
 } from 'onyxia/files'
 
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
@@ -745,12 +746,22 @@ test('browser capabilities require a writable handle for storing and still allow
   )
 
   const file = new File(['abc'], 'existing.txt')
+  const written: number[] = []
   const directory = {
     async getDirectoryHandle() {
       return directory
     },
     async getFileHandle() {
       return {
+        async createWritable() {
+          return {
+            async write(bytes: Uint8Array) {
+              written.push(...bytes)
+            },
+            async close() {},
+            async abort() {},
+          }
+        },
         async getFile() {
           return file
         },
@@ -806,6 +817,40 @@ test('browser capabilities require a writable handle for storing and still allow
     })
 
     expect(getFileCapabilities().storeFile).toBe(true)
+
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1]))
+        controller.enqueue(new Uint8Array([2, 3]))
+        controller.close()
+      },
+    })
+
+    const progress: number[] = []
+
+    await expect(
+      storeStream('generated.txt', source, {
+        maxBytes: 3,
+        signal: AbortSignal.abort(),
+      }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
+
+    expect(source.locked).toBe(false)
+    expect(written).toEqual([])
+
+    const stored = await storeStream('generated.txt', source, {
+      maxBytes: 3,
+      onProgress: ({ bytesRead }) => progress.push(bytesRead),
+    })
+
+    expect(stored).toMatchObject({
+      status: 'stored',
+      file: { name: 'generated.txt', size: 3 },
+    })
+
+    expect(progress).toEqual([1, 3])
+    expect(written).toEqual([1, 2, 3])
+    expect(source.locked).toBe(false)
   } finally {
     if (navigator) {
       Object.defineProperty(globalThis, 'navigator', navigator)

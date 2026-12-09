@@ -97,3 +97,5 @@ Persist the complete `StoredFile` record with `await saveRecord(result.file)`. I
 `FileInput` delivers a pending pick to the latest `onChange` callback. Setting `disabled` while the dialog is open discards and releases the pending selection.
 
 Pass `{ signal }` to `saveAs(name, bytes, { signal })` to abandon a generated-file save before the destination commits.
+
+Use `storeStream(name, response.body, { maxBytes, signal })` to store streamed bytes in app-private documents with a size limit and cancellation.

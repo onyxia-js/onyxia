@@ -586,7 +586,15 @@ async function consumeStream(
   consume: ChunkConsumer,
 ) {
   const reader = stream.getReader()
+  const { signal } = options
+  let cancellation: Promise<unknown> | undefined
+  const cancel = () => {
+    cancellation ??= reader.cancel().catch(() => {
+      // An aborted or failed stream can also reject cancellation.
+    })
+  }
 
+  signal?.addEventListener('abort', cancel, { once: true })
   try {
     await consumeChunks(
       async () => (await reader.read()).value,
@@ -594,13 +602,10 @@ async function consumeStream(
       consume,
     )
   } finally {
-    try {
-      await reader.cancel()
-    } catch {
-      // An aborted or failed stream can also reject cancellation.
-    } finally {
-      reader.releaseLock()
-    }
+    signal?.removeEventListener('abort', cancel)
+    cancel()
+    await cancellation
+    reader.releaseLock()
   }
 }
 
@@ -618,17 +623,11 @@ export async function readChunks(
 
   validateRead(attachment, { maxBytes, signal })
 
-  let bytesRead = 0
-  const deliver = onProgress
-    ? async (bytes: Uint8Array) => {
-        await consume(bytes)
-        checkAbort(signal)
-        bytesRead += bytes.byteLength
-        onProgress({ bytesRead, reportedSize: attachment.size })
-      }
-    : consume
-
-  const reading = readResource(resource, { maxBytes, signal }, deliver)
+  const reading = readResource(
+    resource,
+    { maxBytes, signal },
+    withReadProgress(consume, { signal, onProgress }, attachment.size),
+  )
 
   resource.uses.add(reading)
   try {
@@ -638,19 +637,40 @@ export async function readChunks(
   }
 }
 
-function validateRead(
-  attachment: Attachment,
-  { maxBytes, signal }: ReadOptions,
-) {
+function withReadProgress(
+  consume: ChunkConsumer,
+  { signal, onProgress }: Pick<ReadOptions, 'signal' | 'onProgress'>,
+  reportedSize?: number,
+): ChunkConsumer {
+  if (!onProgress) {
+    return consume
+  }
+
+  let bytesRead = 0
+
+  return async (bytes) => {
+    await consume(bytes)
+    checkAbort(signal)
+    bytesRead += bytes.byteLength
+    onProgress({ bytesRead, reportedSize })
+  }
+}
+
+function validateRead(attachment: Attachment, options: ReadOptions) {
+  validateReadOptions(options)
+
+  if (attachment.size !== undefined && attachment.size > options.maxBytes) {
+    throw fileError('E_ONYXIA_FILE_TOO_LARGE', 'Attachment exceeds maxBytes')
+  }
+}
+
+function validateReadOptions({ maxBytes, signal }: ReadOptions) {
   if (maxBytes === undefined) {
     throw fileError('E_ONYXIA_FILE_INVALID_LIMIT', 'Expected maxBytes')
   }
 
   validateByteLimit(maxBytes, 'maxBytes')
   checkAbort(signal)
-  if (attachment.size !== undefined && attachment.size > maxBytes) {
-    throw fileError('E_ONYXIA_FILE_TOO_LARGE', 'Attachment exceeds maxBytes')
-  }
 }
 
 /** Read independent bytes. Rejects with RangeError if the file exceeds the limit. */
@@ -1193,6 +1213,40 @@ export async function storeFile(
   )
 }
 
+/** Byte limit, cancellation, progress, and metadata for app-private stream storage. */
+export interface StoreStreamOptions extends ReadOptions, StoreFileOptions {}
+
+/**
+ * Consume a byte stream into app-private documents. Use the returned record to reopen it.
+ * Once reading starts, a failure or abort cancels the source and removes incomplete output.
+ */
+export async function storeStream(
+  name: string,
+  source: ReadableStream<Uint8Array>,
+  options: StoreStreamOptions,
+): Promise<StoreResult> {
+  if (!canStoreFiles()) {
+    return { status: 'unsupported' }
+  }
+
+  assertFileName(name)
+  validateReadOptions(options)
+
+  const { mimeType, media, signal } = options
+
+  return writeStoredFile({ name, mimeType, media }, async (file, directory) => {
+    const size = await writeChunks(
+      (consume) =>
+        consumeStream(source, options, withReadProgress(consume, options)),
+      signal,
+      () => openStoredOutput(file, directory),
+    )
+
+    checkAbort(signal)
+    return size
+  })
+}
+
 /**
  * Copy a temporary attachment to app-private documents in bounded chunks.
  * Cancellation or a failed read removes the incomplete copy. Release the source separately.
@@ -1215,25 +1269,37 @@ export async function storeAttachment(
   })
 }
 
-async function writeAttachment(
+function writeAttachment(
   attachment: Attachment,
   options: ReadOptions,
+  openOutput: () => Promise<StorageWriter>,
+) {
+  return writeChunks(
+    (consume) => readChunks(attachment, options, consume),
+    options.signal,
+    openOutput,
+  )
+}
+
+async function writeChunks(
+  read: (consume: ChunkConsumer) => Promise<void>,
+  signal: AbortSignal | undefined,
   openOutput: () => Promise<StorageWriter>,
 ) {
   let output: StorageWriter | undefined
   let size = 0
 
   try {
-    await readChunks(attachment, options, async (chunk) => {
+    await read(async (chunk) => {
       output ??= await openOutput()
-      checkAbort(options.signal)
+      checkAbort(signal)
       await output.write(chunk)
       size += chunk.byteLength
     })
 
-    checkAbort(options.signal)
+    checkAbort(signal)
     output ??= await openOutput()
-    checkAbort(options.signal)
+    checkAbort(signal)
     await output.close()
     return size
   } catch (error) {
