@@ -130,7 +130,7 @@ try {
 }
 ```
 
-Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new URI. Save that URI and the display name with your app data. The app owns the stored file and can reopen or remove it through One.
+Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new URI. Save that URI and the display name with your app data. The app owns the stored file and can reopen it through One or remove it through Onyxia.
 
 ```ts
 import { One } from "one";
@@ -141,8 +141,6 @@ if (stored.status === "stored") {
   await saveRecord(stored.file);
   const copy = await new One.FileSystem.File(stored.file.uri).bytes();
   console.log(copy.byteLength);
-  // When the user removes the record, delete the stored copy.
-  // await One.FileSystem.delete(stored.file.uri);
 }
 ```
 
@@ -178,6 +176,16 @@ if (result.status === "opened") {
     await release(result.attachment);
   }
 }
+```
+
+Call `removeStoredFile(record)` when the user removes a stored copy. It accepts URIs from this module's storage directory and returns `"busy"` if an attachment reopened by this app instance is still in use. Release the attachment before trying again.
+
+```ts
+import { removeStoredFile } from "onyxia/files";
+
+const result = await removeStoredFile(savedRecord);
+if (result === "removed" || result === "missing")
+  await deleteRecord(savedRecord);
 ```
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
@@ -288,7 +296,7 @@ export function getFileCapabilities(): FileCapabilities;
 #### `openStoredFile`
 
 Open a stored copy for bounded reads. Release the returned attachment when done.
-That release leaves the stored file in place. Delete the stored URI separately when the app removes it.
+That release leaves the stored file in place. Remove it separately with removeStoredFile.
 
 ```ts
 export function openStoredFile(stored: StoredFile): Promise<OpenStoredResult>;
@@ -349,6 +357,17 @@ Invalidate the reference, wait for active reads and URI borrows, and release its
 
 ```ts
 export function release(attachment: Attachment): Promise<void>;
+```
+
+#### `removeStoredFile`
+
+Remove a stored copy after releasing any attachments opened from it.
+Rejects URIs outside this module's app-private storage directory.
+
+```ts
+export function removeStoredFile(
+  stored: StoredFile,
+): Promise<RemoveStoredResult>;
 ```
 
 #### `saveAs`
@@ -525,7 +544,7 @@ export interface FileCapabilities {
 
 #### `OpenStoredResult`
 
-Whether an app-owned file was reopened for reading, is missing, or is unsupported.
+Whether an app-owned file was reopened, was missing, is being removed, or is unsupported.
 
 ```ts
 export type OpenStoredResult =
@@ -534,7 +553,7 @@ export type OpenStoredResult =
       attachment: Attachment;
     }
   | {
-      status: "missing" | "unsupported";
+      status: "missing" | "busy" | "unsupported";
     };
 ```
 
@@ -627,6 +646,14 @@ export interface ReadTextOptions extends ReadOptions {
 
 - `fatal`
   Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false.
+
+#### `RemoveStoredResult`
+
+Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress.
+
+```ts
+export type RemoveStoredResult = "removed" | "missing" | "busy" | "unsupported";
+```
 
 #### `SaveResult`
 

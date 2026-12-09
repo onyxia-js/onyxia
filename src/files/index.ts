@@ -65,7 +65,7 @@ export interface ReadOptions {
 type Resource = {
   uri: string;
   web: boolean;
-  removeOnRelease: boolean;
+  dispose(): void | Promise<void>;
   uses: Set<Promise<void>>;
   released: boolean;
   cleanup?: Promise<void>;
@@ -168,7 +168,7 @@ function ownAttachment(
   { name, mimeType, size }: Omit<Attachment, typeof attachmentBrand>,
   uri: string,
   web: boolean,
-  removeOnRelease = true,
+  dispose = () => disposeTemporaryFile(uri, web),
 ): Attachment {
   const attachment = Object.freeze({
     [attachmentBrand]: true as const,
@@ -179,7 +179,7 @@ function ownAttachment(
   resources.set(attachment, {
     uri,
     web,
-    removeOnRelease,
+    dispose,
     uses: new Set(),
     released: false,
   });
@@ -449,16 +449,19 @@ export async function release(attachment: Attachment): Promise<void> {
   resource.released = true;
   resource.cleanup ??= (async () => {
     await Promise.allSettled(resource.uses);
-    if (resource.web) URL.revokeObjectURL(resource.uri);
-    else if (resource.removeOnRelease) {
-      const info = await One.FileSystem.getInfo(resource.uri);
-      if (info.exists) await One.FileSystem.delete(resource.uri);
-    }
+    await resource.dispose();
   })().catch((error) => {
     resource.cleanup = undefined;
     throw error;
   });
   await resource.cleanup;
+}
+
+function disposeTemporaryFile(uri: string, web: boolean) {
+  if (web) return URL.revokeObjectURL(uri);
+  return One.FileSystem.getInfo(uri).then(async (info) => {
+    if (info.exists) await One.FileSystem.delete(uri);
+  });
 }
 
 /** Whether the destination committed the bytes, was dismissed, or is unavailable. */
@@ -540,64 +543,122 @@ export interface StoredFile {
   readonly size: number;
 }
 
-/** Whether an app-owned file was reopened for reading, is missing, or is unsupported. */
+/** Whether an app-owned file was reopened, was missing, is being removed, or is unsupported. */
 export type OpenStoredResult =
   | { status: "opened"; attachment: Attachment }
-  | { status: "missing" | "unsupported" };
+  | { status: "missing" | "busy" | "unsupported" };
+
+// Only references opened through this module participate in this coordination.
+const storedAccess = new Map<string, number | "removing">();
 
 /**
  * Open a stored copy for bounded reads. Release the returned attachment when done.
- * That release leaves the stored file in place. Delete the stored URI separately when the app removes it.
+ * That release leaves the stored file in place. Remove it separately with removeStoredFile.
  */
 export async function openStoredFile(
   stored: StoredFile,
 ): Promise<OpenStoredResult> {
   if (!canStoreFiles()) return { status: "unsupported" };
   const directory = storedFilesDirectory();
-  const { File, getInfo } = One.FileSystem;
-  const id = stored.uri.split("/").at(-1) ?? "";
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
-    throw new Error("Invalid stored file URI");
-  const file = new File(directory, id);
-  if (file.uri !== stored.uri) throw new Error("Invalid stored file URI");
+  const file = resolveStoredFile(stored, directory);
+  const access = storedAccess.get(file.uri);
+  if (access === "removing") return { status: "busy" };
+  storedAccess.set(file.uri, (access ?? 0) + 1);
 
+  let attachment: Attachment | undefined;
+  const close = () => {
+    const count = storedAccess.get(file.uri);
+    if (typeof count === "number" && count > 1)
+      storedAccess.set(file.uri, count - 1);
+    else storedAccess.delete(file.uri);
+  };
+  try {
+    attachment = await openStoredAttachment(
+      stored.name,
+      file,
+      directory,
+      close,
+    );
+    return attachment
+      ? { status: "opened", attachment }
+      : { status: "missing" };
+  } finally {
+    if (!attachment) close();
+  }
+}
+
+async function openStoredAttachment(
+  name: string,
+  file: StorageFile,
+  directory: StorageDirectory,
+  close: () => void,
+): Promise<Attachment | undefined> {
   const storage = browserStorage();
   if (storage) {
     let blob: Blob;
     try {
       const parent = await browserStoredDirectory(storage, directory);
-      const entry = await parent.getFileHandle(id, { create: false });
+      const entry = await parent.getFileHandle(file.name, { create: false });
       blob = await entry.getFile();
     } catch (error) {
-      if (error instanceof Error && error.name === "NotFoundError")
-        return { status: "missing" };
+      if (
+        error instanceof Error &&
+        (error.name === "NotFoundError" || error.name === "TypeMismatchError")
+      )
+        return;
       throw error;
     }
-    return {
-      status: "opened",
-      attachment: ownAttachment(
-        {
-          name: stored.name,
-          size: blob.size,
-          mimeType: blob.type || undefined,
-        },
-        URL.createObjectURL(blob),
-        true,
-      ),
-    };
+    const uri = URL.createObjectURL(blob);
+    return ownAttachment(
+      { name, size: blob.size, mimeType: blob.type || undefined },
+      uri,
+      true,
+      () => {
+        URL.revokeObjectURL(uri);
+        close();
+      },
+    );
   }
 
-  const info = await getInfo(file.uri);
-  if (!info.exists || info.isDirectory) return { status: "missing" };
-  return {
-    status: "opened",
-    attachment: ownAttachment(
-      { name: stored.name, size: info.size },
-      file.uri,
-      false,
-      false,
-    ),
-  };
+  const info = await One.FileSystem.getInfo(file.uri);
+  if (!info.exists || info.isDirectory) return;
+  return ownAttachment({ name, size: info.size }, file.uri, false, close);
+}
+
+/** Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress. */
+export type RemoveStoredResult = "removed" | "missing" | "busy" | "unsupported";
+
+/**
+ * Remove a stored copy after releasing any attachments opened from it.
+ * Rejects URIs outside this module's app-private storage directory.
+ */
+export async function removeStoredFile(
+  stored: StoredFile,
+): Promise<RemoveStoredResult> {
+  if (!canStoreFiles()) return "unsupported";
+  const { uri } = resolveStoredFile(stored, storedFilesDirectory());
+  if (storedAccess.has(uri)) return "busy";
+  storedAccess.set(uri, "removing");
+  try {
+    const info = await One.FileSystem.getInfo(uri);
+    if (!info.exists || info.isDirectory) return "missing";
+    await One.FileSystem.delete(uri);
+    return "removed";
+  } finally {
+    storedAccess.delete(uri);
+  }
+}
+
+function resolveStoredFile(
+  stored: StoredFile,
+  directory: StorageDirectory,
+): StorageFile {
+  const id = stored.uri.split("/").at(-1) ?? "";
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
+    throw new Error("Invalid stored file URI");
+  const file = new One.FileSystem.File(directory, id);
+  if (file.uri !== stored.uri) throw new Error("Invalid stored file URI");
+  return file;
 }
 
 /** Whether the current client stored the bytes in the app's private documents folder. */

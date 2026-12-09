@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, openStoredFile, pick, readBytes, release, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { download, getFileCapabilities, openStoredFile, pick, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -111,7 +111,7 @@ export default function FilesExample() {
     try {
       const result = await openStoredFile(lastStored)
       if (result.status !== 'opened') {
-        setStatus(result.status === 'missing' ? 'The stored file is missing.' : 'App-private storage is unavailable.')
+        setStatus({ missing: 'The stored file is missing.', busy: 'The stored copy is being removed.', unsupported: 'App-private storage is unavailable.' }[result.status])
         return
       }
       try {
@@ -120,6 +120,20 @@ export default function FilesExample() {
       } finally {
         await release(result.attachment)
       }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function removeCopy() {
+    if (!lastStored) return
+    setBusy(true)
+    try {
+      const result = await removeStoredFile(lastStored)
+      if (result === 'removed' || result === 'missing') setLastStored(undefined)
+      setStatus({ removed: 'Stored copy removed.', missing: 'The stored file is missing.', busy: 'The stored copy is still in use.', unsupported: 'App-private storage is unavailable.' }[result])
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
     } finally {
@@ -136,6 +150,7 @@ export default function FilesExample() {
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
+      {lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       <p role="status">{status}</p>

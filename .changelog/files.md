@@ -27,3 +27,5 @@ On iOS, `saveAs(name, bytes)` exports a staged copy through the system document 
 Use `borrowAttachmentUri(file)` to keep an attachment's temporary URI readable for a preview or another URI-based API.
 
 Use `readText(file, { maxBytes, signal })` to decode a bounded UTF-8 attachment.
+
+Use `removeStoredFile(record)` to remove a stored copy. The operation reports busy while a reopened attachment still holds the file.
