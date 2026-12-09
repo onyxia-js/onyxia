@@ -4,7 +4,7 @@
 
 # Onyxia
 
-Onyxia is an optional toolkit for [One](https://onejs.dev/) apps. It builds on One’s standard library with tools for developing, styling, and organizing your app.
+Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. It builds on One’s standard library with tools for developing, styling, and organizing your app.
 
 Import the modules you need through their `onyxia/<module>` subpaths.
 
