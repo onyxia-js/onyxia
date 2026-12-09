@@ -93,7 +93,7 @@ test('app-owned transport operates the same surface and survives a source change
   await appears(app.getByText('Position 0'))
   await expect(button('Play clip')).toExist()
   await appears(app.getByText('Audio muted'))
-}, { targets: ['web'] })
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
 
 test('default transport accepts localized labels and time while retaining playback behavior', async () => {
   const app = await open('/video')
@@ -143,7 +143,13 @@ test('native video reports readiness, commands and source replacement', async ()
   await appears(app.getByText('Playing'))
   await tap('Pause')
   await appears(app.getByText('Stopped'))
-}, { targets: ['ios', 'android'] })
+  await tap('Clear clip')
+  await appears(app.getByText('Metadata pending'))
+  await expect(app.getByRole('image', { name: 'Test clip' })).toExist()
+  await tap('Short clip')
+  await appears(app.getByText('Prepared at 2000'))
+  await appears(app.getByText('Position 0'))
+}, { targets: ['ios', 'android', 'macos', 'linux'] })
 
 test('native video reports one failure per source and recovers with app-owned controls', async () => {
   const app = await open('/video')
