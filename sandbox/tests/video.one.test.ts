@@ -108,6 +108,28 @@ test('native video reports readiness, commands and source replacement', async ()
   await appears(app.getByText('Stopped'))
 }, { targets: ['ios', 'android'] })
 
+test('native video reports one failure per source and recovers with app-owned controls', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+  await appears(app.getByText('Metadata ready'))
+  await tap('Missing clip')
+  await appears(app.getByText('Playback failed'))
+  await appears(app.getByText('Errors 1'))
+  await tap('Long clip')
+  await appears(app.getByText('Prepared at 4000'))
+  await expect(app.getByText('Playback failed')).toHaveCount(0)
+
+  await tap('Use custom controls')
+  await tap('Play clip')
+  await appears(app.getByText('Playing'))
+  await tap('Pause clip')
+  await appears(app.getByText('Stopped'))
+  await tap('Missing clip')
+  await appears(app.getByText('Playback failed'))
+  await appears(app.getByText('Errors 2'))
+}, { targets: ['ios', 'android', 'macos', 'linux'] })
+
 test('video queues commands for a detached surface and drops them on source change', async () => {
   const app = await open('/video')
   const tap = (name: string) => app.getByRole('button', { name }).tap()
