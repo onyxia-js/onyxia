@@ -67,6 +67,30 @@ Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cel
 />;
 ```
 
+The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `renderColumnFilter` for structured values. For example, pair `{ accessorKey: "points", filterFn: "inNumberRange" }` with an input that submits a minimum and an open upper bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
+
+```tsx
+<DataGrid
+  label="People"
+  options={options}
+  renderColumnFilter={({ column, value, setValue }, defaults) =>
+    column.id === "points" ? (
+      <input
+        aria-label="Minimum points"
+        inputMode="numeric"
+        value={Array.isArray(value) ? String(value[0] ?? "") : ""}
+        onChange={(event) => {
+          const min = event.currentTarget.value;
+          setValue(min ? [min, null] : undefined);
+        }}
+      />
+    ) : (
+      defaults
+    )
+  }
+/>;
+```
+
 Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior.
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
@@ -487,6 +511,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   columnFilters,
+  renderColumnFilter,
   columnSettings,
   pagination,
   pageSizeOptions,
@@ -533,6 +558,29 @@ export function DataGrid<T extends RowData>({
 ```
 
 ### Types
+
+#### `DataGridColumnFilter`
+
+Headless bindings for a custom column filter control.
+
+```ts
+export interface DataGridColumnFilter<T extends RowData> {
+  column: NonNullable<ReturnType<GridTable<T>["getColumn"]>>;
+  value: unknown;
+  setValue: (value: unknown) => void;
+}
+```
+
+**Properties**
+
+- `column`
+  TanStack column, including its faceting methods.
+
+- `value`
+  Current filter value.
+
+- `setValue`
+  Applies a filter value and returns the grid to the first page. Pass undefined to clear it.
 
 #### `DataGridHandle`
 
@@ -603,6 +651,10 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean;
   search?: boolean;
   columnFilters?: boolean;
+  renderColumnFilter?: (
+    filter: DataGridColumnFilter<T>,
+    defaults: ReactNode,
+  ) => ReactNode;
   columnSettings?: boolean;
   pagination?: boolean;
   pageSizeOptions?: readonly number[];
@@ -667,6 +719,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnFilters`
   Show filter inputs in eligible leaf headers.
+
+- `renderColumnFilter`
+  Replace a leaf column's filter input while keeping its other header controls.
 
 - `columnSettings`
   Show column visibility, order, pinning and grouping controls.

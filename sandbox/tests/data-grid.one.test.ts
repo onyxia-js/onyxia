@@ -66,3 +66,16 @@ test('scrolls to an unmounted row by stable ID', async () => {
   await app.getByRole('button', { name: 'Jump to Person 1200' }).tap()
   await expect(lastRow).toExist()
 }, { targets: ['web', 'ios'] })
+
+test('a custom numeric filter preserves header sorting and resets pagination', async () => {
+  const app = await open('/data-grid')
+  await app.getByRole('button', { name: 'Paginate rows' }).tap()
+  await app.getByRole('button', { name: 'Next page' }).tap()
+  await expect(app.getByText('Page 2')).toExist()
+  await app.getByRole('textbox', { name: 'Minimum points' }).fill('1199')
+  await expect(app.getByText('Page 1')).toExist()
+  await expect(app.getByText('Person 1199')).toExist()
+  await expect(app.getByText('Person 0001')).toHaveCount(0)
+  await app.getByRole('button', { name: 'Points' }).tap()
+  await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
+}, { targets: ['web', 'ios'] })

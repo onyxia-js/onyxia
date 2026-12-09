@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type Ref,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -59,6 +60,16 @@ export interface DataGridHandle {
   ) => boolean;
 }
 
+/** Headless bindings for a custom column filter control. */
+export interface DataGridColumnFilter<T extends RowData> {
+  /** TanStack column, including its faceting methods. */
+  column: NonNullable<ReturnType<GridTable<T>["getColumn"]>>;
+  /** Current filter value. */
+  value: unknown;
+  /** Applies a filter value and returns the grid to the first page. Pass undefined to clear it. */
+  setValue: (value: unknown) => void;
+}
+
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
@@ -85,6 +96,11 @@ export interface DataGridProps<T extends RowData> {
   search?: boolean;
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean;
+  /** Replace a leaf column's filter input while keeping its other header controls. */
+  renderColumnFilter?: (
+    filter: DataGridColumnFilter<T>,
+    defaults: ReactNode,
+  ) => ReactNode;
   /** Show column visibility, order, pinning and grouping controls. */
   columnSettings?: boolean;
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
@@ -158,6 +174,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   columnFilters,
+  renderColumnFilter,
   columnSettings,
   pagination,
   pageSizeOptions,
@@ -179,9 +196,18 @@ export function DataGrid<T extends RowData>({
   renderRequest,
   hasNextPage,
 }: DataGridProps<T>) {
+  const showFilters = columnFilters || Boolean(renderColumnFilter);
+  const columnDefaults = useMemo<DataGridOptions<T>["defaultColumn"]>(
+    () =>
+      showFilters
+        ? { filterFn: "includesString", ...options.defaultColumn }
+        : options.defaultColumn,
+    [showFilters, options.defaultColumn],
+  );
   const table = useGridTable({
     keepPinnedRows: false,
     ...options,
+    defaultColumn: columnDefaults,
     initialState: {
       ...options.initialState,
       pagination: options.initialState?.pagination ?? {
@@ -525,6 +551,7 @@ export function DataGrid<T extends RowData>({
                       header={header}
                       table={table}
                       filters={columnFilters}
+                      renderFilter={renderColumnFilter}
                       resize={resizeColumns}
                       reorder={reorderColumns}
                     />

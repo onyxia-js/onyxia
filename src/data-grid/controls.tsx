@@ -1,19 +1,24 @@
 import type { Header, RowData } from "@tanstack/table-core";
-import { isValidElement } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { useGridColumnHandle } from "./column-handle.ts";
-import type { GridTable } from "./index.tsx";
+import type { DataGridColumnFilter, GridTable } from "./index.tsx";
 import type { dataGridFeatures } from "./model.ts";
 
 export function HeaderActions<T extends RowData>({
   header,
   table,
   filters,
+  renderFilter,
   resize,
   reorder,
 }: {
   header: Header<typeof dataGridFeatures, T, unknown>;
   table: GridTable<T>;
   filters?: boolean;
+  renderFilter?: (
+    filter: DataGridColumnFilter<T>,
+    defaults: ReactNode,
+  ) => ReactNode;
   resize?: boolean;
   reorder?: boolean;
 }) {
@@ -40,15 +45,8 @@ export function HeaderActions<T extends RowData>({
       ) : (
         String(title ?? column.id)
       )}
-      {leaf && filters && column.getCanFilter() && (
-        <input
-          aria-label={`Filter ${column.id}`}
-          value={String(column.getFilterValue() ?? "")}
-          onChange={(event) => {
-            column.setFilterValue(event.currentTarget.value || undefined);
-            table.setPageIndex(0);
-          }}
-        />
+      {leaf && (filters || renderFilter) && column.getCanFilter() && (
+        <ColumnFilter column={column} table={table} render={renderFilter} />
       )}
       {leaf && resize && (
         <ColumnHandle table={table} columnId={column.id} action="resize" />
@@ -58,6 +56,30 @@ export function HeaderActions<T extends RowData>({
       )}
     </>
   );
+}
+
+function ColumnFilter<T extends RowData>({
+  column,
+  table,
+  render,
+}: {
+  column: DataGridColumnFilter<T>["column"];
+  table: GridTable<T>;
+  render?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode;
+}) {
+  const value = column.getFilterValue();
+  function setValue(next: unknown) {
+    column.setFilterValue(next);
+    table.setPageIndex(0);
+  }
+  const defaults = (
+    <input
+      aria-label={`Filter ${column.id}`}
+      value={String(value ?? "")}
+      onChange={(event) => setValue(event.currentTarget.value || undefined)}
+    />
+  );
+  return render ? render({ column, value, setValue }, defaults) : defaults;
 }
 
 function ColumnHandle<T extends RowData>({

@@ -11,7 +11,7 @@ const data: Person[] = Array.from({ length: 1200 }, (_, i) => ({
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 260, filterFn: 'includesString' },
   { accessorKey: 'team', header: 'Team', size: 260, filterFn: 'includesString' },
-  { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', enableColumnFilter: false },
+  { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', filterFn: 'inNumberRange' },
 ]
 const getRowId = (person: Person) => person.id
 
@@ -40,6 +40,17 @@ export default function GridExample() {
       <DataGrid keyboardNavigation gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
         options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
+        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
+          <input
+            aria-label="Minimum points"
+            inputMode="numeric"
+            value={Array.isArray(value) ? String(value[0] ?? '') : ''}
+            onChange={(event) => {
+              const min = event.currentTarget.value
+              setValue(min ? [min, null] : undefined)
+            }}
+          />
+        ) : defaults}
         getRowLabel={(row) => row.original.name}
       />
     </main>
