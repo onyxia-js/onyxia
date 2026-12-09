@@ -7,7 +7,7 @@ export default function FilesExample() {
   const [status, setStatus] = useState('Choose a file up to 5 MiB.')
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [busy, setBusy] = useState(false)
-  const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>()
+  const [file, setFile] = useState<{ name: string; mimeType?: string; bytes: Uint8Array }>()
   const [lastStored, setLastStored] = useState<StoredFile>()
   const picker = useAttachmentPicker()
   const active = useRef<AbortController | null>(null)
@@ -63,7 +63,7 @@ export default function FilesExample() {
         setStatus('Read cancelled.')
         return
       }
-      setFile({ name: attachment.name, bytes })
+      setFile({ name: attachment.name, mimeType: attachment.mimeType, bytes })
       setStatus(`Read ${attachment.name} (${bytes.length} bytes). Temporary attachment released.`)
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
@@ -76,7 +76,7 @@ export default function FilesExample() {
   function requestDownload() {
     if (!file) return
     try {
-      const result = download(file.name, file.bytes)
+      const result = download(file.name, file.bytes, { mimeType: file.mimeType })
       setStatus(result === "requested" ? "Download requested. Check your browser downloads." : "Downloads are unavailable here.")
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
@@ -100,7 +100,7 @@ export default function FilesExample() {
     if (!file) return
     setBusy(true)
     try {
-      const result = await storeFile(file.name, file.bytes)
+      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType })
       if (result.status === 'stored') setLastStored(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
@@ -123,7 +123,7 @@ export default function FilesExample() {
       }
       try {
         const bytes = await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024 })
-        setStatus(`Reopened ${result.attachment.name} (${bytes.length} bytes).`)
+        setStatus(`Reopened ${result.attachment.name} (${bytes.length} bytes${result.attachment.mimeType ? `, ${result.attachment.mimeType}` : ''}).`)
       } finally {
         await release(result.attachment)
       }
