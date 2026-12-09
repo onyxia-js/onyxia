@@ -21,3 +21,5 @@ Use `openStoredFile(record)` for bounded reads of a stored copy. Releasing the r
 On macOS, `saveAs(name, bytes)` opens the AppKit save panel and reports success after the destination is written atomically.
 
 Pass `signal` to `pick` to abandon a pending selection and release any files returned after cancellation.
+
+On iOS, `saveAs(name, bytes)` exports a staged copy through the system document picker and reports success after UIKit confirms the destination.

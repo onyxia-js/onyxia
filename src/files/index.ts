@@ -87,7 +87,8 @@ export async function pick({
 
   const limits = resolveSelectionLimits(selectionLimits);
 
-  if (picking) throw new Error("An attachment picker is already open");
+  if (picking || (One.platform === "ios" && saving))
+    throw new Error("An attachment picker is already open");
   picking = true;
   try {
     const result = await One.DocumentPicker.getDocument({ type, multiple });
@@ -419,16 +420,18 @@ type SavePicker = (options: { suggestedName: string }) => Promise<{
 
 let saving = false;
 
-/** Save bytes from a client event. Resolves to saved only after the destination closes successfully. */
+/** Save bytes from a client event. Resolves to saved only after the platform confirms the output. */
 export async function saveAs(
   name: string,
   bytes: Uint8Array,
 ): Promise<SaveResult> {
   const picker = browserSavePicker();
-  const macOS = process.env.ONE_PLATFORM === "macos";
-  if (!picker && !macOS) return "unsupported";
+  const native =
+    process.env.ONE_PLATFORM === "macos" || process.env.ONE_PLATFORM === "ios";
+  if (!picker && !native) return "unsupported";
   assertFileName(name);
-  if (saving) throw new Error("A save dialog is already active");
+  if (saving || (One.platform === "ios" && picking))
+    throw new Error("A save dialog is already active");
 
   saving = true;
   try {
@@ -436,6 +439,10 @@ export async function saveAs(
     if (!picker) {
       if (process.env.ONE_PLATFORM === "macos") {
         const { nativeSaveAs } = await import("./native-save.macos.ts");
+        return await nativeSaveAs(name, snapshot.buffer);
+      }
+      if (process.env.ONE_PLATFORM === "ios") {
+        const { nativeSaveAs } = await import("./native-save.ios.ts");
         return await nativeSaveAs(name, snapshot.buffer);
       }
       return "unsupported";
@@ -728,7 +735,10 @@ export function getFileCapabilities(): FileCapabilities {
   return {
     pick: canPickAttachments(),
     attachFiles: canAttachBrowserFiles(),
-    saveAs: process.env.ONE_PLATFORM === "macos" || !!browserSavePicker(),
+    saveAs:
+      process.env.ONE_PLATFORM === "macos" ||
+      process.env.ONE_PLATFORM === "ios" ||
+      !!browserSavePicker(),
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   };
