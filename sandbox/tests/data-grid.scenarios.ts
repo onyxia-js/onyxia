@@ -118,6 +118,23 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
   }, { targets })
 
+  test('counted facets filter the displayed rows', async () => {
+    const app = await open('/data-grid')
+    if (stage) {
+      const grid = app.getByRole('grid', { name: 'People' })
+      await app.swipe({ locator: grid, x: 360, y: 22 }, { locator: grid, x: 190, y: 22 })
+      await app.clock.advance(400)
+    }
+    await app.getByRole('button', { name: 'Filter team' }).tap()
+    const engineering = app.getByRole('checkbox', { name: 'Engineering (400)' })
+    await waitForGridElement(app, engineering)
+    await engineering.tap()
+    const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
+    await expect(first).toHaveCount(0)
+    await engineering.tap()
+    await waitForGridElement(app, first)
+  }, { targets })
+
   test('groups rows and opens and closes the named group', async () => {
     const app = await open('/data-grid')
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })

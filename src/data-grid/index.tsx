@@ -57,6 +57,10 @@ import { RowMoveControls } from './row-move-controls.tsx'
 import { getGridRowPinning } from './row-pinning.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Reads available facet counts and selection for a column. */
+export { getGridColumnFacets } from './facets.ts'
+/** Matches scalar cells against the selected facet values. */
+export { gridFacetFilter } from './facets.ts'
 /** Gets load-more availability and actions without rendering UI. */
 export { getGridLoadMore } from './load-more.ts'
 /** Gets available manual moves for a row in the client-owned data order. */
@@ -236,6 +240,27 @@ export interface GridPagination {
   goToPage: (page: number) => void
   /** Changes the page size using TanStack's current-row positioning. */
   setPageSize: (size: number) => void
+}
+
+/** Scalar values supported by the facet picker and filter. */
+export type GridFacetValue = string | number | boolean | null
+
+/** One counted choice for a facet picker. */
+export interface GridFacetOption {
+  /** The value passed to the column filter. */
+  value: GridFacetValue
+  /** Number of matching rows before applying this column's own filter. */
+  count: number
+  /** Whether this value is currently selected. */
+  selected: boolean
+}
+
+/** State and actions for a controlled facet picker. */
+export interface GridColumnFacets {
+  /** Counted choices, including selected values with no matches. */
+  options: readonly GridFacetOption[]
+  /** Updates this choice and returns to the first page. */
+  setSelected: (value: GridFacetValue, selected: boolean) => void
 }
 
 /** State and actions for an app-owned column settings control. */

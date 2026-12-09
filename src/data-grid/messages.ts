@@ -6,6 +6,11 @@ export const defaultGridMessages = {
   search: 'Search rows',
   /** Label for an individual column filter. */
   filter: (column: string): string => `Filter ${column}`,
+  /** Counted facet choice label. */
+  facetChoice: (
+    value: string | number | boolean | null,
+    count: number,
+  ): string => `${value ?? 'Blank'} (${count})`,
   /** Selection count announcement. */
   selected: (count: number): string => `${count} selected`,
   /** Clear selection button. */

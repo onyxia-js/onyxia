@@ -256,3 +256,29 @@ test('appends cursor batches and retries without discarding visible rows', async
   await expect(page.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
   expect(attemptedCursors).toEqual(['25', '25', '50'])
 })
+
+test('facet counts respond to other filters and keep zero-count choices clearable', async ({
+  page,
+}) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const first = grid.getByRole('checkbox', { name: 'Select Person 0001' })
+  await grid.getByRole('button', { name: 'Filter team' }).click()
+  await grid.getByRole('checkbox', { name: 'Engineering (400)' }).check()
+  await grid.getByRole('checkbox', { name: 'Operations (400)' }).check()
+  await expect(first).toHaveCount(0)
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0002' })).toBeVisible()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0003' })).toBeVisible()
+
+  await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 0001')
+  const engineering = grid.getByRole('checkbox', { name: 'Engineering (0)' })
+  const operations = grid.getByRole('checkbox', { name: 'Operations (0)' })
+  await expect(engineering).toBeChecked()
+  await expect(operations).toBeChecked()
+  await expect(grid.getByRole('checkbox', { name: 'Design (1)' })).toBeEnabled()
+  await engineering.click()
+  await expect(engineering).toHaveCount(0)
+  await operations.click()
+  await expect(operations).toHaveCount(0)
+  await expect(first).toBeVisible()
+})

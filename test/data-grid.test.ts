@@ -16,6 +16,11 @@ import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import {
+  getGridColumnFacets,
+  gridFacetFilter,
+} from '../src/data-grid/facets.ts'
+
+import {
   getGridColumnFilter,
   getGridFilters,
 } from '../src/data-grid/filters.ts'
@@ -788,4 +793,45 @@ test('load more is available only when a batch remains and the request is ready'
   expect(ready.disabled).toBe(false)
   ready.load()
   expect(calls).toBe(1)
+})
+
+test('facet filters match any selected value and keep zero-count choices available', () => {
+  const table = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: 'name' },
+      { accessorKey: 'team', filterFn: gridFacetFilter },
+    ],
+  })
+
+  function facets() {
+    const filter = getGridColumnFilter(table, 'team')
+
+    if (!filter) {
+      throw new Error('Expected an eligible team facet filter')
+    }
+
+    return getGridColumnFacets(filter)
+  }
+
+  expect(facets().options).toEqual([
+    { value: 'Design', count: 2, selected: false },
+    { value: 'Ops', count: 1, selected: false },
+  ])
+
+  facets().setSelected('Ops', true)
+  expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['c'])
+  facets().setSelected('Design', true)
+  expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+  table.setGlobalFilter('Ada')
+  expect(facets().options).toEqual([
+    { value: 'Design', count: 1, selected: true },
+    { value: 'Ops', count: 0, selected: true },
+  ])
+
+  facets().setSelected('Design', false)
+  expect(table.getRowModel().rows).toEqual([])
+  facets().setSelected('Ops', false)
+  expect(getGridColumnFilter(table, 'team')?.value).toBeUndefined()
+  expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['a'])
 })

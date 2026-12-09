@@ -1,10 +1,10 @@
-import { DataGrid, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { DataGrid, gridFacetFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
 
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 260, filterFn: 'includesString' },
-  { accessorKey: 'team', header: 'Team', size: 260, filterFn: 'includesString' },
+  { accessorKey: 'team', header: 'Team', size: 260, filterFn: gridFacetFilter },
   { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', filterFn: 'inNumberRange' },
 ]
 const nestedColumns: DataGridOptions<Person>['columns'] = [

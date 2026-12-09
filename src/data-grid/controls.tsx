@@ -1,4 +1,5 @@
 import type { Header, RowData } from '@tanstack/table-core'
+import { Checkbox } from 'one/ui'
 import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import {
@@ -7,6 +8,7 @@ import {
 } from './column-settings.ts'
 
 import { getGridColumnSort } from './column-sort.ts'
+import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
 import { getGridColumnFilter } from './filters.ts'
 import type {
   DataGridColumnFilter,
@@ -97,7 +99,9 @@ function ColumnFilter<T extends RowData>({
   const labels = useGridMessages()
   const { column, value, setValue } = filter
 
-  const defaults = (
+  const defaults = Object.is(column.columnDef.filterFn, gridFacetFilter) ? (
+    <FacetFilter filter={filter} />
+  ) : (
     <input
       aria-label={labels.filter(column.id)}
       value={String(value ?? '')}
@@ -106,6 +110,48 @@ function ColumnFilter<T extends RowData>({
   )
 
   return render ? render(filter, defaults) : defaults
+}
+
+function FacetFilter<T extends RowData>({
+  filter,
+}: {
+  filter: DataGridColumnFilter<T>
+}) {
+  const labels = useGridMessages()
+  const [open, setOpen] = useState(false)
+  const facets = open ? getGridColumnFacets(filter) : undefined
+  const label = labels.filter(filter.column.id)
+
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {label}
+      </button>
+      {facets && (
+        <fieldset
+          aria-label={label}
+          style={{ margin: 0, minWidth: 0, maxHeight: 144, overflowY: 'auto' }}
+        >
+          {facets.options.map(({ value, count, selected }) => {
+            const choice = labels.facetChoice(value, count)
+
+            return (
+              <div key={`${typeof value}:${String(value)}`}>
+                <Checkbox.Root
+                  aria-label={choice}
+                  checked={selected}
+                  onCheckedChange={(checked) =>
+                    facets.setSelected(value, checked)
+                  }
+                />
+                <span>{choice}</span>
+              </div>
+            )
+          })}
+        </fieldset>
+      )}
+    </>
+  )
 }
 
 function ColumnHandle<T extends RowData>({
