@@ -53,7 +53,7 @@ export default function FilesInputExample() {
         signal: controller.signal,
         onProgress: ({ bytesRead }) => setStatus(`Copied ${bytesRead} bytes.`),
       })
-      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'Save as is unavailable.' }[result])
+      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: capabilities?.download ? 'This browser cannot confirm a save. Use Download selected file instead.' : 'Save as is unavailable on this device.' }[result])
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
     } finally {
@@ -73,6 +73,8 @@ export default function FilesInputExample() {
       setStatus(error instanceof Error ? error.message : String(error))
     }
   }
+
+  const explainDownload = files.length === 1 && capabilities?.download && !capabilities.saveAs
 
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
@@ -115,7 +117,8 @@ export default function FilesInputExample() {
       />
       <AttachmentPreviewLink file={files.length === 1 ? files[0] : undefined} />
       {capabilities?.saveAs && <button type="button" disabled={saving || files.length !== 1} onClick={exportSelection}>Save selected file as</button>}
-      {capabilities?.download && <button type="button" disabled={saving || files.length !== 1} onClick={downloadSelection}>Download selected file</button>}
+      {capabilities?.download && <button type="button" disabled={saving || files.length !== 1} aria-describedby={explainDownload ? 'selected-download-help' : undefined} onClick={downloadSelection}>Download selected file</button>}
+      {explainDownload && <p id="selected-download-help">Your browser chooses where downloads are saved.</p>}
       {saving && <button type="button" onClick={() => exportController.current?.abort()}>Cancel transfer</button>}
       {status && <p role="status">{status}</p>}
     </main>

@@ -286,6 +286,38 @@ test('Choose and keep bounds actual bytes when the picker omits the size', async
   })
 })
 
+test('the controlled input downloads the selected file when save confirmation is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined })
+  })
+  await page.goto('/files-input')
+  const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')
+  await expect(field.getByText('or drop PDFs and text files here')).toBeVisible()
+  const dataTransfer = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['selected bytes'], 'selected.txt', { type: 'text/plain' }))
+    return transfer
+  })
+  try {
+    await field.dispatchEvent('drop', { dataTransfer })
+  } finally {
+    await dataTransfer.dispose()
+  }
+
+  await expect(page.getByRole('button', { name: 'Save selected file as' })).toHaveCount(0)
+  const download = page.getByRole('button', { name: 'Download selected file' })
+  await expect(download).toHaveAccessibleDescription('Your browser chooses where downloads are saved.')
+  const requested = page.waitForEvent('download')
+  await download.click()
+  const result = await requested
+  expect(result.suggestedFilename()).toBe('selected.txt')
+  const chunks = []
+  for await (const chunk of await result.createReadStream()) {
+    chunks.push(chunk)
+  }
+  expect(Buffer.concat(chunks).toString()).toBe('selected bytes')
+})
+
 test('controlled file input only claims file drags', async ({ page }) => {
   await page.goto('/files-input')
   const field = page.getByRole('button', { name: 'Choose attachments', exact: true }).locator('..')
