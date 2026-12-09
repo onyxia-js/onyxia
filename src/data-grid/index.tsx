@@ -765,10 +765,14 @@ export function DataGrid<T extends RowData>({
     if (gridResultViewChanged(previous, state, false)) {
       pendingScrollReset.current = 'page'
     } else if (
-      resetScrollOnQueryChange &&
-      gridResultViewChanged(previous, state, true)
+      pendingScrollReset.current !== 'page' &&
+      gridResultViewChanged(previous, state, resetScrollOnQueryChange)
     ) {
       pendingScrollReset.current = 'query'
+    }
+
+    if (!resetScrollOnQueryChange && pendingScrollReset.current === 'query') {
+      pendingScrollReset.current = undefined
     }
 
     previousView.current = state

@@ -830,3 +830,29 @@ test('local sorting and filtering return the virtual body to the first result', 
   await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 1')
   await expect(grid.getByRole('gridcell', { name: 'Person 1000', exact: true })).toHaveCount(1)
 })
+
+test('query scroll waits through a failed request and resets on recovery', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const first = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+  const last = grid.getByRole('gridcell', { name: 'Person 1200', exact: true })
+  await page.getByRole('button', { name: 'Jump to Person 1200' }).click()
+  await expect(last).toHaveCount(1)
+  await expect(first).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Preview loading' }).click()
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await expect(grid.getByRole('button', { name: 'Name (ascending)', exact: true })).toHaveCount(1)
+  await expect(grid).toHaveAttribute('aria-busy', 'true')
+  await expect(last).toHaveCount(1)
+  await expect(first).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Preview request failure' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Could not refresh people')
+  await expect(last).toHaveCount(1)
+  await expect(first).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(first).toHaveCount(1)
+  await expect(last).toHaveCount(0)
+})
