@@ -1,5 +1,6 @@
 import { getImageSize, One, platform, useWindowSize } from "one";
 import {
+  constrainCrop,
   createCenteredCrop,
   getCropPixelBounds,
   ImageCrop,
@@ -17,6 +18,12 @@ const sample = {
   height: 400,
 };
 const minimum = 64;
+const formats = [
+  { label: "Square", ratio: 1 },
+  { label: "Landscape", ratio: 16 / 9 },
+  { label: "Portrait", ratio: 4 / 5 },
+] as const;
+type CropFormat = (typeof formats)[number];
 const initial: PixelCrop = {
   unit: "px",
   x: 100,
@@ -36,6 +43,7 @@ export default function ImageCropExample() {
   const pickerRequest = useRef<AbortController | null>(null);
   const imageUrl = useRef(sample.src);
   const [crop, setCrop] = useState(initial);
+  const [format, setFormat] = useState<CropFormat>(formats[0]);
   const [completed, setCompleted] = useState<PixelCrop>();
   const [applied, setApplied] = useState<PixelCrop | null>(null);
   const [disabled, setDisabled] = useState(false);
@@ -60,6 +68,26 @@ export default function ImageCropExample() {
     setImageError(false);
     setPickerError(false);
     if (previousUrl !== next.src) releaseImageUrl(previousUrl);
+  }
+
+  function changeFormat(next: CropFormat) {
+    if (next === format) return;
+    const constraints = { aspect: next.ratio, minWidth: minimum };
+    const fitted = constrainCrop(crop, image, constraints);
+    setFormat(next);
+    setCrop(
+      constrainCrop(
+        {
+          ...fitted,
+          x: crop.x + (crop.width - fitted.width) / 2,
+          y: crop.y + (crop.height - fitted.height) / 2,
+        },
+        image,
+        constraints,
+      ),
+    );
+    setCompleted(undefined);
+    setApplied(null);
   }
 
   async function chooseImage() {
@@ -93,7 +121,7 @@ export default function ImageCropExample() {
           width: size.width,
           height: size.height,
         },
-        createCenteredCrop(size, { aspect: 1 }),
+        createCenteredCrop(size, { aspect: format.ratio }),
       );
       temporaryUri = undefined;
     } catch {
@@ -125,7 +153,10 @@ export default function ImageCropExample() {
         <button
           type="button"
           disabled={picking}
-          onClick={() => selectImage(sample, initial)}
+          onClick={() => {
+            setFormat(formats[0]);
+            selectImage(sample, initial);
+          }}
         >
           Restore sample
         </button>
@@ -134,13 +165,15 @@ export default function ImageCropExample() {
       {pickerError && <p role="alert">Could not open that photo.</p>}
       {imageError && <p role="alert">Could not display this photo.</p>}
       <Editor
+        id="photo-crop"
+        aria-label="Photo crop"
         src={image.src}
         alt={image.alt}
         width={viewportWidth}
         height={260}
         imageWidth={image.width}
         imageHeight={image.height}
-        aspect={1}
+        aspect={format.ratio}
         minWidth={minimum}
         crop={crop}
         onChange={setCrop}
@@ -152,6 +185,19 @@ export default function ImageCropExample() {
         }}
         ruleOfThirds
       />
+      <div role="group" aria-label="Crop format">
+        {formats.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={format === option}
+            disabled={disabled || picking}
+            onClick={() => changeFormat(option)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
       <button type="button" onClick={() => setDisabled(!disabled)}>
         {disabled ? "Enable editing" : "Disable editing"}
       </button>
@@ -161,18 +207,25 @@ export default function ImageCropExample() {
       <button
         type="button"
         disabled={disabled}
-        onClick={() => setCrop(createCenteredCrop(image, { aspect: 1 }))}
+        onClick={() =>
+          setCrop(createCenteredCrop(image, { aspect: format.ratio }))
+        }
       >
-        Fit square
+        {format === formats[0] ? "Fit square" : "Fit crop"}
       </button>
       <button
         type="button"
         disabled={disabled}
         onClick={() =>
-          setCrop(createCenteredCrop(image, { aspect: 1, maxWidth: minimum }))
+          setCrop(
+            createCenteredCrop(image, {
+              aspect: format.ratio,
+              maxWidth: minimum,
+            }),
+          )
         }
       >
-        Fit small square
+        {format === formats[0] ? "Fit small square" : "Fit small crop"}
       </button>
       <button
         type="button"
@@ -209,11 +262,17 @@ function CustomCrop(props: ImageCropProps) {
 
   return (
     <>
-      <div
+      <fieldset
+        id={props.id}
+        aria-label={props["aria-label"]}
         style={{
           position: "relative",
           width: props.width,
           height: props.height,
+          margin: 0,
+          padding: 0,
+          border: 0,
+          minWidth: 0,
           backgroundColor: "#112727",
         }}
       >
@@ -265,7 +324,7 @@ function CustomCrop(props: ImageCropProps) {
             }}
           />
         </div>
-      </div>
+      </fieldset>
       <div
         role="group"
         aria-label="Crop adjustments"

@@ -36,10 +36,12 @@ for (const mode of ["default", "headless"]) {
     if (mode === "headless")
       await page.getByRole("button", { name: "Show custom cropper" }).click();
 
+    const editor = page.getByRole("group", { name: "Photo crop" });
+    await expect(editor).toHaveAttribute("id", "photo-crop");
     const crop = page.getByTestId("crop");
     const completed = page.getByTestId("completed");
-    const move = page.getByRole("button", { name: "Move crop" });
-    const resize = page.getByRole("button", { name: "Resize crop se" });
+    const move = editor.getByRole("button", { name: "Move crop" });
+    const resize = editor.getByRole("button", { name: "Resize crop se" });
 
     const corner = await pressCenter(page, resize);
     await page.mouse.move(corner.x + 20, corner.y - 19, { steps: 10 });
@@ -89,6 +91,40 @@ test("a small selection remains draggable and keeps its pixel bounds on viewport
   await expect(page.getByTestId("completed")).toHaveText("319, 168, 64, 64");
   await page.setViewportSize({ width: 390, height: 850 });
   await expect(page.getByTestId("crop")).toHaveText("319, 168, 64, 64");
+});
+
+test("switching formats discards a drag in the old coordinate constraints", async ({
+  page,
+}) => {
+  await page.goto("/image-crop");
+  const crop = page.getByTestId("crop");
+  const completed = page.getByTestId("completed");
+  const move = page.getByRole("button", { name: "Move crop" });
+
+  const center = await pressCenter(page, move);
+  await page.mouse.move(center.x + 16, center.y + 10, { steps: 10 });
+  await expect(crop).toHaveText("132, 100, 160, 160");
+  // Simulate an app changing its preset while a pointer is still down.
+  await page
+    .getByRole("button", { name: "Landscape" })
+    .evaluate((button) => button.click());
+  await expect(crop).toHaveText("132, 135, 160, 90");
+  await page.mouse.move(center.x + 26, center.y + 5, { steps: 10 });
+  await page.mouse.up();
+  await expect(crop).toHaveText("132, 135, 160, 90");
+  await expect(completed).toHaveText("No completed edit");
+
+  await page.getByRole("button", { name: "Use crop" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Export bounds 132, 135, 160, 90",
+  );
+  await page.getByRole("button", { name: "Portrait" }).click();
+  await expect(crop).toHaveText("132, 80, 160, 200");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.getByRole("button", { name: "Use crop" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Export bounds 132, 80, 160, 200",
+  );
 });
 
 test("cancelling photo selection preserves the current crop", async ({

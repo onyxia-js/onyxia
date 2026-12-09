@@ -92,6 +92,31 @@ const bounds = getCropPixelBounds(initial, image); // width: 400, height: 400
 
 Use the dimensions of the displayed image after applying its orientation. Apply `bounds` to the same orientation in your encoder. For a headless editor, `getCropPixelBounds(editor.pixelCrop, image)` uses the constrained crop even before the first interaction.
 
+### Switch aspect presets
+
+Update the aspect and the controlled crop together. Fit the dimensions to the new constraints, then place that rectangle around the old center. The final clamp keeps it within the image when the old center is near an edge.
+
+```ts
+import { constrainCrop, type PixelCrop, type Size } from "onyxia/image-crop";
+
+function cropWithAspect(crop: PixelCrop, image: Size, aspect: number) {
+  const limits = { aspect };
+  const fitted = constrainCrop(crop, image, limits);
+  return constrainCrop(
+    {
+      ...fitted,
+      x: crop.x + (crop.width - fitted.width) / 2,
+      y: crop.y + (crop.height - fitted.height) / 2,
+    },
+    image,
+    limits,
+  );
+}
+
+// Use in the same event as setAspect(16 / 9).
+// setCrop((current) => cropWithAspect(current, image, 16 / 9));
+```
+
 ### Pass the selection to an encoder
 
 For a picked photo on web or iOS, pass the confirmed pixel bounds to One's image manipulator from the app. On iOS this example expects a local `file://` URI. Keep encoding behind a user action such as `onClick={applyCrop}` so dragging only changes the selection.
