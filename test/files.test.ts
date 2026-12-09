@@ -1883,3 +1883,62 @@ test('attachment export keeps its source alive while the destination picker is p
 
   expect(revoked).toHaveLength(1)
 })
+
+test('cancelling a streamed save releases its branch while the sibling remains readable', async () => {
+  const bytes = new Uint8Array([7])
+  const source = new ReadableStream<Uint8Array>({
+    start(output) {
+      output.enqueue(bytes)
+    },
+  })
+
+  const [savingBranch, sibling] = source.tee()
+  const controller = new AbortController()
+  let discarded = false
+  const write = saveStreamAs('branch.txt', savingBranch, {
+    maxBytes: 1,
+    signal: controller.signal,
+    onProgress: () => controller.abort(),
+    destinationPicker: async () => ({
+      async createWritable() {
+        return {
+          async write() {},
+          async close() {
+            throw new Error('Aborted save attempted to commit')
+          },
+          async abort() {
+            discarded = true
+          },
+        }
+      },
+    }),
+  })
+
+  const failure = write.catch((error: unknown) => error)
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  try {
+    const result = await Promise.race([
+      failure,
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve('Waiting for the sibling'), 500)
+      }),
+    ])
+
+    expect(result).toMatchObject({ code: 'E_ONYXIA_FILE_ABORTED' })
+    expect(discarded).toBe(true)
+    expect(savingBranch.locked).toBe(false)
+
+    const reader = sibling.getReader()
+
+    try {
+      expect(await reader.read()).toEqual({ done: false, value: bytes })
+    } finally {
+      reader.releaseLock()
+    }
+  } finally {
+    clearTimeout(timer)
+    await sibling.cancel()
+    await failure
+  }
+})

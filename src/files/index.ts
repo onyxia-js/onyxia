@@ -803,11 +803,15 @@ async function consumeStream(
 ) {
   const reader = stream.getReader()
   const { signal } = options
-  let cancellation: Promise<unknown> | undefined
+  let cancelled = false
   const cancel = () => {
-    cancellation ??= reader.cancel().catch(() => {
-      // An aborted or failed stream can also reject cancellation.
-    })
+    if (cancelled) {
+      return
+    }
+
+    cancelled = true
+    // A tee branch closes locally but can wait for its sibling before cancelling upstream.
+    void reader.cancel().catch(() => {})
   }
 
   signal?.addEventListener('abort', cancel, { once: true })
@@ -820,7 +824,6 @@ async function consumeStream(
   } finally {
     signal?.removeEventListener('abort', cancel)
     cancel()
-    await cancellation
     reader.releaseLock()
   }
 }

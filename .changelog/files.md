@@ -193,3 +193,7 @@ Pass `mimeType` to the save APIs to suggest an output format to browser and app-
 ### Preserve Linux save destination permissions
 
 Replacing a regular file through Linux Save as preserves its access permissions. Selecting a symbolic link or another non-regular file fails before writing.
+
+### Cancel a streamed copy without waiting for other consumers
+
+Cancelling a save or copy of one branch from `source.tee()` releases that branch and rolls back output while the other branch stays available.
