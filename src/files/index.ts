@@ -1269,6 +1269,10 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
   }
 
   return One.FileSystem.getInfo(uri).then(async (info) => {
+    if (info.exists && info.isDirectory) {
+      throw new Error('The temporary attachment path is now a directory')
+    }
+
     if (info.exists) {
       await One.FileSystem.delete(uri)
     }

@@ -365,3 +365,7 @@ If a picker returns multiple attachments for a single-file request, Onyxia relea
 ### Retain Linux staging cleanup errors
 
 If both closing and removing a failed Linux staging file fail, Onyxia includes both filesystem errors in the cleanup error alongside the original write or commit failure.
+
+### Preserve directories at native attachment cache paths
+
+Releasing a native picker attachment reports a cleanup failure if its temporary file path has become a directory. The directory and its contents remain in place, and the app can retry releasing the invalidated reference.
