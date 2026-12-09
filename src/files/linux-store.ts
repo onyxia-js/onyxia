@@ -17,8 +17,15 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
     kind: 'linux',
     file(id) {
       const path = join(directory, id)
-      const createWritable = (signal?: AbortSignal) =>
-        createLinuxStoredWriter(directory, path, signal)
+      const createWritable = async (
+        signal?: AbortSignal,
+        onOutputAttempt?: () => void,
+      ) => {
+        const writer = await createLinuxStoredWriter(directory, path, signal)
+
+        onOutputAttempt?.()
+        return writer
+      }
 
       return {
         name: id,

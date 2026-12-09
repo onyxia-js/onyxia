@@ -934,6 +934,7 @@ test('browser capabilities require a writable handle for storing and still allow
   let abortOnCommit: (() => void) | undefined
   let readStoredFile = async () => file
   const file = new File(['abc'], 'existing.txt')
+  const storageDenied = new DOMException('Storage denied', 'SecurityError')
   const written: number[] = []
   const directory = {
     async getDirectoryHandle() {
@@ -971,7 +972,7 @@ test('browser capabilities require a writable handle for storing and still allow
       storage: {
         async getDirectory() {
           if (denyStorage) {
-            throw new DOMException('Storage denied', 'SecurityError')
+            throw storageDenied
           }
 
           return directory
@@ -1211,6 +1212,18 @@ test('browser capabilities require a writable handle for storing and still allow
     )
 
     try {
+      denyStorage = true
+      try {
+        await expect(
+          storeFile('denied.txt', Uint8Array.of(1)),
+        ).rejects.toMatchObject({
+          code: 'E_ONYXIA_FILE_STORE_FAILED',
+          cause: storageDenied,
+        })
+      } finally {
+        denyStorage = false
+      }
+
       await expect(
         storeStream('failed.txt', failedSource, { maxBytes: 3 }),
       ).rejects.toBe(sourceFailure)

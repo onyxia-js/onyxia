@@ -154,6 +154,19 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     const status = filesPage.getByRole('status')
     await expect(status).toContainText('Temporary attachment released.')
     await filesPage.evaluate(() => {
+      const storage = navigator.storage
+      const getDirectory = storage.getDirectory
+      storage.getDirectory = async () => {
+        throw new DOMException('Storage access was revoked', 'SecurityError')
+      }
+      window.restoreStorageAccess = () => { storage.getDirectory = getDirectory }
+    })
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    await expect(status).toHaveText('App-private storage could not save the file.')
+    await filesPage.evaluate(() => window.restoreStorageAccess())
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+
+    await filesPage.evaluate(() => {
       const prototype = FileSystemFileHandle.prototype
       const createWritable = prototype.createWritable
       prototype.createWritable = async function () {

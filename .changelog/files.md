@@ -369,3 +369,7 @@ If both closing and removing a failed Linux staging file fail, Onyxia includes b
 ### Preserve directories at native attachment cache paths
 
 Releasing a native picker attachment reports a cleanup failure if its temporary file path has become a directory. The directory and its contents remain in place, and the app can retry releasing the invalidated reference.
+
+### Report storage access failures before a file is created
+
+If app-private storage denies access before an output file is created, Onyxia reports the original storage error as `E_ONYXIA_FILE_STORE_FAILED`. Cleanup is still attempted after an output may have been created.

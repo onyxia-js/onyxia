@@ -2313,6 +2313,7 @@ type StorageDirectory = InstanceType<typeof One.FileSystem.Directory>
 async function openStoredOutput(
   file: StorageFile,
   directory: StorageDirectory,
+  onOutputAttempt?: () => void,
 ): Promise<SaveWriter> {
   await One.FileSystem.makeDirectory(directory.uri)
 
@@ -2324,9 +2325,11 @@ async function openStoredOutput(
     const parent = await browserStoredDirectory(storage, directory)
     const entry = await parent.getFileHandle(file.name, { create: true })
 
+    onOutputAttempt?.()
     return entry.createWritable()
   }
 
+  onOutputAttempt?.()
   return openNativeOutput(file)
 }
 
@@ -2367,13 +2370,15 @@ async function writeStoredFile(
       throw fileError('E_ONYXIA_FILE_BUSY', 'The stored file is busy')
     }
 
-    const size = await write(() => {
-      attemptedOutput = true
-      return openFileOutput(
-        () => file.createWritable(signal),
+    const size = await write(() =>
+      openFileOutput(
+        () =>
+          file.createWritable(signal, () => {
+            attemptedOutput = true
+          }),
         'E_ONYXIA_FILE_STORE_FAILED',
-      )
-    })
+      ),
+    )
 
     return {
       status: 'stored',
@@ -2440,7 +2445,8 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
       return {
         name: file.name,
         uri: file.uri,
-        createWritable: () => openStoredOutput(file, directory),
+        createWritable: (_signal, onOutputAttempt) =>
+          openStoredOutput(file, directory, onOutputAttempt),
       }
     },
     getInfo: (uri) => One.FileSystem.getInfo(uri),
