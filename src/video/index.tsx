@@ -319,7 +319,7 @@ export interface VideoControlsProps {
   style?: CSSProperties;
   /** Override individual visible and accessible labels. */
   labels?: Partial<VideoControlLabels>;
-  /** Format the displayed elapsed time and duration from milliseconds. */
+  /** Format elapsed time and duration from milliseconds, including the custom slider value text. */
   formatTime?: (milliseconds: number) => string;
 }
 
@@ -365,11 +365,14 @@ function timeLabel(ms: number) {
 function VideoSeekSlider({
   player,
   label,
+  formatTime,
 }: {
   player: VideoController;
   label: string;
+  formatTime?: (milliseconds: number) => string;
 }) {
   const { duration, position, ready } = player.state;
+  const sliderPosition = Math.min(position, duration);
   const system = One.platform === "ios" || One.platform === "android";
   const step = duration > 0 ? Math.min(0.1, duration / 1000) : 0.1;
   return (
@@ -380,7 +383,7 @@ function VideoSeekSlider({
       max={duration > 0 ? duration / 1000 : 1}
       step={step}
       largeStep={5}
-      value={Math.min(position, duration) / 1000}
+      value={sliderPosition / 1000}
       disabled={!ready || duration <= 0}
       onValueChange={(seconds) => player.seekTo(seconds * 1000)}
       style={{ width: 148 }}
@@ -417,6 +420,9 @@ function VideoSeekSlider({
             />
             <Slider.Thumb
               aria-label={label}
+              {...(formatTime
+                ? { "aria-valuetext": formatTime(sliderPosition) }
+                : {})}
               style={{
                 top: -7,
                 width: 18,
@@ -439,9 +445,10 @@ export function VideoControls({
   className,
   style,
   labels,
-  formatTime = timeLabel,
+  formatTime,
 }: VideoControlsProps) {
   const { state } = player;
+  const displayTime = formatTime ?? timeLabel;
   const text = { ...defaultLabels, ...labels };
   const canSeek = state.ready && state.duration > 0;
   const canPlay =
@@ -477,7 +484,11 @@ export function VideoControls({
       >
         {text.back}
       </button>
-      <VideoSeekSlider player={player} label={text.seek} />
+      <VideoSeekSlider
+        player={player}
+        label={text.seek}
+        formatTime={formatTime}
+      />
       <button
         type="button"
         data-video-control="forward"
@@ -487,8 +498,8 @@ export function VideoControls({
         {text.forward}
       </button>
       <span data-video-control="time">
-        {formatTime(state.position)} /{" "}
-        {state.duration ? formatTime(state.duration) : text.unknownDuration}
+        {displayTime(state.position)} /{" "}
+        {state.duration ? displayTime(state.duration) : text.unknownDuration}
       </span>
       {player.capabilities.mute && (
         <button

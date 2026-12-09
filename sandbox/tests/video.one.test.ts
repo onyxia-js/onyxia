@@ -105,6 +105,8 @@ test('default transport accepts localized labels and time while retaining playba
   await expect(app.getByRole('group', { name: 'Controles de video' })).toExist()
   await expect(app.getByRole('slider', { name: 'Posición en segundos' })).toExist()
   await expect(app.getByText('0 s / 2 s')).toExist()
+  await tap('Seek to one second')
+  await appears(app.getByText('1 s / 2 s'))
   await tap('Silenciar')
   await appears(app.getByText('Audio muted'))
   await tap('Reproducir')

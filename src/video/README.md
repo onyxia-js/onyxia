@@ -36,7 +36,13 @@ Pass a different `src` to replace the player and reset its timing, readiness, an
 ```tsx
 import { useVideo } from "onyxia/video";
 
-function RepeatPreview({ src, finishThisPass }: { src: string; finishThisPass: boolean }) {
+function RepeatPreview({
+  src,
+  finishThisPass,
+}: {
+  src: string;
+  finishThisPass: boolean;
+}) {
   const player = useVideo({
     src,
     autoPlay: true,
@@ -122,7 +128,7 @@ function LessonCue({ src }: { src: string }) {
 }
 ```
 
-Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport.
+Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport. The shared web and desktop seek thumb also sets its accessible value text with that formatter.
 
 ```tsx
 import { Video, VideoControls } from "onyxia/video";
@@ -543,7 +549,7 @@ export interface VideoControlsProps {
   Override individual visible and accessible labels.
 
 - `formatTime`
-  Format the displayed elapsed time and duration from milliseconds.
+  Format elapsed time and duration from milliseconds, including the custom slider value text.
 
 #### `VideoFit`
 
