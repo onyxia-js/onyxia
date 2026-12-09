@@ -15,6 +15,7 @@ export default function VideoDemo() {
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
   const [errors, setErrors] = useState(0)
+  const [readyDuration, setReadyDuration] = useState(0)
   const [controlled, setControlled] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [lastRequest, setLastRequest] = useState<boolean | null>(null)
@@ -27,6 +28,7 @@ export default function VideoDemo() {
     autoPlay: clip === 2,
     playing: controlled ? playing : undefined,
     onPlayingChange: setLastRequest,
+    onReady: ({ duration }) => setReadyDuration(Math.round(duration)),
     onEnded: () => setEnds((count) => count + 1),
     onError: () => setErrors((count) => count + 1),
   })
@@ -80,6 +82,7 @@ export default function VideoDemo() {
       <p>{state.playing ? 'Playing' : 'Stopped'}</p>
       <p>{`Position ${Math.round(state.position)}`}</p>
       <p>{`Duration ${Math.round(state.duration)}`}</p>
+      <p>{`Prepared at ${readyDuration}`}</p>
       <p>{`Ends ${ends}`}</p>
       <p>{`Errors ${errors}`}</p>
       {lastRequest !== null && <p>{lastRequest ? 'Play requested' : 'Pause requested'}</p>}

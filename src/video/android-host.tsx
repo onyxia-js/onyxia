@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import type { VideoCommand, VideoSurfaceProps } from "./host-types.ts";
-import { nativeStatus } from "./session.ts";
+import { milliseconds, nativeStatus } from "./session.ts";
 import { fitSurface } from "./surface-layout.ts";
 import { useSurfaceLayout } from "./use-surface-layout.ts";
 
@@ -25,8 +25,12 @@ export const capabilities = {
 // host can opt into fill and mute without changing the Onyxia peer dependency.
 type AndroidPlayerProps = Omit<
   ComponentProps<typeof android.Android.VideoPlayer>,
-  "contentFit"
-> & { contentFit: VideoSurfaceProps["fit"]; muted?: boolean };
+  "contentFit" | "onVideoReady"
+> & {
+  contentFit: VideoSurfaceProps["fit"];
+  muted?: boolean;
+  onVideoReady?: (width: number, height: number, durationMs?: number) => void;
+};
 
 export function Host({
   src,
@@ -47,6 +51,8 @@ export function Host({
     { kind: VideoCommand; revision: number; position: number }[]
   >([]);
   const [ready, setReady] = useState(false);
+  const metadataPending = useRef(false);
+  const latestDuration = useRef(0);
   const [firstFrame, setFirstFrame] = useState(false);
   const revision = useRef(0);
   const [command, setCommand] = useState<(typeof queue)[number]>();
@@ -105,17 +111,41 @@ export function Host({
           seekToMs={command?.position}
           style={{ width: "100%", height: "100%" }}
           onFirstFrame={() => setFirstFrame(true)}
-          onVideoReady={(width, height) => {
+          onVideoReady={(width, height, durationMs) => {
             onVideoSize(width, height);
             setReady(true);
-            report({ ready: true, loading: false });
+            const duration =
+              durationMs ??
+              (latestDuration.current > 0 ? latestDuration.current : undefined);
+            if (duration === undefined) {
+              // Legacy Media3 hosts publish timing in the next status event.
+              metadataPending.current = true;
+            } else {
+              metadataPending.current = false;
+              report({
+                duration: milliseconds(duration),
+                ready: true,
+                loading: false,
+              });
+            }
           }}
-          onVideoError={(error) =>
-            report({ error, playing: false, loading: false })
-          }
-          onPlaybackStatus={(status, position, duration) =>
-            report(nativeStatus(status, position, duration))
-          }
+          onVideoError={(error) => {
+            metadataPending.current = false;
+            report({ error, playing: false, loading: false });
+          }}
+          onPlaybackStatus={(status, position, duration) => {
+            const update = nativeStatus(status, position, duration);
+            latestDuration.current = milliseconds(duration);
+            if (
+              metadataPending.current &&
+              status !== "loading" &&
+              status !== "failed"
+            ) {
+              metadataPending.current = false;
+              update.ready = true;
+            }
+            report(update);
+          }}
           accessibilityLabel={label}
         />
       </div>
