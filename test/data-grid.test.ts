@@ -1,4 +1,8 @@
 import { expect, test } from "bun:test";
+import {
+  captureGridColumnLayout,
+  resolveGridColumnLayout,
+} from "../src/data-grid/column-layout.ts";
 import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
 import { gridHeaderRows } from "../src/data-grid/header-rows.ts";
 import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
@@ -181,4 +185,70 @@ test("nested header spans split at pin boundaries and keep widths after hiding a
       ["points", "end", 90, 1],
     ],
   ]);
+});
+
+test("a saved layout keeps stable preferences across column schema changes", () => {
+  const old = createGridTable(options);
+  old.setColumnOrder(["points", "name", "team"]);
+  old.setColumnSizing({ name: 290, points: 110, team: 120 });
+  old.setColumnVisibility({ name: false, team: false });
+  old.setColumnPinning({ start: ["name"], end: ["points"] });
+  const captured = captureGridColumnLayout(old);
+  old.setColumnPinning({ start: [], end: [] });
+  expect(captured.layout.columnPinning).toEqual({
+    start: ["name"],
+    end: ["points"],
+  });
+
+  const next = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: "name", enableHiding: false, maxSize: 200 },
+      { accessorKey: "points", enablePinning: false },
+      { id: "note", accessorFn: () => "" },
+    ],
+  });
+  const layout = resolveGridColumnLayout(
+    next,
+    JSON.parse(JSON.stringify(captured)),
+  );
+  expect(layout).toEqual({
+    columnOrder: ["points", "name"],
+    columnSizing: { name: 200, points: 110 },
+    columnVisibility: {},
+    columnPinning: { start: ["name"], end: [] },
+  });
+  const restored = createGridTable({ ...next.options, initialState: layout });
+  expect(restored.getVisibleLeafColumns().map((column) => column.id)).toEqual([
+    "points",
+    "name",
+    "note",
+  ]);
+  expect(restored.getColumn("name")?.getSize()).toBe(200);
+});
+
+test("saved layouts ignore malformed overrides and duplicate pin entries", () => {
+  const table = createGridTable(options);
+  expect(
+    resolveGridColumnLayout(table, { version: 2, layout: {} }),
+  ).toBeUndefined();
+  expect(
+    resolveGridColumnLayout(table, { version: 1, layout: [] }),
+  ).toBeUndefined();
+  expect(
+    resolveGridColumnLayout(table, {
+      version: 1,
+      layout: {
+        columnOrder: ["team", "missing", "team", 2],
+        columnVisibility: { name: "false", points: false },
+        columnSizing: { name: Number.NaN, team: -1, points: 120 },
+        columnPinning: { start: ["name", "name"], end: ["name", "team"] },
+      },
+    }),
+  ).toEqual({
+    columnOrder: ["team"],
+    columnVisibility: { points: false },
+    columnSizing: { points: 120 },
+    columnPinning: { start: ["name"], end: ["team"] },
+  });
 });

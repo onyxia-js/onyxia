@@ -118,6 +118,34 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
+Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
+
+```tsx
+import {
+  captureGridColumnLayout,
+  createGridTable,
+  DataGrid,
+  resolveGridColumnLayout,
+} from "onyxia/data-grid";
+
+const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved);
+<DataGrid
+  label="People"
+  options={{
+    ...options,
+    initialState: { ...options.initialState, ...restoredLayout },
+  }}
+  renderToolbar={(table, defaults) => (
+    <>
+      {defaults}
+      <button onClick={() => savePreferences(captureGridColumnLayout(table))}>
+        Save column layout
+      </button>
+    </>
+  )}
+/>;
+```
+
 For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
 
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
@@ -132,6 +160,38 @@ The default renderer uses table semantics and Tab navigation through mounted con
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle, VirtualListProps } from "one";
 import { type ReactNode, type Ref } from "react";
+```
+
+```ts
+import type {
+  ColumnOrderState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnVisibilityState,
+  RowData,
+} from "@tanstack/table-core";
+```
+
+```ts
+import type {
+  ColumnOrderState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnVisibilityState,
+  RowData,
+} from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
+```
+
+```ts
+import type {
+  ColumnOrderState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnVisibilityState,
+  RowData,
+} from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
 ```
 
 ```ts
@@ -158,6 +218,16 @@ import type { RowData, TableOptions } from "@tanstack/table-core";
 ```
 
 ### Functions
+
+#### `captureGridColumnLayout`
+
+Captures column preferences without retaining mutable table state references.
+
+```ts
+export function captureGridColumnLayout<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridColumnLayout;
+```
 
 #### `createGridTable`
 
@@ -339,6 +409,17 @@ export function getGridColumnSteps<T extends RowData>(
   columnId: string,
   action: "resize" | "reorder",
 ): GridColumnSteps;
+```
+
+#### `resolveGridColumnLayout`
+
+Validates a saved layout against the current columns and returns state for the app to apply. Unknown versions return undefined.
+
+```ts
+export function resolveGridColumnLayout<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+): GridColumnLayout | undefined;
 ```
 
 #### `useGridColumnHandle`
@@ -950,6 +1031,87 @@ type Features = typeof dataGridFeatures;
 type GridCell<T extends RowData> = Cell<Features, T, unknown>;
 ```
 
+#### `GridColumnLayout`
+
+TanStack state slices that define the column layout.
+
+```ts
+export interface GridColumnLayout {
+  columnOrder: ColumnOrderState;
+  columnVisibility: ColumnVisibilityState;
+  columnSizing: ColumnSizingState;
+  columnPinning: ColumnPinningState;
+}
+```
+
+**Properties**
+
+- `columnOrder`
+  Order of leaf column IDs.
+
+- `columnVisibility`
+  Visibility overrides by column ID.
+
+- `columnSizing`
+  Pixel width overrides by column ID.
+
+- `columnPinning`
+  Pinned leaf IDs in logical start and end regions.
+
+#### `GridColumnLayout`
+
+TanStack state slices that define the column layout.
+
+```ts
+export interface GridColumnLayout {
+  columnOrder: ColumnOrderState;
+  columnVisibility: ColumnVisibilityState;
+  columnSizing: ColumnSizingState;
+  columnPinning: ColumnPinningState;
+}
+```
+
+**Properties**
+
+- `columnOrder`
+  Order of leaf column IDs.
+
+- `columnVisibility`
+  Visibility overrides by column ID.
+
+- `columnSizing`
+  Pixel width overrides by column ID.
+
+- `columnPinning`
+  Pinned leaf IDs in logical start and end regions.
+
+#### `GridColumnLayout`
+
+TanStack state slices that define the column layout.
+
+```ts
+export interface GridColumnLayout {
+  columnOrder: ColumnOrderState;
+  columnVisibility: ColumnVisibilityState;
+  columnSizing: ColumnSizingState;
+  columnPinning: ColumnPinningState;
+}
+```
+
+**Properties**
+
+- `columnOrder`
+  Order of leaf column IDs.
+
+- `columnVisibility`
+  Visibility overrides by column ID.
+
+- `columnSizing`
+  Pixel width overrides by column ID.
+
+- `columnPinning`
+  Pinned leaf IDs in logical start and end regions.
+
 #### `GridColumnSteps`
 
 Available actions for one column adjustment. An unavailable step is undefined.
@@ -1007,6 +1169,44 @@ Table instance available to custom renderers.
 ```ts
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>;
 ```
+
+#### `SavedGridColumnLayout`
+
+JSON-serializable column preferences owned by the app.
+
+```ts
+export interface SavedGridColumnLayout {
+  version: 1;
+  layout: GridColumnLayout;
+}
+```
+
+**Properties**
+
+- `version`
+  Storage format version.
+
+- `layout`
+  Layout values captured from the table.
+
+#### `SavedGridColumnLayout`
+
+JSON-serializable column preferences owned by the app.
+
+```ts
+export interface SavedGridColumnLayout {
+  version: 1;
+  layout: GridColumnLayout;
+}
+```
+
+**Properties**
+
+- `version`
+  Storage format version.
+
+- `layout`
+  Layout values captured from the table.
 
 ### Constants
 

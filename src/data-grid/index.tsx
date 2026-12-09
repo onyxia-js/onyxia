@@ -31,6 +31,15 @@ import {
   useGridTable,
 } from "./model.ts";
 
+/** Column preference types for app-owned storage. */
+export type {
+  GridColumnLayout,
+  SavedGridColumnLayout,
+} from "./column-layout.ts";
+/** Captures the current column layout for persistence. */
+export { captureGridColumnLayout } from "./column-layout.ts";
+/** Resolves saved preferences against the current column definitions. */
+export { resolveGridColumnLayout } from "./column-layout.ts";
 /** Action availability for a column resize or reorder step. */
 export type { GridColumnSteps } from "./column-handle.ts";
 /** Supplies discrete resize or reorder actions to custom column controls. */
