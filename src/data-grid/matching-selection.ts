@@ -4,7 +4,7 @@ import type { RowSelectionState, Updater } from '@tanstack/table-core'
 export interface GridMatchingSelection {
   /** Selected loaded IDs, ready to pass to the table's rowSelection state. */
   rowSelection: RowSelectionState
-  /** Converts a table selection update into exclusions, preserving unloaded exclusions. */
+  /** Converts a table selection update into exclusions. Preserves unloaded exclusions and returns the original set when unchanged. */
   updateExclusions: (update: Updater<RowSelectionState>) => ReadonlySet<string>
 }
 
@@ -25,17 +25,24 @@ export function getGridMatchingSelection(
       const selected =
         typeof update === 'function' ? update(rowSelection) : update
 
-      const next = new Set(excludedIds)
+      let next: Set<string> | undefined
 
       for (const id of loadedIds) {
-        if (Object.hasOwn(selected, id) && selected[id]) {
-          next.delete(id)
-        } else {
+        const excluded = !(Object.hasOwn(selected, id) && selected[id])
+
+        if (excluded === excludedIds.has(id)) {
+          continue
+        }
+
+        next ??= new Set(excludedIds)
+        if (excluded) {
           next.add(id)
+        } else {
+          next.delete(id)
         }
       }
 
-      return next
+      return next ?? excludedIds
     },
   }
 }

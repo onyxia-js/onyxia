@@ -1353,6 +1353,11 @@ test('all-matching selection projects loaded IDs and preserves unloaded exceptio
   )
 
   expect(Object.keys(selection.rowSelection)).toEqual(['a', '__proto__'])
+  expect(selection.updateExclusions((current) => current)).toBe(exclusions)
+  expect(
+    selection.updateExclusions({ ...selection.rowSelection, foreign: true }),
+  ).toBe(exclusions)
+
   expect(selection.updateExclusions({ b: true, foreign: true })).toEqual(
     new Set(['off-page', 'a', '__proto__']),
   )

@@ -863,7 +863,10 @@ IDs in app state. Use `getGridMatchingSelection` to project that selection onto
 the loaded page and translate checkbox updates back into exclusions. Use
 `renderSelectionSummary` for the query-wide summary and clear action. The
 `/data-grid-remote` sandbox clears query-wide selection when filters change
-and sends the filters and exclusions to the server for a count preview.
+and sends the filters and exclusions to the server for a count preview. Use
+`fetch(previewUrl, { signal: controller.signal })` and abort when the exclusions
+or matching filters change. `updateExclusions(update)` returns the same set
+when the update leaves the selection unchanged.
 
 ```tsx
 const loadedIds = rows.map((row) => row.id)
@@ -4283,7 +4286,7 @@ export interface GridMatchingSelection {
   Selected loaded IDs, ready to pass to the table's rowSelection state.
 
 - `updateExclusions`
-  Converts a table selection update into exclusions, preserving unloaded exclusions.
+  Converts a table selection update into exclusions. Preserves unloaded exclusions and returns the original set when unchanged.
 
 #### `GridMatchingSelection`
 
@@ -4302,7 +4305,7 @@ export interface GridMatchingSelection {
   Selected loaded IDs, ready to pass to the table's rowSelection state.
 
 - `updateExclusions`
-  Converts a table selection update into exclusions, preserving unloaded exclusions.
+  Converts a table selection update into exclusions. Preserves unloaded exclusions and returns the original set when unchanged.
 
 #### `GridPageSelection`
 

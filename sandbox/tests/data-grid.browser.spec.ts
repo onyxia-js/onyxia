@@ -1640,6 +1640,41 @@ test('server previews all matching rows and respects exclusions from unloaded pa
   await expect(page.getByText('Server preview: 399 people')).toBeVisible()
 })
 
+test('changing matching selection cancels an outdated server preview', async ({ page }) => {
+  let aborted = false
+  await page.exposeFunction('recordGridPreviewAbort', () => { aborted = true })
+  await page.addInitScript(() => {
+    const fetch = window.fetch
+    let firstPreview = true
+    Reflect.set(window, 'fetch', (...[input, init]: Parameters<typeof fetch>): Promise<Response> => {
+      if (firstPreview && String(input).startsWith('/data-grid-people?') && init?.method === 'POST') {
+        firstPreview = false
+        return new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            Reflect.get(window, 'recordGridPreviewAbort')()
+            reject(init.signal?.reason)
+          }, { once: true })
+        })
+      }
+
+      return fetch(input, init)
+    })
+  })
+  await page.goto('/data-grid-remote')
+  await page.getByRole('button', { name: 'Select all matching people', exact: true }).click()
+  const preview = page.getByRole('button', { name: 'Preview matching selection', exact: true })
+  const checking = page.getByText('Checking selection…', { exact: true })
+  await preview.click()
+  await expect(checking).toBeVisible()
+
+  await page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).uncheck()
+  await expect.poll(() => aborted).toBe(true)
+  await expect(checking).toHaveCount(0)
+  await preview.click()
+  await expect(page.getByText('Server preview: 1199 people', { exact: true })).toBeVisible()
+  await expect(page.getByText('Could not preview selection', { exact: true })).toHaveCount(0)
+})
+
 test('the server exports all matching rows and honors off-page exclusions', async ({ page }) => {
   let saved: { name: string; csv: string } | undefined
   await page.exposeFunction('recordMatchingGridCsv', (name: string, csv: string) => {

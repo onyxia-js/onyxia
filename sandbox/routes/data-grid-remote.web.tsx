@@ -1,7 +1,7 @@
 import { One, useSearchParams } from 'one'
 import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
 type Query = {
@@ -65,18 +65,18 @@ function filterParams(query: Query) {
 function requestMatchingSelection(
   query: Query,
   excluded: ReadonlySet<string>,
-  csvSignal?: AbortSignal,
+  { signal, format }: { signal: AbortSignal; format?: 'csv' },
 ) {
   const params = filterParams(query)
-  if (csvSignal) {
-    params.set('format', 'csv')
+  if (format) {
+    params.set('format', format)
     params.set('sort', query.sorting[0]?.desc ? 'desc' : 'asc')
   }
   return fetch(`/data-grid-people?${params}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ excludedIds: [...excluded] }),
-    signal: csvSignal,
+    signal,
   })
 }
 
@@ -103,6 +103,11 @@ export default function RemoteGridExample() {
     message: string
     pending?: boolean
   }>()
+  const previewRequest = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => {
+    previewRequest.current?.abort()
+    previewRequest.current = null
+  }, [excludedIds])
   const [attempt, setAttempt] = useState(0)
   const selectionSave = useRef<AbortController | null>(null)
   const [exportStatus, setExportStatus] = useState('')
@@ -197,22 +202,28 @@ export default function RemoteGridExample() {
   const selectionPreview = preview?.excluded === excludedIds ? preview : undefined
 
   async function previewMatchingSelection() {
-    if (!excludedIds || selectionPreview?.pending) return
+    if (!excludedIds || previewRequest.current) return
 
     const selected = excludedIds
+    const controller = new AbortController()
+    previewRequest.current = controller
     setPreview({ excluded: selected, message: 'Checking selection…', pending: true })
     let message: string
 
     try {
-      const result = await requestMatchingSelection(query, selected)
+      const result = await requestMatchingSelection(query, selected, { signal: controller.signal })
       if (!result.ok) throw new Error('Selection preview failed')
       const { count } = await result.json() as { count: number }
       message = `Server preview: ${count} people`
     } catch {
       message = 'Could not preview selection'
+    } finally {
+      if (previewRequest.current === controller) previewRequest.current = null
     }
 
-    setPreview((current) => current?.excluded === selected ? { excluded: selected, message } : current)
+    if (!controller.signal.aborted) {
+      setPreview((current) => current?.excluded === selected ? { excluded: selected, message } : current)
+    }
   }
 
   async function saveMatchingSelection() {
@@ -228,7 +239,7 @@ export default function RemoteGridExample() {
     const source = new ReadableStream<Uint8Array>({
       async pull(output) {
         if (!reader) {
-          const result = await requestMatchingSelection(query, selected, controller.signal)
+          const result = await requestMatchingSelection(query, selected, { format: 'csv', signal: controller.signal })
           if (!result.ok || !result.body) throw new Error('Selection export failed')
           reader = result.body.getReader()
         }
