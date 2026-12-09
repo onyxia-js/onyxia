@@ -352,6 +352,27 @@ export function DataGrid<T extends RowData>({
   const rowActionsWidth =
     configuredActionsWidth ?? (pinRows ? 156 : actionWidth);
   const state = table.store.get();
+  const { pageIndex, pageSize } = state.pagination;
+  const previousPage = useRef({ pageIndex, pageSize });
+  const scrollToPageStart = useRef(false);
+  const activeRequest = request?.status;
+  useLayoutEffect(() => {
+    const previous = previousPage.current;
+    if (previous.pageIndex !== pageIndex || previous.pageSize !== pageSize) {
+      previousPage.current = { pageIndex, pageSize };
+      scrollToPageStart.current = true;
+    }
+    if (
+      !scrollToPageStart.current ||
+      !listRef.current ||
+      !centerRows.length ||
+      activeRequest === "loading" ||
+      activeRequest === "error"
+    )
+      return;
+    scrollToPageStart.current = false;
+    listRef.current.scrollToIndex({ index: 0, animated: false });
+  }, [pageIndex, pageSize, activeRequest, centerRows.length]);
   const startColumns = table.getStartVisibleLeafColumns();
   const centerColumns = table.getCenterVisibleLeafColumns();
   const endColumns = table.getEndVisibleLeafColumns();
@@ -448,7 +469,7 @@ export function DataGrid<T extends RowData>({
       ? pinMotion.left
       : pinMotion.right;
   }
-  const pageOffset = state.pagination.pageIndex * state.pagination.pageSize;
+  const pageOffset = pageIndex * pageSize;
   const count = options.manualPagination
     ? options.rowCount
     : table.getRowCount();

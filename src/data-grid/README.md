@@ -95,7 +95,7 @@ The default column filter searches text with `includesString` unless the column 
 />;
 ```
 
-Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next.
+Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready.
 
 The server-paginated sandbox example at `/data-grid-remote` uses `manualPagination: true`, `manualSorting: true`, and `manualFiltering: true` with a real endpoint. It updates sorting or search together with `pageIndex: 0`, cancels superseded requests, and keeps `rowSelection` keyed by stable IDs across responses.
 

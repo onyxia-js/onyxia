@@ -21,6 +21,7 @@ export default function GridExample() {
   const [inspectedSelection, setInspectedSelection] = useState(0)
   const [nested, setNested] = useState(false)
   const [settings, setSettings] = useState(false)
+  const [firstVisible, setFirstVisible] = useState(0)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
   const gridRef = useRef<DataGridHandle>(null)
@@ -68,6 +69,17 @@ export default function GridExample() {
           <button type="button" disabled={ids.length === 0} onClick={() => setInspectedSelection(ids.length)}>
             Inspect selection
           </button>
+        )}
+        onBodyRangeChange={paged ? ({ first }) => setFirstVisible(first) : undefined}
+        renderFooter={(table, defaults) => (
+          <>
+            {defaults}
+            {paged && <span data-testid="grid-page-first-visible">First visible row on page: {firstVisible + 1}</span>}
+            {paged && <button type="button" onClick={() => {
+              const lastRow = table.getRowModel().rows.at(-1)
+              if (lastRow) gridRef.current?.scrollToRow(lastRow.id, { animated: false })
+            }}>Jump to last row on page</button>}
+          </>
         )}
         getRowLabel={(row) => row.original.name}
       />

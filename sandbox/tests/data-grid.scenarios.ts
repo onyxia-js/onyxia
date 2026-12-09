@@ -225,4 +225,17 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('button', { name: 'First page' }).tap()
     await expect(app.getByTestId('data-grid-page')).toHaveText('Page 1')
   }, { targets })
+  test('changing pages resets the body to the first row', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Paginate rows' }).tap()
+    await app.getByRole('button', { name: 'Jump to last row on page' }).tap()
+    if (stage) await app.clock.advance(300)
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0025' })).toExist()
+    const first = app.getByTestId('grid-page-first-visible')
+    expect(Number((await first.text()).split(': ').at(-1)) > 1).toBe(true)
+    await app.getByRole('button', { name: 'Next page' }).tap()
+    if (stage) await app.clock.advance(300)
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0026' })).toExist()
+    await expect(first).toHaveText('First visible row on page: 1')
+  }, { targets })
 }
