@@ -164,7 +164,7 @@ const editor = useImageCrop(options);
 
 ## Sandbox checks
 
-Build Onyxia with `bun run build` from the repository root, then run these commands from `sandbox/`. The Playwright suite starts a production sandbox server and checks pointer and keyboard editing in Chromium, Firefox, and WebKit. Firefox covers picker cancellation. Playwright cancels the detached file input in that engine before it can set a file, so the successful pick and corrupt-file checks run in Chromium and WebKit. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels. To check the image pipeline, choose a photo in the running sandbox and confirm that `Use crop` reports bounds for that photo.
+Build Onyxia with `bun run build` from the repository root, then run these commands from `sandbox/`. The Playwright suite starts a production sandbox server and checks pointer and keyboard editing in Chromium, Firefox, and WebKit, plus touch editing in Chromium. Firefox covers picker cancellation. Playwright cancels the detached file input in that engine before it can set a file, so the successful pick and corrupt-file checks run in Chromium and WebKit. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels. To check the image pipeline, choose a photo in the running sandbox and confirm that `Use crop` reports bounds for that photo.
 
 ```sh
 bunx playwright install chromium firefox webkit

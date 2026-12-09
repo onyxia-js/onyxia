@@ -181,7 +181,9 @@ export default function ImageCropExample() {
       >
         Use crop
       </button>
-      {applied && <p role="status">Export bounds {describeCrop(applied)}</p>}
+      {applied && (
+        <p role="status">{`Export bounds ${describeCrop(applied)}`}</p>
+      )}
       <p data-testid="crop">{describeCrop(crop)}</p>
       <p data-testid="completed">
         {completed ? describeCrop(completed) : "No completed edit"}
