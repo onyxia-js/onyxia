@@ -10,6 +10,8 @@ export function nativeSaveAs(
   signal?: AbortSignal,
 ): Promise<'saved' | 'cancelled'> {
   return saveToDestination(name, signal, (destination) => {
+    assertFileDestination(FileManager.default, new URL(destination))
+
     if (!NSData.initData(bytes).writeToAtomically(destination, true)) {
       throw new Error('Could not write the selected destination')
     }
@@ -24,10 +26,6 @@ export function saveStagedCopy(
   return saveToDestination(name, signal, (destination) => {
     const manager = FileManager.default
     const url = new URL(destination)
-
-    if (url.protocol !== 'file:') {
-      throw new Error('The save dialog returned a non-file destination')
-    }
 
     const selected = destinationInfo(manager, url)
     const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
@@ -79,17 +77,36 @@ export function saveStagedCopy(
 }
 
 function destinationInfo(manager: FileManager, url: URL) {
-  const target = manager.fileExistsAtPathIsDirectory(
-    decodeURIComponent(url.pathname),
-  )
-
-  if (target.$ret && target.$out.isDirectory) {
-    throw new Error('The selected destination is a directory')
-  }
+  assertFileDestination(manager, url)
 
   const info = new One.FileSystem.File(url.href).info()
 
   return info.exists ? info : undefined
+}
+
+function assertFileDestination(manager: FileManager, url: URL) {
+  if (url.protocol !== 'file:') {
+    throw new Error('The save dialog returned a non-file destination')
+  }
+
+  const path = decodeURIComponent(url.pathname)
+  let link: string | undefined
+
+  try {
+    link = manager.destinationOfSymbolicLink(path)
+  } catch {
+    // Foundation also throws for regular files and paths that do not exist.
+  }
+
+  if (link !== undefined) {
+    throw new Error('The selected macOS destination is a symbolic link')
+  }
+
+  const target = manager.fileExistsAtPathIsDirectory(path)
+
+  if (target.$ret && target.$out.isDirectory) {
+    throw new Error('The selected destination is a directory')
+  }
 }
 
 async function saveToDestination(

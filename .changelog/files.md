@@ -341,3 +341,7 @@ Save As fails when a new Linux destination cannot be created atomically without 
 ### Handle picker dismissal from an embedded browser context
 
 A picker that reports `AbortError` from another browser context, such as a same-origin iframe, now has the same dismissal behavior as a picker in the main window.
+
+### Preserve symbolic links at macOS export destinations
+
+If the macOS save panel returns a symbolic link as the destination, Onyxia rejects the export and leaves the link and its target in place. Streamed exports check again before publishing their staged bytes.
