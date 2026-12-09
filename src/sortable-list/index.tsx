@@ -103,12 +103,17 @@ type Sort<T> = {
 
 type PointerSort<T> = Sort<T> & {
   input: "pointer";
-  center: number;
-  centers: number[];
-  startOffset: number;
-  maxOffset: number;
-  translation: number;
+  geometry: RowGeometry;
+  trailingSpace: number;
+  grabOffset: number;
   pointerY: number;
+  needsMeasure: boolean;
+  observer: ResizeObserver;
+};
+
+type RowGeometry = {
+  centers: number[];
+  bottom: number;
 };
 
 type ActiveSort<T> = PointerSort<T> | (Sort<T> & { input: "keyboard" });
@@ -163,6 +168,7 @@ export function SortableList<T>({
 
   function finishSort(active: ActiveSort<T>, success: boolean) {
     drag.current = null;
+    if (active.input === "pointer") active.observer.disconnect();
     cancelAnimationFrame(frame.current);
     translateY.set(0);
     setPreview(null);
@@ -215,20 +221,48 @@ export function SortableList<T>({
         ids.some((id, index) => id !== active.ids[index]))
     ) {
       cancel();
+    } else if (active?.input === "pointer") {
+      active.needsMeasure = true;
     }
   });
 
-  useLayoutEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useLayoutEffect(
+    () => () => {
+      const active = drag.current;
+      drag.current = null;
+      if (active?.input === "pointer") active.observer.disconnect();
+      cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
 
-  function update(active: PointerSort<T>, offset: number) {
-    const displacement = active.translation + offset - active.startOffset;
-    translateY.set(displacement);
-    const to = closestRow(
-      active.centers,
-      active.from,
-      active.center + displacement,
-    );
-    select(active, to);
+  function measure(top: number, offset: number): RowGeometry | undefined {
+    const centers: number[] = [];
+    let bottom = 0;
+    for (const key of ids) {
+      const rect = rows.current.get(key)?.getBoundingClientRect();
+      if (!rect) return;
+      centers.push(rect.top - top + offset + rect.height / 2);
+      bottom = Math.max(bottom, rect.bottom - top + offset);
+    }
+    return { centers, bottom };
+  }
+
+  function refresh(active: PointerSort<T>, top: number, offset: number) {
+    if (!active.needsMeasure) return;
+    const geometry = measure(top, offset);
+    if (geometry) {
+      active.geometry = geometry;
+      active.needsMeasure = false;
+    }
+  }
+
+  function update(active: PointerSort<T>, top: number, offset: number) {
+    const center = active.geometry.centers[active.from];
+    if (center === undefined) return;
+    const y = active.pointerY + active.grabOffset - top + offset;
+    translateY.set(y - center);
+    select(active, closestRow(active.geometry.centers, active.from, y));
   }
 
   function start(id: string, item: T, event: GestureEvent) {
@@ -243,58 +277,73 @@ export function SortableList<T>({
       return;
     const from = ids.indexOf(id);
     if (from < 0) return;
-    const centers: number[] = [];
-    for (const key of ids) {
-      const rect = rows.current.get(key)?.getBoundingClientRect();
-      if (!rect) return;
-      centers.push(rect.top + rect.height / 2);
-    }
-    const center = centers[from];
-    if (center === undefined) return;
+    const bounds = view.getBoundingClientRect();
+    const offset = view.scrollTop;
+    const geometry = measure(bounds.top, offset);
+    const center = geometry?.centers[from];
+    if (!geometry || center === undefined) return;
+    const observer = new ResizeObserver(() => {
+      active.needsMeasure = true;
+    });
     const active: PointerSort<T> = {
       input: "pointer",
       item,
       ids,
       id,
-      center,
       from,
       to: from,
-      centers,
-      startOffset: view.scrollTop,
-      maxOffset: Math.max(0, view.scrollHeight - view.clientHeight),
-      translation: event.translation.y,
+      geometry,
+      trailingSpace:
+        view.scrollHeight > view.clientHeight
+          ? Math.max(0, view.scrollHeight - geometry.bottom)
+          : 0,
+      grabOffset:
+        center + bounds.top - offset + event.translation.y - event.windowY,
       pointerY: event.windowY,
+      needsMeasure: false,
+      observer,
     };
+    observer.observe(view);
+    for (const row of rows.current.values()) observer.observe(row);
     drag.current = active;
     setPreview({ id, target: id });
     report(active, "start");
-    update(active, view.scrollTop);
+    update(active, bounds.top, offset);
 
     function tick() {
       if (drag.current !== active || !view) return;
       const bounds = view.getBoundingClientRect();
       const offset = view.scrollTop;
+      refresh(active, bounds.top, offset);
+      // The translated preview may extend scrollHeight past the real rows.
+      const max = Math.max(
+        0,
+        active.geometry.bottom + active.trailingSpace - view.clientHeight,
+      );
       const next = edgeOffset(
         active.pointerY - bounds.top,
         bounds.height,
         offset,
-        active.maxOffset,
+        max,
       );
       if (next !== offset) view.scrollTop = next;
-      update(active, view.scrollTop);
-      frame.current = requestAnimationFrame(tick);
+      update(active, bounds.top, view.scrollTop);
+      if (drag.current === active) frame.current = requestAnimationFrame(tick);
     }
 
-    frame.current = requestAnimationFrame(tick);
+    if (drag.current === active) frame.current = requestAnimationFrame(tick);
   }
 
   function move(id: string, event: GestureEvent) {
     const active = drag.current;
     if (active?.input !== "pointer" || active.id !== id || !viewport.current)
       return;
-    active.translation = event.translation.y;
+    const view = viewport.current;
+    const top = view.getBoundingClientRect().top;
+    const offset = view.scrollTop;
     active.pointerY = event.windowY;
-    update(active, viewport.current.scrollTop);
+    refresh(active, top, offset);
+    update(active, top, offset);
   }
 
   function finish(id: string, event: GestureEvent, success: boolean) {

@@ -36,3 +36,5 @@ Keyboard users can pick up and drop rows with Space or Enter, move with the arro
 Use `isItemDisabled` to prevent individual rows from being picked up. Disabling the active row cancels its sort.
 
 Bind `moveUpProps` and `moveDownProps` to your own buttons to provide accessible reordering without a drag.
+
+Rows can resize while a pointer drag is active. Collision detection and the auto-scroll limit update to match the new layout.

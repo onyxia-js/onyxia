@@ -52,7 +52,7 @@ function Example() {
 }
 ```
 
-Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Keep row geometry stable while dragging. Rows are rendered together and may have different heights.
+Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Rows are rendered together and can have different heights. If content grows or shrinks during a drag, the list remeasures the rows and updates the destination.
 
 Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
 
