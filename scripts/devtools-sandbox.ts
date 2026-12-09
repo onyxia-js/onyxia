@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { parseArgs } from "node:util";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import sandboxConfig from "../sandbox/one.config.ts";
 import { startDevtoolsRelay } from "./devtools-relay.ts";
 import type { DiscoveryRecord } from "../src/devtools/protocol.ts";
 
@@ -109,11 +110,11 @@ export async function startDevtoolsSandbox() {
   }
 }
 
-async function runCommand(args: string[], quiet = false) {
+async function runCommand(args: string[]) {
   const command = Bun.spawn(args, {
     cwd: sandboxDirectory,
-    stdout: quiet ? "ignore" : "inherit",
-    stderr: quiet ? "ignore" : "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
   });
   const code = await command.exited;
   if (code !== 0)
@@ -140,61 +141,47 @@ async function main() {
     ]);
     return;
   }
-  if (target !== "web" && target !== "android") {
+  if (target === "android") {
+    const output = ".one/native/android";
+    await runCommand([
+      "one",
+      "build",
+      "--target",
+      "android",
+      "--outdir",
+      output,
+    ]);
+    await runCommand(["adb", "-d", "install", "-r", join(output, "app.apk")]);
+    await runCommand([
+      "adb",
+      "-d",
+      "shell",
+      "am",
+      "start",
+      "-a",
+      "android.intent.action.MAIN",
+      "-c",
+      "android.intent.category.LAUNCHER",
+      "-p",
+      sandboxConfig.native.app.android.applicationId,
+    ]);
+    return;
+  }
+  if (target !== "web") {
     throw new Error("Expected --target web, ios-simulator, or android.");
   }
-
-  if (target === "android") await runCommand(["adb", "-d", "get-state"]);
 
   const sandbox = await startDevtoolsSandbox();
   const stop = () => void sandbox.stop();
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
-  const forwardedPorts: string[] = [];
   try {
-    const pairURL = sandbox.pairURL();
-    if (target === "android") {
-      const ports = new Set([
-        new URL(sandbox.origin).port,
-        new URL(sandbox.record.endpoint).port,
-      ]);
-      for (const port of ports) {
-        const address = `tcp:${port}`;
-        await runCommand([
-          "adb",
-          "-d",
-          "reverse",
-          "--no-rebind",
-          address,
-          address,
-        ]);
-        forwardedPorts.push(address);
-      }
-      // adb passes the command through the device shell. Quote the pairing URL
-      // so the fragment's ampersand reaches the browser.
-      await runCommand(
-        [
-          "adb",
-          "-d",
-          "shell",
-          "am",
-          "start",
-          "-W",
-          "-a",
-          "android.intent.action.VIEW",
-          "-d",
-          `'${pairURL}'`,
-        ],
-        true,
-      );
-    } else {
-      const open = Bun.spawn(["open", pairURL], {
-        stdout: "ignore",
-        stderr: "ignore",
-      });
-      if (await open.exited)
-        throw new Error("Could not open the sandbox in a browser.");
-    }
+    const open = Bun.spawn(["open", sandbox.pairURL()], {
+      stdout: "ignore",
+      stderr: "ignore",
+    });
+    if (await open.exited)
+      throw new Error("Could not open the sandbox in a browser.");
     console.log(
       "DevTools relay is running. Open the Onyxia DevTools macOS app to connect.",
     );
@@ -203,11 +190,6 @@ async function main() {
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
     await sandbox.stop();
-    for (const address of forwardedPorts) {
-      await runCommand(["adb", "-d", "reverse", "--remove", address]).catch(
-        (error) => console.error(error.message),
-      );
-    }
   }
 }
 
