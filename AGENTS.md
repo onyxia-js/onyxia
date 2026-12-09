@@ -26,6 +26,8 @@ Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the
 
 ## Module development
 
+Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the module’s class names in the component that uses them.
+
 - Continue developing each module until it covers the functionality, states, interactions, and integration points a real app needs. Treat a first slice or proof of concept as a milestone. Verify it against the target app workflows and document the remaining gaps you confirm.
 - Make every UI element headless and customizable, with sensible defaults. Expose state and behavior independently of presentation so consumers can replace the rendering and styling while reusing the behavior.
 
@@ -52,7 +54,7 @@ One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one m
 
 ### Write HTML and CSS
 
-- Build screens from HTML elements (`main`, `section`, `header`, `nav`, `button`, `input`, `ul`, `a`, `img`). Style them with camelCase inline styles typed as `One.CSSProperties`, with CSS files, or with `style()` classes from `one`. CSS variables and `light-dark()` work on every platform.
+- Build screens from HTML elements (`main`, `section`, `header`, `nav`, `button`, `input`, `ul`, `a`, `img`). Style them with camelCase inline styles typed as `One.CSSProperties`, with CSS Modules (`*.module.css`), or with `style()` classes from `one`. CSS variables and `light-dark()` work on every platform.
 - Never import React Native components (`View`, `Text`, `Pressable`, `ScrollView`, `FlatList`, `StyleSheet`).
 - Prefer shared `.ts` and `.tsx` implementations and use One's cross-platform APIs when they cover the behavior. Use `.<platform>.ts` or `.<platform>.tsx` only for the implementation that must differ because One has no shared way to support it. Keep callers and shared UI in ordinary files and import platform implementations without the platform suffix.
 - Pad the top and bottom of a screen with `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`, or use `SafeArea.View` from `one/ui`.

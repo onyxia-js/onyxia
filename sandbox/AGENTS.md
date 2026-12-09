@@ -12,7 +12,7 @@ One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one m
 
 ## Write HTML and CSS
 
-- Build screens from HTML elements (`main`, `section`, `header`, `nav`, `button`, `input`, `ul`, `a`, `img`). Style them with camelCase inline styles typed as `One.CSSProperties`, with CSS files, or with `style()` classes from `one`. CSS variables and `light-dark()` work on every platform.
+- Build screens from HTML elements (`main`, `section`, `header`, `nav`, `button`, `input`, `ul`, `a`, `img`). Style them with camelCase inline styles typed as `One.CSSProperties`, with CSS Modules (`*.module.css`), or with `style()` classes from `one`. CSS variables and `light-dark()` work on every platform.
 - Never import React Native components (`View`, `Text`, `Pressable`, `ScrollView`, `FlatList`, `StyleSheet`).
 - Prefer shared `.ts` and `.tsx` implementations and use One's cross-platform APIs when they cover the behavior. Use `.<platform>.ts` or `.<platform>.tsx` only for the implementation that must differ because One has no shared way to support it. Keep callers and shared UI in ordinary files and import platform implementations without the platform suffix.
 - Pad the top and bottom of a screen with `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`, or use `SafeArea.View` from `one/ui`.
