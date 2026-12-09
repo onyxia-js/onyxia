@@ -40,6 +40,7 @@ export default function RemoteGridExample() {
     status: 'error' | 'ready'
     rows: Person[]
     rowCount?: number
+    rowIndexOffset?: number
     nextCursor?: string | null
     teamCounts?: [string, number][]
   }>()
@@ -75,7 +76,7 @@ export default function RemoteGridExample() {
       try {
         const response = await fetch(`/data-grid-people?${params}`, { signal: controller.signal })
         if (!response.ok) throw new Error(`People request failed: ${response.status}`)
-        const payload = await response.json() as { rows: Person[]; rowCount?: number; nextCursor?: string | null; teamCounts?: [string, number][] }
+        const payload = await response.json() as { rows: Person[]; rowCount?: number; rowIndexOffset?: number; nextCursor?: string | null; teamCounts?: [string, number][] }
         if (controller.signal.aborted) return
         setResponse({ ...payload, query, attempt, status: 'ready' })
       } catch {
@@ -83,6 +84,7 @@ export default function RemoteGridExample() {
           setResponse((previous) => ({
             rows: previous?.rows ?? [],
             rowCount: previous?.rowCount,
+            rowIndexOffset: previous?.rowIndexOffset,
             nextCursor: previous?.nextCursor,
             teamCounts: previous?.teamCounts,
             query,
@@ -171,6 +173,7 @@ export default function RemoteGridExample() {
         selection
         pagination
         pageNavigation
+        rowIndexOffset={response?.rowIndexOffset}
         facetCounts={new Map([['team', new Map(response?.teamCounts)]])}
         renderColumnFilter={({ column }, defaults) => column.id === 'team' ? defaults : null}
         hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}

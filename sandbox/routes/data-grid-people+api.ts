@@ -25,6 +25,7 @@ export function GET(request: Request) {
     return Response.json({
       ...facets,
       rows,
+      rowIndexOffset: start,
       nextCursor: start + rows.length < matching.length ? rows.at(-1)?.id ?? null : null,
     })
   }
@@ -33,6 +34,7 @@ export function GET(request: Request) {
     ...facets,
     rows: matching.slice(page * size, (page + 1) * size),
     rowCount: matching.length,
+    rowIndexOffset: page * size,
   })
 }
 

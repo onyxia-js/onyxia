@@ -610,6 +610,8 @@ import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 
 ### Build a custom pagination control
 
+For variable-size server pages, pass `rowIndexOffset={response.rowIndexOffset}` with the response rows. If three rows precede the page, set `rowIndexOffset={3}`. The grid adds its header rows when reporting accessible row indices. Keep the offset with retained rows during a new request.
+
 Use `renderPagination={(paging, defaults) => ...}` to enable or replace just the pagination controls. The binding already accounts for `request.status` and `hasNextPage`. For example, use `disabled={paging.disabled}` for a page-size selector and `disabled={!paging.canNext}` on a Next button.
 
 Use `getGridPagination(table)` in an app-owned footer. For known totals,
@@ -1837,6 +1839,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   renderSortControls,
   pagination,
+  rowIndexOffset,
   renderPagination,
   resetScrollOnQueryChange,
   pageSizeOptions,
@@ -2054,6 +2057,7 @@ export interface DataGridProps<T extends RowData> {
   sortControls?: boolean
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   pagination?: boolean
+  rowIndexOffset?: number
   renderPagination?: (paging: GridPagination, defaults: ReactNode) => ReactNode
   resetScrollOnQueryChange?: boolean
   pageSizeOptions?: readonly number[]
@@ -2238,6 +2242,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.
+
+- `rowIndexOffset`
+  Number of result rows before the loaded page for accessible row indices. Useful for variable-size cursor pages.
 
 - `renderPagination`
   Replaces or wraps pagination using the shared page state, limits, and actions.

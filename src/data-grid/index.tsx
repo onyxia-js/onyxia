@@ -531,6 +531,8 @@ export interface DataGridProps<T extends RowData> {
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
+  /** Number of result rows before the loaded page for accessible row indices. Useful for variable-size cursor pages. */
+  rowIndexOffset?: number
   /** Replaces or wraps pagination using the shared page state, limits, and actions. */
   renderPagination?: (paging: GridPagination, defaults: ReactNode) => ReactNode
   /** Returns to the first virtual row after a sort or filter change. Defaults to true. */
@@ -695,6 +697,7 @@ export function DataGrid<T extends RowData>({
   sortControls,
   renderSortControls,
   pagination,
+  rowIndexOffset,
   renderPagination,
   resetScrollOnQueryChange = true,
   pageSizeOptions,
@@ -1038,7 +1041,13 @@ export function DataGrid<T extends RowData>({
       : pinMotion.right
   }
 
-  const pageOffset = pageIndex * pageSize
+  const pageOffset =
+    rowIndexOffset !== undefined &&
+    Number.isSafeInteger(rowIndexOffset) &&
+    rowIndexOffset >= 0
+      ? rowIndexOffset
+      : pageIndex * pageSize
+
   const count = options.manualPagination
     ? options.rowCount
     : table.getRowCount()

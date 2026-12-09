@@ -145,6 +145,51 @@ test('server cursor pages use continuation tokens and preserve selection', async
   await expect(page.getByRole('checkbox', { name: 'Select Person 0011' })).toHaveCount(0)
 })
 
+test('cursor row indices follow the returned offsets after a short page', async ({ page }) => {
+  let releaseNext = () => {}
+  const holdNext = new Promise<void>((resolve) => { releaseNext = resolve })
+  await page.route('**/data-grid-people?*', async (route) => {
+    const params = new URL(route.request().url()).searchParams
+    if (params.get('mode') !== 'cursor' || params.has('after')) {
+      if (params.get('after') === '3') await holdNext
+      await route.continue()
+      return
+    }
+
+    const response = await route.fetch()
+    const payload = await response.json()
+    await route.fulfill({
+      response,
+      json: { ...payload, rows: payload.rows.slice(0, 3), nextCursor: '3' },
+    })
+  })
+
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people' })
+  const next = page.getByRole('button', { name: 'Next page', exact: true })
+  await page.getByRole('button', { name: 'Use cursor pagination', exact: true }).click()
+  await expect(table).toHaveAttribute('aria-rowcount', '-1')
+  const continuation = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/data-grid-people' && url.searchParams.get('after') === '3'
+  })
+  try {
+    await next.click()
+    await expect(table).toHaveAttribute('aria-busy', 'true')
+    const first = table.getByRole('row').filter({
+      has: page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }),
+    })
+    await expect(first).toHaveAttribute('aria-rowindex', '2')
+  } finally {
+    releaseNext()
+  }
+  await continuation
+  const fourth = table.getByRole('row').filter({
+    has: page.getByRole('checkbox', { name: 'Select Person 0004', exact: true }),
+  })
+  await expect(fourth).toHaveAttribute('aria-rowindex', '5')
+})
+
 test('manual row moves request a new order and pause while sorted', async ({
   page,
 }) => {
