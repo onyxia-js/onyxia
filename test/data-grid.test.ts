@@ -887,6 +887,7 @@ test('manual row moves report stable neighbors and wait for the controlled data 
 
 test('grid drop destinations resolve page row IDs to global order and preserve off-page neighbors', () => {
   expect.assertions(3)
+
   const pageData = [...data, { id: 'd', name: 'Dee', team: 'Ops', points: 5 }]
   const table = createGridTable({
     ...options,

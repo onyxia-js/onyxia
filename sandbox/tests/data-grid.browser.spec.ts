@@ -591,3 +591,33 @@ test('grid drag handles sort across virtual windows and pause when sorted', asyn
   await grid.getByRole('button', { name: 'Name', exact: true }).click()
   await expect(grid.getByRole('button', { name: /^Drag Person/ }).first()).toBeDisabled()
 })
+
+test('pointer drag scrolls the grid beyond its initial row window', async ({ page }) => {
+  await page.goto('/data-grid-reorder')
+  const grid = page.getByRole('grid', { name: 'Reorder people' })
+  const source = grid.getByRole('button', { name: 'Drag Person 0001', exact: true })
+  const destination = grid.getByRole('gridcell', { name: 'Person 0015', exact: true })
+  const announcement = page.getByTestId('grid-drag-announcement')
+
+  await expect(destination).toHaveCount(0)
+  const handle = await source.boundingBox()
+  const viewport = await grid.boundingBox()
+
+  if (!handle || !viewport) throw new Error('Could not measure the sortable grid')
+  const x = handle.x + handle.width / 2
+  const y = viewport.y + viewport.height - 8
+
+  await page.mouse.move(x, handle.y + handle.height / 2)
+  await page.mouse.down()
+  try {
+    await page.mouse.move(x, y, { steps: 12 })
+    await expect(destination).toBeInViewport()
+  } finally {
+    await page.mouse.up()
+  }
+
+  await expect.poll(async () => {
+    const text = await announcement.textContent()
+    return Number(/position (\d+) with pointer/.exec(text ?? '')?.[1])
+  }).toBeGreaterThanOrEqual(15)
+})

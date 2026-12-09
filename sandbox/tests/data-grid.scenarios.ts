@@ -320,6 +320,27 @@ export function registerDataGridScenarios(stage = false) {
     )
   }, { targets })
 
+  if (stage) test('dragging at the grid edge scrolls beyond the mounted row window', async () => {
+    const app = await open('/data-grid-reorder')
+    const source = app.getByRole('button', { name: 'Drag Person 0001' })
+    const offscreen = app.getByRole('button', { name: 'Drag Person 0015' })
+    const edge = { locator: source, x: 16, y: 325 }
+
+    await expect(offscreen).toHaveCount(0)
+    await app.touch([
+      { phase: 'down', atMs: 0, point: { locator: source } },
+      { phase: 'move', atMs: 150, point: edge },
+      { phase: 'up', atMs: 1450, point: edge },
+    ])
+    await app.clock.settle()
+
+    const text = await app.getByTestId('grid-drag-announcement').text()
+    const position = Number(/position (\d+) with pointer/.exec(text ?? '')?.[1])
+
+    expect(position >= 15).toBe(true)
+    await expect(source).toExist()
+  }, { targets })
+
   test('a cell draft survives virtualization and can be corrected after a failed save', async () => {
     const app = await open('/data-grid-edit')
     await app.getByRole('button', { name: 'Edit Person 0001' }).tap()

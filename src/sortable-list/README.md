@@ -91,12 +91,10 @@ If you manage the rendered window yourself, omit `renderRange` and keep the sour
 
 See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.tsx) for fixed-height windowing.
 
-When One’s `VirtualList` owns scrolling, pass a `scrollAdapter` and fixed
-row layouts. Attach the measurement ref to a wrapper with the same bounds as
+When One’s `VirtualList` owns scrolling, pass a `scrollAdapter`, fixed row layouts, and `renderRange="external"`. Attach the measurement ref to a wrapper with the same bounds as
 the list. Pass `retainedIndices` to `pinnedIndices` so an active or focused
-handle survives window changes. With `renderRange` omitted, the sortable
-renderer supplies rows in the caller’s controlled order, so the virtual list
-can render `rows[index]`.
+handle survives window changes. With `renderRange="external"`, have the
+virtual list call `renderRowAt(index)` for each row it needs.
 See the [virtual sortable example](../../sandbox/routes/sortable-virtual+spa.tsx).
 
 ```tsx
@@ -105,13 +103,14 @@ See the [virtual sortable example](../../sandbox/routes/sortable-virtual+spa.tsx
   getId={getId}
   onReorder={setItems}
   itemLayouts={itemLayouts}
+  renderRange="external"
   scrollAdapter={{
     readOffset: () => offset.get(),
     scrollTo: (y) => listRef.current?.scrollTo({ y, animated: false }),
     readContentHeight: () => items.length * rowHeight,
   }}
   renderItem={renderSortableRow}
-  renderViewport={(measure, rows, { retainedIndices }) => (
+  renderViewport={(measure, _rows, { retainedIndices, renderRowAt }) => (
     <div ref={measure} style={{ height: 288, display: 'flex' }}>
       <VirtualList
         ref={listRef}
@@ -120,7 +119,7 @@ See the [virtual sortable example](../../sandbox/routes/sortable-virtual+spa.tsx
         estimatedRowHeight={rowHeight}
         scrollOffset={offset}
         pinnedIndices={retainedIndices}
-        renderItem={(_item, index) => rows[index]}
+        renderItem={(_item, index) => renderRowAt(index)}
         style={{ flex: 1, minHeight: 0 }}
       />
     </div>
@@ -413,7 +412,7 @@ export interface SortableListProps<T> {
     bindings: SortableViewportBindings,
   ) => ReactNode
   itemLayouts?: readonly SortableItemLayout[]
-  renderRange?: SortableRenderRange
+  renderRange?: SortableRenderRange | 'external'
   scrollAdapter?: SortableScrollAdapter
   renderItem: (
     item: T,
@@ -444,7 +443,7 @@ export interface SortableListProps<T> {
   Row bounds in scroll-content coordinates when the viewport mounts only a window of rows.
 
 - `renderRange`
-  Limit the rows passed to renderViewport when itemLayouts is supplied.
+  Limits the supplied rows, or uses renderRowAt on demand for an external virtual viewport. Requires itemLayouts for sorting outside the mounted window.
 
 - `scrollAdapter`
   Connects scrolling to an external virtual viewport. The viewport ref still measures its bounds.
@@ -658,6 +657,7 @@ State and controls passed to the caller-owned viewport renderer.
 export interface SortableViewportBindings {
   preview: SortablePreview | null
   retainedIndices: readonly number[]
+  renderRowAt: (index: number) => ReactNode
   cancel: () => void
   getMoveProps: (id: string, direction: 'up' | 'down') => SortableMoveProps
 }
@@ -670,6 +670,9 @@ export interface SortableViewportBindings {
 
 - `retainedIndices`
   Original indices to keep mounted when an external list manages virtualization.
+
+- `renderRowAt`
+  Renders one row by its index in the controlled order.
 
 - `cancel`
   Discards an active sort without requesting a reorder.

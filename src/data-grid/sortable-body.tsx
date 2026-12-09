@@ -56,6 +56,7 @@ export function SortableGridBody<T extends RowData>({
       items={body.items}
       getId={(row) => row.id}
       itemLayouts={layouts}
+      renderRange="external"
       disabled={disabled}
       scrollAdapter={{
         readOffset: () => offset.get(),
@@ -63,7 +64,7 @@ export function SortableGridBody<T extends RowData>({
         readContentHeight: () => count * rowHeight,
       }}
       onReorder={(_rows, move) => onReorder(move)}
-      renderViewport={(measure, rows, { retainedIndices }) => (
+      renderViewport={(measure, _rows, { retainedIndices, renderRowAt }) => (
         <div
           ref={measure}
           style={{
@@ -79,7 +80,7 @@ export function SortableGridBody<T extends RowData>({
             estimatedRowHeight={rowHeight}
             scrollOffset={offset}
             pinnedIndices={retainedIndices}
-            renderItem={(_row, index) => rows[index]}
+            renderItem={(_row, index) => renderRowAt(index)}
           />
         </div>
       )}

@@ -21,13 +21,14 @@ export default function VirtualSortableExample() {
         items={items}
         getId={getId}
         itemLayouts={itemLayouts}
+        renderRange="external"
         scrollAdapter={{
           readOffset: () => offset.get(),
           scrollTo: (y) => viewport.current?.scrollTo({ y, animated: false }),
           readContentHeight: () => items.length * rowHeight,
         }}
         onReorder={setItems}
-        renderViewport={(measure, rows, { retainedIndices }) => (
+        renderViewport={(measure, _rows, { retainedIndices, renderRowAt }) => (
           <div ref={measure} data-testid="virtual-sortable-viewport" style={{ height: 288, display: 'flex' }}>
             <VirtualList
               ref={viewport}
@@ -37,7 +38,7 @@ export default function VirtualSortableExample() {
               scrollOffset={offset}
               pinnedIndices={retainedIndices}
               style={{ flex: 1, minHeight: 0 }}
-              renderItem={(_item, index) => rows[index]}
+              renderItem={(_item, index) => renderRowAt(index)}
             />
           </div>
         )}

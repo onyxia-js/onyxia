@@ -54,8 +54,8 @@ export interface SortableListProps<T> {
   ) => ReactNode
   /** Row bounds in scroll-content coordinates when the viewport mounts only a window of rows. */
   itemLayouts?: readonly SortableItemLayout[]
-  /** Limit the rows passed to renderViewport when itemLayouts is supplied. */
-  renderRange?: SortableRenderRange
+  /** Limits the supplied rows, or uses renderRowAt on demand for an external virtual viewport. Requires itemLayouts for sorting outside the mounted window. */
+  renderRange?: SortableRenderRange | 'external'
   /** Connects scrolling to an external virtual viewport. The viewport ref still measures its bounds. */
   scrollAdapter?: SortableScrollAdapter
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
@@ -146,6 +146,8 @@ export interface SortableViewportBindings {
   preview: SortablePreview | null
   /** Original indices to keep mounted when an external list manages virtualization. */
   retainedIndices: readonly number[]
+  /** Renders one row by its index in the controlled order. */
+  renderRowAt: (index: number) => ReactNode
   /** Discards an active sort without requesting a reorder. */
   cancel: () => void
   /** Get props for a move button by stable item ID, including an unmounted item. */
@@ -1029,33 +1031,40 @@ export function SortableList<T>({
     )
   }
 
-  const renderedRows =
-    itemLayouts && renderRange
-      ? windowIndices(
-          ids.length,
-          renderRange.start,
-          renderRange.end,
-          preview?.from,
-          focusedId === null ? undefined : ids.indexOf(focusedId),
-          focusRequest ? ids.indexOf(focusRequest.id) : undefined,
-        ).map((index) => renderRow(items[index] as T, index))
-      : items.map(renderRow)
+  function renderRowAt(index: number) {
+    if (Number.isInteger(index) && index >= 0 && index < items.length) {
+      return renderRow(items[index] as T, index)
+    }
 
-  const retainedIndices = windowIndices(
-    ids.length,
-    0,
-    0,
+    return null
+  }
+
+  const retained = [
     preview?.from,
     focusedId === null ? undefined : ids.indexOf(focusedId),
     focusRequest ? ids.indexOf(focusRequest.id) : undefined,
-  )
+  ]
+
+  const renderedRows =
+    renderRange === 'external'
+      ? []
+      : itemLayouts && renderRange
+        ? windowIndices(
+            ids.length,
+            renderRange.start,
+            renderRange.end,
+            ...retained,
+          ).map(renderRowAt)
+        : items.map(renderRow)
+
+  const retainedIndices = windowIndices(ids.length, 0, 0, ...retained)
 
   return renderViewport(
     (node) => {
       viewport.current = node
     },
     renderedRows,
-    { preview, retainedIndices, cancel, getMoveProps },
+    { preview, retainedIndices, renderRowAt, cancel, getMoveProps },
   )
 }
 
