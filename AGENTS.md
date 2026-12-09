@@ -16,6 +16,8 @@ The build publishes module READMEs under `docs/` in the npm package. Name each f
 
 Every paragraph explaining a new concept must show some form of example code of it in action.
 
+Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the same change when public subpaths, API maturity, or user-facing setup and usage change. Update the affected module entries, links, and examples, such as an import from `onyxia/robot/react`. Keep the full API reference in the module README.
+
 ## Choose when to use a state machine
 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.

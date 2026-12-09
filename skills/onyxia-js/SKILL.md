@@ -1,0 +1,259 @@
+---
+
+name: onyxia-js
+description: Choose and use Onyxia modules in a One app. Use this guide when adding cross-platform UI, coordinating app state and workflows, or building local development controls with Onyxia.
+---
+
+# Onyxia field guide
+
+Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with the feature you need as you would with `import { SmoothCorners } from "onyxia/smooth-corners"`. One still provides the app runtime, routing, standard controls, and device APIs such as `One.Clipboard.setString(text)`.
+
+## Install and choose a module
+
+From your One app, run `bun add onyxia`. Use `bun add onyxia@beta` when you want the beta release line. Import each module by its own subpath. Onyxia has no root import.
+
+| What you want to do                                      | Public import and usage guide                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| Give a card smooth corners that follow its size          | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
+| Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)             |
+| Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
+| Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                   |
+| Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)       |
+| Share reactive state and manage its lifetime             | [`onyxia/valtio`](../../src/valtio/README.md)                 |
+| Expose a named app operation or broadcast a notification | [`onyxia/actions`](../../src/actions/README.md)               |
+| Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                 |
+| Explore a sample DevTools workspace                      | [`onyxia/devtools`](../../src/devtools/README.md)             |
+
+Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
+
+## Build UI in One
+
+### Shape a surface with SmoothCorners
+
+Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.
+
+```tsx
+import { SmoothCorners } from "onyxia/smooth-corners";
+
+export function SettingsCard() {
+  return (
+    <SmoothCorners
+      corners={{ radius: 24, smoothing: 0.6 }}
+      style={{ backgroundColor: "light-dark(white, #24262b)", padding: 16 }}
+    >
+      <h2>Settings</h2>
+    </SmoothCorners>
+  );
+}
+```
+
+### Delay a reveal with BlockingImage
+
+With React 19 on a One client, `BlockingImage` waits for One to load its `src`. Put the content that should appear together in the same `<Suspense>` boundary and use an Error Boundary to handle a failed image load. Loads are cached by source for the app's lifetime. On server render and on hosts without One's `getImageSize`, the component renders a regular image. Use a client-rendered route or mount the boundary on the client when the fallback must gate the first reveal.
+
+```tsx
+import { BlockingImage } from "onyxia/suspense";
+import { Suspense } from "react";
+
+export function AlbumCard({ cover, title }: { cover: string; title: string }) {
+  return (
+    <Suspense fallback={<p>Loading album…</p>}>
+      <BlockingImage src={cover} alt="" width={160} height={160} />
+      <h2>{title}</h2>
+    </Suspense>
+  );
+}
+```
+
+### Render a UI SDK primitive with One elements
+
+Check the installed Onyxia version's peer dependency ranges before adding UI SDK. For the versions used here, run `bun add @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24` in the app and use React 19 with matching React DOM.
+
+`createParts` maps primitive slots to One tags. The generated components share primitive state and accept One props such as `style`, event handlers, and `motion`. For multipart primitives, a slot such as `"count-label": "output"` becomes `Parts.CountLabel`. Omit the `root` mapping to render `Parts.Root` as a provider without a host element.
+
+```tsx
+import { toggle } from "@ui-sdk/core/toggle";
+import { createParts } from "onyxia/ui-sdk";
+
+const { Root: MuteButton } = createParts(toggle, { root: "button" });
+
+export function AudioControls({ locked }: { locked: boolean }) {
+  return (
+    <MuteButton aria-label="Mute audio" disabled={locked}>
+      {({ pressed }) => (pressed ? "Muted" : "Mute")}
+    </MuteButton>
+  );
+}
+```
+
+On native, pass `disabled` directly to the control. For a primitive that depends on browser DOM behavior such as portals, isolate that implementation in a file like `menu.web.tsx` and use a compatible control such as `Menu` from `one/ui` in `menu.tsx`.
+
+## Organize state and workflows
+
+### Model event rules with Robot
+
+Use `useState(false)` for an independent toggle. Reach for Robot when events have different meanings in different modes. In this workflow, `start` is accepted in `idle`, and `cancel` can only leave `loading`. Use `useMachine(machine)` in a component. Outside React, pass a change callback to `interpret`, as in `interpret(machine, (service) => console.log(service.machine.state.name))`. Each run tracks its own current state.
+
+```tsx
+import {
+  createMachine,
+  invoke,
+  type MachineState,
+  state,
+  transition,
+} from "onyxia/robot";
+import { useMachine } from "onyxia/robot/react";
+
+export function createLoadMachine(load: () => Promise<void>) {
+  const loading: MachineState<"done" | "error" | "cancel"> = invoke(
+    load,
+    transition("done", "loaded"),
+    transition("error", "idle"),
+    transition("cancel", "idle"),
+  );
+
+  return createMachine({
+    idle: state(transition("start", "loading")),
+    loading,
+    loaded: state(transition("reset", "idle")),
+  });
+}
+
+export function LoadControls({
+  machine,
+}: {
+  machine: ReturnType<typeof createLoadMachine>;
+}) {
+  const [current, send] = useMachine(machine);
+  if (current.name === "loading") {
+    return <button onClick={() => send("cancel")}>Cancel</button>;
+  }
+  if (current.name === "loaded") {
+    return <button onClick={() => send("reset")}>Reset</button>;
+  }
+  return <button onClick={() => send("start")}>Load</button>;
+}
+```
+
+Build the definition once for the intended workflow. The `MachineState<"done" | "error" | "cancel">` annotation keeps the events of a promise-based `invoke` visible to TypeScript. Use context for payloads such as `{ progress: 0 }`, `reduce` to update context, `guard` to check whether a transition can run, `action` for side effects, and `immediate` for a transition that needs no event. Test sequences like `start → cancel → start → old load resolves`. Robot ignores promise results from an exited invocation. Stopping the underlying work requires cancellation in the transport, such as `fetch(url, { signal })`.
+
+### Share reactive state with Valtio
+
+Run `bun add valtio@^2.3.2` if you use this module. Keep the mutable `proxy` inside a factory and expose updates as named methods. `readonly` gives callers a TypeScript read-only view of the same live proxy. In React, `useSnapshot(counter$)` subscribes to the fields the component reads. Outside React, use `snapshot(counter$)` for a point-in-time read or `subscribe(counter$, listener)` to observe changes and get a cleanup function.
+
+```tsx
+import { proxy, readonly, useSnapshot } from "onyxia/valtio";
+
+export function createCounter() {
+  const state$ = proxy({
+    count: 0,
+    increment() {
+      state$.count += 1;
+    },
+  });
+  return readonly(state$);
+}
+
+export function Counter({
+  counter$,
+}: {
+  counter$: ReturnType<typeof createCounter>;
+}) {
+  const counter = useSnapshot(counter$);
+  return <button onClick={counter.increment}>{counter.count}</button>;
+}
+```
+
+- Compose containers by nesting live proxies, for example `proxy({ counter: counter$ })`. Use `ref(value)` for an opaque value that should stay outside the parent's reactive and lifecycle traversal.
+- Use `onMount(state$, () => unsubscribe)` for a shared resource that starts when the first mounted `useSnapshot` consumer observes the container and cleans up after the last one leaves.
+- For a virtualized list, pair `usePinnedProxy(store, id, initializer)` with a `PinnedProxyScope` using the same context from `createPinnedProxyStore()`. Keep IDs in `retainIds` while their state should survive unmounting. Removing an ID prunes its stored proxy after commit. Outside a scope, each mounted hook owns its own copy.
+
+## Add local app controls
+
+### Invoke named actions and broadcast effects
+
+Use `registerAction` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listActions()` exposes contracts and availability. `runAction` validates input and output and returns a status with a result or error.
+
+```ts
+import { registerAction, runAction } from "onyxia/actions";
+
+let count = 3;
+const registration = registerAction({
+  id: "counter.reset",
+  title: "Reset counter",
+  description: "Set the current count back to zero.",
+  effects: { summary: "Updates the current count", appState: true },
+  result: { fields: { count: { type: "integer" } } },
+  run() {
+    count = 0;
+    return { count };
+  },
+});
+
+try {
+  const outcome = await runAction("counter.reset");
+  if (outcome.status === "succeeded") console.log(outcome.result); // { count: 0 }
+} finally {
+  registration.dispose();
+}
+```
+
+- Use `useAction(spec)` when a mounted component owns the whole operation. Use `defineAction(declaration)` with `useActionHandler(action, handler)` when the contract should be discoverable independently of that component. The newest attached handler runs. Give a screen-owned action a `route` and install `setActionNavigator(navigator)` when dispatch should open its owning screen.
+- Use `defineEffect(declaration)` with `useEffectHandler(effect, handler)` to notify every attached handler. Invoke it with `runAction(effect)` and inspect `outcome.handlers` for individual outcomes.
+- Dispatch is in-process and actions run serially by default. Await the work a handler owns and honor `context.signal` for cancellation. Gate development-only registrations in the app and call `registration.dispose()` when a module-owned registration ends, including on hot reload.
+
+### Tune values without editing source
+
+Use `useTweak` for a number, string, or boolean you want to tune while the app runs. Create a store for the preview and put a `TweakProvider` around the components it should affect. Group and name a tweak when mounted instances should share the same override.
+
+```tsx
+import { createTweakStore, TweakProvider, useTweak } from "onyxia/tweaks";
+
+const tweaks = createTweakStore();
+
+function Card() {
+  const padding = useTweak(12, {
+    group: "Card",
+    name: "Padding",
+    input: { type: "number", min: 0, max: 32 },
+  });
+  return <section style={{ padding }}>Preview</section>;
+}
+
+export function CardPreview({ dev }: { dev: boolean }) {
+  return (
+    <TweakProvider store={dev ? tweaks : null}>
+      <Card />
+    </TweakProvider>
+  );
+}
+
+export function previewPadding(value: number) {
+  const entry = tweaks.entries().find((entry) => entry.name === "Padding");
+  return entry ? tweaks.set(entry.id, value) : false;
+}
+```
+
+A local editor can use `tweaks.subscribe(listener)` to track mounted entries and `tweaks.revert(id)` to reset an override. Without an active provider, `useTweak(12)` returns `12`. The store keeps edits in memory. Saving changes to source files or exposing the store remotely requires separate tooling.
+
+### Explore the DevTools preview
+
+The experimental `Devtools` component shows sample sessions, tweaks, styles, actions, and logs in a One route. Use it to explore the interface. Its panels operate on sample data. To expose your own controls, wire a local editor to `tweaks.entries()` and `listActions()` or supply a transport in your tooling.
+
+```tsx
+import Devtools from "onyxia/devtools";
+
+export default function DevtoolsRoute() {
+  return <Devtools />;
+}
+```
+
+## Find working examples
+
+In an app, use `one check` to validate its imports, JSX, and types. In this repository, run `bun install` and `bun run build` at the root, then `cd sandbox`, `bun install`, and `bun run dev` to try the examples against the local package.
+
+- [`/`](../../sandbox/routes/index.tsx) renders the standalone DevTools preview.
+- [`/devtools-api`](../../sandbox/routes/devtools-api.tsx) combines an editable step size with a component-owned increment action.
+- [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
+- [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
+- [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
