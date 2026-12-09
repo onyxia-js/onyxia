@@ -16,6 +16,7 @@ export function useGridKeyboard(
   columns: readonly { id: string }[],
   list: RefObject<VirtualListHandle | null>,
   scrollToColumn: DataGridHandle["scrollToColumn"],
+  retainColumn?: (column: string | undefined) => void,
 ) {
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const pending = useRef<string | null>(null);
@@ -38,16 +39,20 @@ export function useGridKeyboard(
     pending.current = null;
     if (node) {
       focusCell(node, column.id);
-    } else if (
-      list.current &&
-      rowIndex >= top.length &&
-      rowIndex < top.length + center.length
-    ) {
+    } else {
+      retainColumn?.(column.id);
       pending.current = id;
-      list.current.scrollToIndex({
-        index: rowIndex - top.length,
-        animated: false,
-      });
+      if (retainColumn) scrollToColumn(column.id, { animated: false });
+      if (
+        rowIndex >= top.length &&
+        rowIndex < top.length + center.length &&
+        row.id !== lastCell.current?.row
+      ) {
+        list.current?.scrollToIndex({
+          index: rowIndex - top.length,
+          animated: false,
+        });
+      }
     }
   }
 
@@ -75,6 +80,7 @@ export function useGridKeyboard(
         !event.currentTarget.contains(event.relatedTarget)
       ) {
         pending.current = null;
+        retainColumn?.(undefined);
       }
     },
     rangeChanged({ first, end }: { first: number; end: number }) {
@@ -86,7 +92,8 @@ export function useGridKeyboard(
       select?: () => void,
       activate?: () => void,
     ) {
-      if (!enabled) return {};
+      if (!enabled)
+        return retainColumn ? { onFocus: () => retainColumn(column) } : {};
       const id = keyFor(row, column);
       return {
         tabIndex: -1,
@@ -105,6 +112,7 @@ export function useGridKeyboard(
           }
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
+          retainColumn?.(column);
           if (event.target !== event.currentTarget) return;
           pending.current = null;
           lastCell.current = { row, column };

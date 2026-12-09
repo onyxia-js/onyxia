@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { columnTracks, columnWindow } from "../src/data-grid/body-columns.ts";
 import {
   captureGridColumnLayout,
   resolveGridColumnLayout,
@@ -347,4 +348,22 @@ test("mixed page selection preserves single-select and off-page row IDs", () => 
   getGridPageSelection(table).setChecked(false);
   expect(table.store.get().rowSelection).toEqual({ b: true, outside: true });
   expect(getGridPageSelection(table).indeterminate).toBe(false);
+});
+
+test("body column windows account for uneven widths and preserve a focused column outside the viewport", () => {
+  const widths = [0, 40, 110, 200, 240, 300];
+  expect(columnWindow(widths, 110, 200, 0)).toEqual({ first: 2, end: 3 });
+  expect(columnWindow(widths, 110, 200, 1)).toEqual({ first: 1, end: 4 });
+  expect(columnTracks(widths, { first: 2, end: 3 }, 0)).toEqual([
+    { index: 0 },
+    { key: 1, gap: 70 },
+    { index: 2 },
+    { key: 3, gap: 100 },
+  ]);
+  expect(columnTracks(widths, { first: 1, end: 2 }, 4)).toEqual([
+    { key: 0, gap: 40 },
+    { index: 1 },
+    { key: 2, gap: 130 },
+    { index: 4 },
+  ]);
 });

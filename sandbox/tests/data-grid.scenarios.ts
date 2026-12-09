@@ -1,5 +1,14 @@
 import { expect, open, test } from 'one/test'
 
+type GridTestApp = Awaited<ReturnType<typeof open>>
+
+export async function waitForGridElement(app: GridTestApp, locator: ReturnType<GridTestApp['getByRole']>) {
+  for (let frame = 0; frame < 20 && (await locator.count()) === 0; frame++) {
+    await app.clock.advance(100)
+  }
+  await expect(locator).toExist()
+}
+
 export function registerDataGridScenarios(stage = false) {
   const targets = stage ? ['headless'] as const : ['web', 'ios'] as const
   test('grid sorts, selects, and filters virtual rows', async () => {
@@ -33,7 +42,7 @@ export function registerDataGridScenarios(stage = false) {
   test('remote feedback keeps the last rows visible and supports retry', async () => {
     const app = await open('/data-grid')
     const firstRow = app.getByRole('checkbox', { name: 'Select Person 0001' })
-    await expect(firstRow).toExist()
+    await waitForGridElement(app, firstRow)
     await app.getByRole('button', { name: 'Preview loading' }).tap()
     await expect(app.getByRole('button', { name: 'Preview request failure' })).toExist()
     if (!stage) await expect(app.getByText('Loading rows…')).toExist()
@@ -119,7 +128,7 @@ export function registerDataGridScenarios(stage = false) {
       await app.clock.advance(600)
     }
     await app.getByRole('button', { name: 'Inspect Person 0001' }).tap()
-    await expect(app.getByText('Inspected Person 0001')).toExist()
+    await waitForGridElement(app, app.getByText('Inspected Person 0001'))
     await expect(app.getByRole('button', { name: 'Pin Person 0001 to top' })).toExist()
   }, { targets })
   test('column settings resize without a drag', async () => {
@@ -142,12 +151,13 @@ export function registerDataGridScenarios(stage = false) {
     const lastRow = app.getByRole('checkbox', { name: 'Select Person 0120' })
     await expect(lastRow).toHaveCount(0)
     await app.getByRole('button', { name: 'Jump to end of people' }).tap()
-    for (let frame = 0; frame < 20 && (await lastRow.count()) === 0; frame++) {
+    const range = app.getByTestId('variable-grid-visible-range')
+    const isAtEnd = async () => Number((await range.text()).split(' ').at(-1)) > 100
+    for (let frame = 0; frame < 20 && !(await isAtEnd()); frame++) {
       await app.clock.advance(100)
     }
     await expect(lastRow).toExist()
-    const range = await app.getByTestId('variable-grid-visible-range').text()
-    expect(Number(range.split(' ').at(-1)) > 100).toBe(true)
+    expect(await isAtEnd()).toBe(true)
   }, { targets })
   test('sort controls add a secondary sort and remove it independently', async () => {
     const app = await open('/data-grid')
@@ -237,5 +247,18 @@ export function registerDataGridScenarios(stage = false) {
     if (stage) await app.clock.advance(300)
     await expect(app.getByRole('checkbox', { name: 'Select Person 0026' })).toExist()
     await expect(first).toHaveText('First visible row on page: 1')
+  }, { targets })
+  test('wide grids mount offscreen body cells on demand and retain the pinned column', async () => {
+    const app = await open('/data-grid-wide')
+    if (stage) await app.clock.advance(100)
+    const pinned = app.getByRole('gridcell', { name: 'Person 0001' })
+    const distant = app.getByRole('gridcell', { name: '1 / metric 100' })
+    await expect(pinned).toExist()
+    await expect(distant).toHaveCount(0)
+    await app.getByRole('button', { name: 'Jump to Metric 100' }).tap()
+    await app.clock.advance(300)
+    await expect(distant).toExist()
+    await expect(pinned).toExist()
+    await expect(app.getByRole('gridcell', { name: '1 / metric 1' })).toHaveCount(0)
   }, { targets })
 }

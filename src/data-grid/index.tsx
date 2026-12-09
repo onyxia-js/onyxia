@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useBodyColumns } from "./body-columns.ts";
 import { columnRevealOffset } from "./column-reveal.ts";
 import { gridHeaderRows } from "./header-rows.ts";
 import { useGridKeyboard } from "./keyboard.ts";
@@ -159,10 +160,14 @@ export interface DataGridProps<T extends RowData> {
   height?: number;
   /** Estimated height of one virtual row in pixels. */
   estimatedRowHeight?: number;
+  /** Fixed body row height in pixels, including when different columns enter the viewport. */
+  rowHeight?: number;
   /** Measures all loaded body rows for scroll geometry based on their actual heights. */
   rowMeasurement?: "exact";
   /** Number of extra body rows mounted beyond the visible range. */
   rowOverscan?: number;
+  /** Virtualize scrolling body columns, keeping this many extra columns beyond the viewport. */
+  columnOverscan?: number;
   /** One's visible range callback, using indices in the unpinned body of the current page. */
   onBodyRangeChange?: VirtualListProps<GridRow<T>>["onRange"];
   /** Root styles. */
@@ -272,8 +277,10 @@ export function DataGrid<T extends RowData>({
   label,
   height = 360,
   estimatedRowHeight,
+  rowHeight,
   rowMeasurement,
   rowOverscan,
+  columnOverscan,
   onBodyRangeChange,
   style,
   className,
@@ -415,6 +422,22 @@ export function DataGrid<T extends RowData>({
     horizontalRef.current.scrollTo({ x, y: 0, animated: false });
     offset.set(x);
   }, [direction, horizontalOverflow, offset, overflow, viewportWidth]);
+  const [retainedColumn, retainColumn] = useState<string>();
+  const { tracks: bodyTracks, updateOffset: updateBodyColumns } =
+    useBodyColumns({
+      columns: centerColumns,
+      sizing: state.columnSizing,
+      viewport: viewportWidth,
+      width,
+      centerStart: startColumns.reduce(
+        (total, column) => total + column.getSize(),
+        startGutter,
+      ),
+      offset,
+      direction,
+      overscan: columnOverscan,
+      retained: retainedColumn,
+    });
   const scrollToColumn = useCallback<DataGridHandle["scrollToColumn"]>(
     (id, scrollOptions) => {
       if (!horizontalRef.current) return false;
@@ -430,15 +453,21 @@ export function DataGrid<T extends RowData>({
       });
       if (x === undefined) return false;
       if (x !== current) {
-        horizontalRef.current.scrollTo({
-          x,
-          y: 0,
-          animated: scrollOptions?.animated,
-        });
+        const animated = scrollOptions?.animated ?? false;
+        horizontalRef.current.scrollTo({ x, y: 0, animated });
+        if (!animated) updateBodyColumns(x);
       }
       return true;
     },
-    [leaves, direction, viewportWidth, offset, startGutter, endGutter],
+    [
+      leaves,
+      direction,
+      viewportWidth,
+      offset,
+      startGutter,
+      endGutter,
+      updateBodyColumns,
+    ],
   );
   useImperativeHandle(
     gridRef,
@@ -462,6 +491,7 @@ export function DataGrid<T extends RowData>({
     leaves,
     listRef,
     scrollToColumn,
+    bodyTracks ? retainColumn : undefined,
   );
   function pinnedMotion(side: false | "start" | "end") {
     if (!side) return undefined;
@@ -590,17 +620,76 @@ export function DataGrid<T extends RowData>({
     return renderRowActions ? renderRowActions(row, table, defaults) : defaults;
   }
   function displayRow(row: GridRow<T>, index: number) {
-    const cells = [
-      ...row.getStartVisibleCells(),
-      ...row.getCenterVisibleCells(),
-      ...row.getEndVisibleCells(),
-    ];
-    const expander = cells.find((cell) => cell.getIsGrouped()) ?? cells[0];
+    const start = row.getStartVisibleCells();
+    const center = row.getCenterVisibleCells();
+    const end = row.getEndVisibleCells();
+    const cells = [...start, ...center, ...end];
+    const expander = row.getCanExpand()
+      ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
+      : undefined;
+    function renderValue(cell: GridCell<T>, index: number) {
+      const pin = cell.column.getIsPinned();
+      const template = cell.getIsAggregated()
+        ? cell.column.columnDef.aggregatedCell
+        : cell.column.columnDef.cell;
+      const value = cell.getIsPlaceholder()
+        ? null
+        : typeof template === "function"
+          ? template(cell.getContext())
+          : (template ?? cell.renderValue());
+      const defaults = (
+        <>
+          {cell === expander && (
+            <button
+              type="button"
+              aria-expanded={row.getIsExpanded()}
+              onClick={() => row.toggleExpanded()}
+            >
+              {labels.expand(row.getIsExpanded(), row.subRows.length)}
+            </button>
+          )}
+          {value == null || typeof value === "boolean"
+            ? null
+            : isValidElement(value)
+              ? value
+              : String(value)}
+        </>
+      );
+      return (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
+        <div
+          key={cell.id}
+          {...keyboard.cell(
+            row.id,
+            cell.column.id,
+            selection && row.getCanSelect()
+              ? () => row.toggleSelected()
+              : undefined,
+            onRowActivate ? () => onRowActivate(row) : undefined,
+          )}
+          role={bodyCellRole}
+          aria-colindex={index + 1 + Number(Boolean(selection))}
+          data-grid-cell=""
+          data-grid-column={cell.column.id}
+          motion={pinnedMotion(pin)}
+          style={{
+            ...cellStyle,
+            width: cell.column.getSize(),
+            flexShrink: 0,
+            ...(pin && pinnedStyle),
+          }}
+        >
+          {renderCell ? renderCell(cell, defaults) : defaults}
+        </div>
+      );
+    }
     const content = (
       <>
         {selection && (
+          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
             role={bodyCellRole}
+            aria-colindex={1}
             data-grid-cell=""
             style={{
               ...cellStyle,
@@ -621,63 +710,32 @@ export function DataGrid<T extends RowData>({
             )}
           </div>
         )}
-        {cells.map((cell) => {
-          const pin = cell.column.getIsPinned();
-          const template = cell.getIsAggregated()
-            ? cell.column.columnDef.aggregatedCell
-            : cell.column.columnDef.cell;
-          const value = cell.getIsPlaceholder()
-            ? null
-            : typeof template === "function"
-              ? template(cell.getContext())
-              : (template ?? cell.renderValue());
-          const defaults = (
-            <>
-              {cell === expander && row.getCanExpand() && (
-                <button
-                  type="button"
-                  aria-expanded={row.getIsExpanded()}
-                  onClick={() => row.toggleExpanded()}
-                >
-                  {labels.expand(row.getIsExpanded(), row.subRows.length)}
-                </button>
-              )}
-              {value == null || typeof value === "boolean"
-                ? null
-                : isValidElement(value)
-                  ? value
-                  : String(value)}
-            </>
-          );
-          return (
-            <div
-              key={cell.id}
-              {...keyboard.cell(
-                row.id,
-                cell.column.id,
-                selection && row.getCanSelect()
-                  ? () => row.toggleSelected()
-                  : undefined,
-                onRowActivate ? () => onRowActivate(row) : undefined,
-              )}
-              role={bodyCellRole}
-              data-grid-cell=""
-              data-grid-column={cell.column.id}
-              motion={pinnedMotion(pin)}
-              style={{
-                ...cellStyle,
-                width: cell.column.getSize(),
-                flexShrink: 0,
-                ...(pin && pinnedStyle),
-              }}
-            >
-              {renderCell ? renderCell(cell, defaults) : defaults}
-            </div>
-          );
-        })}
+        {bodyTracks ? (
+          <>
+            {start.map(renderValue)}
+            {bodyTracks.map((track) =>
+              "index" in track ? (
+                renderValue(center[track.index], start.length + track.index)
+              ) : (
+                <div
+                  key={`column-gap-${track.key}`}
+                  aria-hidden="true"
+                  style={{ width: track.gap, flexShrink: 0 }}
+                />
+              ),
+            )}
+            {end.map((cell, index) =>
+              renderValue(cell, start.length + center.length + index),
+            )}
+          </>
+        ) : (
+          cells.map(renderValue)
+        )}
         {showActions && (
+          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
             role={bodyCellRole}
+            aria-colindex={leaves.length + Number(Boolean(selection)) + 1}
             data-grid-cell=""
             style={{
               ...cellStyle,
@@ -695,7 +753,11 @@ export function DataGrid<T extends RowData>({
         key={row.id}
         role="row"
         aria-rowindex={groups.length + pageOffset + index + 1}
-        style={line}
+        style={
+          rowHeight === undefined
+            ? line
+            : { ...line, height: rowHeight, overflow: "hidden" }
+        }
         data-grid-selected={row.getIsSelected() ? "" : undefined}
         aria-selected={
           keyboardNavigation && selection && row.getCanSelect()
@@ -717,6 +779,9 @@ export function DataGrid<T extends RowData>({
         style={{ height, direction: "ltr" }}
         onViewportLayout={({ width }) => setViewportWidth(width)}
         scrollOffset={offset}
+        onScroll={
+          bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined
+        }
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
         <div
@@ -725,7 +790,7 @@ export function DataGrid<T extends RowData>({
           role={keyboardNavigation ? "grid" : "table"}
           tabIndex={keyboardNavigation ? 0 : undefined}
           onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
-          onBlur={keyboardNavigation ? keyboard.leave : undefined}
+          onBlur={keyboardNavigation || bodyTracks ? keyboard.leave : undefined}
           aria-label={label}
           aria-busy={loading}
           aria-rowcount={
@@ -846,7 +911,7 @@ export function DataGrid<T extends RowData>({
             itemKey={(row) => row.id}
             {...(rowMeasurement === "exact"
               ? { measurement: rowMeasurement, estimatedRowHeight }
-              : { estimatedRowHeight: estimatedRowHeight ?? 44 })}
+              : { estimatedRowHeight: rowHeight ?? estimatedRowHeight ?? 44 })}
             overscan={rowOverscan}
             onRange={
               keyboardNavigation || onBodyRangeChange

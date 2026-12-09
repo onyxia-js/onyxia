@@ -189,6 +189,8 @@ Pass a partial `messages` object to localize built-in visible labels and announc
 />;
 ```
 
+For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body cells. The full header and pinned columns stay mounted. Use `rowHeight={36}` for consistent vertical geometry when different columns enter the window. Keyboard navigation reveals offscreen cells by column ID, and `aria-colindex` reports each mounted cell's position in the full grid.
+
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
 The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Space toggles the focused row when `selection` is enabled. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Inputs and buttons keep their own key behavior. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
@@ -719,8 +721,10 @@ export function DataGrid<T extends RowData>({
   label,
   height,
   estimatedRowHeight,
+  rowHeight,
   rowMeasurement,
   rowOverscan,
+  columnOverscan,
   onBodyRangeChange,
   style,
   className,
@@ -867,8 +871,10 @@ export interface DataGridProps<T extends RowData> {
   label: string;
   height?: number;
   estimatedRowHeight?: number;
+  rowHeight?: number;
   rowMeasurement?: "exact";
   rowOverscan?: number;
+  columnOverscan?: number;
   onBodyRangeChange?: VirtualListProps<GridRow<T>>["onRange"];
   style?: One.CSSProperties;
   className?: string;
@@ -947,11 +953,17 @@ export interface DataGridProps<T extends RowData> {
 - `estimatedRowHeight`
   Estimated height of one virtual row in pixels.
 
+- `rowHeight`
+  Fixed body row height in pixels, including when different columns enter the viewport.
+
 - `rowMeasurement`
   Measures all loaded body rows for scroll geometry based on their actual heights.
 
 - `rowOverscan`
   Number of extra body rows mounted beyond the visible range.
+
+- `columnOverscan`
+  Virtualize scrolling body columns, keeping this many extra columns beyond the viewport.
 
 - `onBodyRangeChange`
   One's visible range callback, using indices in the unpinned body of the current page.
