@@ -1300,6 +1300,31 @@ test('a custom header reuses sort event handling and accessible sort labels', as
     .toHaveAttribute('aria-sort', 'descending')
 })
 
+test('a hidden column filter can be cleared independently from its status notice', async ({ page }) => {
+  await page.goto('/data-grid?accessible')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+  await search.fill('Person 00')
+  await grid.getByRole('textbox', { name: 'Minimum points', exact: true }).fill('20')
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Hide points', exact: true }).click()
+
+  await expect(grid.getByRole('gridcell', { name: 'Person 0020', exact: true })).toBeVisible()
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toHaveCount(0)
+  await expect(grid).toHaveAccessibleDescription(/Filtering by hidden columns: Points/)
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 2')
+
+  const clear = page.getByRole('button', { name: 'Clear Points filter', exact: true })
+  await clear.press('Enter')
+  await expect(clear).toHaveCount(0)
+  await expect(grid).toBeFocused()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toBeVisible()
+  await expect(search).toHaveValue('Person 00')
+})
+
 test('a hidden primary sort describes the grid without promoting a visible secondary sort', async ({ page }) => {
   await page.goto('/data-grid?accessible')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

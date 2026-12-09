@@ -38,6 +38,56 @@ export function getGridFilters<T extends RowData>(
   }
 }
 
+/** An active filter whose column is hidden. */
+export interface GridHiddenFilter {
+  /** Stable column ID. */
+  columnId: string
+  /** String header or column ID when the app renders its own header template. */
+  label: string
+  /** Current filter value, which may be an app-owned structured value. */
+  value: unknown
+  /** Clears this filter and returns to the first page if it remains active and hidden. */
+  clear: () => void
+}
+
+/** Lists active filters on hidden columns with individual clear actions. */
+export function getGridHiddenFilters<T extends RowData>(
+  table: GridTable<T>,
+): GridHiddenFilter[] {
+  return table.store.get().columnFilters.flatMap(({ id, value }) => {
+    const column = table.getColumn(id)
+
+    if (!column || column.getIsVisible()) {
+      return []
+    }
+
+    const header = column.columnDef.header
+
+    return [
+      {
+        columnId: id,
+        label: typeof header === 'string' ? header : id,
+        value,
+        clear() {
+          const current = table.getColumn(id)
+
+          if (
+            current &&
+            !current.getIsVisible() &&
+            table.store.get().columnFilters.some((filter) => filter.id === id)
+          ) {
+            table.setColumnFilters((filters) =>
+              filters.filter((filter) => filter.id !== id),
+            )
+
+            table.setPageIndex(0)
+          }
+        },
+      },
+    ]
+  })
+}
+
 /** Gets a filter binding for an eligible column, including access to its facets. */
 export function getGridColumnFilter<T extends RowData>(
   table: GridTable<T>,

@@ -37,7 +37,13 @@ import {
 } from './controls.tsx'
 
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
-import { getGridFilters, type GridFilters } from './filters.ts'
+import {
+  getGridFilters,
+  getGridHiddenFilters,
+  type GridFilters,
+  type GridHiddenFilter,
+} from './filters.ts'
+
 import { gridHeaderRows } from './header-rows.ts'
 import {
   actionsKeyboardColumn,
@@ -115,6 +121,10 @@ export { getGridPagination } from './pagination.ts'
 export type { GridFilters } from './filters.ts'
 /** Gets the search and filter reset bindings without rendering UI. */
 export { getGridFilters } from './filters.ts'
+/** Active filter state and clear action for a hidden column. */
+export type { GridHiddenFilter } from './filters.ts'
+/** Lists active filters on hidden columns for custom controls. */
+export { getGridHiddenFilters } from './filters.ts'
 /** Gets a filter binding for an eligible column. */
 export { getGridColumnFilter } from './filters.ts'
 /** State and actions for an app-owned column sort control. */
@@ -515,6 +525,11 @@ export interface DataGridProps<T extends RowData> {
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
+  /** Replaces the hidden-filter notice and individual clear actions. Return null to hide them. */
+  renderHiddenFilters?: (
+    filters: readonly GridHiddenFilter[],
+    defaults: ReactNode,
+  ) => ReactNode
   /** Supplies server-provided facet counts by column ID for the default picker. */
   facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   /** Replace a leaf column's filter input while keeping its other header controls. */
@@ -714,6 +729,7 @@ export function DataGrid<T extends RowData>({
   renderExpansionControls,
   renderColumnSettings,
   sortControls,
+  renderHiddenFilters,
   renderSortControls,
   renderHiddenSorts,
   pagination,
@@ -1247,9 +1263,59 @@ export function DataGrid<T extends RowData>({
   const hasHiddenSortNotice =
     hiddenSortNotice != null && hiddenSortNotice !== false
 
-  const descriptionIds = hasHiddenSortNotice
-    ? [describedBy, hiddenSortNoticeId].filter(Boolean).join(' ')
-    : describedBy
+  const hiddenFilterNoticeId = useId()
+  const hiddenFilters = getGridHiddenFilters(table)
+  let hiddenFilterNotice: ReactNode
+
+  if (hiddenFilters.length) {
+    const defaults = (
+      <>
+        <span>
+          {labels.hiddenFilters(hiddenFilters.map(({ label }) => label))}
+        </span>
+        {hiddenFilters.map(({ columnId, label, clear }) => (
+          <button
+            type="button"
+            key={columnId}
+            onClick={(event) => {
+              const gridRef = keyboard.grid.ref
+
+              if (
+                event.currentTarget.ownerDocument.activeElement ===
+                  event.currentTarget &&
+                gridRef &&
+                typeof gridRef === 'object'
+              ) {
+                gridRef.current?.focus()
+              }
+
+              clear()
+            }}
+          >
+            {labels.clearHiddenFilter(label)}
+          </button>
+        ))}
+      </>
+    )
+
+    hiddenFilterNotice = renderHiddenFilters
+      ? renderHiddenFilters(hiddenFilters, defaults)
+      : defaults
+  }
+
+  const hasHiddenFilterNotice =
+    hiddenFilterNotice != null && hiddenFilterNotice !== false
+
+  const descriptionIds =
+    hasHiddenSortNotice || hasHiddenFilterNotice
+      ? [
+          describedBy,
+          hasHiddenSortNotice ? hiddenSortNoticeId : undefined,
+          hasHiddenFilterNotice ? hiddenFilterNoticeId : undefined,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : describedBy
 
   const loading = request?.status === 'loading'
   const notice = loading ? (
@@ -1745,6 +1811,13 @@ export function DataGrid<T extends RowData>({
         style={hasHiddenSortNotice ? undefined : visuallyHiddenStyle}
       >
         {hiddenSortNotice}
+      </div>
+      <div
+        id={hiddenFilterNoticeId}
+        role="status"
+        style={hasHiddenFilterNotice ? undefined : visuallyHiddenStyle}
+      >
+        {hiddenFilterNotice}
       </div>
       {keyboardNavigation && (
         <span {...keyboard.beforeGrid} style={visuallyHiddenStyle} />

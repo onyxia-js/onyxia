@@ -104,6 +104,11 @@ export const defaultGridMessages = {
   /** Summarizes active sorts on hidden columns. */
   hiddenSorts: (items: readonly string[]): string =>
     `Sorting by hidden columns: ${items.join(', ')}`,
+  /** Names columns whose active filters remain hidden. */
+  hiddenFilters: (items: readonly string[]): string =>
+    `Filtering by hidden columns: ${items.join(', ')}`,
+  /** Clears a hidden column's filter. */
+  clearHiddenFilter: (column: string): string => `Clear ${column} filter`,
   /** Opens the multi-column sort panel. */
   sortColumns: 'Sort columns',
   /** Sort priority annotation, including its spacing. */

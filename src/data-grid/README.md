@@ -603,6 +603,24 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
+When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
+
+```tsx
+import { DataGrid } from 'onyxia/data-grid'
+
+;<DataGrid
+  label="People"
+  options={options}
+  renderHiddenFilters={(filters) =>
+    filters.map(({ columnId, label, clear }) => (
+      <button key={columnId} type="button" onClick={clear}>
+        Remove hidden {label} filter
+      </button>
+    ))
+  }
+/>
+```
+
 Use `renderClearFilters={(clear) => <button onClick={clear}>Reset search</button>}` to replace the shared action wherever the default renderer offers it, including the filtered empty state. The localized sandbox returns focus to its search field after clearing.
 
 The default toolbar offers Clear filters when a filter is active and the grid still displays rows. Enable it with `<DataGrid columnFilters ... />` or `<DataGrid search ... />`. Use `getGridFilters(table)` for an app-owned search box or clear-all button. For a custom
@@ -1085,6 +1103,11 @@ import type { DataGridColumnFilter, GridTable } from './index.tsx'
 
 ```ts
 import type { RowData } from '@tanstack/table-core'
+import type { DataGridColumnFilter, GridTable } from './index.tsx'
+```
+
+```ts
+import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
 ```
 
@@ -1471,6 +1494,16 @@ Gets the search and filter reset bindings without rendering UI.
 export function getGridFilters<T extends RowData>(
   table: GridTable<T>,
 ): GridFilters
+```
+
+#### `getGridHiddenFilters`
+
+Lists active filters on hidden columns with individual clear actions.
+
+```ts
+export function getGridHiddenFilters<T extends RowData>(
+  table: GridTable<T>,
+): GridHiddenFilter[]
 ```
 
 #### `getGridHiddenSorts`
@@ -1905,6 +1938,7 @@ export function DataGrid<T extends RowData>({
   renderExpansionControls,
   renderColumnSettings,
   sortControls,
+  renderHiddenFilters,
   renderSortControls,
   renderHiddenSorts,
   pagination,
@@ -2114,6 +2148,10 @@ export interface DataGridProps<T extends RowData> {
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
+  renderHiddenFilters?: (
+    filters: readonly GridHiddenFilter[],
+    defaults: ReactNode,
+  ) => ReactNode
   facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   renderColumnFilter?: (
     filter: DataGridColumnFilter<T>,
@@ -2294,6 +2332,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnFilters`
   Show filter inputs in eligible leaf headers.
+
+- `renderHiddenFilters`
+  Replaces the hidden-filter notice and individual clear actions. Return null to hide them.
 
 - `facetCounts`
   Supplies server-provided facet counts by column ID for the default picker.
@@ -3438,6 +3479,60 @@ export interface GridFilters {
 ```ts
 type GridHeader<T extends RowData> = Header<Features, T, unknown>
 ```
+
+#### `GridHiddenFilter`
+
+An active filter whose column is hidden.
+
+```ts
+export interface GridHiddenFilter {
+  columnId: string
+  label: string
+  value: unknown
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `value`
+  Current filter value, which may be an app-owned structured value.
+
+- `clear`
+  Clears this filter and returns to the first page if it remains active and hidden.
+
+#### `GridHiddenFilter`
+
+An active filter whose column is hidden.
+
+```ts
+export interface GridHiddenFilter {
+  columnId: string
+  label: string
+  value: unknown
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `value`
+  Current filter value, which may be an app-owned structured value.
+
+- `clear`
+  Clears this filter and returns to the first page if it remains active and hidden.
 
 #### `GridHiddenSort`
 
@@ -4625,6 +4720,8 @@ export const defaultGridMessages: {
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
     hiddenSorts: (items: readonly string[]) => string;
+    hiddenFilters: (items: readonly string[]) => string;
+    clearHiddenFilter: (column: string) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
     sortPriorityStep: (direction: "earlier" | "later") => string;
@@ -4753,6 +4850,12 @@ export const defaultGridMessages: {
 
 - `hiddenSorts`
   Summarizes active sorts on hidden columns.
+
+- `hiddenFilters`
+  Names columns whose active filters remain hidden.
+
+- `clearHiddenFilter`
+  Clears a hidden column's filter.
 
 - `sortColumns`
   Opens the multi-column sort panel.
@@ -4868,6 +4971,8 @@ export const defaultGridMessages: {
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
     hiddenSorts: (items: readonly string[]) => string;
+    hiddenFilters: (items: readonly string[]) => string;
+    clearHiddenFilter: (column: string) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
     sortPriorityStep: (direction: "earlier" | "later") => string;
@@ -4996,6 +5101,12 @@ export const defaultGridMessages: {
 
 - `hiddenSorts`
   Summarizes active sorts on hidden columns.
+
+- `hiddenFilters`
+  Names columns whose active filters remain hidden.
+
+- `clearHiddenFilter`
+  Clears a hidden column's filter.
 
 - `sortColumns`
   Opens the multi-column sort panel.
