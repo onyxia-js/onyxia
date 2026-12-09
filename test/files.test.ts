@@ -10,6 +10,7 @@ import {
   pick,
   pickMedia,
   type ReadProgress,
+  readBlob,
   readBytes,
   readChunks,
   readText,
@@ -1197,4 +1198,48 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
     globalThis.fetch = originalFetch
     await release(file)
   }
+})
+
+test('bounded attachment blobs retain multipart bytes and type after release', async () => {
+  const text = new File(['abc'], 'first.txt', { type: 'text/plain' })
+
+  chooseFiles([text])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const form = new FormData()
+
+  try {
+    await expect(readBlob(file, { maxBytes: 2 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_TOO_LARGE',
+    )
+
+    await expect(
+      readBlob(file, { maxBytes: 3, signal: AbortSignal.abort() }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
+
+    const blob = await readBlob(file, { maxBytes: 3 })
+
+    form.append('attachment', blob, file.name)
+  } finally {
+    await release(file)
+  }
+
+  const parsed = await new Response(form).formData()
+  const attachment = parsed.get('attachment')
+
+  expect(attachment).toBeInstanceOf(File)
+  if (!(attachment instanceof File)) {
+    throw new Error('Expected multipart attachment')
+  }
+
+  expect(attachment.name).toBe(text.name)
+  expect(attachment.type).toBe(text.type)
+  expect(await attachment.text()).toBe('abc')
 })

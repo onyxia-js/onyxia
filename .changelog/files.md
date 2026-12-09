@@ -105,3 +105,5 @@ Use `saveStreamAs(name, source, { maxBytes, signal })` to export generated strea
 Use `await probeFileCapabilities()` to check browser storage access before showing storage controls.
 
 Use `openAttachmentStream(file, { maxBytes, signal })` to pass bounded attachment bytes to a stream consumer.
+
+Use `readBlob(file, { maxBytes, signal })` to prepare an attachment for multipart upload while retaining its reported MIME type.

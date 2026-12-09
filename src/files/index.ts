@@ -761,6 +761,27 @@ export async function readBytes(
   return result
 }
 
+/**
+ * Read a bounded attachment as a Blob for multipart uploads and other Blob consumers.
+ * The result retains its bytes and reported MIME type after the attachment is released.
+ */
+export async function readBlob(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<Blob> {
+  const parts: Uint8Array<ArrayBuffer>[] = []
+
+  await readChunks(attachment, options, (chunk) => {
+    parts.push(
+      chunk.buffer instanceof ArrayBuffer
+        ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+        : new Uint8Array(chunk),
+    )
+  })
+
+  return new Blob(parts, { type: attachment.mimeType })
+}
+
 /** Byte limit, cancellation, and UTF-8 decoding options for a text read. */
 export interface ReadTextOptions extends ReadOptions {
   /** Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false. */

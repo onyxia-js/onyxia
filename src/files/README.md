@@ -120,7 +120,7 @@ try {
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. One filesystem reads request at most 64 KiB at a time. Linux streams the temporary picker copy through Bun. Native reads observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
-Pass `onProgress` to `readBytes`, `readText`, `readChunks`, or `storeAttachment` to report completed chunks. `reportedSize` comes from attachment metadata and can be missing or inaccurate. For a copy, wait for the operation's result to confirm storage.
+Pass `onProgress` to `readBytes`, `readBlob`, `readText`, `readChunks`, or `storeAttachment` to report completed chunks. `reportedSize` comes from attachment metadata and can be missing or inaccurate. For a copy, wait for the operation's result to confirm storage.
 
 ```ts
 await storeAttachment(file, {
@@ -164,6 +164,21 @@ try {
 } finally {
   await release(file)
 }
+```
+
+Use `readBlob` for multipart uploads or APIs that accept a Blob. The Blob retains the bytes and reported MIME type after release. Use the attachment's name when adding it to a form.
+
+```ts
+import { readBlob, release } from 'onyxia/files'
+
+const form = new FormData()
+try {
+  const blob = await readBlob(file, { maxBytes: 5 * 1024 * 1024, signal })
+  form.append('attachment', blob, file.name)
+} finally {
+  await release(file)
+}
+await fetch('/attachments', { method: 'POST', body: form, signal })
 ```
 
 Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and cancels the read when its consumer cancels. Finish or cancel the stream before awaiting `release(file)`.
@@ -511,6 +526,18 @@ This check creates no files. Write-time permissions and storage limits may still
 
 ```ts
 export function probeFileCapabilities(): Promise<FileCapabilities>
+```
+
+#### `readBlob`
+
+Read a bounded attachment as a Blob for multipart uploads and other Blob consumers.
+The result retains its bytes and reported MIME type after the attachment is released.
+
+```ts
+export function readBlob(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<Blob>
 ```
 
 #### `readBytes`
