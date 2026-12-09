@@ -44,6 +44,8 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   /** Finds a displayed replacement for a removed focused row, such as a visible ancestor. */
   recoverRow?: (rowId: string) => string | undefined
+  /** Focuses search when Slash is pressed on the grid or one of its cells. Return true when focus moved. */
+  focusSearch?: () => boolean
   /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
   selectPage?: () => void
   /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
@@ -140,6 +142,7 @@ export function useGridKeyboard({
   retainColumn,
   recoverRow,
   selectPage,
+  focusSearch,
   copyCell,
   pasteCell,
   pasteText,
@@ -342,8 +345,28 @@ export function useGridKeyboard({
     return true
   }
 
+  function focusSearchFromKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      !focusSearch ||
+      event.defaultPrevented ||
+      event.repeat ||
+      event.nativeEvent.isComposing ||
+      event.target !== event.currentTarget ||
+      event.key !== '/' ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      !focusSearch()
+    ) {
+      return false
+    }
+
+    event.preventDefault()
+    return true
+  }
+
   function enter(event: KeyboardEvent<HTMLDivElement>) {
-    if (selectPageFromKeyboard(event)) {
+    if (selectPageFromKeyboard(event) || focusSearchFromKeyboard(event)) {
       return
     }
 
@@ -400,8 +423,11 @@ export function useGridKeyboard({
     grid: {
       ref: enabled ? gridRef : undefined,
       tabIndex: enabled ? 0 : undefined,
-      'aria-keyshortcuts':
-        enabled && selectPage ? 'Control+A Meta+A' : undefined,
+      'aria-keyshortcuts': enabled
+        ? [selectPage && 'Control+A Meta+A', focusSearch && '/']
+            .filter(Boolean)
+            .join(' ') || undefined
+        : undefined,
       onKeyDown: enabled ? enter : undefined,
       onBlur: enabled || retainColumn ? leave : undefined,
     },
@@ -448,6 +474,7 @@ export function useGridKeyboard({
         tabIndex: -1,
         'aria-keyshortcuts': [
           'F2',
+          focusSearch && '/',
           select && 'Space Shift+Space',
           selectPage && 'Control+A Meta+A',
           copyCell && typeof column === 'string' && 'Control+C Meta+C',
@@ -538,7 +565,7 @@ export function useGridKeyboard({
               }
             : undefined,
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-          if (selectPageFromKeyboard(event)) {
+          if (selectPageFromKeyboard(event) || focusSearchFromKeyboard(event)) {
             return
           }
 

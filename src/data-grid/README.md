@@ -691,6 +691,8 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
+Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. For a custom input, pass `searchShortcut={() => focusSearchInput(searchRef.current)}`, where the callback returns true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
+
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
 
 ```tsx
@@ -1901,6 +1903,7 @@ export function useGridKeyboard({
   retainColumn,
   recoverRow,
   selectPage,
+  focusSearch,
   copyCell,
   pasteCell,
   pasteText,
@@ -2108,6 +2111,7 @@ export function DataGrid<T extends RowData>({
   styles,
   selection,
   search,
+  searchShortcut,
   renderSearch,
   renderClearFilters,
   columnFilters,
@@ -2329,6 +2333,7 @@ export interface DataGridProps<T extends RowData> {
   styles?: DataGridStyles<T>
   selection?: boolean
   search?: boolean
+  searchShortcut?: boolean | (() => boolean)
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
@@ -2507,6 +2512,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `search`
   Show free-text search.
+
+- `searchShortcut`
+  Enable Slash from the keyboard grid or supply a callback that focuses an app-owned search control.
 
 - `renderSearch`
   Replaces or wraps the search input using the shared search and clear actions.
@@ -4058,6 +4066,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  focusSearch?: () => boolean
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
   pasteText?: (rowId: string, columnId: string, text: string) => boolean
@@ -4100,6 +4109,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `focusSearch`
+  Focuses search when Slash is pressed on the grid or one of its cells. Return true when focus moved.
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
@@ -4135,6 +4147,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  focusSearch?: () => boolean
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
   pasteText?: (rowId: string, columnId: string, text: string) => boolean
@@ -4177,6 +4190,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `focusSearch`
+  Focuses search when Slash is pressed on the grid or one of its cells. Return true when focus moved.
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.

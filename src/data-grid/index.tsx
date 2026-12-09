@@ -545,6 +545,8 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   /** Show free-text search. */
   search?: boolean
+  /** Enable Slash from the keyboard grid or supply a callback that focuses an app-owned search control. */
+  searchShortcut?: boolean | (() => boolean)
   /** Replaces or wraps the search input using the shared search and clear actions. */
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   /** Replaces or wraps the shared clear action in the toolbar and filtered empty state. */
@@ -745,6 +747,7 @@ export function DataGrid<T extends RowData>({
   styles,
   selection,
   search,
+  searchShortcut,
   renderSearch,
   renderClearFilters,
   columnFilters,
@@ -1078,6 +1081,15 @@ export function DataGrid<T extends RowData>({
   }
 
   const pageSelection = selection ? getGridPageSelection(table) : undefined
+  const searchInput = useRef<HTMLInputElement>(null)
+
+  function focusDefaultSearch() {
+    const input = searchInput.current
+
+    input?.focus()
+    return Boolean(input && input.ownerDocument.activeElement === input)
+  }
+
   const keyboard = useGridKeyboard({
     enabled: keyboardNavigation,
     direction,
@@ -1089,6 +1101,12 @@ export function DataGrid<T extends RowData>({
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
     recoverRow: treeGrid ? recoverTreeRow : undefined,
+    focusSearch:
+      typeof searchShortcut === 'function'
+        ? searchShortcut
+        : searchShortcut && (search || renderSearch)
+          ? focusDefaultSearch
+          : undefined,
     copyCell: onCopyCell
       ? (rowId, columnId) => {
           const cell = getFocusedDataCell(rowId, columnId)
@@ -1202,6 +1220,7 @@ export function DataGrid<T extends RowData>({
           renderSearch,
           filters,
           <input
+            ref={searchInput}
             aria-label={labels.search}
             value={String(filters.search ?? '')}
             onChange={(event) => filters.setSearch(event.currentTarget.value)}

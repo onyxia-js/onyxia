@@ -42,6 +42,42 @@ test('F2 enters a cell control and Escape resumes grid navigation', async ({
   await expect(draft).toHaveCount(0)
 })
 
+test('the opt-in slash shortcut focuses search from the grid and leaves nested inputs alone', async ({ page }) => {
+  await page.goto('/data-grid?search-shortcut')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await expect(grid).toHaveAttribute('aria-keyshortcuts', /(?:^| )\/(?: |$)/)
+  await grid.press('/')
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('')
+
+  await grid.focus()
+  await grid.dispatchEvent('keydown', { key: '/', isComposing: true })
+  await expect(grid).toBeFocused()
+  await grid.dispatchEvent('keydown', { key: '/', shiftKey: true })
+  await expect(search).toBeFocused()
+
+  const first = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+  await first.press('/')
+  await expect(search).toBeFocused()
+  const filter = grid.getByRole('textbox', { name: 'Minimum points', exact: true })
+  await filter.press('/')
+  await expect(filter).toBeFocused()
+
+  await page.goto('/data-grid')
+  await grid.press('/')
+  await expect(grid).toBeFocused()
+})
+
+test('the search shortcut can focus an app-owned search input', async ({ page }) => {
+  await page.goto('/data-grid?custom-search-shortcut')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Find people', exact: true })
+  await grid.press('/')
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('')
+})
+
 test('the grid uses the app heading and instructions', async ({ page }) => {
   await page.goto('/data-grid-locale')
   const grid = page.getByRole('table', { name: 'Personas', exact: true })

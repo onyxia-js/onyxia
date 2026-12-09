@@ -70,6 +70,9 @@ export default function GridExample() {
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
   const sortGroup = searchParams.has('sortable-group')
+  const searchShortcut = searchParams.has('search-shortcut')
+  const customSearchShortcut = searchParams.has('custom-search-shortcut')
+  const searchInput = useRef<HTMLInputElement>(null)
   const showSavedQuery = searchParams.has('saved-query')
   const [queryStorage, setQueryStorage] = useState(() => {
     try {
@@ -120,7 +123,11 @@ export default function GridExample() {
       <DataGrid id="people-grid"
         aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
         aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
-        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters resizeColumns reorderColumns
+        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search searchShortcut={customSearchShortcut ? () => {
+          const input = searchInput.current
+          input?.focus()
+          return Boolean(input && input.ownerDocument.activeElement === input)
+        } : searchShortcut} columnFilters resizeColumns reorderColumns
         expansionControls={settings}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
@@ -146,6 +153,11 @@ export default function GridExample() {
             (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
           ),
         }}
+        renderSearch={customSearchShortcut ? ({ search, setSearch }) => (
+          <input ref={searchInput} aria-label="Find people" value={String(search ?? '')}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+          />
+        ) : undefined}
         renderToolbar={showSavedQuery ? (table, defaults) => (
           <>
             {defaults}
