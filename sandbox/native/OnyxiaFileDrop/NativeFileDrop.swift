@@ -48,8 +48,9 @@ private final class FileDropView: NSView {
 @MainActor
 func fileDropPayload(_ pasteboard: NSPasteboard) -> String? {
   guard let urls = pasteboard.readObjects(
-    forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]
+    forClasses: [NSURL.self], options: nil
   ) as? [URL], !urls.isEmpty,
+    urls.allSatisfy({ $0.isFileURL && ($0.host ?? "").isEmpty }),
     let json = try? JSONEncoder().encode(urls.map(\.absoluteString))
   else { return nil }
   return String(decoding: json, as: UTF8.self)
