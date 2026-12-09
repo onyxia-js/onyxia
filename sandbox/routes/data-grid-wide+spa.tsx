@@ -45,6 +45,9 @@ export default function WideGridExample() {
       <button type="button" onClick={() => grid.current?.scrollToColumn('metric-100', { animated: false })}>
         Jump to Metric 100
       </button>
+      <button type="button" onClick={() => grid.current?.focusCell({ rowId: '60', columnId: 'metric-99' })}>
+        Focus Person 0060 Metric 99
+      </button>
       <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left metrics</button>
       <DataGrid
         direction={rtl ? "rtl" : "ltr"}

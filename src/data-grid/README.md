@@ -123,6 +123,19 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
+With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page.
+
+```tsx
+;<button
+  type="button"
+  onClick={() =>
+    gridRef.current?.focusCell({ rowId: invalidPersonId, columnId: 'name' })
+  }
+>
+  Review invalid name
+</button>
+```
+
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
 ```tsx
@@ -1448,6 +1461,7 @@ Imperative access to the grid's virtualized body.
 
 ```ts
 export interface DataGridHandle {
+  focusCell: (address: GridCellAddress) => boolean
   scrollToRow: (
     id: string,
     options?: Omit<Parameters<VirtualListHandle['scrollToIndex']>[0], 'index'>,
@@ -1462,6 +1476,9 @@ export interface DataGridHandle {
 ```
 
 **Properties**
+
+- `focusCell`
+  Reveals and focuses a displayed cell, including a pinned row. Returns false for unavailable cells or when keyboard navigation is disabled.
 
 - `scrollToRow`
   Requests that a row in the current virtual body be brought into view. Returns whether the request was accepted.

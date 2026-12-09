@@ -67,7 +67,7 @@ export function useGridKeyboard(
     const column = columns[columnIndex]
 
     if (!row || column === undefined) {
-      return
+      return false
     }
 
     const id = keyFor(row.id, column)
@@ -77,8 +77,8 @@ export function useGridKeyboard(
     if (node) {
       focusCell(node, column)
     } else {
-      retainColumn?.(typeof column === 'string' ? column : undefined)
       pending.current = id
+      retainColumn?.(typeof column === 'string' ? column : undefined)
       if (retainColumn) {
         revealColumn(column)
       }
@@ -86,7 +86,8 @@ export function useGridKeyboard(
       if (
         rowIndex >= top.length &&
         rowIndex < top.length + center.length &&
-        row.id !== lastCell.current?.row
+        (row.id !== lastCell.current?.row ||
+          !nodes.current.has(keyFor(row.id, lastCell.current.column)))
       ) {
         list.current?.scrollToIndex({
           index: rowIndex - top.length,
@@ -94,9 +95,17 @@ export function useGridKeyboard(
         })
       }
     }
+
+    return true
   }
 
   return {
+    focus(rowId: string, columnId: string) {
+      return focusAt(
+        rows.findIndex((row) => row.id === rowId),
+        columns.indexOf(columnId),
+      )
+    },
     enter(event: KeyboardEvent<HTMLDivElement>) {
       if (
         event.target !== event.currentTarget ||

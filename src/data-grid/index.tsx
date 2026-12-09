@@ -19,6 +19,7 @@ import {
 
 import type { SortableReorder } from '../sortable-list/index.tsx'
 import { useBodyColumns } from './body-columns.ts'
+import type { GridCellAddress } from './cell-editor.ts'
 import { columnRevealOffset } from './column-reveal.ts'
 import {
   ColumnSettings,
@@ -185,6 +186,8 @@ export type DataGridRequest =
 
 /** Imperative access to the grid's virtualized body. */
 export interface DataGridHandle {
+  /** Reveals and focuses a displayed cell, including a pinned row. Returns false for unavailable cells or when keyboard navigation is disabled. */
+  focusCell: (address: GridCellAddress) => boolean
   /** Requests that a row in the current virtual body be brought into view. Returns whether the request was accepted. */
   scrollToRow: (
     id: string,
@@ -750,24 +753,6 @@ export function DataGrid<T extends RowData>({
     ],
   )
 
-  useImperativeHandle(
-    gridRef,
-    () => ({
-      scrollToRow(id, scrollOptions) {
-        const index = centerRows.findIndex((row) => row.id === id)
-
-        if (index < 0 || !listRef.current) {
-          return false
-        }
-
-        listRef.current.scrollToIndex({ ...scrollOptions, index })
-        return true
-      },
-      scrollToColumn,
-    }),
-    [centerRows, scrollToColumn],
-  )
-
   const keyboardColumns: GridKeyboardColumn[] = keyboardNavigation
     ? [
         ...(selection ? ([selectionKeyboardColumn] as const) : []),
@@ -798,6 +783,25 @@ export function DataGrid<T extends RowData>({
     listRef,
     revealKeyboardColumn,
     bodyTracks ? retainColumn : undefined,
+  )
+
+  useImperativeHandle(
+    gridRef,
+    () => ({
+      focusCell: ({ rowId, columnId }) => keyboard.focus(rowId, columnId),
+      scrollToRow(id, scrollOptions) {
+        const index = centerRows.findIndex((row) => row.id === id)
+
+        if (index < 0 || !listRef.current) {
+          return false
+        }
+
+        listRef.current.scrollToIndex({ ...scrollOptions, index })
+        return true
+      },
+      scrollToColumn,
+    }),
+    [centerRows, keyboard.focus, scrollToColumn],
   )
 
   function pinnedMotion(side: false | 'start' | 'end') {

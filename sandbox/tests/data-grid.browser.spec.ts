@@ -370,3 +370,20 @@ test('Previous recovers a remote page after a server total shrinks', async ({ pa
   await expect(pageNumber).toHaveText('Page 1')
   await expect(page.getByRole('checkbox', { name: 'Select Person 0001' })).toBeEnabled()
 })
+
+test('app control focuses a virtual row and column by stable IDs', async ({ page }) => {
+  await page.goto('/data-grid-wide')
+  const grid = page.getByRole('grid', { name: 'People metrics' })
+  const control = grid.getByRole('button', { name: 'Flag 60 / metric 99' })
+  const target = grid.getByRole('gridcell').filter({ has: page.getByRole('button', { name: 'Flag 60 / metric 99' }) })
+  const focus = page.getByRole('button', { name: 'Focus Person 0060 Metric 99' })
+
+  await expect(target).toHaveCount(0)
+  await focus.click()
+  await expect(target).toBeFocused()
+  await page.keyboard.press('F2')
+  await expect(control).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('ArrowRight')
+  await expect(grid.getByRole('gridcell', { name: '60 / metric 100' })).toBeFocused()
+})
