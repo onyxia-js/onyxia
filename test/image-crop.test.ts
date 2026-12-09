@@ -128,6 +128,33 @@ describe("selection geometry", () => {
     }
   });
 
+  it("resizes a locked corner continuously when drag axes oppose one another", () => {
+    const square = { ...start, width: 80 };
+    const options = { aspect: 1 };
+    expect(dragCrop(square, "se", 40, -39, size, options)).toEqual({
+      ...square,
+      width: 80.5,
+      height: 80.5,
+    });
+    expect(dragCrop(square, "se", 40, -41, size, options)).toEqual({
+      ...square,
+      width: 79.5,
+      height: 79.5,
+    });
+    expect(dragCrop(square, "nw", -20, -10, size, options)).toEqual({
+      ...square,
+      x: 85,
+      y: 65,
+      width: 95,
+      height: 95,
+    });
+    expect(dragCrop(start, "se", 26, 0, size, { aspect: 1.5 })).toEqual({
+      ...start,
+      width: 138,
+      height: 92,
+    });
+  });
+
   it("expands side handles symmetrically on the other axis with aspect lock", () => {
     expect(dragCrop(start, "e", 30, 0, size, { aspect: 1.5 })).toEqual({
       unit: "px",

@@ -44,7 +44,7 @@ test(
 
     const resize = app.getByRole("button", { name: "Resize crop se" });
     await drag(resize, 10, 10, "up");
-    await expect(app.getByTestId("completed")).toHaveText("140, 100, 200, 200");
+    await expect(app.getByTestId("completed")).toHaveText("140, 100, 190, 190");
   },
   { targets: ["headless", "ios"] },
 );
