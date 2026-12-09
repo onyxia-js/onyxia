@@ -536,6 +536,16 @@ async function readResource(
   options: ReadOptions,
   consume: ChunkConsumer,
 ) {
+  let consumerFailed = false
+  const deliver: ChunkConsumer = async (bytes) => {
+    try {
+      await consume(bytes)
+    } catch (error) {
+      consumerFailed = true
+      throw error
+    }
+  }
+
   try {
     if (resource.backend === 'web') {
       const response = await fetch(resource.uri, { signal: options.signal })
@@ -544,14 +554,14 @@ async function readResource(
         throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment')
       }
 
-      return await consumeStream(response.body, options, consume)
+      return await consumeStream(response.body, options, deliver)
     }
 
     if (resource.backend === 'linux') {
       return await consumeStream(
         linuxFile(resource.uri).stream(),
         options,
-        consume,
+        deliver,
       )
     }
 
@@ -569,14 +579,28 @@ async function readResource(
           return bytes.length === 0 ? undefined : bytes
         },
         options,
-        consume,
+        deliver,
       )
-    } finally {
-      handle.close()
+    } catch (error) {
+      try {
+        handle.close()
+      } catch {
+        // Preserve the failure that interrupted the read.
+      }
+
+      throw error
     }
+
+    handle.close()
   } catch (error) {
     checkAbort(options.signal)
-    throw error
+    if (consumerFailed || isFileError(error)) {
+      throw error
+    }
+
+    throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment', {
+      cause: error,
+    })
   }
 }
 

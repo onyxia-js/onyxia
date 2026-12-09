@@ -17,7 +17,11 @@ export function hasFileErrorCode(code: string): boolean {
   return Object.hasOwn(codes, code)
 }
 
-export function fileError(code: FileErrorCode, message: string): FileError {
+export function fileError(
+  code: FileErrorCode,
+  message: string,
+  options?: ErrorOptions,
+): FileError {
   const ErrorClass =
     code === 'E_ONYXIA_FILE_TOO_LARGE' || code === 'E_ONYXIA_FILE_INVALID_LIMIT'
       ? RangeError
@@ -25,7 +29,7 @@ export function fileError(code: FileErrorCode, message: string): FileError {
         ? TypeError
         : Error
 
-  const error = new ErrorClass(message)
+  const error = new ErrorClass(message, options)
 
   if (code === 'E_ONYXIA_FILE_ABORTED') {
     error.name = 'AbortError'

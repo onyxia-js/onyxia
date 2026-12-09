@@ -113,3 +113,5 @@ Use `saveAs(name, bytes, { destinationPicker })` or the streamed save APIs with 
 Pass `messages` to `FileInput` to localize file-picker labels, drop hints, and feedback.
 
 Changing a `FileInput` selection rule while its picker is open discards the pending selection and releases files returned under the previous rule.
+
+Handle `E_ONYXIA_FILE_READ_FAILED` when temporary attachment bytes become unavailable. The error retains the underlying platform failure as its cause.

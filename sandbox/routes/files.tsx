@@ -78,6 +78,8 @@ export default function FilesExample() {
         setStatus('Attachment cancelled.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_TOO_LARGE') {
         setStatus('The file exceeds 5 MiB.')
+      } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_READ_FAILED') {
+        setStatus('The attachment could not be read. Choose it again.')
       } else {
         setStatus(error instanceof Error ? error.message : String(error))
       }

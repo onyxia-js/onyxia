@@ -272,3 +272,21 @@ test('changing the MIME policy discards and releases a late picker result', asyn
   await expect(preview).toHaveAttribute('href', currentUri)
   expect(await page.evaluate(() => window.releasedPickerFiles)).toBe(1)
 })
+
+test('a lost temporary attachment asks the user to choose again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const create = URL.createObjectURL
+    URL.createObjectURL = (file) => {
+      const uri = create.call(URL, file)
+      if (file.name === 'evicted.txt') URL.revokeObjectURL(uri)
+      return uri
+    }
+  })
+
+  await page.goto('/files')
+  await chooseTextFile(page, Buffer.from('lost'), 'evicted.txt')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('The attachment could not be read. Choose it again.')
+  await chooseTextFile(page)
+  await expect(status).toHaveText('Read attachment.txt (18 bytes). Temporary attachment released.')
+})

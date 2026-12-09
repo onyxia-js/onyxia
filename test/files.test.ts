@@ -1328,3 +1328,36 @@ test('an app destination exports bytes without a built-in picker and can roll ba
   expect(aborted).toBe(1)
   expect(source.locked).toBe(false)
 })
+
+test('attachment read failures keep the platform cause and preserve consumer errors', async () => {
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const consumerError = new Error('Consumer rejected the chunk')
+
+  try {
+    await expect(
+      readChunks(file, { maxBytes: 3 }, () => {
+        throw consumerError
+      }),
+    ).rejects.toBe(consumerError)
+
+    const borrowed = borrowAttachmentUri(file)
+
+    originalRevoke(borrowed.uri)
+    borrowed.release()
+
+    await expect(readBytes(file, { maxBytes: 3 })).rejects.toMatchObject({
+      code: 'E_ONYXIA_FILE_READ_FAILED',
+      cause: expect.any(Error),
+    })
+  } finally {
+    await release(file)
+  }
+})
