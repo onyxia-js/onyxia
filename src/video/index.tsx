@@ -118,6 +118,7 @@ function createSession(initialOptions: VideoOptions) {
   let options: VideoOptions | undefined = initialOptions;
   let send: ((kind: VideoCommand, position?: number) => void) | null = null;
   let playbackRequested = false;
+  let wasAttached = false;
   let readyReported = false;
   const pending = new Map<
     "seek" | "playback",
@@ -160,11 +161,23 @@ function createSession(initialOptions: VideoOptions) {
       options = undefined;
     },
     connect(next: typeof send) {
+      if (!next) {
+        if (!send) return;
+        send = null;
+        state = initial;
+        readyReported = false;
+        for (const listener of listeners) listener();
+        return;
+      }
+      const reattach = wasAttached && !send;
+      wasAttached = true;
       send = next;
-      if (!next || pending.size === 0) return;
+      const restorePlaying =
+        reattach && options?.playing !== undefined && !pending.has("playback");
       const commands = [...pending.values()];
       pending.clear();
       for (const [kind, position] of commands) dispatch(kind, position);
+      if (restorePlaying) dispatch(options?.playing ? "play" : "pause");
     },
     command(kind: VideoCommand, position?: number) {
       if (kind !== "seek") playbackRequested = true;

@@ -65,6 +65,7 @@ export function Host({
   const [firstFrame, setFirstFrame] = useState(false);
   const [started, setStarted] = useState(false);
   const revision = useRef(0);
+  const attached = useRef(true);
   const [command, setCommand] = useState<(typeof queue)[number]>();
   const hasPending = queue.length > 0;
   const nextCommand = useRef<(typeof queue)[number] | undefined>(undefined);
@@ -74,6 +75,7 @@ export function Host({
   }, [queue]);
 
   useLayoutEffect(() => {
+    attached.current = true;
     connect((kind, position = 0) => {
       const next = { kind, position, revision: ++revision.current };
       // Keep a seek followed by play in separate host commits even when
@@ -85,7 +87,10 @@ export function Host({
         return [...previous, next];
       });
     });
-    return () => connect(null);
+    return () => {
+      attached.current = false;
+      connect(null);
+    };
   }, [connect]);
 
   useEffect(() => {
@@ -133,8 +138,11 @@ export function Host({
           commandRevision={command?.revision}
           seekToMs={command?.position}
           style={{ width: "100%", height: "100%", pointerEvents: "none" }}
-          onFirstFrame={() => setFirstFrame(true)}
+          onFirstFrame={() => {
+            if (attached.current) setFirstFrame(true);
+          }}
           onVideoReady={(width, height, durationMs) => {
+            if (!attached.current) return;
             if (!nativeFill) onVideoSize(width, height);
             setReady(true);
             const duration =
@@ -153,11 +161,13 @@ export function Host({
             }
           }}
           onVideoError={(error) => {
+            if (!attached.current) return;
             metadataPending.current = false;
             buffering.current = false;
             report({ error, playing: false, loading: false });
           }}
           onPlaybackStatus={(status, position, duration, playWhenReady) => {
+            if (!attached.current) return;
             if (status === "playing") setStarted(true);
             buffering.current = status === "loading";
             if (playWhenReady !== undefined)

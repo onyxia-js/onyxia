@@ -78,7 +78,7 @@ function Lesson({ src }: { src: string }) {
 }
 ```
 
-If your layout defers mounting the surface, the controller keeps the latest seek and playback request for that source. Changing the URL discards pending requests for the previous clip.
+If your layout defers mounting the surface, the controller keeps the latest seek and playback request for that source. Changing the URL discards pending requests for the previous clip. Detaching clears observed playback state. A controlled `playing` value applies again when the surface is reattached.
 
 ```tsx
 import { useState } from "react";
@@ -86,20 +86,21 @@ import { useVideo } from "onyxia/video";
 
 function LessonCue({ src }: { src: string }) {
   const [show, setShow] = useState(false);
-  const player = useVideo({ src });
-
-  if (show) return player.surface;
+  const player = useVideo({ src, playing: show });
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        player.seekTo(30_000);
-        setShow(true);
-      }}
-    >
-      Cue lesson at 0:30
-    </button>
+    <>
+      {show && player.surface}
+      <button
+        type="button"
+        onClick={() => {
+          if (!show) player.seekTo(30_000);
+          setShow(!show);
+        }}
+      >
+        {show ? "Hide lesson" : "Play lesson from 0:30"}
+      </button>
+    </>
   );
 }
 ```
