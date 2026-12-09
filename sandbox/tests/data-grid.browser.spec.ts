@@ -1300,6 +1300,31 @@ test('a custom header reuses sort event handling and accessible sort labels', as
     .toHaveAttribute('aria-sort', 'descending')
 })
 
+test('a hidden primary sort describes the grid without promoting a visible secondary sort', async ({ page }) => {
+  await page.goto('/data-grid?accessible')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await grid.getByRole('button', { name: 'Team', exact: true }).click()
+  await grid.getByRole('button', { name: 'Name', exact: true }).click({ modifiers: ['Alt'] })
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  const settings = page.getByRole('region', { name: 'People column settings' })
+  await settings.getByRole('button', { name: 'Hide team', exact: true }).click()
+
+  const notice = 'Sorting by hidden columns: Team (ascending) (priority 1)'
+  const header = (name: string) => grid.getByRole('columnheader').filter({
+    has: page.getByRole('button', { name, exact: true }),
+  })
+  await expect(page.getByText(notice, { exact: true })).toHaveAttribute('role', 'status')
+  await expect(grid).toHaveAccessibleDescription(
+    `Press Enter to enter the grid, then use arrow keys to move between cells. ${notice}`,
+  )
+  await expect(header('Name (ascending) (priority 2)')).not.toHaveAttribute('aria-sort', /./)
+
+  await settings.getByRole('button', { name: 'Show team', exact: true }).click()
+  await expect(page.getByText(notice, { exact: true })).toHaveCount(0)
+  await expect(header('Team (ascending) (priority 1)')).toHaveAttribute('aria-sort', 'ascending')
+  await expect(grid).toHaveAccessibleDescription('Press Enter to enter the grid, then use arrow keys to move between cells.')
+})
+
 test('changing sort priority updates the reordered header semantics', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

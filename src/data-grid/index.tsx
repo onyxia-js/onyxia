@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -27,6 +28,7 @@ import type {
 import { useBodyColumns } from './body-columns.ts'
 import type { GridCellAddress } from './cell-editor.ts'
 import { columnRevealOffset } from './column-reveal.ts'
+import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
 import {
   ColumnSettings,
   HeaderActions,
@@ -119,6 +121,10 @@ export { getGridColumnFilter } from './filters.ts'
 export type { GridColumnSort } from './column-sort.ts'
 /** Gets controls for a sortable column without rendering UI. */
 export { getGridColumnSort } from './column-sort.ts'
+/** Sort state for an active column that has no visible header. */
+export type { GridHiddenSort } from './column-sort.ts'
+/** Lists active sorts on hidden columns for a custom status message. */
+export { getGridHiddenSorts } from './column-sort.ts'
 /** State and actions for an expandable group or tree row. */
 export type { GridRowExpansion } from './row-expansion.ts'
 /** Reads expansion controls without rendering UI. */
@@ -531,6 +537,11 @@ export interface DataGridProps<T extends RowData> {
   sortControls?: boolean
   /** Replaces or wraps the sort panel and enables it in the toolbar. */
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  /** Replaces the notice about active sorts on hidden columns. Return null to hide it. */
+  renderHiddenSorts?: (
+    sorts: readonly GridHiddenSort[],
+    defaults: ReactNode,
+  ) => ReactNode
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
   /** Number of result rows before the loaded page for accessible row indices. Useful for variable-size cursor pages. */
@@ -652,7 +663,7 @@ const cellStyle: One.CSSProperties = {
   padding: 6,
 }
 
-const focusBoundaryStyle: One.CSSProperties = {
+const visuallyHiddenStyle: One.CSSProperties = {
   position: 'absolute',
   width: 1,
   height: 1,
@@ -704,6 +715,7 @@ export function DataGrid<T extends RowData>({
   renderColumnSettings,
   sortControls,
   renderSortControls,
+  renderHiddenSorts,
   pagination,
   rowIndexOffset,
   renderPagination,
@@ -1213,6 +1225,32 @@ export function DataGrid<T extends RowData>({
     </>
   )
 
+  const hiddenSortNoticeId = useId()
+  const hiddenSorts = getGridHiddenSorts(table)
+  let hiddenSortNotice: ReactNode
+
+  if (hiddenSorts.length) {
+    const defaults = labels.hiddenSorts(
+      hiddenSorts.map(
+        ({ label, direction, priority }) =>
+          label +
+          labels.sorted(direction) +
+          (state.sorting.length > 1 ? labels.sortPriority(priority) : ''),
+      ),
+    )
+
+    hiddenSortNotice = renderHiddenSorts
+      ? renderHiddenSorts(hiddenSorts, defaults)
+      : defaults
+  }
+
+  const hasHiddenSortNotice =
+    hiddenSortNotice != null && hiddenSortNotice !== false
+
+  const descriptionIds = hasHiddenSortNotice
+    ? [describedBy, hiddenSortNoticeId].filter(Boolean).join(' ')
+    : describedBy
+
   const loading = request?.status === 'loading'
   const notice = loading ? (
     <div role="status">{labels.loading}</div>
@@ -1701,8 +1739,15 @@ export function DataGrid<T extends RowData>({
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
       {request && renderRequest ? renderRequest(request, notice) : notice}
+      <div
+        id={hiddenSortNoticeId}
+        role="status"
+        style={hasHiddenSortNotice ? undefined : visuallyHiddenStyle}
+      >
+        {hiddenSortNotice}
+      </div>
       {keyboardNavigation && (
-        <span {...keyboard.beforeGrid} style={focusBoundaryStyle} />
+        <span {...keyboard.beforeGrid} style={visuallyHiddenStyle} />
       )}
       <Scroll
         axis="x"
@@ -1723,7 +1768,7 @@ export function DataGrid<T extends RowData>({
           role={treeGrid ? 'treegrid' : keyboardNavigation ? 'grid' : 'table'}
           aria-label={label}
           aria-labelledby={labelledBy}
-          aria-describedby={describedBy}
+          aria-describedby={descriptionIds}
           aria-busy={loading}
           aria-multiselectable={
             keyboardNavigation &&
@@ -1939,7 +1984,7 @@ export function DataGrid<T extends RowData>({
         </div>
       </Scroll>
       {keyboardNavigation && (
-        <span {...keyboard.afterGrid} style={focusBoundaryStyle} />
+        <span {...keyboard.afterGrid} style={visuallyHiddenStyle} />
       )}
       {renderFooter ? renderFooter(table, footer) : footer}
       {more && renderLoadMore ? renderLoadMore(more, moreButton) : moreButton}

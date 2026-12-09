@@ -29,6 +29,42 @@ export interface GridColumnSort {
   clear: () => void
 }
 
+/** An active sort whose column has no visible header. */
+export interface GridHiddenSort {
+  /** Stable column ID. */
+  columnId: string
+  /** String header or column ID when the app renders its own header template. */
+  label: string
+  /** Active sort direction. */
+  direction: 'asc' | 'desc'
+  /** One-based priority among all active sorts, including visible columns. */
+  priority: number
+}
+
+/** Lists active sorts on hidden columns in sort priority order. */
+export function getGridHiddenSorts<T extends RowData>(
+  table: GridTable<T>,
+): GridHiddenSort[] {
+  return table.store.get().sorting.flatMap(({ id, desc }, index) => {
+    const column = table.getColumn(id)
+
+    if (!column || column.getIsVisible()) {
+      return []
+    }
+
+    const header = column.columnDef.header
+
+    return [
+      {
+        columnId: id,
+        label: typeof header === 'string' ? header : id,
+        direction: desc ? 'desc' : 'asc',
+        priority: index + 1,
+      },
+    ]
+  })
+}
+
 /** Gets controls for a sortable column without rendering UI. */
 export function getGridColumnSort<T extends RowData>(
   table: GridTable<T>,

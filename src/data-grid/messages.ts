@@ -101,6 +101,9 @@ export const defaultGridMessages = {
   /** Header suffix for the current sort direction, including its spacing. */
   sorted: (direction: 'asc' | 'desc'): string =>
     direction === 'asc' ? ' (ascending)' : ' (descending)',
+  /** Summarizes active sorts on hidden columns. */
+  hiddenSorts: (items: readonly string[]): string =>
+    `Sorting by hidden columns: ${items.join(', ')}`,
   /** Opens the multi-column sort panel. */
   sortColumns: 'Sort columns',
   /** Sort priority annotation, including its spacing. */

@@ -559,6 +559,20 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 />
 ```
 
+When a sorted column is hidden, the default grid names it in a status message and includes that message in the grid's accessible description. Customize the notice with `renderHiddenSorts`, or read `getGridHiddenSorts(table)` in a headless grid. The reported priorities include visible sorts.
+
+```tsx
+import { DataGrid } from 'onyxia/data-grid'
+
+;<DataGrid
+  label="People"
+  options={options}
+  renderHiddenSorts={(sorts, defaults) => (
+    <span data-hidden-sort-count={sorts.length}>{defaults}</span>
+  )}
+/>
+```
+
 ### Replace individual toolbar controls
 
 Pass `renderSearch` or `renderSortControls` to replace just that control. Providing a slot enables the control. Return its `defaults` argument to wrap the built-in presentation. The localized sandbox uses both slots.
@@ -1075,6 +1089,11 @@ import type { GridTable } from './index.tsx'
 ```
 
 ```ts
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
 import type { Row, RowData } from '@tanstack/table-core'
 ```
 
@@ -1452,6 +1471,16 @@ Gets the search and filter reset bindings without rendering UI.
 export function getGridFilters<T extends RowData>(
   table: GridTable<T>,
 ): GridFilters
+```
+
+#### `getGridHiddenSorts`
+
+Lists active sorts on hidden columns in sort priority order.
+
+```ts
+export function getGridHiddenSorts<T extends RowData>(
+  table: GridTable<T>,
+): GridHiddenSort[]
 ```
 
 #### `getGridLoadMore`
@@ -1877,6 +1906,7 @@ export function DataGrid<T extends RowData>({
   renderColumnSettings,
   sortControls,
   renderSortControls,
+  renderHiddenSorts,
   pagination,
   rowIndexOffset,
   renderPagination,
@@ -2098,6 +2128,10 @@ export interface DataGridProps<T extends RowData> {
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   sortControls?: boolean
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderHiddenSorts?: (
+    sorts: readonly GridHiddenSort[],
+    defaults: ReactNode,
+  ) => ReactNode
   pagination?: boolean
   rowIndexOffset?: number
   renderPagination?: (paging: GridPagination, defaults: ReactNode) => ReactNode
@@ -2284,6 +2318,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderSortControls`
   Replaces or wraps the sort panel and enables it in the toolbar.
+
+- `renderHiddenSorts`
+  Replaces the notice about active sorts on hidden columns. Return null to hide it.
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.
@@ -3401,6 +3438,60 @@ export interface GridFilters {
 ```ts
 type GridHeader<T extends RowData> = Header<Features, T, unknown>
 ```
+
+#### `GridHiddenSort`
+
+An active sort whose column has no visible header.
+
+```ts
+export interface GridHiddenSort {
+  columnId: string
+  label: string
+  direction: 'asc' | 'desc'
+  priority: number
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `direction`
+  Active sort direction.
+
+- `priority`
+  One-based priority among all active sorts, including visible columns.
+
+#### `GridHiddenSort`
+
+An active sort whose column has no visible header.
+
+```ts
+export interface GridHiddenSort {
+  columnId: string
+  label: string
+  direction: 'asc' | 'desc'
+  priority: number
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `direction`
+  Active sort direction.
+
+- `priority`
+  One-based priority among all active sorts, including visible columns.
 
 #### `GridKeyboardBindings`
 
@@ -4533,6 +4624,7 @@ export const defaultGridMessages: {
     expand: (expanded: boolean, children: number) => string;
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
+    hiddenSorts: (items: readonly string[]) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
     sortPriorityStep: (direction: "earlier" | "later") => string;
@@ -4658,6 +4750,9 @@ export const defaultGridMessages: {
 
 - `sorted`
   Header suffix for the current sort direction, including its spacing.
+
+- `hiddenSorts`
+  Summarizes active sorts on hidden columns.
 
 - `sortColumns`
   Opens the multi-column sort panel.
@@ -4772,6 +4867,7 @@ export const defaultGridMessages: {
     expand: (expanded: boolean, children: number) => string;
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
+    hiddenSorts: (items: readonly string[]) => string;
     sortColumns: string;
     sortPriority: (priority: number) => string;
     sortPriorityStep: (direction: "earlier" | "later") => string;
@@ -4897,6 +4993,9 @@ export const defaultGridMessages: {
 
 - `sorted`
   Header suffix for the current sort direction, including its spacing.
+
+- `hiddenSorts`
+  Summarizes active sorts on hidden columns.
 
 - `sortColumns`
   Opens the multi-column sort panel.
