@@ -163,6 +163,7 @@ export default function GridExample() {
     pagination: { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER },
   })
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
+  const [rowPinning, setRowPinning] = useState({ top: [] as string[], bottom: [] as string[] })
   const [rtl, setRtl] = useState(false)
   const [inspectedPerson, setInspectedPerson] = useState<string>()
   const [inspectedSelection, setInspectedSelection] = useState(0)
@@ -274,7 +275,8 @@ export default function GridExample() {
           data: searchFacet ? facetExampleRows : booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
           columns: searchFacet ? facetExampleColumns : booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
           initialState: csvReport ? { columnVisibility: { team: false } } : undefined,
-          getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
+          getRowId, keepPinnedRows: true, state: { ...query, rowSelection, rowPinning },
+          onRowPinningChange: setRowPinning,
           enableFilters: !disableFilters,
           autoResetPageIndex: showSavedQuery ? false : undefined,
           onPaginationChange: (update) => updateQuery('pagination', update),

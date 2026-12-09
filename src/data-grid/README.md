@@ -1110,6 +1110,28 @@ if (saved !== null) {
 }
 ```
 
+Apps can control the pin state with `options.state.rowPinning` and
+`options.onRowPinningChange`. The default pin controls and calls to
+`table.setRowPinning(restored)` share this callback. Pass a React state
+setter directly to handle both replacement values and functional updates.
+
+```tsx
+const [rowPinning, setRowPinning] = useState({
+  top: [] as string[],
+  bottom: [] as string[],
+})
+
+;<DataGrid
+  label="People"
+  pinRows
+  options={{
+    ...options,
+    state: { ...options.state, rowPinning },
+    onRowPinningChange: setRowPinning,
+  }}
+/>
+```
+
 ### Build an app-owned column settings panel
 
 The settings panel accepts a width in pixels and includes a reset for each resizable column. Use `getGridColumnSettings(table, columnId)?.setWidth?.(208)` to apply a clamped width from a custom control. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
