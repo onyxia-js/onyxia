@@ -2557,6 +2557,25 @@ test('a saved query restores the grouping columns after reload', async ({ page }
   await expect(row).toBeVisible()
 })
 
+test('a saved query restores grouping after a column ID is renamed', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [],
+        columnFilters: [],
+        grouping: ['department'],
+        pagination: { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER },
+      },
+    }))
+  })
+  await page.goto('/data-grid?saved-query')
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+  await expect(page.getByText('Restored saved query', { exact: true })).toBeVisible()
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await expect(grid.getByRole('button', { name: /Expand Design/ })).toBeVisible()
+})
+
 test('a malformed saved query leaves active results usable and can be overwritten', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-query', '{broken')

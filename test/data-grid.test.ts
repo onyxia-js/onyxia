@@ -2132,3 +2132,55 @@ test('controlled facet updates compose before the owner renders', () => {
   facets.setSelected('Ops', false)
   expect(columnFilters).toEqual([])
 })
+
+test('saved queries and layouts preserve preferences for renamed columns', () => {
+  const previous = createGridTable({
+    ...options,
+    initialState: {
+      sorting: [{ id: 'name', desc: true }],
+      columnFilters: [{ id: 'name', value: 'Ada' }],
+      grouping: ['name'],
+      pagination: { pageIndex: 2, pageSize: 10 },
+      columnOrder: ['points', 'name', 'team'],
+      columnSizing: { name: 180 },
+      columnVisibility: { name: false },
+      columnPinning: { start: ['name'], end: [] },
+    },
+  })
+
+  const current = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: 'name', id: 'fullName' },
+      ...options.columns.slice(1),
+    ],
+  })
+
+  const columnAliases = new Map([['name', 'fullName']])
+
+  expect(
+    resolveGridQuery(current, captureGridQuery(previous), {
+      columnAliases,
+      columnFilter: (id) => id === 'fullName',
+    }),
+  ).toEqual({
+    sorting: [{ id: 'fullName', desc: true }],
+    columnFilters: [{ id: 'fullName', value: 'Ada' }],
+    grouping: ['fullName'],
+    globalFilter: undefined,
+    pagination: { pageIndex: 2, pageSize: 10 },
+  })
+
+  expect(
+    resolveGridColumnLayout(
+      current,
+      captureGridColumnLayout(previous),
+      columnAliases,
+    ),
+  ).toEqual({
+    columnOrder: ['points', 'fullName', 'team'],
+    columnSizing: { fullName: 180 },
+    columnVisibility: { fullName: false },
+    columnPinning: { start: ['fullName'], end: [] },
+  })
+})

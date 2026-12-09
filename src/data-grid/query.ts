@@ -31,8 +31,10 @@ export interface SavedGridQuery {
   query: GridQuery
 }
 
-/** Application rules for accepting decoded filter values. */
+/** Application rules for migrating a query and accepting decoded filter values. */
 export interface GridQueryValidation {
+  /** One-hop mapping from saved column IDs to current IDs. */
+  columnAliases?: ReadonlyMap<string, string>
   /** Accepts a decoded search value. Omit for trusted values. */
   globalFilter?: (value: unknown) => boolean
   /** Accepts a decoded filter value for the specific column. Omit for trusted values. */
@@ -106,43 +108,47 @@ export function resolveGridQuery<T extends RowData>(
       continue
     }
 
-    const column = columns.get(sort.id)
+    const id = validation.columnAliases?.get(sort.id) ?? sort.id
+    const column = columns.get(id)
 
     if (
       column?.getCanSort() &&
-      !seenSorts.has(sort.id) &&
+      !seenSorts.has(id) &&
       sorting.length < sortLimit &&
       (sorting.length === 0 || column.getCanMultiSort())
     ) {
-      sorting.push({ id: sort.id, desc: sort.desc })
-      seenSorts.add(sort.id)
+      sorting.push({ id, desc: sort.desc })
+      seenSorts.add(id)
     }
   }
 
   for (const entry of query.columnFilters) {
     const filter = record(entry)
 
+    if (!filter || typeof filter.id !== 'string') {
+      continue
+    }
+
+    const id = validation.columnAliases?.get(filter.id) ?? filter.id
+
     if (
-      filter &&
-      typeof filter.id === 'string' &&
       Object.hasOwn(filter, 'value') &&
-      columns.get(filter.id)?.getCanFilter() &&
-      !seenFilters.has(filter.id) &&
-      (!validation.columnFilter ||
-        validation.columnFilter(filter.id, filter.value))
+      columns.get(id)?.getCanFilter() &&
+      !seenFilters.has(id) &&
+      (!validation.columnFilter || validation.columnFilter(id, filter.value))
     ) {
-      columnFilters.push({ id: filter.id, value: filter.value })
-      seenFilters.add(filter.id)
+      columnFilters.push({ id, value: filter.value })
+      seenFilters.add(id)
     }
   }
 
   const grouping = Array.isArray(query.grouping)
     ? [
         ...new Set(
-          query.grouping.filter(
-            (id): id is string =>
-              typeof id === 'string' && Boolean(columns.get(id)?.getCanGroup()),
-          ),
+          query.grouping
+            .filter((id): id is string => typeof id === 'string')
+            .map((id) => validation.columnAliases?.get(id) ?? id)
+            .filter((id) => columns.get(id)?.getCanGroup()),
         ),
       ]
     : undefined

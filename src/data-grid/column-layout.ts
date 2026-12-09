@@ -56,10 +56,12 @@ export function captureGridColumnLayout<T extends RowData>(
 /**
  * Validates a saved layout against the current columns and returns state for the app to apply.
  * New columns retain their default order and pin positions. Unknown versions return undefined.
+ * Pass a one-hop map of saved IDs to current IDs to retain preferences after a rename.
  */
 export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
+  columnAliases?: ReadonlyMap<string, string>,
 ): GridColumnLayout | undefined {
   const snapshot = record(saved)
   const layout = record(snapshot?.layout)
@@ -77,7 +79,7 @@ export function resolveGridColumnLayout<T extends RowData>(
   const known = snapshot.knownColumnIds
   const knownIds =
     Array.isArray(known) && known.every((id) => typeof id === 'string')
-      ? new Set<string>(known)
+      ? new Set<string>(known.map((id) => columnAliases?.get(id) ?? id))
       : undefined
 
   const newColumns = new Set(
@@ -85,8 +87,12 @@ export function resolveGridColumnLayout<T extends RowData>(
   )
 
   const defaults = table.initialState
-  const savedVisibility = record(layout.columnVisibility)
-  const savedSizing = record(layout.columnSizing)
+  const savedVisibility = migrateOverrides(
+    layout.columnVisibility,
+    columnAliases,
+  )
+
+  const savedSizing = migrateOverrides(layout.columnSizing, columnAliases)
   const columnVisibility: [string, boolean][] = []
   const columnSizing: [string, number][] = []
 
@@ -117,7 +123,7 @@ export function resolveGridColumnLayout<T extends RowData>(
   const savedPins = new Set([...pinnable].filter((id) => !newColumns.has(id)))
   const defaultPins = new Set([...pinnable].filter((id) => newColumns.has(id)))
   const start = restorePinOrder(
-    pinning?.start,
+    migrateIds(pinning?.start, columnAliases),
     defaults.columnPinning.start,
     savedPins,
     defaultPins,
@@ -129,7 +135,7 @@ export function resolveGridColumnLayout<T extends RowData>(
   }
 
   const end = restorePinOrder(
-    pinning?.end,
+    migrateIds(pinning?.end, columnAliases),
     defaults.columnPinning.end,
     savedPins,
     defaultPins,
@@ -137,7 +143,7 @@ export function resolveGridColumnLayout<T extends RowData>(
 
   return {
     columnOrder: restoreColumnOrder(
-      layout.columnOrder,
+      migrateIds(layout.columnOrder, columnAliases),
       defaults.columnOrder,
       all,
       newColumns,
@@ -227,4 +233,37 @@ function ids(value: unknown, allowed: ReadonlySet<string>) {
       ),
     ),
   ]
+}
+
+function migrateIds(value: unknown, aliases?: ReadonlyMap<string, string>) {
+  if (!aliases?.size || !Array.isArray(value)) {
+    return value
+  }
+
+  return value.map((id) =>
+    typeof id === 'string' ? (aliases.get(id) ?? id) : id,
+  )
+}
+
+function migrateOverrides(
+  value: unknown,
+  aliases?: ReadonlyMap<string, string>,
+) {
+  const source = record(value)
+
+  if (!source || !aliases?.size) {
+    return source
+  }
+
+  const migrated = new Map<string, unknown>()
+
+  for (const [id, override] of Object.entries(source)) {
+    const currentId = aliases.get(id) ?? id
+
+    if (id === currentId || !migrated.has(currentId)) {
+      migrated.set(currentId, override)
+    }
+  }
+
+  return Object.fromEntries(migrated)
 }

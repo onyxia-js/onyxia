@@ -53,7 +53,9 @@ const sortableGroupColumns: DataGridOptions<Person>['columns'] = [
 const getRowId = (person: Person) => person.id
 
 const queryKey = 'sandbox.people-query'
+const columnAliases = new Map([['department', 'team']])
 const queryValidation: GridQueryValidation = {
+  columnAliases,
   globalFilter: (value) => value === undefined || typeof value === 'string',
   columnFilter(id, value) {
     switch (id) {
@@ -258,7 +260,7 @@ export default function GridExample() {
                 if (restored) {
                   const cell = snapshot?.cell
                   cellToRestore.current = typeof cell?.rowId === 'string' && typeof cell?.columnId === 'string'
-                    ? { rowId: cell.rowId, columnId: cell.columnId }
+                    ? { rowId: cell.rowId, columnId: columnAliases.get(cell.columnId) ?? cell.columnId }
                     : undefined
                   setSearchResetKey((key) => key + 1)
                   setQuery((current) => ({ ...current, ...restored }))
