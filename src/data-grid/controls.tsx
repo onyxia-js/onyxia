@@ -1,12 +1,6 @@
 import { type Header, type RowData, filterFns } from '@tanstack/table-core'
 import { Checkbox } from 'one/ui'
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 
 import { gridBooleanFilter } from './boolean-filter.ts'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
@@ -16,6 +10,7 @@ import {
 } from './column-settings.ts'
 
 import { gridDateRangeFilter } from './date-range.ts'
+import { useGridDisclosure } from './disclosure.ts'
 import { useGridColumnWidthDraft } from './column-width-draft.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
@@ -322,32 +317,6 @@ function RangeFilter({
       )}
     </fieldset>
   )
-}
-
-function useGridDisclosure() {
-  const id = useId()
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-
-  function dismiss(event: KeyboardEvent) {
-    if (open && event.key === 'Escape' && !event.defaultPrevented) {
-      event.preventDefault()
-      setOpen(false)
-      buttonRef.current?.focus({ preventScroll: true })
-    }
-  }
-
-  return {
-    open,
-    trigger: {
-      ref: buttonRef,
-      'aria-expanded': open,
-      'aria-controls': open ? id : undefined,
-      onClick: () => setOpen((current) => !current),
-      onKeyDown: dismiss,
-    },
-    panel: { id, onKeyDown: dismiss },
-  }
 }
 
 function FacetFilter<T extends RowData>({

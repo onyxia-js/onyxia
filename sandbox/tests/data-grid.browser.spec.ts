@@ -2531,22 +2531,31 @@ test('custom grid markup reuses keyboard focus and virtual row reveal', async ({
   await expect(first).toBeFocused()
 })
 
-test('Escape closes the sort panel and keeps the active sort', async ({ page }) => {
-  await page.goto('/data-grid')
-  const trigger = page.getByRole('button', { name: 'Sort columns', exact: true })
-  const panel = page.getByRole('group', { name: 'Sort columns', exact: true })
-  const sort = panel.getByRole('button', { name: 'Sort Name descending' })
-  await trigger.press('Enter')
-  await expect(panel).toHaveCount(1)
-  await sort.press('Enter')
-  await expect(sort).toHaveAttribute('aria-pressed', 'true')
-  await sort.press('Escape')
+for (const mode of ['default', 'custom']) {
+  test(`Escape closes the ${mode} sort panel and keeps the active sort`, async ({ page }) => {
+    await page.goto(`/data-grid?${mode}-sort-panel`)
+    const trigger = page.getByRole('button', { name: 'Sort columns', exact: true })
+    const panel = page.getByRole('group', { name: 'Sort columns', exact: true })
+    const sort = panel.getByRole('button', { name: 'Sort Name descending' })
+    await trigger.press('Enter')
+    await expect(panel).toHaveCount(1)
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(await trigger.getAttribute('aria-controls')).toBe(await panel.getAttribute('id'))
+    await sort.press('Enter')
+    await expect(sort).toHaveAttribute('aria-pressed', 'true')
+    await sort.press('Escape')
 
-  await expect(panel).toHaveCount(0)
-  await expect(trigger).toBeFocused()
-  await trigger.press('Enter')
-  await expect(sort).toHaveAttribute('aria-pressed', 'true')
-})
+    await expect(panel).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+    await trigger.press('Enter')
+    await expect(sort).toHaveAttribute('aria-pressed', 'true')
+    if (mode === 'custom') {
+      await panel.getByRole('button', { name: 'Close sort panel' }).click()
+      await expect(panel).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+    }
+  })
+}
 
 test('header sorting follows the application multi-sort event policy', async ({ page }) => {
   await page.goto('/data-grid')

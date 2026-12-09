@@ -131,6 +131,10 @@ export type { GridMatchingSelection } from './matching-selection.ts'
 export { getGridMatchingSelection } from './matching-selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
+/** Headless visibility and element bindings for grid disclosures. */
+export type { GridDisclosure } from './disclosure.ts'
+/** Shares disclosure visibility and focus behavior with custom panels. */
+export { useGridDisclosure } from './disclosure.ts'
 /** Editable width input state and actions. */
 export type { GridColumnWidthDraft } from './column-width-draft.ts'
 /** Shares column width editing and validation with custom controls. */

@@ -1238,6 +1238,60 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
 />
 ```
 
+### Build a custom sort or filter disclosure
+
+Use `useGridDisclosure()` to share the built-in panels’ open state, accessible trigger and panel relationship, and Escape handling. Spread `trigger` on a button and `panel` on the content it reveals. Call `dismiss()` to close and return focus, or `setOpen(false)` to close without moving focus. The sandbox demonstrates a custom sort panel at `/data-grid?custom-sort-panel`.
+
+```tsx
+import {
+  DataGrid,
+  getGridColumnSort,
+  useGridDisclosure,
+} from 'onyxia/data-grid'
+import type { ReactNode } from 'react'
+
+function SortDisclosure({ children }: { children: ReactNode }) {
+  const { open, trigger, panel, dismiss } = useGridDisclosure()
+
+  return (
+    <>
+      <button type="button" {...trigger}>
+        Sort columns
+      </button>
+      {open && (
+        <fieldset {...panel} aria-label="Sort columns">
+          {children}
+          <button type="button" onClick={dismiss}>
+            Close and return to Sort columns
+          </button>
+          <button type="button" onClick={() => setOpen(false)}>
+            Close panel
+          </button>
+        </fieldset>
+      )}
+    </>
+  )
+}
+
+;<DataGrid
+  options={options}
+  renderSortControls={(table) => {
+    const sort = getGridColumnSort(table, 'name')
+    return (
+      <SortDisclosure>
+        <button
+          type="button"
+          aria-pressed={sort?.direction === 'desc'}
+          onClick={() => sort?.setDirection('desc')}
+        >
+          Sort Name descending
+        </button>
+      </SortDisclosure>
+    )
+  }}
+/>
+```
+
 ### Build a custom column width editor
 
 Use `useGridColumnWidthDraft(columnId, settings)` with the binding from `getGridColumnSettings(table, columnId)`. The draft accepts finite widths, and applying it uses the current column limits. The editor discards its draft when the displayed width or column changes. The layout sandbox demonstrates this at `/data-grid-layout?custom-width`.
@@ -1469,6 +1523,14 @@ import type {
   GridPaginationOptions,
   GridTable,
 } from './index.tsx'
+```
+
+```ts
+import { type KeyboardEvent, type Ref } from 'react'
+```
+
+```ts
+import { type KeyboardEvent, type Ref } from 'react'
 ```
 
 ```ts
@@ -2209,6 +2271,14 @@ export function useGridColumnWidthDraft(
   columnId: string,
   { width, setWidth }: Pick<GridColumnSettings, 'width' | 'setWidth'>,
 ): GridColumnWidthDraft
+```
+
+#### `useGridDisclosure`
+
+Shares disclosure visibility, accessible relationships, and Escape focus recovery.
+
+```ts
+export function useGridDisclosure(): GridDisclosure
 ```
 
 #### `useGridKeyboard`
@@ -4141,6 +4211,128 @@ Inclusive calendar-date bounds in YYYY-MM-DD form. Null leaves a bound open.
 ```ts
 export type GridDateRange = readonly [string | null, string | null]
 ```
+
+#### `GridDisclosure`
+
+State and element bindings for a grid disclosure.
+
+```ts
+export interface GridDisclosure {
+  open: boolean
+  setOpen: (open: boolean) => void
+  dismiss: () => void
+  trigger: {
+    ref: Ref<HTMLButtonElement>
+    'aria-expanded': boolean
+    'aria-controls': string | undefined
+    onClick: () => void
+    onKeyDown: (event: KeyboardEvent) => void
+  }
+  panel: {
+    id: string
+    onKeyDown: (event: KeyboardEvent) => void
+  }
+}
+```
+
+**Properties**
+
+- `open`
+  Whether the panel is open.
+
+- `setOpen`
+  Changes visibility without moving focus.
+
+- `dismiss`
+  Closes the panel and returns focus to the trigger.
+
+- `trigger`
+  Bindings for the disclosure button.
+
+- `panel`
+  Bindings for the panel container.
+
+- `ref`
+  Attach to the trigger button so it can receive restored focus.
+
+- `aria-expanded`
+  Exposes the open state to assistive technology.
+
+- `aria-controls`
+  Identifies the panel when it is mounted.
+
+- `onClick`
+  Toggles the panel.
+
+- `onKeyDown`
+  Dismisses with Escape.
+
+- `id`
+  Matches the trigger's aria-controls value.
+
+- `onKeyDown`
+  Dismisses with Escape unless a nested control already handled it.
+
+#### `GridDisclosure`
+
+State and element bindings for a grid disclosure.
+
+```ts
+export interface GridDisclosure {
+  open: boolean
+  setOpen: (open: boolean) => void
+  dismiss: () => void
+  trigger: {
+    ref: Ref<HTMLButtonElement>
+    'aria-expanded': boolean
+    'aria-controls': string | undefined
+    onClick: () => void
+    onKeyDown: (event: KeyboardEvent) => void
+  }
+  panel: {
+    id: string
+    onKeyDown: (event: KeyboardEvent) => void
+  }
+}
+```
+
+**Properties**
+
+- `open`
+  Whether the panel is open.
+
+- `setOpen`
+  Changes visibility without moving focus.
+
+- `dismiss`
+  Closes the panel and returns focus to the trigger.
+
+- `trigger`
+  Bindings for the disclosure button.
+
+- `panel`
+  Bindings for the panel container.
+
+- `ref`
+  Attach to the trigger button so it can receive restored focus.
+
+- `aria-expanded`
+  Exposes the open state to assistive technology.
+
+- `aria-controls`
+  Identifies the panel when it is mounted.
+
+- `onClick`
+  Toggles the panel.
+
+- `onKeyDown`
+  Dismisses with Escape.
+
+- `id`
+  Matches the trigger's aria-controls value.
+
+- `onKeyDown`
+  Dismisses with Escape unless a nested control already handled it.
 
 #### `GridEmptyState`
 

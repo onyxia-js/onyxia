@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridRangeDraft, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridColumnSort, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -99,6 +99,22 @@ function PointsRangeEditor({ value, setValue }: {
   )
 }
 
+function PeopleSortPanel({ sort }: { sort: GridColumnSort | undefined }) {
+  const { open, trigger, panel, dismiss } = useGridDisclosure()
+
+  return (
+    <>
+      <button type="button" {...trigger}>Sort columns</button>
+      {open && (
+        <fieldset {...panel} aria-label="Sort columns" style={{ display: 'flex', gap: 8 }}>
+          <button type="button" aria-pressed={sort?.direction === 'desc'} onClick={() => sort?.setDirection('desc')}>Sort Name descending</button>
+          <button type="button" onClick={dismiss}>Close sort panel</button>
+        </fieldset>
+      )}
+    </>
+  )
+}
+
 export default function GridExample() {
   const [query, setQuery] = useState<GridQuery>({
     sorting: [],
@@ -121,6 +137,7 @@ export default function GridExample() {
   const [paged, setPaged] = useState(false)
   const searchParams = useSearchParams()
   const showAccessibilityLinks = searchParams.has('accessible')
+  const customSortPanel = searchParams.has('custom-sort-panel')
   const customHeader = searchParams.has('custom-header')
   const customRangeFilter = searchParams.has('custom-range-filter')
   const defaultRangeFilter = searchParams.has('range-filter')
@@ -199,6 +216,7 @@ export default function GridExample() {
         } : searchShortcut} columnFilters resizeColumns reorderColumns
         activeColumnFilters={searchParams.has('active-filters')}
         expansionControls={settings}
+        renderSortControls={customSortPanel ? (table) => <PeopleSortPanel sort={getGridColumnSort(table, 'name')} /> : undefined}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
             {defaults}

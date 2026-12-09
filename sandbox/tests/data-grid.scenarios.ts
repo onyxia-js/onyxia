@@ -484,6 +484,17 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByText('Name (priority 2)')).toHaveCount(0)
     await expect(app.getByText('Team (priority 1)')).toExist()
   }, { targets })
+  test('custom sort disclosure keeps the applied sort after dismissing', async () => {
+    const app = await open('/data-grid?custom-sort-panel')
+    const trigger = app.getByRole('button', { name: 'Sort columns' })
+    await waitForGridElement(app, trigger)
+    await trigger.tap()
+    await app.getByRole('button', { name: 'Sort Name descending' }).tap()
+    await app.getByRole('button', { name: 'Close sort panel' }).tap()
+    await expect(app.getByRole('button', { name: 'Sort Name descending' })).toHaveCount(0)
+    await waitForGridElement(app, app.getByRole('button', { name: 'Name (descending)' }))
+  }, { targets })
+
   test('sort controls can apply and remove a group sort', async () => {
     const app = await open('/data-grid?sortable-group')
     await app.getByRole('button', { name: 'Group column headers' }).tap()
