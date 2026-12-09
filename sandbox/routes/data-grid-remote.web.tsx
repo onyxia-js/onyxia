@@ -1,7 +1,7 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, useGridRequest, type DataGridOptions } from 'onyxia/data-grid'
+import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, useGridPageJumpDraft, useGridRequest, type DataGridOptions, type GridPagination } from 'onyxia/data-grid'
 import { download, getFileCapabilities, isFileError, saveStreamAs } from 'onyxia/files'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
 type Query = {
@@ -140,10 +140,45 @@ async function loadPeople(query: Query, signal: AbortSignal): Promise<PeopleResp
   return await response.json() as PeopleResponse
 }
 
+function PeoplePageJump({ paging }: { paging: GridPagination }) {
+  const draft = useGridPageJumpDraft(paging)
+  const description = useId()
+
+  if (!draft.available) return null
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <input
+        aria-label="Jump to page"
+        aria-describedby={description}
+        aria-invalid={draft.invalid || undefined}
+        disabled={draft.disabled}
+        inputMode="numeric"
+        value={draft.text}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing) return
+          if (event.key === 'Escape' && draft.discard()) {
+            event.preventDefault()
+          } else if (event.key === 'Enter') {
+            event.preventDefault()
+            draft.jump()
+          }
+        }}
+      />
+      <button type="button" disabled={!draft.canJump} onClick={draft.jump}>Go to page</button>
+      <span id={description} role="status">
+        {draft.invalid ? `Enter a page from 1 to ${paging.pageCount}.` : `${paging.pageCount} pages`}
+      </span>
+    </div>
+  )
+}
+
 export default function RemoteGridExample() {
   const params = useSearchParams()
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
   const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
+  const customPageJump = params.has('custom-page-jump')
   const showLoadingGate = params.has('wait-for-load')
   const [enabled, setEnabled] = useState(!showLoadingGate)
   const [searchPending, setSearchPending] = useState(false)
@@ -352,7 +387,13 @@ export default function RemoteGridExample() {
         onSearchPendingChange={setSearchPending}
         selection
         pagination
-        pageNavigation
+        pageNavigation={!customPageJump}
+        renderPagination={customPageJump ? (paging, defaults) => (
+          <>
+            {defaults}
+            <PeoplePageJump paging={paging} />
+          </>
+        ) : undefined}
         pageSizeOptions={pageSizes}
         rowIndexOffset={response?.rowIndexOffset}
         facetCounts={new Map([['team', new Map(response?.teamCounts)]])}

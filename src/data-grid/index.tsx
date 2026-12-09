@@ -131,6 +131,10 @@ export type { GridMatchingSelection } from './matching-selection.ts'
 export { getGridMatchingSelection } from './matching-selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
+/** Editable jump-to-page input state and actions. */
+export type { GridPageJumpDraft } from './page-jump-draft.ts'
+/** Shares page jump validation and reset behavior with custom controls. */
+export { useGridPageJumpDraft } from './page-jump-draft.ts'
 /** Search state and actions for an app-owned filter toolbar. */
 export type { GridFilters } from './filters.ts'
 /** Gets the search and filter reset bindings without rendering UI. */

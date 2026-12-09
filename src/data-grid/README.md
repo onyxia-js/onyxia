@@ -1238,6 +1238,46 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
 />
 ```
 
+### Build a custom page jump
+
+Call `useGridPageJumpDraft(paging)` inside an app-owned pagination control. The hook validates the destination, clears old text when the current page or page size changes, and reports when a known total permits a direct jump. The remote sandbox demonstrates it at `/data-grid-remote?custom-page-jump`.
+
+```tsx
+import { useGridPageJumpDraft, type GridPagination } from 'onyxia/data-grid'
+
+function JumpToPage({ paging }: { paging: GridPagination }) {
+  const draft = useGridPageJumpDraft(paging)
+
+  if (!draft.available) return null
+
+  return (
+    <>
+      <input
+        aria-label="Page number"
+        aria-invalid={draft.invalid || undefined}
+        disabled={draft.disabled}
+        value={draft.text}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
+      />
+      <button type="button" disabled={!draft.canJump} onClick={draft.jump}>
+        Go to page
+      </button>
+      <button type="button" onClick={draft.discard}>
+        Reset page entry
+      </button>
+      {draft.invalid && (
+        <p role="status">Enter a page from 1 to {paging.pageCount}.</p>
+      )}
+    </>
+  )
+}
+
+// Pass to DataGrid alongside pagination.
+const renderPagination = (paging: GridPagination) => (
+  <JumpToPage paging={paging} />
+)
+```
+
 ### Build a custom range filter with shared draft behavior
 
 Render a component from `renderColumnFilter` and call `useGridRangeDraft(value, setValue, 'number')` inside it. Use `'date'` for calendar-date text. The hook validates bounds before applying them and participates in Clear filters, `columnFilterResetKey`, and `onColumnFilterPendingChange`. The `/data-grid?custom-range-filter` sandbox uses its own range fields and buttons.
@@ -1390,6 +1430,10 @@ import type {
   GridPaginationOptions,
   GridTable,
 } from './index.tsx'
+```
+
+```ts
+import type { GridPagination } from './index.tsx'
 ```
 
 ```ts
@@ -2135,6 +2179,15 @@ export function useGridKeyboard({
   pasteCell,
   pasteText,
 }: GridKeyboardOptions): GridKeyboardBindings
+```
+
+#### `useGridPageJumpDraft`
+
+Edits and validates a one-based page destination before navigation.
+A new page or page size discards the old draft. An unknown total disables jumping.
+
+```ts
+export function useGridPageJumpDraft(paging: GridPagination): GridPageJumpDraft
 ```
 
 #### `useGridRangeDraft`
@@ -4761,6 +4814,92 @@ export interface GridMatchingSelection {
 
 - `updateExclusions`
   Converts a table selection update into exclusions. Preserves unloaded exclusions and returns the original set when unchanged.
+
+#### `GridPageJumpDraft`
+
+Editable page destination and actions for custom pagination controls.
+
+```ts
+export interface GridPageJumpDraft {
+  text: string
+  available: boolean
+  disabled: boolean
+  invalid: boolean
+  canJump: boolean
+  setText: (text: string) => void
+  jump: () => void
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `text`
+  Current input text, initialized from the displayed page.
+
+- `available`
+  Whether at least two pages are known.
+
+- `disabled`
+  Whether the input should be inactive.
+
+- `invalid`
+  Whether nonempty draft text falls outside the valid page range.
+
+- `canJump`
+  Whether the draft can navigate to a different page.
+
+- `setText`
+  Updates the draft text without navigating.
+
+- `jump`
+  Navigates to the drafted page when available.
+
+- `discard`
+  Restores the displayed page and reports whether there was a draft.
+
+#### `GridPageJumpDraft`
+
+Editable page destination and actions for custom pagination controls.
+
+```ts
+export interface GridPageJumpDraft {
+  text: string
+  available: boolean
+  disabled: boolean
+  invalid: boolean
+  canJump: boolean
+  setText: (text: string) => void
+  jump: () => void
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `text`
+  Current input text, initialized from the displayed page.
+
+- `available`
+  Whether at least two pages are known.
+
+- `disabled`
+  Whether the input should be inactive.
+
+- `invalid`
+  Whether nonempty draft text falls outside the valid page range.
+
+- `canJump`
+  Whether the draft can navigate to a different page.
+
+- `setText`
+  Updates the draft text without navigating.
+
+- `jump`
+  Navigates to the drafted page when available.
+
+- `discard`
+  Restores the displayed page and reports whether there was a draft.
 
 #### `GridPageSelection`
 

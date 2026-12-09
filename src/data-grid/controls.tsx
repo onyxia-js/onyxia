@@ -30,6 +30,7 @@ import type {
 
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
+import { useGridPageJumpDraft } from './page-jump-draft.ts'
 import { useGridRangeDraft } from './range-draft.ts'
 
 export function HeaderActions<T extends RowData>({
@@ -797,11 +798,7 @@ export function Pagination({
         {labels.nextPage}
       </button>
       {pageNavigation && pageCount !== undefined && pageCount > 1 && (
-        <PageNavigation
-          paging={paging}
-          pageCount={pageCount}
-          disabled={disabled}
-        />
+        <PageNavigation paging={paging} pageCount={pageCount} />
       )}
       <select
         aria-label={labels.rowsPerPage}
@@ -824,45 +821,14 @@ export function Pagination({
 function PageNavigation({
   paging,
   pageCount,
-  disabled,
 }: {
   paging: GridPagination
   pageCount: number
-  disabled: boolean
 }) {
   const labels = useGridMessages()
-  const { page, pageSize, canGoToPage, goToPage } = paging
+  const { canGoToPage, goToPage } = paging
   const descriptionId = useId()
-  const [draft, setDraft] = useState<{
-    page: number
-    pageSize: number
-    text: string
-  }>()
-
-  useEffect(() => {
-    setDraft((previous) =>
-      previous?.page === page && previous.pageSize === pageSize
-        ? previous
-        : undefined,
-    )
-  }, [page, pageSize])
-
-  const currentDraft =
-    draft?.page === page && draft.pageSize === pageSize ? draft : undefined
-
-  const text = currentDraft?.text ?? String(page)
-  const destination = Number(text)
-  const inRange =
-    /^\d+$/.test(text) && destination >= 1 && destination <= pageCount
-
-  const invalid = Boolean(currentDraft && text && !inRange)
-  const canJump = inRange && canGoToPage(destination)
-
-  function jump() {
-    if (canJump) {
-      goToPage(destination)
-    }
-  }
+  const draft = useGridPageJumpDraft(paging)
 
   return (
     <>
@@ -883,32 +849,31 @@ function PageNavigation({
       <input
         aria-label={labels.jumpToPage}
         aria-describedby={descriptionId}
-        aria-invalid={invalid || undefined}
+        aria-invalid={draft.invalid || undefined}
         inputMode="numeric"
-        value={text}
-        disabled={disabled}
-        onChange={(event) =>
-          setDraft({ page, pageSize, text: event.currentTarget.value })
-        }
+        value={draft.text}
+        disabled={draft.disabled}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
         onKeyDown={(event) => {
           if (event.defaultPrevented || event.nativeEvent.isComposing) {
             return
           }
 
-          if (event.key === 'Escape' && currentDraft) {
+          if (event.key === 'Escape' && draft.discard()) {
             event.preventDefault()
-            setDraft(undefined)
           } else if (event.key === 'Enter') {
             event.preventDefault()
-            jump()
+            draft.jump()
           }
         }}
       />
-      <button type="button" disabled={!canJump} onClick={jump}>
+      <button type="button" disabled={!draft.canJump} onClick={draft.jump}>
         {labels.goToPage}
       </button>
       <span id={descriptionId} role="status" data-testid="data-grid-page-range">
-        {invalid ? labels.invalidPage(pageCount) : labels.pageCount(pageCount)}
+        {draft.invalid
+          ? labels.invalidPage(pageCount)
+          : labels.pageCount(pageCount)}
       </span>
     </>
   )
