@@ -1046,6 +1046,19 @@ export function borrowAttachmentUri(attachment: Attachment): AttachmentUri {
   return borrowResource(activeResource(attachment))
 }
 
+async function withBorrowedAttachment<T>(
+  attachment: Attachment,
+  use: (borrowed: Attachment) => Promise<T>,
+): Promise<T> {
+  const borrowed = borrowAttachment(attachment)
+
+  try {
+    return await use(borrowed)
+  } finally {
+    await release(borrowed)
+  }
+}
+
 function borrowResource(resource: Resource): AttachmentUri {
   let finish!: () => void
   const borrowed = new Promise<void>((resolve) => {
@@ -1243,7 +1256,7 @@ export interface SaveAttachmentOptions extends SaveStreamOptions {
 }
 
 /**
- * Save an attachment from a client event using bounded chunks.
+ * Save an attachment from a client event using bounded chunks. Holds a borrow until the save settles.
  * Aborting stops the data transfer and requests dismissal of an open macOS save panel.
  * UIKit takes ownership of the export once its dialog is shown.
  */
@@ -1260,11 +1273,13 @@ export async function saveAttachmentAs(
     return 'unsupported'
   }
 
-  activeResource(attachment)
-  validateRead(attachment, options)
-  return saveFromWriter(name, picker, options.signal, (openOutput) =>
-    writeAttachment(attachment, options, openOutput),
-  )
+  return withBorrowedAttachment(attachment, (source) => {
+    validateRead(source, options)
+
+    return saveFromWriter(name, picker, options.signal, (openOutput) =>
+      writeAttachment(source, options, openOutput),
+    )
+  })
 }
 
 /**
@@ -1898,7 +1913,7 @@ export async function storeStream(
 
 /**
  * Copy a temporary attachment to app-private documents in bounded chunks.
- * Cancellation or a failed read removes the incomplete copy. Release the source separately.
+ * Cancellation or a failed read removes the incomplete copy. A borrow keeps the source alive until the copy settles.
  */
 export async function storeAttachment(
   attachment: Attachment,
@@ -1908,8 +1923,10 @@ export async function storeAttachment(
     return { status: 'unsupported' }
   }
 
-  return writeStoredFile(attachment, (file) =>
-    writeAttachment(attachment, options, file.createWritable),
+  return withBorrowedAttachment(attachment, (source) =>
+    writeStoredFile(source, (file) =>
+      writeAttachment(source, options, file.createWritable),
+    ),
   )
 }
 

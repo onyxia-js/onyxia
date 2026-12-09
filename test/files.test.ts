@@ -27,6 +27,7 @@ import {
   saveAs,
   saveAttachmentAs,
   saveStreamAs,
+  storeAttachment,
   storeFile,
   storeStream,
   suggestFileName,
@@ -785,7 +786,7 @@ test('browser capabilities require a writable handle for storing and still allow
   )
 
   let denyStorage = false
-  const committing = new AbortController()
+  let abortOnCommit: (() => void) | undefined
   let readStoredFile = async () => file
   const file = new File(['abc'], 'existing.txt')
   const written: number[] = []
@@ -801,7 +802,7 @@ test('browser capabilities require a writable handle for storing and still allow
               written.push(...bytes)
             },
             async close() {
-              committing.abort()
+              abortOnCommit?.()
             },
             async abort() {},
           }
@@ -916,6 +917,29 @@ test('browser capabilities require a writable handle for storing and still allow
       storeFile: true,
     })
 
+    chooseFiles([first])
+
+    const selected = await pick()
+
+    if (selected.status !== 'picked') {
+      throw new Error('Expected a file to store')
+    }
+
+    const [attachment] = selected.attachments
+    const copying = storeAttachment(attachment, { maxBytes: 3 })
+    const releasing = release(attachment)
+
+    try {
+      expect(await copying).toMatchObject({
+        status: 'stored',
+        file: { name: first.name, size: 3 },
+      })
+
+      expect(written.splice(0)).toEqual([97, 98, 99])
+    } finally {
+      await releasing
+    }
+
     const source = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(new Uint8Array([1]))
@@ -935,6 +959,10 @@ test('browser capabilities require a writable handle for storing and still allow
 
     expect(source.locked).toBe(false)
     expect(written).toEqual([])
+
+    const committing = new AbortController()
+
+    abortOnCommit = () => committing.abort()
 
     const stored = await storeStream('generated.txt', source, {
       signal: committing.signal,
@@ -1797,4 +1825,50 @@ test('a borrowed attachment can finish reading after its owner releases the orig
   }
 
   expect(revoked).toHaveLength(2)
+})
+
+test('attachment export keeps its source alive while the destination picker is pending', async () => {
+  const revoked = chooseFiles([first])
+  const selection = await pick()
+
+  if (selection.status !== 'picked') {
+    throw new Error('Expected an attachment')
+  }
+
+  const [file] = selection.attachments
+  const selectedDestination = Promise.withResolvers<void>()
+  const written: number[] = []
+
+  const saving = saveAttachmentAs(file, {
+    maxBytes: 3,
+    async destinationPicker() {
+      await selectedDestination.promise
+
+      return {
+        async createWritable() {
+          return {
+            async write(bytes) {
+              written.push(...bytes)
+            },
+            async close() {},
+            async abort() {},
+          }
+        },
+      }
+    },
+  })
+
+  const releasing = release(file)
+
+  try {
+    expect(revoked).toHaveLength(0)
+    selectedDestination.resolve()
+    expect(await saving).toBe('saved')
+    expect(written).toEqual([97, 98, 99])
+  } finally {
+    selectedDestination.resolve()
+    await releasing
+  }
+
+  expect(revoked).toHaveLength(1)
 })

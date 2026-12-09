@@ -311,7 +311,7 @@ if (stored.status === 'stored') {
 }
 ```
 
-Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. If the picker may omit the size, omit `maxFileBytes` from `pick()` and enforce `maxBytes` during the copy. A failed or cancelled copy removes incomplete output. The caller still releases the original attachment.
+Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. If the picker may omit the size, omit `maxFileBytes` from `pick()` and enforce `maxBytes` during the copy. A failed or cancelled copy removes incomplete output. The copy holds a borrow until it settles. The caller still releases the original attachment.
 
 ```ts
 import { release, storeAttachment } from 'onyxia/files'
@@ -420,7 +420,7 @@ async function exportReport(bytes: Uint8Array, signal: AbortSignal) {
 }
 ```
 
-Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS and iOS it stages the data in a temporary file before handing it to the native export flow. Keep the attachment until the result settles, and start the export from a user gesture. The same cancellation boundary applies to `saveAttachmentAs(file, { maxBytes, signal })`.
+Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS and iOS it stages the data in a temporary file before handing it to the native export flow. Start the export from a user gesture. The export holds a borrow from the time it starts until the result settles, so it can finish even when the original selection is removed. The same cancellation boundary applies to `saveAttachmentAs(file, { maxBytes, signal })`.
 
 ```ts
 import { release, saveAttachmentAs } from 'onyxia/files'
@@ -874,7 +874,7 @@ export function saveAs(
 
 #### `saveAttachmentAs`
 
-Save an attachment from a client event using bounded chunks.
+Save an attachment from a client event using bounded chunks. Holds a borrow until the save settles.
 Aborting stops the data transfer and requests dismissal of an open macOS save panel.
 UIKit takes ownership of the export once its dialog is shown.
 
@@ -901,7 +901,7 @@ export function saveStreamAs(
 #### `storeAttachment`
 
 Copy a temporary attachment to app-private documents in bounded chunks.
-Cancellation or a failed read removes the incomplete copy. Release the source separately.
+Cancellation or a failed read removes the incomplete copy. A borrow keeps the source alive until the copy settles.
 
 ```ts
 export function storeAttachment(

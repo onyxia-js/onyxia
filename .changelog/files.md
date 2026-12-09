@@ -181,3 +181,7 @@ Changing the attachments in `<FileInput value={files} />`, including clearing th
 ### Reject folders dropped onto a file input
 
 When the browser identifies a folder in a drop onto `FileInput`, the existing selection stays in place and the field announces `directory-not-allowed`. Custom drop zones can call `attachDroppedFiles(event.dataTransfer, limits)` to apply the same rule.
+
+### Keep the source available while saving or storing an attachment
+
+`saveAttachmentAs` and `storeAttachment` hold a borrow until the operation settles. Releasing the original selection can start while the operation is pending.
