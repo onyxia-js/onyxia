@@ -63,6 +63,8 @@ One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one m
 
 `one dev` runs the app with hot reload. `one build --target ios-simulator` builds a native app; the other targets are in `.one/docs/one-build.md`.
 
+On macOS Golden Gate, open Device Hub to view and interact with the iOS simulator. Use `xcrun simctl` for command-line simulator operations.
+
 ## Release notes
 
 Add a short Markdown file under `.changelog/` for each user-facing change worth calling out. Use a level-three heading and describe what users can do or what behavior changed. Include a short example for an API change when it helps. The release PR collects the notes into `CHANGELOG.md` and consumes the entries on merge.
