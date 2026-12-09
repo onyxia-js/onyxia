@@ -8,6 +8,7 @@ import {
   getFileCapabilities,
   isFileError,
   openAttachmentStream,
+  openLocalAttachment,
   openStoredFile,
   pick,
   pickMedia,
@@ -1426,4 +1427,12 @@ test('streamed temporary attachments do not read the source when storage is unav
 
   expect(stream.locked).toBe(false)
   expect(pulls).toBe(0)
+})
+
+test('opening a local file explicitly reports unsupported in browser clients', async () => {
+  chooseFiles([])
+
+  expect(await openLocalAttachment('file:///tmp/report.txt')).toEqual({
+    status: 'unsupported',
+  })
 })

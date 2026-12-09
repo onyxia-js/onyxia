@@ -145,6 +145,26 @@ if (result.status === 'attached') {
 }
 ```
 
+When a native integration hands the app a readable local file URL, use `openLocalAttachment` to read it through the attachment API. Keep the original available until release finishes. Release invalidates the Onyxia reference and leaves the original file in place. This accepts absolute `file:///` URLs on native targets with filesystem access. Browser inputs use `attachFiles`.
+
+```ts
+import { openLocalAttachment, readBytes, release } from 'onyxia/files'
+
+const result = await openLocalAttachment(sharedFileUri, {
+  mimeType: 'application/pdf',
+  signal,
+})
+if (result.status === 'opened') {
+  try {
+    await upload(
+      await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024, signal }),
+    )
+  } finally {
+    await release(result.attachment)
+  }
+}
+```
+
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
 Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
@@ -570,6 +590,18 @@ export function openAttachmentStream(
   attachment: Attachment,
   { signal, ...options }: ReadOptions,
 ): ReadableStream<Uint8Array>
+```
+
+#### `openLocalAttachment`
+
+Open a caller-owned local file URL for bounded attachment reads.
+Keep the source available until release settles. Releasing the attachment leaves the original in place.
+
+```ts
+export function openLocalAttachment(
+  uri: string,
+  { name, mimeType, media, signal }?: OpenLocalAttachmentOptions,
+): Promise<OpenLocalAttachmentResult>
 ```
 
 #### `openStoredFile`
@@ -1013,12 +1045,47 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_BUSY'
   | 'E_ONYXIA_FILE_INVALID_ATTACHMENT'
   | 'E_ONYXIA_FILE_INVALID_LIMIT'
+  | 'E_ONYXIA_FILE_INVALID_LOCAL_URI'
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
   | 'E_ONYXIA_FILE_INVALID_NAME'
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
   | 'E_ONYXIA_FILE_TOO_LARGE'
+```
+
+#### `OpenLocalAttachmentOptions`
+
+Optional display metadata and cancellation when opening an app-owned local file.
+
+```ts
+export interface OpenLocalAttachmentOptions extends StoreFileOptions {
+  name?: string
+  signal?: AbortSignal
+}
+```
+
+**Properties**
+
+- `name`
+  Use this display name instead of the file URL's last path component.
+
+- `signal`
+  Abort opening before an attachment is returned.
+
+#### `OpenLocalAttachmentResult`
+
+Whether an existing local file was opened, missing, or unavailable on this target.
+
+```ts
+export type OpenLocalAttachmentResult =
+  | {
+      status: 'opened'
+      attachment: Attachment
+    }
+  | {
+      status: 'missing' | 'unsupported'
+    }
 ```
 
 #### `OpenStoredResult`

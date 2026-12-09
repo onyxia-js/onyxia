@@ -9,6 +9,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_BUSY'
   | 'E_ONYXIA_FILE_INVALID_ATTACHMENT'
   | 'E_ONYXIA_FILE_INVALID_LIMIT'
+  | 'E_ONYXIA_FILE_INVALID_LOCAL_URI'
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
   | 'E_ONYXIA_FILE_INVALID_NAME'
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
@@ -1512,6 +1513,123 @@ async function openStoredAttachment(
     'native',
     close,
   )
+}
+
+/** Optional display metadata and cancellation when opening an app-owned local file. */
+export interface OpenLocalAttachmentOptions extends StoreFileOptions {
+  /** Use this display name instead of the file URL's last path component. */
+  name?: string
+  /** Abort opening before an attachment is returned. */
+  signal?: AbortSignal
+}
+
+/** Whether an existing local file was opened, missing, or unavailable on this target. */
+export type OpenLocalAttachmentResult =
+  | { status: 'opened'; attachment: Attachment }
+  | { status: 'missing' | 'unsupported' }
+
+/**
+ * Open a caller-owned local file URL for bounded attachment reads.
+ * Keep the source available until release settles. Releasing the attachment leaves the original in place.
+ */
+export async function openLocalAttachment(
+  uri: string,
+  { name, mimeType, media, signal }: OpenLocalAttachmentOptions = {},
+): Promise<OpenLocalAttachmentResult> {
+  const linux = process.env.ONE_PLATFORM === 'linux' && hasLinuxFiles()
+
+  if (!linux && !hasOneFileSystem()) {
+    return { status: 'unsupported' }
+  }
+
+  checkAbort(signal, 'Opening the local file was aborted')
+
+  const url = parseLocalAttachmentUri(uri)
+  const mediaSnapshot = media ? { ...media } : undefined
+
+  if (name !== undefined) {
+    assertFileName(name)
+  }
+
+  const info = await localFileInfo(url, linux)
+
+  checkAbort(signal, 'Opening the local file was aborted')
+  if (!info.exists) {
+    return { status: 'missing' }
+  }
+
+  const displayName =
+    name ?? decodeURIComponent(url.pathname.split('/').at(-1) ?? '')
+
+  assertFileName(displayName)
+  return {
+    status: 'opened',
+    attachment: ownAttachment(
+      { name: displayName, size: info.size, mimeType, media: mediaSnapshot },
+      url.href,
+      linux ? 'linux' : 'native',
+      () => {},
+    ),
+  }
+}
+
+function parseLocalAttachmentUri(uri: string): URL {
+  try {
+    const url = new URL(uri)
+
+    if (
+      url.protocol === 'file:' &&
+      uri.startsWith('file:///') &&
+      !url.host &&
+      !/[?#\\]/.test(uri)
+    ) {
+      const path = decodeURIComponent(url.pathname)
+
+      if (!path.includes('\0') && !/%(?:2f|5c)/i.test(url.pathname)) {
+        return url
+      }
+    }
+  } catch (error) {
+    throw fileError(
+      'E_ONYXIA_FILE_INVALID_LOCAL_URI',
+      'Expected an absolute local file URL',
+      { cause: error },
+    )
+  }
+
+  throw fileError(
+    'E_ONYXIA_FILE_INVALID_LOCAL_URI',
+    'Expected an absolute local file URL',
+  )
+}
+
+async function localFileInfo(
+  url: URL,
+  linux: boolean,
+): Promise<{ exists: boolean; size?: number }> {
+  if (process.env.ONE_PLATFORM === 'linux' && linux) {
+    const { stat } = await import('node:fs/promises')
+
+    try {
+      const info = await stat(url)
+
+      return { exists: info.isFile(), size: info.size }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+      ) {
+        return { exists: false }
+      }
+
+      throw error
+    }
+  }
+
+  const info = await One.FileSystem.getInfo(url.href)
+
+  return { exists: info.exists && !info.isDirectory, size: info.size }
 }
 
 /** Result of removing a stored copy. Busy means this runtime has an open reference or a removal in progress. */
