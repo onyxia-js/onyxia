@@ -24,6 +24,8 @@ export async function createLinuxFileWriter(
         await handle.chmod(mode)
       }
 
+      // Surface delayed write errors before the destination points to the staged file.
+      await handle.sync()
       await handle.close()
       await beforeCommit?.()
 

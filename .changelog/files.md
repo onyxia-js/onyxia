@@ -249,3 +249,7 @@ After `openAttachmentStream(file, { maxBytes, signal })` starts reading, abortin
 ### Keep one attachment owner per picker URI
 
 `pick({ multiple: true })` returns one attachment when a platform picker repeats the same temporary URI. The first entry supplies its metadata.
+
+### Flush Linux file contents before publication
+
+On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file contents before publishing the result so delayed write failures can surface before the destination changes.
