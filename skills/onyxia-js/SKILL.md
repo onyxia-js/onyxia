@@ -384,3 +384,5 @@ if (result.status === 'picked') {
   }
 }
 ```
+
+For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely.

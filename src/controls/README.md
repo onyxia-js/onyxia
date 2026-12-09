@@ -303,7 +303,36 @@ import {
 import type { ComponentProps, ReactNode } from 'react'
 ```
 
+```ts
+import { type ReactNode } from 'react'
+```
+
+```ts
+import { type ReactNode } from 'react'
+```
+
 ### Functions
+
+#### `useTypeahead`
+
+State and actions shared by the styled control and custom renderers.
+
+```ts
+export function useTypeahead({
+  options,
+  loadOptions,
+  debounceMs,
+  minQueryLength,
+}: TypeaheadSearchOptions): {
+  draft: string | undefined
+  open: boolean
+  results: readonly ControlOption[]
+  active: ControlOption | undefined
+  status: string
+  changeQuery: (next: string | undefined) => void
+  move: (direction: -1 | 1) => void
+}
+```
 
 #### `AlertDialog`
 
@@ -710,6 +739,23 @@ export function Tooltip({
 
 - `children`
   A trigger element accepted by One's render prop.
+
+#### `Typeahead`
+
+Search-as-you-type field that commits one suggestion.
+
+```ts
+export function Typeahead({
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder,
+  disabled,
+  renderOption,
+  ...search
+}: TypeaheadProps): import('one/jsx').JSX.Element
+```
 
 ### Types
 
@@ -1904,3 +1950,141 @@ export type ToggleButtonProps = Omit<
   'skin' | 'render'
 >
 ```
+
+#### `TypeaheadProps`
+
+Props for a single-selection field with local or remote suggestions.
+
+```ts
+export type TypeaheadProps = TypeaheadSearchOptions & {
+  label: string
+  value?: ControlOption | null
+  defaultValue?: ControlOption | null
+  onValueChange?: (value: ControlOption | null) => void
+  placeholder?: string
+  disabled?: boolean
+  renderOption?: (option: ControlOption) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field and accessible list label.
+
+- `value`
+  Controlled selection. Pass null for an empty selection.
+
+- `defaultValue`
+  Initial selection when uncontrolled.
+
+- `onValueChange`
+  Receives the chosen option or null when cleared.
+
+- `placeholder`
+  Placeholder when no option is selected.
+
+- `disabled`
+  Disables editing and selection.
+
+- `renderOption`
+  Renders the content of a suggestion.
+
+#### `TypeaheadProps`
+
+Props for a single-selection field with local or remote suggestions.
+
+```ts
+export type TypeaheadProps = TypeaheadSearchOptions & {
+  label: string
+  value?: ControlOption | null
+  defaultValue?: ControlOption | null
+  onValueChange?: (value: ControlOption | null) => void
+  placeholder?: string
+  disabled?: boolean
+  renderOption?: (option: ControlOption) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field and accessible list label.
+
+- `value`
+  Controlled selection. Pass null for an empty selection.
+
+- `defaultValue`
+  Initial selection when uncontrolled.
+
+- `onValueChange`
+  Receives the chosen option or null when cleared.
+
+- `placeholder`
+  Placeholder when no option is selected.
+
+- `disabled`
+  Disables editing and selection.
+
+- `renderOption`
+  Renders the content of a suggestion.
+
+#### `TypeaheadSearchOptions`
+
+Configuration for searching and navigating a list of suggestions.
+
+```ts
+export type TypeaheadSearchOptions = {
+  options?: readonly ControlOption[]
+  loadOptions?: (
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<readonly ControlOption[]>
+  debounceMs?: number
+  minQueryLength?: number
+}
+```
+
+**Properties**
+
+- `options`
+  Local options filtered by label when no loader is supplied.
+
+- `loadOptions`
+  Loads suggestions for the current query. Pass the signal to the transport.
+
+- `debounceMs`
+  Delay before starting a remote search, in milliseconds. Defaults to 150.
+
+- `minQueryLength`
+  Minimum trimmed query length. Use zero to show suggestions on focus.
+
+#### `TypeaheadSearchOptions`
+
+Configuration for searching and navigating a list of suggestions.
+
+```ts
+export type TypeaheadSearchOptions = {
+  options?: readonly ControlOption[]
+  loadOptions?: (
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<readonly ControlOption[]>
+  debounceMs?: number
+  minQueryLength?: number
+}
+```
+
+**Properties**
+
+- `options`
+  Local options filtered by label when no loader is supplied.
+
+- `loadOptions`
+  Loads suggestions for the current query. Pass the signal to the transport.
+
+- `debounceMs`
+  Delay before starting a remote search, in milliseconds. Defaults to 150.
+
+- `minQueryLength`
+  Minimum trimmed query length. Use zero to show suggestions on focus.

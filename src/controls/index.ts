@@ -42,3 +42,6 @@ export {
 } from './presentations'
 
 export type { DialogProps, MenuProps, PopoverProps } from './presentations'
+
+export { Typeahead, useTypeahead } from './typeahead'
+export type { TypeaheadProps, TypeaheadSearchOptions } from './typeahead'
