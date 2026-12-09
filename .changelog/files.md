@@ -321,3 +321,7 @@ Invalid provider metadata leaves `attachment.size` undefined. A selection with a
 ### Keep byte limits stable during pending file operations
 
 A pending read, streamed save, or storage copy keeps the byte limit and cancellation signal supplied when it started, even if the caller later changes the options object.
+
+### Validate attachment storage limits before allocating a copy
+
+`storeAttachment(file, { maxBytes, signal })` rejects invalid limits, known oversized files, and an already-aborted signal before allocating a storage ID or requesting a lock.

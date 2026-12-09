@@ -2189,11 +2189,13 @@ export async function storeAttachment(
     return { status: 'unsupported' }
   }
 
-  return withBorrowedAttachment(attachment, (source) =>
-    writeStoredFile(source, options.signal, (openOutput) =>
+  return withBorrowedAttachment(attachment, (source) => {
+    validateRead(source, options)
+
+    return writeStoredFile(source, options.signal, (openOutput) =>
       writeAttachment(source, options, openOutput),
-    ),
-  )
+    )
+  })
 }
 
 function writeAttachment(
@@ -2305,6 +2307,8 @@ async function writeStoredFile(
   const mediaSnapshot = media ? Object.freeze({ ...media }) : undefined
   const backend = await storedFilesBackend()
 
+  checkAbort(signal, 'File storage aborted')
+
   if (!backend) {
     return { status: 'unsupported' }
   }
@@ -2319,6 +2323,8 @@ async function writeStoredFile(
 
   try {
     unlock = await lockStoredFile(backend, file.uri, 'exclusive')
+
+    checkAbort(signal, 'File storage aborted')
 
     if (!unlock) {
       throw fileError('E_ONYXIA_FILE_BUSY', 'The stored file is busy')

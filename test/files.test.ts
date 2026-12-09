@@ -1074,6 +1074,31 @@ test('browser capabilities require a writable handle for storing and still allow
     }
 
     const [attachment] = selected.attachments
+    const allocateId = spyOn(crypto, 'randomUUID')
+
+    try {
+      await expect(
+        storeAttachment(attachment, { maxBytes: -1 }),
+      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_INVALID_LIMIT')
+
+      await expect(
+        storeAttachment(attachment, { maxBytes: 2 }),
+      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+
+      const reason = new Error('The upload was cancelled')
+
+      await expect(
+        storeAttachment(attachment, {
+          maxBytes: 3,
+          signal: AbortSignal.abort(reason),
+        }),
+      ).rejects.toMatchObject({ code: 'E_ONYXIA_FILE_ABORTED', cause: reason })
+
+      expect(allocateId).not.toHaveBeenCalled()
+    } finally {
+      allocateId.mockRestore()
+    }
+
     const copying = storeAttachment(attachment, { maxBytes: 3 })
     const releasing = release(attachment)
 
