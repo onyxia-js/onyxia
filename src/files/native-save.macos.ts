@@ -1,7 +1,7 @@
 import { One } from 'one'
 import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
 
-import { FileManager, NSData } from 'one/macos/Foundation'
+import { FileManager, NSData, NSURL } from 'one/macos/Foundation'
 import { checkSaveAbort } from './file-error.ts'
 
 export function nativeSaveAs(
@@ -108,10 +108,13 @@ function assertFileDestination(manager: FileManager, url: URL) {
     throw new Error('The selected macOS destination is a symbolic link')
   }
 
-  const target = manager.fileExistsAtPathIsDirectory(path)
+  if (manager.fileExistsAtPath(path)) {
+    const target = NSURL.initFileURLWithPath(path)
+    const regular = target.getResourceValue('isRegularFileKey').$out.value
 
-  if (target.$ret && target.$out.isDirectory) {
-    throw new Error('The selected destination is a directory')
+    if (regular !== true && regular !== 1) {
+      throw new Error('The selected macOS destination is not a regular file')
+    }
   }
 }
 

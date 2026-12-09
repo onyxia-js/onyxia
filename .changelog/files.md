@@ -459,3 +459,5 @@ If an iterable passed to `releaseAll(files)` throws, Onyxia still releases each 
 ### Recheck macOS destinations before publishing buffered exports
 
 Buffered `saveAs(name, bytes)` now writes a sibling staging file and uses the same destination checks as `saveStreamAs`. A detected concurrent change or cancellation before publication leaves the selected file intact.
+
+On macOS, both save methods refuse to overwrite special filesystem entries such as named pipes.
