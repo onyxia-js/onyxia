@@ -869,6 +869,16 @@ import { DataGrid, getGridPagination } from 'onyxia/data-grid'
 
 ### Build app-owned selection controls
 
+Call `clearIds(ids)` from `renderSelectionActions` to remove specific loaded or unloaded selections. Use `{ ifUnchanged: true }` when applying a server preview tied to that selection snapshot. The guarded action skips the change if the user has since changed selection. The remote sandbox uses it to clear IDs reported as unavailable.
+
+```tsx
+import { getGridSelection } from 'onyxia/data-grid'
+
+const selection = getGridSelection(table)
+const missingIds = await findUnavailablePeople(selection.ids)
+selection.clearIds(missingIds, { ifUnchanged: true })
+```
+
 The default toolbar counts selected rows outside the displayed page, including unloaded server rows. Use `getGridSelection(table).getDisplayedIds()` in a headless grid, or use `displayedIds` in `renderSelectionActions` to distinguish the current view from the full selection. A virtual row still belongs to the view when it scrolls offscreen. When some selected rows are elsewhere, use **Clear selection in this view** or call `getGridSelection(table).clearDisplayed()` to clear just the current page and pinned rows.
 
 ```tsx
@@ -3384,6 +3394,10 @@ export interface DataGridSelection<T extends RowData> {
   displayedIds: readonly string[]
   loadedRows: readonly GridRow<T>[]
   unloadedIds: readonly string[]
+  clearIds: (
+    ids: readonly string[],
+    options?: GridClearSelectionOptions,
+  ) => void
   clearDisplayed: () => void
   clear: () => void
 }
@@ -3402,6 +3416,9 @@ export interface DataGridSelection<T extends RowData> {
 
 - `unloadedIds`
   Selected IDs that are absent from the loaded dataset.
+
+- `clearIds`
+  Clears only the supplied IDs, including unloaded selections.
 
 - `clearDisplayed`
   Clears selection in the current page and pinned regions, preserving the rest.
@@ -3763,6 +3780,21 @@ type GridCellProps = Pick<
   'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
 >
 ```
+
+#### `GridClearSelectionOptions`
+
+Controls whether a partial selection clear applies after other selection changes.
+
+```ts
+export interface GridClearSelectionOptions {
+  ifUnchanged?: boolean
+}
+```
+
+**Properties**
+
+- `ifUnchanged`
+  Skip the clear if selection changed after the binding was read.
 
 #### `GridColumnFacets`
 
@@ -6152,6 +6184,10 @@ export interface GridSelection<T extends RowData> {
   getDisplayedIds: () => readonly string[]
   getLoadedRows: () => readonly GridRow<T>[]
   getUnloadedIds: () => readonly string[]
+  clearIds: (
+    ids: readonly string[],
+    options?: GridClearSelectionOptions,
+  ) => void
   clearDisplayed: () => void
   clear: () => void
 }
@@ -6170,6 +6206,9 @@ export interface GridSelection<T extends RowData> {
 
 - `getUnloadedIds`
   Reads selected IDs that are absent from the loaded dataset.
+
+- `clearIds`
+  Clears only the supplied IDs, including unloaded selections.
 
 - `clearDisplayed`
   Clears selection in the current page and pinned regions, preserving the rest.

@@ -1,6 +1,12 @@
 import type { Row, RowData } from '@tanstack/table-core'
 import { getCurrentGridRow } from './current-row.ts'
-import type { GridRowSelection, GridSelection, GridTable } from './index.tsx'
+import type {
+  GridClearSelectionOptions,
+  GridRowSelection,
+  GridSelection,
+  GridTable,
+} from './index.tsx'
+
 import type { dataGridFeatures } from './model.ts'
 
 /** Gets selection across pages, including IDs whose rows are not loaded. */
@@ -9,6 +15,32 @@ export function getGridSelection<T extends RowData>(
 ): GridSelection<T> {
   const { rowSelection } = table.store.get()
   const ids = Object.keys(rowSelection).filter((id) => rowSelection[id])
+
+  function clearIds(
+    requestedIds: readonly string[],
+    { ifUnchanged }: GridClearSelectionOptions = {},
+  ) {
+    if (!requestedIds.length) {
+      return
+    }
+
+    table.setRowSelection((current) => {
+      if (
+        (ifUnchanged && current !== rowSelection) ||
+        !requestedIds.some((id) => Object.hasOwn(current, id) && current[id])
+      ) {
+        return current
+      }
+
+      const next = { ...current }
+
+      for (const id of requestedIds) {
+        delete next[id]
+      }
+
+      return next
+    })
+  }
 
   return {
     ids,
@@ -39,22 +71,9 @@ export function getGridSelection<T extends RowData>(
       return ids.filter((id) => !Object.hasOwn(loaded, id))
     },
     clear: () => table.resetRowSelection(true),
+    clearIds,
     clearDisplayed() {
-      const rows = displayedRows(table)
-
-      table.setRowSelection((current) => {
-        if (!rows.some(({ id }) => Object.hasOwn(current, id) && current[id])) {
-          return current
-        }
-
-        const next = { ...current }
-
-        for (const { id } of rows) {
-          delete next[id]
-        }
-
-        return next
-      })
+      clearIds(displayedRows(table).map(({ id }) => id))
     },
   }
 }

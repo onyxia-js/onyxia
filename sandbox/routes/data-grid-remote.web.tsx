@@ -276,15 +276,6 @@ export default function RemoteGridExample() {
     }
   }
 
-  function clearSelectedIds(ids: readonly string[], expected?: typeof rowSelection) {
-    setRowSelection((current) => {
-      if (expected && current !== expected) return current
-      const next = { ...current }
-      for (const id of ids) delete next[id]
-      return next
-    })
-  }
-
   async function saveSelection(selection: SelectionRequest) {
     if (selectionSave.current) return
 
@@ -445,7 +436,7 @@ export default function RemoteGridExample() {
             <button type="button" onClick={() => setExcludedIds(null)}>Clear selection</button>
           </>
         ) : defaults}
-        renderSelectionActions={({ ids, unloadedIds }) => excludedIds ? (
+        renderSelectionActions={({ ids, unloadedIds, clearIds }) => excludedIds ? (
           <>
             <button
               type="button"
@@ -478,13 +469,13 @@ export default function RemoteGridExample() {
               <button type="button" disabled={!canActOnResults} onClick={() => {
                 const nextControl = unavailableIds.length < ids.length ? previewButton : selectMatchingButton
                 nextControl.current?.focus()
-                clearSelectedIds(unavailableIds, rowSelection)
+                clearIds(unavailableIds, { ifUnchanged: true })
               }}>
                 Clear unavailable selection
               </button>
             )}
             {unloadedIds.length > 0 && (
-              <button type="button" disabled={!canActOnResults} onClick={() => clearSelectedIds(unloadedIds)}>
+              <button type="button" disabled={!canActOnResults} onClick={() => clearIds(unloadedIds)}>
                 Clear unloaded selection
               </button>
             )}

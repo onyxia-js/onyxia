@@ -494,6 +494,12 @@ export interface GridRowSelection {
   setChecked: (checked: boolean) => void
 }
 
+/** Controls whether a partial selection clear applies after other selection changes. */
+export interface GridClearSelectionOptions {
+  /** Skip the clear if selection changed after the binding was read. */
+  ifUnchanged?: boolean
+}
+
 /** Selection summary and actions for app-owned bulk controls. */
 export interface GridSelection<T extends RowData> {
   /** All selected IDs, including IDs outside the current data or page. */
@@ -504,6 +510,11 @@ export interface GridSelection<T extends RowData> {
   getLoadedRows: () => readonly GridRow<T>[]
   /** Reads selected IDs that are absent from the loaded dataset. */
   getUnloadedIds: () => readonly string[]
+  /** Clears only the supplied IDs, including unloaded selections. */
+  clearIds: (
+    ids: readonly string[],
+    options?: GridClearSelectionOptions,
+  ) => void
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears selection through the table's state callback. */
@@ -520,6 +531,11 @@ export interface DataGridSelection<T extends RowData> {
   loadedRows: readonly GridRow<T>[]
   /** Selected IDs that are absent from the loaded dataset. */
   unloadedIds: readonly string[]
+  /** Clears only the supplied IDs, including unloaded selections. */
+  clearIds: (
+    ids: readonly string[],
+    options?: GridClearSelectionOptions,
+  ) => void
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears the current selection through TanStack's state callback. */
@@ -1555,6 +1571,7 @@ export function DataGrid<T extends RowData>({
               loadedRows: selected.getLoadedRows(),
               unloadedIds: selected.getUnloadedIds(),
               clear: selected.clear,
+              clearIds: selected.clearIds,
               clearDisplayed: selected.clearDisplayed,
             },
             table,

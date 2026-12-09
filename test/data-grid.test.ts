@@ -1627,6 +1627,24 @@ test('displayed selection includes retained pins and excludes other pages and un
   expect(getGridSelection(table).ids).toEqual(['a', 'remote'])
 })
 
+test('scoped selection clearing preserves newer selections and clears unloaded IDs', () => {
+  const table = createGridTable({
+    ...options,
+    initialState: { rowSelection: { a: true, remote: true } },
+  })
+
+  const original = getGridSelection(table)
+
+  table.setRowSelection((current) => ({ ...current, b: true }))
+  original.clearIds(['remote'], { ifUnchanged: true })
+  expect(getGridSelection(table).ids).toEqual(['a', 'remote', 'b'])
+
+  getGridSelection(table).clearIds(['remote', 'missing'], { ifUnchanged: true })
+  expect(getGridSelection(table).ids).toEqual(['a', 'b'])
+  original.clearIds(['a'])
+  expect(getGridSelection(table).ids).toEqual(['b'])
+})
+
 test('all-matching selection projects loaded IDs and preserves unloaded exceptions', () => {
   const exclusions = new Set(['off-page', 'b'])
   const selection = getGridMatchingSelection(
