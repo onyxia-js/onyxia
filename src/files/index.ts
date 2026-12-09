@@ -2075,8 +2075,16 @@ export async function removeStoredFile(
       return 'missing'
     }
 
-    await backend.delete(uri)
-    return 'removed'
+    try {
+      await backend.delete(uri)
+      return 'removed'
+    } catch (error) {
+      if (error instanceof Error && error.name === 'NotFoundError') {
+        return 'missing'
+      }
+
+      throw error
+    }
   } finally {
     storedAccess.delete(uri)
     await unlock?.()

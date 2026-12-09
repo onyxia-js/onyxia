@@ -329,6 +329,42 @@ test('a saved copy can be recovered after record persistence fails', async ({
   })
 })
 
+test('removing a copy already removed outside the app reports it missing', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
+    await chooseTextFile(filesPage)
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    const status = filesPage.getByRole('status')
+    await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
+
+    const inventory = await storedFileInventory(filesPage)
+    const [id] = Object.keys(inventory).filter((entry) => !(entry in baseline))
+    expect(id).toBeTruthy()
+    await filesPage.evaluate((target) => {
+      const remove = FileSystemDirectoryHandle.prototype.removeEntry
+      FileSystemDirectoryHandle.prototype.removeEntry = async function (name, options) {
+        if (name === target) {
+          FileSystemDirectoryHandle.prototype.removeEntry = remove
+          await remove.call(this, name, options)
+        }
+        return remove.call(this, name, options)
+      }
+    }, id)
+
+    const remove = filesPage.getByRole('button', { name: 'Remove last copy' })
+    await remove.click()
+    await expect(status).toHaveText('The stored file is missing.')
+    await expect(remove).toHaveCount(0)
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+  })
+})
+
 test('removing an older copy in another tab preserves the latest saved record', async ({
   page,
   browserName,

@@ -285,3 +285,7 @@ A pending `useAttachmentPicker().open()` call releases attachments that arrive a
 ### Reopen stored files from inventory
 
 Pass an entry from `listStoredFiles()` to `openStoredFile(entry)` to recover bytes when the app's display metadata record is missing. The returned attachment uses its storage ID as its name.
+
+### Handle stored files that disappear during removal
+
+`removeStoredFile(record)` returns `"missing"` if the browser reports that the stored copy disappeared before deletion finished.
