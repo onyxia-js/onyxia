@@ -6,6 +6,7 @@ import type {
   RowData,
 } from '@tanstack/table-core'
 
+import { getGridColumnSizeBounds } from './column-sizing.ts'
 import type { GridTable } from './index.tsx'
 
 /** TanStack state slices that define the column layout. */
@@ -52,7 +53,10 @@ export function captureGridColumnLayout<T extends RowData>(
   }
 }
 
-/** Validates a saved layout against the current columns and returns state for the app to apply. Unknown versions return undefined. */
+/**
+ * Validates a saved layout against the current columns and returns state for the app to apply.
+ * New columns retain their default slots. Unknown versions return undefined.
+ */
 export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
@@ -103,8 +107,7 @@ export function resolveGridColumnLayout<T extends RowData>(
     const size = own(sizing, column.id)
 
     if (typeof size === 'number' && Number.isFinite(size) && size >= 0) {
-      const min = column.columnDef.minSize ?? 20
-      const max = column.columnDef.maxSize ?? Number.MAX_SAFE_INTEGER
+      const { min, max } = getGridColumnSizeBounds(table, column)
 
       columnSizing.push([column.id, Math.min(max, Math.max(min, size))])
     }
@@ -129,11 +132,46 @@ export function resolveGridColumnLayout<T extends RowData>(
   ]
 
   return {
-    columnOrder: ids(layout.columnOrder, all),
+    columnOrder: restoreColumnOrder(
+      layout.columnOrder,
+      defaults.columnOrder,
+      all,
+      newColumns,
+    ),
     columnVisibility: Object.fromEntries(columnVisibility),
     columnSizing: Object.fromEntries(columnSizing),
     columnPinning: { start, end },
   }
+}
+
+function restoreColumnOrder(
+  saved: unknown,
+  defaultOrder: ColumnOrderState,
+  columns: ReadonlySet<string>,
+  added: ReadonlySet<string>,
+): ColumnOrderState {
+  const order = ids(saved, columns).filter((id) => !added.has(id))
+
+  if (!added.size) {
+    return order
+  }
+
+  const defaults = ids(defaultOrder, columns)
+
+  if (!order.length) {
+    return defaults
+  }
+
+  const slots = new Set([...defaults, ...columns])
+  const existing = new Set(
+    [...order, ...columns].filter((id) => !added.has(id)),
+  )
+
+  const ordered = existing.values()
+
+  return Array.from(slots, (id) =>
+    added.has(id) ? id : (ordered.next().value ?? id),
+  )
 }
 
 function schemaColumns<T extends RowData>(table: GridTable<T>) {

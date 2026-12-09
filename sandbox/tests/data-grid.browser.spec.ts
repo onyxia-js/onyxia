@@ -1422,6 +1422,22 @@ test('column preferences survive a reload and can be cleared', async ({ page }) 
   await expect(pinName).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('a new column keeps its default slot when saved preferences move existing columns', async ({ page }) => {
+  await page.goto('/data-grid-layout')
+  await page.getByRole('button', { name: 'Move team earlier', exact: true }).click()
+  await page.getByRole('button', { name: 'Save column layout', exact: true }).click()
+  await expect(page.getByTestId('column-layout-status')).toHaveText('Saved column layout')
+
+  await page.goto('/data-grid-layout?added-column')
+  const grid = page.getByRole('table', { name: 'People layout', exact: true })
+  const headers = () => grid.getByRole('columnheader').evaluateAll((cells) =>
+    cells.map((cell) => cell.getAttribute('data-grid-column')),
+  )
+  await expect.poll(headers).toEqual(['team', 'id', 'name', 'points'])
+  await page.getByRole('button', { name: 'Forget saved layout', exact: true }).click()
+  await expect.poll(headers).toEqual(['name', 'id', 'team', 'points'])
+})
+
 test('stored column preferences preserve app-owned fixed widths', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-column-layout', JSON.stringify({

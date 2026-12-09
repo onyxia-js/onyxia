@@ -644,7 +644,7 @@ test('a saved layout keeps stable preferences across column schema changes', () 
   )
 
   expect(layout).toEqual({
-    columnOrder: ['points', 'name'],
+    columnOrder: ['points', 'name', 'note'],
     columnSizing: { name: 200, points: 110 },
     columnVisibility: {},
     columnPinning: { start: ['name'], end: [] },
@@ -661,7 +661,7 @@ test('a saved layout keeps stable preferences across column schema changes', () 
   expect(restored.getColumn('name')?.getSize()).toBe(200)
 })
 
-test('restoring saved preferences keeps initial sizing, visibility and pins for new columns', () => {
+test('restoring saved preferences keeps default slots, sizing, visibility and pins for new columns', () => {
   const old = createGridTable(options)
 
   old.setColumnOrder(['team', 'points', 'name'])
@@ -678,6 +678,7 @@ test('restoring saved preferences keeps initial sizing, visibility and pins for 
       { id: 'owner', accessorFn: () => 'Unknown', enableHiding: false },
     ],
     initialState: {
+      columnOrder: ['name', 'status', 'team', 'points', 'region', 'owner'],
       columnVisibility: { name: false, region: false, owner: false },
       columnSizing: { name: 130, status: 200 },
       columnPinning: { start: ['name', 'status'], end: ['owner'] },
@@ -688,7 +689,7 @@ test('restoring saved preferences keeps initial sizing, visibility and pins for 
   const restored = resolveGridColumnLayout(updated, serialized)
 
   expect(restored).toEqual({
-    columnOrder: ['team', 'points', 'name'],
+    columnOrder: ['team', 'status', 'points', 'name', 'region', 'owner'],
     columnVisibility: { team: false, region: false },
     columnSizing: { name: 220, status: 160 },
     columnPinning: { start: ['status'], end: ['owner'] },

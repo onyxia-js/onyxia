@@ -295,7 +295,7 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
-Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves initial visibility, sizes, and pinning for newly added columns when the snapshot includes their previous schema. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
+Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves default order positions, visibility, sizes, and pinning for newly added columns when the snapshot includes their previous schema. For example, restoring `["team", "name", "points"]` over the new default `["name", "id", "team", "points"]` produces `["team", "id", "name", "points"]`. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
 
 ```tsx
 import {
@@ -1814,7 +1814,8 @@ export function resetGridColumnSettings<T extends RowData>(
 
 #### `resolveGridColumnLayout`
 
-Validates a saved layout against the current columns and returns state for the app to apply. Unknown versions return undefined.
+Validates a saved layout against the current columns and returns state for the app to apply.
+New columns retain their default slots. Unknown versions return undefined.
 
 ```ts
 export function resolveGridColumnLayout<T extends RowData>(

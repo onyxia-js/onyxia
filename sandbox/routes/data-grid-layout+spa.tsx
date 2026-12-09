@@ -1,4 +1,4 @@
-import { One } from 'one'
+import { One, useSearchParams } from 'one'
 import {
   captureGridColumnLayout,
   createGridTable,
@@ -21,7 +21,16 @@ const options: DataGridOptions<Person> = {
   getRowId: (row) => row.id,
 }
 
-function loadLayout(): { layout?: GridColumnLayout; message?: string } {
+const expandedOptions: DataGridOptions<Person> = {
+  ...options,
+  columns: [
+    ...options.columns.slice(0, 1),
+    { accessorKey: 'id', header: 'ID', size: 80 },
+    ...options.columns.slice(1),
+  ],
+}
+
+function loadLayout(options: DataGridOptions<Person>): { layout?: GridColumnLayout; message?: string } {
   try {
     const saved = One.Storage.getItem(layoutKey)
     if (saved === null) return {}
@@ -33,7 +42,9 @@ function loadLayout(): { layout?: GridColumnLayout; message?: string } {
 }
 
 export default function GridLayoutExample() {
-  const [restored] = useState(loadLayout)
+  const params = useSearchParams()
+  const gridOptions = params.has('added-column') ? expandedOptions : options
+  const [restored] = useState(() => loadLayout(gridOptions))
   const [resetKey, setResetKey] = useState(0)
   const [message, setMessage] = useState(restored.message)
 
@@ -53,7 +64,7 @@ export default function GridLayoutExample() {
         key={resetKey}
         label="People layout"
         options={{
-          ...options,
+          ...gridOptions,
           initialState: resetKey === 0 ? restored.layout : undefined,
         }}
         columnSettings
