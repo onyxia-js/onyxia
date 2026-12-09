@@ -1,31 +1,13 @@
 import { One } from 'one'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { useVideo, useVideoControlVisibility, VideoControls, type VideoAdapter, type VideoFit, type VideoHandle, type VideoSurfaceProps } from 'onyxia/video'
+import { useRef, useState } from 'react'
+import { useVideo, useVideoControlVisibility, VideoControls, type VideoFit, type VideoHandle } from 'onyxia/video'
+import { delayedEventAdapter } from '../components/DelayedEventVideoAdapter'
 
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
   One.platform === 'web' ? '/video/second.webm' : new URL('../public/video/second.mp4', import.meta.url).href,
   One.platform === 'web' ? 'data:video/mp4;base64,bm90LW1lZGlh' : 'https://127.0.0.1:1/missing.mp4',
 ]
-
-function DelayedEventSurface({ connect, report }: VideoSurfaceProps) {
-  useLayoutEffect(() => {
-    connect((command, position) => {
-      if (command === 'seek') report({ position })
-    })
-    report({ ready: true, loading: false, duration: 3034 })
-    return () => {
-      connect(null)
-      queueMicrotask(() => report({ playing: true, position: 2000 }))
-    }
-  }, [connect, report])
-  return <p>Test adapter surface</p>
-}
-
-const delayedEventAdapter: VideoAdapter = {
-  Host: DelayedEventSurface,
-  capabilities: { playback: true, mute: false, fill: false, nativeControls: false },
-}
 
 export default function VideoDemo() {
   const [clip, setClip] = useState(0)
