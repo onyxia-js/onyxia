@@ -8,6 +8,10 @@ Onyxia exposes public modules only through subpath imports such as `onyxia/<modu
 
 Every Onyxia module must live in its own `src/<module>/` folder. Each module folder must include a `README.md` with a usage guide followed by a generated API reference. Document every publicly visible symbol with a TSDoc comment in the source, including re-exports and public members. Run `bun run docs` when adding a module or changing its exports or TSDoc, and commit the regenerated README with the change.
 
+Give every public subpath an explicit API maturity status in `scripts/module-status.ts`, including nested exports such as `"./robot/react": "preview"`. Choose `experimental` when an API may change substantially or be removed, `preview` when it is ready to try and can still break, and `stable` when breaking changes follow the package’s major-version policy. For `deprecated` modules, link to migration instructions in the usage guide.
+
+Run `bun run docs` after changing a status. It generates the banner directly below the module README title and updates the SVGs under `assets/module-status/`. Commit the regenerated files and make future banner edits in the status script.
+
 The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
 
 Every paragraph explaining a new concept must show some form of example code of it in action.
