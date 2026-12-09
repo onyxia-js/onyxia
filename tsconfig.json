@@ -9,5 +9,9 @@
     "noEmit": false,
     "rewriteRelativeImportExtensions": true
   },
+  "files": [
+    "src/css-modules.d.ts",
+    "./node_modules/one/types/packages/one/env/universal.d.ts"
+  ],
   "include": ["src"]
 }

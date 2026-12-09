@@ -1,3 +1,4 @@
 {
-  "extends": "./.one/types/tsconfig/app.json"
+  "extends": "./.one/types/tsconfig/app.json",
+  "files": ["../src/css-modules.d.ts", "./.one/types/packages/one/env/universal.d.ts"]
 }
