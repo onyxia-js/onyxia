@@ -62,6 +62,25 @@ function RepeatPreview({
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
+Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
+
+```tsx
+import { useVideo } from "onyxia/video";
+
+function CuePlayer({ src }: { src: string }) {
+  const player = useVideo({ src });
+  return (
+    <>
+      {player.surface}
+      <button type="button" onClick={() => player.seekTo(30_000)}>
+        Jump to 0:30
+      </button>
+      {player.state.seeking && <span role="status">Seeking…</span>}
+    </>
+  );
+}
+```
+
 Use `state.started` and `state.frameReady` to hide an app-owned poster after playback starts and the host signals first-frame readiness. Playback intent during buffering does not set `started`. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. For a host such as the Windows native layer fallback that does not send a frame signal, set `waitForFrame={false}` as in `<Trailer src={src} poster={poster} waitForFrame={false} />`. This uses the observed start to hide the custom poster.
 
 ```tsx
@@ -883,6 +902,7 @@ export interface VideoState {
   started: boolean;
   playing: boolean;
   loading: boolean;
+  seeking: boolean;
   ended: boolean;
   position: number;
   duration: number;
@@ -906,6 +926,9 @@ export interface VideoState {
 
 - `loading`
   The host is waiting for data or preparing the source.
+
+- `seeking`
+  Whether the current host reports a seek is still pending.
 
 - `ended`
   Playback reached the end of the source.

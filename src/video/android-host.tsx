@@ -35,6 +35,7 @@ type AndroidPlayerProps = Omit<
     positionMs: number,
     durationMs: number,
     playWhenReady?: boolean,
+    seeking?: boolean,
   ) => void;
 };
 
@@ -184,9 +185,15 @@ export function Host({
             metadataPending.current = false;
             preparingIntent.current = undefined;
             buffering.current = false;
-            report({ error, playing: false, loading: false });
+            report({ error, playing: false, loading: false, seeking: false });
           }}
-          onPlaybackStatus={(status, position, duration, playWhenReady) => {
+          onPlaybackStatus={(
+            status,
+            position,
+            duration,
+            playWhenReady,
+            seeking,
+          ) => {
             if (!attached.current) return;
             if (status === "playing") setStarted(true);
             buffering.current = status === "loading";
@@ -206,6 +213,7 @@ export function Host({
               if (!nativeReady.current || requested === true)
                 update.loading = true;
             }
+            if (seeking !== undefined) update.seeking = seeking;
             latestDuration.current = milliseconds(duration);
             if (
               metadataPending.current &&

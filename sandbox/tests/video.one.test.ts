@@ -400,3 +400,11 @@ test('unavailable hosts announce the playback gap without offering Retry', async
   await appears(app.getByText('Embedded video is unavailable in this fixture'))
   await expect(app.getByRole('button', { name: 'Retry' })).toHaveCount(0)
 }, { targets: ['web'] })
+
+test('app-owned controls can observe a pending seek until the adapter settles it', async () => {
+  const app = await open('/video-adapter')
+  await app.getByRole('button', { name: 'Jump to first cue' }).tap()
+  await appears(app.getByText('Seek pending'))
+  await appears(app.getByText('Position 1000'))
+  await expect(app.getByText('Seek settled')).toExist()
+}, { targets: ['web'] })

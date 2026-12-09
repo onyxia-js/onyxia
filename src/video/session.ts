@@ -10,6 +10,8 @@ export interface VideoState {
   playing: boolean;
   /** The host is waiting for data or preparing the source. */
   loading: boolean;
+  /** Whether the current host reports a seek is still pending. */
+  seeking: boolean;
   /** Playback reached the end of the source. */
   ended: boolean;
   /** Current position in milliseconds. */
@@ -26,6 +28,7 @@ export const initial: VideoState = {
   started: false,
   playing: false,
   loading: true,
+  seeking: false,
   ended: false,
   position: 0,
   duration: 0,

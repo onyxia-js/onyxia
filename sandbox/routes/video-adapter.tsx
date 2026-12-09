@@ -35,6 +35,7 @@ export default function VideoAdapterRoute() {
       </button>
       <p>{player.muted ? 'Audio muted' : 'Audio enabled'}</p>
       <p>{`Position ${player.state.position}`}</p>
+      <p>{player.state.seeking ? 'Seek pending' : 'Seek settled'}</p>
       <p>{player.state.playing ? 'Playing' : 'Stopped'}</p>
     </main>
   )

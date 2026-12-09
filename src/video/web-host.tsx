@@ -50,6 +50,7 @@ export function Host({
       report({
         playing: false,
         loading: false,
+        seeking: false,
         error: video.error?.message || fallback,
       });
     };
@@ -89,12 +90,15 @@ export function Host({
       },
       pause: () => report({ ...timing(video), playing: false, loading: false }),
       timeupdate: () => report(timing(video)),
-      seeked: () => report({ ...timing(video), ended: video.ended }),
+      seeking: () => report({ seeking: true }),
+      seeked: () =>
+        report({ ...timing(video), seeking: false, ended: video.ended }),
       durationchange: () => report(timing(video)),
       ended: () =>
         report({
           ...timing(video),
           ended: true,
+          seeking: false,
           playing: false,
           loading: false,
         }),

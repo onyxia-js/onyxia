@@ -44,4 +44,6 @@ With `useVideoControlVisibility({ playing: player.state.playing })`, render your
 
 Use `<Video src="/lesson.mp4" onFirstFrame={() => console.log("Frame ready")} />` to react to a host frame-ready signal. With `useVideo`, keep your poster visible until `player.state.started && player.state.frameReady` on hosts that report frame readiness.
 
+Render `{player.state.seeking && <span role="status">Seeking…</span>}` to show a pending seek in an app-owned transport.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.
