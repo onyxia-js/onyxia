@@ -7,6 +7,11 @@ import {
 } from '../src/data-grid/column-layout.ts'
 
 import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
+import {
+  getGridColumnSettings,
+  resetGridColumnSettings,
+} from '../src/data-grid/column-settings.ts'
+
 import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
@@ -656,4 +661,46 @@ test('a retained row moves across pinned edges without losing its selection', ()
   getGridRowPinning(table.getBottomRows()[0])?.setPosition(false)
   expect(table.getBottomRows()).toEqual([])
   expect(table.getCenterRows().map(({ id }) => id)).toEqual(['c'])
+})
+
+test('column settings honor permissions and restore initial layout independently of filters', () => {
+  const table = createGridTable({
+    ...options,
+    columns: [
+      {
+        accessorKey: 'name',
+        enableHiding: false,
+        enableGrouping: false,
+        enablePinning: false,
+      },
+      ...options.columns.slice(1),
+    ],
+    initialState: { columnPinning: { start: ['team'], end: [] } },
+  })
+
+  const locked = getGridColumnSettings(table, 'name')
+  const team = getGridColumnSettings(table, 'team')
+
+  expect(locked?.setVisible).toBeUndefined()
+  expect(locked?.toggleGrouping).toBeUndefined()
+  expect(locked?.setPinned).toBeUndefined()
+  expect(team?.pinned).toBe('start')
+  team?.setPinned?.('end')
+  team?.toggleGrouping?.()
+  team?.setVisible?.(false)
+  table.setGlobalFilter('Ada')
+  expect(getGridColumnSettings(table, 'team')).toMatchObject({
+    visible: false,
+    grouped: true,
+    pinned: 'end',
+  })
+
+  resetGridColumnSettings(table)
+  expect(getGridColumnSettings(table, 'team')).toMatchObject({
+    visible: true,
+    grouped: false,
+    pinned: 'start',
+  })
+
+  expect(table.store.get().globalFilter).toBe('Ada')
 })

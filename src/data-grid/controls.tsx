@@ -1,6 +1,11 @@
 import type { Header, RowData } from '@tanstack/table-core'
 import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
+import {
+  getGridColumnSettings,
+  resetGridColumnSettings,
+} from './column-settings.ts'
+
 import { getGridColumnSort } from './column-sort.ts'
 import { getGridColumnFilter } from './filters.ts'
 import type {
@@ -211,76 +216,73 @@ export function ColumnSettings<T extends RowData>({
 
   return (
     <div>
-      {table.getAllLeafColumns().map((col) => (
-        <div key={col.id}>
-          <span>{col.id} </span>
-          {col.getCanHide() && (
-            <button
-              type="button"
-              aria-pressed={!col.getIsVisible()}
-              onClick={() => col.toggleVisibility()}
-            >
-              {labels.visibility(col.id, col.getIsVisible())}
-            </button>
-          )}
-          {col.getCanGroup() && (
-            <button
-              type="button"
-              aria-pressed={col.getIsGrouped()}
-              onClick={() => col.toggleGrouping()}
-            >
-              {labels.groupColumn(col.id)}
-            </button>
-          )}
-          {resize && col.getIsVisible() && (
-            <ColumnSteps table={table} columnId={col.id} action="resize" />
-          )}
-          {reorder &&
-            col.getIsVisible() &&
-            !col.getIsGrouped() &&
-            !col.getIsPinned() && (
-              <ColumnSteps table={table} columnId={col.id} action="reorder" />
+      {table.getAllLeafColumns().map(({ id }) => {
+        const settings = getGridColumnSettings(table, id)
+
+        if (!settings) {
+          return null
+        }
+
+        const {
+          visible,
+          grouped,
+          pinned,
+          setVisible,
+          toggleGrouping,
+          setPinned,
+        } = settings
+
+        return (
+          <div key={id}>
+            <span>{id} </span>
+            {setVisible && (
+              <button
+                type="button"
+                aria-pressed={!visible}
+                onClick={() => setVisible(!visible)}
+              >
+                {labels.visibility(id, visible)}
+              </button>
             )}
-          {col.getCanPin() && (
-            <>
+            {toggleGrouping && (
               <button
                 type="button"
-                aria-pressed={col.getIsPinned() === 'start'}
-                onClick={() =>
-                  col.pin(col.getIsPinned() === 'start' ? false : 'start')
-                }
+                aria-pressed={grouped}
+                onClick={toggleGrouping}
               >
-                {labels.pinColumn(
-                  col.id,
-                  direction === 'rtl' ? 'right' : 'left',
-                )}
+                {labels.groupColumn(id)}
               </button>
-              <button
-                type="button"
-                aria-pressed={col.getIsPinned() === 'end'}
-                onClick={() =>
-                  col.pin(col.getIsPinned() === 'end' ? false : 'end')
-                }
-              >
-                {labels.pinColumn(
-                  col.id,
-                  direction === 'rtl' ? 'left' : 'right',
-                )}
-              </button>
-            </>
-          )}
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => {
-          table.resetColumnOrder()
-          table.resetColumnVisibility()
-          table.resetColumnSizing()
-          table.resetColumnPinning()
-          table.resetGrouping()
-        }}
-      >
+            )}
+            {resize && visible && (
+              <ColumnSteps table={table} columnId={id} action="resize" />
+            )}
+            {reorder && visible && !grouped && !pinned && (
+              <ColumnSteps table={table} columnId={id} action="reorder" />
+            )}
+            {setPinned && (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={pinned === 'start'}
+                  onClick={() =>
+                    setPinned(pinned === 'start' ? false : 'start')
+                  }
+                >
+                  {labels.pinColumn(id, direction === 'rtl' ? 'right' : 'left')}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={pinned === 'end'}
+                  onClick={() => setPinned(pinned === 'end' ? false : 'end')}
+                >
+                  {labels.pinColumn(id, direction === 'rtl' ? 'left' : 'right')}
+                </button>
+              </>
+            )}
+          </div>
+        )
+      })}
+      <button type="button" onClick={() => resetGridColumnSettings(table)}>
         {labels.resetColumns}
       </button>
     </div>

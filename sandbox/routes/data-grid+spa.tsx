@@ -43,7 +43,12 @@ export default function GridExample() {
       <button type="button" onClick={() => gridRef.current?.scrollToColumn("points", { animated: false })}>Jump to Points column</button>
       <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left layout</button>
       <button type="button" aria-pressed={nested} onClick={() => setNested(!nested)}>Group column headers</button>
-      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters resizeColumns reorderColumns
+        renderColumnSettings={settings ? (_table, defaults) => (
+          <section aria-label="People column settings" data-testid="people-column-settings">
+            {defaults}
+          </section>
+        ) : undefined}
         options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (

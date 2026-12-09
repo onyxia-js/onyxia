@@ -48,6 +48,10 @@ import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 import { getGridRowPinning } from './row-pinning.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Reads visibility, grouping, and logical pinning controls for a column. */
+export { getGridColumnSettings } from './column-settings.ts'
+/** Restores initial order, visibility, sizing, pinning, and grouping. */
+export { resetGridColumnSettings } from './column-settings.ts'
 /** Reads row pinning controls when the model allows pinning. */
 export { getGridRowPinning } from './row-pinning.ts'
 /** Gets selection controls for a row, including mixed state for descendants. */
@@ -201,6 +205,22 @@ export interface GridPagination {
   setPageSize: (size: number) => void
 }
 
+/** State and actions for an app-owned column settings control. */
+export interface GridColumnSettings {
+  /** Whether the column is visible. */
+  visible: boolean
+  /** Whether the column participates in grouping. */
+  grouped: boolean
+  /** Logical pinned edge, or false for an unpinned column. */
+  pinned: 'start' | 'end' | false
+  /** Updates visibility when hiding is permitted. */
+  setVisible?: (visible: boolean) => void
+  /** Toggles grouping when grouping is permitted. */
+  toggleGrouping?: () => void
+  /** Sets logical pinning when pinning is permitted. */
+  setPinned?: (position: 'start' | 'end' | false) => void
+}
+
 /** State and actions for an app-owned row pinning control. */
 export interface GridRowPinning {
   /** Current pinned edge, or false when the row is in the scrolling body. */
@@ -310,6 +330,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Show column visibility, order, pinning and grouping controls. */
   columnSettings?: boolean
+  /** Replaces or wraps the column settings panel and enables it in the toolbar. */
+  renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show a sort panel with explicit direction and removal buttons for touch and assistive input. */
   sortControls?: boolean
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
@@ -425,6 +447,7 @@ export function DataGrid<T extends RowData>({
   columnFilters,
   renderColumnFilter,
   columnSettings,
+  renderColumnSettings,
   sortControls,
   pagination,
   pageSizeOptions,
@@ -700,14 +723,17 @@ export function DataGrid<T extends RowData>({
         />
       )}
       {sortControls && <SortSettings table={table} />}
-      {columnSettings && (
-        <ColumnSettings
-          table={table}
-          direction={direction}
-          resize={resizeColumns}
-          reorder={reorderColumns}
-        />
-      )}
+      {(columnSettings || renderColumnSettings) &&
+        renderControl(
+          renderColumnSettings,
+          table,
+          <ColumnSettings
+            table={table}
+            direction={direction}
+            resize={resizeColumns}
+            reorder={reorderColumns}
+          />,
+        )}
       {selected && (
         <div>
           <span role="status" data-testid="data-grid-selection-count">

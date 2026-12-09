@@ -123,6 +123,7 @@ export function registerDataGridScenarios(stage = false) {
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
     await waitForGridElement(app, first)
     await app.getByRole('button', { name: 'Column settings' }).tap()
+    await expect(app.getByTestId('people-column-settings')).toExist()
     await app.getByRole('button', { name: 'Group team' }).tap()
     await app.getByRole('button', { name: 'Column settings' }).tap()
     const expand = app.getByRole('button', { name: 'Expand Design (400)' })
