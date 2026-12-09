@@ -611,7 +611,7 @@ test('progress can cancel a read without reporting more bytes', async () => {
 })
 
 test('streamed and buffered saves share the dialog slot until commit', async () => {
-  chooseFiles([first])
+  chooseFiles([new File(['abc'], 'first\\part.txt')])
 
   const selected = await pick()
 
@@ -634,7 +634,7 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
     configurable: true,
     value: async ({ suggestedName }: { suggestedName: string }) => {
       dialogs++
-      expect(suggestedName).toBe(file.name)
+      expect(suggestedName).toBe('first_part.txt')
       return {
         async createWritable() {
           return {
@@ -656,6 +656,10 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
     await expect(saveAttachmentAs(file, { maxBytes: 2 })).rejects.toThrow(
       RangeError,
     )
+
+    await expect(
+      saveAttachmentAs(file, { maxBytes: 3, name: 'folder/file.txt' }),
+    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_INVALID_NAME')
 
     expect(dialogs).toBe(0)
 
@@ -718,7 +722,7 @@ test('files errors expose stable codes while preserving error classes', async ()
 })
 
 test('browser download hands off the existing URL and holds it through early release', async () => {
-  const revoked = chooseFiles([first])
+  const revoked = chooseFiles([new File(['abc'], 'first\\part.txt')])
   const result = await pick()
 
   if (result.status !== 'picked') {
@@ -750,7 +754,8 @@ test('browser download hands off the existing URL and holds it through early rel
   const releasing = release(file)
 
   try {
-    expect(anchor.download).toBe(first.name)
+    expect(file.name).toBe('first\\part.txt')
+    expect(anchor.download).toBe('first_part.txt')
     expect(await (await fetch(anchor.href)).text()).toBe('abc')
     expect(revoked).toHaveLength(0)
   } finally {

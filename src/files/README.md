@@ -456,7 +456,7 @@ const result = download('report.pdf', bytes, { mimeType: 'application/pdf' })
 if (result === 'requested') console.log('Check your browser downloads')
 ```
 
-Use `downloadAttachment` to hand an existing attachment to the browser without collecting its bytes. The request retains a short URI borrow so the browser can start the download. If the app releases the attachment immediately after the request, cleanup waits for this borrow. The browser manages download completion.
+Use `downloadAttachment` to hand an existing attachment to the browser without collecting its bytes. The request retains a short URI borrow so the browser can start the download. If the app releases the attachment immediately after the request, cleanup waits for this borrow. The browser manages download completion. Both `downloadAttachment(file)` and `saveAttachmentAs(file, { maxBytes })` replace path separators in the default suggested name with underscores. The attachment keeps its original display name.
 
 ```ts
 import { type Attachment, downloadAttachment, release } from 'onyxia/files'
@@ -618,6 +618,7 @@ export function download(
 
 Request a browser download using an attachment's existing URL.
 Dispatches from a user gesture. Attachment release waits briefly for the URL handoff.
+The default suggested name replaces path separators from the original name.
 
 ```ts
 export function downloadAttachment(
@@ -1404,7 +1405,7 @@ export interface SaveAttachmentOptions extends SaveStreamOptions {
 **Properties**
 
 - `name`
-  Suggested destination name. Defaults to the attachment name.
+  Suggested destination name. Defaults to the attachment name with path separators replaced.
 
 #### `SaveDestination`
 

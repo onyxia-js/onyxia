@@ -1170,7 +1170,7 @@ export interface SaveStreamOptions extends ReadOptions {
 
 /** Size limit, progress, cancellation, and optional suggested name for an attachment export. */
 export interface SaveAttachmentOptions extends SaveStreamOptions {
-  /** Suggested destination name. Defaults to the attachment name. */
+  /** Suggested destination name. Defaults to the attachment name with path separators replaced. */
   name?: string
 }
 
@@ -1180,7 +1180,10 @@ export interface SaveAttachmentOptions extends SaveStreamOptions {
  */
 export async function saveAttachmentAs(
   attachment: Attachment,
-  { name = attachment.name, ...options }: SaveAttachmentOptions,
+  {
+    name = suggestedAttachmentName(attachment),
+    ...options
+  }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
   const picker = options.destinationPicker ?? defaultSavePicker()
 
@@ -1336,6 +1339,14 @@ function canSaveNatively() {
   return (
     process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios'
   )
+}
+
+function suggestedAttachmentName({ name }: Attachment) {
+  if (!name || name === '.' || name === '..') {
+    return 'attachment'
+  }
+
+  return name.replace(/[/\\\0]/g, '_')
 }
 
 function assertFileName(name: string) {
@@ -2063,10 +2074,11 @@ export function download(
 /**
  * Request a browser download using an attachment's existing URL.
  * Dispatches from a user gesture. Attachment release waits briefly for the URL handoff.
+ * The default suggested name replaces path separators from the original name.
  */
 export function downloadAttachment(
   attachment: Attachment,
-  name = attachment.name,
+  name = suggestedAttachmentName(attachment),
 ): DownloadResult {
   const document = browserDownloadDocument()
 

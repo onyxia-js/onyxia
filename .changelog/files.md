@@ -153,3 +153,7 @@ Pass `storeFile(name, bytes, { signal })` to cancel before the app-private copy 
 ### Report file output cleanup failures
 
 When a staged write fails and its writer also fails to discard the output, the operation reports both errors in an `AggregateError`.
+
+### Export attachments with portable names
+
+`saveAttachmentAs(file, { maxBytes })` and `downloadAttachment(file)` replace path separators when suggesting the original attachment name.
