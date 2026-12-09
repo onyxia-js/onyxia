@@ -31,7 +31,7 @@ Check maturity before adopting an API. The module links above lead to the usage 
 
 ## Build UI in One
 
-For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates.
+For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
 
 ### Use themed controls
 

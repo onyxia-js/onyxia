@@ -48,6 +48,10 @@ The selector supplies coordinates for a separate encoder. Pass a callback such a
 
 ## API reference
 
+```ts
+import type { JSX } from "one/jsx";
+```
+
 ### Functions
 
 #### `constrainCrop`
@@ -127,6 +131,14 @@ export function toNaturalCrop(
 ): PixelCrop;
 ```
 
+#### `useImageCrop`
+
+Compute crop layout and provide drag and keyboard bindings without rendering any elements.
+
+```ts
+export function useImageCrop(props: UseImageCropOptions): ImageCropEditor;
+```
+
 #### `ImageCrop`
 
 Render a selection editor whose callbacks return original-image pixel rectangles.
@@ -193,22 +205,61 @@ export type CropHandle =
   | "nw";
 ```
 
-#### `ImageCropProps`
+#### `CropTargetProps`
 
-A controlled crop rectangle over a contain-fitted image.
+Bindings for a One button that moves or resizes the selection.
 
 ```ts
-export interface ImageCropProps extends CropConstraints {
+export type CropTargetProps = Pick<
+  JSX.IntrinsicElements["button"],
+  | "ref"
+  | "type"
+  | "aria-label"
+  | "disabled"
+  | "onPointerDown"
+  | "onKeyDown"
+  | "style"
+>;
+```
+
+#### `ImageCropEditor`
+
+Geometry and input bindings for a custom crop editor.
+
+```ts
+export interface ImageCropEditor {
+  frame: ImageFrame;
+  selection: ImageFrame;
+  targets: Record<CropHandle, CropTargetProps>;
+  getHandleFrame: (
+    handle: Exclude<CropHandle, "move">,
+    size?: number,
+  ) => ImageFrame;
+}
+```
+
+**Properties**
+
+- `frame`
+  Contain-fit image rectangle relative to the viewport.
+
+- `selection`
+  Constrained selection in layout units relative to the image frame.
+
+- `targets`
+  Button bindings by handle. Spread onto whichever targets you render.
+
+- `getHandleFrame`
+  Place a square handle inside the image frame, using a 20-layout-unit default.
+
+#### `ImageCropProps`
+
+Props for the ready-to-use crop editor.
+
+```ts
+export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
   src: string;
   alt: string;
-  imageWidth: number;
-  imageHeight: number;
-  width: number;
-  height: number;
-  crop: Crop;
-  onChange: (crop: PixelCrop) => void;
-  onComplete?: (crop: PixelCrop) => void;
-  disabled?: boolean;
   ruleOfThirds?: boolean;
 }
 ```
@@ -220,30 +271,6 @@ export interface ImageCropProps extends CropConstraints {
 
 - `alt`
   Alternative text for the image.
-
-- `imageWidth`
-  Original image width in pixels.
-
-- `imageHeight`
-  Original image height in pixels.
-
-- `width`
-  Fixed viewport width in layout units.
-
-- `height`
-  Fixed viewport height in layout units.
-
-- `crop`
-  Selection in original-image pixels or percentages of the original image.
-
-- `onChange`
-  Receives each proposed selection in original-image pixels, which may be fractional.
-
-- `onComplete`
-  Receives the final proposal after a successful drag or keyboard step.
-
-- `disabled`
-  Disables drag and keyboard interaction.
 
 - `ruleOfThirds`
   Displays a rule-of-thirds grid.
@@ -315,3 +342,50 @@ export interface Size {
 
 - `height`
   Vertical extent.
+
+#### `UseImageCropOptions`
+
+Inputs to the headless crop editor. Size limits use original-image pixels.
+
+```ts
+export interface UseImageCropOptions extends CropConstraints {
+  imageWidth: number;
+  imageHeight: number;
+  width: number;
+  height: number;
+  crop: Crop;
+  onChange: (crop: PixelCrop) => void;
+  onComplete?: (crop: PixelCrop) => void;
+  disabled?: boolean;
+  sourceKey?: string;
+}
+```
+
+**Properties**
+
+- `imageWidth`
+  Original image width in pixels.
+
+- `imageHeight`
+  Original image height in pixels.
+
+- `width`
+  Fixed viewport width in layout units.
+
+- `height`
+  Fixed viewport height in layout units.
+
+- `crop`
+  Selection in original-image pixels or percentages of the original image.
+
+- `onChange`
+  Receives each proposed selection in original-image pixels, which may be fractional.
+
+- `onComplete`
+  Receives the final proposal after a successful drag or keyboard step.
+
+- `disabled`
+  Disables drag and keyboard interaction.
+
+- `sourceKey`
+  Change when replacing the image to discard any active gesture on the previous source.

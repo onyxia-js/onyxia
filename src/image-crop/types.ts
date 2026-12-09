@@ -1,3 +1,5 @@
+import type { JSX } from "one/jsx";
+
 /** Crop rectangle expressed in pixels or percentages of its reference image. */
 export type Crop = PixelCrop | PercentCrop;
 
@@ -53,4 +55,53 @@ export interface CropConstraints {
   maxWidth?: number;
   /** Maximum height. */
   maxHeight?: number;
+}
+
+/** Inputs to the headless crop editor. Size limits use original-image pixels. */
+export interface UseImageCropOptions extends CropConstraints {
+  /** Original image width in pixels. */
+  imageWidth: number;
+  /** Original image height in pixels. */
+  imageHeight: number;
+  /** Fixed viewport width in layout units. */
+  width: number;
+  /** Fixed viewport height in layout units. */
+  height: number;
+  /** Selection in original-image pixels or percentages of the original image. */
+  crop: Crop;
+  /** Receives each proposed selection in original-image pixels, which may be fractional. */
+  onChange: (crop: PixelCrop) => void;
+  /** Receives the final proposal after a successful drag or keyboard step. */
+  onComplete?: (crop: PixelCrop) => void;
+  /** Disables drag and keyboard interaction. */
+  disabled?: boolean;
+  /** Change when replacing the image to discard any active gesture on the previous source. */
+  sourceKey?: string;
+}
+
+/** Bindings for a One button that moves or resizes the selection. */
+export type CropTargetProps = Pick<
+  JSX.IntrinsicElements["button"],
+  | "ref"
+  | "type"
+  | "aria-label"
+  | "disabled"
+  | "onPointerDown"
+  | "onKeyDown"
+  | "style"
+>;
+
+/** Geometry and input bindings for a custom crop editor. */
+export interface ImageCropEditor {
+  /** Contain-fit image rectangle relative to the viewport. */
+  frame: ImageFrame;
+  /** Constrained selection in layout units relative to the image frame. */
+  selection: ImageFrame;
+  /** Button bindings by handle. Spread onto whichever targets you render. */
+  targets: Record<CropHandle, CropTargetProps>;
+  /** Place a square handle inside the image frame, using a 20-layout-unit default. */
+  getHandleFrame: (
+    handle: Exclude<CropHandle, "move">,
+    size?: number,
+  ) => ImageFrame;
 }
