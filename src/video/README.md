@@ -64,6 +64,9 @@ function Lesson({ src }: { src: string }) {
         Stop for discussion
       </button>
       <span>{Math.floor(player.state.position / 1000)} seconds elapsed</span>
+      {player.state.loading && player.state.playing && (
+        <span role="status">Waiting for video</span>
+      )}
     </section>
   );
 }
@@ -139,7 +142,7 @@ The part attributes let your stylesheet target individual controls. The track an
 }
 ```
 
-The change callbacks receive intent from Onyxia actions. Read `player.state.playing` for actual host playback, including changes from host controls. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref when needed.
+The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref when needed.
 
 ```tsx
 import { useRef } from "react";
@@ -613,7 +616,7 @@ export interface VideoState {
   Metadata has become available for the current source.
 
 - `playing`
-  The host is currently playing.
+  The host is playing or waiting for data with playback enabled.
 
 - `loading`
   The host is waiting for data or preparing the source.

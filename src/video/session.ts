@@ -1,19 +1,19 @@
 /** A playback snapshot. Times are in milliseconds. */
 export interface VideoState {
   /** Metadata has become available for the current source. */
-  ready: boolean
-  /** The host is currently playing. */
-  playing: boolean
+  ready: boolean;
+  /** The host is playing or waiting for data with playback enabled. */
+  playing: boolean;
   /** The host is waiting for data or preparing the source. */
-  loading: boolean
+  loading: boolean;
   /** Playback reached the end of the source. */
-  ended: boolean
+  ended: boolean;
   /** Current position in milliseconds. */
-  position: number
+  position: number;
   /** Duration in milliseconds, or zero when unknown or indefinite. */
-  duration: number
+  duration: number;
   /** Load or playback failure, if present. */
-  error: string | null
+  error: string | null;
 }
 
 export const initial: VideoState = {
@@ -24,42 +24,44 @@ export const initial: VideoState = {
   position: 0,
   duration: 0,
   error: null,
-}
+};
 
 export function milliseconds(value: number) {
-  return Number.isFinite(value) ? Math.max(0, value) : 0
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
 export function seekPosition(position: number, duration: number) {
   return duration > 0
     ? Math.min(milliseconds(position), duration)
-    : milliseconds(position)
+    : milliseconds(position);
 }
 
 export function nativeStatus(
   status: string,
   position: number,
   duration: number,
+  playWhenReady?: boolean,
 ): Partial<VideoState> {
   const timing = {
     position: milliseconds(position),
     duration: milliseconds(duration),
-  }
-
+  };
   switch (status) {
-    case 'playing':
-    case 'paused':
-    case 'loading':
-    case 'ended':
+    case "playing":
+    case "paused":
+    case "loading":
+    case "ended":
       return {
         ...timing,
-        playing: status === 'playing',
-        loading: status === 'loading',
-        ended: status === 'ended',
-      }
-    case 'failed':
-      return { ...timing, playing: false, loading: false }
+        playing:
+          status === "playing" ||
+          (status === "loading" && playWhenReady === true),
+        loading: status === "loading",
+        ended: status === "ended",
+      };
+    case "failed":
+      return { ...timing, playing: false, loading: false };
     default:
-      return timing
+      return timing;
   }
 }

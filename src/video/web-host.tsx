@@ -86,7 +86,7 @@ export function Host({
       },
       resize: size,
       canplay: () => report({ loading: false }),
-      waiting: () => report({ loading: true }),
+      waiting: () => report({ loading: true, playing: !video.paused }),
       playing: () => {
         reportedMediaFailure = false;
         onPlaybackFrame?.();

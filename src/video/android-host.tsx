@@ -25,11 +25,17 @@ export const capabilities = {
 // host can opt into fill and mute without changing the Onyxia peer dependency.
 type AndroidPlayerProps = Omit<
   ComponentProps<typeof android.Android.VideoPlayer>,
-  "contentFit" | "onVideoReady"
+  "contentFit" | "onVideoReady" | "onPlaybackStatus"
 > & {
   contentFit: VideoSurfaceProps["fit"];
   muted?: boolean;
   onVideoReady?: (width: number, height: number, durationMs?: number) => void;
+  onPlaybackStatus?: (
+    status: string,
+    positionMs: number,
+    durationMs: number,
+    playWhenReady?: boolean,
+  ) => void;
 };
 
 export function Host({
@@ -53,6 +59,9 @@ export function Host({
   const [ready, setReady] = useState(false);
   const metadataPending = useRef(false);
   const latestDuration = useRef(0);
+  const playbackEnabled = useRef(false);
+  const buffering = useRef(false);
+  const reportsPlayWhenReady = useRef(false);
   const [firstFrame, setFirstFrame] = useState(false);
   const revision = useRef(0);
   const [command, setCommand] = useState<(typeof queue)[number]>();
@@ -87,13 +96,19 @@ export function Host({
       // Send the latest position without postponing the scheduled commit.
       const pending = nextCommand.current;
       if (!pending || pending.revision <= (command?.revision ?? 0)) return;
+      if (pending.kind !== "seek") {
+        playbackEnabled.current = pending.kind === "play";
+        // Legacy hosts can omit a status event when only play intent changes.
+        if (buffering.current && !reportsPlayWhenReady.current)
+          report({ playing: playbackEnabled.current });
+      }
       setCommand(pending);
       setQueue((previous) =>
         previous[0] === pending ? previous.slice(1) : previous,
       );
     }, 40);
     return () => clearTimeout(timer);
-  }, [ready, hasPending, command]);
+  }, [ready, hasPending, command, report]);
 
   const fillStyle =
     legacyFill && frame && video ? fitSurface(frame, video, fit) : undefined;
@@ -138,10 +153,21 @@ export function Host({
           }}
           onVideoError={(error) => {
             metadataPending.current = false;
+            buffering.current = false;
             report({ error, playing: false, loading: false });
           }}
-          onPlaybackStatus={(status, position, duration) => {
-            const update = nativeStatus(status, position, duration);
+          onPlaybackStatus={(status, position, duration, playWhenReady) => {
+            buffering.current = status === "loading";
+            if (playWhenReady !== undefined)
+              reportsPlayWhenReady.current = true;
+            if (status !== "loading")
+              playbackEnabled.current = status === "playing";
+            const update = nativeStatus(
+              status,
+              position,
+              duration,
+              playWhenReady ?? playbackEnabled.current,
+            );
             latestDuration.current = milliseconds(duration);
             if (
               metadataPending.current &&
