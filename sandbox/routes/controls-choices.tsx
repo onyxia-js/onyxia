@@ -1,4 +1,4 @@
-import { CheckboxList, RadioList } from 'onyxia/controls'
+import { CheckboxList, Field, RadioList, Switch } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -11,6 +11,7 @@ const channels = [
 export default function ChoicesFixture() {
   const [enabled, setEnabled] = useState(['email'])
   const [primary, setPrimary] = useState('')
+  const [accepted, setAccepted] = useState(false)
 
   return (
     <main className={styles.fixture}>
@@ -25,6 +26,15 @@ export default function ChoicesFixture() {
         <output data-testid="enabled-channels">{enabled.join(', ')}</output>
         <RadioList label="Primary channel" options={channels} onValueChange={setPrimary} />
         <output data-testid="primary-channel">{primary}</output>
+        <Field
+          name="consent"
+          label="Consent"
+          description="Required to finish enrollment."
+          invalid={!accepted}
+          error={<span data-testid="field-error">Accept to continue</span>}
+        >
+          <Switch checked={accepted} onCheckedChange={setAccepted} data-testid="field-input" />
+        </Field>
       </div>
     </main>
   )

@@ -102,3 +102,14 @@ export function UpdatePreference() {
   return <CheckboxInput label="Product updates" description="Get an email when a new version ships." />
 }
 ```
+
+Use `Field` to theme the label, help text, and validation feedback of One form controls.
+
+```tsx
+import { Field } from 'onyxia/controls'
+import { Input } from 'one/ui'
+
+export function DisplayName() {
+  return <Field label="Display name" name="displayName"><Input /></Field>
+}
+```

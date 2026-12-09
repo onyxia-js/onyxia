@@ -126,3 +126,10 @@ test('radio list switches the selected option', async () => {
   await app.getByRole('radio', { name: 'Push notifications' }).tap()
   await expect(app.getByTestId('primary-channel')).toHaveText('push')
 }, { targets: ['headless', 'web'] })
+
+test('themed field updates validation feedback', async () => {
+  const app = await open('/controls-choices')
+  await expect(app.getByTestId('field-error')).toHaveText('Accept to continue')
+  await app.getByTestId('field-input').tap()
+  await expect(app.getByTestId('field-error')).toHaveCount(0)
+}, { targets: ['headless', 'web'] })

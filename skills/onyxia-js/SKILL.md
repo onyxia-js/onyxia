@@ -119,6 +119,8 @@ For a bounded measurement, render `<Meter label="Storage used" value={6} max={10
 
 For a themed checkbox row, render `<CheckboxInput label="Product updates" checked={checked} onCheckedChange={setChecked} />` from `"onyxia/controls"`. Use `<CheckboxList label="Channels" options={channels} onValueChange={setChannels} />` for several checked values. Use `<RadioList label="Primary channel" options={channels} onValueChange={setPrimary} />` to pick one.
 
+For themed One form labels and validation feedback, render `<Field label="Display name" name="displayName"><Input /></Field>` using `Field` from `"onyxia/controls"` and `Input` from `"one/ui"`.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

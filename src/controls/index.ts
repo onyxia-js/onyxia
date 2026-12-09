@@ -29,6 +29,8 @@ export type {
 } from './editors'
 
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
+export type { FieldProps } from './field'
+export { Field } from './field'
 export type { HoverCardProps } from './hover-card'
 export { HoverCard } from './hover-card'
 export type { MeterProps } from './meter'
