@@ -1,0 +1,67 @@
+import { pick, readBytes, release, saveAs } from 'onyxia/files'
+import { useEffect, useRef, useState } from 'react'
+
+export default function FilesExample() {
+  const [status, setStatus] = useState('Choose a file up to 5 MiB.')
+  const [busy, setBusy] = useState(false)
+  const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>()
+  const active = useRef<AbortController | null>(null)
+
+  useEffect(() => () => active.current?.abort(), [])
+
+  async function attach() {
+    const controller = new AbortController()
+    active.current = controller
+    setBusy(true)
+    setStatus('Choosing a file…')
+    try {
+      const result = await pick()
+      if (result.status !== 'picked') {
+        setStatus(result.status === 'cancelled' ? 'Selection cancelled.' : 'Attachments unavailable.')
+        return
+      }
+      const [attachment] = result.attachments
+      let bytes: Uint8Array
+      try {
+        setStatus('Reading attachment…')
+        bytes = await readBytes(attachment, { maxBytes: 5 * 1024 * 1024, signal: controller.signal })
+      } finally {
+        await release(attachment)
+      }
+      if (controller.signal.aborted) {
+        setStatus('Read cancelled.')
+        return
+      }
+      setFile({ name: attachment.name, bytes })
+      setStatus(`Read ${attachment.name} (${bytes.length} bytes). Temporary attachment released.`)
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      active.current = null
+      setBusy(false)
+    }
+  }
+
+  async function save() {
+    if (!file) return
+    setBusy(true)
+    try {
+      const result = await saveAs(file.name, file.bytes)
+      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'Save-as unavailable.' }[result])
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
+      <h1>File attachments</h1>
+      <button type="button" disabled={busy} onClick={attach}>Choose file</button>
+      <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
+      <button type="button" disabled={busy || !file} onClick={save}>Save as</button>
+      <p role="status">{status}</p>
+    </main>
+  )
+}

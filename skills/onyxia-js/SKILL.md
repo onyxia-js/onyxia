@@ -23,6 +23,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                 |
 | Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)               |
 | Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                 |
+| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                   |
 | Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)             |
 
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
@@ -284,3 +285,21 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
 - [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
+
+## Attach files
+
+With the preview `onyxia/files` module, release every successful selection after use. The attachment guide covers target support and committed save-as.
+
+```ts
+import { pick, readBytes, release } from "onyxia/files";
+
+const result = await pick();
+if (result.status === "picked") {
+  const [file] = result.attachments;
+  try {
+    console.log(await readBytes(file, { maxBytes: 1024 * 1024 }));
+  } finally {
+    await release(file);
+  }
+}
+```

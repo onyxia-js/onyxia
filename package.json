@@ -7,6 +7,10 @@
   },
   "type": "module",
   "exports": {
+    "./files": {
+      "types": "./dist/files/index.d.ts",
+      "default": "./dist/files/index.js"
+    },
     "./smooth-corners": {
       "types": "./dist/smooth-corners/index.d.ts",
       "default": "./dist/smooth-corners/index.js"
