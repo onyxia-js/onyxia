@@ -96,3 +96,56 @@ test("donut omits non-positive slices and rejects the hole", () => {
   for (const { x, y, hit } of scene.points)
     expect(hitTestPlot(scene, "pie", x, y)?.hit).toEqual(hit);
 });
+
+test("category ticks retain the original coordinate types and numeric gaps break paths", () => {
+  const formatted: unknown[] = [];
+  const categorical = computePlotScene(
+    {
+      ...base,
+      type: "line",
+      xScale: "category",
+      xAxis: {
+        format: (x) => {
+          formatted.push(x);
+          return String(x);
+        },
+      },
+      series: [
+        {
+          name: "Mixed labels",
+          values: [
+            { x: "1", y: 3 },
+            { x: 1, y: 4 },
+          ],
+        },
+      ],
+    },
+    300,
+    180,
+  );
+  expect(formatted).toEqual(["1", 1]);
+  expect(categorical?.points[0].x).toBeLessThan(categorical?.points[1].x ?? 0);
+  const numeric = computePlotScene(
+    {
+      ...base,
+      type: "line",
+      series: [
+        {
+          name: "Sample",
+          values: [
+            { x: 0, y: 3 },
+            { x: 2, y: null },
+            { x: 4, y: 4 },
+          ],
+        },
+      ],
+    },
+    300,
+    180,
+  );
+  expect(numeric?.points.map(({ hit }) => hit.index)).toEqual([0, 2]);
+  expect(numeric?.paths[0].d.match(/M/g)).toHaveLength(2);
+  expect(
+    computePlotScene({ ...base, type: "line", series: [] }, Number.NaN, 180),
+  ).toBeNull();
+});

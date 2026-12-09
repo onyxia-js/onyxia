@@ -23,16 +23,18 @@ export default function ChartPlots() {
           }}>{kind}</button>
         ))}
       </nav>
-      <Chart
-        type={type}
-        series={series}
-        width={280}
-        height={180}
-        innerRadiusRatio={0.45}
-        accessibilityLabel="Visits by day"
-        selected={hit}
-        onPress={setHit}
-      />
+      <div data-testid="chart-plot-frame">
+        <Chart
+          type={type}
+          series={series}
+          width={280}
+          height={180}
+          innerRadiusRatio={0.45}
+          accessibilityLabel="Visits by day"
+          selected={hit}
+          onPress={setHit}
+        />
+      </div>
       <p role="status">{hit ? `Selected day ${hit.x}: ${hit.y}` : 'Select a value'}</p>
     </main>
   )

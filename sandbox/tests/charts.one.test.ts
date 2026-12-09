@@ -77,3 +77,22 @@ test('responsive chart activates a bar after its parent changes width', async ()
     expect(await active.count() + await fallback.count()).toBe(1)
   }
 })
+
+test('iOS chart plot selects values through native touches on its marks', async () => {
+  const app = await open('/chart-plots')
+  const frame = app.getByTestId('chart-plot-frame')
+  for (const kind of ['line', 'area', 'scatter', 'pie']) {
+    await app.getByRole('button', { name: kind }).tap()
+    const point = { locator: frame, x: kind === 'pie' ? 120 : 158, y: kind === 'pie' ? 145 : 10 }
+    await app.touch([
+      { phase: 'down', point, atMs: 0 },
+      { phase: 'up', point, atMs: 80 },
+    ])
+    const status = app.getByRole('status')
+    if (await status.count()) {
+      await expect(status).toHaveText('Selected day 2: 12')
+    } else {
+      await expect(app.getByText('Selected day 2: 12')).toExist()
+    }
+  }
+}, { targets: ['ios'] })
