@@ -18,6 +18,11 @@ Every paragraph explaining a new concept must show some form of example code of 
 
 Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the same change when public subpaths, API maturity, or user-facing setup and usage change. Update the affected module entries, links, and examples, such as an import from `onyxia/robot/react`. Keep the full API reference in the module README.
 
+## Module development
+
+- Continue developing each module until it covers the functionality, states, interactions, and integration points a real app needs. Treat a first slice or proof of concept as a milestone. Verify it against the target app workflows and document the remaining gaps you confirm.
+- Make every UI element headless and customizable, with sensible defaults. Expose state and behavior independently of presentation so consumers can replace the rendering and styling while reusing the behavior.
+
 ## Choose when to use a state machine
 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
