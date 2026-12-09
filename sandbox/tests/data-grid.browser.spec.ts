@@ -104,6 +104,27 @@ test('the search shortcut can focus an app-owned search input', async ({ page })
   await expect(grid).toBeFocused()
 })
 
+test('an app-owned search uses the grid draft and Clear filters action', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid?custom-search-shortcut')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Find people', exact: true })
+  const clear = page.getByRole('button', { name: 'Clear filters', exact: true })
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000)
+
+  await search.fill('Person 1200')
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await clear.press('Enter')
+  await page.clock.runFor(250)
+  await expect(search).toHaveValue('')
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+
+  await search.fill('Person 1200')
+  await search.press('Enter')
+  await expect(grid).toHaveAttribute('aria-rowcount', '2')
+})
+
 test('the grid uses the app heading and instructions', async ({ page }) => {
   await page.goto('/data-grid-locale')
   const grid = page.getByRole('table', { name: 'Personas', exact: true })

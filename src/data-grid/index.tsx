@@ -68,7 +68,7 @@ import {
 import { getGridPageSelection } from './page-selection.ts'
 import { getGridPagination } from './pagination.ts'
 
-import { useGridSearchDraft } from './search-draft.ts'
+import { type GridSearchDraft, useGridSearchDraft } from './search-draft.ts'
 import { getGridRefresh } from './refresh.ts'
 
 import { gridResultViewChanged } from './result-view.ts'
@@ -550,14 +550,18 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   /** Show free-text search. */
   search?: boolean
-  /** Delays applying text from the default search input. Enter applies it immediately. Defaults to zero. */
+  /** Delays applying search draft text. Enter applies it immediately. Defaults to zero. */
   searchDebounceMs?: number
-  /** Reports whether the default search input has an unapplied draft. */
+  /** Reports whether the shared search draft differs from the applied search. */
   onSearchPendingChange?: (pending: boolean) => void
   /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
-  /** Replaces or wraps the search input using the shared search and clear actions. */
-  renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
+  /** Replaces or wraps the search input. Use the draft to share debouncing and Clear filters. */
+  renderSearch?: (
+    filters: GridFilters,
+    defaults: ReactNode,
+    draft: GridSearchDraft,
+  ) => ReactNode
   /** Replaces or wraps the shared clear action in the toolbar and filtered empty state. */
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
@@ -1251,8 +1255,9 @@ export function DataGrid<T extends RowData>({
     <>
       {showSearch &&
         filters &&
-        renderControl(
-          renderSearch,
+        renderControl<GridFilters>(
+          renderSearch &&
+            ((state, defaults) => renderSearch(state, defaults, searchDraft)),
           filters,
           <input
             ref={searchInput}

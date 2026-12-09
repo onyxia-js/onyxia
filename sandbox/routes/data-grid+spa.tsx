@@ -73,6 +73,7 @@ export default function GridExample() {
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
   const searchInput = useRef<HTMLInputElement>(null)
+  const composingSearch = useRef(false)
   const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
   const showSavedQuery = searchParams.has('saved-query')
   const [queryStorage, setQueryStorage] = useState(() => {
@@ -158,15 +159,26 @@ export default function GridExample() {
             (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
           ),
         }}
-        renderSearch={customSearchShortcut ? ({ search, setSearch }) => (
-          <input ref={searchInput} aria-label="Find people" value={String(search ?? '')}
+        searchDebounceMs={customSearchShortcut ? 200 : undefined}
+        renderSearch={customSearchShortcut ? (_filters, _defaults, draft) => (
+          <input ref={searchInput} aria-label="Find people" value={draft.text}
             onBlur={() => { returnFromSearch.current = undefined }}
             onKeyDown={(event) => {
-              if (event.key === 'Escape' && !event.nativeEvent.isComposing && returnFromSearch.current?.()) {
+              if (event.nativeEvent.isComposing || composingSearch.current) return
+              if (event.key === 'Enter' && draft.pending) {
+                event.preventDefault()
+                draft.flush()
+              }
+              if (event.key === 'Escape' && returnFromSearch.current?.()) {
                 event.preventDefault()
               }
             }}
-            onChange={(event) => setSearch(event.currentTarget.value)}
+            onChange={(event) => draft.setText(event.currentTarget.value, composingSearch.current)}
+            onCompositionStart={() => { composingSearch.current = true }}
+            onCompositionEnd={(event) => {
+              composingSearch.current = false
+              draft.setText(event.currentTarget.value)
+            }}
           />
         ) : undefined}
         renderToolbar={showSavedQuery ? (table, defaults) => (

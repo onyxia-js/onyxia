@@ -691,7 +691,7 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
-Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For custom search inputs, use `useGridSearchDraft(appliedSearch, updateSearch, 200)` and bind the returned draft and actions.
+Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For an app-owned `DataGrid` input, bind `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` so the built-in Clear filters action cancels the same draft. Bind `value={draft.text}`, call `draft.setText(text, composing)` on change, and call `draft.flush()` to apply immediately. Use `useGridSearchDraft(appliedSearch, updateSearch, 200)` to manage the draft in a fully headless renderer.
 
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
@@ -2352,7 +2352,11 @@ export interface DataGridProps<T extends RowData> {
   searchDebounceMs?: number
   onSearchPendingChange?: (pending: boolean) => void
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
-  renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
+  renderSearch?: (
+    filters: GridFilters,
+    defaults: ReactNode,
+    draft: GridSearchDraft,
+  ) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
   renderHiddenFilters?: (
@@ -2532,16 +2536,16 @@ export interface DataGridProps<T extends RowData> {
   Show free-text search.
 
 - `searchDebounceMs`
-  Delays applying text from the default search input. Enter applies it immediately. Defaults to zero.
+  Delays applying search draft text. Enter applies it immediately. Defaults to zero.
 
 - `onSearchPendingChange`
-  Reports whether the default search input has an unapplied draft.
+  Reports whether the shared search draft differs from the applied search.
 
 - `searchShortcut`
   Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus.
 
 - `renderSearch`
-  Replaces or wraps the search input using the shared search and clear actions.
+  Replaces or wraps the search input. Use the draft to share debouncing and Clear filters.
 
 - `renderClearFilters`
   Replaces or wraps the shared clear action in the toolbar and filtered empty state.
