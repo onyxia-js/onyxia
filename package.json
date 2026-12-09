@@ -114,6 +114,7 @@
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
     "lint": "biome lint .",
+    "lint:markdown": "bun scripts/lint-module-readmes.ts",
     "format:check": "biome format .",
     "test": "bun run build && bun test ./test/"
   },
@@ -128,6 +129,9 @@
     "@ui-sdk/react": "0.1.0-beta.24",
     "exports-md": "^0.2.20",
     "lottie-ios": "4.6.1",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-table": "^2.0.1",
+    "micromark-extension-gfm-table": "^2.1.2",
     "one": "3.2.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
