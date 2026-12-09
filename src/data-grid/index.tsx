@@ -46,8 +46,8 @@ import {
 import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
+import { RowMoveControls } from './row-move-controls.tsx'
 import { getGridRowPinning } from './row-pinning.ts'
-import { getGridRowSteps } from './row-reorder.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
 /** Gets available manual moves for a row in the client-owned data order. */
@@ -804,9 +804,6 @@ export function DataGrid<T extends RowData>({
 
   function renderActions(row: GridRow<T>) {
     const pinning = showPinning ? getGridRowPinning(row) : undefined
-    const steps = onRowReorder
-      ? getGridRowSteps(table, row.id, onRowReorder)
-      : undefined
 
     const pinningControls = pinning ? (
       <>
@@ -851,25 +848,13 @@ export function DataGrid<T extends RowData>({
             {labels.open}
           </button>
         )}
-        {steps && (
-          <>
-            <button
-              type="button"
-              disabled={!steps.earlier}
-              aria-label={labels.rowStepLabel(getRowLabel(row), 'earlier')}
-              onClick={steps.earlier}
-            >
-              {labels.rowStep('earlier')}
-            </button>
-            <button
-              type="button"
-              disabled={!steps.later}
-              aria-label={labels.rowStepLabel(getRowLabel(row), 'later')}
-              onClick={steps.later}
-            >
-              {labels.rowStep('later')}
-            </button>
-          </>
+        {onRowReorder && (
+          <RowMoveControls
+            table={table}
+            rowId={row.id}
+            label={getRowLabel(row)}
+            onReorder={onRowReorder}
+          />
         )}
         {pinning && renderRowPinning
           ? renderRowPinning(row, pinning, pinningControls)

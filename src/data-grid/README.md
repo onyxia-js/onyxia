@@ -504,7 +504,9 @@ Pass `onRowReorder` to add Earlier and Later buttons for flat, client-owned data
 The grid requests a new order and waits for the app to supply it. The move
 contains the same stable `previousId` and `nextId` used by `SortableList`.
 Sorting, filtering, grouping, pinned rows, trees, and server-managed orders
-disable the manual move actions.
+disable the manual move actions. When the app applies a move, focus returns to
+the moved row's available move button if the row is still mounted and the user
+has kept focus there.
 
 ```tsx
 import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
