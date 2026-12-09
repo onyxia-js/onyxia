@@ -1079,18 +1079,20 @@ export async function readBlob(
   return new Blob(parts, { type: attachment.mimeType })
 }
 
-/** Byte limit, cancellation, and UTF-8 decoding options for a text read. */
+/** Byte limit, cancellation, and decoding options for a text read. */
 export interface ReadTextOptions extends ReadOptions {
-  /** Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false. */
+  /** Encoding label accepted by the runtime TextDecoder. Defaults to UTF-8. */
+  encoding?: string
+  /** Reject malformed input instead of replacing invalid sequences. Defaults to false. */
   fatal?: boolean
 }
 
-/** Decode a bounded attachment as UTF-8, including sequences split across chunks. */
+/** Decode a bounded text attachment, including sequences split across chunks. */
 export async function readText(
   attachment: Attachment,
-  { fatal, ...options }: ReadTextOptions,
+  { encoding, fatal, ...options }: ReadTextOptions,
 ): Promise<string> {
-  const decoder = new TextDecoder('utf-8', { fatal })
+  const decoder = new TextDecoder(encoding, { fatal })
   const chunks: string[] = []
 
   await readChunks(attachment, options, (bytes) => {

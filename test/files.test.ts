@@ -508,6 +508,30 @@ test('text reads decode UTF-8 across chunk boundaries and retain the byte limit'
   }
 })
 
+test('text reads accept a runtime encoding label', async () => {
+  chooseFiles([new File([Uint8Array.of(0x63, 0x61, 0x66, 0xe9)], 'legacy.csv')])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+
+  try {
+    expect(
+      await readText(file, { maxBytes: 4, encoding: 'windows-1252' }),
+    ).toBe('café')
+
+    await expect(
+      readText(file, { maxBytes: 4, encoding: 'unknown-encoding' }),
+    ).rejects.toThrow(RangeError)
+  } finally {
+    await release(file)
+  }
+})
+
 test('text reads can reject malformed UTF-8', async () => {
   chooseFiles([new File([Uint8Array.of(0xc3)], 'invalid.txt')])
 

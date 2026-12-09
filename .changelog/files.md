@@ -229,3 +229,7 @@ Linux Save as discards staged bytes if the destination recheck detects that anot
 ### Identify app-private storage write failures
 
 Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.cause` retains details from the backend, including quota errors.
+
+### Read text attachments in other encodings
+
+`readText(file, { maxBytes, encoding: "windows-1252" })` can decode legacy text exports. UTF-8 remains the default.

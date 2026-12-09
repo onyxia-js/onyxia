@@ -228,10 +228,10 @@ await storeAttachment(file, {
 })
 ```
 
-Use `readText` for UTF-8 documents. The limit still counts bytes. Pass `fatal: true` if a malformed sequence should reject the read.
+`readText` defaults to UTF-8. Pass `encoding` when you know the file uses another encoding supported by the runtime’s `TextDecoder`. An unsupported label rejects with `RangeError`. The limit still counts bytes. Pass `fatal: true` to reject malformed input.
 
 ```ts
-import { readText, release } from 'onyxia/files'
+import { readText, releaseAll } from 'onyxia/files'
 
 try {
   const json = await readText(file, {
@@ -240,8 +240,14 @@ try {
     fatal: true,
   })
   console.log(JSON.parse(json))
+
+  const legacyCsv = await readText(csvFile, {
+    encoding: 'windows-1252',
+    maxBytes: 1024 * 1024,
+  })
+  console.log(legacyCsv)
 } finally {
-  await release(file)
+  await releaseAll([file, csvFile])
 }
 ```
 
@@ -856,12 +862,12 @@ export function readPrefix(
 
 #### `readText`
 
-Decode a bounded attachment as UTF-8, including sequences split across chunks.
+Decode a bounded text attachment, including sequences split across chunks.
 
 ```ts
 export function readText(
   attachment: Attachment,
-  { fatal, ...options }: ReadTextOptions,
+  { encoding, fatal, ...options }: ReadTextOptions,
 ): Promise<string>
 ```
 
@@ -1501,18 +1507,22 @@ export interface ReadProgress {
 
 #### `ReadTextOptions`
 
-Byte limit, cancellation, and UTF-8 decoding options for a text read.
+Byte limit, cancellation, and decoding options for a text read.
 
 ```ts
 export interface ReadTextOptions extends ReadOptions {
+  encoding?: string
   fatal?: boolean
 }
 ```
 
 **Properties**
 
+- `encoding`
+  Encoding label accepted by the runtime TextDecoder. Defaults to UTF-8.
+
 - `fatal`
-  Reject malformed UTF-8 instead of replacing invalid sequences. Defaults to false.
+  Reject malformed input instead of replacing invalid sequences. Defaults to false.
 
 #### `RemoveStoredResult`
 
