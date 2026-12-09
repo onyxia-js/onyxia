@@ -135,6 +135,22 @@ export function registerDataGridScenarios(stage = false) {
     await waitForGridElement(app, first)
   }, { targets })
 
+  test('expands and collapses nested records through treegrid disclosure', async () => {
+    const app = await open('/data-grid-tree')
+    const launch = app.getByRole('button', { name: 'Expand Launch (2)' })
+    const website = app.getByRole('button', { name: 'Expand Website (1)' })
+    const review = app.getByTestId('project-review')
+
+    await expect(website).toHaveCount(0)
+    await launch.tap()
+    await website.tap()
+    await waitForGridElement(app, app.getByRole('button', { name: 'Collapse Website (1)' }))
+    await waitForGridElement(app, review)
+    await app.getByRole('button', { name: 'Collapse Launch (2)' }).tap()
+    await expect(review).toHaveCount(0)
+    await expect(website).toHaveCount(0)
+  }, { targets })
+
   test('groups rows and opens and closes the named group', async () => {
     const app = await open('/data-grid')
     const first = app.getByRole('checkbox', { name: 'Select Person 0001' })

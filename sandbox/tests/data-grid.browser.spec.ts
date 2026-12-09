@@ -469,3 +469,30 @@ test('a completed save leaves focus on a control the user moved to', async ({ pa
   await expect(grid.getByRole('button', { name: 'Edit Edited without focus change' })).toBeVisible()
   await expect(jump).toBeFocused()
 })
+
+test('treegrid exposes hierarchy levels and toggles the focused parent with Enter', async ({ page }) => {
+  await page.goto('/data-grid-tree')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const launch = tree.getByRole('gridcell', { name: /Launch/ })
+  const website = tree.getByRole('gridcell', { name: /Website/ })
+  const review = tree.getByRole('gridcell', { name: 'Accessibility review' })
+
+  await expect(launch).toHaveAttribute('aria-expanded', 'false')
+  await expect(website).toHaveCount(0)
+  await tree.press('Enter')
+  await expect(launch).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(launch).toHaveAttribute('aria-expanded', 'true')
+  await expect(tree.getByRole('row').filter({ hasText: 'Website' })).toHaveAttribute('aria-level', '2')
+
+  await page.keyboard.press('ArrowDown')
+  await expect(website).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(tree.getByRole('row').filter({ hasText: 'Accessibility review' })).toHaveAttribute('aria-level', '3')
+  await expect(review).not.toHaveAttribute('aria-expanded', /./)
+  expect(await review.evaluate((cell) => getComputedStyle(cell).paddingInlineStart)).toBe('38px')
+
+  await page.keyboard.press('Enter')
+  await expect(review).toHaveCount(0)
+  await expect(website).toHaveAttribute('aria-expanded', 'false')
+})

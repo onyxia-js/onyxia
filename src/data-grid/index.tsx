@@ -373,6 +373,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean
+  /** Uses treegrid semantics, indents nested rows, and enables keyboard disclosure. */
+  treeGrid?: boolean
   /** Reading direction for column layout, pinning and horizontal navigation. */
   direction?: 'ltr' | 'rtl'
   /** Overrides English strings and formatters in the default renderer. */
@@ -516,7 +518,8 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   loadMore,
   renderLoadMore,
-  keyboardNavigation = false,
+  keyboardNavigation: enableKeyboardNavigation = false,
+  treeGrid = false,
   direction = 'ltr',
   messages,
   label,
@@ -566,6 +569,7 @@ export function DataGrid<T extends RowData>({
   renderRequest,
   hasNextPage,
 }: DataGridProps<T>) {
+  const keyboardNavigation = treeGrid || enableKeyboardNavigation
   const labels = useMemo(
     () =>
       messages
@@ -1014,9 +1018,7 @@ export function DataGrid<T extends RowData>({
         : undefined
 
     const expansion = getGridRowExpansion(row)
-    const expander = expansion
-      ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
-      : undefined
+    const hierarchyCell = cells.find((cell) => cell.getIsGrouped()) ?? cells[0]
 
     function renderValue(cell: GridCell<T>, index: number) {
       const pin = cell.column.getIsPinned()
@@ -1043,7 +1045,9 @@ export function DataGrid<T extends RowData>({
 
       let disclosure: ReactNode = null
 
-      if (cell === expander && expansion) {
+      const isHierarchyCell = cell === hierarchyCell
+
+      if (isHierarchyCell && expansion) {
         const { expanded, childCount, setExpanded } = expansion
         const button = (
           <button
@@ -1080,9 +1084,16 @@ export function DataGrid<T extends RowData>({
             row.id,
             cell.column.id,
             selectByKeyboard,
-            onRowActivate ? () => onRowActivate(row) : undefined,
+            treeGrid && isHierarchyCell && expansion
+              ? () => expansion.setExpanded(!expansion.expanded)
+              : onRowActivate
+                ? () => onRowActivate(row)
+                : undefined,
           )}
           role={bodyCellRole}
+          aria-expanded={
+            treeGrid && isHierarchyCell ? expansion?.expanded : undefined
+          }
           aria-colindex={index + 1 + Number(Boolean(selection))}
           data-grid-cell=""
           data-grid-column={cell.column.id}
@@ -1090,6 +1101,11 @@ export function DataGrid<T extends RowData>({
           style={{
             ...cellStyle,
             ...(pin && { backgroundColor: pinnedBackground }),
+            ...(treeGrid &&
+              isHierarchyCell &&
+              row.depth > 0 && {
+                paddingInlineStart: 6 + row.depth * 16,
+              }),
             ...styles?.cell,
             boxSizing: 'border-box',
             width: cell.column.getSize(),
@@ -1205,6 +1221,7 @@ export function DataGrid<T extends RowData>({
         key={row.id}
         role="row"
         aria-rowindex={groups.length + pageOffset + index + 1}
+        aria-level={treeGrid ? row.depth + 1 : undefined}
         style={{
           ...rowStyle,
           ...line,
@@ -1287,12 +1304,19 @@ export function DataGrid<T extends RowData>({
           ref={keyboardNavigation ? keyboard.gridRef : undefined}
           data-grid-table=""
           dir={direction}
-          role={keyboardNavigation ? 'grid' : 'table'}
+          role={treeGrid ? 'treegrid' : keyboardNavigation ? 'grid' : 'table'}
           tabIndex={keyboardNavigation ? 0 : undefined}
           onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
           onBlur={keyboardNavigation || bodyTracks ? keyboard.leave : undefined}
           aria-label={label}
           aria-busy={loading}
+          aria-multiselectable={
+            keyboardNavigation &&
+            selection &&
+            table.options.enableMultiRowSelection !== false
+              ? true
+              : undefined
+          }
           aria-rowcount={
             count == null ||
             !Number.isSafeInteger(count) ||

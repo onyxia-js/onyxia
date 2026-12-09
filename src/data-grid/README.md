@@ -363,6 +363,26 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+Use `treeGrid` for a hierarchical table. It enables keyboard navigation, indents
+nested rows in their hierarchy column, and exposes their level and expansion
+state. Press Enter on the hierarchy cell to toggle that parent. The
+`/data-grid-tree` sandbox keeps expansion in app-owned React state.
+
+```tsx
+;<DataGrid
+  treeGrid
+  label="Projects"
+  options={{
+    data: projects,
+    columns,
+    getRowId: (project) => project.id,
+    getSubRows: (project) => project.children,
+    state: { expanded },
+    onExpandedChange: setExpanded,
+  }}
+/>
+```
+
 ### Build a custom sort control
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
@@ -1425,7 +1445,8 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   loadMore,
   renderLoadMore,
-  keyboardNavigation,
+  keyboardNavigation: enableKeyboardNavigation,
+  treeGrid,
   direction,
   messages,
   label,
@@ -1615,6 +1636,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   keyboardNavigation?: boolean
+  treeGrid?: boolean
   direction?: 'ltr' | 'rtl'
   messages?: Partial<DataGridMessages>
   label: string
@@ -1707,6 +1729,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `keyboardNavigation`
   Enables grid semantics and keyboard movement between data cells.
+
+- `treeGrid`
+  Uses treegrid semantics, indents nested rows, and enables keyboard disclosure.
 
 - `direction`
   Reading direction for column layout, pinning and horizontal navigation.
