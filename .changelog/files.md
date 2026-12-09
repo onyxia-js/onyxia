@@ -237,3 +237,7 @@ Handle `E_ONYXIA_FILE_STORE_FAILED` when a destination writer fails. `error.caus
 ### Keep text and link drops available to the app
 
 `<FileInput acceptDrop />` leaves text and link drops available to surrounding controls. File and folder drops continue through the attachment field's validation.
+
+### Keep attachment feedback current
+
+`<FileInput type={allowedTypes} />` ignores picker failures that arrive after its selection policy or controlled value changes.

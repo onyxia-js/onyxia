@@ -293,7 +293,9 @@ export function FileInput({
         setStatus('picker-unavailable')
       }
     } catch (error) {
-      handleError(error)
+      if (selectionTarget.current && pickerVersion.current === version) {
+        handleError(error)
+      }
     }
   }
 

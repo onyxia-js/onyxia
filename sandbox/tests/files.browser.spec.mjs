@@ -656,6 +656,43 @@ for (const change of ['changing the MIME policy', 'clearing the controlled value
   })
 }
 
+test('a delayed picker failure updates feedback only for the current selection policy', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  await expect(choose).toBeEnabled()
+  const status = choose.locator('..').getByRole('status')
+
+  await page.evaluate(() => {
+    HTMLInputElement.prototype.click = function () {
+      this.hidden = true
+      this.dataset.testid = 'delayed-picker-failure'
+      this.addEventListener('change', () => this.remove(), { once: true })
+      document.body.append(this)
+    }
+    URL.createObjectURL = () => {
+      throw new Error('Could not create a file reference')
+    }
+  })
+
+  const failSelection = () => page.getByTestId('delayed-picker-failure').setInputFiles({
+    name: 'fixture.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('fixture'),
+  })
+
+  await choose.click()
+  await expect(choose).toBeDisabled()
+  await page.getByRole('checkbox', { name: 'PDFs only' }).check()
+  await failSelection()
+  await expect(choose).toBeEnabled()
+  await expect(status).toBeEmpty()
+
+  await choose.click()
+  await failSelection()
+  await expect(choose).toBeEnabled()
+  await expect(status).toHaveText('Could not select files.')
+})
+
 test('a lost temporary attachment asks the user to choose again', async ({ page }) => {
   await page.addInitScript(() => {
     const create = URL.createObjectURL
