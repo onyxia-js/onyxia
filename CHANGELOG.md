@@ -1,5 +1,346 @@
 # Changelog
 
+## 1.0.0-beta.4 (2026-12-09)
+
+### Virtualized data grid
+
+A customizable grid for large local and server-backed datasets, with row and column virtualization, pagination and incremental loading, and expandable trees.
+
+- Find records with search, typed filters, facets, and multi-column sorting.
+- Navigate by keyboard, select rows or ranges across pages, run row and bulk actions, and edit cells inline.
+- Pin and reorder rows, customize column layouts, and restore saved views.
+- Copy cell values or export displayed, selected, or filtered records to CSV.
+
+```tsx
+import { DataGrid } from "onyxia/data-grid";
+
+export function PeopleGrid() {
+  return (
+    <DataGrid
+      label="People"
+      height={320}
+      search
+      selection
+      options={{
+        data: [{ id: "ada", name: "Ada" }],
+        columns: [{ accessorKey: "name", header: "Name" }],
+        getRowId: (person) => person.id,
+      }}
+    />
+  );
+}
+```
+
+See the [data-grid usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/data-grid/README.md).
+
+### Experimental charts
+
+Render responsive bar, line, area, scatter, pie, and donut charts. Group or stack series, customize axes and legends, and let users explore data with tooltips, crosshairs, selection, and an accessible data disclosure.
+
+```tsx
+import { Chart } from "onyxia/charts";
+
+export function RevenueChart() {
+  return (
+    <Chart
+      type="bar"
+      accessibilityLabel="Monthly revenue"
+      data={[{ x: "Jan", y: 12 }]}
+      width={280}
+      height={180}
+      onPress={({ y }) => console.log(y)}
+    />
+  );
+}
+```
+
+See the [charts usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/charts/README.md).
+
+### Headless rich-text editing on web
+
+Edit and save HTML in React and One web apps. Build a custom toolbar using formatting commands and selection state.
+
+```tsx
+import { RichTextEditor } from "onyxia/richtext";
+
+export function ArticleEditor({ saveDraft }: { saveDraft: (html: string) => void }) {
+  return (
+    <RichTextEditor
+      label="Article body"
+      defaultHTML="<p>Start here</p>"
+      onChange={saveDraft}
+    />
+  );
+}
+```
+
+See the [richtext usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/richtext/README.md).
+
+### Theme controls across One targets
+
+Use experimental controls with styled defaults and shared CSS theme tokens. Customize their appearance while retaining native text editing.
+
+```tsx
+import { Switch, TextInput } from "onyxia/controls";
+
+export function Preferences() {
+  return (
+    <section style={{ "--onyxia-control-accent": "#225bd2" }}>
+      <Switch label="Send reminders" defaultChecked />
+      <TextInput label="Display name" placeholder="Ada" />
+    </section>
+  );
+}
+```
+
+See the [controls usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md).
+
+### Vertical sortable list preview
+
+Reorder lists by dragging, using the keyboard, or pressing move buttons. Customize rows and drag handles, constrain allowed moves, and integrate with One VirtualList to render rows on demand.
+
+```tsx
+import { useState } from "react";
+import { SortableList } from "onyxia/sortable-list";
+
+export function TaskList() {
+  const [tasks, setTasks] = useState([
+    { id: "draft", name: "Draft" },
+    { id: "review", name: "Review" },
+  ]);
+
+  return (
+    <SortableList
+      items={tasks}
+      getId={(task) => task.id}
+      onReorder={setTasks}
+      renderViewport={(ref, rows) => (
+        <div ref={ref} style={{ height: 240, overflowY: "auto" }}>
+          {rows}
+        </div>
+      )}
+      renderItem={(task, _index, { rowRef, motion, handleProps }) => (
+        <div ref={rowRef}>
+          <div motion={motion}>
+            <button {...handleProps} type="button" aria-label={`Drag ${task.name}`}>
+              Drag
+            </button>
+            {task.name}
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+```
+
+See the [sortable-list usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/sortable-list/README.md).
+
+### Embedded video for One apps
+
+Play inline video with posters, seeking, and customizable or headless playback controls. Playback state and lifecycle events support custom overlays and recovery from media errors. The module supports web, iOS, macOS, and Android.
+
+```tsx
+import { Video } from "onyxia/video";
+
+export function LessonVideo() {
+  return <Video src="/lesson.mp4" poster="/lesson.jpg" />;
+}
+```
+
+See the [video usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md).
+
+### Coreframe Dev and database Queries tabs
+
+Check Coreframe's managed development status or run a read-only database query probe from a connected app. Use the [Coreframe Dev](src/devtools/coreframe/README.md) and [Queries](src/devtools/queries/README.md) guides to register the actions in your app. The Queries module includes a [server-side Drizzle adapter](src/devtools/queries/drizzle/README.md).
+
+```ts
+import { devtoolsPlugin } from 'onyxia/devtools'
+
+export default {
+  bun: {
+    plugins: [
+      devtoolsPlugin({
+        modules: ['onyxia/devtools/coreframe', 'onyxia/devtools/queries'],
+      }),
+    ],
+  },
+}
+```
+
+### Select an image crop
+
+Build an image crop selector with freeform or aspect-locked resizing, pointer and keyboard controls, and coordinates in original-image pixels. Use the default selector or build a custom interface with the headless hook.
+
+```tsx
+import { useState } from "react";
+import { ImageCrop, createCenteredCrop, type Crop } from "onyxia/image-crop";
+
+export function AvatarCrop() {
+  const [crop, setCrop] = useState<Crop>(() =>
+    createCenteredCrop({ width: 640, height: 480 }, { aspect: 1 }),
+  );
+
+  return (
+    <ImageCrop
+      src="/photo.jpg"
+      alt="Photo to crop"
+      width={320}
+      height={240}
+      imageWidth={640}
+      imageHeight={480}
+      crop={crop}
+      onChange={setCrop}
+      aspect={1}
+      onComplete={(selection) => console.log(selection)}
+    />
+  );
+}
+```
+
+See the [image-crop usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/image-crop/README.md).
+
+### Configure DevTools tabs from modules
+
+Choose which tabs appear in the DevTools app with one Bun plugin. On macOS, switch between connected apps in Sessions and stream their console output in Logs by opting in with `connectDevtoolsBridge({ ...options, captureConsole: true })`. The in-app bridge stays at `onyxia/devtools/bridge`. In Logs, press **⌘A** then **⌘C** to copy all visible records. Double-click a search result to see it in the full log history. If you embedded the sample workspace using the old default export from `onyxia/devtools`, import `DevtoolsPreview` from `onyxia/devtools/ui`.
+
+```ts
+import { devtoolsPlugin } from 'onyxia/devtools'
+
+export default {
+  bun: {
+    plugins: [
+      devtoolsPlugin({
+        modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'],
+      }),
+    ],
+  },
+}
+```
+
+[DevTools setup and contribution guide](https://github.com/onyxia-js/onyxia/blob/main/src/devtools/README.md)
+
+### Pick, store, and save file attachments
+
+Accept attachments through file pickers, drag and drop, browser paste, or native integrations. Read bounded byte ranges, stream contents, and keep app-private copies that can be reopened later. Save files to user-chosen destinations on supported hosts or hand them to the browser download manager. File operations support cancellation and size limits.
+
+```ts
+import { pick, readBytes, release } from "onyxia/files";
+
+async function attachPdf(signal: AbortSignal) {
+  const result = await pick({ type: "application/pdf" });
+  if (result.status !== "picked") return;
+
+  try {
+    return await readBytes(result.attachments[0], {
+      maxBytes: 5 * 1024 * 1024,
+      signal,
+    });
+  } finally {
+    await Promise.all(result.attachments.map(release));
+  }
+}
+```
+
+See the [files usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/files/README.md).
+
+### Pulsar haptics on iOS and Android
+
+Use Software Mansion Pulsar in One apps for system presets, custom haptic envelopes, and realtime feedback. Android requires a One Android source build and uses One’s system haptics for presets.
+
+```ts
+import { playHaptic } from 'onyxia/pulsar'
+
+export const confirmSelection = () => playHaptic('success')
+```
+
+See the [Pulsar usage guide](src/pulsar/README.md) for setup and device support.
+
+### Import individual icons in One apps
+
+Bundle individual icons from installed Iconify collections or your own SVGs. Missing icons produce build errors that identify the import.
+
+```ts
+import { iconsPlugin } from "onyxia/icons";
+
+export default {
+  bun: { plugins: [iconsPlugin({ localDir: "assets/icons" })] },
+};
+```
+
+See the [icons usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/icons/README.md).
+
+### Play Lottie animations
+
+Play Lottie JSON compositions with controls for progress, speed, and looping. Playback uses native Lottie on iOS and macOS and SVG on web and Android.
+
+```tsx
+import { Lottie } from "onyxia/lottie";
+
+export function IntroAnimation() {
+  return <Lottie source={{ url: "/intro.json" }} speed={1.5} loop />;
+}
+```
+
+See the [lottie usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/lottie/README.md).
+
+### Inspect Panda CSS in DevTools
+
+Inspect the source location, authored styles, and generated class string for Panda CSS calls from the connected DevTools Styles tab.
+
+Configure Styles through `devtoolsPlugin` in One or Bun. The standalone `devtoolsStylesPlugin` export and its custom CSS import option have been removed. Import Panda’s `css` from `styled-system/css` (relative and scoped paths work).
+
+```ts
+import { devtoolsPlugin } from "onyxia/devtools";
+
+export default {
+  bun: {
+    plugins: process.env.NODE_ENV === "development" ? [devtoolsPlugin({ modules: ["onyxia/devtools/styles"] })] : [],
+  },
+};
+```
+
+See the [devtools/styles usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/devtools/styles/README.md).
+
+### Require Onestack One 3.2
+
+Onyxia now requires `one@^3.2.0`.
+
+### Ship tweak defaults automatically with the DevTools workspace
+
+Configure the [DevTools workspace](../src/devtools/workspace/README.md) in your app's build. Production builds use the defaults supplied to `useTweak` without running React hooks or registering live controls. Development builds keep live edits.
+
+Apps without DevTools can import and register [`productionTweaks()` from `onyxia/tweaks/bun`](../src/tweaks/bun/README.md).
+
+```ts
+import { devtoolsPlugin } from 'onyxia/devtools'
+
+export default {
+  bun: {
+    plugins: [devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })],
+  },
+}
+```
+
+### Compose class names with `cx`
+
+Use `cx` to combine CSS Module classes and conditional classes into a string for `className`.
+
+```tsx
+import { cx } from 'onyxia/cx'
+import styles from './SaveButton.module.css'
+
+function SaveButton({ pending }: { pending: boolean }) {
+  return (
+    <button className={cx(styles.button, pending && styles.pending)} disabled={pending}>
+      Save
+    </button>
+  )
+}
+```
+
+See the [class names usage guide](../src/cx/README.md).
+
 ## 1.0.0-beta.3 (2026-12-09)
 
 ### Reveal images, video posters, and runtime fonts together
