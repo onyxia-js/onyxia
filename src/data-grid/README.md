@@ -57,7 +57,7 @@ Use `columnSettings` to show visibility, grouping, and pinning controls. Enable 
 
 Use a grouped column definition such as `{ id: "identity", header: "Identity", columns: [{ accessorKey: "name" }, { accessorKey: "team" }] }` to render nested headers. When pinning puts children in separate regions, each region renders its own group segment so the pinned header stays above its pinned cells.
 
-Enable `sortControls` to show a Sort columns panel with explicit ascending, descending, priority, and removal controls. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. When several columns are sorted, headers show their priority and the panel lets users move a sort earlier or later. The primary header reports its direction through `aria-sort`. When pinning splits that header across regions, the first segment in reading order carries the attribute. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
+Use `<DataGrid options={options} sortControls />` to show a Sort columns panel with explicit ascending, descending, priority, and removal controls. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. When several columns are sorted, headers show their priority and the panel lets users move a sort earlier or later. The primary header reports its direction through `aria-sort`. When pinning splits that header across regions, the first segment in reading order carries the attribute. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
 
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. With `keyboardNavigation`, focus follows the active cell when pinning moves its row or returns it to the body. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
@@ -1319,8 +1319,8 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
-Keep the existing rows in the request handler and guard concurrent requests
-before starting a fetch. The [batch-loading sandbox](../../sandbox/routes/data-grid-infinite.web.tsx)
+Keep the existing rows in the request handler and guard concurrent requests with
+`if (pending.current || loadedCursors.current.has(after)) return` before starting a fetch. The [batch-loading sandbox](../../sandbox/routes/data-grid-infinite.web.tsx)
 uses `pending.current` to deduplicate triggers and a retry action that reuses
 the failed cursor.
 
@@ -1766,6 +1766,8 @@ outside the supplied count, the grid omits both attributes.
   getTreeRowPosition={(row) => row.original.siblingPosition}
 />
 ```
+
+<!-- markdown-lint: context -->
 
 Try `/data-grid-tree?page-by-branch` to expand Launch on the first page and
 see Archive's row number update on the next page.

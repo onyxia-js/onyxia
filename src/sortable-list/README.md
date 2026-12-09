@@ -89,7 +89,9 @@ renderRange={{
 }}
 ```
 
-If you manage the rendered window yourself, omit `renderRange` and keep the source at `preview.from` mounted until the interaction ends.
+If you manage the rendered window yourself, omit `renderRange` and keep the source mounted until the interaction ends by including its index in your render set, for example `new Set([...visibleIndices, ...(preview ? [preview.from] : [])])`.
+
+<!-- markdown-lint: context -->
 
 See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.tsx) for fixed-height windowing.
 
@@ -131,9 +133,7 @@ See the [virtual sortable example](../../sandbox/routes/sortable-virtual+spa.tsx
 
 ## Saving the order
 
-Use the second argument to `onReorder` to save a move by ID. `previousId` and `nextId` are the immediate neighbors in the proposed order. A missing neighbor is `null`. The first argument contains the complete proposed order for apps that save the whole list.
-
-This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function. Once the list re-enables, keyboard focus returns to the original control if the order was applied or discarded and the user has kept focus in place.
+This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function. Use the second argument to `onReorder` to save a move by ID. `previousId` and `nextId` are the immediate neighbors in the proposed order. A missing neighbor is `null`. The first argument contains the complete proposed order for apps that save the whole list. Once the list re-enables, keyboard focus returns to the original control if the order was applied or discarded and the user has kept focus in place.
 
 ```tsx
 disabled={saving}
@@ -151,7 +151,7 @@ onReorder={async (next, { id, previousId, nextId }) => {
 }}
 ```
 
-`onSortEvent` reports the interaction, so a `drop` occurs before the save resolves. If you announce saved or failed changes, use the save result for that message.
+Use `onSortEvent={(event) => console.log(event.type)}` to observe interactions. A `drop` occurs before the save resolves. Announce the outcome from the save handler, for example with `setError('Could not save the order.')` in its catch block.
 
 ## Preview and cancellation
 
@@ -228,6 +228,8 @@ For a toolbar outside the scroll area, use `getMoveProps` from the viewport rend
   Move selected item down
 </button>
 ```
+
+<!-- markdown-lint: context -->
 
 In the tested One macOS build, the native accessibility tree exposed the toolbar buttons outside the CSS scroll viewport. The row controls inside the viewport were absent from that tree. Validate both paths when testing VoiceOver navigation.
 

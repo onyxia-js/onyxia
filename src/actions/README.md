@@ -141,7 +141,11 @@ async function notifyCartViews() {
 }
 ```
 
+<!-- markdown-lint: context -->
+
 The module runs locally. Octane's development-server bridge and channel APIs belong to its transport layer.
+
+<!-- markdown-lint: context -->
 
 The One sandbox exercises tweak overrides and component-owned actions at `/devtools-api`.
 

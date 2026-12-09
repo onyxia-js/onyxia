@@ -87,7 +87,7 @@ Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a do
 
 ## Fit a container and inspect values
 
-Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout.
+Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout. With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
 
 ```tsx
 ;<Chart
@@ -104,8 +104,6 @@ Omit `width` to follow the chart container. Set `height={160}` for a fixed plot 
   onPress={(hit) => console.log('Selected', hit.x)}
 />
 ```
-
-With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
 
 ## Keep a selection
 
@@ -144,13 +142,17 @@ From `sandbox/`, run `bun run build` followed by `bun run serve` to open the pro
 | Android        | This One release reports that it has no Android build support. Runtime coverage is pending.                                                                                                                                                                    |
 | Linux          | One requires a Linux x86_64 build host. Build and runtime coverage are pending.                                                                                                                                                                                |
 
+<!-- markdown-lint: context -->
+
 The `/chart-plots` example passed Chromium mouse and emulated touch selection on the plotted geometry for line, area, scatter, and donut. Its named data controls passed on Chromium, One headless, and macOS. The same plot types passed direct touch selection and accessible data activation on iOS.
+
+<!-- markdown-lint: context -->
 
 At `/chart-interaction`, Chromium passed container resizing, mouse and emulated touch scrubbing, cancellation followed by tap selection, and keyboard activation. The resize-and-select smoke test also passed on macOS and in One headless, including the iOS-compiled bundle.
 
 ### Run the iOS Simulator smoke suite
 
-Build the sandbox with `native.app.ios.diagnostics: true` and use a booted simulator. The sandbox includes a tap-only adapter for [upstream AXe](https://github.com/cameroncooke/AXe/releases/tag/v2.2.0), tested with AXe 2.2.0. It translates One's `locator.tap()` input into a simulator touch. Use One's AXe build directly when available.
+Build the sandbox with `{ native: { app: { ios: { diagnostics: true } } } }` and use a booted simulator. The sandbox includes a tap-only adapter for [upstream AXe](https://github.com/cameroncooke/AXe/releases/tag/v2.2.0), tested with AXe 2.2.0. It translates One's `locator.tap()` input into a simulator touch. Use One's AXe build directly when available.
 
 From `sandbox/`, set `SIMULATOR_UDID` to your existing simulator's UDID and `ONYXIA_AXE_BINARY` to the absolute path of the unpacked AXe executable. Keep the bundle and frameworks from the release beside that executable.
 

@@ -62,7 +62,7 @@ function RepeatPreview({
 }
 ```
 
-The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
+The timing callbacks report observed changes in milliseconds. For example, `onTimeUpdate={({ position }) => console.log(position)}` can fire during a paused seek, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
 Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
 
@@ -425,8 +425,8 @@ function RetryableLesson({ src }: { src: string }) {
 
 The Apple adapters require One 3.2 or newer for native HTML video. Linux and Windows playback require a One runtime built with the GTK or WinUI inline video backend. The released One 3.2.0 runtime used by this workspace does not provide those desktop backends. On those hosts you can ship a fallback link using the `capabilities.playback` check in the preceding example, or pass an app-owned player with `<AppPlayer src={clipUrl} Host={LessonPlayerHost} />` using the adapter example above.
 
-- Web, iOS and macOS use inline video with Onyxia's transport. Mute is supported. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback has started and the current frame is ready on hosts that report frame readiness.
-- Android uses One's Media3 surface. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
+- Web, iOS and macOS use inline video with Onyxia's transport. Use `<Video src={clipUrl} muted />` to start muted. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback has started and the current frame is ready on hosts that report frame readiness.
+- Android uses One's Media3 surface. Request fill with `<Video src={clipUrl} fit="fill" />`. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
 - Linux and Windows can use One hosts that advertise native inline video. The GTK and WinUI surfaces expose mute and all three fit modes with Onyxia-owned transport. Hosts without the inline player expose an unavailable state and render the fitted poster, for example `<Video src={clipUrl} poster={posterUrl} fit="cover" />`. Use the capability check in the lesson example to offer your own fallback. The Linux GTK backend was exercised with bundled MP4 files and HTTP MP4 endpoints that support byte ranges. On Ubuntu 24.04 the tested GTK/GStreamer setup used the `libgtk-4-media-gstreamer` and `gstreamer1.0-gl` packages for video frames. In a GTK integration harness, the mute toggle silenced decoded audio and an assistive-technology client used the shared slider to seek a real clip. A full native Linux One app and Windows playback still need runtime verification.
 
 For bundled clips, import the media URL through One. Add an asset declaration if the app’s TypeScript configuration does not already recognize MP4 imports.
@@ -447,6 +447,8 @@ export function BundledLesson() {
   return <Video src={lesson} />
 }
 ```
+
+<!-- markdown-lint: context -->
 
 Remote codecs, streaming formats and URL schemes are subject to the underlying player.
 

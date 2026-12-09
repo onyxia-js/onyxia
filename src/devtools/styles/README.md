@@ -5,13 +5,13 @@
 
 A Panda CSS inspector for running apps (source locations, original style calls, generated class names)
 
+<!-- markdown-lint: context -->
+
 Inspect Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location, authored call, and most recent class string for each captured call site.
 
 ## Setup
 
-Add the Styles module to the DevTools app config to show the tab. Use the same config in the inspected app’s development build to capture calls, then connect it using the [DevTools bridge](../bridge/README.md). The plugin preserves each call and its result.
-
-In One, run `bunx panda build` with your existing Panda config and import the generated stylesheet. Run `bunx panda dev` to rebuild the stylesheet as sources change. Use the CLI path with One 3.2.2, which rejects the `onLoad.defer` hook used by `@pandacss/bun`. [Panda CLI guide](https://panda-css.com/docs/get-started/cli)
+In One, run `bunx panda build` with your existing Panda config and import the generated stylesheet. Run `bunx panda dev` to rebuild the stylesheet as sources change. Use the CLI path with One 3.2.2, which rejects the `onLoad.defer` hook used by `@pandacss/bun`. [Panda CLI guide](https://panda-css.com/docs/get-started/cli) Add the Styles module to the DevTools app config to show the tab. Use the same config in the inspected app’s development build to capture calls, then connect it using the [DevTools bridge](../bridge/README.md). The plugin preserves each call and its result.
 
 ```ts
 // one.config.ts
@@ -41,6 +41,8 @@ export function Card() {
   )
 }
 ```
+
+<!-- markdown-lint: context -->
 
 The plugin recognizes `styled-system/css` imports, including relative and scoped paths. The example above uses a relative import.
 

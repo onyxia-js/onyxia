@@ -5,7 +5,7 @@
 
 Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 
-Use `onyxia/icons` to turn imports such as `icons:heroicons/check` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
+Use `onyxia/icons` to turn imports such as `import Check from 'icons:heroicons/check'` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
 
 ## Setup
 

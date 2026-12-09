@@ -187,6 +187,8 @@ export async function encodeCrop(uri: string, crop: Crop, image: Size) {
 
 Keep the source alive until `await encodeCrop(uri, crop, image)` finishes. The app owns the returned image and releases it after its final use with `URL.revokeObjectURL(output.uri)` on web or `await One.FileSystem.delete(output.uri)` on iOS. Use your app's encoder on other targets.
 
+<!-- markdown-lint: context -->
+
 The web sandbox at `/image-crop-export` shows the full handoff. Try `Move right`, `Shrink crop`, and `Encode PNG` to download the current selection.
 
 ## Custom markup and styles
