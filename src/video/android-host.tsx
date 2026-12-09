@@ -57,6 +57,8 @@ export function Host({
     { kind: VideoCommand; revision: number; position: number }[]
   >([]);
   const [ready, setReady] = useState(false);
+  const nativeReady = useRef(false);
+  const preparingIntent = useRef<boolean | undefined>(undefined);
   const metadataPending = useRef(false);
   const latestDuration = useRef(0);
   const playbackEnabled = useRef(false);
@@ -78,9 +80,22 @@ export function Host({
     attached.current = true;
     connect((kind, position = 0) => {
       const next = { kind, position, revision: ++revision.current };
+      const preparing =
+        !nativeReady.current || preparingIntent.current !== undefined;
+      if (preparing && kind !== "seek") {
+        preparingIntent.current = kind === "play";
+        report({ playing: preparingIntent.current, loading: true });
+      }
       // Keep a seek followed by play in separate host commits even when
       // the caller sends both actions in the same React event.
       setQueue((previous) => {
+        if (preparing)
+          return [
+            ...previous.filter(
+              (queued) => (queued.kind === "seek") !== (kind === "seek"),
+            ),
+            next,
+          ];
         if (kind === "seek" && previous.at(-1)?.kind === "seek") {
           return [...previous.slice(0, -1), next];
         }
@@ -91,7 +106,7 @@ export function Host({
       attached.current = false;
       connect(null);
     };
-  }, [connect]);
+  }, [connect, report]);
 
   useEffect(() => {
     if (!ready || !hasPending) return;
@@ -103,6 +118,7 @@ export function Host({
       const pending = nextCommand.current;
       if (!pending || pending.revision <= (command?.revision ?? 0)) return;
       if (pending.kind !== "seek") {
+        preparingIntent.current = undefined;
         playbackEnabled.current = pending.kind === "play";
         // Legacy hosts can omit a status event when only play intent changes.
         if (buffering.current && !reportsPlayWhenReady.current)
@@ -144,6 +160,7 @@ export function Host({
           onVideoReady={(width, height, durationMs) => {
             if (!attached.current) return;
             if (!nativeFill) onVideoSize(width, height);
+            nativeReady.current = true;
             setReady(true);
             const duration =
               durationMs ??
@@ -156,13 +173,14 @@ export function Host({
               report({
                 duration: milliseconds(duration),
                 ready: true,
-                loading: false,
+                loading: preparingIntent.current === true,
               });
             }
           }}
           onVideoError={(error) => {
             if (!attached.current) return;
             metadataPending.current = false;
+            preparingIntent.current = undefined;
             buffering.current = false;
             report({ error, playing: false, loading: false });
           }}
@@ -180,6 +198,12 @@ export function Host({
               duration,
               playWhenReady ?? playbackEnabled.current,
             );
+            if (status !== "failed" && status !== "ended") {
+              const requested = preparingIntent.current;
+              if (requested !== undefined) update.playing = requested;
+              if (!nativeReady.current || requested === true)
+                update.loading = true;
+            }
             latestDuration.current = milliseconds(duration);
             if (
               metadataPending.current &&
