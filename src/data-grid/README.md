@@ -243,6 +243,8 @@ const result = await saveStreamAs(
 
 For a server-wide selection, send the active query and excluded IDs to the backend. The remote sandbox's **Save matching people as CSV** action reads the server response into `saveStreamAs` after the user chooses a destination. The endpoint builds the CSV with `new Response(streamGridCsv(matchingTable), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })`, where `matchingTable` contains the matching rows after exclusions. For cancellable exports, pass the same signal to `fetch(url, { signal: controller.signal })` and `saveStreamAs(name, source, { maxBytes, signal: controller.signal })`. Keep the cancel action available outside selection-dependent controls while the export is active.
 
+If `saveStreamAs(name, source, options)` returns `"unsupported"` and `getFileCapabilities().download` is true, the remote sandbox prepares at most 1 MiB in memory. A separate click calls `download(name, bytes, { mimeType: "text/csv" })`. The browser manages the destination, so the sandbox reports that it requested the download.
+
 Use One’s clipboard from an app-owned selection action to copy CSV. Disable the action when `loadedRows.length === 0` and use the clipboard result to announce whether the copy succeeded.
 
 ```tsx

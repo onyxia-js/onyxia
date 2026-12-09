@@ -1,6 +1,6 @@
 import { One, useSearchParams } from 'one'
 import { captureGridQuery, createGridTable, DataGrid, getGridMatchingSelection, gridFacetFilter, resolveGridQuery, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
-import { isFileError, saveStreamAs } from 'onyxia/files'
+import { download, getFileCapabilities, isFileError, saveStreamAs } from 'onyxia/files'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
@@ -18,6 +18,9 @@ const columns: DataGridOptions<Person>['columns'] = [
 ]
 const getRowId = (person: Person) => person.id
 
+const matchingCsvName = 'matching-people.csv'
+const matchingCsvType = 'text/csv'
+const maxMatchingCsvBytes = 1024 * 1024
 const cancelExportReason = new Error('Matching export cancelled')
 const pageSizes = [10, 25, 50]
 const defaultQuery: Query = {
@@ -81,6 +84,18 @@ function requestMatchingSelection(
   })
 }
 
+async function collectDownload(source: ReadableStream<Uint8Array>, signal: AbortSignal) {
+  let size = 0
+  const bounded = source.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, output) {
+      size += chunk.byteLength
+      if (size > maxMatchingCsvBytes) throw new RangeError('CSV exceeds the download limit')
+      output.enqueue(chunk)
+    },
+  }), { signal })
+  return new Uint8Array(await new Response(bounded).arrayBuffer())
+}
+
 export default function RemoteGridExample() {
   const params = useSearchParams()
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
@@ -112,6 +127,7 @@ export default function RemoteGridExample() {
   const [attempt, setAttempt] = useState(0)
   const selectionSave = useRef<AbortController | null>(null)
   const [exportStatus, setExportStatus] = useState('')
+  const [preparedCsv, setPreparedCsv] = useState<Uint8Array>()
   const [exporting, setExporting] = useState(false)
   useEffect(() => () => selectionSave.current?.abort(), [])
   const cursorMode = query.cursors !== undefined
@@ -233,7 +249,8 @@ export default function RemoteGridExample() {
     const selected = excludedIds
     const controller = new AbortController()
     selectionSave.current = controller
-    setExportStatus('Saving matching people…')
+    setPreparedCsv(undefined)
+    setExportStatus('Preparing matching people CSV…')
     setExporting(true)
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 
@@ -259,21 +276,43 @@ export default function RemoteGridExample() {
     }, { highWaterMark: 0 })
 
     try {
-      const result = await saveStreamAs('matching-people.csv', source, {
-        mimeType: 'text/csv',
-        maxBytes: 1024 * 1024,
+      const result = await saveStreamAs(matchingCsvName, source, {
+        mimeType: matchingCsvType,
+        maxBytes: maxMatchingCsvBytes,
         signal: controller.signal,
       })
+      if (result === 'unsupported' && getFileCapabilities().download) {
+        const bytes = await collectDownload(source, controller.signal)
+        controller.signal.throwIfAborted()
+        setPreparedCsv(bytes)
+        setExportStatus('Matching people CSV is ready to download')
+        return
+      }
+
       setExportStatus(result === 'saved' ? 'Saved matching people' :
         result === 'cancelled' ? 'Save cancelled' : 'Saving files is unavailable')
     } catch (error) {
       const cancelled = controller.signal.reason === cancelExportReason &&
-        isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
+        (error === cancelExportReason || (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'))
       setExportStatus(cancelled ? 'Save cancelled' : 'Could not save matching people')
     } finally {
       controller.abort()
       selectionSave.current = null
       setExporting(false)
+    }
+  }
+
+  function downloadPreparedCsv() {
+    if (!preparedCsv) return
+    try {
+      if (download(matchingCsvName, preparedCsv, { mimeType: matchingCsvType }) === 'requested') {
+        setPreparedCsv(undefined)
+        setExportStatus('Check your browser downloads')
+      } else {
+        setExportStatus('Downloading files is unavailable')
+      }
+    } catch {
+      setExportStatus('Could not request the download')
     }
   }
 
@@ -412,6 +451,7 @@ export default function RemoteGridExample() {
         }}
       />
       {exportStatus && <p role="status">{exportStatus}</p>}
+      {preparedCsv && <button type="button" onClick={downloadPreparedCsv}>Download prepared CSV</button>}
       {exporting && (
         <button type="button" onClick={() => selectionSave.current?.abort(cancelExportReason)}>
           Cancel CSV export

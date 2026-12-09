@@ -1760,6 +1760,50 @@ test('cancelling the export picker skips the server request and a server failure
   expect(exports).toBe(1)
 })
 
+test('matching CSV falls back to a bounded browser download without a save picker', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })
+  })
+  let sendOversizedCsv = true
+  await page.route('**/data-grid-people?*', async (route) => {
+    if (sendOversizedCsv && route.request().method() === 'POST' &&
+        new URL(route.request().url()).searchParams.get('format') === 'csv') {
+      sendOversizedCsv = false
+      await route.fulfill({ contentType: 'text/csv', body: 'x'.repeat(1024 * 1024 + 1) })
+      return
+    }
+    await route.continue()
+  })
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people', exact: true })
+  await expect(table.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 00')
+  await expect(table).toHaveAttribute('aria-rowcount', '100')
+  await page.getByRole('button', { name: 'Select all matching people', exact: true }).click()
+  await table.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).uncheck()
+  const save = page.getByRole('button', { name: 'Save matching people as CSV', exact: true })
+  const downloadButton = page.getByRole('button', { name: 'Download prepared CSV', exact: true })
+
+  await save.click()
+  await expect(page.getByText('Could not save matching people', { exact: true })).toBeVisible()
+  await expect(downloadButton).toHaveCount(0)
+
+  await save.click()
+  await expect(downloadButton).toBeVisible()
+  const requested = page.waitForEvent('download')
+  await downloadButton.click()
+  const file = await requested
+  expect(file.suggestedFilename()).toBe('matching-people.csv')
+  const chunks = []
+  for await (const chunk of await file.createReadStream()) chunks.push(chunk)
+  const lines = Buffer.concat(chunks).toString('utf8').trim().split(/\r?\n/)
+  expect(lines).toHaveLength(99)
+  expect(lines[0]).toBe('Name,Team')
+  expect(lines[1]).toMatch(/^Person 0002,/)
+  expect(lines).not.toContain('Person 0001,Design')
+  await expect(page.getByText('Check your browser downloads', { exact: true })).toBeVisible()
+})
+
 test('canceling a streaming export discards partial output and allows a new save', async ({ page }) => {
   const events: string[] = []
   await page.exposeFunction('recordGridExportEvent', (event: string) => { events.push(event) })
