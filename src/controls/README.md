@@ -226,46 +226,6 @@ function PhotoActions({
 ## API reference
 
 ```ts
-import type { JSX } from 'one/jsx-runtime'
-import { type ReactNode } from 'react'
-```
-
-```ts
-import type { JSX } from 'one/jsx-runtime'
-import { type ReactNode } from 'react'
-```
-
-```ts
-import {
-  Progress,
-  Slider as OneSlider,
-  Switch as OneSwitch,
-  Toggle,
-  ToggleGroup,
-} from 'one/ui'
-import { type ComponentProps, type ReactNode } from 'react'
-```
-
-```ts
-import {
-  Progress,
-  Slider as OneSlider,
-  Switch as OneSwitch,
-  Toggle,
-  ToggleGroup,
-} from 'one/ui'
-import { type ComponentProps, type ReactNode } from 'react'
-```
-
-```ts
-import { type ReactNode } from 'react'
-```
-
-```ts
-import { type ReactNode } from 'react'
-```
-
-```ts
 import { DateField } from 'one/ui'
 import { type ComponentProps, type ReactNode } from 'react'
 ```
@@ -276,11 +236,13 @@ import { type ComponentProps, type ReactNode } from 'react'
 ```
 
 ```ts
-import type { ReactNode } from 'react'
+import type { JSX } from 'one/jsx-runtime'
+import { type ReactNode } from 'react'
 ```
 
 ```ts
-import type { ReactNode } from 'react'
+import type { JSX } from 'one/jsx-runtime'
+import { type ReactNode } from 'react'
 ```
 
 ```ts
@@ -304,6 +266,18 @@ import type { ComponentProps, ReactNode } from 'react'
 ```
 
 ```ts
+import type { ReactNode } from 'react'
+```
+
+```ts
+import type { ReactNode } from 'react'
+```
+
+```ts
+import { type ReactNode } from 'react'
+```
+
+```ts
 import { type ReactNode } from 'react'
 ```
 
@@ -311,450 +285,38 @@ import { type ReactNode } from 'react'
 import { type ReactNode } from 'react'
 ```
 
-### Functions
-
-#### `useTypeahead`
-
-State and actions shared by the styled control and custom renderers.
-
 ```ts
-export function useTypeahead({
-  options,
-  loadOptions,
-  debounceMs,
-  minQueryLength,
-}: TypeaheadSearchOptions): {
-  draft: string | undefined
-  open: boolean
-  results: readonly ControlOption[]
-  active: ControlOption | undefined
-  status: string
-  changeQuery: (next: string | undefined) => void
-  move: (direction: -1 | 1) => void
-}
+import { type ReactNode } from 'react'
 ```
 
-#### `AlertDialog`
-
-An explicit confirmation with a themed shared card and native system alert where provided.
-
 ```ts
-export function AlertDialog({
-  open,
-  onOpenChange,
-  trigger,
-  title,
-  description,
-  confirmLabel,
-  onConfirm,
-  cancelLabel,
-  destructive,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  trigger?: string
-  title: string
-  description?: string
-  confirmLabel: string
-  onConfirm: () => void
-  cancelLabel?: string
-  destructive?: boolean
-}): import('one/jsx').JSX.Element
+import { type ReactNode } from 'react'
 ```
 
-**Properties**
-
-- `open`
-  Whether the confirmation is open.
-
-- `onOpenChange`
-  Receives an open or close request.
-
-- `trigger`
-  Label of the opening button.
-
-- `title`
-  Question or title of the alert.
-
-- `description`
-  Explanatory message.
-
-- `confirmLabel`
-  Label of the confirmation action.
-
-- `onConfirm`
-  Runs when the user confirms.
-
-- `cancelLabel`
-  Label of the cancellation action.
-
-- `destructive`
-  Marks the confirmation as destructive on native and in the shared style.
-
-#### `BottomSheet`
-
-A bottom sheet with the dialog panel's theme and One's snap point props.
-
 ```ts
-export function BottomSheet({
-  trigger,
-  title,
-  description,
-  children,
-  closeLabel,
-  ...props
-}: Omit<DialogProps, 'presentation'>): import('one/jsx').JSX.Element
+import { type ReactNode } from 'react'
 ```
 
-#### `ContextMenu`
-
-Right-click or long-press command menu with themed shared menu parts.
-
 ```ts
-export function ContextMenu({
-  trigger,
-  children,
-}: Omit<MenuProps, 'trigger'> & {
-  trigger: ReactNode
-}): import('one/jsx').JSX.Element
+import {
+  Progress,
+  Slider as OneSlider,
+  Switch as OneSwitch,
+  Toggle,
+  ToggleGroup,
+} from 'one/ui'
+import { type ComponentProps, type ReactNode } from 'react'
 ```
 
-**Properties**
-
-- `trigger`
-  Content on which the context gesture is recognized.
-
-#### `DateInput`
-
-A date field with a shared frame and One's platform date editor.
-
 ```ts
-export function DateInput(props: DateInputProps): import('one/jsx').JSX.Element
-```
-
-#### `DateTimeInput`
-
-A local date-and-time field with a shared frame and One's platform editor.
-
-```ts
-export function DateTimeInput(
-  props: DateInputProps,
-): import('one/jsx').JSX.Element
-```
-
-#### `Dialog`
-
-A themed dialog panel with One's modality, focus handling and dismissal.
-
-```ts
-export function Dialog({
-  trigger,
-  title,
-  description,
-  children,
-  closeLabel,
-  ...props
-}: DialogProps): import('one/jsx').JSX.Element
-```
-
-#### `DropdownMenu`
-
-A command menu whose trigger and shared popup take the controls theme.
-
-```ts
-export function DropdownMenu({
-  trigger,
-  children,
-}: MenuProps): import('one/jsx').JSX.Element
-```
-
-#### `MenuItem`
-
-A menu action. On system menus, One registers its label and handler with the OS.
-
-```ts
-export function MenuItem({
-  children,
-  disabled,
-  onClick,
-}: {
-  children: string
-  disabled?: boolean
-  onClick: () => void
-}): import('one/jsx').JSX.Element
-```
-
-**Properties**
-
-- `children`
-  Visible title of the action.
-
-- `disabled`
-  Unavailable action.
-
-- `onClick`
-  Handler invoked when the action is chosen.
-
-#### `NumberInput`
-
-A numeric input with shared chrome and a native editing surface.
-
-```ts
-export function NumberInput({
-  value,
-  defaultValue,
-  inputMode,
-  onValueChange,
-  ...props
-}: NumberInputProps): JSX.Element
-```
-
-#### `Popover`
-
-A themed anchored panel using One's platform popover presentation.
-
-```ts
-export function Popover({
-  trigger,
-  title,
-  side,
-  children,
-  ...props
-}: PopoverProps): import('one/jsx').JSX.Element
-```
-
-#### `ProgressBar`
-
-A themed determinate or indeterminate task indicator.
-
-```ts
-export function ProgressBar({
-  label,
-  hideLabel,
-  showValue,
-  variant,
-  className,
-  ...props
-}: ProgressBarProps): import('one/jsx').JSX.Element
-```
-
-#### `SearchInput`
-
-A search editor with the same frame, labeling and clearing behavior.
-
-```ts
-export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element
-```
-
-#### `SegmentedControl`
-
-A shared segmented choice with One's radio selection and arrow-key navigation.
-
-```ts
-export function SegmentedControl({
-  label,
-  options,
-  defaultValue,
-  fill,
-  ...props
-}: SegmentedControlProps): import('one/jsx').JSX.Element
-```
-
-#### `Select`
-
-A shared select with a listbox, keyboard navigation and optional filtering.
-
-```ts
-export function Select(props: SelectProps): import('one/jsx').JSX.Element
-```
-
-#### `Slider`
-
-A single- or multi-thumb slider drawn with One's shared slider parts.
-
-```ts
-export function Slider<Value extends SliderValue = number>({
-  label,
-  showValue,
-  className,
-  ...props
-}: SliderProps<Value>): import('one/jsx').JSX.Element
-```
-
-#### `Spinner`
-
-A shared activity indicator with a reduced-motion treatment.
-
-```ts
-export function Spinner({
-  label,
-  children,
-  size,
-  className,
-}: SpinnerProps): import('one/jsx').JSX.Element
-```
-
-#### `Switch`
-
-A toggle switch drawn with shared One parts and switch semantics.
-
-```ts
-export function Switch({
-  label,
-  labelPosition,
-  size,
-  className,
-  checked,
-  defaultChecked,
-  disabled,
-  onCheckedChange,
-  changeAction,
-  onChangeError,
-  ...props
-}: SwitchProps): import('one/jsx').JSX.Element
-```
-
-#### `Tabs`
-
-A shared tab strip with UI SDK's roving focus and panel semantics.
-
-```ts
-export function Tabs({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  fill,
-  disabled,
-  activateOnFocus,
-  keepMounted,
-}: TabsProps): import('one/jsx').JSX.Element
-```
-
-#### `TextArea`
-
-A themed multiline editor with native input methods and selection.
-
-```ts
-export function TextArea({
-  id,
-  label,
-  description,
-  error,
-  disabled,
-  className,
-  value,
-  defaultValue,
-  onValueChange,
-  rows,
-  ...props
-}: TextAreaProps): JSX.Element
-```
-
-#### `TextInput`
-
-A themed single-line editor with native editing and secure entry.
-
-```ts
-export function TextInput({
-  id,
-  label,
-  description,
-  error,
-  disabled,
-  className,
-  value,
-  defaultValue,
-  onValueChange,
-  clearable,
-  clearLabel,
-  type,
-  ref,
-  ...props
-}: TextInputProps): JSX.Element
-```
-
-#### `TimeInput`
-
-A time field with a shared frame and One's platform time editor.
-
-```ts
-export function TimeInput(props: DateInputProps): import('one/jsx').JSX.Element
-```
-
-#### `ToastViewport`
-
-A themed One toast viewport. Use under One's Toast.Provider and add notifications with its manager.
-
-```ts
-export function ToastViewport(
-  props: Omit<ComponentProps<typeof Toast.Viewport>, 'children'>,
-): import('one/jsx').JSX.Element
-```
-
-#### `ToggleButton`
-
-A pressed/unpressed button with shared visuals and One toggle semantics.
-
-```ts
-export function ToggleButton({
-  className,
-  ...props
-}: ToggleButtonProps): import('one/jsx').JSX.Element
-```
-
-#### `ToggleButtonGroup`
-
-Groups toggle buttons into one keyboard stop.
-
-```ts
-export function ToggleButtonGroup({
-  className,
-  children,
-  orientation,
-  loopFocus,
-  ...props
-}: ToggleButtonGroupProps): import('one/jsx').JSX.Element
-```
-
-#### `Tooltip`
-
-Tooltip text, styled where One renders the tooltip bubble.
-
-```ts
-export function Tooltip({
-  text,
-  children,
-}: {
-  text: string
-  children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>
-}): import('one/jsx').JSX.Element
-```
-
-**Properties**
-
-- `text`
-  Plain text used by the rendered bubble and native hints.
-
-- `children`
-  A trigger element accepted by One's render prop.
-
-#### `Typeahead`
-
-Search-as-you-type field that commits one suggestion.
-
-```ts
-export function Typeahead({
-  label,
-  value,
-  defaultValue,
-  onValueChange,
-  placeholder,
-  disabled,
-  renderOption,
-  ...search
-}: TypeaheadProps): import('one/jsx').JSX.Element
+import {
+  Progress,
+  Slider as OneSlider,
+  Switch as OneSwitch,
+  Toggle,
+  ToggleGroup,
+} from 'one/ui'
+import { type ComponentProps, type ReactNode } from 'react'
 ```
 
 ### Types
@@ -1951,6 +1513,74 @@ export type ToggleButtonProps = Omit<
 >
 ```
 
+#### `TokenizerProps`
+
+Props for a searchable field with removable selections.
+
+```ts
+export type TokenizerProps = Omit<
+  TypeaheadProps,
+  'value' | 'defaultValue' | 'onValueChange'
+> & {
+  value?: readonly ControlOption[]
+  defaultValue?: readonly ControlOption[]
+  onValueChange?: (value: readonly ControlOption[]) => void
+  renderToken?: (option: ControlOption) => ReactNode
+  removeLabel?: (option: ControlOption) => string
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled selections, in display order.
+
+- `defaultValue`
+  Initial selections when uncontrolled.
+
+- `onValueChange`
+  Receives the complete list after an addition or removal.
+
+- `renderToken`
+  Renders the label content of a selected token.
+
+- `removeLabel`
+  Formats the accessible name of each remove button.
+
+#### `TokenizerProps`
+
+Props for a searchable field with removable selections.
+
+```ts
+export type TokenizerProps = Omit<
+  TypeaheadProps,
+  'value' | 'defaultValue' | 'onValueChange'
+> & {
+  value?: readonly ControlOption[]
+  defaultValue?: readonly ControlOption[]
+  onValueChange?: (value: readonly ControlOption[]) => void
+  renderToken?: (option: ControlOption) => ReactNode
+  removeLabel?: (option: ControlOption) => string
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled selections, in display order.
+
+- `defaultValue`
+  Initial selections when uncontrolled.
+
+- `onValueChange`
+  Receives the complete list after an addition or removal.
+
+- `renderToken`
+  Renders the label content of a selected token.
+
+- `removeLabel`
+  Formats the accessible name of each remove button.
+
 #### `TypeaheadProps`
 
 Props for a single-selection field with local or remote suggestions.
@@ -2088,3 +1718,466 @@ export type TypeaheadSearchOptions = {
 
 - `minQueryLength`
   Minimum trimmed query length. Use zero to show suggestions on focus.
+
+### Functions
+
+#### `useTypeahead`
+
+State and actions shared by the styled control and custom renderers.
+
+```ts
+export function useTypeahead({
+  options,
+  loadOptions,
+  debounceMs,
+  minQueryLength,
+}: TypeaheadSearchOptions): {
+  draft: string | undefined
+  open: boolean
+  results: readonly ControlOption[]
+  active: ControlOption | undefined
+  status: string
+  changeQuery: (next: string | undefined) => void
+  move: (direction: -1 | 1) => void
+}
+```
+
+#### `AlertDialog`
+
+An explicit confirmation with a themed shared card and native system alert where provided.
+
+```ts
+export function AlertDialog({
+  open,
+  onOpenChange,
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  cancelLabel,
+  destructive,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  trigger?: string
+  title: string
+  description?: string
+  confirmLabel: string
+  onConfirm: () => void
+  cancelLabel?: string
+  destructive?: boolean
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `open`
+  Whether the confirmation is open.
+
+- `onOpenChange`
+  Receives an open or close request.
+
+- `trigger`
+  Label of the opening button.
+
+- `title`
+  Question or title of the alert.
+
+- `description`
+  Explanatory message.
+
+- `confirmLabel`
+  Label of the confirmation action.
+
+- `onConfirm`
+  Runs when the user confirms.
+
+- `cancelLabel`
+  Label of the cancellation action.
+
+- `destructive`
+  Marks the confirmation as destructive on native and in the shared style.
+
+#### `BottomSheet`
+
+A bottom sheet with the dialog panel's theme and One's snap point props.
+
+```ts
+export function BottomSheet({
+  trigger,
+  title,
+  description,
+  children,
+  closeLabel,
+  ...props
+}: Omit<DialogProps, 'presentation'>): import('one/jsx').JSX.Element
+```
+
+#### `ContextMenu`
+
+Right-click or long-press command menu with themed shared menu parts.
+
+```ts
+export function ContextMenu({
+  trigger,
+  children,
+}: Omit<MenuProps, 'trigger'> & {
+  trigger: ReactNode
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `trigger`
+  Content on which the context gesture is recognized.
+
+#### `DateInput`
+
+A date field with a shared frame and One's platform date editor.
+
+```ts
+export function DateInput(props: DateInputProps): import('one/jsx').JSX.Element
+```
+
+#### `DateTimeInput`
+
+A local date-and-time field with a shared frame and One's platform editor.
+
+```ts
+export function DateTimeInput(
+  props: DateInputProps,
+): import('one/jsx').JSX.Element
+```
+
+#### `Dialog`
+
+A themed dialog panel with One's modality, focus handling and dismissal.
+
+```ts
+export function Dialog({
+  trigger,
+  title,
+  description,
+  children,
+  closeLabel,
+  ...props
+}: DialogProps): import('one/jsx').JSX.Element
+```
+
+#### `DropdownMenu`
+
+A command menu whose trigger and shared popup take the controls theme.
+
+```ts
+export function DropdownMenu({
+  trigger,
+  children,
+}: MenuProps): import('one/jsx').JSX.Element
+```
+
+#### `MenuItem`
+
+A menu action. On system menus, One registers its label and handler with the OS.
+
+```ts
+export function MenuItem({
+  children,
+  disabled,
+  onClick,
+}: {
+  children: string
+  disabled?: boolean
+  onClick: () => void
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Visible title of the action.
+
+- `disabled`
+  Unavailable action.
+
+- `onClick`
+  Handler invoked when the action is chosen.
+
+#### `NumberInput`
+
+A numeric input with shared chrome and a native editing surface.
+
+```ts
+export function NumberInput({
+  value,
+  defaultValue,
+  inputMode,
+  onValueChange,
+  ...props
+}: NumberInputProps): JSX.Element
+```
+
+#### `Popover`
+
+A themed anchored panel using One's platform popover presentation.
+
+```ts
+export function Popover({
+  trigger,
+  title,
+  side,
+  children,
+  ...props
+}: PopoverProps): import('one/jsx').JSX.Element
+```
+
+#### `ProgressBar`
+
+A themed determinate or indeterminate task indicator.
+
+```ts
+export function ProgressBar({
+  label,
+  hideLabel,
+  showValue,
+  variant,
+  className,
+  ...props
+}: ProgressBarProps): import('one/jsx').JSX.Element
+```
+
+#### `SearchInput`
+
+A search editor with the same frame, labeling and clearing behavior.
+
+```ts
+export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element
+```
+
+#### `SegmentedControl`
+
+A shared segmented choice with One's radio selection and arrow-key navigation.
+
+```ts
+export function SegmentedControl({
+  label,
+  options,
+  defaultValue,
+  fill,
+  ...props
+}: SegmentedControlProps): import('one/jsx').JSX.Element
+```
+
+#### `Select`
+
+A shared select with a listbox, keyboard navigation and optional filtering.
+
+```ts
+export function Select(props: SelectProps): import('one/jsx').JSX.Element
+```
+
+#### `Slider`
+
+A single- or multi-thumb slider drawn with One's shared slider parts.
+
+```ts
+export function Slider<Value extends SliderValue = number>({
+  label,
+  showValue,
+  className,
+  ...props
+}: SliderProps<Value>): import('one/jsx').JSX.Element
+```
+
+#### `Spinner`
+
+A shared activity indicator with a reduced-motion treatment.
+
+```ts
+export function Spinner({
+  label,
+  children,
+  size,
+  className,
+}: SpinnerProps): import('one/jsx').JSX.Element
+```
+
+#### `Switch`
+
+A toggle switch drawn with shared One parts and switch semantics.
+
+```ts
+export function Switch({
+  label,
+  labelPosition,
+  size,
+  className,
+  checked,
+  defaultChecked,
+  disabled,
+  onCheckedChange,
+  changeAction,
+  onChangeError,
+  ...props
+}: SwitchProps): import('one/jsx').JSX.Element
+```
+
+#### `Tabs`
+
+A shared tab strip with UI SDK's roving focus and panel semantics.
+
+```ts
+export function Tabs({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  fill,
+  disabled,
+  activateOnFocus,
+  keepMounted,
+}: TabsProps): import('one/jsx').JSX.Element
+```
+
+#### `TextArea`
+
+A themed multiline editor with native input methods and selection.
+
+```ts
+export function TextArea({
+  id,
+  label,
+  description,
+  error,
+  disabled,
+  className,
+  value,
+  defaultValue,
+  onValueChange,
+  rows,
+  ...props
+}: TextAreaProps): JSX.Element
+```
+
+#### `TextInput`
+
+A themed single-line editor with native editing and secure entry.
+
+```ts
+export function TextInput({
+  id,
+  label,
+  description,
+  error,
+  disabled,
+  className,
+  value,
+  defaultValue,
+  onValueChange,
+  clearable,
+  clearLabel,
+  type,
+  ref,
+  ...props
+}: TextInputProps): JSX.Element
+```
+
+#### `TimeInput`
+
+A time field with a shared frame and One's platform time editor.
+
+```ts
+export function TimeInput(props: DateInputProps): import('one/jsx').JSX.Element
+```
+
+#### `ToastViewport`
+
+A themed One toast viewport. Use under One's Toast.Provider and add notifications with its manager.
+
+```ts
+export function ToastViewport(
+  props: Omit<ComponentProps<typeof Toast.Viewport>, 'children'>,
+): import('one/jsx').JSX.Element
+```
+
+#### `ToggleButton`
+
+A pressed/unpressed button with shared visuals and One toggle semantics.
+
+```ts
+export function ToggleButton({
+  className,
+  ...props
+}: ToggleButtonProps): import('one/jsx').JSX.Element
+```
+
+#### `ToggleButtonGroup`
+
+Groups toggle buttons into one keyboard stop.
+
+```ts
+export function ToggleButtonGroup({
+  className,
+  children,
+  orientation,
+  loopFocus,
+  ...props
+}: ToggleButtonGroupProps): import('one/jsx').JSX.Element
+```
+
+#### `Tokenizer`
+
+Select multiple suggestions and remove them individually.
+
+```ts
+export function Tokenizer({
+  value,
+  defaultValue,
+  onValueChange,
+  options,
+  loadOptions,
+  renderToken,
+  removeLabel,
+  ...field
+}: TokenizerProps): import('one/jsx').JSX.Element
+```
+
+#### `Tooltip`
+
+Tooltip text, styled where One renders the tooltip bubble.
+
+```ts
+export function Tooltip({
+  text,
+  children,
+}: {
+  text: string
+  children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `text`
+  Plain text used by the rendered bubble and native hints.
+
+- `children`
+  A trigger element accepted by One's render prop.
+
+#### `Typeahead`
+
+Search-as-you-type field that commits one suggestion.
+
+```ts
+export function Typeahead({
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder,
+  disabled,
+  renderOption,
+  ...search
+}: TypeaheadProps): import('one/jsx').JSX.Element
+```

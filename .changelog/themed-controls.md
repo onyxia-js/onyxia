@@ -4,7 +4,7 @@ hype: 85
 
 ### New themed controls
 
-Search for a single choice as you type with `Typeahead`, using local options or a debounced remote loader.
+Search for a single choice as you type with `Typeahead`, using local options or a debounced remote loader. Use `Tokenizer` with the same search options to select multiple values and remove them individually.
 
 ```tsx
 import { Typeahead } from 'onyxia/controls'
