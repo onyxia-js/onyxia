@@ -10,7 +10,7 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 ## Install and choose a module
 
-From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
+From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
 | What you want to do                                        | Public import and usage guide                                   |
 | ---------------------------------------------------------- | --------------------------------------------------------------- |
