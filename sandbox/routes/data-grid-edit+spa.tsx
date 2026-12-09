@@ -28,6 +28,7 @@ export default function EditableGridExample() {
       <DataGrid
         gridRef={grid}
         label="Editable people"
+        keyboardNavigation
         options={{ data, columns, getRowId }}
         renderCell={(cell) => {
           const row = cell.row.original

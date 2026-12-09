@@ -8,6 +8,28 @@ import {
 
 import type { DataGridHandle } from './index.tsx'
 
+const cellControls =
+  'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
+
+function focusCellControl(cell: HTMLDivElement) {
+  for (const control of cell.querySelectorAll(cellControls)) {
+    if (
+      control.hasAttribute('disabled') ||
+      control.getAttribute('aria-disabled') === 'true' ||
+      Number(control.getAttribute('tabindex')) < 0
+    ) {
+      continue
+    }
+
+    control.focus()
+    if (cell.ownerDocument.activeElement === control) {
+      return true
+    }
+  }
+
+  return false
+}
+
 export function useGridKeyboard(
   enabled: boolean,
   direction: 'ltr' | 'rtl',
@@ -117,9 +139,9 @@ export function useGridKeyboard(
 
       return {
         tabIndex: -1,
-        'aria-keyshortcuts':
-          [select && 'Space', activate && 'Enter'].filter(Boolean).join(' ') ||
-          undefined,
+        'aria-keyshortcuts': ['F2', select && 'Space', activate && 'Enter']
+          .filter(Boolean)
+          .join(' '),
         ref(node: HTMLDivElement | null) {
           if (!node) {
             nodes.current.delete(id)
@@ -133,21 +155,42 @@ export function useGridKeyboard(
           }
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
-          retainColumn?.(column)
-          if (event.target !== event.currentTarget) {
-            return
+          if (event.currentTarget.contains(event.target)) {
+            retainColumn?.(column)
+            pending.current = null
+            lastCell.current = { row, column }
           }
-
-          pending.current = null
-          lastCell.current = { row, column }
         },
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
           if (
-            event.target !== event.currentTarget ||
+            event.defaultPrevented ||
             event.altKey ||
             event.metaKey ||
             event.shiftKey
           ) {
+            return
+          }
+
+          const cell = event.currentTarget
+
+          if (event.target !== cell) {
+            if (
+              event.key === 'Escape' &&
+              !event.ctrlKey &&
+              cell.contains(cell.ownerDocument.activeElement)
+            ) {
+              event.preventDefault()
+              focusCell(cell, column)
+            }
+
+            return
+          }
+
+          if (event.key === 'F2' && !event.ctrlKey) {
+            if (focusCellControl(cell)) {
+              event.preventDefault()
+            }
+
             return
           }
 
