@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test'
 import {
   attachFiles,
   borrowAttachmentUri,
+  createAttachment,
   downloadAttachment,
   getFileCapabilities,
   isFileError,
@@ -1360,4 +1361,47 @@ test('attachment read failures keep the platform cause and preserve consumer err
   } finally {
     await release(file)
   }
+})
+
+test('a generated attachment owns a snapshot and releases its temporary URI', async () => {
+  Reflect.deleteProperty(globalThis, 'document')
+  expect(await createAttachment('draft.txt', new Uint8Array())).toEqual({
+    status: 'unsupported',
+  })
+
+  const revoked = chooseFiles([])
+  const bytes = new TextEncoder().encode('draft')
+
+  await expect(
+    createAttachment('draft.txt', bytes, { signal: AbortSignal.abort() }),
+  ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
+
+  const result = await createAttachment('draft.txt', bytes, {
+    mimeType: 'text/plain',
+  })
+
+  if (result.status !== 'attached') {
+    throw new Error('Expected generated attachment')
+  }
+
+  const file = result.attachment
+
+  try {
+    bytes.fill(0)
+    expect(file).toMatchObject({
+      name: 'draft.txt',
+      size: 5,
+      mimeType: 'text/plain',
+    })
+
+    expect(await readText(file, { maxBytes: 5 })).toBe('draft')
+  } finally {
+    await release(file)
+  }
+
+  expect(revoked).toHaveLength(1)
+  await expect(readBytes(file, { maxBytes: 5 })).rejects.toHaveProperty(
+    'code',
+    'E_ONYXIA_FILE_RELEASED',
+  )
 })

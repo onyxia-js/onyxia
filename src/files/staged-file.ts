@@ -2,32 +2,50 @@ import { One } from 'one'
 
 type TemporaryFile = InstanceType<typeof One.FileSystem.File>
 
-export async function withStagedFile<T>(
+export async function createTemporaryFile(
   name: string,
-  use: (file: TemporaryFile) => Promise<T>,
-): Promise<T> {
+  purpose: 'attachment' | 'export',
+): Promise<{ file: TemporaryFile; dispose(): Promise<void> }> {
   const {
     Directory,
     File,
     getDirectories,
+    getInfo,
     makeDirectory,
     delete: remove,
   } = One.FileSystem
 
   const temporary = new Directory(
     getDirectories().temporary,
-    `onyxia-file-export-${crypto.randomUUID()}`,
+    `onyxia-file-${purpose}-${crypto.randomUUID()}`,
   )
 
-  const source = new File(
+  const file = new File(
     `${temporary.uri.replace(/\/$/, '')}/${encodeURIComponent(name)}`,
   )
 
   await makeDirectory(temporary.uri)
+
+  return {
+    file,
+    async dispose() {
+      if ((await getInfo(temporary.uri)).exists) {
+        await remove(temporary.uri)
+      }
+    },
+  }
+}
+
+export async function withStagedFile<T>(
+  name: string,
+  use: (file: TemporaryFile) => Promise<T>,
+): Promise<T> {
+  const { file, dispose } = await createTemporaryFile(name, 'export')
+
   try {
-    return await use(source)
+    return await use(file)
   } finally {
     // Temporary cleanup must not turn a committed external export into a retry.
-    await remove(temporary.uri).catch(() => {})
+    await dispose().catch(() => {})
   }
 }
