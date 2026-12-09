@@ -209,3 +209,7 @@ Use `readPrefix(file, { maxBytes, signal })` to inspect the first bytes of an at
 ### Handle cancellation from React custom pickers
 
 `useAttachmentPicker` and `FileInput` treat an aborted custom picker’s `AbortError` as a cancelled selection. Other picker failures still reject.
+
+### Pass a caller signal to React attachment pickers
+
+`useAttachmentPicker().open({ signal })` cancels pending selection when the caller aborts and releases any late attachments.

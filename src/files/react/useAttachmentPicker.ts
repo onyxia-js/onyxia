@@ -18,8 +18,8 @@ export type AttachmentPickerBackend = (
 export interface AttachmentPicker {
   /** Whether the current picker is still open or finishing cleanup. */
   readonly pending: boolean
-  /** Open the picker from a user event. The caller owns attachments from a successful result. */
-  open(options?: Omit<PickOptions, 'signal'>): Promise<PickResult>
+  /** Open the picker from a user event, with optional caller cancellation. The caller owns picked attachments. */
+  open(options?: PickOptions): Promise<PickResult>
   /** Discard the current selection when the system picker finishes. */
   cancel(): void
 }
@@ -47,8 +47,8 @@ export function useAttachmentPicker(
   const cancel = useCallback(() => active.current?.abort(), [])
 
   const open = useCallback(
-    async (options?: Omit<PickOptions, 'signal'>): Promise<PickResult> => {
-      if (!mounted.current) {
+    async ({ signal, ...options }: PickOptions = {}): Promise<PickResult> => {
+      if (!mounted.current || signal?.aborted) {
         return { status: 'cancelled' }
       }
 
@@ -59,9 +59,11 @@ export function useAttachmentPicker(
         )
       }
 
-      const limits = resolveSelectionLimits(options ?? {})
+      const limits = resolveSelectionLimits(options)
       const controller = new AbortController()
+      const abortFromCaller = () => controller.abort(signal?.reason)
 
+      signal?.addEventListener('abort', abortFromCaller, { once: true })
       active.current = controller
       setPending(true)
       try {
@@ -96,6 +98,7 @@ export function useAttachmentPicker(
 
         throw error
       } finally {
+        signal?.removeEventListener('abort', abortFromCaller)
         active.current = null
         if (mounted.current) {
           setPending(false)
