@@ -9,3 +9,5 @@ Use `readChunks(file, options, consume)` to process bounded attachment data one 
 Use `getFileCapabilities()` to offer only the file actions available in the current client.
 
 Pass browser file input or drag-and-drop values to `attachFiles(files, limits)` to read and release them through the attachment API.
+
+Set `allowedMimeTypes` to enforce a shared MIME metadata policy on picker, drop, and file input selections.

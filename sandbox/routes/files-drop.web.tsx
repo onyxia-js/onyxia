@@ -3,21 +3,24 @@ import { attachFiles, readChunks, release, type BrowserFile } from 'onyxia/files
 import { useState } from 'react'
 
 const MAX_BYTES = 5 * 1024 * 1024
+const ALLOWED_TYPES = ['image/*', 'application/pdf', 'text/plain']
 
 export default function FilesDropExample() {
   const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState('Drop or choose up to four files, 5 MiB total.')
+  const [status, setStatus] = useState('Drop or choose up to four images, PDFs, or text files, 5 MiB total.')
 
   async function attach(files: Iterable<BrowserFile>) {
     setBusy(true)
     try {
-      const result = attachFiles(files, { maxFiles: 4, maxTotalBytes: MAX_BYTES })
+      const result = attachFiles(files, { maxFiles: 4, maxTotalBytes: MAX_BYTES, allowedMimeTypes: ALLOWED_TYPES })
       if (result.status !== 'attached') {
         setStatus(result.status === 'unsupported' ? 'File intake is unavailable.' : {
           'too-many-files': 'Choose up to four files.',
           'total-too-large': 'The selection exceeds 5 MiB.',
           'file-too-large': 'A file exceeds the size limit.',
           'unknown-size': 'A file has no size metadata.',
+          'mime-type-not-allowed': 'Choose images, PDFs, or plain text files.',
+          'unknown-mime-type': 'A file has no reported type.',
         }[result.reason])
         return
       }
@@ -55,7 +58,7 @@ export default function FilesDropExample() {
       >
         <label>
           Choose files
-          <input type="file" multiple disabled={busy} onChange={(event) => {
+          <input type="file" accept={ALLOWED_TYPES.join(',')} multiple disabled={busy} onChange={(event) => {
             if (event.currentTarget.files) void attach(event.currentTarget.files)
             event.currentTarget.value = ''
           }} />

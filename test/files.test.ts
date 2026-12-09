@@ -228,3 +228,47 @@ test("browser intake revokes URLs already created if a later file fails", () => 
     URL.createObjectURL = create;
   }
 });
+
+test("picker and browser intake enforce MIME policy and release rejected picks", async () => {
+  const image = new File(["fixture"], "image.png", { type: "image/png" });
+  const text = new File(["fixture"], "note.txt", { type: "text/plain" });
+  const revoked = chooseFiles([image, text]);
+  const limits = { allowedMimeTypes: [" Image/* "] };
+  const rejection = { status: "rejected", reason: "mime-type-not-allowed" };
+  expect(attachFiles([image, text], limits)).toEqual(rejection);
+  expect(revoked).toHaveLength(0);
+  expect(await pick({ multiple: true, ...limits })).toEqual(rejection);
+  expect(revoked).toHaveLength(2);
+
+  const attached = attachFiles([image], limits);
+  if (attached.status !== "attached") throw new Error("Expected attachment");
+  const [attachment] = attached.attachments;
+  expect(attachment.mimeType).toBe("image/png");
+  await release(attachment);
+});
+
+test("MIME policy handles unknown types, exact matches, wildcards, and invalid configuration", async () => {
+  const typed = new File(["fixture"], "note.txt", {
+    type: "text/plain;charset=utf-8",
+  });
+  const revoked = chooseFiles([first]);
+  expect(attachFiles([first], { allowedMimeTypes: ["text/plain"] })).toEqual({
+    status: "rejected",
+    reason: "unknown-mime-type",
+  });
+  await expect(pick({ allowedMimeTypes: ["*/plain"] })).rejects.toThrow(
+    TypeError,
+  );
+  expect(() => attachFiles([first], { allowedMimeTypes: [] })).toThrow(
+    TypeError,
+  );
+  expect(revoked).toHaveLength(0);
+  for (const [file, allowedMimeTypes] of [
+    [typed, ["text/plain"]],
+    [first, ["*/*"]],
+  ] as const) {
+    const attached = attachFiles([file], { allowedMimeTypes });
+    if (attached.status !== "attached") throw new Error("Expected attachment");
+    await release(attached.attachments[0]);
+  }
+});

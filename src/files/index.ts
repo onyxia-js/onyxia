@@ -22,6 +22,11 @@ export interface SelectionLimits {
   maxFileBytes?: number;
   /** Maximum combined reported bytes. Requires size metadata for each file. */
   maxTotalBytes?: number;
+  /**
+   * Permitted reported MIME types, including patterns such as image/*.
+   * A restricted allowlist rejects missing MIME metadata. This checks metadata only.
+   */
+  allowedMimeTypes?: readonly string[];
 }
 
 /** Picker filters and limits applied before ownership transfers to the caller. */
@@ -37,7 +42,9 @@ export type PickRejection =
   | "too-many-files"
   | "file-too-large"
   | "total-too-large"
-  | "unknown-size";
+  | "unknown-size"
+  | "mime-type-not-allowed"
+  | "unknown-mime-type";
 
 /** A selection with caller-owned attachments, a rejected selection, a dismissal, or an unavailable capability. */
 export type PickResult =
@@ -68,15 +75,12 @@ let picking = false;
 export async function pick({
   type,
   multiple,
-  maxFiles,
-  maxFileBytes,
-  maxTotalBytes,
+  ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
   const web = One.platform === "web";
   if (!canPickAttachments()) return { status: "unsupported" };
 
-  const limits = { maxFiles, maxFileBytes, maxTotalBytes };
-  validateSelectionLimits(limits);
+  const limits = resolveSelectionLimits(selectionLimits);
 
   if (picking) throw new Error("An attachment picker is already open");
   picking = true;
@@ -123,10 +127,10 @@ export type AttachResult =
  */
 export function attachFiles(
   files: Iterable<BrowserFile>,
-  limits: SelectionLimits = {},
+  selectionLimits: SelectionLimits = {},
 ): AttachResult {
   if (!canAttachBrowserFiles()) return { status: "unsupported" };
-  validateSelectionLimits(limits);
+  const limits = resolveSelectionLimits(selectionLimits);
   const entries = Array.from(files, (file) => ({
     file,
     name: file.name,
@@ -165,10 +169,11 @@ function ownAttachment(
   return attachment;
 }
 
-function validateSelectionLimits({
+function resolveSelectionLimits({
   maxFiles,
   maxFileBytes,
   maxTotalBytes,
+  allowedMimeTypes,
 }: SelectionLimits) {
   if (
     maxFiles !== undefined &&
@@ -177,7 +182,27 @@ function validateSelectionLimits({
     throw new RangeError("Invalid maxFiles");
   validateByteLimit(maxFileBytes, "maxFileBytes");
   validateByteLimit(maxTotalBytes, "maxTotalBytes");
+  const mimeTypes = allowedMimeTypes?.map((pattern) =>
+    pattern.trim().toLowerCase(),
+  );
+  if (
+    mimeTypes &&
+    (mimeTypes.length === 0 ||
+      mimeTypes.some(
+        (pattern) => pattern !== "*/*" && !mimePattern.test(pattern),
+      ))
+  ) {
+    throw new TypeError("Expected at least one valid allowedMimeTypes pattern");
+  }
+  return {
+    maxFiles,
+    maxFileBytes,
+    maxTotalBytes,
+    allowedMimeTypes: mimeTypes?.includes("*/*") ? undefined : mimeTypes,
+  };
 }
+
+const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/;
 
 function validateByteLimit(value: number | undefined, name: string) {
   if (value !== undefined && (!Number.isSafeInteger(value) || value < 0))
@@ -185,21 +210,34 @@ function validateByteLimit(value: number | undefined, name: string) {
 }
 
 function rejectSelection(
-  attachments: readonly Pick<Attachment, "size">[],
-  { maxFiles, maxFileBytes, maxTotalBytes }: SelectionLimits,
+  attachments: readonly Pick<Attachment, "size" | "mimeType">[],
+  { maxFiles, maxFileBytes, maxTotalBytes, allowedMimeTypes }: SelectionLimits,
 ): PickRejection | undefined {
   if (maxFiles !== undefined && attachments.length > maxFiles)
     return "too-many-files";
-  if (maxFileBytes === undefined && maxTotalBytes === undefined) return;
 
+  const checkSize = maxFileBytes !== undefined || maxTotalBytes !== undefined;
   let remaining = maxTotalBytes ?? Infinity;
-  for (const { size } of attachments) {
-    if (size === undefined || !Number.isSafeInteger(size) || size < 0)
-      return "unknown-size";
-    if (maxFileBytes !== undefined && size > maxFileBytes)
-      return "file-too-large";
-    if (size > remaining) return "total-too-large";
-    remaining -= size;
+  for (const { size, mimeType } of attachments) {
+    if (checkSize) {
+      if (size === undefined || !Number.isSafeInteger(size) || size < 0)
+        return "unknown-size";
+      if (maxFileBytes !== undefined && size > maxFileBytes)
+        return "file-too-large";
+      if (size > remaining) return "total-too-large";
+      remaining -= size;
+    }
+    if (allowedMimeTypes) {
+      const reported = mimeType?.split(";", 1)[0].trim().toLowerCase();
+      if (!reported || !mimePattern.test(reported) || reported.endsWith("/*"))
+        return "unknown-mime-type";
+      const family = reported.slice(0, reported.indexOf("/"));
+      if (
+        !allowedMimeTypes.includes(reported) &&
+        !allowedMimeTypes.includes(`${family}/*`)
+      )
+        return "mime-type-not-allowed";
+    }
   }
 }
 

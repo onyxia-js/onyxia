@@ -32,6 +32,14 @@ const selection = await pick({
 if (selection.status === "rejected") console.log(selection.reason);
 ```
 
+Use `allowedMimeTypes` to apply the same metadata policy to picker results, drops, and file inputs. Set `type` on `pick` to control what the picker offers. A restricted allowlist rejects missing MIME metadata. Inspect the bytes separately when your app needs to verify the actual file format.
+
+```ts
+const allowedMimeTypes = ["image/*", "application/pdf"];
+const selection = await pick({ type: allowedMimeTypes, allowedMimeTypes });
+if (selection.status === "rejected") console.log(selection.reason);
+```
+
 Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
 
 ```ts
@@ -42,6 +50,7 @@ async function readDroppedFiles(event: DragEvent) {
   if (!event.dataTransfer?.files.length) return;
   const result = attachFiles(event.dataTransfer.files, {
     maxFiles: 3,
+    allowedMimeTypes: ["image/*", "application/pdf"],
     maxTotalBytes: 5 * 1024 * 1024,
   });
   if (result.status !== "attached") return result.status;
@@ -147,7 +156,7 @@ Release every returned attachment. The original files remain usable by their own
 ```ts
 export function attachFiles(
   files: Iterable<BrowserFile>,
-  limits?: SelectionLimits,
+  selectionLimits?: SelectionLimits,
 ): AttachResult;
 ```
 
@@ -179,9 +188,7 @@ Pick attachments in a client event. Rejects if another pick is active or the pic
 export function pick({
   type,
   multiple,
-  maxFiles,
-  maxFileBytes,
-  maxTotalBytes,
+  ...selectionLimits
 }?: PickOptions): Promise<PickResult>;
 ```
 
@@ -371,7 +378,9 @@ export type PickRejection =
   | "too-many-files"
   | "file-too-large"
   | "total-too-large"
-  | "unknown-size";
+  | "unknown-size"
+  | "mime-type-not-allowed"
+  | "unknown-mime-type";
 ```
 
 #### `PickResult`
@@ -429,6 +438,7 @@ export interface SelectionLimits {
   maxFiles?: number;
   maxFileBytes?: number;
   maxTotalBytes?: number;
+  allowedMimeTypes?: readonly string[];
 }
 ```
 
@@ -442,3 +452,7 @@ export interface SelectionLimits {
 
 - `maxTotalBytes`
   Maximum combined reported bytes. Requires size metadata for each file.
+
+- `allowedMimeTypes`
+  Permitted reported MIME types, including patterns such as image/*.
+  A restricted allowlist rejects missing MIME metadata. This checks metadata only.

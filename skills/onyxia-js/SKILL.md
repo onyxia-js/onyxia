@@ -363,7 +363,10 @@ With the preview `onyxia/files` module, release every successful selection after
 ```ts
 import { pick, readBytes, release } from "onyxia/files";
 
-const result = await pick({ maxFileBytes: 1024 * 1024 });
+const result = await pick({
+  maxFileBytes: 1024 * 1024,
+  allowedMimeTypes: ["application/pdf"],
+});
 if (result.status === "picked") {
   const [file] = result.attachments;
   try {
