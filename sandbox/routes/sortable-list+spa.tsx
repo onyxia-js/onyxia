@@ -61,6 +61,7 @@ export default function SortableListExample() {
             <>
               <div
                 key={viewportVersion}
+                data-testid="sortable-viewport"
                 ref={ref}
                 style={{ height: 320, overflowY: "auto", overflowX: "hidden" }}
               >

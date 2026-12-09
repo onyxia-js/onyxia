@@ -8,13 +8,15 @@
     "serve": "one serve",
     "check": "one check",
     "test": "one test",
-    "verify": "one verify"
+    "verify": "one verify",
+    "test:sortable:web": "playwright test --config sortable-playwright.config.ts"
   },
   "dependencies": {
     "one": "^3.0.0",
     "onyxia": "link:.."
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   }
