@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
 import type { Command } from '../protocol.js'
@@ -26,16 +27,16 @@ export function LiveTweaksPanel({
 
   return (
     <>
-      <div className="dt-toolbar dt-editor-toolbar">
+      <div className={`${styles['dt-toolbar']} ${styles['dt-editor-toolbar']}`}>
         <input
-          className="dt-input dt-fill"
+          className={`${styles['dt-input']} ${styles['dt-fill']}`}
           aria-label="Filter tweaks"
           placeholder="Filter tweaks"
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </div>
-      <div className="dt-scroll dt-live-scroll">
+      <div className={`${styles['dt-scroll']} ${styles['dt-live-scroll']}`}>
         <LiveTweaks
           entries={session.snapshot.tweaks}
           query={query}
@@ -44,7 +45,7 @@ export function LiveTweaksPanel({
         />
       </div>
       {feedback && (
-        <p role="status" className="dt-status">
+        <p role="status" className={styles['dt-status']}>
           {feedback}
         </p>
       )}
@@ -77,10 +78,10 @@ function LiveTweaks({
   })).filter(({ tweaks }) => tweaks.length > 0)
 
   return (
-    <div className="dt-editor-content">
+    <div className={styles['dt-editor-content']}>
       {visibleGroups.map(({ group, tweaks }) => (
-        <section className="dt-editor-group" key={group}>
-          <h2 className="dt-editor-heading">{group}</h2>
+        <section className={styles['dt-editor-group']} key={group}>
+          <h2 className={styles['dt-editor-heading']}>{group}</h2>
           {tweaks.map((tweak) => (
             <TweakEditor
               key={tweak.id}
@@ -95,7 +96,7 @@ function LiveTweaks({
         </section>
       ))}
       {visibleGroups.length === 0 && (
-        <p className="dt-empty">
+        <p className={styles['dt-empty']}>
           {entries.length
             ? 'No tweaks match your filter.'
             : 'No mounted tweaks.'}
@@ -138,17 +139,21 @@ function TweakEditor({
     <div>
       <div
         className={
-          tweak.override === null ? 'dt-editor-row' : 'dt-editor-row dt-dirty'
+          tweak.override === null
+            ? styles['dt-editor-row']
+            : `${styles['dt-editor-row']} ${styles['dt-dirty']}`
         }
       >
-        <span className="dt-fill">{name}</span>
-        <div className="dt-editor-value">
+        <span className={styles['dt-fill']}>{name}</span>
+        <div className={styles['dt-editor-value']}>
           {input.type === 'boolean' ? (
             <button
               type="button"
               role="switch"
               className={
-                current === true ? 'dt-switch dt-switch-on' : 'dt-switch'
+                current === true
+                  ? `${styles['dt-switch']} ${styles['dt-switch-on']}`
+                  : styles['dt-switch']
               }
               aria-label={name}
               aria-checked={current === true}
@@ -159,7 +164,7 @@ function TweakEditor({
             </button>
           ) : input.type === 'select' ? (
             <select
-              className="dt-input"
+              className={styles['dt-input']}
               aria-label={name}
               disabled={pending}
               value={JSON.stringify(current)}
@@ -196,7 +201,7 @@ function TweakEditor({
               )}
               <input
                 key={String(current)}
-                className="dt-input"
+                className={styles['dt-input']}
                 aria-label={name}
                 aria-invalid={invalid}
                 inputMode={number ? 'decimal' : 'text'}
@@ -213,7 +218,7 @@ function TweakEditor({
                 }}
               />
               <button
-                className="dt-button"
+                className={styles['dt-button']}
                 type="button"
                 disabled={pending || draft === undefined}
                 aria-label={`Apply ${name}`}
@@ -229,7 +234,7 @@ function TweakEditor({
           )}
         </div>
         <button
-          className="dt-button dt-icon-button dt-revert"
+          className={`${styles['dt-button']} ${styles['dt-icon-button']} ${styles['dt-revert']}`}
           type="button"
           aria-label={`Revert ${name}`}
           disabled={pending || tweak.override === null}
@@ -243,7 +248,7 @@ function TweakEditor({
         </button>
       </div>
       {invalid && (
-        <p className="dt-error" role="alert">
+        <p className={styles['dt-error']} role="alert">
           Enter a number.
         </p>
       )}
@@ -269,9 +274,9 @@ function NumberStep({
   const down = value - step
 
   return (
-    <div className="dt-inline">
+    <div className={styles['dt-inline']}>
       <button
-        className="dt-button dt-icon-button"
+        className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
         type="button"
         aria-label={`Decrease ${tweak}`}
         disabled={
@@ -282,7 +287,7 @@ function NumberStep({
         <Icon name="minus" />
       </button>
       <button
-        className="dt-button dt-icon-button"
+        className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
         type="button"
         aria-label={`Increase ${tweak}`}
         disabled={

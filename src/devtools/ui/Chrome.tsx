@@ -1,3 +1,4 @@
+import styles from './devtools.module.css'
 import { One } from 'one'
 import { Menu, Tabs } from 'one/ui'
 import { type ReactNode, useState } from 'react'
@@ -16,19 +17,19 @@ export function ProjectBar({
   const [feedback, setFeedback] = useState('')
 
   return (
-    <header className="dt-project-bar">
+    <header className={styles['dt-project-bar']}>
       {children}
       {path && (
         <Menu.Root>
           <Menu.Trigger
-            className="dt-button dt-icon-button"
+            className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
             aria-label="Project actions"
           >
             <Icon name="dots" />
           </Menu.Trigger>
-          <Menu.Popup className="dt-menu" align="start">
+          <Menu.Popup className={styles['dt-menu']} align="start">
             <Menu.Item
-              className="dt-menu-item"
+              className={styles['dt-menu-item']}
               onClick={async () =>
                 setFeedback(
                   (await One.Clipboard.setString(path))
@@ -42,12 +43,12 @@ export function ProjectBar({
           </Menu.Popup>
         </Menu.Root>
       )}
-      <span className="dt-project-feedback" role="status">
+      <span className={styles['dt-project-feedback']} role="status">
         {feedback}
       </span>
       {onKeepOnTopChange && (
         <button
-          className={`dt-button dt-icon-button${pinned ? ' dt-project-pinned' : ''}`}
+          className={`${styles['dt-button']} ${styles['dt-icon-button']}${pinned ? ` ${styles['dt-project-pinned']}` : ''}`}
           type="button"
           aria-label="Keep on top"
           aria-pressed={pinned}
@@ -81,28 +82,34 @@ export function TabBar({
   visibleCount?: number
 }) {
   return (
-    <div className="dt-nav">
-      <Tabs.List className="dt-tab-list" aria-label="DevTools panels">
+    <div className={styles['dt-nav']}>
+      <Tabs.List className={styles['dt-tab-list']} aria-label="DevTools panels">
         {tabs.slice(0, visibleCount).map(({ id, label, icon }) => {
           const active = selected === id
 
           return (
             <Tabs.Tab
-              className={`dt-tab${active ? ' dt-tab-selected' : ''}`}
+              className={`${styles['dt-tab']}${active ? ` ${styles['dt-tab-selected']}` : ''}`}
               key={id}
               value={id}
               aria-label={label}
             >
-              <span className="dt-tab-hover" aria-hidden="true" />
+              <span className={styles['dt-tab-hover']} aria-hidden="true" />
               {icon && <Icon name={icon} />}
-              <span className="dt-tab-label">
+              <span className={styles['dt-tab-label']}>
                 {label}
-                <span className="dt-tab-label-sizer" aria-hidden="true">
+                <span
+                  className={styles['dt-tab-label-sizer']}
+                  aria-hidden="true"
+                >
                   {label}
                 </span>
               </span>
               {active && (
-                <span className="dt-tab-indicator" aria-hidden="true" />
+                <span
+                  className={styles['dt-tab-indicator']}
+                  aria-hidden="true"
+                />
               )}
             </Tabs.Tab>
           )
@@ -111,15 +118,15 @@ export function TabBar({
       {visibleCount < tabs.length && (
         <Menu.Root>
           <Menu.Trigger
-            className="dt-button dt-icon-button"
+            className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
             aria-label="More tabs"
           >
             <Icon name="dots" />
           </Menu.Trigger>
-          <Menu.Popup className="dt-menu" align="end">
+          <Menu.Popup className={styles['dt-menu']} align="end">
             {tabs.slice(visibleCount).map(({ id, label, icon }) => (
               <Menu.Item
-                className="dt-menu-item"
+                className={styles['dt-menu-item']}
                 key={id}
                 aria-current={selected === id ? 'true' : undefined}
                 onClick={() => select(id)}

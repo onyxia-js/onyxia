@@ -1,4 +1,4 @@
-import './Home.css'
+import './Home.module.css'
 import { SmoothCorners } from 'onyxia/smooth-corners'
 import { useState } from 'react'
 

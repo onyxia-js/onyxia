@@ -1,3 +1,4 @@
+import styles from './controls.module.css'
 import { platform } from 'one'
 import { defineSkin, SkinProvider } from 'one/skin'
 import {
@@ -108,7 +109,7 @@ export function Switch({
   const caption = label && <label htmlFor={id}>{label}</label>
 
   return (
-    <div className="ox-control-switch-row">
+    <div className={styles['ox-control-switch-row']}>
       {labelPosition === 'start' && caption}
       <SkinProvider skin={shared}>
         <OneSwitch.Root
@@ -125,10 +126,10 @@ export function Switch({
           readOnly={props.readOnly || pending}
           onCheckedChange={change}
           skin="onyxia-switch"
-          className={partClass('ox-control-switch', className)}
+          className={partClass(styles['ox-control-switch'], className)}
           data-size={size}
         >
-          <OneSwitch.Thumb className="ox-control-switch-thumb" />
+          <OneSwitch.Thumb className={styles['ox-control-switch-thumb']} />
         </OneSwitch.Root>
       </SkinProvider>
       {labelPosition === 'end' && caption}
@@ -165,23 +166,23 @@ export function Slider<Value extends SliderValue = number>({
       <OneSlider.Root<Value>
         {...props}
         skin="onyxia-slider"
-        className={partClass('ox-control-slider', className)}
+        className={partClass(styles['ox-control-slider'], className)}
       >
         {(label || showValue) && (
-          <div className="ox-control-readout">
+          <div className={styles['ox-control-readout']}>
             {label && <span>{label}</span>}
             {showValue && <OneSlider.Value />}
           </div>
         )}
-        <OneSlider.Control className="ox-control-slider-target">
-          <OneSlider.Track className="ox-control-slider-track">
-            <OneSlider.Indicator className="ox-control-slider-fill" />
+        <OneSlider.Control className={styles['ox-control-slider-target']}>
+          <OneSlider.Track className={styles['ox-control-slider-track']}>
+            <OneSlider.Indicator className={styles['ox-control-slider-fill']} />
             {Array.from({ length: count }, (_, index) => (
               <OneSlider.Thumb
                 // One identifies each ordered thumb by index.
                 key={index}
                 index={index}
-                className="ox-control-slider-thumb"
+                className={styles['ox-control-slider-thumb']}
                 aria-label={
                   count === 1 ? name : name ? `${name} ${index + 1}` : undefined
                 }
@@ -210,7 +211,10 @@ export function ToggleButton({ className, ...props }: ToggleButtonProps) {
     <Toggle
       {...props}
       skin="onyxia-toggle"
-      className={partClass('ox-control-box ox-control-toggle', className)}
+      className={partClass(
+        `${styles['ox-control-box']} ${styles['ox-control-toggle']}`,
+        className,
+      )}
     />
   )
 
@@ -251,7 +255,7 @@ export function ToggleButtonGroup({
           <ToggleGroup
             {...props}
             orientation={orientation}
-            className={partClass('ox-control-toggle-group', className)}
+            className={partClass(styles['ox-control-toggle-group'], className)}
           >
             {children}
           </ToggleGroup>
@@ -265,7 +269,7 @@ export function ToggleButtonGroup({
       {...props}
       orientation={orientation}
       loopFocus={loopFocus}
-      className={partClass('ox-control-toggle-group', className)}
+      className={partClass(styles['ox-control-toggle-group'], className)}
     >
       {children}
     </ToggleGroup>
@@ -302,17 +306,17 @@ export function ProgressBar({
         {...props}
         aria-label={props['aria-label'] ?? label}
         skin="onyxia-progress"
-        className={partClass('ox-control-progress', className)}
+        className={partClass(styles['ox-control-progress'], className)}
         data-variant={variant}
       >
         {(!hideLabel || showValue) && (
-          <div className="ox-control-readout">
+          <div className={styles['ox-control-readout']}>
             {!hideLabel && <span>{label}</span>}
             {showValue && <Progress.Value />}
           </div>
         )}
-        <Progress.Track className="ox-control-progress-track">
-          <Progress.Indicator className="ox-control-progress-fill" />
+        <Progress.Track className={styles['ox-control-progress-track']}>
+          <Progress.Indicator className={styles['ox-control-progress-fill']} />
         </Progress.Track>
       </Progress.Root>
     </SkinProvider>
@@ -342,9 +346,13 @@ export function Spinner({
     <span
       role="status"
       aria-label={label}
-      className={classNames('ox-control-spinner', className)}
+      className={classNames(styles['ox-control-spinner'], className)}
     >
-      <span className="ox-control-spinner-ring" data-size={size} aria-hidden />
+      <span
+        className={styles['ox-control-spinner-ring']}
+        data-size={size}
+        aria-hidden
+      />
       {children}
     </span>
   )

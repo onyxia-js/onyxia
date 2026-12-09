@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { useState } from 'react'
 import type { ActionInfo } from '../../actions/index.js'
@@ -65,7 +66,7 @@ export function LiveActions({
 
   return (
     <>
-      <div className="dt-scroll dt-live-scroll">
+      <div className={`${styles['dt-scroll']} ${styles['dt-live-scroll']}`}>
         {action ? (
           <ActionEditor
             key={action.id}
@@ -78,7 +79,9 @@ export function LiveActions({
             pending={busy}
           />
         ) : (
-          <div className="dt-content dt-action-list">
+          <div
+            className={`${styles['dt-content']} ${styles['dt-action-list']}`}
+          >
             <ActionList
               actions={actions}
               pending={busy}
@@ -91,10 +94,10 @@ export function LiveActions({
         )}
       </div>
       {action ? (
-        <footer className="dt-action-footer">
+        <footer className={styles['dt-action-footer']}>
           <button
             type="button"
-            className="dt-button dt-primary"
+            className={`${styles['dt-button']} ${styles['dt-primary']}`}
             aria-label={`Run ${action.title}`}
             disabled={busy || !action.availability.ready}
             onClick={submitAction}
@@ -104,16 +107,16 @@ export function LiveActions({
         </footer>
       ) : (
         results.length > 0 && (
-          <footer className="dt-action-footer">
+          <footer className={styles['dt-action-footer']}>
             <Menu.Root>
-              <Menu.Trigger className="dt-button">
+              <Menu.Trigger className={styles['dt-button']}>
                 Results <Icon name="down" />
               </Menu.Trigger>
-              <Menu.Popup className="dt-menu" side="top" align="end">
+              <Menu.Popup className={styles['dt-menu']} side="top" align="end">
                 {results.map(({ id, title }) => (
                   <Menu.Item
                     key={id}
-                    className="dt-menu-item"
+                    className={styles['dt-menu-item']}
                     onClick={() => setShowResult(id)}
                   >
                     {title}
@@ -157,7 +160,7 @@ function ActionList({
     <>
       {Array.from(groups).map(([group, items]) => (
         <section key={group}>
-          <h2 className="dt-action-group-title">{group}</h2>
+          <h2 className={styles['dt-action-group-title']}>{group}</h2>
           {items.map((item) => {
             const config = hasFields(item)
             const outcome = outcomes.get(item.id)
@@ -177,20 +180,20 @@ function ActionList({
               <button
                 key={item.id}
                 type="button"
-                className="dt-action-row"
+                className={styles['dt-action-row']}
                 aria-label={`${config ? 'Configure' : 'Run'} ${item.title}, ${status}`}
                 disabled={!item.availability.ready || pending}
                 onClick={() => launch(item)}
               >
                 <span>{item.title}</span>
-                <span className="dt-meta">{status}</span>
+                <span className={styles['dt-meta']}>{status}</span>
               </button>
             )
           })}
         </section>
       ))}
       {actions.length === 0 && (
-        <p className="dt-empty">No registered actions.</p>
+        <p className={styles['dt-empty']}>No registered actions.</p>
       )}
     </>
   )
@@ -200,17 +203,17 @@ function LiveOutcome({ outcome }: { outcome: Outcome }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <section className="dt-outcome">
-      <div className="dt-inline">
+    <section className={styles['dt-outcome']}>
+      <div className={styles['dt-inline']}>
         <strong
-          className={`dt-outcome-status dt-fill ${outcome.ok ? 'dt-success' : 'dt-error'}`}
+          className={`${styles['dt-outcome-status']} ${styles['dt-fill']} ${outcome.ok ? styles['dt-success'] : styles['dt-error']}`}
           role="status"
         >
           {outcome.ok ? 'Succeeded' : 'Failed'}
         </strong>
         {outcome.ok && outcome.result && (
           <button
-            className="dt-button"
+            className={styles['dt-button']}
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
@@ -219,7 +222,7 @@ function LiveOutcome({ outcome }: { outcome: Outcome }) {
           </button>
         )}
       </div>
-      {!outcome.ok && <p className="dt-error">{outcome.message}</p>}
+      {!outcome.ok && <p className={styles['dt-error']}>{outcome.message}</p>}
       {expanded && outcome.ok && outcome.result && (
         <pre>{JSON.stringify(outcome.result, null, 2)}</pre>
       )}
@@ -246,7 +249,7 @@ function ActionEditor({
 }) {
   return (
     <form
-      className="dt-content dt-form"
+      className={`${styles['dt-content']} ${styles['dt-form']}`}
       aria-label={action.title}
       onSubmit={(event) => event.preventDefault()}
       onKeyDown={(event) => {
@@ -255,16 +258,17 @@ function ActionEditor({
         }
       }}
     >
-      <button type="button" className="dt-button" onClick={back}>
-        <Icon name="left" /> Back to actions <kbd className="dt-meta">Esc</kbd>
+      <button type="button" className={styles['dt-button']} onClick={back}>
+        <Icon name="left" /> Back to actions{' '}
+        <kbd className={styles['dt-meta']}>Esc</kbd>
       </button>
       <h2>{action.title}</h2>
-      <p className="dt-meta">{action.description}</p>
-      <p className="dt-meta">{action.effects.summary}</p>
-      <label className="dt-field">
+      <p className={styles['dt-meta']}>{action.description}</p>
+      <p className={styles['dt-meta']}>{action.effects.summary}</p>
+      <label className={styles['dt-field']}>
         Arguments (JSON)
         <textarea
-          className="dt-input"
+          className={styles['dt-input']}
           aria-label={`${action.title} arguments (JSON)`}
           disabled={pending || !action.availability.ready}
           value={input}
@@ -275,7 +279,7 @@ function ActionEditor({
         <p>{action.availability.reason ?? 'Action unavailable.'}</p>
       )}
       {error && (
-        <p className="dt-error" role="alert">
+        <p className={styles['dt-error']} role="alert">
           Enter a JSON object.
         </p>
       )}

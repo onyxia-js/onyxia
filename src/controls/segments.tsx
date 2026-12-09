@@ -1,3 +1,4 @@
+import styles from './controls.module.css'
 import { Radio, RadioGroup } from 'one/ui'
 import { tabs } from '@ui-sdk/core/tabs'
 import type { ReactNode } from 'react'
@@ -42,7 +43,7 @@ export function SegmentedControl({
         defaultValue ?? options.find((item) => !item.disabled)?.value
       }
       aria-label={label}
-      className="ox-control-segments"
+      className={styles['ox-control-segments']}
       data-fill={fill || undefined}
     >
       {options.map((item) => (
@@ -50,7 +51,7 @@ export function SegmentedControl({
           key={item.value}
           value={item.value}
           disabled={item.disabled}
-          className="ox-control-segment"
+          className={styles['ox-control-segment']}
         >
           {item.label}
         </Radio.Root>
@@ -96,7 +97,7 @@ export function Tabs({
 }: TabsProps) {
   return (
     <TabParts.Root
-      className="ox-control-tabs"
+      className={styles['ox-control-tabs']}
       value={value}
       defaultValue={defaultValue}
       activation={activateOnFocus ? 'automatic' : 'manual'}
@@ -108,7 +109,7 @@ export function Tabs({
     >
       <TabParts.List
         aria-label={label}
-        className="ox-control-segments"
+        className={styles['ox-control-segments']}
         data-fill={fill || undefined}
       >
         {options.map((item) => (
@@ -116,7 +117,7 @@ export function Tabs({
             key={item.value}
             value={item.value}
             disabled={disabled || item.disabled}
-            className="ox-control-segment"
+            className={styles['ox-control-segment']}
           >
             {item.label}
           </TabParts.Tab>

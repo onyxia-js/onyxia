@@ -1,5 +1,3 @@
-import './devtools.css'
-
 /** The DevTools web workspace with sample sessions. */
 export { DevtoolsPreview } from '../workspace/Preview.js'
 /** The DevTools workspace header. */

@@ -1,3 +1,4 @@
+import styles from './devtools.module.css'
 import { Tabs } from 'one/ui'
 import { useState } from 'react'
 import { TabBar } from './Chrome.js'
@@ -25,14 +26,18 @@ export function WorkspaceTabs({
 
   if (selected === undefined) {
     return (
-      <p className="dt-empty" role="status">
+      <p className={styles['dt-empty']} role="status">
         No DevTools tabs configured.
       </p>
     )
   }
 
   return (
-    <Tabs.Root className="dt-tabs" value={selected} onValueChange={select}>
+    <Tabs.Root
+      className={styles['dt-tabs']}
+      value={selected}
+      onValueChange={select}
+    >
       <TabBar
         tabs={available}
         selected={selected}
@@ -40,7 +45,12 @@ export function WorkspaceTabs({
         visibleCount={visibleCount}
       />
       {available.map(({ id, Panel }) => (
-        <Tabs.Panel key={id} value={id} className="dt-panel" keepMounted>
+        <Tabs.Panel
+          key={id}
+          value={id}
+          className={styles['dt-panel']}
+          keepMounted
+        >
           <Panel {...context} active={selected === id} />
         </Tabs.Panel>
       ))}

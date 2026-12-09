@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import type { StyleCall } from '../style-calls.js'
 
@@ -11,17 +12,20 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
   )
 
   return (
-    <div className="dt-content">
+    <div className={styles['dt-content']}>
       <input
-        className="dt-input dt-style-filter"
+        className={`${styles['dt-input']} ${styles['dt-style-filter']}`}
         aria-label="Filter CSS calls"
         placeholder="Filter CSS calls"
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
       {visible.map(({ location, source, className }) => (
-        <section className="dt-editor-group dt-style-call" key={location}>
-          <h2 className="dt-heading">{location}</h2>
+        <section
+          className={`${styles['dt-editor-group']} ${styles['dt-style-call']}`}
+          key={location}
+        >
+          <h2 className={styles['dt-heading']}>{location}</h2>
           <pre>{source}</pre>
           <div>
             Classes <code>{className || 'None'}</code>
@@ -29,7 +33,7 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
         </section>
       ))}
       {!visible.length && (
-        <p className="dt-empty" role="status">
+        <p className={styles['dt-empty']} role="status">
           {calls.length
             ? 'No CSS calls match your filter.'
             : 'No CSS calls captured. Enable the DevTools Styles Bun plugin in the app’s development build.'}

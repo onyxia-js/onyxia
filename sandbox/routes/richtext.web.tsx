@@ -1,6 +1,6 @@
+import styles from './richtext.module.css'
 import { useRef, useState } from 'react'
 import { RichTextEditor, type RichTextEditorHandle, type RichTextState } from 'onyxia/richtext'
-import './richtext.css'
 
 const initialHTML = '<p>Select a word and try <strong>formatting</strong> it.</p>'
 
@@ -13,9 +13,9 @@ export default function RichTextExample() {
   const [linkError, setLinkError] = useState(false)
 
   return (
-    <main className="richtext-example">
+    <main className={styles['richtext-example']}>
       <h1>Rich text</h1>
-      <div role="group" aria-label="Formatting" className="richtext-toolbar">
+      <div role="group" aria-label="Formatting" className={styles['richtext-toolbar']}>
         {([
           ['bold', 'Bold'],
           ['italic', 'Italic'],
@@ -39,7 +39,7 @@ export default function RichTextExample() {
         <button type="button" disabled={!state?.canUndo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.undo()}>Undo</button>
         <button type="button" disabled={!state?.canRedo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.redo()}>Redo</button>
       </div>
-      <form className="richtext-toolbar" onSubmit={(event) => {
+      <form className={styles['richtext-toolbar']} onSubmit={(event) => {
         event.preventDefault()
         setLinkError(!editor.current?.linkTo(url))
       }}>
@@ -52,7 +52,7 @@ export default function RichTextExample() {
       <RichTextEditor
         ref={editor}
         label="Document"
-        className="richtext-surface"
+        className={styles['richtext-surface']}
         defaultHTML={html}
         placeholder="Start writing…"
         editable={editable}

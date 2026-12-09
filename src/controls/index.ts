@@ -1,5 +1,3 @@
-import './controls.css'
-
 /** Single-line and multiline native-backed editors. */
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
 /** Integration props for native-backed editors. */

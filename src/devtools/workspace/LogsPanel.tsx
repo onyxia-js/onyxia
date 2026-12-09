@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { One } from 'one'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../ui/Icon.js'
@@ -60,7 +61,7 @@ export function LogsPanel({
 
   return (
     <section
-      className="dt-panel"
+      className={styles['dt-panel']}
       aria-label="Log viewer"
       onKeyDown={(event) => {
         if (!(event.metaKey || event.ctrlKey)) {
@@ -82,10 +83,10 @@ export function LogsPanel({
         }
       }}
     >
-      <div className="dt-toolbar">
+      <div className={styles['dt-toolbar']}>
         <input
           ref={search}
-          className="dt-input dt-fill"
+          className={`${styles['dt-input']} ${styles['dt-fill']}`}
           aria-label="Find in logs"
           placeholder="Find in logs"
           value={query}
@@ -97,7 +98,7 @@ export function LogsPanel({
         />
         {selected.length > 0 && (
           <button
-            className="dt-button dt-copy-hint"
+            className={`${styles['dt-button']} ${styles['dt-copy-hint']}`}
             type="button"
             onClick={copy}
           >
@@ -106,12 +107,12 @@ export function LogsPanel({
           </button>
         )}
         {copyStatus && (
-          <span role="status" className="dt-meta">
+          <span role="status" className={styles['dt-meta']}>
             {copyStatus}
           </span>
         )}
         <button
-          className="dt-button dt-icon-button"
+          className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
           type="button"
           aria-label="Clear logs"
           onClick={() => {
@@ -125,7 +126,7 @@ export function LogsPanel({
         </button>
       </div>
       <div
-        className="dt-scroll dt-content"
+        className={`${styles['dt-scroll']} ${styles['dt-content']}`}
         ref={scroll}
         onScroll={(event) => {
           if (!filter && active) {
@@ -145,7 +146,7 @@ export function LogsPanel({
             <button
               key={record.id}
               type="button"
-              className={`dt-log dt-log-${record.level}`}
+              className={`${styles['dt-log']} ${styles[`dt-log-${record.level}`] ?? ''}`}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
               onClick={(event) => {
@@ -163,7 +164,7 @@ export function LogsPanel({
             </button>
           ))
         ) : (
-          <p className="dt-empty">
+          <p className={styles['dt-empty']}>
             {filter ? 'No matching log records.' : 'No log records yet.'}
           </p>
         )}
@@ -172,7 +173,7 @@ export function LogsPanel({
         <button
           type="button"
           aria-label="Jump to latest logs"
-          className="dt-button dt-primary dt-jump"
+          className={`${styles['dt-button']} ${styles['dt-primary']} ${styles['dt-jump']}`}
           onClick={jumpToLatest}
         >
           <Icon name="latest" />

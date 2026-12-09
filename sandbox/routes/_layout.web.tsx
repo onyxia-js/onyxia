@@ -1,4 +1,4 @@
-import '../components/Home.css'
+import '../components/Home.module.css'
 import { Head, Slot, usePathname } from 'one'
 
 const titles: Record<string, string> = {

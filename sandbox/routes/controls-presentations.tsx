@@ -1,4 +1,4 @@
-import '../components/ControlsFixture.css'
+import styles from '../components/ControlsFixture.module.css'
 import { Toast } from 'one/ui'
 import {
   AlertDialog, BottomSheet, ContextMenu, Dialog, DropdownMenu, MenuItem,
@@ -19,8 +19,8 @@ export default function ControlsPresentationsFixture() {
 
   return (
     <Toast.Provider>
-      <main className="controls-fixture">
-        <div className="controls-fixture-stack">
+      <main className={styles['controls-fixture']}>
+        <div className={styles['controls-fixture-stack']}>
           <h1>Presentations</h1>
           <Dialog open={dialog} onOpenChange={setDialog} trigger="Open preferences" title="Preferences">
             <TextInput label="Project name" />

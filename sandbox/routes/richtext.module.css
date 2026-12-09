@@ -27,7 +27,7 @@
   outline: 2px solid Highlight;
 }
 
-.richtext-surface .onyxia-richtext-content {
+.richtext-surface [class~="onyxia-richtext-content"] {
   min-height: 12rem;
   padding: 0.75rem 1rem;
   outline: none;

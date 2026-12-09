@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { Menu } from 'one/ui'
 import { type ReactNode, useState } from 'react'
 import {
@@ -25,15 +26,15 @@ export function PreviewStyles({ session }: { session: Session }) {
       >
         <Menu.Root>
           <Menu.Trigger
-            className="dt-button dt-icon-button"
+            className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
             aria-label="Pick element"
           >
             <Icon name="pick" />
           </Menu.Trigger>
-          <Menu.Popup className="dt-menu" align="end">
+          <Menu.Popup className={styles['dt-menu']} align="end">
             {sampleElements.map((item, index) => (
               <Menu.Item
-                className="dt-menu-item"
+                className={styles['dt-menu-item']}
                 key={item.selector}
                 onClick={() => {
                   setElement(index)
@@ -54,21 +55,21 @@ export function PreviewStyles({ session }: { session: Session }) {
           active={index === element}
           query={query}
         >
-          <div className="dt-element">
+          <div className={styles['dt-element']}>
             <button
               type="button"
-              className="dt-button dt-element-summary"
+              className={`${styles['dt-button']} ${styles['dt-element-summary']}`}
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
-              <span className="dt-fill">
+              <span className={styles['dt-fill']}>
                 <strong>{item.name}</strong>
                 <code>{item.selector}</code>
               </span>
               <Icon name={expanded ? 'down' : 'right'} />
             </button>
             {expanded && (
-              <div className="dt-element-details">
+              <div className={styles['dt-element-details']}>
                 <div>
                   Classes <code>{item.classes}</code>
                 </div>
@@ -110,10 +111,10 @@ function StyleProperties({
 
   return (
     <>
-      <div className="dt-scroll dt-editor-content">
+      <div className={`${styles['dt-scroll']} ${styles['dt-editor-content']}`}>
         {children}
-        <section className="dt-editor-group">
-          <h2 className="dt-heading">Sample CSS properties</h2>
+        <section className={styles['dt-editor-group']}>
+          <h2 className={styles['dt-heading']}>Sample CSS properties</h2>
           {visible.map(([key, current]) => (
             <EditorRow
               key={key}
@@ -131,12 +132,14 @@ function StyleProperties({
             />
           ))}
           {!visible.length && (
-            <p className="dt-empty">No properties match your filter.</p>
+            <p className={styles['dt-empty']}>
+              No properties match your filter.
+            </p>
           )}
         </section>
         {adding ? (
           <form
-            className="dt-add-property"
+            className={styles['dt-add-property']}
             onSubmit={(event) => {
               event.preventDefault()
               if (!name.trim() || !value.trim()) {
@@ -150,7 +153,7 @@ function StyleProperties({
             }}
           >
             <input
-              className="dt-input"
+              className={styles['dt-input']}
               aria-label="Property name"
               placeholder="Property name"
               required
@@ -158,18 +161,21 @@ function StyleProperties({
               onChange={(event) => setName(event.currentTarget.value)}
             />
             <input
-              className="dt-input"
+              className={styles['dt-input']}
               aria-label="Property value"
               placeholder="Value"
               required
               value={value}
               onChange={(event) => setValue(event.currentTarget.value)}
             />
-            <button className="dt-button dt-primary" type="submit">
+            <button
+              className={`${styles['dt-button']} ${styles['dt-primary']}`}
+              type="submit"
+            >
               Add
             </button>
             <button
-              className="dt-button"
+              className={styles['dt-button']}
               type="button"
               onClick={() => setAdding(false)}
             >
@@ -178,7 +184,7 @@ function StyleProperties({
           </form>
         ) : (
           <button
-            className="dt-button"
+            className={styles['dt-button']}
             type="button"
             onClick={() => setAdding(true)}
           >

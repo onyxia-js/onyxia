@@ -1,3 +1,4 @@
+import styles from './controls.module.css'
 import type { JSX } from 'one/jsx-runtime'
 import { useId, useRef, useState, type ReactNode } from 'react'
 
@@ -19,7 +20,10 @@ export function FieldFrame({
   children,
 }: FieldFrameProps) {
   return (
-    <div className="ox-control-field" data-disabled={disabled || undefined}>
+    <div
+      className={styles['ox-control-field']}
+      data-disabled={disabled || undefined}
+    >
       {label != null && (
         <label htmlFor={id} id={`${id}-label`}>
           {label}
@@ -27,12 +31,12 @@ export function FieldFrame({
       )}
       {children}
       {description != null && (
-        <div id={`${id}-description`} className="ox-control-help">
+        <div id={`${id}-description`} className={styles['ox-control-help']}>
           {description}
         </div>
       )}
       {error != null && (
-        <div id={`${id}-error`} className="ox-control-error">
+        <div id={`${id}-error`} className={styles['ox-control-error']}>
           {error}
         </div>
       )}
@@ -168,7 +172,7 @@ export function TextInput({
       error={error}
       disabled={disabled}
     >
-      <div className="ox-control-editor-frame">
+      <div className={styles['ox-control-editor-frame']}>
         <input
           {...props}
           ref={
@@ -187,8 +191,8 @@ export function TextInput({
           }
           id={editorId}
           className={classNames(
-            'ox-control-box',
-            'ox-control-editor',
+            styles['ox-control-box'],
+            styles['ox-control-editor'],
             className,
           )}
           disabled={disabled}
@@ -209,7 +213,7 @@ export function TextInput({
         {clearable && current && !disabled && !props.readOnly && (
           <button
             type="button"
-            className="ox-control-clear"
+            className={styles['ox-control-clear']}
             aria-label={clearLabel}
             onClick={() => {
               editor.current?.focus()
@@ -268,8 +272,8 @@ export function TextArea({
         {...props}
         id={editorId}
         className={classNames(
-          'ox-control-box',
-          'ox-control-textarea',
+          styles['ox-control-box'],
+          styles['ox-control-textarea'],
           className,
         )}
         disabled={disabled}

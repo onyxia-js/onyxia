@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import {
   EditorFooter,
@@ -47,16 +48,16 @@ export function TweaksPanel({ session }: { session: Session }) {
         setQuery={setQuery}
         session={session}
       />
-      <div className="dt-scroll dt-editor-content">
+      <div className={`${styles['dt-scroll']} ${styles['dt-editor-content']}`}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)
 
           return (
-            <section className="dt-editor-group" key={title}>
+            <section className={styles['dt-editor-group']} key={title}>
               <h2>
                 <button
                   type="button"
-                  className="dt-button dt-disclosure"
+                  className={`${styles['dt-button']} ${styles['dt-disclosure']}`}
                   aria-expanded={open}
                   disabled={Boolean(filter)}
                   onClick={() =>
@@ -85,7 +86,7 @@ export function TweaksPanel({ session }: { session: Session }) {
           )
         })}
         {!groups.length && (
-          <p className="dt-empty">No tweaks match your filter.</p>
+          <p className={styles['dt-empty']}>No tweaks match your filter.</p>
         )}
       </div>
       <EditorFooter {...edits} />

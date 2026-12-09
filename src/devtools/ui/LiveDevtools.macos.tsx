@@ -1,3 +1,4 @@
+import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
 import { Menu } from 'one/ui'
 import { Icon, ProjectBar, WorkspaceTabs } from 'onyxia/devtools/ui'
@@ -34,30 +35,33 @@ export default function LiveDevtools() {
   }, [selected, soleSession])
 
   return (
-    <main className="devtools">
+    <main className={styles.devtools}>
       <ProjectBar
         onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}
       >
         {sessions.length > 1 || (selected && !current && soleSession) ? (
           <Menu.Root>
             <Menu.Trigger
-              className="dt-button dt-session-trigger"
+              className={`${styles['dt-button']} ${styles['dt-session-trigger']}`}
               aria-label="App session"
             >
               {current && <SessionIcon label={current.label} />}
-              <span className="dt-project-name">
+              <span className={styles['dt-project-name']}>
                 {current?.project ?? 'Choose a session'}
               </span>
               <Icon name="down" />
             </Menu.Trigger>
-            <Menu.Popup className="dt-menu dt-session-menu" align="start">
+            <Menu.Popup
+              className={`${styles['dt-menu']} ${styles['dt-session-menu']}`}
+              align="start"
+            >
               {sessions.map((session) => (
                 <Menu.Item
-                  className="dt-menu-item"
+                  className={styles['dt-menu-item']}
                   key={sessionKey(session)}
                   onClick={() => setSelected(sessionKey(session))}
                 >
-                  <span className="dt-fill">
+                  <span className={styles['dt-fill']}>
                     {session.project} · {session.label} ·{' '}
                     {session.id.slice(0, 6)}
                   </span>
@@ -68,9 +72,9 @@ export default function LiveDevtools() {
             </Menu.Popup>
           </Menu.Root>
         ) : (
-          <div className="dt-session-heading">
+          <div className={styles['dt-session-heading']}>
             {current && <SessionIcon label={current.label} />}
-            <span className="dt-project-name">
+            <span className={styles['dt-project-name']}>
               {current?.project ?? 'DevTools'}
             </span>
           </div>
@@ -84,8 +88,8 @@ export default function LiveDevtools() {
           send={(command) => send(current, command)}
         />
       ) : (
-        <div className="dt-panel dt-centered">
-          <p className="dt-empty" role="status">
+        <div className={`${styles['dt-panel']} ${styles['dt-centered']}`}>
+          <p className={styles['dt-empty']} role="status">
             {sessions.length > 0
               ? 'Choose an app session to open its DevTools.'
               : selected
@@ -102,7 +106,7 @@ export default function LiveDevtools() {
 
 function SessionIcon({ label }: { label: string }) {
   return (
-    <span className="dt-session-platform-icon">
+    <span className={styles['dt-session-platform-icon']}>
       <Icon
         name={label === 'Web' ? 'web' : label === 'iOS' ? 'phone' : 'sessions'}
       />

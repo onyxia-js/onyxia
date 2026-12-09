@@ -1,3 +1,4 @@
+import styles from './devtools.module.css'
 import { type ReactNode, useState } from 'react'
 import { Icon } from './Icon.js'
 
@@ -51,15 +52,15 @@ export function EditorToolbar({
   children?: ReactNode
 }) {
   return (
-    <div className="dt-toolbar dt-editor-toolbar">
+    <div className={`${styles['dt-toolbar']} ${styles['dt-editor-toolbar']}`}>
       <input
-        className="dt-input dt-fill"
+        className={`${styles['dt-input']} ${styles['dt-fill']}`}
         aria-label={label}
         placeholder={label}
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
-      <span className="dt-inline dt-meta">
+      <span className={`${styles['dt-inline']} ${styles['dt-meta']}`}>
         <Icon name={session.icon} /> {session.platform}
       </span>
       {children}
@@ -81,14 +82,20 @@ export function EditorRow({
   revert: () => void
 }) {
   return (
-    <div className={`dt-editor-row${dirty ? ' dt-dirty' : ''}`}>
-      <span className="dt-fill">{name}</span>
-      <div className="dt-editor-value">
+    <div
+      className={`${styles['dt-editor-row']}${dirty ? ` ${styles['dt-dirty']}` : ''}`}
+    >
+      <span className={styles['dt-fill']}>{name}</span>
+      <div className={styles['dt-editor-value']}>
         {typeof value === 'boolean' ? (
           <button
             type="button"
             role="switch"
-            className={value ? 'dt-switch dt-switch-on' : 'dt-switch'}
+            className={
+              value
+                ? `${styles['dt-switch']} ${styles['dt-switch-on']}`
+                : styles['dt-switch']
+            }
             aria-checked={value}
             aria-label={name}
             onClick={() => change(!value)}
@@ -97,7 +104,7 @@ export function EditorRow({
           </button>
         ) : (
           <input
-            className="dt-input"
+            className={styles['dt-input']}
             aria-label={name}
             value={value}
             onChange={(event) => change(event.currentTarget.value)}
@@ -105,7 +112,7 @@ export function EditorRow({
         )}
       </div>
       <button
-        className="dt-button dt-icon-button dt-revert"
+        className={`${styles['dt-button']} ${styles['dt-icon-button']} ${styles['dt-revert']}`}
         type="button"
         aria-label={`Revert ${name}`}
         disabled={!dirty}
@@ -133,9 +140,9 @@ export function EditorFooter({
   }
 
   return (
-    <footer className="dt-footer">
+    <footer className={styles['dt-footer']}>
       <span
-        className="dt-fill dt-meta"
+        className={`${styles['dt-fill']} ${styles['dt-meta']}`}
         role="status"
         data-testid="editor-status"
       >
@@ -145,10 +152,18 @@ export function EditorFooter({
       </span>
       {dirty.length > 0 && (
         <>
-          <button className="dt-button" type="button" onClick={revert}>
+          <button
+            className={styles['dt-button']}
+            type="button"
+            onClick={revert}
+          >
             Revert
           </button>
-          <button className="dt-button dt-primary" type="button" onClick={save}>
+          <button
+            className={`${styles['dt-button']} ${styles['dt-primary']}`}
+            type="button"
+            onClick={save}
+          >
             Save to source
           </button>
         </>

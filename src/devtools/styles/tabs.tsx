@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import type { DevtoolsTab } from '../ui/contributions.js'
 import { sessions } from '../workspace/demo.js'
 import { PreviewStyles } from './PreviewStyles.js'
@@ -10,7 +11,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
     icon: 'styles',
     Panel: (props) =>
       props.mode === 'live' ? (
-        <div className="dt-scroll dt-live-scroll">
+        <div className={`${styles['dt-scroll']} ${styles['dt-live-scroll']}`}>
           <StyleCalls calls={props.session.snapshot.styles ?? []} />
         </div>
       ) : (

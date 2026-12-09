@@ -24,7 +24,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+/* Keep the devtools and dt-content class hooks available to contributed panels. */
 .devtools,
+[class~="devtools"],
 .dt-menu {
   color-scheme: light dark;
   --dt-color-surface: light-dark(#ffffff, #1f1f22);
@@ -68,7 +70,8 @@
     sans-serif;
 }
 
-.devtools {
+.devtools,
+[class~="devtools"] {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -81,25 +84,33 @@
 }
 
 .devtools *,
+[class~="devtools"] *,
 .dt-menu *,
 .dt-menu {
   box-sizing: border-box;
 }
 
 .devtools h2,
+[class~="devtools"] h2,
 .devtools p,
-.devtools pre {
+[class~="devtools"] p,
+.devtools pre,
+[class~="devtools"] pre {
   margin: 0;
 }
 
 .devtools code,
+[class~="devtools"] code,
 .devtools pre,
+[class~="devtools"] pre,
 .devtools kbd,
+[class~="devtools"] kbd,
 .dt-menu code {
   font-family: var(--mono);
 }
 
 .devtools svg,
+[class~="devtools"] svg,
 .dt-menu svg {
   flex-shrink: 0;
 }
@@ -280,6 +291,7 @@
 }
 
 .devtools button:focus-visible,
+[class~="devtools"] button:focus-visible,
 .dt-input:focus-visible {
   outline: 2px solid var(--dt-color-tab-active);
   outline-offset: -1px;
@@ -337,7 +349,8 @@
   min-height: 0;
   overflow-y: auto;
 }
-.dt-content {
+.dt-content,
+[class~="dt-content"] {
   width: 100%;
   padding: 8px 10px 24px;
 }
@@ -366,7 +379,8 @@
   justify-content: center;
 }
 
-.devtools .dt-heading {
+.devtools .dt-heading,
+[class~="devtools"] .dt-heading {
   margin: 14px 0 4px;
   color: var(--dt-color-text-heading);
   font-size: 11px;
@@ -375,7 +389,8 @@
   letter-spacing: 0.6px;
 }
 
-.devtools .dt-heading-first {
+.devtools .dt-heading-first,
+[class~="devtools"] .dt-heading-first {
   margin-top: 0;
 }
 
@@ -404,7 +419,8 @@
   gap: 20px;
 }
 
-.devtools .dt-action-group-title {
+.devtools .dt-action-group-title,
+[class~="devtools"] .dt-action-group-title {
   padding: 0 10px 4px;
   color: var(--dt-color-text-subtle);
   font-size: 12px;
@@ -704,13 +720,15 @@
   flex-wrap: wrap;
 }
 
-.devtools .dt-editor-heading {
+.devtools .dt-editor-heading,
+[class~="devtools"] .dt-editor-heading {
   padding: 4px 0 6px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.devtools .dt-status {
+.devtools .dt-status,
+[class~="devtools"] .dt-status {
   padding: 6px 9px;
   border-top: 1px solid var(--dt-color-border);
   background-color: var(--dt-color-surface-raised);

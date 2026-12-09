@@ -1,3 +1,4 @@
+import styles from './controls.module.css'
 import {
   useCallback,
   useEffect,
@@ -415,7 +416,7 @@ export function Select(props: SelectProps) {
       <fieldset
         ref={wrapper}
         aria-labelledby={`${id}-label`}
-        className={classNames('ox-control-select', className)}
+        className={classNames(styles['ox-control-select'], className)}
         onBlur={(event) => {
           if (!open) {
             return
@@ -440,7 +441,7 @@ export function Select(props: SelectProps) {
           })
         }}
       >
-        <div className="ox-control-select-actions">
+        <div className={styles['ox-control-select-actions']}>
           <button
             id={id}
             ref={trigger}
@@ -449,7 +450,7 @@ export function Select(props: SelectProps) {
               role: 'combobox',
               'aria-activedescendant': activeId,
             })}
-            className="ox-control-box ox-control-select-trigger"
+            className={`${styles['ox-control-box']} ${styles['ox-control-select-trigger']}`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
@@ -487,7 +488,7 @@ export function Select(props: SelectProps) {
           {showClear && !open && (
             <button
               type="button"
-              className="ox-control-clear"
+              className={styles['ox-control-clear']}
               aria-label={props.clearLabel ?? `Clear ${label}`}
               onClick={clear}
             >
@@ -506,7 +507,7 @@ export function Select(props: SelectProps) {
           )}
         </div>
         {open && (
-          <div className="ox-control-select-panel">
+          <div className={styles['ox-control-select-panel']}>
             {searchable && (
               <TextInput
                 ref={filter}
@@ -531,7 +532,7 @@ export function Select(props: SelectProps) {
               role="listbox"
               aria-labelledby={`${id}-label`}
               aria-multiselectable={props.multiple || undefined}
-              className="ox-control-select-list"
+              className={styles['ox-control-select-list']}
             >
               {rows.map((row, index) => {
                 const highlighted = row === active
@@ -551,13 +552,15 @@ export function Select(props: SelectProps) {
                     disabled={row.disabled}
                     tabIndex={-1}
                     data-active={highlighted || undefined}
-                    className="ox-control-option"
+                    className={styles['ox-control-option']}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => choose(row.key)}
                   >
                     <span>{row.label}</span>
                     {'description' in row && row.description && (
-                      <span className="ox-control-help">{row.description}</span>
+                      <span className={styles['ox-control-help']}>
+                        {row.description}
+                      </span>
                     )}
                   </button>
                 )
@@ -566,7 +569,7 @@ export function Select(props: SelectProps) {
             {searchable && (
               <div
                 role="status"
-                className="ox-control-help ox-control-select-status"
+                className={`${styles['ox-control-help']} ${styles['ox-control-select-status']}`}
               >
                 {visible.length
                   ? `${visible.length} ${visible.length === 1 ? 'option' : 'options'}`
@@ -577,7 +580,7 @@ export function Select(props: SelectProps) {
               </div>
             )}
             {!searchable && !visible.length && (
-              <div role="status" className="ox-control-help">
+              <div role="status" className={styles['ox-control-help']}>
                 {emptyText}
               </div>
             )}
