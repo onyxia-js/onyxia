@@ -40,7 +40,7 @@ A picker can reject if its platform is busy or the operation fails. Handle rejec
 
 ## Controlled field
 
-Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled` or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
+Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
 ```tsx
 import { type Attachment, releaseAll } from 'onyxia/files'
@@ -132,6 +132,7 @@ export function useAttachmentUri(
 #### `FileInput`
 
 Choose or drop files into a controlled field. Cancelling leaves the current selection in place.
+Changing the controlled attachments discards a pending picker result.
 
 ```ts
 export function FileInput({

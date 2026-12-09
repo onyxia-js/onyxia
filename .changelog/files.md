@@ -173,3 +173,7 @@ Use `borrowAttachment(file)` to keep bounded reads available to a consumer after
 ### Dismiss a macOS save panel on abort
 
 Abort the signal passed to `saveAs(name, bytes, { signal })` to dismiss an open macOS save panel and stop the save before it commits.
+
+### Keep controlled file selections cleared while a picker is open
+
+Changing the attachments in `<FileInput value={files} />`, including clearing the field, discards and releases a late picker result.

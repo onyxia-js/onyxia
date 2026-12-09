@@ -363,55 +363,67 @@ test('save-as confirms commits and preserves the destination on cancellation or 
   })
 })
 
-test('changing the MIME policy discards and releases a late picker result', async ({ page }) => {
-  await page.goto('/files-input')
-  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
-  await expect(choose).toBeEnabled()
-  const current = await page.evaluateHandle(() => {
-    const transfer = new DataTransfer()
-    transfer.items.add(new File(['prior fixture'], 'current.pdf', { type: 'application/pdf' }))
-    return transfer
-  })
-  await choose.locator('..').dispatchEvent('drop', { dataTransfer: current })
-  await current.dispose()
-  const preview = page.getByRole('link', { name: 'Open selected file' })
-  await expect(preview).toBeVisible()
-  const currentUri = await preview.getAttribute('href')
+for (const change of ['changing the MIME policy', 'clearing the controlled value']) {
+  test(`${change} discards and releases a late picker result`, async ({ page }) => {
+    await page.goto('/files-input')
+    const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+    await expect(choose).toBeEnabled()
+    const current = await page.evaluateHandle(() => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['prior fixture'], 'current.pdf', { type: 'application/pdf' }))
+      return transfer
+    })
+    await choose.locator('..').dispatchEvent('drop', { dataTransfer: current })
+    await current.dispose()
+    const preview = page.getByRole('link', { name: 'Open selected file' })
+    await expect(preview).toBeVisible()
+    const currentUri = await preview.getAttribute('href')
 
-  await page.evaluate(() => {
-    const click = HTMLInputElement.prototype.click
-    const revoke = URL.revokeObjectURL
-    window.releasedPickerFiles = 0
-    URL.revokeObjectURL = (uri) => {
-      window.releasedPickerFiles++
-      revoke.call(URL, uri)
-    }
-    HTMLInputElement.prototype.click = function () {
-      if (this.type !== 'file') {
-        click.call(this)
-        return
+    await page.evaluate(() => {
+      const click = HTMLInputElement.prototype.click
+      const revoke = URL.revokeObjectURL
+      window.releasedPickerFiles = 0
+      URL.revokeObjectURL = (uri) => {
+        window.releasedPickerFiles++
+        revoke.call(URL, uri)
       }
-      this.hidden = true
-      this.dataset.testid = 'delayed-picker'
-      this.addEventListener('change', () => this.remove(), { once: true })
-      document.body.append(this)
+      HTMLInputElement.prototype.click = function () {
+        if (this.type !== 'file') {
+          click.call(this)
+          return
+        }
+        this.hidden = true
+        this.dataset.testid = 'delayed-picker'
+        this.addEventListener('change', () => this.remove(), { once: true })
+        document.body.append(this)
+      }
+    })
+
+    await choose.click()
+    await expect(choose).toBeDisabled()
+    const clearing = change === 'clearing the controlled value'
+    if (clearing) {
+      await page.getByRole('button', { name: 'Clear attachments' }).click()
+      await expect(preview).toHaveCount(0)
+    } else {
+      await page.getByRole('checkbox', { name: 'PDFs only' }).check()
     }
-  })
+    await page.getByTestId('delayed-picker').setInputFiles({
+      name: 'old-policy.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('fixture'),
+    })
 
-  await choose.click()
-  await expect(choose).toBeDisabled()
-  await page.getByRole('checkbox', { name: 'PDFs only' }).check()
-  await page.getByTestId('delayed-picker').setInputFiles({
-    name: 'old-policy.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('fixture'),
+    await expect(choose).toBeEnabled()
+    await expect(page.getByText('old-policy.txt')).toHaveCount(0)
+    if (clearing) {
+      await expect(preview).toHaveCount(0)
+    } else {
+      await expect(preview).toHaveAttribute('href', currentUri)
+    }
+    expect(await page.evaluate(() => window.releasedPickerFiles)).toBe(clearing ? 2 : 1)
   })
-
-  await expect(choose).toBeEnabled()
-  await expect(page.getByText('old-policy.txt')).toHaveCount(0)
-  await expect(preview).toHaveAttribute('href', currentUri)
-  expect(await page.evaluate(() => window.releasedPickerFiles)).toBe(1)
-})
+}
 
 test('a lost temporary attachment asks the user to choose again', async ({ page }) => {
   await page.addInitScript(() => {

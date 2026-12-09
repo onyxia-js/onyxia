@@ -76,7 +76,10 @@ const statusMessages: Record<FileInputStatus, string> = {
   'selection-failed': 'Could not select files.',
 }
 
-/** Choose or drop files into a controlled field. Cancelling leaves the current selection in place. */
+/**
+ * Choose or drop files into a controlled field. Cancelling leaves the current selection in place.
+ * Changing the controlled attachments discards a pending picker result.
+ */
 export function FileInput({
   value,
   onChange,
@@ -98,6 +101,7 @@ export function FileInput({
   const { open, pending, cancel } = useAttachmentPicker(pick)
   const selectionTarget = useRef<typeof onChange | null>(null)
   const pickerVersion = useRef(0)
+  const committedValue = useRef(value)
   const [capabilities, setCapabilities] =
     useState<ReturnType<typeof getFileCapabilities>>()
 
@@ -141,6 +145,19 @@ export function FileInput({
     },
     [cancel, disabled, policy],
   )
+
+  useLayoutEffect(() => {
+    const previous = committedValue.current
+
+    committedValue.current = value
+    if (
+      previous.length !== value.length ||
+      previous.some((file, index) => file !== value[index])
+    ) {
+      pickerVersion.current++
+      cancel()
+    }
+  }, [cancel, value])
 
   function handleError(error: unknown) {
     setStatus('selection-failed')
@@ -224,7 +241,7 @@ export function FileInput({
           <p>{value.map((file) => file.name).join(', ')}</p>
           <button
             type="button"
-            disabled={blocked}
+            disabled={disabled}
             onClick={() => {
               setStatus(undefined)
               onChange([])
