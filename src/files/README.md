@@ -348,11 +348,10 @@ try {
 }
 ```
 
-Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new storage ID. Save the full record with `await saveRecord(stored.file)`. The app owns the stored file. Its `uri` points to the location at write time. Pass a signal to cancel before the writer starts committing.
+Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new storage ID. Save the full record with `await saveRecord(stored.file)`. Pass the record to `openStoredFile` for later reads so the module can resolve it in the current app directory and use the right platform backend. Pass a signal to cancel before the writer starts committing.
 
 ```ts
-import { One } from 'one'
-import { storeFile } from 'onyxia/files'
+import { openStoredFile, readBytes, release, storeFile } from 'onyxia/files'
 
 const stored = await storeFile('report.pdf', bytes, {
   mimeType: 'application/pdf',
@@ -360,8 +359,19 @@ const stored = await storeFile('report.pdf', bytes, {
 })
 if (stored.status === 'stored') {
   await saveRecord(stored.file)
-  const copy = await new One.FileSystem.File(stored.file.uri).bytes()
-  console.log(copy.byteLength)
+
+  const reopened = await openStoredFile(stored.file, { signal })
+  if (reopened.status === 'opened') {
+    try {
+      const copy = await readBytes(reopened.attachment, {
+        maxBytes: 10 * 1024 * 1024,
+        signal,
+      })
+      console.log(copy.byteLength)
+    } finally {
+      await release(reopened.attachment)
+    }
+  }
 }
 ```
 
