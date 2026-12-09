@@ -96,7 +96,7 @@ async function withStoragePage({ page, browserName, playwright, baseURL }, use) 
   }
 }
 
-test('app-private storage can reopen a file after the temporary attachment was released', async ({
+test('a cancelled reopen leaves the app-private copy available to reopen and remove', async ({
   page,
   browserName,
   playwright,
@@ -109,6 +109,22 @@ test('app-private storage can reopen a file after the temporary attachment was r
     await expect(status).toContainText('Temporary attachment released.')
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
+
+    await filesPage.evaluate(() => {
+      const prototype = FileSystemFileHandle.prototype
+      const getFile = prototype.getFile
+      prototype.getFile = async function () {
+        prototype.getFile = getFile
+        await new Promise((resolve) => { window.resumeStoredReopen = resolve })
+        return getFile.call(this)
+      }
+    })
+    await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
+    await filesPage.waitForFunction(() => typeof window.resumeStoredReopen === 'function')
+    await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
+    await filesPage.evaluate(() => window.resumeStoredReopen())
+    await expect(status).toHaveText('Reopen cancelled.')
+
     await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
     await expect(status).toHaveText('Reopened attachment.txt (18 bytes, text/plain).')
     await filesPage.getByRole('button', { name: 'Remove last copy' }).click()

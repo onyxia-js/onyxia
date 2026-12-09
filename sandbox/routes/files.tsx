@@ -140,15 +140,18 @@ export default function FilesExample() {
 
   async function reopen() {
     if (!lastStored) return
+    const controller = new AbortController()
+    active.current = controller
     setBusy(true)
+    setStatus('Reopening stored copy…')
     try {
-      const result = await openStoredFile(lastStored)
+      const result = await openStoredFile(lastStored, { signal: controller.signal })
       if (result.status !== 'opened') {
         setStatus({ missing: 'The stored file is missing.', busy: 'The stored copy is being removed.', unsupported: 'App-private storage is unavailable.' }[result.status])
         return
       }
       try {
-        const bytes = await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024 })
+        const bytes = await readBytes(result.attachment, { maxBytes: 5 * 1024 * 1024, signal: controller.signal })
         setFile({
           name: result.attachment.name,
           mimeType: result.attachment.mimeType,
@@ -160,8 +163,11 @@ export default function FilesExample() {
         await release(result.attachment)
       }
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error))
+      setStatus(isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
+        ? 'Reopen cancelled.'
+        : error instanceof Error ? error.message : String(error))
     } finally {
+      active.current = null
       setBusy(false)
     }
   }
