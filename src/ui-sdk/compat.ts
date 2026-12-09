@@ -29,6 +29,8 @@ export function installPerformanceEntries() {
   }
 }
 
+const oneDocuments = new WeakSet<Document>()
+
 // One exposes element and document objects for each mounted root.
 export function installRootDocumentMethods(element: HTMLElement | null) {
   if (!element || typeof document === 'undefined') {
@@ -43,6 +45,29 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
   }
 
   const rootDocument = element.ownerDocument
+
+  oneDocuments.add(rootDocument)
+  if (!('Document' in globalThis)) {
+    Object.defineProperty(globalThis, 'Document', {
+      configurable: true,
+      value: {
+        [Symbol.hasInstance](candidate: Document) {
+          return candidate === document || oneDocuments.has(candidate)
+        },
+      },
+    })
+  }
+
+  if (!('activeElement' in rootDocument)) {
+    Object.defineProperty(rootDocument, 'activeElement', {
+      configurable: true,
+      get() {
+        const focused = document.activeElement
+
+        return focused?.ownerDocument === rootDocument ? focused : null
+      },
+    })
+  }
 
   for (const candidate of [element, rootDocument]) {
     if ('getRootNode' in candidate) {

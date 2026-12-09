@@ -77,3 +77,9 @@ test('date range input commits presets and calendar selections and clears', asyn
   await app.getByRole('gridcell', { name: 'Thursday, December 17, 2026' }).tap()
   await expect(app.getByTestId('stay-value')).toHaveText('2026-12-15 to 2026-12-17')
 }, { targets: ['headless', 'web'] })
+
+test('pin input fills the code and reports completion', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await app.getByRole('textbox', { name: 'Verification code' }).fill('1234')
+  await expect(app.getByTestId('completed-code')).toHaveText('1234')
+}, { targets: ['headless', 'web'] })

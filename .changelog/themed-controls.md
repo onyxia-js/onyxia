@@ -42,3 +42,13 @@ export function StayField() {
   )
 }
 ```
+
+Enter or paste a fixed-length verification code with `PinInput`.
+
+```tsx
+import { PinInput } from 'onyxia/controls'
+
+export function CodeField({ verify }: { verify: (code: string) => void }) {
+  return <PinInput label="Code" length={4} onComplete={verify} />
+}
+```

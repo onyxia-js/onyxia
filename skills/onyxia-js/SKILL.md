@@ -107,6 +107,8 @@ For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/control
 
 For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints. For a range field with an anchored calendar, import `DateRangeInput` and render `<DateRangeInput label="Stay" onValueChange={saveStay} />`.
 
+For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `<PinInput label="Code" length={4} onComplete={verify} />`. Add `secure` to mask the code.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

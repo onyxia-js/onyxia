@@ -11,6 +11,8 @@ export type {
 } from './editors'
 
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
+export type { PinInputProps } from './pin-input'
+export { PinInput } from './pin-input'
 export type { DialogProps, MenuProps, PopoverProps } from './presentations'
 export {
   AlertDialog,
