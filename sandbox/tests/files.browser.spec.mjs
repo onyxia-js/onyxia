@@ -657,6 +657,34 @@ test('replacing and unmounting a preview releases its last attachment URL', asyn
   await expect.poll(() => readPreview(second)).toBeNull()
 })
 
+test('the files example reads a bounded byte range from the entered offset', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  await expect(choose).toBeEnabled()
+  const transfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File([Uint8Array.of(0, 127, 128, 255)], 'range.txt', { type: 'text/plain' }))
+    return data
+  })
+  try {
+    await choose.locator('..').dispatchEvent('drop', { dataTransfer: transfer })
+  } finally {
+    await transfer.dispose()
+  }
+
+  const offset = page.getByRole('textbox', { name: 'Byte offset' })
+  const read = page.getByRole('button', { name: 'Read up to 16 bytes' })
+  await offset.fill('2')
+  await read.click()
+  await expect(page.getByText('Read 2 bytes at offset 2. 80 ff', { exact: true })).toBeVisible()
+  await offset.fill('4')
+  await read.click()
+  await expect(page.getByText('No bytes at offset 4.', { exact: true })).toBeVisible()
+  await offset.fill('-1')
+  await read.click()
+  await expect(page.getByText('Enter a valid nonnegative byte offset.', { exact: true })).toBeVisible()
+})
+
 async function folderDrop(page) {
   return page.evaluateHandle(() => {
     const transfer = new DataTransfer()

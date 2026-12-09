@@ -388,4 +388,4 @@ An empty successful result from a custom React picker is treated as dismissal. A
 
 ### Read attachment bytes from an offset
 
-`readRange(file, offset, { maxBytes, signal })` reads a bounded byte range. Use it to retry a specific part of an upload or inspect bytes beyond the file header. When the browser reports the Blob’s length, a range past EOF returns empty without reading the body.
+`readRange(file, offset, { maxBytes, signal })` reads a bounded byte range. Use it to retry a specific part of an upload or inspect bytes beyond the file header. When the browser reports the Blob’s length, a range past EOF returns empty without reading the body. The controlled file input example in the sandbox can read and display up to 16 bytes at an entered offset.

@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type Attachment, createAttachment, createAttachmentFromStream, downloadAttachment, getFileCapabilities, probeFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
+import { type Attachment, createAttachment, createAttachmentFromStream, downloadAttachment, getFileCapabilities, probeFileCapabilities, readRange, releaseAll, saveAttachmentAs } from 'onyxia/files'
 import { type AttachmentPickerBackend, FileInput } from 'onyxia/files/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
@@ -7,12 +7,13 @@ import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
 export default function FilesInputExample() {
   const [files, setFiles] = useState<readonly Attachment[]>([])
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
-  const [saving, setSaving] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [pdfOnly, setPdfOnly] = useState(false)
   const [useSample, setUseSample] = useState(false)
   const [append, setAppend] = useState(false)
   const [status, setStatus] = useState('')
-  const exportController = useRef<AbortController | null>(null)
+  const [offset, setOffset] = useState('0')
+  const operationController = useRef<AbortController | null>(null)
   const owned = useRef<readonly Attachment[]>([])
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export default function FilesInputExample() {
     })
     return () => {
       mounted = false
-      exportController.current?.abort()
+      operationController.current?.abort()
       void releaseAll(owned.current).catch(console.error)
       owned.current = []
     }
@@ -34,6 +35,7 @@ export default function FilesInputExample() {
     const removed = owned.current.filter((file) => !next.includes(file))
     owned.current = next
     setFiles(next)
+    setStatus('')
     void releaseAll(removed).catch(console.error)
   }
 
@@ -61,8 +63,8 @@ export default function FilesInputExample() {
   async function exportSelection() {
     if (files.length !== 1) return
     const controller = new AbortController()
-    exportController.current = controller
-    setSaving(true)
+    operationController.current = controller
+    setBusy(true)
     setStatus('Choosing a destination…')
     try {
       const result = await saveAttachmentAs(files[0], {
@@ -74,8 +76,34 @@ export default function FilesInputExample() {
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
     } finally {
-      exportController.current = null
-      setSaving(false)
+      operationController.current = null
+      setBusy(false)
+    }
+  }
+
+  async function readSelectionRange() {
+    if (files.length !== 1) return
+    const start = Number(offset)
+    if (!/^\d+$/.test(offset) || !Number.isSafeInteger(start) || start > Number.MAX_SAFE_INTEGER - 16) {
+      setStatus('Enter a valid nonnegative byte offset.')
+      return
+    }
+
+    const controller = new AbortController()
+    operationController.current = controller
+    setBusy(true)
+    setStatus('Reading byte range…')
+    try {
+      const bytes = await readRange(files[0], start, { maxBytes: 16, signal: controller.signal })
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(' ')
+      setStatus(bytes.length
+        ? `Read ${bytes.length} ${bytes.length === 1 ? 'byte' : 'bytes'} at offset ${start}. ${hex}`
+        : `No bytes at offset ${start}.`)
+    } catch (error) {
+      setStatus(controller.signal.aborted ? 'Read cancelled.' : error instanceof Error ? error.message : String(error))
+    } finally {
+      operationController.current = null
+      setBusy(false)
     }
   }
 
@@ -128,15 +156,24 @@ export default function FilesInputExample() {
         multiple
         acceptDrop
         acceptPaste
-        disabled={saving}
+        disabled={busy}
         maxFiles={3}
         maxTotalBytes={5 * 1024 * 1024}
       />
       <AttachmentPreviewLink file={files.length === 1 ? files[0] : undefined} />
-      {capabilities?.saveAs && <button type="button" disabled={saving || files.length !== 1} onClick={exportSelection}>Save selected file as</button>}
-      {capabilities?.download && <button type="button" disabled={saving || files.length !== 1} aria-describedby={explainDownload ? 'selected-download-help' : undefined} onClick={downloadSelection}>Download selected file</button>}
+      {files.length === 1 && (
+        <div>
+          <label>
+            Byte offset
+            <input value={offset} inputMode="numeric" disabled={busy} onChange={(event) => setOffset(event.currentTarget.value)} />
+          </label>
+          <button type="button" disabled={busy} onClick={readSelectionRange}>Read up to 16 bytes</button>
+        </div>
+      )}
+      {capabilities?.saveAs && <button type="button" disabled={busy || files.length !== 1} onClick={exportSelection}>Save selected file as</button>}
+      {capabilities?.download && <button type="button" disabled={busy || files.length !== 1} aria-describedby={explainDownload ? 'selected-download-help' : undefined} onClick={downloadSelection}>Download selected file</button>}
       {explainDownload && <p id="selected-download-help">Your browser chooses where downloads are saved.</p>}
-      {saving && <button type="button" onClick={() => exportController.current?.abort()}>Cancel transfer</button>}
+      {busy && <button type="button" onClick={() => operationController.current?.abort()}>Cancel transfer</button>}
       {status && <p role="status">{status}</p>}
     </main>
   )
