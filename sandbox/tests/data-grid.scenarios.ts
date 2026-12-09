@@ -370,6 +370,14 @@ export function registerDataGridScenarios(stage = false) {
     await expect(status).toHaveText(message)
   }, { targets })
 
+  test('the headless grid renders custom rows and controls with the shared model', async () => {
+    const app = await open('/data-grid-headless')
+    await app.getByRole('button', { name: 'Name' }).tap()
+    await expect(app.getByRole('button', { name: 'Name (ascending)' })).toExist()
+    await app.getByRole('button', { name: 'Inspect Person 0001' }).tap()
+    await expect(app.getByText('Inspected Person 0001')).toExist()
+  }, { targets })
+
   test('a cell draft survives virtualization and can be corrected after a failed save', async () => {
     const app = await open('/data-grid-edit')
     await app.getByRole('button', { name: 'Edit Person 0001' }).tap()

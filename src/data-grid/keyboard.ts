@@ -1,5 +1,6 @@
 import type { VirtualListHandle } from 'one'
 import {
+  type ComponentPropsWithRef,
   type FocusEvent,
   type KeyboardEvent,
   type RefObject,
@@ -7,12 +8,75 @@ import {
   useRef,
 } from 'react'
 
+/** Keyboard column ID for a row selection cell. */
 export const selectionKeyboardColumn = -1
+/** Keyboard column ID for a row actions cell. */
 export const actionsKeyboardColumn = -2
+/** A data column ID or a reserved ID for row controls. */
 export type GridKeyboardColumn =
   | string
   | typeof selectionKeyboardColumn
   | typeof actionsKeyboardColumn
+
+/** Rows, columns, and viewport actions for headless grid navigation. */
+export interface GridKeyboardOptions {
+  /** Whether keyboard navigation is active. Defaults to true. */
+  enabled?: boolean
+  /** Reading direction for horizontal navigation. Defaults to ltr. */
+  direction?: 'ltr' | 'rtl'
+  /** Displayed rows above the virtual body. */
+  topRows?: readonly { id: string }[]
+  /** Displayed body rows in virtual list order. */
+  rows: readonly { id: string }[]
+  /** Displayed rows below the virtual body. */
+  bottomRows?: readonly { id: string }[]
+  /** Visible columns in logical order, including any selection and actions columns. */
+  columns: readonly GridKeyboardColumn[]
+  /** Optional virtual list handle for revealing an unmounted body row. */
+  listRef?: RefObject<VirtualListHandle | null>
+  /** Reveals a column when moving focus horizontally. */
+  revealColumn?: (column: GridKeyboardColumn) => void
+  /** Keeps a data column mounted while it holds or awaits focus. */
+  retainColumn?: (column: string | undefined) => void
+}
+
+type GridEntryProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+>
+
+type FocusBoundaryProps = Pick<
+  ComponentPropsWithRef<'span'>,
+  'ref' | 'tabIndex'
+>
+
+type GridCellProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+>
+
+/** DOM bindings for composing grid keyboard navigation with app-owned presentation. */
+export interface GridKeyboardBindings {
+  /** Spread onto the grid container, with the caller's role and accessible name. */
+  grid: GridEntryProps
+  /** Spread onto each body row wrapper. */
+  row: Readonly<Record<'data-grid-body-row', ''>>
+  /** Spread onto a visually hidden span immediately before the grid container for reverse Tab exit. */
+  beforeGrid: FocusBoundaryProps
+  /** Spread onto a visually hidden span immediately after the grid container for forward Tab exit. */
+  afterGrid: FocusBoundaryProps
+  /** Focuses a cell by its stable row and column IDs. Returns false for an unavailable address. */
+  focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  /** Accepts the virtual list range to configure Page Up and Page Down distance. */
+  rangeChanged: (range: { first: number; end: number }) => void
+  /** Binds a cell with optional row selection and activation callbacks. */
+  cell: (
+    rowId: string,
+    columnId: GridKeyboardColumn,
+    select?: (range: boolean) => void,
+    activate?: () => void,
+  ) => GridCellProps
+}
 
 const cellControls =
   'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
@@ -40,17 +104,18 @@ function focusCellControl(cell: HTMLDivElement) {
   return false
 }
 
-export function useGridKeyboard(
-  enabled: boolean,
-  direction: 'ltr' | 'rtl',
-  top: readonly { id: string }[],
-  center: readonly { id: string }[],
-  bottom: readonly { id: string }[],
-  columns: readonly GridKeyboardColumn[],
-  list: RefObject<VirtualListHandle | null>,
-  revealColumn: (column: GridKeyboardColumn) => void,
-  retainColumn?: (column: string | undefined) => void,
-) {
+/** Binds keyboard focus and navigation to an app-owned or default grid. */
+export function useGridKeyboard({
+  enabled = true,
+  direction = 'ltr',
+  topRows: top = [],
+  rows: center,
+  bottomRows: bottom = [],
+  columns,
+  listRef,
+  revealColumn,
+  retainColumn,
+}: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
   const afterGrid = useRef<HTMLSpanElement | null>(null)
@@ -78,7 +143,7 @@ export function useGridKeyboard(
 
   function focusCell(node: HTMLDivElement, columnId: GridKeyboardColumn) {
     node.focus()
-    revealColumn(columnId)
+    revealColumn?.(columnId)
   }
 
   function focusAt(rowIndex: number, columnIndex: number) {
@@ -99,7 +164,7 @@ export function useGridKeyboard(
       pending.current = id
       retainColumn?.(typeof column === 'string' ? column : undefined)
       if (retainColumn) {
-        revealColumn(column)
+        revealColumn?.(column)
       }
 
       if (
@@ -108,7 +173,7 @@ export function useGridKeyboard(
         (row.id !== lastCell.current?.row ||
           !nodes.current.has(keyFor(row.id, lastCell.current.column)))
       ) {
-        list.current?.scrollToIndex({
+        listRef?.current?.scrollToIndex({
           index: rowIndex - top.length,
           animated: false,
         })
@@ -150,65 +215,73 @@ export function useGridKeyboard(
     boundary?.focus({ preventScroll: true })
   }
 
+  function enter(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      event.target !== event.currentTarget ||
+      (event.key !== 'Enter' && event.key !== 'ArrowDown')
+    ) {
+      return
+    }
+
+    event.preventDefault()
+
+    const previous = lastCell.current
+    const rowIndex = previous
+      ? rows.findIndex((item) => item.id === previous.row)
+      : -1
+
+    const columnIndex = previous ? columns.indexOf(previous.column) : -1
+
+    if (rowIndex >= 0 && columnIndex >= 0) {
+      focusAt(rowIndex, columnIndex)
+    } else {
+      focusAt(0, 0)
+    }
+  }
+
+  function leave(event: FocusEvent<HTMLDivElement>) {
+    if (event.relatedTarget) {
+      focusedCell.current = null
+    } else {
+      const previous = focusedCell.current
+      const target = event.target
+      const grid = event.currentTarget
+
+      queueMicrotask(() => {
+        if (
+          focusedCell.current === previous &&
+          grid.contains(target) &&
+          !grid.contains(grid.ownerDocument.activeElement)
+        ) {
+          focusedCell.current = null
+        }
+      })
+    }
+
+    if (
+      event.relatedTarget &&
+      !event.currentTarget.contains(event.relatedTarget)
+    ) {
+      pending.current = null
+      retainColumn?.(undefined)
+    }
+  }
+
   return {
-    gridRef,
-    beforeGrid,
-    afterGrid,
-    focus(rowId: string, columnId: string) {
+    grid: {
+      ref: enabled ? gridRef : undefined,
+      tabIndex: enabled ? 0 : undefined,
+      onKeyDown: enabled ? enter : undefined,
+      onBlur: enabled || retainColumn ? leave : undefined,
+    },
+    row: { 'data-grid-body-row': '' },
+    beforeGrid: { ref: beforeGrid, tabIndex: -1 },
+    afterGrid: { ref: afterGrid, tabIndex: -1 },
+    focus(rowId, columnId) {
       return focusAt(
         rows.findIndex((row) => row.id === rowId),
         columns.indexOf(columnId),
       )
-    },
-    enter(event: KeyboardEvent<HTMLDivElement>) {
-      if (
-        event.target !== event.currentTarget ||
-        (event.key !== 'Enter' && event.key !== 'ArrowDown')
-      ) {
-        return
-      }
-
-      event.preventDefault()
-
-      const previous = lastCell.current
-      const rowIndex = previous
-        ? rows.findIndex((item) => item.id === previous.row)
-        : -1
-
-      const columnIndex = previous ? columns.indexOf(previous.column) : -1
-
-      if (rowIndex >= 0 && columnIndex >= 0) {
-        focusAt(rowIndex, columnIndex)
-      } else {
-        focusAt(0, 0)
-      }
-    },
-    leave(event: FocusEvent<HTMLDivElement>) {
-      if (event.relatedTarget) {
-        focusedCell.current = null
-      } else {
-        const previous = focusedCell.current
-        const target = event.target
-        const grid = event.currentTarget
-
-        queueMicrotask(() => {
-          if (
-            focusedCell.current === previous &&
-            grid.contains(target) &&
-            !grid.contains(grid.ownerDocument.activeElement)
-          ) {
-            focusedCell.current = null
-          }
-        })
-      }
-
-      if (
-        event.relatedTarget &&
-        !event.currentTarget.contains(event.relatedTarget)
-      ) {
-        pending.current = null
-        retainColumn?.(undefined)
-      }
     },
     rangeChanged({ first, end }: { first: number; end: number }) {
       rowsPerPage.current = Math.max(1, end - first)

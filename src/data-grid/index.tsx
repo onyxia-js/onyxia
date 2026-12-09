@@ -147,6 +147,19 @@ export type {
   SavedGridColumnLayout,
 } from './column-layout.ts'
 
+/** Shared keyboard bindings for app-owned grid renderers. */
+export { useGridKeyboard } from './keyboard.ts'
+/** Reserved keyboard column ID for the row selection cell. */
+export { selectionKeyboardColumn } from './keyboard.ts'
+/** Reserved keyboard column ID for the row actions cell. */
+export { actionsKeyboardColumn } from './keyboard.ts'
+/** Keyboard column identity, including control columns. */
+export type { GridKeyboardColumn } from './keyboard.ts'
+/** Configuration for headless grid keyboard navigation. */
+export type { GridKeyboardOptions } from './keyboard.ts'
+/** Grid, row, cell, and focus boundary bindings for a custom renderer. */
+export type { GridKeyboardBindings } from './keyboard.ts'
+
 /** Captures the current column layout for persistence. */
 export { captureGridColumnLayout } from './column-layout.ts'
 /** Resolves saved preferences against the current column definitions. */
@@ -896,17 +909,17 @@ export function DataGrid<T extends RowData>({
     }
   }
 
-  const keyboard = useGridKeyboard(
-    keyboardNavigation,
+  const keyboard = useGridKeyboard({
+    enabled: keyboardNavigation,
     direction,
     topRows,
-    centerRows,
+    rows: centerRows,
     bottomRows,
-    keyboardColumns,
+    columns: keyboardColumns,
     listRef,
-    revealKeyboardColumn,
-    bodyTracks ? retainColumn : undefined,
-  )
+    revealColumn: revealKeyboardColumn,
+    retainColumn: bodyTracks ? retainColumn : undefined,
+  })
 
   useImperativeHandle(
     gridRef,
@@ -1372,7 +1385,7 @@ export function DataGrid<T extends RowData>({
         key={row.id}
         role="row"
         motion={sort?.motion}
-        data-grid-body-row=""
+        {...keyboard.row}
         aria-rowindex={groups.length + pageOffset + index + 1}
         aria-level={treeGrid ? row.depth + 1 : undefined}
         style={{
@@ -1475,11 +1488,7 @@ export function DataGrid<T extends RowData>({
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
       {request && renderRequest ? renderRequest(request, notice) : notice}
       {keyboardNavigation && (
-        <span
-          ref={keyboard.beforeGrid}
-          tabIndex={-1}
-          style={focusBoundaryStyle}
-        />
+        <span {...keyboard.beforeGrid} style={focusBoundaryStyle} />
       )}
       <Scroll
         axis="x"
@@ -1491,15 +1500,12 @@ export function DataGrid<T extends RowData>({
           bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined
         }
       >
-        {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: The table, grid, and treegrid roles support accessible names. */}
         <div
-          ref={keyboardNavigation ? keyboard.gridRef : undefined}
+          {...keyboard.grid}
           data-grid-table=""
           dir={direction}
           role={treeGrid ? 'treegrid' : keyboardNavigation ? 'grid' : 'table'}
-          tabIndex={keyboardNavigation ? 0 : undefined}
-          onKeyDown={keyboardNavigation ? keyboard.enter : undefined}
-          onBlur={keyboardNavigation || bodyTracks ? keyboard.leave : undefined}
           aria-label={label}
           aria-busy={loading}
           aria-multiselectable={
@@ -1716,11 +1722,7 @@ export function DataGrid<T extends RowData>({
         </div>
       </Scroll>
       {keyboardNavigation && (
-        <span
-          ref={keyboard.afterGrid}
-          tabIndex={-1}
-          style={focusBoundaryStyle}
-        />
+        <span {...keyboard.afterGrid} style={focusBoundaryStyle} />
       )}
       {renderFooter ? renderFooter(table, footer) : footer}
       {more && renderLoadMore ? renderLoadMore(more, moreButton) : moreButton}

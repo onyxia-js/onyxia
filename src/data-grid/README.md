@@ -281,6 +281,71 @@ Set `direction="rtl"` to start the grid at the right edge and mirror column orde
 
 The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data, selection, and row action cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Space toggles the focused row when `selection` is enabled and sets the selection anchor. Move to another row and press Shift+Space to select the eligible rows between the anchor and the focused row in display order. Click a default row checkbox to set the same anchor, then Shift-click another row checkbox to select a range with the pointer. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Press F2 in a cell to focus its first available control. Press Escape inside that control to return to the cell. A control can keep Escape for its own action by calling `event.preventDefault()` in its key handler. Inputs and buttons keep their own arrow-key behavior. Tab and Shift+Tab move among the mounted controls in the current body row, then continue outside the grid. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
 
+### Reuse keyboard navigation in a custom renderer
+
+Pass the body rows and logical column IDs to `useGridKeyboard`. Spread
+`keyboard.grid`, `keyboard.row`, and `keyboard.cell(row.id, column.id)` onto
+your own elements, and supply their roles and names. Connect One’s
+`VirtualList` through `listRef` and `onRange={keyboard.rangeChanged}`.
+Place visually hidden spans before and after the grid using the respective
+bindings to keep Tab exit within the app's normal focus order. With pinned
+rows, supply `topRows` and `bottomRows` in addition to the virtual body.
+The `/data-grid-headless` sandbox uses these bindings without mounting
+`DataGrid`.
+
+```tsx
+import { useRef } from 'react'
+import type { VirtualListHandle } from 'one'
+import { VirtualList } from 'one/ui'
+import { useGridKeyboard, useGridTable } from 'onyxia/data-grid'
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+} as const
+
+function CustomPeople({ options }) {
+  const table = useGridTable(options)
+  const listRef = useRef<VirtualListHandle>(null)
+  const rows = table.getRowModel().rows
+  const columns = table.getVisibleLeafColumns().map(({ id }) => id)
+  const keyboard = useGridKeyboard({ rows, columns, listRef })
+
+  return (
+    <>
+      <span {...keyboard.beforeGrid} style={visuallyHidden} />
+      <div {...keyboard.grid} role="grid" aria-label="People">
+        <VirtualList
+          ref={listRef}
+          items={rows}
+          itemKey={(row) => row.id}
+          onRange={keyboard.rangeChanged}
+          estimatedRowHeight={40}
+          style={{ height: 280 }}
+          renderItem={(row) => (
+            <div {...keyboard.row} role="row">
+              {row.getVisibleCells().map((cell) => (
+                <div
+                  {...keyboard.cell(row.id, cell.column.id)}
+                  key={cell.id}
+                  role="gridcell"
+                >
+                  {String(cell.getValue() ?? '')}
+                </div>
+              ))}
+            </div>
+          )}
+        />
+      </div>
+      <span {...keyboard.afterGrid} style={visuallyHidden} />
+    </>
+  )
+}
+```
+
 ### Render cells with React components
 
 Pass a component as `cell`, `aggregatedCell`, or `header` in a column definition.
@@ -974,6 +1039,20 @@ import type {
 ```
 
 ```ts
+import type { VirtualListHandle } from 'one'
+import { type ComponentPropsWithRef, type RefObject } from 'react'
+```
+
+```ts
+import type { VirtualListHandle } from 'one'
+import { type ComponentPropsWithRef, type RefObject } from 'react'
+```
+
+```ts
+import { type ComponentPropsWithRef, type RefObject } from 'react'
+```
+
+```ts
 import type {
   ColumnOrderState,
   ColumnPinningState,
@@ -1458,6 +1537,24 @@ export function useGridColumnHandle<T extends RowData>(
   onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => void
   onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void
 }
+```
+
+#### `useGridKeyboard`
+
+Binds keyboard focus and navigation to an app-owned or default grid.
+
+```ts
+export function useGridKeyboard({
+  enabled,
+  direction,
+  topRows: top,
+  rows: center,
+  bottomRows: bottom,
+  columns,
+  listRef,
+  revealColumn,
+  retainColumn,
+}: GridKeyboardOptions): GridKeyboardBindings
 ```
 
 #### `useGridTable`
@@ -2280,6 +2377,24 @@ type ExportRow<T extends RowData> = ReturnType<
 type Features = typeof dataGridFeatures
 ```
 
+#### `FocusBoundaryProps`
+
+```ts
+type FocusBoundaryProps = Pick<
+  ComponentPropsWithRef<'span'>,
+  'ref' | 'tabIndex'
+>
+```
+
+#### `FocusBoundaryProps`
+
+```ts
+type FocusBoundaryProps = Pick<
+  ComponentPropsWithRef<'span'>,
+  'ref' | 'tabIndex'
+>
+```
+
 #### `GridCell`
 
 ```ts
@@ -2471,6 +2586,24 @@ export interface GridCellEditor<T> {
 
 - `cancel`
   Discards the edit and aborts an in-flight save signal.
+
+#### `GridCellProps`
+
+```ts
+type GridCellProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+>
+```
+
+#### `GridCellProps`
+
+```ts
+type GridCellProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+>
+```
 
 #### `GridColumnFacets`
 
@@ -2837,6 +2970,24 @@ export type GridEmptyState =
 - `firstPage`
   Requests the first page through the pagination state callback.
 
+#### `GridEntryProps`
+
+```ts
+type GridEntryProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+>
+```
+
+#### `GridEntryProps`
+
+```ts
+type GridEntryProps = Pick<
+  ComponentPropsWithRef<'div'>,
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+>
+```
+
 #### `GridFacetOption`
 
 One counted choice for a facet picker.
@@ -2927,6 +3078,244 @@ export interface GridFilters {
 ```ts
 type GridHeader<T extends RowData> = Header<Features, T, unknown>
 ```
+
+#### `GridKeyboardBindings`
+
+DOM bindings for composing grid keyboard navigation with app-owned presentation.
+
+```ts
+export interface GridKeyboardBindings {
+  grid: GridEntryProps
+  row: Readonly<Record<'data-grid-body-row', ''>>
+  beforeGrid: FocusBoundaryProps
+  afterGrid: FocusBoundaryProps
+  focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  rangeChanged: (range: { first: number; end: number }) => void
+  cell: (
+    rowId: string,
+    columnId: GridKeyboardColumn,
+    select?: (range: boolean) => void,
+    activate?: () => void,
+  ) => GridCellProps
+}
+```
+
+**Properties**
+
+- `grid`
+  Spread onto the grid container, with the caller's role and accessible name.
+
+- `row`
+  Spread onto each body row wrapper.
+
+- `beforeGrid`
+  Spread onto a visually hidden span immediately before the grid container for reverse Tab exit.
+
+- `afterGrid`
+  Spread onto a visually hidden span immediately after the grid container for forward Tab exit.
+
+- `focus`
+  Focuses a cell by its stable row and column IDs. Returns false for an unavailable address.
+
+- `rangeChanged`
+  Accepts the virtual list range to configure Page Up and Page Down distance.
+
+- `cell`
+  Binds a cell with optional row selection and activation callbacks.
+
+#### `GridKeyboardBindings`
+
+DOM bindings for composing grid keyboard navigation with app-owned presentation.
+
+```ts
+export interface GridKeyboardBindings {
+  grid: GridEntryProps
+  row: Readonly<Record<'data-grid-body-row', ''>>
+  beforeGrid: FocusBoundaryProps
+  afterGrid: FocusBoundaryProps
+  focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  rangeChanged: (range: { first: number; end: number }) => void
+  cell: (
+    rowId: string,
+    columnId: GridKeyboardColumn,
+    select?: (range: boolean) => void,
+    activate?: () => void,
+  ) => GridCellProps
+}
+```
+
+**Properties**
+
+- `grid`
+  Spread onto the grid container, with the caller's role and accessible name.
+
+- `row`
+  Spread onto each body row wrapper.
+
+- `beforeGrid`
+  Spread onto a visually hidden span immediately before the grid container for reverse Tab exit.
+
+- `afterGrid`
+  Spread onto a visually hidden span immediately after the grid container for forward Tab exit.
+
+- `focus`
+  Focuses a cell by its stable row and column IDs. Returns false for an unavailable address.
+
+- `rangeChanged`
+  Accepts the virtual list range to configure Page Up and Page Down distance.
+
+- `cell`
+  Binds a cell with optional row selection and activation callbacks.
+
+#### `GridKeyboardColumn`
+
+A data column ID or a reserved ID for row controls.
+
+```ts
+export type GridKeyboardColumn =
+  | string
+  | typeof selectionKeyboardColumn
+  | typeof actionsKeyboardColumn
+```
+
+#### `GridKeyboardColumn`
+
+A data column ID or a reserved ID for row controls.
+
+```ts
+export type GridKeyboardColumn =
+  | string
+  | typeof selectionKeyboardColumn
+  | typeof actionsKeyboardColumn
+```
+
+#### `GridKeyboardColumn`
+
+A data column ID or a reserved ID for row controls.
+
+```ts
+export type GridKeyboardColumn =
+  | string
+  | typeof selectionKeyboardColumn
+  | typeof actionsKeyboardColumn
+```
+
+#### `GridKeyboardColumn`
+
+A data column ID or a reserved ID for row controls.
+
+```ts
+export type GridKeyboardColumn =
+  | string
+  | typeof selectionKeyboardColumn
+  | typeof actionsKeyboardColumn
+```
+
+#### `GridKeyboardOptions`
+
+Rows, columns, and viewport actions for headless grid navigation.
+
+```ts
+export interface GridKeyboardOptions {
+  enabled?: boolean
+  direction?: 'ltr' | 'rtl'
+  topRows?: readonly {
+    id: string
+  }[]
+  rows: readonly {
+    id: string
+  }[]
+  bottomRows?: readonly {
+    id: string
+  }[]
+  columns: readonly GridKeyboardColumn[]
+  listRef?: RefObject<VirtualListHandle | null>
+  revealColumn?: (column: GridKeyboardColumn) => void
+  retainColumn?: (column: string | undefined) => void
+}
+```
+
+**Properties**
+
+- `enabled`
+  Whether keyboard navigation is active. Defaults to true.
+
+- `direction`
+  Reading direction for horizontal navigation. Defaults to ltr.
+
+- `topRows`
+  Displayed rows above the virtual body.
+
+- `rows`
+  Displayed body rows in virtual list order.
+
+- `bottomRows`
+  Displayed rows below the virtual body.
+
+- `columns`
+  Visible columns in logical order, including any selection and actions columns.
+
+- `listRef`
+  Optional virtual list handle for revealing an unmounted body row.
+
+- `revealColumn`
+  Reveals a column when moving focus horizontally.
+
+- `retainColumn`
+  Keeps a data column mounted while it holds or awaits focus.
+
+#### `GridKeyboardOptions`
+
+Rows, columns, and viewport actions for headless grid navigation.
+
+```ts
+export interface GridKeyboardOptions {
+  enabled?: boolean
+  direction?: 'ltr' | 'rtl'
+  topRows?: readonly {
+    id: string
+  }[]
+  rows: readonly {
+    id: string
+  }[]
+  bottomRows?: readonly {
+    id: string
+  }[]
+  columns: readonly GridKeyboardColumn[]
+  listRef?: RefObject<VirtualListHandle | null>
+  revealColumn?: (column: GridKeyboardColumn) => void
+  retainColumn?: (column: string | undefined) => void
+}
+```
+
+**Properties**
+
+- `enabled`
+  Whether keyboard navigation is active. Defaults to true.
+
+- `direction`
+  Reading direction for horizontal navigation. Defaults to ltr.
+
+- `topRows`
+  Displayed rows above the virtual body.
+
+- `rows`
+  Displayed body rows in virtual list order.
+
+- `bottomRows`
+  Displayed rows below the virtual body.
+
+- `columns`
+  Visible columns in logical order, including any selection and actions columns.
+
+- `listRef`
+  Optional virtual list handle for revealing an unmounted body row.
+
+- `revealColumn`
+  Reveals a column when moving focus horizontally.
+
+- `retainColumn`
+  Keeps a data column mounted while it holds or awaits focus.
 
 #### `GridLoadMoreControls`
 
@@ -3380,6 +3769,46 @@ export interface SavedGridColumnLayout {
   Layout values captured from the table.
 
 ### Constants
+
+#### `actionsKeyboardColumn`
+
+Keyboard column ID for a row actions cell.
+
+```ts
+export const actionsKeyboardColumn = -2
+```
+
+#### `actionsKeyboardColumn`
+
+Keyboard column ID for a row actions cell.
+
+```ts
+export const actionsKeyboardColumn = -2
+```
+
+#### `actionsKeyboardColumn`
+
+Keyboard column ID for a row actions cell.
+
+```ts
+export const actionsKeyboardColumn = -2
+```
+
+#### `actionsKeyboardColumn`
+
+Keyboard column ID for a row actions cell.
+
+```ts
+export const actionsKeyboardColumn = -2
+```
+
+#### `actionsKeyboardColumn`
+
+Keyboard column ID for a row actions cell.
+
+```ts
+export const actionsKeyboardColumn = -2
+```
 
 #### `dataGridFeatures`
 
@@ -4125,4 +4554,44 @@ Filters scalar cells against any of the selected facet values.
 
 ```ts
 export const gridFacetFilter: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+```
+
+#### `selectionKeyboardColumn`
+
+Keyboard column ID for a row selection cell.
+
+```ts
+export const selectionKeyboardColumn = -1
+```
+
+#### `selectionKeyboardColumn`
+
+Keyboard column ID for a row selection cell.
+
+```ts
+export const selectionKeyboardColumn = -1
+```
+
+#### `selectionKeyboardColumn`
+
+Keyboard column ID for a row selection cell.
+
+```ts
+export const selectionKeyboardColumn = -1
+```
+
+#### `selectionKeyboardColumn`
+
+Keyboard column ID for a row selection cell.
+
+```ts
+export const selectionKeyboardColumn = -1
+```
+
+#### `selectionKeyboardColumn`
+
+Keyboard column ID for a row selection cell.
+
+```ts
+export const selectionKeyboardColumn = -1
 ```
