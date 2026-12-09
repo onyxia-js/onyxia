@@ -1108,7 +1108,7 @@ export async function saveAs(
   bytes: Uint8Array,
   { signal, destinationPicker }: SaveOptions = {},
 ): Promise<SaveResult> {
-  const picker = destinationPicker ?? browserSavePicker()
+  const picker = destinationPicker ?? defaultSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -1183,7 +1183,7 @@ export async function saveAttachmentAs(
   attachment: Attachment,
   { name = attachment.name, ...options }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
-  const picker = options.destinationPicker ?? browserSavePicker()
+  const picker = options.destinationPicker ?? defaultSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -1205,7 +1205,7 @@ export async function saveStreamAs(
   source: ReadableStream<Uint8Array>,
   options: SaveStreamOptions,
 ): Promise<SaveResult> {
-  const picker = options.destinationPicker ?? browserSavePicker()
+  const picker = options.destinationPicker ?? defaultSavePicker()
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
@@ -2128,7 +2128,7 @@ export function getFileCapabilities(): FileCapabilities {
     openLocalAttachment: localAttachmentBackend() !== undefined,
     openStoredFile,
     listStoredFiles: openStoredFile && canListStoredFiles(),
-    saveAs: canSaveNatively() || !!browserSavePicker(),
+    saveAs: canSaveNatively() || !!defaultSavePicker(),
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   }
@@ -2373,7 +2373,31 @@ function browserStorage(): BrowserStorage | undefined {
   }
 }
 
-function browserSavePicker(): SaveDestinationPicker | undefined {
+function defaultSavePicker(): SaveDestinationPicker | undefined {
+  if (process.env.ONE_PLATFORM === 'linux') {
+    if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
+      return
+    }
+
+    const { Bun } = globalThis as {
+      Bun?: { which?(name: string): string | null }
+    }
+
+    const command = Bun?.which?.('zenity')
+
+    if (command) {
+      return async (options) => {
+        const { chooseLinuxSaveDestination } = await import('./linux-save.ts')
+
+        return saveDestinationOperation(() =>
+          chooseLinuxSaveDestination(command, options),
+        )
+      }
+    }
+
+    return
+  }
+
   if (One.platform !== 'web' || typeof globalThis.document === 'undefined') {
     return
   }

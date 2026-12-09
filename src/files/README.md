@@ -514,10 +514,10 @@ try {
 | macOS           | One document picker, bounded file-handle reads, cache copy deletion | AppKit save panel and atomic write      |
 | iOS             | One document picker, bounded file-handle reads, cache copy deletion | UIKit export-as-copy picker             |
 | Android         | One document picker, bounded file-handle reads, cache copy deletion | Unsupported                             |
-| Linux           | One GTK document picker, streamed cache reads, cache file deletion  | Unsupported                             |
+| Linux           | One GTK document picker, streamed cache reads, cache file deletion  | Zenity save dialog and atomic write     |
 | Windows, server | Unsupported                                                         | Unsupported                             |
 
-On Linux, `pick()`, `readBytes()`, and `release()` use the files copied by One’s GTK picker. App-private storage is available with a configured Linux namespace. Built-in save-as returns `"unsupported"`. An app can still export with `saveAs(name, bytes, { destinationPicker })`. Concurrent calls to the same picker operation reject while its earlier call is active.
+On Linux, `pick()`, `readBytes()`, and `release()` use the files copied by One’s GTK picker. App-private storage is available with a configured Linux namespace. Call `saveAs(name, bytes)` on a Linux desktop with `zenity` on the app’s `PATH`. Onyxia reports `"saved"` after replacing the destination with the completed file. Without Zenity or a desktop display, `saveAs` returns `"unsupported"` unless the app passes `saveAs(name, bytes, { destinationPicker })`. Concurrent calls to the same picker operation reject while its earlier call is active.
 
 On Linux, set a stable reverse-DNS namespace in `app.meta.onyxiaFilesNamespace` when One does not report an installed app ID. Stored files live under `$XDG_DATA_HOME/<namespace>/onyxia-files`, with `~/.local/share` as the default base. Keep the namespace constant across app versions so existing records continue to resolve.
 

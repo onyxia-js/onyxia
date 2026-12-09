@@ -1,8 +1,8 @@
-import { lstat, mkdir, open, readdir, rename, rm } from 'node:fs/promises'
+import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { SaveWriter } from './index.ts'
+import { createLinuxFileWriter } from './linux-writer.ts'
 import type { StoredBackend } from './stored-backend.ts'
 
 export function linuxStoredFiles(namespace: string): StoredBackend {
@@ -71,27 +71,8 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
   }
 }
 
-async function createLinuxStoredWriter(
-  directory: string,
-  path: string,
-): Promise<SaveWriter> {
+async function createLinuxStoredWriter(directory: string, path: string) {
   await mkdir(directory, { recursive: true, mode: 0o700 })
 
-  const stage = join(directory, `.${crypto.randomUUID()}.stage`)
-  const handle = await open(stage, 'wx', 0o600)
-
-  return {
-    write: (bytes) => handle.writeFile(bytes),
-    async close() {
-      await handle.close()
-      await rename(stage, path)
-    },
-    async abort() {
-      try {
-        await handle.close()
-      } finally {
-        await rm(stage, { force: true })
-      }
-    },
-  }
+  return createLinuxFileWriter(path)
 }

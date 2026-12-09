@@ -137,3 +137,7 @@ Use `getFileCapabilities()` to check whether the client supports generated attac
 `FileInput` and `useAttachmentPicker` now enforce selection limits on attachments returned by custom pickers and release rejected files.
 
 On Linux, configure `app.meta.onyxiaFilesNamespace` to enable storing, reopening, listing, and removing app-private files under the app’s XDG data directory.
+
+### Save files on Linux desktops
+
+Call `saveAs(name, bytes)` on Linux desktops with Zenity on `PATH`. The operation returns `"saved"` after the destination is written atomically.

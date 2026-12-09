@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
+import { chooseLinuxSaveDestination } from '../dist/files/linux-save.js'
 import { linuxStoredFiles } from '../dist/files/linux-store.js'
 import { createLinuxTemporaryFile } from '../dist/files/linux-temporary-file.js'
 
@@ -92,6 +93,84 @@ test('Linux storage stages writes privately and keeps app namespaces separate', 
       process.env.XDG_DATA_HOME = original
     }
 
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('Linux Save as stages output and distinguishes dismissal from dialog failure', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-linux-save-'))
+  const command = join(root, 'zenity')
+
+  try {
+    await writeFile(
+      command,
+      `#!/bin/sh
+case "$4" in
+  --filename=cancel.txt) echo 'GTK diagnostic' >&2; exit "$ZENITY_CANCEL" ;;
+  --filename=closed.txt) exit "$ZENITY_ESC" ;;
+  --filename=failed.txt) echo 'No display' >&2; exit 1 ;;
+  --filename=invalid.txt) printf 'relative\\n'; exit 0 ;;
+  --filename=abort.txt) exec sleep 30 ;;
+  --filename=--report.txt) printf '%s/report draft.txt\\n' "${root}" ;;
+  *) exit 2 ;;
+esac
+`,
+      { mode: 0o700 },
+    )
+
+    const path = join(root, 'report draft.txt')
+    const options = { suggestedName: '--report.txt' }
+
+    await writeFile(path, 'original')
+
+    const output = await chooseLinuxSaveDestination(command, options)
+
+    if (typeof output === 'string') {
+      throw new Error(output)
+    }
+
+    const abandoned = await output.createWritable()
+
+    await abandoned.write(new TextEncoder().encode('partial'))
+    expect(await Bun.file(path).text()).toBe('original')
+    await abandoned.abort()
+    expect(await Bun.file(path).text()).toBe('original')
+
+    const writer = await output.createWritable()
+
+    await writer.write(new TextEncoder().encode('new'))
+    await writer.close()
+    expect(await Bun.file(path).text()).toBe('new')
+    expect((await readdir(root)).sort()).toEqual(['report draft.txt', 'zenity'])
+    expect(
+      await chooseLinuxSaveDestination(command, {
+        suggestedName: 'cancel.txt',
+      }),
+    ).toBe('cancelled')
+
+    expect(
+      await chooseLinuxSaveDestination(command, {
+        suggestedName: 'closed.txt',
+      }),
+    ).toBe('cancelled')
+
+    await expect(
+      chooseLinuxSaveDestination(command, { suggestedName: 'failed.txt' }),
+    ).rejects.toThrow('No display')
+
+    await expect(
+      chooseLinuxSaveDestination(command, { suggestedName: 'invalid.txt' }),
+    ).rejects.toThrow('did not return a local file path')
+
+    const controller = new AbortController()
+    const pending = chooseLinuxSaveDestination(command, {
+      suggestedName: 'abort.txt',
+      signal: controller.signal,
+    })
+
+    controller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+  } finally {
     await rm(root, { recursive: true, force: true })
   }
 })
