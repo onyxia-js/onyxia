@@ -414,6 +414,30 @@ test('CSV export follows visible column order and can include filtered or select
   )
 })
 
+test('displayed CSV includes retained pinned rows in display order without duplicates', () => {
+  const table = createGridTable({
+    ...options,
+    keepPinnedRows: true,
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: 2 },
+      rowPinning: { top: ['c'], bottom: ['a'] },
+    },
+  })
+
+  table.getColumn('team')?.toggleVisibility(false)
+  table.getColumn('points')?.toggleVisibility(false)
+
+  expect(exportGridCsv(table)).toBe('name\r\nAda\r\nBob\r\n')
+  expect(exportGridCsv(table, { rows: 'displayed' })).toBe(
+    'name\r\nCas\r\nBob\r\nAda\r\n',
+  )
+
+  table.setGlobalFilter('Bob')
+  expect(exportGridCsv(table, { rows: 'displayed' })).toBe(
+    'name\r\nCas\r\nBob\r\nAda\r\n',
+  )
+})
+
 test('CSV export quotes fields and treats formula-like strings as text', () => {
   const table = createGridTable({
     data: [

@@ -11,8 +11,8 @@ type ExportRow<T extends RowData> = ReturnType<
 
 /** Options for exporting loaded grid data to CSV. */
 export interface GridCsvOptions<T extends RowData> {
-  /** Rows to export. Defaults to the current page. */
-  rows?: 'page' | 'filtered' | 'selected'
+  /** Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order. */
+  rows?: 'page' | 'displayed' | 'filtered' | 'selected'
   /** Provides text for a column header. Defaults to the string header or column ID. */
   formatHeader?: (column: ExportColumn<T>) => string
   /** Formats a data value. Return a number to preserve a numeric field or null for a blank field. */
@@ -38,12 +38,7 @@ export function exportGridCsv<T extends RowData>(
     return ''
   }
 
-  const rows =
-    options.rows === 'selected'
-      ? table.getSelectedRowModel().flatRows
-      : options.rows === 'filtered'
-        ? table.getPrePaginatedRowModel().rows
-        : table.getRowModel().rows
+  const rows = getExportRows(table, options.rows)
 
   const header = columns.map((column) => {
     const name = column.columnDef.header
@@ -76,6 +71,26 @@ export function exportGridCsv<T extends RowData>(
   }
 
   return `${records.join('\r\n')}\r\n`
+}
+
+function getExportRows<T extends RowData>(
+  table: GridTable<T>,
+  scope: GridCsvOptions<T>['rows'],
+): ExportRow<T>[] {
+  switch (scope) {
+    case 'displayed':
+      return [
+        ...table.getTopRows(),
+        ...table.getCenterRows(),
+        ...table.getBottomRows(),
+      ]
+    case 'selected':
+      return table.getSelectedRowModel().flatRows
+    case 'filtered':
+      return table.getPrePaginatedRowModel().rows
+    default:
+      return table.getRowModel().rows
+  }
 }
 
 function csvField(value: unknown): string {
