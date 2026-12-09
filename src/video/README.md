@@ -147,9 +147,11 @@ function usePlaybackBridge(
 
 ## Host support
 
-- Web uses inline HTML video and supports mute, poster and all fit modes.
-- iOS and Android use One's AVKit and Media3 surfaces. They support contain and cover. Fill falls back to contain. Posters are app-layer overlays until the first frame. One exposes no mute property for these players. AVKit supplies its own transport in addition to any Onyxia controls.
-- macOS, Linux and Windows expose an unavailable state. Use the capability check in the lesson example to render an app fallback.
+The Apple adapters require One 3.2 or newer for native HTML video.
+
+- Web, iOS and macOS use inline video with Onyxia's transport. Mute is supported. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback starts.
+- Android uses One's Media3 surface with contain and cover. Fill falls back to contain. The poster overlays the surface until the first frame. The Media3 surface exposed by One has no mute property.
+- Linux and Windows expose an unavailable state. Use the capability check in the lesson example to render an app fallback.
 
 For bundled clips in One, pass a URL resolved through the bundler, for example `<Video src={new URL("./lesson.mp4", import.meta.url).href} />`. Remote codecs, streaming formats and URL schemes are subject to the underlying player.
 

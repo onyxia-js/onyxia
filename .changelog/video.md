@@ -1,6 +1,6 @@
 ### Embedded video for One apps
 
-Use `onyxia/video` for inline playback with source changes, seek, timing, lifecycle callbacks, and customizable controls. Web adds mute and stretch-to-fill support. iOS and Android use One's native players.
+Use `onyxia/video` for inline playback with source changes, seek, timing, lifecycle callbacks, and customizable controls. Web, iOS and macOS support mute and stretch-to-fill. Android uses One's Media3 player.
 
 ```tsx
 import { Video } from "onyxia/video";

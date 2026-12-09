@@ -1,19 +1,19 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { VideoSurfaceProps } from './host-types.ts'
-import { milliseconds } from './session.ts'
+import { useLayoutEffect, useRef } from "react";
+import type { VideoSurfaceProps } from "./host-types.ts";
+import { milliseconds } from "./session.ts";
 
 export const capabilities = {
   playback: true,
   mute: true,
   fill: true,
   nativeControls: false,
-}
+};
 
 function timing(video: HTMLVideoElement) {
   return {
     position: milliseconds(video.currentTime * 1000),
     duration: milliseconds(video.duration * 1000),
-  }
+  };
 }
 
 export function Host({
@@ -25,50 +25,54 @@ export function Host({
   style,
   report,
   connect,
-}: VideoSurfaceProps) {
+  onVideoSize,
+  onPlaybackFrame,
+}: VideoSurfaceProps & {
+  onVideoSize?: (width: number, height: number) => void;
+  onPlaybackFrame?: () => void;
+}) {
   const ref = useRef<
     HTMLVideoElement & {
-      readonly readyState: number
-      readonly error: { message: string } | null
+      readonly readyState: number;
+      readonly error: { message: string } | null;
     }
-  >(null)
-
-  const failure = useRef(0)
+  >(null);
+  const failure = useRef(0);
 
   useLayoutEffect(() => {
-    const video = ref.current
-
-    if (!video) {
-      return
-    }
-
+    const video = ref.current;
+    if (!video) return;
     connect((kind, position = 0) => {
-      const attempt = kind === 'seek' ? failure.current : ++failure.current
-
+      const attempt = kind === "seek" ? failure.current : ++failure.current;
       switch (kind) {
-        case 'play':
+        case "play":
           void video.play().catch((error: unknown) => {
             if (failure.current === attempt) {
-              report({ playing: false, loading: false, error: String(error) })
+              report({ playing: false, loading: false, error: String(error) });
             }
-          })
-
-          break
-        case 'pause':
-          video.pause()
-          break
-        case 'seek':
-          video.currentTime = position / 1000
-          break
+          });
+          break;
+        case "pause":
+          video.pause();
+          break;
+        case "seek":
+          video.currentTime = position / 1000;
+          break;
       }
-    })
-
+    });
+    const size = () => onVideoSize?.(video.videoWidth, video.videoHeight);
     const events = {
-      loadedmetadata: () => report({ ...timing(video), ready: true }),
+      loadedmetadata: () => {
+        size();
+        report({ ...timing(video), ready: true });
+      },
+      resize: size,
       canplay: () => report({ loading: false }),
       waiting: () => report({ loading: true }),
-      playing: () =>
-        report({ playing: true, loading: false, ended: false, error: null }),
+      playing: () => {
+        onPlaybackFrame?.();
+        report({ playing: true, loading: false, ended: false, error: null });
+      },
       pause: () => report({ ...timing(video), playing: false, loading: false }),
       timeupdate: () => report(timing(video)),
       seeked: () => report({ ...timing(video), ended: video.ended }),
@@ -84,45 +88,27 @@ export function Host({
         report({
           playing: false,
           loading: false,
-          error: video.error?.message || 'Video could not be loaded',
+          error: video.error?.message || "Video could not be loaded",
         }),
-    }
-
-    for (const [name, listener] of Object.entries(events)) {
-      video.addEventListener(name, listener)
-    }
-
-    let attached = true
-
+    };
+    for (const [name, listener] of Object.entries(events))
+      video.addEventListener(name, listener);
+    let attached = true;
     queueMicrotask(() => {
-      if (!attached) {
-        return
-      }
-
-      if (video.error) {
-        events.error()
-      }
-
-      if (video.readyState >= 1) {
-        events.loadedmetadata()
-      }
-
-      if (video.readyState >= 3) {
-        events.canplay()
-      }
-    })
-
+      if (!attached) return;
+      if (video.error) events.error();
+      if (video.readyState >= 1) events.loadedmetadata();
+      if (video.readyState >= 3) events.canplay();
+    });
     return () => {
-      attached = false
-      for (const [name, listener] of Object.entries(events)) {
-        video.removeEventListener(name, listener)
-      }
-
-      ++failure.current
-      video.pause()
-      connect(null)
-    }
-  }, [connect, report])
+      attached = false;
+      for (const [name, listener] of Object.entries(events))
+        video.removeEventListener(name, listener);
+      ++failure.current;
+      video.pause();
+      connect(null);
+    };
+  }, [connect, report, onVideoSize, onPlaybackFrame]);
 
   return (
     <video
@@ -133,12 +119,12 @@ export function Host({
       playsInline
       aria-label={label}
       style={{
-        display: 'block',
-        width: '100%',
-        height: '100%',
+        display: "block",
+        width: "100%",
+        height: "100%",
         objectFit: fit,
         ...style,
       }}
     />
-  )
+  );
 }

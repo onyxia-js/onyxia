@@ -1,6 +1,6 @@
 import { One } from 'one'
 import { useState } from 'react'
-import { useVideo, VideoControls } from 'onyxia/video'
+import { useVideo, VideoControls, type VideoFit } from 'onyxia/video'
 
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
@@ -11,7 +11,7 @@ const clips = [
 export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
-  const [cover, setCover] = useState(false)
+  const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
   const [controlled, setControlled] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -20,7 +20,7 @@ export default function VideoDemo() {
     src: clips[clip] ?? '',
     label: 'Test clip',
     poster: One.platform === 'web' ? '/video/poster.png' : new URL('../public/video/poster.png', import.meta.url).href,
-    fit: cover ? 'cover' : 'contain',
+    fit,
     loop,
     playing: controlled ? playing : undefined,
     onPlayingChange: setLastRequest,
@@ -41,7 +41,11 @@ export default function VideoDemo() {
         </button>
       )}
       <button type="button" onClick={() => player.seekTo(1000)}>Seek to one second</button>
-      <button type="button" onClick={() => setCover(!cover)} aria-pressed={cover}>Cover frame</button>
+      <button type="button" onClick={() => setFit('contain')} aria-pressed={fit === 'contain'}>Contain frame</button>
+      <button type="button" onClick={() => setFit('cover')} aria-pressed={fit === 'cover'}>Cover frame</button>
+      {player.capabilities.fill && (
+        <button type="button" onClick={() => setFit('fill')} aria-pressed={fit === 'fill'}>Fill frame</button>
+      )}
       <button type="button" onClick={() => setLoop(!loop)} aria-pressed={loop}>Loop</button>
       <button type="button" onClick={() => setClip(0)}>Short clip</button>
       <button type="button" onClick={() => setClip(1)}>Long clip</button>
