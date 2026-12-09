@@ -439,6 +439,54 @@ function VideoSeekSlider({
   );
 }
 
+/** Settings for showing and hiding an app-owned transport. */
+export interface VideoControlVisibilityOptions {
+  /** Observed playback state. Paused playback always shows the controls. */
+  playing: boolean;
+  /** Milliseconds before hiding while playing. Use zero to require an explicit toggle. */
+  hideAfter?: number;
+  /** Keep visible controls on screen during focus, scrubbing, or other interaction. */
+  interacting?: boolean;
+}
+
+/** Visibility and actions for an app-owned transport. */
+export interface VideoControlVisibility {
+  /** Whether the app should show the transport. */
+  visible: boolean;
+  /** Show the transport, or hide it if already visible and playing. */
+  toggle(): void;
+}
+
+/** Keep paused controls visible and optionally hide playing controls after a delay. */
+export function useVideoControlVisibility({
+  playing,
+  hideAfter = 2500,
+  interacting = false,
+}: VideoControlVisibilityOptions): VideoControlVisibility {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (!playing) {
+      setHidden(false);
+      return;
+    }
+    if (
+      hidden ||
+      interacting ||
+      !Number.isFinite(hideAfter) ||
+      hideAfter <= 0
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => setHidden(true), hideAfter);
+    return () => clearTimeout(timer);
+  }, [playing, hidden, interacting, hideAfter]);
+
+  return {
+    visible: !playing || !hidden,
+    toggle: () => setHidden((value) => playing && !value),
+  };
+}
+
 /** Accessible play, pause, seek, time, and mute controls for a controller. */
 export function VideoControls({
   player,

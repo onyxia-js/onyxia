@@ -196,6 +196,48 @@ function OverlayPlayer({ src }: { src: string }) {
 }
 ```
 
+Use `useVideoControlVisibility` when an app-owned overlay should hide during playback and return on pause. The timer defaults to 2.5 seconds. Pass `hideAfter: 0` for manual toggling, and pass `interacting: true` while the user is operating the transport to defer hiding. Keep the show button available when the transport is hidden.
+
+```tsx
+import {
+  useVideo,
+  useVideoControlVisibility,
+  VideoControls,
+} from "onyxia/video";
+
+function RevealingPlayer({
+  src,
+  interacting,
+}: {
+  src: string;
+  interacting: boolean;
+}) {
+  const player = useVideo({ src });
+  const transport = useVideoControlVisibility({
+    playing: player.state.playing,
+    hideAfter: 2500,
+    interacting,
+  });
+
+  return (
+    <div>
+      {player.surface}
+      <button
+        type="button"
+        aria-expanded={transport.visible}
+        disabled={!player.state.playing}
+        onClick={transport.toggle}
+      >
+        {transport.visible ? "Hide controls" : "Show controls"}
+      </button>
+      {transport.visible && <VideoControls player={player} />}
+    </div>
+  );
+}
+```
+
+For a manual reveal, change `hideAfter: 2500` to `hideAfter: 0` in the same player.
+
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
 ```tsx
@@ -340,6 +382,18 @@ Create a source-scoped playback controller and render its surface in your layout
 
 ```ts
 export function useVideo(options: VideoOptions): VideoController;
+```
+
+#### `useVideoControlVisibility`
+
+Keep paused controls visible and optionally hide playing controls after a delay.
+
+```ts
+export function useVideoControlVisibility({
+  playing,
+  hideAfter,
+  interacting,
+}: VideoControlVisibilityOptions): VideoControlVisibility;
 ```
 
 #### `Video`
@@ -550,6 +604,48 @@ export interface VideoControlsProps {
 
 - `formatTime`
   Format elapsed time, duration, and supported slider value text from milliseconds.
+
+#### `VideoControlVisibility`
+
+Visibility and actions for an app-owned transport.
+
+```ts
+export interface VideoControlVisibility {
+  visible: boolean;
+  toggle(): void;
+}
+```
+
+**Properties**
+
+- `visible`
+  Whether the app should show the transport.
+
+- `toggle`
+  Show the transport, or hide it if already visible and playing.
+
+#### `VideoControlVisibilityOptions`
+
+Settings for showing and hiding an app-owned transport.
+
+```ts
+export interface VideoControlVisibilityOptions {
+  playing: boolean;
+  hideAfter?: number;
+  interacting?: boolean;
+}
+```
+
+**Properties**
+
+- `playing`
+  Observed playback state. Paused playback always shows the controls.
+
+- `hideAfter`
+  Milliseconds before hiding while playing. Use zero to require an explicit toggle.
+
+- `interacting`
+  Keep visible controls on screen during focus, scrubbing, or other interaction.
 
 #### `VideoFit`
 

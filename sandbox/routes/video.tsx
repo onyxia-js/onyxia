@@ -1,6 +1,6 @@
 import { One } from 'one'
 import { useState } from 'react'
-import { useVideo, VideoControls, type VideoFit } from 'onyxia/video'
+import { useVideo, useVideoControlVisibility, VideoControls, type VideoFit } from 'onyxia/video'
 
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
@@ -14,6 +14,7 @@ export default function VideoDemo() {
   const [stopAtEnd, setStopAtEnd] = useState(false)
   const [customControls, setCustomControls] = useState(false)
   const [overlayControls, setOverlayControls] = useState(false)
+  const [autoHideOverlay, setAutoHideOverlay] = useState(false)
   const [localizedControls, setLocalizedControls] = useState(false)
   const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
@@ -45,12 +46,13 @@ export default function VideoDemo() {
     onError: () => setErrors((count) => count + 1),
   })
   const { state } = player
+  const overlay = useVideoControlVisibility({ playing: state.playing, hideAfter: autoHideOverlay ? 500 : 0 })
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>Video playback</h1>
       <div style={{ width: 280, height: 158, position: 'relative', backgroundColor: '#111' }}>
         {surfaceVisible && player.surface}
-        {overlayControls && (
+        {overlayControls && overlay.visible && (
           <button
             type="button"
             style={{ position: 'absolute', top: 60, left: 90, zIndex: 1 }}
@@ -74,6 +76,16 @@ export default function VideoDemo() {
       <button type="button" aria-pressed={overlayControls} onClick={() => setOverlayControls(!overlayControls)}>
         Show overlay control
       </button>
+      {overlayControls && (
+        <button type="button" aria-pressed={autoHideOverlay} onClick={() => setAutoHideOverlay(!autoHideOverlay)}>
+          Auto-hide overlay
+        </button>
+      )}
+      {overlayControls && (
+        <button type="button" aria-expanded={overlay.visible} disabled={!state.playing} onClick={overlay.toggle}>
+          {overlay.visible ? 'Hide overlay transport' : 'Reveal overlay transport'}
+        </button>
+      )}
       <button type="button" aria-pressed={localizedControls} onClick={() => setLocalizedControls(!localizedControls)}>
         Localize default controls
       </button>
