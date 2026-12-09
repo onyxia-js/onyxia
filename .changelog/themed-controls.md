@@ -1,3 +1,7 @@
+---
+hype: 85
+---
+
 ### Theme controls across One targets
 
 The experimental `onyxia/controls` module ships with styled defaults and shared CSS theme tokens. For example, set the accent for a preferences section while retaining native text editing.

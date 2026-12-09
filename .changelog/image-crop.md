@@ -1,3 +1,7 @@
+---
+hype: 70
+---
+
 ### Select an image crop
 
 Use `ImageCrop` for a controlled selector. This example locks the selection to a square and reports the final rectangle in original-image pixels.

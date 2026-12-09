@@ -1,3 +1,7 @@
+---
+hype: 80
+---
+
 ### Experimental vertical sortable list
 
 Use `SortableList` to reorder a controlled list with your own scroll viewport, rows, and drag handles. Drag near the viewport edge to auto-scroll, or press Escape on the focused handle to cancel. A successful drop calls `onReorder` with the new order.

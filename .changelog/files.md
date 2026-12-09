@@ -1,3 +1,7 @@
+---
+hype: 65
+---
+
 ### Pick and save file attachments
 
 Pick a temporary attachment with One, read it with a size limit and an abort signal, and release it when the read finishes.

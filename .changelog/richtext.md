@@ -1,3 +1,7 @@
+---
+hype: 90
+---
+
 ### Headless rich-text editing on web
 
 Use `RichTextEditor` to edit and save HTML in React and One web apps. The editor exposes formatting commands and state for your own toolbar, such as a Bold button that reflects the current selection.

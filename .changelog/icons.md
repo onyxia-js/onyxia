@@ -1,3 +1,7 @@
+---
+hype: 60
+---
+
 ### Import individual icons in One apps
 
 Register `iconsPlugin()` in `one.config.ts` to bundle individual icons from an installed Iconify collection. Set `localDir` to include your own SVGs. Missing icons fail the build with the import name.

@@ -1,3 +1,7 @@
+---
+hype: 100
+---
+
 ### Virtualized data grid
 
 Use `DataGrid` to render a virtualized One grid with search, sorting, and row selection. Stable row IDs keep selection attached to the same rows when their order changes.

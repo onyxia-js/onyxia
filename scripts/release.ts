@@ -51,6 +51,37 @@ function nextVersion(): string {
   return `${major}.${minor}.${patch + 1}`;
 }
 
+function readEntry(path: string) {
+  const source = readFileSync(path, "utf8").trim();
+  const frontmatter = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(
+    source,
+  );
+  if (!frontmatter) throw new Error(`${path} must start with hype frontmatter`);
+
+  let hype: unknown;
+  try {
+    const metadata = Bun.YAML.parse(frontmatter[1]) as {
+      hype?: unknown;
+    } | null;
+    hype = metadata?.hype;
+  } catch (error) {
+    throw new Error(`${path} has invalid YAML frontmatter`, { cause: error });
+  }
+  if (
+    typeof hype !== "number" ||
+    !Number.isFinite(hype) ||
+    hype < 0 ||
+    hype > 100
+  ) {
+    throw new Error(`${path} must set hype to a number from 0 to 100`);
+  }
+
+  const note = source.slice(frontmatter[0].length).trim();
+  if (!note.startsWith("### "))
+    throw new Error(`${path} must start its note with a level-three heading`);
+  return { hype, note };
+}
+
 const history = readOptional(changelog);
 const command = process.argv[2];
 
@@ -62,12 +93,9 @@ if (command === "prepare") {
   if (entries.length > 0) {
     const version = nextVersion();
     const notes = entries
-      .map((path) => {
-        const note = readFileSync(path, "utf8").trim();
-        if (!note.startsWith("### "))
-          throw new Error(`${path} must start with a level-three heading`);
-        return note;
-      })
+      .map(readEntry)
+      .sort((a, b) => b.hype - a.hype)
+      .map(({ note }) => note)
       .join("\n\n");
     const date = new Date().toISOString().slice(0, 10);
     const previousEntries = history.replace(/^# Changelog\s*/, "").trimEnd();

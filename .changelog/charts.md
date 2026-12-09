@@ -1,3 +1,7 @@
+---
+hype: 95
+---
+
 ### Experimental charts
 
 Use `Chart` with named series to group or stack bars. Add a legend, format the axis, and use `onPress` to receive the selected datum.

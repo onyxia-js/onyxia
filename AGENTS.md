@@ -76,7 +76,15 @@ On macOS Golden Gate, open Device Hub to view and interact with the iOS simulato
 
 ## Release notes
 
-Add a short Markdown file under `.changelog/` for each user-facing change worth calling out. Use a level-three heading and describe what users can do or what behavior changed. The release PR collects the notes into `CHANGELOG.md` and consumes the entries on merge.
+Add a short Markdown file under `.changelog/` for each user-facing change worth calling out. Start with YAML frontmatter containing a numeric `hype` score from 0 to 100, inclusive. Follow it with a level-three heading and describe what users can do or what behavior changed. The release PR collects the notes into `CHANGELOG.md` from highest to lowest hype, orders ties by filename, and consumes the entries on merge.
+
+```text
+---
+hype: 75
+---
+
+### Release note heading
+```
 
 Every entry needs one short example per distinct capability it introduces. A single snippet can demonstrate multiple capabilities when they belong to the same workflow. For a large feature set such as a new package, highlight a few representative capabilities, show one concise example of each, and link to the usage guide for the full API.
 
