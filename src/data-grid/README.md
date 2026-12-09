@@ -49,7 +49,7 @@ export function People() {
 
 Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects selectable rows on the current filtered page and preserves IDs on other pages.
 
-Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
+Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
@@ -106,7 +106,7 @@ Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the ali
 />;
 ```
 
-Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior.
+Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior. For custom button-based settings, use `getGridColumnSteps(table, columnId, "resize")` or `getGridColumnSteps(table, columnId, "reorder")`. The returned `decrease` and `increase` handlers are absent at the corresponding size or order limits.
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
 
@@ -124,6 +124,11 @@ The default renderer uses table semantics and Tab navigation through mounted con
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle } from "one";
 import { type ReactNode, type Ref } from "react";
+```
+
+```ts
+import type { RowData } from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
 ```
 
 ```ts
@@ -314,6 +319,18 @@ export function createGridTable<T extends RowData>(
   },
   T
 >;
+```
+
+#### `getGridColumnSteps`
+
+Returns the allowed increment and decrement handlers for a visible leaf column.
+
+```ts
+export function getGridColumnSteps<T extends RowData>(
+  table: GridTable<T>,
+  columnId: string,
+  action: "resize" | "reorder",
+): GridColumnSteps;
 ```
 
 #### `useGridColumnHandle`
@@ -892,6 +909,44 @@ type Features = typeof dataGridFeatures;
 ```ts
 type GridCell<T extends RowData> = Cell<Features, T, unknown>;
 ```
+
+#### `GridColumnSteps`
+
+Available actions for one column adjustment. An unavailable step is undefined.
+
+```ts
+export interface GridColumnSteps {
+  decrease?: () => void;
+  increase?: () => void;
+}
+```
+
+**Properties**
+
+- `decrease`
+  Narrows the column or moves it earlier in reading order.
+
+- `increase`
+  Widens the column or moves it later in reading order.
+
+#### `GridColumnSteps`
+
+Available actions for one column adjustment. An unavailable step is undefined.
+
+```ts
+export interface GridColumnSteps {
+  decrease?: () => void;
+  increase?: () => void;
+}
+```
+
+**Properties**
+
+- `decrease`
+  Narrows the column or moves it earlier in reading order.
+
+- `increase`
+  Widens the column or moves it later in reading order.
 
 #### `GridHeader`
 

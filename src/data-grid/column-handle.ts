@@ -82,6 +82,62 @@ export function useGridColumnHandle<T extends RowData>(
   };
 }
 
+function movableColumns<T extends RowData>(table: GridTable<T>) {
+  return table
+    .getCenterVisibleLeafColumns()
+    .filter((item) => !item.getIsGrouped());
+}
+
+function sizeBounds<T extends RowData>(
+  table: GridTable<T>,
+  column: NonNullable<ReturnType<GridTable<T>["getColumn"]>>,
+) {
+  return {
+    min: column.columnDef.minSize ?? table.options.defaultColumn?.minSize ?? 20,
+    max:
+      column.columnDef.maxSize ??
+      table.options.defaultColumn?.maxSize ??
+      Number.MAX_SAFE_INTEGER,
+  };
+}
+
+/** Available actions for one column adjustment. An unavailable step is undefined. */
+export interface GridColumnSteps {
+  /** Narrows the column or moves it earlier in reading order. */
+  decrease?: () => void;
+  /** Widens the column or moves it later in reading order. */
+  increase?: () => void;
+}
+
+/** Returns the allowed increment and decrement handlers for a visible leaf column. */
+export function getGridColumnSteps<T extends RowData>(
+  table: GridTable<T>,
+  columnId: string,
+  action: "resize" | "reorder",
+): GridColumnSteps {
+  const column = table.getColumn(columnId);
+  if (!column || column.columns.length || !column.getIsVisible()) return {};
+  const step = (delta: number) => () => {
+    const current = table.getColumn(columnId);
+    if (current?.getIsVisible())
+      captureColumn(table, current, action)(delta, true);
+  };
+  if (action === "resize") {
+    const width = column.getSize();
+    const { min, max } = sizeBounds(table, column);
+    return {
+      decrease: width > min ? step(-10) : undefined,
+      increase: width < max ? step(10) : undefined,
+    };
+  }
+  const columns = movableColumns(table);
+  const index = columns.findIndex((item) => item.id === columnId);
+  return {
+    decrease: index > 0 ? step(-1) : undefined,
+    increase: index >= 0 && index < columns.length - 1 ? step(1) : undefined,
+  };
+}
+
 function captureColumn<T extends RowData>(
   table: GridTable<T>,
   column: NonNullable<ReturnType<GridTable<T>["getColumn"]>>,
@@ -89,12 +145,7 @@ function captureColumn<T extends RowData>(
 ): Commit {
   if (action === "resize") {
     const width = column.getSize();
-    const min =
-      column.columnDef.minSize ?? table.options.defaultColumn?.minSize ?? 20;
-    const max =
-      column.columnDef.maxSize ??
-      table.options.defaultColumn?.maxSize ??
-      Number.MAX_SAFE_INTEGER;
+    const { min, max } = sizeBounds(table, column);
     return (delta) => {
       if (
         !Number.isFinite(delta) ||
@@ -108,9 +159,7 @@ function captureColumn<T extends RowData>(
     };
   }
 
-  const movable = () =>
-    table.getCenterVisibleLeafColumns().filter((item) => !item.getIsGrouped());
-  const columns = movable();
+  const columns = movableColumns(table);
   const ids = columns.map((item) => item.id);
   const from = ids.indexOf(column.id);
   let x = 0;
@@ -120,7 +169,7 @@ function captureColumn<T extends RowData>(
     return x - size / 2;
   });
   return (delta, step) => {
-    const current = movable();
+    const current = movableColumns(table);
     const center = centers[from];
     if (
       center === undefined ||

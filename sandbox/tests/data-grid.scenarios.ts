@@ -122,4 +122,12 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByText('Inspected Person 0001')).toExist()
     await expect(app.getByRole('button', { name: 'Pin Person 0001 to top' })).toExist()
   }, { targets })
+  test('column settings resize without a drag', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Column settings' }).tap()
+    await app.getByRole('button', { name: 'Widen name, current width 260 pixels' }).tap()
+    await expect(app.getByRole('button', { name: 'Narrow name, current width 270 pixels' })).toExist()
+    await app.getByRole('button', { name: 'Narrow name, current width 270 pixels' }).tap()
+    await expect(app.getByRole('button', { name: 'Widen name, current width 260 pixels' })).toExist()
+  }, { targets })
 }

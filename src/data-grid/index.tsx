@@ -23,6 +23,10 @@ import {
   useGridTable,
 } from "./model.ts";
 
+/** Action availability for a column resize or reorder step. */
+export type { GridColumnSteps } from "./column-handle.ts";
+/** Supplies discrete resize or reorder actions to custom column controls. */
+export { getGridColumnSteps } from "./column-handle.ts";
 /** Binds caller-owned column handles to resizing or reordering. */
 export { useGridColumnHandle } from "./column-handle.ts";
 /** Options including controlled state and callbacks. */
@@ -349,7 +353,14 @@ export function DataGrid<T extends RowData>({
           }}
         />
       )}
-      {columnSettings && <ColumnSettings table={table} direction={direction} />}
+      {columnSettings && (
+        <ColumnSettings
+          table={table}
+          direction={direction}
+          resize={resizeColumns}
+          reorder={reorderColumns}
+        />
+      )}
       {selection && (
         <div>
           <span role="status">{selectedIds.length} selected</span>{" "}

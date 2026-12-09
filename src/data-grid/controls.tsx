@@ -1,6 +1,6 @@
 import type { Header, RowData } from "@tanstack/table-core";
 import { isValidElement, type ReactNode } from "react";
-import { useGridColumnHandle } from "./column-handle.ts";
+import { getGridColumnSteps, useGridColumnHandle } from "./column-handle.ts";
 import type { DataGridColumnFilter, GridTable } from "./index.tsx";
 import type { dataGridFeatures } from "./model.ts";
 
@@ -116,9 +116,13 @@ function ColumnHandle<T extends RowData>({
 export function ColumnSettings<T extends RowData>({
   table,
   direction,
+  resize,
+  reorder,
 }: {
   table: GridTable<T>;
   direction: "ltr" | "rtl";
+  resize?: boolean;
+  reorder?: boolean;
 }) {
   return (
     <div>
@@ -143,6 +147,15 @@ export function ColumnSettings<T extends RowData>({
               Group {col.id}
             </button>
           )}
+          {resize && col.getIsVisible() && (
+            <ColumnSteps table={table} columnId={col.id} action="resize" />
+          )}
+          {reorder &&
+            col.getIsVisible() &&
+            !col.getIsGrouped() &&
+            !col.getIsPinned() && (
+              <ColumnSteps table={table} columnId={col.id} action="reorder" />
+            )}
           {col.getCanPin() && (
             <>
               <button
@@ -180,6 +193,48 @@ export function ColumnSettings<T extends RowData>({
         Reset columns
       </button>
     </div>
+  );
+}
+
+function ColumnSteps<T extends RowData>({
+  table,
+  columnId,
+  action,
+}: {
+  table: GridTable<T>;
+  columnId: string;
+  action: "resize" | "reorder";
+}) {
+  const { decrease, increase } = getGridColumnSteps(table, columnId, action);
+  const resize = action === "resize";
+  const width = table.getColumn(columnId)?.getSize();
+  return (
+    <>
+      <button
+        type="button"
+        disabled={!decrease}
+        aria-label={
+          resize
+            ? `Narrow ${columnId}, current width ${width} pixels`
+            : `Move ${columnId} earlier`
+        }
+        onClick={decrease}
+      >
+        {resize ? "Narrow" : "Move earlier"}
+      </button>
+      <button
+        type="button"
+        disabled={!increase}
+        aria-label={
+          resize
+            ? `Widen ${columnId}, current width ${width} pixels`
+            : `Move ${columnId} later`
+        }
+        onClick={increase}
+      >
+        {resize ? "Widen" : "Move later"}
+      </button>
+    </>
   );
 }
 
