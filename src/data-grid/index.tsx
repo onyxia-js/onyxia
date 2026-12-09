@@ -862,6 +862,16 @@ export function DataGrid<T extends RowData>({
       (dragRowHeight === undefined ? 0 : 60)
 
   const state = table.store.get()
+  const primarySort = state.sorting[0]
+  const sortedHeader = primarySort
+    ? groups
+        .flatMap(({ headers }) => headers)
+        .find(
+          ({ header }) =>
+            !header.isPlaceholder && header.column.id === primarySort.id,
+        )?.header
+    : undefined
+
   const { pageIndex, pageSize } = state.pagination
   const previousView = useRef(state)
   const pendingScrollReset = useRef<'page' | 'query' | undefined>(undefined)
@@ -1965,12 +1975,6 @@ export function DataGrid<T extends RowData>({
                   </div>
                 )}
                 {group.headers.map(({ header, pin, firstColumn }) => {
-                  const sort =
-                    !header.isPlaceholder &&
-                    state.sorting[0]?.id === header.column.id
-                      ? header.column.getIsSorted()
-                      : false
-
                   const defaults = header.isPlaceholder ? null : (
                     <HeaderActions
                       header={header}
@@ -1993,11 +1997,11 @@ export function DataGrid<T extends RowData>({
                       aria-colindex={firstColumn + Number(Boolean(selection))}
                       aria-colspan={header.colSpan}
                       aria-sort={
-                        sort === 'asc'
-                          ? 'ascending'
-                          : sort === 'desc'
+                        primarySort && header === sortedHeader
+                          ? primarySort.desc
                             ? 'descending'
-                            : undefined
+                            : 'ascending'
+                          : undefined
                       }
                       style={{
                         ...cellStyle,

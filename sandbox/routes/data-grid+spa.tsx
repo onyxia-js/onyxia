@@ -13,6 +13,15 @@ const nestedColumns: DataGridOptions<Person>['columns'] = [
   { id: 'identity', header: 'Identity', columns: columns.slice(0, 2) },
   ...columns.slice(2),
 ]
+const sortableGroupColumns: DataGridOptions<Person>['columns'] = [
+  {
+    id: 'identity',
+    header: 'Identity',
+    accessorFn: (person) => person.name,
+    columns: columns.slice(0, 2),
+  },
+  ...columns.slice(2),
+]
 const getRowId = (person: Person) => person.id
 
 const queryKey = 'sandbox.people-query'
@@ -60,6 +69,7 @@ export default function GridExample() {
   const searchParams = useSearchParams()
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
+  const sortGroup = searchParams.has('sortable-group')
   const showSavedQuery = searchParams.has('saved-query')
   const [queryStorage, setQueryStorage] = useState(() => {
     try {
@@ -117,7 +127,7 @@ export default function GridExample() {
             {defaults}
           </section>
         ) : undefined}
-        options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
+        options={{ data, columns: nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns, getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
           autoResetPageIndex: showSavedQuery ? false : undefined,
           onPaginationChange: (update) => updateQuery('pagination', update),
           onSortingChange: (update) => {

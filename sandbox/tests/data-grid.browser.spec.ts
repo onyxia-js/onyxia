@@ -440,6 +440,32 @@ test('spanning and pinned headers use the same column indices as body cells', as
   await expect(name).toHaveAttribute('aria-colindex', '2')
 })
 
+test('a pinned split sort group exposes aria-sort on one header segment', async ({ page }) => {
+  await page.goto('/data-grid?sortable-group')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const group = grid.locator('[role="columnheader"][data-grid-column="identity"]')
+  await page.getByRole('button', { name: 'Group column headers', exact: true }).click()
+  await group.getByRole('button', { name: 'Identity', exact: true }).click()
+  await expect(group).toHaveAttribute('aria-sort', 'ascending')
+
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Pin name left', exact: true }).click()
+  await expect(group).toHaveCount(2)
+  await expect(group.first()).toHaveAttribute('aria-sort', 'ascending')
+  await expect(group.last()).not.toHaveAttribute('aria-sort', /./)
+
+  await group.last().getByRole('button', { name: 'Identity (ascending)', exact: true }).click()
+  await expect(group.first()).toHaveAttribute('aria-sort', 'descending')
+  await expect(group.last()).not.toHaveAttribute('aria-sort', /./)
+
+  await page.getByRole('button', { name: 'Right-to-left layout', exact: true }).click()
+  await expect(group.first()).toHaveAttribute('aria-sort', 'descending')
+  await expect(group.last()).not.toHaveAttribute('aria-sort', /./)
+  await page.getByRole('button', { name: 'Pin name right', exact: true }).click()
+  await expect(group).toHaveCount(1)
+  await expect(group).toHaveAttribute('aria-sort', 'descending')
+})
+
 test('appends cursor batches and retries without discarding visible rows', async ({
   page,
 }) => {
