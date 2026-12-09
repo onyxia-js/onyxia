@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import {
   attachFiles,
+  borrowAttachmentUri,
   getFileCapabilities,
   pick,
   readBytes,
@@ -311,4 +312,28 @@ test("cancelling a pending pick retains the picker slot and discards all late fi
   const picked = await next;
   if (picked.status !== "picked") throw new Error("Expected another selection");
   await Promise.all(picked.attachments.map(release));
+});
+
+test("release waits for all URI borrowers and prevents new borrows", async () => {
+  const revoked = chooseFiles([first]);
+  const selected = await pick();
+  if (selected.status !== "picked") throw new Error("Expected selection");
+  const [file] = selected.attachments;
+  const a = borrowAttachmentUri(file);
+  const b = borrowAttachmentUri(file);
+  const releasing = release(file);
+  try {
+    expect(() => borrowAttachmentUri(file)).toThrow("released");
+    expect(await (await fetch(a.uri)).text()).toBe("abc");
+    a.release();
+    a.release();
+    expect(await (await fetch(b.uri)).text()).toBe("abc");
+    expect(revoked).toHaveLength(0);
+  } finally {
+    a.release();
+    b.release();
+    await releasing;
+  }
+  expect(revoked).toEqual([a.uri]);
+  await expect(fetch(a.uri)).rejects.toThrow();
 });

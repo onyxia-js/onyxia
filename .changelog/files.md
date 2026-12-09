@@ -23,3 +23,5 @@ On macOS, `saveAs(name, bytes)` opens the AppKit save panel and reports success 
 Pass `signal` to `pick` to abandon a pending selection and release any files returned after cancellation.
 
 On iOS, `saveAs(name, bytes)` exports a staged copy through the system document picker and reports success after UIKit confirms the destination.
+
+Use `borrowAttachmentUri(file)` to keep an attachment's temporary URI readable for a preview or another URI-based API.

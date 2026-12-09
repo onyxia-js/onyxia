@@ -66,7 +66,7 @@ type Resource = {
   uri: string;
   web: boolean;
   removeOnRelease: boolean;
-  reads: Set<Promise<void>>;
+  uses: Set<Promise<void>>;
   released: boolean;
   cleanup?: Promise<void>;
 };
@@ -180,7 +180,7 @@ function ownAttachment(
     uri,
     web,
     removeOnRelease,
-    reads: new Set(),
+    uses: new Set(),
     released: false,
   });
   return attachment;
@@ -349,9 +349,7 @@ export async function readChunks(
   { maxBytes, signal }: ReadOptions,
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void> {
-  const resource = resources.get(attachment);
-  if (!resource || resource.released)
-    throw new Error("Attachment is invalid or released");
+  const resource = activeResource(attachment);
   if (maxBytes === undefined) throw new RangeError("Expected maxBytes");
   validateByteLimit(maxBytes, "maxBytes");
   checkAbort(signal);
@@ -359,11 +357,11 @@ export async function readChunks(
     throw new RangeError("Attachment exceeds maxBytes");
   }
   const reading = readResource(resource, { maxBytes, signal }, consume);
-  resource.reads.add(reading);
+  resource.uses.add(reading);
   try {
     return await reading;
   } finally {
-    resource.reads.delete(reading);
+    resource.uses.delete(reading);
   }
 }
 
@@ -388,13 +386,49 @@ export async function readBytes(
   return result;
 }
 
-/** Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails. */
+/** A URI borrow keeps an attachment's backing resource alive until the borrower releases it. */
+export interface AttachmentUri {
+  /** Temporary read-only URI for an API that requires a URL or path. */
+  readonly uri: string;
+  /** Finish this borrow. Safe to call more than once. */
+  release(): void;
+}
+
+/**
+ * Borrow a temporary URI for a preview or another client API. Release the borrow after
+ * the consumer stops using the URI. The attachment owner must still release the attachment.
+ */
+export function borrowAttachmentUri(attachment: Attachment): AttachmentUri {
+  const resource = activeResource(attachment);
+  let finish!: () => void;
+  const borrowed = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  resource.uses.add(borrowed);
+
+  return {
+    uri: resource.uri,
+    release() {
+      resource.uses.delete(borrowed);
+      finish();
+    },
+  };
+}
+
+function activeResource(attachment: Attachment): Resource {
+  const resource = resources.get(attachment);
+  if (!resource || resource.released)
+    throw new Error("Attachment is invalid or released");
+  return resource;
+}
+
+/** Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails. */
 export async function release(attachment: Attachment): Promise<void> {
   const resource = resources.get(attachment);
   if (!resource) throw new Error("Invalid attachment");
   resource.released = true;
   resource.cleanup ??= (async () => {
-    await Promise.allSettled(resource.reads);
+    await Promise.allSettled(resource.uses);
     if (resource.web) URL.revokeObjectURL(resource.uri);
     else if (resource.removeOnRelease) {
       const info = await One.FileSystem.getInfo(resource.uri);

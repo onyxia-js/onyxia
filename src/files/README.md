@@ -77,7 +77,21 @@ async function readDroppedFiles(event: DragEvent) {
 }
 ```
 
-An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
+An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
+
+Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
+
+```ts
+import { borrowAttachmentUri, release } from "onyxia/files";
+
+const borrowed = borrowAttachmentUri(file);
+try {
+  await uploadFromUri(borrowed.uri);
+} finally {
+  borrowed.release();
+  await release(file);
+}
+```
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
@@ -225,6 +239,15 @@ export function attachFiles(
 ): AttachResult;
 ```
 
+#### `borrowAttachmentUri`
+
+Borrow a temporary URI for a preview or another client API. Release the borrow after
+the consumer stops using the URI. The attachment owner must still release the attachment.
+
+```ts
+export function borrowAttachmentUri(attachment: Attachment): AttachmentUri;
+```
+
 #### `download`
 
 Request a download during a user gesture. The browser controls its destination and completion.
@@ -294,7 +317,7 @@ export function readChunks(
 
 #### `release`
 
-Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails.
+Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails.
 
 ```ts
 export function release(attachment: Attachment): Promise<void>;
@@ -368,6 +391,25 @@ export interface Attachment {
 
 - `size`
   Byte size, when reported by the picker.
+
+#### `AttachmentUri`
+
+A URI borrow keeps an attachment's backing resource alive until the borrower releases it.
+
+```ts
+export interface AttachmentUri {
+  readonly uri: string;
+  release(): void;
+}
+```
+
+**Properties**
+
+- `uri`
+  Temporary read-only URI for an API that requires a URL or path.
+
+- `release`
+  Finish this borrow. Safe to call more than once.
 
 #### `AttachResult`
 
