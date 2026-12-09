@@ -33,10 +33,11 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "scripts": {
-    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp -R src/robot dist/",
+    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts",
     "prepack": "bun run build",
     "lint": "biome lint .",

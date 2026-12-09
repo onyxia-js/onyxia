@@ -8,6 +8,8 @@ Onyxia exposes public modules only through subpath imports such as `onyxia/<modu
 
 Every Onyxia module must live in its own `src/<module>/` folder. Each module folder must include a `README.md` with a usage guide followed by a generated API reference. Document every publicly visible symbol with a TSDoc comment in the source, including re-exports and public members. Run `bun run docs` when adding a module or changing its exports or TSDoc, and commit the regenerated README with the change.
 
+The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
+
 ## Choose when to use a state machine
 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
