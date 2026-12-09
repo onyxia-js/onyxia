@@ -52,7 +52,7 @@ export interface ReadOptions {
 type Resource = {
   uri: string;
   web: boolean;
-  reads: Set<Promise<Uint8Array>>;
+  reads: Set<Promise<void>>;
   released: boolean;
   cleanup?: Promise<void>;
 };
@@ -161,33 +161,33 @@ function checkAbort(signal?: AbortSignal) {
   }
 }
 
-async function collect(
+type ChunkConsumer = (bytes: Uint8Array) => void | Promise<void>;
+
+async function consumeChunks(
   next: (remaining: number) => Promise<Uint8Array | undefined>,
   { maxBytes, signal }: ReadOptions,
+  consume: ChunkConsumer,
 ) {
-  const chunks: Uint8Array[] = [];
-  let length = 0;
+  let remaining = maxBytes;
   for (;;) {
     checkAbort(signal);
-    const bytes = await next(maxBytes - length);
+    const bytes = await next(remaining);
     checkAbort(signal);
-    if (!bytes?.length) break;
-    if (bytes.length > maxBytes - length)
+    if (!bytes) return;
+    if (bytes.length > remaining)
       throw new RangeError("Attachment exceeds maxBytes");
-    chunks.push(bytes);
-    length += bytes.length;
+    if (bytes.length > 0) {
+      remaining -= bytes.length;
+      await consume(bytes);
+    }
   }
-
-  const result = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return result;
 }
 
-async function readResource(resource: Resource, options: ReadOptions) {
+async function readResource(
+  resource: Resource,
+  options: ReadOptions,
+  consume: ChunkConsumer,
+) {
   try {
     if (resource.web) {
       const response = await fetch(resource.uri, { signal: options.signal });
@@ -195,7 +195,12 @@ async function readResource(resource: Resource, options: ReadOptions) {
         throw new Error("Cannot read attachment");
       const reader = response.body.getReader();
       try {
-        return await collect(async () => (await reader.read()).value, options);
+        await consumeChunks(
+          async () => (await reader.read()).value,
+          options,
+          consume,
+        );
+        return;
       } finally {
         try {
           await reader.cancel();
@@ -210,9 +215,15 @@ async function readResource(resource: Resource, options: ReadOptions) {
       One.FileSystem.FileMode.ReadOnly,
     );
     try {
-      return await collect(
-        (remaining) => handle.readBytes(Math.min(64 * 1024, remaining + 1)),
+      await consumeChunks(
+        async (remaining) => {
+          const bytes = await handle.readBytes(
+            Math.min(64 * 1024, remaining + 1),
+          );
+          return bytes.length === 0 ? undefined : bytes;
+        },
         options,
+        consume,
       );
     } finally {
       handle.close();
@@ -223,11 +234,16 @@ async function readResource(resource: Resource, options: ReadOptions) {
   }
 }
 
-/** Read independent bytes. Rejects with RangeError if the file exceeds the limit. */
-export async function readBytes(
+/**
+ * Deliver bounded chunks in order, awaiting the consumer before reading more.
+ * Earlier chunks may have reached the consumer if a later read exceeds the bound or fails.
+ * Release the attachment after this promise settles. A consumer must finish before release can complete.
+ */
+export async function readChunks(
   attachment: Attachment,
   { maxBytes, signal }: ReadOptions,
-): Promise<Uint8Array<ArrayBuffer>> {
+  consume: (bytes: Uint8Array) => void | Promise<void>,
+): Promise<void> {
   const resource = resources.get(attachment);
   if (!resource || resource.released)
     throw new Error("Attachment is invalid or released");
@@ -237,13 +253,34 @@ export async function readBytes(
   if (attachment.size !== undefined && attachment.size > maxBytes) {
     throw new RangeError("Attachment exceeds maxBytes");
   }
-  const reading = readResource(resource, { maxBytes, signal });
+  const reading = readResource(resource, { maxBytes, signal }, consume);
   resource.reads.add(reading);
   try {
     return await reading;
   } finally {
     resource.reads.delete(reading);
   }
+}
+
+/** Read independent bytes. Rejects with RangeError if the file exceeds the limit. */
+export async function readBytes(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  await readChunks(attachment, options, (bytes) => {
+    chunks.push(bytes);
+    length += bytes.length;
+  });
+
+  const result = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return result;
 }
 
 /** Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails. */

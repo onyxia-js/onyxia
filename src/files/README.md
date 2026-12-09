@@ -36,6 +36,24 @@ An attachment works only in the current session. Keep the returned bytes if you 
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
 
+Use `readChunks` to process a larger file a chunk at a time. It waits for the consumer before reading again. Pass the same abort signal to the consumer's own I/O. If a read fails, earlier chunks may already have reached the destination, so commit the result only after the read resolves. Release outside the chunk callback.
+
+```ts
+import { readChunks, release } from "onyxia/files";
+
+try {
+  await readChunks(file, { maxBytes: 100 * 1024 * 1024, signal }, (chunk) =>
+    uploadPart(chunk, signal),
+  );
+  await commitUpload();
+} catch (error) {
+  await discardUpload();
+  throw error;
+} finally {
+  await release(file);
+}
+```
+
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
 ```ts
@@ -103,8 +121,22 @@ Read independent bytes. Rejects with RangeError if the file exceeds the limit.
 ```ts
 export function readBytes(
   attachment: Attachment,
-  { maxBytes, signal }: ReadOptions,
+  options: ReadOptions,
 ): Promise<Uint8Array<ArrayBuffer>>;
+```
+
+#### `readChunks`
+
+Deliver bounded chunks in order, awaiting the consumer before reading more.
+Earlier chunks may have reached the consumer if a later read exceeds the bound or fails.
+Release the attachment after this promise settles. A consumer must finish before release can complete.
+
+```ts
+export function readChunks(
+  attachment: Attachment,
+  { maxBytes, signal }: ReadOptions,
+  consume: (bytes: Uint8Array) => void | Promise<void>,
+): Promise<void>;
 ```
 
 #### `release`

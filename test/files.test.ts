@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { pick, readBytes, release } from "onyxia/files";
+import { pick, readBytes, readChunks, release } from "onyxia/files";
 
 const originalDocument = Object.getOwnPropertyDescriptor(
   globalThis,
@@ -94,4 +94,51 @@ test("transfers ownership on exact limits and waits for an active read at releas
   }
   expect(other.name).toBe("second.txt");
   expect(revoked).toHaveLength(2);
+});
+
+test("chunk consumers apply backpressure and cancellation waits for pending work", async () => {
+  const revoked = chooseFiles([first]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  const controller = new AbortController();
+  const entered = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const reading = readChunks(
+    file,
+    { maxBytes: 3, signal: controller.signal },
+    async (bytes) => {
+      expect(bytes).toEqual(new Uint8Array([97, 98, 99]));
+      entered.resolve();
+      await resume.promise;
+    },
+  );
+  await entered.promise;
+  const released = release(file);
+  controller.abort();
+  expect(revoked).toHaveLength(0);
+  resume.resolve();
+  await expect(reading).rejects.toHaveProperty("name", "AbortError");
+  await released;
+  expect(revoked).toHaveLength(1);
+});
+
+test("streamed bytes are bounded even when metadata understates the size", async () => {
+  const wrongSize = new File(["four"], "wrong.txt");
+  Object.defineProperty(wrongSize, "size", { value: 1 });
+  chooseFiles([wrongSize]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  let delivered = 0;
+  try {
+    await expect(
+      readChunks(file, { maxBytes: 3 }, (bytes) => {
+        delivered += bytes.byteLength;
+      }),
+    ).rejects.toThrow(RangeError);
+    expect(delivered).toBeLessThanOrEqual(3);
+  } finally {
+    await release(file);
+  }
 });
