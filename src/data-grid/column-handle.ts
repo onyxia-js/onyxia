@@ -2,6 +2,7 @@ import type { RowData } from "@tanstack/table-core";
 import { Gestures, useGesture } from "one/gestures";
 import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import { arrayMove, closestRow } from "../sortable-list/geometry.ts";
+import { useGridMessages } from "./messages.ts";
 import type { GridTable } from "./index.tsx";
 
 type Commit = (delta: number, step: boolean) => void;
@@ -13,6 +14,7 @@ export function useGridColumnHandle<T extends RowData>(
   action: "resize" | "reorder",
   direction: "ltr" | "rtl" = "ltr",
 ) {
+  const labels = useGridMessages();
   const column = table.getColumn(columnId);
   const disabled =
     !column ||
@@ -50,7 +52,7 @@ export function useGridColumnHandle<T extends RowData>(
   return {
     ref,
     disabled,
-    "aria-label": `${action === "resize" ? "Resize" : "Move"} ${columnId}`,
+    "aria-label": labels.columnHandle(columnId, action),
     style: { touchAction: "none" as const },
     onPointerDown(event: PointerEvent<HTMLButtonElement>) {
       if (event.pointerType !== "mouse" || event.button !== 0) return;

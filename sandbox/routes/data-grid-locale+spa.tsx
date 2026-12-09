@@ -1,0 +1,40 @@
+import { DataGrid, type DataGridMessages, type DataGridOptions } from 'onyxia/data-grid'
+import { people, type Person } from '../components/grid-people'
+
+const options: DataGridOptions<Person> = {
+  data: people.slice(0, 40),
+  columns: [{ accessorKey: 'name', header: 'Nombre', size: 180 }],
+  getRowId: (row) => row.id,
+}
+const messages: Partial<DataGridMessages> = {
+  search: 'Buscar personas',
+  filter: () => 'Filtrar por nombre',
+  sorted: (direction) => direction === 'asc' ? ' (ascendente)' : ' (descendente)',
+  selected: (count) => `${count} seleccionadas`,
+  clearSelection: 'Borrar selección',
+  selectPage: 'Seleccionar página actual',
+  selectRow: (row) => `Seleccionar ${row}`,
+  empty: 'Sin resultados',
+  previousPage: 'Anterior',
+  nextPage: 'Siguiente',
+  page: (page) => `Página ${page}`,
+  rowsPerPage: 'Filas por página',
+}
+
+export default function LocalizedGridExample() {
+  return (
+    <main lang="es" style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
+      <h1>Personas</h1>
+      <DataGrid
+        label="Personas"
+        options={options}
+        messages={messages}
+        selection
+        pagination
+        search
+        columnFilters
+        getRowLabel={(row) => row.original.name}
+      />
+    </main>
+  )
+}

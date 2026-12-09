@@ -2,6 +2,7 @@ import type { Header, RowData } from "@tanstack/table-core";
 import { isValidElement, type ReactNode, useState } from "react";
 import { getGridColumnSteps, useGridColumnHandle } from "./column-handle.ts";
 import type { DataGridColumnFilter, GridTable } from "./index.tsx";
+import { useGridMessages } from "./messages.ts";
 import type { dataGridFeatures } from "./model.ts";
 
 export function HeaderActions<T extends RowData>({
@@ -24,6 +25,7 @@ export function HeaderActions<T extends RowData>({
   resize?: boolean;
   reorder?: boolean;
 }) {
+  const labels = useGridMessages();
   const column = header.column;
   const template = column.columnDef.header;
   const title =
@@ -40,7 +42,7 @@ export function HeaderActions<T extends RowData>({
           onClick={(event) => column.toggleSorting(undefined, event.shiftKey)}
         >
           {isValidElement(title) ? title : String(title ?? column.id)}
-          {sort ? (sort === "asc" ? " (ascending)" : " (descending)") : ""}
+          {sort ? labels.sorted(sort) : ""}
         </button>
       ) : isValidElement(title) ? (
         title
@@ -79,6 +81,7 @@ function ColumnFilter<T extends RowData>({
   table: GridTable<T>;
   render?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode;
 }) {
+  const labels = useGridMessages();
   const value = column.getFilterValue();
   function setValue(next: unknown) {
     column.setFilterValue(next);
@@ -86,7 +89,7 @@ function ColumnFilter<T extends RowData>({
   }
   const defaults = (
     <input
-      aria-label={`Filter ${column.id}`}
+      aria-label={labels.filter(column.id)}
       value={String(value ?? "")}
       onChange={(event) => setValue(event.currentTarget.value || undefined)}
     />
@@ -118,6 +121,7 @@ export function SortSettings<T extends RowData>({
 }: {
   table: GridTable<T>;
 }) {
+  const labels = useGridMessages();
   const [expanded, setExpanded] = useState(false);
   const columns = table
     .getAllLeafColumns()
@@ -134,7 +138,7 @@ export function SortSettings<T extends RowData>({
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
       >
-        Sort columns
+        {labels.sortColumns}
       </button>
       {expanded && (
         <div>
@@ -147,32 +151,32 @@ export function SortSettings<T extends RowData>({
               <div key={column.id}>
                 <span>
                   {label}
-                  {sort ? ` (priority ${priority})` : ""}
+                  {sort ? labels.sortPriority(priority) : ""}
                 </span>{" "}
                 <button
                   type="button"
-                  aria-label={`Sort ${label} ascending`}
+                  aria-label={labels.sortColumn(label, "asc")}
                   aria-pressed={sort === "asc"}
                   onClick={() => column.toggleSorting(false, true)}
                 >
-                  Ascending
+                  {labels.sortDirection("asc")}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Sort ${label} descending`}
+                  aria-label={labels.sortColumn(label, "desc")}
                   aria-pressed={sort === "desc"}
                   onClick={() => column.toggleSorting(true, true)}
                 >
-                  Descending
+                  {labels.sortDirection("desc")}
                 </button>
                 {canRemove && (
                   <button
                     type="button"
-                    aria-label={`Remove ${label} sort`}
+                    aria-label={labels.removeColumnSort(label)}
                     disabled={!sort}
                     onClick={() => column.clearSorting()}
                   >
-                    Remove
+                    {labels.removeSort}
                   </button>
                 )}
               </div>
@@ -195,6 +199,7 @@ export function ColumnSettings<T extends RowData>({
   resize?: boolean;
   reorder?: boolean;
 }) {
+  const labels = useGridMessages();
   return (
     <div>
       {table.getAllLeafColumns().map((col) => (
@@ -206,7 +211,7 @@ export function ColumnSettings<T extends RowData>({
               aria-pressed={!col.getIsVisible()}
               onClick={() => col.toggleVisibility()}
             >
-              {col.getIsVisible() ? "Hide" : "Show"} {col.id}
+              {labels.visibility(col.id, col.getIsVisible())}
             </button>
           )}
           {col.getCanGroup() && (
@@ -215,7 +220,7 @@ export function ColumnSettings<T extends RowData>({
               aria-pressed={col.getIsGrouped()}
               onClick={() => col.toggleGrouping()}
             >
-              Group {col.id}
+              {labels.groupColumn(col.id)}
             </button>
           )}
           {resize && col.getIsVisible() && (
@@ -236,7 +241,10 @@ export function ColumnSettings<T extends RowData>({
                   col.pin(col.getIsPinned() === "start" ? false : "start")
                 }
               >
-                Pin {col.id} {direction === "rtl" ? "right" : "left"}
+                {labels.pinColumn(
+                  col.id,
+                  direction === "rtl" ? "right" : "left",
+                )}
               </button>
               <button
                 type="button"
@@ -245,7 +253,10 @@ export function ColumnSettings<T extends RowData>({
                   col.pin(col.getIsPinned() === "end" ? false : "end")
                 }
               >
-                Pin {col.id} {direction === "rtl" ? "left" : "right"}
+                {labels.pinColumn(
+                  col.id,
+                  direction === "rtl" ? "left" : "right",
+                )}
               </button>
             </>
           )}
@@ -261,7 +272,7 @@ export function ColumnSettings<T extends RowData>({
           table.resetGrouping();
         }}
       >
-        Reset columns
+        {labels.resetColumns}
       </button>
     </div>
   );
@@ -276,34 +287,26 @@ function ColumnSteps<T extends RowData>({
   columnId: string;
   action: "resize" | "reorder";
 }) {
+  const labels = useGridMessages();
   const { decrease, increase } = getGridColumnSteps(table, columnId, action);
-  const resize = action === "resize";
-  const width = table.getColumn(columnId)?.getSize();
+  const width = table.getColumn(columnId)?.getSize() ?? 0;
   return (
     <>
       <button
         type="button"
         disabled={!decrease}
-        aria-label={
-          resize
-            ? `Narrow ${columnId}, current width ${width} pixels`
-            : `Move ${columnId} earlier`
-        }
+        aria-label={labels.columnStepLabel(columnId, action, false, width)}
         onClick={decrease}
       >
-        {resize ? "Narrow" : "Move earlier"}
+        {labels.columnStep(action, false)}
       </button>
       <button
         type="button"
         disabled={!increase}
-        aria-label={
-          resize
-            ? `Widen ${columnId}, current width ${width} pixels`
-            : `Move ${columnId} later`
-        }
+        aria-label={labels.columnStepLabel(columnId, action, true, width)}
         onClick={increase}
       >
-        {resize ? "Widen" : "Move later"}
+        {labels.columnStep(action, true)}
       </button>
     </>
   );
@@ -320,6 +323,7 @@ export function Pagination<T extends RowData>({
   disabled?: boolean;
   hasNextPage?: boolean;
 }) {
+  const labels = useGridMessages();
   const { pageIndex, pageSize } = table.store.get().pagination;
   const sizes = [
     ...new Set([
@@ -336,18 +340,20 @@ export function Pagination<T extends RowData>({
         onClick={() => table.previousPage()}
         disabled={disabled || !table.getCanPreviousPage()}
       >
-        Previous page
+        {labels.previousPage}
       </button>
-      <span role="status">Page {pageIndex + 1}</span>
+      <span role="status" data-testid="data-grid-page">
+        {labels.page(pageIndex + 1)}
+      </span>
       <button
         type="button"
         onClick={() => table.nextPage()}
         disabled={disabled || !(hasNextPage ?? table.getCanNextPage())}
       >
-        Next page
+        {labels.nextPage}
       </button>
       <select
-        aria-label="Rows per page"
+        aria-label={labels.rowsPerPage}
         disabled={disabled}
         value={pageSize}
         onChange={(event) =>
@@ -356,7 +362,7 @@ export function Pagination<T extends RowData>({
       >
         {sizes.map((size) => (
           <option key={size} value={size}>
-            {size}
+            {labels.pageSize(size)}
           </option>
         ))}
       </select>

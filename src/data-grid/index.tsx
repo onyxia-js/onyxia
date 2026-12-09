@@ -26,11 +26,20 @@ import {
   SortSettings,
 } from "./controls.tsx";
 import {
+  type DataGridMessages,
+  defaultGridMessages,
+  GridMessagesContext,
+} from "./messages.ts";
+import {
   type DataGridOptions,
   type dataGridFeatures,
   useGridTable,
 } from "./model.ts";
 
+/** Localizable labels and formatters for built-in grid controls. */
+export type { DataGridMessages } from "./messages.ts";
+/** English fallback labels and formatters. */
+export { defaultGridMessages } from "./messages.ts";
 /** Identity, draft, status, and actions for a headless cell editor. */
 export type {
   GridCellAddress,
@@ -133,6 +142,8 @@ export interface DataGridProps<T extends RowData> {
   keyboardNavigation?: boolean;
   /** Reading direction for column layout, pinning and horizontal navigation. */
   direction?: "ltr" | "rtl";
+  /** Overrides English strings and formatters in the default renderer. */
+  messages?: Partial<DataGridMessages>;
   /** Accessible name of the table. */
   label: string;
   /** Bounded viewport height in pixels. */
@@ -246,6 +257,7 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   keyboardNavigation = false,
   direction = "ltr",
+  messages,
   label,
   height = 360,
   estimatedRowHeight,
@@ -278,11 +290,25 @@ export function DataGrid<T extends RowData>({
   renderToolbar,
   renderFooter,
   renderGrid,
-  empty = "No rows",
+  empty,
   request,
   renderRequest,
   hasNextPage,
 }: DataGridProps<T>) {
+  const labels = useMemo(
+    () =>
+      messages
+        ? {
+            ...defaultGridMessages,
+            ...Object.fromEntries(
+              Object.entries(messages).filter(
+                ([, value]) => value !== undefined,
+              ),
+            ),
+          }
+        : defaultGridMessages,
+    [messages],
+  );
   const showFilters = columnFilters || Boolean(renderColumnFilter);
   const columnDefaults = useMemo<DataGridOptions<T>["defaultColumn"]>(
     () =>
@@ -422,7 +448,7 @@ export function DataGrid<T extends RowData>({
     <>
       {search && (
         <input
-          aria-label="Search rows"
+          aria-label={labels.search}
           value={String(state.globalFilter ?? "")}
           onChange={(event) => {
             table.setGlobalFilter(event.currentTarget.value);
@@ -441,13 +467,15 @@ export function DataGrid<T extends RowData>({
       )}
       {selection && (
         <div>
-          <span role="status">{selectedIds.length} selected</span>{" "}
+          <span role="status" data-testid="data-grid-selection-count">
+            {labels.selected(selectedIds.length)}
+          </span>{" "}
           <button
             type="button"
             disabled={!selectedIds.length}
             onClick={clearSelection}
           >
-            Clear selection
+            {labels.clearSelection}
           </button>
           {renderSelectionActions?.(
             {
@@ -463,13 +491,13 @@ export function DataGrid<T extends RowData>({
   );
   const loading = request?.status === "loading";
   const notice = loading ? (
-    <div role="status">Loading rows…</div>
+    <div role="status">{labels.loading}</div>
   ) : request?.status === "error" ? (
     <div>
       <div role="alert">{request.message}</div>
       {request.retry && (
         <button type="button" onClick={request.retry}>
-          Retry
+          {labels.retry}
         </button>
       )}
     </div>
@@ -488,10 +516,10 @@ export function DataGrid<T extends RowData>({
         {onRowActivate && (
           <button
             type="button"
-            aria-label={`Open ${getRowLabel(row)}`}
+            aria-label={labels.openRow(getRowLabel(row))}
             onClick={() => onRowActivate(row)}
           >
-            Open
+            {labels.open}
           </button>
         )}
         {pinRows &&
@@ -499,26 +527,26 @@ export function DataGrid<T extends RowData>({
           (row.getIsPinned() ? (
             <button
               type="button"
-              aria-label={`Unpin ${getRowLabel(row)}`}
+              aria-label={labels.rowPinLabel(getRowLabel(row), "none")}
               onClick={() => row.pin(false)}
             >
-              Unpin
+              {labels.rowPinAction("none")}
             </button>
           ) : (
             <>
               <button
                 type="button"
-                aria-label={`Pin ${getRowLabel(row)} to top`}
+                aria-label={labels.rowPinLabel(getRowLabel(row), "top")}
                 onClick={() => row.pin("top")}
               >
-                Pin top
+                {labels.rowPinAction("top")}
               </button>
               <button
                 type="button"
-                aria-label={`Pin ${getRowLabel(row)} to bottom`}
+                aria-label={labels.rowPinLabel(getRowLabel(row), "bottom")}
                 onClick={() => row.pin("bottom")}
               >
-                Pin bottom
+                {labels.rowPinAction("bottom")}
               </button>
             </>
           ))}
@@ -549,7 +577,7 @@ export function DataGrid<T extends RowData>({
               renderRowSelection,
               row,
               <Checkbox.Root
-                aria-label={`Select ${getRowLabel(row)}`}
+                aria-label={labels.selectRow(getRowLabel(row))}
                 disabled={!row.getCanSelect()}
                 checked={row.getIsSelected()}
                 indeterminate={!row.getIsSelected() && row.getIsSomeSelected()}
@@ -576,8 +604,7 @@ export function DataGrid<T extends RowData>({
                   aria-expanded={row.getIsExpanded()}
                   onClick={() => row.toggleExpanded()}
                 >
-                  {row.getIsExpanded() ? "Collapse" : "Expand"} (
-                  {row.subRows.length})
+                  {labels.expand(row.getIsExpanded(), row.subRows.length)}
                 </button>
               )}
               {value == null || typeof value === "boolean"
@@ -693,7 +720,7 @@ export function DataGrid<T extends RowData>({
                         renderPageSelection,
                         table,
                         <Checkbox.Root
-                          aria-label="Select current page"
+                          aria-label={labels.selectPage}
                           checked={table.getIsAllPageRowsSelected()}
                           indeterminate={
                             !table.getIsAllPageRowsSelected() &&
@@ -763,7 +790,7 @@ export function DataGrid<T extends RowData>({
                       flexShrink: 0,
                     }}
                   >
-                    Actions
+                    {labels.actions}
                   </div>
                 )}
               </div>
@@ -792,7 +819,9 @@ export function DataGrid<T extends RowData>({
             empty={
               displayedCount || (request && request.status !== "ready")
                 ? null
-                : empty
+                : empty === undefined
+                  ? labels.empty
+                  : empty
             }
             renderItem={(row, index) => displayRow(row, topRows.length + index)}
           />
@@ -812,7 +841,11 @@ export function DataGrid<T extends RowData>({
       {renderFooter ? renderFooter(table, footer) : footer}
     </div>
   );
-  return renderGrid ? renderGrid(table, grid) : grid;
+  return (
+    <GridMessagesContext.Provider value={labels}>
+      {renderGrid ? renderGrid(table, grid) : grid}
+    </GridMessagesContext.Provider>
+  );
 }
 
 function renderControl<T>(

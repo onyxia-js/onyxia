@@ -150,6 +150,23 @@ const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved);
 
 For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
 
+Pass a partial `messages` object to localize built-in visible labels and announcements. The grid fills omitted keys from `defaultGridMessages`. Keep column titles and row names in your app data or renderers, and pass the appropriate `direction` for the locale.
+
+```tsx
+<DataGrid
+  label="Personas"
+  options={options}
+  selection
+  search
+  messages={{
+    search: "Buscar personas",
+    selectRow: (name) => `Seleccionar ${name}`,
+    selected: (count) => `${count} seleccionadas`,
+    clearSelection: "Borrar selección",
+  }}
+/>;
+```
+
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
 The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body. Arrow keys move between data cells, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Navigation mounts offscreen body rows before moving focus. Inputs and buttons keep their own key behavior. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
@@ -640,6 +657,7 @@ export function DataGrid<T extends RowData>({
   onEndReached,
   keyboardNavigation,
   direction,
+  messages,
   label,
   height,
   estimatedRowHeight,
@@ -676,29 +694,7 @@ export function DataGrid<T extends RowData>({
   request,
   renderRequest,
   hasNextPage,
-}: DataGridProps<T>):
-  | string
-  | number
-  | bigint
-  | boolean
-  | import("one/jsx").JSX.Element
-  | Iterable<ReactNode>
-  | Promise<
-      | string
-      | number
-      | bigint
-      | boolean
-      | import("react").ReactPortal
-      | import("react").ReactElement<
-          unknown,
-          string | import("react").JSXElementConstructor<any>
-        >
-      | Iterable<ReactNode>
-      | null
-      | undefined
-    >
-  | null
-  | undefined;
+}: DataGridProps<T>): import("one/jsx").JSX.Element;
 ```
 
 ### Types
@@ -756,6 +752,14 @@ export interface DataGridHandle {
 - `animated`
   Animate the horizontal scroll when the platform supports it.
 
+#### `DataGridMessages`
+
+Strings and formatters used by the default grid presentation.
+
+```ts
+export type DataGridMessages = typeof defaultGridMessages;
+```
+
 #### `DataGridOptions`
 
 TanStack options for the grid, including controlled state and change callbacks.
@@ -800,6 +804,7 @@ export interface DataGridProps<T extends RowData> {
   onEndReached?: () => void;
   keyboardNavigation?: boolean;
   direction?: "ltr" | "rtl";
+  messages?: Partial<DataGridMessages>;
   label: string;
   height?: number;
   estimatedRowHeight?: number;
@@ -869,6 +874,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `direction`
   Reading direction for column layout, pinning and horizontal navigation.
+
+- `messages`
+  Overrides English strings and formatters in the default renderer.
 
 - `label`
   Accessible name of the table.
@@ -1699,3 +1707,297 @@ export const dataGridFeatures: {
     };
 };
 ```
+
+#### `defaultGridMessages`
+
+Default English strings and formatters for the grid's built-in presentation.
+
+```ts
+export const defaultGridMessages: {
+    search: string;
+    filter: (column: string) => string;
+    selected: (count: number) => string;
+    clearSelection: string;
+    selectPage: string;
+    selectRow: (row: string) => string;
+    empty: string;
+    loading: string;
+    retry: string;
+    actions: string;
+    open: string;
+    openRow: (row: string) => string;
+    rowPinAction: (position: "top" | "bottom" | "none") => string;
+    rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
+    expand: (expanded: boolean, children: number) => string;
+    sorted: (direction: "asc" | "desc") => string;
+    sortColumns: string;
+    sortPriority: (priority: number) => string;
+    sortDirection: (direction: "asc" | "desc") => string;
+    sortColumn: (column: string, direction: "asc" | "desc") => string;
+    removeSort: string;
+    removeColumnSort: (column: string) => string;
+    visibility: (column: string, visible: boolean) => string;
+    groupColumn: (column: string) => string;
+    pinColumn: (column: string, edge: "left" | "right") => string;
+    resetColumns: string;
+    columnHandle: (column: string, action: "resize" | "reorder") => string;
+    columnStep: (action: "resize" | "reorder", increase: boolean) => string;
+    columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
+    previousPage: string;
+    nextPage: string;
+    page: (page: number) => string;
+    rowsPerPage: string;
+    pageSize: (size: number) => string;
+};
+```
+
+**Properties**
+
+- `search`
+  Global search input label.
+
+- `filter`
+  Label for an individual column filter.
+
+- `selected`
+  Selection count announcement.
+
+- `clearSelection`
+  Clear selection button.
+
+- `selectPage`
+  Page selection checkbox label.
+
+- `selectRow`
+  Individual row checkbox label.
+
+- `empty`
+  Empty body fallback.
+
+- `loading`
+  Request-in-progress announcement.
+
+- `retry`
+  Retry button after a request failure.
+
+- `actions`
+  Row actions column header.
+
+- `open`
+  Visible row activation button label.
+
+- `openRow`
+  Accessible row activation label.
+
+- `rowPinAction`
+  Visible row pinning action.
+
+- `rowPinLabel`
+  Accessible row pinning action.
+
+- `expand`
+  Group or tree disclosure label.
+
+- `sorted`
+  Header suffix for the current sort direction, including its spacing.
+
+- `sortColumns`
+  Opens the multi-column sort panel.
+
+- `sortPriority`
+  Sort priority annotation, including its spacing.
+
+- `sortDirection`
+  Visible direction button in the sort panel.
+
+- `sortColumn`
+  Accessible sort-direction button in the sort panel.
+
+- `removeSort`
+  Visible remove-sort button.
+
+- `removeColumnSort`
+  Accessible remove-sort label.
+
+- `visibility`
+  Column settings action for hiding or showing a column.
+
+- `groupColumn`
+  Column grouping button.
+
+- `pinColumn`
+  Column pinning button for a physical edge.
+
+- `resetColumns`
+  Restore default column settings.
+
+- `columnHandle`
+  Pointer and keyboard handle label.
+
+- `columnStep`
+  Visible button for a discrete resize or reorder action.
+
+- `columnStepLabel`
+  Accessible label for a discrete resize or reorder action.
+
+- `previousPage`
+  Previous page button.
+
+- `nextPage`
+  Next page button.
+
+- `page`
+  Current page announcement, using a one-based page number.
+
+- `rowsPerPage`
+  Page size selector label.
+
+- `pageSize`
+  Visible label for each numeric page size.
+
+#### `defaultGridMessages`
+
+Default English strings and formatters for the grid's built-in presentation.
+
+```ts
+export const defaultGridMessages: {
+    search: string;
+    filter: (column: string) => string;
+    selected: (count: number) => string;
+    clearSelection: string;
+    selectPage: string;
+    selectRow: (row: string) => string;
+    empty: string;
+    loading: string;
+    retry: string;
+    actions: string;
+    open: string;
+    openRow: (row: string) => string;
+    rowPinAction: (position: "top" | "bottom" | "none") => string;
+    rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
+    expand: (expanded: boolean, children: number) => string;
+    sorted: (direction: "asc" | "desc") => string;
+    sortColumns: string;
+    sortPriority: (priority: number) => string;
+    sortDirection: (direction: "asc" | "desc") => string;
+    sortColumn: (column: string, direction: "asc" | "desc") => string;
+    removeSort: string;
+    removeColumnSort: (column: string) => string;
+    visibility: (column: string, visible: boolean) => string;
+    groupColumn: (column: string) => string;
+    pinColumn: (column: string, edge: "left" | "right") => string;
+    resetColumns: string;
+    columnHandle: (column: string, action: "resize" | "reorder") => string;
+    columnStep: (action: "resize" | "reorder", increase: boolean) => string;
+    columnStepLabel: (column: string, action: "resize" | "reorder", increase: boolean, width: number) => string;
+    previousPage: string;
+    nextPage: string;
+    page: (page: number) => string;
+    rowsPerPage: string;
+    pageSize: (size: number) => string;
+};
+```
+
+**Properties**
+
+- `search`
+  Global search input label.
+
+- `filter`
+  Label for an individual column filter.
+
+- `selected`
+  Selection count announcement.
+
+- `clearSelection`
+  Clear selection button.
+
+- `selectPage`
+  Page selection checkbox label.
+
+- `selectRow`
+  Individual row checkbox label.
+
+- `empty`
+  Empty body fallback.
+
+- `loading`
+  Request-in-progress announcement.
+
+- `retry`
+  Retry button after a request failure.
+
+- `actions`
+  Row actions column header.
+
+- `open`
+  Visible row activation button label.
+
+- `openRow`
+  Accessible row activation label.
+
+- `rowPinAction`
+  Visible row pinning action.
+
+- `rowPinLabel`
+  Accessible row pinning action.
+
+- `expand`
+  Group or tree disclosure label.
+
+- `sorted`
+  Header suffix for the current sort direction, including its spacing.
+
+- `sortColumns`
+  Opens the multi-column sort panel.
+
+- `sortPriority`
+  Sort priority annotation, including its spacing.
+
+- `sortDirection`
+  Visible direction button in the sort panel.
+
+- `sortColumn`
+  Accessible sort-direction button in the sort panel.
+
+- `removeSort`
+  Visible remove-sort button.
+
+- `removeColumnSort`
+  Accessible remove-sort label.
+
+- `visibility`
+  Column settings action for hiding or showing a column.
+
+- `groupColumn`
+  Column grouping button.
+
+- `pinColumn`
+  Column pinning button for a physical edge.
+
+- `resetColumns`
+  Restore default column settings.
+
+- `columnHandle`
+  Pointer and keyboard handle label.
+
+- `columnStep`
+  Visible button for a discrete resize or reorder action.
+
+- `columnStepLabel`
+  Accessible label for a discrete resize or reorder action.
+
+- `previousPage`
+  Previous page button.
+
+- `nextPage`
+  Next page button.
+
+- `page`
+  Current page announcement, using a one-based page number.
+
+- `rowsPerPage`
+  Page size selector label.
+
+- `pageSize`
+  Visible label for each numeric page size.
