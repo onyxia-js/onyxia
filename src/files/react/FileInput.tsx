@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   type Attachment,
   attachFiles,
@@ -6,6 +6,7 @@ import {
   getFileCapabilities,
   type PickOptions,
   type PickRejection,
+  release,
 } from '../index.ts'
 
 import {
@@ -25,7 +26,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   pick?: AttachmentPickerBackend
   /** Enable a drop target where browser file intake is available. */
   acceptDrop?: boolean
-  /** Disable selecting, dropping, or clearing files. */
+  /** Disable selecting, dropping, or clearing files and discard pending selections. */
   disabled?: boolean
   /** Text for the picker trigger. */
   label?: string
@@ -65,13 +66,25 @@ export function FileInput({
   maxTotalBytes,
   allowedMimeTypes,
 }: FileInputProps) {
-  const { open, pending } = useAttachmentPicker(pick)
+  const { open, pending, cancel } = useAttachmentPicker(pick)
+  const selectionTarget = useRef<typeof onChange | null>(null)
   const [capabilities, setCapabilities] =
     useState<ReturnType<typeof getFileCapabilities>>()
 
   const [message, setMessage] = useState('')
 
   useEffect(() => setCapabilities(getFileCapabilities()), [])
+  useLayoutEffect(() => {
+    selectionTarget.current = disabled ? null : onChange
+
+    if (disabled) {
+      cancel()
+    }
+
+    return () => {
+      selectionTarget.current = null
+    }
+  }, [cancel, disabled, onChange])
 
   const blocked = disabled || pending
   const dropAvailable = acceptDrop && capabilities?.attachFiles
@@ -93,8 +106,18 @@ export function FileInput({
     try {
       const result = await open({ type, multiple, ...limits })
 
+      const receive = selectionTarget.current
+
+      if (!receive) {
+        if (result.status === 'picked') {
+          await Promise.all(result.attachments.map(release))
+        }
+
+        return
+      }
+
       if (result.status === 'picked') {
-        onChange(result.attachments)
+        receive(result.attachments)
       } else if (result.status === 'rejected') {
         setMessage(rejectionMessages[result.reason])
       } else if (result.status === 'unsupported') {

@@ -40,7 +40,7 @@ A picker can reject if its platform is busy or the operation fails. Handle rejec
 
 ## Controlled field
 
-Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. The app owns the new attachments as soon as `onChange` is called and releases any files it removes.
+Use `FileInput` to offer a picker button and, with `acceptDrop`, a browser drop target. Set `value` to the current selection. A successful pick or drop sends a replacement selection to `onChange`. Clearing sends an empty array. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled` during a pick discards the pending selection and releases any files returned later. The app owns the new attachments as soon as `onChange` is called and releases any files it removes.
 
 ```tsx
 import { type Attachment, release } from 'onyxia/files'
@@ -270,7 +270,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Enable a drop target where browser file intake is available.
 
 - `disabled`
-  Disable selecting, dropping, or clearing files.
+  Disable selecting, dropping, or clearing files and discard pending selections.
 
 - `label`
   Text for the picker trigger.
@@ -313,7 +313,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   Enable a drop target where browser file intake is available.
 
 - `disabled`
-  Disable selecting, dropping, or clearing files.
+  Disable selecting, dropping, or clearing files and discard pending selections.
 
 - `label`
   Text for the picker trigger.
