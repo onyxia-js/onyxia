@@ -325,3 +325,7 @@ A pending read, streamed save, or storage copy keeps the byte limit and cancella
 ### Validate attachment storage limits before allocating a copy
 
 `storeAttachment(file, { maxBytes, signal })` rejects invalid limits, known oversized files, and an already-aborted signal before allocating a storage ID or requesting a lock.
+
+### Preserve macOS destination staging cleanup errors
+
+When publishing a streamed macOS export and removing its destination-side staging file both fail, `E_ONYXIA_FILE_SAVE_FAILED` includes both errors in `error.cause.errors`. A committed export still reports `"saved"`.

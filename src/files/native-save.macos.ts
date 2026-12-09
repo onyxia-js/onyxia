@@ -32,6 +32,12 @@ export function saveStagedCopy(
     const selected = destinationInfo(manager, url)
     const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url)
 
+    function discardCopy() {
+      if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
+        manager.removeItemAt(temporary.href)
+      }
+    }
+
     try {
       manager.copyItemAtTo(uri, temporary.href)
       checkSaveAbort(signal)
@@ -52,14 +58,23 @@ export function saveStagedCopy(
       } else {
         manager.moveItemAtTo(temporary.href, url.href)
       }
-    } finally {
-      if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
-        // The copy may have been consumed by the replacement.
-        try {
-          manager.removeItemAt(temporary.href)
-        } catch {}
+    } catch (error) {
+      try {
+        discardCopy()
+      } catch (cleanup) {
+        throw new AggregateError(
+          [error, cleanup],
+          'Could not publish or discard the macOS export copy',
+        )
       }
+
+      throw error
     }
+
+    // The destination has been committed. A cleanup failure cannot undo it.
+    try {
+      discardCopy()
+    } catch {}
   })
 }
 
