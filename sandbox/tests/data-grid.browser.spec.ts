@@ -67,6 +67,26 @@ test('app-owned search, sort, and pagination controls share the default grid mod
   await expect(table.getByRole('columnheader', { name: 'Nombre (descendente)' })).toHaveAttribute('aria-sort', 'descending')
 })
 
+test('an app-owned clear action works in both the toolbar and the empty state', async ({ page }) => {
+  await page.goto('/data-grid-locale')
+  const search = page.getByRole('textbox', { name: 'Buscar personas', exact: true })
+  const clear = page.getByRole('button', { name: 'Limpiar filtros', exact: true })
+  const table = page.getByRole('table', { name: 'Personas', exact: true })
+  await search.fill('Person 0001')
+  await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
+  await clear.click()
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+
+  await search.fill('No match')
+  await expect(table.getByText('No hay coincidencias')).toHaveCount(1)
+  await expect(clear).toHaveCount(1)
+  await clear.click()
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+  await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
+})
+
 test('server cursor pages use continuation tokens and preserve selection', async ({
   page,
 }) => {

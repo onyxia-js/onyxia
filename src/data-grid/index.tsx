@@ -493,6 +493,8 @@ export interface DataGridProps<T extends RowData> {
   search?: boolean
   /** Replaces or wraps the search input using the shared search and clear actions. */
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
+  /** Replaces or wraps the shared clear action in the toolbar and filtered empty state. */
+  renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
   /** Supplies server-provided facet counts by column ID for the default picker. */
@@ -665,6 +667,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   renderSearch,
+  renderClearFilters,
   columnFilters,
   facetCounts,
   renderColumnFilter,
@@ -1004,7 +1007,11 @@ export function DataGrid<T extends RowData>({
   const selected = selection ? getGridSelection(table) : undefined
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const showSearch = search || Boolean(renderSearch)
-  const filters = showSearch || showFilters ? getGridFilters(table) : undefined
+  const filters =
+    showSearch || showFilters || renderClearFilters
+      ? getGridFilters(table)
+      : undefined
+
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (
     <button
@@ -1015,6 +1022,16 @@ export function DataGrid<T extends RowData>({
       {refreshControl.refreshing ? labels.refreshing : labels.refresh}
     </button>
   )
+
+  function renderFilterReset(clear: () => void) {
+    return renderControl(
+      renderClearFilters,
+      clear,
+      <button type="button" onClick={clear}>
+        {labels.clearFilters}
+      </button>,
+    )
+  }
 
   const toolbar = (
     <>
@@ -1029,11 +1046,9 @@ export function DataGrid<T extends RowData>({
             onChange={(event) => filters.setSearch(event.currentTarget.value)}
           />,
         )}
-      {filters?.active && displayedCount > 0 && (
-        <button type="button" onClick={filters.clear}>
-          {labels.clearFilters}
-        </button>
-      )}
+      {filters?.active &&
+        displayedCount > 0 &&
+        renderFilterReset(filters.clear)}
       {refreshControl && renderRefresh
         ? renderRefresh(refreshControl, refreshButton)
         : refreshButton}
@@ -1503,9 +1518,7 @@ export function DataGrid<T extends RowData>({
           defaults = (
             <>
               <div role="status">{labels.noMatches}</div>
-              <button type="button" onClick={emptyState.clearFilters}>
-                {labels.clearFilters}
-              </button>
+              {renderFilterReset(emptyState.clearFilters)}
             </>
           )
 

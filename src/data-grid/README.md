@@ -560,6 +560,8 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
+Use `renderClearFilters={(clear) => <button onClick={clear}>Reset search</button>}` to replace the shared action wherever the default renderer offers it, including the filtered empty state. The localized sandbox returns focus to its search field after clearing.
+
 The default toolbar offers Clear filters when a filter is active and the grid still displays rows. Enable it with `<DataGrid columnFilters ... />` or `<DataGrid search ... />`. Use `getGridFilters(table)` for an app-owned search box or clear-all button. For a custom
 column control, use `getGridColumnFilter(table, 'team')?.setValue('Design')`.
 Both bindings reset pagination through TanStack's state callbacks. They preserve
@@ -1797,6 +1799,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   renderSearch,
+  renderClearFilters,
   columnFilters,
   facetCounts,
   renderColumnFilter,
@@ -2005,6 +2008,7 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   search?: boolean
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
+  renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
   facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   renderColumnFilter?: (
@@ -2167,6 +2171,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderSearch`
   Replaces or wraps the search input using the shared search and clear actions.
+
+- `renderClearFilters`
+  Replaces or wraps the shared clear action in the toolbar and filtered empty state.
 
 - `columnFilters`
   Show filter inputs in eligible leaf headers.

@@ -1,4 +1,5 @@
 import { DataGrid, getGridColumnSort, type DataGridMessages, type DataGridOptions } from 'onyxia/data-grid'
+import { useRef } from 'react'
 import { people, type Person } from '../components/grid-people'
 
 const options: DataGridOptions<Person> = {
@@ -15,6 +16,7 @@ const messages: Partial<DataGridMessages> = {
   selectPage: 'Seleccionar página actual',
   selectRow: (row) => `Seleccionar ${row}`,
   empty: 'Sin resultados',
+  noMatches: 'No hay coincidencias',
   previousPage: 'Anterior',
   nextPage: 'Siguiente',
   page: (page) => `Página ${page}`,
@@ -22,6 +24,8 @@ const messages: Partial<DataGridMessages> = {
 }
 
 export default function LocalizedGridExample() {
+  const searchRef = useRef<HTMLInputElement>(null)
+
   return (
     <main lang="es" style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1 id="people-grid-title">Personas</h1>
@@ -44,8 +48,14 @@ export default function LocalizedGridExample() {
         renderSearch={({ search, setSearch }) => (
           <label>
             Buscar personas
-            <input aria-label="Buscar personas" value={String(search ?? '')} onChange={(event) => setSearch(event.currentTarget.value)} />
+            <input ref={searchRef} aria-label="Buscar personas" value={String(search ?? '')} onChange={(event) => setSearch(event.currentTarget.value)} />
           </label>
+        )}
+        renderClearFilters={(clear) => (
+          <button type="button" onClick={() => {
+            clear()
+            searchRef.current?.focus()
+          }}>Limpiar filtros</button>
         )}
         renderSortControls={(table) => {
           const sort = getGridColumnSort(table, 'name')
