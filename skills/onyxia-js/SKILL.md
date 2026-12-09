@@ -127,6 +127,8 @@ Use `<Accordion sections={sections} />` for related disclosure panels.
 
 For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `renderValue` and render your options as children, calling the supplied `select(value)` when the user chooses a value.
 
+For a searchable action dialog, import `CommandPalette` from `"onyxia/actions/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/actions/palette/README.md).
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

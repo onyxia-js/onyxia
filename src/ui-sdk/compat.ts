@@ -44,13 +44,15 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
     })
   }
 
-  // Native One trees have no shadow slots. The SDK checks the interface
-  // while walking focusable elements inside overlays.
-  if (!('HTMLSlotElement' in globalThis)) {
-    Object.defineProperty(globalThis, 'HTMLSlotElement', {
-      configurable: true,
-      value: { [Symbol.hasInstance]: () => false },
-    })
+  // Native One trees have no browser shadow slots or frames. The SDK
+  // checks both interfaces when moving focus through overlays.
+  for (const name of ['HTMLSlotElement', 'HTMLIFrameElement']) {
+    if (!(name in globalThis)) {
+      Object.defineProperty(globalThis, name, {
+        configurable: true,
+        value: { [Symbol.hasInstance]: () => false },
+      })
+    }
   }
 
   const rootDocument = element.ownerDocument
@@ -62,6 +64,23 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
       value: {
         [Symbol.hasInstance](candidate: Document) {
           return candidate === document || oneDocuments.has(candidate)
+        },
+      },
+    })
+  }
+
+  if (!('documentElement' in rootDocument)) {
+    Object.defineProperties(rootDocument, {
+      documentElement: {
+        configurable: true,
+        get() {
+          return document.documentElement
+        },
+      },
+      body: {
+        configurable: true,
+        get() {
+          return document.body
         },
       },
     })
