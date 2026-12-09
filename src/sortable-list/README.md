@@ -125,6 +125,21 @@ Use `dropPosition` on the destination row to display a before-or-after insertion
 }
 ```
 
+To preview surrounding rows moving into place, apply `layoutOffset` to the inner row alongside its `motion` binding. The offset supports unequal row heights and gaps. The active pointer row uses its continuous gesture motion. Keep `rowRef` on the stationary outer row so transforms do not affect collision measurements.
+
+```tsx
+<li ref={rowRef}>
+  <div
+    motion={motion}
+    style={{
+      transform: layoutOffset ? `translateY(${layoutOffset}px)` : undefined,
+    }}
+  >
+    {content}
+  </div>
+</li>;
+```
+
 The viewport renderer receives the active ID, destination ID, indices, and input in `preview`. Use `cancel` for an app-owned cancel action, such as a toolbar button. Cancel clears the preview and emits a cancel event without requesting a reorder.
 
 ```tsx
@@ -528,6 +543,7 @@ export interface SortableRowBindings {
   isDragging: boolean;
   isOver: boolean;
   projectedIndex: number;
+  layoutOffset: number;
   dropPosition?: "before" | "after";
   handleProps: SortableHandleProps;
   moveUpProps: SortableMoveProps;
@@ -551,6 +567,9 @@ export interface SortableRowBindings {
 
 - `projectedIndex`
   Index this row would occupy if dropped now. Keep rendered rows in controlled order.
+
+- `layoutOffset`
+  Proposed vertical displacement in CSS pixels. Apply it to inner content, keeping rowRef stationary.
 
 - `dropPosition`
   Insertion side on the destination row, absent when no order change is proposed.

@@ -123,6 +123,7 @@ export default function SortableListExample() {
               rowRef,
               motion,
               isDragging,
+              layoutOffset,
               dropPosition,
               handleProps,
               moveUpProps,
@@ -145,6 +146,7 @@ export default function SortableListExample() {
                     backgroundColor: "currentColor",
                     pointerEvents: "none",
                     zIndex: 2,
+                    transform: `translateY(${layoutOffset}px)`,
                     ...(dropPosition === "before" ? { top: 0 } : { bottom: 0 }),
                   }}
                 />
@@ -155,6 +157,9 @@ export default function SortableListExample() {
                   display: "flex",
                   alignItems: "center",
                   opacity: isDragging ? 0.85 : 1,
+                  transform: layoutOffset
+                    ? `translateY(${layoutOffset}px)`
+                    : undefined,
                 }}
               >
                 <button

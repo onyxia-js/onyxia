@@ -72,6 +72,35 @@ export function projectedIndex(index: number, from: number, to: number) {
   return index;
 }
 
+/** Compute a row's displacement while preserving the gaps between layout slots. */
+export function projectedOffset(
+  rows: readonly { top: number; height: number }[],
+  index: number,
+  from: number,
+  to: number,
+) {
+  const row = rows[index];
+  const source = rows[from];
+  const target = rows[to];
+  if (!row || !source || !target || from === to) return 0;
+  if (index === from) {
+    return (
+      target.top - source.top + (from < to ? target.height - source.height : 0)
+    );
+  }
+  if (from < index && index <= to) {
+    const previous = rows[index - 1];
+    return previous
+      ? previous.top + previous.height - source.height - row.top
+      : 0;
+  }
+  if (to <= index && index < from) {
+    const next = rows[index + 1];
+    return next ? next.top + source.height - row.height - row.top : 0;
+  }
+  return 0;
+}
+
 /** Find the closest row center along the vertical axis. Ties retain the source. */
 export function closestRow(
   centers: readonly number[],

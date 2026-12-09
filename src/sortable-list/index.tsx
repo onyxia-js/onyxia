@@ -16,6 +16,7 @@ import {
   edgeScrollStep,
   findDestination,
   projectedIndex,
+  projectedOffset,
   reorderNeighbors,
   windowIndices,
 } from "./geometry.ts";
@@ -150,6 +151,8 @@ export interface SortableRowBindings {
   isOver: boolean;
   /** Index this row would occupy if dropped now. Keep rendered rows in controlled order. */
   projectedIndex: number;
+  /** Proposed vertical displacement in CSS pixels. Apply it to inner content, keeping rowRef stationary. */
+  layoutOffset: number;
   /** Insertion side on the destination row, absent when no order change is proposed. */
   dropPosition?: "before" | "after";
   /** Bind these props to an accessible handle and merge the supplied touch-action style. */
@@ -214,6 +217,7 @@ type FocusRequest = {
 };
 
 type RowGeometry = {
+  layouts: SortableItemLayout[];
   centers: number[];
   ordered: boolean;
   bottom: number;
@@ -263,9 +267,18 @@ export function SortableList<T>({
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const translateY = useValue(0);
   const [preview, setPreview] = useState<SortablePreview | null>(null);
+  const [previewLayouts, setPreviewLayouts] = useState<
+    readonly SortableItemLayout[]
+  >([]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
   function publishPreview(active: ActiveSort<T>, overId: string) {
+    const view = viewport.current;
+    const geometry =
+      active.input === "pointer"
+        ? active.geometry
+        : view && measure(view.getBoundingClientRect().top, view.scrollTop);
+    setPreviewLayouts(geometry ? geometry.layouts : []);
     setPreview({
       activeId: active.id,
       overId,
@@ -315,6 +328,7 @@ export function SortableList<T>({
     cancelAnimationFrame(frame.current);
     translateY.set(0);
     setPreview(null);
+    setPreviewLayouts([]);
     report(active, success ? "drop" : "cancel");
     if (success && active.from !== active.to) {
       requestReorder(active);
@@ -394,6 +408,7 @@ export function SortableList<T>({
   );
 
   function measure(top: number, offset: number): RowGeometry | undefined {
+    const measured: SortableItemLayout[] = [];
     const centers: number[] = [];
     let ordered = true;
     let previousCenter = -Infinity;
@@ -421,9 +436,10 @@ export function SortableList<T>({
       ordered = ordered && center > previousCenter;
       previousCenter = center;
       centers.push(center);
+      measured.push({ top: rowTop, height });
       bottom = Math.max(bottom, rowTop + height);
     }
-    return { centers, ordered, bottom };
+    return { layouts: measured, centers, ordered, bottom };
   }
 
   function refresh(active: PointerSort<T>, top: number, offset: number) {
@@ -433,8 +449,16 @@ export function SortableList<T>({
       cancel();
       return false;
     }
-    active.geometry = geometry;
     active.needsMeasure = false;
+    if (
+      geometry.layouts.some(({ top, height }, index) => {
+        const previous = active.geometry.layouts[index];
+        return !previous || top !== previous.top || height !== previous.height;
+      })
+    ) {
+      active.geometry = geometry;
+      setPreviewLayouts(geometry.layouts);
+    }
     return true;
   }
 
@@ -778,6 +802,15 @@ export function SortableList<T>({
             projectedIndex: preview
               ? projectedIndex(index, preview.from, preview.to)
               : index,
+            layoutOffset:
+              preview && !(isDragging && preview.input === "pointer")
+                ? projectedOffset(
+                    previewLayouts,
+                    index,
+                    preview.from,
+                    preview.to,
+                  )
+                : 0,
             dropPosition:
               isOver && preview && preview.from !== preview.to
                 ? preview.from < preview.to

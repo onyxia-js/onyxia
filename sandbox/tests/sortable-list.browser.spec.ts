@@ -9,11 +9,23 @@ test("keyboard sorting previews, cancels, and commits with focus", async ({
   const second = page.getByTestId("sortable-position-1");
   const announcement = page.getByRole("status");
   await handle.focus();
+  const firstY = await first.evaluate(
+    (node) => node.getBoundingClientRect().top,
+  );
+  const secondY = await second.evaluate(
+    (node) => node.getBoundingClientRect().top,
+  );
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByTestId("sortable-drop-after-1")).toHaveCount(1);
   await expect(first).toHaveText("Item 1");
+  await expect
+    .poll(() => second.evaluate((node) => node.getBoundingClientRect().top))
+    .toBeCloseTo(firstY, 1);
   await page.keyboard.press("Escape");
+  await expect
+    .poll(() => second.evaluate((node) => node.getBoundingClientRect().top))
+    .toBeCloseTo(secondY, 1);
   await expect(announcement).toHaveText("Canceled moving Item 1.");
   await expect(announcement).not.toHaveAttribute("data-sort-reorder");
   await expect(handle).toBeFocused();

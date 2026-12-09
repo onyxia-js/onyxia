@@ -5,6 +5,7 @@ import {
   closestRow,
   edgeScrollStep,
   projectedIndex,
+  projectedOffset,
   reorderNeighbors,
   windowIndices,
 } from "../src/sortable-list/geometry.ts";
@@ -122,4 +123,26 @@ test("ordered collision uses bounded reads in a large list", () => {
   );
   expect(closestOrderedRow(centers, 0, 3_600_002)).toBe(75_000);
   expect(reads).toBeLessThan(24);
+});
+
+test("projected offsets preserve slot gaps for uneven row heights", () => {
+  const rows = [
+    { top: 10, height: 22 },
+    { top: 38, height: 45 },
+    { top: 94, height: 18 },
+    { top: 117, height: 26 },
+  ];
+  const gaps = [6, 11, 5];
+  for (const from of rows.keys()) {
+    for (const to of rows.keys()) {
+      const rearranged = arrayMove(rows, from, to);
+      let top = 10;
+      for (const [index, row] of rearranged.entries()) {
+        expect(
+          row.top + projectedOffset(rows, rows.indexOf(row), from, to),
+        ).toBe(top);
+        top += row.height + (gaps[index] ?? 0);
+      }
+    }
+  }
 });

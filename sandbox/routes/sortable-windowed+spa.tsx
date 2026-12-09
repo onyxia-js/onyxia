@@ -59,7 +59,14 @@ export default function SortableWindowedExample() {
         renderItem={(
           item,
           index,
-          { rowRef, handleProps, motion, isDragging, dropPosition },
+          {
+            rowRef,
+            handleProps,
+            motion,
+            isDragging,
+            dropPosition,
+            layoutOffset,
+          },
         ) => (
           <li
             ref={rowRef}
@@ -81,6 +88,9 @@ export default function SortableWindowedExample() {
                 height: rowHeight,
                 alignItems: "center",
                 gap: 8,
+                transform: layoutOffset
+                  ? `translateY(${layoutOffset}px)`
+                  : undefined,
                 boxShadow:
                   dropPosition === "before"
                     ? "inset 0 2px currentColor"
