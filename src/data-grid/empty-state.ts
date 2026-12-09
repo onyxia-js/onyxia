@@ -1,4 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
+import { getGridFilters } from './filters.ts'
 import type { GridTable } from './index.tsx'
 
 /** Explains an empty grid and exposes any recovery action without rendering UI. */
@@ -30,8 +31,8 @@ export function getGridEmptyState<T extends RowData>(
     return
   }
 
-  const { globalFilter, columnFilters, pagination } = table.store.get()
-  const hasFilters = Boolean(globalFilter || columnFilters.length)
+  const { pagination } = table.store.get()
+  const filters = getGridFilters(table)
   const { data, manualFiltering, manualPagination, rowCount } = table.options
 
   if (
@@ -42,15 +43,8 @@ export function getGridEmptyState<T extends RowData>(
     return { reason: 'page', firstPage: () => table.setPageIndex(0) }
   }
 
-  if (hasFilters && (manualFiltering || data.length)) {
-    return {
-      reason: 'filtered',
-      clearFilters() {
-        table.setGlobalFilter(undefined)
-        table.setColumnFilters([])
-        table.setPageIndex(0)
-      },
-    }
+  if (filters.active && (manualFiltering || data.length)) {
+    return { reason: 'filtered', clearFilters: filters.clear }
   }
 
   return { reason: 'empty' }

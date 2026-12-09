@@ -10,6 +10,11 @@ import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
 import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
+import {
+  getGridColumnFilter,
+  getGridFilters,
+} from '../src/data-grid/filters.ts'
+
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
 import {
   createGridTable,
@@ -505,4 +510,33 @@ test('empty state distinguishes empty data, filtered results, and an out-of-rang
   missingPage.firstPage()
   expect(paged.store.get().pagination.pageIndex).toBe(0)
   expect(getGridEmptyState(paged)).toBeUndefined()
+})
+
+test('headless filters reset controlled paging without losing the other filters', () => {
+  let pagination = { pageIndex: 3, pageSize: 1 }
+
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    manualFiltering: true,
+    state: { pagination },
+    initialState: { rowSelection: { a: true } },
+    onPaginationChange(update) {
+      pagination = typeof update === 'function' ? update(pagination) : update
+    },
+  })
+
+  getGridFilters(table).setSearch('Ada')
+  expect(pagination).toEqual({ pageIndex: 0, pageSize: 1 })
+  expect(getGridFilters(table).search).toBe('Ada')
+  pagination = { pageIndex: 2, pageSize: 1 }
+  table.setOptions((previous) => ({ ...previous, state: { pagination } }))
+  getGridColumnFilter(table, 'team')?.setValue('Design')
+  expect(pagination.pageIndex).toBe(0)
+  expect(getGridColumnFilter(table, 'team')?.value).toBe('Design')
+  expect(getGridFilters(table).search).toBe('Ada')
+  getGridFilters(table).clear()
+  expect(getGridFilters(table).active).toBe(false)
+  expect(getGridColumnFilter(table, 'team')?.value).toBeUndefined()
+  expect(table.store.get().rowSelection).toEqual({ a: true })
 })

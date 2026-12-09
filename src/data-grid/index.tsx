@@ -27,6 +27,7 @@ import {
 } from './controls.tsx'
 
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
+import { getGridFilters } from './filters.ts'
 import { gridHeaderRows } from './header-rows.ts'
 import { useGridKeyboard } from './keyboard.ts'
 import {
@@ -45,6 +46,12 @@ import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 
+/** Search state and actions for an app-owned filter toolbar. */
+export type { GridFilters } from './filters.ts'
+/** Gets the search and filter reset bindings without rendering UI. */
+export { getGridFilters } from './filters.ts'
+/** Gets a filter binding for an eligible column. */
+export { getGridColumnFilter } from './filters.ts'
 /** State and actions for an app-owned column sort control. */
 export type { GridColumnSort } from './column-sort.ts'
 /** Gets controls for a sortable column without rendering UI. */
@@ -606,16 +613,14 @@ export function DataGrid<T extends RowData>({
 
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const clearSelection = () => table.resetRowSelection(true)
+  const filters = search ? getGridFilters(table) : undefined
   const toolbar = (
     <>
-      {search && (
+      {filters && (
         <input
           aria-label={labels.search}
-          value={String(state.globalFilter ?? '')}
-          onChange={(event) => {
-            table.setGlobalFilter(event.currentTarget.value)
-            table.setPageIndex(0)
-          }}
+          value={String(filters.search ?? '')}
+          onChange={(event) => filters.setSearch(event.currentTarget.value)}
         />
       )}
       {sortControls && <SortSettings table={table} />}

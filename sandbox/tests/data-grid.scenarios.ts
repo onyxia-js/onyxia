@@ -14,7 +14,7 @@ export function registerDataGridScenarios(stage = false) {
   test('grid sorts, selects, and filters virtual rows', async () => {
     const app = await open('/data-grid')
     const sort = app.getByRole('button', { name: 'Name' })
-    await expect(sort).toExist()
+    await waitForGridElement(app, sort)
     await sort.tap()
     await expect(app.getByRole('button', { name: 'Name (ascending)' })).toExist()
     const alice = app.getByRole('checkbox', { name: 'Select Person 0001' })

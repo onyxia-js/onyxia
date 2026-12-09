@@ -106,7 +106,7 @@ export default function RemoteGridExample() {
           })),
           onGlobalFilterChange: (update) => setQuery((current) => ({
             ...current,
-            globalFilter: String(typeof update === 'function' ? update(current.globalFilter) : update),
+            globalFilter: String((typeof update === 'function' ? update(current.globalFilter) : update) ?? ''),
             pagination: { ...current.pagination, pageIndex: 0 },
           })),
         }}

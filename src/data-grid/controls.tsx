@@ -2,6 +2,7 @@ import type { Header, RowData } from '@tanstack/table-core'
 import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import { getGridColumnSort } from './column-sort.ts'
+import { getGridColumnFilter } from './filters.ts'
 import type { DataGridColumnFilter, GridTable } from './index.tsx'
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
@@ -37,6 +38,11 @@ export function HeaderActions<T extends RowData>({
     )
 
   const leaf = column.columns.length === 0
+  const filter =
+    leaf && (filters || renderFilter)
+      ? getGridColumnFilter(table, column.id)
+      : undefined
+
   const sort = getGridColumnSort(table, column.id)
 
   return (
@@ -49,9 +55,7 @@ export function HeaderActions<T extends RowData>({
       ) : (
         title
       )}
-      {leaf && (filters || renderFilter) && column.getCanFilter() && (
-        <ColumnFilter column={column} table={table} render={renderFilter} />
-      )}
+      {filter && <ColumnFilter filter={filter} render={renderFilter} />}
       {leaf && resize && (
         <ColumnHandle
           table={table}
@@ -73,20 +77,14 @@ export function HeaderActions<T extends RowData>({
 }
 
 function ColumnFilter<T extends RowData>({
-  column,
-  table,
+  filter,
   render,
 }: {
-  column: DataGridColumnFilter<T>['column']
-  table: GridTable<T>
+  filter: DataGridColumnFilter<T>
   render?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode
 }) {
   const labels = useGridMessages()
-  const value = column.getFilterValue()
-  function setValue(next: unknown) {
-    column.setFilterValue(next)
-    table.setPageIndex(0)
-  }
+  const { column, value, setValue } = filter
 
   const defaults = (
     <input
@@ -96,7 +94,7 @@ function ColumnFilter<T extends RowData>({
     />
   )
 
-  return render ? render({ column, value, setValue }, defaults) : defaults
+  return render ? render(filter, defaults) : defaults
 }
 
 function ColumnHandle<T extends RowData>({
