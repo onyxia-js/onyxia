@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -14,10 +14,17 @@ export default function FilesExample() {
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => {
+    let mounted = true
     const available = getFileCapabilities()
-    setCapabilities(available)
+    setCapabilities({ ...available, storeFile: false })
     if (!available.pick) setStatus('Attachments unavailable.')
-    return () => active.current?.abort()
+    void probeFileCapabilities().then((confirmed) => {
+      if (mounted) setCapabilities(confirmed)
+    })
+    return () => {
+      mounted = false
+      active.current?.abort()
+    }
   }, [])
 
   async function attach(keep = false, media = false) {

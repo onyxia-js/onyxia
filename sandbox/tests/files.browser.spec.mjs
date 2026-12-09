@@ -135,3 +135,20 @@ test('controlled file input keeps the current selection after a rejected drop', 
   await expect(field.getByText('accepted.txt')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Open selected file' })).toHaveCount(0)
 })
+
+test('sandbox offers file intake when the browser refuses app-private storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getDirectory = async () => {
+      document.documentElement.dataset.storageProbe = 'denied'
+      throw new DOMException('Storage blocked by browser policy', 'SecurityError')
+    }
+    Object.defineProperty(navigator.storage, 'getDirectory', { value: getDirectory })
+  })
+
+  await page.goto('/files')
+  await expect(page.locator('html')).toHaveAttribute('data-storage-probe', 'denied')
+  await expect(page.getByRole('button', { name: 'Keep in app' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Choose and keep' })).toHaveCount(0)
+  await chooseTextFile(page)
+  await expect(page.getByRole('status')).toContainText('Temporary attachment released.')
+})

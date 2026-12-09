@@ -243,7 +243,7 @@ if (result === 'removed' || result === 'missing')
   await deleteRecord(savedRecord)
 ```
 
-On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
+On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
 
@@ -311,7 +311,7 @@ async function downloadSelection(file: Attachment) {
 }
 ```
 
-Call `getFileCapabilities()` on the client to decide which controls to show. In a server-rendered React route, call it after mount so the first render matches the server HTML.
+Call `getFileCapabilities()` on the client for a synchronous check of available interfaces. For storage controls, `await probeFileCapabilities()` also checks whether the browser grants access to the origin-private storage root. In a server-rendered React route, call it after mount so the first render matches the server HTML.
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -474,6 +474,15 @@ export function pickMedia({
   signal,
   ...selectionLimits
 }?: PickMediaOptions): Promise<PickResult>
+```
+
+#### `probeFileCapabilities`
+
+Inspect capabilities and check that the browser grants access to origin-private storage.
+This check creates no files. Write-time permissions and storage limits may still change.
+
+```ts
+export function probeFileCapabilities(): Promise<FileCapabilities>
 ```
 
 #### `readBytes`

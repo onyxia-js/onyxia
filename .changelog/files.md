@@ -101,3 +101,5 @@ Pass `{ signal }` to `saveAs(name, bytes, { signal })` to abandon a generated-fi
 Use `storeStream(name, response.body, { maxBytes, signal })` to store streamed bytes in app-private documents with a size limit and cancellation.
 
 Use `saveStreamAs(name, source, { maxBytes, signal })` to export generated streams to a user-selected destination with a size limit and cancellation.
+
+Use `await probeFileCapabilities()` to check browser storage access before showing storage controls.

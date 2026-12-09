@@ -1572,6 +1572,31 @@ export function getFileCapabilities(): FileCapabilities {
   }
 }
 
+/**
+ * Inspect capabilities and check that the browser grants access to origin-private storage.
+ * This check creates no files. Write-time permissions and storage limits may still change.
+ */
+export async function probeFileCapabilities(): Promise<FileCapabilities> {
+  const capabilities = getFileCapabilities()
+
+  if (!capabilities.storeFile || One.platform !== 'web') {
+    return capabilities
+  }
+
+  try {
+    const storage = browserStorage()
+
+    if (storage) {
+      await storage.getDirectory()
+      return capabilities
+    }
+  } catch {
+    // A browser can expose the interfaces while denying access in this context.
+  }
+
+  return { ...capabilities, storeFile: false }
+}
+
 function pickerBackend(): AttachmentBackend | undefined {
   if (typeof One.DocumentPicker?.getDocument !== 'function') {
     return
