@@ -6,7 +6,7 @@ import styles from './controls.module.css'
 /** A themed checkbox with a label and optional supporting text. */
 export type CheckboxInputProps = Omit<
   ComponentProps<typeof Checkbox.Root>,
-  'children' | 'className' | 'render' | 'skin'
+  'children' | 'className' | 'label' | 'render' | 'skin'
 > & {
   /** Visible name of the checkbox. */
   label: ReactNode

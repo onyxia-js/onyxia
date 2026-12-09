@@ -108,3 +108,13 @@ test('checkbox row toggles the associated setting', async () => {
   await app.getByRole('checkbox', { name: 'Product updates' }).tap()
   await expect(app.getByTestId('checkbox-value')).toHaveText('Subscribed')
 }, { targets: ['headless', 'web'] })
+
+test('checkbox list preserves choices and skips disabled options', async () => {
+  const app = await open('/controls-choices')
+  await app.getByRole('checkbox', { name: 'Push notifications' }).tap()
+  await expect(app.getByTestId('enabled-channels')).toHaveText('email, push')
+  await app.getByRole('checkbox', { name: 'SMS' }).tap()
+  await expect(app.getByTestId('enabled-channels')).toHaveText('email, push')
+  await app.getByRole('checkbox', { name: 'Email' }).tap()
+  await expect(app.getByTestId('enabled-channels')).toHaveText('push')
+}, { targets: ['headless', 'web'] })

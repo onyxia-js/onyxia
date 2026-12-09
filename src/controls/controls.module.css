@@ -743,3 +743,26 @@
   border-radius: 4px;
   border: 1px solid var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
 }
+
+.choiceGroup {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.choiceList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceList[data-horizontal] {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.choiceList[data-dividers] > * + * {
+  border-top: 1px solid
+    var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
+}
