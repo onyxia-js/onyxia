@@ -1347,10 +1347,19 @@ export function DataGrid<T extends RowData>({
   }
 
   const rootOffset = pageIndex * pageSize
-  const expandedPageRange =
+  const branchPageRoots =
     !options.manualPagination && table.options.paginateExpandedRows === false
-      ? getExpandedGridPageRange(table, rootOffset)
+      ? table.getPrePaginatedRowModel().rows
       : undefined
+
+  // The root model may retain its identity when only expansion changes.
+  const expanded = table.store.get().expanded
+  const getIsRowExpanded = table.options.getIsRowExpanded
+  const expandedPageRange = useMemo(
+    () =>
+      branchPageRoots && getExpandedGridPageRange(branchPageRoots, rootOffset),
+    [branchPageRoots, expanded, getIsRowExpanded, rootOffset],
+  )
 
   const nominalPageOffset = expandedPageRange?.offset ?? rootOffset
   const pageOffset = validRowIndexOffset(rowIndexOffset)

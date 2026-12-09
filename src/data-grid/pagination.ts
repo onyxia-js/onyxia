@@ -164,11 +164,9 @@ export function getGridRowPage<T extends RowData>(
 
 // Client pages can count roots for pagination while displaying their open descendants.
 export function getExpandedGridPageRange<T extends RowData>(
-  table: GridTable<T>,
+  rows: ReturnType<GridTable<T>['getPrePaginatedRowModel']>['rows'],
   rootOffset: number,
 ) {
-  const { rows } = table.getPrePaginatedRowModel()
-
   function displayedSize(row: (typeof rows)[number]): number {
     return row.getIsExpanded()
       ? 1 + row.subRows.reduce((size, child) => size + displayedSize(child), 0)
@@ -181,10 +179,10 @@ export function getExpandedGridPageRange<T extends RowData>(
   for (const [index, row] of rows.entries()) {
     count += displayedSize(row)
 
-    if (index + 1 === rootOffset) {
+    if (index < rootOffset) {
       offset = count
     }
   }
 
-  return { offset: rootOffset > rows.length ? count : offset, count }
+  return { offset, count }
 }
