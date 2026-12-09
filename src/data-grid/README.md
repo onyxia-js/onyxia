@@ -880,7 +880,7 @@ the failed cursor.
 
 Use `gridFacetFilter` for columns with scalar values and enable
 `columnFilters` to show a multi-select facet picker. Counts include the
-other active filters and search. A selected value stays visible when its count
+other active filters and search. Press Escape from an open picker to close it and return to the header’s filter button. A selected value stays visible when its count
 drops to zero, so users can still clear it. For server-backed data, pass
 `facetCounts={new Map([['team', new Map(teamCounts)]])}` to the default picker.
 `teamCounts` is a list of value-count pairs returned by the server after applying

@@ -1,6 +1,14 @@
 import type { Header, RowData } from '@tanstack/table-core'
 import { Checkbox } from 'one/ui'
-import { type ReactNode, useEffect, useId, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
+
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import {
   getGridColumnSettings,
@@ -135,18 +143,36 @@ function FacetFilter<T extends RowData>({
 }) {
   const labels = useGridMessages()
   const id = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const facets = open ? getGridColumnFacets(filter, counts) : undefined
   const label = labels.filter(filter.column.id)
 
+  function dismiss(event: KeyboardEvent) {
+    if (open && event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault()
+      setOpen(false)
+      trigger.current?.focus({ preventScroll: true })
+    }
+  }
+
   return (
     <>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen(!open)}
+        onKeyDown={dismiss}
+      >
         {label}
       </button>
       {facets && (
         <fieldset
+          id={id}
           aria-label={label}
+          onKeyDown={dismiss}
           style={{ margin: 0, minWidth: 0, maxHeight: 144, overflowY: 'auto' }}
         >
           {facets.options.map(({ value, count, selected }, index) => {

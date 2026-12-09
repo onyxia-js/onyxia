@@ -295,6 +295,27 @@ test('facet counts respond to other filters and keep zero-count choices clearabl
   await expect(first).toBeVisible()
 })
 
+test('Escape closes facet choices and returns focus without clearing selection', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const trigger = grid.getByRole('button', { name: 'Filter team', exact: true })
+  const group = grid.getByRole('group', { name: 'Filter team', exact: true })
+  const choice = group.getByRole('checkbox', { name: 'Engineering (400)' })
+  await trigger.press('Enter')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  expect(await trigger.getAttribute('aria-controls')).toBe(await group.getAttribute('id'))
+  await choice.check()
+  await choice.press('Escape')
+
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(group).toHaveCount(0)
+  await trigger.press('Enter')
+  await expect(choice).toBeChecked()
+  await trigger.press('Escape')
+  await expect(group).toHaveCount(0)
+})
+
 test('clears active search and column filters from a populated grid', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
