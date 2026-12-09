@@ -1,7 +1,7 @@
 import { Menu } from 'one/ui'
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../ui/Icon.js'
 import { type Action, actionGroups } from './demo.js'
-import { Icon } from './Icon.js'
 
 export type ActionResult = {
   action: Action

@@ -11,7 +11,7 @@ import {
   type Outcome,
   parseFrame,
   type Session,
-} from '../../src/devtools/protocol'
+} from '../protocol.ts'
 
 interface PanelSocket {
   onopen: (() => void) | null

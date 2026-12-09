@@ -64,7 +64,8 @@ export function ProjectBar({
 }
 
 type Tab = {
-  id: 'tweaks' | 'styles' | 'actions' | 'logs' | 'sessions'
+  id: string
+  icon?: Parameters<typeof Icon>[0]['name']
   label: string
 }
 
@@ -82,7 +83,7 @@ export function TabBar({
   return (
     <div className="dt-nav">
       <Tabs.List className="dt-tab-list" aria-label="DevTools panels">
-        {tabs.slice(0, visibleCount).map(({ id, label }) => {
+        {tabs.slice(0, visibleCount).map(({ id, label, icon }) => {
           const active = selected === id
 
           return (
@@ -93,7 +94,7 @@ export function TabBar({
               aria-label={label}
             >
               <span className="dt-tab-hover" aria-hidden="true" />
-              <Icon name={id} />
+              {icon && <Icon name={icon} />}
               <span className="dt-tab-label">
                 {label}
                 <span className="dt-tab-label-sizer" aria-hidden="true">
@@ -116,14 +117,14 @@ export function TabBar({
             <Icon name="dots" />
           </Menu.Trigger>
           <Menu.Popup className="dt-menu" align="end">
-            {tabs.slice(visibleCount).map(({ id, label }) => (
+            {tabs.slice(visibleCount).map(({ id, label, icon }) => (
               <Menu.Item
                 className="dt-menu-item"
                 key={id}
                 aria-current={selected === id ? 'true' : undefined}
                 onClick={() => select(id)}
               >
-                <Icon name={id} /> {label}
+                {icon && <Icon name={icon} />} {label}
                 {selected === id && <Icon name="check" />}
               </Menu.Item>
             ))}

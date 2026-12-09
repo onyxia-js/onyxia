@@ -1,7 +1,7 @@
 import { One } from 'one'
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../ui/Icon.js'
 import type { Log } from './demo.js'
-import { Icon } from './Icon.js'
 
 export function LogsPanel({
   active,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { StyleCall } from './style-calls.js'
+import type { StyleCall } from '../style-calls.js'
 
 export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
   const [query, setQuery] = useState('')

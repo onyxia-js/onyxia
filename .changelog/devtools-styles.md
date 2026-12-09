@@ -7,11 +7,11 @@ hype: 38
 Inspect the source location, authored styles, and generated class string for Panda CSS calls from the connected DevTools Styles tab.
 
 ```ts
-import { devtoolsStylesPlugin } from "onyxia/devtools/styles";
+import { devtoolsPlugin } from "onyxia/devtools";
 
 export default {
   bun: {
-    plugins: process.env.NODE_ENV === "development" ? [devtoolsStylesPlugin()] : [],
+    plugins: process.env.NODE_ENV === "development" ? [devtoolsPlugin({ modules: ["onyxia/devtools/styles"] })] : [],
   },
 };
 ```

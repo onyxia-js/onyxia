@@ -185,3 +185,11 @@ function wrapCssCalls(
 
   return `${code}${source.slice(cursor)}\nimport { recordDevtoolsStyle as ${helper} } from "onyxia/devtools/bridge";\n`
 }
+
+/** Contributes the Styles panel and Panda CSS instrumentation to DevTools. */
+export const devtoolsModule: import('../index.js').DevtoolsModule = {
+  tabs: new URL('./tabs.js', import.meta.url),
+  setup(build, root) {
+    devtoolsStylesPlugin({ root }).setup(build)
+  },
+}

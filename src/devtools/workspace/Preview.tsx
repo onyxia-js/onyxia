@@ -1,29 +1,35 @@
-import './devtools.css'
+import '../ui/devtools.css'
 import { useWindowSize } from 'one'
-import { Menu, Tabs } from 'one/ui'
-import { useState } from 'react'
-import { ActionsPanel, type ActionResult } from './ActionsPanel.js'
-import { ProjectBar, TabBar } from './Chrome.js'
+import { Menu } from 'one/ui'
+import { createContext, useContext, useState } from 'react'
+import { ProjectBar } from '../ui/Chrome.js'
+import { Icon } from '../ui/Icon.js'
+import { WorkspaceTabs } from '../ui/WorkspaceTabs.js'
+import type { ActionResult } from './ActionsPanel.js'
 import {
   type Action,
   type Log,
   projectPath,
-  sampleLogs,
   type Session,
+  sampleLogs,
   sessions,
 } from './demo.js'
 
-import { StylesPanel, TweaksPanel } from './Editors.js'
-import { Icon } from './Icon.js'
-import { LogsPanel } from './LogsPanel.js'
+const PreviewContext = createContext<{
+  workspace: Workspace
+  run(action: Action, input?: Record<string, string>): void
+  clearLogs(): void
+} | null>(null)
 
-const tabs = [
-  { id: 'tweaks', label: 'Tweaks' },
-  { id: 'styles', label: 'Styles' },
-  { id: 'actions', label: 'Actions' },
-  { id: 'logs', label: 'Logs' },
-  { id: 'sessions', label: 'Sessions' },
-] as const
+export function usePreviewWorkspace() {
+  const workspace = useContext(PreviewContext)
+
+  if (!workspace) {
+    throw new Error('Preview tabs require the sample workspace')
+  }
+
+  return workspace
+}
 
 type Workspace = { route: string; logs: Log[]; results: ActionResult[] }
 
@@ -32,16 +38,15 @@ function createWorkspace(session: Session): Workspace {
 }
 
 /**
- * Renders the standalone DevTools preview with sample sessions.
+ * Renders the sample workspace used by the DevTools web app.
  * @param props - Pass `onKeepOnTopChange` to show the window pin control.
  */
-export default function Devtools({
+export function DevtoolsPreview({
   onKeepOnTopChange,
 }: {
   onKeepOnTopChange?: (pinned: boolean) => void
 } = {}) {
   const [session, setSession] = useState<Session>(sessions[0])
-  const [tab, setTab] = useState('tweaks')
   const [workspaces, setWorkspaces] = useState(() => ({
     web: createWorkspace(sessions[0]),
     ios: createWorkspace(sessions[1]),
@@ -52,7 +57,7 @@ export default function Devtools({
   const visibleCount =
     width > 0 && width < 370
       ? Math.min(4, Math.max(1, Math.floor((width - 40) / 70)))
-      : tabs.length
+      : undefined
 
   function updateWorkspace(update: (current: Workspace) => Workspace) {
     setWorkspaces((current) => ({
@@ -131,45 +136,25 @@ export default function Devtools({
         </Menu.Root>
       </ProjectBar>
 
-      <Tabs.Root className="dt-tabs" value={tab} onValueChange={setTab}>
-        <TabBar
-          tabs={tabs}
-          selected={tab}
-          select={setTab}
+      <PreviewContext.Provider
+        value={{
+          workspace,
+          run,
+          clearLogs: () =>
+            updateWorkspace((current) => ({ ...current, logs: [] })),
+        }}
+      >
+        <WorkspaceTabs
+          mode="preview"
+          sessionId={session.id}
           visibleCount={visibleCount}
         />
-        <Tabs.Panel value="tweaks" className="dt-panel" keepMounted>
-          <TweaksPanel session={session} />
-        </Tabs.Panel>
-        <Tabs.Panel value="styles" className="dt-panel" keepMounted>
-          <StylesPanel session={session} />
-        </Tabs.Panel>
-        <Tabs.Panel value="actions" className="dt-panel" keepMounted>
-          <ActionsPanel
-            key={session.id}
-            results={workspace.results}
-            run={run}
-          />
-        </Tabs.Panel>
-        <Tabs.Panel value="logs" className="dt-panel" keepMounted>
-          <LogsPanel
-            key={session.id}
-            active={tab === 'logs'}
-            logs={workspace.logs}
-            clear={() =>
-              updateWorkspace((current) => ({ ...current, logs: [] }))
-            }
-          />
-        </Tabs.Panel>
-        <Tabs.Panel value="sessions" className="dt-panel" keepMounted>
-          <SessionsPanel />
-        </Tabs.Panel>
-      </Tabs.Root>
+      </PreviewContext.Provider>
     </main>
   )
 }
 
-function SessionsPanel() {
+export function SessionsPanel() {
   const [diagnostics, setDiagnostics] = useState(false)
 
   return (

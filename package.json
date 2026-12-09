@@ -35,6 +35,14 @@
       "types": "./dist/devtools/bridge/index.d.ts",
       "default": "./dist/devtools/bridge/index.js"
     },
+    "./devtools/workspace": {
+      "types": "./dist/devtools/workspace/index.d.ts",
+      "default": "./dist/devtools/workspace/index.js"
+    },
+    "./devtools/ui": {
+      "types": "./dist/devtools/ui/index.d.ts",
+      "default": "./dist/devtools/ui/index.js"
+    },
     "./devtools/styles": {
       "types": "./dist/devtools/styles/index.d.ts",
       "default": "./dist/devtools/styles/index.js"
@@ -101,7 +109,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && bun scripts/build-lottie-page.ts && cp src/devtools/devtools.css dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && bun scripts/build-lottie-page.ts && cp src/devtools/ui/devtools.css dist/devtools/ui/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",

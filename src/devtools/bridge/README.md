@@ -59,12 +59,14 @@ function DebugApp({
 Use the [DevTools Styles Bun plugin](../styles/README.md) in the app's development build to include executed style calls in the bridge snapshots.
 
 ```ts
-import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
+import { devtoolsPlugin } from 'onyxia/devtools'
 
 export default {
   bun: {
     plugins:
-      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+      process.env.NODE_ENV === 'development'
+        ? [devtoolsPlugin({ modules: ['onyxia/devtools/styles'] })]
+        : [],
   },
 }
 ```

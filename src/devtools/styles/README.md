@@ -9,18 +9,20 @@ Inspect Panda CSS `css()` calls from a connected development app. The Styles tab
 
 ## Setup
 
-Register the Bun plugin in your development config and connect the app using the [DevTools bridge](../bridge/README.md). The plugin preserves each call and its result.
+Add the Styles module to the DevTools app config to show the tab. Use the same config in the inspected app’s development build to capture calls, then connect it using the [DevTools bridge](../bridge/README.md). The plugin preserves each call and its result.
 
 In One, run `bunx panda build` with your existing Panda config and import the generated stylesheet. Run `bunx panda dev` to rebuild the stylesheet as sources change. Use the CLI path with One 3.2.2, which rejects the `onLoad.defer` hook used by `@pandacss/bun`. [Panda CLI guide](https://panda-css.com/docs/get-started/cli)
 
 ```ts
 // one.config.ts
-import { devtoolsStylesPlugin } from 'onyxia/devtools/styles'
+import { devtoolsPlugin } from 'onyxia/devtools'
 
 export default {
   bun: {
     plugins:
-      process.env.NODE_ENV === 'development' ? [devtoolsStylesPlugin()] : [],
+      process.env.NODE_ENV === 'development'
+        ? [devtoolsPlugin({ modules: ['onyxia/devtools/styles'] })]
+        : [],
   },
 }
 ```
@@ -68,6 +70,16 @@ Register this plugin in the app's development build, alongside Panda's CSS gener
 
 ```ts
 export function devtoolsStylesPlugin(options?: DevtoolsStylesOptions): BunPlugin
+```
+
+### Constants
+
+#### `devtoolsModule`
+
+Contributes the Styles panel and Panda CSS instrumentation to DevTools.
+
+```ts
+export const devtoolsModule: import('../index.js').DevtoolsModule;
 ```
 
 ### Types
