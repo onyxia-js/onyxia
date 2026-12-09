@@ -102,7 +102,9 @@ export async function exportCopy(
                 presentationControllerDidDismiss: () => finish('cancelled'),
               }),
             )
-            .catch(fail)
+            .catch(() => {
+              // UIKit owns the staged file now. Wait for the document picker delegate.
+            })
         })
       })
       .catch(fail)
