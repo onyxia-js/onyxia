@@ -10,7 +10,11 @@ import {
 
 import type { StoredBackend, StoredTarget } from './stored-backend.ts'
 import { matchesStoredLocation, storedFileId } from './stored-location.ts'
-import { lockStoredFile, type ReleaseStoredLock } from './stored-lock.ts'
+import {
+  exclusiveStoredFiles,
+  lockStoredFile,
+  type ReleaseStoredLock,
+} from './stored-lock.ts'
 
 /** Stable codes for errors raised by the files API itself. */
 export type FileErrorCode =
@@ -1529,6 +1533,7 @@ export async function listStoredFiles(): Promise<ListStoredResult> {
   }
 
   const entries = await backend.readDirectory(directory.uri)
+  const exclusive = await exclusiveStoredFiles(backend)
   const files: StoredFileEntry[] = []
 
   for (const entry of entries) {
@@ -1544,7 +1549,11 @@ export async function listStoredFiles(): Promise<ListStoredResult> {
 
     const { uri } = backend.file(id)
 
-    if (entry.uri === uri && typeof storedAccess.get(uri) !== 'string') {
+    if (
+      entry.uri === uri &&
+      typeof storedAccess.get(uri) !== 'string' &&
+      !exclusive.has(uri)
+    ) {
       files.push({ id, uri })
     }
   }

@@ -392,7 +392,7 @@ const result = await removeStoredFile(savedRecord)
 if (result === 'busy') showMessage('Close other open copies and retry.')
 ```
 
-Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. In apps with multiple windows or tabs, run reconciliation after their pending writes have settled.
+Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. With Web Locks, the inventory skips copies held by an exclusive writer or removal lock in this origin. Run reconciliation after concurrent storage operations settle for a consistent inventory.
 
 ```ts
 import { listStoredFiles } from 'onyxia/files'

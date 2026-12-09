@@ -145,6 +145,11 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
   await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
     await filesPage.goto('/files')
     const baseline = await storedFileInventory(filesPage)
+    const anotherTab = await filesPage.context().newPage()
+    await anotherTab.goto('/files')
+    const inventoryButton = anotherTab.getByRole('button', { name: 'List stored copies' })
+    const otherStatus = anotherTab.getByRole('status')
+    const countLabel = (count) => `Found ${count} stored ${count === 1 ? 'copy' : 'copies'}.`
     await chooseTextFile(filesPage)
     const status = filesPage.getByRole('status')
     await expect(status).toContainText('Temporary attachment released.')
@@ -160,6 +165,11 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     })
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await filesPage.waitForFunction(() => typeof window.resumeStoredWrite === 'function')
+    const staged = Object.keys(await storedFileInventory(anotherTab))
+      .filter((name) => /^[0-9a-f-]{36}$/i.test(name) && !(name in baseline))
+    expect(staged).toHaveLength(1)
+    await inventoryButton.click()
+    await expect(otherStatus).toHaveText(countLabel(Object.keys(baseline).length))
     await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
     await filesPage.evaluate(() => window.resumeStoredWrite())
     await expect(status).toHaveText('Storage cancelled.')
@@ -170,9 +180,8 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     const inventory = await storedFileInventory(filesPage)
     const id = Object.keys(inventory).find((name) => !(name in baseline))
     const lockName = `onyxia:files:opfs://one/documents/onyxia-files/${id}`
-    const anotherTab = await filesPage.context().newPage()
-    await anotherTab.goto('/files')
-
+    await inventoryButton.click()
+    await expect(otherStatus).toHaveText(countLabel(Object.keys(baseline).length + 1))
 
     await filesPage.evaluate(() => {
       const prototype = FileSystemFileHandle.prototype

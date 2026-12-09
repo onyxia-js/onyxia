@@ -200,4 +200,4 @@ Cancelling a save or copy of one branch from `source.tee()` releases that branch
 
 ### Protect stored copies across browser tabs
 
-Browsers with Web Locks report `"busy"` when one tab tries to remove a stored copy that another tab is reading or writing.
+Browsers with Web Locks report `"busy"` when one tab tries to remove a stored copy that another tab is reading or writing. Storage inventory also skips copies held by an exclusive lock.

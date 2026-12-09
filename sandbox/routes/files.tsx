@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -180,6 +180,23 @@ export default function FilesExample() {
     }
   }
 
+  async function listCopies() {
+    setBusy(true)
+    try {
+      const result = await listStoredFiles()
+      if (result.status === 'listed') {
+        const count = result.files.length
+        setStatus(`Found ${count} stored ${count === 1 ? 'copy' : 'copies'}.`)
+      } else {
+        setStatus('Storage inventory is unavailable.')
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function removeCopy() {
     if (!lastStored) return
     setBusy(true)
@@ -205,6 +222,7 @@ export default function FilesExample() {
       <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); mediaPicker.cancel(); active.current?.abort() }}>Cancel operation</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
+      {capabilities?.listStoredFiles && <button type="button" disabled={busy} onClick={listCopies}>List stored copies</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
       {lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} aria-describedby={explainDownload ? 'attachment-download-help' : undefined} onClick={requestDownload}>Download</button>}
