@@ -68,6 +68,7 @@ import {
 import { getGridPageSelection } from './page-selection.ts'
 import { getGridPagination } from './pagination.ts'
 
+import { useGridSearchDraft } from './search-draft.ts'
 import { getGridRefresh } from './refresh.ts'
 
 import { gridResultViewChanged } from './result-view.ts'
@@ -121,6 +122,10 @@ export { getGridPagination } from './pagination.ts'
 export type { GridFilters } from './filters.ts'
 /** Gets the search and filter reset bindings without rendering UI. */
 export { getGridFilters } from './filters.ts'
+/** State and actions for a debounced search input. */
+export type { GridSearchDraft } from './search-draft.ts'
+/** Binds an app-owned search draft to its applied value. */
+export { useGridSearchDraft } from './search-draft.ts'
 /** Active filter state and clear action for a hidden column. */
 export type { GridHiddenFilter } from './filters.ts'
 /** Lists active filters on hidden columns for custom controls. */
@@ -545,6 +550,8 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   /** Show free-text search. */
   search?: boolean
+  /** Delays applying text from the default search input. Enter applies it immediately. Defaults to zero. */
+  searchDebounceMs?: number
   /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   /** Replaces or wraps the search input using the shared search and clear actions. */
@@ -748,6 +755,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   searchShortcut,
+  searchDebounceMs,
   renderSearch,
   renderClearFilters,
   columnFilters,
@@ -1192,6 +1200,14 @@ export function DataGrid<T extends RowData>({
       ? getGridFilters(table)
       : undefined
 
+  const searchDraft = useGridSearchDraft(
+    String(filters?.search ?? ''),
+    (text) => filters?.setSearch(text),
+    searchDebounceMs,
+  )
+
+  const composingSearch = useRef(false)
+
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (
     <button
@@ -1204,10 +1220,15 @@ export function DataGrid<T extends RowData>({
   )
 
   function renderFilterReset(clear: () => void) {
+    function reset() {
+      searchDraft.cancel()
+      clear()
+    }
+
     return renderControl(
       renderClearFilters,
-      clear,
-      <button type="button" onClick={clear}>
+      reset,
+      <button type="button" onClick={reset}>
         {labels.clearFilters}
       </button>,
     )
@@ -1228,12 +1249,37 @@ export function DataGrid<T extends RowData>({
           <input
             ref={searchInput}
             aria-label={labels.search}
-            value={String(filters.search ?? '')}
-            onChange={(event) => filters.setSearch(event.currentTarget.value)}
+            value={searchDraft.text}
+            onChange={(event) =>
+              searchDraft.setText(
+                event.currentTarget.value,
+                composingSearch.current,
+              )
+            }
+            onCompositionStart={(event) => {
+              composingSearch.current = true
+              searchDraft.setText(event.currentTarget.value, true)
+            }}
+            onCompositionEnd={(event) => {
+              composingSearch.current = false
+              searchDraft.setText(event.currentTarget.value)
+            }}
             onBlur={() => {
               returnFromSearch.current = undefined
             }}
             onKeyDown={(event) => {
+              if (
+                event.key === 'Enter' &&
+                searchDraft.pending &&
+                !event.defaultPrevented &&
+                !event.nativeEvent.isComposing &&
+                !composingSearch.current
+              ) {
+                event.preventDefault()
+                searchDraft.flush()
+                return
+              }
+
               if (
                 event.key === 'Escape' &&
                 !event.defaultPrevented &&
@@ -1245,7 +1291,8 @@ export function DataGrid<T extends RowData>({
             }}
           />,
         )}
-      {filters?.active &&
+      {filters &&
+        (filters.active || searchDraft.pending) &&
         displayedCount > 0 &&
         renderFilterReset(filters.clear)}
       {refreshControl && renderRefresh

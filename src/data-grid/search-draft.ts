@@ -1,0 +1,88 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+
+/** Text and actions for a search input whose applied value may lag behind typing. */
+export interface GridSearchDraft {
+  /** Text to show in the input. */
+  text: string
+  /** Whether uncommitted text differs from the applied value. */
+  pending: boolean
+  /** Updates the input. Pass true while composing text to defer applying it. */
+  setText: (text: string, composing?: boolean) => void
+  /** Applies pending text immediately unless it is still being composed. */
+  flush: () => void
+  /** Discards pending text and cancels its timer. */
+  cancel: () => void
+}
+
+type Draft = { base: string; text: string; composing: boolean }
+
+/** Keeps a search draft ahead of its applied value and debounces commits without rendering an input. */
+export function useGridSearchDraft(
+  value: string,
+  onApply: (text: string) => void,
+  delayMs = 0,
+): GridSearchDraft {
+  const [draft, setDraft] = useState<Draft>()
+  const apply = useRef(onApply)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const current = draft?.base === value ? draft : undefined
+  const delay = Number.isFinite(delayMs)
+    ? Math.min(2_147_483_647, Math.max(0, delayMs))
+    : 0
+
+  useLayoutEffect(() => {
+    apply.current = onApply
+  }, [onApply])
+
+  useLayoutEffect(() => {
+    if (draft && !current) {
+      setDraft(undefined)
+    }
+  }, [draft, current])
+
+  useLayoutEffect(() => {
+    if (!current || current.composing) {
+      return
+    }
+
+    const handle = setTimeout(() => {
+      setDraft(undefined)
+      if (current.text !== value) {
+        apply.current(current.text)
+      }
+    }, delay)
+
+    timer.current = handle
+    return () => clearTimeout(handle)
+  }, [current, delay, value])
+
+  return {
+    text: current?.text ?? value,
+    pending: current !== undefined && current.text !== value,
+    setText(text, composing = false) {
+      clearTimeout(timer.current)
+
+      if (composing || (delay > 0 && text !== value)) {
+        setDraft({ base: value, text, composing })
+      } else {
+        setDraft(undefined)
+        if (text !== value) {
+          apply.current(text)
+        }
+      }
+    },
+    flush() {
+      if (current && !current.composing) {
+        clearTimeout(timer.current)
+        setDraft(undefined)
+        if (current.text !== value) {
+          apply.current(current.text)
+        }
+      }
+    },
+    cancel() {
+      clearTimeout(timer.current)
+      setDraft(undefined)
+    },
+  }
+}

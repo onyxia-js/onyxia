@@ -149,6 +149,42 @@ test('an app-owned clear action works in both the toolbar and the empty state', 
   await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
 })
 
+test('remote search delays typing, flushes on Enter, and cancels a cleared draft', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname === '/data-grid-people' && request.method() === 'GET') {
+      requests.push(url.searchParams.get('query') ?? '')
+    }
+  })
+  await page.clock.install()
+  await page.goto('/data-grid-remote')
+  const grid = page.getByRole('table', { name: 'Remote people', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0010', exact: true })).toBeEnabled()
+  requests.length = 0
+
+  await search.fill('Person 000')
+  await search.fill('Person 0001')
+  await expect(search).toHaveValue('Person 0001')
+  await page.clock.runFor(300)
+  await expect(grid).toHaveAttribute('aria-rowcount', '2')
+  expect(requests).toEqual(['Person 0001'])
+
+  await search.fill('Person 1200')
+  await expect(search).toHaveValue('Person 1200')
+  await search.press('Enter')
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 1200', exact: true })).toBeEnabled()
+  expect(requests).toEqual(['Person 0001', 'Person 1200'])
+
+  await search.fill('Person 0400')
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await page.clock.runFor(300)
+  await expect(search).toHaveValue('')
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  expect(requests).toEqual(['Person 0001', 'Person 1200', ''])
+})
+
 test('a copied remote grid link restores the query before fetching its first results', async ({ page }) => {
   let copied = ''
   await page.exposeFunction('recordRemoteGridLink', (value: string) => { copied = value })

@@ -691,6 +691,8 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
+Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. For custom search inputs, use `useGridSearchDraft(appliedSearch, updateSearch, 200)` and bind the returned draft and actions.
+
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
@@ -1910,6 +1912,18 @@ export function useGridKeyboard({
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
+#### `useGridSearchDraft`
+
+Keeps a search draft ahead of its applied value and debounces commits without rendering an input.
+
+```ts
+export function useGridSearchDraft(
+  value: string,
+  onApply: (text: string) => void,
+  delayMs?: number,
+): GridSearchDraft
+```
+
 #### `useGridTable`
 
 Binds the headless model to React and keeps caller-owned options current.
@@ -2112,6 +2126,7 @@ export function DataGrid<T extends RowData>({
   selection,
   search,
   searchShortcut,
+  searchDebounceMs,
   renderSearch,
   renderClearFilters,
   columnFilters,
@@ -2333,6 +2348,7 @@ export interface DataGridProps<T extends RowData> {
   styles?: DataGridStyles<T>
   selection?: boolean
   search?: boolean
+  searchDebounceMs?: number
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
@@ -2512,6 +2528,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `search`
   Show free-text search.
+
+- `searchDebounceMs`
+  Delays applying text from the default search input. Enter applies it immediately. Defaults to zero.
 
 - `searchShortcut`
   Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus.
@@ -4706,6 +4725,68 @@ export interface GridRowSteps {
 
 - `later`
   Requests a move one position later when available.
+
+#### `GridSearchDraft`
+
+Text and actions for a search input whose applied value may lag behind typing.
+
+```ts
+export interface GridSearchDraft {
+  text: string
+  pending: boolean
+  setText: (text: string, composing?: boolean) => void
+  flush: () => void
+  cancel: () => void
+}
+```
+
+**Properties**
+
+- `text`
+  Text to show in the input.
+
+- `pending`
+  Whether uncommitted text differs from the applied value.
+
+- `setText`
+  Updates the input. Pass true while composing text to defer applying it.
+
+- `flush`
+  Applies pending text immediately unless it is still being composed.
+
+- `cancel`
+  Discards pending text and cancels its timer.
+
+#### `GridSearchDraft`
+
+Text and actions for a search input whose applied value may lag behind typing.
+
+```ts
+export interface GridSearchDraft {
+  text: string
+  pending: boolean
+  setText: (text: string, composing?: boolean) => void
+  flush: () => void
+  cancel: () => void
+}
+```
+
+**Properties**
+
+- `text`
+  Text to show in the input.
+
+- `pending`
+  Whether uncommitted text differs from the applied value.
+
+- `setText`
+  Updates the input. Pass true while composing text to defer applying it.
+
+- `flush`
+  Applies pending text immediately unless it is still being composed.
+
+- `cancel`
+  Discards pending text and cancels its timer.
 
 #### `GridSelection`
 

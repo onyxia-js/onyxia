@@ -279,6 +279,7 @@ export default function RemoteGridExample() {
         label="Remote people"
         request={request}
         search
+        searchDebounceMs={200}
         selection
         pagination
         pageNavigation
