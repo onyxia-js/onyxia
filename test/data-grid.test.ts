@@ -773,6 +773,21 @@ test('CSV streaming captures selected rows and column order and formats on deman
   expect(values).toHaveLength(6)
 })
 
+test('CSV streaming rejects a schema replacement between records', async () => {
+  const table = createGridTable(options)
+  const reader = streamGridCsv(table).getReader()
+
+  expect((await reader.read()).done).toBe(false)
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [{ id: 'name', accessorFn: () => 'Wrong name' }],
+  }))
+
+  await expect(reader.read()).rejects.toThrow(
+    'Grid column definitions changed during CSV export',
+  )
+})
+
 test('cancelling a CSV stream stops formatting later records', async () => {
   const table = createGridTable(options)
   const values: unknown[] = []

@@ -545,6 +545,49 @@ test('saves selected grid records as streamed CSV', async ({ page }) => {
   })
 })
 
+test('a schema change during CSV save discards the partial file', async ({ page }) => {
+  let finishWrite!: () => void
+  const blockedWrite = new Promise<void>((resolve) => { finishWrite = resolve })
+  const writes: string[] = []
+  let aborted = false
+  let committed = false
+  await page.exposeFunction('holdGridExportWrite', (record: string) => {
+    writes.push(record)
+    return blockedWrite
+  })
+  await page.exposeFunction('abortGridExport', () => { aborted = true })
+  await page.exposeFunction('commitGridExport', () => { committed = true })
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () => ({
+        createWritable: async () => ({
+          write: (bytes: Uint8Array) => Reflect.get(window, 'holdGridExportWrite')(new TextDecoder().decode(bytes)),
+          close: () => Reflect.get(window, 'commitGridExport')(),
+          abort: () => Reflect.get(window, 'abortGridExport')(),
+        }),
+      }),
+    })
+  })
+
+  await page.goto('/data-grid')
+  await page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).check()
+  const save = page.getByRole('button', { name: 'Save selected rows as CSV' })
+  try {
+    await save.click()
+    await expect.poll(() => writes).toEqual(['Name,Team\r\n'])
+    const group = page.getByRole('button', { name: 'Group column headers' })
+    await group.click()
+    await expect(group).toHaveAttribute('aria-pressed', 'true')
+  } finally {
+    finishWrite()
+  }
+  await expect(page.getByText('Could not save selected rows', { exact: true })).toBeVisible()
+  await expect(save).toBeEnabled()
+  expect(writes).toEqual(['Name,Team\r\n'])
+  expect(aborted).toBe(true)
+  expect(committed).toBe(false)
+})
+
 test('copies loaded selected rows and reports a clipboard failure', async ({
   page,
 }) => {

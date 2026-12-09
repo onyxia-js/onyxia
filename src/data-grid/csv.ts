@@ -33,17 +33,30 @@ export function exportGridCsv<T extends RowData>(
   return Array.from(csvRecords(table, options)).join('')
 }
 
-/** Streams UTF-8 CSV one record at a time using the rows and columns captured at creation. */
+/**
+ * Streams UTF-8 CSV one record at a time using the rows and columns captured at creation.
+ * The stream errors if the table replaces its column definitions before a read.
+ */
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
 ): ReadableStream<Uint8Array> {
+  const columnDefs = table.options.columns
   const records = csvRecords(table, options)
   const encoder = new TextEncoder()
 
   return new ReadableStream(
     {
       pull(controller) {
+        if (table.options.columns !== columnDefs) {
+          records.return(undefined)
+          controller.error(
+            new Error('Grid column definitions changed during CSV export'),
+          )
+
+          return
+        }
+
         const record = records.next()
 
         if (record.done) {

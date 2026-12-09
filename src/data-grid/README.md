@@ -190,7 +190,7 @@ import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 />
 ```
 
-Use `streamGridCsv(table, options)` to send UTF-8 records to a file writer without building the entire CSV string. It captures row membership and column order when called, then reads values and formats each record as the consumer pulls. Keep the table schema and row data immutable during the export. Start `saveStreamAs` from a user gesture, and handle the result in the application.
+Use `streamGridCsv(table, options)` to send UTF-8 records to a file writer without building the entire CSV string. It captures row membership and column order when called, then reads values and formats each record as the consumer pulls. Keep row data immutable and pass a stable column definitions array, such as `options={{ data, columns: memoizedColumns }}`. Replacing that array during the export rejects the next read, and `saveStreamAs` discards the incomplete output. Start `saveStreamAs` from a user gesture, and handle the result in the application.
 
 ```ts
 import { streamGridCsv } from 'onyxia/data-grid'
@@ -1598,6 +1598,7 @@ export function setGridRowRangeSelected<T extends RowData>(
 #### `streamGridCsv`
 
 Streams UTF-8 CSV one record at a time using the rows and columns captured at creation.
+The stream errors if the table replaces its column definitions before a read.
 
 ```ts
 export function streamGridCsv<T extends RowData>(
