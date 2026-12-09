@@ -1,3 +1,7 @@
+---
+hype: 75
+---
+
 ### Embedded video for One apps
 
 Use `onyxia/video` for inline playback with source changes, seek, timing, lifecycle callbacks, and customizable controls. Web, iOS and macOS support mute. Stretch-to-fill is available on those platforms and with Android’s Media3 surface.

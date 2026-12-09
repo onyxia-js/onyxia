@@ -1,5 +1,5 @@
-import { One } from "one";
-import { Slider } from "one/ui";
+import { One } from 'one'
+import { Slider } from 'one/ui'
 import {
   type ComponentType,
   type ReactNode,
@@ -11,72 +11,70 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from "react";
-import { getHost } from "./host.ts";
-import type { VideoCommand, VideoSurfaceProps } from "./host-types.ts";
-import { Poster } from "./poster.tsx";
-import { initial, seekPosition, type VideoState } from "./session.ts";
+} from 'react'
 
-type CSSProperties = One.CSSProperties;
+import { getHost } from './host.ts'
+import type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
+import { Poster } from './poster.tsx'
+import { initial, seekPosition, type VideoState } from './session.ts'
 
-/** Observed host playback state. */
-export type { VideoState } from "./session.ts";
+type CSSProperties = One.CSSProperties
 
 /** Props for a replacement surface component. */
-export type { VideoSurfaceProps } from "./host-types.ts";
-
 /** A playback command delivered to a replacement surface. */
-export type { VideoCommand } from "./host-types.ts";
+export type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
+/** Observed host playback state. */
+export type { VideoState } from './session.ts'
 
 /** Host implementation for use with the shared controller. */
 export interface VideoAdapter {
   /** Features implemented by the replacement surface. */
-  capabilities: VideoCapabilities;
+  capabilities: VideoCapabilities
   /** Surface component, mounted once for each source. */
-  Host: ComponentType<VideoSurfaceProps>;
+  Host: ComponentType<VideoSurfaceProps>
 }
 
 /** Fit the whole frame, crop to cover, or stretch to fill where supported. */
-export type VideoFit = "contain" | "cover" | "fill";
+export type VideoFit = 'contain' | 'cover' | 'fill'
 
 /** Playback configuration and lifecycle callbacks for a source. */
 export interface VideoOptions {
   /** Media URL. An empty string clears the player. */
-  src: string;
+  src: string
   /** Poster image URL. */
-  poster?: string;
+  poster?: string
   /** Content fit, defaulting to contain. */
-  fit?: VideoFit;
+  fit?: VideoFit
   /** Desired playing state. When supplied, play and pause request a prop change. */
-  playing?: boolean;
+  playing?: boolean
   /** Start playback for each new source when playing is uncontrolled. */
-  autoPlay?: boolean;
+  autoPlay?: boolean
   /** Desired mute state where supported. */
-  muted?: boolean;
+  muted?: boolean
   /** Restart on end unless controlled playing is false. */
-  loop?: boolean;
+  loop?: boolean
   /** Accessible name for the playback surface. */
-  label?: string;
+  label?: string
   /** Optional app-owned replacement for the built-in host adapter. */
-  adapter?: VideoAdapter;
+  adapter?: VideoAdapter
   /** Styles for the playback surface. */
-  surfaceStyle?: CSSProperties;
+  surfaceStyle?: CSSProperties
   /** Called once per load when the host reports metadata readiness. */
-  onReady?: (state: VideoState) => void;
+  onReady?: (state: VideoState) => void
   /** Called once per load if the host signals first-frame readiness. */
-  onFirstFrame?: (state: VideoState) => void;
+  onFirstFrame?: (state: VideoState) => void
   /** Called when the observed position changes, including after a paused seek. Times are in milliseconds. */
-  onTimeUpdate?: (state: VideoState) => void;
+  onTimeUpdate?: (state: VideoState) => void
   /** Called when the observed duration changes. Zero represents an unknown duration. */
-  onDurationChange?: (state: VideoState) => void;
+  onDurationChange?: (state: VideoState) => void
   /** Called at the end of each pass. Request pause here to prevent automatic replay. */
-  onEnded?: (state: VideoState) => void;
+  onEnded?: (state: VideoState) => void
   /** Called when the host reports a new failure. */
-  onError?: (state: VideoState) => void;
+  onError?: (state: VideoState) => void
   /** Receives play and pause requests from shared controls or the handle. */
-  onPlayingChange?: (playing: boolean) => void;
+  onPlayingChange?: (playing: boolean) => void
   /** Receives mute requests from shared controls or the handle. */
-  onMutedChange?: (muted: boolean) => void;
+  onMutedChange?: (muted: boolean) => void
 }
 
 /**
@@ -85,76 +83,78 @@ export interface VideoOptions {
  */
 export interface VideoHandle {
   /** Start or resume playback, or request a controlled update. */
-  play(): void;
+  play(): void
   /** Pause playback, or request a controlled update. */
-  pause(): void;
+  pause(): void
   /** Seek in milliseconds. Nonfinite positions are ignored. */
-  seekTo(position: number): void;
+  seekTo(position: number): void
   /** Read the latest observed position in milliseconds. */
-  currentTime(): number;
+  currentTime(): number
   /** Read the latest observed duration in milliseconds, or zero when unknown. */
-  duration(): number;
+  duration(): number
   /** Set mute where supported, or request a controlled update. */
-  setMuted(muted: boolean): void;
+  setMuted(muted: boolean): void
   /** Start a fresh load of the current URL, retaining playback options and mute. */
-  reload(): void;
+  reload(): void
 }
 
 /** Host features that callers can use to adapt their controls. */
 export interface VideoCapabilities {
   /** Whether an embedded playback surface is available. */
-  playback: boolean;
+  playback: boolean
   /** Whether mute is supported. */
-  mute: boolean;
+  mute: boolean
   /** Whether stretch-to-fill is supported. */
-  fill: boolean;
+  fill: boolean
   /** Whether the host adds its own transport controls. */
-  nativeControls: boolean;
+  nativeControls: boolean
 }
 
 /** Playback state, behavior, and the optional built-in surface. */
 export interface VideoController extends VideoHandle {
   /** Observed playback state for the current source. */
-  state: VideoState;
+  state: VideoState
   /** Effective mute setting. */
-  muted: boolean;
+  muted: boolean
   /** Features implemented by the current host. */
-  capabilities: VideoCapabilities;
+  capabilities: VideoCapabilities
   /** Render this node once to attach the host player. Commands can be issued before attachment. */
-  surface: ReactNode;
+  surface: ReactNode
 }
 
 function createSession(initialOptions: VideoOptions) {
-  let state = initialOptions.src ? initial : { ...initial, loading: false };
-  let options: VideoOptions | undefined = initialOptions;
-  let send: ((kind: VideoCommand, position?: number) => void) | null = null;
-  let playbackRequests = 0;
-  let wasAttached = false;
-  let readyReported = false;
+  let state = initialOptions.src ? initial : { ...initial, loading: false }
+  let options: VideoOptions | undefined = initialOptions
+  let send: ((kind: VideoCommand, position?: number) => void) | null = null
+  let playbackRequests = 0
+  let wasAttached = false
+  let readyReported = false
   const pending = new Map<
-    "seek" | "playback",
+    'seek' | 'playback',
     [kind: VideoCommand, position?: number]
-  >();
-  const listeners = new Set<() => void>();
-  const reportsBeforeConfiguration: Partial<VideoState>[] = [];
+  >()
+
+  const listeners = new Set<() => void>()
+  const reportsBeforeConfiguration: Partial<VideoState>[] = []
 
   function dispatch(kind: VideoCommand, position?: number) {
     if (send) {
-      send(kind, position);
+      send(kind, position)
     } else {
-      const key = kind === "seek" ? "seek" : "playback";
+      const key = kind === 'seek' ? 'seek' : 'playback'
+
       // Preserve the order of surviving commands after coalescing.
-      pending.delete(key);
-      pending.set(key, [kind, position]);
+      pending.delete(key)
+      pending.set(key, [kind, position])
     }
   }
 
   const session = {
     subscribe(listener: () => void) {
-      listeners.add(listener);
+      listeners.add(listener)
       return () => {
-        listeners.delete(listener);
-      };
+        listeners.delete(listener)
+      }
     },
     snapshot: () => state,
     configuration: () => options,
@@ -163,66 +163,90 @@ function createSession(initialOptions: VideoOptions) {
         options?.autoPlay &&
         options.playing === undefined &&
         playbackRequests === 0
-      )
-        dispatch("play");
+      ) {
+        dispatch('play')
+      }
     },
     configure(next: VideoOptions) {
-      options = next;
-      for (const update of reportsBeforeConfiguration.splice(0))
-        session.report(update);
+      options = next
+      for (const update of reportsBeforeConfiguration.splice(0)) {
+        session.report(update)
+      }
     },
     disconnect() {
-      options = undefined;
+      options = undefined
     },
     connect(next: typeof send) {
       if (!next) {
-        if (!send) return;
-        send = null;
-        reportsBeforeConfiguration.length = 0;
-        state = initial;
-        readyReported = false;
-        for (const listener of listeners) listener();
-        return;
+        if (!send) {
+          return
+        }
+        send = null
+        reportsBeforeConfiguration.length = 0
+        state = initial
+        readyReported = false
+        for (const listener of listeners) {
+          listener()
+        }
+        return
       }
-      const reattach = wasAttached && !send;
-      wasAttached = true;
-      send = next;
+
+      const reattach = wasAttached && !send
+
+      wasAttached = true
+      send = next
+
       const restorePlaying =
-        reattach && options?.playing !== undefined && !pending.has("playback");
-      const commands = [...pending.values()];
-      pending.clear();
-      for (const [kind, position] of commands) dispatch(kind, position);
-      if (restorePlaying) dispatch(options?.playing ? "play" : "pause");
+        reattach && options?.playing !== undefined && !pending.has('playback')
+
+      const commands = [...pending.values()]
+
+      pending.clear()
+      for (const [kind, position] of commands) {
+        dispatch(kind, position)
+      }
+      if (restorePlaying) {
+        dispatch(options?.playing ? 'play' : 'pause')
+      }
     },
     command(kind: VideoCommand, position?: number) {
-      if (kind !== "seek") playbackRequests++;
-      dispatch(kind, position);
+      if (kind !== 'seek') {
+        playbackRequests++
+      }
+      dispatch(kind, position)
     },
     requestPlaying(next: boolean) {
-      if (!options?.src) return;
+      if (!options?.src) {
+        return
+      }
       if (options.playing === undefined) {
-        playbackRequests++;
-        dispatch(next ? "play" : "pause");
+        playbackRequests++
+        dispatch(next ? 'play' : 'pause')
       } else if (!next) {
         // A pause requested by onEnded must win over this pass's loop restart.
-        playbackRequests++;
+        playbackRequests++
       }
-      options?.onPlayingChange?.(next);
+
+      options?.onPlayingChange?.(next)
     },
     report(update: Partial<VideoState>) {
       if (!options) {
         // Strict Mode can reconnect the surface before its owner's layout effect.
-        if (send) reportsBeforeConfiguration.push(update);
-        return;
+        if (send) {
+          reportsBeforeConfiguration.push(update)
+        }
+        return
       }
-      const previous = state;
-      const playbackBeforeReport = playbackRequests;
+
+      const previous = state
+      const playbackBeforeReport = playbackRequests
       const next = {
         ...previous,
         ...update,
         frameReady: previous.frameReady || update.frameReady === true,
         started: previous.started || update.started === true,
-      };
+      }
+
       if (
         Object.keys(update).every((key) =>
           Object.is(
@@ -230,32 +254,45 @@ function createSession(initialOptions: VideoOptions) {
             previous[key as keyof VideoState],
           ),
         )
-      )
-        return;
-      state = next;
-      for (const listener of listeners) listener();
-      if (next.ready && !readyReported) {
-        readyReported = true;
-        options?.onReady?.(next);
+      ) {
+        return
       }
-      if (next.frameReady && !previous.frameReady)
-        options?.onFirstFrame?.(next);
-      if (next.duration !== previous.duration)
-        options?.onDurationChange?.(next);
-      if (next.position !== previous.position) options?.onTimeUpdate?.(next);
-      if (next.error && next.error !== previous.error) options?.onError?.(next);
+
+      state = next
+      for (const listener of listeners) {
+        listener()
+      }
+      if (next.ready && !readyReported) {
+        readyReported = true
+        options?.onReady?.(next)
+      }
+
+      if (next.frameReady && !previous.frameReady) {
+        options?.onFirstFrame?.(next)
+      }
+      if (next.duration !== previous.duration) {
+        options?.onDurationChange?.(next)
+      }
+      if (next.position !== previous.position) {
+        options?.onTimeUpdate?.(next)
+      }
+      if (next.error && next.error !== previous.error) {
+        options?.onError?.(next)
+      }
       if (next.ended && !previous.ended) {
-        options?.onEnded?.(next);
+        options?.onEnded?.(next)
         if (
           options?.loop &&
           options.playing !== false &&
           playbackRequests === playbackBeforeReport
-        )
-          send?.("play");
+        ) {
+          send?.('play')
+        }
       }
     },
-  };
-  return session;
+  }
+
+  return session
 }
 
 function MountedVideoSurface({
@@ -266,63 +303,74 @@ function MountedVideoSurface({
 }: VideoSurfaceProps & { Host: ComponentType<VideoSurfaceProps> }) {
   // Each mount owns its callbacks, even when the source session survives a detach.
   const callbacks = useMemo(() => {
-    let attached = true;
-    let connected = false;
+    let attached = true
+    let connected = false
+
     return {
-      connect(send: Parameters<VideoSurfaceProps["connect"]>[0]) {
+      connect(send: Parameters<VideoSurfaceProps['connect']>[0]) {
         if (send) {
-          attached = true;
-          connected = true;
+          attached = true
+          connected = true
         } else {
-          attached = false;
-          if (!connected) return;
-          connected = false;
+          attached = false
+          if (!connected) {
+            return
+          }
+          connected = false
         }
-        connect(send);
+
+        connect(send)
       },
       report(update: Partial<VideoState>) {
-        if (attached) report(update);
+        if (attached) {
+          report(update)
+        }
       },
-    };
-  }, [connect, report]);
+    }
+  }, [connect, report])
 
-  useLayoutEffect(() => () => callbacks.connect(null), [callbacks]);
+  useLayoutEffect(() => () => callbacks.connect(null), [callbacks])
 
-  return <Host {...props} {...callbacks} />;
+  return <Host {...props} {...callbacks} />
 }
 
 /** Create a source-scoped playback controller and render its surface in your layout. */
 export function useVideo(options: VideoOptions): VideoController {
-  const { capabilities, Host } = options.adapter ?? getHost();
-  const { src, playing } = options;
-  const [load, setLoad] = useState(0);
+  const { capabilities, Host } = options.adapter ?? getHost()
+  const { src, playing } = options
+  const [load, setLoad] = useState(0)
   // A new source must never receive a late event from the previous host.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: A replacement host needs its own session.
-  const session = useMemo(() => createSession(options), [src, Host, load]);
+  const session = useMemo(() => createSession(options), [src, Host, load])
   const state = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
     session.snapshot,
-  );
-  const [localMuted, setLocalMuted] = useState(false);
+  )
+
+  const [localMuted, setLocalMuted] = useState(false)
   // A retained handle must see mute requests before React commits the new state.
-  const requestedMute = useRef(localMuted);
-  const muted = capabilities.mute && (options.muted ?? localMuted);
+  const requestedMute = useRef(localMuted)
+  const muted = capabilities.mute && (options.muted ?? localMuted)
 
   useLayoutEffect(() => {
-    session.configure(options);
-  }, [session, options]);
-  useLayoutEffect(() => () => session.disconnect(), [session]);
+    session.configure(options)
+  }, [session, options])
 
-  useEffect(() => session.start(), [session]);
+  useLayoutEffect(() => () => session.disconnect(), [session])
+
+  useEffect(() => session.start(), [session])
 
   useEffect(() => {
-    if (playing !== undefined) session.command(playing ? "play" : "pause");
-  }, [session, playing]);
+    if (playing !== undefined) {
+      session.command(playing ? 'play' : 'pause')
+    }
+  }, [session, playing])
 
   const requestPlaying = (next: boolean) => {
-    if (capabilities.playback) session.requestPlaying(next);
-  };
+    if (capabilities.playback) {
+      session.requestPlaying(next)
+    }
+  }
 
   return {
     state,
@@ -336,31 +384,37 @@ export function useVideo(options: VideoOptions): VideoController {
         capabilities.playback &&
         session.configuration() &&
         Number.isFinite(position)
-      )
+      ) {
         session.command(
-          "seek",
+          'seek',
           seekPosition(position, session.snapshot().duration),
-        );
+        )
+      }
     },
     currentTime: () => session.snapshot().position,
     duration: () => session.snapshot().duration,
     setMuted(next) {
-      const current = session.configuration();
+      const current = session.configuration()
+
       if (
         !current ||
         !capabilities.mute ||
         next === (current.muted ?? requestedMute.current)
-      )
-        return;
-      if (current.muted === undefined) {
-        requestedMute.current = next;
-        setLocalMuted(next);
+      ) {
+        return
       }
-      current.onMutedChange?.(next);
+
+      if (current.muted === undefined) {
+        requestedMute.current = next
+        setLocalMuted(next)
+      }
+
+      current.onMutedChange?.(next)
     },
     reload() {
-      if (src && capabilities.playback && session.configuration())
-        setLoad((revision) => revision + 1);
+      if (src && capabilities.playback && session.configuration()) {
+        setLoad((revision) => revision + 1)
+      }
     },
     surface: src ? (
       <MountedVideoSurface
@@ -368,9 +422,9 @@ export function useVideo(options: VideoOptions): VideoController {
         key={`${load}:${src}`}
         src={src}
         poster={options.poster}
-        fit={options.fit ?? "contain"}
+        fit={options.fit ?? 'contain'}
         muted={muted}
-        label={options.label ?? "Video"}
+        label={options.label ?? 'Video'}
         style={options.surfaceStyle}
         connect={session.connect}
         report={session.report}
@@ -378,65 +432,66 @@ export function useVideo(options: VideoOptions): VideoController {
     ) : options.poster ? (
       <Poster
         src={options.poster}
-        label={options.label ?? "Video"}
-        fit={options.fit ?? "contain"}
+        label={options.label ?? 'Video'}
+        fit={options.fit ?? 'contain'}
         style={options.surfaceStyle}
       />
     ) : null,
-  };
+  }
 }
 
 /** Props for the optional default transport. */
 export interface VideoControlsProps {
   /** Controller for the displayed source. */
-  player: VideoController;
+  player: VideoController
   /** Class for the controls container. */
-  className?: string;
+  className?: string
   /** Inline styles for the controls container. */
-  style?: CSSProperties;
+  style?: CSSProperties
   /** Override individual visible and accessible labels. */
-  labels?: Partial<VideoControlLabels>;
+  labels?: Partial<VideoControlLabels>
   /** Format elapsed time, duration, and supported slider value text from milliseconds. */
-  formatTime?: (milliseconds: number) => string;
+  formatTime?: (milliseconds: number) => string
 }
 
 /** Visible button text and accessible transport names. */
 export interface VideoControlLabels {
   /** Accessible name for the control group. */
-  group: string;
+  group: string
   /** Start or resume playback. */
-  play: string;
+  play: string
   /** Pause playback. */
-  pause: string;
+  pause: string
   /** Seek backward by five seconds. */
-  back: string;
+  back: string
   /** Seek forward by five seconds. */
-  forward: string;
+  forward: string
   /** Accessible slider name. Its numeric value is in seconds. */
-  seek: string;
+  seek: string
   /** Stable label for the mute toggle. Its pressed state indicates mute. */
-  mute: string;
+  mute: string
   /** Reload the current source after a playback failure. */
-  retry: string;
+  retry: string
   /** Displayed duration when the host does not know it. */
-  unknownDuration: string;
+  unknownDuration: string
 }
 
 const defaultLabels: VideoControlLabels = {
-  group: "Video controls",
-  play: "Play",
-  pause: "Pause",
-  back: "Back 5 seconds",
-  forward: "Forward 5 seconds",
-  seek: "Seek in seconds",
-  mute: "Mute",
-  retry: "Retry",
-  unknownDuration: "–",
-};
+  group: 'Video controls',
+  play: 'Play',
+  pause: 'Pause',
+  back: 'Back 5 seconds',
+  forward: 'Forward 5 seconds',
+  seek: 'Seek in seconds',
+  mute: 'Mute',
+  retry: 'Retry',
+  unknownDuration: '–',
+}
 
 function timeLabel(ms: number) {
-  const seconds = Math.floor(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const seconds = Math.floor(ms / 1000)
+
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
 function VideoSeekSlider({
@@ -444,22 +499,23 @@ function VideoSeekSlider({
   label,
   formatTime,
 }: {
-  player: VideoController;
-  label: string;
-  formatTime?: (milliseconds: number) => string;
+  player: VideoController
+  label: string
+  formatTime?: (milliseconds: number) => string
 }) {
-  const { duration, position, ready } = player.state;
-  const sliderPosition = Math.min(position, duration);
-  const valueText = formatTime?.(sliderPosition);
-  const system = One.platform === "ios" || One.platform === "android";
-  const max = duration > 0 ? duration / 1000 : 1;
+  const { duration, position, ready } = player.state
+  const sliderPosition = Math.min(position, duration)
+  const valueText = formatTime?.(sliderPosition)
+  const system = One.platform === 'ios' || One.platform === 'android'
+  const max = duration > 0 ? duration / 1000 : 1
   // Make the last step land on the exact end even for fractional durations.
-  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1;
+  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
+
   return (
     <Slider.Root
       aria-label={label}
       {...(system && valueText !== undefined
-        ? { "aria-valuetext": valueText }
+        ? { 'aria-valuetext': valueText }
         : {})}
       data-video-control="seek"
       min={0}
@@ -469,15 +525,16 @@ function VideoSeekSlider({
       value={sliderPosition / 1000}
       disabled={!ready || duration <= 0}
       onValueChange={(seconds) => {
-        const atEnd = max - seconds <= Number.EPSILON * max * 4;
-        player.seekTo(atEnd ? duration : seconds * 1000);
+        const atEnd = max - seconds <= Number.EPSILON * max * 4
+
+        player.seekTo(atEnd ? duration : seconds * 1000)
       }}
       style={{ width: 148 }}
     >
       <Slider.Control
         style={{
-          display: "flex",
-          alignItems: "center",
+          display: 'flex',
+          alignItems: 'center',
           height: 32,
           marginInline: system ? 0 : 10,
         }}
@@ -490,57 +547,57 @@ function VideoSeekSlider({
         ) : (
           <Slider.Track
             style={{
-              width: "100%",
+              width: '100%',
               height: 4,
               borderRadius: 2,
-              backgroundColor: "var(--onyxia-video-seek-track, #8b95a1)",
+              backgroundColor: 'var(--onyxia-video-seek-track, #8b95a1)',
             }}
           >
             <Slider.Indicator
               style={{
-                height: "100%",
+                height: '100%',
                 borderRadius: 2,
                 backgroundColor:
-                  "var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))",
+                  'var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))',
               }}
             />
             <Slider.Thumb
               aria-label={label}
               {...(valueText === undefined
                 ? {}
-                : { "aria-valuetext": valueText })}
+                : { 'aria-valuetext': valueText })}
               style={{
                 top: -7,
                 width: 18,
                 height: 18,
                 borderRadius: 9,
                 backgroundColor:
-                  "var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))",
+                  'var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))',
               }}
             />
           </Slider.Track>
         )}
       </Slider.Control>
     </Slider.Root>
-  );
+  )
 }
 
 /** Settings for showing and hiding an app-owned transport. */
 export interface VideoControlVisibilityOptions {
   /** Observed playback state. Paused playback always shows the controls. */
-  playing: boolean;
+  playing: boolean
   /** Milliseconds before hiding while playing. Use zero to require an explicit toggle. */
-  hideAfter?: number;
+  hideAfter?: number
   /** Keep visible controls on screen during focus, scrubbing, or other interaction. */
-  interacting?: boolean;
+  interacting?: boolean
 }
 
 /** Visibility and actions for an app-owned transport. */
 export interface VideoControlVisibility {
   /** Whether the app should show the transport. */
-  visible: boolean;
+  visible: boolean
   /** Show the transport, or hide it if already visible and playing. */
-  toggle(): void;
+  toggle(): void
 }
 
 /** Keep paused controls visible and optionally hide playing controls after a delay. */
@@ -549,28 +606,32 @@ export function useVideoControlVisibility({
   hideAfter = 2500,
   interacting = false,
 }: VideoControlVisibilityOptions): VideoControlVisibility {
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(false)
+
   useEffect(() => {
     if (!playing) {
-      setHidden(false);
-      return;
+      setHidden(false)
+      return
     }
+
     if (
       hidden ||
       interacting ||
       !Number.isFinite(hideAfter) ||
       hideAfter <= 0
     ) {
-      return;
+      return
     }
-    const timer = setTimeout(() => setHidden(true), hideAfter);
-    return () => clearTimeout(timer);
-  }, [playing, hidden, interacting, hideAfter]);
+
+    const timer = setTimeout(() => setHidden(true), hideAfter)
+
+    return () => clearTimeout(timer)
+  }, [playing, hidden, interacting, hideAfter])
 
   return {
     visible: !playing || !hidden,
     toggle: () => setHidden((value) => playing && !value),
-  };
+  }
 }
 
 /** Accessible play, pause, seek, time, and mute controls for a controller. */
@@ -581,23 +642,23 @@ export function VideoControls({
   labels,
   formatTime,
 }: VideoControlsProps) {
-  const { state } = player;
-  const displayTime = formatTime ?? timeLabel;
-  const text = { ...defaultLabels, ...labels };
-  const canSeek = state.ready && state.duration > 0;
-  const canPlay =
-    player.capabilities.playback && (state.loading || state.ready);
+  const { state } = player
+  const displayTime = formatTime ?? timeLabel
+  const text = { ...defaultLabels, ...labels }
+  const canSeek = state.ready && state.duration > 0
+  const canPlay = player.capabilities.playback && (state.loading || state.ready)
+
   return (
     <fieldset
       aria-label={text.group}
       className={className}
       style={{
-        display: "flex",
+        display: 'flex',
         border: 0,
         margin: 0,
         padding: 0,
-        flexWrap: "wrap",
-        alignItems: "center",
+        flexWrap: 'wrap',
+        alignItems: 'center',
         gap: 8,
         ...style,
       }}
@@ -632,7 +693,7 @@ export function VideoControls({
         {text.forward}
       </button>
       <span data-video-control="time">
-        {displayTime(state.position)} /{" "}
+        {displayTime(state.position)} /{' '}
         {state.duration ? displayTime(state.duration) : text.unknownDuration}
       </span>
       {player.capabilities.mute && (
@@ -660,19 +721,19 @@ export function VideoControls({
         </button>
       )}
     </fieldset>
-  );
+  )
 }
 
 /** Convenience player props with optional replacement transport. */
 export interface VideoProps extends VideoOptions {
   /** Custom transport, or false to omit the shared controls. */
-  controls?: false | ((player: VideoController) => ReactNode);
+  controls?: false | ((player: VideoController) => ReactNode)
   /** Container class. */
-  className?: string;
+  className?: string
   /** Container style. */
-  style?: CSSProperties;
+  style?: CSSProperties
   /** Imperative handle for the current source. */
-  videoRef?: Ref<VideoHandle>;
+  videoRef?: Ref<VideoHandle>
 }
 
 /** Render the host surface and default or app-owned controls. */
@@ -683,14 +744,15 @@ export function Video({
   videoRef,
   ...options
 }: VideoProps) {
-  const player = useVideo(options);
-  useImperativeHandle(videoRef, () => player, [player]);
+  const player = useVideo(options)
+
+  useImperativeHandle(videoRef, () => player, [player])
   return (
     <div className={className} style={style}>
       {player.surface}
-      {typeof controls === "function"
+      {typeof controls === 'function'
         ? controls(player)
         : controls !== false && <VideoControls player={player} />}
     </div>
-  );
+  )
 }

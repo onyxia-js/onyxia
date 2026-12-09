@@ -6,7 +6,7 @@
 `onyxia/video` provides a playback controller with time in milliseconds and a surface selected by One for the current target.
 
 ```tsx
-import { Video } from "onyxia/video";
+import { Video } from 'onyxia/video'
 
 function Trailer({ src }: { src: string }) {
   return (
@@ -19,33 +19,33 @@ function Trailer({ src }: { src: string }) {
       autoPlay
       loop
       surfaceStyle={{ height: 220 }}
-      onReady={({ duration }) => console.log("Metadata duration", duration)}
-      onFirstFrame={() => console.log("Frame ready")}
-      onTimeUpdate={({ position }) => console.log("Position", position)}
+      onReady={({ duration }) => console.log('Metadata duration', duration)}
+      onFirstFrame={() => console.log('Frame ready')}
+      onTimeUpdate={({ position }) => console.log('Position', position)}
       onDurationChange={({ duration }) =>
-        console.log("Duration changed", duration)
+        console.log('Duration changed', duration)
       }
-      onEnded={() => console.log("Playback ended")}
+      onEnded={() => console.log('Playback ended')}
       onError={({ error }) => console.log(error)}
     />
-  );
+  )
 }
 ```
 
 Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. Call `pause()` from that callback to stop after the current pass. With a controlled player, apply the pause request through the `playing` prop.
 
 ```tsx
-import { useState } from "react";
-import { useVideo } from "onyxia/video";
+import { useState } from 'react'
+import { useVideo } from 'onyxia/video'
 
 function RepeatPreview({
   src,
   finishThisPass,
 }: {
-  src: string;
-  finishThisPass: boolean;
+  src: string
+  finishThisPass: boolean
 }) {
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(true)
   const player = useVideo({
     src,
     playing,
@@ -53,10 +53,10 @@ function RepeatPreview({
     muted: true,
     loop: true,
     onEnded: () => {
-      if (finishThisPass) player.pause();
+      if (finishThisPass) player.pause()
     },
-  });
-  return player.surface;
+  })
+  return player.surface
 }
 ```
 
@@ -65,10 +65,10 @@ The timing callbacks report observed changes in milliseconds. A paused seek can 
 Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
 
 ```tsx
-import { useVideo } from "onyxia/video";
+import { useVideo } from 'onyxia/video'
 
 function CuePlayer({ src }: { src: string }) {
-  const player = useVideo({ src });
+  const player = useVideo({ src })
   return (
     <>
       {player.surface}
@@ -77,49 +77,49 @@ function CuePlayer({ src }: { src: string }) {
       </button>
       {player.state.seeking && <span role="status">Seeking…</span>}
     </>
-  );
+  )
 }
 ```
 
 Use `state.started` and `state.frameReady` to hide an app-owned poster after playback starts and the host signals first-frame readiness. Playback intent during buffering does not set `started`. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. For a host such as the Windows native layer fallback that does not send a frame signal, set `waitForFrame={false}` as in `<Trailer src={src} poster={poster} waitForFrame={false} />`. This uses the observed start to hide the custom poster.
 
 ```tsx
-import { useVideo, VideoControls } from "onyxia/video";
+import { useVideo, VideoControls } from 'onyxia/video'
 
 function Trailer({
   src,
   poster,
   waitForFrame = true,
 }: {
-  src: string;
-  poster: string;
-  waitForFrame?: boolean;
+  src: string
+  poster: string
+  waitForFrame?: boolean
 }) {
-  const player = useVideo({ src, fit: "cover" });
+  const player = useVideo({ src, fit: 'cover' })
   const showPoster =
-    !player.state.started || (waitForFrame && !player.state.frameReady);
+    !player.state.started || (waitForFrame && !player.state.frameReady)
   return (
     <>
-      <div style={{ position: "relative", height: 220 }}>
+      <div style={{ position: 'relative', height: 220 }}>
         {player.surface}
         {showPoster && (
           <img
             src={poster}
             alt=""
             style={{
-              position: "absolute",
+              position: 'absolute',
               inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              pointerEvents: "none",
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              pointerEvents: 'none',
             }}
           />
         )}
       </div>
       <VideoControls player={player} />
     </>
-  );
+  )
 }
 ```
 
@@ -128,21 +128,21 @@ The `<Video src={src} />` default transport provides **Back 5 seconds** and **Fo
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
 
 ```tsx
-import { useState } from "react";
-import { useVideo, VideoControls } from "onyxia/video";
+import { useState } from 'react'
+import { useVideo, VideoControls } from 'onyxia/video'
 
 function Lesson({ src }: { src: string }) {
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(false)
   const player = useVideo({
     src,
     playing,
     muted,
     onPlayingChange: setPlaying,
     onMutedChange: setMuted,
-  });
+  })
 
-  if (!player.capabilities.playback) return <a href={src}>Open lesson video</a>;
+  if (!player.capabilities.playback) return <a href={src}>Open lesson video</a>
 
   return (
     <section>
@@ -162,19 +162,19 @@ function Lesson({ src }: { src: string }) {
         <span role="status">Waiting for video</span>
       )}
     </section>
-  );
+  )
 }
 ```
 
 If your layout defers mounting the surface, the controller keeps the latest seek and playback request for that source. Changing the URL discards pending requests for the previous clip. Detaching clears observed playback state. A controlled `playing` value applies again when the surface is reattached.
 
 ```tsx
-import { useState } from "react";
-import { useVideo } from "onyxia/video";
+import { useState } from 'react'
+import { useVideo } from 'onyxia/video'
 
 function LessonCue({ src }: { src: string }) {
-  const [show, setShow] = useState(false);
-  const player = useVideo({ src, playing: show });
+  const [show, setShow] = useState(false)
+  const player = useVideo({ src, playing: show })
 
   return (
     <>
@@ -182,21 +182,21 @@ function LessonCue({ src }: { src: string }) {
       <button
         type="button"
         onClick={() => {
-          if (!show) player.seekTo(30_000);
-          setShow(!show);
+          if (!show) player.seekTo(30_000)
+          setShow(!show)
         }}
       >
-        {show ? "Hide lesson" : "Play lesson from 0:30"}
+        {show ? 'Hide lesson' : 'Play lesson from 0:30'}
       </button>
     </>
-  );
+  )
 }
 ```
 
 Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport. The shared web and desktop seek thumb uses the formatter for its accessible value text. Updated iOS and Android hosts can also pass that text to the system slider.
 
 ```tsx
-import { Video, VideoControls } from "onyxia/video";
+import { Video, VideoControls } from 'onyxia/video'
 
 function PreviewInSpanish({ src }: { src: string }) {
   return (
@@ -207,21 +207,21 @@ function PreviewInSpanish({ src }: { src: string }) {
           player={player}
           className="lesson-transport"
           labels={{
-            group: "Controles de video",
-            play: "Reproducir",
-            pause: "Pausar",
-            back: "Retroceder 5 segundos",
-            forward: "Avanzar 5 segundos",
-            seek: "Posición en segundos",
-            mute: "Silenciar",
-            retry: "Reintentar",
-            unknownDuration: "Duración desconocida",
+            group: 'Controles de video',
+            play: 'Reproducir',
+            pause: 'Pausar',
+            back: 'Retroceder 5 segundos',
+            forward: 'Avanzar 5 segundos',
+            seek: 'Posición en segundos',
+            mute: 'Silenciar',
+            retry: 'Reintentar',
+            unknownDuration: 'Duración desconocida',
           }}
           formatTime={(ms) => `${Math.floor(ms / 1000)} s`}
         />
       )}
     />
-  );
+  )
 }
 ```
 
@@ -241,23 +241,23 @@ The part attributes let your stylesheet target individual controls. The track an
 Render your controls above the surface when the host supports that layout. Chromium and a production macOS fixture verified app-owned Play/Pause controls in this layout. The macOS fixture also activated the named overlay buttons through AppKit accessibility. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. A newer Android host can use a Media3 texture in the app view hierarchy for this layout. Native interaction still needs a device run on that host. The Linux and WinUI compositor paths still need full app runs. The WinUI host falls back to a separate native layer when it cannot publish a decoded frame.
 
 ```tsx
-import { useVideo } from "onyxia/video";
+import { useVideo } from 'onyxia/video'
 
 function OverlayPlayer({ src }: { src: string }) {
-  const player = useVideo({ src });
+  const player = useVideo({ src })
   return (
-    <div style={{ position: "relative", height: 220 }}>
+    <div style={{ position: 'relative', height: 220 }}>
       {player.surface}
       <button
         type="button"
-        style={{ position: "absolute", bottom: 12, left: 12, zIndex: 1 }}
+        style={{ position: 'absolute', bottom: 12, left: 12, zIndex: 1 }}
         disabled={!player.state.ready}
         onClick={player.state.playing ? player.pause : player.play}
       >
-        {player.state.playing ? "Pause" : "Play"}
+        {player.state.playing ? 'Pause' : 'Play'}
       </button>
     </div>
-  );
+  )
 }
 ```
 
@@ -268,21 +268,21 @@ import {
   useVideo,
   useVideoControlVisibility,
   VideoControls,
-} from "onyxia/video";
+} from 'onyxia/video'
 
 function RevealingPlayer({
   src,
   interacting,
 }: {
-  src: string;
-  interacting: boolean;
+  src: string
+  interacting: boolean
 }) {
-  const player = useVideo({ src });
+  const player = useVideo({ src })
   const transport = useVideoControlVisibility({
     playing: player.state.playing,
     hideAfter: 2500,
     interacting,
-  });
+  })
 
   return (
     <div>
@@ -293,11 +293,11 @@ function RevealingPlayer({
         disabled={!player.state.playing}
         onClick={transport.toggle}
       >
-        {transport.visible ? "Hide controls" : "Show controls"}
+        {transport.visible ? 'Hide controls' : 'Show controls'}
       </button>
       {transport.visible && <VideoControls player={player} />}
     </div>
-  );
+  )
 }
 ```
 
@@ -306,11 +306,11 @@ For a manual reveal, change `hideAfter: 2500` to `hideAfter: 0` in the same play
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
 ```tsx
-import { useRef } from "react";
-import { Video, type VideoHandle } from "onyxia/video";
+import { useRef } from 'react'
+import { Video, type VideoHandle } from 'onyxia/video'
 
 function Preview({ src }: { src: string }) {
-  const ref = useRef<VideoHandle>(null);
+  const ref = useRef<VideoHandle>(null)
   return (
     <>
       <Video
@@ -329,23 +329,23 @@ function Preview({ src }: { src: string }) {
       <button
         type="button"
         onClick={() => {
-          const video = ref.current;
-          if (video) console.log(video.currentTime(), video.duration());
+          const video = ref.current
+          if (video) console.log(video.currentTime(), video.duration())
         }}
       >
         Read playback times
       </button>
     </>
-  );
+  )
 }
 ```
 
 To replace the playback surface itself, supply an adapter with a stable component type. This example connects an app-owned surface that supports playback and mute to the shared state and transport.
 
 ```tsx
-import { Video, type VideoAdapter } from "onyxia/video";
+import { Video, type VideoAdapter } from 'onyxia/video'
 
-function AppPlayer({ src, Host }: { src: string; Host: VideoAdapter["Host"] }) {
+function AppPlayer({ src, Host }: { src: string; Host: VideoAdapter['Host'] }) {
   return (
     <Video
       src={src}
@@ -360,33 +360,33 @@ function AppPlayer({ src, Host }: { src: string; Host: VideoAdapter["Host"] }) {
       }}
       surfaceStyle={{ height: 220 }}
     />
-  );
+  )
 }
 ```
 
 Inside the adapter's `Host`, connect the engine to Onyxia. Call `report` with observed state patches, including timing in milliseconds. On the engine’s actual playback-start event, call `props.report({ started: true, playing: true, ended: false })`. Clearing `ended` lets each playback pass trigger its own completion callback.
 
 ```tsx
-import { useLayoutEffect } from "react";
-import type { VideoSurfaceProps } from "onyxia/video";
+import { useLayoutEffect } from 'react'
+import type { VideoSurfaceProps } from 'onyxia/video'
 
 // bridge is the app's existing player instance.
 function usePlaybackBridge(
   props: VideoSurfaceProps,
   bridge: {
-    send: NonNullable<Parameters<VideoSurfaceProps["connect"]>[0]>;
-    subscribe: (report: VideoSurfaceProps["report"]) => () => void;
+    send: NonNullable<Parameters<VideoSurfaceProps['connect']>[0]>
+    subscribe: (report: VideoSurfaceProps['report']) => () => void
   },
 ) {
-  const { connect, report } = props;
+  const { connect, report } = props
   useLayoutEffect(() => {
-    connect((kind, position) => bridge.send(kind, position));
-    const unsubscribe = bridge.subscribe(report);
+    connect((kind, position) => bridge.send(kind, position))
+    const unsubscribe = bridge.subscribe(report)
     return () => {
-      unsubscribe();
-      connect(null);
-    };
-  }, [bridge, connect, report]);
+      unsubscribe()
+      connect(null)
+    }
+  }, [bridge, connect, report])
 }
 ```
 
@@ -395,7 +395,7 @@ For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" s
 A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. On a host with playback, the default transport offers **Retry** after a source failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
 
 ```tsx
-import { Video } from "onyxia/video";
+import { Video } from 'onyxia/video'
 
 function RetryableLesson({ src }: { src: string }) {
   return (
@@ -415,7 +415,7 @@ function RetryableLesson({ src }: { src: string }) {
         )
       }
     />
-  );
+  )
 }
 ```
 
@@ -431,18 +431,18 @@ For bundled clips, import the media URL through One. Add an asset declaration if
 
 ```ts
 // assets.d.ts
-declare module "*.mp4" {
-  const src: string;
-  export default src;
+declare module '*.mp4' {
+  const src: string
+  export default src
 }
 ```
 
 ```tsx
-import { Video } from "onyxia/video";
-import lesson from "./lesson.mp4";
+import { Video } from 'onyxia/video'
+import lesson from './lesson.mp4'
 
 export function BundledLesson() {
-  return <Video src={lesson} />;
+  return <Video src={lesson} />
 }
 ```
 
@@ -453,11 +453,11 @@ Remote codecs, streaming formats and URL schemes are subject to the underlying p
 ## API reference
 
 ```ts
-import { type ComponentType, type ReactNode, type Ref } from "react";
+import { type ComponentType, type ReactNode, type Ref } from 'react'
 ```
 
 ```ts
-import type { VideoFit } from "./index.ts";
+import type { VideoFit } from './index.ts'
 ```
 
 ### Functions
@@ -467,7 +467,7 @@ import type { VideoFit } from "./index.ts";
 Create a source-scoped playback controller and render its surface in your layout.
 
 ```ts
-export function useVideo(options: VideoOptions): VideoController;
+export function useVideo(options: VideoOptions): VideoController
 ```
 
 #### `useVideoControlVisibility`
@@ -479,7 +479,7 @@ export function useVideoControlVisibility({
   playing,
   hideAfter,
   interacting,
-}: VideoControlVisibilityOptions): VideoControlVisibility;
+}: VideoControlVisibilityOptions): VideoControlVisibility
 ```
 
 #### `Video`
@@ -493,7 +493,7 @@ export function Video({
   style,
   videoRef,
   ...options
-}: VideoProps): import("one/jsx").JSX.Element;
+}: VideoProps): import('one/jsx').JSX.Element
 ```
 
 #### `VideoControls`
@@ -507,7 +507,7 @@ export function VideoControls({
   style,
   labels,
   formatTime,
-}: VideoControlsProps): import("one/jsx").JSX.Element;
+}: VideoControlsProps): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -515,13 +515,13 @@ export function VideoControls({
 #### `CSSProperties`
 
 ```ts
-type CSSProperties = One.CSSProperties;
+type CSSProperties = One.CSSProperties
 ```
 
 #### `CSSProperties`
 
 ```ts
-type CSSProperties = One.CSSProperties;
+type CSSProperties = One.CSSProperties
 ```
 
 #### `VideoAdapter`
@@ -530,8 +530,8 @@ Host implementation for use with the shared controller.
 
 ```ts
 export interface VideoAdapter {
-  capabilities: VideoCapabilities;
-  Host: ComponentType<VideoSurfaceProps>;
+  capabilities: VideoCapabilities
+  Host: ComponentType<VideoSurfaceProps>
 }
 ```
 
@@ -549,10 +549,10 @@ Host features that callers can use to adapt their controls.
 
 ```ts
 export interface VideoCapabilities {
-  playback: boolean;
-  mute: boolean;
-  fill: boolean;
-  nativeControls: boolean;
+  playback: boolean
+  mute: boolean
+  fill: boolean
+  nativeControls: boolean
 }
 ```
 
@@ -575,15 +575,7 @@ export interface VideoCapabilities {
 A playback command accepted by a video surface.
 
 ```ts
-export type VideoCommand = "play" | "pause" | "seek";
-```
-
-#### `VideoCommand`
-
-A playback command accepted by a video surface.
-
-```ts
-export type VideoCommand = "play" | "pause" | "seek";
+export type VideoCommand = 'play' | 'pause' | 'seek'
 ```
 
 #### `VideoControlLabels`
@@ -592,15 +584,15 @@ Visible button text and accessible transport names.
 
 ```ts
 export interface VideoControlLabels {
-  group: string;
-  play: string;
-  pause: string;
-  back: string;
-  forward: string;
-  seek: string;
-  mute: string;
-  retry: string;
-  unknownDuration: string;
+  group: string
+  play: string
+  pause: string
+  back: string
+  forward: string
+  seek: string
+  mute: string
+  retry: string
+  unknownDuration: string
 }
 ```
 
@@ -639,10 +631,10 @@ Playback state, behavior, and the optional built-in surface.
 
 ```ts
 export interface VideoController extends VideoHandle {
-  state: VideoState;
-  muted: boolean;
-  capabilities: VideoCapabilities;
-  surface: ReactNode;
+  state: VideoState
+  muted: boolean
+  capabilities: VideoCapabilities
+  surface: ReactNode
 }
 ```
 
@@ -666,11 +658,11 @@ Props for the optional default transport.
 
 ```ts
 export interface VideoControlsProps {
-  player: VideoController;
-  className?: string;
-  style?: CSSProperties;
-  labels?: Partial<VideoControlLabels>;
-  formatTime?: (milliseconds: number) => string;
+  player: VideoController
+  className?: string
+  style?: CSSProperties
+  labels?: Partial<VideoControlLabels>
+  formatTime?: (milliseconds: number) => string
 }
 ```
 
@@ -697,8 +689,8 @@ Visibility and actions for an app-owned transport.
 
 ```ts
 export interface VideoControlVisibility {
-  visible: boolean;
-  toggle(): void;
+  visible: boolean
+  toggle(): void
 }
 ```
 
@@ -716,9 +708,9 @@ Settings for showing and hiding an app-owned transport.
 
 ```ts
 export interface VideoControlVisibilityOptions {
-  playing: boolean;
-  hideAfter?: number;
-  interacting?: boolean;
+  playing: boolean
+  hideAfter?: number
+  interacting?: boolean
 }
 ```
 
@@ -738,7 +730,7 @@ export interface VideoControlVisibilityOptions {
 Fit the whole frame, crop to cover, or stretch to fill where supported.
 
 ```ts
-export type VideoFit = "contain" | "cover" | "fill";
+export type VideoFit = 'contain' | 'cover' | 'fill'
 ```
 
 #### `VideoHandle`
@@ -748,13 +740,13 @@ Actions from a retired session are ignored.
 
 ```ts
 export interface VideoHandle {
-  play(): void;
-  pause(): void;
-  seekTo(position: number): void;
-  currentTime(): number;
-  duration(): number;
-  setMuted(muted: boolean): void;
-  reload(): void;
+  play(): void
+  pause(): void
+  seekTo(position: number): void
+  currentTime(): number
+  duration(): number
+  setMuted(muted: boolean): void
+  reload(): void
 }
 ```
 
@@ -787,24 +779,24 @@ Playback configuration and lifecycle callbacks for a source.
 
 ```ts
 export interface VideoOptions {
-  src: string;
-  poster?: string;
-  fit?: VideoFit;
-  playing?: boolean;
-  autoPlay?: boolean;
-  muted?: boolean;
-  loop?: boolean;
-  label?: string;
-  adapter?: VideoAdapter;
-  surfaceStyle?: CSSProperties;
-  onReady?: (state: VideoState) => void;
-  onFirstFrame?: (state: VideoState) => void;
-  onTimeUpdate?: (state: VideoState) => void;
-  onDurationChange?: (state: VideoState) => void;
-  onEnded?: (state: VideoState) => void;
-  onError?: (state: VideoState) => void;
-  onPlayingChange?: (playing: boolean) => void;
-  onMutedChange?: (muted: boolean) => void;
+  src: string
+  poster?: string
+  fit?: VideoFit
+  playing?: boolean
+  autoPlay?: boolean
+  muted?: boolean
+  loop?: boolean
+  label?: string
+  adapter?: VideoAdapter
+  surfaceStyle?: CSSProperties
+  onReady?: (state: VideoState) => void
+  onFirstFrame?: (state: VideoState) => void
+  onTimeUpdate?: (state: VideoState) => void
+  onDurationChange?: (state: VideoState) => void
+  onEnded?: (state: VideoState) => void
+  onError?: (state: VideoState) => void
+  onPlayingChange?: (playing: boolean) => void
+  onMutedChange?: (muted: boolean) => void
 }
 ```
 
@@ -870,10 +862,10 @@ Convenience player props with optional replacement transport.
 
 ```ts
 export interface VideoProps extends VideoOptions {
-  controls?: false | ((player: VideoController) => ReactNode);
-  className?: string;
-  style?: CSSProperties;
-  videoRef?: Ref<VideoHandle>;
+  controls?: false | ((player: VideoController) => ReactNode)
+  className?: string
+  style?: CSSProperties
+  videoRef?: Ref<VideoHandle>
 }
 ```
 
@@ -897,16 +889,16 @@ A playback snapshot. Times are in milliseconds.
 
 ```ts
 export interface VideoState {
-  ready: boolean;
-  frameReady: boolean;
-  started: boolean;
-  playing: boolean;
-  loading: boolean;
-  seeking: boolean;
-  ended: boolean;
-  position: number;
-  duration: number;
-  error: string | null;
+  ready: boolean
+  frameReady: boolean
+  started: boolean
+  playing: boolean
+  loading: boolean
+  seeking: boolean
+  ended: boolean
+  position: number
+  duration: number
+  error: string | null
 }
 ```
 
@@ -948,16 +940,16 @@ Inputs to an app-provided video surface.
 
 ```ts
 export interface VideoSurfaceProps {
-  src: string;
-  poster?: string;
-  fit: VideoFit;
-  muted: boolean;
-  label: string;
-  style?: CSSProperties;
-  report: (update: Partial<VideoState>) => void;
+  src: string
+  poster?: string
+  fit: VideoFit
+  muted: boolean
+  label: string
+  style?: CSSProperties
+  report: (update: Partial<VideoState>) => void
   connect: (
     send: ((kind: VideoCommand, position?: number) => void) | null,
-  ) => void;
+  ) => void
 }
 ```
 
