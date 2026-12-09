@@ -161,3 +161,7 @@ When a staged write fails and its writer also fails to discard the output, the o
 ### Identify save destination picker failures
 
 A save picker failure rejects with `E_ONYXIA_FILE_SAVE_FAILED` and keeps the original cause. An explicit caller abort rejects with `AbortError`.
+
+### Identify attachment picker failures
+
+Handle `E_ONYXIA_FILE_PICK_FAILED` when the platform picker fails, with the original error available in `error.cause`.

@@ -73,7 +73,7 @@ test('picker reads bounded bytes and hands them to the browser download manager'
   expect(Buffer.concat(chunks).toString()).toBe('attachment fixture')
 })
 
-test('dismissing the browser file picker leaves the previous attachment available', async ({ page }) => {
+test('dismissing or failing to open the browser file picker leaves the previous attachment available', async ({ page }) => {
   await page.goto('/files')
   await chooseTextFile(page)
   await expect(page.getByRole('button', { name: 'Download', exact: true })).toBeEnabled()
@@ -91,6 +91,15 @@ test('dismissing the browser file picker leaves the previous attachment availabl
 
   await page.getByRole('button', { name: 'Choose file', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText('Selection cancelled.')
+  await page.evaluate(() => {
+    const click = HTMLInputElement.prototype.click
+    HTMLInputElement.prototype.click = function () {
+      if (this.type === 'file') throw new DOMException('Picker blocked', 'SecurityError')
+      return click.call(this)
+    }
+  })
+  await page.getByRole('button', { name: 'Choose file', exact: true }).click()
+  await expect(page.getByRole('status')).toHaveText('The file picker could not open. Try again.')
   await expect(page.getByRole('button', { name: 'Download', exact: true })).toBeEnabled()
 })
 

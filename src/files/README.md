@@ -33,6 +33,20 @@ controller.abort()
 console.log((await selection).status)
 ```
 
+When opening the platform picker fails, `pick()` and `pickMedia()` reject with `E_ONYXIA_FILE_PICK_FAILED`. Inspect `error.cause` for platform details.
+
+```ts
+try {
+  await chooseAttachments()
+} catch (error) {
+  if (isFileError(error) && error.code === 'E_ONYXIA_FILE_PICK_FAILED') {
+    showMessage('The file picker could not open. Try again.')
+  } else {
+    throw error
+  }
+}
+```
+
 Use `pickMedia` to pick from One’s photo library. The selected copies follow the same limits, cancellation, reads, and release contract as document picks. Read reported dimensions and video duration from `file.media`. Pass `source: "camera"` after following One’s camera permission and usage-description requirements.
 
 ```ts
@@ -698,7 +712,7 @@ export function openStoredFile(
 
 #### `pick`
 
-Pick attachments in a client event. Rejects if another pick is active or the picker fails.
+Pick attachments in a client event. Platform picker failures reject with E_ONYXIA_FILE_PICK_FAILED.
 
 ```ts
 export function pick({
@@ -1172,6 +1186,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
   | 'E_ONYXIA_FILE_INVALID_NAME'
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
+  | 'E_ONYXIA_FILE_PICK_FAILED'
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
   | 'E_ONYXIA_FILE_SAVE_FAILED'

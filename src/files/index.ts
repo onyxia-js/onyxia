@@ -21,6 +21,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
   | 'E_ONYXIA_FILE_INVALID_NAME'
   | 'E_ONYXIA_FILE_INVALID_STORED_URI'
+  | 'E_ONYXIA_FILE_PICK_FAILED'
   | 'E_ONYXIA_FILE_READ_FAILED'
   | 'E_ONYXIA_FILE_RELEASED'
   | 'E_ONYXIA_FILE_SAVE_FAILED'
@@ -145,7 +146,7 @@ type Resource = {
 const resources = new WeakMap<Attachment, Resource>()
 let picking = false
 
-/** Pick attachments in a client event. Rejects if another pick is active or the picker fails. */
+/** Pick attachments in a client event. Platform picker failures reject with E_ONYXIA_FILE_PICK_FAILED. */
 export async function pick({
   type,
   multiple,
@@ -291,7 +292,26 @@ async function runPicker(
 
   picking = true
   try {
-    const assets = await open()
+    const assets = await open().catch((error: unknown) => {
+      if (
+        signal?.aborted ||
+        (error instanceof Error && error.name === 'AbortError')
+      ) {
+        return null
+      }
+
+      if (isFileError(error)) {
+        throw error
+      }
+
+      throw fileError(
+        'E_ONYXIA_FILE_PICK_FAILED',
+        'Could not choose an attachment',
+        {
+          cause: error,
+        },
+      )
+    })
 
     if (!assets?.length) {
       return { status: 'cancelled' }

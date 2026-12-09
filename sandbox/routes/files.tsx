@@ -76,6 +76,8 @@ export default function FilesExample() {
     } catch (error) {
       if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
         setStatus('Attachment cancelled.')
+      } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_PICK_FAILED') {
+        setStatus('The file picker could not open. Try again.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_TOO_LARGE') {
         setStatus('The file exceeds 5 MiB.')
       } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_READ_FAILED') {

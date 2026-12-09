@@ -1732,3 +1732,32 @@ test('save picker failures retain their cause and caller abort takes precedence 
     }),
   ).rejects.toMatchObject({ name: 'AbortError', code: 'E_ONYXIA_FILE_ABORTED' })
 })
+
+test('picker failures retain their cause and a dismissed picker can be reopened', async () => {
+  const blocked = new DOMException('Picker blocked', 'SecurityError')
+
+  chooseFiles([], () => {
+    throw blocked
+  })
+
+  await expect(pick()).rejects.toMatchObject({
+    code: 'E_ONYXIA_FILE_PICK_FAILED',
+    cause: blocked,
+  })
+
+  chooseFiles([], () => {
+    throw new DOMException('Picker dismissed', 'AbortError')
+  })
+
+  expect(await pick()).toEqual({ status: 'cancelled' })
+
+  chooseFiles([first])
+
+  const result = await pick()
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected a new selection')
+  }
+
+  await releaseAll(result.attachments)
+})
