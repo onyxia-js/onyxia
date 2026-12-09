@@ -977,6 +977,20 @@ export function DataGrid<T extends RowData>({
     }
   }
 
+  function recoverTreeRow(rowId: string) {
+    const displayed = new Set(
+      [...topRows, ...centerRows, ...bottomRows].map((row) => row.id),
+    )
+
+    let parent = table.getPreExpandedRowModel().rowsById[rowId]?.getParentRow()
+
+    while (parent && !displayed.has(parent.id)) {
+      parent = parent.getParentRow()
+    }
+
+    return parent?.id
+  }
+
   const keyboard = useGridKeyboard({
     enabled: keyboardNavigation,
     direction,
@@ -987,6 +1001,7 @@ export function DataGrid<T extends RowData>({
     listRef,
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
+    recoverRow: treeGrid ? recoverTreeRow : undefined,
   })
 
   useImperativeHandle(

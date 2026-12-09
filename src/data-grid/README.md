@@ -430,6 +430,8 @@ import { DataGrid } from 'onyxia/data-grid'
 
 Add `<DataGrid expansionControls ... />` for toolbar actions in a grouped grid. Use `renderExpansionControls={(controls, defaults) => defaults}` to wrap those actions or call `getGridExpansionControls(table).expandAll()` from your own control. Expand all sets TanStack’s global expansion state, so newly loaded branches can also appear expanded. For a lazy tree, enable the toolbar when that behavior fits the app’s loading policy.
 
+When a branch closes while focus is still on a child, `<DataGrid treeGrid ... />` recovers focus to the same column of its nearest visible ancestor. In a custom keyboard renderer, pass `recoverRow: (rowId) => visibleAncestorId(rowId)` to `useGridKeyboard` for this recovery behavior.
+
 ### Customize group and tree disclosure
 
 Set `options.initialState.grouping` to group rows, or pass `getSubRows` to show
@@ -1613,6 +1615,7 @@ export function useGridKeyboard({
   listRef,
   revealColumn,
   retainColumn,
+  recoverRow,
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
@@ -3415,6 +3418,7 @@ export interface GridKeyboardOptions {
   listRef?: RefObject<VirtualListHandle | null>
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
+  recoverRow?: (rowId: string) => string | undefined
 }
 ```
 
@@ -3446,6 +3450,9 @@ export interface GridKeyboardOptions {
 
 - `retainColumn`
   Keeps a data column mounted while it holds or awaits focus.
+
+- `recoverRow`
+  Finds a displayed replacement for a removed focused row, such as a visible ancestor.
 
 #### `GridKeyboardOptions`
 
@@ -3468,6 +3475,7 @@ export interface GridKeyboardOptions {
   listRef?: RefObject<VirtualListHandle | null>
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
+  recoverRow?: (rowId: string) => string | undefined
 }
 ```
 
@@ -3499,6 +3507,9 @@ export interface GridKeyboardOptions {
 
 - `retainColumn`
   Keeps a data column mounted while it holds or awaits focus.
+
+- `recoverRow`
+  Finds a displayed replacement for a removed focused row, such as a visible ancestor.
 
 #### `GridLoadMoreControls`
 

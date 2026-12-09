@@ -38,6 +38,8 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   /** Keeps a data column mounted while it holds or awaits focus. */
   retainColumn?: (column: string | undefined) => void
+  /** Finds a displayed replacement for a removed focused row, such as a visible ancestor. */
+  recoverRow?: (rowId: string) => string | undefined
 }
 
 type GridEntryProps = Pick<
@@ -115,14 +117,15 @@ export function useGridKeyboard({
   listRef,
   revealColumn,
   retainColumn,
+  recoverRow,
 }: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
   const afterGrid = useRef<HTMLSpanElement | null>(null)
   const focusedCell = useRef<string | null>(null)
-  const canRestoreFocus = useRef<
-    (row: string, column: GridKeyboardColumn) => boolean
-  >(() => false)
+  const restoreFocus = useRef<
+    (grid: HTMLDivElement, row: string, column: GridKeyboardColumn) => void
+  >(() => undefined)
 
   const nodes = useRef(new Map<string, HTMLDivElement>())
   const pending = useRef<string | null>(null)
@@ -134,12 +137,6 @@ export function useGridKeyboard({
   const rows = enabled ? [...top, ...center, ...bottom] : []
   const keyFor = (row: string, column: GridKeyboardColumn) =>
     JSON.stringify([row, column])
-
-  useLayoutEffect(() => {
-    canRestoreFocus.current = (row, column) =>
-      enabled &&
-      (!columns.includes(column) || !rows.some((item) => item.id === row))
-  })
 
   function focusCell(node: HTMLDivElement, columnId: GridKeyboardColumn) {
     node.focus()
@@ -182,6 +179,29 @@ export function useGridKeyboard({
 
     return true
   }
+
+  useLayoutEffect(() => {
+    restoreFocus.current = (grid, row, column) => {
+      const columnIndex = columns.indexOf(column)
+      const rowIsDisplayed = rows.some((item) => item.id === row)
+
+      if (!enabled || (rowIsDisplayed && columnIndex >= 0)) {
+        return
+      }
+
+      focusedCell.current = null
+      lastCell.current = null
+      pending.current = null
+
+      const replacement = rowIsDisplayed ? undefined : recoverRow?.(row)
+      const replacementIndex = rows.findIndex((item) => item.id === replacement)
+
+      if (!focusAt(replacementIndex, columnIndex)) {
+        retainColumn?.(undefined)
+        grid.focus({ preventScroll: true })
+      }
+    }
+  })
 
   function tabFromCell(event: KeyboardEvent<HTMLDivElement>) {
     const cell = event.currentTarget
@@ -322,15 +342,9 @@ export function useGridKeyboard({
                 if (
                   grid &&
                   focusedCell.current === id &&
-                  grid.ownerDocument.activeElement ===
-                    grid.ownerDocument.body &&
-                  canRestoreFocus.current(row, column)
+                  grid.ownerDocument.activeElement === grid.ownerDocument.body
                 ) {
-                  focusedCell.current = null
-                  lastCell.current = null
-                  pending.current = null
-                  retainColumn?.(undefined)
-                  grid.focus({ preventScroll: true })
+                  restoreFocus.current(grid, row, column)
                 }
               })
             }

@@ -614,6 +614,20 @@ test('treegrid exposes hierarchy levels and toggles the focused parent with Ente
   await expect(website).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('collapsing a branch recovers focus to its visible ancestor', async ({ page }) => {
+  await page.goto('/data-grid-tree')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  await tree.getByRole('button', { name: 'Expand Launch (2)', exact: true }).click()
+  await tree.getByRole('button', { name: 'Expand Website (1)', exact: true }).click()
+  const review = tree.getByRole('gridcell', { name: 'Accessibility review', exact: true })
+  await review.focus()
+  await expect(review).toBeFocused()
+  const collapse = tree.getByRole('button', { name: 'Collapse Launch (2)', exact: true })
+  await collapse.evaluate((button) => button.click())
+  await expect(review).toHaveCount(0)
+  await expect(tree.getByRole('gridcell', { name: /Launch/ })).toBeFocused()
+})
+
 test('bulk expansion expands and collapses the grouped rows', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
