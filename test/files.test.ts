@@ -1990,6 +1990,65 @@ test('browser save filters accept an explicit compound suffix', async () => {
   }
 })
 
+test('browser save cancellation holds the picker slot and discards a late destination', async () => {
+  chooseFiles([])
+
+  const select =
+    Promise.withResolvers<Awaited<ReturnType<SaveDestinationPicker>>>()
+
+  const picker = spyOn({ select: () => select.promise }, 'select')
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'showSaveFilePicker',
+  )
+
+  const controller = new AbortController()
+  const reason = new Error('The export view closed')
+  const bytes = Uint8Array.of(1)
+  let opened = false
+
+  Object.defineProperty(globalThis, 'showSaveFilePicker', {
+    configurable: true,
+    value: picker,
+  })
+
+  const pending = saveAs('report.txt', bytes, { signal: controller.signal })
+
+  void pending.catch(() => {})
+
+  try {
+    controller.abort(reason)
+    await expect(saveAs('other.txt', bytes)).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_BUSY',
+    )
+
+    expect(picker).toHaveBeenCalledTimes(1)
+    select.resolve({
+      async createWritable() {
+        opened = true
+        throw new Error('A cancelled save must never open the destination')
+      },
+    })
+
+    await expect(pending).rejects.toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+      cause: reason,
+    })
+
+    expect(opened).toBe(false)
+  } finally {
+    select.resolve('cancelled')
+    await pending.catch(() => {})
+    if (original) {
+      Object.defineProperty(globalThis, 'showSaveFilePicker', original)
+    } else {
+      Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
+    }
+  }
+})
+
 test('save picker failures retain their cause and caller abort takes precedence over dismissal', async () => {
   const bytes = new Uint8Array([1])
   const denied = new DOMException('Save picker is blocked', 'SecurityError')
