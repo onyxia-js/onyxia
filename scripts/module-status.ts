@@ -38,7 +38,7 @@ const moduleStatuses = {
   "./robot": "preview",
   "./robot/react": "preview",
   "./smooth-corners": "preview",
-  "./sortable-list": "experimental",
+  "./sortable-list": "preview",
   "./suspense": "preview",
   "./tweaks": "preview",
   "./ui-sdk": "preview",
