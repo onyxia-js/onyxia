@@ -33,9 +33,11 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
         createWritable,
       }
     },
-    async getInfo(uri) {
+    async getInfo(target) {
       try {
-        const info = await lstat(new URL(uri))
+        await assertStoredDirectory(directory)
+
+        const info = await lstat(new URL(target))
 
         return {
           exists: info.isDirectory() || info.isFile(),
@@ -43,11 +45,7 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
           size: info.size,
         }
       } catch (error) {
-        if (
-          !(error instanceof Error) ||
-          !('code' in error) ||
-          error.code !== 'ENOENT'
-        ) {
+        if (!isMissingFile(error)) {
           throw error
         }
 
@@ -55,6 +53,8 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
       }
     },
     async readDirectory(uri) {
+      await assertStoredDirectory(directory)
+
       const entries = await readdir(new URL(uri), { withFileTypes: true })
 
       return entries
@@ -65,7 +65,26 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
           isDirectory: false,
         }))
     },
-    delete: (uri) => rm(new URL(uri), { force: true }),
+    async delete(uri) {
+      try {
+        await assertStoredDirectory(directory)
+        await rm(new URL(uri), { force: true })
+      } catch (error) {
+        if (!isMissingFile(error)) {
+          throw error
+        }
+      }
+    },
+  }
+}
+
+function isMissingFile(error: unknown) {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+}
+
+async function assertStoredDirectory(path: string) {
+  if (!(await lstat(path)).isDirectory()) {
+    throw new Error('The Linux app-private storage path must be a directory')
   }
 }
 
@@ -75,9 +94,12 @@ async function createLinuxStoredWriter(
   signal?: AbortSignal,
 ) {
   await mkdir(directory, { recursive: true, mode: 0o700 })
+  await assertStoredDirectory(directory)
 
   return createLinuxFileWriter(path, {
     async beforeCommit() {
+      checkSaveAbort(signal)
+      await assertStoredDirectory(directory)
       checkSaveAbort(signal)
     },
   })

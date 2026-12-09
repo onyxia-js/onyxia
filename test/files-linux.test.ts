@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import {
   chmod,
+  mkdir,
   mkdtemp,
   readdir,
   rm,
@@ -219,6 +220,49 @@ test('Linux storage stages writes privately and keeps app namespaces separate', 
     expect(await first.readDirectory?.(first.directory.uri)).toEqual([
       { name: id, uri: target.uri, isDirectory: false },
     ])
+  } finally {
+    if (original === undefined) {
+      delete process.env.XDG_DATA_HOME
+    } else {
+      process.env.XDG_DATA_HOME = original
+    }
+
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('Linux app-private storage refuses a symbolic link in place of its directory', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-linux-store-link-'))
+  const original = process.env.XDG_DATA_HOME
+
+  process.env.XDG_DATA_HOME = root
+  try {
+    const namespace = 'com.example.links'
+    const backend = linuxStoredFiles(namespace)
+    const outside = join(root, 'outside')
+    const id = '00000000-0000-0000-0000-000000000001'
+    const file = backend.file(id)
+
+    await mkdir(join(root, namespace))
+    await mkdir(outside)
+    await writeFile(join(outside, id), 'outside bytes')
+    await symlink(outside, new URL(backend.directory.uri))
+
+    await expect(backend.getInfo(file.uri)).rejects.toThrow(
+      'must be a directory',
+    )
+
+    await expect(
+      backend.readDirectory?.(backend.directory.uri),
+    ).rejects.toThrow('must be a directory')
+
+    await expect(backend.delete(file.uri)).rejects.toThrow(
+      'must be a directory',
+    )
+
+    await expect(file.createWritable()).rejects.toThrow('must be a directory')
+    expect(await Bun.file(join(outside, id)).text()).toBe('outside bytes')
+    expect(await readdir(outside)).toEqual([id])
   } finally {
     if (original === undefined) {
       delete process.env.XDG_DATA_HOME

@@ -405,3 +405,7 @@ A macOS pick or Save As holds the shared dialog slot until it finishes. An overl
 ### Preserve cancellation when an export writer fails to open
 
 If the caller cancels before a writer opens and opening also fails, the operation reports the original abort reason. Streamed exports pass that reason to their byte source.
+
+### Reject symbolic links in place of Linux app-private storage
+
+Linux storage checks the `onyxia-files` directory before creating, listing, reopening, or removing copies. If that directory path points to a symbolic link, the operation fails without following the link.
