@@ -1,0 +1,21 @@
+{
+  "extends": ["./biome.json"],
+  "plugins": ["./.biome/octane-statement-spacing.grit"],
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "style": {
+        "useBlockStatements": "error"
+      }
+    }
+  },
+  "formatter": {
+    "indentStyle": "tab"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  }
+}
