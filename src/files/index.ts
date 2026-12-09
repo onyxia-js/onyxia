@@ -2179,6 +2179,7 @@ async function writeStoredFile(
   storedAccess.set(file.uri, 'writing')
 
   let unlock: ReleaseStoredLock | undefined
+  let attemptedOutput = false
 
   try {
     unlock = await lockStoredFile(backend, file.uri, 'exclusive')
@@ -2187,9 +2188,10 @@ async function writeStoredFile(
       throw fileError('E_ONYXIA_FILE_BUSY', 'The stored file is busy')
     }
 
-    const size = await write(() =>
-      openFileOutput(file.createWritable, 'E_ONYXIA_FILE_STORE_FAILED'),
-    )
+    const size = await write(() => {
+      attemptedOutput = true
+      return openFileOutput(file.createWritable, 'E_ONYXIA_FILE_STORE_FAILED')
+    })
 
     return {
       status: 'stored',
@@ -2203,7 +2205,7 @@ async function writeStoredFile(
       },
     }
   } catch (error) {
-    if (!unlock) {
+    if (!attemptedOutput) {
       throw error
     }
 
