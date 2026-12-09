@@ -290,6 +290,31 @@ test('saved query values migrate before validation and reset the page only when 
   ).toEqual(unchanged)
 })
 
+test('saved queries use a supported page size and reset the page only when it changes', () => {
+  const table = createGridTable(options)
+  const saved = {
+    version: 1,
+    query: {
+      sorting: [],
+      columnFilters: [],
+      globalFilter: 'Ada',
+      pagination: { pageIndex: 4, pageSize: 25 },
+    },
+  }
+
+  expect(
+    resolveGridQuery(table, saved, { pageSizes: [10, 25] })?.pagination,
+  ).toEqual({ pageIndex: 4, pageSize: 25 })
+
+  expect(
+    resolveGridQuery(table, saved, { pageSizes: [0, 50, 10] })?.pagination,
+  ).toEqual({ pageIndex: 0, pageSize: 50 })
+
+  expect(
+    resolveGridQuery(table, saved, { pageSizes: [0, NaN] }),
+  ).toBeUndefined()
+})
+
 test('saved global search respects filter permissions and resets the page', () => {
   const table = createGridTable({
     ...options,

@@ -35,6 +35,8 @@ export interface SavedGridQuery {
 export interface GridQueryValidation {
   /** One-hop mapping from saved column IDs to current IDs. */
   columnAliases?: ReadonlyMap<string, string>
+  /** Allowed restored page sizes. An unsupported size falls back to the first valid entry. */
+  pageSizes?: readonly number[]
   /** Converts a saved search before validation. Return the original value to preserve it. */
   migrateGlobalFilter?: (value: unknown) => unknown
   /** Converts a saved filter using the current column ID before validation. */
@@ -66,7 +68,7 @@ export function captureGridQuery<T extends RowData>(
 
 /**
  * Resolves a saved query against current table capabilities.
- * Starts at page one when migration changes a value or validation discards a sort, filter, or grouping. The app applies the returned state.
+ * Starts at page one when migration changes a value or page size, or validation discards a sort, filter, or grouping. The app applies the returned state.
  */
 export function resolveGridQuery<T extends RowData>(
   table: GridTable<T>,
@@ -85,6 +87,16 @@ export function resolveGridQuery<T extends RowData>(
     !validInteger(pagination?.pageIndex, 0) ||
     !validInteger(pagination?.pageSize, 1)
   ) {
+    return
+  }
+
+  const { pageSizes } = validation
+  const pageSize =
+    !pageSizes || pageSizes.includes(pagination.pageSize)
+      ? pagination.pageSize
+      : pageSizes.find((size) => validInteger(size, 1))
+
+  if (pageSize === undefined) {
     return
   }
 
@@ -181,6 +193,7 @@ export function resolveGridQuery<T extends RowData>(
       : undefined
 
   const queryChanged =
+    pageSize !== pagination.pageSize ||
     migratedColumnFilter ||
     sorting.length !== query.sorting.length ||
     columnFilters.length !== query.columnFilters.length ||
@@ -195,7 +208,7 @@ export function resolveGridQuery<T extends RowData>(
     globalFilter,
     pagination: {
       pageIndex: queryChanged ? 0 : pagination.pageIndex,
-      pageSize: pagination.pageSize,
+      pageSize,
     },
   }
 }

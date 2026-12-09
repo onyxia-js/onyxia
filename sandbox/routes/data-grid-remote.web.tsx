@@ -42,6 +42,7 @@ function readSharedQuery(view: string | null, cursor: boolean): Query | undefine
   try {
     const table = createGridTable({ data: [], columns, getRowId, enableMultiSort: false, enableGrouping: false })
     const restored = resolveGridQuery(table, JSON.parse(view), {
+      pageSizes,
       globalFilter: (value) => typeof value === 'string',
       columnFilter: (id, value) => id === 'points'
         ? isPointsRange(value)
@@ -49,7 +50,7 @@ function readSharedQuery(view: string | null, cursor: boolean): Query | undefine
     })
     if (!restored) return undefined
     const { pageIndex, pageSize } = restored.pagination
-    if (!pageSizes.includes(pageSize) || (!cursor && !Number.isSafeInteger(pageIndex * pageSize))) return undefined
+    if (!cursor && !Number.isSafeInteger(pageIndex * pageSize)) return undefined
 
     return {
       ...restored,

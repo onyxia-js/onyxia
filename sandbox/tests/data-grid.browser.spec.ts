@@ -436,6 +436,29 @@ test('a copied remote grid link restores the query before fetching its first res
   await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
 })
 
+test('a shared query with an unsupported page size keeps its filter on page one', async ({ page }) => {
+  const params = new URLSearchParams({
+    view: JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [],
+        columnFilters: [],
+        globalFilter: 'Person 1200',
+        pagination: { pageIndex: 4, pageSize: 100 },
+      },
+    }),
+  })
+  const firstRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/data-grid-people')
+  await page.goto(`/data-grid-remote?${params}`)
+
+  const request = new URL((await firstRequest).url()).searchParams
+  expect(request.get('size')).toBe('10')
+  expect(request.get('page')).toBe('0')
+  expect(request.get('query')).toBe('Person 1200')
+  await expect(page.getByRole('checkbox', { name: 'Select Person 1200', exact: true })).toBeEnabled()
+  await expect(page.getByText('Could not open shared query', { exact: true })).toHaveCount(0)
+})
+
 test('an out-of-date shared page recovers using the latest server total', async ({ page }) => {
   const requests: { pageIndex: string | null; query: string | null }[] = []
   page.on('request', (request) => {
