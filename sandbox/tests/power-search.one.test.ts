@@ -1,0 +1,30 @@
+import { expect, open, test } from 'one/test'
+
+test('power search adds and edits a filter and retains read-only scope when cleared', async () => {
+  const app = await open('/power-search')
+  await app.getByRole('button', { name: 'Add filter Choose a field' }).tap()
+  await app.getByRole('option', { name: 'Title' }).tap()
+  await app.getByRole('textbox', { name: 'Value' }).fill('Draft')
+  await app.getByRole('button', { name: 'Apply filter' }).tap()
+  await expect(app.getByTestId('filter-values')).toHaveText('Onyxia, Draft')
+  await app.getByRole('button', { name: 'Edit Title contains Draft' }).tap()
+  await app.getByRole('textbox', { name: 'Value' }).fill('Review')
+  await app.getByRole('button', { name: 'Apply filter' }).tap()
+  await expect(app.getByTestId('filter-values')).toHaveText('Onyxia, Review')
+  await app.getByRole('button', { name: 'Clear filters' }).tap()
+  await expect(app.getByTestId('filter-values')).toHaveText('Onyxia')
+}, { targets: ['headless', 'web'] })
+
+test('power search discards a custom editor update after switching operators', async () => {
+  const app = await open('/power-search')
+  await app.getByRole('button', { name: 'Add filter Choose a field' }).tap()
+  await app.getByRole('option', { name: 'Title' }).tap()
+  await app.getByRole('combobox', { name: 'Title operator contains' }).tap()
+  await app.getByRole('option', { name: 'matches suggestion' }).tap()
+  await app.getByRole('button', { name: 'Load suggestion' }).tap()
+  await app.getByRole('combobox', { name: 'Title operator matches suggestion' }).tap()
+  await app.getByRole('option', { name: 'is empty' }).tap()
+  await app.clock.advance(250)
+  await app.getByRole('button', { name: 'Apply filter' }).tap()
+  await expect(app.getByRole('button', { name: 'Edit Title is empty' })).toExist()
+}, { targets: ['headless', 'web'] })

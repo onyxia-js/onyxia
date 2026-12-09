@@ -129,6 +129,8 @@ For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `r
 
 For a searchable action dialog, import `CommandPalette` from `"onyxia/actions/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/actions/palette/README.md).
 
+For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

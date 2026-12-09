@@ -63,6 +63,10 @@
       "types": "./dist/actions/index.d.ts",
       "default": "./dist/actions/index.js"
     },
+    "./power-search": {
+      "types": "./dist/power-search/index.d.ts",
+      "default": "./dist/power-search/index.js"
+    },
     "./actions/palette": {
       "types": "./dist/actions/palette/index.d.ts",
       "default": "./dist/actions/palette/index.js"
@@ -125,7 +129,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && bun scripts/build-lottie-page.ts && bun scripts/build-pulsar.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/actions/palette/palette.module.css dist/actions/palette/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && bun scripts/build-lottie-page.ts && bun scripts/build-pulsar.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/actions/palette/palette.module.css dist/actions/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",

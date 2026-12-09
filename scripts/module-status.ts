@@ -42,6 +42,7 @@ const moduleStatuses = {
   './image-crop': 'preview',
   './lottie': 'experimental',
   './pulsar': 'experimental',
+  './power-search': 'experimental',
   './richtext': 'experimental',
   './robot': 'preview',
   './robot/react': 'preview',
