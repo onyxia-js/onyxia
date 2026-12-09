@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { edgeScrollStep } from "../src/sortable-list/geometry.ts";
+import {
+  arrayMove,
+  edgeScrollStep,
+  projectedIndex,
+} from "../src/sortable-list/geometry.ts";
 
 test("edge scrolling travels the same distance at different refresh rates", () => {
   function travel(fps: number) {
@@ -50,4 +54,16 @@ test("edge scrolling reverses direction without carrying travel from the opposit
     next: 200,
     remainder: 0,
   });
+});
+
+test("each projected row index matches the committed order in both directions", () => {
+  const rows = ["a", "b", "c", "d", "e"];
+  for (const from of rows.keys()) {
+    for (const to of rows.keys()) {
+      const committed = arrayMove(rows, from, to);
+      for (const [index, row] of rows.entries()) {
+        expect(committed[projectedIndex(index, from, to)]).toBe(row);
+      }
+    }
+  }
 });

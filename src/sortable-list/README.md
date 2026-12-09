@@ -69,6 +69,31 @@ isItemDisabled={(_item, index) => index === 0}
 canReorder={({ from, to }) => from > 0 && to > 0}
 ```
 
+## Preview and cancellation
+
+Use `dropPosition` on the destination row to display a before-or-after insertion marker. `projectedIndex` provides each row’s proposed index for custom feedback. Keep the callers’ rendered rows in the controlled `items` order until `onReorder` fires, so the measurements represent the original layout.
+
+```tsx
+{
+  dropPosition && <InsertionLine side={dropPosition} />;
+}
+```
+
+The viewport renderer receives the active ID, destination ID, indices, and input in `preview`. Use `cancel` for an app-owned cancel action, such as a toolbar button. Cancel clears the preview and emits a cancel event without requesting a reorder.
+
+```tsx
+renderViewport={(ref, rows, { preview, cancel }) => (
+  <>
+    <div ref={ref} style={{ height: 240, overflowY: "auto" }}>
+      <ul>{rows}</ul>
+    </div>
+    <button type="button" onClick={cancel} disabled={!preview}>
+      Cancel sort
+    </button>
+  </>
+)}
+```
+
 ## Accessibility
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
@@ -235,6 +260,7 @@ export interface SortableListProps<T> {
   renderViewport: (
     ref: (node: HTMLElement | null) => void,
     rows: ReactNode,
+    bindings: SortableViewportBindings,
   ) => ReactNode;
   renderItem: (
     item: T,
@@ -303,6 +329,37 @@ export interface SortableMoveProps {
 - `onClick`
   Requests a reorder immediately when the action is available.
 
+#### `SortablePreview`
+
+Active order preview before a reorder is committed.
+
+```ts
+export interface SortablePreview {
+  activeId: string;
+  overId: string;
+  from: number;
+  to: number;
+  input: "pointer" | "keyboard";
+}
+```
+
+**Properties**
+
+- `activeId`
+  Stable ID of the item being sorted.
+
+- `overId`
+  Stable ID of the row selected as the destination.
+
+- `from`
+  Zero-based index at the start of the sort.
+
+- `to`
+  Zero-based index the item would occupy if dropped.
+
+- `input`
+  Input that started this sort.
+
 #### `SortableRowBindings`
 
 Behavior and state to bind to caller-owned row and handle elements.
@@ -315,6 +372,8 @@ export interface SortableRowBindings {
   };
   isDragging: boolean;
   isOver: boolean;
+  projectedIndex: number;
+  dropPosition?: "before" | "after";
   handleProps: SortableHandleProps;
   moveUpProps: SortableMoveProps;
   moveDownProps: SortableMoveProps;
@@ -335,6 +394,12 @@ export interface SortableRowBindings {
 - `isOver`
   Whether closest-center collision currently selects this row.
 
+- `projectedIndex`
+  Index this row would occupy if dropped now. Keep rendered rows in controlled order.
+
+- `dropPosition`
+  Insertion side on the destination row, absent when no order change is proposed.
+
 - `handleProps`
   Bind these props to an accessible handle and merge the supplied touch-action style.
 
@@ -343,3 +408,22 @@ export interface SortableRowBindings {
 
 - `moveDownProps`
   Spread onto a named button to move this item to the next eligible position.
+
+#### `SortableViewportBindings`
+
+State and controls passed to the caller-owned viewport renderer.
+
+```ts
+export interface SortableViewportBindings {
+  preview: SortablePreview | null;
+  cancel: () => void;
+}
+```
+
+**Properties**
+
+- `preview`
+  Current proposed move, or null when the list is idle.
+
+- `cancel`
+  Discards an active sort without requesting a reorder.

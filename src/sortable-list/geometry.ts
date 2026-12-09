@@ -23,6 +23,14 @@ export function arrayMove<T>(
   return result;
 }
 
+/** Return the index of an existing row after a single insertion move. */
+export function projectedIndex(index: number, from: number, to: number) {
+  if (index === from) return to;
+  if (from < index && index <= to) return index - 1;
+  if (to <= index && index < from) return index + 1;
+  return index;
+}
+
 /** Find the closest row center along the vertical axis. Ties retain the source. */
 export function closestRow(
   centers: readonly number[],

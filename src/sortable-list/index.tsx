@@ -13,6 +13,7 @@ import {
   closestRow,
   edgeScrollStep,
   findDestination,
+  projectedIndex,
 } from "./geometry.ts";
 
 /** Settings for pointer edge scrolling in a sortable viewport. */
@@ -33,6 +34,7 @@ export interface SortableListProps<T> {
   renderViewport: (
     ref: (node: HTMLElement | null) => void,
     rows: ReactNode,
+    bindings: SortableViewportBindings,
   ) => ReactNode;
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
   renderItem: (
@@ -72,6 +74,28 @@ export interface SortableEvent<T> {
   count: number;
 }
 
+/** Active order preview before a reorder is committed. */
+export interface SortablePreview {
+  /** Stable ID of the item being sorted. */
+  activeId: string;
+  /** Stable ID of the row selected as the destination. */
+  overId: string;
+  /** Zero-based index at the start of the sort. */
+  from: number;
+  /** Zero-based index the item would occupy if dropped. */
+  to: number;
+  /** Input that started this sort. */
+  input: "pointer" | "keyboard";
+}
+
+/** State and controls passed to the caller-owned viewport renderer. */
+export interface SortableViewportBindings {
+  /** Current proposed move, or null when the list is idle. */
+  preview: SortablePreview | null;
+  /** Discards an active sort without requesting a reorder. */
+  cancel: () => void;
+}
+
 /** Behavior and state to bind to caller-owned row and handle elements. */
 export interface SortableRowBindings {
   /** Attach to the outer row, which stays in the list layout during a drag. */
@@ -82,6 +106,10 @@ export interface SortableRowBindings {
   isDragging: boolean;
   /** Whether closest-center collision currently selects this row. */
   isOver: boolean;
+  /** Index this row would occupy if dropped now. Keep rendered rows in controlled order. */
+  projectedIndex: number;
+  /** Insertion side on the destination row, absent when no order change is proposed. */
+  dropPosition?: "before" | "after";
   /** Bind these props to an accessible handle and merge the supplied touch-action style. */
   handleProps: SortableHandleProps;
   /** Spread onto a named button to move this item to the previous eligible position. */
@@ -175,9 +203,17 @@ export function SortableList<T>({
     after: string[];
   } | null>(null);
   const translateY = useValue(0);
-  const [preview, setPreview] = useState<{ id: string; target: string } | null>(
-    null,
-  );
+  const [preview, setPreview] = useState<SortablePreview | null>(null);
+
+  function publishPreview(active: ActiveSort<T>, overId: string) {
+    setPreview({
+      activeId: active.id,
+      overId,
+      from: active.from,
+      to: active.to,
+      input: active.input,
+    });
+  }
 
   function allowedTargets(item: T, from: number) {
     if (!canReorder) return undefined;
@@ -222,7 +258,7 @@ export function SortableList<T>({
     const target = active.ids[to];
     if (target === undefined || to === active.to) return;
     active.to = to;
-    setPreview({ id: active.id, target });
+    publishPreview(active, target);
     report(active, "move");
   }
 
@@ -362,7 +398,7 @@ export function SortableList<T>({
     observer.observe(view);
     for (const row of rows.current.values()) observer.observe(row);
     drag.current = active;
-    setPreview({ id, target: id });
+    publishPreview(active, id);
     report(active, "start");
     update(active, bounds.top, offset);
 
@@ -514,7 +550,7 @@ export function SortableList<T>({
         to: from,
       };
       drag.current = next;
-      setPreview({ id, target: id });
+      publishPreview(next, id);
       report(next, "start");
       return;
     }
@@ -568,7 +604,8 @@ export function SortableList<T>({
     },
     items.map((item, index) => {
       const id = getId(item);
-      const isDragging = preview?.id === id;
+      const isDragging = preview?.activeId === id;
+      const isOver = preview?.overId === id;
       return (
         <SortableRow
           key={id}
@@ -588,11 +625,20 @@ export function SortableList<T>({
                 else rows.current.delete(id);
               },
               motion:
-                isDragging && drag.current?.input === "pointer"
+                isDragging && preview?.input === "pointer"
                   ? { translateY }
                   : undefined,
               isDragging,
-              isOver: preview?.target === id,
+              isOver,
+              projectedIndex: preview
+                ? projectedIndex(index, preview.from, preview.to)
+                : index,
+              dropPosition:
+                isOver && preview && preview.from !== preview.to
+                  ? preview.from < preview.to
+                    ? "after"
+                    : "before"
+                  : undefined,
               handleProps,
               moveUpProps: moveProps(id, item, index, -1),
               moveDownProps: moveProps(id, item, index, 1),
@@ -601,6 +647,7 @@ export function SortableList<T>({
         />
       );
     }),
+    { preview, cancel },
   );
 }
 

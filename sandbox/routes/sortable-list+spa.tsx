@@ -50,24 +50,29 @@ export default function SortableListExample() {
             (firstLocked && item === "Item 1") || (firstPinned && index === 0)
           }
           canReorder={({ from, to }) => !firstPinned || (from > 0 && to > 0)}
-          renderViewport={(ref, rows) => (
-            <div
-              key={viewportVersion}
-              ref={ref}
-              style={{ height: 320, overflowY: "auto", overflowX: "hidden" }}
-            >
-              <ul
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  margin: 0,
-                  padding: 0,
-                  listStyle: "none",
-                }}
+          renderViewport={(ref, rows, { preview, cancel }) => (
+            <>
+              <div
+                key={viewportVersion}
+                ref={ref}
+                style={{ height: 320, overflowY: "auto", overflowX: "hidden" }}
               >
-                {rows}
-              </ul>
-            </div>
+                <ul
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    margin: 0,
+                    padding: 0,
+                    listStyle: "none",
+                  }}
+                >
+                  {rows}
+                </ul>
+              </div>
+              <button type="button" disabled={!preview} onClick={cancel}>
+                Cancel sort
+              </button>
+            </>
           )}
           renderItem={(
             item,
@@ -76,7 +81,7 @@ export default function SortableListExample() {
               rowRef,
               motion,
               isDragging,
-              isOver,
+              dropPosition,
               handleProps,
               moveUpProps,
               moveDownProps,
@@ -86,16 +91,28 @@ export default function SortableListExample() {
               ref={rowRef}
               style={{ position: "relative", zIndex: isDragging ? 1 : 0 }}
             >
+              {dropPosition && (
+                <span
+                  aria-hidden="true"
+                  data-testid={`sortable-drop-${dropPosition}-${index}`}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    height: 2,
+                    backgroundColor: "currentColor",
+                    pointerEvents: "none",
+                    zIndex: 2,
+                    ...(dropPosition === "before" ? { top: 0 } : { bottom: 0 }),
+                  }}
+                />
+              )}
               <div
                 motion={motion}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   opacity: isDragging ? 0.85 : 1,
-                  boxShadow:
-                    isOver && !isDragging
-                      ? "inset 0 0 0 2px currentColor"
-                      : undefined,
                 }}
               >
                 <button
