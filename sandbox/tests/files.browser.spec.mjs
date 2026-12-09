@@ -265,6 +265,42 @@ test('controlled file input announces custom feedback and keeps the previous sel
   await expect(page.getByRole('link', { name: 'Open selected file' })).toHaveCount(0)
 })
 
+test('dropping a folder preserves the controlled file selection', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  const field = choose.locator('..')
+  await expect(choose).toBeEnabled()
+
+  const selected = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([], 'empty.txt', { type: 'text/plain' }))
+    return transfer
+  })
+  await field.dispatchEvent('drop', { dataTransfer: selected })
+  await selected.dispose()
+  const preview = page.getByRole('link', { name: 'Open selected file' })
+  await expect(preview).toBeVisible()
+  const existingUri = await preview.getAttribute('href')
+
+  const mixed = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([], 'folder.txt', { type: 'text/plain' }))
+    transfer.items.add(new File(['valid'], 'new.txt', { type: 'text/plain' }))
+    const getEntry = DataTransferItem.prototype.webkitGetAsEntry
+    DataTransferItem.prototype.webkitGetAsEntry = function () {
+      return this.getAsFile()?.name === 'folder.txt'
+        ? { isDirectory: true }
+        : getEntry?.call(this) ?? null
+    }
+    return transfer
+  })
+  await field.dispatchEvent('drop', { dataTransfer: mixed })
+  await mixed.dispose()
+  await expect(field.getByRole('status')).toHaveText('Folders cannot be attached. Choose individual files.')
+  await expect(preview).toHaveAttribute('href', existingUri)
+  await expect(field.getByText('new.txt')).toHaveCount(0)
+})
+
 test('sandbox offers file intake when the browser refuses app-private storage', async ({ page }) => {
   await page.addInitScript(() => {
     const getDirectory = async () => {

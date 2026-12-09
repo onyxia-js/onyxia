@@ -19,6 +19,7 @@ export type FileInputStatus =
   | PickRejection
   | 'picker-unavailable'
   | 'drop-unavailable'
+  | 'directory-not-allowed'
   | 'selection-failed'
 
 /** Optional text overrides for a controlled file field. */
@@ -59,7 +60,12 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 type BrowserFileEvent = {
   preventDefault(): void
-  dataTransfer: { files: Iterable<BrowserFile> }
+  dataTransfer: {
+    files: Iterable<BrowserFile>
+    items?: ArrayLike<{
+      webkitGetAsEntry?(): { isDirectory: boolean } | null
+    }>
+  }
 }
 
 const statusMessages: Record<FileInputStatus, string> = {
@@ -73,6 +79,8 @@ const statusMessages: Record<FileInputStatus, string> = {
   'extension-not-allowed': 'A selected file has an unsupported extension.',
   'picker-unavailable': 'File selection is unavailable.',
   'drop-unavailable': 'File drop is unavailable.',
+  'directory-not-allowed':
+    'Folders cannot be attached. Choose individual files.',
   'selection-failed': 'Could not select files.',
 }
 
@@ -201,7 +209,17 @@ export function FileInput({
 
     setStatus(undefined)
     try {
-      const result = attachFiles(event.dataTransfer.files, limits)
+      const { files, items } = event.dataTransfer
+      const directories = Array.from(items ?? []).some(
+        (item) => item.webkitGetAsEntry?.()?.isDirectory,
+      )
+
+      if (directories) {
+        setStatus('directory-not-allowed')
+        return
+      }
+
+      const result = attachFiles(files, limits)
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         onChange(result.attachments)

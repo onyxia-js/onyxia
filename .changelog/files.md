@@ -177,3 +177,7 @@ Abort the signal passed to `saveAs(name, bytes, { signal })` to dismiss an open 
 ### Keep controlled file selections cleared while a picker is open
 
 Changing the attachments in `<FileInput value={files} />`, including clearing the field, discards and releases a late picker result.
+
+### Reject folders dropped onto a file input
+
+When the browser identifies a folder in a drop onto `FileInput`, the existing selection stays in place and the field announces `directory-not-allowed`.
