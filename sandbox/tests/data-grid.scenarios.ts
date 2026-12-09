@@ -387,6 +387,17 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByText('Name (priority 2)')).toHaveCount(0)
     await expect(app.getByText('Team (priority 1)')).toExist()
   }, { targets })
+  test('sort controls can apply and remove a group sort', async () => {
+    const app = await open('/data-grid?sortable-group')
+    await app.getByRole('button', { name: 'Group column headers' }).tap()
+    await app.getByRole('button', { name: 'Sort columns' }).tap()
+    await app.getByRole('button', { name: 'Sort Identity descending' }).tap()
+    const sorted = app.getByRole('button', { name: 'Identity (descending)' })
+    await expect(sorted).toExist()
+    await app.getByRole('button', { name: 'Remove Identity sort' }).tap()
+    await expect(sorted).toHaveCount(0)
+  }, { targets })
+
   test('a nested header splits when one of its child columns is pinned', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Group column headers' }).tap()

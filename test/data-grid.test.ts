@@ -13,7 +13,11 @@ import {
   resetGridColumnSettings,
 } from '../src/data-grid/column-settings.ts'
 
-import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
+import {
+  getGridColumnSort,
+  getGridSortControls,
+} from '../src/data-grid/column-sort.ts'
+
 import { exportGridCsv, streamGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import {
@@ -187,6 +191,49 @@ test('explicit column sorting preserves priority and respects removal settings',
   table.setOptions((prev) => ({ ...prev, enableMultiSort: false }))
   name?.setDirection('desc')
   expect(table.store.get().sorting).toEqual([{ id: 'name', desc: true }])
+})
+
+test('sort panel controls include sortable groups and hidden leaves without duplicates', () => {
+  const table = createGridTable({
+    ...options,
+    columns: [
+      {
+        id: 'person',
+        header: 'Person',
+        accessorFn: (row) => row.name,
+        columns: options.columns,
+      },
+    ],
+    initialState: {
+      sorting: [
+        { id: 'person', desc: true },
+        { id: 'team', desc: false },
+      ],
+      columnVisibility: { team: false },
+      columnPinning: { start: ['name'], end: [] },
+    },
+  })
+
+  const controls = getGridSortControls(table)
+
+  expect(controls.multipleSorts).toBe(true)
+  expect(controls.columns.map(({ columnId }) => columnId)).toEqual([
+    'person',
+    'name',
+    'team',
+    'points',
+  ])
+
+  expect(controls.columns[0]?.sort.direction).toBe('desc')
+  controls.columns[0]?.sort.clear()
+  expect(getGridSortControls(table).multipleSorts).toBe(false)
+  expect(table.store.get().sorting).toEqual([{ id: 'team', desc: false }])
+
+  table.setOptions((previous) => ({ ...previous, groupedColumnMode: 'remove' }))
+  table.setGrouping(['team'])
+  expect(
+    getGridSortControls(table).columns.map(({ columnId }) => columnId),
+  ).toEqual(['person', 'name', 'points', 'team'])
 })
 
 test('controlled explicit sort actions compose before the owner renders', () => {

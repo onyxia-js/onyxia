@@ -65,6 +65,52 @@ export function getGridHiddenSorts<T extends RowData>(
   })
 }
 
+/** A column or group and the controls available for sorting it. */
+export interface GridSortableColumn {
+  /** Stable column ID. */
+  columnId: string
+  /** String header or column ID when the app renders its own header template. */
+  label: string
+  /** Direction, priority, and actions for this column. */
+  sort: GridColumnSort
+}
+
+/** Sort controls for an app-owned panel. */
+export interface GridSortControls {
+  /** Whether more than one sort is currently active. */
+  multipleSorts: boolean
+  /** Sortable groups and leaf columns, including hidden columns. */
+  columns: readonly GridSortableColumn[]
+}
+
+/** Lists each sortable column or group once, regardless of how its header is rendered. */
+export function getGridSortControls<T extends RowData>(
+  table: GridTable<T>,
+): GridSortControls {
+  const all = table.getAllFlatColumns()
+  const groups = all.filter((column) => column.columns.length > 0)
+  const ordered = new Set([...groups, ...table.getAllLeafColumns(), ...all])
+  const columns = [...ordered].flatMap((column) => {
+    const sort = getGridColumnSort(table, column.id)
+
+    if (!sort) {
+      return []
+    }
+
+    const header = column.columnDef.header
+
+    return [
+      {
+        columnId: column.id,
+        label: typeof header === 'string' ? header : column.id,
+        sort,
+      },
+    ]
+  })
+
+  return { columns, multipleSorts: table.store.get().sorting.length > 1 }
+}
+
 /** Gets controls for a sortable column without rendering UI. */
 export function getGridColumnSort<T extends RowData>(
   table: GridTable<T>,

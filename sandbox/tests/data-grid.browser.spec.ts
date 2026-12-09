@@ -466,6 +466,33 @@ test('a pinned split sort group exposes aria-sort on one header segment', async 
   await expect(group).toHaveAttribute('aria-sort', 'descending')
 })
 
+test('the sort panel offers one control for a group split by pinning', async ({ page }) => {
+  await page.goto('/data-grid?sortable-group')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const group = grid.locator('[role="columnheader"][data-grid-column="identity"]')
+  await page.getByRole('button', { name: 'Group column headers', exact: true }).click()
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Pin name left', exact: true }).click()
+  await expect(group).toHaveCount(2)
+
+  const trigger = page.getByRole('button', { name: 'Sort columns', exact: true })
+  await trigger.click()
+  const panel = page.getByRole('group', { name: 'Sort columns', exact: true })
+  const descending = panel.getByRole('button', { name: 'Sort Identity descending', exact: true })
+  await expect(descending).toHaveCount(1)
+  await descending.press('Enter')
+  await expect(group.first()).toHaveAttribute('aria-sort', 'descending')
+
+  const remove = panel.getByRole('button', { name: 'Remove Identity sort', exact: true })
+  await remove.press('Enter')
+  await expect(group.first()).not.toHaveAttribute('aria-sort', /./)
+  await expect(remove).toBeDisabled()
+  await expect(remove).toBeFocused()
+  await remove.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
 test('appends cursor batches and retries without discarding visible rows', async ({
   page,
 }) => {

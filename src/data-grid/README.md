@@ -643,6 +643,24 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+The Sort columns panel includes sortable groups and hidden columns. Use `getGridSortControls(table).columns` to build your own panel with one entry per logical column, even when the grid splits a group header across pin regions.
+
+```tsx
+import { getGridSortControls } from 'onyxia/data-grid'
+
+const sortButtons = getGridSortControls(table).columns.map(
+  ({ columnId, label, sort }) => (
+    <button
+      key={columnId}
+      type="button"
+      onClick={() => sort.setDirection('asc')}
+    >
+      Sort {label} ascending
+    </button>
+  ),
+)
+```
+
 ### Replace individual toolbar controls
 
 Pass `renderSearch` or `renderSortControls` to replace just that control. Providing a slot enables the control. Return its `defaults` argument to wrap the built-in presentation. The localized sandbox uses both slots.
@@ -1210,6 +1228,11 @@ import type { GridTable } from './index.tsx'
 ```
 
 ```ts
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
 import type { Row, RowData } from '@tanstack/table-core'
 ```
 
@@ -1756,6 +1779,16 @@ Gets selection across pages, including IDs whose rows are not loaded.
 export function getGridSelection<T extends RowData>(
   table: GridTable<T>,
 ): GridSelection<T>
+```
+
+#### `getGridSortControls`
+
+Lists each sortable column or group once, regardless of how its header is rendered.
+
+```ts
+export function getGridSortControls<T extends RowData>(
+  table: GridTable<T>,
+): GridSortControls
 ```
 
 #### `resetGridColumnSettings`
@@ -3289,6 +3322,108 @@ export interface GridColumnSort {
 - `clear`
   Removes this column's sort when removal is permitted.
 
+#### `GridColumnSort`
+
+State and actions for an app-owned column sort control.
+
+```ts
+export interface GridColumnSort {
+  direction: 'asc' | 'desc' | false
+  priority: number
+  earlier?: () => void
+  later?: () => void
+  canRemove: boolean
+  cycle: (multi?: boolean) => void
+  toggleFromEvent: (event: unknown) => void
+  labelSuffix: (messages?: Partial<SortMessages>) => string
+  setDirection: (direction: 'asc' | 'desc') => void
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `direction`
+  Current direction, or false when the column is unsorted.
+
+- `priority`
+  One-based priority, or zero when the column is unsorted.
+
+- `earlier`
+  Moves this sort one place toward the primary sort, when available.
+
+- `later`
+  Moves this sort one place away from the primary sort, when available.
+
+- `canRemove`
+  Whether sorting options permit explicit removal.
+
+- `cycle`
+  Cycles the direction using TanStack's sorting and multi-sort settings.
+
+- `toggleFromEvent`
+  Cycles the sort using the table's current multi-sort event policy.
+
+- `labelSuffix`
+  Formats the header's direction and, when multiple sorts are active, its priority.
+
+- `setDirection`
+  Sets a direction, preserving other sorts when multi-sort is permitted.
+
+- `clear`
+  Removes this column's sort when removal is permitted.
+
+#### `GridColumnSort`
+
+State and actions for an app-owned column sort control.
+
+```ts
+export interface GridColumnSort {
+  direction: 'asc' | 'desc' | false
+  priority: number
+  earlier?: () => void
+  later?: () => void
+  canRemove: boolean
+  cycle: (multi?: boolean) => void
+  toggleFromEvent: (event: unknown) => void
+  labelSuffix: (messages?: Partial<SortMessages>) => string
+  setDirection: (direction: 'asc' | 'desc') => void
+  clear: () => void
+}
+```
+
+**Properties**
+
+- `direction`
+  Current direction, or false when the column is unsorted.
+
+- `priority`
+  One-based priority, or zero when the column is unsorted.
+
+- `earlier`
+  Moves this sort one place toward the primary sort, when available.
+
+- `later`
+  Moves this sort one place away from the primary sort, when available.
+
+- `canRemove`
+  Whether sorting options permit explicit removal.
+
+- `cycle`
+  Cycles the direction using TanStack's sorting and multi-sort settings.
+
+- `toggleFromEvent`
+  Cycles the sort using the table's current multi-sort event policy.
+
+- `labelSuffix`
+  Formats the header's direction and, when multiple sorts are active, its priority.
+
+- `setDirection`
+  Sets a direction, preserving other sorts when multi-sort is permitted.
+
+- `clear`
+  Removes this column's sort when removal is permitted.
+
 #### `GridColumnSteps`
 
 Available actions for one column adjustment. An unavailable step is undefined.
@@ -4587,6 +4722,90 @@ export interface GridSelection<T extends RowData> {
 - `clear`
   Clears selection through the table's state callback.
 
+#### `GridSortableColumn`
+
+A column or group and the controls available for sorting it.
+
+```ts
+export interface GridSortableColumn {
+  columnId: string
+  label: string
+  sort: GridColumnSort
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `sort`
+  Direction, priority, and actions for this column.
+
+#### `GridSortableColumn`
+
+A column or group and the controls available for sorting it.
+
+```ts
+export interface GridSortableColumn {
+  columnId: string
+  label: string
+  sort: GridColumnSort
+}
+```
+
+**Properties**
+
+- `columnId`
+  Stable column ID.
+
+- `label`
+  String header or column ID when the app renders its own header template.
+
+- `sort`
+  Direction, priority, and actions for this column.
+
+#### `GridSortControls`
+
+Sort controls for an app-owned panel.
+
+```ts
+export interface GridSortControls {
+  multipleSorts: boolean
+  columns: readonly GridSortableColumn[]
+}
+```
+
+**Properties**
+
+- `multipleSorts`
+  Whether more than one sort is currently active.
+
+- `columns`
+  Sortable groups and leaf columns, including hidden columns.
+
+#### `GridSortControls`
+
+Sort controls for an app-owned panel.
+
+```ts
+export interface GridSortControls {
+  multipleSorts: boolean
+  columns: readonly GridSortableColumn[]
+}
+```
+
+**Properties**
+
+- `multipleSorts`
+  Whether more than one sort is currently active.
+
+- `columns`
+  Sortable groups and leaf columns, including hidden columns.
+
 #### `GridTable`
 
 Table instance available to custom renderers.
@@ -4686,6 +4905,18 @@ export interface SavedGridQuery {
 
 - `query`
   Search, filter, sort, grouping, and pagination state.
+
+#### `SortMessages`
+
+```ts
+type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
+```
+
+#### `SortMessages`
+
+```ts
+type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
+```
 
 #### `SortMessages`
 

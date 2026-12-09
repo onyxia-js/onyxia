@@ -15,7 +15,7 @@ import {
   resetGridColumnSettings,
 } from './column-settings.ts'
 
-import { getGridColumnSort } from './column-sort.ts'
+import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
 import { getGridColumnFilter } from './filters.ts'
 import type {
@@ -234,12 +234,7 @@ export function SortSettings<T extends RowData>({
 }) {
   const labels = useGridMessages()
   const { open, trigger, panel } = useGridDisclosure()
-  const multipleSorts = table.store.get().sorting.length > 1
-  const columns = table.getAllLeafColumns().flatMap((column) => {
-    const sort = getGridColumnSort(table, column.id)
-
-    return sort ? [{ column, sort }] : []
-  })
+  const { columns, multipleSorts } = getGridSortControls(table)
 
   if (!columns.length) {
     return null
@@ -256,65 +251,60 @@ export function SortSettings<T extends RowData>({
           aria-label={labels.sortColumns}
           style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}
         >
-          {columns.map(({ column, sort }) => {
-            const header = column.columnDef.header
-            const label = typeof header === 'string' ? header : column.id
-
-            return (
-              <div key={column.id}>
-                <span>
-                  {label}
-                  {sort.direction ? labels.sortPriority(sort.priority) : ''}
-                </span>{' '}
-                <button
-                  type="button"
-                  aria-label={labels.sortColumn(label, 'asc')}
-                  aria-pressed={sort.direction === 'asc'}
-                  onClick={() => sort.setDirection('asc')}
-                >
-                  {labels.sortDirection('asc')}
-                </button>
-                <button
-                  type="button"
-                  aria-label={labels.sortColumn(label, 'desc')}
-                  aria-pressed={sort.direction === 'desc'}
-                  onClick={() => sort.setDirection('desc')}
-                >
-                  {labels.sortDirection('desc')}
-                </button>
-                {sort.direction && multipleSorts && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label={labels.moveColumnSort(label, 'earlier')}
-                      aria-disabled={!sort.earlier}
-                      onClick={sort.earlier}
-                    >
-                      {labels.sortPriorityStep('earlier')}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={labels.moveColumnSort(label, 'later')}
-                      aria-disabled={!sort.later}
-                      onClick={sort.later}
-                    >
-                      {labels.sortPriorityStep('later')}
-                    </button>
-                  </>
-                )}
-                {sort.canRemove && (
+          {columns.map(({ columnId, label, sort }) => (
+            <div key={columnId}>
+              <span>
+                {label}
+                {sort.direction ? labels.sortPriority(sort.priority) : ''}
+              </span>{' '}
+              <button
+                type="button"
+                aria-label={labels.sortColumn(label, 'asc')}
+                aria-pressed={sort.direction === 'asc'}
+                onClick={() => sort.setDirection('asc')}
+              >
+                {labels.sortDirection('asc')}
+              </button>
+              <button
+                type="button"
+                aria-label={labels.sortColumn(label, 'desc')}
+                aria-pressed={sort.direction === 'desc'}
+                onClick={() => sort.setDirection('desc')}
+              >
+                {labels.sortDirection('desc')}
+              </button>
+              {sort.direction && multipleSorts && (
+                <>
                   <button
                     type="button"
-                    aria-label={labels.removeColumnSort(label)}
-                    disabled={!sort.direction}
-                    onClick={sort.clear}
+                    aria-label={labels.moveColumnSort(label, 'earlier')}
+                    aria-disabled={!sort.earlier}
+                    onClick={sort.earlier}
                   >
-                    {labels.removeSort}
+                    {labels.sortPriorityStep('earlier')}
                   </button>
-                )}
-              </div>
-            )
-          })}
+                  <button
+                    type="button"
+                    aria-label={labels.moveColumnSort(label, 'later')}
+                    aria-disabled={!sort.later}
+                    onClick={sort.later}
+                  >
+                    {labels.sortPriorityStep('later')}
+                  </button>
+                </>
+              )}
+              {sort.canRemove && (
+                <button
+                  type="button"
+                  aria-label={labels.removeColumnSort(label)}
+                  aria-disabled={!sort.direction}
+                  onClick={sort.direction ? sort.clear : undefined}
+                >
+                  {labels.removeSort}
+                </button>
+              )}
+            </div>
+          ))}
         </fieldset>
       )}
     </div>

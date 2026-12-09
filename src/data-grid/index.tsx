@@ -131,6 +131,10 @@ export { getGridColumnFilter } from './filters.ts'
 export type { GridColumnSort } from './column-sort.ts'
 /** Gets controls for a sortable column without rendering UI. */
 export { getGridColumnSort } from './column-sort.ts'
+/** Headless sort panel state and per-column controls. */
+export type { GridSortControls, GridSortableColumn } from './column-sort.ts'
+/** Lists sortable columns and groups for an app-owned sort panel. */
+export { getGridSortControls } from './column-sort.ts'
 /** Sort state for an active column that has no visible header. */
 export type { GridHiddenSort } from './column-sort.ts'
 /** Lists active sorts on hidden columns for a custom status message. */
