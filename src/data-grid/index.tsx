@@ -147,6 +147,26 @@ export interface DataGridSelection<T extends RowData> {
   clear: () => void
 }
 
+/** Styles for the default grid's aligned elements and scroll surfaces. */
+export interface DataGridStyles<T extends RowData> {
+  /** Horizontal scroll surface. */
+  viewport?: One.CSSProperties
+  /** Table surface inside the horizontal scroller. */
+  table?: One.CSSProperties
+  /** Header row group. */
+  header?: One.CSSProperties
+  /** Each group or leaf header cell, including selection and actions. */
+  headerCell?: One.CSSProperties
+  /** Vertical virtual list surface. */
+  body?: One.CSSProperties
+  /** Each body or pinned row. */
+  row?: One.CSSProperties | ((row: GridRow<T>) => One.CSSProperties)
+  /** Each body cell, including selection and actions. */
+  cell?: One.CSSProperties
+  /** Both pinned row groups. */
+  pinnedRows?: One.CSSProperties
+}
+
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
@@ -181,6 +201,8 @@ export interface DataGridProps<T extends RowData> {
   style?: One.CSSProperties
   /** Root class for styling the default markup. */
   className?: string
+  /** Styles for aligned elements of the default renderer. */
+  styles?: DataGridStyles<T>
   /** Show row and page selection controls. */
   selection?: boolean
   /** Show free-text search. */
@@ -263,17 +285,13 @@ const line: One.CSSProperties = {
 
 const cellStyle: One.CSSProperties = {
   borderBottom: '1px solid light-dark(#ddd, #454545)',
-  boxSizing: 'border-box',
   overflow: 'hidden',
   padding: 6,
 }
 
 const actionWidth = 96
-const pinnedStyle: One.CSSProperties = {
-  position: 'relative',
-  zIndex: 1,
-  backgroundColor: 'light-dark(#fff, #202020)',
-}
+const pinnedStyle: One.CSSProperties = { position: 'relative', zIndex: 1 }
+const pinnedBackground = 'light-dark(#fff, #202020)'
 
 /** Renders a TanStack table through One's shared virtual list. */
 export function DataGrid<T extends RowData>({
@@ -293,6 +311,7 @@ export function DataGrid<T extends RowData>({
   onBodyRangeChange,
   style,
   className,
+  styles,
   selection,
   search,
   columnFilters,
@@ -737,6 +756,9 @@ export function DataGrid<T extends RowData>({
           motion={pinnedMotion(pin)}
           style={{
             ...cellStyle,
+            ...(pin && { backgroundColor: pinnedBackground }),
+            ...styles?.cell,
+            boxSizing: 'border-box',
             width: cell.column.getSize(),
             flexShrink: 0,
             ...(pin && pinnedStyle),
@@ -757,6 +779,8 @@ export function DataGrid<T extends RowData>({
             data-grid-cell=""
             style={{
               ...cellStyle,
+              ...styles?.cell,
+              boxSizing: 'border-box',
               width: actionWidth,
               flexShrink: 0,
             }}
@@ -803,6 +827,8 @@ export function DataGrid<T extends RowData>({
             data-grid-cell=""
             style={{
               ...cellStyle,
+              ...styles?.cell,
+              boxSizing: 'border-box',
               width: rowActionsWidth,
               flexShrink: 0,
             }}
@@ -813,16 +839,22 @@ export function DataGrid<T extends RowData>({
       </>
     )
 
+    const rowStyle =
+      typeof styles?.row === 'function' ? styles.row(row) : styles?.row
+
     return (
       <div
         key={row.id}
         role="row"
         aria-rowindex={groups.length + pageOffset + index + 1}
-        style={
-          rowHeight === undefined
-            ? line
-            : { ...line, height: rowHeight, overflow: 'hidden' }
-        }
+        style={{
+          ...rowStyle,
+          ...line,
+          ...(rowHeight !== undefined && {
+            height: rowHeight,
+            overflow: 'hidden',
+          }),
+        }}
         data-grid-selected={row.getIsSelected() ? '' : undefined}
         aria-selected={
           keyboardNavigation && selection && row.getCanSelect()
@@ -842,7 +874,7 @@ export function DataGrid<T extends RowData>({
       <Scroll
         axis="x"
         ref={horizontalRef}
-        style={{ height, direction: 'ltr' }}
+        style={{ ...styles?.viewport, height, direction: 'ltr' }}
         onViewportLayout={({ width }) => setViewportWidth(width)}
         scrollOffset={offset}
         onScroll={
@@ -868,6 +900,7 @@ export function DataGrid<T extends RowData>({
             leaves.length + Number(Boolean(selection)) + Number(showActions)
           }
           style={{
+            ...styles?.table,
             display: 'flex',
             flexDirection: 'column',
             direction,
@@ -875,7 +908,11 @@ export function DataGrid<T extends RowData>({
             height,
           }}
         >
-          <div data-grid-header="" role="rowgroup" style={{ flexShrink: 0 }}>
+          <div
+            data-grid-header=""
+            role="rowgroup"
+            style={{ ...styles?.header, flexShrink: 0 }}
+          >
             {groups.map((group, index) => (
               <div
                 key={group.id}
@@ -886,7 +923,13 @@ export function DataGrid<T extends RowData>({
                 {selection && (
                   <div
                     role="columnheader"
-                    style={{ ...cellStyle, width: actionWidth, flexShrink: 0 }}
+                    style={{
+                      ...cellStyle,
+                      ...styles?.headerCell,
+                      boxSizing: 'border-box',
+                      width: actionWidth,
+                      flexShrink: 0,
+                    }}
                   >
                     {index === 0 &&
                       renderControl(
@@ -937,6 +980,9 @@ export function DataGrid<T extends RowData>({
                       }
                       style={{
                         ...cellStyle,
+                        ...(pin && { backgroundColor: pinnedBackground }),
+                        ...styles?.headerCell,
+                        boxSizing: 'border-box',
                         width: header.getSize(),
                         flexShrink: 0,
                         ...(pin && pinnedStyle),
@@ -953,6 +999,8 @@ export function DataGrid<T extends RowData>({
                     role="columnheader"
                     style={{
                       ...cellStyle,
+                      ...styles?.headerCell,
+                      boxSizing: 'border-box',
                       width: rowActionsWidth,
                       flexShrink: 0,
                     }}
@@ -967,7 +1015,11 @@ export function DataGrid<T extends RowData>({
             <div
               role="rowgroup"
               data-grid-pinned-rows="top"
-              style={{ maxHeight: height / 3, overflowY: 'auto' }}
+              style={{
+                ...styles?.pinnedRows,
+                maxHeight: height / 3,
+                overflowY: 'auto',
+              }}
             >
               {topRows.map(displayRow)}
             </div>
@@ -989,7 +1041,7 @@ export function DataGrid<T extends RowData>({
                   }
                 : undefined
             }
-            style={{ flex: 1, minHeight: 0 }}
+            style={{ ...styles?.body, flex: 1, minHeight: 0 }}
             empty={
               displayedCount || (request && request.status !== 'ready')
                 ? null
@@ -1003,7 +1055,11 @@ export function DataGrid<T extends RowData>({
             <div
               role="rowgroup"
               data-grid-pinned-rows="bottom"
-              style={{ maxHeight: height / 3, overflowY: 'auto' }}
+              style={{
+                ...styles?.pinnedRows,
+                maxHeight: height / 3,
+                overflowY: 'auto',
+              }}
             >
               {bottomRows.map((row, index) =>
                 displayRow(row, topRows.length + centerRows.length + index),

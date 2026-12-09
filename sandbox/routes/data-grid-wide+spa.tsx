@@ -37,6 +37,14 @@ export default function WideGridExample() {
         rowHeight={32}
         keyboardNavigation
         columnOverscan={1}
+        styles={{
+          headerCell: { backgroundColor: 'light-dark(#e9eef5, #293241)' },
+          cell: { paddingInline: 10 },
+          row: (row) => ({
+            backgroundColor:
+              row.index % 2 ? 'light-dark(#f3f6fb, #222831)' : undefined,
+          }),
+        }}
       />
     </main>
   )

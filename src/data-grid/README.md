@@ -722,6 +722,7 @@ export function DataGrid<T extends RowData>({
   onBodyRangeChange,
   style,
   className,
+  styles,
   selection,
   search,
   columnFilters,
@@ -872,6 +873,7 @@ export interface DataGridProps<T extends RowData> {
   onBodyRangeChange?: VirtualListProps<GridRow<T>>['onRange']
   style?: One.CSSProperties
   className?: string
+  styles?: DataGridStyles<T>
   selection?: boolean
   search?: boolean
   columnFilters?: boolean
@@ -967,6 +969,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `className`
   Root class for styling the default markup.
+
+- `styles`
+  Styles for aligned elements of the default renderer.
 
 - `selection`
   Show row and page selection controls.
@@ -1107,6 +1112,49 @@ export interface DataGridSelection<T extends RowData> {
 
 - `clear`
   Clears the current selection through TanStack's state callback.
+
+#### `DataGridStyles`
+
+Styles for the default grid's aligned elements and scroll surfaces.
+
+```ts
+export interface DataGridStyles<T extends RowData> {
+  viewport?: One.CSSProperties
+  table?: One.CSSProperties
+  header?: One.CSSProperties
+  headerCell?: One.CSSProperties
+  body?: One.CSSProperties
+  row?: One.CSSProperties | ((row: GridRow<T>) => One.CSSProperties)
+  cell?: One.CSSProperties
+  pinnedRows?: One.CSSProperties
+}
+```
+
+**Properties**
+
+- `viewport`
+  Horizontal scroll surface.
+
+- `table`
+  Table surface inside the horizontal scroller.
+
+- `header`
+  Header row group.
+
+- `headerCell`
+  Each group or leaf header cell, including selection and actions.
+
+- `body`
+  Vertical virtual list surface.
+
+- `row`
+  Each body or pinned row.
+
+- `cell`
+  Each body cell, including selection and actions.
+
+- `pinnedRows`
+  Both pinned row groups.
 
 #### `ExportColumn`
 
