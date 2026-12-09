@@ -12,6 +12,7 @@ export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
   const [customControls, setCustomControls] = useState(false)
+  const [localizedControls, setLocalizedControls] = useState(false)
   const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
@@ -46,6 +47,9 @@ export default function VideoDemo() {
       <button type="button" aria-pressed={customControls} onClick={() => setCustomControls(!customControls)}>
         Use custom controls
       </button>
+      <button type="button" aria-pressed={localizedControls} onClick={() => setLocalizedControls(!localizedControls)}>
+        Localize default controls
+      </button>
       {customControls ? (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
@@ -64,7 +68,22 @@ export default function VideoDemo() {
             </button>
           )}
         </div>
-      ) : <VideoControls player={player} />}
+      ) : (
+        <VideoControls
+          player={player}
+          labels={localizedControls ? {
+            group: 'Controles de video',
+            play: 'Reproducir',
+            pause: 'Pausar',
+            back: 'Retroceder 5 segundos',
+            forward: 'Avanzar 5 segundos',
+            seek: 'Posición en segundos',
+            mute: 'Silenciar',
+            unknownDuration: 'Duración desconocida',
+          } : undefined}
+          formatTime={localizedControls ? (milliseconds) => `${Math.floor(milliseconds / 1000)} s` : undefined}
+        />
+      )}
       <button type="button" onClick={() => setControlled(!controlled)} aria-pressed={controlled}>
         Control playback
       </button>

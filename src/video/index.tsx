@@ -267,20 +267,62 @@ export interface VideoControlsProps {
   className?: string;
   /** Inline styles for the controls container. */
   style?: CSSProperties;
+  /** Override individual visible and accessible labels. */
+  labels?: Partial<VideoControlLabels>;
+  /** Format the displayed elapsed time and duration from milliseconds. */
+  formatTime?: (milliseconds: number) => string;
 }
+
+/** Visible button text and accessible transport names. */
+export interface VideoControlLabels {
+  /** Accessible name for the control group. */
+  group: string;
+  /** Start or resume playback. */
+  play: string;
+  /** Pause playback. */
+  pause: string;
+  /** Seek backward by five seconds. */
+  back: string;
+  /** Seek forward by five seconds. */
+  forward: string;
+  /** Accessible slider name. Its numeric value is in seconds. */
+  seek: string;
+  /** Stable label for the mute toggle. Its pressed state indicates mute. */
+  mute: string;
+  /** Displayed duration when the host does not know it. */
+  unknownDuration: string;
+}
+
+const defaultLabels: VideoControlLabels = {
+  group: "Video controls",
+  play: "Play",
+  pause: "Pause",
+  back: "Back 5 seconds",
+  forward: "Forward 5 seconds",
+  seek: "Seek in seconds",
+  mute: "Mute",
+  unknownDuration: "–",
+};
 
 function timeLabel(ms: number) {
   const seconds = Math.floor(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function VideoSeekSlider({ player }: { player: VideoController }) {
+function VideoSeekSlider({
+  player,
+  label,
+}: {
+  player: VideoController;
+  label: string;
+}) {
   const { duration, position, ready } = player.state;
   const system = One.platform === "ios" || One.platform === "android";
   const step = duration > 0 ? Math.min(0.1, duration / 1000) : 0.1;
   return (
     <Slider.Root
-      aria-label="Seek in seconds"
+      aria-label={label}
+      data-video-control="seek"
       min={0}
       max={duration > 0 ? duration / 1000 : 1}
       step={step}
@@ -309,25 +351,26 @@ function VideoSeekSlider({ player }: { player: VideoController }) {
               width: "100%",
               height: 4,
               borderRadius: 2,
-              backgroundColor: "#8b95a1",
+              backgroundColor: "var(--onyxia-video-seek-track, #8b95a1)",
             }}
           >
             <Slider.Indicator
               style={{
                 height: "100%",
                 borderRadius: 2,
-                backgroundColor: "light-dark(#225bd2, #95b5ff)",
+                backgroundColor:
+                  "var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))",
               }}
             />
             <Slider.Thumb
-              aria-label="Seek in seconds"
-              aria-valuetext={`${position / 1000} seconds`}
+              aria-label={label}
               style={{
                 top: -7,
                 width: 18,
                 height: 18,
                 borderRadius: 9,
-                backgroundColor: "light-dark(#225bd2, #95b5ff)",
+                backgroundColor:
+                  "var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))",
               }}
             />
           </Slider.Track>
@@ -342,14 +385,17 @@ export function VideoControls({
   player,
   className,
   style,
+  labels,
+  formatTime = timeLabel,
 }: VideoControlsProps) {
   const { state } = player;
+  const text = { ...defaultLabels, ...labels };
   const canSeek = state.ready && state.duration > 0;
   const canPlay =
     player.capabilities.playback && (state.loading || state.ready);
   return (
     <fieldset
-      aria-label="Video controls"
+      aria-label={text.group}
       className={className}
       style={{
         display: "flex",
@@ -364,40 +410,48 @@ export function VideoControls({
     >
       <button
         type="button"
+        data-video-control="playback"
         disabled={!canPlay}
         onClick={state.playing ? player.pause : player.play}
       >
-        {state.playing ? "Pause" : "Play"}
+        {state.playing ? text.pause : text.play}
       </button>
       <button
         type="button"
+        data-video-control="back"
         disabled={!canSeek || state.position <= 0}
         onClick={() => player.seekTo(state.position - 5000)}
       >
-        Back 5 seconds
+        {text.back}
       </button>
-      <VideoSeekSlider player={player} />
+      <VideoSeekSlider player={player} label={text.seek} />
       <button
         type="button"
+        data-video-control="forward"
         disabled={!canSeek || state.position >= state.duration}
         onClick={() => player.seekTo(state.position + 5000)}
       >
-        Forward 5 seconds
+        {text.forward}
       </button>
-      <span>
-        {timeLabel(state.position)} /{" "}
-        {state.duration ? timeLabel(state.duration) : "–"}
+      <span data-video-control="time">
+        {formatTime(state.position)} /{" "}
+        {state.duration ? formatTime(state.duration) : text.unknownDuration}
       </span>
       {player.capabilities.mute && (
         <button
           type="button"
+          data-video-control="mute"
           aria-pressed={player.muted}
           onClick={() => player.setMuted(!player.muted)}
         >
-          Mute
+          {text.mute}
         </button>
       )}
-      {state.error && <span role="status">{state.error}</span>}
+      {state.error && (
+        <span role="status" data-video-control="error">
+          {state.error}
+        </span>
+      )}
     </fieldset>
   );
 }

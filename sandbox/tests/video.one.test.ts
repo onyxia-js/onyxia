@@ -88,6 +88,22 @@ test('app-owned transport operates the same surface and survives a source change
   await appears(app.getByText('Audio muted'))
 }, { targets: ['web'] })
 
+test('default transport accepts localized labels and time while retaining playback behavior', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await tap('Localize default controls')
+  await expect(app.getByRole('group', { name: 'Controles de video' })).toExist()
+  await expect(app.getByRole('slider', { name: 'Posición en segundos' })).toExist()
+  await expect(app.getByText('0 s / 2 s')).toExist()
+  await tap('Silenciar')
+  await appears(app.getByText('Audio muted'))
+  await tap('Reproducir')
+  await appears(app.getByText('Playing'))
+  await tap('Pausar')
+  await appears(app.getByText('Stopped'))
+}, { targets: ['web'] })
+
 test('native video reports readiness, commands and source replacement', async () => {
   const app = await open('/video')
   const tap = (name: string) => app.getByRole('button', { name }).tap()

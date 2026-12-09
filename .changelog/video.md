@@ -29,4 +29,6 @@ Use `<Video src="/lesson.mp4" />` for the default transport with a seek slider a
 With `useVideo({ src })`, call `player.seekTo(30_000)` before rendering `player.surface` to cue the clip at 0:30.
 
 
+Reuse the default transport with translated labels, for example `<VideoControls player={player} labels={{ play: "Reproducir" }} />`.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.
