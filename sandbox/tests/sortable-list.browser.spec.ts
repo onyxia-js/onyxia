@@ -146,3 +146,46 @@ test("replacing a dragged handle ignores the old release and permits a new sort"
   await expect(first).toHaveText("Item 2");
   await expect(announcement).toHaveText("Dropped Item 1, position 2 of 18.");
 });
+
+test("keyboard focus survives accepted and discarded controlled saves", async ({
+  page,
+}) => {
+  await page.goto("/sortable-list");
+  await page.getByRole("button", { name: "Confirm moves" }).click();
+  const handle = page.getByRole("button", { name: "Drag Item 1", exact: true });
+  const first = page.getByTestId("sortable-position-0");
+  const second = page.getByTestId("sortable-position-1");
+
+  async function requestMove(direction: "ArrowDown" | "ArrowUp") {
+    await handle.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press(direction);
+    await page.keyboard.press("Enter");
+    await expect(handle).toBeDisabled();
+  }
+
+  await requestMove("ArrowDown");
+  await expect(first).toHaveText("Item 1");
+  // Complete the deferred save without moving focus to the sandbox control.
+  await page
+    .getByRole("button", { name: "Apply move" })
+    .evaluate((button) => button.click());
+  await expect(second).toHaveText("Item 1");
+  await expect(handle).toBeFocused();
+
+  await requestMove("ArrowUp");
+  await page
+    .getByRole("button", { name: "Discard move" })
+    .evaluate((button) => button.click());
+  await expect(second).toHaveText("Item 1");
+  await expect(handle).toBeFocused();
+
+  await requestMove("ArrowUp");
+  const otherControl = page.getByRole("button", { name: "Pin first position" });
+  await otherControl.focus();
+  await page
+    .getByRole("button", { name: "Apply move" })
+    .evaluate((button) => button.click());
+  await expect(first).toHaveText("Item 1");
+  await expect(otherControl).toBeFocused();
+});

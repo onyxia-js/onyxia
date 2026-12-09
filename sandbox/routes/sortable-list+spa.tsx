@@ -12,6 +12,16 @@ export default function SortableListExample() {
   const [firstPinned, setFirstPinned] = useState(false);
   const [firstLocked, setFirstLocked] = useState(false);
   const [disabled, setDisabled] = useState(false);
+  const [confirmMoves, setConfirmMoves] = useState(false);
+  const [pendingMove, setPendingMove] = useState<{
+    items: string[];
+    move: SortableReorder;
+  }>();
+
+  function applyMove(next: string[], move: SortableReorder) {
+    setItems(next);
+    setLastMove(move);
+  }
 
   return (
     <main style={{ padding: 16, maxWidth: 520 }}>
@@ -20,11 +30,16 @@ export default function SortableListExample() {
         Drag a handle, or use Space to pick up, arrow keys to move, and Space to
         drop. Swipe the row body to scroll.
       </p>
-      <button type="button" onClick={() => setDisabled(!disabled)}>
+      <button
+        type="button"
+        disabled={!!pendingMove}
+        onClick={() => setDisabled(!disabled)}
+      >
         {disabled ? "Enable dragging" : "Disable dragging"}
       </button>
       <button
         type="button"
+        disabled={!!pendingMove}
         onClick={() => {
           setItems(initial);
           setSelectedId("Item 1");
@@ -39,8 +54,8 @@ export default function SortableListExample() {
           items={items}
           getId={(item) => item}
           onReorder={(next, move) => {
-            setItems(next);
-            setLastMove(move);
+            if (confirmMoves) setPendingMove({ items: next, move });
+            else applyMove(next, move);
           }}
           onSortEvent={({ phase, item, to, count }) => {
             const position = `position ${to + 1} of ${count}`;
@@ -52,7 +67,7 @@ export default function SortableListExample() {
             };
             setAnnouncement(message[phase]);
           }}
-          disabled={disabled}
+          disabled={disabled || !!pendingMove}
           isItemDisabled={(item, index) =>
             (firstLocked && item === "Item 1") || (firstPinned && index === 0)
           }
@@ -198,6 +213,30 @@ export default function SortableListExample() {
       <button type="button" onClick={() => setFirstPinned(!firstPinned)}>
         {firstPinned ? "Unpin first position" : "Pin first position"}
       </button>
+      <button
+        type="button"
+        aria-pressed={confirmMoves}
+        disabled={!!pendingMove}
+        onClick={() => setConfirmMoves(!confirmMoves)}
+      >
+        Confirm moves
+      </button>
+      {pendingMove && (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              applyMove(pendingMove.items, pendingMove.move);
+              setPendingMove(undefined);
+            }}
+          >
+            Apply move
+          </button>
+          <button type="button" onClick={() => setPendingMove(undefined)}>
+            Discard move
+          </button>
+        </div>
+      )}
       <p
         role="status"
         data-testid="sortable-announcement"

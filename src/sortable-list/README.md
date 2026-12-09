@@ -95,7 +95,7 @@ See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.t
 
 Use the second argument to `onReorder` to save a move by ID. `previousId` and `nextId` are the immediate neighbors in the proposed order. A missing neighbor is `null`. The first argument contains the complete proposed order for apps that save the whole list.
 
-This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function.
+This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function. Once the list re-enables, keyboard focus returns to the original control if the order was applied or discarded and the user has kept focus in place.
 
 ```tsx
 disabled={saving}

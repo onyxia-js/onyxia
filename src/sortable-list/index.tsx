@@ -205,6 +205,13 @@ type PointerSort<T> = Sort<T> & {
   observer: ResizeObserver;
 };
 
+type FocusRequest = {
+  id: string;
+  handle: HTMLElement;
+  before: readonly string[];
+  after: readonly string[];
+};
+
 type RowGeometry = {
   centers: number[];
   bottom: number;
@@ -213,6 +220,13 @@ type RowGeometry = {
 type ActiveSort<T> =
   | PointerSort<T>
   | (Sort<T> & { input: "keyboard"; allowed?: ReadonlySet<number> });
+
+function sameOrder(ids: readonly string[], expected: readonly string[]) {
+  return (
+    ids.length === expected.length &&
+    ids.every((id, index) => id === expected[index])
+  );
+}
 
 /** Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks. */
 export function SortableList<T>({
@@ -243,12 +257,8 @@ export function SortableList<T>({
   const sortListener = useRef(onSortEvent);
   const scrollOptions = useRef(autoScroll);
   const committedLayouts = useRef(itemLayouts);
-  const focusAfterDrop = useRef<{
-    id: string;
-    handle: HTMLElement;
-    before: string[];
-    after: string[];
-  } | null>(null);
+  const blockedFocus = useRef<FocusRequest | null>(null);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const translateY = useValue(0);
   const [preview, setPreview] = useState<SortablePreview | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -328,25 +338,27 @@ export function SortableList<T>({
     const layoutModeChanged =
       Boolean(committedLayouts.current) !== Boolean(itemLayouts);
     committedLayouts.current = itemLayouts;
-    const pending = focusAfterDrop.current;
-    if (
-      pending &&
-      (disabled ||
-        ids.length !== pending.before.length ||
-        ids.some((id, index) => id !== pending.before[index]))
-    ) {
-      focusAfterDrop.current = null;
-      const { handle } = pending;
+    if (focusRequest) {
+      const { handle, id, before, after } = focusRequest;
       const { activeElement, body } = handle.ownerDocument;
-      if (
-        !disabled &&
-        !disabledIds.has(pending.id) &&
-        ids.length === pending.after.length &&
-        ids.every((id, index) => id === pending.after[index]) &&
-        (!activeElement || activeElement === body || activeElement === handle)
-      ) {
+      const changed = !sameOrder(ids, before);
+      const accepted = changed && sameOrder(ids, after);
+      const focusMoved =
+        activeElement && activeElement !== body && activeElement !== handle;
+      const unavailable = disabled || disabledIds.has(id);
+      if (focusMoved || (changed && !accepted) || !body?.contains(handle)) {
+        blockedFocus.current = null;
+        setFocusRequest(null);
+      } else if (unavailable) {
+        blockedFocus.current = focusRequest;
+      } else if (accepted || blockedFocus.current === focusRequest) {
+        blockedFocus.current = null;
+        setFocusRequest(null);
+        if (rows.current.get(id)?.contains(handle)) revealRow(ids.indexOf(id));
         handle.focus({ preventScroll: true });
       }
+    } else {
+      blockedFocus.current = null;
     }
     const active = drag.current;
     if (
@@ -565,12 +577,13 @@ export function SortableList<T>({
   }
 
   function preserveFocus(sort: Sort<T>, handle: HTMLElement) {
-    focusAfterDrop.current = {
+    blockedFocus.current = null;
+    setFocusRequest({
       id: sort.id,
       handle,
       before: sort.ids,
       after: arrayMove(sort.ids, sort.from, sort.to),
-    };
+    });
   }
 
   function moveProps(
@@ -599,7 +612,7 @@ export function SortableList<T>({
         ) {
           preserveFocus(sort, event.currentTarget);
         } else {
-          focusAfterDrop.current = null;
+          setFocusRequest(null);
         }
         report(sort, "drop");
         requestReorder(sort);
@@ -667,7 +680,7 @@ export function SortableList<T>({
         finishSort(active, true);
         return;
       }
-      focusAfterDrop.current = null;
+      setFocusRequest(null);
       const from = ids.indexOf(id);
       if (from < 0) return;
       const next: ActiveSort<T> = {
@@ -779,6 +792,7 @@ export function SortableList<T>({
           renderRange.end,
           preview?.from,
           focusedId === null ? undefined : ids.indexOf(focusedId),
+          focusRequest ? ids.indexOf(focusRequest.id) : undefined,
         ).map((index) => renderRow(items[index] as T, index))
       : items.map(renderRow);
   return renderViewport(

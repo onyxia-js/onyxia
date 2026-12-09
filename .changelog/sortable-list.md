@@ -56,3 +56,5 @@ Escape brings the original handle back into view after a keyboard preview. Lists
 Use `getMoveProps(selectedId, "up")` in the viewport renderer to put an accessible move control outside the scroll area.
 
 Replacing a handle during a pointer sort cancels that gesture. Its release cannot commit a reorder on the replacement.
+
+Keyboard focus recovers when a controlled reorder is applied or discarded after a save with `disabled={saving}`.
