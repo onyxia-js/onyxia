@@ -48,3 +48,5 @@ Pointer sorting starts after vertical movement. Replacing the active viewport or
 Use `dropPosition` and `projectedIndex` for custom insertion feedback. The viewport renderer receives `preview` and `cancel` for caller-owned sort controls.
 
 Use `onReorder={(items, { id, previousId, nextId }) => saveMove(id, previousId, nextId)}` to persist a move using stable IDs.
+
+Pass `itemLayouts={items.map((_, index) => ({ top: index * 48, height: 48 }))}` so a windowed renderer can sort across unmounted rows.

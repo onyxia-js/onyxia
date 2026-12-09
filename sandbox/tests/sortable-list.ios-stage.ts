@@ -157,3 +157,31 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "windowed sorting reaches an initially unmounted destination",
+  async () => {
+    const app = await open("/sortable-windowed");
+    const viewport = app.getByTestId("windowed-viewport");
+    const handle = app.getByRole("button", { name: "Drag item 1" });
+    expect((await app.getByRole("button").count()) < 20).toBe(true);
+    await expect(app.getByTestId("windowed-position-12")).toHaveCount(0);
+    const edge = { locator: viewport, x: 26, y: 315 };
+    await app.touch([
+      { phase: "down", atMs: 0, point: { locator: handle } },
+      { phase: "move", atMs: 150, point: edge },
+      { phase: "up", atMs: 1450, point: edge },
+    ]);
+    await app.clock.settle();
+    const announcement = await app.getByTestId("windowed-announcement").text();
+    const position = Number(
+      /Dropped item 1 at position (\d+)\./.exec(announcement)?.[1],
+    );
+    expect(position > 13).toBe(true);
+    await expect(
+      app.getByTestId(`windowed-position-${position - 1}`),
+    ).toHaveText("Item 1");
+    expect((await app.getByRole("button").count()) < 20).toBe(true);
+  },
+  { targets: ["headless", "ios"] },
+);

@@ -49,7 +49,7 @@ For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"
 
 For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
 
-For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`. Use `onSortEvent` to announce position changes in a live region. For persistence, `onReorder(next, move)` supplies the moved ID and its new neighbors.
+For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`. Use `onSortEvent` to announce position changes in a live region. For persistence, `onReorder(next, move)` supplies the moved ID and its new neighbors. For windowed lists, pass `itemLayouts` and keep the active row mounted.
 
 ### Import icons at build time
 
@@ -334,6 +334,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
 - [`/richtext`](../../sandbox/routes/richtext.web.tsx) demonstrates app-owned formatting controls, link editing, history, and read-only mode.
 - [`/sortable-list`](../../sandbox/routes/sortable-list+spa.tsx) demonstrates touch reordering, edge auto-scroll, and move buttons.
+- [`/sortable-windowed`](../../sandbox/routes/sortable-windowed+spa.tsx) demonstrates reordering across a 1,000-row windowed list.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
 - [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
 

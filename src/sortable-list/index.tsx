@@ -34,9 +34,11 @@ export interface SortableListProps<T> {
   /** Renders the scroll container. Attach the ref and provide a bounded vertical scrolling area. */
   renderViewport: (
     ref: (node: HTMLElement | null) => void,
-    rows: ReactNode,
+    rows: readonly ReactNode[],
     bindings: SortableViewportBindings,
   ) => ReactNode;
+  /** Row bounds in scroll-content coordinates when the viewport mounts only a window of rows. */
+  itemLayouts?: readonly SortableItemLayout[];
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
   renderItem: (
     item: T,
@@ -57,6 +59,14 @@ export interface SortableListProps<T> {
   canReorder?: (
     move: Pick<SortableEvent<T>, "item" | "from" | "to">,
   ) => boolean;
+}
+
+/** Height and vertical offset of a row in the controlled order. */
+export interface SortableItemLayout {
+  /** Distance in CSS pixels from the viewport’s content origin to the row top. */
+  top: number;
+  /** Full row height in CSS pixels. */
+  height: number;
 }
 
 /** A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are zero-based. */
@@ -193,6 +203,7 @@ export function SortableList<T>({
   getId,
   renderItem,
   renderViewport,
+  itemLayouts,
   onReorder,
   onSortEvent,
   autoScroll,
@@ -213,6 +224,7 @@ export function SortableList<T>({
   const frame = useRef(0);
   const sortListener = useRef(onSortEvent);
   const scrollOptions = useRef(autoScroll);
+  const committedLayouts = useRef(itemLayouts);
   const focusAfterDrop = useRef<{
     id: string;
     handle: HTMLElement;
@@ -293,6 +305,10 @@ export function SortableList<T>({
   useLayoutEffect(() => {
     sortListener.current = onSortEvent;
     scrollOptions.current = autoScroll;
+    const layoutChanged = committedLayouts.current !== itemLayouts;
+    const layoutModeChanged =
+      Boolean(committedLayouts.current) !== Boolean(itemLayouts);
+    committedLayouts.current = itemLayouts;
     const pending = focusAfterDrop.current;
     if (
       pending &&
@@ -318,7 +334,8 @@ export function SortableList<T>({
       active &&
       (disabled ||
         disabledIds.has(active.id) ||
-        (active.input === "pointer" && !hasPointerElements(active)) ||
+        (active.input === "pointer" &&
+          (layoutModeChanged || !hasPointerElements(active))) ||
         ids.length !== active.ids.length ||
         ids.some((id, index) => id !== active.ids[index]))
     ) {
@@ -328,7 +345,8 @@ export function SortableList<T>({
       if (active.allowed && !active.allowed.has(active.to)) {
         select(active, active.from);
       }
-      if (active.input === "pointer") active.needsMeasure = true;
+      if (active.input === "pointer" && (layoutChanged || !itemLayouts))
+        active.needsMeasure = true;
     }
   });
 
@@ -345,22 +363,41 @@ export function SortableList<T>({
   function measure(top: number, offset: number): RowGeometry | undefined {
     const centers: number[] = [];
     let bottom = 0;
-    for (const key of ids) {
-      const rect = rows.current.get(key)?.getBoundingClientRect();
-      if (!rect) return;
-      centers.push(rect.top - top + offset + rect.height / 2);
-      bottom = Math.max(bottom, rect.bottom - top + offset);
+    const layouts = committedLayouts.current;
+    if (layouts && layouts.length !== ids.length) return;
+    for (const [index, key] of ids.entries()) {
+      const layout = layouts?.[index];
+      if (layouts && !layout) return;
+      const rect = layout
+        ? undefined
+        : rows.current.get(key)?.getBoundingClientRect();
+      const rowTop =
+        layout?.top ?? (rect ? rect.top - top + offset : undefined);
+      const height = layout?.height ?? rect?.height;
+      if (
+        rowTop === undefined ||
+        height === undefined ||
+        !Number.isFinite(rowTop) ||
+        !Number.isFinite(height) ||
+        height < 0
+      )
+        return;
+      centers.push(rowTop + height / 2);
+      bottom = Math.max(bottom, rowTop + height);
     }
     return { centers, bottom };
   }
 
   function refresh(active: PointerSort<T>, top: number, offset: number) {
-    if (!active.needsMeasure) return;
+    if (!active.needsMeasure) return true;
     const geometry = measure(top, offset);
-    if (geometry) {
-      active.geometry = geometry;
-      active.needsMeasure = false;
+    if (!geometry) {
+      cancel();
+      return false;
     }
+    active.geometry = geometry;
+    active.needsMeasure = false;
+    return true;
   }
 
   function update(active: PointerSort<T>, top: number, offset: number) {
@@ -388,7 +425,7 @@ export function SortableList<T>({
       disabledIds.has(id) ||
       drag.current ||
       !view ||
-      rows.current.size !== ids.length
+      (!committedLayouts.current && rows.current.size !== ids.length)
     )
       return;
     const from = ids.indexOf(id);
@@ -424,7 +461,9 @@ export function SortableList<T>({
       observer,
     };
     observer.observe(view);
-    for (const row of rows.current.values()) observer.observe(row);
+    if (!committedLayouts.current) {
+      for (const row of rows.current.values()) observer.observe(row);
+    }
     drag.current = active;
     publishPreview(active, id);
     report(active, "start");
@@ -441,7 +480,7 @@ export function SortableList<T>({
       const view = active.viewport;
       const bounds = view.getBoundingClientRect();
       const offset = view.scrollTop;
-      refresh(active, bounds.top, offset);
+      if (!refresh(active, bounds.top, offset)) return;
       // The translated preview may extend scrollHeight past the real rows.
       const max = Math.max(
         0,
@@ -485,7 +524,7 @@ export function SortableList<T>({
     const top = view.getBoundingClientRect().top;
     const offset = view.scrollTop;
     active.pointerY = event.windowY;
-    refresh(active, top, offset);
+    if (!refresh(active, top, offset)) return;
     update(active, top, offset);
   }
 
@@ -617,12 +656,23 @@ export function SortableList<T>({
     const view = viewport.current;
     const rowId = ids[to];
     const row = rowId === undefined ? undefined : rows.current.get(rowId);
-    if (view && row) {
-      const bounds = view.getBoundingClientRect();
-      const rect = row.getBoundingClientRect();
-      if (rect.top < bounds.top) view.scrollTop += rect.top - bounds.top;
-      else if (rect.bottom > bounds.bottom)
-        view.scrollTop += rect.bottom - bounds.bottom;
+    if (view) {
+      const layout = committedLayouts.current?.[to];
+      if (layout) {
+        if (layout.top < view.scrollTop) view.scrollTop = layout.top;
+        else if (
+          layout.top + layout.height >
+          view.scrollTop + view.clientHeight
+        ) {
+          view.scrollTop = layout.top + layout.height - view.clientHeight;
+        }
+      } else if (row) {
+        const bounds = view.getBoundingClientRect();
+        const rect = row.getBoundingClientRect();
+        if (rect.top < bounds.top) view.scrollTop += rect.top - bounds.top;
+        else if (rect.bottom > bounds.bottom)
+          view.scrollTop += rect.bottom - bounds.bottom;
+      }
     }
   }
 

@@ -52,7 +52,7 @@ function Example() {
 }
 ```
 
-Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Rows are rendered together and can have different heights. If content grows or shrinks during a drag, the list remeasures the rows and updates the destination.
+Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Rows can have different heights. By default, mount all rows so the list can measure them. If content grows or shrinks during a drag, the list remeasures the rows and updates the destination.
 
 Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
 
@@ -68,6 +68,24 @@ To reserve positions, pass a pure `canReorder` rule. For example, this keeps the
 isItemDisabled={(_item, index) => index === 0}
 canReorder={({ from, to }) => from > 0 && to > 0}
 ```
+
+## Windowed lists
+
+Provide one `itemLayouts` entry per controlled item when the viewport renders only a window of rows. Offsets are relative to the start of the scroll content. The layouts determine pointer collisions, auto-scroll bounds, and which area keyboard sorting scrolls into view. Supply new layouts if row sizes change.
+
+```tsx
+const itemLayouts = items.map((_, index) => ({ top: index * 48, height: 48 }));
+```
+
+Render a spacer at the full content height and position visible rows using those same offsets. Include the source row at `preview.from` until the interaction ends, even after it scrolls out of view. Keep stable keys when a row enters or leaves the window. Use `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row if you render a semantic list.
+
+```tsx
+const mounted = new Set(rows.slice(firstVisible, lastVisible));
+if (preview) mounted.add(rows[preview.from]);
+const renderedRows = rows.filter((row) => mounted.has(row));
+```
+
+See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.tsx) for fixed-height windowing.
 
 ## Saving the order
 
@@ -175,6 +193,7 @@ export function SortableList<T>({
   getId,
   renderItem,
   renderViewport,
+  itemLayouts,
   onReorder,
   onSortEvent,
   autoScroll,
@@ -273,6 +292,25 @@ export interface SortableHandleProps {
 - `onBlur`
   Cancels a keyboard sort when the handle loses focus.
 
+#### `SortableItemLayout`
+
+Height and vertical offset of a row in the controlled order.
+
+```ts
+export interface SortableItemLayout {
+  top: number;
+  height: number;
+}
+```
+
+**Properties**
+
+- `top`
+  Distance in CSS pixels from the viewport’s content origin to the row top.
+
+- `height`
+  Full row height in CSS pixels.
+
 #### `SortableListProps`
 
 Configuration for a controlled vertical list.
@@ -283,9 +321,10 @@ export interface SortableListProps<T> {
   getId: (item: T) => string;
   renderViewport: (
     ref: (node: HTMLElement | null) => void,
-    rows: ReactNode,
+    rows: readonly ReactNode[],
     bindings: SortableViewportBindings,
   ) => ReactNode;
+  itemLayouts?: readonly SortableItemLayout[];
   renderItem: (
     item: T,
     index: number,
@@ -312,6 +351,9 @@ export interface SortableListProps<T> {
 
 - `renderViewport`
   Renders the scroll container. Attach the ref and provide a bounded vertical scrolling area.
+
+- `itemLayouts`
+  Row bounds in scroll-content coordinates when the viewport mounts only a window of rows.
 
 - `renderItem`
   Renders a row. Attach the measurement ref to the outer row and motion to its inner content.

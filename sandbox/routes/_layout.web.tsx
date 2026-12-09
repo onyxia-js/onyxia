@@ -8,6 +8,7 @@ const titles: Record<string, string> = {
   '/devtools-api': 'DevTools API example',
   '/image-crop': 'Image crop example',
   '/sortable-list': 'Sortable list example',
+  '/sortable-windowed': 'Windowed sortable list example',
   '/smooth-corners': 'Smooth Corners',
   '/richtext': 'Rich text',
   '/files': 'File attachments',
