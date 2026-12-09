@@ -1,4 +1,5 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, spyOn, test } from 'bun:test'
+import { One } from 'one'
 import {
   attachFiles,
   borrowAttachment,
@@ -1064,9 +1065,33 @@ test('browser capabilities require a writable handle for storing and still allow
       },
     })
 
-    await expect(
-      storeStream('failed.txt', failedSource, { maxBytes: 3 }),
-    ).rejects.toBe(sourceFailure)
+    const interrupted = new AbortController()
+    const interruptedSource = new ReadableStream<Uint8Array>(
+      { pull: () => interrupted.abort() },
+      { highWaterMark: 0 },
+    )
+
+    const inspectOutput = spyOn(One.FileSystem, 'getInfo').mockRejectedValue(
+      new DOMException('Storage denied', 'SecurityError'),
+    )
+
+    try {
+      await expect(
+        storeStream('failed.txt', failedSource, { maxBytes: 3 }),
+      ).rejects.toBe(sourceFailure)
+
+      await expect(
+        storeStream('cancelled.txt', interruptedSource, {
+          maxBytes: 3,
+          signal: interrupted.signal,
+        }),
+      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
+
+      expect(inspectOutput).not.toHaveBeenCalled()
+      expect(interruptedSource.locked).toBe(false)
+    } finally {
+      inspectOutput.mockRestore()
+    }
   } finally {
     if (navigator) {
       Object.defineProperty(globalThis, 'navigator', navigator)
