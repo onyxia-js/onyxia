@@ -44,6 +44,8 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   /** Finds a displayed replacement for a removed focused row, such as a visible ancestor. */
   recoverRow?: (rowId: string) => string | undefined
+  /** Falls back to the nearest displayed position when a focused row disappears. Defaults to false. */
+  focusNearestRow?: boolean
   /** Focuses search from the grid. The supplied callback returns to the origin or the grid entry. Return true when focus moved. */
   focusSearch?: (returnToGrid: () => boolean) => boolean
   /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
@@ -141,6 +143,7 @@ export function useGridKeyboard({
   revealColumn,
   retainColumn,
   recoverRow,
+  focusNearestRow,
   selectPage,
   focusSearch,
   copyCell,
@@ -164,6 +167,7 @@ export function useGridKeyboard({
     row: string
     column: GridKeyboardColumn
     columnIndex: number
+    rowIndex: number
     pinned: boolean
   } | null>(null)
 
@@ -247,10 +251,18 @@ export function useGridKeyboard({
     latestFocus.current = focusAddress
 
     const previous = lastCell.current
-    const currentIndex = previous ? columns.indexOf(previous.column) : -1
 
-    if (previous && currentIndex >= 0) {
-      previous.columnIndex = currentIndex
+    if (previous) {
+      const rowIndex = rowIndices.get(previous.row)
+      const columnIndex = columns.indexOf(previous.column)
+
+      if (rowIndex !== undefined) {
+        previous.rowIndex = rowIndex
+      }
+
+      if (columnIndex >= 0) {
+        previous.columnIndex = columnIndex
+      }
     }
 
     restoreFocus.current = (grid, row, column) => {
@@ -278,20 +290,27 @@ export function useGridKeyboard({
         return
       }
 
-      const nextColumn = rowIsDisplayed
-        ? Math.min(lastCell.current?.columnIndex ?? 0, columns.length - 1)
-        : columnIndex
+      const previous = lastCell.current
+      const nextColumn =
+        columnIndex < 0 && (rowIsDisplayed || focusNearestRow)
+          ? Math.min(previous?.columnIndex ?? 0, columns.length - 1)
+          : columnIndex
 
       focusedCell.current = null
       lastCell.current = null
       pending.current = null
 
       const replacement = rowIsDisplayed ? undefined : recoverRow?.(row)
+      const nearest =
+        focusNearestRow && previous?.row === row
+          ? Math.min(previous.rowIndex, rows.length - 1)
+          : -1
+
       const nextRow = rowIsDisplayed
         ? rowIndex
-        : replacement === undefined
-          ? -1
-          : (rowIndices.get(replacement) ?? -1)
+        : ((replacement === undefined
+            ? undefined
+            : rowIndices.get(replacement)) ?? nearest)
 
       if (!focusAt(nextRow, nextColumn, true)) {
         retainColumn?.(undefined)
@@ -560,6 +579,7 @@ export function useGridKeyboard({
               row,
               column,
               columnIndex: columns.indexOf(column),
+              rowIndex: index ?? -1,
               pinned:
                 index !== undefined &&
                 (index < top.length || index >= top.length + center.length),

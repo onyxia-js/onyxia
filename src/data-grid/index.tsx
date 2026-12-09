@@ -513,6 +513,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean
+  /** Keeps keyboard focus in the nearest displayed row when the focused row disappears. */
+  focusNearestRow?: boolean
   /** Uses treegrid semantics, indents nested rows, and enables keyboard disclosure. */
   treeGrid?: boolean
   /** Reading direction for column layout, pinning and horizontal navigation. */
@@ -744,6 +746,7 @@ export function DataGrid<T extends RowData>({
   refresh,
   renderRefresh,
   keyboardNavigation: enableKeyboardNavigation = false,
+  focusNearestRow,
   treeGrid = false,
   direction = 'ltr',
   messages,
@@ -1127,6 +1130,7 @@ export function DataGrid<T extends RowData>({
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
     recoverRow: treeGrid ? recoverTreeRow : undefined,
+    focusNearestRow,
     focusSearch: canSearch
       ? typeof searchShortcut === 'function'
         ? searchShortcut

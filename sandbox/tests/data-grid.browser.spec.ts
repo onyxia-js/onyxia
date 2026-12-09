@@ -1097,6 +1097,21 @@ test('removing the focused row returns focus to the grid entry point', async ({ 
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
 })
 
+test('opt-in removal recovery keeps focus in the nearest row and the same column', async ({ page }) => {
+  await page.goto('/data-grid-edit?nearest-focus')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  const remove = (person: string) => page.getByRole('button', { name: `Remove ${person}`, exact: true })
+  const actions = (person: string) => grid.getByRole('gridcell').filter({ has: remove(person) })
+  await remove('Person 0002').press('Enter')
+  await expect(actions('Person 0003')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(actions('Person 0001')).toBeFocused()
+
+  await page.getByRole('button', { name: 'Jump to last person', exact: true }).click()
+  await remove('Person 0120').press('Enter')
+  await expect(actions('Person 0119')).toBeFocused()
+})
+
 test('selection reports rows outside the current view without treating virtual rows as hidden', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

@@ -1,4 +1,4 @@
-import { One } from 'one'
+import { One, useSearchParams } from 'one'
 import { DataGrid, type DataGridHandle, type DataGridOptions, useGridCellEditor } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
 import { people, type Person } from '../components/grid-people'
@@ -10,6 +10,7 @@ const initialRows = people.slice(0, 120)
 const getRowId = (row: Person) => row.id
 
 export default function EditableGridExample() {
+  const params = useSearchParams()
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
   const [pasteError, setPasteError] = useState('')
@@ -41,6 +42,7 @@ export default function EditableGridExample() {
         gridRef={grid}
         label="Editable people"
         keyboardNavigation
+        focusNearestRow={params.has('nearest-focus')}
         getRowLabel={(row) => row.original.name}
         onPasteText={One.platform !== 'web' ? undefined : (cell, value) => {
           if (cell.column.id !== 'name' || editor.edit) return false

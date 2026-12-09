@@ -187,7 +187,7 @@ simulated failure and retry.
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
-With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused cell leaves the model, the grid returns focus to its entry point so Enter can resume navigation.
+With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused row leaves the model, the grid returns focus to its entry point so Enter can resume navigation. Set `<DataGrid keyboardNavigation focusNearestRow {...props} />` to keep focus in the same column at the previous displayed position, or the last row if that position is gone. Headless renderers can pass `focusNearestRow: true` to `useGridKeyboard`. Tree grids and custom `recoverRow` callbacks get the first chance to choose a replacement.
 
 ```tsx
 ;<button
@@ -1943,6 +1943,7 @@ export function useGridKeyboard({
   revealColumn,
   retainColumn,
   recoverRow,
+  focusNearestRow,
   selectPage,
   focusSearch,
   copyCell,
@@ -2147,6 +2148,7 @@ export function DataGrid<T extends RowData>({
   refresh,
   renderRefresh,
   keyboardNavigation: enableKeyboardNavigation,
+  focusNearestRow,
   treeGrid,
   direction,
   messages,
@@ -2372,6 +2374,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   keyboardNavigation?: boolean
+  focusNearestRow?: boolean
   treeGrid?: boolean
   direction?: 'ltr' | 'rtl'
   messages?: Partial<DataGridMessages>
@@ -2520,6 +2523,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `keyboardNavigation`
   Enables grid semantics and keyboard movement between data cells.
+
+- `focusNearestRow`
+  Keeps keyboard focus in the nearest displayed row when the focused row disappears.
 
 - `treeGrid`
   Uses treegrid semantics, indents nested rows, and enables keyboard disclosure.
@@ -4156,6 +4162,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  focusNearestRow?: boolean
   focusSearch?: (returnToGrid: () => boolean) => boolean
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
@@ -4199,6 +4206,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `focusNearestRow`
+  Falls back to the nearest displayed position when a focused row disappears. Defaults to false.
 
 - `focusSearch`
   Focuses search from the grid. The supplied callback returns to the origin or the grid entry. Return true when focus moved.
@@ -4237,6 +4247,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  focusNearestRow?: boolean
   focusSearch?: (returnToGrid: () => boolean) => boolean
   selectPage?: () => void
   copyCell?: (rowId: string, columnId: string) => boolean
@@ -4280,6 +4291,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `focusNearestRow`
+  Falls back to the nearest displayed position when a focused row disappears. Defaults to false.
 
 - `focusSearch`
   Focuses search from the grid. The supplied callback returns to the origin or the grid entry. Return true when focus moved.
