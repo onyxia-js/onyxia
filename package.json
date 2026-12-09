@@ -11,6 +11,10 @@
       "types": "./dist/smooth-corners/index.d.ts",
       "default": "./dist/smooth-corners/index.js"
     },
+    "./controls": {
+      "types": "./dist/controls/index.d.ts",
+      "default": "./dist/controls/index.js"
+    },
     "./devtools": {
       "types": "./dist/devtools/index.d.ts",
       "default": "./dist/devtools/index.js"
@@ -53,7 +57,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",

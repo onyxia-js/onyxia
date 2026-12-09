@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light dark;
+  --onyxia-control-accent: light-dark(#136650, #84d6b2);
+  --onyxia-control-selected: light-dark(#d3efe1, #234337);
+  --onyxia-control-radius: 8px;
+}
+
+.controls-fixture {
+  background: light-dark(#f5f8f7, #171e1c);
+  color: light-dark(#142820, #e5f4eb);
+  font-family: system-ui;
+  min-height: 100vh;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.controls-fixture-stack {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.controls-fixture h1 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}

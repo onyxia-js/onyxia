@@ -12,21 +12,38 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
-| What you want to do                                      | Public import and usage guide                                 |
-| -------------------------------------------------------- | ------------------------------------------------------------- |
-| Give a card smooth corners that follow its size          | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
-| Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)             |
-| Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
-| Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                   |
-| Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)       |
-| Share reactive state and manage its lifetime             | [`onyxia/valtio`](../../src/valtio/README.md)                 |
-| Expose a named app operation or broadcast a notification | [`onyxia/actions`](../../src/actions/README.md)               |
-| Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                 |
-| Explore a sample DevTools workspace                      | [`onyxia/devtools`](../../src/devtools/README.md)             |
+| What you want to do                                        | Public import and usage guide                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------- |
+| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
+| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
+| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)             |
+| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
+| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                   |
+| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)       |
+| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                 |
+| Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)               |
+| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                 |
+| Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)             |
 
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One
+
+### Use themed controls
+
+The experimental `onyxia/controls` module provides styled defaults. Install the UI SDK peers in the module guide and set shared CSS tokens at the app root. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
+
+```tsx
+import { Switch } from "onyxia/controls";
+
+export function Preferences() {
+  return (
+    <section style={{ "--onyxia-control-accent": "#225bd2" }}>
+      <Switch label="Send reminders" defaultChecked />
+    </section>
+  );
+}
+```
 
 ### Shape a surface with SmoothCorners
 
