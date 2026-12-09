@@ -726,7 +726,7 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For an app-owned `DataGrid` input, bind `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` so the built-in Clear filters action cancels the same draft. Bind `value={draft.text}`, call `draft.setText(text, composing)` on change, and call `draft.flush()` to apply immediately. Use `useGridSearchDraft(appliedSearch, updateSearch, 200)` to manage the draft in a fully headless renderer.
 
-When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Pass `columnFilterResetKey={queryRevision}` alongside it to discard built-in numeric and date range drafts when restoring the same filter values. The built-in Clear filters action also discards these drafts without changing the page when there are no applied filters. Pass `onColumnFilterPendingChange={setColumnFilterPending}` to track unapplied built-in range inputs, for example to disable saving a view until the user applies or clears the edits. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
+When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Pass `columnFilterResetKey={queryRevision}` alongside it to discard numeric and date range drafts that use `useGridRangeDraft` when restoring the same filter values. The built-in Clear filters action also discards these drafts without changing the page when there are no applied filters. Pass `onColumnFilterPendingChange={setColumnFilterPending}` to track unapplied range inputs that use the shared draft, for example to disable saving a view until the user applies or clears the edits. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
 
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
@@ -1231,6 +1231,62 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
   renderRequest={(state, defaults) =>
     state.status === 'idle' ? (
       <p>Choose an account to load people.</p>
+    ) : (
+      defaults
+    )
+  }
+/>
+```
+
+### Build a custom range filter with shared draft behavior
+
+Render a component from `renderColumnFilter` and call `useGridRangeDraft(value, setValue, 'number')` inside it. Use `'date'` for calendar-date text. The hook validates bounds before applying them and participates in Clear filters, `columnFilterResetKey`, and `onColumnFilterPendingChange`. The `/data-grid?custom-range-filter` sandbox uses its own range fields and buttons.
+
+```tsx
+import { DataGrid, useGridRangeDraft } from 'onyxia/data-grid'
+
+function PointsRange({
+  value,
+  setValue,
+}: {
+  value: unknown
+  setValue: (value: unknown) => void
+}) {
+  const draft = useGridRangeDraft(value, setValue, 'number')
+
+  return (
+    <>
+      <input
+        aria-label="Minimum points"
+        value={draft.min}
+        onChange={(event) => draft.setMin(event.currentTarget.value)}
+      />
+      <input
+        aria-label="Maximum points"
+        value={draft.max}
+        onChange={(event) => draft.setMax(event.currentTarget.value)}
+      />
+      {draft.invalid && <p role="status">Enter a valid points range.</p>}
+      <button
+        type="button"
+        disabled={!draft.changed || draft.invalid}
+        onClick={draft.apply}
+      >
+        Apply
+      </button>
+      <button type="button" disabled={!draft.changed} onClick={draft.discard}>
+        Discard
+      </button>
+    </>
+  )
+}
+
+;<DataGrid
+  options={options}
+  columnFilters
+  renderColumnFilter={({ column, value, setValue }, defaults) =>
+    column.id === 'points' ? (
+      <PointsRange value={value} setValue={setValue} />
     ) : (
       defaults
     )
@@ -2081,6 +2137,19 @@ export function useGridKeyboard({
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
+#### `useGridRangeDraft`
+
+Edits a number or calendar-date range before applying it.
+Inside DataGrid the draft participates in pending notifications and filter resets.
+
+```ts
+export function useGridRangeDraft(
+  value: unknown,
+  setValue: (value: unknown) => void,
+  kind: 'number' | 'date',
+): GridRangeDraft
+```
+
 #### `useGridRequest`
 
 Loads data for a query and retains the last successful result between attempts.
@@ -2771,10 +2840,10 @@ export interface DataGridProps<T extends RowData> {
   Show filter inputs in eligible leaf headers.
 
 - `columnFilterResetKey`
-  Change this value to discard built-in column filter drafts when replacing a query.
+  Change this value to discard drafts managed by useGridRangeDraft when replacing a query.
 
 - `onColumnFilterPendingChange`
-  Reports whether any built-in column range filter has unapplied text.
+  Reports whether any range managed by useGridRangeDraft has unapplied text.
 
 - `activeColumnFilters`
   Shows controls for clearing individual applied column filters.
@@ -4959,6 +5028,92 @@ export interface GridQueryValidation {
 
 - `columnFilter`
   Accepts a decoded filter value for the specific column. Omit for trusted values.
+
+#### `GridRangeDraft`
+
+Editable bounds and shared actions for a column range filter.
+
+```ts
+export interface GridRangeDraft {
+  min: string
+  max: string
+  changed: boolean
+  invalid: boolean
+  setMin: (text: string) => void
+  setMax: (text: string) => void
+  apply: () => boolean
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `min`
+  Text for the lower bound.
+
+- `max`
+  Text for the upper bound.
+
+- `changed`
+  Whether the current text differs from the applied bounds.
+
+- `invalid`
+  Whether a bound is invalid or the lower bound exceeds the upper bound.
+
+- `setMin`
+  Updates the lower bound without applying the filter.
+
+- `setMax`
+  Updates the upper bound without applying the filter.
+
+- `apply`
+  Applies a valid changed range. Returns whether it was applied.
+
+- `discard`
+  Discards the draft. Returns whether a draft was present.
+
+#### `GridRangeDraft`
+
+Editable bounds and shared actions for a column range filter.
+
+```ts
+export interface GridRangeDraft {
+  min: string
+  max: string
+  changed: boolean
+  invalid: boolean
+  setMin: (text: string) => void
+  setMax: (text: string) => void
+  apply: () => boolean
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `min`
+  Text for the lower bound.
+
+- `max`
+  Text for the upper bound.
+
+- `changed`
+  Whether the current text differs from the applied bounds.
+
+- `invalid`
+  Whether a bound is invalid or the lower bound exceeds the upper bound.
+
+- `setMin`
+  Updates the lower bound without applying the filter.
+
+- `setMax`
+  Updates the upper bound without applying the filter.
+
+- `apply`
+  Applies a valid changed range. Returns whether it was applied.
+
+- `discard`
+  Discards the draft. Returns whether a draft was present.
 
 #### `GridRefreshControls`
 

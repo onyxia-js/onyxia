@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridRangeDraft, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -82,6 +82,23 @@ const queryValidation: GridQueryValidation = {
   },
 }
 
+function PointsRangeEditor({ value, setValue }: {
+  value: unknown
+  setValue: (value: unknown) => void
+}) {
+  const draft = useGridRangeDraft(value, setValue, 'number')
+
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <input aria-label="Minimum points" value={draft.min} onChange={(event) => draft.setMin(event.currentTarget.value)} />
+      <input aria-label="Maximum points" value={draft.max} onChange={(event) => draft.setMax(event.currentTarget.value)} />
+      {draft.invalid && <span role="status">Enter a valid points range</span>}
+      <button type="button" disabled={draft.invalid || !draft.changed} onClick={draft.apply}>Apply points filter</button>
+      <button type="button" disabled={!draft.changed} onClick={draft.discard}>Discard points draft</button>
+    </div>
+  )
+}
+
 export default function GridExample() {
   const [query, setQuery] = useState<GridQuery>({
     sorting: [],
@@ -105,6 +122,7 @@ export default function GridExample() {
   const searchParams = useSearchParams()
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
+  const customRangeFilter = searchParams.has('custom-range-filter')
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
@@ -294,7 +312,9 @@ export default function GridExample() {
             </button>
           ) : defaults
         } : undefined}
-        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' && !defaultRangeFilter ? (
+        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' && customRangeFilter ? (
+          <PointsRangeEditor value={value} setValue={setValue} />
+        ) : column.id === 'points' && !defaultRangeFilter ? (
           <input
             aria-label="Minimum points"
             inputMode="numeric"

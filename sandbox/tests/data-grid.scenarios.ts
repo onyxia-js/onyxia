@@ -49,24 +49,26 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('checkbox', { name: 'Select Person 0031' })).toExist()
   }, { targets })
 
-  test('the built-in range filter applies both numeric bounds', async () => {
-    const app = await open('/data-grid?range-filter')
-    const minimum = app.getByRole('textbox', { name: 'Minimum points' })
-    const maximum = app.getByRole('textbox', { name: 'Maximum points' })
+  for (const mode of ['range-filter', 'custom-range-filter']) {
+    test(`the ${mode} applies both numeric bounds`, async () => {
+      const app = await open(`/data-grid?${mode}`)
+      const minimum = app.getByRole('textbox', { name: 'Minimum points' })
+      const maximum = app.getByRole('textbox', { name: 'Maximum points' })
 
-    await waitForGridElement(app, minimum)
-    await minimum.fill('20')
-    const clear = app.getByRole('button', { name: 'Clear filters' })
-    await waitForGridElement(app, clear)
-    await clear.tap()
-    await expect(clear).toHaveCount(0)
-    await minimum.fill('20')
-    await maximum.fill('22')
-    await app.getByRole('button', { name: 'Apply points filter' }).tap()
-    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0020' }))
-    await expect(app.getByRole('checkbox', { name: 'Select Person 0022' })).toExist()
-    await expect(app.getByRole('checkbox', { name: 'Select Person 0023' })).toHaveCount(0)
-  }, { targets })
+      await waitForGridElement(app, minimum)
+      await minimum.fill('20')
+      const clear = app.getByRole('button', { name: 'Clear filters' })
+      await waitForGridElement(app, clear)
+      await clear.tap()
+      await expect(clear).toHaveCount(0)
+      await minimum.fill('20')
+      await maximum.fill('22')
+      await app.getByRole('button', { name: 'Apply points filter' }).tap()
+      await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0020' }))
+      await expect(app.getByRole('checkbox', { name: 'Select Person 0022' })).toExist()
+      await expect(app.getByRole('checkbox', { name: 'Select Person 0023' })).toHaveCount(0)
+    }, { targets })
+  }
 
   test('the built-in date filter includes a leap day', async () => {
     const app = await open('/data-grid?date-filter')

@@ -3,11 +3,8 @@ import { Checkbox } from 'one/ui'
 import {
   type KeyboardEvent,
   type ReactNode,
-  createContext,
-  useContext,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -19,7 +16,7 @@ import {
   resetGridColumnSettings,
 } from './column-settings.ts'
 
-import { gridDateRangeFilter, parseGridDateRange } from './date-range.ts'
+import { gridDateRangeFilter } from './date-range.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
 import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
@@ -33,14 +30,7 @@ import type {
 
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
-
-export const ColumnFilterDraftContext = createContext<
-  | {
-      resetKey: object
-      setPending: (id: string, pending: boolean) => void
-    }
-  | undefined
->(undefined)
+import { useGridRangeDraft } from './range-draft.ts'
 
 export function HeaderActions<T extends RowData>({
   header,
@@ -261,72 +251,24 @@ function RangeFilter({
 }) {
   const labels = useGridMessages()
   const errorId = useId()
-  const { resetKey, setPending } = useContext(ColumnFilterDraftContext) ?? {}
-  const min = Array.isArray(value) ? String(value[0] ?? '') : ''
-  const max = Array.isArray(value) ? String(value[1] ?? '') : ''
-  const [draft, setDraft] = useState<{
-    resetKey: object | undefined
-    baseMin: string
-    baseMax: string
-    min: string
-    max: string
-  }>()
+  const draft = useGridRangeDraft(
+    value,
+    setValue,
+    dateRange ? 'date' : 'number',
+  )
 
-  useEffect(() => {
-    setDraft((previous) =>
-      previous?.baseMin === min &&
-      previous.baseMax === max &&
-      previous.resetKey === resetKey
-        ? previous
-        : undefined,
-    )
-  }, [min, max, resetKey])
-
-  const current =
-    draft?.baseMin === min &&
-    draft.baseMax === max &&
-    draft.resetKey === resetKey
-      ? draft
-      : undefined
-
-  const minText = current?.min ?? min
-  const maxText = current?.max ?? max
-  const range = dateRange
-    ? parseGridDateRange(minText, maxText)
-    : parseNumberRange(minText, maxText)
-
-  const invalid = range === undefined
-  const changed = minText !== min || maxText !== max
-
-  useLayoutEffect(() => {
-    if (!changed || !setPending) {
-      return
-    }
-
-    setPending(errorId, true)
-    return () => setPending(errorId, false)
-  }, [changed, errorId, setPending])
-
-  function apply() {
-    if (!changed || !range) {
-      return
-    }
-
-    setValue(range[0] === null && range[1] === null ? undefined : range)
-    setDraft(undefined)
-  }
+  const { changed, invalid } = draft
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.defaultPrevented || event.nativeEvent.isComposing) {
       return
     }
 
-    if (event.key === 'Escape' && current) {
+    if (event.key === 'Escape' && draft.discard()) {
       event.preventDefault()
-      setDraft(undefined)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      apply()
+      draft.apply()
     }
   }
 
@@ -345,17 +287,9 @@ function RangeFilter({
         aria-describedby={invalid ? errorId : undefined}
         inputMode={dateRange ? undefined : 'decimal'}
         placeholder={dateRange ? labels.dateFilterFormat : undefined}
-        value={minText}
+        value={draft.min}
         style={{ width: '100%', boxSizing: 'border-box' }}
-        onChange={(event) =>
-          setDraft({
-            resetKey,
-            baseMin: min,
-            baseMax: max,
-            min: event.currentTarget.value,
-            max: maxText,
-          })
-        }
+        onChange={(event) => draft.setMin(event.currentTarget.value)}
         onKeyDown={onKeyDown}
       />
       <input
@@ -368,20 +302,16 @@ function RangeFilter({
         aria-describedby={invalid ? errorId : undefined}
         inputMode={dateRange ? undefined : 'decimal'}
         placeholder={dateRange ? labels.dateFilterFormat : undefined}
-        value={maxText}
+        value={draft.max}
         style={{ width: '100%', boxSizing: 'border-box' }}
-        onChange={(event) =>
-          setDraft({
-            resetKey,
-            baseMin: min,
-            baseMax: max,
-            min: minText,
-            max: event.currentTarget.value,
-          })
-        }
+        onChange={(event) => draft.setMax(event.currentTarget.value)}
         onKeyDown={onKeyDown}
       />
-      <button type="button" disabled={!changed || invalid} onClick={apply}>
+      <button
+        type="button"
+        disabled={!changed || invalid}
+        onClick={draft.apply}
+      >
         {labels.applyFilter(column)}
       </button>
       {invalid && (
@@ -391,21 +321,6 @@ function RangeFilter({
       )}
     </fieldset>
   )
-}
-
-function parseNumberRange(start: string, end: string) {
-  const lower = start.trim() ? Number(start) : null
-  const upper = end.trim() ? Number(end) : null
-
-  if (
-    (lower !== null && !Number.isFinite(lower)) ||
-    (upper !== null && !Number.isFinite(upper)) ||
-    (lower !== null && upper !== null && lower > upper)
-  ) {
-    return
-  }
-
-  return [lower, upper] as const
 }
 
 function useGridDisclosure() {

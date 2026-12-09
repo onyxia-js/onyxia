@@ -31,13 +31,13 @@ import { columnRevealOffset } from './column-reveal.ts'
 import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
 import {
   ActiveColumnFilter,
-  ColumnFilterDraftContext,
   ColumnSettings,
   HeaderActions,
   Pagination,
   SortSettings,
 } from './controls.tsx'
 
+import { ColumnFilterDraftContext } from './range-draft.ts'
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
 import {
   canSetGridSearch,
@@ -177,6 +177,10 @@ export { getGridEmptyState } from './empty-state.ts'
 export type { GridPageSelection } from './page-selection.ts'
 /** Reads selection state and updates only eligible IDs on the current page. */
 export { getGridPageSelection } from './page-selection.ts'
+/** State and actions for either kind of editable range filter. */
+export type { GridRangeDraft } from './range-draft.ts'
+/** Shares range draft validation and lifecycle with custom filter controls. */
+export { useGridRangeDraft } from './range-draft.ts'
 /** Options, retained data, and current status for a headless grid request. */
 export type { GridRequestOptions, GridRequestResult } from './request.ts'
 /** Runs replaceable grid requests without rendering UI. */
@@ -610,9 +614,9 @@ export interface DataGridProps<T extends RowData> {
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
-  /** Change this value to discard built-in column filter drafts when replacing a query. */
+  /** Change this value to discard drafts managed by useGridRangeDraft when replacing a query. */
   columnFilterResetKey?: string | number
-  /** Reports whether any built-in column range filter has unapplied text. */
+  /** Reports whether any range managed by useGridRangeDraft has unapplied text. */
   onColumnFilterPendingChange?: (pending: boolean) => void
   /** Shows controls for clearing individual applied column filters. */
   activeColumnFilters?: boolean
