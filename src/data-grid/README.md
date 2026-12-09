@@ -6,26 +6,26 @@
 Use `DataGrid` for an aligned header and a virtualized body. Pass stable row IDs with `getRowId: (row) => row.id` so selection survives sorting, filtering, paging, and replacement of the data.
 
 ```tsx
-import { useState } from "react";
-import { DataGrid, type DataGridOptions } from "onyxia/data-grid";
+import { useState } from 'react'
+import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
 
-type Person = { id: string; name: string };
+type Person = { id: string; name: string }
 const data = [
-  { id: "ada", name: "Ada" },
-  { id: "grace", name: "Grace" },
-];
-const columns: DataGridOptions<Person>["columns"] = [
+  { id: 'ada', name: 'Ada' },
+  { id: 'grace', name: 'Grace' },
+]
+const columns: DataGridOptions<Person>['columns'] = [
   {
-    accessorKey: "name",
-    header: "Name",
+    accessorKey: 'name',
+    header: 'Name',
     size: 220,
-    filterFn: "includesString",
+    filterFn: 'includesString',
   },
-];
+]
 
 export function People() {
-  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([]);
-  const [rowSelection, setSelection] = useState<Record<string, true>>({});
+  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([])
+  const [rowSelection, setSelection] = useState<Record<string, true>>({})
   return (
     <DataGrid
       label="People"
@@ -43,7 +43,7 @@ export function People() {
         onRowSelectionChange: setSelection,
       }}
     />
-  );
+  )
 }
 ```
 
@@ -58,7 +58,7 @@ Enable `sortControls` to show a Sort columns panel with explicit ascending, desc
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
 ```tsx
-<DataGrid
+;<DataGrid
   label="People"
   options={{ data, columns }}
   renderCell={(cell, defaults) => <strong>{defaults}</strong>}
@@ -68,31 +68,31 @@ Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cel
       <button onClick={() => table.resetSorting()}>Reset sorting</button>
     </div>
   )}
-/>;
+/>
 ```
 
 The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `renderColumnFilter` for structured values. For example, pair `{ accessorKey: "points", filterFn: "inNumberRange" }` with an input that submits a minimum and an open upper bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
 
 ```tsx
-<DataGrid
+;<DataGrid
   label="People"
   options={options}
   renderColumnFilter={({ column, value, setValue }, defaults) =>
-    column.id === "points" ? (
+    column.id === 'points' ? (
       <input
         aria-label="Minimum points"
         inputMode="numeric"
-        value={Array.isArray(value) ? String(value[0] ?? "") : ""}
+        value={Array.isArray(value) ? String(value[0] ?? '') : ''}
         onChange={(event) => {
-          const min = event.currentTarget.value;
-          setValue(min ? [min, null] : undefined);
+          const min = event.currentTarget.value
+          setValue(min ? [min, null] : undefined)
         }}
       />
     ) : (
       defaults
     )
   }
-/>;
+/>
 ```
 
 Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready.
@@ -102,7 +102,7 @@ The server-paginated sandbox example at `/data-grid-remote` uses `manualPaginati
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
 ```tsx
-<DataGrid
+;<DataGrid
   label="People"
   options={options}
   selection
@@ -111,7 +111,7 @@ Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the ali
       Archive selected
     </button>
   )}
-/>;
+/>
 ```
 
 Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior. For custom button-based settings, use `getGridColumnSteps(table, columnId, "resize")` or `getGridColumnSteps(table, columnId, "reorder")`. The returned `decrease` and `increase` handlers are absent at the corresponding size or order limits.
@@ -123,21 +123,21 @@ Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
 ```tsx
-import { DataGrid, exportGridCsv } from "onyxia/data-grid";
+import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 
-<DataGrid
+;<DataGrid
   label="People"
   options={options}
   selection
   renderSelectionActions={({ loadedRows }, table) => (
     <button
       disabled={!loadedRows.length}
-      onClick={() => saveCsv(exportGridCsv(table, { rows: "selected" }))}
+      onClick={() => saveCsv(exportGridCsv(table, { rows: 'selected' }))}
     >
       Save selected rows
     </button>
   )}
-/>;
+/>
 ```
 
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
@@ -150,10 +150,10 @@ import {
   createGridTable,
   DataGrid,
   resolveGridColumnLayout,
-} from "onyxia/data-grid";
+} from 'onyxia/data-grid'
 
-const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved);
-<DataGrid
+const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved)
+;<DataGrid
   label="People"
   options={{
     ...options,
@@ -167,7 +167,7 @@ const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved);
       </button>
     </>
   )}
-/>;
+/>
 ```
 
 For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
@@ -175,18 +175,18 @@ For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One 
 Pass a partial `messages` object to localize built-in visible labels and announcements. The grid fills omitted keys from `defaultGridMessages`. Keep column titles and row names in your app data or renderers, and pass the appropriate `direction` for the locale.
 
 ```tsx
-<DataGrid
+;<DataGrid
   label="Personas"
   options={options}
   selection
   search
   messages={{
-    search: "Buscar personas",
+    search: 'Buscar personas',
     selectRow: (name) => `Seleccionar ${name}`,
     selected: (count) => `${count} seleccionadas`,
-    clearSelection: "Borrar selección",
+    clearSelection: 'Borrar selección',
   }}
-/>;
+/>
 ```
 
 For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body cells. The full header and pinned columns stay mounted. Use `rowHeight={36}` for consistent vertical geometry when different columns enter the window. Keyboard navigation reveals offscreen cells by column ID, and `aria-colindex` reports each mounted cell's position in the full grid.

@@ -61,6 +61,7 @@ export type {
   GridCellEdit,
   GridCellEditor,
 } from './cell-editor.ts'
+
 /** Holds a cell draft independently of its virtual row. */
 export { useGridCellEditor } from './cell-editor.ts'
 /** Column preference types for app-owned storage. */
@@ -68,6 +69,7 @@ export type {
   GridColumnLayout,
   SavedGridColumnLayout,
 } from './column-layout.ts'
+
 /** Captures the current column layout for persistence. */
 export { captureGridColumnLayout } from './column-layout.ts'
 /** Resolves saved preferences against the current column definitions. */
