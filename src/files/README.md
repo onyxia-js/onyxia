@@ -81,7 +81,7 @@ async function readDroppedFiles(event: DragEvent) {
 
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
-Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
+Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
 
 ```ts
 import { borrowAttachmentUri, release } from "onyxia/files";

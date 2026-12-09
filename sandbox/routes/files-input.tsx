@@ -2,6 +2,7 @@ import { Link } from 'one'
 import { type Attachment, getFileCapabilities, release, saveAttachmentAs } from 'onyxia/files'
 import { FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
+import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
 
 export default function FilesInputExample() {
   const [files, setFiles] = useState<readonly Attachment[]>([])
@@ -63,6 +64,7 @@ export default function FilesInputExample() {
         maxFiles={3}
         maxTotalBytes={5 * 1024 * 1024}
       />
+      <AttachmentPreviewLink file={files.length === 1 ? files[0] : undefined} />
       {canSave && <button type="button" disabled={saving || files.length !== 1} onClick={exportSelection}>Save selected file as</button>}
       {saving && <button type="button" onClick={() => exportController.current?.abort()}>Cancel transfer</button>}
       {status && <p role="status">{status}</p>}
