@@ -1,5 +1,5 @@
 import { One } from 'one'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { LogRecord } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
@@ -19,6 +19,7 @@ export function LogsPanel({
   const [copyStatus, setCopyStatus] = useState('')
   const scroll = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
+  const contextRow = useRef<HTMLButtonElement>(null)
   const filter = query.trim().toLowerCase()
   const visible = logs.filter((record) =>
     `${record.level} ${record.line}`.toLowerCase().includes(filter),
@@ -41,6 +42,11 @@ export function LogsPanel({
 
     setFollowing(true)
   }
+
+  useLayoutEffect(() => {
+    contextRow.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    contextRow.current = null
+  }, [filter])
 
   // New logs trigger auto-scroll.
   useEffect(() => {
@@ -165,6 +171,14 @@ export function LogsPanel({
               className={`${styles['dt-log']} ${styles[`dt-log-${record.level}`] ?? ''}`}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
+              onDoubleClick={(event) => {
+                if (filter) {
+                  contextRow.current = event.currentTarget
+                  setFollowing(false)
+                  setSelection({ anchor: record.id, end: record.id })
+                  setQuery('')
+                }
+              }}
               onClick={(event) => {
                 setCopyStatus('')
                 setSelection({

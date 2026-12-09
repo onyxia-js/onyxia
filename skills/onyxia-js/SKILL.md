@@ -311,7 +311,7 @@ A local editor can use `tweaks.subscribe(listener)` to track mounted entries and
 
 ### Explore the DevTools preview
 
-Use [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. For a One web route with sample sessions, export the workspace preview.
+Use [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. For a One web route with sample sessions, export the workspace preview.
 
 ```tsx
 export { DevtoolsPreview as default } from 'onyxia/devtools/ui'

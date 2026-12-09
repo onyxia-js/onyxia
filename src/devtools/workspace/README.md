@@ -17,7 +17,7 @@ export default {
 }
 ```
 
-On macOS, open **Sessions** and select a connected app to inspect it. Use **Tweaks** to edit the app's registered settings, **Actions** to run a registered operation, and **Logs** to see console output from that session. Enable console capture in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })` using the [bridge setup example](../bridge/README.md). For example, run `console.warn('Refresh took longer than expected')` in the connected app and search for `refresh` in Logs. Select a row to copy it. With a log row focused, press **⌘A** then **⌘C** to copy all rows matching the current filter. Use **Clear logs** to clear the viewer. The viewer keeps up to 200 records per connected session while macOS DevTools is open.
+On macOS, open **Sessions** and select a connected app to inspect it. Use **Tweaks** to edit the app's registered settings, **Actions** to run a registered operation, and **Logs** to see console output from that session. Enable console capture in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })` using the [bridge setup example](../bridge/README.md). For example, run `console.warn('Refresh took longer than expected')` in the connected app and search for `refresh` in Logs. Double-click the matching row to clear the search and jump to that entry in the full history. Select a row to copy it. With a log row focused, press **⌘A** then **⌘C** to copy all rows matching the current filter. Use **Clear logs** to clear the viewer. The viewer keeps up to 200 records per connected session while macOS DevTools is open.
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.
 
