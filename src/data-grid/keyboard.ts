@@ -17,18 +17,22 @@ export type GridKeyboardColumn =
 const cellControls =
   'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
 
+function focusControl(control: Element) {
+  if (
+    control.hasAttribute('disabled') ||
+    control.getAttribute('aria-disabled') === 'true' ||
+    Number(control.getAttribute('tabindex')) < 0
+  ) {
+    return false
+  }
+
+  control.focus()
+  return control.ownerDocument.activeElement === control
+}
+
 function focusCellControl(cell: HTMLDivElement) {
   for (const control of cell.querySelectorAll(cellControls)) {
-    if (
-      control.hasAttribute('disabled') ||
-      control.getAttribute('aria-disabled') === 'true' ||
-      Number(control.getAttribute('tabindex')) < 0
-    ) {
-      continue
-    }
-
-    control.focus()
-    if (cell.ownerDocument.activeElement === control) {
+    if (focusControl(control)) {
       return true
     }
   }
@@ -48,6 +52,8 @@ export function useGridKeyboard(
   retainColumn?: (column: string | undefined) => void,
 ) {
   const gridRef = useRef<HTMLDivElement | null>(null)
+  const beforeGrid = useRef<HTMLSpanElement | null>(null)
+  const afterGrid = useRef<HTMLSpanElement | null>(null)
   const focusedCell = useRef<string | null>(null)
   const canRestoreFocus = useRef<
     (row: string, column: GridKeyboardColumn) => boolean
@@ -112,8 +118,42 @@ export function useGridKeyboard(
     return true
   }
 
+  function tabFromCell(event: KeyboardEvent<HTMLDivElement>) {
+    const cell = event.currentTarget
+    const row = cell.closest('[data-grid-body-row]')
+
+    if (!row) {
+      return
+    }
+
+    const controls = [...row.querySelectorAll(cellControls)]
+    const focused = controls.indexOf(event.target as Element)
+    const current = focused < 0 ? controls.indexOf(cell) : focused
+    const direction = event.shiftKey ? -1 : 1
+
+    for (
+      let index = current + direction;
+      index >= 0 && index < controls.length;
+      index += direction
+    ) {
+      const control = controls[index]
+
+      if (control && focusControl(control)) {
+        event.preventDefault()
+        return
+      }
+    }
+
+    // Start the platform's normal Tab traversal outside the grid.
+    const boundary = event.shiftKey ? beforeGrid.current : afterGrid.current
+
+    boundary?.focus({ preventScroll: true })
+  }
+
   return {
     gridRef,
+    beforeGrid,
+    afterGrid,
     focus(rowId: string, columnId: string) {
       return focusAt(
         rows.findIndex((row) => row.id === rowId),
@@ -245,8 +285,13 @@ export function useGridKeyboard(
             event.defaultPrevented ||
             event.altKey ||
             event.metaKey ||
-            (event.shiftKey && event.key !== ' ')
+            (event.shiftKey && event.key !== ' ' && event.key !== 'Tab')
           ) {
+            return
+          }
+
+          if (event.key === 'Tab' && !event.ctrlKey) {
+            tabFromCell(event)
             return
           }
 

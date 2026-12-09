@@ -552,6 +552,14 @@ const cellStyle: One.CSSProperties = {
   padding: 6,
 }
 
+const focusBoundaryStyle: One.CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+}
+
 const actionWidth = 96
 const pinnedStyle: One.CSSProperties = { position: 'relative', zIndex: 1 }
 const pinnedBackground = 'light-dark(#fff, #202020)'
@@ -1301,6 +1309,7 @@ export function DataGrid<T extends RowData>({
         key={row.id}
         role="row"
         motion={sort?.motion}
+        data-grid-body-row=""
         aria-rowindex={groups.length + pageOffset + index + 1}
         aria-level={treeGrid ? row.depth + 1 : undefined}
         style={{
@@ -1394,6 +1403,13 @@ export function DataGrid<T extends RowData>({
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
       {request && renderRequest ? renderRequest(request, notice) : notice}
+      {keyboardNavigation && (
+        <span
+          ref={keyboard.beforeGrid}
+          tabIndex={-1}
+          style={focusBoundaryStyle}
+        />
+      )}
       <Scroll
         axis="x"
         ref={horizontalRef}
@@ -1628,6 +1644,13 @@ export function DataGrid<T extends RowData>({
           )}
         </div>
       </Scroll>
+      {keyboardNavigation && (
+        <span
+          ref={keyboard.afterGrid}
+          tabIndex={-1}
+          style={focusBoundaryStyle}
+        />
+      )}
       {renderFooter ? renderFooter(table, footer) : footer}
       {more && renderLoadMore ? renderLoadMore(more, moreButton) : moreButton}
     </div>

@@ -661,3 +661,34 @@ test('row drag announces pickup, preview and cancellation without changing order
     has: page.getByRole('gridcell', { name: 'Person 0001', exact: true }),
   })).toHaveAttribute('aria-rowindex', '2')
 })
+
+test('Tab stays within the active row and then leaves the grid in either direction', async ({ page }) => {
+  await page.goto('/data-grid')
+  await page.getByRole('button', { name: 'Paginate rows' }).click()
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const selected = grid.getByRole('checkbox', { name: 'Select Person 0001' })
+  const firstAction = grid.getByRole('button', { name: 'Pin Person 0001 to top' })
+  const lastAction = grid.getByRole('button', { name: 'Inspect Person 0001' })
+
+  await grid.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(selected).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(firstAction).toBeFocused()
+
+  await lastAction.focus()
+  await page.keyboard.press('Tab')
+  const footer = page.getByRole('button', { name: 'Next page' }).or(
+    page.getByRole('textbox', { name: 'Jump to page' }),
+  )
+  await expect(footer.and(page.locator(':focus'))).toHaveCount(1)
+
+  await firstAction.focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(selected).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  const toolbar = page.getByRole('button', { name: 'Sort columns' }).or(
+    page.getByRole('textbox', { name: 'Search rows' }),
+  )
+  await expect(toolbar.and(page.locator(':focus'))).toHaveCount(1)
+})
