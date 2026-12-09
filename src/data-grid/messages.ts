@@ -1,120 +1,120 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext } from 'react'
 
 /** Default English strings and formatters for the grid's built-in presentation. */
 export const defaultGridMessages = {
   /** Global search input label. */
-  search: "Search rows",
+  search: 'Search rows',
   /** Label for an individual column filter. */
   filter: (column: string): string => `Filter ${column}`,
   /** Selection count announcement. */
   selected: (count: number): string => `${count} selected`,
   /** Clear selection button. */
-  clearSelection: "Clear selection",
+  clearSelection: 'Clear selection',
   /** Page selection checkbox label. */
-  selectPage: "Select current page",
+  selectPage: 'Select current page',
   /** Individual row checkbox label. */
   selectRow: (row: string): string => `Select ${row}`,
   /** Empty body fallback. */
-  empty: "No rows",
+  empty: 'No rows',
   /** Request-in-progress announcement. */
-  loading: "Loading rows…",
+  loading: 'Loading rows…',
   /** Retry button after a request failure. */
-  retry: "Retry",
+  retry: 'Retry',
   /** Row actions column header. */
-  actions: "Actions",
+  actions: 'Actions',
   /** Visible row activation button label. */
-  open: "Open",
+  open: 'Open',
   /** Accessible row activation label. */
   openRow: (row: string): string => `Open ${row}`,
   /** Visible row pinning action. */
-  rowPinAction: (position: "top" | "bottom" | "none"): string =>
-    position === "none"
-      ? "Unpin"
-      : position === "top"
-        ? "Pin top"
-        : "Pin bottom",
+  rowPinAction: (position: 'top' | 'bottom' | 'none'): string =>
+    position === 'none'
+      ? 'Unpin'
+      : position === 'top'
+        ? 'Pin top'
+        : 'Pin bottom',
   /** Accessible row pinning action. */
-  rowPinLabel: (row: string, position: "top" | "bottom" | "none"): string =>
-    position === "none" ? `Unpin ${row}` : `Pin ${row} to ${position}`,
+  rowPinLabel: (row: string, position: 'top' | 'bottom' | 'none'): string =>
+    position === 'none' ? `Unpin ${row}` : `Pin ${row} to ${position}`,
   /** Group or tree disclosure label. */
   expand: (expanded: boolean, children: number): string =>
-    `${expanded ? "Collapse" : "Expand"} (${children})`,
+    `${expanded ? 'Collapse' : 'Expand'} (${children})`,
   /** Header suffix for the current sort direction, including its spacing. */
-  sorted: (direction: "asc" | "desc"): string =>
-    direction === "asc" ? " (ascending)" : " (descending)",
+  sorted: (direction: 'asc' | 'desc'): string =>
+    direction === 'asc' ? ' (ascending)' : ' (descending)',
   /** Opens the multi-column sort panel. */
-  sortColumns: "Sort columns",
+  sortColumns: 'Sort columns',
   /** Sort priority annotation, including its spacing. */
   sortPriority: (priority: number): string => ` (priority ${priority})`,
   /** Visible direction button in the sort panel. */
-  sortDirection: (direction: "asc" | "desc"): string =>
-    direction === "asc" ? "Ascending" : "Descending",
+  sortDirection: (direction: 'asc' | 'desc'): string =>
+    direction === 'asc' ? 'Ascending' : 'Descending',
   /** Accessible sort-direction button in the sort panel. */
-  sortColumn: (column: string, direction: "asc" | "desc"): string =>
-    `Sort ${column} ${direction === "asc" ? "ascending" : "descending"}`,
+  sortColumn: (column: string, direction: 'asc' | 'desc'): string =>
+    `Sort ${column} ${direction === 'asc' ? 'ascending' : 'descending'}`,
   /** Visible remove-sort button. */
-  removeSort: "Remove",
+  removeSort: 'Remove',
   /** Accessible remove-sort label. */
   removeColumnSort: (column: string): string => `Remove ${column} sort`,
   /** Column settings action for hiding or showing a column. */
   visibility: (column: string, visible: boolean): string =>
-    `${visible ? "Hide" : "Show"} ${column}`,
+    `${visible ? 'Hide' : 'Show'} ${column}`,
   /** Column grouping button. */
   groupColumn: (column: string): string => `Group ${column}`,
   /** Column pinning button for a physical edge. */
-  pinColumn: (column: string, edge: "left" | "right"): string =>
+  pinColumn: (column: string, edge: 'left' | 'right'): string =>
     `Pin ${column} ${edge}`,
   /** Restore default column settings. */
-  resetColumns: "Reset columns",
+  resetColumns: 'Reset columns',
   /** Pointer and keyboard handle label. */
-  columnHandle: (column: string, action: "resize" | "reorder"): string =>
-    `${action === "resize" ? "Resize" : "Move"} ${column}`,
+  columnHandle: (column: string, action: 'resize' | 'reorder'): string =>
+    `${action === 'resize' ? 'Resize' : 'Move'} ${column}`,
   /** Visible button for a discrete resize or reorder action. */
-  columnStep: (action: "resize" | "reorder", increase: boolean): string =>
-    action === "resize"
+  columnStep: (action: 'resize' | 'reorder', increase: boolean): string =>
+    action === 'resize'
       ? increase
-        ? "Widen"
-        : "Narrow"
+        ? 'Widen'
+        : 'Narrow'
       : increase
-        ? "Move later"
-        : "Move earlier",
+        ? 'Move later'
+        : 'Move earlier',
   /** Accessible label for a discrete resize or reorder action. */
   columnStepLabel: (
     column: string,
-    action: "resize" | "reorder",
+    action: 'resize' | 'reorder',
     increase: boolean,
     width: number,
   ): string =>
-    action === "resize"
-      ? `${increase ? "Widen" : "Narrow"} ${column}, current width ${width} pixels`
-      : `Move ${column} ${increase ? "later" : "earlier"}`,
+    action === 'resize'
+      ? `${increase ? 'Widen' : 'Narrow'} ${column}, current width ${width} pixels`
+      : `Move ${column} ${increase ? 'later' : 'earlier'}`,
   /** First page button. */
-  firstPage: "First page",
+  firstPage: 'First page',
   /** Last page button. */
-  lastPage: "Last page",
+  lastPage: 'Last page',
   /** Direct page input label. */
-  jumpToPage: "Jump to page",
+  jumpToPage: 'Jump to page',
   /** Direct page submit button. */
-  goToPage: "Go to page",
+  goToPage: 'Go to page',
   /** Label for a known total number of pages. */
   pageCount: (count: number): string => `${count} pages`,
   /** Previous page button. */
-  previousPage: "Previous page",
+  previousPage: 'Previous page',
   /** Next page button. */
-  nextPage: "Next page",
+  nextPage: 'Next page',
   /** Current page announcement, using a one-based page number. */
   page: (page: number): string => `Page ${page}`,
   /** Page size selector label. */
-  rowsPerPage: "Rows per page",
+  rowsPerPage: 'Rows per page',
   /** Visible label for each numeric page size. */
   pageSize: (size: number): string => String(size),
-};
+}
 
 /** Strings and formatters used by the default grid presentation. */
-export type DataGridMessages = typeof defaultGridMessages;
+export type DataGridMessages = typeof defaultGridMessages
 
-export const GridMessagesContext = createContext(defaultGridMessages);
+export const GridMessagesContext = createContext(defaultGridMessages)
 
 export function useGridMessages() {
-  return useContext(GridMessagesContext);
+  return useContext(GridMessagesContext)
 }

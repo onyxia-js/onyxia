@@ -1,161 +1,161 @@
-import { expect, test } from "bun:test";
-import { columnTracks, columnWindow } from "../src/data-grid/body-columns.ts";
+import { expect, test } from 'bun:test'
+import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
 import {
   captureGridColumnLayout,
   resolveGridColumnLayout,
-} from "../src/data-grid/column-layout.ts";
-import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
-import { exportGridCsv } from "../src/data-grid/csv.ts";
-import { getGridPageSelection } from "../src/data-grid/page-selection.ts";
-import { gridHeaderRows } from "../src/data-grid/header-rows.ts";
-import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
+} from '../src/data-grid/column-layout.ts'
+import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
+import { exportGridCsv } from '../src/data-grid/csv.ts'
+import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
+import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
+import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
 import {
   createGridTable,
   type DataGridOptions,
-} from "../src/data-grid/model.ts";
+} from '../src/data-grid/model.ts'
 
 const data = [
-  { id: "a", name: "Ada", team: "Design", points: 2 },
-  { id: "b", name: "Bob", team: "Design", points: 3 },
-  { id: "c", name: "Cas", team: "Ops", points: 7 },
-];
-type Person = (typeof data)[number];
+  { id: 'a', name: 'Ada', team: 'Design', points: 2 },
+  { id: 'b', name: 'Bob', team: 'Design', points: 3 },
+  { id: 'c', name: 'Cas', team: 'Ops', points: 7 },
+]
+type Person = (typeof data)[number]
 const options: DataGridOptions<Person> = {
   data,
   getRowId: (row) => row.id,
   columns: [
-    { accessorKey: "name" },
-    { accessorKey: "team" },
-    { accessorKey: "points", aggregationFn: "sum" },
+    { accessorKey: 'name' },
+    { accessorKey: 'team' },
+    { accessorKey: 'points', aggregationFn: 'sum' },
   ],
-};
+}
 
-test("controlled sorting waits for the owner and page selection preserves stable IDs", () => {
-  let sorting: { id: string; desc: boolean }[] = [];
+test('controlled sorting waits for the owner and page selection preserves stable IDs', () => {
+  let sorting: { id: string; desc: boolean }[] = []
   const table = createGridTable({
     ...options,
     initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
     state: { sorting },
     onSortingChange: (update) => {
-      sorting = typeof update === "function" ? update(sorting) : update;
+      sorting = typeof update === 'function' ? update(sorting) : update
     },
-  });
-  table.toggleAllPageRowsSelected(true);
-  table.setSorting([{ id: "points", desc: true }]);
-  expect(table.getRowModel().rows[0]?.id).toBe("a");
-  table.setOptions((prev) => ({ ...prev, state: { sorting } }));
-  expect(table.getRowModel().rows[0]?.id).toBe("c");
-  table.toggleAllPageRowsSelected(true);
-  expect(table.store.get().rowSelection).toEqual({ a: true, c: true });
-  table.toggleAllPageRowsSelected(false);
-  expect(table.store.get().rowSelection).toEqual({ a: true });
-});
+  })
+  table.toggleAllPageRowsSelected(true)
+  table.setSorting([{ id: 'points', desc: true }])
+  expect(table.getRowModel().rows[0]?.id).toBe('a')
+  table.setOptions((prev) => ({ ...prev, state: { sorting } }))
+  expect(table.getRowModel().rows[0]?.id).toBe('c')
+  table.toggleAllPageRowsSelected(true)
+  expect(table.store.get().rowSelection).toEqual({ a: true, c: true })
+  table.toggleAllPageRowsSelected(false)
+  expect(table.store.get().rowSelection).toEqual({ a: true })
+})
 
-test("grouping aggregates before expansion and preserves the aligned pinned leaf order", () => {
-  const table = createGridTable(options);
-  table.setGrouping(["team"]);
-  const [group] = table.getRowModel().rows;
-  if (!group) throw new Error("Expected a grouped row");
-  expect(group.getValue("points")).toBe(5);
-  expect(table.getRowModel().rows).toHaveLength(2);
-  group.toggleExpanded();
-  expect(table.getRowModel().rows).toHaveLength(4);
-  table.getColumn("points")?.pin("start");
-  table.getColumn("name")?.toggleVisibility(false);
+test('grouping aggregates before expansion and preserves the aligned pinned leaf order', () => {
+  const table = createGridTable(options)
+  table.setGrouping(['team'])
+  const [group] = table.getRowModel().rows
+  if (!group) throw new Error('Expected a grouped row')
+  expect(group.getValue('points')).toBe(5)
+  expect(table.getRowModel().rows).toHaveLength(2)
+  group.toggleExpanded()
+  expect(table.getRowModel().rows).toHaveLength(4)
+  table.getColumn('points')?.pin('start')
+  table.getColumn('name')?.toggleVisibility(false)
   const headers = table
     .getHeaderGroups()
     .at(-1)
-    ?.headers.map((header) => header.column.id);
-  const [row] = table.getRowModel().rows;
-  if (!row) throw new Error("Expected a displayed row");
+    ?.headers.map((header) => header.column.id)
+  const [row] = table.getRowModel().rows
+  if (!row) throw new Error('Expected a displayed row')
   const cells = [
     ...row.getStartVisibleCells(),
     ...row.getCenterVisibleCells(),
     ...row.getEndVisibleCells(),
-  ];
-  expect(headers).toEqual(["points", "team"]);
-  expect(cells.map((cell) => cell.column.id)).toEqual(headers);
-});
+  ]
+  expect(headers).toEqual(['points', 'team'])
+  expect(cells.map((cell) => cell.column.id)).toEqual(headers)
+})
 
-test("column steps stop at resize bounds and preserve hidden columns in a reorder", () => {
+test('column steps stop at resize bounds and preserve hidden columns in a reorder', () => {
   const table = createGridTable({
     ...options,
     defaultColumn: { size: 150, minSize: 147, maxSize: 154 },
-  });
-  getGridColumnSteps(table, "name", "resize").increase?.();
-  expect(table.getColumn("name")?.getSize()).toBe(154);
-  expect(getGridColumnSteps(table, "name", "resize").increase).toBeUndefined();
-  getGridColumnSteps(table, "name", "resize").decrease?.();
-  expect(table.getColumn("name")?.getSize()).toBe(147);
+  })
+  getGridColumnSteps(table, 'name', 'resize').increase?.()
+  expect(table.getColumn('name')?.getSize()).toBe(154)
+  expect(getGridColumnSteps(table, 'name', 'resize').increase).toBeUndefined()
+  getGridColumnSteps(table, 'name', 'resize').decrease?.()
+  expect(table.getColumn('name')?.getSize()).toBe(147)
 
-  table.getColumn("team")?.toggleVisibility(false);
-  expect(getGridColumnSteps(table, "name", "reorder").decrease).toBeUndefined();
-  getGridColumnSteps(table, "name", "reorder").increase?.();
+  table.getColumn('team')?.toggleVisibility(false)
+  expect(getGridColumnSteps(table, 'name', 'reorder').decrease).toBeUndefined()
+  getGridColumnSteps(table, 'name', 'reorder').increase?.()
   expect(table.getVisibleLeafColumns().map((column) => column.id)).toEqual([
-    "points",
-    "name",
-  ]);
-  expect(table.store.get().columnOrder).toEqual(["team", "points", "name"]);
-  expect(getGridColumnSteps(table, "name", "reorder").increase).toBeUndefined();
-});
+    'points',
+    'name',
+  ])
+  expect(table.store.get().columnOrder).toEqual(['team', 'points', 'name'])
+  expect(getGridColumnSteps(table, 'name', 'reorder').increase).toBeUndefined()
+})
 
-test("column reveal accounts for pinned gutters in both reading directions", () => {
+test('column reveal accounts for pinned gutters in both reading directions', () => {
   const column = (
     id: string,
     size: number,
-    pin: false | "start" | "end" = false,
+    pin: false | 'start' | 'end' = false,
   ) => ({
     id,
     getSize: () => size,
     getIsPinned: () => pin,
-  });
+  })
   const layout = {
     columns: [
-      column("a", 75, "start"),
-      column("b", 90),
-      column("c", 100),
-      column("d", 75, "end"),
+      column('a', 75, 'start'),
+      column('b', 90),
+      column('c', 100),
+      column('d', 75, 'end'),
     ],
-    id: "c",
+    id: 'c',
     viewport: 300,
     startGutter: 30,
     endGutter: 20,
-  };
-  expect(columnRevealOffset({ ...layout, direction: "ltr", offset: 0 })).toBe(
+  }
+  expect(columnRevealOffset({ ...layout, direction: 'ltr', offset: 0 })).toBe(
     90,
-  );
-  expect(columnRevealOffset({ ...layout, direction: "rtl", offset: 90 })).toBe(
+  )
+  expect(columnRevealOffset({ ...layout, direction: 'rtl', offset: 90 })).toBe(
     0,
-  );
+  )
   expect(
-    columnRevealOffset({ ...layout, id: "a", direction: "ltr", offset: 40 }),
-  ).toBe(40);
+    columnRevealOffset({ ...layout, id: 'a', direction: 'ltr', offset: 40 }),
+  ).toBe(40)
   expect(
     columnRevealOffset({
       ...layout,
-      id: "hidden",
-      direction: "ltr",
+      id: 'hidden',
+      direction: 'ltr',
       offset: 0,
     }),
-  ).toBeUndefined();
-});
+  ).toBeUndefined()
+})
 
-test("nested header spans split at pin boundaries and keep widths after hiding a child", () => {
+test('nested header spans split at pin boundaries and keep widths after hiding a child', () => {
   const table = createGridTable({
     ...options,
     columns: [
       {
-        id: "identity",
+        id: 'identity',
         columns: [
-          { accessorKey: "name", size: 180 },
-          { accessorKey: "team", size: 140 },
+          { accessorKey: 'name', size: 180 },
+          { accessorKey: 'team', size: 140 },
         ],
       },
-      { accessorKey: "points", size: 90 },
+      { accessorKey: 'points', size: 90 },
     ],
-  });
-  table.getColumn("name")?.pin("start");
-  table.getColumn("points")?.pin("end");
+  })
+  table.getColumn('name')?.pin('start')
+  table.getColumn('points')?.pin('end')
   const widths = () =>
     gridHeaderRows(table).map(({ headers }) =>
       headers.map(({ header, pin }) => [
@@ -164,206 +164,206 @@ test("nested header spans split at pin boundaries and keep widths after hiding a
         header.getSize(),
         header.colSpan,
       ]),
-    );
+    )
   expect(widths()).toEqual([
     [
-      ["identity", "start", 180, 1],
-      ["identity", false, 140, 1],
-      ["points", "end", 90, 1],
+      ['identity', 'start', 180, 1],
+      ['identity', false, 140, 1],
+      ['points', 'end', 90, 1],
     ],
     [
-      ["name", "start", 180, 1],
-      ["team", false, 140, 1],
-      ["points", "end", 90, 1],
+      ['name', 'start', 180, 1],
+      ['team', false, 140, 1],
+      ['points', 'end', 90, 1],
     ],
-  ]);
-  table.getColumn("team")?.toggleVisibility(false);
+  ])
+  table.getColumn('team')?.toggleVisibility(false)
   expect(widths()).toEqual([
     [
-      ["identity", "start", 180, 1],
-      ["points", "end", 90, 1],
+      ['identity', 'start', 180, 1],
+      ['points', 'end', 90, 1],
     ],
     [
-      ["name", "start", 180, 1],
-      ["points", "end", 90, 1],
+      ['name', 'start', 180, 1],
+      ['points', 'end', 90, 1],
     ],
-  ]);
-});
+  ])
+})
 
-test("a saved layout keeps stable preferences across column schema changes", () => {
-  const old = createGridTable(options);
-  old.setColumnOrder(["points", "name", "team"]);
-  old.setColumnSizing({ name: 290, points: 110, team: 120 });
-  old.setColumnVisibility({ name: false, team: false });
-  old.setColumnPinning({ start: ["name"], end: ["points"] });
-  const captured = captureGridColumnLayout(old);
-  old.setColumnPinning({ start: [], end: [] });
+test('a saved layout keeps stable preferences across column schema changes', () => {
+  const old = createGridTable(options)
+  old.setColumnOrder(['points', 'name', 'team'])
+  old.setColumnSizing({ name: 290, points: 110, team: 120 })
+  old.setColumnVisibility({ name: false, team: false })
+  old.setColumnPinning({ start: ['name'], end: ['points'] })
+  const captured = captureGridColumnLayout(old)
+  old.setColumnPinning({ start: [], end: [] })
   expect(captured.layout.columnPinning).toEqual({
-    start: ["name"],
-    end: ["points"],
-  });
+    start: ['name'],
+    end: ['points'],
+  })
 
   const next = createGridTable({
     ...options,
     columns: [
-      { accessorKey: "name", enableHiding: false, maxSize: 200 },
-      { accessorKey: "points", enablePinning: false },
-      { id: "note", accessorFn: () => "" },
+      { accessorKey: 'name', enableHiding: false, maxSize: 200 },
+      { accessorKey: 'points', enablePinning: false },
+      { id: 'note', accessorFn: () => '' },
     ],
-  });
+  })
   const layout = resolveGridColumnLayout(
     next,
     JSON.parse(JSON.stringify(captured)),
-  );
+  )
   expect(layout).toEqual({
-    columnOrder: ["points", "name"],
+    columnOrder: ['points', 'name'],
     columnSizing: { name: 200, points: 110 },
     columnVisibility: {},
-    columnPinning: { start: ["name"], end: [] },
-  });
-  const restored = createGridTable({ ...next.options, initialState: layout });
+    columnPinning: { start: ['name'], end: [] },
+  })
+  const restored = createGridTable({ ...next.options, initialState: layout })
   expect(restored.getVisibleLeafColumns().map((column) => column.id)).toEqual([
-    "points",
-    "name",
-    "note",
-  ]);
-  expect(restored.getColumn("name")?.getSize()).toBe(200);
-});
+    'points',
+    'name',
+    'note',
+  ])
+  expect(restored.getColumn('name')?.getSize()).toBe(200)
+})
 
-test("saved layouts ignore malformed overrides and duplicate pin entries", () => {
-  const table = createGridTable(options);
+test('saved layouts ignore malformed overrides and duplicate pin entries', () => {
+  const table = createGridTable(options)
   expect(
     resolveGridColumnLayout(table, { version: 2, layout: {} }),
-  ).toBeUndefined();
+  ).toBeUndefined()
   expect(
     resolveGridColumnLayout(table, { version: 1, layout: [] }),
-  ).toBeUndefined();
+  ).toBeUndefined()
   expect(
     resolveGridColumnLayout(table, {
       version: 1,
       layout: {
-        columnOrder: ["team", "missing", "team", 2],
-        columnVisibility: { name: "false", points: false },
+        columnOrder: ['team', 'missing', 'team', 2],
+        columnVisibility: { name: 'false', points: false },
         columnSizing: { name: Number.NaN, team: -1, points: 120 },
-        columnPinning: { start: ["name", "name"], end: ["name", "team"] },
+        columnPinning: { start: ['name', 'name'], end: ['name', 'team'] },
       },
     }),
   ).toEqual({
-    columnOrder: ["team"],
+    columnOrder: ['team'],
     columnVisibility: { points: false },
     columnSizing: { points: 120 },
-    columnPinning: { start: ["name"], end: ["team"] },
-  });
-});
+    columnPinning: { start: ['name'], end: ['team'] },
+  })
+})
 
-test("CSV export follows visible column order and can include filtered or selected rows beyond the page", () => {
+test('CSV export follows visible column order and can include filtered or selected rows beyond the page', () => {
   const table = createGridTable({
     ...options,
     initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
-  });
-  table.getColumn("team")?.toggleVisibility(false);
-  table.getColumn("points")?.pin("start");
-  table.setSorting([{ id: "points", desc: true }]);
-  table.getRow("a").toggleSelected();
-  table.getRow("c").toggleSelected();
-  expect(exportGridCsv(table)).toBe("points,name\r\n7,Cas\r\n");
-  expect(exportGridCsv(table, { rows: "filtered" })).toBe(
-    "points,name\r\n7,Cas\r\n3,Bob\r\n2,Ada\r\n",
-  );
-  expect(exportGridCsv(table, { rows: "selected" })).toBe(
-    "points,name\r\n2,Ada\r\n7,Cas\r\n",
-  );
-  table.setGlobalFilter("Bob");
-  expect(exportGridCsv(table, { rows: "filtered" })).toBe(
-    "points,name\r\n3,Bob\r\n",
-  );
-  expect(exportGridCsv(table, { rows: "selected" })).toBe(
-    "points,name\r\n2,Ada\r\n7,Cas\r\n",
-  );
-});
+  })
+  table.getColumn('team')?.toggleVisibility(false)
+  table.getColumn('points')?.pin('start')
+  table.setSorting([{ id: 'points', desc: true }])
+  table.getRow('a').toggleSelected()
+  table.getRow('c').toggleSelected()
+  expect(exportGridCsv(table)).toBe('points,name\r\n7,Cas\r\n')
+  expect(exportGridCsv(table, { rows: 'filtered' })).toBe(
+    'points,name\r\n7,Cas\r\n3,Bob\r\n2,Ada\r\n',
+  )
+  expect(exportGridCsv(table, { rows: 'selected' })).toBe(
+    'points,name\r\n2,Ada\r\n7,Cas\r\n',
+  )
+  table.setGlobalFilter('Bob')
+  expect(exportGridCsv(table, { rows: 'filtered' })).toBe(
+    'points,name\r\n3,Bob\r\n',
+  )
+  expect(exportGridCsv(table, { rows: 'selected' })).toBe(
+    'points,name\r\n2,Ada\r\n7,Cas\r\n',
+  )
+})
 
-test("CSV export quotes fields and treats formula-like strings as text", () => {
+test('CSV export quotes fields and treats formula-like strings as text', () => {
   const table = createGridTable({
     data: [
       { name: 'Comma, "quote"\nnewline', points: -10 },
-      { name: "=SUM(1,2)", points: 0 },
-      { name: "  +123", points: 4 },
+      { name: '=SUM(1,2)', points: 0 },
+      { name: '  +123', points: 4 },
     ],
-    columns: [{ accessorKey: "name" }, { accessorKey: "points" }],
-  });
+    columns: [{ accessorKey: 'name' }, { accessorKey: 'points' }],
+  })
   expect(
     exportGridCsv(table, {
-      formatHeader: (column) => (column.id === "name" ? "Full name" : "Points"),
+      formatHeader: (column) => (column.id === 'name' ? 'Full name' : 'Points'),
       formatValue: (value) =>
-        typeof value === "number" ? value : String(value),
+        typeof value === 'number' ? value : String(value),
     }),
   ).toBe(
     'Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n',
-  );
-});
+  )
+})
 
-test("page selection changes only expanded rows actually on that page", () => {
-  type RecordRow = { id: string; children?: RecordRow[] };
+test('page selection changes only expanded rows actually on that page', () => {
+  type RecordRow = { id: string; children?: RecordRow[] }
   const data: RecordRow[] = [
-    { id: "parent", children: [{ id: "child" }] },
-    { id: "other" },
-  ];
+    { id: 'parent', children: [{ id: 'child' }] },
+    { id: 'other' },
+  ]
   const table = createGridTable({
     data,
-    columns: [{ accessorKey: "id" }],
+    columns: [{ accessorKey: 'id' }],
     getRowId: (row) => row.id,
     getSubRows: (row) => row.children,
     initialState: {
       expanded: true,
       pagination: { pageIndex: 0, pageSize: 1 },
-      rowSelection: { "earlier-response": true },
+      rowSelection: { 'earlier-response': true },
     },
-  });
+  })
 
-  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(["parent"]);
-  getGridPageSelection(table).setChecked(true);
+  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(['parent'])
+  getGridPageSelection(table).setChecked(true)
   expect(table.store.get().rowSelection).toEqual({
-    "earlier-response": true,
+    'earlier-response': true,
     parent: true,
-  });
-  expect(getGridPageSelection(table).checked).toBe(true);
-  table.nextPage();
-  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(["child"]);
-  expect(getGridPageSelection(table).checked).toBe(false);
-  getGridPageSelection(table).setChecked(true);
+  })
+  expect(getGridPageSelection(table).checked).toBe(true)
+  table.nextPage()
+  expect(table.getRowModel().rows.map((row) => row.id)).toEqual(['child'])
+  expect(getGridPageSelection(table).checked).toBe(false)
+  getGridPageSelection(table).setChecked(true)
   expect(table.store.get().rowSelection).toEqual({
-    "earlier-response": true,
+    'earlier-response': true,
     parent: true,
     child: true,
-  });
-});
+  })
+})
 
-test("mixed page selection preserves single-select and off-page row IDs", () => {
+test('mixed page selection preserves single-select and off-page row IDs', () => {
   const table = createGridTable({
     ...options,
-    enableMultiRowSelection: (row) => row.id !== "b",
+    enableMultiRowSelection: (row) => row.id !== 'b',
     initialState: { rowSelection: { a: true, b: true, outside: true } },
-  });
-  expect(getGridPageSelection(table).indeterminate).toBe(true);
-  getGridPageSelection(table).setChecked(false);
-  expect(table.store.get().rowSelection).toEqual({ b: true, outside: true });
-  expect(getGridPageSelection(table).indeterminate).toBe(false);
-});
+  })
+  expect(getGridPageSelection(table).indeterminate).toBe(true)
+  getGridPageSelection(table).setChecked(false)
+  expect(table.store.get().rowSelection).toEqual({ b: true, outside: true })
+  expect(getGridPageSelection(table).indeterminate).toBe(false)
+})
 
-test("body column windows account for uneven widths and preserve a focused column outside the viewport", () => {
-  const widths = [0, 40, 110, 200, 240, 300];
-  expect(columnWindow(widths, 110, 200, 0)).toEqual({ first: 2, end: 3 });
-  expect(columnWindow(widths, 110, 200, 1)).toEqual({ first: 1, end: 4 });
+test('body column windows account for uneven widths and preserve a focused column outside the viewport', () => {
+  const widths = [0, 40, 110, 200, 240, 300]
+  expect(columnWindow(widths, 110, 200, 0)).toEqual({ first: 2, end: 3 })
+  expect(columnWindow(widths, 110, 200, 1)).toEqual({ first: 1, end: 4 })
   expect(columnTracks(widths, { first: 2, end: 3 }, 0)).toEqual([
     { index: 0 },
     { key: 1, gap: 70 },
     { index: 2 },
     { key: 3, gap: 100 },
-  ]);
+  ])
   expect(columnTracks(widths, { first: 1, end: 2 }, 4)).toEqual([
     { key: 0, gap: 40 },
     { index: 1 },
     { key: 2, gap: 130 },
     { index: 4 },
-  ]);
-});
+  ])
+})
