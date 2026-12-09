@@ -149,6 +149,29 @@ The part attributes let your stylesheet target individual controls. The track an
 }
 ```
 
+Render your controls above the surface when the layout calls for an overlay.
+
+```tsx
+import { useVideo } from "onyxia/video";
+
+function OverlayPlayer({ src }: { src: string }) {
+  const player = useVideo({ src });
+  return (
+    <div style={{ position: "relative", height: 220 }}>
+      {player.surface}
+      <button
+        type="button"
+        style={{ position: "absolute", bottom: 12, left: 12, zIndex: 1 }}
+        disabled={!player.state.ready}
+        onClick={player.state.playing ? player.pause : player.play}
+      >
+        {player.state.playing ? "Pause" : "Play"}
+      </button>
+    </div>
+  );
+}
+```
+
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref when needed.
 
 ```tsx

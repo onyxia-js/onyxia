@@ -12,6 +12,7 @@ export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
   const [customControls, setCustomControls] = useState(false)
+  const [overlayControls, setOverlayControls] = useState(false)
   const [localizedControls, setLocalizedControls] = useState(false)
   const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
@@ -42,14 +43,27 @@ export default function VideoDemo() {
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>Video playback</h1>
-      <div style={{ width: 280, height: 158, backgroundColor: '#111' }}>
+      <div style={{ width: 280, height: 158, position: 'relative', backgroundColor: '#111' }}>
         {surfaceVisible && player.surface}
+        {overlayControls && (
+          <button
+            type="button"
+            style={{ position: 'absolute', top: 60, left: 90, zIndex: 1 }}
+            disabled={!state.ready}
+            onClick={state.playing ? player.pause : player.play}
+          >
+            {state.playing ? 'Pause overlay' : 'Play overlay'}
+          </button>
+        )}
       </div>
       <button type="button" onClick={() => setSurfaceVisible(!surfaceVisible)}>
         {surfaceVisible ? 'Detach video surface' : 'Attach video surface'}
       </button>
       <button type="button" aria-pressed={customControls} onClick={() => setCustomControls(!customControls)}>
         Use custom controls
+      </button>
+      <button type="button" aria-pressed={overlayControls} onClick={() => setOverlayControls(!overlayControls)}>
+        Show overlay control
       </button>
       <button type="button" aria-pressed={localizedControls} onClick={() => setLocalizedControls(!localizedControls)}>
         Localize default controls

@@ -111,6 +111,17 @@ test('default transport accepts localized labels and time while retaining playba
   await appears(app.getByText('Stopped'))
 }, { targets: ['web'] })
 
+test('app-owned buttons can control video from above the playback surface', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await tap('Show overlay control')
+  await tap('Play overlay')
+  await appears(app.getByText('Playing'))
+  await tap('Pause overlay')
+  await appears(app.getByText('Stopped'))
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
+
 test('native video reports readiness, commands and source replacement', async () => {
   const app = await open('/video')
   const tap = (name: string) => app.getByRole('button', { name }).tap()

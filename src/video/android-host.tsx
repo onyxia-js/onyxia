@@ -132,7 +132,7 @@ export function Host({
           command={command?.kind}
           commandRevision={command?.revision}
           seekToMs={command?.position}
-          style={{ width: "100%", height: "100%" }}
+          style={{ width: "100%", height: "100%", pointerEvents: "none" }}
           onFirstFrame={() => setFirstFrame(true)}
           onVideoReady={(width, height, durationMs) => {
             if (!nativeFill) onVideoSize(width, height);
