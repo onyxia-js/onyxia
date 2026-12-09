@@ -42,3 +42,20 @@ Write down the trickiest event sequence before choosing. For an upload, try star
 3. `one verify` builds the production web app, runs the tests, and audits every static page and one path per dynamic route in light and dark.
 
 `one dev` runs the app with hot reload. `one build --target ios-simulator` builds a native app; the other targets are in `.one/docs/one-build.md`.
+
+## Test a committed revision on the web
+
+Run [agent-qa](https://github.com/aleclarson/agent-qa) from the repository root. The `web` target installs both lockfiles, builds Onyxia and the sandbox, and serves the production sandbox at the selected commit.
+
+```sh
+agent-qa targets
+agent-qa up web --ref "$(git rev-parse HEAD)"
+agent-qa run web -- curl --fail --silent --show-error --output /dev/null 'http://127.0.0.1:${port}/smooth-corners'
+agent-qa stop web
+```
+
+If the default port is in use, set a local override in the root `.agent-qa.local.json`.
+
+```json
+{ "targets": { "web": { "settings": { "port": "4178" } } } }
+```
