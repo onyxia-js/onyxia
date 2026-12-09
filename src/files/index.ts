@@ -392,8 +392,9 @@ export async function createAttachment(
   { mimeType, media, signal }: CreateAttachmentOptions = {},
 ): Promise<CreateAttachmentResult> {
   const browser = canAttachBrowserFiles()
+  const linux = process.env.ONE_PLATFORM === 'linux' && hasLinuxFiles()
 
-  if (!browser && !canCreateNativeAttachment()) {
+  if (!browser && !linux && !canCreateNativeAttachment()) {
     return { status: 'unsupported' }
   }
 
@@ -418,11 +419,15 @@ export async function createAttachment(
     }
   }
 
-  const { createTemporaryFile } = await import('./staged-file.ts')
-
-  checkAbort(signal, 'Attachment creation aborted')
-
-  const { file, dispose } = await createTemporaryFile(name, 'attachment')
+  const { file, dispose } =
+    process.env.ONE_PLATFORM === 'linux' && linux
+      ? await (
+          await import('./linux-temporary-file.ts')
+        ).createLinuxTemporaryFile(name)
+      : await (await import('./staged-file.ts')).createTemporaryFile(
+          name,
+          'attachment',
+        )
 
   try {
     checkAbort(signal, 'Attachment creation aborted')
@@ -430,7 +435,12 @@ export async function createAttachment(
     checkAbort(signal, 'Attachment creation aborted')
     return {
       status: 'attached',
-      attachment: ownAttachment(metadata, file.uri, 'native', dispose),
+      attachment: ownAttachment(
+        metadata,
+        file.uri,
+        linux ? 'linux' : 'native',
+        dispose,
+      ),
     }
   } catch (error) {
     try {

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
+import { createLinuxTemporaryFile } from '../dist/files/linux-temporary-file.js'
 
 test('Linux attachment intake streams a local cache copy and tolerates an evicted copy', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'onyxia-files-'))
@@ -25,5 +26,25 @@ test('Linux attachment intake streams a local cache copy and tolerates an evicte
     )
   } finally {
     await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('Linux generated attachments use isolated temporary files and clean up after eviction', async () => {
+  const name = 'report + draft.txt'
+  const first = await createLinuxTemporaryFile(name)
+  const second = await createLinuxTemporaryFile(name)
+
+  try {
+    expect(first.file.uri).not.toBe(second.file.uri)
+    await first.file.write(new Uint8Array([1, 2]))
+    await second.file.write(new Uint8Array([3, 4]))
+    await first.dispose()
+    await first.dispose()
+    expect(await Bun.file(new URL(first.file.uri)).exists()).toBe(false)
+    expect(await Bun.file(new URL(second.file.uri)).bytes()).toEqual(
+      new Uint8Array([3, 4]),
+    )
+  } finally {
+    await Promise.all([first.dispose(), second.dispose()])
   }
 })
