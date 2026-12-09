@@ -112,7 +112,7 @@ Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(tab
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
 
-Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
+Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
@@ -633,6 +633,12 @@ export interface DataGridHandle {
     id: string,
     options?: Omit<Parameters<VirtualListHandle["scrollToIndex"]>[0], "index">,
   ) => boolean;
+  scrollToColumn: (
+    id: string,
+    options?: {
+      animated?: boolean;
+    },
+  ) => boolean;
 }
 ```
 
@@ -640,6 +646,12 @@ export interface DataGridHandle {
 
 - `scrollToRow`
   Requests that a row in the current virtual body be brought into view. Returns whether the request was accepted.
+
+- `scrollToColumn`
+  Reveals a visible column in the horizontal viewport. Hidden or missing columns return false.
+
+- `animated`
+  Animate the horizontal scroll when the platform supports it.
 
 #### `DataGridOptions`
 
@@ -740,7 +752,7 @@ export interface DataGridProps<T extends RowData> {
   TanStack data, columns, state, callbacks and model options.
 
 - `gridRef`
-  Ref for scrolling to a row by its stable ID.
+  Ref for scrolling to a row or column by its stable ID.
 
 - `onEndReached`
   Called when the virtual body reaches its end, for example to request more rows.

@@ -130,4 +130,11 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('button', { name: 'Narrow name, current width 270 pixels' }).tap()
     await expect(app.getByRole('button', { name: 'Widen name, current width 260 pixels' })).toExist()
   }, { targets })
+  test('jumping to a column brings its controls into reach', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Jump to Points column' }).tap()
+    if (stage) await app.clock.advance(300)
+    await app.getByRole('button', { name: 'Points' }).tap()
+    await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
+  }, { targets })
 }

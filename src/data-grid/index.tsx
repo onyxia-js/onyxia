@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { columnRevealOffset } from "./column-reveal.ts";
 import { useGridKeyboard } from "./keyboard.ts";
 import { ColumnSettings, HeaderActions, Pagination } from "./controls.tsx";
 import {
@@ -65,6 +66,14 @@ export interface DataGridHandle {
     id: string,
     options?: Omit<Parameters<VirtualListHandle["scrollToIndex"]>[0], "index">,
   ) => boolean;
+  /** Reveals a visible column in the horizontal viewport. Hidden or missing columns return false. */
+  scrollToColumn: (
+    id: string,
+    options?: {
+      /** Animate the horizontal scroll when the platform supports it. */
+      animated?: boolean;
+    },
+  ) => boolean;
 }
 
 /** Headless bindings for a custom column filter control. */
@@ -91,7 +100,7 @@ export interface DataGridSelection<T extends RowData> {
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
   options: DataGridOptions<T>;
-  /** Ref for scrolling to a row by its stable ID. */
+  /** Ref for scrolling to a row or column by its stable ID. */
   gridRef?: Ref<DataGridHandle>;
   /** Called when the virtual body reaches its end, for example to request more rows. */
   onEndReached?: () => void;
@@ -262,29 +271,19 @@ export function DataGrid<T extends RowData>({
   const topRows = table.getTopRows();
   const centerRows = table.getCenterRows();
   const listRef = useRef<VirtualListHandle>(null);
-  useImperativeHandle(
-    gridRef,
-    () => ({
-      scrollToRow(id, scrollOptions) {
-        const index = centerRows.findIndex((row) => row.id === id);
-        if (index < 0 || !listRef.current) return false;
-        listRef.current.scrollToIndex({ ...scrollOptions, index });
-        return true;
-      },
-    }),
-    [centerRows],
-  );
   const bottomRows = table.getBottomRows();
   const displayedCount = topRows.length + centerRows.length + bottomRows.length;
   const showActions = Boolean(onRowActivate || pinRows || renderRowActions);
   const rowActionsWidth =
     configuredActionsWidth ?? (pinRows ? 156 : actionWidth);
   const state = table.store.get();
-  const leaves = [
-    ...table.getStartVisibleLeafColumns(),
-    ...table.getCenterVisibleLeafColumns(),
-    ...table.getEndVisibleLeafColumns(),
-  ];
+  const startColumns = table.getStartVisibleLeafColumns();
+  const centerColumns = table.getCenterVisibleLeafColumns();
+  const endColumns = table.getEndVisibleLeafColumns();
+  const leaves = useMemo(
+    () => [...startColumns, ...centerColumns, ...endColumns],
+    [startColumns, centerColumns, endColumns],
+  );
   const keyboard = useGridKeyboard(
     keyboardNavigation,
     direction,
@@ -305,10 +304,12 @@ export function DataGrid<T extends RowData>({
     };
   }, [offset, overflow]);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const width =
-    leaves.reduce((total, col) => total + col.getSize(), 0) +
-    (selection ? actionWidth : 0) +
-    (showActions ? rowActionsWidth : 0);
+  const startGutter = selection ? actionWidth : 0;
+  const endGutter = showActions ? rowActionsWidth : 0;
+  const width = leaves.reduce(
+    (total, col) => total + col.getSize(),
+    startGutter + endGutter,
+  );
   const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null);
   const positionedDirection = useRef<"ltr" | "rtl" | null>(null);
   const horizontalOverflow = viewportWidth
@@ -327,6 +328,47 @@ export function DataGrid<T extends RowData>({
     horizontalRef.current.scrollTo({ x, y: 0, animated: false });
     offset.set(x);
   }, [direction, horizontalOverflow, offset, overflow, viewportWidth]);
+  useImperativeHandle(
+    gridRef,
+    () => ({
+      scrollToRow(id, scrollOptions) {
+        const index = centerRows.findIndex((row) => row.id === id);
+        if (index < 0 || !listRef.current) return false;
+        listRef.current.scrollToIndex({ ...scrollOptions, index });
+        return true;
+      },
+      scrollToColumn(id, scrollOptions) {
+        if (!horizontalRef.current) return false;
+        const current = offset.get();
+        const x = columnRevealOffset({
+          columns: leaves,
+          id,
+          direction,
+          viewport: viewportWidth,
+          offset: current,
+          startGutter,
+          endGutter,
+        });
+        if (x === undefined) return false;
+        if (x !== current)
+          horizontalRef.current.scrollTo({
+            x,
+            y: 0,
+            animated: scrollOptions?.animated,
+          });
+        return true;
+      },
+    }),
+    [
+      centerRows,
+      leaves,
+      direction,
+      viewportWidth,
+      offset,
+      startGutter,
+      endGutter,
+    ],
+  );
   function pinnedMotion(side: false | "start" | "end") {
     if (!side) return undefined;
     return side === (direction === "rtl" ? "end" : "start")

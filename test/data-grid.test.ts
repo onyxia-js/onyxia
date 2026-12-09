@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
 import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
 import {
   createGridTable,
@@ -88,4 +89,45 @@ test("column steps stop at resize bounds and preserve hidden columns in a reorde
   ]);
   expect(table.store.get().columnOrder).toEqual(["team", "points", "name"]);
   expect(getGridColumnSteps(table, "name", "reorder").increase).toBeUndefined();
+});
+
+test("column reveal accounts for pinned gutters in both reading directions", () => {
+  const column = (
+    id: string,
+    size: number,
+    pin: false | "start" | "end" = false,
+  ) => ({
+    id,
+    getSize: () => size,
+    getIsPinned: () => pin,
+  });
+  const layout = {
+    columns: [
+      column("a", 75, "start"),
+      column("b", 90),
+      column("c", 100),
+      column("d", 75, "end"),
+    ],
+    id: "c",
+    viewport: 300,
+    startGutter: 30,
+    endGutter: 20,
+  };
+  expect(columnRevealOffset({ ...layout, direction: "ltr", offset: 0 })).toBe(
+    90,
+  );
+  expect(columnRevealOffset({ ...layout, direction: "rtl", offset: 90 })).toBe(
+    0,
+  );
+  expect(
+    columnRevealOffset({ ...layout, id: "a", direction: "ltr", offset: 40 }),
+  ).toBe(40);
+  expect(
+    columnRevealOffset({
+      ...layout,
+      id: "hidden",
+      direction: "ltr",
+      offset: 0,
+    }),
+  ).toBeUndefined();
 });
