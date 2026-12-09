@@ -1445,6 +1445,27 @@ test('a saved query survives reload and restores search, filters, sort, and page
   await expect(page.getByRole('button', { name: 'Restore query', exact: true })).toBeDisabled()
 })
 
+test('a saved query restores the grouping columns after reload', async ({ page }) => {
+  await page.goto('/data-grid?saved-query')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const row = grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  const design = grid.getByRole('button', { name: /Expand Design/ })
+  await expect(row).toBeVisible()
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Group team', exact: true }).click()
+  await expect(design).toBeVisible()
+  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+  await expect(page.getByText('Saved query', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(row).toBeVisible()
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+  await expect(design).toBeVisible()
+  await expect(row).toHaveCount(0)
+  await design.click()
+  await expect(row).toBeVisible()
+})
+
 test('a malformed saved query leaves active results usable and can be overwritten', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-query', '{broken')

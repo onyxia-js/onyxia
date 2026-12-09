@@ -95,7 +95,7 @@ test('controlled sorting waits for the owner and page selection preserves stable
   expect(table.store.get().rowSelection).toEqual({ a: true })
 })
 
-test('a saved query restores valid filters and sort priority against the current schema', () => {
+test('a saved query restores valid filters, grouping, and sort priority against the current schema', () => {
   const table = createGridTable({
     ...options,
     initialState: {
@@ -107,6 +107,7 @@ test('a saved query restores valid filters and sort priority against the current
         { id: 'name', value: 'Ada' },
         { id: 'points', value: [2, 10] },
       ],
+      grouping: ['name', 'team'],
       globalFilter: 'Design',
       pagination: { pageIndex: 3, pageSize: 10 },
     },
@@ -117,11 +118,12 @@ test('a saved query restores valid filters and sort priority against the current
   table.setOptions((previous) => ({
     ...previous,
     columns: [
-      { accessorKey: 'name', enableSorting: false },
+      { accessorKey: 'name', enableSorting: false, enableGrouping: false },
       ...options.columns.slice(1),
     ],
   }))
 
+  table.setGrouping([])
   table.setSorting([])
   table.setGlobalFilter(undefined)
 
@@ -133,9 +135,17 @@ test('a saved query restores valid filters and sort priority against the current
   ).toEqual({
     sorting: [{ id: 'team', desc: false }],
     columnFilters: [{ id: 'name', value: 'Ada' }],
+    grouping: ['team'],
     globalFilter: 'Design',
     pagination: { pageIndex: 3, pageSize: 10 },
   })
+
+  expect(
+    resolveGridQuery(table, {
+      ...saved,
+      query: { ...saved.query, grouping: undefined },
+    }),
+  ).not.toHaveProperty('grouping')
 
   expect(resolveGridQuery(table, { ...saved, version: 2 })).toBeUndefined()
   expect(

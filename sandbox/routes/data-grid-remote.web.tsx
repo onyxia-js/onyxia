@@ -29,7 +29,7 @@ function readSharedQuery(view: string | null, cursor: boolean): Query | undefine
   if (view === null) return defaultQuery
 
   try {
-    const table = createGridTable({ data: [], columns, getRowId, enableMultiSort: false })
+    const table = createGridTable({ data: [], columns, getRowId, enableMultiSort: false, enableGrouping: false })
     const restored = resolveGridQuery(table, JSON.parse(view), {
       globalFilter: (value) => typeof value === 'string',
       columnFilter: (id, value) =>
@@ -280,6 +280,7 @@ export default function RemoteGridExample() {
           manualSorting: true,
           manualFiltering: true,
           enableMultiSort: false,
+          enableGrouping: false,
           enableRowSelection: requestStatus === 'ready',
           state: { ...query, rowSelection: matchingSelection?.rowSelection ?? rowSelection },
           onRowSelectionChange: (update) => {

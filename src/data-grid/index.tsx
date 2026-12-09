@@ -153,7 +153,7 @@ export type { GridPageSelection } from './page-selection.ts'
 export { getGridPageSelection } from './page-selection.ts'
 /** Controlled query state, saved snapshot, and filter value validation. */
 export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
-/** Captures search, filter, sort, and pagination state for a saved view. */
+/** Captures search, filter, sort, grouping, and pagination state for a saved view. */
 export { captureGridQuery } from './query.ts'
 /** Resolves a saved query against the current grid schema. */
 export { resolveGridQuery } from './query.ts'

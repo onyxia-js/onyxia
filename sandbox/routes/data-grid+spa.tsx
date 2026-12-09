@@ -40,6 +40,7 @@ const queryValidation: GridQueryValidation = {
 export default function GridExample() {
   const [query, setQuery] = useState<GridQuery>({
     sorting: [],
+    grouping: [],
     columnFilters: [],
     globalFilter: undefined,
     pagination: { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER },
@@ -123,6 +124,10 @@ export default function GridExample() {
             updateQuery('sorting', update)
             if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
           },
+          onGroupingChange: (update) => {
+            updateQuery('grouping', (current) => typeof update === 'function' ? update(current ?? []) : update)
+            if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
+          },
           onGlobalFilterChange: (update) => updateQuery('globalFilter', update),
           onColumnFiltersChange: (update) => updateQuery('columnFilters', update),
           onRowSelectionChange: setRowSelection,
@@ -155,7 +160,7 @@ export default function GridExample() {
                   cellToRestore.current = typeof cell?.rowId === 'string' && typeof cell?.columnId === 'string'
                     ? { rowId: cell.rowId, columnId: cell.columnId }
                     : undefined
-                  setQuery(restored)
+                  setQuery((current) => ({ ...current, ...restored }))
                   setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
                 }
                 setQueryStorage({

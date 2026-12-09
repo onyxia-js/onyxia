@@ -106,7 +106,7 @@ pagination** in that example to send `?mode=cursor&after=10` and receive
 `{ rows, nextCursor }`. The app keeps cursor tokens for visited pages and
 resets them on search, sort, or page-size changes.
 
-Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own the four query slices together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
+Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own search, filters, sorting, grouping, and pagination together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore can keep the saved page when applying sorts and filters. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
 
 ```ts
 import { One } from 'one'
@@ -122,7 +122,7 @@ const restored =
           value === undefined || typeof value === 'string',
         columnFilter: (id, value) => id === 'name' && typeof value === 'string',
       })
-if (restored) setQuery(restored)
+if (restored) setQuery((current) => ({ ...current, ...restored }))
 ```
 
 The remote sandbox uses **Copy query link** to put a saved query in a URL and resolves it before sending the first request. A numbered page is preserved when it still exists. If it is past the end, use the returned total to request the last available page, for example `Math.max(0, Math.ceil(rowCount / pageSize) - 1)`. For cursors, start at page one with a fresh token cache.
@@ -142,7 +142,7 @@ const restored = resolveGridQuery(
 
 To bookmark a keyboard position alongside a query, store `gridRef.current?.getLastFocusedCell()` with the snapshot. After the restored results commit, call `gridRef.current?.focusCell(savedCell)` from a layout effect or the app's ready callback. An unavailable address leaves focus with the current control. A headless renderer can read the same position with `keyboard.getLastFocusedCell()` and restore it with `keyboard.focus(savedCell.rowId, savedCell.columnId)`.
 
-Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.
+Older snapshots can omit grouping. Merge restored state with `setQuery((current) => ({ ...current, ...restored }))` to preserve the current grouping for those snapshots. Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.
 
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
@@ -1176,6 +1176,7 @@ import type { GridTable } from './index.tsx'
 ```ts
 import type {
   ColumnFiltersState,
+  GroupingState,
   PaginationState,
   RowData,
   SortingState,
@@ -1185,6 +1186,7 @@ import type {
 ```ts
 import type {
   ColumnFiltersState,
+  GroupingState,
   PaginationState,
   RowData,
   SortingState,
@@ -1195,6 +1197,7 @@ import type { GridTable } from './index.tsx'
 ```ts
 import type {
   ColumnFiltersState,
+  GroupingState,
   PaginationState,
   RowData,
   SortingState,
@@ -4174,6 +4177,7 @@ Controlled state slices that determine a grid's result query.
 export interface GridQuery {
   sorting: SortingState
   columnFilters: ColumnFiltersState
+  grouping?: GroupingState
   globalFilter: unknown
   pagination: PaginationState
 }
@@ -4186,6 +4190,9 @@ export interface GridQuery {
 
 - `columnFilters`
   Active column filters and their app-owned values.
+
+- `grouping`
+  Ordered grouping columns. Older snapshots may omit this slice.
 
 - `globalFilter`
   Current search value.
@@ -4201,6 +4208,7 @@ Controlled state slices that determine a grid's result query.
 export interface GridQuery {
   sorting: SortingState
   columnFilters: ColumnFiltersState
+  grouping?: GroupingState
   globalFilter: unknown
   pagination: PaginationState
 }
@@ -4213,6 +4221,9 @@ export interface GridQuery {
 
 - `columnFilters`
   Active column filters and their app-owned values.
+
+- `grouping`
+  Ordered grouping columns. Older snapshots may omit this slice.
 
 - `globalFilter`
   Current search value.
@@ -4228,6 +4239,7 @@ Controlled state slices that determine a grid's result query.
 export interface GridQuery {
   sorting: SortingState
   columnFilters: ColumnFiltersState
+  grouping?: GroupingState
   globalFilter: unknown
   pagination: PaginationState
 }
@@ -4240,6 +4252,9 @@ export interface GridQuery {
 
 - `columnFilters`
   Active column filters and their app-owned values.
+
+- `grouping`
+  Ordered grouping columns. Older snapshots may omit this slice.
 
 - `globalFilter`
   Current search value.
@@ -4568,7 +4583,7 @@ export interface SavedGridQuery {
   Snapshot format version.
 
 - `query`
-  Search, filter, sort, and pagination state.
+  Search, filter, sort, grouping, and pagination state.
 
 #### `SavedGridQuery`
 
@@ -4587,7 +4602,7 @@ export interface SavedGridQuery {
   Snapshot format version.
 
 - `query`
-  Search, filter, sort, and pagination state.
+  Search, filter, sort, grouping, and pagination state.
 
 #### `SortMessages`
 

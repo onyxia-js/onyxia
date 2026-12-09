@@ -18,6 +18,7 @@ export function gridResultViewChanged(
 
   return (
     !sameFilterValue(previous.globalFilter, next.globalFilter) ||
+    !sameFilterValue(previous.grouping, next.grouping) ||
     previous.sorting.length !== next.sorting.length ||
     previous.sorting.some(({ id, desc }, index) => {
       const sort = next.sorting[index]

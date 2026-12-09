@@ -1,5 +1,6 @@
 import type {
   ColumnFiltersState,
+  GroupingState,
   PaginationState,
   RowData,
   SortingState,
@@ -13,6 +14,8 @@ export interface GridQuery {
   sorting: SortingState
   /** Active column filters and their app-owned values. */
   columnFilters: ColumnFiltersState
+  /** Ordered grouping columns. Older snapshots may omit this slice. */
+  grouping?: GroupingState
   /** Current search value. */
   globalFilter: unknown
   /** Requested page and page size. */
@@ -23,7 +26,7 @@ export interface GridQuery {
 export interface SavedGridQuery {
   /** Snapshot format version. */
   version: 1
-  /** Search, filter, sort, and pagination state. */
+  /** Search, filter, sort, grouping, and pagination state. */
   query: GridQuery
 }
 
@@ -39,13 +42,15 @@ export interface GridQueryValidation {
 export function captureGridQuery<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridQuery {
-  const { sorting, columnFilters, globalFilter, pagination } = table.store.get()
+  const { sorting, columnFilters, grouping, globalFilter, pagination } =
+    table.store.get()
 
   return {
     version: 1,
     query: {
       sorting: sorting.map(({ id, desc }) => ({ id, desc })),
       columnFilters: columnFilters.map(({ id, value }) => ({ id, value })),
+      grouping: [...grouping],
       globalFilter,
       pagination: { ...pagination },
     },
@@ -127,9 +132,21 @@ export function resolveGridQuery<T extends RowData>(
     }
   }
 
+  const grouping = Array.isArray(query.grouping)
+    ? [
+        ...new Set(
+          query.grouping.filter(
+            (id): id is string =>
+              typeof id === 'string' && Boolean(columns.get(id)?.getCanGroup()),
+          ),
+        ),
+      ]
+    : undefined
+
   return {
     sorting,
     columnFilters,
+    ...(grouping && { grouping }),
     globalFilter:
       !validation.globalFilter || validation.globalFilter(query.globalFilter)
         ? query.globalFilter
