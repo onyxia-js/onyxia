@@ -1353,6 +1353,7 @@ export function download(
   if (!document?.body) {
     return 'unsupported'
   }
+
   assertFileName(name)
 
   const uri = URL.createObjectURL(
@@ -1379,6 +1380,7 @@ export function downloadAttachment(
   if (!document?.body) {
     return 'unsupported'
   }
+
   assertFileName(name)
 
   const borrowed = borrowAttachmentUri(attachment)
