@@ -1,0 +1,80 @@
+import { expect, open, test } from "one/test";
+
+test(
+  "sortable handles discard canceled touches and commit successful drops",
+  async () => {
+    const app = await open("/sortable-list");
+    const handle = app.getByRole("button", { name: "Drag Item 1" });
+    const first = app.getByTestId("sortable-position-0");
+    const second = app.getByTestId("sortable-position-1");
+    const from = { locator: handle };
+    const to = { locator: handle, x: 24, y: 84 };
+    await app.touch([
+      { phase: "down", atMs: 0, point: from },
+      { phase: "move", atMs: 100, point: to },
+      { phase: "cancel", atMs: 150, point: to },
+    ]);
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 1");
+
+    await app.drag(from, to);
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 2");
+    await expect(second).toHaveText("Item 1");
+  },
+  { targets: ["headless", "ios"] },
+);
+
+test(
+  "sortable edge scrolling reaches rows below the initial viewport",
+  async () => {
+    const app = await open("/sortable-list");
+    const handle = app.getByRole("button", { name: "Drag Item 1" });
+    const edge = { locator: handle, x: 24, y: 315 };
+    await app.touch([
+      { phase: "down", atMs: 0, point: { locator: handle } },
+      { phase: "move", atMs: 150, point: edge },
+      { phase: "up", atMs: 1050, point: edge },
+    ]);
+    await app.clock.settle();
+    const order = await Promise.all(
+      Array.from({ length: 18 }, (_, index) =>
+        app.getByTestId(`sortable-position-${index}`).text(),
+      ),
+    );
+    expect(order.indexOf("Item 1") > 6).toBe(true);
+  },
+  { targets: ["headless", "ios"] },
+);
+
+test(
+  "row body swipes scroll without changing the controlled order",
+  async () => {
+    const app = await open("/sortable-list");
+    const region = app.getByTestId("sortable-region");
+    await app.swipe(
+      { locator: region, x: 100, y: 220 },
+      { locator: region, x: 100, y: 80 },
+    );
+    await app.clock.advance(600);
+    const first = app.getByTestId("sortable-position-0");
+    await expect(first).toHaveText("Item 1");
+
+    // The handle at this viewport point belongs to a later row after scrolling.
+    await app.drag(
+      { locator: region, x: 24, y: 65 },
+      { locator: region, x: 24, y: 185 },
+    );
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 1");
+    const order = await Promise.all(
+      Array.from({ length: 18 }, (_, index) =>
+        app.getByTestId(`sortable-position-${index}`).text(),
+      ),
+    );
+    expect(order.some((item, index) => item !== `Item ${index + 1}`)).toBe(
+      true,
+    );
+  },
+  { targets: ["headless", "ios"] },
+);

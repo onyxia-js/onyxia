@@ -17,6 +17,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Render a bar chart with named, selectable marks            | [`onyxia/charts`](../../src/charts/README.md)                 |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
+| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)   |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
 | Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)             |
 | Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
@@ -33,6 +34,8 @@ Check maturity before adopting an API. The module links above lead to the usage 
 ## Build UI in One
 
 For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
+
+For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Supply stable IDs with `getId` and accessible move buttons in `renderItem`.
 
 ### Use themed controls
 
@@ -287,6 +290,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/`](../../sandbox/routes/index.tsx) renders the standalone DevTools preview.
 - [`/devtools-api`](../../sandbox/routes/devtools-api.tsx) combines an editable step size with a component-owned increment action.
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
+- [`/sortable-list`](../../sandbox/routes/sortable-list+spa.tsx) demonstrates touch reordering, edge auto-scroll, and move buttons.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
 - [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
 

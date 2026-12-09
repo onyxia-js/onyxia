@@ -62,6 +62,10 @@
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "default": "./dist/charts/index.js"
+    },
+    "./sortable-list": {
+      "types": "./dist/sortable-list/index.d.ts",
+      "default": "./dist/sortable-list/index.js"
     }
   },
   "files": [
