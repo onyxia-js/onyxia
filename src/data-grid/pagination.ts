@@ -5,11 +5,10 @@ import type {
   GridTable,
 } from './index.tsx'
 
-/** Gets pagination controls for either a known total or a cursor-backed table. */
-export function getGridPagination<T extends RowData>(
+function readPagination<T extends RowData>(
   table: GridTable<T>,
-  { disabled = false, hasNextPage }: GridPaginationOptions = {},
-): GridPagination {
+  { disabled = false, hasNextPage }: GridPaginationOptions,
+) {
   const { pageIndex, pageSize } = table.store.get().pagination
   const {
     manualPagination,
@@ -41,14 +40,23 @@ export function getGridPagination<T extends RowData>(
     )
   }
 
+  return { pageIndex, pageSize, pageCount, canPrevious, canNext, canGoToPage }
+}
+
+/** Gets pagination controls for either a known total or a cursor-backed table. */
+export function getGridPagination<T extends RowData>(
+  table: GridTable<T>,
+  options: GridPaginationOptions = {},
+): GridPagination {
+  const { pageIndex, ...snapshot } = readPagination(table, options)
+  const read = () => readPagination(table, options)
+
   return {
+    ...snapshot,
     page: pageIndex + 1,
-    pageSize,
-    pageCount,
-    canPrevious,
-    canNext,
-    canGoToPage,
     previous() {
+      const { canPrevious, pageCount } = read()
+
       if (canPrevious) {
         table.setPageIndex((current) =>
           pageCount === undefined
@@ -58,21 +66,44 @@ export function getGridPagination<T extends RowData>(
       }
     },
     next() {
-      if (canNext) {
-        table.nextPage()
+      const current = read()
+
+      if (!current.canNext) {
+        return
       }
+
+      const pageScoped =
+        current.pageCount === undefined || options.hasNextPage !== undefined
+
+      if (
+        pageScoped &&
+        (current.pageIndex !== pageIndex ||
+          current.pageSize !== snapshot.pageSize)
+      ) {
+        return
+      }
+
+      table.setPageIndex((index) => {
+        if (pageScoped && index !== pageIndex) {
+          return index
+        }
+
+        return current.pageCount === undefined || index + 1 < current.pageCount
+          ? index + 1
+          : index
+      })
     },
     goToPage(page) {
-      if (canGoToPage(page)) {
+      if (read().canGoToPage(page)) {
         table.setPageIndex(page - 1)
       }
     },
     setPageSize(size) {
       if (
-        !disabled &&
+        !options.disabled &&
         Number.isSafeInteger(size) &&
         size > 0 &&
-        size !== pageSize
+        size !== read().pageSize
       ) {
         table.setPageSize(size)
       }

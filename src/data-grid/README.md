@@ -568,7 +568,7 @@ import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 Use `getGridPagination(table)` in an app-owned footer. For known totals,
 `paging.goToPage(3)` requests page three if it exists. For cursor-backed data,
 pass `hasNextPage` from the current response and set `disabled` while a request
-is loading. The same binding drives the default footer. If a known total shrinks below the current page, `paging.previous()` requests the last available page, or the first page when the dataset is empty.
+is loading. A retained `paging.next` callback can advance only the page and size that supplied the cursor. The same binding drives the default footer. If a known total shrinks below the current page, `paging.previous()` requests the last available page, or the first page when the dataset is empty.
 
 ```tsx
 import { DataGrid, getGridPagination } from 'onyxia/data-grid'
@@ -1404,7 +1404,7 @@ Gets pagination controls for either a known total or a cursor-backed table.
 ```ts
 export function getGridPagination<T extends RowData>(
   table: GridTable<T>,
-  { disabled, hasNextPage }?: GridPaginationOptions,
+  options?: GridPaginationOptions,
 ): GridPagination
 ```
 

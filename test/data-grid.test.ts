@@ -800,6 +800,36 @@ test('pagination bindings validate destinations and support server cursors', () 
   expect(getGridPagination(table).pageSize).toBe(10)
 })
 
+test('retained pagination actions respect new totals and cannot reuse a cursor on the next page', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    rowCount: 30,
+    initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
+  })
+
+  const paging = getGridPagination(table)
+
+  table.setOptions((previous) => ({ ...previous, rowCount: 20 }))
+  paging.goToPage(3)
+  expect(table.store.get().pagination.pageIndex).toBe(0)
+  paging.next()
+  paging.next()
+  expect(table.store.get().pagination.pageIndex).toBe(1)
+  paging.previous()
+  expect(table.store.get().pagination.pageIndex).toBe(0)
+
+  table.setOptions((previous) => ({ ...previous, pageCount: -1 }))
+
+  const cursor = getGridPagination(table, { hasNextPage: true })
+
+  cursor.next()
+  cursor.next()
+  expect(table.store.get().pagination.pageIndex).toBe(1)
+  getGridPagination(table, { hasNextPage: true }).next()
+  expect(table.store.get().pagination.pageIndex).toBe(2)
+})
+
 test('row and bulk selection bindings preserve mixed and unloaded selection state', () => {
   type RecordRow = { id: string; children?: RecordRow[] }
 
