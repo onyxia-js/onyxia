@@ -111,3 +111,5 @@ Use `readBlob(file, { maxBytes, signal })` to prepare an attachment for multipar
 Use `saveAs(name, bytes, { destinationPicker })` or the streamed save APIs with an app-provided destination that confirms commits.
 
 Pass `messages` to `FileInput` to localize file-picker labels, drop hints, and feedback.
+
+Changing a `FileInput` selection rule while its picker is open discards the pending selection and releases files returned under the previous rule.

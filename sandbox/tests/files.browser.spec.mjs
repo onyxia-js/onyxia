@@ -222,3 +222,53 @@ test('save-as confirms committed bytes and preserves the destination when cancel
     expect(await savedText()).toBe('attachment fixture')
   })
 })
+
+test('changing the MIME policy discards and releases a late picker result', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  await expect(choose).toBeEnabled()
+  const current = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['prior fixture'], 'current.pdf', { type: 'application/pdf' }))
+    return transfer
+  })
+  await choose.locator('..').dispatchEvent('drop', { dataTransfer: current })
+  await current.dispose()
+  const preview = page.getByRole('link', { name: 'Open selected file' })
+  await expect(preview).toBeVisible()
+  const currentUri = await preview.getAttribute('href')
+
+  await page.evaluate(() => {
+    const click = HTMLInputElement.prototype.click
+    const revoke = URL.revokeObjectURL
+    window.releasedPickerFiles = 0
+    URL.revokeObjectURL = (uri) => {
+      window.releasedPickerFiles++
+      revoke.call(URL, uri)
+    }
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') {
+        click.call(this)
+        return
+      }
+      this.hidden = true
+      this.dataset.testid = 'delayed-picker'
+      this.addEventListener('change', () => this.remove(), { once: true })
+      document.body.append(this)
+    }
+  })
+
+  await choose.click()
+  await expect(choose).toBeDisabled()
+  await page.getByRole('checkbox', { name: 'PDFs only' }).check()
+  await page.getByTestId('delayed-picker').setInputFiles({
+    name: 'old-policy.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('fixture'),
+  })
+
+  await expect(choose).toBeEnabled()
+  await expect(page.getByText('old-policy.txt')).toHaveCount(0)
+  await expect(preview).toHaveAttribute('href', currentUri)
+  expect(await page.evaluate(() => window.releasedPickerFiles)).toBe(1)
+})

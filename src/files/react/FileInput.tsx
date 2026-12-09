@@ -95,23 +95,11 @@ export function FileInput({
 }: FileInputProps) {
   const { open, pending, cancel } = useAttachmentPicker(pick)
   const selectionTarget = useRef<typeof onChange | null>(null)
+  const pickerVersion = useRef(0)
   const [capabilities, setCapabilities] =
     useState<ReturnType<typeof getFileCapabilities>>()
 
   const [status, setStatus] = useState<FileInputStatus>()
-
-  useEffect(() => setCapabilities(getFileCapabilities()), [])
-  useLayoutEffect(() => {
-    selectionTarget.current = disabled ? null : onChange
-
-    if (disabled) {
-      cancel()
-    }
-
-    return () => {
-      selectionTarget.current = null
-    }
-  }, [cancel, disabled, onChange])
 
   const blocked = disabled || pending
   const dropAvailable = acceptDrop && capabilities?.attachFiles
@@ -123,19 +111,48 @@ export function FileInput({
       allowedMimeTypes ?? (typeof type === 'string' ? [type] : type),
   }
 
+  // Equal MIME lists can be rebuilt by the caller on each render.
+  const policy = JSON.stringify([
+    typeof type === 'string' ? [type] : type,
+    multiple ?? false,
+    String(limits.maxFiles),
+    String(maxFileBytes),
+    String(maxTotalBytes),
+    limits.allowedMimeTypes,
+  ])
+
+  useEffect(() => setCapabilities(getFileCapabilities()), [])
+  useLayoutEffect(() => {
+    selectionTarget.current = disabled ? null : onChange
+
+    return () => {
+      selectionTarget.current = null
+    }
+  }, [disabled, onChange])
+
+  useLayoutEffect(
+    () => () => {
+      pickerVersion.current++
+      cancel()
+    },
+    [cancel, disabled, policy],
+  )
+
   function handleError(error: unknown) {
     setStatus('selection-failed')
     onError?.(error)
   }
 
   async function choose() {
+    const version = pickerVersion.current
+
     setStatus(undefined)
     try {
       const result = await open({ type, multiple, ...limits })
 
       const receive = selectionTarget.current
 
-      if (!receive) {
+      if (!receive || pickerVersion.current !== version) {
         if (result.status === 'picked') {
           await Promise.all(result.attachments.map(release))
         }

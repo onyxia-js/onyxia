@@ -8,6 +8,7 @@ export default function FilesInputExample() {
   const [files, setFiles] = useState<readonly Attachment[]>([])
   const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [saving, setSaving] = useState(false)
+  const [pdfOnly, setPdfOnly] = useState(false)
   const [status, setStatus] = useState('')
   const exportController = useRef<AbortController | null>(null)
   const owned = useRef<readonly Attachment[]>([])
@@ -65,17 +66,21 @@ export default function FilesInputExample() {
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <Link href="/files">File attachments</Link>
       <h1>Controlled file input</h1>
-      <p>Choose up to three PDFs or text files, 5 MiB total.</p>
+      <p>Choose up to three {pdfOnly ? 'PDFs' : 'PDFs or text files'}, 5 MiB total.</p>
+      <label>
+        <input type="checkbox" checked={pdfOnly} onChange={(event) => setPdfOnly(event.currentTarget.checked)} />
+        PDFs only
+      </label>
       <FileInput
         value={files}
         onChange={replace}
         messages={{
           chooseFiles: 'Choose attachments',
-          dropHint: 'or drop PDFs and text files here',
+          dropHint: pdfOnly ? 'or drop PDFs here' : 'or drop PDFs and text files here',
           clearSelection: 'Clear attachments',
-          status: { 'mime-type-not-allowed': 'Choose a PDF or plain text file.' },
+          status: { 'mime-type-not-allowed': pdfOnly ? 'Choose a PDF file.' : 'Choose a PDF or plain text file.' },
         }}
-        type={['application/pdf', 'text/plain']}
+        type={pdfOnly ? ['application/pdf'] : ['application/pdf', 'text/plain']}
         multiple
         acceptDrop
         disabled={saving}
