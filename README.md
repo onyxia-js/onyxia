@@ -27,6 +27,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Use `SmoothCorners` for cards, panels, and other content that needs smooth corners in a One app. The same import works on web and native and uses the element's layout dimensions.
 - [`onyxia/suspense`](src/suspense/README.md) — Use `BlockingImage` when an image and the content around it should appear together. The component waits for One’s `getImageSize` to load the source before the closest React Suspense boundary reveals it.
 - [`onyxia/tweaks`](src/tweaks/README.md) — Use `useTweak(value, options?)` to make primitive values editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
+- [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Render Vercel UI SDK primitives as One elements with `createParts(primitive, { root: "button" })`. The parts share the primitive's state and take One's element props, including refs, event handlers, styles and motion.
 - [`onyxia/valtio`](src/valtio/README.md) — Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio as an optional peer, so apps that use other Onyxia modules can omit it.
 
 <!-- End generated module list. -->
