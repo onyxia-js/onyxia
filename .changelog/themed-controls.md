@@ -25,3 +25,20 @@ export function BookingCalendar() {
   return <Calendar mode="range" label="Stay" onValueChange={(range) => console.log(range)} />
 }
 ```
+
+Open the calendar from a `DateRangeInput` field to choose, clear, or apply a preset range.
+
+```tsx
+import { DateRangeInput } from 'onyxia/controls'
+
+export function StayField() {
+  return (
+    <DateRangeInput
+      label="Stay"
+      presets={[
+        { label: 'Holiday weekend', value: { start: '2026-12-24', end: '2026-12-27' } },
+      ]}
+    />
+  )
+}
+```

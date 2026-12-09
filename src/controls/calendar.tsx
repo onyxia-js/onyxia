@@ -121,14 +121,18 @@ type RangeCalendar = {
 export type CalendarProps = CalendarPresentation &
   (SingleCalendar | RangeCalendar)
 
-const CalendarParts = createParts(calendar, {
-  root: 'fieldset',
+export const calendarPartTags = {
   previous: 'button',
   heading: 'span',
   next: 'button',
   grid: 'table',
   weekday: 'th',
   day: 'td',
+} as const
+
+const CalendarParts = createParts(calendar, {
+  root: 'fieldset',
+  ...calendarPartTags,
 })
 
 function calendarValue(value: CalendarRange | string | null | undefined) {
@@ -165,20 +169,40 @@ export function Calendar(props: CalendarProps) {
       aria-label={props.label ?? 'Calendar'}
       className={styles['ox-control-calendar']}
     >
+      <CalendarPanel
+        parts={CalendarParts}
+        locale={props.locale}
+        renderDay={props.renderDay}
+      />
+    </CalendarParts.Root>
+  )
+}
+
+export function CalendarPanel({
+  parts,
+  locale,
+  renderDay,
+}: {
+  parts: Omit<typeof CalendarParts, 'Root'>
+  locale?: string
+  renderDay?: CalendarPresentation['renderDay']
+}) {
+  return (
+    <>
       <div className={styles['ox-control-calendar-header']}>
-        <CalendarParts.Previous>Previous month</CalendarParts.Previous>
-        <CalendarParts.Heading>{(state) => state.label}</CalendarParts.Heading>
-        <CalendarParts.Next>Next month</CalendarParts.Next>
+        <parts.Previous>Previous month</parts.Previous>
+        <parts.Heading>{(state) => state.label}</parts.Heading>
+        <parts.Next>Next month</parts.Next>
       </div>
-      <CalendarParts.Grid className={styles['ox-control-calendar-grid']}>
+      <parts.Grid className={styles['ox-control-calendar-grid']}>
         {(grid) => (
           <>
             <thead>
               <tr>
                 {grid.weekdays.map((weekday, index) => (
-                  <CalendarParts.Weekday key={weekday} index={index}>
+                  <parts.Weekday key={weekday} index={index}>
                     {(state) => state.label}
-                  </CalendarParts.Weekday>
+                  </parts.Weekday>
                 ))}
               </tr>
             </thead>
@@ -189,18 +213,18 @@ export function Calendar(props: CalendarProps) {
                     cell.hidden ? (
                       <td key={cell.date} />
                     ) : (
-                      <CalendarParts.Day
+                      <parts.Day
                         key={cell.date}
                         value={cell.date}
                         className={styles['ox-control-calendar-day']}
                       >
                         {(state) =>
-                          props.renderDay
-                            ? props.renderDay({
+                          renderDay
+                            ? renderDay({
                                 value: state.date,
                                 number: Number(state.date.slice(-2)),
-                                label: formatDate(state.date, props.locale),
-                                weekday: formatDate(state.date, props.locale, {
+                                label: formatDate(state.date, locale),
+                                weekday: formatDate(state.date, locale, {
                                   weekday: 'short',
                                 }),
                                 today: state.today,
@@ -209,7 +233,7 @@ export function Calendar(props: CalendarProps) {
                               })
                             : state.label
                         }
-                      </CalendarParts.Day>
+                      </parts.Day>
                     ),
                   )}
                 </tr>
@@ -217,7 +241,7 @@ export function Calendar(props: CalendarProps) {
             </tbody>
           </>
         )}
-      </CalendarParts.Grid>
-    </CalendarParts.Root>
+      </parts.Grid>
+    </>
   )
 }

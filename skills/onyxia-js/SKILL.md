@@ -105,7 +105,7 @@ export function Preferences() {
 
 For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
 
-For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints.
+For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints. For a range field with an anchored calendar, import `DateRangeInput` and render `<DateRangeInput label="Stay" onValueChange={saveStay} />`.
 
 ### Shape a surface with SmoothCorners
 

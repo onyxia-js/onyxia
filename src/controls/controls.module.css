@@ -537,3 +537,9 @@
   opacity: 0.6;
   cursor: default;
 }
+
+.ox-control-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

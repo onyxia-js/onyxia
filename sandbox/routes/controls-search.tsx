@@ -1,4 +1,4 @@
-import { Calendar, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, DateRangeInput, Tokenizer, Typeahead } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -11,6 +11,7 @@ const choices = [
 export default function SearchControlsFixture() {
   const [suggestion, setSuggestion] = useState('')
   const [calendar, setCalendar] = useState('')
+  const [stay, setStay] = useState('')
 
   return (
     <main className={styles['controls-fixture']}>
@@ -25,11 +26,24 @@ export default function SearchControlsFixture() {
         <Calendar
           label="Schedule"
           mode="range"
-          initialMonth="2026-12-01"
+          initialMonth="2026-11-01"
           locale="en-US"
           onValueChange={({ start, end }) => setCalendar(`${start} to ${end}`)}
         />
         <output data-testid="calendar-value">{calendar}</output>
+        <DateRangeInput
+          label="Stay dates"
+          initialMonth="2026-12-01"
+          locale="en-US"
+          min="2026-12-01"
+          max="2026-12-31"
+          presets={[
+            { label: 'Holiday weekend', value: { start: '2026-12-24', end: '2026-12-27' } },
+            { label: 'Outside December', value: { start: '2027-01-01', end: '2027-01-02' } },
+          ]}
+          onValueChange={(range) => setStay(range ? `${range.start} to ${range.end}` : 'empty')}
+        />
+        <output data-testid="stay-value">{stay}</output>
       </div>
     </main>
   )

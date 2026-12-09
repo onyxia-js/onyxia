@@ -1,5 +1,7 @@
 export type { CalendarOptions, CalendarProps, CalendarRange } from './calendar'
 export { Calendar, useCalendar } from './calendar'
+export type { DateRangeInputProps, DateRangePreset } from './date-range'
+export { DateRangeInput } from './date-range'
 export type { DateInputProps } from './dates'
 export { DateInput, DateTimeInput, TimeInput } from './dates'
 export type {
