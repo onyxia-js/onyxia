@@ -2556,6 +2556,19 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
 
   const { Directory, File, Paths } = One.FileSystem
   const directory = new Directory(Paths.document, 'onyxia-files')
+  const isSymbolicLink = await appleStorageLinkChecker()
+  const assertDirectory = () => {
+    if (isSymbolicLink?.(directory.uri)) {
+      throw new Error('The app-private storage directory is a symbolic link')
+    }
+  }
+
+  const assertFile = (uri: string) => {
+    assertDirectory()
+    if (isSymbolicLink?.(uri)) {
+      throw new Error('The app-private storage file is a symbolic link')
+    }
+  }
 
   return {
     directory,
@@ -2566,16 +2579,64 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
       return {
         name: file.name,
         uri: file.uri,
-        createWritable: (_signal, onOutputAttempt) =>
-          openStoredOutput(file, directory, onOutputAttempt),
+        async createWritable(_signal, onOutputAttempt) {
+          assertFile(file.uri)
+          return openStoredOutput(file, directory, onOutputAttempt)
+        },
       }
     },
-    getInfo: (uri) => One.FileSystem.getInfo(uri),
+    async getInfo(uri) {
+      assertDirectory()
+
+      if (isSymbolicLink?.(uri)) {
+        return { exists: false, isDirectory: false }
+      }
+
+      return One.FileSystem.getInfo(uri)
+    },
     readDirectory:
       typeof One.FileSystem.readDirectory === 'function'
-        ? (uri) => One.FileSystem.readDirectory(uri)
+        ? async (uri) => {
+            assertDirectory()
+
+            const entries = await One.FileSystem.readDirectory(uri)
+
+            return isSymbolicLink
+              ? entries.filter((entry) => !isSymbolicLink(entry.uri))
+              : entries
+          }
         : undefined,
-    delete: (uri) => One.FileSystem.delete(uri),
+    async delete(uri) {
+      assertFile(uri)
+      await One.FileSystem.delete(uri)
+    },
+  }
+}
+
+async function appleStorageLinkChecker() {
+  let manager: { destinationOfSymbolicLink(path: string): string }
+
+  if (process.env.ONE_PLATFORM === 'macos') {
+    const { FileManager } = await import('one/macos/Foundation')
+
+    manager = FileManager.default
+  } else if (process.env.ONE_PLATFORM === 'ios') {
+    const { FileManager } = await import('one/ios/Foundation')
+
+    manager = FileManager.default
+  } else {
+    return
+  }
+
+  return (uri: string) => {
+    const path = decodeURIComponent(new URL(uri).pathname)
+
+    try {
+      return manager.destinationOfSymbolicLink(path) !== undefined
+    } catch {
+      // Foundation throws for regular paths and paths that do not exist.
+      return false
+    }
   }
 }
 

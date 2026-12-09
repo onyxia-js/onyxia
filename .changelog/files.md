@@ -409,3 +409,7 @@ If the caller cancels before a writer opens and opening also fails, the operatio
 ### Reject symbolic links in place of Linux app-private storage
 
 Linux storage checks the `onyxia-files` directory before creating, listing, reopening, or removing copies. If that directory path points to a symbolic link, the operation fails without following the link.
+
+### Keep Apple app-private copies inside their storage directory
+
+On macOS and iOS, app-private storage rejects a symbolic link in place of its `onyxia-files` directory. Symbolic links that replace individual copies are skipped when listing files and treated as missing when reopening or removing a copy.
