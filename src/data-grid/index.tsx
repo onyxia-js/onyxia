@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react'
 
+import type { SortableReorder } from '../sortable-list/index.tsx'
 import { useBodyColumns } from './body-columns.ts'
 import { columnRevealOffset } from './column-reveal.ts'
 import {
@@ -46,8 +47,11 @@ import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 import { getGridRowPinning } from './row-pinning.ts'
+import { getGridRowSteps } from './row-reorder.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Gets available manual moves for a row in the client-owned data order. */
+export { getGridRowSteps } from './row-reorder.ts'
 /** Reads visibility, grouping, and logical pinning controls for a column. */
 export { getGridColumnSettings } from './column-settings.ts'
 /** Restores initial order, visibility, sizing, pinning, and grouping. */
@@ -221,6 +225,14 @@ export interface GridColumnSettings {
   setPinned?: (position: 'start' | 'end' | false) => void
 }
 
+/** Available manual row moves in the client-owned data order. */
+export interface GridRowSteps {
+  /** Requests a move one position earlier when available. */
+  earlier?: () => void
+  /** Requests a move one position later when available. */
+  later?: () => void
+}
+
 /** State and actions for an app-owned row pinning control. */
 export interface GridRowPinning {
   /** Current pinned edge, or false when the row is in the scrolling body. */
@@ -354,6 +366,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Activate a row through its own focusable control. */
   onRowActivate?: (row: GridRow<T>) => void
+  /** Shows manual row move controls and requests a new data order. */
+  onRowReorder?: (data: T[], move: SortableReorder) => void
   /** Replace or extend the trailing row actions while retaining the action column layout. */
   renderRowActions?: (
     row: GridRow<T>,
@@ -457,6 +471,7 @@ export function DataGrid<T extends RowData>({
   pinRows,
   renderRowPinning,
   onRowActivate,
+  onRowReorder,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
@@ -521,9 +536,13 @@ export function DataGrid<T extends RowData>({
   const bottomRows = table.getBottomRows()
   const displayedCount = topRows.length + centerRows.length + bottomRows.length
   const showPinning = pinRows || Boolean(renderRowPinning)
-  const showActions = Boolean(onRowActivate || showPinning || renderRowActions)
+  const showActions = Boolean(
+    onRowActivate || showPinning || onRowReorder || renderRowActions,
+  )
+
   const rowActionsWidth =
-    configuredActionsWidth ?? (showPinning ? 156 : actionWidth)
+    configuredActionsWidth ??
+    (showPinning ? 156 : actionWidth) + (onRowReorder ? 100 : 0)
 
   const state = table.store.get()
   const { pageIndex, pageSize } = state.pagination
@@ -785,6 +804,10 @@ export function DataGrid<T extends RowData>({
 
   function renderActions(row: GridRow<T>) {
     const pinning = showPinning ? getGridRowPinning(row) : undefined
+    const steps = onRowReorder
+      ? getGridRowSteps(table, row.id, onRowReorder)
+      : undefined
+
     const pinningControls = pinning ? (
       <>
         {pinning.position !== 'top' && (
@@ -827,6 +850,26 @@ export function DataGrid<T extends RowData>({
           >
             {labels.open}
           </button>
+        )}
+        {steps && (
+          <>
+            <button
+              type="button"
+              disabled={!steps.earlier}
+              aria-label={labels.rowStepLabel(getRowLabel(row), 'earlier')}
+              onClick={steps.earlier}
+            >
+              {labels.rowStep('earlier')}
+            </button>
+            <button
+              type="button"
+              disabled={!steps.later}
+              aria-label={labels.rowStepLabel(getRowLabel(row), 'later')}
+              onClick={steps.later}
+            >
+              {labels.rowStep('later')}
+            </button>
+          </>
         )}
         {pinning && renderRowPinning
           ? renderRowPinning(row, pinning, pinningControls)

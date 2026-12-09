@@ -99,3 +99,25 @@ test('server cursor pages use continuation tokens and preserve selection', async
   await expect(previous).toBeDisabled()
   await expect(page.getByRole('checkbox', { name: 'Select Person 0011' })).toHaveCount(0)
 })
+
+test('manual row moves request a new order and pause while sorted', async ({
+  page,
+}) => {
+  await page.goto('/data-grid-edit')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  const first = grid.getByRole('row').filter({
+    has: page.getByRole('button', { name: 'Edit Person 0001' }),
+  })
+  const later = grid.getByRole('button', { name: 'Move Person 0001 later' })
+  const earlier = grid.getByRole('button', { name: 'Move Person 0001 earlier' })
+
+  await expect(first).toHaveAttribute('aria-rowindex', '2')
+  await expect(earlier).toBeDisabled()
+  await later.click()
+  await expect(first).toHaveAttribute('aria-rowindex', '3')
+  await earlier.click()
+  await expect(first).toHaveAttribute('aria-rowindex', '2')
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await expect(earlier).toBeDisabled()
+  await expect(later).toBeDisabled()
+})

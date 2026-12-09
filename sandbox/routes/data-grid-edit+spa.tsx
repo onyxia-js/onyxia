@@ -10,6 +10,7 @@ const getRowId = (row: Person) => row.id
 
 export default function EditableGridExample() {
   const [data, setData] = useState(initialRows)
+  const [moveAnnouncement, setMoveAnnouncement] = useState('')
   const grid = useRef<DataGridHandle>(null)
   const editor = useGridCellEditor<string>(async ({ rowId, value }, signal) => {
     const name = value.trim()
@@ -29,6 +30,11 @@ export default function EditableGridExample() {
         gridRef={grid}
         label="Editable people"
         keyboardNavigation
+        getRowLabel={(row) => row.original.name}
+        onRowReorder={(next, move) => {
+          setData(next)
+          setMoveAnnouncement(`Moved ${next[move.to].name} to position ${move.to + 1}`)
+        }}
         options={{ data, columns, getRowId }}
         renderCell={(cell) => {
           const row = cell.row.original
@@ -59,6 +65,9 @@ export default function EditableGridExample() {
           )
         }}
       />
+      {moveAnnouncement && (
+        <p role="status" data-testid="people-move-announcement">{moveAnnouncement}</p>
+      )}
     </main>
   )
 }

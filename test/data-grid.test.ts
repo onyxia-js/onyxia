@@ -30,6 +30,7 @@ import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
+import { getGridRowSteps } from '../src/data-grid/row-reorder.ts'
 import {
   getGridRowSelection,
   getGridSelection,
@@ -703,4 +704,34 @@ test('column settings honor permissions and restore initial layout independently
   })
 
   expect(table.store.get().globalFilter).toBe('Ada')
+})
+
+test('manual row moves report stable neighbors and wait for the controlled data owner', () => {
+  const table = createGridTable(options)
+  let proposed = data
+
+  const steps = getGridRowSteps(table, 'a', (next, move) => {
+    expect(move).toEqual({
+      id: 'a',
+      from: 0,
+      to: 1,
+      previousId: 'b',
+      nextId: 'c',
+      input: 'action',
+    })
+
+    proposed = next
+  })
+
+  expect(steps.earlier).toBeUndefined()
+  steps.later?.()
+  expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+  expect(proposed.map(({ id }) => id)).toEqual(['b', 'a', 'c'])
+  table.setOptions((current) => ({ ...current, data: proposed }))
+  expect(table.getRowModel().rows.map(({ id }) => id)).toEqual(['b', 'a', 'c'])
+  table.setGlobalFilter('Ada')
+  expect(getGridRowSteps(table, 'a', () => undefined)).toEqual({
+    earlier: undefined,
+    later: undefined,
+  })
 })

@@ -44,6 +44,12 @@ export const defaultGridMessages = {
   /** Accessible row pinning action. */
   rowPinLabel: (row: string, position: 'top' | 'bottom' | 'none'): string =>
     position === 'none' ? `Unpin ${row}` : `Pin ${row} to ${position}`,
+  /** Visible action that moves a row in the manual order. */
+  rowStep: (direction: 'earlier' | 'later'): string =>
+    direction === 'earlier' ? 'Earlier' : 'Later',
+  /** Accessible action that moves a named row. */
+  rowStepLabel: (row: string, direction: 'earlier' | 'later'): string =>
+    `Move ${row} ${direction}`,
   /** Group or tree disclosure label. */
   expand: (expanded: boolean, children: number): string =>
     `${expanded ? 'Collapse' : 'Expand'} (${children})`,

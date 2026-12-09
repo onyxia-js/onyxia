@@ -220,6 +220,18 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('button', { name: 'Hide team' }).tap()
     await expect(group).toHaveCount(1)
   }, { targets })
+  test('manual row order follows the app response', async () => {
+    const app = await open('/data-grid-edit')
+    const earlier = app.getByRole('button', { name: 'Move Person 0001 earlier' })
+    const later = app.getByRole('button', { name: 'Move Person 0001 later' })
+    await waitForGridElement(app, later)
+    const move = app.getByTestId('people-move-announcement')
+    await later.tap()
+    await expect(move).toHaveText('Moved Person 0001 to position 2')
+    await earlier.tap()
+    await expect(move).toHaveText('Moved Person 0001 to position 1')
+  }, { targets })
+
   test('a cell draft survives virtualization and can be corrected after a failed save', async () => {
     const app = await open('/data-grid-edit')
     await app.getByRole('button', { name: 'Edit Person 0001' }).tap()
