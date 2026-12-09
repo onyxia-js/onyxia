@@ -12,6 +12,7 @@ export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
   const [customControls, setCustomControls] = useState(false)
+  const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
   const [errors, setErrors] = useState(0)
@@ -36,7 +37,12 @@ export default function VideoDemo() {
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>Video playback</h1>
-      <div style={{ width: 280, height: 158, backgroundColor: '#111' }}>{player.surface}</div>
+      <div style={{ width: 280, height: 158, backgroundColor: '#111' }}>
+        {surfaceVisible && player.surface}
+      </div>
+      <button type="button" onClick={() => setSurfaceVisible(!surfaceVisible)}>
+        {surfaceVisible ? 'Detach video surface' : 'Attach video surface'}
+      </button>
       <button type="button" aria-pressed={customControls} onClick={() => setCustomControls(!customControls)}>
         Use custom controls
       </button>

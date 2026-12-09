@@ -69,6 +69,32 @@ function Lesson({ src }: { src: string }) {
 }
 ```
 
+If your layout defers mounting the surface, the controller keeps the latest seek and playback request for that source. Changing the URL discards pending requests for the previous clip.
+
+```tsx
+import { useState } from "react";
+import { useVideo } from "onyxia/video";
+
+function LessonCue({ src }: { src: string }) {
+  const [show, setShow] = useState(false);
+  const player = useVideo({ src });
+
+  if (show) return player.surface;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        player.seekTo(30_000);
+        setShow(true);
+      }}
+    >
+      Cue lesson at 0:30
+    </button>
+  );
+}
+```
+
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` for actual host playback, including changes from host controls. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref when needed.
 
 ```tsx
@@ -310,7 +336,7 @@ export interface VideoController extends VideoHandle {
   Features implemented by the current host.
 
 - `surface`
-  Render this node once to attach the host player.
+  Render this node once to attach the host player. Commands can be issued before attachment.
 
 #### `VideoControlsProps`
 

@@ -103,15 +103,32 @@ export interface VideoController extends VideoHandle {
   muted: boolean;
   /** Features implemented by the current host. */
   capabilities: VideoCapabilities;
-  /** Render this node once to attach the host player. */
+  /** Render this node once to attach the host player. Commands can be issued before attachment. */
   surface: ReactNode;
 }
 
-function createSession(empty: boolean) {
-  let state = empty ? { ...initial, loading: false } : initial;
-  let options: VideoOptions | undefined;
+function createSession(initialOptions: VideoOptions) {
+  let state = initialOptions.src ? initial : { ...initial, loading: false };
+  let options: VideoOptions | undefined = initialOptions;
   let send: ((kind: VideoCommand, position?: number) => void) | null = null;
+  let playbackRequested = false;
+  const pending = new Map<
+    "seek" | "playback",
+    [kind: VideoCommand, position?: number]
+  >();
   const listeners = new Set<() => void>();
+
+  function dispatch(kind: VideoCommand, position?: number) {
+    if (send) {
+      send(kind, position);
+    } else {
+      const key = kind === "seek" ? "seek" : "playback";
+      // Preserve the order of surviving commands after coalescing.
+      pending.delete(key);
+      pending.set(key, [kind, position]);
+    }
+  }
+
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -121,7 +138,12 @@ function createSession(empty: boolean) {
     },
     snapshot: () => state,
     start() {
-      if (options?.autoPlay && options.playing === undefined) send?.("play");
+      if (
+        options?.autoPlay &&
+        options.playing === undefined &&
+        !playbackRequested
+      )
+        dispatch("play");
     },
     configure(next: VideoOptions) {
       options = next;
@@ -131,9 +153,14 @@ function createSession(empty: boolean) {
     },
     connect(next: typeof send) {
       send = next;
+      if (!next || pending.size === 0) return;
+      const commands = [...pending.values()];
+      pending.clear();
+      for (const [kind, position] of commands) dispatch(kind, position);
     },
     command(kind: VideoCommand, position?: number) {
-      send?.(kind, position);
+      if (kind !== "seek") playbackRequested = true;
+      dispatch(kind, position);
     },
     report(update: Partial<VideoState>) {
       if (!options) return;
@@ -166,7 +193,7 @@ export function useVideo(options: VideoOptions): VideoController {
   const { src, playing } = options;
   // A new source must never receive a late event from the previous host.
   // biome-ignore lint/correctness/useExhaustiveDependencies: A replacement host needs its own session.
-  const session = useMemo(() => createSession(!src), [src, Host]);
+  const session = useMemo(() => createSession(options), [src, Host]);
   const state = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -177,8 +204,8 @@ export function useVideo(options: VideoOptions): VideoController {
 
   useLayoutEffect(() => {
     session.configure(options);
-    return () => session.disconnect();
   }, [session, options]);
+  useLayoutEffect(() => () => session.disconnect(), [session]);
 
   useEffect(() => session.start(), [session]);
 
@@ -199,7 +226,7 @@ export function useVideo(options: VideoOptions): VideoController {
     play: () => requestPlaying(true),
     pause: () => requestPlaying(false),
     seekTo(position) {
-      if (Number.isFinite(position))
+      if (src && capabilities.playback && Number.isFinite(position))
         session.command(
           "seek",
           seekPosition(position, session.snapshot().duration),
