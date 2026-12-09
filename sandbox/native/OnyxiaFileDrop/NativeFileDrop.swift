@@ -1,0 +1,56 @@
+import AppKit
+import SwiftUI
+
+public struct NativeFileDrop: View {
+  let onFiles: (String) -> Void
+
+  public var body: some View {
+    DropReceiver(onFiles: onFiles)
+      .accessibilityLabel("Drop local files")
+  }
+}
+
+private struct DropReceiver: NSViewRepresentable {
+  let onFiles: (String) -> Void
+
+  func makeNSView(context: Context) -> FileDropView {
+    let view = FileDropView()
+    view.registerForDraggedTypes([.fileURL])
+    view.onFiles = onFiles
+    return view
+  }
+
+  func updateNSView(_ view: FileDropView, context: Context) {
+    view.onFiles = onFiles
+  }
+}
+
+private final class FileDropView: NSView {
+  var onFiles: ((String) -> Void)?
+
+  override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+    sender.draggingSourceOperationMask.contains(.copy) &&
+      sender.draggingPasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+      ? .copy : []
+  }
+
+  override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+    guard sender.draggingSourceOperationMask.contains(.copy),
+      let onFiles,
+      let json = fileDropPayload(sender.draggingPasteboard)
+    else { return false }
+
+    onFiles(json)
+    return true
+  }
+}
+
+@MainActor
+func fileDropPayload(_ pasteboard: NSPasteboard) -> String? {
+  guard let urls = pasteboard.readObjects(
+    forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]
+  ) as? [URL], !urls.isEmpty,
+    let json = try? JSONEncoder().encode(urls.map(\.absoluteString))
+  else { return nil }
+  return String(decoding: json, as: UTF8.self)
+}

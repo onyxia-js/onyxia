@@ -2,6 +2,7 @@ import { Link, One } from 'one'
 import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
+import LocalFileDrop from '../components/LocalFileDrop'
 
 const lastCopyKey = 'onyxia.sandbox.files.last-copy'
 
@@ -266,6 +267,7 @@ export default function FilesExample() {
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       {file?.media?.width && file.media.height ? <p>{file.media.width} × {file.media.height} pixels</p> : null}
       <p role="status">{status}</p>
+      <LocalFileDrop />
     </main>
   )
 }
