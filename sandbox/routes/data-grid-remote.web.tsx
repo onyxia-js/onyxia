@@ -6,6 +6,7 @@ type Query = {
   pagination: { pageIndex: number; pageSize: number }
   sorting: { id: string; desc: boolean }[]
   globalFilter: string
+  cursors?: Readonly<Record<number, string>>
 }
 
 const columns: DataGridOptions<Person>['columns'] = [
@@ -26,26 +27,35 @@ export default function RemoteGridExample() {
     status: 'error' | 'ready'
     rows: Person[]
     rowCount?: number
+    nextCursor?: string | null
   }>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [attempt, setAttempt] = useState(0)
+  const cursorMode = query.cursors !== undefined
   const requestStatus = response?.query === query && response.attempt === attempt
     ? response.status
     : 'loading'
 
   useEffect(() => {
     const params = new URLSearchParams({
-      page: String(query.pagination.pageIndex),
       size: String(query.pagination.pageSize),
       query: query.globalFilter,
       sort: query.sorting[0]?.desc ? 'desc' : 'asc',
     })
+    if (query.cursors) {
+      params.set('mode', 'cursor')
+      const after = query.cursors[query.pagination.pageIndex]
+      if (after !== undefined) params.set('after', after)
+    } else {
+      params.set('page', String(query.pagination.pageIndex))
+    }
+
     const controller = new AbortController()
     async function load() {
       try {
         const response = await fetch(`/data-grid-people?${params}`, { signal: controller.signal })
         if (!response.ok) throw new Error(`People request failed: ${response.status}`)
-        const payload = await response.json() as { rows: Person[]; rowCount: number }
+        const payload = await response.json() as { rows: Person[]; rowCount?: number; nextCursor?: string | null }
         if (controller.signal.aborted) return
         setResponse({ ...payload, query, attempt, status: 'ready' })
       } catch {
@@ -53,6 +63,7 @@ export default function RemoteGridExample() {
           setResponse((previous) => ({
             rows: previous?.rows ?? [],
             rowCount: previous?.rowCount,
+            nextCursor: previous?.nextCursor,
             query,
             attempt,
             status: 'error',
@@ -72,9 +83,38 @@ export default function RemoteGridExample() {
       }
     : { status: requestStatus }
 
+  function changePage(update: Query['pagination'] | ((current: Query['pagination']) => Query['pagination'])) {
+    setQuery((current) => {
+      const pagination = typeof update === 'function' ? update(current.pagination) : update
+      if (!current.cursors) return { ...current, pagination }
+      if (pagination.pageSize !== current.pagination.pageSize) {
+        return { ...current, pagination: { ...pagination, pageIndex: 0 }, cursors: {} }
+      }
+
+      const page = pagination.pageIndex
+      if (page === 0 || current.cursors[page] !== undefined) return { ...current, pagination }
+      if (page !== current.pagination.pageIndex + 1 || response?.query !== current || response.status !== 'ready' || !response.nextCursor) {
+        return current
+      }
+
+      return { ...current, pagination, cursors: { ...current.cursors, [page]: response.nextCursor } }
+    })
+  }
+
   return (
     <main style={{ padding: 12 }}>
       <h1>People from the server</h1>
+      <button
+        type="button"
+        aria-pressed={cursorMode}
+        onClick={() => setQuery((current) => ({
+          ...current,
+          pagination: { ...current.pagination, pageIndex: 0 },
+          cursors: current.cursors ? undefined : {},
+        }))}
+      >
+        Use cursor pagination
+      </button>
       <DataGrid
         label="Remote people"
         request={request}
@@ -82,10 +122,12 @@ export default function RemoteGridExample() {
         selection
         pagination
         pageNavigation
+        hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
         options={{
           data: response?.rows ?? [],
-          rowCount: response?.rowCount,
+          rowCount: cursorMode ? undefined : response?.rowCount,
+          pageCount: cursorMode ? -1 : undefined,
           columns,
           getRowId,
           manualPagination: true,
@@ -95,19 +137,18 @@ export default function RemoteGridExample() {
           enableRowSelection: requestStatus === 'ready',
           state: { ...query, rowSelection },
           onRowSelectionChange: setRowSelection,
-          onPaginationChange: (update) => setQuery((current) => ({
-            ...current,
-            pagination: typeof update === 'function' ? update(current.pagination) : update,
-          })),
+          onPaginationChange: changePage,
           onSortingChange: (update) => setQuery((current) => ({
             ...current,
             sorting: typeof update === 'function' ? update(current.sorting) : update,
             pagination: { ...current.pagination, pageIndex: 0 },
+            cursors: current.cursors ? {} : undefined,
           })),
           onGlobalFilterChange: (update) => setQuery((current) => ({
             ...current,
             globalFilter: String((typeof update === 'function' ? update(current.globalFilter) : update) ?? ''),
             pagination: { ...current.pagination, pageIndex: 0 },
+            cursors: current.cursors ? {} : undefined,
           })),
         }}
       />

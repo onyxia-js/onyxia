@@ -44,3 +44,58 @@ test('F2 enters a cell control and Escape resumes grid navigation', async ({
   await page.keyboard.press('Escape')
   await expect(editingCell).toBeFocused()
 })
+
+test('server cursor pages use continuation tokens and preserve selection', async ({
+  page,
+}) => {
+  await page.goto('/data-grid-remote')
+  const first = page.getByRole('checkbox', { name: 'Select Person 0001' })
+  const next = page.getByRole('button', { name: 'Next page' })
+  const previous = page.getByRole('button', { name: 'Previous page' })
+  const pageStatus = page.getByTestId('data-grid-page')
+
+  await expect(first).toBeEnabled()
+  const initialRequest = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/data-grid-people' && url.searchParams.get('mode') === 'cursor'
+  })
+  await page.getByRole('button', { name: 'Use cursor pagination' }).click()
+  const firstResponse = await (await initialRequest).json()
+
+  expect(firstResponse.rowCount).toBeUndefined()
+  expect(firstResponse.nextCursor).toBe('10')
+  await first.check()
+  await expect(previous).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Last page' })).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Jump to page' })).toHaveCount(0)
+
+  async function followCursor(button: typeof next, after: string, number: number, firstName: string) {
+    const continuation = page.waitForRequest((request) => {
+      const url = new URL(request.url())
+      return url.pathname === '/data-grid-people' && url.searchParams.has('after')
+    })
+
+    await button.click()
+    const url = new URL((await continuation).url())
+    expect(url.searchParams.get('after')).toBe(after)
+    expect(url.searchParams.has('page')).toBe(false)
+    await expect(pageStatus).toHaveText(`Page ${number}`)
+    await expect(page.getByRole('checkbox', { name: `Select ${firstName}` })).toBeEnabled()
+    await expect(page.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
+  }
+
+  await followCursor(next, '10', 2, 'Person 0011')
+  await followCursor(next, '20', 3, 'Person 0021')
+  await followCursor(previous, '10', 2, 'Person 0011')
+  await previous.click()
+  await expect(pageStatus).toHaveText('Page 1')
+  await expect(first).toBeChecked()
+  await followCursor(next, '10', 2, 'Person 0011')
+
+  await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 000')
+  await expect(pageStatus).toHaveText('Page 1')
+  await expect(first).toBeChecked()
+  await expect(next).toBeDisabled()
+  await expect(previous).toBeDisabled()
+  await expect(page.getByRole('checkbox', { name: 'Select Person 0011' })).toHaveCount(0)
+})

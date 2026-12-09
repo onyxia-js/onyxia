@@ -12,6 +12,21 @@ export function GET(request: Request) {
   const matching = people.filter((person) => person.name.toLowerCase().includes(query))
   if (params.get('sort') === 'desc') matching.reverse()
 
+  if (params.get('mode') === 'cursor') {
+    const after = params.get('after')
+    const previous = after === null ? -1 : matching.findIndex((person) => person.id === after)
+    if (after !== null && previous < 0) {
+      return new Response('Invalid cursor', { status: 400 })
+    }
+
+    const start = previous + 1
+    const rows = matching.slice(start, start + size)
+    return Response.json({
+      rows,
+      nextCursor: start + rows.length < matching.length ? rows.at(-1)?.id ?? null : null,
+    })
+  }
+
   return Response.json({
     rows: matching.slice(page * size, (page + 1) * size),
     rowCount: matching.length,
