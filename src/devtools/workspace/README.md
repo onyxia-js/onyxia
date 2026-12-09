@@ -26,6 +26,33 @@ const disconnect = connectDevtoolsBridge({ ...options, captureConsole: true })
 console.warn('Refresh took longer than expected')
 ```
 
+Use `useTweak` inside the app’s [tweak scope](../../tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function Card({ children }: { children: string }) {
+  const radius = useTweak(12, {
+    name: 'Radius',
+    group: 'Card',
+    input: { type: 'number', min: 0, max: 32, step: 1 },
+  })
+  const border = useTweak('#2563eb', { name: 'Border color', group: 'Card' })
+  const outlined = useTweak(true, { name: 'Show border', group: 'Card' })
+
+  return (
+    <article
+      style={{
+        borderRadius: radius,
+        border: outlined ? `1px solid ${border}` : 'none',
+      }}
+    >
+      {children}
+    </article>
+  )
+}
+```
+
 <!-- markdown-lint: context -->
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.

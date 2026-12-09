@@ -5,7 +5,9 @@ import { DevtoolsBridge } from '../components/DevtoolsBridge'
 import { InspectableCounter } from '../components/InspectableCounter'
 
 function Counter() {
-  const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1 } }, 'demo.counter.step')
+  const step = useTweak(1, { name: 'Step', input: { type: 'number', min: 1, max: 10 } }, 'demo.counter.step')
+  const accent = useTweak('#2563eb', { name: 'Accent' }, 'demo.counter.accent')
+  const emphasized = useTweak(false, { name: 'Emphasize count' }, 'demo.counter.emphasis')
   const [count, setCount] = useState(0)
   useAction({
     id: 'demo.increment',
@@ -17,7 +19,11 @@ function Counter() {
     },
   })
 
-  return <InspectableCounter count={count} step={step} />
+  return (
+    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400 }}>
+      <InspectableCounter count={count} step={step} />
+    </div>
+  )
 }
 
 export default function DevtoolsApiExample() {

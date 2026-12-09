@@ -645,6 +645,27 @@
   width: 100%;
 }
 
+.tweakSlider {
+  margin-left: 6px;
+  margin-right: 24px;
+}
+
+.tweakColor {
+  border: 1px solid var(--dt-color-border-control);
+}
+
+.tweakSwatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--dt-color-border-control);
+  border-radius: 3px;
+}
+
+.tweakColorPopup {
+  width: 220px;
+  padding: 10px;
+}
+
 .switch {
   display: flex;
   align-items: center;

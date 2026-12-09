@@ -1,4 +1,7 @@
+import { Popover } from 'one/ui'
 import { useState } from 'react'
+import { ColorPicker } from '../../controls/color-picker.js'
+import { Slider, Switch } from '../../controls/widgets.js'
 import { cx } from '../../cx/index.js'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
 import type { Command, Outcome } from '../protocol.js'
@@ -135,6 +138,16 @@ function TweakEditor({
   const [invalid, setInvalid] = useState(false)
   const { input, name } = tweak
   const number = input.type === 'number'
+  const bounds =
+    input.type === 'number' &&
+    input.min !== undefined &&
+    input.max !== undefined &&
+    Number.isFinite(input.min) &&
+    Number.isFinite(input.max) &&
+    input.max > input.min
+      ? { min: input.min, max: input.max }
+      : undefined
+
   const saveText = (text: string) => {
     const value = number ? Number(text) : text
     const rejected = number && (!text.trim() || !Number.isFinite(value))
@@ -159,17 +172,20 @@ function TweakEditor({
         <span className={styles.fill}>{name}</span>
         <div className={styles.editorValue}>
           {input.type === 'boolean' ? (
-            <button
-              type="button"
-              role="switch"
-              className={cx(styles.switch, current === true && styles.switchOn)}
+            <Switch
+              size="small"
               aria-label={name}
-              aria-checked={current === true}
+              checked={current === true}
               disabled={pending}
-              onClick={() => void set(current !== true)}
-            >
-              <span />
-            </button>
+              onCheckedChange={(checked) => void set(checked)}
+            />
+          ) : input.type === 'color' && typeof current === 'string' ? (
+            <TweakColor
+              name={name}
+              value={current}
+              disabled={pending}
+              commit={(value) => void set(value)}
+            />
           ) : input.type === 'select' ? (
             <select
               className={styles.input}
@@ -255,12 +271,125 @@ function TweakEditor({
           <Icon name="revert" />
         </button>
       </div>
+      {input.type === 'number' && bounds && typeof current === 'number' && (
+        <TweakSlider
+          name={name}
+          value={current}
+          min={bounds.min}
+          max={bounds.max}
+          step={input.step}
+          disabled={pending}
+          commit={(value) => {
+            setDraft(undefined)
+            setInvalid(false)
+            void set(value)
+          }}
+        />
+      )}
       {invalid && (
         <p className={styles.error} role="alert">
           Enter a number.
         </p>
       )}
     </div>
+  )
+}
+
+function TweakSlider({
+  name,
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  commit,
+}: {
+  name: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  disabled: boolean
+  commit(value: number): void
+}) {
+  const [preview, setPreview] = useState<number>()
+
+  return (
+    <Slider
+      className={styles.tweakSlider}
+      aria-label={`Adjust ${name}`}
+      value={preview ?? value}
+      min={min}
+      max={max}
+      step={step && Number.isFinite(step) && step > 0 ? step : 1}
+      disabled={disabled}
+      onValueChange={setPreview}
+      onValueCommitted={(next) => {
+        setPreview(undefined)
+        if (next !== value) {
+          commit(next)
+        }
+      }}
+    />
+  )
+}
+
+function TweakColor({
+  name,
+  value,
+  disabled,
+  commit,
+}: {
+  name: string
+  value: string
+  disabled: boolean
+  commit(value: string): void
+}) {
+  const [preview, setPreview] = useState<string>()
+
+  return (
+    <Popover.Root
+      onOpenChange={(open) => {
+        if (!open) {
+          setPreview(undefined)
+        }
+      }}
+    >
+      <Popover.Trigger
+        className={cx(styles.button, styles.tweakColor)}
+        aria-label={`Edit ${name}, ${value}`}
+        disabled={disabled}
+      >
+        <span
+          className={styles.tweakSwatch}
+          style={{ backgroundColor: value }}
+        />
+        <code>{value}</code>
+      </Popover.Trigger>
+      <Popover.Viewport>
+        <Popover.Popup
+          className={cx(styles.menu, styles.tweakColorPopup)}
+          side="bottom"
+          align="end"
+        >
+          <Popover.Title className={styles.editorHeading}>{name}</Popover.Title>
+          <ColorPicker
+            label={name}
+            format="hex"
+            value={preview ?? value}
+            showAlpha
+            disabled={disabled}
+            onValueChange={setPreview}
+            onValueCommit={(next) => {
+              setPreview(undefined)
+              if (next !== value) {
+                commit(next)
+              }
+            }}
+          />
+        </Popover.Popup>
+      </Popover.Viewport>
+    </Popover.Root>
   )
 }
 
