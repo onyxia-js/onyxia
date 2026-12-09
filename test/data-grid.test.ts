@@ -21,6 +21,7 @@ import {
 } from '../src/data-grid/filters.ts'
 
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
+import { getGridLoadMore } from '../src/data-grid/load-more.ts'
 import {
   createGridTable,
   type DataGridOptions,
@@ -757,4 +758,34 @@ test('manual row moves report stable neighbors and wait for the controlled data 
     earlier: undefined,
     later: undefined,
   })
+})
+
+test('load more is available only when a batch remains and the request is ready', () => {
+  let calls = 0
+
+  const options = {
+    hasMore: true,
+    load() {
+      calls++
+    },
+  }
+
+  for (const request of [
+    { status: 'loading' } as const,
+    { status: 'error', message: 'Unavailable' } as const,
+  ]) {
+    const controls = getGridLoadMore(options, request)
+
+    expect(controls.disabled).toBe(true)
+    controls.load()
+  }
+
+  getGridLoadMore({ ...options, hasMore: false }).load()
+  expect(calls).toBe(0)
+
+  const ready = getGridLoadMore(options, { status: 'ready' })
+
+  expect(ready.disabled).toBe(false)
+  ready.load()
+  expect(calls).toBe(1)
 })

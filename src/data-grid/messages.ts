@@ -26,6 +26,8 @@ export const defaultGridMessages = {
   returnToFirstPage: 'Return to first page',
   /** Request-in-progress announcement. */
   loading: 'Loading rows…',
+  /** Button that requests another batch of rows. */
+  loadMore: 'Load more rows',
   /** Retry button after a request failure. */
   retry: 'Retry',
   /** Row actions column header. */

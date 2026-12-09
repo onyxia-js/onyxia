@@ -37,6 +37,7 @@ import {
   useGridKeyboard,
 } from './keyboard.ts'
 
+import { getGridLoadMore } from './load-more.ts'
 import {
   type DataGridMessages,
   defaultGridMessages,
@@ -56,6 +57,8 @@ import { RowMoveControls } from './row-move-controls.tsx'
 import { getGridRowPinning } from './row-pinning.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Gets load-more availability and actions without rendering UI. */
+export { getGridLoadMore } from './load-more.ts'
 /** Gets available manual moves for a row in the client-owned data order. */
 export { getGridRowSteps } from './row-reorder.ts'
 /** Reads visibility, grouping, and logical pinning controls for a column. */
@@ -142,6 +145,26 @@ type Features = typeof dataGridFeatures
 type GridRow<T extends RowData> = Row<Features, T>
 type GridHeader<T extends RowData> = Header<Features, T, unknown>
 type GridCell<T extends RowData> = Cell<Features, T, unknown>
+
+/** App-owned source for appending rows. */
+export interface DataGridLoadMore {
+  /** Whether the source has another batch of rows. */
+  hasMore: boolean
+  /** Requests the next batch. Deduplicate concurrent calls in the app's request handler. */
+  load: () => void
+  /** Use the virtual body's edge trigger. Defaults to true. */
+  auto?: boolean
+}
+
+/** State and action for a load-more control. */
+export interface GridLoadMoreControls {
+  /** Whether another batch is available. */
+  hasMore: boolean
+  /** Whether loading is unavailable or another request must finish first. */
+  disabled: boolean
+  /** Requests the next batch when available. */
+  load: () => void
+}
 
 /** Caller-owned request state. Existing rows can remain visible during refresh or failure. */
 export type DataGridRequest =
@@ -307,6 +330,13 @@ export interface DataGridProps<T extends RowData> {
   gridRef?: Ref<DataGridHandle>
   /** Called when the virtual body reaches its end, for example to request more rows. */
   onEndReached?: () => void
+  /** Adds a load-more control and optionally loads as the virtual body reaches its end. */
+  loadMore?: DataGridLoadMore
+  /** Replaces the load-more control with access to its state and action. */
+  renderLoadMore?: (
+    controls: GridLoadMoreControls,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean
   /** Reading direction for column layout, pinning and horizontal navigation. */
@@ -448,6 +478,8 @@ export function DataGrid<T extends RowData>({
   options,
   gridRef,
   onEndReached,
+  loadMore,
+  renderLoadMore,
   keyboardNavigation = false,
   direction = 'ltr',
   messages,
@@ -817,6 +849,21 @@ export function DataGrid<T extends RowData>({
       )}
     </div>
   ) : null
+
+  const more = loadMore ? getGridLoadMore(loadMore, request) : undefined
+  const moreButton = more?.hasMore ? (
+    <button type="button" disabled={more.disabled} onClick={more.load}>
+      {labels.loadMore}
+    </button>
+  ) : null
+
+  const autoLoadMore = loadMore?.auto !== false && more && !more.disabled
+  const handleEndReached = autoLoadMore
+    ? () => {
+        onEndReached?.()
+        more.load()
+      }
+    : onEndReached
 
   const footer = pagination ? (
     <Pagination
@@ -1315,7 +1362,7 @@ export function DataGrid<T extends RowData>({
           ) : (
             <VirtualList
               ref={listRef}
-              onEndReached={onEndReached}
+              onEndReached={handleEndReached}
               items={centerRows}
               itemKey={(row) => row.id}
               {...(rowMeasurement === 'exact'
@@ -1356,6 +1403,7 @@ export function DataGrid<T extends RowData>({
         </div>
       </Scroll>
       {renderFooter ? renderFooter(table, footer) : footer}
+      {more && renderLoadMore ? renderLoadMore(more, moreButton) : moreButton}
     </div>
   )
 

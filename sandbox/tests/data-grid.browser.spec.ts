@@ -202,3 +202,57 @@ test('spanning and pinned headers use the same column indices as body cells', as
   const name = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
   await expect(name).toHaveAttribute('aria-colindex', '2')
 })
+
+test('appends cursor batches and retries without discarding visible rows', async ({
+  page,
+}) => {
+  let failed = false
+  const attemptedCursors: string[] = []
+  await page.route('**/data-grid-people?*', async (route) => {
+    const url = new URL(route.request().url())
+    const after = url.searchParams.get('after')
+    if (after !== null) attemptedCursors.push(after)
+    if (after === '25' && !failed) {
+      failed = true
+      await route.fulfill({ status: 503, body: 'Unavailable' })
+    } else {
+      await route.continue()
+    }
+  })
+
+  await page.goto('/data-grid-infinite')
+  const table = page.getByRole('table', { name: 'People batches' })
+  const first = table.getByRole('checkbox', { name: 'Select Person 0001' })
+  const more = page.getByRole('button', { name: 'Load more rows' })
+  await first.check()
+  await more.click()
+  await expect(page.getByRole('alert')).toHaveText('Could not load more people')
+  await expect(first).toBeChecked()
+  await expect(more).toBeDisabled()
+
+  const retryResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/data-grid-people' && url.searchParams.get('after') === '25' && response.ok()
+  })
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await retryResponse
+  await expect(table).toHaveAttribute('aria-busy', 'false')
+  await expect(first).toBeChecked()
+
+  const automatic = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/data-grid-people' && url.searchParams.get('after') === '50' && response.ok()
+  })
+  await first.evaluate((checkbox) => {
+    let scroller = checkbox.parentElement
+    while (scroller && scroller.scrollHeight <= scroller.clientHeight) {
+      scroller = scroller.parentElement
+    }
+    if (!scroller) throw new Error('Expected a vertical grid scroller')
+    scroller.scrollTop = scroller.scrollHeight
+  })
+  await automatic
+  await expect(table).toHaveAttribute('aria-busy', 'false')
+  await expect(page.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
+  expect(attemptedCursors).toEqual(['25', '25', '50'])
+})
