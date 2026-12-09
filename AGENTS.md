@@ -10,6 +10,8 @@ Every Onyxia module must live in its own `src/<module>/` folder. Each module fol
 
 The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
 
+Every paragraph explaining a new concept must show some form of example code of it in action.
+
 ## Choose when to use a state machine
 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
