@@ -104,6 +104,22 @@ if (stored.status === "stored") {
 }
 ```
 
+Use `storeAttachment` to keep a larger attachment in app-private storage without buffering the entire file in JavaScript. It takes the same byte bound and abort signal as `readChunks`. A failed or cancelled copy removes incomplete output. The caller still releases the original attachment.
+
+```ts
+import { release, storeAttachment } from "onyxia/files";
+
+try {
+  const copy = await storeAttachment(attachment, {
+    maxBytes: 100 * 1024 * 1024,
+    signal,
+  });
+  if (copy.status === "stored") await saveRecord(copy.file);
+} finally {
+  await release(attachment);
+}
+```
+
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `getFileCapabilities().storeFile` after mount to see whether the storage interface is present. Quota and write errors reject `storeFile`.
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
@@ -249,6 +265,18 @@ Save bytes from a client event. Resolves to saved only after the destination clo
 
 ```ts
 export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
+```
+
+#### `storeAttachment`
+
+Copy a temporary attachment to app-private documents in bounded chunks.
+Cancellation or a failed read removes the incomplete copy. Release the source separately.
+
+```ts
+export function storeAttachment(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<StoreResult>;
 ```
 
 #### `storeFile`

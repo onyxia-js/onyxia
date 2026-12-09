@@ -13,3 +13,5 @@ Pass browser file input or drag-and-drop values to `attachFiles(files, limits)` 
 Set `allowedMimeTypes` to enforce a shared MIME metadata policy on picker, drop, and file input selections.
 
 Use `storeFile(name, bytes)` to keep an independent copy in app-private storage and reopen it through One.FileSystem.
+
+Use `storeAttachment(file, { maxBytes, signal })` to copy a temporary file to app-private storage in bounded chunks.

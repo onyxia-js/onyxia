@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, pick, readBytes, release, saveAs, storeFile } from 'onyxia/files'
+import { download, getFileCapabilities, pick, readBytes, release, saveAs, storeAttachment, storeFile } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -16,7 +16,7 @@ export default function FilesExample() {
     return () => active.current?.abort()
   }, [])
 
-  async function attach() {
+  async function attach(keep = false) {
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
@@ -34,6 +34,17 @@ export default function FilesExample() {
       const [attachment] = result.attachments
       let bytes: Uint8Array
       try {
+        if (keep) {
+          setStatus('Keeping attachment…')
+          const saved = await storeAttachment(attachment, {
+            maxBytes: 5 * 1024 * 1024,
+            signal: controller.signal,
+          })
+          setStatus(saved.status === 'stored'
+            ? `Stored ${saved.file.name} (${saved.file.size} bytes) in app-private storage.`
+            : 'App-private storage is unavailable.')
+          return
+        }
         setStatus('Reading attachment…')
         bytes = await readBytes(attachment, { maxBytes: 5 * 1024 * 1024, signal: controller.signal })
       } finally {
@@ -94,7 +105,8 @@ export default function FilesExample() {
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>File attachments</h1>
-      <button type="button" disabled={busy || !capabilities?.pick} onClick={attach}>Choose file</button>
+      <button type="button" disabled={busy || !capabilities?.pick} onClick={() => attach()}>Choose file</button>
+      {capabilities?.storeFile && <button type="button" disabled={busy || !capabilities.pick} onClick={() => attach(true)}>Choose and keep</button>}
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}

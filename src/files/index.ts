@@ -471,12 +471,86 @@ export async function storeFile(
   if (!canStoreFiles()) return { status: "unsupported" };
   assertFileName(name);
   const snapshot = new Uint8Array(bytes);
+  return writeStoredFile(name, async (file, directory) => {
+    await One.FileSystem.makeDirectory(directory.uri);
+    await file.write(snapshot);
+    return snapshot.byteLength;
+  });
+}
+
+/**
+ * Copy a temporary attachment to app-private documents in bounded chunks.
+ * Cancellation or a failed read removes the incomplete copy. Release the source separately.
+ */
+export async function storeAttachment(
+  attachment: Attachment,
+  options: ReadOptions,
+): Promise<StoreResult> {
+  if (!canStoreFiles()) return { status: "unsupported" };
+  return writeStoredFile(attachment.name, async (file, directory) => {
+    let output: StorageWriter | undefined;
+    let size = 0;
+    try {
+      await readChunks(attachment, options, async (chunk) => {
+        output ??= await openStoredOutput(file, directory);
+        checkAbort(options.signal);
+        await output.write(chunk);
+        size += chunk.byteLength;
+      });
+      output ??= await openStoredOutput(file, directory);
+      checkAbort(options.signal);
+      await output.close();
+      checkAbort(options.signal);
+      return size;
+    } catch (error) {
+      if (output) await output.abort().catch(() => {});
+      throw error;
+    }
+  });
+}
+
+type StorageFile = InstanceType<typeof One.FileSystem.File>;
+type StorageDirectory = InstanceType<typeof One.FileSystem.Directory>;
+
+type StorageWriter = {
+  write(bytes: Uint8Array): Promise<void>;
+  close(): Promise<void>;
+  abort(): Promise<void>;
+};
+
+async function openStoredOutput(
+  file: StorageFile,
+  directory: StorageDirectory,
+): Promise<StorageWriter> {
+  await One.FileSystem.makeDirectory(directory.uri);
+  const storage = browserStorage();
+  if (storage) {
+    // Keep one OPFS writer open across chunks. Each One web FileHandle.writeBytes
+    // call opens a new writable stream that preserves the preceding data.
+    let parent = await storage.getDirectory();
+    for (const segment of new URL(directory.uri).pathname
+      .split("/")
+      .filter(Boolean)) {
+      parent = await parent.getDirectoryHandle(decodeURIComponent(segment));
+    }
+    const entry = await parent.getFileHandle(file.name, { create: true });
+    return entry.createWritable();
+  }
+  // A native stream may never create the file when the input is empty.
+  await file.write(new Uint8Array());
+  return file.writableStream().getWriter();
+}
+
+async function writeStoredFile(
+  name: string,
+  write: (file: StorageFile, directory: StorageDirectory) => Promise<number>,
+): Promise<StoreResult> {
   const { Directory, File, Paths } = One.FileSystem;
   const directory = new Directory(Paths.document, "onyxia-files");
   const file = new File(directory, crypto.randomUUID());
-  await One.FileSystem.makeDirectory(directory.uri);
   try {
-    await file.write(snapshot);
+    const size = await write(file, directory);
+    return { status: "stored", file: { name, uri: file.uri, size } };
   } catch (error) {
     try {
       if ((await One.FileSystem.getInfo(file.uri)).exists)
@@ -489,10 +563,6 @@ export async function storeFile(
     }
     throw error;
   }
-  return {
-    status: "stored",
-    file: { name, uri: file.uri, size: snapshot.byteLength },
-  };
 }
 
 /** Options for handing bytes to the browser download manager. */
@@ -586,11 +656,32 @@ function canAttachBrowserFiles() {
 function canStoreFiles() {
   if (typeof globalThis.crypto?.randomUUID !== "function") return false;
   if (One.platform !== "web") return canPickAttachments();
-  if (!("document" in globalThis)) return false;
+  return !!browserStorage();
+}
+
+type StorageDirectoryHandle = {
+  getDirectoryHandle(name: string): Promise<StorageDirectoryHandle>;
+  getFileHandle(
+    name: string,
+    options: { create: boolean },
+  ): Promise<{
+    createWritable(): Promise<StorageWriter>;
+  }>;
+};
+
+function browserStorage():
+  | { getDirectory(): Promise<StorageDirectoryHandle> }
+  | undefined {
+  if (One.platform !== "web" || !("document" in globalThis)) return;
   const navigator = (
-    globalThis as { navigator?: { storage?: { getDirectory?: unknown } } }
+    globalThis as {
+      navigator?: {
+        storage?: { getDirectory(): Promise<StorageDirectoryHandle> };
+      };
+    }
   ).navigator;
-  return typeof navigator?.storage?.getDirectory === "function";
+  if (typeof navigator?.storage?.getDirectory === "function")
+    return navigator.storage;
 }
 
 function browserSavePicker(): SavePicker | undefined {
