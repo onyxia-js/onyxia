@@ -91,3 +91,9 @@ test('rating selects a half star and clears when pressed again', async () => {
   await app.getByRole('radio', { name: '2.5 stars' }).tap()
   await expect(app.getByTestId('rating-value')).toHaveText('Unrated')
 }, { targets: ['headless', 'web'] })
+
+test('color picker updates the value from a preset', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await app.getByRole('option', { name: 'Ocean blue' }).tap()
+  await expect(app.getByTestId('color-value')).toHaveText('#0088cc')
+}, { targets: ['headless', 'web'] })

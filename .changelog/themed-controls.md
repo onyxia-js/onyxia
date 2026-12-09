@@ -62,3 +62,13 @@ export function ExperienceRating() {
   return <InputRating label="Experience" step={0.5} onValueChange={(score) => console.log(score)} />
 }
 ```
+
+Edit CSS colors with a `ColorPicker`, including a color area, channel sliders, and named presets.
+
+```tsx
+import { ColorPicker } from 'onyxia/controls'
+
+export function BrandColor() {
+  return <ColorPicker label="Brand color" defaultValue="#0088cc" showAlpha />
+}
+```

@@ -1,5 +1,17 @@
 export type { CalendarOptions, CalendarProps, CalendarRange } from './calendar'
 export { Calendar, useCalendar } from './calendar'
+export type {
+  ColorPickerProps,
+  ColorPreset,
+  ColorSliderProps,
+} from './color-picker'
+export {
+  ColorArea,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
+} from './color-picker'
 export type { DateRangeInputProps, DateRangePreset } from './date-range'
 export { DateRangeInput } from './date-range'
 export type { DateInputProps } from './dates'

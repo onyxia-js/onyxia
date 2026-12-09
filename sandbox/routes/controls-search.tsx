@@ -1,4 +1,4 @@
-import { Calendar, DateRangeInput, InputRating, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, ColorPicker, DateRangeInput, InputRating, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -14,6 +14,7 @@ export default function SearchControlsFixture() {
   const [stay, setStay] = useState('')
   const [code, setCode] = useState('')
   const [rating, setRating] = useState<number | null>(null)
+  const [color, setColor] = useState('#114477')
 
   return (
     <main className={styles.fixture}>
@@ -50,6 +51,14 @@ export default function SearchControlsFixture() {
         <output data-testid="completed-code">{code}</output>
         <InputRating label="Experience" step={0.5} deselectable onValueChange={setRating} />
         <output data-testid="rating-value">{rating ?? 'Unrated'}</output>
+        <ColorPicker
+          label="Brand color"
+          value={color}
+          onValueChange={setColor}
+          showAlpha
+          presets={[{ label: 'Ocean blue', value: '#0088cc' }]}
+        />
+        <output data-testid="color-value">{color}</output>
       </div>
     </main>
   )
