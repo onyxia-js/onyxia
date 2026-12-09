@@ -70,7 +70,12 @@ async function saveToDestination(
 
   checkSaveAbort(signal)
 
-  const response = await presentSavePanel(panel, signal)
+  const response = await presentSavePanel(panel, signal).catch(
+    (error: unknown) => {
+      checkSaveAbort(signal)
+      throw error
+    },
+  )
 
   checkSaveAbort(signal)
   if (response === 'cancel' || response === 0) {
