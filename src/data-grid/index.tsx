@@ -708,15 +708,26 @@ export function DataGrid<T extends RowData>({
 
     function renderValue(cell: GridCell<T>, index: number) {
       const pin = cell.column.getIsPinned()
-      const template = cell.getIsAggregated()
+      const Template = cell.getIsAggregated()
         ? cell.column.columnDef.aggregatedCell
         : cell.column.columnDef.cell
 
-      const value = cell.getIsPlaceholder()
-        ? null
-        : typeof template === 'function'
-          ? template(cell.getContext())
-          : (template ?? cell.renderValue())
+      const placeholder = cell.getIsPlaceholder()
+      const fallback =
+        !placeholder && Template == null ? cell.renderValue() : null
+
+      const text =
+        fallback == null ||
+        typeof fallback === 'boolean' ||
+        isValidElement(fallback)
+          ? fallback
+          : String(fallback)
+
+      const content = placeholder ? null : typeof Template === 'function' ? (
+        <Template {...cell.getContext()} />
+      ) : (
+        (Template ?? text)
+      )
 
       const defaults = (
         <>
@@ -729,11 +740,7 @@ export function DataGrid<T extends RowData>({
               {labels.expand(row.getIsExpanded(), row.subRows.length)}
             </button>
           )}
-          {value == null || typeof value === 'boolean'
-            ? null
-            : isValidElement(value)
-              ? value
-              : String(value)}
+          {content}
         </>
       )
 

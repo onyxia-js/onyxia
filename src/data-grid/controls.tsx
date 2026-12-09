@@ -1,5 +1,5 @@
 import type { Header, RowData } from '@tanstack/table-core'
-import { isValidElement, type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import type { DataGridColumnFilter, GridTable } from './index.tsx'
 import { useGridMessages } from './messages.ts'
@@ -27,11 +27,13 @@ export function HeaderActions<T extends RowData>({
 }) {
   const labels = useGridMessages()
   const column = header.column
-  const template = column.columnDef.header
+  const Template = column.columnDef.header
   const title =
-    typeof template === 'function'
-      ? template(header.getContext())
-      : (template ?? column.id)
+    typeof Template === 'function' ? (
+      <Template {...header.getContext()} />
+    ) : (
+      (Template ?? column.id)
+    )
 
   const leaf = column.columns.length === 0
   const sort = column.getIsSorted()
@@ -43,13 +45,11 @@ export function HeaderActions<T extends RowData>({
           type="button"
           onClick={(event) => column.toggleSorting(undefined, event.shiftKey)}
         >
-          {isValidElement(title) ? title : String(title ?? column.id)}
+          {title}
           {sort ? labels.sorted(sort) : ''}
         </button>
-      ) : isValidElement(title) ? (
-        title
       ) : (
-        String(title ?? column.id)
+        title
       )}
       {leaf && (filters || renderFilter) && column.getCanFilter() && (
         <ColumnFilter column={column} table={table} render={renderFilter} />

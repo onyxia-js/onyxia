@@ -2,11 +2,29 @@ import { DataGrid, type DataGridHandle, type DataGridOptions } from 'onyxia/data
 import { useRef, useState } from 'react'
 import { people, type Person } from '../components/grid-people'
 
+function MetricPreview({ getValue }: { getValue: () => unknown }) {
+  const value = getValue()
+  const [flagged, setFlagged] = useState(false)
+
+  return [
+    <span key="value">Review </span>,
+    <button
+      key="flag"
+      type="button"
+      aria-label={`${flagged ? 'Unflag' : 'Flag'} ${String(value)}`}
+      onClick={() => setFlagged(!flagged)}
+    >
+      {flagged ? 'Unflag' : 'Flag'}
+    </button>,
+  ]
+}
+
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 140 },
   ...Array.from({ length: 100 }, (_, i) => ({
     id: `metric-${i + 1}`,
-    header: `Metric ${i + 1}`,
+    header: i === 98 ? () => [<span key="title">Metric 99</span>] : `Metric ${i + 1}`,
+    ...(i === 98 && { cell: MetricPreview }),
     accessorFn: (row: Person) => `${row.id} / metric ${i + 1}`,
     size: 120,
   })),
