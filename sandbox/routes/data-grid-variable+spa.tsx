@@ -11,6 +11,7 @@ const options = { data, columns, getRowId: (person: Person) => person.id }
 
 export default function VariableGridExample() {
   const ref = useRef<DataGridHandle>(null)
+  const [opened, setOpened] = useState<string>()
   const [firstVisible, setFirstVisible] = useState<number>()
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
@@ -23,6 +24,8 @@ export default function VariableGridExample() {
         label="People with variable row heights"
         options={options}
         selection
+        keyboardNavigation
+        onRowActivate={(row) => setOpened(row.original.name)}
         height={280}
         rowMeasurement="exact"
         rowOverscan={1}
@@ -35,6 +38,7 @@ export default function VariableGridExample() {
         ) : defaults}
       />
       <p role="status" data-testid="variable-grid-visible-range">First visible body row {firstVisible === undefined ? 'unavailable' : firstVisible + 1}</p>
+      {opened && <p role="status">Opened {opened}</p>}
     </main>
   )
 }

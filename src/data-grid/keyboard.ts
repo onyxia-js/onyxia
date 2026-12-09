@@ -19,6 +19,8 @@ export function useGridKeyboard(
 ) {
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const pending = useRef<string | null>(null);
+  const lastCell = useRef<{ row: string; column: string } | null>(null);
+  const rowsPerPage = useRef(1);
   const rows = enabled ? [...top, ...center, ...bottom] : [];
   const keyFor = (row: string, column: string) => JSON.stringify([row, column]);
 
@@ -57,7 +59,15 @@ export function useGridKeyboard(
       )
         return;
       event.preventDefault();
-      focusAt(0, 0);
+      const previous = lastCell.current;
+      const rowIndex = previous
+        ? rows.findIndex((item) => item.id === previous.row)
+        : -1;
+      const columnIndex = previous
+        ? columns.findIndex((item) => item.id === previous.column)
+        : -1;
+      if (rowIndex >= 0 && columnIndex >= 0) focusAt(rowIndex, columnIndex);
+      else focusAt(0, 0);
     },
     leave(event: FocusEvent<HTMLDivElement>) {
       if (
@@ -67,11 +77,22 @@ export function useGridKeyboard(
         pending.current = null;
       }
     },
-    cell(row: string, column: string) {
+    rangeChanged({ first, end }: { first: number; end: number }) {
+      rowsPerPage.current = Math.max(1, end - first);
+    },
+    cell(
+      row: string,
+      column: string,
+      select?: () => void,
+      activate?: () => void,
+    ) {
       if (!enabled) return {};
       const id = keyFor(row, column);
       return {
         tabIndex: -1,
+        "aria-keyshortcuts":
+          [select && "Space", activate && "Enter"].filter(Boolean).join(" ") ||
+          undefined,
         ref(node: HTMLDivElement | null) {
           if (!node) {
             nodes.current.delete(id);
@@ -84,7 +105,9 @@ export function useGridKeyboard(
           }
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
-          if (event.target === event.currentTarget) pending.current = null;
+          if (event.target !== event.currentTarget) return;
+          pending.current = null;
+          lastCell.current = { row, column };
         },
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
           if (
@@ -94,6 +117,17 @@ export function useGridKeyboard(
             event.shiftKey
           )
             return;
+          const action =
+            event.key === " "
+              ? select
+              : event.key === "Enter"
+                ? activate
+                : undefined;
+          if (action && !event.ctrlKey) {
+            event.preventDefault();
+            if (!event.repeat) action();
+            return;
+          }
           const rowIndex = rows.findIndex((item) => item.id === row);
           const columnIndex = columns.findIndex((item) => item.id === column);
           let nextRow = rowIndex;
@@ -110,6 +144,15 @@ export function useGridKeyboard(
               break;
             case "ArrowRight":
               nextColumn += direction === "rtl" ? -1 : 1;
+              break;
+            case "PageUp":
+              nextRow = Math.max(0, rowIndex - rowsPerPage.current);
+              break;
+            case "PageDown":
+              nextRow = Math.min(
+                rows.length - 1,
+                rowIndex + rowsPerPage.current,
+              );
               break;
             case "Home":
               nextColumn = 0;

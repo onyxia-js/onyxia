@@ -652,7 +652,14 @@ export function DataGrid<T extends RowData>({
           return (
             <div
               key={cell.id}
-              {...keyboard.cell(row.id, cell.column.id)}
+              {...keyboard.cell(
+                row.id,
+                cell.column.id,
+                selection && row.getCanSelect()
+                  ? () => row.toggleSelected()
+                  : undefined,
+                onRowActivate ? () => onRowActivate(row) : undefined,
+              )}
               role={bodyCellRole}
               data-grid-cell=""
               data-grid-column={cell.column.id}
@@ -841,7 +848,14 @@ export function DataGrid<T extends RowData>({
               ? { measurement: rowMeasurement, estimatedRowHeight }
               : { estimatedRowHeight: estimatedRowHeight ?? 44 })}
             overscan={rowOverscan}
-            onRange={onBodyRangeChange}
+            onRange={
+              keyboardNavigation || onBodyRangeChange
+                ? (range) => {
+                    keyboard.rangeChanged(range);
+                    onBodyRangeChange?.(range);
+                  }
+                : undefined
+            }
             style={{ flex: 1, minHeight: 0 }}
             empty={
               displayedCount || (request && request.status !== "ready")
