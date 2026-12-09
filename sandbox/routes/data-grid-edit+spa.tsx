@@ -13,6 +13,8 @@ export default function EditableGridExample() {
   const params = useSearchParams()
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
+  const showSaveResult = params.has('save-result')
+  const [saveResult, setSaveResult] = useState('')
   const [pasteError, setPasteError] = useState('')
   const pasteAttempt = useRef(0)
   const grid = useRef<DataGridHandle>(null)
@@ -20,7 +22,7 @@ export default function EditableGridExample() {
   const editor = useGridCellEditor<string>(async ({ rowId, value }, signal) => {
     const name = value.trim()
     if (name.length < 2) throw new Error('Enter at least two characters')
-    await new Promise<void>((resolve) => setTimeout(resolve, 500))
+    await new Promise<void>((resolve) => setTimeout(resolve, showSaveResult ? 30_000 : 500))
     if (!signal.aborted) {
       setData((rows) => rows.map((row) => row.id === rowId ? { ...row, name } : row))
     }
@@ -36,6 +38,7 @@ export default function EditableGridExample() {
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1>Edit people</h1>
+      {showSaveResult && saveResult && <p role="status" data-testid="edit-save-result">{saveResult}</p>}
       <button type="button" onClick={() => grid.current?.scrollToRow('1', { animated: false })}>Jump to first person</button>
       <button type="button" onClick={() => grid.current?.scrollToRow('120', { animated: false })}>Jump to last person</button>
       <DataGrid
@@ -105,7 +108,9 @@ export default function EditableGridExample() {
 
           async function saveEdit(source: HTMLDivElement) {
             if (saving) return
+            if (showSaveResult) setSaveResult('Waiting for save')
             const saved = await editor.commit()
+            if (showSaveResult) setSaveResult(saved ? 'Save completed' : 'Save ended without applying')
             if (saved && source.contains(source.ownerDocument.activeElement)) {
               grid.current?.focusCell(address)
             }

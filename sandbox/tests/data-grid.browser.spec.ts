@@ -1721,6 +1721,21 @@ test('keyboard editing retains an invalid draft and restores focus after save', 
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
 })
 
+test('canceling an edit settles its save before an unresponsive handler returns', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid-edit?save-result')
+  await page.getByRole('button', { name: 'Edit Person 0001', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Draft name' }).fill('Canceled name')
+  await page.getByRole('button', { name: 'Save name', exact: true }).click()
+  await expect(page.getByText('Waiting for save', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel edit' }).click()
+  await expect(page.getByText('Save ended without applying', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit Person 0002', exact: true }).click()
+  await page.clock.runFor(31_000)
+  await expect(page.getByRole('textbox', { name: 'Draft name' })).toHaveValue('Person 0002')
+  await expect(page.getByRole('button', { name: 'Edit Person 0001', exact: true })).toBeVisible()
+})
+
 test('a completed save leaves focus on a control the user moved to', async ({ page }) => {
   await page.goto('/data-grid-edit')
   const grid = page.getByRole('grid', { name: 'Editable people' })

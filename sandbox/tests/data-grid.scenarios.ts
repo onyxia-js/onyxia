@@ -614,6 +614,22 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('textbox', { name: 'Draft name' })).toExist()
     await expect(app.getByRole('button', { name: 'Edit Person 0001' })).toExist()
   }, { targets })
+  test('cancel settles the caller while the save handler is still pending', async () => {
+    const app = await open('/data-grid-edit?save-result')
+    const edit = app.getByRole('button', { name: 'Edit Person 0001' })
+
+    await waitForGridElement(app, edit)
+    await edit.tap()
+    await app.getByRole('button', { name: 'Save name' }).tap()
+    const result = app.getByTestId('edit-save-result')
+    await waitForGridElement(app, result)
+    await expect(result).toHaveText('Waiting for save')
+    await app.getByRole('button', { name: 'Cancel edit' }).tap()
+    await app.clock.advance(50)
+    await expect(result).toHaveText('Save ended without applying')
+    await expect(edit).toExist()
+  }, { targets })
+
   test('localized controls preserve selection, sorting, and pagination behavior', async () => {
     const app = await open('/data-grid-locale')
     await app.getByRole('checkbox', { name: 'Seleccionar Person 0001' }).tap()

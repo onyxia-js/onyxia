@@ -35,7 +35,7 @@ export interface GridCellEditor<T> {
   begin: (draft: GridCellDraft<T>) => void
   /** Updates the active draft when it is not saving. */
   setValue: (value: T) => void
-  /** Saves the active draft. Returns whether this attempt completed successfully. */
+  /** Saves the active draft. Cancellation resolves false even if the handler keeps running. */
   commit: () => Promise<boolean>
   /** Discards the edit and aborts an in-flight save signal. */
   cancel: () => void
@@ -100,11 +100,17 @@ export function useGridCellEditor<T>(
       const { rowId, columnId, value } = active
       const draft = { rowId, columnId, value }
       const controller = new AbortController()
+      const { signal } = controller
+      let onAbort: (() => void) | undefined
+      const canceled = new Promise<void>((resolve) => {
+        onAbort = () => resolve()
+        signal.addEventListener('abort', onAbort, { once: true })
+      })
 
       inFlight.current = controller
       update({ ...draft, status: 'saving' })
       try {
-        await save(draft, controller.signal)
+        await Promise.race([save(draft, signal), canceled])
         if (inFlight.current !== controller) {
           return false
         }
@@ -119,6 +125,10 @@ export function useGridCellEditor<T>(
         }
 
         return false
+      } finally {
+        if (onAbort) {
+          signal.removeEventListener('abort', onAbort)
+        }
       }
     },
   }

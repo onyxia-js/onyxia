@@ -299,6 +299,20 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
+When an edit is canceled or replaced, its pending `commit()` resolves to `false` immediately. Pass the editor’s abort signal to your save transport so it can stop work, and use the return value to advance your workflow only after a successful save.
+
+```ts
+import { useGridCellEditor } from 'onyxia/data-grid'
+
+const editor = useGridCellEditor((draft, signal) =>
+  savePersonCell(draft, { signal }),
+)
+
+async function saveAndAdvance() {
+  if (await editor.commit()) focusNextCell()
+}
+```
+
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves default order positions, visibility, sizes, and pin positions for newly added columns when the snapshot includes their previous schema. For example, restoring `["team", "name", "points"]` over the new default `["name", "id", "team", "points"]` produces `["team", "id", "name", "points"]`. With a saved `start: ["name"]` and a new default of `start: ["id", "name"]`, the new ID column stays before Name on the start edge. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox keeps app defaults in `options.initialState` and loads validated preferences into controlled layout state. **Reset columns** restores the defaults in the current session. **Forget saved layout** also deletes the stored snapshot. Save via `One.Storage.setItem(key, JSON.stringify(snapshot))`.
 
 ```tsx
@@ -3727,7 +3741,7 @@ export interface GridCellEditor<T> {
   Updates the active draft when it is not saving.
 
 - `commit`
-  Saves the active draft. Returns whether this attempt completed successfully.
+  Saves the active draft. Cancellation resolves false even if the handler keeps running.
 
 - `cancel`
   Discards the edit and aborts an in-flight save signal.
@@ -3758,7 +3772,7 @@ export interface GridCellEditor<T> {
   Updates the active draft when it is not saving.
 
 - `commit`
-  Saves the active draft. Returns whether this attempt completed successfully.
+  Saves the active draft. Cancellation resolves false even if the handler keeps running.
 
 - `cancel`
   Discards the edit and aborts an in-flight save signal.
