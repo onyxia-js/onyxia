@@ -1237,6 +1237,7 @@ export function DataGrid<T extends RowData>({
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
         <div
+          ref={keyboardNavigation ? keyboard.gridRef : undefined}
           data-grid-table=""
           dir={direction}
           role={keyboardNavigation ? 'grid' : 'table'}

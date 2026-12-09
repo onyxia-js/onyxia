@@ -3,6 +3,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type RefObject,
+  useLayoutEffect,
   useRef,
 } from 'react'
 
@@ -46,6 +47,12 @@ export function useGridKeyboard(
   revealColumn: (column: GridKeyboardColumn) => void,
   retainColumn?: (column: string | undefined) => void,
 ) {
+  const gridRef = useRef<HTMLDivElement | null>(null)
+  const focusedCell = useRef<string | null>(null)
+  const canRestoreFocus = useRef<
+    (row: string, column: GridKeyboardColumn) => boolean
+  >(() => false)
+
   const nodes = useRef(new Map<string, HTMLDivElement>())
   const pending = useRef<string | null>(null)
   const lastCell = useRef<{ row: string; column: GridKeyboardColumn } | null>(
@@ -56,6 +63,12 @@ export function useGridKeyboard(
   const rows = enabled ? [...top, ...center, ...bottom] : []
   const keyFor = (row: string, column: GridKeyboardColumn) =>
     JSON.stringify([row, column])
+
+  useLayoutEffect(() => {
+    canRestoreFocus.current = (row, column) =>
+      enabled &&
+      (!columns.includes(column) || !rows.some((item) => item.id === row))
+  })
 
   function focusCell(node: HTMLDivElement, columnId: GridKeyboardColumn) {
     node.focus()
@@ -100,6 +113,7 @@ export function useGridKeyboard(
   }
 
   return {
+    gridRef,
     focus(rowId: string, columnId: string) {
       return focusAt(
         rows.findIndex((row) => row.id === rowId),
@@ -130,6 +144,24 @@ export function useGridKeyboard(
       }
     },
     leave(event: FocusEvent<HTMLDivElement>) {
+      if (event.relatedTarget) {
+        focusedCell.current = null
+      } else {
+        const previous = focusedCell.current
+        const target = event.target
+        const grid = event.currentTarget
+
+        queueMicrotask(() => {
+          if (
+            focusedCell.current === previous &&
+            grid.contains(target) &&
+            !grid.contains(grid.ownerDocument.activeElement)
+          ) {
+            focusedCell.current = null
+          }
+        })
+      }
+
       if (
         event.relatedTarget &&
         !event.currentTarget.contains(event.relatedTarget)
@@ -165,6 +197,27 @@ export function useGridKeyboard(
           .join(' '),
         ref(node: HTMLDivElement | null) {
           if (!node) {
+            if (focusedCell.current === id) {
+              // VirtualList may unmount a row in a commit of its own.
+              queueMicrotask(() => {
+                const grid = gridRef.current
+
+                if (
+                  grid &&
+                  focusedCell.current === id &&
+                  grid.ownerDocument.activeElement ===
+                    grid.ownerDocument.body &&
+                  canRestoreFocus.current(row, column)
+                ) {
+                  focusedCell.current = null
+                  lastCell.current = null
+                  pending.current = null
+                  retainColumn?.(undefined)
+                  grid.focus({ preventScroll: true })
+                }
+              })
+            }
+
             nodes.current.delete(id)
             return
           }
@@ -180,6 +233,7 @@ export function useGridKeyboard(
             retainColumn?.(typeof column === 'string' ? column : undefined)
             pending.current = null
             lastCell.current = { row, column }
+            focusedCell.current = id
           }
         },
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {

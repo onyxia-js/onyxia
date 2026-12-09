@@ -387,3 +387,16 @@ test('app control focuses a virtual row and column by stable IDs', async ({ page
   await page.keyboard.press('ArrowRight')
   await expect(grid.getByRole('gridcell', { name: '60 / metric 100' })).toBeFocused()
 })
+
+test('removing the focused row returns focus to the grid entry point', async ({ page }) => {
+  await page.goto('/data-grid-edit')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  const remove = grid.getByRole('button', { name: 'Remove Person 0001' })
+  await remove.focus()
+  await remove.press('Enter')
+  await expect(remove).toHaveCount(0)
+  await expect(grid).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
+})

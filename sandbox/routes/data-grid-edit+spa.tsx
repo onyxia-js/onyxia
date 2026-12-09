@@ -36,6 +36,16 @@ export default function EditableGridExample() {
           setMoveAnnouncement(`Moved ${next[move.to].name} to position ${move.to + 1}`)
         }}
         options={{ data, columns, getRowId }}
+        rowActionsWidth={220}
+        renderRowActions={(row, _table, defaults) => (
+          <>
+            {defaults}
+            <button type="button" aria-label={`Remove ${row.original.name}`} onClick={() => {
+              if (editor.edit?.rowId === row.id) editor.cancel()
+              setData((rows) => rows.filter((person) => person.id !== row.id))
+            }}>Remove</button>
+          </>
+        )}
         renderCell={(cell) => {
           const row = cell.row.original
           const edit = editor.edit

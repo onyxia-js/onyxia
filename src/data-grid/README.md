@@ -123,7 +123,7 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
-With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page.
+With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused cell leaves the model, the grid returns focus to its entry point so Enter can resume navigation.
 
 ```tsx
 ;<button
