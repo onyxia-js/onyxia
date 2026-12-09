@@ -498,3 +498,25 @@
   border-radius: var(--onyxia-control-radius, 6px);
   background: var(--onyxia-control-selected, light-dark(#e1ebff, #333f5c));
 }
+
+.ox-control-calendar {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.ox-control-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ox-control-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}

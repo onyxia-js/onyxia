@@ -1,0 +1,264 @@
+import { type ReactNode, useState } from 'react'
+import styles from './controls.module.css'
+
+/** ISO date strings bounding a selected period, inclusive. */
+export type CalendarRange = {
+  /** First date, in YYYY-MM-DD form. */
+  start: string
+  /** Last date, in YYYY-MM-DD form. */
+  end: string
+}
+
+/** Options for generating and navigating a calendar month. */
+export type CalendarOptions = {
+  /** Earliest selectable date in YYYY-MM-DD form. */
+  min?: string
+  /** Latest selectable date in YYYY-MM-DD form. */
+  max?: string
+  /** Initial month, supplied as a date in YYYY-MM-DD form. */
+  initialMonth?: string
+  /** Locale for the month, weekday, and day labels. */
+  locale?: string
+  /** First weekday, from Sunday (0) through Saturday (6). Defaults to Sunday. */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  /** Marks individual dates unavailable for selection. */
+  isDateDisabled?: (date: string) => boolean
+}
+
+function today() {
+  const date = new Date()
+
+  return [
+    String(date.getFullYear()).padStart(4, '0'),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+function dayDate(date: string) {
+  return new Date(`${date}T00:00:00Z`)
+}
+
+function isoDay(date: Date) {
+  return date.toISOString().slice(0, 10)
+}
+
+function changeMonth(month: string, offset: number) {
+  const date = dayDate(month)
+
+  date.setUTCMonth(date.getUTCMonth() + offset)
+
+  return isoDay(date)
+}
+
+/** Builds a local-date month grid and exposes navigation for a custom calendar. */
+export function useCalendar({
+  initialMonth,
+  min,
+  max,
+  locale,
+  weekStartsOn = 0,
+  isDateDisabled,
+}: CalendarOptions = {}) {
+  const current = today()
+  const [month, setMonth] = useState(() => {
+    const candidate = initialMonth ?? current
+    const bounded =
+      min && candidate < min ? min : max && candidate > max ? max : candidate
+
+    return `${bounded.slice(0, 7)}-01`
+  })
+
+  const monthDate = dayDate(month)
+  const monthEnd = changeMonth(month, 1)
+  const firstDay = dayDate(month)
+
+  firstDay.setUTCDate(1 - ((monthDate.getUTCDay() + 7 - weekStartsOn) % 7))
+
+  const weekdayFormat = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  })
+
+  const dayFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  })
+
+  const monthFormat = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(firstDay)
+
+    date.setUTCDate(date.getUTCDate() + index)
+
+    const value = isoDay(date)
+    const outside = value < month || value >= monthEnd
+
+    return {
+      value,
+      number: date.getUTCDate(),
+      label: dayFormat.format(date),
+      weekday: weekdayFormat.format(date),
+      today: value === current,
+      outside,
+      disabled:
+        outside ||
+        (min != null && value < min) ||
+        (max != null && value > max) ||
+        Boolean(isDateDisabled?.(value)),
+    }
+  })
+
+  const canPrevious = !min || min < month
+  const canNext = !max || max >= monthEnd
+
+  function move(offset: -1 | 1) {
+    if (offset === -1 ? canPrevious : canNext) {
+      setMonth(changeMonth(month, offset))
+    }
+  }
+
+  return {
+    month,
+    title: monthFormat.format(monthDate),
+    days,
+    move,
+    canPrevious,
+    canNext,
+  }
+}
+
+type CalendarPresentation = CalendarOptions & {
+  /** Accessible label for the calendar. */
+  label?: string
+  /** Renders the content of each selectable day. */
+  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
+}
+
+type SingleCalendar = {
+  /** Selects one date. */
+  mode?: 'single'
+  /** Controlled date in YYYY-MM-DD form. */
+  value?: string | null
+  /** Initial uncontrolled date in YYYY-MM-DD form. */
+  defaultValue?: string | null
+  /** Receives a selected day. */
+  onValueChange?: (date: string) => void
+}
+
+type RangeCalendar = {
+  /** Selects an inclusive range in two steps. */
+  mode: 'range'
+  /** Controlled completed range. */
+  value?: CalendarRange | null
+  /** Initial uncontrolled range. */
+  defaultValue?: CalendarRange | null
+  /** Receives a range when the end is chosen. */
+  onValueChange?: (range: CalendarRange) => void
+}
+
+/** Calendar layout, date constraints and single or range selection. */
+export type CalendarProps = CalendarPresentation &
+  (SingleCalendar | RangeCalendar)
+
+/** An inline month calendar for picking dates and inclusive ranges. */
+export function Calendar(props: CalendarProps) {
+  const [selection, setSelection] = useState(props.defaultValue ?? null)
+  const [anchor, setAnchor] = useState<string>()
+  const selected = props.value === undefined ? selection : props.value
+  const calendar = useCalendar({
+    ...props,
+    initialMonth:
+      props.initialMonth ??
+      (typeof selected === 'string' ? selected : selected?.start),
+  })
+
+  function choose(date: string) {
+    if (props.mode !== 'range') {
+      if (props.value === undefined) {
+        setSelection(date)
+      }
+
+      props.onValueChange?.(date)
+      return
+    }
+
+    if (!anchor) {
+      setAnchor(date)
+      return
+    }
+
+    const [start, end] = [anchor, date].sort()
+
+    if (props.value === undefined) {
+      setSelection({ start, end })
+    }
+
+    setAnchor(undefined)
+    props.onValueChange?.({ start, end })
+  }
+
+  return (
+    <fieldset
+      aria-label={props.label ?? 'Calendar'}
+      className={styles['ox-control-calendar']}
+    >
+      <div className={styles['ox-control-calendar-header']}>
+        <button
+          type="button"
+          disabled={!calendar.canPrevious}
+          onClick={() => calendar.move(-1)}
+        >
+          Previous month
+        </button>
+        <span aria-live="polite">{calendar.title}</span>
+        <button
+          type="button"
+          disabled={!calendar.canNext}
+          onClick={() => calendar.move(1)}
+        >
+          Next month
+        </button>
+      </div>
+      <div className={styles['ox-control-calendar-grid']}>
+        {calendar.days.slice(0, 7).map((day) => (
+          <span key={day.value}>{day.weekday}</span>
+        ))}
+        {calendar.days.map((day) => {
+          const marked = anchor
+            ? day.value === anchor
+            : typeof selected === 'string'
+              ? day.value === selected
+              : Boolean(
+                  selected &&
+                    day.value >= selected.start &&
+                    day.value <= selected.end,
+                )
+
+          return day.outside ? (
+            <span key={day.value} />
+          ) : (
+            <button
+              key={day.value}
+              type="button"
+              className={styles['ox-control-toggle']}
+              aria-label={day.label}
+              aria-pressed={marked}
+              aria-current={day.today ? 'date' : undefined}
+              disabled={day.disabled}
+              onClick={() => choose(day.value)}
+            >
+              {props.renderDay ? props.renderDay(day) : day.number}
+            </button>
+          )
+        })}
+      </div>
+      {anchor && <div role="status">Choose the other date in the range.</div>}
+    </fieldset>
+  )
+}

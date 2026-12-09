@@ -226,6 +226,14 @@ function PhotoActions({
 ## API reference
 
 ```ts
+import { type ReactNode } from 'react'
+```
+
+```ts
+import { type ReactNode } from 'react'
+```
+
+```ts
 import { DateField } from 'one/ui'
 import { type ComponentProps, type ReactNode } from 'react'
 ```
@@ -318,1408 +326,68 @@ import {
 } from 'one/ui'
 import { type ComponentProps, type ReactNode } from 'react'
 ```
-
-### Types
-
-#### `Choices`
-
-```ts
-type Choices = {
-  label: string
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  disabled?: boolean
-  fill?: boolean
-}
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the choices.
-
-- `value`
-  Controlled selected value.
-
-- `defaultValue`
-  Initial uncontrolled value. The first enabled option is the default.
-
-- `onValueChange`
-  Receives the selected value.
-
-- `disabled`
-  Disables all choices.
-
-- `fill`
-  Lets the segments share the available width.
-
-#### `Choices`
-
-```ts
-type Choices = {
-  label: string
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  disabled?: boolean
-  fill?: boolean
-}
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the choices.
-
-- `value`
-  Controlled selected value.
-
-- `defaultValue`
-  Initial uncontrolled value. The first enabled option is the default.
-
-- `onValueChange`
-  Receives the selected value.
-
-- `disabled`
-  Disables all choices.
-
-- `fill`
-  Lets the segments share the available width.
-
-#### `ControlOption`
-
-An option for a selection or segmented control.
-
-```ts
-export type ControlOption = {
-  value: string
-  label: string
-  description?: string
-  disabled?: boolean
-}
-```
-
-**Properties**
-
-- `value`
-  Unique value within this control.
-
-- `label`
-  Visible text and accessible option name.
-
-- `description`
-  Optional explanatory text below the option.
-
-- `disabled`
-  Prevents selection and skips this option in keyboard navigation.
-
-#### `ControlOption`
-
-An option for a selection or segmented control.
-
-```ts
-export type ControlOption = {
-  value: string
-  label: string
-  description?: string
-  disabled?: boolean
-}
-```
-
-**Properties**
-
-- `value`
-  Unique value within this control.
-
-- `label`
-  Visible text and accessible option name.
-
-- `description`
-  Optional explanatory text below the option.
-
-- `disabled`
-  Prevents selection and skips this option in keyboard navigation.
-
-#### `DateInputProps`
-
-A local date/time value, bounds and form integration from One.DateField.
-
-```ts
-export type DateInputProps = Omit<
-  ComponentProps<typeof DateField>,
-  'type' | 'skin' | 'render'
-> & {
-  label?: string
-  description?: ReactNode
-  error?: ReactNode
-}
-```
-
-**Properties**
-
-- `label`
-  Visible field label.
-
-- `description`
-  Additional instructions associated with the field.
-
-- `error`
-  Visible error associated with the field.
-
-#### `DateInputProps`
-
-A local date/time value, bounds and form integration from One.DateField.
-
-```ts
-export type DateInputProps = Omit<
-  ComponentProps<typeof DateField>,
-  'type' | 'skin' | 'render'
-> & {
-  label?: string
-  description?: ReactNode
-  error?: ReactNode
-}
-```
-
-**Properties**
-
-- `label`
-  Visible field label.
-
-- `description`
-  Additional instructions associated with the field.
-
-- `error`
-  Visible error associated with the field.
-
-#### `DialogProps`
-
-A modal presentation with shared content chrome and One's native presentation behavior.
-
-```ts
-export type DialogProps = Omit<
-  ComponentProps<typeof OneDialog.Root>,
-  'children'
-> & {
-  trigger?: string
-  title: string
-  description?: string
-  children?: ReactNode
-  closeLabel?: string | null
-}
-```
-
-**Properties**
-
-- `trigger`
-  Visible label of the button that opens the dialog. Omit for programmatic opening.
-
-- `title`
-  Accessible title of the dialog.
-
-- `description`
-  Accessible description beneath the title.
-
-- `children`
-  Content displayed inside the dialog.
-
-- `closeLabel`
-  Label of the default close button. Pass null to supply your own close action.
-
-#### `DialogProps`
-
-A modal presentation with shared content chrome and One's native presentation behavior.
-
-```ts
-export type DialogProps = Omit<
-  ComponentProps<typeof OneDialog.Root>,
-  'children'
-> & {
-  trigger?: string
-  title: string
-  description?: string
-  children?: ReactNode
-  closeLabel?: string | null
-}
-```
-
-**Properties**
-
-- `trigger`
-  Visible label of the button that opens the dialog. Omit for programmatic opening.
-
-- `title`
-  Accessible title of the dialog.
-
-- `description`
-  Accessible description beneath the title.
-
-- `children`
-  Content displayed inside the dialog.
-
-- `closeLabel`
-  Label of the default close button. Pass null to supply your own close action.
-
-#### `EditorFrameProps`
-
-```ts
-type EditorFrameProps = {
-  label?: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label associated with the editor.
-
-- `description`
-  Help associated with the editor.
-
-- `error`
-  Error shown below the editor and included in its accessible description.
-
-- `value`
-  Text controlled by the caller.
-
-- `defaultValue`
-  Initial text when the editor owns its state.
-
-- `onValueChange`
-  Receives text after a user edit.
-
-#### `EditorFrameProps`
-
-```ts
-type EditorFrameProps = {
-  label?: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label associated with the editor.
-
-- `description`
-  Help associated with the editor.
-
-- `error`
-  Error shown below the editor and included in its accessible description.
-
-- `value`
-  Text controlled by the caller.
-
-- `defaultValue`
-  Initial text when the editor owns its state.
-
-- `onValueChange`
-  Receives text after a user edit.
-
-#### `MenuProps`
-
-Props for the themed parts of a dropdown command menu.
-
-```ts
-export type MenuProps = {
-  trigger: string
-  children: ReactNode
-}
-```
-
-**Properties**
-
-- `trigger`
-  Label of the dropdown trigger.
-
-- `children`
-  Supply One Menu parts or Onyxia MenuItem children.
-
-#### `MenuProps`
-
-Props for the themed parts of a dropdown command menu.
-
-```ts
-export type MenuProps = {
-  trigger: string
-  children: ReactNode
-}
-```
-
-**Properties**
-
-- `trigger`
-  Label of the dropdown trigger.
-
-- `children`
-  Supply One Menu parts or Onyxia MenuItem children.
-
-#### `MultipleSelectProps`
-
-```ts
-type MultipleSelectProps = SelectBaseProps & {
-  multiple: true
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  selectAll?: boolean
-  selectAllLabel?: string
-  clearable?: boolean
-  clearLabel?: string
-  onValueChange?: (value: string[]) => void
-}
-```
-
-**Properties**
-
-- `multiple`
-  Allows multiple options to be selected.
-
-- `value`
-  The controlled selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `selectAll`
-  Adds a row that toggles all enabled choices matching the current filter.
-
-- `selectAllLabel`
-  Accessible and visible name of the bulk-selection row.
-
-- `clearable`
-  Adds a clear button and enables Delete or Backspace on the closed trigger.
-
-- `clearLabel`
-  Accessible name of the clear button.
-
-- `onValueChange`
-  Receives the next set of selected values.
-
-#### `MultipleSelectProps`
-
-```ts
-type MultipleSelectProps = SelectBaseProps & {
-  multiple: true
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  selectAll?: boolean
-  selectAllLabel?: string
-  clearable?: boolean
-  clearLabel?: string
-  onValueChange?: (value: string[]) => void
-}
-```
-
-**Properties**
-
-- `multiple`
-  Allows multiple options to be selected.
-
-- `value`
-  The controlled selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `selectAll`
-  Adds a row that toggles all enabled choices matching the current filter.
-
-- `selectAllLabel`
-  Accessible and visible name of the bulk-selection row.
-
-- `clearable`
-  Adds a clear button and enables Delete or Backspace on the closed trigger.
-
-- `clearLabel`
-  Accessible name of the clear button.
-
-- `onValueChange`
-  Receives the next set of selected values.
-
-#### `NumberInputProps`
-
-An editable number with the editor's native keyboard, bounds and step attributes.
-
-```ts
-export type NumberInputProps = Omit<
-  TextInputProps,
-  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
-> & {
-  value?: number | null
-  defaultValue?: number
-  onValueChange?: (value: number | null) => void
-}
-```
-
-**Properties**
-
-- `value`
-  Controlled numeric value, or null for an empty editor.
-
-- `defaultValue`
-  Initial uncontrolled number.
-
-- `onValueChange`
-  Receives a finite number or null when the editor is empty or incomplete.
-
-#### `NumberInputProps`
-
-An editable number with the editor's native keyboard, bounds and step attributes.
-
-```ts
-export type NumberInputProps = Omit<
-  TextInputProps,
-  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
-> & {
-  value?: number | null
-  defaultValue?: number
-  onValueChange?: (value: number | null) => void
-}
-```
-
-**Properties**
-
-- `value`
-  Controlled numeric value, or null for an empty editor.
-
-- `defaultValue`
-  Initial uncontrolled number.
-
-- `onValueChange`
-  Receives a finite number or null when the editor is empty or incomplete.
-
-#### `PopoverProps`
-
-Content and positioning for a themed popover.
-
-```ts
-export type PopoverProps = Pick<
-  ComponentProps<typeof OnePopover.Root>,
-  'open' | 'onOpenChange' | 'presentation'
-> & {
-  trigger: string
-  title: string
-  children?: ReactNode
-  side?: ComponentProps<typeof OnePopover.Popup>['side']
-}
-```
-
-**Properties**
-
-- `trigger`
-  Visible label of the opening button.
-
-- `title`
-  Accessible title of the popover.
-
-- `children`
-  Content displayed in the popover.
-
-- `side`
-  Preferred side of the trigger, where the platform exposes positioning.
-
-#### `PopoverProps`
-
-Content and positioning for a themed popover.
-
-```ts
-export type PopoverProps = Pick<
-  ComponentProps<typeof OnePopover.Root>,
-  'open' | 'onOpenChange' | 'presentation'
-> & {
-  trigger: string
-  title: string
-  children?: ReactNode
-  side?: ComponentProps<typeof OnePopover.Popup>['side']
-}
-```
-
-**Properties**
-
-- `trigger`
-  Visible label of the opening button.
-
-- `title`
-  Accessible title of the popover.
-
-- `children`
-  Content displayed in the popover.
-
-- `side`
-  Preferred side of the trigger, where the platform exposes positioning.
-
-#### `ProgressBarProps`
-
-Progress props, with a null value for indeterminate progress.
-
-```ts
-export type ProgressBarProps = Omit<
-  ComponentProps<typeof Progress.Root>,
-  'children' | 'skin' | 'render'
-> & {
-  label: string
-  hideLabel?: boolean
-  showValue?: boolean
-  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
-}
-```
-
-**Properties**
-
-- `label`
-  Accessible name and optional visible caption.
-
-- `hideLabel`
-  Hides the caption while retaining its accessible name.
-
-- `showValue`
-  Shows the formatted value.
-
-- `variant`
-  The track fill's semantic color.
-
-#### `ProgressBarProps`
-
-Progress props, with a null value for indeterminate progress.
-
-```ts
-export type ProgressBarProps = Omit<
-  ComponentProps<typeof Progress.Root>,
-  'children' | 'skin' | 'render'
-> & {
-  label: string
-  hideLabel?: boolean
-  showValue?: boolean
-  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
-}
-```
-
-**Properties**
-
-- `label`
-  Accessible name and optional visible caption.
-
-- `hideLabel`
-  Hides the caption while retaining its accessible name.
-
-- `showValue`
-  Shows the formatted value.
-
-- `variant`
-  The track fill's semantic color.
-
-#### `SegmentedControlProps`
-
-A single choice from a group of segments.
-
-```ts
-export type SegmentedControlProps = Choices & {
-  options: readonly ControlOption[]
-  name?: string
-}
-```
-
-**Properties**
-
-- `options`
-  Displayed segments in order.
-
-- `name`
-  Name for form submission.
-
-#### `SegmentedControlProps`
-
-A single choice from a group of segments.
-
-```ts
-export type SegmentedControlProps = Choices & {
-  options: readonly ControlOption[]
-  name?: string
-}
-```
-
-**Properties**
-
-- `options`
-  Displayed segments in order.
-
-- `name`
-  Name for form submission.
-
-#### `SelectBaseProps`
-
-```ts
-type SelectBaseProps = {
-  id?: string
-  className?: string
-  label: string
-  description?: ReactNode
-  error?: ReactNode
-  options: readonly ControlOption[]
-  placeholder?: string
-  disabled?: boolean
-  searchable?: boolean
-  searchLabel?: string
-  emptyText?: string
-  name?: string
-}
-```
-
-**Properties**
-
-- `id`
-  Stable ID of the trigger.
-
-- `className`
-  CSS class on the outer control.
-
-- `label`
-  Visible, associated field label.
-
-- `description`
-  Additional accessible field instructions.
-
-- `error`
-  Visible error and accessible error description.
-
-- `options`
-  Choices displayed in order.
-
-- `placeholder`
-  Text before any option is selected.
-
-- `disabled`
-  Prevents interaction.
-
-- `searchable`
-  Adds a field to filter the choices by label.
-
-- `searchLabel`
-  Accessible name of the filter field.
-
-- `emptyText`
-  Shown when no options match the filter.
-
-- `name`
-  Name used to submit selected values with a form.
-
-#### `SelectBaseProps`
-
-```ts
-type SelectBaseProps = {
-  id?: string
-  className?: string
-  label: string
-  description?: ReactNode
-  error?: ReactNode
-  options: readonly ControlOption[]
-  placeholder?: string
-  disabled?: boolean
-  searchable?: boolean
-  searchLabel?: string
-  emptyText?: string
-  name?: string
-}
-```
-
-**Properties**
-
-- `id`
-  Stable ID of the trigger.
-
-- `className`
-  CSS class on the outer control.
-
-- `label`
-  Visible, associated field label.
-
-- `description`
-  Additional accessible field instructions.
-
-- `error`
-  Visible error and accessible error description.
-
-- `options`
-  Choices displayed in order.
-
-- `placeholder`
-  Text before any option is selected.
-
-- `disabled`
-  Prevents interaction.
-
-- `searchable`
-  Adds a field to filter the choices by label.
-
-- `searchLabel`
-  Accessible name of the filter field.
-
-- `emptyText`
-  Shown when no options match the filter.
-
-- `name`
-  Name used to submit selected values with a form.
-
-#### `SelectProps`
-
-Controlled or uncontrolled single- and multiple-selection props.
-
-```ts
-export type SelectProps = SingleSelectProps | MultipleSelectProps
-```
-
-#### `SelectProps`
-
-Controlled or uncontrolled single- and multiple-selection props.
-
-```ts
-export type SelectProps = SingleSelectProps | MultipleSelectProps
-```
-
-#### `SingleSelectProps`
-
-```ts
-type SingleSelectProps = SelectBaseProps & {
-  multiple?: false
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string) => void
-}
-```
-
-**Properties**
-
-- `multiple`
-  Selects at most one option.
-
-- `value`
-  The controlled selection, or null for an empty selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `onValueChange`
-  Receives a selected value.
-
-#### `SingleSelectProps`
-
-```ts
-type SingleSelectProps = SelectBaseProps & {
-  multiple?: false
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string) => void
-}
-```
-
-**Properties**
-
-- `multiple`
-  Selects at most one option.
-
-- `value`
-  The controlled selection, or null for an empty selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `onValueChange`
-  Receives a selected value.
-
-#### `SliderProps`
-
-A single value or range, with One's dragging and keyboard APIs.
-
-```ts
-export type SliderProps<Value extends SliderValue = number> = Omit<
-  ComponentProps<typeof OneSlider.Root<Value>>,
-  'children' | 'skin' | 'render'
-> & {
-  label?: string
-  showValue?: boolean
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label and base accessible name for the thumbs.
-
-- `showValue`
-  Displays the formatted value beside the label.
-
-#### `SliderProps`
-
-A single value or range, with One's dragging and keyboard APIs.
-
-```ts
-export type SliderProps<Value extends SliderValue = number> = Omit<
-  ComponentProps<typeof OneSlider.Root<Value>>,
-  'children' | 'skin' | 'render'
-> & {
-  label?: string
-  showValue?: boolean
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label and base accessible name for the thumbs.
-
-- `showValue`
-  Displays the formatted value beside the label.
-
-#### `SliderValue`
-
-```ts
-type SliderValue = number | readonly number[]
-```
-
-#### `SliderValue`
-
-```ts
-type SliderValue = number | readonly number[]
-```
-
-#### `SpinnerProps`
-
-Spinner appearance and accessible status.
-
-```ts
-export type SpinnerProps = {
-  label?: string
-  children?: ReactNode
-  size?: 'small' | 'regular' | 'large'
-  className?: string
-}
-```
-
-**Properties**
-
-- `label`
-  Text announced as the status.
-
-- `children`
-  Visible caption shown beside the animation.
-
-- `size`
-  Diameter preset.
-
-- `className`
-  CSS class on the status element.
-
-#### `SpinnerProps`
-
-Spinner appearance and accessible status.
-
-```ts
-export type SpinnerProps = {
-  label?: string
-  children?: ReactNode
-  size?: 'small' | 'regular' | 'large'
-  className?: string
-}
-```
-
-**Properties**
-
-- `label`
-  Text announced as the status.
-
-- `children`
-  Visible caption shown beside the animation.
-
-- `size`
-  Diameter preset.
-
-- `className`
-  CSS class on the status element.
-
-#### `SwitchProps`
-
-Switch state and labeling props from One's switch, with optional commit.
-
-```ts
-export type SwitchProps = Omit<
-  ComponentProps<typeof OneSwitch.Root>,
-  'children' | 'skin' | 'render' | 'size'
-> & {
-  label?: string
-  labelPosition?: 'start' | 'end'
-  size?: 'small' | 'regular'
-  changeAction?: (checked: boolean) => void | Promise<void>
-  onChangeError?: (error: unknown) => void
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label beside the track.
-
-- `labelPosition`
-  Put the label before or after the track.
-
-- `size`
-  Smaller track and thumb.
-
-- `changeAction`
-  Persists the new value. A rejection restores the previous check state.
-
-- `onChangeError`
-  Receives an error after a rejected change.
-
-#### `SwitchProps`
-
-Switch state and labeling props from One's switch, with optional commit.
-
-```ts
-export type SwitchProps = Omit<
-  ComponentProps<typeof OneSwitch.Root>,
-  'children' | 'skin' | 'render' | 'size'
-> & {
-  label?: string
-  labelPosition?: 'start' | 'end'
-  size?: 'small' | 'regular'
-  changeAction?: (checked: boolean) => void | Promise<void>
-  onChangeError?: (error: unknown) => void
-}
-```
-
-**Properties**
-
-- `label`
-  Visible label beside the track.
-
-- `labelPosition`
-  Put the label before or after the track.
-
-- `size`
-  Smaller track and thumb.
-
-- `changeAction`
-  Persists the new value. A rejection restores the previous check state.
-
-- `onChangeError`
-  Receives an error after a rejected change.
-
-#### `TabOption`
-
-A tab and its associated panel.
-
-```ts
-export type TabOption = Omit<ControlOption, 'description'> & {
-  panel: ReactNode
-}
-```
-
-**Properties**
-
-- `panel`
-  Content of the tab panel.
-
-#### `TabOption`
-
-A tab and its associated panel.
-
-```ts
-export type TabOption = Omit<ControlOption, 'description'> & {
-  panel: ReactNode
-}
-```
-
-**Properties**
-
-- `panel`
-  Content of the tab panel.
-
-#### `TabsProps`
-
-A tab list and its selection policy.
-
-```ts
-export type TabsProps = Choices & {
-  options: readonly TabOption[]
-  activateOnFocus?: boolean
-  keepMounted?: boolean
-}
-```
-
-**Properties**
-
-- `options`
-  Tabs and their panels in display order.
-
-- `activateOnFocus`
-  Activates a tab when arrow-key navigation focuses it. Defaults to true.
-
-- `keepMounted`
-  Keeps inactive panels mounted for local component state.
-
-#### `TabsProps`
-
-A tab list and its selection policy.
-
-```ts
-export type TabsProps = Choices & {
-  options: readonly TabOption[]
-  activateOnFocus?: boolean
-  keepMounted?: boolean
-}
-```
-
-**Properties**
-
-- `options`
-  Tabs and their panels in display order.
-
-- `activateOnFocus`
-  Activates a tab when arrow-key navigation focuses it. Defaults to true.
-
-- `keepMounted`
-  Keeps inactive panels mounted for local component state.
-
-#### `TextAreaProps`
-
-Multiline editor props, including native rows and length limits.
-
-```ts
-export type TextAreaProps = Omit<
-  JSX.IntrinsicElements['textarea'],
-  keyof EditorFrameProps | 'onChange' | 'children'
-> &
-  EditorFrameProps
-```
-
-#### `TextAreaProps`
-
-Multiline editor props, including native rows and length limits.
-
-```ts
-export type TextAreaProps = Omit<
-  JSX.IntrinsicElements['textarea'],
-  keyof EditorFrameProps | 'onChange' | 'children'
-> &
-  EditorFrameProps
-```
-
-#### `TextInputProps`
-
-Single-line editor props, including native autocomplete and keyboard hints.
-
-```ts
-export type TextInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
-> &
-  EditorFrameProps & {
-    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
-    clearable?: boolean
-    clearLabel?: string
-  }
-```
-
-**Properties**
-
-- `type`
-  Native input type. Use password for secure entry.
-
-- `clearable`
-  Adds a clear action for nonempty text.
-
-- `clearLabel`
-  Accessible name of the clear action.
-
-#### `TextInputProps`
-
-Single-line editor props, including native autocomplete and keyboard hints.
-
-```ts
-export type TextInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
-> &
-  EditorFrameProps & {
-    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
-    clearable?: boolean
-    clearLabel?: string
-  }
-```
-
-**Properties**
-
-- `type`
-  Native input type. Use password for secure entry.
-
-- `clearable`
-  Adds a clear action for nonempty text.
-
-- `clearLabel`
-  Accessible name of the clear action.
-
-#### `ToggleButtonGroupProps`
-
-Single- or multiple-press group props with One's roving keyboard navigation.
-
-```ts
-export type ToggleButtonGroupProps = Omit<
-  ComponentProps<typeof ToggleGroup>,
-  'skin' | 'render'
->
-```
-
-#### `ToggleButtonGroupProps`
-
-Single- or multiple-press group props with One's roving keyboard navigation.
-
-```ts
-export type ToggleButtonGroupProps = Omit<
-  ComponentProps<typeof ToggleGroup>,
-  'skin' | 'render'
->
-```
-
-#### `ToggleButtonProps`
-
-Toggle button props, including controlled or uncontrolled pressed state.
-
-```ts
-export type ToggleButtonProps = Omit<
-  ComponentProps<typeof Toggle>,
-  'skin' | 'render'
->
-```
-
-#### `ToggleButtonProps`
-
-Toggle button props, including controlled or uncontrolled pressed state.
-
-```ts
-export type ToggleButtonProps = Omit<
-  ComponentProps<typeof Toggle>,
-  'skin' | 'render'
->
-```
-
-#### `TokenizerProps`
-
-Props for a searchable field with removable selections.
-
-```ts
-export type TokenizerProps = Omit<
-  TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
-> & {
-  value?: readonly ControlOption[]
-  defaultValue?: readonly ControlOption[]
-  onValueChange?: (value: readonly ControlOption[]) => void
-  renderToken?: (option: ControlOption) => ReactNode
-  removeLabel?: (option: ControlOption) => string
-}
-```
-
-**Properties**
-
-- `value`
-  Controlled selections, in display order.
-
-- `defaultValue`
-  Initial selections when uncontrolled.
-
-- `onValueChange`
-  Receives the complete list after an addition or removal.
-
-- `renderToken`
-  Renders the label content of a selected token.
-
-- `removeLabel`
-  Formats the accessible name of each remove button.
-
-#### `TokenizerProps`
-
-Props for a searchable field with removable selections.
-
-```ts
-export type TokenizerProps = Omit<
-  TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
-> & {
-  value?: readonly ControlOption[]
-  defaultValue?: readonly ControlOption[]
-  onValueChange?: (value: readonly ControlOption[]) => void
-  renderToken?: (option: ControlOption) => ReactNode
-  removeLabel?: (option: ControlOption) => string
-}
-```
-
-**Properties**
-
-- `value`
-  Controlled selections, in display order.
-
-- `defaultValue`
-  Initial selections when uncontrolled.
-
-- `onValueChange`
-  Receives the complete list after an addition or removal.
-
-- `renderToken`
-  Renders the label content of a selected token.
-
-- `removeLabel`
-  Formats the accessible name of each remove button.
-
-#### `TypeaheadProps`
-
-Props for a single-selection field with local or remote suggestions.
-
-```ts
-export type TypeaheadProps = TypeaheadSearchOptions & {
-  label: string
-  value?: ControlOption | null
-  defaultValue?: ControlOption | null
-  onValueChange?: (value: ControlOption | null) => void
-  placeholder?: string
-  disabled?: boolean
-  renderOption?: (option: ControlOption) => ReactNode
-}
-```
-
-**Properties**
-
-- `label`
-  Visible field and accessible list label.
-
-- `value`
-  Controlled selection. Pass null for an empty selection.
-
-- `defaultValue`
-  Initial selection when uncontrolled.
-
-- `onValueChange`
-  Receives the chosen option or null when cleared.
-
-- `placeholder`
-  Placeholder when no option is selected.
-
-- `disabled`
-  Disables editing and selection.
-
-- `renderOption`
-  Renders the content of a suggestion.
-
-#### `TypeaheadProps`
-
-Props for a single-selection field with local or remote suggestions.
-
-```ts
-export type TypeaheadProps = TypeaheadSearchOptions & {
-  label: string
-  value?: ControlOption | null
-  defaultValue?: ControlOption | null
-  onValueChange?: (value: ControlOption | null) => void
-  placeholder?: string
-  disabled?: boolean
-  renderOption?: (option: ControlOption) => ReactNode
-}
-```
-
-**Properties**
-
-- `label`
-  Visible field and accessible list label.
-
-- `value`
-  Controlled selection. Pass null for an empty selection.
-
-- `defaultValue`
-  Initial selection when uncontrolled.
-
-- `onValueChange`
-  Receives the chosen option or null when cleared.
-
-- `placeholder`
-  Placeholder when no option is selected.
-
-- `disabled`
-  Disables editing and selection.
-
-- `renderOption`
-  Renders the content of a suggestion.
-
-#### `TypeaheadSearchOptions`
-
-Configuration for searching and navigating a list of suggestions.
-
-```ts
-export type TypeaheadSearchOptions = {
-  options?: readonly ControlOption[]
-  loadOptions?: (
-    query: string,
-    signal: AbortSignal,
-  ) => Promise<readonly ControlOption[]>
-  debounceMs?: number
-  minQueryLength?: number
-}
-```
-
-**Properties**
-
-- `options`
-  Local options filtered by label when no loader is supplied.
-
-- `loadOptions`
-  Loads suggestions for the current query. Pass the signal to the transport.
-
-- `debounceMs`
-  Delay before starting a remote search, in milliseconds. Defaults to 150.
-
-- `minQueryLength`
-  Minimum trimmed query length. Use zero to show suggestions on focus.
-
-#### `TypeaheadSearchOptions`
-
-Configuration for searching and navigating a list of suggestions.
-
-```ts
-export type TypeaheadSearchOptions = {
-  options?: readonly ControlOption[]
-  loadOptions?: (
-    query: string,
-    signal: AbortSignal,
-  ) => Promise<readonly ControlOption[]>
-  debounceMs?: number
-  minQueryLength?: number
-}
-```
-
-**Properties**
-
-- `options`
-  Local options filtered by label when no loader is supplied.
-
-- `loadOptions`
-  Loads suggestions for the current query. Pass the signal to the transport.
-
-- `debounceMs`
-  Delay before starting a remote search, in milliseconds. Defaults to 150.
-
-- `minQueryLength`
-  Minimum trimmed query length. Use zero to show suggestions on focus.
 
 ### Functions
+
+#### `useCalendar`
+
+Builds a local-date month grid and exposes navigation for a custom calendar.
+
+```ts
+export function useCalendar({
+  initialMonth,
+  min,
+  max,
+  locale,
+  weekStartsOn,
+  isDateDisabled,
+}?: CalendarOptions): {
+  month: string
+  title: string
+  days: {
+    value: string
+    number: number
+    label: string
+    weekday: string
+    today: boolean
+    outside: boolean
+    disabled: boolean
+  }[]
+  move: (offset: -1 | 1) => void
+  canPrevious: boolean
+  canNext: boolean
+}
+```
+
+#### `useCalendar`
+
+Builds a local-date month grid and exposes navigation for a custom calendar.
+
+```ts
+export function useCalendar({
+  initialMonth,
+  min,
+  max,
+  locale,
+  weekStartsOn,
+  isDateDisabled,
+}?: CalendarOptions): {
+  month: string
+  title: string
+  days: {
+    value: string
+    number: number
+    label: string
+    weekday: string
+    today: boolean
+    outside: boolean
+    disabled: boolean
+  }[]
+  move: (offset: -1 | 1) => void
+  canPrevious: boolean
+  canNext: boolean
+}
+```
 
 #### `useTypeahead`
 
@@ -1812,6 +480,14 @@ export function BottomSheet({
   closeLabel,
   ...props
 }: Omit<DialogProps, 'presentation'>): import('one/jsx').JSX.Element
+```
+
+#### `Calendar`
+
+An inline month calendar for picking dates and inclusive ranges.
+
+```ts
+export function Calendar(props: CalendarProps): import('one/jsx').JSX.Element
 ```
 
 #### `ContextMenu`
@@ -2181,3 +857,1663 @@ export function Typeahead({
   ...search
 }: TypeaheadProps): import('one/jsx').JSX.Element
 ```
+
+### Types
+
+#### `CalendarOptions`
+
+Options for generating and navigating a calendar month.
+
+```ts
+export type CalendarOptions = {
+  min?: string
+  max?: string
+  initialMonth?: string
+  locale?: string
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  isDateDisabled?: (date: string) => boolean
+}
+```
+
+**Properties**
+
+- `min`
+  Earliest selectable date in YYYY-MM-DD form.
+
+- `max`
+  Latest selectable date in YYYY-MM-DD form.
+
+- `initialMonth`
+  Initial month, supplied as a date in YYYY-MM-DD form.
+
+- `locale`
+  Locale for the month, weekday, and day labels.
+
+- `weekStartsOn`
+  First weekday, from Sunday (0) through Saturday (6). Defaults to Sunday.
+
+- `isDateDisabled`
+  Marks individual dates unavailable for selection.
+
+#### `CalendarOptions`
+
+Options for generating and navigating a calendar month.
+
+```ts
+export type CalendarOptions = {
+  min?: string
+  max?: string
+  initialMonth?: string
+  locale?: string
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  isDateDisabled?: (date: string) => boolean
+}
+```
+
+**Properties**
+
+- `min`
+  Earliest selectable date in YYYY-MM-DD form.
+
+- `max`
+  Latest selectable date in YYYY-MM-DD form.
+
+- `initialMonth`
+  Initial month, supplied as a date in YYYY-MM-DD form.
+
+- `locale`
+  Locale for the month, weekday, and day labels.
+
+- `weekStartsOn`
+  First weekday, from Sunday (0) through Saturday (6). Defaults to Sunday.
+
+- `isDateDisabled`
+  Marks individual dates unavailable for selection.
+
+#### `CalendarPresentation`
+
+```ts
+type CalendarPresentation = CalendarOptions & {
+  label?: string
+  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible label for the calendar.
+
+- `renderDay`
+  Renders the content of each selectable day.
+
+#### `CalendarPresentation`
+
+```ts
+type CalendarPresentation = CalendarOptions & {
+  label?: string
+  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible label for the calendar.
+
+- `renderDay`
+  Renders the content of each selectable day.
+
+#### `CalendarProps`
+
+Calendar layout, date constraints and single or range selection.
+
+```ts
+export type CalendarProps = CalendarPresentation &
+  (SingleCalendar | RangeCalendar)
+```
+
+#### `CalendarProps`
+
+Calendar layout, date constraints and single or range selection.
+
+```ts
+export type CalendarProps = CalendarPresentation &
+  (SingleCalendar | RangeCalendar)
+```
+
+#### `CalendarRange`
+
+ISO date strings bounding a selected period, inclusive.
+
+```ts
+export type CalendarRange = {
+  start: string
+  end: string
+}
+```
+
+**Properties**
+
+- `start`
+  First date, in YYYY-MM-DD form.
+
+- `end`
+  Last date, in YYYY-MM-DD form.
+
+#### `CalendarRange`
+
+ISO date strings bounding a selected period, inclusive.
+
+```ts
+export type CalendarRange = {
+  start: string
+  end: string
+}
+```
+
+**Properties**
+
+- `start`
+  First date, in YYYY-MM-DD form.
+
+- `end`
+  Last date, in YYYY-MM-DD form.
+
+#### `Choices`
+
+```ts
+type Choices = {
+  label: string
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  disabled?: boolean
+  fill?: boolean
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible name of the choices.
+
+- `value`
+  Controlled selected value.
+
+- `defaultValue`
+  Initial uncontrolled value. The first enabled option is the default.
+
+- `onValueChange`
+  Receives the selected value.
+
+- `disabled`
+  Disables all choices.
+
+- `fill`
+  Lets the segments share the available width.
+
+#### `Choices`
+
+```ts
+type Choices = {
+  label: string
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  disabled?: boolean
+  fill?: boolean
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible name of the choices.
+
+- `value`
+  Controlled selected value.
+
+- `defaultValue`
+  Initial uncontrolled value. The first enabled option is the default.
+
+- `onValueChange`
+  Receives the selected value.
+
+- `disabled`
+  Disables all choices.
+
+- `fill`
+  Lets the segments share the available width.
+
+#### `ControlOption`
+
+An option for a selection or segmented control.
+
+```ts
+export type ControlOption = {
+  value: string
+  label: string
+  description?: string
+  disabled?: boolean
+}
+```
+
+**Properties**
+
+- `value`
+  Unique value within this control.
+
+- `label`
+  Visible text and accessible option name.
+
+- `description`
+  Optional explanatory text below the option.
+
+- `disabled`
+  Prevents selection and skips this option in keyboard navigation.
+
+#### `ControlOption`
+
+An option for a selection or segmented control.
+
+```ts
+export type ControlOption = {
+  value: string
+  label: string
+  description?: string
+  disabled?: boolean
+}
+```
+
+**Properties**
+
+- `value`
+  Unique value within this control.
+
+- `label`
+  Visible text and accessible option name.
+
+- `description`
+  Optional explanatory text below the option.
+
+- `disabled`
+  Prevents selection and skips this option in keyboard navigation.
+
+#### `DateInputProps`
+
+A local date/time value, bounds and form integration from One.DateField.
+
+```ts
+export type DateInputProps = Omit<
+  ComponentProps<typeof DateField>,
+  'type' | 'skin' | 'render'
+> & {
+  label?: string
+  description?: ReactNode
+  error?: ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field label.
+
+- `description`
+  Additional instructions associated with the field.
+
+- `error`
+  Visible error associated with the field.
+
+#### `DateInputProps`
+
+A local date/time value, bounds and form integration from One.DateField.
+
+```ts
+export type DateInputProps = Omit<
+  ComponentProps<typeof DateField>,
+  'type' | 'skin' | 'render'
+> & {
+  label?: string
+  description?: ReactNode
+  error?: ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field label.
+
+- `description`
+  Additional instructions associated with the field.
+
+- `error`
+  Visible error associated with the field.
+
+#### `DialogProps`
+
+A modal presentation with shared content chrome and One's native presentation behavior.
+
+```ts
+export type DialogProps = Omit<
+  ComponentProps<typeof OneDialog.Root>,
+  'children'
+> & {
+  trigger?: string
+  title: string
+  description?: string
+  children?: ReactNode
+  closeLabel?: string | null
+}
+```
+
+**Properties**
+
+- `trigger`
+  Visible label of the button that opens the dialog. Omit for programmatic opening.
+
+- `title`
+  Accessible title of the dialog.
+
+- `description`
+  Accessible description beneath the title.
+
+- `children`
+  Content displayed inside the dialog.
+
+- `closeLabel`
+  Label of the default close button. Pass null to supply your own close action.
+
+#### `DialogProps`
+
+A modal presentation with shared content chrome and One's native presentation behavior.
+
+```ts
+export type DialogProps = Omit<
+  ComponentProps<typeof OneDialog.Root>,
+  'children'
+> & {
+  trigger?: string
+  title: string
+  description?: string
+  children?: ReactNode
+  closeLabel?: string | null
+}
+```
+
+**Properties**
+
+- `trigger`
+  Visible label of the button that opens the dialog. Omit for programmatic opening.
+
+- `title`
+  Accessible title of the dialog.
+
+- `description`
+  Accessible description beneath the title.
+
+- `children`
+  Content displayed inside the dialog.
+
+- `closeLabel`
+  Label of the default close button. Pass null to supply your own close action.
+
+#### `EditorFrameProps`
+
+```ts
+type EditorFrameProps = {
+  label?: ReactNode
+  description?: ReactNode
+  error?: ReactNode
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label associated with the editor.
+
+- `description`
+  Help associated with the editor.
+
+- `error`
+  Error shown below the editor and included in its accessible description.
+
+- `value`
+  Text controlled by the caller.
+
+- `defaultValue`
+  Initial text when the editor owns its state.
+
+- `onValueChange`
+  Receives text after a user edit.
+
+#### `EditorFrameProps`
+
+```ts
+type EditorFrameProps = {
+  label?: ReactNode
+  description?: ReactNode
+  error?: ReactNode
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label associated with the editor.
+
+- `description`
+  Help associated with the editor.
+
+- `error`
+  Error shown below the editor and included in its accessible description.
+
+- `value`
+  Text controlled by the caller.
+
+- `defaultValue`
+  Initial text when the editor owns its state.
+
+- `onValueChange`
+  Receives text after a user edit.
+
+#### `MenuProps`
+
+Props for the themed parts of a dropdown command menu.
+
+```ts
+export type MenuProps = {
+  trigger: string
+  children: ReactNode
+}
+```
+
+**Properties**
+
+- `trigger`
+  Label of the dropdown trigger.
+
+- `children`
+  Supply One Menu parts or Onyxia MenuItem children.
+
+#### `MenuProps`
+
+Props for the themed parts of a dropdown command menu.
+
+```ts
+export type MenuProps = {
+  trigger: string
+  children: ReactNode
+}
+```
+
+**Properties**
+
+- `trigger`
+  Label of the dropdown trigger.
+
+- `children`
+  Supply One Menu parts or Onyxia MenuItem children.
+
+#### `MultipleSelectProps`
+
+```ts
+type MultipleSelectProps = SelectBaseProps & {
+  multiple: true
+  value?: readonly string[]
+  defaultValue?: readonly string[]
+  selectAll?: boolean
+  selectAllLabel?: string
+  clearable?: boolean
+  clearLabel?: string
+  onValueChange?: (value: string[]) => void
+}
+```
+
+**Properties**
+
+- `multiple`
+  Allows multiple options to be selected.
+
+- `value`
+  The controlled selection.
+
+- `defaultValue`
+  The initial uncontrolled selection.
+
+- `selectAll`
+  Adds a row that toggles all enabled choices matching the current filter.
+
+- `selectAllLabel`
+  Accessible and visible name of the bulk-selection row.
+
+- `clearable`
+  Adds a clear button and enables Delete or Backspace on the closed trigger.
+
+- `clearLabel`
+  Accessible name of the clear button.
+
+- `onValueChange`
+  Receives the next set of selected values.
+
+#### `MultipleSelectProps`
+
+```ts
+type MultipleSelectProps = SelectBaseProps & {
+  multiple: true
+  value?: readonly string[]
+  defaultValue?: readonly string[]
+  selectAll?: boolean
+  selectAllLabel?: string
+  clearable?: boolean
+  clearLabel?: string
+  onValueChange?: (value: string[]) => void
+}
+```
+
+**Properties**
+
+- `multiple`
+  Allows multiple options to be selected.
+
+- `value`
+  The controlled selection.
+
+- `defaultValue`
+  The initial uncontrolled selection.
+
+- `selectAll`
+  Adds a row that toggles all enabled choices matching the current filter.
+
+- `selectAllLabel`
+  Accessible and visible name of the bulk-selection row.
+
+- `clearable`
+  Adds a clear button and enables Delete or Backspace on the closed trigger.
+
+- `clearLabel`
+  Accessible name of the clear button.
+
+- `onValueChange`
+  Receives the next set of selected values.
+
+#### `NumberInputProps`
+
+An editable number with the editor's native keyboard, bounds and step attributes.
+
+```ts
+export type NumberInputProps = Omit<
+  TextInputProps,
+  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
+> & {
+  value?: number | null
+  defaultValue?: number
+  onValueChange?: (value: number | null) => void
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled numeric value, or null for an empty editor.
+
+- `defaultValue`
+  Initial uncontrolled number.
+
+- `onValueChange`
+  Receives a finite number or null when the editor is empty or incomplete.
+
+#### `NumberInputProps`
+
+An editable number with the editor's native keyboard, bounds and step attributes.
+
+```ts
+export type NumberInputProps = Omit<
+  TextInputProps,
+  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
+> & {
+  value?: number | null
+  defaultValue?: number
+  onValueChange?: (value: number | null) => void
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled numeric value, or null for an empty editor.
+
+- `defaultValue`
+  Initial uncontrolled number.
+
+- `onValueChange`
+  Receives a finite number or null when the editor is empty or incomplete.
+
+#### `PopoverProps`
+
+Content and positioning for a themed popover.
+
+```ts
+export type PopoverProps = Pick<
+  ComponentProps<typeof OnePopover.Root>,
+  'open' | 'onOpenChange' | 'presentation'
+> & {
+  trigger: string
+  title: string
+  children?: ReactNode
+  side?: ComponentProps<typeof OnePopover.Popup>['side']
+}
+```
+
+**Properties**
+
+- `trigger`
+  Visible label of the opening button.
+
+- `title`
+  Accessible title of the popover.
+
+- `children`
+  Content displayed in the popover.
+
+- `side`
+  Preferred side of the trigger, where the platform exposes positioning.
+
+#### `PopoverProps`
+
+Content and positioning for a themed popover.
+
+```ts
+export type PopoverProps = Pick<
+  ComponentProps<typeof OnePopover.Root>,
+  'open' | 'onOpenChange' | 'presentation'
+> & {
+  trigger: string
+  title: string
+  children?: ReactNode
+  side?: ComponentProps<typeof OnePopover.Popup>['side']
+}
+```
+
+**Properties**
+
+- `trigger`
+  Visible label of the opening button.
+
+- `title`
+  Accessible title of the popover.
+
+- `children`
+  Content displayed in the popover.
+
+- `side`
+  Preferred side of the trigger, where the platform exposes positioning.
+
+#### `ProgressBarProps`
+
+Progress props, with a null value for indeterminate progress.
+
+```ts
+export type ProgressBarProps = Omit<
+  ComponentProps<typeof Progress.Root>,
+  'children' | 'skin' | 'render'
+> & {
+  label: string
+  hideLabel?: boolean
+  showValue?: boolean
+  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible name and optional visible caption.
+
+- `hideLabel`
+  Hides the caption while retaining its accessible name.
+
+- `showValue`
+  Shows the formatted value.
+
+- `variant`
+  The track fill's semantic color.
+
+#### `ProgressBarProps`
+
+Progress props, with a null value for indeterminate progress.
+
+```ts
+export type ProgressBarProps = Omit<
+  ComponentProps<typeof Progress.Root>,
+  'children' | 'skin' | 'render'
+> & {
+  label: string
+  hideLabel?: boolean
+  showValue?: boolean
+  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
+}
+```
+
+**Properties**
+
+- `label`
+  Accessible name and optional visible caption.
+
+- `hideLabel`
+  Hides the caption while retaining its accessible name.
+
+- `showValue`
+  Shows the formatted value.
+
+- `variant`
+  The track fill's semantic color.
+
+#### `RangeCalendar`
+
+```ts
+type RangeCalendar = {
+  mode: 'range'
+  value?: CalendarRange | null
+  defaultValue?: CalendarRange | null
+  onValueChange?: (range: CalendarRange) => void
+}
+```
+
+**Properties**
+
+- `mode`
+  Selects an inclusive range in two steps.
+
+- `value`
+  Controlled completed range.
+
+- `defaultValue`
+  Initial uncontrolled range.
+
+- `onValueChange`
+  Receives a range when the end is chosen.
+
+#### `RangeCalendar`
+
+```ts
+type RangeCalendar = {
+  mode: 'range'
+  value?: CalendarRange | null
+  defaultValue?: CalendarRange | null
+  onValueChange?: (range: CalendarRange) => void
+}
+```
+
+**Properties**
+
+- `mode`
+  Selects an inclusive range in two steps.
+
+- `value`
+  Controlled completed range.
+
+- `defaultValue`
+  Initial uncontrolled range.
+
+- `onValueChange`
+  Receives a range when the end is chosen.
+
+#### `SegmentedControlProps`
+
+A single choice from a group of segments.
+
+```ts
+export type SegmentedControlProps = Choices & {
+  options: readonly ControlOption[]
+  name?: string
+}
+```
+
+**Properties**
+
+- `options`
+  Displayed segments in order.
+
+- `name`
+  Name for form submission.
+
+#### `SegmentedControlProps`
+
+A single choice from a group of segments.
+
+```ts
+export type SegmentedControlProps = Choices & {
+  options: readonly ControlOption[]
+  name?: string
+}
+```
+
+**Properties**
+
+- `options`
+  Displayed segments in order.
+
+- `name`
+  Name for form submission.
+
+#### `SelectBaseProps`
+
+```ts
+type SelectBaseProps = {
+  id?: string
+  className?: string
+  label: string
+  description?: ReactNode
+  error?: ReactNode
+  options: readonly ControlOption[]
+  placeholder?: string
+  disabled?: boolean
+  searchable?: boolean
+  searchLabel?: string
+  emptyText?: string
+  name?: string
+}
+```
+
+**Properties**
+
+- `id`
+  Stable ID of the trigger.
+
+- `className`
+  CSS class on the outer control.
+
+- `label`
+  Visible, associated field label.
+
+- `description`
+  Additional accessible field instructions.
+
+- `error`
+  Visible error and accessible error description.
+
+- `options`
+  Choices displayed in order.
+
+- `placeholder`
+  Text before any option is selected.
+
+- `disabled`
+  Prevents interaction.
+
+- `searchable`
+  Adds a field to filter the choices by label.
+
+- `searchLabel`
+  Accessible name of the filter field.
+
+- `emptyText`
+  Shown when no options match the filter.
+
+- `name`
+  Name used to submit selected values with a form.
+
+#### `SelectBaseProps`
+
+```ts
+type SelectBaseProps = {
+  id?: string
+  className?: string
+  label: string
+  description?: ReactNode
+  error?: ReactNode
+  options: readonly ControlOption[]
+  placeholder?: string
+  disabled?: boolean
+  searchable?: boolean
+  searchLabel?: string
+  emptyText?: string
+  name?: string
+}
+```
+
+**Properties**
+
+- `id`
+  Stable ID of the trigger.
+
+- `className`
+  CSS class on the outer control.
+
+- `label`
+  Visible, associated field label.
+
+- `description`
+  Additional accessible field instructions.
+
+- `error`
+  Visible error and accessible error description.
+
+- `options`
+  Choices displayed in order.
+
+- `placeholder`
+  Text before any option is selected.
+
+- `disabled`
+  Prevents interaction.
+
+- `searchable`
+  Adds a field to filter the choices by label.
+
+- `searchLabel`
+  Accessible name of the filter field.
+
+- `emptyText`
+  Shown when no options match the filter.
+
+- `name`
+  Name used to submit selected values with a form.
+
+#### `SelectProps`
+
+Controlled or uncontrolled single- and multiple-selection props.
+
+```ts
+export type SelectProps = SingleSelectProps | MultipleSelectProps
+```
+
+#### `SelectProps`
+
+Controlled or uncontrolled single- and multiple-selection props.
+
+```ts
+export type SelectProps = SingleSelectProps | MultipleSelectProps
+```
+
+#### `SingleCalendar`
+
+```ts
+type SingleCalendar = {
+  mode?: 'single'
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (date: string) => void
+}
+```
+
+**Properties**
+
+- `mode`
+  Selects one date.
+
+- `value`
+  Controlled date in YYYY-MM-DD form.
+
+- `defaultValue`
+  Initial uncontrolled date in YYYY-MM-DD form.
+
+- `onValueChange`
+  Receives a selected day.
+
+#### `SingleCalendar`
+
+```ts
+type SingleCalendar = {
+  mode?: 'single'
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (date: string) => void
+}
+```
+
+**Properties**
+
+- `mode`
+  Selects one date.
+
+- `value`
+  Controlled date in YYYY-MM-DD form.
+
+- `defaultValue`
+  Initial uncontrolled date in YYYY-MM-DD form.
+
+- `onValueChange`
+  Receives a selected day.
+
+#### `SingleSelectProps`
+
+```ts
+type SingleSelectProps = SelectBaseProps & {
+  multiple?: false
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (value: string) => void
+}
+```
+
+**Properties**
+
+- `multiple`
+  Selects at most one option.
+
+- `value`
+  The controlled selection, or null for an empty selection.
+
+- `defaultValue`
+  The initial uncontrolled selection.
+
+- `onValueChange`
+  Receives a selected value.
+
+#### `SingleSelectProps`
+
+```ts
+type SingleSelectProps = SelectBaseProps & {
+  multiple?: false
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (value: string) => void
+}
+```
+
+**Properties**
+
+- `multiple`
+  Selects at most one option.
+
+- `value`
+  The controlled selection, or null for an empty selection.
+
+- `defaultValue`
+  The initial uncontrolled selection.
+
+- `onValueChange`
+  Receives a selected value.
+
+#### `SliderProps`
+
+A single value or range, with One's dragging and keyboard APIs.
+
+```ts
+export type SliderProps<Value extends SliderValue = number> = Omit<
+  ComponentProps<typeof OneSlider.Root<Value>>,
+  'children' | 'skin' | 'render'
+> & {
+  label?: string
+  showValue?: boolean
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label and base accessible name for the thumbs.
+
+- `showValue`
+  Displays the formatted value beside the label.
+
+#### `SliderProps`
+
+A single value or range, with One's dragging and keyboard APIs.
+
+```ts
+export type SliderProps<Value extends SliderValue = number> = Omit<
+  ComponentProps<typeof OneSlider.Root<Value>>,
+  'children' | 'skin' | 'render'
+> & {
+  label?: string
+  showValue?: boolean
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label and base accessible name for the thumbs.
+
+- `showValue`
+  Displays the formatted value beside the label.
+
+#### `SliderValue`
+
+```ts
+type SliderValue = number | readonly number[]
+```
+
+#### `SliderValue`
+
+```ts
+type SliderValue = number | readonly number[]
+```
+
+#### `SpinnerProps`
+
+Spinner appearance and accessible status.
+
+```ts
+export type SpinnerProps = {
+  label?: string
+  children?: ReactNode
+  size?: 'small' | 'regular' | 'large'
+  className?: string
+}
+```
+
+**Properties**
+
+- `label`
+  Text announced as the status.
+
+- `children`
+  Visible caption shown beside the animation.
+
+- `size`
+  Diameter preset.
+
+- `className`
+  CSS class on the status element.
+
+#### `SpinnerProps`
+
+Spinner appearance and accessible status.
+
+```ts
+export type SpinnerProps = {
+  label?: string
+  children?: ReactNode
+  size?: 'small' | 'regular' | 'large'
+  className?: string
+}
+```
+
+**Properties**
+
+- `label`
+  Text announced as the status.
+
+- `children`
+  Visible caption shown beside the animation.
+
+- `size`
+  Diameter preset.
+
+- `className`
+  CSS class on the status element.
+
+#### `SwitchProps`
+
+Switch state and labeling props from One's switch, with optional commit.
+
+```ts
+export type SwitchProps = Omit<
+  ComponentProps<typeof OneSwitch.Root>,
+  'children' | 'skin' | 'render' | 'size'
+> & {
+  label?: string
+  labelPosition?: 'start' | 'end'
+  size?: 'small' | 'regular'
+  changeAction?: (checked: boolean) => void | Promise<void>
+  onChangeError?: (error: unknown) => void
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label beside the track.
+
+- `labelPosition`
+  Put the label before or after the track.
+
+- `size`
+  Smaller track and thumb.
+
+- `changeAction`
+  Persists the new value. A rejection restores the previous check state.
+
+- `onChangeError`
+  Receives an error after a rejected change.
+
+#### `SwitchProps`
+
+Switch state and labeling props from One's switch, with optional commit.
+
+```ts
+export type SwitchProps = Omit<
+  ComponentProps<typeof OneSwitch.Root>,
+  'children' | 'skin' | 'render' | 'size'
+> & {
+  label?: string
+  labelPosition?: 'start' | 'end'
+  size?: 'small' | 'regular'
+  changeAction?: (checked: boolean) => void | Promise<void>
+  onChangeError?: (error: unknown) => void
+}
+```
+
+**Properties**
+
+- `label`
+  Visible label beside the track.
+
+- `labelPosition`
+  Put the label before or after the track.
+
+- `size`
+  Smaller track and thumb.
+
+- `changeAction`
+  Persists the new value. A rejection restores the previous check state.
+
+- `onChangeError`
+  Receives an error after a rejected change.
+
+#### `TabOption`
+
+A tab and its associated panel.
+
+```ts
+export type TabOption = Omit<ControlOption, 'description'> & {
+  panel: ReactNode
+}
+```
+
+**Properties**
+
+- `panel`
+  Content of the tab panel.
+
+#### `TabOption`
+
+A tab and its associated panel.
+
+```ts
+export type TabOption = Omit<ControlOption, 'description'> & {
+  panel: ReactNode
+}
+```
+
+**Properties**
+
+- `panel`
+  Content of the tab panel.
+
+#### `TabsProps`
+
+A tab list and its selection policy.
+
+```ts
+export type TabsProps = Choices & {
+  options: readonly TabOption[]
+  activateOnFocus?: boolean
+  keepMounted?: boolean
+}
+```
+
+**Properties**
+
+- `options`
+  Tabs and their panels in display order.
+
+- `activateOnFocus`
+  Activates a tab when arrow-key navigation focuses it. Defaults to true.
+
+- `keepMounted`
+  Keeps inactive panels mounted for local component state.
+
+#### `TabsProps`
+
+A tab list and its selection policy.
+
+```ts
+export type TabsProps = Choices & {
+  options: readonly TabOption[]
+  activateOnFocus?: boolean
+  keepMounted?: boolean
+}
+```
+
+**Properties**
+
+- `options`
+  Tabs and their panels in display order.
+
+- `activateOnFocus`
+  Activates a tab when arrow-key navigation focuses it. Defaults to true.
+
+- `keepMounted`
+  Keeps inactive panels mounted for local component state.
+
+#### `TextAreaProps`
+
+Multiline editor props, including native rows and length limits.
+
+```ts
+export type TextAreaProps = Omit<
+  JSX.IntrinsicElements['textarea'],
+  keyof EditorFrameProps | 'onChange' | 'children'
+> &
+  EditorFrameProps
+```
+
+#### `TextAreaProps`
+
+Multiline editor props, including native rows and length limits.
+
+```ts
+export type TextAreaProps = Omit<
+  JSX.IntrinsicElements['textarea'],
+  keyof EditorFrameProps | 'onChange' | 'children'
+> &
+  EditorFrameProps
+```
+
+#### `TextInputProps`
+
+Single-line editor props, including native autocomplete and keyboard hints.
+
+```ts
+export type TextInputProps = Omit<
+  JSX.IntrinsicElements['input'],
+  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
+> &
+  EditorFrameProps & {
+    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
+    clearable?: boolean
+    clearLabel?: string
+  }
+```
+
+**Properties**
+
+- `type`
+  Native input type. Use password for secure entry.
+
+- `clearable`
+  Adds a clear action for nonempty text.
+
+- `clearLabel`
+  Accessible name of the clear action.
+
+#### `TextInputProps`
+
+Single-line editor props, including native autocomplete and keyboard hints.
+
+```ts
+export type TextInputProps = Omit<
+  JSX.IntrinsicElements['input'],
+  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
+> &
+  EditorFrameProps & {
+    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
+    clearable?: boolean
+    clearLabel?: string
+  }
+```
+
+**Properties**
+
+- `type`
+  Native input type. Use password for secure entry.
+
+- `clearable`
+  Adds a clear action for nonempty text.
+
+- `clearLabel`
+  Accessible name of the clear action.
+
+#### `ToggleButtonGroupProps`
+
+Single- or multiple-press group props with One's roving keyboard navigation.
+
+```ts
+export type ToggleButtonGroupProps = Omit<
+  ComponentProps<typeof ToggleGroup>,
+  'skin' | 'render'
+>
+```
+
+#### `ToggleButtonGroupProps`
+
+Single- or multiple-press group props with One's roving keyboard navigation.
+
+```ts
+export type ToggleButtonGroupProps = Omit<
+  ComponentProps<typeof ToggleGroup>,
+  'skin' | 'render'
+>
+```
+
+#### `ToggleButtonProps`
+
+Toggle button props, including controlled or uncontrolled pressed state.
+
+```ts
+export type ToggleButtonProps = Omit<
+  ComponentProps<typeof Toggle>,
+  'skin' | 'render'
+>
+```
+
+#### `ToggleButtonProps`
+
+Toggle button props, including controlled or uncontrolled pressed state.
+
+```ts
+export type ToggleButtonProps = Omit<
+  ComponentProps<typeof Toggle>,
+  'skin' | 'render'
+>
+```
+
+#### `TokenizerProps`
+
+Props for a searchable field with removable selections.
+
+```ts
+export type TokenizerProps = Omit<
+  TypeaheadProps,
+  'value' | 'defaultValue' | 'onValueChange'
+> & {
+  value?: readonly ControlOption[]
+  defaultValue?: readonly ControlOption[]
+  onValueChange?: (value: readonly ControlOption[]) => void
+  renderToken?: (option: ControlOption) => ReactNode
+  removeLabel?: (option: ControlOption) => string
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled selections, in display order.
+
+- `defaultValue`
+  Initial selections when uncontrolled.
+
+- `onValueChange`
+  Receives the complete list after an addition or removal.
+
+- `renderToken`
+  Renders the label content of a selected token.
+
+- `removeLabel`
+  Formats the accessible name of each remove button.
+
+#### `TokenizerProps`
+
+Props for a searchable field with removable selections.
+
+```ts
+export type TokenizerProps = Omit<
+  TypeaheadProps,
+  'value' | 'defaultValue' | 'onValueChange'
+> & {
+  value?: readonly ControlOption[]
+  defaultValue?: readonly ControlOption[]
+  onValueChange?: (value: readonly ControlOption[]) => void
+  renderToken?: (option: ControlOption) => ReactNode
+  removeLabel?: (option: ControlOption) => string
+}
+```
+
+**Properties**
+
+- `value`
+  Controlled selections, in display order.
+
+- `defaultValue`
+  Initial selections when uncontrolled.
+
+- `onValueChange`
+  Receives the complete list after an addition or removal.
+
+- `renderToken`
+  Renders the label content of a selected token.
+
+- `removeLabel`
+  Formats the accessible name of each remove button.
+
+#### `TypeaheadProps`
+
+Props for a single-selection field with local or remote suggestions.
+
+```ts
+export type TypeaheadProps = TypeaheadSearchOptions & {
+  label: string
+  value?: ControlOption | null
+  defaultValue?: ControlOption | null
+  onValueChange?: (value: ControlOption | null) => void
+  placeholder?: string
+  disabled?: boolean
+  renderOption?: (option: ControlOption) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field and accessible list label.
+
+- `value`
+  Controlled selection. Pass null for an empty selection.
+
+- `defaultValue`
+  Initial selection when uncontrolled.
+
+- `onValueChange`
+  Receives the chosen option or null when cleared.
+
+- `placeholder`
+  Placeholder when no option is selected.
+
+- `disabled`
+  Disables editing and selection.
+
+- `renderOption`
+  Renders the content of a suggestion.
+
+#### `TypeaheadProps`
+
+Props for a single-selection field with local or remote suggestions.
+
+```ts
+export type TypeaheadProps = TypeaheadSearchOptions & {
+  label: string
+  value?: ControlOption | null
+  defaultValue?: ControlOption | null
+  onValueChange?: (value: ControlOption | null) => void
+  placeholder?: string
+  disabled?: boolean
+  renderOption?: (option: ControlOption) => ReactNode
+}
+```
+
+**Properties**
+
+- `label`
+  Visible field and accessible list label.
+
+- `value`
+  Controlled selection. Pass null for an empty selection.
+
+- `defaultValue`
+  Initial selection when uncontrolled.
+
+- `onValueChange`
+  Receives the chosen option or null when cleared.
+
+- `placeholder`
+  Placeholder when no option is selected.
+
+- `disabled`
+  Disables editing and selection.
+
+- `renderOption`
+  Renders the content of a suggestion.
+
+#### `TypeaheadSearchOptions`
+
+Configuration for searching and navigating a list of suggestions.
+
+```ts
+export type TypeaheadSearchOptions = {
+  options?: readonly ControlOption[]
+  loadOptions?: (
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<readonly ControlOption[]>
+  debounceMs?: number
+  minQueryLength?: number
+}
+```
+
+**Properties**
+
+- `options`
+  Local options filtered by label when no loader is supplied.
+
+- `loadOptions`
+  Loads suggestions for the current query. Pass the signal to the transport.
+
+- `debounceMs`
+  Delay before starting a remote search, in milliseconds. Defaults to 150.
+
+- `minQueryLength`
+  Minimum trimmed query length. Use zero to show suggestions on focus.
+
+#### `TypeaheadSearchOptions`
+
+Configuration for searching and navigating a list of suggestions.
+
+```ts
+export type TypeaheadSearchOptions = {
+  options?: readonly ControlOption[]
+  loadOptions?: (
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<readonly ControlOption[]>
+  debounceMs?: number
+  minQueryLength?: number
+}
+```
+
+**Properties**
+
+- `options`
+  Local options filtered by label when no loader is supplied.
+
+- `loadOptions`
+  Loads suggestions for the current query. Pass the signal to the transport.
+
+- `debounceMs`
+  Delay before starting a remote search, in milliseconds. Defaults to 150.
+
+- `minQueryLength`
+  Minimum trimmed query length. Use zero to show suggestions on focus.
