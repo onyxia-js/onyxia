@@ -252,4 +252,4 @@ After `openAttachmentStream(file, { maxBytes, signal })` starts reading, abortin
 
 ### Flush Linux file contents before publication
 
-On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file contents before publishing the result so delayed write failures can surface before the destination changes.
+On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file contents before publishing the result so delayed write failures can surface before the destination changes. Linux Save as also checks for cancellation after flushing and before publishing.

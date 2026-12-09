@@ -74,7 +74,11 @@ export async function chooseLinuxSaveDestination(
         createOnly: !selected,
         mode: selected ? Number(selected.mode & 0o777n) : undefined,
         async beforeCommit() {
+          checkSaveAbort(signal)
+
           const current = await destinationInfo(path)
+
+          checkSaveAbort(signal)
 
           if (
             current?.dev !== selected?.dev ||

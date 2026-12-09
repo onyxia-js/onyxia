@@ -197,6 +197,28 @@ esac
       )
     }
 
+    const publishController = new AbortController()
+    const chosen = await chooseLinuxSaveDestination(command, {
+      ...options,
+      signal: publishController.signal,
+    })
+
+    if (typeof chosen === 'string') {
+      throw new Error(chosen)
+    }
+
+    const staged = await chosen.createWritable()
+
+    await staged.write(new Uint8Array([1, 2, 3]))
+    publishController.abort()
+    await expect(staged.close()).rejects.toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+    })
+
+    await staged.abort()
+    expect(await Bun.file(path).text()).toBe('created elsewhere')
+
     await writeFile(path, 'new')
     expect((await readdir(root)).sort()).toEqual(['report draft.txt', 'zenity'])
 
