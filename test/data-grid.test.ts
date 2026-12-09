@@ -1122,6 +1122,35 @@ test('a retained row moves across pinned edges without losing its selection', ()
   expect(table.getCenterRows().map(({ id }) => id)).toEqual(['c'])
 })
 
+test('controlled row pinning actions compose without reordering an unchanged pin', () => {
+  let rowPinning = { top: ['b'], bottom: [] as string[] }
+  const table = createGridTable({
+    ...options,
+    state: { rowPinning },
+    onRowPinningChange(update) {
+      rowPinning = typeof update === 'function' ? update(rowPinning) : update
+    },
+  })
+
+  const a = getGridRowPinning(table.getRow('a'))
+  const b = getGridRowPinning(table.getRow('b'))
+
+  a?.setPosition('top')
+  b?.setPosition('top')
+  expect(rowPinning).toEqual({ top: ['b', 'a'], bottom: [] })
+  a?.setPosition('bottom')
+  expect(rowPinning).toEqual({ top: ['b'], bottom: ['a'] })
+  a?.setPosition(false)
+  expect(rowPinning).toEqual({ top: ['b'], bottom: [] })
+  table.setOptions((previous) => ({
+    ...previous,
+    data: data.filter(({ id }) => id !== 'a'),
+  }))
+
+  a?.setPosition('top')
+  expect(rowPinning).toEqual({ top: ['b'], bottom: [] })
+})
+
 test('column settings honor permissions and restore initial layout independently of filters', () => {
   const table = createGridTable({
     ...options,

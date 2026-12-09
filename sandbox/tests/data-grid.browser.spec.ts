@@ -189,6 +189,22 @@ for (const direction of ['ltr', 'rtl']) {
   })
 }
 
+test('pinned rows retain selection when moving between edges and back to the body', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const top = grid.locator('[data-grid-pinned-rows="top"]')
+  const bottom = grid.locator('[data-grid-pinned-rows="bottom"]')
+  const checkbox = grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  await checkbox.check()
+  await grid.getByRole('button', { name: 'Pin Person 0001 to top', exact: true }).click()
+  await expect(top.getByRole('checkbox', { name: 'Select Person 0001' })).toBeChecked()
+  await top.getByRole('button', { name: 'Pin Person 0001 to bottom' }).click()
+  await expect(bottom.getByRole('checkbox', { name: 'Select Person 0001' })).toBeChecked()
+  await bottom.getByRole('button', { name: 'Unpin Person 0001' }).click()
+  await expect(bottom).toHaveCount(0)
+  await expect(checkbox).toBeChecked()
+})
+
 test('spanning and pinned headers use the same column indices as body cells', async ({
   page,
 }) => {

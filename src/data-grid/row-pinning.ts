@@ -13,9 +13,36 @@ export function getGridRowPinning<T extends RowData>(
   return {
     position: row.getIsPinned(),
     setPosition(position) {
-      if (row.getCanPin() && row.getIsPinned() !== position) {
-        row.pin(position)
+      const { table, id } = row
+      const current =
+        table.getRowModel().rowsById[id] ?? table.getCoreRowModel().rowsById[id]
+
+      if (!current?.getCanPin()) {
+        return
       }
+
+      table.setRowPinning((previous) => {
+        const edge = previous.top.includes(id)
+          ? 'top'
+          : previous.bottom.includes(id)
+            ? 'bottom'
+            : false
+
+        if (edge === position) {
+          return previous
+        }
+
+        const next = {
+          top: previous.top.filter((pinned) => pinned !== id),
+          bottom: previous.bottom.filter((pinned) => pinned !== id),
+        }
+
+        if (position) {
+          next[position].push(id)
+        }
+
+        return next
+      })
     },
   }
 }
