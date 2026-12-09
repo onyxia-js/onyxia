@@ -1736,7 +1736,11 @@ function restoreRows(updatedTable: typeof table) {
 
 To keep each open branch together on a client page, set
 `options={{ ...options, paginateExpandedRows: false }}`. Page size counts
-root rows, while accessible row numbers count each visible descendant.
+root rows, while accessible row numbers count each visible descendant. For
+client trees, a row can also report its position within its own branch, such
+as `aria-posinset="2"` with `aria-setsize="2"` for the second of two siblings.
+With `options.manualPagination: true`, the grid omits sibling positions
+because the loaded page may contain only part of a branch.
 Try `/data-grid-tree?page-by-branch` to expand Launch on the first page and
 see Archive's row number update on the next page.
 

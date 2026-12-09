@@ -995,6 +995,29 @@ export function DataGrid<T extends RowData>({
   const listRef = useRef<VirtualListHandle>(null)
   const bottomRows = table.getBottomRows()
   const displayedCount = topRows.length + centerRows.length + bottomRows.length
+  const treeRoots =
+    treeGrid && !options.manualPagination
+      ? table.getPreExpandedRowModel().rows
+      : undefined
+
+  const siblingPositions = useMemo(() => {
+    if (!treeRoots) {
+      return
+    }
+
+    const positions = new Map<string, { index: number; count: number }>()
+
+    function addSiblings(siblings: typeof rows) {
+      for (const [index, row] of siblings.entries()) {
+        positions.set(row.id, { index: index + 1, count: siblings.length })
+        addSiblings(row.subRows)
+      }
+    }
+
+    addSiblings(treeRoots)
+    return positions
+  }, [treeRoots])
+
   const dragRowHeight =
     (dragRows || renderRowDragHandle) &&
     onRowReorder &&
@@ -2134,6 +2157,8 @@ export function DataGrid<T extends RowData>({
     const rowStyle =
       typeof styles?.row === 'function' ? styles.row(row) : styles?.row
 
+    const siblings = siblingPositions?.get(row.id)
+
     return (
       <div
         key={row.id}
@@ -2142,6 +2167,8 @@ export function DataGrid<T extends RowData>({
         {...keyboard.row}
         aria-rowindex={groups.length + pageOffset + index + 1}
         aria-level={treeGrid ? row.depth + 1 : undefined}
+        aria-posinset={siblings?.index}
+        aria-setsize={siblings?.count}
         style={{
           ...rowStyle,
           ...line,
