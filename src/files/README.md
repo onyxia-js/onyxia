@@ -245,7 +245,7 @@ try {
 }
 ```
 
-Use `readPrefix` to inspect the first few bytes, for example when checking a file signature. It reads up to `maxBytes` and accepts larger files. Use `readBytes` for a whole-file read that rejects when the size limit is exceeded.
+Use `readPrefix` to inspect the first few bytes, for example when checking a file signature. It reads up to `maxBytes` and accepts larger files. Linux uses a bounded file slice, and browser blob reads request that range where supported. Use `readBytes` for a whole-file read that rejects when the size limit is exceeded.
 
 ```ts
 import { readPrefix } from 'onyxia/files'

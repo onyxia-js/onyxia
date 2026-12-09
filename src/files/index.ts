@@ -734,6 +734,29 @@ async function consumeChunks(
   checkAbort(signal)
 }
 
+async function fetchAttachment(
+  uri: string,
+  { signal, maxBytes }: ReadOptions,
+  prefix: boolean,
+) {
+  if (prefix && uri.startsWith('blob:')) {
+    const response = await fetch(uri, {
+      signal,
+      headers: { Range: `bytes=0-${maxBytes - 1}` },
+    }).catch(() => undefined)
+
+    if (response?.ok) {
+      return response
+    }
+
+    // Empty blobs and implementations without range support can reject the range request.
+    void response?.body?.cancel().catch(() => {})
+    checkAbort(signal)
+  }
+
+  return fetch(uri, { signal })
+}
+
 async function readResource(
   resource: Resource,
   options: ReadOptions,
@@ -752,7 +775,7 @@ async function readResource(
 
   try {
     if (resource.backend === 'web') {
-      const response = await fetch(resource.uri, { signal: options.signal })
+      const response = await fetchAttachment(resource.uri, options, prefix)
 
       if (!response.ok || !response.body) {
         throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment')
@@ -762,12 +785,12 @@ async function readResource(
     }
 
     if (resource.backend === 'linux') {
-      return await consumeStream(
-        linuxFile(resource.uri).stream(),
-        options,
-        deliver,
-        prefix,
-      )
+      const file = linuxFile(resource.uri)
+      const stream = prefix
+        ? file.slice(0, options.maxBytes).stream()
+        : file.stream()
+
+      return await consumeStream(stream, options, deliver, prefix)
     }
 
     const handle = new One.FileSystem.File(resource.uri).open(

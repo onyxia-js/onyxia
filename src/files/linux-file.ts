@@ -1,5 +1,6 @@
 type LinuxFile = {
   stream(): ReadableStream<Uint8Array>
+  slice(start: number, end: number): Pick<LinuxFile, 'stream'>
   delete(): Promise<void>
 }
 

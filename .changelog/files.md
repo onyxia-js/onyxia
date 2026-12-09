@@ -204,4 +204,4 @@ Browsers with Web Locks report `"busy"` when one tab tries to remove a stored co
 
 ### Read an attachment prefix
 
-Use `readPrefix(file, { maxBytes, signal })` to inspect the first bytes of an attachment even if it exceeds the requested limit.
+Use `readPrefix(file, { maxBytes, signal })` to inspect the first bytes of an attachment even if it exceeds the requested limit. Where available, prefix reads request only that byte range from the backing file.

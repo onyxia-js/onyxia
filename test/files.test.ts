@@ -1957,6 +1957,7 @@ test('reading a prefix stops at the bound even when the attachment is larger', a
   const originalFetch = globalThis.fetch
   let pulls = 0
   let cancelled = false
+  const requestedRanges: Array<string | null> = []
 
   try {
     expect(await readPrefix(file, { maxBytes: 8 })).toEqual(
@@ -1969,8 +1970,10 @@ test('reading a prefix stops at the bound even when the attachment is larger', a
     )
 
     globalThis.fetch = Object.assign(
-      async () =>
-        new Response(
+      async (_uri: string, init?: RequestInit) => {
+        requestedRanges.push(new Headers(init?.headers).get('range'))
+
+        return new Response(
           new ReadableStream<Uint8Array>(
             {
               pull(controller) {
@@ -1983,7 +1986,8 @@ test('reading a prefix stops at the bound even when the attachment is larger', a
             },
             { highWaterMark: 0 },
           ),
-        ),
+        )
+      },
       originalFetch,
     )
 
@@ -1995,6 +1999,7 @@ test('reading a prefix stops at the bound even when the attachment is larger', a
 
     expect(pulls).toBe(1)
     expect(cancelled).toBe(true)
+    expect(requestedRanges).toEqual(['bytes=0-1'])
   } finally {
     globalThis.fetch = originalFetch
     await release(file)
