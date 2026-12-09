@@ -1495,6 +1495,29 @@ test('bounded attachment blobs retain multipart bytes and type after release', a
   expect(await attachment.text()).toBe('abc')
 })
 
+test('a locked source fails before opening a save dialog', async () => {
+  const source = new ReadableStream<Uint8Array>()
+  const reader = source.getReader()
+  let opened = false
+
+  try {
+    await expect(
+      saveStreamAs('report.txt', source, {
+        maxBytes: 3,
+        destinationPicker: async () => {
+          opened = true
+          return 'cancelled'
+        },
+      }),
+    ).rejects.toThrow(TypeError)
+
+    expect(opened).toBe(false)
+    expect(source.locked).toBe(true)
+  } finally {
+    reader.releaseLock()
+  }
+})
+
 test('an app destination exports bytes without a built-in picker and can roll back overflow', async () => {
   Reflect.deleteProperty(globalThis, 'document')
   expect(getFileCapabilities().saveAs).toBe(false)

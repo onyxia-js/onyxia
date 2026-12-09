@@ -536,7 +536,7 @@ export async function createAttachmentFromStream(
   }
 
   assertFileName(name)
-  validateReadOptions(options)
+  validateStreamInput(source, options)
 
   const { mimeType, media, signal } = options
   const metadata = { name, mimeType, media: media ? { ...media } : undefined }
@@ -1036,6 +1036,16 @@ function validateReadOptions({ maxBytes, signal }: ReadOptions) {
   checkAbort(signal)
 }
 
+function validateStreamInput(
+  source: ReadableStream<Uint8Array>,
+  options: ReadOptions,
+) {
+  validateReadOptions(options)
+  if (source.locked) {
+    throw new TypeError('The file source stream is already locked')
+  }
+}
+
 /** Read independent bytes. Rejects with RangeError if the file exceeds the limit. */
 export async function readBytes(
   attachment: Attachment,
@@ -1417,7 +1427,7 @@ export async function saveStreamAs(
     return 'unsupported'
   }
 
-  validateReadOptions(options)
+  validateStreamInput(source, options)
   return saveFromWriter(name, picker, options, (openOutput) =>
     writeStream(source, options, openOutput),
   )
@@ -2067,7 +2077,7 @@ export async function storeStream(
   }
 
   assertFileName(name)
-  validateReadOptions(options)
+  validateStreamInput(source, options)
 
   const { mimeType, media } = options
 

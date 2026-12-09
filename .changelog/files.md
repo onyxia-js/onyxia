@@ -265,3 +265,7 @@ Call `controller.abort(reason)` to keep the reason in `error.cause` when a file 
 ### Suggest compound extensions in browser Save as
 
 Use `saveAs("backup.tar.gz", bytes, { mimeType: "application/gzip", extension: ".tar.gz" })` to offer the full compound suffix in the browser's save picker.
+
+### Reject locked file source streams before opening output
+
+`saveStreamAs(name, source, options)` rejects with `TypeError` before presenting a save dialog if another consumer already holds the source reader. Streamed storage and temporary attachment creation check for the same conflict before opening output.

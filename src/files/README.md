@@ -475,7 +475,7 @@ try {
 }
 ```
 
-Use `saveStreamAs` when a generator or response already provides a byte stream. Start the call from a user gesture. Browsers choose a destination before reading. Apple targets stage the bytes in app-private temporary storage before showing a dialog, so dismissing the Apple dialog can consume the stream. Once reading starts, an abort or size-limit failure cancels the reader and discards incomplete output.
+Use `saveStreamAs` when a generator or response already provides a byte stream. Start the call from a user gesture. Hand off an unlocked stream. An active reader causes a `TypeError` before the destination dialog opens. Browsers choose a destination before reading. Apple targets stage the bytes in app-private temporary storage before showing a dialog, so dismissing the Apple dialog can consume the stream. Once reading starts, an abort or size-limit failure cancels the reader and discards incomplete output.
 
 ```ts
 import { saveStreamAs } from 'onyxia/files'
