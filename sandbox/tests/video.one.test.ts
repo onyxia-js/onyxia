@@ -54,6 +54,27 @@ test('controlled video reports transport requests and waits for the playing prop
   await appears(app.getByText('Stopped'))
 }, { targets: ['web'] })
 
+test('app-owned transport operates the same surface and survives a source change', async () => {
+  const app = await open('/video')
+  const button = (name: string) => app.getByRole('button', { name })
+  await appears(app.getByText('Metadata ready'))
+  await button('Use custom controls').tap()
+  await expect(button('Play')).toHaveCount(0)
+  await button('Toggle clip audio').tap()
+  await appears(app.getByText('Audio muted'))
+  await button('Jump to first cue').tap()
+  await appears(app.getByText('Position 1000'))
+  await button('Play clip').tap()
+  await appears(app.getByText('Playing'))
+  await button('Pause clip').tap()
+  await appears(app.getByText('Stopped'))
+  await button('Long clip').tap()
+  await appears(app.getByText('Duration 4000'))
+  await appears(app.getByText('Position 0'))
+  await expect(button('Play clip')).toExist()
+  await appears(app.getByText('Audio muted'))
+}, { targets: ['web'] })
+
 test('native video reports readiness, commands and source replacement', async () => {
   const app = await open('/video')
   const tap = (name: string) => app.getByRole('button', { name }).tap()

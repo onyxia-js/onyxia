@@ -11,6 +11,7 @@ const clips = [
 export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
+  const [customControls, setCustomControls] = useState(false)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
   const [controlled, setControlled] = useState(false)
@@ -31,7 +32,28 @@ export default function VideoDemo() {
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>Video playback</h1>
       <div style={{ width: 280, height: 158, backgroundColor: '#111' }}>{player.surface}</div>
-      <VideoControls player={player} />
+      <button type="button" aria-pressed={customControls} onClick={() => setCustomControls(!customControls)}>
+        Use custom controls
+      </button>
+      {customControls ? (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            disabled={!state.ready}
+            onClick={state.playing ? player.pause : player.play}
+          >
+            {state.playing ? 'Pause clip' : 'Play clip'}
+          </button>
+          <button type="button" disabled={!state.ready} onClick={() => player.seekTo(1000)}>
+            Jump to first cue
+          </button>
+          {player.capabilities.mute && (
+            <button type="button" aria-pressed={player.muted} onClick={() => player.setMuted(!player.muted)}>
+              Toggle clip audio
+            </button>
+          )}
+        </div>
+      ) : <VideoControls player={player} />}
       <button type="button" onClick={() => setControlled(!controlled)} aria-pressed={controlled}>
         Control playback
       </button>
