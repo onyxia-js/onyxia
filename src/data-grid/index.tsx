@@ -45,8 +45,11 @@ import {
 import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
+import { getGridRowPinning } from './row-pinning.ts'
 import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Reads row pinning controls when the model allows pinning. */
+export { getGridRowPinning } from './row-pinning.ts'
 /** Gets selection controls for a row, including mixed state for descendants. */
 export { getGridRowSelection } from './selection.ts'
 /** Gets selection across pages, including IDs whose rows are not loaded. */
@@ -198,6 +201,14 @@ export interface GridPagination {
   setPageSize: (size: number) => void
 }
 
+/** State and actions for an app-owned row pinning control. */
+export interface GridRowPinning {
+  /** Current pinned edge, or false when the row is in the scrolling body. */
+  position: 'top' | 'bottom' | false
+  /** Moves directly between edges or unpins the row with false. */
+  setPosition: (position: 'top' | 'bottom' | false) => void
+}
+
 /** State and actions for an app-owned row selection control. */
 export interface GridRowSelection {
   /** Whether the row is selected. */
@@ -313,6 +324,12 @@ export interface DataGridProps<T extends RowData> {
   reorderColumns?: boolean
   /** Show controls for pinning rows above or below the virtualized body. */
   pinRows?: boolean
+  /** Replaces the row pinning controls and enables their action column. */
+  renderRowPinning?: (
+    row: GridRow<T>,
+    pinning: GridRowPinning,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Activate a row through its own focusable control. */
   onRowActivate?: (row: GridRow<T>) => void
   /** Replace or extend the trailing row actions while retaining the action column layout. */
@@ -415,6 +432,7 @@ export function DataGrid<T extends RowData>({
   resizeColumns,
   reorderColumns,
   pinRows,
+  renderRowPinning,
   onRowActivate,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
@@ -479,9 +497,10 @@ export function DataGrid<T extends RowData>({
   const listRef = useRef<VirtualListHandle>(null)
   const bottomRows = table.getBottomRows()
   const displayedCount = topRows.length + centerRows.length + bottomRows.length
-  const showActions = Boolean(onRowActivate || pinRows || renderRowActions)
+  const showPinning = pinRows || Boolean(renderRowPinning)
+  const showActions = Boolean(onRowActivate || showPinning || renderRowActions)
   const rowActionsWidth =
-    configuredActionsWidth ?? (pinRows ? 156 : actionWidth)
+    configuredActionsWidth ?? (showPinning ? 156 : actionWidth)
 
   const state = table.store.get()
   const { pageIndex, pageSize } = state.pagination
@@ -739,6 +758,39 @@ export function DataGrid<T extends RowData>({
   ) : null
 
   function renderActions(row: GridRow<T>) {
+    const pinning = showPinning ? getGridRowPinning(row) : undefined
+    const pinningControls = pinning ? (
+      <>
+        {pinning.position !== 'top' && (
+          <button
+            type="button"
+            aria-label={labels.rowPinLabel(getRowLabel(row), 'top')}
+            onClick={() => pinning.setPosition('top')}
+          >
+            {labels.rowPinAction('top')}
+          </button>
+        )}
+        {pinning.position !== 'bottom' && (
+          <button
+            type="button"
+            aria-label={labels.rowPinLabel(getRowLabel(row), 'bottom')}
+            onClick={() => pinning.setPosition('bottom')}
+          >
+            {labels.rowPinAction('bottom')}
+          </button>
+        )}
+        {pinning.position && (
+          <button
+            type="button"
+            aria-label={labels.rowPinLabel(getRowLabel(row), 'none')}
+            onClick={() => pinning.setPosition(false)}
+          >
+            {labels.rowPinAction('none')}
+          </button>
+        )}
+      </>
+    ) : null
+
     const defaults = (
       <>
         {onRowActivate && (
@@ -750,34 +802,9 @@ export function DataGrid<T extends RowData>({
             {labels.open}
           </button>
         )}
-        {pinRows &&
-          row.getCanPin() &&
-          (row.getIsPinned() ? (
-            <button
-              type="button"
-              aria-label={labels.rowPinLabel(getRowLabel(row), 'none')}
-              onClick={() => row.pin(false)}
-            >
-              {labels.rowPinAction('none')}
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                aria-label={labels.rowPinLabel(getRowLabel(row), 'top')}
-                onClick={() => row.pin('top')}
-              >
-                {labels.rowPinAction('top')}
-              </button>
-              <button
-                type="button"
-                aria-label={labels.rowPinLabel(getRowLabel(row), 'bottom')}
-                onClick={() => row.pin('bottom')}
-              >
-                {labels.rowPinAction('bottom')}
-              </button>
-            </>
-          ))}
+        {pinning && renderRowPinning
+          ? renderRowPinning(row, pinning, pinningControls)
+          : pinningControls}
       </>
     )
 

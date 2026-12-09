@@ -24,6 +24,7 @@ import {
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
+import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
 import {
   getGridRowSelection,
   getGridSelection,
@@ -630,4 +631,29 @@ test('row and bulk selection bindings preserve mixed and unloaded selection stat
 
   selection.clear()
   expect(getGridSelection(table).ids).toEqual([])
+})
+
+test('a retained row moves across pinned edges without losing its selection', () => {
+  const table = createGridTable({
+    ...options,
+    keepPinnedRows: true,
+    enableRowPinning: (row) => row.id !== 'b',
+    initialState: { rowSelection: { a: true } },
+  })
+
+  const row = table.getRow('a')
+  const pinning = getGridRowPinning(row)
+
+  expect(pinning?.position).toBe(false)
+  expect(getGridRowPinning(table.getRow('b'))).toBeUndefined()
+  pinning?.setPosition('top')
+  table.setGlobalFilter('Cas')
+  expect(table.getTopRows().map(({ id }) => id)).toEqual(['a'])
+  getGridRowPinning(table.getTopRows()[0])?.setPosition('bottom')
+  expect(table.getTopRows()).toEqual([])
+  expect(table.getBottomRows().map(({ id }) => id)).toEqual(['a'])
+  expect(table.store.get().rowSelection).toEqual({ a: true })
+  getGridRowPinning(table.getBottomRows()[0])?.setPosition(false)
+  expect(table.getBottomRows()).toEqual([])
+  expect(table.getCenterRows().map(({ id }) => id)).toEqual(['c'])
 })
