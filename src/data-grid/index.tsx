@@ -71,6 +71,8 @@ export interface DataGridProps<T extends RowData> {
   resizeColumns?: boolean;
   /** Enable horizontal reorder handles. */
   reorderColumns?: boolean;
+  /** Show controls for pinning rows above or below the virtualized body. */
+  pinRows?: boolean;
   /** Activate a row through its own focusable control. */
   onRowActivate?: (row: GridRow<T>) => void;
   /** Accessible name for row controls. */
@@ -134,6 +136,7 @@ export function DataGrid<T extends RowData>({
   pageSizeOptions,
   resizeColumns,
   reorderColumns,
+  pinRows,
   onRowActivate,
   getRowLabel = (row) => row.id,
   renderHeader,
@@ -150,6 +153,7 @@ export function DataGrid<T extends RowData>({
   hasNextPage,
 }: DataGridProps<T>) {
   const table = useGridTable({
+    keepPinnedRows: false,
     ...options,
     initialState: {
       ...options.initialState,
@@ -161,6 +165,12 @@ export function DataGrid<T extends RowData>({
   });
   const groups = table.getHeaderGroups();
   const rows = table.getRowModel().rows;
+  const topRows = table.getTopRows();
+  const centerRows = table.getCenterRows();
+  const bottomRows = table.getBottomRows();
+  const displayedCount = topRows.length + centerRows.length + bottomRows.length;
+  const showActions = Boolean(onRowActivate || pinRows);
+  const rowActionsWidth = pinRows ? 156 : actionWidth;
   const state = table.store.get();
   const leaves = [
     ...table.getStartVisibleLeafColumns(),
@@ -172,7 +182,7 @@ export function DataGrid<T extends RowData>({
   const width =
     leaves.reduce((total, col) => total + col.getSize(), 0) +
     (selection ? actionWidth : 0) +
-    (onRowActivate ? actionWidth : 0);
+    (showActions ? rowActionsWidth : 0);
   function pinned(side: false | "start" | "end"): One.CSSProperties {
     if (!side) return {};
     const distance = viewportWidth ? Math.max(0, width - viewportWidth) : 0;
@@ -239,6 +249,146 @@ export function DataGrid<T extends RowData>({
       hasNextPage={hasNextPage}
     />
   ) : null;
+  function displayRow(row: GridRow<T>, index: number) {
+    const cells = [
+      ...row.getStartVisibleCells(),
+      ...row.getCenterVisibleCells(),
+      ...row.getEndVisibleCells(),
+    ];
+    const expander = cells.find((cell) => cell.getIsGrouped()) ?? cells[0];
+    const content = (
+      <>
+        {selection && (
+          <div
+            role="cell"
+            data-grid-cell=""
+            style={{
+              ...cellStyle,
+              width: actionWidth,
+              flexShrink: 0,
+            }}
+          >
+            {renderControl(
+              renderRowSelection,
+              row,
+              <Checkbox.Root
+                aria-label={`Select ${getRowLabel(row)}`}
+                disabled={!row.getCanSelect()}
+                checked={row.getIsSelected()}
+                indeterminate={!row.getIsSelected() && row.getIsSomeSelected()}
+                onCheckedChange={(checked) => row.toggleSelected(checked)}
+              />,
+            )}
+          </div>
+        )}
+        {cells.map((cell) => {
+          const template = cell.getIsAggregated()
+            ? cell.column.columnDef.aggregatedCell
+            : cell.column.columnDef.cell;
+          const value = cell.getIsPlaceholder()
+            ? null
+            : typeof template === "function"
+              ? template(cell.getContext())
+              : (template ?? cell.renderValue());
+          const defaults = (
+            <>
+              {cell === expander && row.getCanExpand() && (
+                <button
+                  type="button"
+                  aria-expanded={row.getIsExpanded()}
+                  onClick={() => row.toggleExpanded()}
+                >
+                  {row.getIsExpanded() ? "Collapse" : "Expand"} (
+                  {row.subRows.length})
+                </button>
+              )}
+              {value == null || typeof value === "boolean"
+                ? null
+                : isValidElement(value)
+                  ? value
+                  : String(value)}
+            </>
+          );
+          return (
+            <div
+              key={cell.id}
+              role="cell"
+              data-grid-cell=""
+              data-grid-column={cell.column.id}
+              style={{
+                ...cellStyle,
+                width: cell.column.getSize(),
+                flexShrink: 0,
+                ...pinned(cell.column.getIsPinned()),
+              }}
+            >
+              {renderCell ? renderCell(cell, defaults) : defaults}
+            </div>
+          );
+        })}
+        {showActions && (
+          <div
+            role="cell"
+            data-grid-cell=""
+            style={{
+              ...cellStyle,
+              width: rowActionsWidth,
+              flexShrink: 0,
+            }}
+          >
+            {onRowActivate && (
+              <button
+                type="button"
+                aria-label={`Open ${getRowLabel(row)}`}
+                onClick={() => onRowActivate(row)}
+              >
+                Open
+              </button>
+            )}
+            {pinRows &&
+              row.getCanPin() &&
+              (row.getIsPinned() ? (
+                <button
+                  type="button"
+                  aria-label={`Unpin ${getRowLabel(row)}`}
+                  onClick={() => row.pin(false)}
+                >
+                  Unpin
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    aria-label={`Pin ${getRowLabel(row)} to top`}
+                    onClick={() => row.pin("top")}
+                  >
+                    Pin top
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Pin ${getRowLabel(row)} to bottom`}
+                    onClick={() => row.pin("bottom")}
+                  >
+                    Pin bottom
+                  </button>
+                </>
+              ))}
+          </div>
+        )}
+      </>
+    );
+    return (
+      <div
+        key={row.id}
+        role="row"
+        aria-rowindex={groups.length + pageOffset + index + 1}
+        style={line}
+        data-grid-selected={row.getIsSelected() ? "" : undefined}
+      >
+        {renderRow ? renderRow(row, content) : content}
+      </div>
+    );
+  }
   const grid = (
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
@@ -254,11 +404,13 @@ export function DataGrid<T extends RowData>({
           role="table"
           aria-label={label}
           aria-busy={loading}
-          aria-rowcount={count == null ? -1 : groups.length + count}
+          aria-rowcount={
+            count == null || displayedCount > rows.length
+              ? -1
+              : groups.length + count
+          }
           aria-colcount={
-            leaves.length +
-            Number(Boolean(selection)) +
-            Number(Boolean(onRowActivate))
+            leaves.length + Number(Boolean(selection)) + Number(showActions)
           }
           style={{ display: "flex", flexDirection: "column", width, height }}
         >
@@ -345,10 +497,14 @@ export function DataGrid<T extends RowData>({
                     </div>
                   );
                 })}
-                {onRowActivate && (
+                {showActions && (
                   <div
                     role="columnheader"
-                    style={{ ...cellStyle, width: actionWidth, flexShrink: 0 }}
+                    style={{
+                      ...cellStyle,
+                      width: rowActionsWidth,
+                      flexShrink: 0,
+                    }}
                   >
                     Actions
                   </div>
@@ -356,127 +512,38 @@ export function DataGrid<T extends RowData>({
               </div>
             ))}
           </div>
+          {topRows.length > 0 && (
+            <div
+              role="rowgroup"
+              data-grid-pinned-rows="top"
+              style={{ maxHeight: height / 3, overflowY: "auto" }}
+            >
+              {topRows.map(displayRow)}
+            </div>
+          )}
           <VirtualList
-            items={rows}
+            items={centerRows}
             itemKey={(row) => row.id}
             estimatedRowHeight={estimatedRowHeight}
             style={{ flex: 1, minHeight: 0 }}
-            empty={request && request.status !== "ready" ? null : empty}
-            renderItem={(row, index) => {
-              const cells = [
-                ...row.getStartVisibleCells(),
-                ...row.getCenterVisibleCells(),
-                ...row.getEndVisibleCells(),
-              ];
-              const expander =
-                cells.find((cell) => cell.getIsGrouped()) ?? cells[0];
-              const content = (
-                <>
-                  {selection && (
-                    <div
-                      role="cell"
-                      data-grid-cell=""
-                      style={{
-                        ...cellStyle,
-                        width: actionWidth,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {renderControl(
-                        renderRowSelection,
-                        row,
-                        <Checkbox.Root
-                          aria-label={`Select ${getRowLabel(row)}`}
-                          disabled={!row.getCanSelect()}
-                          checked={row.getIsSelected()}
-                          indeterminate={
-                            !row.getIsSelected() && row.getIsSomeSelected()
-                          }
-                          onCheckedChange={(checked) =>
-                            row.toggleSelected(checked)
-                          }
-                        />,
-                      )}
-                    </div>
-                  )}
-                  {cells.map((cell) => {
-                    const template = cell.getIsAggregated()
-                      ? cell.column.columnDef.aggregatedCell
-                      : cell.column.columnDef.cell;
-                    const value = cell.getIsPlaceholder()
-                      ? null
-                      : typeof template === "function"
-                        ? template(cell.getContext())
-                        : (template ?? cell.renderValue());
-                    const defaults = (
-                      <>
-                        {cell === expander && row.getCanExpand() && (
-                          <button
-                            type="button"
-                            aria-expanded={row.getIsExpanded()}
-                            onClick={() => row.toggleExpanded()}
-                          >
-                            {row.getIsExpanded() ? "Collapse" : "Expand"} (
-                            {row.subRows.length})
-                          </button>
-                        )}
-                        {value == null || typeof value === "boolean"
-                          ? null
-                          : isValidElement(value)
-                            ? value
-                            : String(value)}
-                      </>
-                    );
-                    return (
-                      <div
-                        key={cell.id}
-                        role="cell"
-                        data-grid-cell=""
-                        data-grid-column={cell.column.id}
-                        style={{
-                          ...cellStyle,
-                          width: cell.column.getSize(),
-                          flexShrink: 0,
-                          ...pinned(cell.column.getIsPinned()),
-                        }}
-                      >
-                        {renderCell ? renderCell(cell, defaults) : defaults}
-                      </div>
-                    );
-                  })}
-                  {onRowActivate && (
-                    <div
-                      role="cell"
-                      data-grid-cell=""
-                      style={{
-                        ...cellStyle,
-                        width: actionWidth,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <button
-                        type="button"
-                        aria-label={`Open ${getRowLabel(row)}`}
-                        onClick={() => onRowActivate(row)}
-                      >
-                        Open
-                      </button>
-                    </div>
-                  )}
-                </>
-              );
-              return (
-                <div
-                  role="row"
-                  aria-rowindex={groups.length + pageOffset + index + 1}
-                  style={line}
-                  data-grid-selected={row.getIsSelected() ? "" : undefined}
-                >
-                  {renderRow ? renderRow(row, content) : content}
-                </div>
-              );
-            }}
+            empty={
+              displayedCount || (request && request.status !== "ready")
+                ? null
+                : empty
+            }
+            renderItem={(row, index) => displayRow(row, topRows.length + index)}
           />
+          {bottomRows.length > 0 && (
+            <div
+              role="rowgroup"
+              data-grid-pinned-rows="bottom"
+              style={{ maxHeight: height / 3, overflowY: "auto" }}
+            >
+              {bottomRows.map((row, index) =>
+                displayRow(row, topRows.length + centerRows.length + index),
+              )}
+            </div>
+          )}
         </div>
       </Scroll>
       {renderFooter ? renderFooter(table, footer) : footer}

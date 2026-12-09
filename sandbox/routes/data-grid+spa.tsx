@@ -35,8 +35,8 @@ export default function GridExample() {
           ? { status: 'loading' }
           : { status: 'error', message: 'Could not refresh people', retry: () => setRequest({ status: 'ready' }) })
       }}>{request.status === 'ready' ? 'Preview loading' : 'Preview request failure'}</button>
-      <DataGrid request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
-        options={{ data, columns, getRowId, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
+      <DataGrid pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+        options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         getRowLabel={(row) => row.original.name}
       />

@@ -51,7 +51,7 @@ Pass TanStack state slices and their change callbacks together. For example, `st
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
-Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. The model includes TanStack faceting and row pinning APIs for custom controls.
+Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
 ```tsx
 <DataGrid
@@ -486,6 +486,7 @@ export function DataGrid<T extends RowData>({
   pageSizeOptions,
   resizeColumns,
   reorderColumns,
+  pinRows,
   onRowActivate,
   getRowLabel,
   renderHeader,
@@ -580,6 +581,7 @@ export interface DataGridProps<T extends RowData> {
   pageSizeOptions?: readonly number[];
   resizeColumns?: boolean;
   reorderColumns?: boolean;
+  pinRows?: boolean;
   onRowActivate?: (row: GridRow<T>) => void;
   getRowLabel?: (row: GridRow<T>) => string;
   renderHeader?: (
@@ -644,6 +646,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `reorderColumns`
   Enable horizontal reorder handles.
+
+- `pinRows`
+  Show controls for pinning rows above or below the virtualized body.
 
 - `onRowActivate`
   Activate a row through its own focusable control.
