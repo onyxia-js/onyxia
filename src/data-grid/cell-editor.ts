@@ -55,9 +55,16 @@ export interface GridCellEditor<T> {
   cancel: () => void
 }
 
-/** Keeps a single draft above the virtualized body and delegates persistence to the app. */
+/**
+ * Keeps a single draft above the virtualized body and delegates persistence to the app.
+ * The save handler receives the starting value so it can detect concurrent changes.
+ */
 export function useGridCellEditor<T>(
-  save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
+  save: (
+    draft: GridCellDraft<T>,
+    signal: AbortSignal,
+    baseline: T,
+  ) => void | Promise<void>,
   { isEqual = Object.is }: GridCellEditorOptions<T> = {},
 ): GridCellEditor<T> {
   type ActiveEdit = { edit: GridCellEdit<T>; baseline: T }
@@ -140,7 +147,7 @@ export function useGridCellEditor<T>(
       })
 
       try {
-        await Promise.race([save(draft, signal), canceled])
+        await Promise.race([save(draft, signal, active.baseline), canceled])
         if (inFlight.current !== controller) {
           return false
         }

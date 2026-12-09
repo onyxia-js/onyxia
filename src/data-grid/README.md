@@ -352,6 +352,18 @@ function beginPaste(pastedText: string) {
 const unsaved = editor.dirty ? <p role="status">Unsaved edit</p> : null
 ```
 
+The save handler receives the starting value as its third argument. Send
+that value to a backend that compares it atomically with the stored value
+before updating the cell. If the backend rejects the write, throw an
+error. The hook keeps the user's draft available for review. Try
+`/data-grid-edit?save-conflict` for a simulated concurrent update.
+
+```ts
+const editor = useGridCellEditor<string>((draft, signal, baseline) =>
+  savePersonCell({ ...draft, expectedValue: baseline }, signal),
+)
+```
+
 Use `onEditCell` with `keyboardNavigation` to open your editor directly when F2 is pressed on a data cell. Return true when the editor opens. Return false for read-only cells or when you want F2 to focus the cell’s first available control. The sandbox at `/data-grid-edit?direct-edit` demonstrates both paths.
 
 ```tsx
@@ -2801,10 +2813,15 @@ export function streamGridCsv<T extends RowData>(
 #### `useGridCellEditor`
 
 Keeps a single draft above the virtualized body and delegates persistence to the app.
+The save handler receives the starting value so it can detect concurrent changes.
 
 ```ts
 export function useGridCellEditor<T>(
-  save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
+  save: (
+    draft: GridCellDraft<T>,
+    signal: AbortSignal,
+    baseline: T,
+  ) => void | Promise<void>,
   { isEqual }?: GridCellEditorOptions<T>,
 ): GridCellEditor<T>
 ```

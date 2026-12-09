@@ -17,16 +17,23 @@ export default function EditableGridExample() {
   const showDirty = params.has('dirty-edit')
   const trimDirty = params.has('trim-dirty')
   const showSaveResult = params.has('save-result')
+  const simulateConflict = params.has('save-conflict')
+  const serverNames = useRef(new Map<string, string>())
   const [saveResult, setSaveResult] = useState('')
   const [pasteError, setPasteError] = useState('')
   const pasteAttempt = useRef(0)
   const grid = useRef<DataGridHandle>(null)
   const draftToFocus = useRef<string | null>(null)
-  const editor = useGridCellEditor<string>(async ({ rowId, value }, signal) => {
+  const editor = useGridCellEditor<string>(async ({ rowId, value }, signal, baseline) => {
     const name = value.trim()
     if (name.length < 2) throw new Error('Enter at least two characters')
     await new Promise<void>((resolve) => setTimeout(resolve, showSaveResult ? 30_000 : 500))
     if (!signal.aborted) {
+      if (simulateConflict) {
+        const currentName = serverNames.current.get(rowId) ?? initialRows.find((row) => row.id === rowId)?.name
+        if (currentName !== baseline) throw new Error('This name changed while you were editing')
+        serverNames.current.set(rowId, name)
+      }
       setData((rows) => rows.map((row) => row.id === rowId ? { ...row, name } : row))
     }
   }, trimDirty ? { isEqual: (baseline, draft) => baseline.trim() === draft.trim() } : undefined)
@@ -45,6 +52,13 @@ export default function EditableGridExample() {
       {showSaveResult && saveResult && <p role="status" data-testid="edit-save-result">{saveResult}</p>}
       <button type="button" onClick={() => grid.current?.scrollToRow('1', { animated: false })}>Jump to first person</button>
       <button type="button" onClick={() => grid.current?.scrollToRow('120', { animated: false })}>Jump to last person</button>
+      {simulateConflict && (
+        <button type="button" onClick={() => {
+          const name = 'Updated on server'
+          serverNames.current.set('1', name)
+          setData((rows) => rows.map((row) => row.id === '1' ? { ...row, name } : row))
+        }}>Simulate server update</button>
+      )}
       <DataGrid
         gridRef={grid}
         label="Editable people"

@@ -1979,6 +1979,23 @@ test('a server tree uses supplied sibling positions and omits invalid metadata',
   await expect(archive).not.toHaveAttribute('aria-setsize')
 })
 
+test('a stale cell save keeps the draft and the latest server value', async ({ page }) => {
+  await page.goto('/data-grid-edit?save-conflict')
+  await page.getByRole('button', { name: 'Edit Person 0001', exact: true }).click()
+  const draft = page.getByRole('textbox', { name: 'Draft name' })
+  await draft.fill('Local edit')
+  await page.getByRole('button', { name: 'Simulate server update' }).click()
+  await page.getByRole('button', { name: 'Save name', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('This name changed while you were editing')
+  await expect(draft).toHaveValue('Local edit')
+
+  await page.getByRole('button', { name: 'Cancel edit', exact: true }).click()
+  await page.getByRole('button', { name: 'Edit Updated on server', exact: true }).click()
+  await draft.fill('Reviewed edit')
+  await page.getByRole('button', { name: 'Save name', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Edit Reviewed edit', exact: true })).toBeVisible()
+})
+
 test('a tree restores saved open branches after reload', async ({ page }) => {
   await page.goto('/data-grid-tree?save-expansion')
   const tree = page.getByRole('treegrid', { name: 'Projects' })
