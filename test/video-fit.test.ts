@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
-import { fitSurface } from "../src/video/apple-layout.ts";
+import { fitSurface } from "../src/video/surface-layout.ts";
 
 const frame = { width: 300, height: 200 };
 const clip = { width: 160, height: 80 };
 
-test("Apple video centers the contained or cropped frame without stretching", () => {
+test("Native video centers the contained or cropped frame without stretching", () => {
   expect(fitSurface(frame, clip, "contain")).toEqual({
     position: "absolute",
     left: 0,
@@ -23,7 +23,7 @@ test("Apple video centers the contained or cropped frame without stretching", ()
   });
 });
 
-test("Apple video fills the viewport using a centered nonuniform transform", () => {
+test("Native video fills the viewport using a centered nonuniform transform", () => {
   expect(fitSurface(frame, clip, "fill")).toMatchObject({
     top: 25,
     width: 300,
