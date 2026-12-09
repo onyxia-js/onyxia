@@ -229,6 +229,13 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     await filesPage.evaluate(() => {
       const prototype = FileSystemFileHandle.prototype
       const getFile = prototype.getFile
+      const createObjectURL = URL.createObjectURL
+      window.reopenUrlsCreated = 0
+      URL.createObjectURL = (blob) => {
+        window.reopenUrlsCreated++
+        return createObjectURL(blob)
+      }
+      window.restoreReopenUrls = () => { URL.createObjectURL = createObjectURL }
       prototype.getFile = async function () {
         prototype.getFile = getFile
         await new Promise((resolve) => { window.resumeStoredReopen = resolve })
@@ -243,6 +250,13 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
     await filesPage.evaluate(() => window.resumeStoredReopen())
     await expect(status).toHaveText('Reopen cancelled.')
+    expect(await filesPage.evaluate(() => {
+      window.restoreReopenUrls()
+      return window.reopenUrlsCreated
+    })).toBe(0)
+    expect(await anotherTab.evaluate((name) =>
+      navigator.locks.request(name, { ifAvailable: true }, (lock) => Boolean(lock)),
+    lockName)).toBe(true)
 
     await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
     await expect(status).toHaveText('Reopened attachment.txt (18 bytes, text/plain).')

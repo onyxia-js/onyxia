@@ -1263,7 +1263,7 @@ test('browser capabilities require a writable handle for storing and still allow
       'E_ONYXIA_FILE_ABORTED',
     )
 
-    expect(revoked).toHaveLength(1)
+    expect(revoked).toHaveLength(0)
 
     const editable = { ...record, media: { ...record.media } }
     const opening = openStoredFile(editable)

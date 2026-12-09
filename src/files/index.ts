@@ -1939,9 +1939,10 @@ export async function openStoredFile(
     return { status: 'unsupported' }
   }
 
-  const abortMessage = 'Opening the stored file was aborted'
+  const checkOpeningAbort = () =>
+    checkAbort(signal, 'Opening the stored file was aborted')
 
-  checkAbort(signal, abortMessage)
+  checkOpeningAbort()
 
   const file = resolveStoredFile(location, backend)
   const access = storedAccess.get(file.uri)
@@ -1968,7 +1969,7 @@ export async function openStoredFile(
 
   try {
     unlock = await lockStoredFile(backend, file.uri, 'shared')
-    checkAbort(signal, abortMessage)
+    checkOpeningAbort()
 
     if (!unlock) {
       return { status: 'busy' }
@@ -1979,8 +1980,9 @@ export async function openStoredFile(
       file,
       backend,
       close,
+      checkOpeningAbort,
     ).catch((error: unknown) => {
-      checkAbort(signal, abortMessage)
+      checkOpeningAbort()
       throw error
     })
 
@@ -1988,7 +1990,7 @@ export async function openStoredFile(
       await release(attachment)
     }
 
-    checkAbort(signal, abortMessage)
+    checkOpeningAbort()
     return attachment ? { status: 'opened', attachment } : { status: 'missing' }
   } finally {
     if (!attachment) {
@@ -2002,6 +2004,7 @@ async function openStoredAttachment(
   file: StoredTarget,
   backend: StoredBackend,
   close: ReleaseStoredLock,
+  checkOpeningAbort: () => void,
 ): Promise<Attachment | undefined> {
   const storage = browserStorage()
 
@@ -2024,6 +2027,8 @@ async function openStoredAttachment(
       throw error
     }
 
+    checkOpeningAbort()
+
     const uri = URL.createObjectURL(blob)
 
     return ownAttachment(
@@ -2044,6 +2049,7 @@ async function openStoredAttachment(
 
   const info = await backend.getInfo(file.uri)
 
+  checkOpeningAbort()
   if (!info.exists || info.isDirectory) {
     return
   }

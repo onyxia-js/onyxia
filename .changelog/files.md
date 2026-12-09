@@ -443,3 +443,7 @@ Releasing a streamed browser attachment attempts both URL revocation and tempora
 ### Keep an attachment alive from the start of a read
 
 `release(attachment)` waits for an active read even when a transport wrapper requests release during read startup.
+
+### Avoid creating browser URLs for cancelled stored-file reopens
+
+If `openStoredFile(record, { signal })` is cancelled while waiting for the browser to load the file, it releases the storage lock without creating a temporary URL.
