@@ -9,6 +9,7 @@
     "check": "one check",
     "test": "one test",
     "verify": "one verify",
+    "test:files:web": "playwright test --config files-playwright.config.ts",
     "test:crop:web": "playwright test",
     "test:grid:web": "playwright test --config data-grid-playwright.config.ts",
     "test:sortable:web": "playwright test --config sortable-playwright.config.ts"
