@@ -316,6 +316,8 @@ export function registerDataGridScenarios(stage = false) {
 
     await expect(app.getByRole('button', { name: 'Team' })).toHaveCount(0)
     await expect(app.getByRole('button', { name: 'Widen name, current width 190 pixels' })).toExist()
+    await app.getByRole('button', { name: 'Reset columns' }).tap()
+    await expect(app.getByRole('button', { name: 'Widen name, current width 160 pixels' })).toExist()
     await app.getByRole('button', { name: 'Forget saved layout' }).tap()
     await expect(app.getByRole('button', { name: 'Team' })).toExist()
     await expect(app.getByTestId('column-layout-status')).toHaveText('Restored default column layout')

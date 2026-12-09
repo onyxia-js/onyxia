@@ -295,7 +295,7 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
-Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves default order positions, visibility, sizes, and pin positions for newly added columns when the snapshot includes their previous schema. For example, restoring `["team", "name", "points"]` over the new default `["name", "id", "team", "points"]` produces `["team", "id", "name", "points"]`. With a saved `start: ["name"]` and a new default of `start: ["id", "name"]`, the new ID column stays before Name on the start edge. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
+Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves default order positions, visibility, sizes, and pin positions for newly added columns when the snapshot includes their previous schema. For example, restoring `["team", "name", "points"]` over the new default `["name", "id", "team", "points"]` produces `["team", "id", "name", "points"]`. With a saved `start: ["name"]` and a new default of `start: ["id", "name"]`, the new ID column stays before Name on the start edge. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox keeps app defaults in `options.initialState` and loads validated preferences into controlled layout state. **Reset columns** restores the defaults in the current session. **Forget saved layout** also deletes the stored snapshot. Save via `One.Storage.setItem(key, JSON.stringify(snapshot))`.
 
 ```tsx
 import {
@@ -303,14 +303,41 @@ import {
   createGridTable,
   DataGrid,
   resolveGridColumnLayout,
+  type GridColumnLayout,
 } from 'onyxia/data-grid'
+import { useState } from 'react'
 
-const restoredLayout = resolveGridColumnLayout(createGridTable(options), saved)
+const [layout, setLayout] = useState(() => {
+  const table = createGridTable(options)
+  return (
+    resolveGridColumnLayout(table, saved) ??
+    captureGridColumnLayout(table).layout
+  )
+})
+
+function updateLayout<K extends keyof GridColumnLayout>(
+  key: K,
+  update:
+    | GridColumnLayout[K]
+    | ((current: GridColumnLayout[K]) => GridColumnLayout[K]),
+) {
+  setLayout((current) => ({
+    ...current,
+    [key]: typeof update === 'function' ? update(current[key]) : update,
+  }))
+}
+
 ;<DataGrid
   label="People"
+  columnSettings
   options={{
     ...options,
-    initialState: { ...options.initialState, ...restoredLayout },
+    state: { ...options.state, ...layout },
+    onColumnOrderChange: (update) => updateLayout('columnOrder', update),
+    onColumnVisibilityChange: (update) =>
+      updateLayout('columnVisibility', update),
+    onColumnSizingChange: (update) => updateLayout('columnSizing', update),
+    onColumnPinningChange: (update) => updateLayout('columnPinning', update),
   }}
   renderToolbar={(table, defaults) => (
     <>
