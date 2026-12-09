@@ -43,15 +43,19 @@ export function GET(request: Request) {
 
 export async function POST(request: Request) {
   const params = new URL(request.url).searchParams
-  const body = await request.json().catch(() => null) as { excludedIds?: unknown } | null
+  const body = await request.json().catch(() => null) as { selectedIds?: unknown; excludedIds?: unknown } | null
 
-  if (!Array.isArray(body?.excludedIds) || !body.excludedIds.every((id) => typeof id === 'string')) {
+  const explicit = body !== null && Object.hasOwn(body, 'selectedIds')
+  const items = explicit ? body?.selectedIds : body?.excludedIds
+  if (!Array.isArray(items) || !items.every((id) => typeof id === 'string') ||
+      (explicit && body && Object.hasOwn(body, 'excludedIds'))) {
     return new Response('Invalid selection', { status: 400 })
   }
 
-  const excluded = new Set<string>(body.excludedIds)
-  const { matching } = matchPeople(params)
-  const selected = matching.filter(({ id }) => !excluded.has(id))
+  const ids = new Set<string>(items)
+  const selected = explicit
+    ? people.filter(({ id }) => ids.has(id))
+    : matchPeople(params).matching.filter(({ id }) => !ids.has(id))
 
   if (params.get('format') === 'csv') {
     if (params.get('sort') === 'desc') selected.reverse()

@@ -1825,6 +1825,41 @@ test('changing matching selection cancels an outdated server preview', async ({ 
   await expect(page.getByText('Could not preview selection', { exact: true })).toHaveCount(0)
 })
 
+test('the server exports explicit selections across pages and filters', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })
+  })
+  await page.goto('/data-grid-remote')
+  const first = page.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  const other = page.getByRole('checkbox', { name: 'Select Person 0011', exact: true })
+  await first.check()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await other.check()
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 0011')
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  await expect(other).toBeChecked()
+  await expect(first).toHaveCount(0)
+
+  const exportRequest = page.waitForRequest((request) =>
+    request.method() === 'POST' &&
+    new URL(request.url()).searchParams.get('format') === 'csv',
+  )
+  await page.getByRole('button', { name: 'Save selected people as CSV', exact: true }).click()
+  const request = await exportRequest
+  expect(request.postDataJSON()).toEqual({ selectedIds: ['1', '11'] })
+  expect(new URL(request.url()).searchParams.has('query')).toBe(false)
+
+  const requested = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download prepared CSV', exact: true }).click()
+  const file = await requested
+  expect(file.suggestedFilename()).toBe('selected-people.csv')
+  const chunks = []
+  for await (const chunk of await file.createReadStream()) chunks.push(chunk)
+  expect(Buffer.concat(chunks).toString('utf8').trim().split(/\r?\n/)).toEqual([
+    'Name,Team', 'Person 0001,Design', 'Person 0011,Engineering',
+  ])
+})
+
 test('the server exports all matching rows and honors off-page exclusions', async ({ page }) => {
   let saved: { name: string; csv: string } | undefined
   await page.exposeFunction('recordMatchingGridCsv', (name: string, csv: string) => {

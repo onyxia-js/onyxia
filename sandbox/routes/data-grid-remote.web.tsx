@@ -18,10 +18,9 @@ const columns: DataGridOptions<Person>['columns'] = [
 ]
 const getRowId = (person: Person) => person.id
 
-const matchingCsvName = 'matching-people.csv'
-const matchingCsvType = 'text/csv'
-const maxMatchingCsvBytes = 1024 * 1024
-const cancelExportReason = new Error('Matching export cancelled')
+const csvType = 'text/csv'
+const maxCsvBytes = 1024 * 1024
+const cancelExportReason = new Error('People CSV export cancelled')
 const pageSizes = [10, 25, 50]
 const defaultQuery: Query = {
   pagination: { pageIndex: 0, pageSize: 10 },
@@ -66,12 +65,16 @@ function filterParams(query: Query) {
   return params
 }
 
-function requestMatchingSelection(
+type SelectionRequest =
+  | { selectedIds: readonly string[] }
+  | { excludedIds: readonly string[] }
+
+function requestSelection(
   query: Query,
-  excluded: ReadonlySet<string>,
+  selection: SelectionRequest,
   { signal, format }: { signal: AbortSignal; format?: 'csv' },
 ) {
-  const params = filterParams(query)
+  const params = 'selectedIds' in selection ? new URLSearchParams() : filterParams(query)
   if (format) {
     params.set('format', format)
     params.set('sort', query.sorting[0]?.desc ? 'desc' : 'asc')
@@ -79,7 +82,7 @@ function requestMatchingSelection(
   return fetch(`/data-grid-people?${params}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ excludedIds: [...excluded] }),
+    body: JSON.stringify(selection),
     signal,
   })
 }
@@ -89,7 +92,7 @@ async function collectDownload(source: ReadableStream<Uint8Array>, signal: Abort
   const bounded = source.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, output) {
       size += chunk.byteLength
-      if (size > maxMatchingCsvBytes) throw new RangeError('CSV exceeds the download limit')
+      if (size > maxCsvBytes) throw new RangeError('CSV exceeds the download limit')
       output.enqueue(chunk)
     },
   }), { signal })
@@ -127,7 +130,7 @@ export default function RemoteGridExample() {
   const [attempt, setAttempt] = useState(0)
   const selectionSave = useRef<AbortController | null>(null)
   const [exportStatus, setExportStatus] = useState('')
-  const [preparedCsv, setPreparedCsv] = useState<Uint8Array>()
+  const [preparedCsv, setPreparedCsv] = useState<{ name: string; bytes: Uint8Array }>()
   const [exporting, setExporting] = useState(false)
   useEffect(() => () => selectionSave.current?.abort(), [])
   const cursorMode = query.cursors !== undefined
@@ -228,7 +231,7 @@ export default function RemoteGridExample() {
     let message: string
 
     try {
-      const result = await requestMatchingSelection(query, selected, { signal: controller.signal })
+      const result = await requestSelection(query, { excludedIds: [...selected] }, { signal: controller.signal })
       if (!result.ok) throw new Error('Selection preview failed')
       const { count } = await result.json() as { count: number }
       message = `Server preview: ${count} people`
@@ -243,21 +246,22 @@ export default function RemoteGridExample() {
     }
   }
 
-  async function saveMatchingSelection() {
-    if (!excludedIds || selectionSave.current) return
+  async function saveSelection(selection: SelectionRequest) {
+    if (selectionSave.current) return
 
-    const selected = excludedIds
+    const kind = 'selectedIds' in selection ? 'selected' : 'matching'
+    const name = `${kind}-people.csv`
     const controller = new AbortController()
     selectionSave.current = controller
     setPreparedCsv(undefined)
-    setExportStatus('Preparing matching people CSV…')
+    setExportStatus(`Preparing ${kind} people CSV…`)
     setExporting(true)
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 
     const source = new ReadableStream<Uint8Array>({
       async pull(output) {
         if (!reader) {
-          const result = await requestMatchingSelection(query, selected, { format: 'csv', signal: controller.signal })
+          const result = await requestSelection(query, selection, { format: 'csv', signal: controller.signal })
           if (!result.ok || !result.body) throw new Error('Selection export failed')
           reader = result.body.getReader()
         }
@@ -276,25 +280,25 @@ export default function RemoteGridExample() {
     }, { highWaterMark: 0 })
 
     try {
-      const result = await saveStreamAs(matchingCsvName, source, {
-        mimeType: matchingCsvType,
-        maxBytes: maxMatchingCsvBytes,
+      const result = await saveStreamAs(name, source, {
+        mimeType: csvType,
+        maxBytes: maxCsvBytes,
         signal: controller.signal,
       })
       if (result === 'unsupported' && getFileCapabilities().download) {
         const bytes = await collectDownload(source, controller.signal)
         controller.signal.throwIfAborted()
-        setPreparedCsv(bytes)
-        setExportStatus('Matching people CSV is ready to download')
+        setPreparedCsv({ name, bytes })
+        setExportStatus('CSV is ready to download')
         return
       }
 
-      setExportStatus(result === 'saved' ? 'Saved matching people' :
+      setExportStatus(result === 'saved' ? `Saved ${kind} people` :
         result === 'cancelled' ? 'Save cancelled' : 'Saving files is unavailable')
     } catch (error) {
       const cancelled = controller.signal.reason === cancelExportReason &&
         (error === cancelExportReason || (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'))
-      setExportStatus(cancelled ? 'Save cancelled' : 'Could not save matching people')
+      setExportStatus(cancelled ? 'Save cancelled' : `Could not save ${kind} people`)
     } finally {
       controller.abort()
       selectionSave.current = null
@@ -305,7 +309,7 @@ export default function RemoteGridExample() {
   function downloadPreparedCsv() {
     if (!preparedCsv) return
     try {
-      if (download(matchingCsvName, preparedCsv, { mimeType: matchingCsvType }) === 'requested') {
+      if (download(preparedCsv.name, preparedCsv.bytes, { mimeType: csvType }) === 'requested') {
         setPreparedCsv(undefined)
         setExportStatus('Check your browser downloads')
       } else {
@@ -374,7 +378,7 @@ export default function RemoteGridExample() {
             <button type="button" onClick={() => setExcludedIds(null)}>Clear selection</button>
           </>
         ) : defaults}
-        renderSelectionActions={({ unloadedIds }) => excludedIds ? (
+        renderSelectionActions={({ ids, unloadedIds }) => excludedIds ? (
           <>
             <button
               type="button"
@@ -386,13 +390,18 @@ export default function RemoteGridExample() {
             <button
               type="button"
               disabled={!canActOnResults || exporting}
-              onClick={() => void saveMatchingSelection()}
+              onClick={() => void saveSelection({ excludedIds: [...excludedIds] })}
             >
               Save matching people as CSV
             </button>
           </>
         ) : (
           <>
+            {ids.length > 0 && (
+              <button type="button" disabled={!canActOnResults || exporting} onClick={() => void saveSelection({ selectedIds: ids })}>
+                Save selected people as CSV
+              </button>
+            )}
             {unloadedIds.length > 0 && (
               <button type="button" disabled={!canActOnResults} onClick={() => {
                 setRowSelection((current) => {
