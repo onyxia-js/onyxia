@@ -3,6 +3,7 @@ import {
   arrayMove,
   edgeScrollStep,
   projectedIndex,
+  reorderNeighbors,
 } from "../src/sortable-list/geometry.ts";
 
 test("edge scrolling travels the same distance at different refresh rates", () => {
@@ -64,6 +65,19 @@ test("each projected row index matches the committed order in both directions", 
       for (const [index, row] of rows.entries()) {
         expect(committed[projectedIndex(index, from, to)]).toBe(row);
       }
+    }
+  }
+});
+
+test("persistence neighbors match the proposed order, including either boundary", () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  for (const from of ids.keys()) {
+    for (const to of ids.keys()) {
+      const proposed = arrayMove(ids, from, to);
+      expect(reorderNeighbors(ids, from, to)).toEqual({
+        previousId: proposed[to - 1] ?? null,
+        nextId: proposed[to + 1] ?? null,
+      });
     }
   }
 });

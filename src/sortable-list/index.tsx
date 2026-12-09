@@ -14,6 +14,7 @@ import {
   edgeScrollStep,
   findDestination,
   projectedIndex,
+  reorderNeighbors,
 } from "./geometry.ts";
 
 /** Settings for pointer edge scrolling in a sortable viewport. */
@@ -42,8 +43,8 @@ export interface SortableListProps<T> {
     index: number,
     bindings: SortableRowBindings,
   ) => ReactNode;
-  /** Receives a new array after a drop or move action that changed the order. */
-  onReorder: (items: T[]) => void;
+  /** Requests a new controlled order and provides stable IDs for persistence. */
+  onReorder: (items: T[], move: SortableReorder) => void;
   /** Reports sorting changes for custom feedback, including live announcements. */
   onSortEvent?: (event: SortableEvent<T>) => void;
   /** Configure pointer edge scrolling, or pass false to disable it. */
@@ -72,6 +73,22 @@ export interface SortableEvent<T> {
   to: number;
   /** Number of items when sorting began. */
   count: number;
+}
+
+/** Details of a requested reorder in the controlled list. */
+export interface SortableReorder {
+  /** Stable ID of the item that moved. */
+  id: string;
+  /** Zero-based index before the move. */
+  from: number;
+  /** Zero-based position in the proposed order. */
+  to: number;
+  /** Input used to request the move. */
+  input: SortableEvent<unknown>["input"];
+  /** ID immediately before the moved item in the proposed order, or null at the start. */
+  previousId: string | null;
+  /** ID immediately after the moved item in the proposed order, or null at the end. */
+  nextId: string | null;
 }
 
 /** Active order preview before a reorder is committed. */
@@ -238,6 +255,17 @@ export function SortableList<T>({
     });
   }
 
+  function requestReorder(sort: Sort<T> & { input: SortableReorder["input"] }) {
+    const { ids, id, from, to, input } = sort;
+    onReorder(arrayMove(items, from, to), {
+      id,
+      from,
+      to,
+      input,
+      ...reorderNeighbors(ids, from, to),
+    });
+  }
+
   function finishSort(active: ActiveSort<T>, success: boolean) {
     drag.current = null;
     if (active.input === "pointer") active.observer.disconnect();
@@ -246,7 +274,7 @@ export function SortableList<T>({
     setPreview(null);
     report(active, success ? "drop" : "cancel");
     if (success && active.from !== active.to) {
-      onReorder(arrayMove(items, active.from, active.to));
+      requestReorder(active);
     }
   }
 
@@ -506,7 +534,7 @@ export function SortableList<T>({
           focusAfterDrop.current = null;
         }
         report(sort, "drop");
-        onReorder(arrayMove(items, from, to));
+        requestReorder(sort);
       },
     };
   }

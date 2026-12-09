@@ -23,6 +23,18 @@ export function arrayMove<T>(
   return result;
 }
 
+/** Read the neighbors of a moved ID from the original order. */
+export function reorderNeighbors(
+  ids: readonly string[],
+  from: number,
+  to: number,
+) {
+  return {
+    previousId: ids[from < to ? to : to - 1] ?? null,
+    nextId: ids[from > to ? to : to + 1] ?? null,
+  };
+}
+
 /** Return the index of an existing row after a single insertion move. */
 export function projectedIndex(index: number, from: number, to: number) {
   if (index === from) return to;

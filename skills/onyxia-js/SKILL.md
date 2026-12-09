@@ -49,7 +49,7 @@ For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"
 
 For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
 
-For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`. Use `onSortEvent` to announce position changes in a live region.
+For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`. Use `onSortEvent` to announce position changes in a live region. For persistence, `onReorder(next, move)` supplies the moved ID and its new neighbors.
 
 ### Import icons at build time
 

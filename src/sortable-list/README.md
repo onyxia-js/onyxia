@@ -69,6 +69,30 @@ isItemDisabled={(_item, index) => index === 0}
 canReorder={({ from, to }) => from > 0 && to > 0}
 ```
 
+## Saving the order
+
+Use the second argument to `onReorder` to save a move by ID. `previousId` and `nextId` are the immediate neighbors in the proposed order. A missing neighbor is `null`. The first argument contains the complete proposed order for apps that save the whole list.
+
+This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function.
+
+```tsx
+disabled={saving}
+onReorder={async (next, { id, previousId, nextId }) => {
+  setSaving(true);
+  setError(null);
+  try {
+    await savePosition({ id, previousId, nextId });
+    setItems(next);
+  } catch {
+    setError("Could not save the order.");
+  } finally {
+    setSaving(false);
+  }
+}}
+```
+
+`onSortEvent` reports the interaction, so a `drop` occurs before the save resolves. If you announce saved or failed changes, use the save result for that message.
+
 ## Preview and cancellation
 
 Use `dropPosition` on the destination row to display a before-or-after insertion marker. `projectedIndex` provides each row’s proposed index for custom feedback. Keep the callers’ rendered rows in the controlled `items` order until `onReorder` fires, so the measurements represent the original layout.
@@ -267,7 +291,7 @@ export interface SortableListProps<T> {
     index: number,
     bindings: SortableRowBindings,
   ) => ReactNode;
-  onReorder: (items: T[]) => void;
+  onReorder: (items: T[], move: SortableReorder) => void;
   onSortEvent?: (event: SortableEvent<T>) => void;
   autoScroll?: false | SortableAutoScrollOptions;
   disabled?: boolean;
@@ -293,7 +317,7 @@ export interface SortableListProps<T> {
   Renders a row. Attach the measurement ref to the outer row and motion to its inner content.
 
 - `onReorder`
-  Receives a new array after a drop or move action that changed the order.
+  Requests a new controlled order and provides stable IDs for persistence.
 
 - `onSortEvent`
   Reports sorting changes for custom feedback, including live announcements.
@@ -359,6 +383,41 @@ export interface SortablePreview {
 
 - `input`
   Input that started this sort.
+
+#### `SortableReorder`
+
+Details of a requested reorder in the controlled list.
+
+```ts
+export interface SortableReorder {
+  id: string;
+  from: number;
+  to: number;
+  input: SortableEvent<unknown>["input"];
+  previousId: string | null;
+  nextId: string | null;
+}
+```
+
+**Properties**
+
+- `id`
+  Stable ID of the item that moved.
+
+- `from`
+  Zero-based index before the move.
+
+- `to`
+  Zero-based position in the proposed order.
+
+- `input`
+  Input used to request the move.
+
+- `previousId`
+  ID immediately before the moved item in the proposed order, or null at the start.
+
+- `nextId`
+  ID immediately after the moved item in the proposed order, or null at the end.
 
 #### `SortableRowBindings`
 

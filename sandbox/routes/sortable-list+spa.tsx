@@ -1,4 +1,4 @@
-import { SortableList } from "onyxia/sortable-list";
+import { SortableList, type SortableReorder } from "onyxia/sortable-list";
 import { useState } from "react";
 
 const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
@@ -6,6 +6,7 @@ const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
 export default function SortableListExample() {
   const [items, setItems] = useState(initial);
   const [viewportVersion, setViewportVersion] = useState(0);
+  const [lastMove, setLastMove] = useState<SortableReorder>();
   const [announcement, setAnnouncement] = useState("");
   const [firstPinned, setFirstPinned] = useState(false);
   const [firstLocked, setFirstLocked] = useState(false);
@@ -25,6 +26,7 @@ export default function SortableListExample() {
         type="button"
         onClick={() => {
           setItems(initial);
+          setLastMove(undefined);
           setViewportVersion((version) => version + 1);
         }}
       >
@@ -34,7 +36,10 @@ export default function SortableListExample() {
         <SortableList
           items={items}
           getId={(item) => item}
-          onReorder={setItems}
+          onReorder={(next, move) => {
+            setItems(next);
+            setLastMove(move);
+          }}
           onSortEvent={({ phase, item, to, count }) => {
             const position = `position ${to + 1} of ${count}`;
             const message = {
@@ -171,7 +176,11 @@ export default function SortableListExample() {
       <button type="button" onClick={() => setFirstPinned(!firstPinned)}>
         {firstPinned ? "Unpin first position" : "Pin first position"}
       </button>
-      <p role="status" data-testid="sortable-announcement">
+      <p
+        role="status"
+        data-testid="sortable-announcement"
+        data-sort-reorder={lastMove ? JSON.stringify(lastMove) : undefined}
+      >
         {announcement}
       </p>
     </main>
