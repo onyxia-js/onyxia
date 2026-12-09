@@ -1,5 +1,5 @@
-import { One } from "one";
 import { UIApplication, UIDocumentPickerViewController } from "one/ios/UIKit";
+import { withStagedFile } from "./staged-file.ts";
 
 type ExportResult = "saved" | "cancelled";
 
@@ -7,31 +7,13 @@ export async function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
 ): Promise<ExportResult> {
-  const {
-    Directory,
-    File,
-    getDirectories,
-    makeDirectory,
-    delete: remove,
-  } = One.FileSystem;
-  const temporary = new Directory(
-    getDirectories().temporary,
-    `onyxia-file-export-${crypto.randomUUID()}`,
-  );
-  const source = new File(
-    `${temporary.uri.replace(/\/$/, "")}/${encodeURIComponent(name)}`,
-  );
-  await makeDirectory(temporary.uri);
-  try {
+  return withStagedFile(name, async (source) => {
     await source.write(new Uint8Array(bytes));
-    return await exportCopy(source.uri);
-  } finally {
-    // A cache cleanup failure must not turn a completed export into a retry.
-    await remove(temporary.uri).catch(() => {});
-  }
+    return exportCopy(source.uri);
+  });
 }
 
-async function exportCopy(uri: string): Promise<ExportResult> {
+export async function exportCopy(uri: string): Promise<ExportResult> {
   const application = await UIApplication.shared;
   const window = await application.keyWindow;
   let presenter = window ? await window.rootViewController : null;

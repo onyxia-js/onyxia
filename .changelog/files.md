@@ -35,3 +35,5 @@ Use `useAttachmentPicker()` from `onyxia/files/react` to track a pending picker 
 Use `FileInput` from `onyxia/files/react` for a controlled picker button with optional browser drop, selection limits, and a custom picker backend.
 
 Pass `onProgress` in read and attachment-copy options to track bytes delivered after each completed chunk.
+
+Use `saveAttachmentAs(file, { maxBytes, signal })` to export an attachment in bounded chunks on web, macOS, and iOS.

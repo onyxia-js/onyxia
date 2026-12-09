@@ -2,11 +2,52 @@ import {
   NSSavePanel,
   type NSApplication_ModalResponse,
 } from "one/macos/AppKit";
-import { NSData } from "one/macos/Foundation";
+import { FileManager, NSData } from "one/macos/Foundation";
 
-export async function nativeSaveAs(
+export function nativeSaveAs(
   name: string,
   bytes: ArrayBuffer,
+): Promise<"saved" | "cancelled"> {
+  return saveToDestination(name, (destination) => {
+    if (!NSData.initData(bytes).writeToAtomically(destination, true))
+      throw new Error("Could not write the selected destination");
+  });
+}
+
+export function saveStagedCopy(
+  name: string,
+  uri: string,
+): Promise<"saved" | "cancelled"> {
+  return saveToDestination(name, (destination) => {
+    const manager = FileManager.default;
+    const url = new URL(destination);
+    if (url.protocol !== "file:")
+      throw new Error("The save dialog returned a non-file destination");
+    const target = manager.fileExistsAtPathIsDirectory(
+      decodeURIComponent(url.pathname),
+    );
+    if (target.$ret && target.$out.isDirectory)
+      throw new Error("The selected destination is a directory");
+
+    const temporary = new URL(`.onyxia-export-${crypto.randomUUID()}`, url);
+    try {
+      manager.copyItemAtTo(uri, temporary.href);
+      if (target.$ret) manager.replaceItemAt(url.href, temporary.href);
+      else manager.moveItemAtTo(temporary.href, url.href);
+    } finally {
+      if (manager.fileExistsAtPath(decodeURIComponent(temporary.pathname))) {
+        // The copy may have been consumed by the replacement.
+        try {
+          manager.removeItemAt(temporary.href);
+        } catch {}
+      }
+    }
+  });
+}
+
+async function saveToDestination(
+  name: string,
+  write: (destination: string) => void,
 ): Promise<"saved" | "cancelled"> {
   const panel = await NSSavePanel.init();
   await panel.setNameFieldStringValue(name);
@@ -23,7 +64,6 @@ export async function nativeSaveAs(
 
   const destination = await panel.url;
   if (!destination) throw new Error("The save dialog returned no destination");
-  if (!NSData.initData(bytes).writeToAtomically(destination, true))
-    throw new Error("Could not write the selected destination");
+  write(destination);
   return "saved";
 }

@@ -9,6 +9,8 @@ import {
   type ReadProgress,
   readText,
   release,
+  saveAs,
+  saveAttachmentAs,
 } from "onyxia/files";
 
 const originalDocument = Object.getOwnPropertyDescriptor(
@@ -446,6 +448,65 @@ test("progress can cancel a read without reporting more bytes", async () => {
     ).rejects.toHaveProperty("name", "AbortError");
     expect(progress).toEqual([{ bytesRead: 3, reportedSize: 3 }]);
   } finally {
+    await release(file);
+  }
+});
+
+test("streamed and buffered saves share the dialog slot until commit", async () => {
+  chooseFiles([first]);
+  const selected = await pick();
+  if (selected.status !== "picked") throw new Error("Expected selection");
+  const [file] = selected.attachments;
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "showSaveFilePicker",
+  );
+  const closing = Promise.withResolvers<void>();
+  const committed = Promise.withResolvers<void>();
+  const output: number[] = [];
+  let dialogs = 0;
+  Object.defineProperty(globalThis, "showSaveFilePicker", {
+    configurable: true,
+    value: async ({ suggestedName }: { suggestedName: string }) => {
+      dialogs++;
+      expect(suggestedName).toBe(file.name);
+      return {
+        async createWritable() {
+          return {
+            async write(bytes: Uint8Array) {
+              output.push(...bytes);
+            },
+            async close() {
+              closing.resolve();
+              await committed.promise;
+            },
+            async abort() {},
+          };
+        },
+      };
+    },
+  });
+  try {
+    await expect(saveAttachmentAs(file, { maxBytes: 2 })).rejects.toThrow(
+      RangeError,
+    );
+    expect(dialogs).toBe(0);
+    const saving = saveAttachmentAs(file, { maxBytes: 3 });
+    try {
+      await Promise.race([closing.promise, saving]);
+      expect(output).toEqual([97, 98, 99]);
+      await expect(saveAs("other.txt", new Uint8Array())).rejects.toThrow(
+        "already active",
+      );
+    } finally {
+      committed.resolve();
+      expect(await saving).toBe("saved");
+    }
+    expect(dialogs).toBe(1);
+  } finally {
+    if (original)
+      Object.defineProperty(globalThis, "showSaveFilePicker", original);
+    else Reflect.deleteProperty(globalThis, "showSaveFilePicker");
     await release(file);
   }
 });

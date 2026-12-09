@@ -360,12 +360,7 @@ export async function readChunks(
   consume: (bytes: Uint8Array) => void | Promise<void>,
 ): Promise<void> {
   const resource = activeResource(attachment);
-  if (maxBytes === undefined) throw new RangeError("Expected maxBytes");
-  validateByteLimit(maxBytes, "maxBytes");
-  checkAbort(signal);
-  if (attachment.size !== undefined && attachment.size > maxBytes) {
-    throw new RangeError("Attachment exceeds maxBytes");
-  }
+  validateRead(attachment, { maxBytes, signal });
   let bytesRead = 0;
   const deliver = onProgress
     ? async (bytes: Uint8Array) => {
@@ -381,6 +376,18 @@ export async function readChunks(
     return await reading;
   } finally {
     resource.uses.delete(reading);
+  }
+}
+
+function validateRead(
+  attachment: Attachment,
+  { maxBytes, signal }: ReadOptions,
+) {
+  if (maxBytes === undefined) throw new RangeError("Expected maxBytes");
+  validateByteLimit(maxBytes, "maxBytes");
+  checkAbort(signal);
+  if (attachment.size !== undefined && attachment.size > maxBytes) {
+    throw new RangeError("Attachment exceeds maxBytes");
   }
 }
 
@@ -486,13 +493,11 @@ function disposeTemporaryFile(uri: string, web: boolean) {
 /** Whether the destination committed the bytes, was dismissed, or is unavailable. */
 export type SaveResult = "saved" | "cancelled" | "unsupported";
 
-type SavePicker = (options: { suggestedName: string }) => Promise<{
-  createWritable(): Promise<{
-    write(bytes: Uint8Array<ArrayBuffer>): Promise<void>;
-    close(): Promise<void>;
-    abort(): Promise<void>;
-  }>;
-}>;
+type SaveDestination = { createWritable(): Promise<StorageWriter> };
+
+type SavePicker = (options: {
+  suggestedName: string;
+}) => Promise<SaveDestination>;
 
 let saving = false;
 
@@ -502,36 +507,20 @@ export async function saveAs(
   bytes: Uint8Array,
 ): Promise<SaveResult> {
   const picker = browserSavePicker();
-  const native =
-    process.env.ONE_PLATFORM === "macos" || process.env.ONE_PLATFORM === "ios";
-  if (!picker && !native) return "unsupported";
-  assertFileName(name);
-  if (saving || (One.platform === "ios" && picking))
-    throw new Error("A save dialog is already active");
-
-  saving = true;
-  try {
+  if (!picker && !canSaveNatively()) return "unsupported";
+  return withSaveDialog(name, async () => {
     const snapshot = new Uint8Array(bytes);
-    if (!picker) {
-      if (process.env.ONE_PLATFORM === "macos") {
-        const { nativeSaveAs } = await import("./native-save.macos.ts");
-        return await nativeSaveAs(name, snapshot.buffer);
-      }
-      if (process.env.ONE_PLATFORM === "ios") {
-        const { nativeSaveAs } = await import("./native-save.ios.ts");
-        return await nativeSaveAs(name, snapshot.buffer);
-      }
-      return "unsupported";
+    if (process.env.ONE_PLATFORM === "macos") {
+      const { nativeSaveAs } = await import("./native-save.macos.ts");
+      return nativeSaveAs(name, snapshot.buffer);
     }
-    let destination: Awaited<ReturnType<SavePicker>>;
-    try {
-      destination = await picker.call(globalThis, { suggestedName: name });
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError")
-        return "cancelled";
-      throw error;
+    if (process.env.ONE_PLATFORM === "ios") {
+      const { nativeSaveAs } = await import("./native-save.ios.ts");
+      return nativeSaveAs(name, snapshot.buffer);
     }
-
+    if (!picker) return "unsupported";
+    const destination = await chooseBrowserDestination(picker, name);
+    if (!destination) return "cancelled";
     const output = await destination.createWritable();
     try {
       await output.write(snapshot);
@@ -541,9 +530,89 @@ export async function saveAs(
       throw error;
     }
     return "saved";
+  });
+}
+
+/** Size limit, progress, cancellation, and optional suggested name for an attachment export. */
+export interface SaveAttachmentOptions extends ReadOptions {
+  /** Suggested destination name. Defaults to the attachment name. */
+  name?: string;
+}
+
+/**
+ * Save an attachment from a client event using bounded chunks.
+ * Aborting stops the data transfer. A native dialog already shown remains under platform control.
+ */
+export async function saveAttachmentAs(
+  attachment: Attachment,
+  { name = attachment.name, ...options }: SaveAttachmentOptions,
+): Promise<SaveResult> {
+  const picker = browserSavePicker();
+  if (!picker && !canSaveNatively()) return "unsupported";
+  activeResource(attachment);
+  validateRead(attachment, options);
+  return withSaveDialog(name, async () => {
+    if (
+      process.env.ONE_PLATFORM === "macos" ||
+      process.env.ONE_PLATFORM === "ios"
+    ) {
+      const { withStagedFile } = await import("./staged-file.ts");
+      return withStagedFile(name, async (source) => {
+        await writeAttachment(attachment, options, () =>
+          openNativeOutput(source),
+        );
+        checkAbort(options.signal);
+        if (process.env.ONE_PLATFORM === "macos") {
+          const { saveStagedCopy } = await import("./native-save.macos.ts");
+          checkAbort(options.signal);
+          return saveStagedCopy(name, source.uri);
+        }
+        if (process.env.ONE_PLATFORM === "ios") {
+          const { exportCopy } = await import("./native-save.ios.ts");
+          checkAbort(options.signal);
+          return exportCopy(source.uri);
+        }
+        return "unsupported";
+      });
+    }
+    if (!picker) return "unsupported";
+    const destination = await chooseBrowserDestination(picker, name);
+    if (!destination) return "cancelled";
+    await writeAttachment(attachment, options, () =>
+      destination.createWritable(),
+    );
+    return "saved";
+  });
+}
+
+async function withSaveDialog(
+  name: string,
+  save: () => Promise<SaveResult>,
+): Promise<SaveResult> {
+  assertFileName(name);
+  if (saving || (One.platform === "ios" && picking))
+    throw new Error("A save dialog is already active");
+  saving = true;
+  try {
+    return await save();
   } finally {
     saving = false;
   }
+}
+
+async function chooseBrowserDestination(picker: SavePicker, name: string) {
+  try {
+    return await picker.call(globalThis, { suggestedName: name });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") return;
+    throw error;
+  }
+}
+
+function canSaveNatively() {
+  return (
+    process.env.ONE_PLATFORM === "macos" || process.env.ONE_PLATFORM === "ios"
+  );
 }
 
 function assertFileName(name: string) {
@@ -713,25 +782,37 @@ export async function storeAttachment(
 ): Promise<StoreResult> {
   if (!canStoreFiles()) return { status: "unsupported" };
   return writeStoredFile(attachment.name, async (file, directory) => {
-    let output: StorageWriter | undefined;
-    let size = 0;
-    try {
-      await readChunks(attachment, options, async (chunk) => {
-        output ??= await openStoredOutput(file, directory);
-        checkAbort(options.signal);
-        await output.write(chunk);
-        size += chunk.byteLength;
-      });
-      output ??= await openStoredOutput(file, directory);
-      checkAbort(options.signal);
-      await output.close();
-      checkAbort(options.signal);
-      return size;
-    } catch (error) {
-      if (output) await output.abort().catch(() => {});
-      throw error;
-    }
+    const size = await writeAttachment(attachment, options, () =>
+      openStoredOutput(file, directory),
+    );
+    checkAbort(options.signal);
+    return size;
   });
+}
+
+async function writeAttachment(
+  attachment: Attachment,
+  options: ReadOptions,
+  openOutput: () => Promise<StorageWriter>,
+) {
+  let output: StorageWriter | undefined;
+  let size = 0;
+  try {
+    await readChunks(attachment, options, async (chunk) => {
+      output ??= await openOutput();
+      checkAbort(options.signal);
+      await output.write(chunk);
+      size += chunk.byteLength;
+    });
+    checkAbort(options.signal);
+    output ??= await openOutput();
+    checkAbort(options.signal);
+    await output.close();
+    return size;
+  } catch (error) {
+    if (output) await output.abort().catch(() => {});
+    throw error;
+  }
 }
 
 type StorageFile = InstanceType<typeof One.FileSystem.File>;
@@ -756,6 +837,10 @@ async function openStoredOutput(
     const entry = await parent.getFileHandle(file.name, { create: true });
     return entry.createWritable();
   }
+  return openNativeOutput(file);
+}
+
+async function openNativeOutput(file: StorageFile): Promise<StorageWriter> {
   // A native stream may never create the file when the input is empty.
   await file.write(new Uint8Array());
   return file.writableStream().getWriter();
@@ -869,10 +954,7 @@ export function getFileCapabilities(): FileCapabilities {
   return {
     pick: canPickAttachments(),
     attachFiles: canAttachBrowserFiles(),
-    saveAs:
-      process.env.ONE_PLATFORM === "macos" ||
-      process.env.ONE_PLATFORM === "ios" ||
-      !!browserSavePicker(),
+    saveAs: canSaveNatively() || !!browserSavePicker(),
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   };

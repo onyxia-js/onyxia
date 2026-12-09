@@ -1,15 +1,23 @@
 import { Link } from 'one'
-import { type Attachment, release } from 'onyxia/files'
+import { type Attachment, getFileCapabilities, release, saveAttachmentAs } from 'onyxia/files'
 import { FileInput } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesInputExample() {
   const [files, setFiles] = useState<readonly Attachment[]>([])
+  const [canSave, setCanSave] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState('')
+  const exportController = useRef<AbortController | null>(null)
   const owned = useRef<readonly Attachment[]>([])
 
-  useEffect(() => () => {
-    void Promise.all(owned.current.map(release)).catch(console.error)
-    owned.current = []
+  useEffect(() => {
+    setCanSave(getFileCapabilities().saveAs)
+    return () => {
+      exportController.current?.abort()
+      void Promise.all(owned.current.map(release)).catch(console.error)
+      owned.current = []
+    }
   }, [])
 
   function replace(next: readonly Attachment[]) {
@@ -17,6 +25,27 @@ export default function FilesInputExample() {
     owned.current = next
     setFiles(next)
     void Promise.all(removed.map(release)).catch(console.error)
+  }
+
+  async function exportSelection() {
+    if (files.length !== 1) return
+    const controller = new AbortController()
+    exportController.current = controller
+    setSaving(true)
+    setStatus('Choosing a destination…')
+    try {
+      const result = await saveAttachmentAs(files[0], {
+        maxBytes: 5 * 1024 * 1024,
+        signal: controller.signal,
+        onProgress: ({ bytesRead }) => setStatus(`Copied ${bytesRead} bytes.`),
+      })
+      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'Save as is unavailable.' }[result])
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      exportController.current = null
+      setSaving(false)
+    }
   }
 
   return (
@@ -30,9 +59,13 @@ export default function FilesInputExample() {
         type={['application/pdf', 'text/plain']}
         multiple
         acceptDrop
+        disabled={saving}
         maxFiles={3}
         maxTotalBytes={5 * 1024 * 1024}
       />
+      {canSave && <button type="button" disabled={saving || files.length !== 1} onClick={exportSelection}>Save selected file as</button>}
+      {saving && <button type="button" onClick={() => exportController.current?.abort()}>Cancel transfer</button>}
+      {status && <p role="status">{status}</p>}
     </main>
   )
 }

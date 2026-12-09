@@ -214,6 +214,23 @@ async function exportReport(bytes: Uint8Array) {
 }
 ```
 
+Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS and iOS it stages the data in a temporary file before handing it to the native export flow. Keep the attachment until the result settles, and start the export from a user gesture.
+
+```ts
+import { release, saveAttachmentAs } from "onyxia/files";
+
+try {
+  const result = await saveAttachmentAs(file, {
+    maxBytes: 100 * 1024 * 1024,
+    signal,
+    onProgress: ({ bytesRead }) => console.log(bytesRead),
+  });
+  if (result === "saved") console.log("File saved");
+} finally {
+  await release(file);
+}
+```
+
 Use `download` from a user gesture if your app can hand the bytes to the browser's download manager. A `"requested"` result means the module dispatched the request. The browser decides where it goes and whether it finishes.
 
 ```ts
@@ -389,6 +406,18 @@ Save bytes from a client event. Resolves to saved only after the platform confir
 
 ```ts
 export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
+```
+
+#### `saveAttachmentAs`
+
+Save an attachment from a client event using bounded chunks.
+Aborting stops the data transfer. A native dialog already shown remains under platform control.
+
+```ts
+export function saveAttachmentAs(
+  attachment: Attachment,
+  { name, ...options }: SaveAttachmentOptions,
+): Promise<SaveResult>;
 ```
 
 #### `storeAttachment`
@@ -690,6 +719,21 @@ Result of removing a stored copy. Busy means this runtime has an open reference 
 ```ts
 export type RemoveStoredResult = "removed" | "missing" | "busy" | "unsupported";
 ```
+
+#### `SaveAttachmentOptions`
+
+Size limit, progress, cancellation, and optional suggested name for an attachment export.
+
+```ts
+export interface SaveAttachmentOptions extends ReadOptions {
+  name?: string;
+}
+```
+
+**Properties**
+
+- `name`
+  Suggested destination name. Defaults to the attachment name.
 
 #### `SaveResult`
 
