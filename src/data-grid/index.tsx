@@ -391,6 +391,11 @@ export interface GridColumnFacets {
   ) => readonly GridFacetOption[]
   /** Updates this choice and returns to the first page. */
   setSelected: (value: GridFacetValue, selected: boolean) => void
+  /** Updates multiple choices together while preserving selection outside the supplied values. */
+  setSelectedMany: (
+    values: readonly GridFacetValue[],
+    selected: boolean,
+  ) => void
 }
 
 /** State and actions for an app-owned column settings control. */

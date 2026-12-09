@@ -39,6 +39,14 @@ export function registerDataGridScenarios(stage = false) {
     await choice.tap()
     await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0031' }))
     await expect(app.getByRole('checkbox', { name: 'Select Person 0001' })).toHaveCount(0)
+    await search.fill('Person 003')
+    await app.getByRole('button', { name: 'Select matching choices' }).tap()
+    const anotherMatch = app.getByRole('checkbox', { name: 'Select Person 0030' })
+    await waitForGridElement(app, anotherMatch)
+    await search.fill('Person 0030')
+    await app.getByRole('button', { name: 'Clear matching choices' }).tap()
+    await expect(anotherMatch).toHaveCount(0)
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0031' })).toExist()
   }, { targets })
 
   test('the built-in range filter applies both numeric bounds', async () => {

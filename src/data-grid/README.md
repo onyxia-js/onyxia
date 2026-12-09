@@ -1161,6 +1161,14 @@ import { DataGrid, gridFacetFilter } from 'onyxia/data-grid'
 />
 ```
 
+The default picker shows **Select matching choices** and **Clear matching choices** while a search is active. Both actions preserve selections outside the search. App-owned pickers can apply the same update in one call.
+
+```ts
+const facets = getGridColumnFacets(filter)
+const matchingValues = facets.search(text).map(({ value }) => value)
+facets.setSelectedMany(matchingValues, true)
+```
+
 In an app-owned picker, call `getGridColumnFacets(filter).setSelected('Design', true)`
 with the binding from `renderColumnFilter`. For server-provided counts, pass a
 map, for example `getGridColumnFacets(filter, new Map([['Design', 12]]))`.
@@ -3276,6 +3284,10 @@ export interface GridColumnFacets {
     label?: (option: GridFacetOption) => string,
   ) => readonly GridFacetOption[]
   setSelected: (value: GridFacetValue, selected: boolean) => void
+  setSelectedMany: (
+    values: readonly GridFacetValue[],
+    selected: boolean,
+  ) => void
 }
 ```
 
@@ -3289,6 +3301,9 @@ export interface GridColumnFacets {
 
 - `setSelected`
   Updates this choice and returns to the first page.
+
+- `setSelectedMany`
+  Updates multiple choices together while preserving selection outside the supplied values.
 
 #### `GridColumnLayout`
 
@@ -5677,6 +5692,8 @@ export const defaultGridMessages: {
     booleanFilterAny: string;
     booleanFilterValue: (value: boolean) => string;
     searchFacetChoices: (column: string) => string;
+    selectMatchingFacetChoices: string;
+    clearMatchingFacetChoices: string;
     noFacetChoices: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
@@ -5792,6 +5809,12 @@ export const defaultGridMessages: {
 
 - `searchFacetChoices`
   Label for searching only the choices in a facet picker.
+
+- `selectMatchingFacetChoices`
+  Selects all choices matching the current facet search.
+
+- `clearMatchingFacetChoices`
+  Clears selected choices matching the current facet search.
 
 - `noFacetChoices`
   Shown when the facet picker has no matching choices.
@@ -6028,6 +6051,8 @@ export const defaultGridMessages: {
     booleanFilterAny: string;
     booleanFilterValue: (value: boolean) => string;
     searchFacetChoices: (column: string) => string;
+    selectMatchingFacetChoices: string;
+    clearMatchingFacetChoices: string;
     noFacetChoices: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
@@ -6143,6 +6168,12 @@ export const defaultGridMessages: {
 
 - `searchFacetChoices`
   Label for searching only the choices in a facet picker.
+
+- `selectMatchingFacetChoices`
+  Selects all choices matching the current facet search.
+
+- `clearMatchingFacetChoices`
+  Clears selected choices matching the current facet search.
 
 - `noFacetChoices`
   Shown when the facet picker has no matching choices.

@@ -986,6 +986,29 @@ test('facet search narrows the choices without changing selection', async ({ pag
   await expect(chosen).toBeChecked()
 })
 
+test('facet bulk actions update only choices matching the current search', async ({ page }) => {
+  await page.goto('/data-grid?search-facet')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await grid.getByRole('button', { name: 'Filter name', exact: true }).click()
+  const search = grid.getByRole('textbox', { name: 'Search name choices', exact: true })
+  await search.fill('Person 0001')
+  await grid.getByRole('checkbox', { name: 'Person 0001 (1)', exact: true }).check()
+  const select = grid.getByRole('button', { name: 'Select matching choices', exact: true })
+  const clear = grid.getByRole('button', { name: 'Clear matching choices', exact: true })
+  await search.fill('Person 003')
+  await select.click()
+  await expect(grid).toHaveAttribute('aria-rowcount', '12')
+  await expect(select).toBeDisabled()
+  await expect(grid.getByRole('checkbox', { name: 'Person 0031 (1)', exact: true })).toBeChecked()
+
+  await clear.click()
+  await expect(grid).toHaveAttribute('aria-rowcount', '2')
+  await expect(clear).toBeDisabled()
+  await expect(grid.getByRole('checkbox', { name: 'Person 0031 (1)', exact: true })).not.toBeChecked()
+  await search.fill('Person 0001')
+  await expect(grid.getByRole('checkbox', { name: 'Person 0001 (1)', exact: true })).toBeChecked()
+})
+
 test('remote facets use server counts and reset paging when a choice changes', async ({
   page,
 }) => {

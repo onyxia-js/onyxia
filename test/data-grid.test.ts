@@ -2122,9 +2122,12 @@ test('controlled facet updates compose before the owner renders', () => {
   const facets = getGridColumnFacets(filter)
 
   facets.setSelected('Design', true)
-  facets.setSelected('Ops', true)
-  expect(columnFilters).toEqual([{ id: 'team', value: ['Design', 'Ops'] }])
-  facets.setSelected('Design', false)
+  facets.setSelectedMany(['Ops', 'Other'], true)
+  expect(columnFilters).toEqual([
+    { id: 'team', value: ['Design', 'Ops', 'Other'] },
+  ])
+
+  facets.setSelectedMany(['Design', 'Other'], false)
   expect(columnFilters).toEqual([{ id: 'team', value: ['Ops'] }])
   facets.setSelected('Ops', false)
   expect(columnFilters).toEqual([])

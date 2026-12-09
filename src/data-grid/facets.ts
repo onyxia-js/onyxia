@@ -45,6 +45,29 @@ export function getGridColumnFacets<T extends RowData>(
     selected: selected.has(value),
   }))
 
+  function setSelectedMany(
+    values: readonly GridFacetValue[],
+    checked: boolean,
+  ) {
+    if (values.length === 0) {
+      return
+    }
+
+    filter.setValue((current: unknown) => {
+      const next = readSelection(current)
+
+      for (const value of values) {
+        if (checked) {
+          next.add(value)
+        } else {
+          next.delete(value)
+        }
+      }
+
+      return next.size > 0 ? [...next] : undefined
+    })
+  }
+
   return {
     options,
     search(query, label = ({ value }) => String(value ?? 'Blank')) {
@@ -55,17 +78,8 @@ export function getGridColumnFacets<T extends RowData>(
         : options
     },
     setSelected(value, checked) {
-      filter.setValue((current: unknown) => {
-        const next = readSelection(current)
-
-        if (checked) {
-          next.add(value)
-        } else {
-          next.delete(value)
-        }
-
-        return next.size > 0 ? [...next] : undefined
-      })
+      setSelectedMany([value], checked)
     },
+    setSelectedMany,
   }
 }

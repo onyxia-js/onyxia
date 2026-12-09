@@ -491,6 +491,34 @@ function FacetChoices({
           style={{ width: '100%', boxSizing: 'border-box' }}
         />
       )}
+      {query.trim() && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+          <button
+            type="button"
+            disabled={choices.every(({ selected }) => selected)}
+            onClick={() =>
+              facets.setSelectedMany(
+                choices.map(({ value }) => value),
+                true,
+              )
+            }
+          >
+            {labels.selectMatchingFacetChoices}
+          </button>
+          <button
+            type="button"
+            disabled={choices.every(({ selected }) => !selected)}
+            onClick={() =>
+              facets.setSelectedMany(
+                choices.map(({ value }) => value),
+                false,
+              )
+            }
+          >
+            {labels.clearMatchingFacetChoices}
+          </button>
+        </div>
+      )}
       <div style={{ maxHeight: 144, overflowY: 'auto' }}>
         {choices.map(({ value, count, selected }, index) => {
           const choice = labels.facetChoice(value, count)

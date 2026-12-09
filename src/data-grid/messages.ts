@@ -31,6 +31,10 @@ export const defaultGridMessages = {
   booleanFilterValue: (value: boolean): string => (value ? 'Yes' : 'No'),
   /** Label for searching only the choices in a facet picker. */
   searchFacetChoices: (column: string): string => `Search ${column} choices`,
+  /** Selects all choices matching the current facet search. */
+  selectMatchingFacetChoices: 'Select matching choices',
+  /** Clears selected choices matching the current facet search. */
+  clearMatchingFacetChoices: 'Clear matching choices',
   /** Shown when the facet picker has no matching choices. */
   noFacetChoices: 'No matching choices',
   /** Counted facet choice label. */
