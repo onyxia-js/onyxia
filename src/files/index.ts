@@ -11,6 +11,7 @@ import { deleteLinuxFile, hasLinuxFiles, linuxFile } from './linux-file.ts'
 import {
   mimePattern,
   rejectSelection,
+  resolvePickerLimits,
   resolveSelectionLimits,
   validateByteLimit,
 } from './selection-limits.ts'
@@ -167,11 +168,16 @@ export async function pick({
   signal,
   ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
-  return runPicker(pickerBackend(), selectionLimits, signal, async () => {
-    const result = await One.DocumentPicker.getDocument({ type, multiple })
+  return runPicker(
+    pickerBackend(),
+    { ...selectionLimits, multiple },
+    signal,
+    async () => {
+      const result = await One.DocumentPicker.getDocument({ type, multiple })
 
-    return result.canceled ? null : result.assets
-  })
+      return result.canceled ? null : result.assets
+    },
+  )
 }
 
 /** Media offered by a photo library or camera picker. */
@@ -216,7 +222,7 @@ export async function pickMedia({
 
   return runPicker(
     mediaPickerBackend(camera),
-    selectionLimits,
+    { ...selectionLimits, multiple: multiple && !camera },
     signal,
     async () => {
       const options = {
@@ -283,7 +289,7 @@ type PickedAsset = Pick<Attachment, 'name' | 'mimeType' | 'size' | 'media'> & {
 
 async function runPicker(
   backend: AttachmentBackend | undefined,
-  selectionLimits: SelectionLimits,
+  selectionLimits: SelectionLimits & { multiple?: boolean },
   signal: AbortSignal | undefined,
   open: () => Promise<readonly PickedAsset[] | null>,
 ): Promise<PickResult> {
@@ -295,7 +301,7 @@ async function runPicker(
     return { status: 'cancelled' }
   }
 
-  const limits = resolveSelectionLimits(selectionLimits)
+  const limits = resolvePickerLimits(selectionLimits)
 
   if (picking || (One.platform === 'ios' && saving)) {
     throw fileError(

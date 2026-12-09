@@ -349,3 +349,7 @@ If the macOS save panel returns a symbolic link as the destination, Onyxia rejec
 ### Reopen legacy file records after the native app directory moves
 
 Older records without an explicit `id` can reopen the same stored copy after a native app directory move. Onyxia derives the ID from the old URI and still requires the same storage directory suffix.
+
+### Enforce single-file picker requests
+
+If a picker returns multiple attachments for a single-file request, Onyxia releases the entire selection and reports `too-many-files`. This applies to document picks, media capture, and custom React pickers.

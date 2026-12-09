@@ -70,7 +70,7 @@ if (result.status === 'picked') {
 }
 ```
 
-Use `maxFiles`, `maxFileBytes`, and `maxTotalBytes` to enforce attachment policy before adding a selection to app state. Byte limits at pick time require size metadata. Rejected selections release every temporary reference before returning. Keep a bound on each `readBytes` call to enforce the actual byte count.
+Use `maxFiles`, `maxFileBytes`, and `maxTotalBytes` to enforce attachment policy before adding a selection to app state. Set `multiple: true` to receive more than one item. Single-file picks reject with `too-many-files` if the picker returns several items. Byte limits at pick time require size metadata. Rejected selections release every temporary reference before returning. Keep a bound on each `readBytes` call to enforce the actual byte count.
 
 ```ts
 const selection = await pick({

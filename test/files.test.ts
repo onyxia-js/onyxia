@@ -82,6 +82,20 @@ function chooseFiles(
 const first = new File(['abc'], 'first.txt')
 const second = new File(['defg'], 'second.txt')
 
+test('a single-file picker releases every attachment if the provider returns several', async () => {
+  const revoked = chooseFiles([first, second])
+
+  expect(await pick({ maxFiles: 5 })).toEqual({
+    status: 'rejected',
+    reason: 'too-many-files',
+  })
+
+  expect(revoked).toHaveLength(2)
+  for (const uri of revoked) {
+    await expect(fetch(uri)).rejects.toThrow()
+  }
+})
+
 test.each([
   [{ maxFiles: 1 }, 'too-many-files'],
   [{ maxFileBytes: 3 }, 'file-too-large'],
@@ -495,7 +509,7 @@ test('cancelling a pending pick retains the picker slot and discards all late fi
     await expect(fetch(uri)).rejects.toThrow()
   }
 
-  const next = pick()
+  const next = pick({ multiple: true })
 
   submit()
 

@@ -1,6 +1,18 @@
 import { fileError } from './file-error.ts'
 import type { Attachment, PickRejection, SelectionLimits } from './index.ts'
 
+export function resolvePickerLimits(
+  options: SelectionLimits & { multiple?: boolean },
+) {
+  const limits = resolveSelectionLimits(options)
+
+  if (!options.multiple) {
+    limits.maxFiles = 1
+  }
+
+  return limits
+}
+
 export function resolveSelectionLimits({
   maxFiles,
   maxFileBytes,

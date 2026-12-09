@@ -7,7 +7,7 @@ import {
   releaseAll,
 } from '../index.ts'
 
-import { rejectSelection, resolveSelectionLimits } from '../selection-limits.ts'
+import { rejectSelection, resolvePickerLimits } from '../selection-limits.ts'
 
 /** A custom picker that transfers ownership of its picked attachments to the hook. */
 export type AttachmentPickerBackend = (
@@ -59,7 +59,7 @@ export function useAttachmentPicker(
         )
       }
 
-      const limits = resolveSelectionLimits(options)
+      const limits = resolvePickerLimits(options)
       const controller = new AbortController()
       const abortFromCaller = () => controller.abort(signal?.reason)
 
