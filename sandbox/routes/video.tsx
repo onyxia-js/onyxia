@@ -2,10 +2,13 @@ import { One } from 'one'
 import { useRef, useState } from 'react'
 import { useVideo, useVideoControlVisibility, VideoControls, type VideoFit, type VideoHandle } from 'onyxia/video'
 import { delayedEventAdapter } from '../components/DelayedEventVideoAdapter'
+import shortClip from '../public/video/clip.mp4'
+import longClip from '../public/video/second.mp4'
+import clipPoster from '../public/video/poster.png'
 
 const clips = [
-  One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
-  One.platform === 'web' ? '/video/second.webm' : new URL('../public/video/second.mp4', import.meta.url).href,
+  One.platform === 'web' ? '/video/clip.webm' : shortClip,
+  One.platform === 'web' ? '/video/second.webm' : longClip,
   One.platform === 'web' ? 'data:video/mp4;base64,bm90LW1lZGlh' : 'https://127.0.0.1:1/missing.mp4',
 ]
 
@@ -35,7 +38,7 @@ export default function VideoDemo() {
     adapter: testAdapter ? delayedEventAdapter : undefined,
     src: clips[clip] ?? '',
     label: 'Test clip',
-    poster: One.platform === 'web' ? '/video/poster.png' : new URL('../public/video/poster.png', import.meta.url).href,
+    poster: One.platform === 'web' ? '/video/poster.png' : clipPoster,
     fit,
     loop,
     autoPlay: clip === 2,
