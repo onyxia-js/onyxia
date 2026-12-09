@@ -2,40 +2,45 @@ import AppKit
 import SwiftUI
 
 public struct NativeFileDrop: View {
+  let enabled: Bool
   let onFiles: (String) -> Void
 
   public var body: some View {
-    DropReceiver(onFiles: onFiles)
+    DropReceiver(enabled: enabled, onFiles: onFiles)
       .accessibilityLabel("Drop local files")
   }
 }
 
 private struct DropReceiver: NSViewRepresentable {
+  let enabled: Bool
   let onFiles: (String) -> Void
 
   func makeNSView(context: Context) -> FileDropView {
     let view = FileDropView()
     view.registerForDraggedTypes([.fileURL])
+    view.acceptsDrops = enabled
     view.onFiles = onFiles
     return view
   }
 
   func updateNSView(_ view: FileDropView, context: Context) {
+    view.acceptsDrops = enabled
     view.onFiles = onFiles
   }
 }
 
 private final class FileDropView: NSView {
+  var acceptsDrops = true
   var onFiles: ((String) -> Void)?
 
   override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-    sender.draggingSourceOperationMask.contains(.copy) &&
+    acceptsDrops && sender.draggingSourceOperationMask.contains(.copy) &&
       sender.draggingPasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
       ? .copy : []
   }
 
   override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-    guard sender.draggingSourceOperationMask.contains(.copy),
+    guard acceptsDrops, sender.draggingSourceOperationMask.contains(.copy),
       let onFiles,
       let json = fileDropPayload(sender.draggingPasteboard)
     else { return false }

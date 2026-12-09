@@ -6,6 +6,7 @@ const maxBytes = 5 * 1024 * 1024
 
 export default function LocalFileDrop() {
   const active = useRef<AbortController | null>(null)
+  const [reading, setReading] = useState(false)
   const [status, setStatus] = useState('')
 
   useEffect(() => () => active.current?.abort(), [])
@@ -15,6 +16,7 @@ export default function LocalFileDrop() {
     const controller = new AbortController()
     const { signal } = controller
     active.current = controller
+    setReading(true)
     setStatus('Reading dropped files…')
 
     try {
@@ -53,6 +55,7 @@ export default function LocalFileDrop() {
       if (!signal.aborted) setStatus(error instanceof Error ? error.message : String(error))
     } finally {
       active.current = null
+      if (!signal.aborted) setReading(false)
     }
   }
 
@@ -60,7 +63,7 @@ export default function LocalFileDrop() {
     <section aria-label="Drop local files">
       <p>Drop up to four local files here, 5 MiB total.</p>
       <div style={{ border: '1px dashed currentColor' }}>
-        <NativeFileDrop style={{ width: '100%', height: 96 }} onFiles={(payload) => void receive(payload)} />
+        <NativeFileDrop enabled={!reading} style={{ width: '100%', height: 96 }} onFiles={(payload) => void receive(payload)} />
       </div>
       <p role="status">{status}</p>
     </section>

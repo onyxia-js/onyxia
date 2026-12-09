@@ -393,3 +393,7 @@ An empty successful result from a custom React picker is treated as dismissal. A
 ### Reject mixed local and remote URL drops in the macOS sandbox
 
 The macOS sandbox’s file drop target rejects the whole batch when local file URLs are mixed with a web URL or a remote file URL.
+
+### Pause macOS drop intake while the sandbox reads a batch
+
+The macOS sandbox’s native drop target declines additional drops while it reads the accepted batch. It accepts drops again when the read finishes.

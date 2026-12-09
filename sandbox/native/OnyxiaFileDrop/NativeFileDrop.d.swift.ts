@@ -3,4 +3,4 @@ import type { ReactElement } from 'react'
 
 import type { InlineStyle } from 'one/style'
 
-export declare function NativeFileDrop(props: { onFiles: (value0: string) => void; style?: InlineStyle }): ReactElement
+export declare function NativeFileDrop(props: { enabled: boolean; onFiles: (value0: string) => void; style?: InlineStyle }): ReactElement
