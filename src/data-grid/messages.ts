@@ -1,3 +1,4 @@
+import type { SortableEvent } from '../sortable-list/index.tsx'
 import { createContext, useContext } from 'react'
 
 /** Default English strings and formatters for the grid's built-in presentation. */
@@ -55,6 +56,24 @@ export const defaultGridMessages = {
   drag: 'Drag',
   /** Accessible label for a row drag handle. */
   dragRow: (row: string): string => `Drag ${row}`,
+  /** Announces the current phase and one-based position of a row drag. */
+  rowDragStatus: (
+    phase: SortableEvent<unknown>['phase'],
+    row: string,
+    position: number,
+    count: number,
+  ): string => {
+    switch (phase) {
+      case 'start':
+        return `Picked up ${row}, position ${position} of ${count}`
+      case 'move':
+        return `${row}, position ${position} of ${count}`
+      case 'drop':
+        return `Dropped ${row} at position ${position} of ${count}`
+      case 'cancel':
+        return `Canceled moving ${row}`
+    }
+  },
   /** Visible action that moves a row in the manual order. */
   rowStep: (direction: 'earlier' | 'later'): string =>
     direction === 'earlier' ? 'Earlier' : 'Later',

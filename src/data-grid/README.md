@@ -703,6 +703,27 @@ const rowReorderPolicy = {
 />
 ```
 
+The grid announces pickup, moves, drop, and cancellation for drag handles.
+Read the same events with `onRowDragEvent` or replace the live region through
+`renderRowDragStatus`. Event positions are zero-based within the current body.
+Use `onRowReorder` for the proposed full-data order and any persistence.
+
+```tsx
+;<DataGrid
+  label="People"
+  options={options}
+  dragRows
+  rowHeight={48}
+  onRowReorder={setRows}
+  onRowDragEvent={(event) => recordDrag(event.id, event.phase)}
+  renderRowDragStatus={(event) => (
+    <p role="status">
+      {event && describeMove(event.item, event.phase, event.to + 1)}
+    </p>
+  )}
+/>
+```
+
 ### Append rows as users scroll
 
 Set `loadMore={{ hasMore: nextCursor != null, load: requestNext }}` and append
@@ -1563,6 +1584,8 @@ export function DataGrid<T extends RowData>({
   rowReorderPolicy,
   dragRows,
   renderRowDragHandle,
+  onRowDragEvent,
+  renderRowDragStatus,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
@@ -1767,6 +1790,11 @@ export interface DataGridProps<T extends RowData> {
     bindings: SortableHandleProps,
     defaults: ReactNode,
   ) => ReactNode
+  onRowDragEvent?: (event: GridRowDragEvent<T>) => void
+  renderRowDragStatus?: (
+    event: GridRowDragEvent<T> | null,
+    defaults: ReactNode,
+  ) => ReactNode
   renderRowActions?: (
     row: GridRow<T>,
     table: GridTable<T>,
@@ -1924,6 +1952,12 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderRowDragHandle`
   Renders an app-owned drag handle with the shared gesture and keyboard bindings.
+
+- `onRowDragEvent`
+  Reports pickup, destination changes, drop, and cancellation for row drag handles.
+
+- `renderRowDragStatus`
+  Replaces the default live announcement for a row drag.
 
 - `renderRowActions`
   Replace or extend the trailing row actions while retaining the action column layout.
@@ -2914,6 +2948,28 @@ export interface GridPaginationOptions {
 type GridRow<T extends RowData> = Row<Features, T>
 ```
 
+#### `GridRowDragEvent`
+
+Pointer or keyboard sorting feedback. Indices and count refer to the current virtual body.
+
+```ts
+export type GridRowDragEvent<T extends RowData> = Omit<
+  SortableEvent<T>,
+  'input'
+> & {
+  id: string
+  input: 'pointer' | 'keyboard'
+}
+```
+
+**Properties**
+
+- `id`
+  Stable ID of the row being moved.
+
+- `input`
+  Input that started the move.
+
 #### `GridRowExpansion`
 
 State and actions for an expandable group or tree row.
@@ -3451,6 +3507,7 @@ export const defaultGridMessages: {
     rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
     drag: string;
     dragRow: (row: string) => string;
+    rowDragStatus: (phase: SortableEvent<unknown>["phase"], row: string, position: number, count: number) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
     expand: (expanded: boolean, children: number) => string;
@@ -3549,6 +3606,9 @@ export const defaultGridMessages: {
 
 - `dragRow`
   Accessible label for a row drag handle.
+
+- `rowDragStatus`
+  Announces the current phase and one-based position of a row drag.
 
 - `rowStep`
   Visible action that moves a row in the manual order.
@@ -3662,6 +3722,7 @@ export const defaultGridMessages: {
     rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
     drag: string;
     dragRow: (row: string) => string;
+    rowDragStatus: (phase: SortableEvent<unknown>["phase"], row: string, position: number, count: number) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
     expand: (expanded: boolean, children: number) => string;
@@ -3760,6 +3821,9 @@ export const defaultGridMessages: {
 
 - `dragRow`
   Accessible label for a row drag handle.
+
+- `rowDragStatus`
+  Announces the current phase and one-based position of a row drag.
 
 - `rowStep`
   Visible action that moves a row in the manual order.

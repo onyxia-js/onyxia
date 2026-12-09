@@ -641,3 +641,23 @@ test('a protected row keeps its position across drag and move controls', async (
   await expect(page.getByTestId('grid-drag-announcement')).toHaveText('Moved Person 0003 to position 4 with action')
   await expect(grid.getByRole('row').filter({ has: page.getByRole('gridcell', { name: 'Person 0002', exact: true }) })).toHaveAttribute('aria-rowindex', '3')
 })
+
+test('row drag announces pickup, preview and cancellation without changing order', async ({ page }) => {
+  await page.goto('/data-grid-reorder')
+  const grid = page.getByRole('grid', { name: 'Reorder people' })
+  const status = grid.getByRole('status')
+  const source = grid.getByRole('button', { name: 'Drag Person 0001' })
+
+  await source.focus()
+  await page.keyboard.press('Enter')
+  await expect(status).toHaveText('Picked up Person 0001, position 1 of 120')
+  await page.keyboard.press('ArrowDown')
+  await expect(status).toHaveText('Person 0001, position 2 of 120')
+  await page.keyboard.press('Escape')
+  await expect(status).toHaveText('Canceled moving Person 0001')
+  await expect(source).toBeFocused()
+  await expect(page.getByTestId('grid-drag-announcement')).toHaveText('')
+  await expect(grid.getByRole('row').filter({
+    has: page.getByRole('gridcell', { name: 'Person 0001', exact: true }),
+  })).toHaveAttribute('aria-rowindex', '2')
+})

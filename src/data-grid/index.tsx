@@ -18,6 +18,7 @@ import {
 } from 'react'
 
 import type {
+  SortableEvent,
   SortableHandleProps,
   SortableReorder,
   SortableRowBindings,
@@ -296,6 +297,17 @@ export interface GridColumnSettings {
   setPinned?: (position: 'start' | 'end' | false) => void
 }
 
+/** Pointer or keyboard sorting feedback. Indices and count refer to the current virtual body. */
+export type GridRowDragEvent<T extends RowData> = Omit<
+  SortableEvent<T>,
+  'input'
+> & {
+  /** Stable ID of the row being moved. */
+  id: string
+  /** Input that started the move. */
+  input: 'pointer' | 'keyboard'
+}
+
 /** App-owned restrictions for manual row ordering. */
 export interface GridRowReorderPolicy<T extends RowData> {
   /** Disables moving this row. Other rows may move past it if canMove allows it. */
@@ -468,6 +480,13 @@ export interface DataGridProps<T extends RowData> {
     bindings: SortableHandleProps,
     defaults: ReactNode,
   ) => ReactNode
+  /** Reports pickup, destination changes, drop, and cancellation for row drag handles. */
+  onRowDragEvent?: (event: GridRowDragEvent<T>) => void
+  /** Replaces the default live announcement for a row drag. */
+  renderRowDragStatus?: (
+    event: GridRowDragEvent<T> | null,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Replace or extend the trailing row actions while retaining the action column layout. */
   renderRowActions?: (
     row: GridRow<T>,
@@ -579,6 +598,8 @@ export function DataGrid<T extends RowData>({
   rowReorderPolicy,
   dragRows,
   renderRowDragHandle,
+  onRowDragEvent,
+  renderRowDragStatus,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
@@ -1555,6 +1576,9 @@ export function DataGrid<T extends RowData>({
               rowHeight={dragRowHeight}
               disabled={!getGridRowOrder(table)}
               policy={rowReorderPolicy}
+              getRowLabel={getRowLabel}
+              onDragEvent={onRowDragEvent}
+              renderDragStatus={renderRowDragStatus}
               renderRow={(row, index, sort) =>
                 displayRow(row, topRows.length + index, sort)
               }
