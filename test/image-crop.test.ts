@@ -267,6 +267,39 @@ it("rounds the clipped edges outward for a pixel encoder", () => {
   expect(getCropPixelBounds({ ...start, x: 401 }, size)).toBeNull();
 });
 
+it("keeps whole-pixel percentage edges exact before export rounding", () => {
+  const dimensions = { width: 1080, height: 2160 };
+  const selection = { unit: "%", x: 45, y: 45, width: 45, height: 45 } as const;
+  const expected = { unit: "px", x: 486, y: 972, width: 486, height: 972 };
+
+  expect(convertToPixelCrop(selection, dimensions)).toEqual(expected);
+  expect(getCropPixelBounds(selection, dimensions)).toEqual(expected);
+  expect(
+    getCropPixelBounds(constrainCrop(selection, dimensions), dimensions),
+  ).toEqual(expected);
+  expect(
+    getCropPixelBounds({ ...selection, x: -10, y: 95 }, dimensions),
+  ).toEqual({
+    unit: "px",
+    x: 0,
+    y: 2052,
+    width: 378,
+    height: 108,
+  });
+});
+
+it("keeps aspect-locked height within its ceiling before export rounding", () => {
+  const dimensions = { width: 1080, height: 2160 };
+  const selection = { ...start, y: 0 };
+  const limits = { aspect: 16 / 9, maxHeight: 5 };
+  const fitted = constrainCrop(selection, dimensions, limits);
+  const dragged = dragCrop(fitted, "se", 20, 20, dimensions, limits);
+
+  expect(fitted.height).toBe(5);
+  expect(dragged.height).toBe(5);
+  expect(getCropPixelBounds(dragged, dimensions)?.height).toBe(5);
+});
+
 it("keeps default handles and the center move area reachable at small sizes and at edges", () => {
   const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
   for (const frame of [

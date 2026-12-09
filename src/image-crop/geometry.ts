@@ -34,18 +34,28 @@ export function containFrame(view: Size, natural: Size): ImageFrame {
   };
 }
 
+function percentToPixels(percent: number, size: number) {
+  const product = percent * size;
+  return Number.isFinite(product) ? product / 100 : (percent / 100) * size;
+}
+
 /** Resolve any Crop to displayed pixels. Percent crops scale against
  *  `size` (the displayed image frame, not the component box). */
 export function convertToPixelCrop(crop: Crop, size: Size): PixelCrop {
-  const sx = crop.unit === "%" ? positive(size.width) / 100 : 1;
-  const sy = crop.unit === "%" ? positive(size.height) / 100 : 1;
+  const x = finite(crop.x);
+  const y = finite(crop.y);
+  const width = positive(crop.width);
+  const height = positive(crop.height);
+  if (crop.unit === "px") return { unit: "px", x, y, width, height };
 
+  const imageWidth = positive(size.width);
+  const imageHeight = positive(size.height);
   return {
     unit: "px",
-    x: finite(crop.x) * sx,
-    y: finite(crop.y) * sy,
-    width: positive(crop.width) * sx,
-    height: positive(crop.height) * sy,
+    x: percentToPixels(x, imageWidth),
+    y: percentToPixels(y, imageHeight),
+    width: percentToPixels(width, imageWidth),
+    height: percentToPixels(height, imageHeight),
   };
 }
 
@@ -114,7 +124,7 @@ export function constrainCrop(
       Math.min(maxW, maxH * aspect),
     );
 
-    height = width / aspect;
+    height = Math.min(maxH, width / aspect);
   }
 
   return {
@@ -139,15 +149,30 @@ export function createCenteredCrop(
   };
 }
 
+function clippedAxis(
+  offset: number,
+  extent: number,
+  length: number,
+  unit: Crop["unit"],
+): [number, number] {
+  const limit = unit === "%" ? 100 : length;
+  const origin = finite(offset);
+  const start = clamp(origin, 0, limit);
+  const end = clamp(origin + positive(extent), 0, limit);
+
+  // Scale each edge once, so a whole-pixel percentage boundary does not
+  // grow by a pixel after two separately scaled values are added.
+  return unit === "%"
+    ? [percentToPixels(start, length), percentToPixels(end, length)]
+    : [start, end];
+}
+
 /** Clip to the original image and round outward to whole pixels. Returns null when the clipped selection is empty. */
 export function getCropPixelBounds(crop: Crop, size: Size): PixelCrop | null {
   const width = Math.floor(positive(size.width));
   const height = Math.floor(positive(size.height));
-  const pixels = convertToPixelCrop(crop, { width, height });
-  const left = clamp(pixels.x, 0, width);
-  const top = clamp(pixels.y, 0, height);
-  const right = clamp(pixels.x + pixels.width, 0, width);
-  const bottom = clamp(pixels.y + pixels.height, 0, height);
+  const [left, right] = clippedAxis(crop.x, crop.width, width, crop.unit);
+  const [top, bottom] = clippedAxis(crop.y, crop.height, height, crop.unit);
   if (right <= left || bottom <= top) return null;
 
   const x = Math.floor(left);
@@ -238,7 +263,7 @@ export function dragCrop(
       Math.max(0, Math.min(maxW, maxH * aspect)),
     );
 
-    height = width / aspect;
+    height = Math.max(0, Math.min(maxH, width / aspect));
   } else {
     width = clamp(width, positive(limits.minWidth ?? 0), Math.max(0, maxW));
     height = clamp(height, positive(limits.minHeight ?? 0), Math.max(0, maxH));
