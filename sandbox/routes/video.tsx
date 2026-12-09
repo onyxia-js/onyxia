@@ -1,12 +1,29 @@
 import { One } from 'one'
-import { useState } from 'react'
-import { useVideo, useVideoControlVisibility, VideoControls, type VideoFit } from 'onyxia/video'
+import { useLayoutEffect, useState } from 'react'
+import { useVideo, useVideoControlVisibility, VideoControls, type VideoAdapter, type VideoFit, type VideoSurfaceProps } from 'onyxia/video'
 
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
   One.platform === 'web' ? '/video/second.webm' : new URL('../public/video/second.mp4', import.meta.url).href,
   One.platform === 'web' ? 'data:video/mp4;base64,bm90LW1lZGlh' : 'https://127.0.0.1:1/missing.mp4',
 ]
+
+function DelayedEventSurface({ connect, report }: VideoSurfaceProps) {
+  useLayoutEffect(() => {
+    connect(() => {})
+    report({ ready: true, loading: false, duration: 3000 })
+    return () => {
+      connect(null)
+      queueMicrotask(() => report({ playing: true, position: 2000 }))
+    }
+  }, [connect, report])
+  return <p>Test adapter surface</p>
+}
+
+const delayedEventAdapter: VideoAdapter = {
+  Host: DelayedEventSurface,
+  capabilities: { playback: true, mute: false, fill: false, nativeControls: false },
+}
 
 export default function VideoDemo() {
   const [clip, setClip] = useState(0)
@@ -16,6 +33,7 @@ export default function VideoDemo() {
   const [overlayControls, setOverlayControls] = useState(false)
   const [autoHideOverlay, setAutoHideOverlay] = useState(false)
   const [localizedControls, setLocalizedControls] = useState(false)
+  const [testAdapter, setTestAdapter] = useState(false)
   const [surfaceVisible, setSurfaceVisible] = useState(true)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
@@ -28,6 +46,7 @@ export default function VideoDemo() {
   const [playing, setPlaying] = useState(false)
   const [lastRequest, setLastRequest] = useState<boolean | null>(null)
   const player = useVideo({
+    adapter: testAdapter ? delayedEventAdapter : undefined,
     src: clips[clip] ?? '',
     label: 'Test clip',
     poster: One.platform === 'web' ? '/video/poster.png' : new URL('../public/video/poster.png', import.meta.url).href,
@@ -67,6 +86,9 @@ export default function VideoDemo() {
         Read playback times
       </button>
       {timingRead && <p>{timingRead}</p>}
+      <button type="button" aria-pressed={testAdapter} onClick={() => setTestAdapter(!testAdapter)}>
+        Use delayed-event test adapter
+      </button>
       <button type="button" onClick={() => setSurfaceVisible(!surfaceVisible)}>
         {surfaceVisible ? 'Detach video surface' : 'Attach video surface'}
       </button>

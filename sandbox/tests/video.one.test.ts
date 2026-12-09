@@ -272,3 +272,17 @@ test('app-owned overlay can auto-hide while the clip keeps playing', async () =>
   await expect(app.getByText('Playing')).toExist()
   await expect(button('Pause overlay')).toHaveCount(0)
 }, { targets: ['web'] })
+
+test('detached adapters cannot publish stale playback events', async () => {
+  const app = await open('/video')
+  const button = (name: string) => app.getByRole('button', { name })
+  await button('Use delayed-event test adapter').tap()
+  await appears(app.getByText('Duration 3000'))
+  await button('Detach video surface').tap()
+  await appears(app.getByText('Metadata pending'))
+  await expect(app.getByText('Stopped')).toExist()
+  await expect(app.getByText('Position 0')).toExist()
+  await button('Attach video surface').tap()
+  await appears(app.getByText('Duration 3000'))
+  await expect(app.getByText('Stopped')).toExist()
+}, { targets: ['web'] })

@@ -879,7 +879,7 @@ export interface VideoSurfaceProps {
   App-provided styles for the surface.
 
 - `report`
-  Publish a patch to the observed state. Times are in milliseconds.
+  Publish a patch to the observed state while mounted. Times are in milliseconds.
 
 - `connect`
   Attach a command receiver in a layout effect and detach it with null on cleanup.

@@ -225,6 +225,39 @@ function createSession(initialOptions: VideoOptions) {
   };
 }
 
+function MountedVideoSurface({
+  Host,
+  connect,
+  report,
+  ...props
+}: VideoSurfaceProps & { Host: ComponentType<VideoSurfaceProps> }) {
+  // Each mount owns its callbacks, even when the source session survives a detach.
+  const callbacks = useMemo(() => {
+    let attached = true;
+    let connected = false;
+    return {
+      connect(send: Parameters<VideoSurfaceProps["connect"]>[0]) {
+        if (send) {
+          attached = true;
+          connected = true;
+        } else {
+          attached = false;
+          if (!connected) return;
+          connected = false;
+        }
+        connect(send);
+      },
+      report(update: Partial<VideoState>) {
+        if (attached) report(update);
+      },
+    };
+  }, [connect, report]);
+
+  useLayoutEffect(() => () => callbacks.connect(null), [callbacks]);
+
+  return <Host {...props} {...callbacks} />;
+}
+
 /** Create a source-scoped playback controller and render its surface in your layout. */
 export function useVideo(options: VideoOptions): VideoController {
   const { capabilities, Host } = options.adapter ?? getHost();
@@ -283,7 +316,8 @@ export function useVideo(options: VideoOptions): VideoController {
         setLoad((revision) => revision + 1);
     },
     surface: src ? (
-      <Host
+      <MountedVideoSurface
+        Host={Host}
         key={`${load}:${src}`}
         src={src}
         poster={options.poster}
