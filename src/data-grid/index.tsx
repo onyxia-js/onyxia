@@ -207,6 +207,12 @@ export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
 export { captureGridQuery } from './query.ts'
 /** Resolves a saved query against the current grid schema. */
 export { resolveGridQuery } from './query.ts'
+/** Versioned snapshot and restored state for a complete grid view. */
+export type { GridView, SavedGridView } from './query.ts'
+/** Captures query and column layout as one saved view. */
+export { captureGridView } from './query.ts'
+/** Resolves a saved query and layout for the app to apply together. */
+export { resolveGridView } from './query.ts'
 /** Options and generation progress for exporting loaded grid rows. */
 export type {
   GridCsvOptions,

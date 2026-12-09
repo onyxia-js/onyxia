@@ -4,7 +4,13 @@ import {
   parseGridDateRange,
 } from '../src/data-grid/date-range.ts'
 
-import { captureGridQuery, resolveGridQuery } from '../src/data-grid/query.ts'
+import {
+  captureGridQuery,
+  captureGridView,
+  resolveGridQuery,
+  resolveGridView,
+} from '../src/data-grid/query.ts'
+
 import { expect, test } from 'bun:test'
 import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
 import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
@@ -2439,4 +2445,40 @@ test('saved queries and layouts preserve preferences for renamed columns', () =>
     columnVisibility: { fullName: false },
     columnPinning: { start: ['fullName'], end: [] },
   })
+})
+
+test('saved views restore query and layout together against current column IDs', () => {
+  const previous = createGridTable({
+    ...options,
+    initialState: {
+      sorting: [{ id: 'name', desc: true }],
+      columnSizing: { name: 190 },
+      columnVisibility: { team: false },
+    },
+  })
+
+  const current = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: 'name', id: 'fullName' },
+      ...options.columns.slice(1),
+    ],
+  })
+
+  const saved = JSON.parse(JSON.stringify(captureGridView(previous)))
+  const columnAliases = new Map([['name', 'fullName']])
+  const restored = resolveGridView(current, saved, { columnAliases })
+
+  expect(restored?.sorting).toEqual([{ id: 'fullName', desc: true }])
+  expect(restored?.columnSizing).toEqual({ fullName: 190 })
+  expect(restored?.columnVisibility).toEqual({ team: false })
+  expect(current.store.get().sorting).toEqual([])
+  expect(current.store.get().columnSizing).toEqual({})
+  expect(
+    resolveGridView(current, { ...saved, layout: { version: 2 } }),
+  ).toBeUndefined()
+
+  expect(
+    resolveGridView(current, { ...saved, query: { version: 2 } }),
+  ).toBeUndefined()
 })

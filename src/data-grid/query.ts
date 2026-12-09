@@ -6,6 +6,13 @@ import type {
   SortingState,
 } from '@tanstack/table-core'
 
+import {
+  captureGridColumnLayout,
+  resolveGridColumnLayout,
+  type GridColumnLayout,
+  type SavedGridColumnLayout,
+} from './column-layout.ts'
+
 import { canSetGridSearch } from './filters.ts'
 import type { GridTable } from './index.tsx'
 
@@ -211,6 +218,60 @@ export function resolveGridQuery<T extends RowData>(
       pageSize,
     },
   }
+}
+
+/** Versioned snapshot of result controls and column preferences. */
+export interface SavedGridView {
+  /** Snapshot format version. */
+  version: 1
+  /** Saved result controls. */
+  query: SavedGridQuery
+  /** Saved column preferences. */
+  layout: SavedGridColumnLayout
+}
+
+/** Query and layout state that an app can apply together. */
+export type GridView = GridQuery & GridColumnLayout
+
+/** Captures query and layout together for app-owned saved views. */
+export function captureGridView<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridView {
+  return {
+    version: 1,
+    query: captureGridQuery(table),
+    layout: captureGridColumnLayout(table),
+  }
+}
+
+/**
+ * Resolves a complete saved view without changing the table.
+ * A malformed query or layout rejects the view. Column aliases apply to both parts.
+ */
+export function resolveGridView<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+  validation: GridQueryValidation = {},
+): GridView | undefined {
+  const snapshot = record(saved)
+
+  if (snapshot?.version !== 1) {
+    return
+  }
+
+  const layout = resolveGridColumnLayout(
+    table,
+    snapshot.layout,
+    validation.columnAliases,
+  )
+
+  if (!layout) {
+    return
+  }
+
+  const query = resolveGridQuery(table, snapshot.query, validation)
+
+  return query ? { ...layout, ...query } : undefined
 }
 
 function record(value: unknown): Record<string, unknown> | undefined {

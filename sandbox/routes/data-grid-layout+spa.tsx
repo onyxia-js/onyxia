@@ -1,20 +1,26 @@
+import { functionalUpdate } from '@tanstack/table-core'
 import { One, useSearchParams } from 'one'
 import {
   captureGridColumnLayout,
+  captureGridQuery,
+  captureGridView,
   createGridTable,
   DataGrid,
   getGridColumnSettings,
   useGridColumnWidthDraft,
   resolveGridColumnLayout,
+  resolveGridView,
   type DataGridOptions,
   type GridColumnLayout,
   type GridColumnSettings,
   type GridTable,
+  type GridView,
 } from 'onyxia/data-grid'
 import { useState } from 'react'
 import { people, type Person } from '../components/grid-people'
 
 const layoutKey = 'sandbox.people-column-layout'
+const viewKey = 'sandbox.people-grid-view'
 const options: DataGridOptions<Person> = {
   data: people.slice(0, 100),
   columns: [
@@ -79,6 +85,7 @@ function WidthEditor({ settings }: { settings: GridColumnSettings }) {
 
 export default function GridLayoutExample() {
   const params = useSearchParams()
+  const savedView = params.has('saved-view')
   const customWidth = params.has('custom-width')
   const gridOptions = params.has('pinned-column')
     ? pinnedOptions
@@ -87,18 +94,23 @@ export default function GridLayoutExample() {
     const table = createGridTable(gridOptions)
     const defaults = captureGridColumnLayout(table).layout
     const restored = loadLayout(table)
-    return { defaults, layout: restored.layout ?? defaults, message: restored.message }
+    return {
+      defaults,
+      layout: restored.layout ?? defaults,
+      query: captureGridQuery(table).query,
+      message: restored.message,
+    }
   })
-  const [layout, setLayout] = useState(initial.layout)
+  const [view, setView] = useState<GridView>({ ...initial.layout, ...initial.query })
   const [message, setMessage] = useState(initial.message)
 
-  function updateLayout<K extends keyof GridColumnLayout>(
+  function updateView<K extends keyof GridView>(
     key: K,
-    update: GridColumnLayout[K] | ((current: GridColumnLayout[K]) => GridColumnLayout[K]),
+    update: GridView[K] | ((current: GridView[K]) => GridView[K]),
   ) {
-    setLayout((current) => ({
+    setView((current) => ({
       ...current,
-      [key]: typeof update === 'function' ? update(current[key]) : update,
+      [key]: functionalUpdate(update, current[key]),
     }))
   }
 
@@ -108,7 +120,7 @@ export default function GridLayoutExample() {
       <button type="button" onClick={() => {
         try {
           One.Storage.removeItem(layoutKey)
-          setLayout(initial.defaults)
+          setView((current) => ({ ...current, ...initial.defaults }))
           setMessage('Restored default column layout')
         } catch {
           setMessage('Could not reset column layout')
@@ -118,13 +130,20 @@ export default function GridLayoutExample() {
         label="People layout"
         options={{
           ...gridOptions,
-          state: { ...gridOptions.state, ...layout },
-          onColumnOrderChange: (update) => updateLayout('columnOrder', update),
-          onColumnVisibilityChange: (update) => updateLayout('columnVisibility', update),
-          onColumnSizingChange: (update) => updateLayout('columnSizing', update),
-          onColumnPinningChange: (update) => updateLayout('columnPinning', update),
+          state: { ...gridOptions.state, ...view },
+          onColumnOrderChange: (update) => updateView('columnOrder', update),
+          onColumnVisibilityChange: (update) => updateView('columnVisibility', update),
+          onColumnSizingChange: (update) => updateView('columnSizing', update),
+          onColumnPinningChange: (update) => updateView('columnPinning', update),
+          onGlobalFilterChange: (update) => updateView('globalFilter', update),
+          onColumnFiltersChange: (update) => updateView('columnFilters', update),
+          onSortingChange: (update) => updateView('sorting', update),
+          onGroupingChange: (update) => updateView('grouping', (current) => typeof update === 'function' ? update(current ?? []) : update),
+          onPaginationChange: (update) => updateView('pagination', update),
         }}
         columnSettings
+        search={savedView}
+        sortControls={savedView}
         renderColumnSettings={customWidth ? (table) => {
           const settings = getGridColumnSettings(table, 'name')
           return settings ? <WidthEditor settings={settings} /> : null
@@ -134,6 +153,30 @@ export default function GridLayoutExample() {
         renderFooter={(table, defaults) => (
           <>
             {defaults}
+            {savedView && (
+              <>
+                <button type="button" onClick={() => {
+                  try {
+                    One.Storage.setItem(viewKey, JSON.stringify(captureGridView(table)))
+                    setMessage('Saved grid view')
+                  } catch {
+                    setMessage('Could not save grid view')
+                  }
+                }}>Save grid view</button>
+                <button type="button" onClick={() => {
+                  try {
+                    const saved = One.Storage.getItem(viewKey)
+                    const restored = saved === null ? undefined : resolveGridView(table, JSON.parse(saved), {
+                      globalFilter: (value) => value === undefined || typeof value === 'string',
+                    })
+                    if (restored) setView((current) => ({ ...current, ...restored }))
+                    setMessage(restored ? 'Restored grid view' : 'Could not restore grid view')
+                  } catch {
+                    setMessage('Could not restore grid view')
+                  }
+                }}>Restore grid view</button>
+              </>
+            )}
             <button type="button" onClick={() => {
               try {
                 One.Storage.setItem(layoutKey, JSON.stringify(captureGridColumnLayout(table)))

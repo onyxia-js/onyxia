@@ -2078,6 +2078,26 @@ test('resetting one column width preserves other widths and pinning', async ({ p
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('restoring a saved grid view restores search and column visibility together', async ({ page }) => {
+  await page.goto('/data-grid-layout?saved-view')
+  const table = page.getByRole('table', { name: 'People layout', exact: true })
+  const team = table.locator('[role="columnheader"][data-grid-column="team"]')
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await expect(team).toBeVisible()
+  await search.fill('Person 0004')
+  await page.getByRole('button', { name: 'Hide team', exact: true }).click()
+  await page.getByRole('button', { name: 'Save grid view', exact: true }).click()
+  await expect(page.getByText('Saved grid view', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(team).toBeVisible()
+  await expect(search).toHaveValue('')
+  await page.getByRole('button', { name: 'Restore grid view', exact: true }).click()
+  await expect(page.getByText('Restored grid view', { exact: true })).toBeVisible()
+  await expect(team).toHaveCount(0)
+  await expect(search).toHaveValue('Person 0004')
+  await expect(table.getByRole('cell', { name: 'Person 0004', exact: true })).toBeVisible()
+})
+
 test('column preferences survive a reload and can be cleared', async ({ page }) => {
   await page.goto('/data-grid-layout')
   const grid = page.getByRole('table', { name: 'People layout' })
