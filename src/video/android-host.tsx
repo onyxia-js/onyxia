@@ -1,5 +1,12 @@
 import * as android from "one/android";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ComponentType,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { VideoCommand, VideoSurfaceProps } from "./host-types.ts";
 import { nativeStatus } from "./session.ts";
 import { fitSurface } from "./surface-layout.ts";
@@ -14,6 +21,13 @@ export const capabilities = {
   nativeControls: false,
 };
 
+// Released One hosts expose contain and cover in their declarations. An upgraded
+// host can opt into fill and mute without changing the Onyxia peer dependency.
+type AndroidPlayerProps = Omit<
+  ComponentProps<typeof android.Android.VideoPlayer>,
+  "contentFit"
+> & { contentFit: VideoSurfaceProps["fit"]; muted?: boolean };
+
 export function Host({
   src,
   poster,
@@ -24,6 +38,10 @@ export function Host({
   report,
   connect,
 }: VideoSurfaceProps) {
+  const Player = android.Android
+    .VideoPlayer as ComponentType<AndroidPlayerProps>;
+  const nativeFill = Reflect.get(Player, "supportsFill") === true;
+  const contentFit = fit === "fill" && !nativeFill ? "contain" : fit;
   const { viewport, frame, video, onVideoSize } = useSurfaceLayout();
   const [queue, setQueue] = useState<
     { kind: VideoCommand; revision: number; position: number }[]
@@ -78,10 +96,10 @@ export function Host({
       }}
     >
       <div style={{ width: "100%", height: "100%", ...fillStyle }}>
-        <android.Android.VideoPlayer
+        <Player
           url={src}
           {...(capabilities.mute ? { muted } : {})}
-          contentFit={fit === "cover" ? "cover" : "contain"}
+          contentFit={contentFit}
           command={command?.kind}
           commandRevision={command?.revision}
           seekToMs={command?.position}
