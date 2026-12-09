@@ -63,14 +63,22 @@ for (const mode of ["default", "headless"]) {
 
     await move.press("ArrowRight");
     await expect(completed).toHaveText("102, 80, 159, 159");
+    const moveRight = page.getByRole("button", { name: "Move right" });
+    await moveRight.click();
+    await expect(completed).toHaveText("110, 80, 159, 159");
+    const shrink = page.getByRole("button", { name: "Shrink crop" });
+    await shrink.click();
+    await expect(completed).toHaveText("110, 80, 151, 151");
     await page.getByRole("button", { name: "Disable editing" }).click();
     await expect(move).toBeDisabled();
+    await expect(moveRight).toBeDisabled();
+    await expect(shrink).toBeDisabled();
     const disabledCenter = await pressCenter(page, move);
     await page.mouse.move(disabledCenter.x + 16, disabledCenter.y + 10, {
       steps: 10,
     });
     await page.mouse.up();
-    await expect(crop).toHaveText("102, 80, 159, 159");
+    await expect(crop).toHaveText("110, 80, 151, 151");
   });
 }
 

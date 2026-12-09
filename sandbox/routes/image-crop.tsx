@@ -4,6 +4,7 @@ import {
   createCenteredCrop,
   getCropPixelBounds,
   ImageCrop,
+  type ImageCropActions,
   type ImageCropProps,
   type PixelCrop,
   useImageCrop,
@@ -184,6 +185,7 @@ export default function ImageCropExample() {
           if (imageUrl.current === image.src) setImageError(true);
         }}
         ruleOfThirds
+        renderControls={renderCropControls}
       />
       <div role="group" aria-label="Crop format">
         {formats.map((option) => (
@@ -254,10 +256,11 @@ function describeCrop(crop: PixelCrop) {
 }
 
 function CustomCrop(props: ImageCropProps) {
-  const { frame, selection, targets, getHandleFrame, nudge } = useImageCrop({
+  const editor = useImageCrop({
     ...props,
     sourceKey: props.src,
   });
+  const { frame, selection, targets, getHandleFrame } = editor;
   const corner = getHandleFrame("se", 32);
 
   return (
@@ -325,54 +328,60 @@ function CustomCrop(props: ImageCropProps) {
           />
         </div>
       </fieldset>
-      <div
-        role="group"
-        aria-label="Crop adjustments"
-        style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
-      >
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("move", -8, 0)}
-        >
-          Move left
-        </button>
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("move", 8, 0)}
-        >
-          Move right
-        </button>
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("move", 0, -8)}
-        >
-          Move up
-        </button>
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("move", 0, 8)}
-        >
-          Move down
-        </button>
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("se", -8, -8)}
-        >
-          Shrink crop
-        </button>
-        <button
-          type="button"
-          disabled={props.disabled}
-          onClick={() => nudge("se", 8, 8)}
-        >
-          Grow crop
-        </button>
-      </div>
+      {props.renderControls?.(editor)}
     </>
+  );
+}
+
+function renderCropControls({ disabled, nudge }: ImageCropActions) {
+  return (
+    <div
+      role="group"
+      aria-label="Crop adjustments"
+      style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+    >
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("move", -8, 0)}
+      >
+        Move left
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("move", 8, 0)}
+      >
+        Move right
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("move", 0, -8)}
+      >
+        Move up
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("move", 0, 8)}
+      >
+        Move down
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("se", -8, -8)}
+      >
+        Shrink crop
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => nudge("se", 8, 8)}
+      >
+        Grow crop
+      </button>
+    </div>
   );
 }

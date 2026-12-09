@@ -57,3 +57,5 @@ The sandbox shows how to switch between square, landscape, and portrait presets 
 Pass `id="avatar-crop"` and `aria-label="Avatar crop"` to identify and name the default editor group.
 
 Percentage edges that land on a whole pixel stay exact when calculating export bounds. Aspect-locked selections respect the height ceiling before export rounding.
+
+Use `renderControls={({ nudge }) => …}` to add tap or keyboard controls beside the default viewport without rebuilding the editor.

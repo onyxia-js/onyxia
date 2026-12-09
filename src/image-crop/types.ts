@@ -93,20 +93,26 @@ export type CropTargetProps = Pick<
   | 'style'
 >
 
-/** Geometry and input bindings for a custom crop editor. */
-export interface ImageCropEditor {
-  /** Contain-fit image rectangle relative to the viewport. */
-  frame: ImageFrame
-  /** Constrained selection in layout units relative to the image frame. */
-  selection: ImageFrame
+/** Crop state and commands for controls outside the image viewport. */
+export interface ImageCropActions {
   /** Current constrained selection in original-image pixels, including before the first edit. */
   pixelCrop: PixelCrop
-  /** Button bindings by handle. Spread onto whichever targets you render. */
-  targets: Record<CropHandle, CropTargetProps>
+  /** Whether editing is disabled or the viewport has no usable image area. */
+  disabled: boolean
   /** Cancel an active drag and return whether there was one to cancel. */
   cancelDrag: () => boolean
   /** Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging. */
   nudge: (handle: CropHandle, dx: number, dy: number) => void
+}
+
+/** Geometry and input bindings for a custom crop editor. */
+export interface ImageCropEditor extends ImageCropActions {
+  /** Contain-fit image rectangle relative to the viewport. */
+  frame: ImageFrame
+  /** Constrained selection in layout units relative to the image frame. */
+  selection: ImageFrame
+  /** Button bindings by handle. Spread onto whichever targets you render. */
+  targets: Record<CropHandle, CropTargetProps>
   /** Place a square handle inside the image frame, using a 20-layout-unit default. */
   getHandleFrame: (
     handle: Exclude<CropHandle, 'move'>,

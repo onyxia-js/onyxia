@@ -1,6 +1,12 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, type ReactNode, useRef } from 'react'
 import { getDefaultCropTargetLayout } from './target-layout.ts'
-import type { CropHandle, Size, UseImageCropOptions } from './types.ts'
+import type {
+  CropHandle,
+  ImageCropActions,
+  Size,
+  UseImageCropOptions,
+} from './types.ts'
+
 import { useImageCrop } from './use-image-crop.ts'
 
 /** Props for the ready-to-use crop editor. */
@@ -19,6 +25,8 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   onImageError?: (message: string) => void
   /** Displays a rule-of-thirds grid. */
   ruleOfThirds?: boolean
+  /** Render app-owned controls after the viewport using this editor’s crop state and commands. */
+  renderControls?: (actions: ImageCropActions) => ReactNode
   /** Accessible names for the default move and resize targets. */
   targetLabels?: Partial<Record<CropHandle, string>>
 }
@@ -31,6 +39,10 @@ export function ImageCrop(props: ImageCropProps) {
     frame,
     selection: display,
     targets,
+    pixelCrop,
+    disabled,
+    cancelDrag,
+    nudge,
   } = useImageCrop({
     ...props,
     sourceKey: props.src,
@@ -38,7 +50,7 @@ export function ImageCrop(props: ImageCropProps) {
 
   const layout = getDefaultCropTargetLayout(frame, display)
 
-  return (
+  const viewport = (
     <fieldset
       id={props.id}
       aria-label={props['aria-label']}
@@ -158,6 +170,13 @@ export function ImageCrop(props: ImageCropProps) {
       )}
     </fieldset>
   )
+
+  return (
+    <>
+      {viewport}
+      {props.renderControls?.({ pixelCrop, disabled, cancelDrag, nudge })}
+    </>
+  )
 }
 
 function CropImage({
@@ -225,6 +244,7 @@ export type {
   CropConstraints,
   CropHandle,
   CropTargetProps,
+  ImageCropActions,
   ImageCropEditor,
   ImageFrame,
   PercentCrop,

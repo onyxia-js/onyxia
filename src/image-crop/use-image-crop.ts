@@ -106,6 +106,7 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     frame,
     selection: display,
     pixelCrop: crop,
+    disabled,
     cancelDrag,
     targets: {
       move: useTarget('move', crop, disabled, active, adjust, cancelDrag),
