@@ -131,6 +131,7 @@ function useTarget(
   const gestureRef = useGesture(
     Gestures.pan({
       enabled: !disabled,
+      maxPointers: 1,
       onBegin: ({ windowX, windowY }) => {
         start.current = { crop, x: windowX, y: windowY, changed: false };
       },

@@ -156,51 +156,52 @@ test("a preview failure prevents confirming the crop", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Use crop" })).toBeDisabled();
 });
 
-test("touch drags on mobile web cancel and restart without committing stale input", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(
-    browserName !== "chromium",
-    "Trusted touch input uses the Chromium DevTools protocol.",
-  );
-  await page.goto("/image-crop");
-  const move = page.getByRole("button", { name: "Move crop" });
-  const crop = page.getByTestId("crop");
-  const completed = page.getByTestId("completed");
-  const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
-
-  const bounds = await move.boundingBox();
-  const x = bounds.x + bounds.width / 2;
-  const y = bounds.y + bounds.height / 2;
-
-  async function drag() {
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x, y }],
+for (const cancellation of ["system", "second contact"]) {
+  test(`mobile touch drag recovers from ${cancellation} cancellation`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Trusted touch input uses the Chromium DevTools protocol.",
+    );
+    await page.goto("/image-crop");
+    const move = page.getByRole("button", { name: "Move crop" });
+    const crop = page.getByTestId("crop");
+    const completed = page.getByTestId("completed");
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 2,
     });
-    for (const dx of [8, 16, 24]) {
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ x: x + dx, y }],
-      });
+
+    const bounds = await move.boundingBox();
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    const touch = (type, ...touchPoints) =>
+      session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const primary = (dx) => ({ id: 1, x: x + dx, y });
+    const secondary = (dx) => ({ id: 2, x: x + dx, y: y + 20 });
+
+    async function drag() {
+      await touch("touchStart", primary(0));
+      for (const dx of [8, 16, 24]) await touch("touchMove", primary(dx));
+      await expect(crop).toHaveText("148, 80, 160, 160");
     }
-    await expect(crop).toHaveText("148, 80, 160, 160");
-  }
 
-  await drag();
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchCancel",
-    touchPoints: [],
-  });
-  await expect(crop).toHaveText("100, 80, 160, 160");
-  await expect(completed).toHaveText("No completed edit");
+    await drag();
+    if (cancellation === "second contact") {
+      await touch("touchStart", primary(24), secondary(24));
+      await touch("touchMove", primary(24), secondary(44));
+      await touch("touchEnd");
+    } else {
+      await touch("touchCancel");
+    }
+    await expect(crop).toHaveText("100, 80, 160, 160");
+    await expect(completed).toHaveText("No completed edit");
 
-  await drag();
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
+    await drag();
+    await touch("touchEnd");
+    await expect(completed).toHaveText("148, 80, 160, 160");
   });
-  await expect(completed).toHaveText("148, 80, 160, 160");
-});
+}
