@@ -405,7 +405,7 @@ renderer owns widths, pin positioning, and a configured fixed row height.
 When a request is ready, the grid distinguishes an empty dataset, a filter
 with no matches, and an empty page. Use `renderEmpty` to supply app-specific
 content and keep the built-in recovery action. With a headless renderer,
-`getGridEmptyState(table)?.reason` reads the same result from a ready table.
+`getGridEmptyState(table)?.reason` reads the same result from a ready table. With `manualPagination: true, pageCount: 0`, the grid shows an empty dataset or a filter with no matches, even when the requested page is past page one.
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'

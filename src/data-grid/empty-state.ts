@@ -33,12 +33,15 @@ export function getGridEmptyState<T extends RowData>(
 
   const { pagination } = table.store.get()
   const filters = getGridFilters(table)
-  const { data, manualFiltering, manualPagination, rowCount } = table.options
+  const { data, manualFiltering, manualPagination, rowCount, pageCount } =
+    table.options
 
   if (
     pagination.pageIndex > 0 &&
     (table.getPrePaginatedRowModel().rows.length ||
-      (manualPagination && (rowCount === undefined || rowCount > 0)))
+      (manualPagination &&
+        ((rowCount == null && pageCount == null) ||
+          table.getPageCount() !== 0)))
   ) {
     return { reason: 'page', firstPage: () => table.setPageIndex(0) }
   }

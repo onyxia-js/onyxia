@@ -713,6 +713,25 @@ test('headless filters reset controlled paging without losing the other filters'
   expect(table.store.get().rowSelection).toEqual({ a: true })
 })
 
+test('server empty-state recovery honors explicit page counts', () => {
+  const table = createGridTable({
+    ...options,
+    data: [],
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: 0,
+    initialState: { pagination: { pageIndex: 2, pageSize: 10 } },
+  })
+
+  expect(getGridEmptyState(table)?.reason).toBe('empty')
+  table.setGlobalFilter('No matching people')
+  expect(getGridEmptyState(table)?.reason).toBe('filtered')
+  table.setOptions((previous) => ({ ...previous, pageCount: 2 }))
+  expect(getGridEmptyState(table)?.reason).toBe('page')
+  table.setOptions((previous) => ({ ...previous, pageCount: -1 }))
+  expect(getGridEmptyState(table)?.reason).toBe('page')
+})
+
 test('pagination recovers after a known total shrinks and bounds a stale next cursor', () => {
   const table = createGridTable({
     ...options,
