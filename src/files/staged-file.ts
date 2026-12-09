@@ -1,4 +1,5 @@
 import { One } from 'one'
+import { fileError } from './file-error.ts'
 
 type TemporaryFile = InstanceType<typeof One.FileSystem.File>
 
@@ -40,7 +41,15 @@ export async function withStagedFile<T>(
   name: string,
   use: (file: TemporaryFile) => Promise<T>,
 ): Promise<T> {
-  const { file, dispose } = await createTemporaryFile(name, 'export')
+  const { file, dispose } = await createTemporaryFile(name, 'export').catch(
+    (cause: unknown) => {
+      throw fileError(
+        'E_ONYXIA_FILE_SAVE_FAILED',
+        'Could not create a temporary file for export',
+        { cause },
+      )
+    },
+  )
 
   let result: T
 
