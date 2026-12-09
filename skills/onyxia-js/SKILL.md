@@ -300,6 +300,18 @@ export default function DevtoolsRoute() {
 }
 ```
 
+## Launch macOS apps in the background
+
+When launching a macOS app, keep it in the background by default. For a built `.app` bundle, use its absolute path.
+
+```sh
+/usr/bin/open -g -a "/absolute/path/to/MyApp.app"
+```
+
+Add `-j` to start the app hidden, as in `/usr/bin/open -g -j -a "/absolute/path/to/MyApp.app"`. The app can still take focus if it explicitly activates itself after launch.
+
+`one dev --target macos` starts the executable directly. Background launching with live reload would require a dedicated option in `one dev`.
+
 ## Find working examples
 
 In an app, use `one check` to validate its imports, JSX, and types. In this repository, run `bun install` and `bun run build` at the root, then `cd sandbox`, `bun install`, and `bun run dev` to try the examples against the local package.
