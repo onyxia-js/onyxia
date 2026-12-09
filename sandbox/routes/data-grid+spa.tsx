@@ -76,6 +76,9 @@ export default function GridExample() {
   const composingSearch = useRef(false)
   const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
   const showSavedQuery = searchParams.has('saved-query')
+  const debouncedSearch = searchParams.has('debounced-search') || customSearchShortcut
+  const [searchResetKey, setSearchResetKey] = useState(0)
+  const [searchPending, setSearchPending] = useState(false)
   const [queryStorage, setQueryStorage] = useState(() => {
     try {
       return { available: showSavedQuery && One.Storage.getItem(queryKey) !== null, message: '' }
@@ -159,7 +162,9 @@ export default function GridExample() {
             (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
           ),
         }}
-        searchDebounceMs={customSearchShortcut ? 200 : undefined}
+        searchDebounceMs={debouncedSearch ? 200 : undefined}
+        searchResetKey={searchResetKey}
+        onSearchPendingChange={showSavedQuery ? setSearchPending : undefined}
         renderSearch={customSearchShortcut ? (_filters, _defaults, draft) => (
           <input ref={searchInput} aria-label="Find people" value={draft.text}
             onBlur={() => { returnFromSearch.current = undefined }}
@@ -184,7 +189,7 @@ export default function GridExample() {
         renderToolbar={showSavedQuery ? (table, defaults) => (
           <>
             {defaults}
-            <button type="button" onClick={() => {
+            <button type="button" disabled={searchPending} onClick={() => {
               try {
                 One.Storage.setItem(queryKey, JSON.stringify({
                   ...captureGridQuery(table),
@@ -205,6 +210,7 @@ export default function GridExample() {
                   cellToRestore.current = typeof cell?.rowId === 'string' && typeof cell?.columnId === 'string'
                     ? { rowId: cell.rowId, columnId: cell.columnId }
                     : undefined
+                  setSearchResetKey((key) => key + 1)
                   setQuery((current) => ({ ...current, ...restored }))
                   setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
                 }

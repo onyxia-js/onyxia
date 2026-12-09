@@ -693,6 +693,8 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For an app-owned `DataGrid` input, bind `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` so the built-in Clear filters action cancels the same draft. Bind `value={draft.text}`, call `draft.setText(text, composing)` on change, and call `draft.flush()` to apply immediately. Use `useGridSearchDraft(appliedSearch, updateSearch, 200)` to manage the draft in a fully headless renderer.
 
+When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
+
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
@@ -1915,12 +1917,14 @@ export function useGridKeyboard({
 #### `useGridSearchDraft`
 
 Keeps a search draft ahead of its applied value and debounces commits without rendering an input.
+Change `resetKey` when a query replacement should discard a draft even if the applied text is unchanged.
 
 ```ts
 export function useGridSearchDraft(
   value: string,
   onApply: (text: string) => void,
   delayMs?: number,
+  resetKey?: string | number,
 ): GridSearchDraft
 ```
 
@@ -2127,6 +2131,7 @@ export function DataGrid<T extends RowData>({
   search,
   searchShortcut,
   searchDebounceMs,
+  searchResetKey,
   onSearchPendingChange,
   renderSearch,
   renderClearFilters,
@@ -2350,6 +2355,7 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   search?: boolean
   searchDebounceMs?: number
+  searchResetKey?: string | number
   onSearchPendingChange?: (pending: boolean) => void
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   renderSearch?: (
@@ -2537,6 +2543,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `searchDebounceMs`
   Delays applying search draft text. Enter applies it immediately. Defaults to zero.
+
+- `searchResetKey`
+  Change this value to discard a pending search draft when replacing the applied query.
 
 - `onSearchPendingChange`
   Reports whether the shared search draft differs from the applied search.

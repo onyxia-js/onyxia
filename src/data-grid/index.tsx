@@ -552,6 +552,8 @@ export interface DataGridProps<T extends RowData> {
   search?: boolean
   /** Delays applying search draft text. Enter applies it immediately. Defaults to zero. */
   searchDebounceMs?: number
+  /** Change this value to discard a pending search draft when replacing the applied query. */
+  searchResetKey?: string | number
   /** Reports whether the shared search draft differs from the applied search. */
   onSearchPendingChange?: (pending: boolean) => void
   /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
@@ -762,6 +764,7 @@ export function DataGrid<T extends RowData>({
   search,
   searchShortcut,
   searchDebounceMs,
+  searchResetKey,
   onSearchPendingChange,
   renderSearch,
   renderClearFilters,
@@ -1211,6 +1214,7 @@ export function DataGrid<T extends RowData>({
     String(filters?.search ?? ''),
     (text) => filters?.setSearch(text),
     searchDebounceMs,
+    searchResetKey,
   )
 
   const composingSearch = useRef(false)

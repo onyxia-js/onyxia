@@ -1833,6 +1833,33 @@ test('a saved query survives reload and restores search, filters, sort, and page
   await expect(page.getByRole('button', { name: 'Restore query', exact: true })).toBeDisabled()
 })
 
+test('restoring the same applied search discards an unapplied draft', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid?saved-query&debounced-search')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  const save = page.getByRole('button', { name: 'Save query', exact: true })
+  const restore = page.getByRole('button', { name: 'Restore query', exact: true })
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await save.press('Enter')
+  await expect(restore).toBeEnabled()
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000)
+
+  await search.fill('Person 1200')
+  await expect(save).toBeDisabled()
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await restore.press('Enter')
+  await expect(search).toHaveValue('')
+  await expect(save).toBeEnabled()
+  await page.clock.runFor(250)
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+
+  await search.fill('Person 0001')
+  await page.clock.runFor(250)
+  await expect(grid).toHaveAttribute('aria-rowcount', '2')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toBeVisible()
+})
+
 test('a saved query restores the grouping columns after reload', async ({ page }) => {
   await page.goto('/data-grid?saved-query')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

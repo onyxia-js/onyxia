@@ -14,18 +14,31 @@ export interface GridSearchDraft {
   cancel: () => void
 }
 
-type Draft = { base: string; text: string; composing: boolean }
+type Draft = {
+  base: string
+  resetKey: string | number | undefined
+  text: string
+  composing: boolean
+}
 
-/** Keeps a search draft ahead of its applied value and debounces commits without rendering an input. */
+/**
+ * Keeps a search draft ahead of its applied value and debounces commits without rendering an input.
+ * Change `resetKey` when a query replacement should discard a draft even if the applied text is unchanged.
+ */
 export function useGridSearchDraft(
   value: string,
   onApply: (text: string) => void,
   delayMs = 0,
+  resetKey?: string | number,
 ): GridSearchDraft {
   const [draft, setDraft] = useState<Draft>()
   const apply = useRef(onApply)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const current = draft?.base === value ? draft : undefined
+  const current =
+    draft?.base === value && Object.is(draft.resetKey, resetKey)
+      ? draft
+      : undefined
+
   const delay = Number.isFinite(delayMs)
     ? Math.min(2_147_483_647, Math.max(0, delayMs))
     : 0
@@ -63,7 +76,7 @@ export function useGridSearchDraft(
       clearTimeout(timer.current)
 
       if (composing || (delay > 0 && text !== value)) {
-        setDraft({ base: value, text, composing })
+        setDraft({ base: value, resetKey, text, composing })
       } else {
         setDraft(undefined)
         if (text !== value) {
