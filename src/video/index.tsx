@@ -61,6 +61,10 @@ export interface VideoOptions {
   surfaceStyle?: CSSProperties;
   /** Called once per load when the host reports metadata readiness. */
   onReady?: (state: VideoState) => void;
+  /** Called when the observed position changes, including after a paused seek. Times are in milliseconds. */
+  onTimeUpdate?: (state: VideoState) => void;
+  /** Called when the observed duration changes. Zero represents an unknown duration. */
+  onDurationChange?: (state: VideoState) => void;
   /** Called each time playback reaches the end, including when looping. */
   onEnded?: (state: VideoState) => void;
   /** Called when the host reports a new failure. */
@@ -114,6 +118,7 @@ function createSession(initialOptions: VideoOptions) {
   let options: VideoOptions | undefined = initialOptions;
   let send: ((kind: VideoCommand, position?: number) => void) | null = null;
   let playbackRequested = false;
+  let readyReported = false;
   const pending = new Map<
     "seek" | "playback",
     [kind: VideoCommand, position?: number]
@@ -180,11 +185,17 @@ function createSession(initialOptions: VideoOptions) {
         return;
       state = next;
       for (const listener of listeners) listener();
-      if (next.ready && !previous.ready) options.onReady?.(next);
-      if (next.error && next.error !== previous.error) options.onError?.(next);
+      if (next.ready && !readyReported) {
+        readyReported = true;
+        options?.onReady?.(next);
+      }
+      if (next.duration !== previous.duration)
+        options?.onDurationChange?.(next);
+      if (next.position !== previous.position) options?.onTimeUpdate?.(next);
+      if (next.error && next.error !== previous.error) options?.onError?.(next);
       if (next.ended && !previous.ended) {
-        options.onEnded?.(next);
-        if (options.loop && options.playing !== false) send?.("play");
+        options?.onEnded?.(next);
+        if (options?.loop && options.playing !== false) send?.("play");
       }
     },
   };

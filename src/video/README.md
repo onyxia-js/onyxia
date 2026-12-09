@@ -20,6 +20,10 @@ function Trailer({ src }: { src: string }) {
       loop
       surfaceStyle={{ height: 220 }}
       onReady={({ duration }) => console.log("Metadata duration", duration)}
+      onTimeUpdate={({ position }) => console.log("Position", position)}
+      onDurationChange={({ duration }) =>
+        console.log("Duration changed", duration)
+      }
       onEnded={() => console.log("Playback ended")}
       onError={({ error }) => console.log(error)}
     />
@@ -28,6 +32,8 @@ function Trailer({ src }: { src: string }) {
 ```
 
 Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart.
+
+The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
 The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader.
 
@@ -545,6 +551,8 @@ export interface VideoOptions {
   adapter?: VideoAdapter;
   surfaceStyle?: CSSProperties;
   onReady?: (state: VideoState) => void;
+  onTimeUpdate?: (state: VideoState) => void;
+  onDurationChange?: (state: VideoState) => void;
   onEnded?: (state: VideoState) => void;
   onError?: (state: VideoState) => void;
   onPlayingChange?: (playing: boolean) => void;
@@ -586,6 +594,12 @@ export interface VideoOptions {
 
 - `onReady`
   Called once per load when the host reports metadata readiness.
+
+- `onTimeUpdate`
+  Called when the observed position changes, including after a paused seek. Times are in milliseconds.
+
+- `onDurationChange`
+  Called when the observed duration changes. Zero represents an unknown duration.
 
 - `onEnded`
   Called each time playback reaches the end, including when looping.

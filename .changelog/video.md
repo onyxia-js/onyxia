@@ -11,6 +11,8 @@ import { Video } from "onyxia/video";
   fit="fill"
   surfaceStyle={{ height: 220 }}
   onReady={({ duration }) => console.log(duration)}
+  onTimeUpdate={({ position }) => console.log(position)}
+  onDurationChange={({ duration }) => console.log(duration)}
   controls={({ play, seekTo }) => (
     <>
       <button type="button" onClick={play}>
