@@ -305,3 +305,7 @@ When macOS detects that a selected file changed during a streamed export, Onyxia
 ### Preserve abort reasons during macOS Save As setup
 
 Cancelling while the macOS save panel is being configured stops it from opening. If panel setup or destination lookup also fails, the export preserves the caller’s cancellation reason.
+
+### Preserve abort reasons before iOS export presentation
+
+If cancelling an iOS save coincides with a failure while staging bytes, locating a presenter, or configuring the document picker, Onyxia reports the caller’s abort reason. Once UIKit presents the picker, Onyxia waits for the picker’s result before releasing the staged copy.

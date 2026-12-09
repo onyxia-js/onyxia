@@ -15,7 +15,11 @@ export async function nativeSaveAs(
   signal?: AbortSignal,
 ): Promise<ExportResult> {
   return withStagedFile(name, signal, async (source) => {
-    await source.write(new Uint8Array(bytes))
+    await source.write(new Uint8Array(bytes)).catch((error: unknown) => {
+      checkSaveAbort(signal)
+      throw error
+    })
+
     return exportCopy(source.uri, signal)
   })
 }
@@ -50,12 +54,7 @@ async function isForegroundWindow(window: UIWindow) {
   return !scene || (await scene.activationState) === 'foregroundActive'
 }
 
-export async function exportCopy(
-  uri: string,
-  signal?: AbortSignal,
-): Promise<ExportResult> {
-  checkSaveAbort(signal)
-
+async function getExportPresenter() {
   const application = await UIApplication.shared
   const window = await findExportWindow(application)
   let presenter = window ? await window.rootViewController : null
@@ -86,10 +85,31 @@ export async function exportCopy(
     )
   }
 
-  const picker = await UIDocumentPickerViewController.initForExportingAsCopy(
-    [uri],
-    true,
-  )
+  return presenter
+}
+
+export async function exportCopy(
+  uri: string,
+  signal?: AbortSignal,
+): Promise<ExportResult> {
+  checkSaveAbort(signal)
+
+  const { presenter, picker } = await (async () => {
+    const presenter = await getExportPresenter()
+
+    checkSaveAbort(signal)
+
+    const picker = await UIDocumentPickerViewController.initForExportingAsCopy(
+      [uri],
+      true,
+    )
+
+    checkSaveAbort(signal)
+    return { presenter, picker }
+  })().catch((error: unknown) => {
+    checkSaveAbort(signal)
+    throw error
+  })
 
   return new Promise<ExportResult>((resolve, reject) => {
     let finished = false
@@ -125,6 +145,10 @@ export async function exportCopy(
           }
         },
         documentPickerWasCancelled: () => finish('cancelled'),
+      })
+      .catch((error: unknown) => {
+        checkSaveAbort(signal)
+        throw error
       })
       .then(() => {
         checkSaveAbort(signal)
