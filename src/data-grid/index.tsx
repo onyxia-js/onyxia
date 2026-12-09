@@ -95,6 +95,10 @@ export { getGridRowSelection } from './selection.ts'
 export { setGridRowRangeSelected } from './selection.ts'
 /** Gets selection across pages, including IDs whose rows are not loaded. */
 export { getGridSelection } from './selection.ts'
+/** Projection of an all-matching selection onto the loaded grid rows. */
+export type { GridMatchingSelection } from './matching-selection.ts'
+/** Builds loaded selection state and an exclusion updater for a server query. */
+export { getGridMatchingSelection } from './matching-selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
 /** Search state and actions for an app-owned filter toolbar. */
@@ -526,6 +530,11 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Width in pixels for the row actions column. */
   rowActionsWidth?: number
+  /** Replaces the selection count and Clear button, for example for an all-matching server selection. */
+  renderSelectionSummary?: (
+    selection: GridSelection<T>,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Render application actions beside the selection count and clear button. */
   renderSelectionActions?: (
     selection: DataGridSelection<T>,
@@ -644,6 +653,7 @@ export function DataGrid<T extends RowData>({
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
+  renderSelectionSummary,
   getRowLabel = (row) => String(row.groupingValue ?? row.id),
   renderHeader,
   renderCell,
@@ -972,16 +982,22 @@ export function DataGrid<T extends RowData>({
         )}
       {selected && (
         <div>
-          <span role="status" data-testid="data-grid-selection-count">
-            {labels.selected(selected.ids.length)}
-          </span>{' '}
-          <button
-            type="button"
-            disabled={!selected.ids.length}
-            onClick={selected.clear}
-          >
-            {labels.clearSelection}
-          </button>
+          {renderControl(
+            renderSelectionSummary,
+            selected,
+            <>
+              <span role="status" data-testid="data-grid-selection-count">
+                {labels.selected(selected.ids.length)}
+              </span>{' '}
+              <button
+                type="button"
+                disabled={!selected.ids.length}
+                onClick={selected.clear}
+              >
+                {labels.clearSelection}
+              </button>
+            </>,
+          )}
           {renderSelectionActions?.(
             {
               ids: selected.ids,

@@ -27,6 +27,8 @@ import {
 
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
 import { getGridLoadMore } from '../src/data-grid/load-more.ts'
+import { getGridMatchingSelection } from '../src/data-grid/matching-selection.ts'
+
 import {
   createGridTable,
   type DataGridOptions,
@@ -762,6 +764,25 @@ test('row and bulk selection bindings preserve mixed and unloaded selection stat
 
   selection.clear()
   expect(getGridSelection(table).ids).toEqual([])
+})
+
+test('all-matching selection projects loaded IDs and preserves unloaded exceptions', () => {
+  const exclusions = new Set(['off-page', 'b'])
+  const selection = getGridMatchingSelection(
+    ['a', 'b', '__proto__'],
+    exclusions,
+  )
+
+  expect(Object.keys(selection.rowSelection)).toEqual(['a', '__proto__'])
+  expect(selection.updateExclusions({ b: true, foreign: true })).toEqual(
+    new Set(['off-page', 'a', '__proto__']),
+  )
+
+  expect(
+    selection.updateExclusions((current) => ({ ...current, b: true })),
+  ).toEqual(new Set(['off-page']))
+
+  expect(exclusions).toEqual(new Set(['off-page', 'b']))
 })
 
 test('range selection follows pinned display order and preserves selection beyond the range', () => {

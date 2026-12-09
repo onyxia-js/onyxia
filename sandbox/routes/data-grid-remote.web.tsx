@@ -1,4 +1,4 @@
-import { DataGrid, gridFacetFilter, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { DataGrid, getGridMatchingSelection, gridFacetFilter, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useEffect, useState } from 'react'
 import type { Person } from '../components/grid-people'
 
@@ -15,6 +15,17 @@ const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'team', header: 'Team', size: 160, enableSorting: false, filterFn: gridFacetFilter },
 ]
 const getRowId = (person: Person) => person.id
+
+function filterParams(query: Query) {
+  const params = new URLSearchParams({ query: query.globalFilter })
+  const teams = query.columnFilters.find(({ id }) => id === 'team')?.value
+  if (Array.isArray(teams)) {
+    for (const team of teams) {
+      if (typeof team === 'string') params.append('team', team)
+    }
+  }
+  return params
+}
 
 export default function RemoteGridExample() {
   const [query, setQuery] = useState<Query>({
@@ -33,6 +44,12 @@ export default function RemoteGridExample() {
     teamCounts?: [string, number][]
   }>()
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
+  const [excludedIds, setExcludedIds] = useState<ReadonlySet<string> | null>(null)
+  const [preview, setPreview] = useState<{
+    excluded: ReadonlySet<string>
+    message: string
+    pending?: boolean
+  }>()
   const [attempt, setAttempt] = useState(0)
   const cursorMode = query.cursors !== undefined
   const requestStatus = response?.query === query && response.attempt === attempt
@@ -40,18 +57,10 @@ export default function RemoteGridExample() {
     : 'loading'
 
   useEffect(() => {
-    const params = new URLSearchParams({
-      size: String(query.pagination.pageSize),
-      query: query.globalFilter,
-      facets: 'team',
-      sort: query.sorting[0]?.desc ? 'desc' : 'asc',
-    })
-    const teams = query.columnFilters.find(({ id }) => id === 'team')?.value
-    if (Array.isArray(teams)) {
-      for (const team of teams) {
-        if (typeof team === 'string') params.append('team', team)
-      }
-    }
+    const params = filterParams(query)
+    params.set('size', String(query.pagination.pageSize))
+    params.set('facets', 'team')
+    params.set('sort', query.sorting[0]?.desc ? 'desc' : 'asc')
 
     if (query.cursors) {
       params.set('mode', 'cursor')
@@ -113,6 +122,34 @@ export default function RemoteGridExample() {
     })
   }
 
+  const loaded = response?.rows ?? []
+  const loadedIds = loaded.map(getRowId)
+  const matchingSelection = excludedIds ? getGridMatchingSelection(loadedIds, excludedIds) : undefined
+  const selectionPreview = preview?.excluded === excludedIds ? preview : undefined
+
+  async function previewMatchingSelection() {
+    if (!excludedIds || selectionPreview?.pending) return
+
+    const selected = excludedIds
+    setPreview({ excluded: selected, message: 'Checking selection…', pending: true })
+    let message: string
+
+    try {
+      const result = await fetch(`/data-grid-people?${filterParams(query)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ excludedIds: [...selected] }),
+      })
+      if (!result.ok) throw new Error('Selection preview failed')
+      const { count } = await result.json() as { count: number }
+      message = `Server preview: ${count} people`
+    } catch {
+      message = 'Could not preview selection'
+    }
+
+    setPreview((current) => current?.excluded === selected ? { excluded: selected, message } : current)
+  }
+
   return (
     <main style={{ padding: 12 }}>
       <h1>People from the server</h1>
@@ -138,8 +175,36 @@ export default function RemoteGridExample() {
         renderColumnFilter={({ column }, defaults) => column.id === 'team' ? defaults : null}
         hasNextPage={cursorMode ? requestStatus === 'ready' && response?.nextCursor != null : undefined}
         getRowLabel={(row) => row.original.name}
+        renderSelectionSummary={(_selection, defaults) => excludedIds ? (
+          <>
+            <span role="status">
+              All matching people selected{excludedIds.size > 0 ? `, except ${excludedIds.size}` : ''}
+            </span>{' '}
+            <button type="button" onClick={() => setExcludedIds(null)}>Clear selection</button>
+          </>
+        ) : defaults}
+        renderSelectionActions={() => excludedIds ? (
+          <button
+            type="button"
+            disabled={requestStatus !== 'ready' || selectionPreview?.pending}
+            onClick={() => void previewMatchingSelection()}
+          >
+            Preview matching selection
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={requestStatus !== 'ready' || (!loaded.length && !response?.rowCount)}
+            onClick={() => {
+              setRowSelection({})
+              setExcludedIds(new Set())
+            }}
+          >
+            Select all matching people
+          </button>
+        )}
         options={{
-          data: response?.rows ?? [],
+          data: loaded,
           rowCount: cursorMode ? undefined : response?.rowCount,
           pageCount: cursorMode ? -1 : undefined,
           columns,
@@ -149,8 +214,14 @@ export default function RemoteGridExample() {
           manualFiltering: true,
           enableMultiSort: false,
           enableRowSelection: requestStatus === 'ready',
-          state: { ...query, rowSelection },
-          onRowSelectionChange: setRowSelection,
+          state: { ...query, rowSelection: matchingSelection?.rowSelection ?? rowSelection },
+          onRowSelectionChange: (update) => {
+            if (matchingSelection) {
+              setExcludedIds((current) => current && getGridMatchingSelection(loadedIds, current).updateExclusions(update))
+            } else {
+              setRowSelection(update)
+            }
+          },
           onPaginationChange: changePage,
           onSortingChange: (update) => setQuery((current) => ({
             ...current,
@@ -158,20 +229,27 @@ export default function RemoteGridExample() {
             pagination: { ...current.pagination, pageIndex: 0 },
             cursors: current.cursors ? {} : undefined,
           })),
-          onColumnFiltersChange: (update) => setQuery((current) => ({
-            ...current,
-            columnFilters: typeof update === 'function' ? update(current.columnFilters) : update,
-            pagination: { ...current.pagination, pageIndex: 0 },
-            cursors: current.cursors ? {} : undefined,
-          })),
-          onGlobalFilterChange: (update) => setQuery((current) => ({
-            ...current,
-            globalFilter: String((typeof update === 'function' ? update(current.globalFilter) : update) ?? ''),
-            pagination: { ...current.pagination, pageIndex: 0 },
-            cursors: current.cursors ? {} : undefined,
-          })),
+          onColumnFiltersChange: (update) => {
+            setExcludedIds(null)
+            setQuery((current) => ({
+              ...current,
+              columnFilters: typeof update === 'function' ? update(current.columnFilters) : update,
+              pagination: { ...current.pagination, pageIndex: 0 },
+              cursors: current.cursors ? {} : undefined,
+            }))
+          },
+          onGlobalFilterChange: (update) => {
+            setExcludedIds(null)
+            setQuery((current) => ({
+              ...current,
+              globalFilter: String((typeof update === 'function' ? update(current.globalFilter) : update) ?? ''),
+              pagination: { ...current.pagination, pageIndex: 0 },
+              cursors: current.cursors ? {} : undefined,
+            }))
+          },
         }}
       />
+      {selectionPreview && <p role="status">{selectionPreview.message}</p>}
     </main>
   )
 }

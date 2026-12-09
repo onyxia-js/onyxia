@@ -8,10 +8,7 @@ export function GET(request: Request) {
     return new Response('Invalid pagination', { status: 400 })
   }
 
-  const query = (params.get('query') ?? '').trim().toLowerCase()
-  const searched = people.filter((person) => person.name.toLowerCase().includes(query))
-  const teams = new Set(params.getAll('team'))
-  const matching = teams.size ? searched.filter((person) => teams.has(person.team)) : searched
+  const { searched, matching } = matchPeople(params)
   const facets = params.get('facets') === 'team' ? { teamCounts: countTeams(searched) } : {}
 
   if (params.get('sort') === 'desc') matching.reverse()
@@ -39,6 +36,27 @@ export function GET(request: Request) {
   })
 }
 
+
+export async function POST(request: Request) {
+  const params = new URL(request.url).searchParams
+  const body = await request.json().catch(() => null) as { excludedIds?: unknown } | null
+
+  if (!Array.isArray(body?.excludedIds) || !body.excludedIds.every((id) => typeof id === 'string')) {
+    return new Response('Invalid selection', { status: 400 })
+  }
+
+  const excluded = new Set<string>(body.excludedIds)
+  const { matching } = matchPeople(params)
+  return Response.json({ count: matching.filter(({ id }) => !excluded.has(id)).length })
+}
+
+function matchPeople(params: URLSearchParams) {
+  const query = (params.get('query') ?? '').trim().toLowerCase()
+  const searched = people.filter((person) => person.name.toLowerCase().includes(query))
+  const teams = new Set(params.getAll('team'))
+  const matching = teams.size ? searched.filter((person) => teams.has(person.team)) : searched
+  return { searched, matching }
+}
 
 function countTeams(people: readonly { team: string }[]) {
   const counts = new Map<string, number>()

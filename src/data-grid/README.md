@@ -576,6 +576,35 @@ import { setGridRowRangeSelected } from 'onyxia/data-grid'
 </button>
 ```
 
+To select all records matching a server query, keep the query and its excluded
+IDs in app state. Use `getGridMatchingSelection` to project that selection onto
+the loaded page and translate checkbox updates back into exclusions. Use
+`renderSelectionSummary` for the query-wide summary and clear action. The
+`/data-grid-remote` sandbox clears query-wide selection when filters change
+and sends the filters and exclusions to the server for a count preview.
+
+```tsx
+const loadedIds = rows.map((row) => row.id)
+const { rowSelection } = getGridMatchingSelection(loadedIds, excludedIds)
+
+;<DataGrid
+  label="People"
+  selection
+  options={{
+    ...options,
+    data: rows,
+    state: { rowSelection },
+    onRowSelectionChange: (update) =>
+      setExcludedIds((current) =>
+        getGridMatchingSelection(loadedIds, current).updateExclusions(update),
+      ),
+  }}
+  renderSelectionSummary={() => (
+    <MatchingSelectionSummary exclusions={excludedIds} />
+  )}
+/>
+```
+
 ### Customize row pinning controls
 
 Enable `pinRows` to pin, unpin, or move rows directly between the two edges.
@@ -876,6 +905,14 @@ import type { GridRowSelection, GridSelection, GridTable } from './index.tsx'
 ```ts
 import type { Row, RowData } from '@tanstack/table-core'
 import type { GridRowSelection, GridSelection, GridTable } from './index.tsx'
+```
+
+```ts
+import type { RowSelectionState, Updater } from '@tanstack/table-core'
+```
+
+```ts
+import type { RowSelectionState, Updater } from '@tanstack/table-core'
 ```
 
 ```ts
@@ -1258,6 +1295,17 @@ export function getGridLoadMore(
 ): GridLoadMoreControls
 ```
 
+#### `getGridMatchingSelection`
+
+Projects an app-owned all-matching selection onto the loaded rows.
+
+```ts
+export function getGridMatchingSelection(
+  loadedIds: readonly string[],
+  excludedIds: ReadonlySet<string>,
+): GridMatchingSelection
+```
+
 #### `getGridPageSelection`
 
 Reads or changes page selection without traversing descendants outside the page.
@@ -1632,6 +1680,7 @@ export function DataGrid<T extends RowData>({
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
+  renderSelectionSummary,
   getRowLabel,
   renderHeader,
   renderCell,
@@ -1849,6 +1898,10 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   rowActionsWidth?: number
+  renderSelectionSummary?: (
+    selection: GridSelection<T>,
+    defaults: ReactNode,
+  ) => ReactNode
   renderSelectionActions?: (
     selection: DataGridSelection<T>,
     table: GridTable<T>,
@@ -2018,6 +2071,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `rowActionsWidth`
   Width in pixels for the row actions column.
+
+- `renderSelectionSummary`
+  Replaces the selection count and Clear button, for example for an all-matching server selection.
 
 - `renderSelectionActions`
   Render application actions beside the selection count and clear button.
@@ -2894,6 +2950,44 @@ export interface GridLoadMoreControls {
 
 - `load`
   Requests the next batch when available.
+
+#### `GridMatchingSelection`
+
+A view of loaded row selection when the app selects all matching records.
+
+```ts
+export interface GridMatchingSelection {
+  rowSelection: RowSelectionState
+  updateExclusions: (update: Updater<RowSelectionState>) => ReadonlySet<string>
+}
+```
+
+**Properties**
+
+- `rowSelection`
+  Selected loaded IDs, ready to pass to the table's rowSelection state.
+
+- `updateExclusions`
+  Converts a table selection update into exclusions, preserving unloaded exclusions.
+
+#### `GridMatchingSelection`
+
+A view of loaded row selection when the app selects all matching records.
+
+```ts
+export interface GridMatchingSelection {
+  rowSelection: RowSelectionState
+  updateExclusions: (update: Updater<RowSelectionState>) => ReadonlySet<string>
+}
+```
+
+**Properties**
+
+- `rowSelection`
+  Selected loaded IDs, ready to pass to the table's rowSelection state.
+
+- `updateExclusions`
+  Converts a table selection update into exclusions, preserving unloaded exclusions.
 
 #### `GridPageSelection`
 
