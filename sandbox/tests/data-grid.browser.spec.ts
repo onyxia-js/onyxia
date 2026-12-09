@@ -834,9 +834,22 @@ test('selection reports rows outside the current view without treating virtual r
   await expect(count).toHaveText('2 selected')
   await expect(outside).toBeVisible()
 
-  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 1200')
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  await search.fill('Person 1200')
   await expect(page.getByText('2 outside this view', { exact: true })).toBeVisible()
   await expect(count).toHaveText('2 selected')
+
+  const clearView = page.getByRole('button', { name: 'Clear selection in this view', exact: true })
+  await expect(clearView).toBeDisabled()
+  await search.fill('Person 0026')
+  await expect(clearView).toBeEnabled()
+  await clearView.press('Enter')
+  await expect(clearView).toBeFocused()
+  await expect(clearView).toBeDisabled()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0026', exact: true })).not.toBeChecked()
+  await expect(count).toHaveText('1 selected')
+  await search.fill('')
+  await expect(first).toBeChecked()
 })
 
 test('keyboard Select current page preserves off-page selections and input shortcuts', async ({ page }) => {

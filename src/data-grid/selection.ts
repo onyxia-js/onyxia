@@ -20,15 +20,9 @@ export function getGridSelection<T extends RowData>(
       const remaining = new Set(ids)
       const displayed: string[] = []
 
-      for (const rows of [
-        table.getTopRows(),
-        table.getCenterRows(),
-        table.getBottomRows(),
-      ]) {
-        for (const { id } of rows) {
-          if (remaining.delete(id)) {
-            displayed.push(id)
-          }
+      for (const { id } of displayedRows(table)) {
+        if (remaining.delete(id)) {
+          displayed.push(id)
         }
       }
 
@@ -36,6 +30,23 @@ export function getGridSelection<T extends RowData>(
     },
     getLoadedRows: () => table.getSelectedRowModel().flatRows,
     clear: () => table.resetRowSelection(true),
+    clearDisplayed() {
+      const rows = displayedRows(table)
+
+      table.setRowSelection((current) => {
+        if (!rows.some(({ id }) => Object.hasOwn(current, id) && current[id])) {
+          return current
+        }
+
+        const next = { ...current }
+
+        for (const { id } of rows) {
+          delete next[id]
+        }
+
+        return next
+      })
+    },
   }
 }
 
@@ -66,11 +77,7 @@ export function setGridRowRangeSelected<T extends RowData>(
   targetId: string,
   checked = true,
 ): boolean {
-  const rows = [
-    ...table.getTopRows(),
-    ...table.getCenterRows(),
-    ...table.getBottomRows(),
-  ]
+  const rows = displayedRows(table)
 
   const anchor = rows.findIndex((row) => row.id === anchorId)
   const target = rows.findIndex((row) => row.id === targetId)
@@ -84,6 +91,14 @@ export function setGridRowRangeSelected<T extends RowData>(
     rows.slice(Math.min(anchor, target), Math.max(anchor, target) + 1),
     checked,
   )
+}
+
+function displayedRows<T extends RowData>(table: GridTable<T>) {
+  return [
+    ...table.getTopRows(),
+    ...table.getCenterRows(),
+    ...table.getBottomRows(),
+  ]
 }
 
 export function setGridSelectedRows<T extends RowData>(

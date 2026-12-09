@@ -18,6 +18,8 @@ export const defaultGridMessages = {
   selectedOutsideView: (count: number): string => `${count} outside this view`,
   /** Clear selection button. */
   clearSelection: 'Clear selection',
+  /** Clear selections only in the current page and pinned regions. */
+  clearDisplayedSelection: 'Clear selection in this view',
   /** Page selection checkbox label. */
   selectPage: 'Select current page',
   /** Individual row checkbox label. */

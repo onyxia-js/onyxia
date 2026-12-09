@@ -1286,9 +1286,16 @@ test('displayed selection includes retained pins and excludes other pages and un
   })
 
   expect(getGridSelection(table).getDisplayedIds()).toEqual(['c', 'a'])
+
+  const clearDisplayed = getGridSelection(table).clearDisplayed
+
   table.setGlobalFilter('Bob')
   expect(getGridSelection(table).getDisplayedIds()).toEqual(['c', 'b'])
   expect(getGridSelection(table).ids).toEqual(['a', 'b', 'c', 'remote'])
+  clearDisplayed()
+  expect(getGridSelection(table).ids).toEqual(['a', 'remote'])
+  clearDisplayed()
+  expect(getGridSelection(table).ids).toEqual(['a', 'remote'])
 })
 
 test('all-matching selection projects loaded IDs and preserves unloaded exceptions', () => {

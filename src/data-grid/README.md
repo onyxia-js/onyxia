@@ -740,7 +740,7 @@ import { DataGrid, getGridPagination } from 'onyxia/data-grid'
 
 ### Build app-owned selection controls
 
-The default toolbar counts selected rows outside the displayed page, including unloaded server rows. Use `getGridSelection(table).getDisplayedIds()` in a headless grid, or use `displayedIds` in `renderSelectionActions` to distinguish the current view from the full selection. A virtual row still belongs to the view when it scrolls offscreen.
+The default toolbar counts selected rows outside the displayed page, including unloaded server rows. Use `getGridSelection(table).getDisplayedIds()` in a headless grid, or use `displayedIds` in `renderSelectionActions` to distinguish the current view from the full selection. A virtual row still belongs to the view when it scrolls offscreen. When some selected rows are elsewhere, use **Clear selection in this view** or call `getGridSelection(table).clearDisplayed()` to clear just the current page and pinned rows.
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
@@ -2659,6 +2659,7 @@ export interface DataGridSelection<T extends RowData> {
   ids: readonly string[]
   displayedIds: readonly string[]
   loadedRows: readonly GridRow<T>[]
+  clearDisplayed: () => void
   clear: () => void
 }
 ```
@@ -2673,6 +2674,9 @@ export interface DataGridSelection<T extends RowData> {
 
 - `loadedRows`
   Selected rows available in the loaded dataset.
+
+- `clearDisplayed`
+  Clears selection in the current page and pinned regions, preserving the rest.
 
 - `clear`
   Clears the current selection through TanStack's state callback.
@@ -4515,6 +4519,7 @@ export interface GridSelection<T extends RowData> {
   ids: readonly string[]
   getDisplayedIds: () => readonly string[]
   getLoadedRows: () => readonly GridRow<T>[]
+  clearDisplayed: () => void
   clear: () => void
 }
 ```
@@ -4529,6 +4534,9 @@ export interface GridSelection<T extends RowData> {
 
 - `getLoadedRows`
   Reads the currently loaded selected rows when needed.
+
+- `clearDisplayed`
+  Clears selection in the current page and pinned regions, preserving the rest.
 
 - `clear`
   Clears selection through the table's state callback.
@@ -4995,6 +5003,7 @@ export const defaultGridMessages: {
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
     clearSelection: string;
+    clearDisplayedSelection: string;
     selectPage: string;
     selectRow: (row: string) => string;
     empty: string;
@@ -5072,6 +5081,9 @@ export const defaultGridMessages: {
 
 - `clearSelection`
   Clear selection button.
+
+- `clearDisplayedSelection`
+  Clear selections only in the current page and pinned regions.
 
 - `selectPage`
   Page selection checkbox label.
@@ -5250,6 +5262,7 @@ export const defaultGridMessages: {
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
     clearSelection: string;
+    clearDisplayedSelection: string;
     selectPage: string;
     selectRow: (row: string) => string;
     empty: string;
@@ -5327,6 +5340,9 @@ export const defaultGridMessages: {
 
 - `clearSelection`
   Clear selection button.
+
+- `clearDisplayedSelection`
+  Clear selections only in the current page and pinned regions.
 
 - `selectPage`
   Page selection checkbox label.
