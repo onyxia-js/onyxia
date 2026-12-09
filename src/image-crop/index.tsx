@@ -3,6 +3,7 @@ import { getDefaultCropTargetLayout } from './target-layout.ts'
 import type {
   CropHandle,
   ImageCropActions,
+  ImageFrame,
   Size,
   UseImageCropOptions,
 } from './types.ts'
@@ -19,7 +20,7 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   src: string
   /** Alternative text for the image. */
   alt: string
-  /** Reports the loaded image dimensions for the current source. */
+  /** Reports dimensions from the loaded image, including when the supplied dimensions are zero. */
   onImageLoad?: (size: Size) => void
   /** Reports a failure to display the current source. */
   onImageError?: (message: string) => void
@@ -49,6 +50,7 @@ export function ImageCrop(props: ImageCropProps) {
   })
 
   const layout = getDefaultCropTargetLayout(frame, display)
+  const hasFrame = frame.width > 0 && frame.height > 0
 
   const viewport = (
     <fieldset
@@ -66,7 +68,15 @@ export function ImageCrop(props: ImageCropProps) {
         backgroundColor: '#171717',
       }}
     >
-      {frame.width > 0 && frame.height > 0 && (
+      <CropImage
+        key={props.src}
+        src={props.src}
+        alt={props.alt}
+        frame={hasFrame ? frame : undefined}
+        onImageLoad={props.onImageLoad}
+        onImageError={props.onImageError}
+      />
+      {hasFrame && (
         <div
           style={{
             position: 'absolute',
@@ -76,14 +86,6 @@ export function ImageCrop(props: ImageCropProps) {
             height: frame.height,
           }}
         >
-          <CropImage
-            key={props.src}
-            src={props.src}
-            alt={props.alt}
-            frame={frame}
-            onImageLoad={props.onImageLoad}
-            onImageError={props.onImageError}
-          />
           <button
             {...targets.move}
             aria-label={props.targetLabels?.move ?? targets.move['aria-label']}
@@ -186,7 +188,7 @@ function CropImage({
   onImageLoad,
   onImageError,
 }: Pick<ImageCropProps, 'src' | 'alt' | 'onImageLoad' | 'onImageError'> & {
-  frame: Size
+  frame?: ImageFrame
 }) {
   const reported = useRef(false)
 
@@ -217,8 +219,12 @@ function CropImage({
       onError={(event) => report(event.currentTarget, false)}
       style={{
         display: 'block',
-        width: frame.width,
-        height: frame.height,
+        position: 'absolute',
+        left: frame?.x ?? 0,
+        top: frame?.y ?? 0,
+        width: frame?.width ?? '100%',
+        height: frame?.height ?? '100%',
+        objectFit: frame ? 'fill' : 'contain',
         pointerEvents: 'none',
       }}
     />

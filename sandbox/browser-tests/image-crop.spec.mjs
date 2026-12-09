@@ -25,6 +25,36 @@ async function choosePhoto(page, file) {
   await expect(choose).toBeEnabled();
 }
 
+test("the same preview supplies missing dimensions before editing", async ({
+  page,
+}) => {
+  const previewReady = Promise.withResolvers();
+  await page.route("**/*-image-crop-fixture.png", async (route) => {
+    await previewReady.promise;
+    await route.continue();
+  });
+
+  const image = page.getByRole("img", { name: "Color grid" });
+  const move = page.getByRole("button", { name: "Move crop" });
+  const moveRight = page.getByRole("button", { name: "Move right" });
+  try {
+    await page.goto("/image-crop-source", { waitUntil: "domcontentloaded" });
+    await expect(image).toHaveCount(1);
+    await expect(move).toHaveCount(0);
+    await expect(moveRight).toBeDisabled();
+    await image.evaluate((element) => {
+      element.dataset.previewProbe = "mounted";
+    });
+  } finally {
+    previewReady.resolve();
+  }
+
+  await expect(move).toBeEnabled();
+  await expect(image).toHaveAttribute("data-preview-probe", "mounted");
+  await moveRight.click();
+  await expect(page.getByTestId("completed")).toHaveText("108, 80, 160, 160");
+});
+
 for (const mode of ["default", "headless"]) {
   test(`${mode} crop gestures resize continuously and preserve control on cancellation`, async ({
     page,

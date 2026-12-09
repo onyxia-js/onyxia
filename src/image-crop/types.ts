@@ -59,9 +59,9 @@ export interface CropConstraints {
 
 /** Inputs to the headless crop editor. Size limits use original-image pixels. */
 export interface UseImageCropOptions extends CropConstraints {
-  /** Original image width in pixels. */
+  /** Original image width in pixels. Use zero until dimensions are known. */
   imageWidth: number
-  /** Original image height in pixels. */
+  /** Original image height in pixels. Use zero until dimensions are known. */
   imageHeight: number
   /** Fixed viewport width in layout units. */
   width: number

@@ -61,3 +61,5 @@ Percentage edges that land on a whole pixel stay exact when calculating export b
 Use `renderControls={({ nudge }) => …}` to add tap or keyboard controls beside the default viewport without rebuilding the editor.
 
 On the web, Escape restores the starting selection during a drag even when keyboard focus is on another control.
+
+Pass `imageWidth={0}` and `imageHeight={0}` to preview a source before its dimensions are known. Use `onImageLoad` to supply the decoded size and enable editing.

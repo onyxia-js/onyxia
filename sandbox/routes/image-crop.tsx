@@ -34,10 +34,21 @@ const initial: PixelCrop = {
 };
 
 export default function ImageCropExample() {
+  return <CropExample />;
+}
+
+export function CropExample({
+  discoverSampleSize = false,
+}: {
+  discoverSampleSize?: boolean;
+}) {
   const { width: windowWidth } = useWindowSize();
   const viewportWidth =
     windowWidth > 0 ? Math.max(0, Math.min(320, windowWidth - 32)) : 288;
-  const [image, setImage] = useState(sample);
+  const [image, setImage] = useState(
+    discoverSampleSize ? { ...sample, width: 0, height: 0 } : sample,
+  );
+  const hasImageSize = image.width > 0 && image.height > 0;
   const [picking, setPicking] = useState(false);
   const [pickerError, setPickerError] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -150,7 +161,7 @@ export default function ImageCropExample() {
       <button type="button" onClick={chooseImage} disabled={picking}>
         Choose photo
       </button>
-      {image !== sample && (
+      {image.src !== sample.src && (
         <button
           type="button"
           disabled={picking}
@@ -181,6 +192,13 @@ export default function ImageCropExample() {
         onComplete={setCompleted}
         onCancel={setCrop}
         disabled={disabled}
+        onImageLoad={(size) => {
+          setImage((current) =>
+            current.src === image.src && (!current.width || !current.height)
+              ? { ...current, ...size }
+              : current,
+          );
+        }}
         onImageError={() => {
           if (imageUrl.current === image.src) setImageError(true);
         }}
@@ -193,7 +211,7 @@ export default function ImageCropExample() {
             key={option.label}
             type="button"
             aria-pressed={format === option}
-            disabled={disabled || picking}
+            disabled={disabled || picking || !hasImageSize}
             onClick={() => changeFormat(option)}
           >
             {option.label}
@@ -203,12 +221,16 @@ export default function ImageCropExample() {
       <button type="button" onClick={() => setDisabled(!disabled)}>
         {disabled ? "Enable editing" : "Disable editing"}
       </button>
-      <button type="button" onClick={() => setCustom(!custom)}>
+      <button
+        type="button"
+        disabled={!hasImageSize}
+        onClick={() => setCustom(!custom)}
+      >
         {custom ? "Show default cropper" : "Show custom cropper"}
       </button>
       <button
         type="button"
-        disabled={disabled}
+        disabled={disabled || !hasImageSize}
         onClick={() =>
           setCrop(createCenteredCrop(image, { aspect: format.ratio }))
         }
@@ -217,7 +239,7 @@ export default function ImageCropExample() {
       </button>
       <button
         type="button"
-        disabled={disabled}
+        disabled={disabled || !hasImageSize}
         onClick={() =>
           setCrop(
             createCenteredCrop(image, {
@@ -231,7 +253,7 @@ export default function ImageCropExample() {
       </button>
       <button
         type="button"
-        disabled={imageError}
+        disabled={imageError || !hasImageSize}
         onClick={() => setApplied(getCropPixelBounds(crop, image))}
       >
         Use crop

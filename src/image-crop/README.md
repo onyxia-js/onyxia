@@ -42,6 +42,52 @@ A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 
 
 Drag the selection to move it or drag any edge or corner handle to resize it. With `aspect={1}`, a corner follows the closest point on its square-resize diagonal, so a change in drag direction does not jump the crop size. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. On the web, Escape also cancels an active drag when focus is elsewhere. A second touch on the active target also cancels the drag. Without `onCancel={setCrop}`, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
 
+## Load a source with unknown dimensions
+
+Pass zero dimensions until `onImageLoad` reports the size of the preview. Crop controls become usable when the caller supplies the decoded dimensions. Key the editor state by `src` when changing the image. The sandbox route `/image-crop-source` starts with zero dimensions so you can try this flow.
+
+```tsx
+import {
+  createCenteredCrop,
+  ImageCrop,
+  type PixelCrop,
+} from 'onyxia/image-crop'
+import { useState } from 'react'
+
+export function CropFromUrl({ src }: { src: string }) {
+  return <CropWithMeasuredImage key={src} src={src} />
+}
+
+function CropWithMeasuredImage({ src }: { src: string }) {
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  const [crop, setCrop] = useState<PixelCrop>({
+    unit: 'px',
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  })
+
+  return (
+    <ImageCrop
+      src={src}
+      alt="Photo to crop"
+      width={320}
+      height={240}
+      imageWidth={size.width}
+      imageHeight={size.height}
+      aspect={1}
+      crop={crop}
+      onChange={setCrop}
+      onImageLoad={(decoded) => {
+        setSize(decoded)
+        setCrop(createCenteredCrop(decoded, { aspect: 1 }))
+      }}
+    />
+  )
+}
+```
+
 ## Start from a picked photo
 
 Pass the picked URI and pixel dimensions to the editor. On hosts where the picker omits dimensions, `getImageSize(asset.uri)` can read them. Initialize the replacement crop and source together, and keep the current photo when the picker is cancelled.
@@ -526,7 +572,7 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   Alternative text for the image.
 
 - `onImageLoad`
-  Reports the loaded image dimensions for the current source.
+  Reports dimensions from the loaded image, including when the supplied dimensions are zero.
 
 - `onImageError`
   Reports a failure to display the current source.
@@ -630,10 +676,10 @@ export interface UseImageCropOptions extends CropConstraints {
 **Properties**
 
 - `imageWidth`
-  Original image width in pixels.
+  Original image width in pixels. Use zero until dimensions are known.
 
 - `imageHeight`
-  Original image height in pixels.
+  Original image height in pixels. Use zero until dimensions are known.
 
 - `width`
   Fixed viewport width in layout units.
