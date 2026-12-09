@@ -20,6 +20,8 @@ async function attachPdf(signal: AbortSignal) {
 }
 ```
 
+From React, `import { useAttachmentPicker } from "onyxia/files/react"` to track a pending picker and discard late selections on unmount. The guide is packaged at `docs/files/react.md`.
+
 Pass a signal to `pick` when the owning screen or task can end while the picker is open. Aborting before the call prevents the dialog from opening. If it is already open, Onyxia waits for the platform picker to finish, releases any late files, and returns `"cancelled"`.
 
 ```ts

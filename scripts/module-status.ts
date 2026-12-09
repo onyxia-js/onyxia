@@ -33,6 +33,7 @@ const moduleStatuses = {
   './devtools/bridge': 'experimental',
   './devtools/styles': 'experimental',
   './files': 'preview',
+  './files/react': 'preview',
   './icons': 'experimental',
   './image-crop': 'preview',
   './lottie': 'experimental',

@@ -32,6 +32,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Expose a named app operation or broadcast a notification   | [`onyxia/actions`](../../src/actions/README.md)                 |
 | Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                   |
 | Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                     |
+| Run a document picker from a React component               | [`onyxia/files/react`](../../src/files/react/README.md)       |
 | Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)               |
 | Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md) |
 
@@ -358,7 +359,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 
 ## Attach files
 
-With the preview `onyxia/files` module, release every successful selection after use. Pass `pick({ signal })` if the owning screen can close before the picker returns. Use `readText(file, { maxBytes })` for UTF-8 or `readChunks(file, options, consume)` to process larger files incrementally. For previews and APIs that require a URI, use `borrowAttachmentUri(file)` and release the borrow when the consumer finishes. Use `saveAs(name, bytes)` to confirm a write on iOS, macOS, or browsers with a save picker, or `download(name, bytes)` to hand the file to the browser. Use `getFileCapabilities()` after mount to show available actions. Use `storeFile(name, bytes)` to keep an independent copy in app-private documents, or pass the attachment to `storeAttachment(file, { maxBytes, signal })` to copy it in chunks. Save the returned record and use `openStoredFile(record)` for bounded reads later. Call `removeStoredFile(record)` when the app removes the stored copy. On web, pass a drop or file input’s files to `attachFiles(files, limits)` to use the same read and release API.
+With the preview `onyxia/files` module, release every successful selection after use. Pass `pick({ signal })` if the owning screen can close before the picker returns. In React, `import { useAttachmentPicker } from "onyxia/files/react"` and call `open(options)` from the user event. Use `readText(file, { maxBytes })` for UTF-8 or `readChunks(file, options, consume)` to process larger files incrementally. For previews and APIs that require a URI, use `borrowAttachmentUri(file)` and release the borrow when the consumer finishes. Use `saveAs(name, bytes)` to confirm a write on iOS, macOS, or browsers with a save picker, or `download(name, bytes)` to hand the file to the browser. Use `getFileCapabilities()` after mount to show available actions. Use `storeFile(name, bytes)` to keep an independent copy in app-private documents, or pass the attachment to `storeAttachment(file, { maxBytes, signal })` to copy it in chunks. Save the returned record and use `openStoredFile(record)` for bounded reads later. Call `removeStoredFile(record)` when the app removes the stored copy. On web, pass a drop or file input’s files to `attachFiles(files, limits)` to use the same read and release API.
 
 ```ts
 import { pick, readBytes, release } from "onyxia/files";

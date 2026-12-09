@@ -1,5 +1,6 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, openStoredFile, pick, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { download, getFileCapabilities, openStoredFile, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -8,6 +9,7 @@ export default function FilesExample() {
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>()
   const [lastStored, setLastStored] = useState<StoredFile>()
+  const picker = useAttachmentPicker()
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function FilesExample() {
     setBusy(true)
     setStatus('Choosing a file…')
     try {
-      const result = await pick({ maxFileBytes: 5 * 1024 * 1024, signal: controller.signal })
+      const result = await picker.open({ maxFileBytes: 5 * 1024 * 1024 })
       if (result.status === 'rejected') {
         setStatus(result.reason === 'unknown-size' ? 'The picker could not report the file size.' : 'The file exceeds 5 MiB.')
         return
@@ -146,7 +148,7 @@ export default function FilesExample() {
       <h1>File attachments</h1>
       <button type="button" disabled={busy || !capabilities?.pick} onClick={() => attach()}>Choose file</button>
       {capabilities?.storeFile && <button type="button" disabled={busy || !capabilities.pick} onClick={() => attach(true)}>Choose and keep</button>}
-      <button type="button" disabled={!busy || !active.current} onClick={() => active.current?.abort()}>Cancel attachment</button>
+      <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); active.current?.abort() }}>Cancel attachment</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}

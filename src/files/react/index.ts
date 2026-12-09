@@ -1,0 +1,58 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type PickOptions, type PickResult, pick, release } from "../index.ts";
+
+/** Controls a component's outstanding system document picker. */
+export interface AttachmentPicker {
+  /** Whether the current picker is still open or finishing cleanup. */
+  readonly pending: boolean;
+  /** Open the picker from a user event. The caller owns attachments from a successful result. */
+  open(options?: Omit<PickOptions, "signal">): Promise<PickResult>;
+  /** Discard the current selection when the system picker finishes. */
+  cancel(): void;
+}
+
+/**
+ * Open a document picker from React. Unmounting cancels the pending selection.
+ * After an open call returns a successful selection, the caller releases its attachments.
+ */
+export function useAttachmentPicker(): AttachmentPicker {
+  const [pending, setPending] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      active.current?.abort();
+    };
+  }, []);
+
+  const cancel = useCallback(() => active.current?.abort(), []);
+
+  const open = useCallback(
+    async (options?: Omit<PickOptions, "signal">): Promise<PickResult> => {
+      if (!mounted.current) return { status: "cancelled" };
+      if (active.current)
+        throw new Error("An attachment picker is already open");
+
+      const controller = new AbortController();
+      active.current = controller;
+      setPending(true);
+      try {
+        const result = await pick({ ...options, signal: controller.signal });
+        if (result.status === "picked" && controller.signal.aborted) {
+          await Promise.all(result.attachments.map(release));
+          return { status: "cancelled" };
+        }
+        return result;
+      } finally {
+        active.current = null;
+        if (mounted.current) setPending(false);
+      }
+    },
+    [],
+  );
+
+  return { pending, open, cancel };
+}

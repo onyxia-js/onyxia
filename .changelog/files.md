@@ -29,3 +29,5 @@ Use `borrowAttachmentUri(file)` to keep an attachment's temporary URI readable f
 Use `readText(file, { maxBytes, signal })` to decode a bounded UTF-8 attachment.
 
 Use `removeStoredFile(record)` to remove a stored copy. The operation reports busy while a reopened attachment still holds the file.
+
+Use `useAttachmentPicker()` from `onyxia/files/react` to track a pending picker and discard late selections when a React screen unmounts.
