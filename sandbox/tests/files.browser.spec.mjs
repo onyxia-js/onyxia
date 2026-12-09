@@ -601,6 +601,49 @@ test('controlled file input announces custom feedback and keeps the previous sel
   await expect(page.getByRole('link', { name: 'Open selected file' })).toHaveCount(0)
 })
 
+test('replacing and unmounting a preview releases its last attachment URL', async ({ page }) => {
+  await page.goto('/files-input')
+  const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
+  const preview = page.getByRole('link', { name: 'Open selected file' })
+  await expect(choose).toBeEnabled()
+
+  async function replace(name, text) {
+    const transfer = await page.evaluateHandle(({ name, text }) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File([text], name, { type: 'text/plain' }))
+      return dataTransfer
+    }, { name, text })
+    try {
+      await choose.locator('..').dispatchEvent('drop', { dataTransfer: transfer })
+      await expect(choose.locator('..').getByText(name)).toBeVisible()
+      await expect(preview).toHaveAttribute('href', /^blob:/)
+      return await preview.getAttribute('href')
+    } finally {
+      await transfer.dispose()
+    }
+  }
+  const readPreview = (uri) => page.evaluate(async (url) => {
+    try {
+      return await (await fetch(url)).text()
+    } catch {
+      return null
+    }
+  }, uri)
+
+  const first = await replace('original.txt', 'first preview')
+  expect(await readPreview(first)).toBe('first preview')
+  const second = await replace('replacement.txt', 'second preview')
+  expect(second).not.toBe(first)
+  expect(await readPreview(second)).toBe('second preview')
+  await expect.poll(() => readPreview(first)).toBeNull()
+
+  await page.evaluate(() => { window.previewLifetimeMarker = true })
+  await page.getByRole('link', { name: 'File attachments', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'File attachments' })).toBeVisible()
+  expect(await page.evaluate(() => window.previewLifetimeMarker)).toBe(true)
+  await expect.poll(() => readPreview(second)).toBeNull()
+})
+
 async function folderDrop(page) {
   return page.evaluateHandle(() => {
     const transfer = new DataTransfer()
