@@ -165,3 +165,7 @@ A save picker failure rejects with `E_ONYXIA_FILE_SAVE_FAILED` and keeps the ori
 ### Identify attachment picker failures
 
 Handle `E_ONYXIA_FILE_PICK_FAILED` when the platform picker fails, with the original error available in `error.cause`.
+
+### Share a readable attachment with a separate consumer
+
+Use `borrowAttachment(file)` to keep bounded reads available to a consumer after releasing the original reference. Release the borrowed reference when its consumer finishes.

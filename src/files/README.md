@@ -191,6 +191,15 @@ if (result.status === 'opened') {
 
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release. Use `await releaseAll(files)` for batch cleanup. It waits for every attachment and reports failed cleanups together in an `AggregateError`.
 
+Use `borrowAttachment(file)` to give a separate consumer a readable reference. Release the borrowed reference when that consumer finishes. Releasing the original invalidates it immediately and waits for existing borrows.
+
+```ts
+const uploadFile = borrowAttachment(file)
+const upload = uploadAttachment(uploadFile).finally(() => release(uploadFile))
+const cleanup = release(file)
+await Promise.all([upload, cleanup])
+```
+
 Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
 
 ```ts
@@ -590,6 +599,15 @@ export function attachFiles(
 ): AttachResult
 ```
 
+#### `borrowAttachment`
+
+Borrow a readable attachment for a separate consumer. The original owner's release
+waits until the borrower releases this reference and its active reads finish.
+
+```ts
+export function borrowAttachment(attachment: Attachment): Attachment
+```
+
 #### `borrowAttachmentUri`
 
 Borrow a temporary URI for a preview or another client API. Release the borrow after
@@ -798,7 +816,7 @@ export function readText(
 
 #### `release`
 
-Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails.
+Invalidate the reference, wait for active reads and borrows, and release its backing resource. Retry if cleanup fails.
 
 ```ts
 export function release(attachment: Attachment): Promise<void>

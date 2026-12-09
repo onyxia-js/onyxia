@@ -985,6 +985,17 @@ export async function readText(
   return chunks.join('')
 }
 
+/**
+ * Borrow a readable attachment for a separate consumer. The original owner's release
+ * waits until the borrower releases this reference and its active reads finish.
+ */
+export function borrowAttachment(attachment: Attachment): Attachment {
+  const resource = activeResource(attachment)
+  const borrow = borrowResource(resource)
+
+  return ownAttachment(attachment, borrow.uri, resource.backend, borrow.release)
+}
+
 /** A URI borrow keeps an attachment's backing resource alive until the borrower releases it. */
 export interface AttachmentUri {
   /** Temporary read-only URI for an API that requires a URL or path. */
@@ -998,7 +1009,10 @@ export interface AttachmentUri {
  * the consumer stops using the URI. The attachment owner must still release the attachment.
  */
 export function borrowAttachmentUri(attachment: Attachment): AttachmentUri {
-  const resource = activeResource(attachment)
+  return borrowResource(activeResource(attachment))
+}
+
+function borrowResource(resource: Resource): AttachmentUri {
   let finish!: () => void
   const borrowed = new Promise<void>((resolve) => {
     finish = resolve
@@ -1029,7 +1043,7 @@ function activeResource(attachment: Attachment): Resource {
   return resource
 }
 
-/** Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails. */
+/** Invalidate the reference, wait for active reads and borrows, and release its backing resource. Retry if cleanup fails. */
 export async function release(attachment: Attachment): Promise<void> {
   const resource = resources.get(attachment)
 

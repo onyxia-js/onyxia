@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
 import {
   attachFiles,
+  borrowAttachment,
   borrowAttachmentUri,
   createAttachment,
   createAttachmentFromStream,
@@ -1760,4 +1761,40 @@ test('picker failures retain their cause and a dismissed picker can be reopened'
   }
 
   await releaseAll(result.attachments)
+})
+
+test('a borrowed attachment can finish reading after its owner releases the original', async () => {
+  const revoked = chooseFiles([first, second])
+  const result = await pick({ multiple: true })
+
+  if (result.status !== 'picked') {
+    throw new Error('Expected attachments')
+  }
+
+  const [original, independent] = result.attachments
+  const borrowed = borrowAttachment(original)
+  const releasing = release(original)
+
+  try {
+    await expect(readText(original, { maxBytes: 3 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_RELEASED',
+    )
+
+    expect(() => borrowAttachment(original)).toThrow()
+    expect(await readText(borrowed, { maxBytes: 3 })).toBe('abc')
+    expect(revoked).toHaveLength(0)
+  } finally {
+    await release(borrowed)
+    await releasing
+  }
+
+  try {
+    expect(revoked).toHaveLength(1)
+    expect(await readText(independent, { maxBytes: 4 })).toBe('defg')
+  } finally {
+    await release(independent)
+  }
+
+  expect(revoked).toHaveLength(2)
 })
