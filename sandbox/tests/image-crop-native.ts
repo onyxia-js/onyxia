@@ -3,7 +3,7 @@ import { expect, open, test } from "one/test";
 test(
   "native crop drags finish or restore their starting rectangle on cancellation",
   async () => {
-    const app = await open({ path: "/image-crop", width: 390, height: 844 });
+    const app = await open("/image-crop");
     const move = app.getByRole("button", { name: "Move crop" });
 
     async function drag(
