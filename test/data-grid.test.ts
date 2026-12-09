@@ -956,6 +956,54 @@ test('CSV export accepts ordered row IDs independent of the visible page and fil
   expect(await new Response(stream).text()).toBe(expected)
 })
 
+test('filtered record CSV exports sorted records inside collapsed groups', async () => {
+  const table = createGridTable({
+    ...options,
+    initialState: {
+      grouping: ['team'],
+      sorting: [{ id: 'name', desc: true }],
+      pagination: { pageIndex: 0, pageSize: 1 },
+    },
+  })
+
+  table.setGlobalFilter('Design')
+
+  const group = table.getRowModel().rows[0]
+
+  expect(group?.getIsGrouped()).toBe(true)
+  expect(group?.getIsExpanded()).toBe(false)
+
+  const exportOptions = {
+    rows: 'filtered-records' as const,
+    columnIds: ['name'],
+  }
+
+  const expected = 'name\r\nBob\r\nAda\r\n'
+
+  expect(exportGridCsv(table, exportOptions)).toBe(expected)
+  expect(await new Response(streamGridCsv(table, exportOptions)).text()).toBe(
+    expected,
+  )
+})
+
+test('filtered record CSV includes actual parent and child records in a collapsed tree', () => {
+  type Item = { id: string; name: string; children?: Item[] }
+
+  const table = createGridTable<Item>({
+    data: [
+      { id: 'root', name: 'Parent', children: [{ id: 'leaf', name: 'Child' }] },
+    ],
+    columns: [{ accessorKey: 'name' }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+  })
+
+  expect(exportGridCsv(table)).toBe('name\r\nParent\r\n')
+  expect(exportGridCsv(table, { rows: 'filtered-records' })).toBe(
+    'name\r\nParent\r\nChild\r\n',
+  )
+})
+
 test('CSV column allowlists keep visible accessor columns in grid order', () => {
   const table = createGridTable({
     ...options,

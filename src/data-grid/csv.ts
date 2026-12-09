@@ -14,9 +14,16 @@ export interface GridCsvOptions<T extends RowData> {
   /**
    * Rows to export. Defaults to the model page.
    * Use displayed to include pinned rows, or pass loaded row IDs in the desired order.
+   * Use filtered-records to include loaded records inside collapsed groups and branches.
    * Repeated IDs and IDs absent from the loaded dataset are ignored.
    */
-  rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
+  rows?:
+    | 'page'
+    | 'displayed'
+    | 'filtered'
+    | 'filtered-records'
+    | 'selected'
+    | readonly string[]
   /** Filters the export to these IDs. Without an explicit order, only visible columns are considered. */
   columnIds?: readonly string[]
   /** Exports these accessor columns in caller order, including hidden columns explicitly named here. */
@@ -174,9 +181,30 @@ function getExportRows<T extends RowData>(
       return table.getSelectedRowModel().flatRows
     case 'filtered':
       return table.getPrePaginatedRowModel().rows
+    case 'filtered-records':
+      return getFilteredRecords(table)
     default:
       return table.getRowModel().rows
   }
+}
+
+function getFilteredRecords<T extends RowData>(
+  table: GridTable<T>,
+): ExportRow<T>[] {
+  const records: ExportRow<T>[] = []
+
+  function collect(rows: readonly ExportRow<T>[]) {
+    for (const row of rows) {
+      if (!row.getIsGrouped()) {
+        records.push(row)
+      }
+
+      collect(row.subRows)
+    }
+  }
+
+  collect(table.getPreExpandedRowModel().rows)
+  return records
 }
 
 function csvField(value: unknown): string {

@@ -214,6 +214,8 @@ Use `onPasteCell={(cell, source) => startPaste(cell, source)}` with keyboard nav
 
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
+Use `exportGridCsv(table, { rows: 'filtered-records' })` for the loaded records matching the query, including records inside collapsed groups and tree branches. The export follows the sorted model before expansion and pagination and skips generated group summaries. The `/data-grid?csv-filtered-records` sandbox uses this option to copy matching records.
+
 Pass `rows: approvedIds` when an app-owned bulk action already knows which loaded records to export. For example, `exportGridCsv(table, { rows: ['person-3', 'person-1'], columnIds: ['name'] })` writes Person 3 before Person 1 even if filtering hides them. The same option works with `streamGridCsv(table, { rows: approvedIds })`. Repeated and unloaded IDs are skipped.
 
 Use `orderedColumnIds` for a report with a specific field order. For example, `exportGridCsv(table, { rows: approvedIds, orderedColumnIds: ['team', 'name'] })` writes Team first even if Team is hidden in the grid. Only explicitly named accessor columns are included. Combine it with `columnIds: allowedFields` if an app policy restricts the export further. The `/data-grid?csv-report` sandbox uses this option in its clipboard action.
@@ -4429,7 +4431,13 @@ Options for exporting loaded grid data to CSV.
 
 ```ts
 export interface GridCsvOptions<T extends RowData> {
-  rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
+  rows?:
+    | 'page'
+    | 'displayed'
+    | 'filtered'
+    | 'filtered-records'
+    | 'selected'
+    | readonly string[]
   columnIds?: readonly string[]
   orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
@@ -4446,6 +4454,7 @@ export interface GridCsvOptions<T extends RowData> {
 - `rows`
   Rows to export. Defaults to the model page.
   Use displayed to include pinned rows, or pass loaded row IDs in the desired order.
+  Use filtered-records to include loaded records inside collapsed groups and branches.
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`
@@ -4466,7 +4475,13 @@ Options for exporting loaded grid data to CSV.
 
 ```ts
 export interface GridCsvOptions<T extends RowData> {
-  rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
+  rows?:
+    | 'page'
+    | 'displayed'
+    | 'filtered'
+    | 'filtered-records'
+    | 'selected'
+    | readonly string[]
   columnIds?: readonly string[]
   orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
@@ -4483,6 +4498,7 @@ export interface GridCsvOptions<T extends RowData> {
 - `rows`
   Rows to export. Defaults to the model page.
   Use displayed to include pinned rows, or pass loaded row IDs in the desired order.
+  Use filtered-records to include loaded records inside collapsed groups and branches.
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`
@@ -4503,7 +4519,13 @@ Options for exporting loaded grid data to CSV.
 
 ```ts
 export interface GridCsvOptions<T extends RowData> {
-  rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
+  rows?:
+    | 'page'
+    | 'displayed'
+    | 'filtered'
+    | 'filtered-records'
+    | 'selected'
+    | readonly string[]
   columnIds?: readonly string[]
   orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
@@ -4520,6 +4542,7 @@ export interface GridCsvOptions<T extends RowData> {
 - `rows`
   Rows to export. Defaults to the model page.
   Use displayed to include pinned rows, or pass loaded row IDs in the desired order.
+  Use filtered-records to include loaded records inside collapsed groups and branches.
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`

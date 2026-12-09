@@ -1338,6 +1338,26 @@ for (const mode of ['csv-view', 'csv-report']) {
   })
 }
 
+test('copies matching records from a collapsed group without exporting its summary', async ({ page }) => {
+  let clipboard = ''
+  await page.exposeFunction('recordGroupedGridCsv', (value: string) => { clipboard = value })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: Reflect.get(window, 'recordGroupedGridCsv') },
+    })
+  })
+  await page.goto('/data-grid?csv-filtered-records')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Group team', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Search rows', exact: true }).fill('Person 0001')
+  await expect(grid.getByRole('button', { name: /Expand Design/ })).toBeVisible()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Copy matching records as CSV', exact: true }).click()
+  await expect(page.getByText('Copied matching records', { exact: true })).toBeVisible()
+  expect(clipboard).toBe('Name,Team\r\nPerson 0001,Design\r\n')
+})
+
 for (const mode of ['default-page-jump', 'custom-page-jump']) {
   test(`the ${mode} page jump explains invalid entries and resets after page size changes`, async ({ page }) => {
     await page.goto(`/data-grid-remote?${mode}`)

@@ -181,6 +181,7 @@ export default function GridExample() {
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
   const csvReport = searchParams.has('csv-report')
+  const copyFiltered = searchParams.has('csv-filtered-records')
   const customFacet = searchParams.has('custom-facet')
   const searchFacet = customFacet || searchParams.has('search-facet')
   const sortGroup = searchParams.has('sortable-group')
@@ -447,6 +448,15 @@ export default function GridExample() {
         renderFooter={(table, defaults) => (
           <>
             {defaults}
+            {copyFiltered && <button type="button" onClick={async () => {
+              try {
+                const csv = exportGridCsv(table, { rows: 'filtered-records', orderedColumnIds: ['name', 'team'] })
+                const copied = csv && await One.Clipboard.setString(csv)
+                setCopyStatus(copied ? 'Copied matching records' : 'Could not copy matching records')
+              } catch {
+                setCopyStatus('Could not copy matching records')
+              }
+            }}>Copy matching records as CSV</button>}
             {paged && <span data-testid="grid-page-first-visible">First visible row on page: {firstVisible + 1}</span>}
             {paged && <button type="button" onClick={() => {
               const lastRow = table.getRowModel().rows.at(-1)
