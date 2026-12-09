@@ -32,7 +32,6 @@ const moduleStatuses = {
   './devtools': 'experimental',
   './devtools/bridge': 'experimental',
   './devtools/workspace': 'experimental',
-  './devtools/workspace/bun': 'experimental',
   './devtools/ui': 'experimental',
   './devtools/styles': 'experimental',
   './files': 'preview',

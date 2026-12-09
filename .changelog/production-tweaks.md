@@ -2,16 +2,16 @@
 hype: 30
 ---
 
-### Ship tweak defaults in Bun production builds
+### Ship tweak defaults automatically with the DevTools workspace
 
-Add the [Bun production tweaks plugin](../src/devtools/workspace/bun/README.md) to your production build to make `useTweak` return the supplied value without running React hooks or registering live controls.
+Configure the [DevTools workspace](../src/devtools/workspace/README.md) in your app's build. Production builds use the defaults supplied to `useTweak` without running React hooks or registering live controls. Development builds keep live edits.
 
 ```ts
-import { productionTweaks } from 'onyxia/devtools/workspace/bun'
+import { devtoolsPlugin } from 'onyxia/devtools'
 
-await Bun.build({
-  entrypoints: ['./src/app.tsx'],
-  outdir: './dist',
-  plugins: [productionTweaks()],
-})
+export default {
+  bun: {
+    plugins: [devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })],
+  },
+}
 ```

@@ -5,7 +5,7 @@
 
 The built-in workspace contribution for DevTools (live tweaks, live actions, app console logs, connected sessions)
 
-Add the workspace module to the DevTools app's One config.
+Add the workspace module to your One config. When this config builds an app that imports `onyxia/tweaks`, production builds use the supplied defaults without running React hooks. Development builds keep live edits.
 
 ```ts
 import { devtoolsPlugin } from 'onyxia/devtools'

@@ -39,10 +39,6 @@
       "types": "./dist/devtools/workspace/index.d.ts",
       "default": "./dist/devtools/workspace/index.js"
     },
-    "./devtools/workspace/bun": {
-      "types": "./dist/devtools/workspace/bun/index.d.ts",
-      "default": "./dist/devtools/workspace/bun/index.js"
-    },
     "./devtools/ui": {
       "types": "./dist/devtools/ui/index.d.ts",
       "default": "./dist/devtools/ui/index.js"

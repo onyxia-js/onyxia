@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { devtoolsPlugin } from 'onyxia/devtools'
-import { productionTweaks } from 'onyxia/devtools/workspace/bun'
 
 test('DevTools bundles only the configured tabs and installs their instrumentation', async () => {
   const root = await mkdtemp(join(import.meta.dir, '.devtools-plugin-'))
@@ -48,7 +47,7 @@ test('DevTools bundles only the configured tabs and installs their instrumentati
   }
 })
 
-test('production tweaks return the supplied defaults without React hooks', async () => {
+test('the workspace uses tweak defaults in production and keeps live tweaks in development', async () => {
   const root = await mkdtemp(join(import.meta.dir, '.production-tweaks-'))
 
   try {
@@ -66,11 +65,14 @@ test('production tweaks return the supplied defaults without React hooks', async
     `,
     )
 
+    const plugin = devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })
+
     const build = await Bun.build({
       entrypoints: [entry],
       outdir: join(root, 'out'),
       packages: 'external',
-      plugins: [productionTweaks()],
+      define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+      plugins: [plugin],
     })
 
     const bundle = await import(join(root, 'out', 'app.js'))
@@ -79,6 +81,18 @@ test('production tweaks return the supplied defaults without React hooks', async
     expect(bundle.defaults).toEqual([1, false, 'blue'])
     expect(bundle.count).toBe(1)
     expect(bundle.entries).toEqual([])
+    expect(await build.outputs[0].text()).not.toContain('useSyncExternalStore(')
+
+    const development = await Bun.build({
+      entrypoints: [entry],
+      packages: 'external',
+      define: { 'process.env.NODE_ENV': JSON.stringify('development') },
+      plugins: [plugin],
+    })
+
+    expect(await development.outputs[0].text()).toContain(
+      'useSyncExternalStore(',
+    )
   } finally {
     await rm(root, { recursive: true, force: true })
   }
