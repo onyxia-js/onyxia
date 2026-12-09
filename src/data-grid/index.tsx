@@ -26,6 +26,7 @@ import {
   SortSettings,
 } from './controls.tsx'
 
+import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
 import { gridHeaderRows } from './header-rows.ts'
 import { useGridKeyboard } from './keyboard.ts'
 import {
@@ -42,6 +43,10 @@ import {
 
 import { getGridPageSelection } from './page-selection.ts'
 
+/** Reasons and recovery actions for an empty grid. */
+export type { GridEmptyState } from './empty-state.ts'
+/** Reads empty grid state without rendering UI. */
+export { getGridEmptyState } from './empty-state.ts'
 /** State and actions for an app-owned page selection control. */
 export type { GridPageSelection } from './page-selection.ts'
 /** Reads selection state and updates only eligible IDs on the current page. */
@@ -269,6 +274,8 @@ export interface DataGridProps<T extends RowData> {
   renderGrid?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Content shown when the current model has no rows. */
   empty?: ReactNode
+  /** Replaces the empty body with access to its reason and recovery actions. */
+  renderEmpty?: (state: GridEmptyState, defaults: ReactNode) => ReactNode
   /** Current request state for a remote dataset. */
   request?: DataGridRequest
   /** Replaces the loading or error announcement. */
@@ -338,6 +345,7 @@ export function DataGrid<T extends RowData>({
   renderFooter,
   renderGrid,
   empty,
+  renderEmpty,
   request,
   renderRequest,
   hasNextPage,
@@ -874,6 +882,49 @@ export function DataGrid<T extends RowData>({
     )
   }
 
+  const emptyState =
+    !displayedCount && (!request || request.status === 'ready')
+      ? getGridEmptyState(table)
+      : undefined
+
+  let emptyContent: ReactNode = null
+
+  if (emptyState) {
+    let defaults = empty
+
+    if (defaults === undefined) {
+      switch (emptyState.reason) {
+        case 'empty':
+          defaults = <div role="status">{labels.empty}</div>
+          break
+        case 'filtered':
+          defaults = (
+            <>
+              <div role="status">{labels.noMatches}</div>
+              <button type="button" onClick={emptyState.clearFilters}>
+                {labels.clearFilters}
+              </button>
+            </>
+          )
+
+          break
+        case 'page':
+          defaults = (
+            <>
+              <div role="status">{labels.emptyPage}</div>
+              <button type="button" onClick={emptyState.firstPage}>
+                {labels.returnToFirstPage}
+              </button>
+            </>
+          )
+
+          break
+      }
+    }
+
+    emptyContent = renderEmpty ? renderEmpty(emptyState, defaults) : defaults
+  }
+
   const grid = (
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
@@ -1031,33 +1082,36 @@ export function DataGrid<T extends RowData>({
               {topRows.map(displayRow)}
             </div>
           )}
-          <VirtualList
-            ref={listRef}
-            onEndReached={onEndReached}
-            items={centerRows}
-            itemKey={(row) => row.id}
-            {...(rowMeasurement === 'exact'
-              ? { measurement: rowMeasurement, estimatedRowHeight }
-              : { estimatedRowHeight: rowHeight ?? estimatedRowHeight ?? 44 })}
-            overscan={rowOverscan}
-            onRange={
-              keyboardNavigation || onBodyRangeChange
-                ? (range) => {
-                    keyboard.rangeChanged(range)
-                    onBodyRangeChange?.(range)
-                  }
-                : undefined
-            }
-            style={{ ...styles?.body, flex: 1, minHeight: 0 }}
-            empty={
-              displayedCount || (request && request.status !== 'ready')
-                ? null
-                : empty === undefined
-                  ? labels.empty
-                  : empty
-            }
-            renderItem={(row, index) => displayRow(row, topRows.length + index)}
-          />
+          {displayedCount === 0 ? (
+            <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>
+              {emptyContent}
+            </div>
+          ) : (
+            <VirtualList
+              ref={listRef}
+              onEndReached={onEndReached}
+              items={centerRows}
+              itemKey={(row) => row.id}
+              {...(rowMeasurement === 'exact'
+                ? { measurement: rowMeasurement, estimatedRowHeight }
+                : {
+                    estimatedRowHeight: rowHeight ?? estimatedRowHeight ?? 44,
+                  })}
+              overscan={rowOverscan}
+              onRange={
+                keyboardNavigation || onBodyRangeChange
+                  ? (range) => {
+                      keyboard.rangeChanged(range)
+                      onBodyRangeChange?.(range)
+                    }
+                  : undefined
+              }
+              style={{ ...styles?.body, flex: 1, minHeight: 0 }}
+              renderItem={(row, index) =>
+                displayRow(row, topRows.length + index)
+              }
+            />
+          )}
           {bottomRows.length > 0 && (
             <div
               role="rowgroup"

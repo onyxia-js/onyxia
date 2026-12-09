@@ -8,6 +8,7 @@ import {
 
 import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
+import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
 import {
   createGridTable,
@@ -415,4 +416,51 @@ test('body column windows account for uneven widths and preserve a focused colum
     { key: 2, gap: 130 },
     { index: 4 },
   ])
+})
+
+test('empty state distinguishes empty data, filtered results, and an out-of-range page', () => {
+  const empty = createGridTable({ ...options, data: [] })
+
+  expect(getGridEmptyState(empty)?.reason).toBe('empty')
+
+  const filtered = createGridTable({
+    ...options,
+    data: [],
+    manualFiltering: true,
+    initialState: {
+      globalFilter: 'missing',
+      columnFilters: [{ id: 'team', value: 'Ops' }],
+      rowSelection: { a: true },
+    },
+  })
+
+  const noMatches = getGridEmptyState(filtered)
+
+  expect(noMatches?.reason).toBe('filtered')
+
+  if (noMatches?.reason !== 'filtered') {
+    throw new Error('Expected a filter recovery action')
+  }
+
+  noMatches.clearFilters()
+  expect(filtered.store.get().globalFilter).toBeUndefined()
+  expect(filtered.store.get().columnFilters).toEqual([])
+  expect(filtered.store.get().rowSelection).toEqual({ a: true })
+
+  const paged = createGridTable({
+    ...options,
+    initialState: { pagination: { pageIndex: 4, pageSize: 1 } },
+  })
+
+  const missingPage = getGridEmptyState(paged)
+
+  expect(missingPage?.reason).toBe('page')
+
+  if (missingPage?.reason !== 'page') {
+    throw new Error('Expected page recovery')
+  }
+
+  missingPage.firstPage()
+  expect(paged.store.get().pagination.pageIndex).toBe(0)
+  expect(getGridEmptyState(paged)).toBeUndefined()
 })

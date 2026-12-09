@@ -16,6 +16,14 @@ export const defaultGridMessages = {
   selectRow: (row: string): string => `Select ${row}`,
   /** Empty body fallback. */
   empty: 'No rows',
+  /** Announcement when active filters have no matches. */
+  noMatches: 'No matching rows',
+  /** Button that clears search and column filters. */
+  clearFilters: 'Clear filters',
+  /** Announcement when the current page has no rows. */
+  emptyPage: 'No rows on this page',
+  /** Recovery button in an empty page. */
+  returnToFirstPage: 'Return to first page',
   /** Request-in-progress announcement. */
   loading: 'Loading rows…',
   /** Retry button after a request failure. */

@@ -26,6 +26,20 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
   }, { targets })
 
+  test('clearing a no-match search restores rows and keeps selection', async () => {
+    const app = await open('/data-grid')
+    const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
+    await waitForGridElement(app, first)
+    await first.tap()
+    await app.getByRole('textbox', { name: 'Search rows' }).fill('No such person')
+    const clear = app.getByRole('button', { name: 'Clear filters' })
+    await waitForGridElement(app, clear)
+    await clear.tap()
+    await waitForGridElement(app, first)
+    await expect(clear).toHaveCount(0)
+    await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
+  }, { targets })
+
   test('page selection preserves IDs from other pages', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Paginate rows' }).tap()
