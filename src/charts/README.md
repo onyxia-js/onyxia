@@ -21,9 +21,9 @@ import { Chart } from "onyxia/charts";
 />;
 ```
 
-With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry and nearest-category hit test. Activating a mark tests its scene anchor, so `onPress={selectDatum}` uses the same selection path for mouse, touch, keyboard, and assistive technology.
+With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The names include both category and value, such as `Feb: -5`.
 
-Omit `onPress` for a read-only chart with individually named marks. The names include both category and value, such as `Feb: -5`.
+Omit `onPress` for a read-only chart with individually named marks.
 
 ```tsx
 <Chart
@@ -32,6 +32,29 @@ Omit `onPress` for a read-only chart with individually named marks. The names in
   width={280}
   height={180}
   accessibilityLabel="February balance"
+/>;
+```
+
+The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry. Each mark carries its original input index, so `onPress={selectDatum}` reports the same value after grouping or stacking.
+
+## Group and stack series
+
+Pass `series` for named data groups. Use `stacked` to accumulate values by category and sign. The callback includes the original `series` and `index`, and `legend` shows each series name. Try the sandbox example at `/chart-series`.
+
+```tsx
+<Chart
+  type="bar"
+  series={[
+    { name: "Budget", values: [{ x: "Jan", y: 10 }] },
+    { name: "Actual", values: [{ x: "Jan", y: 5 }] },
+  ]}
+  stacked
+  legend
+  width={280}
+  aspectRatio={1.6}
+  accessibilityLabel="January balance"
+  yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
+  onPress={({ series, index }) => console.log(series, index)}
 />;
 ```
 
@@ -74,17 +97,94 @@ ONYXIA_AXE_BINARY="$ONYXIA_AXE_BINARY" PATH="$PWD/scripts/axe-tap:$PATH" bun run
 Render a zero-baseline bar chart with labeled data marks.
 
 ```ts
-export function Chart({
-  data,
-  width,
-  height,
-  accessibilityLabel,
-  color,
-  onPress,
-}: ChartProps): import("one/jsx").JSX.Element;
+export function Chart(
+  props: ChartProps | SeriesChartProps,
+): import("one/jsx").JSX.Element;
 ```
 
 ### Types
+
+#### `AxisSpec`
+
+Presentation options for an axis.
+
+```ts
+export interface AxisSpec<Value> {
+  labels?: boolean;
+  ticks?: boolean;
+  grid?: boolean;
+  tickCount?: number;
+  format?: (value: Value) => string;
+}
+```
+
+**Properties**
+
+- `labels`
+  Show labels. Defaults to true.
+
+- `ticks`
+  Show tick marks. Defaults to false.
+
+- `grid`
+  Draw grid lines. Defaults to true on the value axis.
+
+- `tickCount`
+  Hint for the number of labels and grid lines to show.
+
+- `format`
+  Format a tick label.
+
+#### `BarChartOptions`
+
+Dimensions and presentation shared by bar charts.
+
+```ts
+export interface BarChartOptions {
+  type: "bar";
+  width: number;
+  height?: number;
+  aspectRatio?: number;
+  accessibilityLabel: string;
+  margin?: ChartMargin;
+  xAxis?: AxisSpec<string>;
+  yAxis?: AxisSpec<number>;
+  className?: string;
+  id?: string;
+}
+```
+
+**Properties**
+
+- `type`
+  Chart kind.
+
+- `width`
+  Chart width in layout pixels.
+
+- `height`
+  Chart height in layout pixels. Defaults to width divided by aspectRatio.
+
+- `aspectRatio`
+  Width-to-height ratio used when height is omitted. Defaults to 2.
+
+- `accessibilityLabel`
+  Accessible name for the chart region.
+
+- `margin`
+  Space reserved inside the plot frame.
+
+- `xAxis`
+  Category axis presentation.
+
+- `yAxis`
+  Value axis presentation.
+
+- `className`
+  Class applied to the chart region.
+
+- `id`
+  ID applied to the chart region.
 
 #### `ChartDatum`
 
@@ -94,6 +194,7 @@ A category and its numeric value.
 export interface ChartDatum {
   x: string;
   y: number;
+  color?: string;
 }
 ```
 
@@ -105,56 +206,151 @@ export interface ChartDatum {
 - `y`
   Finite value measured from zero.
 
+- `color`
+  Optional fill override for the mark.
+
 #### `ChartHit`
 
 The datum activated through the chart.
 
 ```ts
-export interface ChartHit extends ChartDatum {
+export interface ChartHit {
   index: number;
+  x: string;
+  y: number;
 }
 ```
 
 **Properties**
 
 - `index`
-  Zero-based index in the supplied data.
+  Zero-based index in the supplied values.
 
-#### `ChartProps`
+- `x`
+  Category of the activated datum.
 
-Props for the experimental bar chart.
+- `y`
+  Value of the activated datum.
+
+#### `ChartMargin`
+
+Space inside the chart reserved for axes and labels.
 
 ```ts
-export interface ChartProps {
-  type: "bar";
-  data: readonly ChartDatum[];
-  width: number;
-  height: number;
-  accessibilityLabel: string;
-  color?: string;
-  onPress?: (hit: ChartHit) => void;
+export interface ChartMargin {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
 }
 ```
 
 **Properties**
 
-- `type`
-  Chart kind.
+- `top`
+  Space above the plot.
+
+- `right`
+  Space right of the plot.
+
+- `bottom`
+  Space below the plot.
+
+- `left`
+  Space left of the plot.
+
+#### `ChartProps`
+
+Props for a single series supplied as a flat list.
+
+```ts
+export interface ChartProps extends BarChartOptions {
+  data: readonly ChartDatum[];
+  color?: string;
+  onPress?: (hit: ChartHit) => void;
+  series?: never;
+}
+```
+
+**Properties**
 
 - `data`
   Values in display order. Non-finite values are skipped.
 
-- `width`
-  Chart width in layout pixels.
-
-- `height`
-  Chart height in layout pixels.
-
-- `accessibilityLabel`
-  Accessible name for the chart group.
-
 - `color`
-  Fill color of the bars.
+  Default fill color of the bars.
 
 - `onPress`
-  Called when a bar is activated by pointer, touch, or its button action.
+  Called when a bar is activated through its button action.
+
+- `series`
+  Use SeriesChartProps to supply named series.
+
+#### `SeriesChartProps`
+
+Props for grouped or stacked named series.
+
+```ts
+export interface SeriesChartProps extends BarChartOptions {
+  series: readonly SeriesSpec[];
+  stacked?: boolean;
+  legend?: boolean;
+  onPress?: (hit: SeriesHit) => void;
+  data?: never;
+}
+```
+
+**Properties**
+
+- `series`
+  Named series in legend and grouping order.
+
+- `stacked`
+  Stack positive and negative values separately at zero.
+
+- `legend`
+  Show a labeled color key below the plot.
+
+- `onPress`
+  Called when a bar is activated through its button action.
+
+- `data`
+  Use ChartProps to supply a flat list.
+
+#### `SeriesHit`
+
+An activated datum in a named series.
+
+```ts
+export interface SeriesHit extends ChartHit {
+  series: number;
+}
+```
+
+**Properties**
+
+- `series`
+  Zero-based index in the supplied series.
+
+#### `SeriesSpec`
+
+A named collection of bar values.
+
+```ts
+export interface SeriesSpec {
+  name: string;
+  color?: string;
+  values: readonly ChartDatum[];
+}
+```
+
+**Properties**
+
+- `name`
+  Name shown in the legend and mark labels.
+
+- `color`
+  Fill used when a value does not specify a color.
+
+- `values`
+  One value per category. Later entries for the same category are skipped.

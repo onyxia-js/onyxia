@@ -1,17 +1,48 @@
-// Bar scene and nearest-category hit testing adapted from @octane-xplat/charts.
-// See XPLAT-LICENSE for the original MIT notice.
+// Adapted from @octane-xplat/charts. See XPLAT-LICENSE.
 import { format } from "d3-format";
 import { scaleBand, scaleLinear } from "d3-scale";
-import type { ChartDatum, ChartHit } from "./index.tsx";
+import type { ChartProps, SeriesChartProps, SeriesHit } from "./types.ts";
 
 const formatTick = format("~s");
+const palette = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f"];
+
+type Box = { x: number; y: number; width: number; height: number };
+type Bar = Box & {
+  datum: SeriesHit;
+  color: string;
+  name: string;
+};
+type Label = {
+  key: string;
+  x: number;
+  y: number;
+  width: number;
+  text: string;
+  align: "center" | "right";
+};
+
+function marginValue(value: number | undefined, fallback: number) {
+  return value !== undefined && Number.isFinite(value)
+    ? Math.max(0, value)
+    : fallback;
+}
 
 export function computeScene(
-  data: readonly ChartDatum[],
-  width: number,
+  props: ChartProps | SeriesChartProps,
   height: number,
 ) {
-  const plot = { x: 46, y: 8, width: width - 56, height: height - 34 };
+  const { width, margin, xAxis, yAxis } = props;
+  const left = marginValue(margin?.left, yAxis?.labels === false ? 10 : 46);
+  const top = marginValue(margin?.top, 8);
+  const plot = {
+    x: left,
+    y: top,
+    width: width - left - marginValue(margin?.right, 10),
+    height:
+      height -
+      top -
+      marginValue(margin?.bottom, xAxis?.labels === false ? 10 : 26),
+  };
   if (
     !Number.isFinite(width) ||
     !Number.isFinite(height) ||
@@ -21,104 +52,176 @@ export function computeScene(
     return null;
   }
 
-  const values: ChartHit[] = [];
+  const series = props.series ?? [
+    { name: "", color: props.color, values: props.data },
+  ];
+  const stacked = props.series !== undefined && props.stacked === true;
+  const categories = new Map<string | number, number>();
+  const categoryLabels: string[] = [];
+  const positive = new Map<number, number>();
+  const negative = new Map<number, number>();
+  const values: {
+    datum: SeriesHit;
+    category: number;
+    from: number;
+    to: number;
+    color: string;
+    name: string;
+  }[] = [];
   let min = 0;
   let max = 0;
-  data.forEach(({ x, y }, index) => {
-    if (Number.isFinite(y)) {
-      values.push({ x, y, index });
-      min = Math.min(min, y);
-      max = Math.max(max, y);
-    }
+
+  const legend = series.map(({ values: data, color, name }, seriesIndex) => {
+    const fill = color ?? palette[seriesIndex % palette.length];
+    const seen = new Set<string>();
+    data.forEach(({ x, y, color: datumColor }, index) => {
+      if (!Number.isFinite(y) || (props.series && seen.has(x))) return;
+      seen.add(x);
+      const key = props.series ? x : index;
+      let category = categories.get(key);
+      if (category === undefined) {
+        category = categories.size;
+        categories.set(key, category);
+        categoryLabels.push(x);
+      }
+      const stack = y < 0 ? negative : positive;
+      const from = stacked ? (stack.get(category) ?? 0) : 0;
+      const to = from + y;
+      if (!Number.isFinite(to)) return;
+      stack.set(category, to);
+      min = Math.min(min, to);
+      max = Math.max(max, to);
+      values.push({
+        datum: { series: seriesIndex, index, x, y },
+        category,
+        from,
+        to,
+        color: datumColor ?? fill,
+        name,
+      });
+    });
+    return { name, color: fill, key: seriesIndex };
   });
 
   const x = scaleBand<number>()
-    .domain(values.map(({ index }) => index))
+    .domain(categoryLabels.map((_, index) => index))
     .range([plot.x, plot.x + plot.width])
     .paddingInner(0.25)
     .paddingOuter(0.15);
+  const groups = scaleBand<number>()
+    .domain(series.map((_, index) => index))
+    .range([0, x.bandwidth()])
+    .padding(stacked || series.length < 2 ? 0 : 0.08);
+  // Normalize the domain to keep D3 interpolation finite for large opposite signs.
+  const maxAbsolute = Math.max(Math.abs(min), Math.abs(max));
+  const magnitude =
+    maxAbsolute > 0 && (maxAbsolute < 1e-150 || maxAbsolute > 1e150)
+      ? maxAbsolute
+      : 1;
   const y = scaleLinear()
-    .domain([min, min === max ? 1 : max])
+    .domain([min / magnitude, min === max ? 1 : max / magnitude])
     .range([plot.y + plot.height, plot.y])
     .nice();
-  const baseline = y(0);
-  const bars = values.map((datum) => {
-    const left = x(datum.index) ?? plot.x;
-    const width = x.bandwidth();
-    return {
-      datum,
-      x: left,
-      y: Math.min(y(datum.y), baseline) - (datum.y === 0 ? 1 : 0),
-      width,
-      height: Math.max(1, Math.abs(y(datum.y) - baseline)),
-      cx: left + width / 2,
-      cy: y(datum.y),
-    };
-  });
-  const ticks = y.ticks(Math.max(1, Math.min(5, Math.floor(plot.height / 24))));
-  const rules = ticks.map((tick) => ({
-    x: plot.x,
-    y: y(tick),
-    width: plot.width,
-    height: 1,
-  }));
-  const labels: {
-    x: number;
-    y: number;
-    width: number;
-    text: string;
-    align: "center" | "right";
-  }[] = ticks.map((tick) => ({
-    x: 0,
-    y: y(tick) - 6,
-    width: plot.x - 8,
-    text: formatTick(tick),
-    align: "right",
-  }));
-  const labelWidth = Math.min(72, x.step());
-  const step = Math.ceil(
-    bars.length / Math.max(2, Math.floor(plot.width / 56)),
+  const bars: Bar[] = values.map(
+    ({ datum, category, from, to, color, name }) => {
+      const start = y(from / magnitude);
+      const end = y(to / magnitude);
+      return {
+        datum,
+        color,
+        name,
+        x:
+          (x(category) ?? plot.x) + (stacked ? 0 : (groups(datum.series) ?? 0)),
+        y: Math.max(plot.y, Math.min(start, end, plot.y + plot.height - 1)),
+        width: stacked ? x.bandwidth() : groups.bandwidth(),
+        height: Math.max(1, Math.abs(start - end)),
+      };
+    },
   );
-  bars.forEach((bar, index) => {
-    if (index % step === 0) {
+
+  const labels: Label[] = [];
+  const rules: Box[] = [];
+  const yCount = tickCount(yAxis?.tickCount, Math.floor(plot.height / 24), 5);
+  const ticks = y.ticks(yCount);
+  if (!ticks.includes(0)) ticks.push(0);
+  for (const tick of ticks) {
+    const py = y(tick);
+    if (yAxis?.grid !== false || tick === 0)
+      rules.push({ x: plot.x, y: py, width: plot.width, height: 1 });
+    if (yAxis?.ticks)
+      rules.push({
+        x: Math.max(0, plot.x - 4),
+        y: py,
+        width: Math.min(4, plot.x),
+        height: 1,
+      });
+    const value = tick * magnitude;
+    if (yAxis?.labels !== false && Number.isFinite(value)) {
       labels.push({
-        x: Math.max(0, Math.min(width - labelWidth, bar.cx - labelWidth / 2)),
-        y: plot.y + plot.height + 6,
+        key: `y-${tick}`,
+        x: 0,
+        y: py - 6,
+        width: Math.max(0, plot.x - 8),
+        align: "right",
+        text: (yAxis?.format ?? formatTick)(Number(value.toPrecision(15))),
+      });
+    }
+  }
+
+  const count = tickCount(
+    xAxis?.tickCount,
+    Math.floor(plot.width / 56),
+    categoryLabels.length,
+  );
+  const labelWidth = Math.min(72, x.step());
+  const step = Math.max(1, Math.ceil(categoryLabels.length / count));
+  categoryLabels.forEach((label, index) => {
+    if (index % step !== 0) return;
+    const center = (x(index) ?? plot.x) + x.bandwidth() / 2;
+    const bottom = plot.y + plot.height;
+    if (xAxis?.grid)
+      rules.push({ x: center, y: plot.y, width: 1, height: plot.height });
+    if (xAxis?.ticks) rules.push({ x: center, y: bottom, width: 1, height: 4 });
+    if (xAxis?.labels !== false) {
+      labels.push({
+        key: `x-${index}`,
+        x: Math.max(0, Math.min(width - labelWidth, center - labelWidth / 2)),
+        y: bottom + 6,
         width: labelWidth,
-        text: bar.datum.x,
         align: "center",
+        text: xAxis?.format?.(label) ?? label,
       });
     }
   });
-  return { plot, bars, labels, rules };
+
+  return { bars, labels, rules, legend };
 }
 
-export function hitTest(
-  scene: NonNullable<ReturnType<typeof computeScene>>,
-  x: number,
-  y: number,
-): ChartHit | null {
-  const { plot, bars } = scene;
-  const slop = 24;
-  if (
-    x < plot.x - slop ||
-    x > plot.x + plot.width + slop ||
-    y < plot.y - slop ||
-    y > plot.y + plot.height + slop
-  ) {
-    return null;
-  }
+function tickCount(
+  requested: number | undefined,
+  available: number,
+  fallbackMax: number,
+) {
+  return Math.max(
+    1,
+    Math.min(
+      100,
+      Number.isFinite(requested)
+        ? Math.floor(requested ?? 1)
+        : Math.min(available, fallbackMax),
+    ),
+  );
+}
 
-  // The Xplat algorithm snaps to the closest category center. This scene has
-  // one mark per category, so the nearest-series second pass is unnecessary.
-  let closest: ChartHit | null = null;
-  let distance = Infinity;
-  for (const bar of bars) {
-    const dx = Math.abs(bar.cx - x);
-    if (dx < distance) {
-      closest = bar.datum;
-      distance = dx;
-    }
-  }
-  return closest;
+/** Find the bar containing a plot-space coordinate. Last painted wins at shared edges. */
+export function hitTest(bars: readonly Bar[], x: number, y: number) {
+  return (
+    bars.findLast(
+      (bar) =>
+        x >= bar.x &&
+        x <= bar.x + bar.width &&
+        y >= bar.y &&
+        y <= bar.y + bar.height,
+    )?.datum ?? null
+  );
 }

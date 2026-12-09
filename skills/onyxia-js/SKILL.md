@@ -32,6 +32,8 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                   |
 | Explore a sample DevTools workspace                        | [`onyxia/devtools`](../../src/devtools/README.md)             |
 
+For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value.
+
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One

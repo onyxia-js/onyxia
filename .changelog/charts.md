@@ -17,3 +17,5 @@ import { Chart } from "onyxia/charts";
   onPress={({ x, y }) => console.log(x, y)}
 />;
 ```
+
+Bar charts also accept `series` with named groups, an optional legend, and separate positive and negative stacks via `stacked`. Use `xAxis` and `yAxis` to format or hide labels and configure ticks and grid lines.

@@ -17,3 +17,21 @@ test('chart exposes named marks and activates a negative bar', async () => {
     await expect(app.getByText('Selected Feb: -5')).toExist()
   }
 })
+
+test('stacked bar activation identifies the original series and value', async () => {
+  const app = await open('/chart-series')
+  const stack = app.getByRole('button', { name: 'Stack bars' })
+  for (let attempt = 0; attempt < 10 && (await stack.count()) === 0; attempt++) {
+    await app.clock.advance(100)
+  }
+  await stack.tap()
+  await expect(app.getByRole('button', { name: 'Group bars' })).toExist()
+  await app.getByRole('button', { name: 'Actual, Feb: -4' }).tap()
+  await app.clock.settle()
+  const status = app.getByRole('status')
+  if (await status.count()) {
+    await expect(status).toHaveText('Selected Actual, Feb: -4')
+  } else {
+    await expect(app.getByText('Selected Actual, Feb: -4')).toExist()
+  }
+})
