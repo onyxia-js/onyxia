@@ -57,3 +57,23 @@ test('each plot kind exposes values for accessible activation', async () => {
     await details.tap()
   }
 })
+
+test('responsive chart activates a bar after its parent changes width', async () => {
+  const app = await open('/chart-interaction')
+  const february = app.getByRole('button', { name: 'Feb: 18' })
+  for (let attempt = 0; attempt < 20 && (await february.count()) === 0; attempt++) {
+    await app.clock.advance(100)
+  }
+  await app.getByRole('button', { name: 'Narrow chart' }).tap()
+  await app.clock.settle()
+  await february.tap()
+  const status = app.getByRole('status')
+  if (await status.count()) {
+    const text = await status.text()
+    expect(text.endsWith('selected Feb')).toBe(true)
+  } else {
+    const active = app.getByText('Scrub Idle, last Feb, selected Feb')
+    const fallback = app.getByText('Scrub Idle, last None, selected Feb')
+    expect(await active.count() + await fallback.count()).toBe(1)
+  }
+})

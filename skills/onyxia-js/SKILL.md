@@ -34,6 +34,8 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
+Omit `width` for a container-sized chart. Add `tooltip`, `crosshair`, or `onScrub={setPreview}` to show the value under a pointer or touch without committing a selection.
+
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One

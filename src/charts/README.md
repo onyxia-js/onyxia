@@ -83,6 +83,28 @@ Use `type="line"` or `type="area"` to connect points in series order, and `type=
 
 Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
 
+## Fit a container and inspect values
+
+Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout.
+
+```tsx
+<Chart
+  type="bar"
+  data={[
+    { x: "Jan", y: 12 },
+    { x: "Feb", y: 18 },
+  ]}
+  height={160}
+  accessibilityLabel="Monthly volume"
+  tooltip
+  crosshair
+  onScrub={(hit) => console.log(hit?.x)}
+  onPress={(hit) => console.log("Selected", hit.x)}
+/>;
+```
+
+With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
+
 ## Target coverage
 
 The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `bun run build` followed by `bun run serve` to open the production example. In this checkout, `one dev` returned a React invalid-hook error on both `/` and `/charts`.
@@ -97,6 +119,8 @@ The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `b
 | Linux          | One requires a Linux x86_64 build host. Build and runtime coverage are pending.                                                                                                                                                                                |
 
 The `/chart-plots` example passed Chromium mouse and emulated touch selection on the plotted geometry for line, area, scatter, and donut. Its named data controls passed on Chromium, One headless, and macOS. The iOS Simulator build includes these plot types. Runtime evidence on that simulator currently covers the original bar example.
+
+At `/chart-interaction`, Chromium passed container resizing, mouse and emulated touch scrubbing, cancellation followed by tap selection, and keyboard activation. The resize-and-select smoke test also passed on macOS and in One headless, including the iOS-compiled bundle.
 
 ### Run the iOS Simulator smoke test
 
@@ -260,13 +284,16 @@ Dimensions and presentation shared by charts.
 
 ```ts
 export interface ChartOptions {
-  width: number;
+  width?: number;
   height?: number;
   aspectRatio?: number;
   accessibilityLabel: string;
   margin?: ChartMargin;
   yAxis?: AxisSpec<number>;
   className?: string;
+  style?: import("react").CSSProperties;
+  tooltip?: boolean;
+  crosshair?: boolean;
   id?: string;
 }
 ```
@@ -274,7 +301,7 @@ export interface ChartOptions {
 **Properties**
 
 - `width`
-  Chart width in layout pixels.
+  Chart width in layout pixels. Omit to follow the container.
 
 - `height`
   Chart height in layout pixels. Defaults to width divided by aspectRatio.
@@ -294,6 +321,15 @@ export interface ChartOptions {
 - `className`
   Class applied to the chart region.
 
+- `style`
+  Inline styles applied to the chart region.
+
+- `tooltip`
+  Show the current value while hovering, focusing, or scrubbing.
+
+- `crosshair`
+  Draw crosshair rules through the active datum on Cartesian plots.
+
 - `id`
   ID applied to the chart region.
 
@@ -306,6 +342,7 @@ export interface ChartProps extends BarChartOptions {
   data: readonly ChartDatum[];
   color?: string;
   onPress?: (hit: ChartHit) => void;
+  onScrub?: (hit: ChartHit | null) => void;
   series?: never;
 }
 ```
@@ -320,6 +357,9 @@ export interface ChartProps extends BarChartOptions {
 
 - `onPress`
   Called when a bar is activated through its button action.
+
+- `onScrub`
+  Receives changes during a press and null when the scrub clears.
 
 - `series`
   Use SeriesChartProps to supply named series.
@@ -345,6 +385,7 @@ export interface PlotChartProps extends ChartOptions {
   legend?: boolean;
   innerRadiusRatio?: number;
   onPress?: (hit: SeriesHit<ChartX>) => void;
+  onScrub?: (hit: SeriesHit<ChartX> | null) => void;
 }
 ```
 
@@ -370,6 +411,9 @@ export interface PlotChartProps extends ChartOptions {
 
 - `onPress`
   Called with the original series and datum indexes on activation.
+
+- `onScrub`
+  Receives changes during a press and null when the scrub clears.
 
 #### `PlotDatum`
 
@@ -427,6 +471,7 @@ export interface SeriesChartProps extends BarChartOptions {
   stacked?: boolean;
   legend?: boolean;
   onPress?: (hit: SeriesHit) => void;
+  onScrub?: (hit: SeriesHit | null) => void;
   data?: never;
 }
 ```
@@ -444,6 +489,9 @@ export interface SeriesChartProps extends BarChartOptions {
 
 - `onPress`
   Called when a bar is activated through its button action.
+
+- `onScrub`
+  Receives changes during a press and null when the scrub clears.
 
 - `data`
   Use ChartProps to supply a flat list.

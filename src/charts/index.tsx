@@ -1,7 +1,13 @@
-import { useMemo } from "react";
-import { computeScene } from "./scene.ts";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChartCursor, useChartCursor } from "./interaction.tsx";
+import { computeScene, hitTest } from "./scene.ts";
 import { PlotChart } from "./plot.tsx";
-import type { ChartProps, PlotChartProps, SeriesChartProps } from "./types.ts";
+import type {
+  ChartProps,
+  PlotChartProps,
+  SeriesChartProps,
+  SeriesHit,
+} from "./types.ts";
 
 /** Chart data, presentation, and selection types. */
 export type {
@@ -23,33 +29,122 @@ export type {
 
 /** Render an accessible bar, line, area, scatter, or pie chart. */
 export function Chart(props: ChartProps | SeriesChartProps | PlotChartProps) {
-  return props.type === "bar" ? (
-    <BarChart {...props} />
-  ) : (
-    <PlotChart {...props} />
+  const ref = useRef<HTMLElement>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number>();
+  const givenWidth = props.width;
+  useEffect(() => {
+    const section = ref.current;
+    if (
+      !section ||
+      givenWidth !== undefined ||
+      typeof ResizeObserver === "undefined"
+    )
+      return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry?.contentRect.width;
+      if (width !== undefined && Number.isFinite(width))
+        setMeasuredWidth(width);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [givenWidth]);
+
+  const width = givenWidth ?? measuredWidth;
+  const ratio = props.aspectRatio ?? 2;
+  const aspectRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 2;
+  const height = props.height ?? (width ?? 0) / aspectRatio;
+  return (
+    <section
+      ref={ref}
+      aria-label={props.accessibilityLabel}
+      id={props.id}
+      className={props.className}
+      style={{
+        ...props.style,
+        width:
+          givenWidth === undefined
+            ? "100%"
+            : Number.isFinite(givenWidth)
+              ? Math.max(0, givenWidth)
+              : undefined,
+      }}
+    >
+      {width === undefined ? (
+        <div
+          aria-hidden="true"
+          style={{ width: "100%", height: props.height, aspectRatio }}
+        />
+      ) : props.type === "bar" ? (
+        <BarChart props={props} width={width} height={height} />
+      ) : (
+        <PlotChart props={props} width={width} height={height} />
+      )}
+    </section>
   );
 }
 
-function BarChart(props: ChartProps | SeriesChartProps) {
-  const { width, accessibilityLabel, id, className } = props;
-  const ratio = props.aspectRatio ?? 2;
-  const height =
-    props.height ?? width / (Number.isFinite(ratio) && ratio > 0 ? ratio : 2);
-  const scene = useMemo(() => computeScene(props, height), [props, height]);
-  const onPress = props.onPress;
+function BarChart({
+  props,
+  width,
+  height,
+}: {
+  props: ChartProps | SeriesChartProps;
+  width: number;
+  height: number;
+}) {
+  const scene = useMemo(
+    () => computeScene(props, height, width),
+    [props, height, width],
+  );
+  const { onPress, tooltip, crosshair } = props;
+  function labelFor(bar: NonNullable<typeof scene>["bars"][number]) {
+    const { x, y } = bar.datum;
+    const value = `${x}: ${y}`;
+    return bar.name ? `${bar.name}, ${value}` : value;
+  }
+  function cursorDatum(bar: NonNullable<typeof scene>["bars"][number]) {
+    return {
+      hit: bar.datum,
+      x: bar.x + bar.width / 2,
+      y: bar.y + bar.height / 2,
+      label: labelFor(bar),
+    };
+  }
+  const cursor = useChartCursor({
+    width,
+    height,
+    tooltip,
+    crosshair,
+    hitAt(x, y) {
+      const bar = scene && hitTest(scene.bars, x, y);
+      return bar?.datum ?? null;
+    },
+    onScrub: props.onScrub
+      ? (hit: SeriesHit | null) => {
+          if (!hit || props.series) props.onScrub?.(hit);
+          else props.onScrub?.({ index: hit.index, x: hit.x, y: hit.y });
+        }
+      : undefined,
+  });
+  if (!scene?.bars.length) return <p>No data to display</p>;
+  const active = scene.bars.find(
+    ({ datum }) =>
+      datum.index === cursor.active?.index &&
+      datum.series === cursor.active?.series,
+  );
   return (
-    <section
-      aria-label={accessibilityLabel}
-      id={id}
-      className={className}
-      style={{ width: scene ? width : undefined }}
-    >
+    <>
       <div
+        role="presentation"
         style={{
           position: "relative",
-          width: scene ? width : 0,
-          height: scene ? height : 0,
+          width,
+          height,
+          touchAction:
+            props.onScrub || tooltip || crosshair ? "pan-y" : undefined,
         }}
+        {...cursor.handlers}
       >
         {scene?.rules.map(({ x, y, width, height }) => (
           <div
@@ -88,8 +183,7 @@ function BarChart(props: ChartProps | SeriesChartProps) {
           </span>
         ))}
         {scene?.bars.map((bar) => {
-          const value = `${bar.datum.x}: ${bar.datum.y}`;
-          const label = bar.name ? `${bar.name}, ${value}` : value;
+          const label = labelFor(bar);
           const key = `${bar.datum.series}-${bar.datum.index}`;
           const style = {
             position: "absolute",
@@ -105,7 +199,10 @@ function BarChart(props: ChartProps | SeriesChartProps) {
               type="button"
               aria-label={label}
               style={{ ...style, padding: 0, borderWidth: 0, borderRadius: 0 }}
-              onClick={() => {
+              onFocus={() => cursor.preview(bar.datum)}
+              onBlur={() => cursor.preview(null)}
+              onClick={(event) => {
+                if (!cursor.allowClick(event)) return;
                 const { series, index, x, y } = bar.datum;
                 if (props.series) props.onPress?.({ series, index, x, y });
                 else props.onPress?.({ index, x, y });
@@ -115,6 +212,13 @@ function BarChart(props: ChartProps | SeriesChartProps) {
             <div key={key} role="img" aria-label={label} style={style} />
           );
         })}
+        <ChartCursor
+          datum={active && cursorDatum(active)}
+          width={width}
+          plot={scene.plot}
+          tooltip={tooltip}
+          crosshair={crosshair}
+        />
       </div>
       {props.series && props.legend && scene && (
         <ul
@@ -142,6 +246,6 @@ function BarChart(props: ChartProps | SeriesChartProps) {
           ))}
         </ul>
       )}
-    </section>
+    </>
   );
 }

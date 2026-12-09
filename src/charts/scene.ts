@@ -30,8 +30,9 @@ function marginValue(value: number | undefined, fallback: number) {
 export function computeScene(
   props: ChartProps | SeriesChartProps,
   height: number,
+  width = props.width ?? 0,
 ) {
-  const { width, margin, xAxis, yAxis } = props;
+  const { margin, xAxis, yAxis } = props;
   const left = marginValue(margin?.left, yAxis?.labels === false ? 10 : 46);
   const top = marginValue(margin?.top, 8);
   const plot = {
@@ -194,7 +195,7 @@ export function computeScene(
     }
   });
 
-  return { bars, labels, rules, legend };
+  return { plot, bars, labels, rules, legend };
 }
 
 function tickCount(
@@ -222,6 +223,6 @@ export function hitTest(bars: readonly Bar[], x: number, y: number) {
         x <= bar.x + bar.width &&
         y >= bar.y &&
         y <= bar.y + bar.height,
-    )?.datum ?? null
+    ) ?? null
   );
 }

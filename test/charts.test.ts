@@ -39,7 +39,7 @@ describe("bar scene", () => {
         scene?.bars ?? [],
         febActual.x + febActual.width / 2,
         febActual.y + febActual.height / 2,
-      ),
+      )?.datum,
     ).toEqual({
       series: 1,
       index: 0,

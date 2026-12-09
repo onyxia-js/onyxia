@@ -62,8 +62,8 @@ export interface AxisSpec<Value> {
 
 /** Dimensions and presentation shared by charts. */
 export interface ChartOptions {
-  /** Chart width in layout pixels. */
-  width: number;
+  /** Chart width in layout pixels. Omit to follow the container. */
+  width?: number;
   /** Chart height in layout pixels. Defaults to width divided by aspectRatio. */
   height?: number;
   /** Width-to-height ratio used when height is omitted. Defaults to 2. */
@@ -76,6 +76,12 @@ export interface ChartOptions {
   yAxis?: AxisSpec<number>;
   /** Class applied to the chart region. */
   className?: string;
+  /** Inline styles applied to the chart region. */
+  style?: import("react").CSSProperties;
+  /** Show the current value while hovering, focusing, or scrubbing. */
+  tooltip?: boolean;
+  /** Draw crosshair rules through the active datum on Cartesian plots. */
+  crosshair?: boolean;
   /** ID applied to the chart region. */
   id?: string;
 }
@@ -96,6 +102,8 @@ export interface ChartProps extends BarChartOptions {
   color?: string;
   /** Called when a bar is activated through its button action. */
   onPress?: (hit: ChartHit) => void;
+  /** Receives changes during a press and null when the scrub clears. */
+  onScrub?: (hit: ChartHit | null) => void;
   /** Use SeriesChartProps to supply named series. */
   series?: never;
 }
@@ -110,6 +118,8 @@ export interface SeriesChartProps extends BarChartOptions {
   legend?: boolean;
   /** Called when a bar is activated through its button action. */
   onPress?: (hit: SeriesHit) => void;
+  /** Receives changes during a press and null when the scrub clears. */
+  onScrub?: (hit: SeriesHit | null) => void;
   /** Use ChartProps to supply a flat list. */
   data?: never;
 }
@@ -153,4 +163,6 @@ export interface PlotChartProps extends ChartOptions {
   innerRadiusRatio?: number;
   /** Called with the original series and datum indexes on activation. */
   onPress?: (hit: SeriesHit<ChartX>) => void;
+  /** Receives changes during a press and null when the scrub clears. */
+  onScrub?: (hit: SeriesHit<ChartX> | null) => void;
 }

@@ -1,41 +1,74 @@
 import { useMemo, useState } from "react";
+import {
+  ChartCursor,
+  plotCoordinates,
+  useChartCursor,
+} from "./interaction.tsx";
 import { computePlotScene, formatX, hitTestPlot } from "./plot-scene.ts";
 import type { PlotChartProps } from "./types.ts";
 
-export function PlotChart(props: PlotChartProps) {
-  const { width, accessibilityLabel, onPress, xAxis, yAxis } = props;
+export function PlotChart({
+  props,
+  width,
+  height,
+}: {
+  props: PlotChartProps;
+  width: number;
+  height: number;
+}) {
+  const { onPress, onScrub, tooltip, crosshair, xAxis, yAxis } = props;
   const [showData, setShowData] = useState(false);
-  const ratio = props.aspectRatio ?? 2;
-  const height =
-    props.height ?? width / (Number.isFinite(ratio) && ratio > 0 ? ratio : 2);
   const scene = useMemo(
     () => computePlotScene(props, width, height),
     [props, width, height],
   );
+
+  function labelFor({
+    hit,
+    name,
+  }: NonNullable<typeof scene>["points"][number]) {
+    const category = xAxis?.format?.(hit.x) ?? formatX(hit.x);
+    const value = yAxis?.format?.(hit.y) ?? String(hit.y);
+    return `${name ? `${name}, ` : ""}${category}: ${value}`;
+  }
+
+  const cursor = useChartCursor({
+    width,
+    height,
+    tooltip,
+    crosshair,
+    onScrub,
+    hitAt(x, y) {
+      const point = scene && hitTestPlot(scene, props.type, x, y);
+      return point?.hit ?? null;
+    },
+  });
+  const active = scene?.points.find(
+    ({ hit }) =>
+      hit.series === cursor.active?.series &&
+      hit.index === cursor.active?.index,
+  );
   return (
-    <section
-      aria-label={accessibilityLabel}
-      id={props.id}
-      className={props.className}
-      style={{ width: scene ? width : undefined }}
-    >
+    <>
       {scene && scene.points.length > 0 ? (
         <>
           {/* biome-ignore lint/a11y/noStaticElementInteractions: The chart data buttons provide keyboard and assistive activation. */}
           <div
             role="presentation"
-            style={{ position: "relative", width, height }}
+            style={{
+              position: "relative",
+              width,
+              height,
+              touchAction:
+                onScrub || tooltip || crosshair ? "pan-y" : undefined,
+            }}
+            {...cursor.handlers}
             onClick={
               onPress
                 ? (event) => {
-                    const { left, top } =
-                      event.currentTarget.getBoundingClientRect();
-                    const point = hitTestPlot(
-                      scene,
-                      props.type,
-                      event.clientX - left,
-                      event.clientY - top,
-                    );
+                    if (!cursor.allowClick(event)) return;
+                    const { x, y } = plotCoordinates(event, width, height);
+                    const point = hitTestPlot(scene, props.type, x, y);
                     if (point) onPress(point.hit);
                   }
                 : undefined
@@ -108,6 +141,13 @@ export function PlotChart(props: PlotChartProps) {
                 {text}
               </span>
             ))}
+            <ChartCursor
+              datum={active && { ...active, label: labelFor(active) }}
+              width={width}
+              plot={scene.plot}
+              tooltip={tooltip}
+              crosshair={crosshair && !scene.radii}
+            />
           </div>
           {props.legend && (
             <ul
@@ -144,16 +184,17 @@ export function PlotChart(props: PlotChartProps) {
           </button>
           {showData && (
             <ul aria-label="Chart values">
-              {scene.points.map(({ hit, name }) => {
-                const category = xAxis?.format?.(hit.x) ?? formatX(hit.x);
-                const value = yAxis?.format?.(hit.y) ?? String(hit.y);
-                const label = `${name ? `${name}, ` : ""}${category}: ${value}`;
+              {scene.points.map((point) => {
+                const { hit } = point;
+                const label = labelFor(point);
                 return (
                   <li key={`${hit.series}-${hit.index}`}>
                     {onPress ? (
                       <button
                         type="button"
                         aria-label={label}
+                        onFocus={() => cursor.preview(hit)}
+                        onBlur={() => cursor.preview(null)}
                         onClick={() => onPress(hit)}
                       >
                         {label}
@@ -170,6 +211,6 @@ export function PlotChart(props: PlotChartProps) {
       ) : (
         <p>No data to display</p>
       )}
-    </section>
+    </>
   );
 }

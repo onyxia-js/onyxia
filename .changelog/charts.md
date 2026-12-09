@@ -21,3 +21,5 @@ import { Chart } from "onyxia/charts";
 Bar charts also accept `series` with named groups, an optional legend, and separate positive and negative stacks via `stacked`. Use `xAxis` and `yAxis` to format or hide labels and configure ticks and grid lines.
 
 Build line, area, scatter, pie, and donut charts with the same `Chart` component. Use `y: null` for gaps in line and area series. The **Chart data** disclosure exposes named values for keyboard and assistive activation.
+
+Omit `width` to follow the container. Use `tooltip`, `crosshair`, and `onScrub` to preview values as users explore the plot.
