@@ -24,4 +24,6 @@ import { Video } from "onyxia/video";
 />;
 ```
 
+Use `<Video src="/lesson.mp4" />` for the default transport with five-second seek buttons.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.
