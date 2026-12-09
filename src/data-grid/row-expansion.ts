@@ -1,4 +1,5 @@
 import type { Row, RowData } from '@tanstack/table-core'
+import { getCurrentGridRow } from './current-row.ts'
 import type { dataGridFeatures } from './model.ts'
 
 /** State and actions for an expandable group or tree row. */
@@ -22,6 +23,12 @@ export function getGridRowExpansion<T extends RowData>(
   return {
     expanded: row.getIsExpanded(),
     childCount: row.subRows.length,
-    setExpanded: (expanded) => row.toggleExpanded(expanded),
+    setExpanded(expanded) {
+      const current = getCurrentGridRow(row)
+
+      if (current?.getCanExpand()) {
+        current.toggleExpanded(expanded)
+      }
+    },
   }
 }

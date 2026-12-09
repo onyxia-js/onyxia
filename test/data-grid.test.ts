@@ -1097,6 +1097,39 @@ test('range selection follows pinned display order and preserves selection beyon
   expect(setGridRowRangeSelected(table, 'a', 'a')).toBe(false)
 })
 
+test('retained row controls honor replacement permissions and ignore removed rows', () => {
+  const table = createGridTable({
+    ...options,
+    enableRowSelection: (row) => row.original.team === 'Design',
+    getRowCanExpand: (row) => row.original.team === 'Design',
+  })
+
+  const a = table.getRow('a')
+  const b = table.getRow('b')
+  const chooseA = getGridRowSelection(a)
+  const expandA = getGridRowExpansion(a)
+  const chooseB = getGridRowSelection(b)
+  const expandB = getGridRowExpansion(b)
+
+  table.setOptions((previous) => ({
+    ...previous,
+    data: [{ ...a.original, team: 'Ops' }],
+  }))
+
+  chooseA.setChecked(true)
+  expandA?.setExpanded(true)
+  chooseB.setChecked(true)
+  expandB?.setExpanded(true)
+  expect(table.store.get().rowSelection).toEqual({})
+  expect(table.store.get().expanded).toEqual({})
+
+  table.setOptions((previous) => ({ ...previous, data: [a.original] }))
+  chooseA.setChecked(true)
+  expandA?.setExpanded(true)
+  expect(table.store.get().rowSelection).toEqual({ a: true })
+  expect(table.store.get().expanded).toEqual({ a: true })
+})
+
 test('a retained row moves across pinned edges without losing its selection', () => {
   const table = createGridTable({
     ...options,

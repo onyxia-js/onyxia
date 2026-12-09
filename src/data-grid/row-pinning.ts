@@ -1,4 +1,5 @@
 import type { Row, RowData } from '@tanstack/table-core'
+import { getCurrentGridRow } from './current-row.ts'
 import type { GridRowPinning } from './index.tsx'
 import type { dataGridFeatures } from './model.ts'
 
@@ -14,8 +15,7 @@ export function getGridRowPinning<T extends RowData>(
     position: row.getIsPinned(),
     setPosition(position) {
       const { table, id } = row
-      const current =
-        table.getRowModel().rowsById[id] ?? table.getCoreRowModel().rowsById[id]
+      const current = getCurrentGridRow(row)
 
       if (!current?.getCanPin()) {
         return

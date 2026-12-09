@@ -1,4 +1,5 @@
 import type { Row, RowData } from '@tanstack/table-core'
+import { getCurrentGridRow } from './current-row.ts'
 import type { GridRowSelection, GridSelection, GridTable } from './index.tsx'
 import type { dataGridFeatures } from './model.ts'
 
@@ -26,8 +27,10 @@ export function getGridRowSelection<T extends RowData>(
     indeterminate: !checked && row.getIsSomeSelected(),
     disabled: !row.getCanSelect(),
     setChecked(value) {
-      if (row.getCanSelect()) {
-        row.toggleSelected(value)
+      const current = getCurrentGridRow(row)
+
+      if (current?.getCanSelect()) {
+        current.toggleSelected(value)
       }
     },
   }
