@@ -1094,7 +1094,7 @@ test('a lost temporary attachment asks the user to choose again', async ({ page 
   await expect(status).toHaveText('Read attachment.txt (18 bytes). Temporary attachment released.')
 })
 
-test('the sample picker releases its streamed temporary file when cleared', async ({
+test('clearing a streamed sample removes its temporary file even if URL revocation fails', async ({
   page,
   browserName,
   playwright,
@@ -1117,8 +1117,28 @@ test('the sample picker releases its streamed temporary file when cleared', asyn
     await expect(choose.locator('..').getByText('sample.txt')).toBeVisible()
     expect(await inventory()).toHaveLength(baseline.length + 1)
 
-    await filesPage.getByRole('button', { name: 'Clear attachments' }).click()
-    await expect.poll(inventory).toEqual(baseline)
+    await filesPage.evaluate(() => {
+      const revoke = URL.revokeObjectURL
+      window.failedRevocations = []
+      URL.revokeObjectURL = (uri) => {
+        window.failedRevocations.push(uri)
+        throw new Error('Injected URL revocation failure')
+      }
+      window.restoreRevocation = () => {
+        URL.revokeObjectURL = revoke
+        for (const uri of window.failedRevocations) revoke(uri)
+      }
+    })
+
+    try {
+      await filesPage.getByRole('button', { name: 'Clear attachments' }).click()
+      await expect.poll(inventory).toEqual(baseline)
+      expect(await filesPage.evaluate(() => window.failedRevocations)).toEqual([
+        expect.stringMatching(/^blob:/),
+      ])
+    } finally {
+      await filesPage.evaluate(() => window.restoreRevocation())
+    }
   })
 })
 
