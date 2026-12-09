@@ -13,12 +13,18 @@ export function columnWindow(
   function boundary(value: number, inclusive: boolean) {
     let low = 0
     let high = boundaries.length
+
     while (low < high) {
       const at = Math.floor((low + high) / 2)
       const point = boundaries[at]
-      if (point < value || (inclusive && point === value)) low = at + 1
-      else high = at
+
+      if (point < value || (inclusive && point === value)) {
+        low = at + 1
+      } else {
+        high = at
+      }
     }
+
     return low
   }
 
@@ -27,6 +33,7 @@ export function columnWindow(
     count,
     Math.max(0, boundary(left, true) - 1 - overscan),
   )
+
   return {
     first,
     end: Math.min(count, Math.max(first, boundary(right, false) + overscan)),
@@ -43,19 +50,31 @@ export function columnTracks(
     { length: end - first },
     (_, index) => first + index,
   )
-  if (retained >= 0 && retained < first) visible.unshift(retained)
-  if (retained >= end && retained < count) visible.push(retained)
+
+  if (retained >= 0 && retained < first) {
+    visible.unshift(retained)
+  }
+
+  if (retained >= end && retained < count) {
+    visible.push(retained)
+  }
 
   let cursor = 0
   const tracks: Track[] = []
+
   for (const index of visible) {
-    if (index > cursor)
+    if (index > cursor) {
       tracks.push({ key: cursor, gap: boundaries[index] - boundaries[cursor] })
+    }
+
     tracks.push({ index })
     cursor = index + 1
   }
-  if (cursor < count)
+
+  if (cursor < count) {
     tracks.push({ key: cursor, gap: boundaries[count] - boundaries[cursor] })
+  }
+
   return tracks
 }
 
@@ -82,23 +101,34 @@ export function useBodyColumns({
 }) {
   const enabled =
     overscan !== undefined && Number.isSafeInteger(overscan) && overscan >= 0
+
   // Sizing is a table state slice; the column objects remain stable when their widths change.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Column sizes change with the sizing snapshot.
   const boundaries = useMemo(() => {
     const result = [0]
-    if (!enabled) return result
-    for (const column of columns)
+
+    if (!enabled) {
+      return result
+    }
+
+    for (const column of columns) {
       result.push(result[result.length - 1] + column.getSize())
+    }
+
     return result
   }, [columns, enabled, sizing])
+
   const [range, setRange] = useState<Range>()
 
   const current = useRef<Range | undefined>(undefined)
   const updateOffset = useCallback(
     (physical: number) => {
-      if (!enabled || !viewport) return
+      if (!enabled || !viewport) {
+        return
+      }
+
       const logical =
         direction === 'rtl' ? width - viewport - physical : physical
+
       const left = logical - centerStart
       const next = columnWindow(
         boundaries,
@@ -106,11 +136,14 @@ export function useBodyColumns({
         left + viewport,
         overscan ?? 0,
       )
+
       if (
         current.current?.first === next.first &&
         current.current.end === next.end
-      )
+      ) {
         return
+      }
+
       current.current = next
       setRange(next)
     },
@@ -118,24 +151,33 @@ export function useBodyColumns({
   )
 
   useLayoutEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      return
+    }
+
     const sync = () => updateOffset(offset.get())
+
     sync()
     return offset.subscribe(sync)
   }, [enabled, offset, updateOffset])
 
   const tracks = useMemo(() => {
-    if (!enabled) return undefined
+    if (!enabled) {
+      return undefined
+    }
+
     const first = viewport && range ? Math.min(columns.length, range.first) : 0
     const end = Math.min(
       columns.length,
       viewport && range ? range.end : 6 + (overscan ?? 0),
     )
+
     return columnTracks(
       boundaries,
       { first: Math.min(first, end), end },
       columns.findIndex((column) => column.id === retained),
     )
   }, [boundaries, columns, enabled, overscan, range, retained, viewport])
+
   return { tracks, updateOffset }
 }

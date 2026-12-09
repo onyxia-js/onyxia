@@ -3,7 +3,7 @@
 import type { Cell, Header, Row, RowData } from '@tanstack/table-core'
 import type { VirtualListHandle, VirtualListProps } from 'one'
 import { Checkbox, Scroll, VirtualList } from 'one/ui'
-import { Values, useValue } from 'one/values'
+import { useValue, Values } from 'one/values'
 import {
   type ComponentRef,
   isValidElement,
@@ -16,27 +16,31 @@ import {
   useRef,
   useState,
 } from 'react'
+
 import { useBodyColumns } from './body-columns.ts'
 import { columnRevealOffset } from './column-reveal.ts'
-import { gridHeaderRows } from './header-rows.ts'
-import { useGridKeyboard } from './keyboard.ts'
 import {
   ColumnSettings,
   HeaderActions,
   Pagination,
   SortSettings,
 } from './controls.tsx'
+
+import { gridHeaderRows } from './header-rows.ts'
+import { useGridKeyboard } from './keyboard.ts'
 import {
   type DataGridMessages,
   defaultGridMessages,
   GridMessagesContext,
 } from './messages.ts'
-import { getGridPageSelection } from './page-selection.ts'
+
 import {
   type DataGridOptions,
   type dataGridFeatures,
   useGridTable,
 } from './model.ts'
+
+import { getGridPageSelection } from './page-selection.ts'
 
 /** State and actions for an app-owned page selection control. */
 export type { GridPageSelection } from './page-selection.ts'
@@ -85,6 +89,7 @@ export { useGridTable } from './model.ts'
 
 /** Table instance available to custom renderers. */
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
+
 type Features = typeof dataGridFeatures
 type GridRow<T extends RowData> = Row<Features, T>
 type GridHeader<T extends RowData> = Header<Features, T, unknown>
@@ -253,12 +258,14 @@ const line: One.CSSProperties = {
   flexDirection: 'row',
   alignItems: 'stretch',
 }
+
 const cellStyle: One.CSSProperties = {
   borderBottom: '1px solid light-dark(#ddd, #454545)',
   boxSizing: 'border-box',
   overflow: 'hidden',
   padding: 6,
 }
+
 const actionWidth = 96
 const pinnedStyle: One.CSSProperties = {
   position: 'relative',
@@ -328,6 +335,7 @@ export function DataGrid<T extends RowData>({
         : defaultGridMessages,
     [messages],
   )
+
   const showFilters = columnFilters || Boolean(renderColumnFilter)
   const columnDefaults = useMemo<DataGridOptions<T>['defaultColumn']>(
     () =>
@@ -336,6 +344,7 @@ export function DataGrid<T extends RowData>({
         : options.defaultColumn,
     [showFilters, options.defaultColumn],
   )
+
   const table = useGridTable({
     keepPinnedRows: false,
     ...options,
@@ -348,6 +357,7 @@ export function DataGrid<T extends RowData>({
       },
     },
   })
+
   const groups = gridHeaderRows(table)
   const rows = table.getRowModel().rows
   const topRows = table.getTopRows()
@@ -358,28 +368,35 @@ export function DataGrid<T extends RowData>({
   const showActions = Boolean(onRowActivate || pinRows || renderRowActions)
   const rowActionsWidth =
     configuredActionsWidth ?? (pinRows ? 156 : actionWidth)
+
   const state = table.store.get()
   const { pageIndex, pageSize } = state.pagination
   const previousPage = useRef({ pageIndex, pageSize })
   const scrollToPageStart = useRef(false)
   const activeRequest = request?.status
+
   useLayoutEffect(() => {
     const previous = previousPage.current
+
     if (previous.pageIndex !== pageIndex || previous.pageSize !== pageSize) {
       previousPage.current = { pageIndex, pageSize }
       scrollToPageStart.current = true
     }
+
     if (
       !scrollToPageStart.current ||
       !listRef.current ||
       !centerRows.length ||
       activeRequest === 'loading' ||
       activeRequest === 'error'
-    )
+    ) {
       return
+    }
+
     scrollToPageStart.current = false
     listRef.current.scrollToIndex({ index: 0, animated: false })
   }, [pageIndex, pageSize, activeRequest, centerRows.length])
+
   const startColumns = table.getStartVisibleLeafColumns()
   const centerColumns = table.getCenterVisibleLeafColumns()
   const endColumns = table.getEndVisibleLeafColumns()
@@ -387,16 +404,19 @@ export function DataGrid<T extends RowData>({
     () => [...startColumns, ...centerColumns, ...endColumns],
     [startColumns, centerColumns, endColumns],
   )
+
   const bodyCellRole = keyboardNavigation ? 'gridcell' : 'cell'
   const offset = useValue(0)
   const overflow = useValue(0)
   const pinMotion = useMemo(() => {
     const left = Values.clamp(offset, 0, overflow)
+
     return {
       left: { translateX: left },
       right: { translateX: Values.subtract(left, overflow) },
     }
   }, [offset, overflow])
+
   const [viewportWidth, setViewportWidth] = useState(0)
   const startGutter = selection ? actionWidth : 0
   const endGutter = showActions ? rowActionsWidth : 0
@@ -404,24 +424,31 @@ export function DataGrid<T extends RowData>({
     (total, col) => total + col.getSize(),
     startGutter + endGutter,
   )
+
   const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null)
   const positionedDirection = useRef<'ltr' | 'rtl' | null>(null)
   const horizontalOverflow = viewportWidth
     ? Math.max(0, width - viewportWidth)
     : 0
+
   useLayoutEffect(() => {
     overflow.set(horizontalOverflow)
     if (
       !horizontalRef.current ||
       !viewportWidth ||
       positionedDirection.current === direction
-    )
+    ) {
       return
+    }
+
     positionedDirection.current = direction
+
     const x = direction === 'rtl' ? horizontalOverflow : 0
+
     horizontalRef.current.scrollTo({ x, y: 0, animated: false })
     offset.set(x)
   }, [direction, horizontalOverflow, offset, overflow, viewportWidth])
+
   const [retainedColumn, retainColumn] = useState<string>()
   const { tracks: bodyTracks, updateOffset: updateBodyColumns } =
     useBodyColumns({
@@ -438,9 +465,13 @@ export function DataGrid<T extends RowData>({
       overscan: columnOverscan,
       retained: retainedColumn,
     })
+
   const scrollToColumn = useCallback<DataGridHandle['scrollToColumn']>(
     (id, scrollOptions) => {
-      if (!horizontalRef.current) return false
+      if (!horizontalRef.current) {
+        return false
+      }
+
       const current = offset.get()
       const x = columnRevealOffset({
         columns: leaves,
@@ -451,12 +482,20 @@ export function DataGrid<T extends RowData>({
         startGutter,
         endGutter,
       })
-      if (x === undefined) return false
+
+      if (x === undefined) {
+        return false
+      }
+
       if (x !== current) {
         const animated = scrollOptions?.animated ?? false
+
         horizontalRef.current.scrollTo({ x, y: 0, animated })
-        if (!animated) updateBodyColumns(x)
+        if (!animated) {
+          updateBodyColumns(x)
+        }
       }
+
       return true
     },
     [
@@ -469,12 +508,17 @@ export function DataGrid<T extends RowData>({
       updateBodyColumns,
     ],
   )
+
   useImperativeHandle(
     gridRef,
     () => ({
       scrollToRow(id, scrollOptions) {
         const index = centerRows.findIndex((row) => row.id === id)
-        if (index < 0 || !listRef.current) return false
+
+        if (index < 0 || !listRef.current) {
+          return false
+        }
+
         listRef.current.scrollToIndex({ ...scrollOptions, index })
         return true
       },
@@ -482,6 +526,7 @@ export function DataGrid<T extends RowData>({
     }),
     [centerRows, scrollToColumn],
   )
+
   const keyboard = useGridKeyboard(
     keyboardNavigation,
     direction,
@@ -493,19 +538,26 @@ export function DataGrid<T extends RowData>({
     scrollToColumn,
     bodyTracks ? retainColumn : undefined,
   )
+
   function pinnedMotion(side: false | 'start' | 'end') {
-    if (!side) return undefined
+    if (!side) {
+      return undefined
+    }
+
     return side === (direction === 'rtl' ? 'end' : 'start')
       ? pinMotion.left
       : pinMotion.right
   }
+
   const pageOffset = pageIndex * pageSize
   const count = options.manualPagination
     ? options.rowCount
     : table.getRowCount()
+
   const selectedIds = selection
     ? Object.keys(state.rowSelection).filter((id) => state.rowSelection[id])
     : []
+
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const clearSelection = () => table.resetRowSelection(true)
   const toolbar = (
@@ -553,6 +605,7 @@ export function DataGrid<T extends RowData>({
       )}
     </>
   )
+
   const loading = request?.status === 'loading'
   const notice = loading ? (
     <div role="status">{labels.loading}</div>
@@ -566,6 +619,7 @@ export function DataGrid<T extends RowData>({
       )}
     </div>
   ) : null
+
   const footer = pagination ? (
     <Pagination
       table={table}
@@ -575,6 +629,7 @@ export function DataGrid<T extends RowData>({
       hasNextPage={hasNextPage}
     />
   ) : null
+
   function renderActions(row: GridRow<T>) {
     const defaults = (
       <>
@@ -617,8 +672,10 @@ export function DataGrid<T extends RowData>({
           ))}
       </>
     )
+
     return renderRowActions ? renderRowActions(row, table, defaults) : defaults
   }
+
   function displayRow(row: GridRow<T>, index: number) {
     const start = row.getStartVisibleCells()
     const center = row.getCenterVisibleCells()
@@ -627,16 +684,19 @@ export function DataGrid<T extends RowData>({
     const expander = row.getCanExpand()
       ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
       : undefined
+
     function renderValue(cell: GridCell<T>, index: number) {
       const pin = cell.column.getIsPinned()
       const template = cell.getIsAggregated()
         ? cell.column.columnDef.aggregatedCell
         : cell.column.columnDef.cell
+
       const value = cell.getIsPlaceholder()
         ? null
         : typeof template === 'function'
           ? template(cell.getContext())
           : (template ?? cell.renderValue())
+
       const defaults = (
         <>
           {cell === expander && (
@@ -655,6 +715,7 @@ export function DataGrid<T extends RowData>({
               : String(value)}
         </>
       )
+
       return (
         // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
         <div
@@ -683,6 +744,7 @@ export function DataGrid<T extends RowData>({
         </div>
       )
     }
+
     const content = (
       <>
         {selection && (
@@ -748,6 +810,7 @@ export function DataGrid<T extends RowData>({
         )}
       </>
     )
+
     return (
       <div
         key={row.id}
@@ -769,6 +832,7 @@ export function DataGrid<T extends RowData>({
       </div>
     )
   }
+
   const grid = (
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
@@ -842,6 +906,7 @@ export function DataGrid<T extends RowData>({
                     state.sorting[0]?.id === header.column.id
                       ? header.column.getIsSorted()
                       : false
+
                   const defaults = header.isPlaceholder ? null : (
                     <HeaderActions
                       header={header}
@@ -853,6 +918,7 @@ export function DataGrid<T extends RowData>({
                       reorder={reorderColumns}
                     />
                   )
+
                   return (
                     <div
                       key={header.id}
@@ -947,6 +1013,7 @@ export function DataGrid<T extends RowData>({
       {renderFooter ? renderFooter(table, footer) : footer}
     </div>
   )
+
   return (
     <GridMessagesContext.Provider value={labels}>
       {renderGrid ? renderGrid(table, grid) : grid}

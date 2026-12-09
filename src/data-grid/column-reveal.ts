@@ -23,15 +23,22 @@ export function columnRevealOffset({
 }): number | undefined {
   const index = columns.findIndex((column) => column.id === id)
   const target = columns[index]
-  if (!target || viewport <= 0) return undefined
+
+  if (!target || viewport <= 0) {
+    return undefined
+  }
 
   const width = (items: readonly Column[]) =>
     items.reduce((total, column) => total + column.getSize(), 0)
+
   const total = startGutter + width(columns) + endGutter
   const overflow = Math.max(0, total - viewport)
   const clamp = (value: number) => Math.max(0, Math.min(value, overflow))
   const current = clamp(offset)
-  if (target.getIsPinned() || overflow === 0) return current
+
+  if (target.getIsPinned() || overflow === 0) {
+    return current
+  }
 
   const startPins = columns.filter((column) => column.getIsPinned() === 'start')
   const endPins = columns.filter((column) => column.getIsPinned() === 'end')
@@ -50,8 +57,13 @@ export function columnRevealOffset({
     return clamp(rtl ? right - viewport + rightInset : left - leftInset)
   }
 
-  if (left < current + leftInset) return clamp(left - leftInset)
-  if (right > current + viewport - rightInset)
+  if (left < current + leftInset) {
+    return clamp(left - leftInset)
+  }
+
+  if (right > current + viewport - rightInset) {
     return clamp(right - viewport + rightInset)
+  }
+
   return current
 }

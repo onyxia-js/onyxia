@@ -3,6 +3,7 @@ import type { GridTable } from './index.tsx'
 
 export function gridHeaderRows<T extends RowData>(table: GridTable<T>) {
   const groups = table.getHeaderGroups()
+
   if (!table.getIsSomeColumnsPinned()) {
     return groups.map(({ id, headers }) => ({
       id,

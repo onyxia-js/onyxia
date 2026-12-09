@@ -200,34 +200,24 @@ The default renderer uses table semantics and Tab navigation through mounted con
 ## API reference
 
 ```ts
-import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
-import type { VirtualListHandle, VirtualListProps } from "one";
-import { type ReactNode, type Ref } from "react";
+import type { Cell, Header, Row, RowData } from '@tanstack/table-core'
+import type { VirtualListHandle, VirtualListProps } from 'one'
+import { type ReactNode, type Ref } from 'react'
 ```
 
 ```ts
-import type { RowData } from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData } from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData } from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
-```
-
-```ts
-import type {
-  ColumnOrderState,
-  ColumnPinningState,
-  ColumnSizingState,
-  ColumnVisibilityState,
-  RowData,
-} from "@tanstack/table-core";
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
@@ -237,8 +227,7 @@ import type {
   ColumnSizingState,
   ColumnVisibilityState,
   RowData,
-} from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
+} from '@tanstack/table-core'
 ```
 
 ```ts
@@ -248,31 +237,42 @@ import type {
   ColumnSizingState,
   ColumnVisibilityState,
   RowData,
-} from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
+} from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData } from "@tanstack/table-core";
-import type { GridTable } from "./index.tsx";
+import type {
+  ColumnOrderState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnVisibilityState,
+  RowData,
+} from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData } from "@tanstack/table-core";
-import { type KeyboardEvent, type PointerEvent } from "react";
-import type { GridTable } from "./index.tsx";
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData, TableOptions } from "@tanstack/table-core";
+import type { RowData } from '@tanstack/table-core'
+import { type KeyboardEvent, type PointerEvent } from 'react'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData, TableOptions } from "@tanstack/table-core";
+import type { RowData, TableOptions } from '@tanstack/table-core'
 ```
 
 ```ts
-import type { RowData, TableOptions } from "@tanstack/table-core";
+import type { RowData, TableOptions } from '@tanstack/table-core'
+```
+
+```ts
+import type { RowData, TableOptions } from '@tanstack/table-core'
 ```
 
 ### Functions
@@ -284,7 +284,7 @@ Captures column preferences without retaining mutable table state references.
 ```ts
 export function captureGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
-): SavedGridColumnLayout;
+): SavedGridColumnLayout
 ```
 
 #### `createGridTable`
@@ -294,167 +294,164 @@ Creates a headless grid model with Xplat's TanStack feature set.
 ```ts
 export function createGridTable<T extends RowData>(
   options: DataGridOptions<T>,
-): import("@tanstack/table-core").Table<
+): import('@tanstack/table-core').Table<
   {
-    coreReactivityFeature: import("@tanstack/table-core/reactivity").TableReactivityBindings;
-    columnFacetingFeature: import("@tanstack/table-core").TableFeature;
-    columnFilteringFeature: import("@tanstack/table-core").TableFeature;
-    columnGroupingFeature: import("@tanstack/table-core").TableFeature;
-    columnOrderingFeature: import("@tanstack/table-core").TableFeature;
-    columnPinningFeature: import("@tanstack/table-core").TableFeature;
-    columnSizingFeature: import("@tanstack/table-core").TableFeature;
-    columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
-    globalFilteringFeature: import("@tanstack/table-core").TableFeature;
-    rowAggregationFeature: import("@tanstack/table-core").TableFeature;
-    rowExpandingFeature: import("@tanstack/table-core").TableFeature;
-    rowPaginationFeature: import("@tanstack/table-core").TableFeature;
-    rowPinningFeature: import("@tanstack/table-core").TableFeature;
-    rowSelectionFeature: import("@tanstack/table-core").TableFeature;
-    rowSortingFeature: import("@tanstack/table-core").TableFeature;
+    coreReactivityFeature: import('@tanstack/table-core/reactivity').TableReactivityBindings
+    columnFacetingFeature: import('@tanstack/table-core').TableFeature
+    columnFilteringFeature: import('@tanstack/table-core').TableFeature
+    columnGroupingFeature: import('@tanstack/table-core').TableFeature
+    columnOrderingFeature: import('@tanstack/table-core').TableFeature
+    columnPinningFeature: import('@tanstack/table-core').TableFeature
+    columnSizingFeature: import('@tanstack/table-core').TableFeature
+    columnVisibilityFeature: import('@tanstack/table-core').TableFeature
+    globalFilteringFeature: import('@tanstack/table-core').TableFeature
+    rowAggregationFeature: import('@tanstack/table-core').TableFeature
+    rowExpandingFeature: import('@tanstack/table-core').TableFeature
+    rowPaginationFeature: import('@tanstack/table-core').TableFeature
+    rowPinningFeature: import('@tanstack/table-core').TableFeature
+    rowSelectionFeature: import('@tanstack/table-core').TableFeature
+    rowSortingFeature: import('@tanstack/table-core').TableFeature
     sortedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     filteredRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     groupedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     expandedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     paginatedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
+      table: import('@tanstack/table-core').Table<any, any>,
       columnId: string,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedMinMaxValues: (
-      table: import("@tanstack/table-core").Table<
-        import("@tanstack/table-core").TableFeatures,
+      table: import('@tanstack/table-core').Table<
+        import('@tanstack/table-core').TableFeatures,
         any
       >,
       columnId: string,
-    ) => () => undefined | [number, number];
+    ) => () => undefined | [number, number]
     facetedUniqueValues: (
-      table: import("@tanstack/table-core").Table<
-        import("@tanstack/table-core").TableFeatures,
+      table: import('@tanstack/table-core').Table<
+        import('@tanstack/table-core').TableFeatures,
         any
       >,
       columnId: string,
-    ) => () => Map<any, number>;
+    ) => () => Map<any, number>
     sortFns: {
-      alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<
+      alphanumeric: import('@tanstack/table-core').CreatedSortFn<any, any>
+      alphanumericCaseSensitive: import('@tanstack/table-core').CreatedSortFn<
         any,
         any
-      >;
-      basic: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      datetime: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      text: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      textCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
-    };
+      >
+      basic: import('@tanstack/table-core').CreatedSortFn<any, any>
+      datetime: import('@tanstack/table-core').CreatedSortFn<any, any>
+      text: import('@tanstack/table-core').CreatedSortFn<any, any>
+      textCaseSensitive: import('@tanstack/table-core').CreatedSortFn<any, any>
+    }
     filterFns: {
-      arrIncludes: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrIncludesAll: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrHas: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrIncludesSome: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      between: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      betweenInclusive: import("@tanstack/table-core").CreatedFilterFn<
+      arrIncludes: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrIncludesAll: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrHas: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrIncludesSome: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      between: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      betweenInclusive: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      empty: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      endsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equals: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equalsString: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equalsStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
         any,
         any
-      >;
-      empty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      endsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equalsString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equalsStringSensitive: import("@tanstack/table-core").CreatedFilterFn<
+      >
+      inDateRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      inNumberRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      includesString: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      includesStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
         any,
         any
-      >;
-      inDateRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      inNumberRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      includesString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      includesStringSensitive: import("@tanstack/table-core").CreatedFilterFn<
-        any,
-        any
-      >;
-      notEmpty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      startsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      weakEquals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-    };
+      >
+      notEmpty: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      startsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      weakEquals: import('@tanstack/table-core').CreatedFilterFn<any, any>
+    }
     aggregationFns: {
-      sum: import("@tanstack/table-core").AggregationFnDef<
+      sum: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      min: import("@tanstack/table-core").AggregationFnDef<
+      >
+      min: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         (number | Date) | undefined
-      >;
-      max: import("@tanstack/table-core").AggregationFnDef<
+      >
+      max: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         (number | Date) | undefined
-      >;
-      extent: import("@tanstack/table-core").AggregationFnDef<
+      >
+      extent: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         [(number | Date) | undefined, (number | Date) | undefined]
-      >;
-      mean: import("@tanstack/table-core").AggregationFnDef<
+      >
+      mean: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number | undefined
-      >;
-      median: import("@tanstack/table-core").AggregationFnDef<
+      >
+      median: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number | undefined
-      >;
-      unique: import("@tanstack/table-core").AggregationFnDef<
+      >
+      unique: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown[]
-      >;
-      uniqueCount: import("@tanstack/table-core").AggregationFnDef<
+      >
+      uniqueCount: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      count: import("@tanstack/table-core").AggregationFnDef<
+      >
+      count: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      first: import("@tanstack/table-core").AggregationFnDef<
+      >
+      first: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown
-      >;
-      last: import("@tanstack/table-core").AggregationFnDef<
+      >
+      last: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown
-      >;
-    };
+      >
+    }
   },
   T
->;
+>
 ```
 
 #### `exportGridCsv`
@@ -465,7 +462,7 @@ Produces CSV from loaded data using visible accessor columns in their displayed 
 export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options?: GridCsvOptions<T>,
-): string;
+): string
 ```
 
 #### `getGridColumnSteps`
@@ -476,8 +473,8 @@ Returns the allowed increment and decrement handlers for a visible leaf column.
 export function getGridColumnSteps<T extends RowData>(
   table: GridTable<T>,
   columnId: string,
-  action: "resize" | "reorder",
-): GridColumnSteps;
+  action: 'resize' | 'reorder',
+): GridColumnSteps
 ```
 
 #### `getGridPageSelection`
@@ -487,7 +484,7 @@ Reads or changes page selection without traversing descendants outside the page.
 ```ts
 export function getGridPageSelection<T extends RowData>(
   table: GridTable<T>,
-): GridPageSelection;
+): GridPageSelection
 ```
 
 #### `resolveGridColumnLayout`
@@ -498,7 +495,7 @@ Validates a saved layout against the current columns and returns state for the a
 export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
-): GridColumnLayout | undefined;
+): GridColumnLayout | undefined
 ```
 
 #### `useGridCellEditor`
@@ -508,7 +505,7 @@ Keeps a single draft above the virtualized body and delegates persistence to the
 ```ts
 export function useGridCellEditor<T>(
   save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
-): GridCellEditor<T>;
+): GridCellEditor<T>
 ```
 
 #### `useGridColumnHandle`
@@ -519,21 +516,21 @@ Binds a caller-owned button to column resizing or reordering by mouse, touch, or
 export function useGridColumnHandle<T extends RowData>(
   table: GridTable<T>,
   columnId: string,
-  action: "resize" | "reorder",
-  direction?: "ltr" | "rtl",
+  action: 'resize' | 'reorder',
+  direction?: 'ltr' | 'rtl',
 ): {
-  ref: (target: unknown) => (() => void) | undefined;
-  disabled: boolean;
-  "aria-label": string;
+  ref: (target: unknown) => (() => void) | undefined
+  disabled: boolean
+  'aria-label': string
   style: {
-    touchAction: "none";
-  };
-  onPointerDown(event: PointerEvent<HTMLButtonElement>): void;
-  onPointerUp(event: PointerEvent<HTMLButtonElement>): void;
-  onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) => void;
-  onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => void;
-  onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void;
-};
+    touchAction: 'none'
+  }
+  onPointerDown(event: PointerEvent<HTMLButtonElement>): void
+  onPointerUp(event: PointerEvent<HTMLButtonElement>): void
+  onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) => void
+  onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => void
+  onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void
+}
 ```
 
 #### `useGridTable`
@@ -543,167 +540,164 @@ Binds the headless model to React and keeps caller-owned options current.
 ```ts
 export function useGridTable<T extends RowData>(
   options: DataGridOptions<T>,
-): import("@tanstack/table-core").Table<
+): import('@tanstack/table-core').Table<
   {
-    coreReactivityFeature: import("@tanstack/table-core/reactivity").TableReactivityBindings;
-    columnFacetingFeature: import("@tanstack/table-core").TableFeature;
-    columnFilteringFeature: import("@tanstack/table-core").TableFeature;
-    columnGroupingFeature: import("@tanstack/table-core").TableFeature;
-    columnOrderingFeature: import("@tanstack/table-core").TableFeature;
-    columnPinningFeature: import("@tanstack/table-core").TableFeature;
-    columnSizingFeature: import("@tanstack/table-core").TableFeature;
-    columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
-    globalFilteringFeature: import("@tanstack/table-core").TableFeature;
-    rowAggregationFeature: import("@tanstack/table-core").TableFeature;
-    rowExpandingFeature: import("@tanstack/table-core").TableFeature;
-    rowPaginationFeature: import("@tanstack/table-core").TableFeature;
-    rowPinningFeature: import("@tanstack/table-core").TableFeature;
-    rowSelectionFeature: import("@tanstack/table-core").TableFeature;
-    rowSortingFeature: import("@tanstack/table-core").TableFeature;
+    coreReactivityFeature: import('@tanstack/table-core/reactivity').TableReactivityBindings
+    columnFacetingFeature: import('@tanstack/table-core').TableFeature
+    columnFilteringFeature: import('@tanstack/table-core').TableFeature
+    columnGroupingFeature: import('@tanstack/table-core').TableFeature
+    columnOrderingFeature: import('@tanstack/table-core').TableFeature
+    columnPinningFeature: import('@tanstack/table-core').TableFeature
+    columnSizingFeature: import('@tanstack/table-core').TableFeature
+    columnVisibilityFeature: import('@tanstack/table-core').TableFeature
+    globalFilteringFeature: import('@tanstack/table-core').TableFeature
+    rowAggregationFeature: import('@tanstack/table-core').TableFeature
+    rowExpandingFeature: import('@tanstack/table-core').TableFeature
+    rowPaginationFeature: import('@tanstack/table-core').TableFeature
+    rowPinningFeature: import('@tanstack/table-core').TableFeature
+    rowSelectionFeature: import('@tanstack/table-core').TableFeature
+    rowSortingFeature: import('@tanstack/table-core').TableFeature
     sortedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     filteredRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     groupedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     expandedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     paginatedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+      table: import('@tanstack/table-core').Table<any, any>,
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedRowModel: (
-      table: import("@tanstack/table-core").Table<any, any>,
+      table: import('@tanstack/table-core').Table<any, any>,
       columnId: string,
-    ) => () => import("@tanstack/table-core").RowModel<any, any>;
+    ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedMinMaxValues: (
-      table: import("@tanstack/table-core").Table<
-        import("@tanstack/table-core").TableFeatures,
+      table: import('@tanstack/table-core').Table<
+        import('@tanstack/table-core').TableFeatures,
         any
       >,
       columnId: string,
-    ) => () => undefined | [number, number];
+    ) => () => undefined | [number, number]
     facetedUniqueValues: (
-      table: import("@tanstack/table-core").Table<
-        import("@tanstack/table-core").TableFeatures,
+      table: import('@tanstack/table-core').Table<
+        import('@tanstack/table-core').TableFeatures,
         any
       >,
       columnId: string,
-    ) => () => Map<any, number>;
+    ) => () => Map<any, number>
     sortFns: {
-      alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<
+      alphanumeric: import('@tanstack/table-core').CreatedSortFn<any, any>
+      alphanumericCaseSensitive: import('@tanstack/table-core').CreatedSortFn<
         any,
         any
-      >;
-      basic: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      datetime: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      text: import("@tanstack/table-core").CreatedSortFn<any, any>;
-      textCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
-    };
+      >
+      basic: import('@tanstack/table-core').CreatedSortFn<any, any>
+      datetime: import('@tanstack/table-core').CreatedSortFn<any, any>
+      text: import('@tanstack/table-core').CreatedSortFn<any, any>
+      textCaseSensitive: import('@tanstack/table-core').CreatedSortFn<any, any>
+    }
     filterFns: {
-      arrIncludes: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrIncludesAll: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrHas: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      arrIncludesSome: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      between: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      betweenInclusive: import("@tanstack/table-core").CreatedFilterFn<
+      arrIncludes: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrIncludesAll: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrHas: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      arrIncludesSome: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      between: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      betweenInclusive: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      empty: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      endsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equals: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equalsString: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      equalsStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
         any,
         any
-      >;
-      empty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      endsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equalsString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      equalsStringSensitive: import("@tanstack/table-core").CreatedFilterFn<
+      >
+      inDateRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      inNumberRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      includesString: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      includesStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
         any,
         any
-      >;
-      inDateRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      inNumberRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      includesString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      includesStringSensitive: import("@tanstack/table-core").CreatedFilterFn<
-        any,
-        any
-      >;
-      notEmpty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      startsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-      weakEquals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
-    };
+      >
+      notEmpty: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      startsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
+      weakEquals: import('@tanstack/table-core').CreatedFilterFn<any, any>
+    }
     aggregationFns: {
-      sum: import("@tanstack/table-core").AggregationFnDef<
+      sum: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      min: import("@tanstack/table-core").AggregationFnDef<
+      >
+      min: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         (number | Date) | undefined
-      >;
-      max: import("@tanstack/table-core").AggregationFnDef<
+      >
+      max: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         (number | Date) | undefined
-      >;
-      extent: import("@tanstack/table-core").AggregationFnDef<
+      >
+      extent: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         [(number | Date) | undefined, (number | Date) | undefined]
-      >;
-      mean: import("@tanstack/table-core").AggregationFnDef<
+      >
+      mean: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number | undefined
-      >;
-      median: import("@tanstack/table-core").AggregationFnDef<
+      >
+      median: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number | undefined
-      >;
-      unique: import("@tanstack/table-core").AggregationFnDef<
+      >
+      unique: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown[]
-      >;
-      uniqueCount: import("@tanstack/table-core").AggregationFnDef<
+      >
+      uniqueCount: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      count: import("@tanstack/table-core").AggregationFnDef<
+      >
+      count: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         number
-      >;
-      first: import("@tanstack/table-core").AggregationFnDef<
+      >
+      first: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown
-      >;
-      last: import("@tanstack/table-core").AggregationFnDef<
+      >
+      last: import('@tanstack/table-core').AggregationFnDef<
         any,
         any,
         unknown,
         unknown
-      >;
-    };
+      >
+    }
   },
   T
->;
+>
 ```
 
 #### `DataGrid`
@@ -757,7 +751,7 @@ export function DataGrid<T extends RowData>({
   request,
   renderRequest,
   hasNextPage,
-}: DataGridProps<T>): import("one/jsx").JSX.Element;
+}: DataGridProps<T>): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -768,9 +762,9 @@ Headless bindings for a custom column filter control.
 
 ```ts
 export interface DataGridColumnFilter<T extends RowData> {
-  column: NonNullable<ReturnType<GridTable<T>["getColumn"]>>;
-  value: unknown;
-  setValue: (value: unknown) => void;
+  column: NonNullable<ReturnType<GridTable<T>['getColumn']>>
+  value: unknown
+  setValue: (value: unknown) => void
 }
 ```
 
@@ -793,14 +787,14 @@ Imperative access to the grid's virtualized body.
 export interface DataGridHandle {
   scrollToRow: (
     id: string,
-    options?: Omit<Parameters<VirtualListHandle["scrollToIndex"]>[0], "index">,
-  ) => boolean;
+    options?: Omit<Parameters<VirtualListHandle['scrollToIndex']>[0], 'index'>,
+  ) => boolean
   scrollToColumn: (
     id: string,
     options?: {
-      animated?: boolean;
+      animated?: boolean
     },
-  ) => boolean;
+  ) => boolean
 }
 ```
 
@@ -820,7 +814,7 @@ export interface DataGridHandle {
 Strings and formatters used by the default grid presentation.
 
 ```ts
-export type DataGridMessages = typeof defaultGridMessages;
+export type DataGridMessages = typeof defaultGridMessages
 ```
 
 #### `DataGridOptions`
@@ -830,8 +824,8 @@ TanStack options for the grid, including controlled state and change callbacks.
 ```ts
 export type DataGridOptions<T extends RowData> = Omit<
   TableOptions<typeof dataGridFeatures, T>,
-  "features"
->;
+  'features'
+>
 ```
 
 #### `DataGridOptions`
@@ -841,8 +835,8 @@ TanStack options for the grid, including controlled state and change callbacks.
 ```ts
 export type DataGridOptions<T extends RowData> = Omit<
   TableOptions<typeof dataGridFeatures, T>,
-  "features"
->;
+  'features'
+>
 ```
 
 #### `DataGridOptions`
@@ -852,8 +846,8 @@ TanStack options for the grid, including controlled state and change callbacks.
 ```ts
 export type DataGridOptions<T extends RowData> = Omit<
   TableOptions<typeof dataGridFeatures, T>,
-  "features"
->;
+  'features'
+>
 ```
 
 #### `DataGridProps`
@@ -862,65 +856,65 @@ Configuration for the default One grid renderer.
 
 ```ts
 export interface DataGridProps<T extends RowData> {
-  options: DataGridOptions<T>;
-  gridRef?: Ref<DataGridHandle>;
-  onEndReached?: () => void;
-  keyboardNavigation?: boolean;
-  direction?: "ltr" | "rtl";
-  messages?: Partial<DataGridMessages>;
-  label: string;
-  height?: number;
-  estimatedRowHeight?: number;
-  rowHeight?: number;
-  rowMeasurement?: "exact";
-  rowOverscan?: number;
-  columnOverscan?: number;
-  onBodyRangeChange?: VirtualListProps<GridRow<T>>["onRange"];
-  style?: One.CSSProperties;
-  className?: string;
-  selection?: boolean;
-  search?: boolean;
-  columnFilters?: boolean;
+  options: DataGridOptions<T>
+  gridRef?: Ref<DataGridHandle>
+  onEndReached?: () => void
+  keyboardNavigation?: boolean
+  direction?: 'ltr' | 'rtl'
+  messages?: Partial<DataGridMessages>
+  label: string
+  height?: number
+  estimatedRowHeight?: number
+  rowHeight?: number
+  rowMeasurement?: 'exact'
+  rowOverscan?: number
+  columnOverscan?: number
+  onBodyRangeChange?: VirtualListProps<GridRow<T>>['onRange']
+  style?: One.CSSProperties
+  className?: string
+  selection?: boolean
+  search?: boolean
+  columnFilters?: boolean
   renderColumnFilter?: (
     filter: DataGridColumnFilter<T>,
     defaults: ReactNode,
-  ) => ReactNode;
-  columnSettings?: boolean;
-  sortControls?: boolean;
-  pagination?: boolean;
-  pageSizeOptions?: readonly number[];
-  pageNavigation?: boolean;
-  resizeColumns?: boolean;
-  reorderColumns?: boolean;
-  pinRows?: boolean;
-  onRowActivate?: (row: GridRow<T>) => void;
+  ) => ReactNode
+  columnSettings?: boolean
+  sortControls?: boolean
+  pagination?: boolean
+  pageSizeOptions?: readonly number[]
+  pageNavigation?: boolean
+  resizeColumns?: boolean
+  reorderColumns?: boolean
+  pinRows?: boolean
+  onRowActivate?: (row: GridRow<T>) => void
   renderRowActions?: (
     row: GridRow<T>,
     table: GridTable<T>,
     defaults: ReactNode,
-  ) => ReactNode;
-  rowActionsWidth?: number;
+  ) => ReactNode
+  rowActionsWidth?: number
   renderSelectionActions?: (
     selection: DataGridSelection<T>,
     table: GridTable<T>,
-  ) => ReactNode;
-  getRowLabel?: (row: GridRow<T>) => string;
+  ) => ReactNode
+  getRowLabel?: (row: GridRow<T>) => string
   renderHeader?: (
     header: GridHeader<T>,
     table: GridTable<T>,
     defaults: ReactNode,
-  ) => ReactNode;
-  renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode;
-  renderRow?: (row: GridRow<T>, defaults: ReactNode) => ReactNode;
-  renderPageSelection?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
-  renderRowSelection?: (row: GridRow<T>, defaults: ReactNode) => ReactNode;
-  renderToolbar?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
-  renderFooter?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
-  renderGrid?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
-  empty?: ReactNode;
-  request?: DataGridRequest;
-  renderRequest?: (request: DataGridRequest, defaults: ReactNode) => ReactNode;
-  hasNextPage?: boolean;
+  ) => ReactNode
+  renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  renderRow?: (row: GridRow<T>, defaults: ReactNode) => ReactNode
+  renderPageSelection?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderRowSelection?: (row: GridRow<T>, defaults: ReactNode) => ReactNode
+  renderToolbar?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderFooter?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderGrid?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  empty?: ReactNode
+  request?: DataGridRequest
+  renderRequest?: (request: DataGridRequest, defaults: ReactNode) => ReactNode
+  hasNextPage?: boolean
 }
 ```
 
@@ -1068,16 +1062,16 @@ Caller-owned request state. Existing rows can remain visible during refresh or f
 ```ts
 export type DataGridRequest =
   | {
-      status: "loading";
+      status: 'loading'
     }
   | {
-      status: "error";
-      message: string;
-      retry?: () => void;
+      status: 'error'
+      message: string
+      retry?: () => void
     }
   | {
-      status: "ready";
-    };
+      status: 'ready'
+    }
 ```
 
 **Properties**
@@ -1097,9 +1091,9 @@ Selection information for an app-owned bulk action.
 
 ```ts
 export interface DataGridSelection<T extends RowData> {
-  ids: readonly string[];
-  loadedRows: readonly GridRow<T>[];
-  clear: () => void;
+  ids: readonly string[]
+  loadedRows: readonly GridRow<T>[]
+  clear: () => void
 }
 ```
 
@@ -1118,44 +1112,44 @@ export interface DataGridSelection<T extends RowData> {
 
 ```ts
 type ExportColumn<T extends RowData> = ReturnType<
-  GridTable<T>["getVisibleLeafColumns"]
->[number];
+  GridTable<T>['getVisibleLeafColumns']
+>[number]
 ```
 
 #### `ExportColumn`
 
 ```ts
 type ExportColumn<T extends RowData> = ReturnType<
-  GridTable<T>["getVisibleLeafColumns"]
->[number];
+  GridTable<T>['getVisibleLeafColumns']
+>[number]
 ```
 
 #### `ExportRow`
 
 ```ts
 type ExportRow<T extends RowData> = ReturnType<
-  GridTable<T>["getRowModel"]
->["rows"][number];
+  GridTable<T>['getRowModel']
+>['rows'][number]
 ```
 
 #### `ExportRow`
 
 ```ts
 type ExportRow<T extends RowData> = ReturnType<
-  GridTable<T>["getRowModel"]
->["rows"][number];
+  GridTable<T>['getRowModel']
+>['rows'][number]
 ```
 
 #### `Features`
 
 ```ts
-type Features = typeof dataGridFeatures;
+type Features = typeof dataGridFeatures
 ```
 
 #### `GridCell`
 
 ```ts
-type GridCell<T extends RowData> = Cell<Features, T, unknown>;
+type GridCell<T extends RowData> = Cell<Features, T, unknown>
 ```
 
 #### `GridCellAddress`
@@ -1164,8 +1158,8 @@ Stable identity of a cell across filtering, sorting, and virtualization.
 
 ```ts
 export interface GridCellAddress {
-  rowId: string;
-  columnId: string;
+  rowId: string
+  columnId: string
 }
 ```
 
@@ -1183,8 +1177,8 @@ Stable identity of a cell across filtering, sorting, and virtualization.
 
 ```ts
 export interface GridCellAddress {
-  rowId: string;
-  columnId: string;
+  rowId: string
+  columnId: string
 }
 ```
 
@@ -1202,7 +1196,7 @@ Draft passed to an app-owned save handler.
 
 ```ts
 export interface GridCellDraft<T> extends GridCellAddress {
-  value: T;
+  value: T
 }
 ```
 
@@ -1217,7 +1211,7 @@ Draft passed to an app-owned save handler.
 
 ```ts
 export interface GridCellDraft<T> extends GridCellAddress {
-  value: T;
+  value: T
 }
 ```
 
@@ -1234,16 +1228,16 @@ State of the active edit, or null when no cell is being edited.
 export type GridCellEdit<T> = GridCellDraft<T> &
   (
     | {
-        status: "editing";
+        status: 'editing'
       }
     | {
-        status: "saving";
+        status: 'saving'
       }
     | {
-        status: "error";
-        error: unknown;
+        status: 'error'
+        error: unknown
       }
-  );
+  )
 ```
 
 **Properties**
@@ -1262,16 +1256,16 @@ State of the active edit, or null when no cell is being edited.
 export type GridCellEdit<T> = GridCellDraft<T> &
   (
     | {
-        status: "editing";
+        status: 'editing'
       }
     | {
-        status: "saving";
+        status: 'saving'
       }
     | {
-        status: "error";
-        error: unknown;
+        status: 'error'
+        error: unknown
       }
-  );
+  )
 ```
 
 **Properties**
@@ -1288,11 +1282,11 @@ Behavior for an app-owned cell editor.
 
 ```ts
 export interface GridCellEditor<T> {
-  edit: GridCellEdit<T> | null;
-  begin: (draft: GridCellDraft<T>) => void;
-  setValue: (value: T) => void;
-  commit: () => Promise<boolean>;
-  cancel: () => void;
+  edit: GridCellEdit<T> | null
+  begin: (draft: GridCellDraft<T>) => void
+  setValue: (value: T) => void
+  commit: () => Promise<boolean>
+  cancel: () => void
 }
 ```
 
@@ -1319,11 +1313,11 @@ Behavior for an app-owned cell editor.
 
 ```ts
 export interface GridCellEditor<T> {
-  edit: GridCellEdit<T> | null;
-  begin: (draft: GridCellDraft<T>) => void;
-  setValue: (value: T) => void;
-  commit: () => Promise<boolean>;
-  cancel: () => void;
+  edit: GridCellEdit<T> | null
+  begin: (draft: GridCellDraft<T>) => void
+  setValue: (value: T) => void
+  commit: () => Promise<boolean>
+  cancel: () => void
 }
 ```
 
@@ -1350,10 +1344,10 @@ TanStack state slices that define the column layout.
 
 ```ts
 export interface GridColumnLayout {
-  columnOrder: ColumnOrderState;
-  columnVisibility: ColumnVisibilityState;
-  columnSizing: ColumnSizingState;
-  columnPinning: ColumnPinningState;
+  columnOrder: ColumnOrderState
+  columnVisibility: ColumnVisibilityState
+  columnSizing: ColumnSizingState
+  columnPinning: ColumnPinningState
 }
 ```
 
@@ -1377,10 +1371,10 @@ TanStack state slices that define the column layout.
 
 ```ts
 export interface GridColumnLayout {
-  columnOrder: ColumnOrderState;
-  columnVisibility: ColumnVisibilityState;
-  columnSizing: ColumnSizingState;
-  columnPinning: ColumnPinningState;
+  columnOrder: ColumnOrderState
+  columnVisibility: ColumnVisibilityState
+  columnSizing: ColumnSizingState
+  columnPinning: ColumnPinningState
 }
 ```
 
@@ -1404,10 +1398,10 @@ TanStack state slices that define the column layout.
 
 ```ts
 export interface GridColumnLayout {
-  columnOrder: ColumnOrderState;
-  columnVisibility: ColumnVisibilityState;
-  columnSizing: ColumnSizingState;
-  columnPinning: ColumnPinningState;
+  columnOrder: ColumnOrderState
+  columnVisibility: ColumnVisibilityState
+  columnSizing: ColumnSizingState
+  columnPinning: ColumnPinningState
 }
 ```
 
@@ -1431,8 +1425,8 @@ Available actions for one column adjustment. An unavailable step is undefined.
 
 ```ts
 export interface GridColumnSteps {
-  decrease?: () => void;
-  increase?: () => void;
+  decrease?: () => void
+  increase?: () => void
 }
 ```
 
@@ -1450,8 +1444,8 @@ Available actions for one column adjustment. An unavailable step is undefined.
 
 ```ts
 export interface GridColumnSteps {
-  decrease?: () => void;
-  increase?: () => void;
+  decrease?: () => void
+  increase?: () => void
 }
 ```
 
@@ -1469,13 +1463,13 @@ Options for exporting loaded grid data to CSV.
 
 ```ts
 export interface GridCsvOptions<T extends RowData> {
-  rows?: "page" | "filtered" | "selected";
-  formatHeader?: (column: ExportColumn<T>) => string;
+  rows?: 'page' | 'filtered' | 'selected'
+  formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
     row: ExportRow<T>,
     column: ExportColumn<T>,
-  ) => string | number | boolean | null | undefined;
+  ) => string | number | boolean | null | undefined
 }
 ```
 
@@ -1496,13 +1490,13 @@ Options for exporting loaded grid data to CSV.
 
 ```ts
 export interface GridCsvOptions<T extends RowData> {
-  rows?: "page" | "filtered" | "selected";
-  formatHeader?: (column: ExportColumn<T>) => string;
+  rows?: 'page' | 'filtered' | 'selected'
+  formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
     row: ExportRow<T>,
     column: ExportColumn<T>,
-  ) => string | number | boolean | null | undefined;
+  ) => string | number | boolean | null | undefined
 }
 ```
 
@@ -1520,7 +1514,7 @@ export interface GridCsvOptions<T extends RowData> {
 #### `GridHeader`
 
 ```ts
-type GridHeader<T extends RowData> = Header<Features, T, unknown>;
+type GridHeader<T extends RowData> = Header<Features, T, unknown>
 ```
 
 #### `GridPageSelection`
@@ -1529,10 +1523,10 @@ Bindings for a checkbox that selects only eligible rows on the current page.
 
 ```ts
 export interface GridPageSelection {
-  checked: boolean;
-  indeterminate: boolean;
-  disabled: boolean;
-  setChecked: (checked: boolean) => void;
+  checked: boolean
+  indeterminate: boolean
+  disabled: boolean
+  setChecked: (checked: boolean) => void
 }
 ```
 
@@ -1556,10 +1550,10 @@ Bindings for a checkbox that selects only eligible rows on the current page.
 
 ```ts
 export interface GridPageSelection {
-  checked: boolean;
-  indeterminate: boolean;
-  disabled: boolean;
-  setChecked: (checked: boolean) => void;
+  checked: boolean
+  indeterminate: boolean
+  disabled: boolean
+  setChecked: (checked: boolean) => void
 }
 ```
 
@@ -1580,7 +1574,7 @@ export interface GridPageSelection {
 #### `GridRow`
 
 ```ts
-type GridRow<T extends RowData> = Row<Features, T>;
+type GridRow<T extends RowData> = Row<Features, T>
 ```
 
 #### `GridTable`
@@ -1588,7 +1582,7 @@ type GridRow<T extends RowData> = Row<Features, T>;
 Table instance available to custom renderers.
 
 ```ts
-export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>;
+export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
 ```
 
 #### `SavedGridColumnLayout`
@@ -1597,8 +1591,8 @@ JSON-serializable column preferences owned by the app.
 
 ```ts
 export interface SavedGridColumnLayout {
-  version: 1;
-  layout: GridColumnLayout;
+  version: 1
+  layout: GridColumnLayout
 }
 ```
 
@@ -1616,8 +1610,8 @@ JSON-serializable column preferences owned by the app.
 
 ```ts
 export interface SavedGridColumnLayout {
-  version: 1;
-  layout: GridColumnLayout;
+  version: 1
+  layout: GridColumnLayout
 }
 ```
 

@@ -1,24 +1,27 @@
 import { expect, test } from 'bun:test'
 import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
+import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
 import {
   captureGridColumnLayout,
   resolveGridColumnLayout,
 } from '../src/data-grid/column-layout.ts'
+
 import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
 import { exportGridCsv } from '../src/data-grid/csv.ts'
-import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
-import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
 import {
   createGridTable,
   type DataGridOptions,
 } from '../src/data-grid/model.ts'
+
+import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 
 const data = [
   { id: 'a', name: 'Ada', team: 'Design', points: 2 },
   { id: 'b', name: 'Bob', team: 'Design', points: 3 },
   { id: 'c', name: 'Cas', team: 'Ops', points: 7 },
 ]
+
 type Person = (typeof data)[number]
 const options: DataGridOptions<Person> = {
   data,
@@ -40,6 +43,7 @@ test('controlled sorting waits for the owner and page selection preserves stable
       sorting = typeof update === 'function' ? update(sorting) : update
     },
   })
+
   table.toggleAllPageRowsSelected(true)
   table.setSorting([{ id: 'points', desc: true }])
   expect(table.getRowModel().rows[0]?.id).toBe('a')
@@ -53,26 +57,39 @@ test('controlled sorting waits for the owner and page selection preserves stable
 
 test('grouping aggregates before expansion and preserves the aligned pinned leaf order', () => {
   const table = createGridTable(options)
+
   table.setGrouping(['team'])
+
   const [group] = table.getRowModel().rows
-  if (!group) throw new Error('Expected a grouped row')
+
+  if (!group) {
+    throw new Error('Expected a grouped row')
+  }
+
   expect(group.getValue('points')).toBe(5)
   expect(table.getRowModel().rows).toHaveLength(2)
   group.toggleExpanded()
   expect(table.getRowModel().rows).toHaveLength(4)
   table.getColumn('points')?.pin('start')
   table.getColumn('name')?.toggleVisibility(false)
+
   const headers = table
     .getHeaderGroups()
     .at(-1)
     ?.headers.map((header) => header.column.id)
+
   const [row] = table.getRowModel().rows
-  if (!row) throw new Error('Expected a displayed row')
+
+  if (!row) {
+    throw new Error('Expected a displayed row')
+  }
+
   const cells = [
     ...row.getStartVisibleCells(),
     ...row.getCenterVisibleCells(),
     ...row.getEndVisibleCells(),
   ]
+
   expect(headers).toEqual(['points', 'team'])
   expect(cells.map((cell) => cell.column.id)).toEqual(headers)
 })
@@ -82,6 +99,7 @@ test('column steps stop at resize bounds and preserve hidden columns in a reorde
     ...options,
     defaultColumn: { size: 150, minSize: 147, maxSize: 154 },
   })
+
   getGridColumnSteps(table, 'name', 'resize').increase?.()
   expect(table.getColumn('name')?.getSize()).toBe(154)
   expect(getGridColumnSteps(table, 'name', 'resize').increase).toBeUndefined()
@@ -95,6 +113,7 @@ test('column steps stop at resize bounds and preserve hidden columns in a reorde
     'points',
     'name',
   ])
+
   expect(table.store.get().columnOrder).toEqual(['team', 'points', 'name'])
   expect(getGridColumnSteps(table, 'name', 'reorder').increase).toBeUndefined()
 })
@@ -109,6 +128,7 @@ test('column reveal accounts for pinned gutters in both reading directions', () 
     getSize: () => size,
     getIsPinned: () => pin,
   })
+
   const layout = {
     columns: [
       column('a', 75, 'start'),
@@ -121,15 +141,19 @@ test('column reveal accounts for pinned gutters in both reading directions', () 
     startGutter: 30,
     endGutter: 20,
   }
+
   expect(columnRevealOffset({ ...layout, direction: 'ltr', offset: 0 })).toBe(
     90,
   )
+
   expect(columnRevealOffset({ ...layout, direction: 'rtl', offset: 90 })).toBe(
     0,
   )
+
   expect(
     columnRevealOffset({ ...layout, id: 'a', direction: 'ltr', offset: 40 }),
   ).toBe(40)
+
   expect(
     columnRevealOffset({
       ...layout,
@@ -154,8 +178,10 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
       { accessorKey: 'points', size: 90 },
     ],
   })
+
   table.getColumn('name')?.pin('start')
   table.getColumn('points')?.pin('end')
+
   const widths = () =>
     gridHeaderRows(table).map(({ headers }) =>
       headers.map(({ header, pin }) => [
@@ -165,6 +191,7 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
         header.colSpan,
       ]),
     )
+
   expect(widths()).toEqual([
     [
       ['identity', 'start', 180, 1],
@@ -177,6 +204,7 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
       ['points', 'end', 90, 1],
     ],
   ])
+
   table.getColumn('team')?.toggleVisibility(false)
   expect(widths()).toEqual([
     [
@@ -192,11 +220,14 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
 
 test('a saved layout keeps stable preferences across column schema changes', () => {
   const old = createGridTable(options)
+
   old.setColumnOrder(['points', 'name', 'team'])
   old.setColumnSizing({ name: 290, points: 110, team: 120 })
   old.setColumnVisibility({ name: false, team: false })
   old.setColumnPinning({ start: ['name'], end: ['points'] })
+
   const captured = captureGridColumnLayout(old)
+
   old.setColumnPinning({ start: [], end: [] })
   expect(captured.layout.columnPinning).toEqual({
     start: ['name'],
@@ -211,33 +242,41 @@ test('a saved layout keeps stable preferences across column schema changes', () 
       { id: 'note', accessorFn: () => '' },
     ],
   })
+
   const layout = resolveGridColumnLayout(
     next,
     JSON.parse(JSON.stringify(captured)),
   )
+
   expect(layout).toEqual({
     columnOrder: ['points', 'name'],
     columnSizing: { name: 200, points: 110 },
     columnVisibility: {},
     columnPinning: { start: ['name'], end: [] },
   })
+
   const restored = createGridTable({ ...next.options, initialState: layout })
+
   expect(restored.getVisibleLeafColumns().map((column) => column.id)).toEqual([
     'points',
     'name',
     'note',
   ])
+
   expect(restored.getColumn('name')?.getSize()).toBe(200)
 })
 
 test('saved layouts ignore malformed overrides and duplicate pin entries', () => {
   const table = createGridTable(options)
+
   expect(
     resolveGridColumnLayout(table, { version: 2, layout: {} }),
   ).toBeUndefined()
+
   expect(
     resolveGridColumnLayout(table, { version: 1, layout: [] }),
   ).toBeUndefined()
+
   expect(
     resolveGridColumnLayout(table, {
       version: 1,
@@ -261,6 +300,7 @@ test('CSV export follows visible column order and can include filtered or select
     ...options,
     initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
   })
+
   table.getColumn('team')?.toggleVisibility(false)
   table.getColumn('points')?.pin('start')
   table.setSorting([{ id: 'points', desc: true }])
@@ -270,13 +310,16 @@ test('CSV export follows visible column order and can include filtered or select
   expect(exportGridCsv(table, { rows: 'filtered' })).toBe(
     'points,name\r\n7,Cas\r\n3,Bob\r\n2,Ada\r\n',
   )
+
   expect(exportGridCsv(table, { rows: 'selected' })).toBe(
     'points,name\r\n2,Ada\r\n7,Cas\r\n',
   )
+
   table.setGlobalFilter('Bob')
   expect(exportGridCsv(table, { rows: 'filtered' })).toBe(
     'points,name\r\n3,Bob\r\n',
   )
+
   expect(exportGridCsv(table, { rows: 'selected' })).toBe(
     'points,name\r\n2,Ada\r\n7,Cas\r\n',
   )
@@ -291,6 +334,7 @@ test('CSV export quotes fields and treats formula-like strings as text', () => {
     ],
     columns: [{ accessorKey: 'name' }, { accessorKey: 'points' }],
   })
+
   expect(
     exportGridCsv(table, {
       formatHeader: (column) => (column.id === 'name' ? 'Full name' : 'Points'),
@@ -308,6 +352,7 @@ test('page selection changes only expanded rows actually on that page', () => {
     { id: 'parent', children: [{ id: 'child' }] },
     { id: 'other' },
   ]
+
   const table = createGridTable({
     data,
     columns: [{ accessorKey: 'id' }],
@@ -326,6 +371,7 @@ test('page selection changes only expanded rows actually on that page', () => {
     'earlier-response': true,
     parent: true,
   })
+
   expect(getGridPageSelection(table).checked).toBe(true)
   table.nextPage()
   expect(table.getRowModel().rows.map((row) => row.id)).toEqual(['child'])
@@ -344,6 +390,7 @@ test('mixed page selection preserves single-select and off-page row IDs', () => 
     enableMultiRowSelection: (row) => row.id !== 'b',
     initialState: { rowSelection: { a: true, b: true, outside: true } },
   })
+
   expect(getGridPageSelection(table).indeterminate).toBe(true)
   getGridPageSelection(table).setChecked(false)
   expect(table.store.get().rowSelection).toEqual({ b: true, outside: true })
@@ -352,6 +399,7 @@ test('mixed page selection preserves single-select and off-page row IDs', () => 
 
 test('body column windows account for uneven widths and preserve a focused column outside the viewport', () => {
   const widths = [0, 40, 110, 200, 240, 300]
+
   expect(columnWindow(widths, 110, 200, 0)).toEqual({ first: 2, end: 3 })
   expect(columnWindow(widths, 110, 200, 1)).toEqual({ first: 1, end: 4 })
   expect(columnTracks(widths, { first: 2, end: 3 }, 0)).toEqual([
@@ -360,6 +408,7 @@ test('body column windows account for uneven widths and preserve a focused colum
     { index: 2 },
     { key: 3, gap: 100 },
   ])
+
   expect(columnTracks(widths, { first: 1, end: 2 }, 4)).toEqual([
     { key: 0, gap: 40 },
     { index: 1 },

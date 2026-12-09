@@ -32,8 +32,10 @@ export function HeaderActions<T extends RowData>({
     typeof template === 'function'
       ? template(header.getContext())
       : (template ?? column.id)
+
   const leaf = column.columns.length === 0
   const sort = column.getIsSorted()
+
   return (
     <>
       {column.getCanSort() ? (
@@ -87,6 +89,7 @@ function ColumnFilter<T extends RowData>({
     column.setFilterValue(next)
     table.setPageIndex(0)
   }
+
   const defaults = (
     <input
       aria-label={labels.filter(column.id)}
@@ -94,6 +97,7 @@ function ColumnFilter<T extends RowData>({
       onChange={(event) => setValue(event.currentTarget.value || undefined)}
     />
   )
+
   return render ? render({ column, value, setValue }, defaults) : defaults
 }
 
@@ -109,6 +113,7 @@ function ColumnHandle<T extends RowData>({
   action: 'resize' | 'reorder'
 }) {
   const bindings = useGridColumnHandle(table, columnId, action, direction)
+
   return (
     <button type="button" {...bindings}>
       {bindings['aria-label']}
@@ -126,11 +131,16 @@ export function SortSettings<T extends RowData>({
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.getCanSort())
-  if (!columns.length) return null
+
+  if (!columns.length) {
+    return null
+  }
+
   const canRemove =
     (table.options.enableSortingRemoval ?? true) &&
     (table.store.get().sorting.length <= 1 ||
       (table.options.enableMultiRemove ?? true))
+
   return (
     <div>
       <button
@@ -147,6 +157,7 @@ export function SortSettings<T extends RowData>({
             const label = typeof header === 'string' ? header : column.id
             const sort = column.getIsSorted()
             const priority = column.getSortIndex() + 1
+
             return (
               <div key={column.id}>
                 <span>
@@ -200,6 +211,7 @@ export function ColumnSettings<T extends RowData>({
   reorder?: boolean
 }) {
   const labels = useGridMessages()
+
   return (
     <div>
       {table.getAllLeafColumns().map((col) => (
@@ -290,6 +302,7 @@ function ColumnSteps<T extends RowData>({
   const labels = useGridMessages()
   const { decrease, increase } = getGridColumnSteps(table, columnId, action)
   const width = table.getColumn(columnId)?.getSize() ?? 0
+
   return (
     <>
       <button
@@ -332,6 +345,7 @@ export function Pagination<T extends RowData>({
     !table.options.manualPagination ||
     table.options.rowCount != null ||
     table.options.pageCount != null
+
   const sizes = [
     ...new Set([
       ...pageSizeOptions.filter(
@@ -340,6 +354,7 @@ export function Pagination<T extends RowData>({
       pageSize,
     ]),
   ].sort((a, b) => a - b)
+
   return (
     <div>
       <button
@@ -401,13 +416,16 @@ function PageNavigation({
 }) {
   const labels = useGridMessages()
   const [draft, setDraft] = useState<{ pageIndex: number; text: string }>()
+
   useEffect(() => {
     setDraft((previous) =>
       previous?.pageIndex === pageIndex ? previous : undefined,
     )
   }, [pageIndex])
+
   const text =
     draft?.pageIndex === pageIndex ? draft.text : String(pageIndex + 1)
+
   const page = Number(text)
   const canJump =
     !disabled &&
@@ -416,10 +434,15 @@ function PageNavigation({
     page >= 1 &&
     page <= pageCount &&
     page !== pageIndex + 1
+
   function jump() {
-    if (!canJump) return
+    if (!canJump) {
+      return
+    }
+
     setPageIndex(page - 1)
   }
+
   return (
     <>
       <button
@@ -445,7 +468,10 @@ function PageNavigation({
           setDraft({ pageIndex, text: event.currentTarget.value })
         }
         onKeyDown={(event) => {
-          if (event.key !== 'Enter') return
+          if (event.key !== 'Enter') {
+            return
+          }
+
           event.preventDefault()
           jump()
         }}

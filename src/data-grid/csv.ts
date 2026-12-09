@@ -4,6 +4,7 @@ import type { GridTable } from './index.tsx'
 type ExportColumn<T extends RowData> = ReturnType<
   GridTable<T>['getVisibleLeafColumns']
 >[number]
+
 type ExportRow<T extends RowData> = ReturnType<
   GridTable<T>['getRowModel']
 >['rows'][number]
@@ -32,7 +33,10 @@ export function exportGridCsv<T extends RowData>(
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
   ].filter((column) => column.accessorFn)
-  if (!columns.length) return ''
+
+  if (!columns.length) {
+    return ''
+  }
 
   const rows =
     options.rows === 'selected'
@@ -40,8 +44,10 @@ export function exportGridCsv<T extends RowData>(
       : options.rows === 'filtered'
         ? table.getPrePaginatedRowModel().rows
         : table.getRowModel().rows
+
   const header = columns.map((column) => {
     const name = column.columnDef.header
+
     return csvField(
       options.formatHeader
         ? options.formatHeader(column)
@@ -50,12 +56,15 @@ export function exportGridCsv<T extends RowData>(
           : column.id,
     )
   })
+
   const records = [header.join(',')]
+
   for (const row of rows) {
     records.push(
       columns
         .map((column) => {
           const value: unknown = row.getValue(column.id)
+
           return csvField(
             options.formatValue
               ? options.formatValue(value, row, column)
@@ -65,20 +74,26 @@ export function exportGridCsv<T extends RowData>(
         .join(','),
     )
   }
+
   return `${records.join('\r\n')}\r\n`
 }
 
 function csvField(value: unknown): string {
-  if (value == null) return ''
+  if (value == null) {
+    return ''
+  }
+
   const text =
     value instanceof Date && Number.isFinite(value.getTime())
       ? value.toISOString()
       : String(value)
+
   // Prefix formula-like text before quoting so spreadsheet importers can read it as text.
   const escaped =
     typeof value !== 'number' && /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u.test(text)
       ? `'${text}`
       : text
+
   return /[",\r\n]/u.test(escaped)
     ? `"${escaped.replaceAll('"', '""')}"`
     : escaped

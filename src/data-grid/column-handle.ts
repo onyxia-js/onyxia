@@ -2,8 +2,8 @@ import type { RowData } from '@tanstack/table-core'
 import { Gestures, useGesture } from 'one/gestures'
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
 import { arrayMove, closestRow } from '../sortable-list/geometry.ts'
-import { useGridMessages } from './messages.ts'
 import type { GridTable } from './index.tsx'
+import { useGridMessages } from './messages.ts'
 
 type Commit = (delta: number, step: boolean) => void
 
@@ -22,14 +22,20 @@ export function useGridColumnHandle<T extends RowData>(
     !column.getIsVisible() ||
     (action === 'reorder' &&
       Boolean(column.getIsPinned() || column.getIsGrouped()))
+
   const commit = useRef<Commit | undefined>(undefined)
   const mouse = useRef<{ id: number; x: number; commit: Commit } | null>(null)
   const capture = () => {
-    if (disabled) return undefined
+    if (disabled) {
+      return undefined
+    }
+
     const apply = captureColumn(table, column, action)
+
     return (delta: number, step: boolean) =>
       apply(direction === 'rtl' ? -delta : delta, step)
   }
+
   const ref = useGesture(
     disabled
       ? undefined
@@ -37,37 +43,60 @@ export function useGridColumnHandle<T extends RowData>(
           minDist: 6,
           maxPointers: 1,
           onStart: () => {
-            if (!mouse.current) commit.current = capture()
+            if (!mouse.current) {
+              commit.current = capture()
+            }
           },
           onFinalize: (event, success) => {
-            if (success && !disabled)
+            if (success && !disabled) {
               commit.current?.(event.translation.x, false)
+            }
+
             commit.current = undefined
           },
         }),
   )
+
   function cancelPointer(event: PointerEvent<HTMLButtonElement>) {
-    if (mouse.current?.id === event.pointerId) mouse.current = null
+    if (mouse.current?.id === event.pointerId) {
+      mouse.current = null
+    }
   }
+
   return {
     ref,
     disabled,
     'aria-label': labels.columnHandle(columnId, action),
     style: { touchAction: 'none' as const },
     onPointerDown(event: PointerEvent<HTMLButtonElement>) {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      if (event.pointerType !== 'mouse' || event.button !== 0) {
+        return
+      }
+
       const apply = capture()
-      if (!apply) return
+
+      if (!apply) {
+        return
+      }
+
       event.currentTarget.setPointerCapture(event.pointerId)
       commit.current = undefined
       mouse.current = { id: event.pointerId, x: event.clientX, commit: apply }
     },
     onPointerUp(event: PointerEvent<HTMLButtonElement>) {
       const active = mouse.current
-      if (active?.id !== event.pointerId) return
+
+      if (active?.id !== event.pointerId) {
+        return
+      }
+
       mouse.current = null
+
       const delta = event.clientX - active.x
-      if (!disabled && Math.abs(delta) >= 6) active.commit(delta, false)
+
+      if (!disabled && Math.abs(delta) >= 6) {
+        active.commit(delta, false)
+      }
     },
     onLostPointerCapture: cancelPointer,
     onPointerCancel: cancelPointer,
@@ -76,6 +105,7 @@ export function useGridColumnHandle<T extends RowData>(
         commit.current = undefined
         mouse.current = null
       }
+
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault()
         capture()?.(event.key === 'ArrowLeft' ? -10 : 10, true)
@@ -118,22 +148,32 @@ export function getGridColumnSteps<T extends RowData>(
   action: 'resize' | 'reorder',
 ): GridColumnSteps {
   const column = table.getColumn(columnId)
-  if (!column || column.columns.length || !column.getIsVisible()) return {}
+
+  if (!column || column.columns.length || !column.getIsVisible()) {
+    return {}
+  }
+
   const step = (delta: number) => () => {
     const current = table.getColumn(columnId)
-    if (current?.getIsVisible())
+
+    if (current?.getIsVisible()) {
       captureColumn(table, current, action)(delta, true)
+    }
   }
+
   if (action === 'resize') {
     const width = column.getSize()
     const { min, max } = sizeBounds(table, column)
+
     return {
       decrease: width > min ? step(-10) : undefined,
       increase: width < max ? step(10) : undefined,
     }
   }
+
   const columns = movableColumns(table)
   const index = columns.findIndex((item) => item.id === columnId)
+
   return {
     decrease: index > 0 ? step(-1) : undefined,
     increase: index >= 0 && index < columns.length - 1 ? step(1) : undefined,
@@ -148,12 +188,15 @@ function captureColumn<T extends RowData>(
   if (action === 'resize') {
     const width = column.getSize()
     const { min, max } = sizeBounds(table, column)
+
     return (delta) => {
       if (
         !Number.isFinite(delta) ||
         table.getColumn(column.id)?.getSize() !== width
-      )
+      ) {
         return
+      }
+
       table.setColumnSizing((old) => ({
         ...old,
         [column.id]: Math.min(max, Math.max(min, width + delta)),
@@ -167,19 +210,23 @@ function captureColumn<T extends RowData>(
   let x = 0
   const centers = columns.map((item) => {
     const size = item.getSize()
+
     x += size
     return x - size / 2
   })
+
   return (delta, step) => {
     const current = movableColumns(table)
     const center = centers[from]
+
     if (
       center === undefined ||
       !Number.isFinite(delta) ||
       current.length !== ids.length ||
       current.some((item, index) => item.id !== ids[index])
-    )
+    ) {
       return
+    }
 
     const target =
       ids[
@@ -187,8 +234,13 @@ function captureColumn<T extends RowData>(
           ? from + Math.sign(delta)
           : closestRow(centers, from, center + delta)
       ]
-    if (!target || target === column.id) return
+
+    if (!target || target === column.id) {
+      return
+    }
+
     const order = table.getAllLeafColumns().map((item) => item.id)
+
     table.setColumnOrder(
       arrayMove(order, order.indexOf(column.id), order.indexOf(target)),
     )

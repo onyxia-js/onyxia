@@ -52,6 +52,7 @@ export function useGridCellEditor<T>(
   useEffect(
     () => () => {
       const controller = inFlight.current
+
       inFlight.current = null
       controller?.abort()
     },
@@ -65,6 +66,7 @@ export function useGridCellEditor<T>(
 
   function stop(next: GridCellEdit<T> | null) {
     const controller = inFlight.current
+
     inFlight.current = null
     update(next)
     controller?.abort()
@@ -76,7 +78,11 @@ export function useGridCellEditor<T>(
     cancel: () => stop(null),
     setValue(value) {
       const active = current.current
-      if (!active || active.status === 'saving') return
+
+      if (!active || active.status === 'saving') {
+        return
+      }
+
       update({
         rowId: active.rowId,
         columnId: active.columnId,
@@ -86,15 +92,23 @@ export function useGridCellEditor<T>(
     },
     async commit() {
       const active = current.current
-      if (!active || active.status === 'saving') return false
+
+      if (!active || active.status === 'saving') {
+        return false
+      }
+
       const { rowId, columnId, value } = active
       const draft = { rowId, columnId, value }
       const controller = new AbortController()
+
       inFlight.current = controller
       update({ ...draft, status: 'saving' })
       try {
         await save(draft, controller.signal)
-        if (inFlight.current !== controller) return false
+        if (inFlight.current !== controller) {
+          return false
+        }
+
         inFlight.current = null
         update(null)
         return true
@@ -103,6 +117,7 @@ export function useGridCellEditor<T>(
           inFlight.current = null
           update({ ...draft, status: 'error', error })
         }
+
         return false
       }
     },
