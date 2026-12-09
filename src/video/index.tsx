@@ -637,18 +637,18 @@ export function VideoControls({
         </button>
       )}
       {state.error && (
-        <>
-          <span role="status" data-video-control="error">
-            {state.error}
-          </span>
-          <button
-            type="button"
-            data-video-control="retry"
-            onClick={player.reload}
-          >
-            {text.retry}
-          </button>
-        </>
+        <span role="status" data-video-control="error">
+          {state.error}
+        </span>
+      )}
+      {state.error && player.capabilities.playback && (
+        <button
+          type="button"
+          data-video-control="retry"
+          onClick={player.reload}
+        >
+          {text.retry}
+        </button>
       )}
     </fieldset>
   );

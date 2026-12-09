@@ -1,10 +1,28 @@
-import { useVideo } from 'onyxia/video'
+import { useEffect, useState } from 'react'
+import { useVideo, Video, type VideoAdapter, type VideoSurfaceProps } from 'onyxia/video'
 import { delayedEventAdapter } from '../components/DelayedEventVideoAdapter'
 
+function UnavailableSurface({ report }: VideoSurfaceProps) {
+  useEffect(() => {
+    report({ loading: false, error: 'Embedded video is unavailable in this fixture' })
+  }, [report])
+  return null
+}
+
+const unavailableAdapter: VideoAdapter = {
+  Host: UnavailableSurface,
+  capabilities: { playback: false, mute: false, fill: false, nativeControls: false },
+}
+
 export default function VideoAdapterRoute() {
+  const [unavailable, setUnavailable] = useState(false)
   const player = useVideo({ src: 'test-adapter', adapter: delayedEventAdapter })
   return (
     <main>
+      <button type="button" onClick={() => setUnavailable(true)}>
+        Show unavailable playback
+      </button>
+      {unavailable && <Video src="unsupported" adapter={unavailableAdapter} />}
       {player.surface}
       <button type="button" onClick={() => player.setMuted(!player.muted)}>
         {player.muted ? 'Unmute clip' : 'Mute clip'}

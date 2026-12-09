@@ -393,3 +393,10 @@ test('playback publishes first-frame readiness to app-owned controls', async () 
   await button('Play clip').tap()
   await appears(app.getByText('First frame events 2'))
 }, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
+
+test('unavailable hosts announce the playback gap without offering Retry', async () => {
+  const app = await open('/video-adapter')
+  await app.getByRole('button', { name: 'Show unavailable playback' }).tap()
+  await appears(app.getByText('Embedded video is unavailable in this fixture'))
+  await expect(app.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+}, { targets: ['web'] })

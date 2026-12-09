@@ -373,7 +373,7 @@ function usePlaybackBridge(
 
 For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />` with the same `Video` import above.
 
-A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. The default transport offers **Retry** after a failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
+A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. On a host with playback, the default transport offers **Retry** after a source failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
 
 ```tsx
 import { Video } from "onyxia/video";
@@ -382,8 +382,10 @@ function RetryableLesson({ src }: { src: string }) {
   return (
     <Video
       src={src}
-      controls={({ state, play, reload }) =>
-        state.error ? (
+      controls={({ state, play, reload, capabilities }) =>
+        !capabilities.playback ? (
+          <a href={src}>Open video</a>
+        ) : state.error ? (
           <button type="button" onClick={reload}>
             Try again
           </button>
