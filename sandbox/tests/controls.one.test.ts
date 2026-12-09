@@ -144,3 +144,12 @@ test('collapsible opens and closes a detail panel', async () => {
   await trigger.tap()
   await expect(details).toHaveCount(0)
 }, { targets: ['headless', 'web'] })
+
+test('accordion replaces the open section in single-open mode', async () => {
+  const app = await open('/controls-choices')
+  await app.getByRole('button', { name: 'Schedule' }).tap()
+  await expect(app.getByTestId('faq-schedule')).toHaveText('Updates arrive on Fridays.')
+  await app.getByRole('button', { name: 'Supported channels' }).tap()
+  await expect(app.getByTestId('faq-channels')).toHaveText('Email and push.')
+  await expect(app.getByTestId('faq-schedule')).toHaveCount(0)
+}, { targets: ['headless', 'web'] })

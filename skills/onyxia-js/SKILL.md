@@ -123,6 +123,8 @@ For themed One form labels and validation feedback, render `<Field label="Displa
 
 For one expandable section, render `<Collapsible trigger="Details"><p>Delivery information</p></Collapsible>` from `"onyxia/controls"`.
 
+Use `<Accordion sections={sections} />` for related disclosure panels.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

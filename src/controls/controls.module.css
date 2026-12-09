@@ -810,3 +810,13 @@
 .disclosurePanel {
   padding: 8px 12px;
 }
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.accordionHeader {
+  margin: 0;
+}

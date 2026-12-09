@@ -1,4 +1,4 @@
-import { CheckboxList, Collapsible, Field, RadioList, Switch } from 'onyxia/controls'
+import { Accordion, CheckboxList, Collapsible, Field, RadioList, Switch } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -38,6 +38,13 @@ export default function ChoicesFixture() {
         <Collapsible trigger="Delivery details">
           <p data-testid="delivery-details">We send updates on Fridays.</p>
         </Collapsible>
+        <Accordion
+          label="Delivery FAQ"
+          sections={[
+            { value: 'schedule', title: 'Schedule', children: <p data-testid="faq-schedule">Updates arrive on Fridays.</p> },
+            { value: 'channels', title: 'Supported channels', children: <p data-testid="faq-channels">Email and push.</p> },
+          ]}
+        />
       </div>
     </main>
   )

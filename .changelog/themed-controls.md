@@ -114,7 +114,7 @@ export function DisplayName() {
 }
 ```
 
-Show or hide a section with a themed `Collapsible` trigger.
+Show or hide a section with a themed `Collapsible` trigger or group related sections with `Accordion`.
 
 ```tsx
 import { Collapsible } from 'onyxia/controls'

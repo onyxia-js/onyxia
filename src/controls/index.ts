@@ -1,3 +1,5 @@
+export type { AccordionProps, AccordionSection } from './accordion'
+export { Accordion } from './accordion'
 export type { CalendarOptions, CalendarProps, CalendarRange } from './calendar'
 export { Calendar, useCalendar } from './calendar'
 export type { CheckboxInputProps } from './checkbox-input'
