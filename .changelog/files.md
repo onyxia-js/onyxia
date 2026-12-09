@@ -296,4 +296,4 @@ In browsers, `removeStoredFile(record)` and failed-write cleanup remove entries 
 
 ### Preserve Apple export and staging cleanup failures
 
-Onyxia reports Apple staging setup failures as `E_ONYXIA_FILE_SAVE_FAILED` with the underlying cause. If an export fails and its staging file also cannot be cleaned up, Onyxia keeps both errors. A confirmed export still reports `"saved"` if only temporary cleanup fails.
+Onyxia reports Apple staging setup failures as `E_ONYXIA_FILE_SAVE_FAILED` with the underlying cause. An abort during staging setup takes effect before the source is read. If an export fails and its staging file also cannot be cleaned up, Onyxia keeps both errors. A confirmed export still reports `"saved"` if only temporary cleanup fails.

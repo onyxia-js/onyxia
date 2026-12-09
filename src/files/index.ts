@@ -1452,7 +1452,7 @@ async function saveFromWriter(
     ) {
       const { withStagedFile } = await import('./staged-file.ts')
 
-      return withStagedFile(name, async (source) => {
+      return withStagedFile(name, signal, async (source) => {
         await write(() => openFileOutput(() => openNativeOutput(source)))
 
         checkAbort(signal)

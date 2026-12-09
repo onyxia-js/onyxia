@@ -14,8 +14,7 @@ export async function nativeSaveAs(
   bytes: ArrayBuffer,
   signal?: AbortSignal,
 ): Promise<ExportResult> {
-  return withStagedFile(name, async (source) => {
-    checkSaveAbort(signal)
+  return withStagedFile(name, signal, async (source) => {
     await source.write(new Uint8Array(bytes))
     return exportCopy(source.uri, signal)
   })
