@@ -148,7 +148,7 @@ export function WorkspaceTabs({
           mode: 'live'
         }
       >,
-      'session' | 'send'
+      'session' | 'send' | 'logs' | 'clearLogs' | 'sessions'
     >)
   | {
       mode: 'preview'
@@ -203,6 +203,15 @@ export type DevtoolsTabProps = {
   | {
       mode: 'live'
       session: Session
+      logs?: readonly LogRecord[]
+      clearLogs?(): void
+      sessions?: readonly {
+        key: string
+        project: string
+        label: string
+        selected: boolean
+        select(): void
+      }[]
       send(command: Command): Promise<Outcome>
     }
   | {
@@ -223,8 +232,32 @@ export type DevtoolsTabProps = {
 - `session`
   Current session and snapshot from the relay.
 
+- `logs`
+  Recent app console output for this connection.
+
+- `clearLogs`
+  Clear the viewer history for this session.
+
+- `sessions`
+  Connected sessions and callbacks for selecting them.
+
 - `send`
   Send a command to this session.
+
+- `key`
+  Identity of the session within the workspace.
+
+- `project`
+  Project registered with the relay.
+
+- `label`
+  Label supplied by the connected app.
+
+- `selected`
+  Whether this session is selected.
+
+- `select`
+  Select this app in the workspace.
 
 - `mode`
   A fixture session in the web workspace.

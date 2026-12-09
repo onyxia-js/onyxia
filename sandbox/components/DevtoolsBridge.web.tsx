@@ -43,6 +43,7 @@ export function DevtoolsBridge({ tweaks }: { tweaks: TweakStore }) {
         const pairing = readPairing()
         if (pairing) {
           stop = connectDevtoolsBridge({
+            captureConsole: true,
             ...pairing,
             label: 'Web',
             tweaks,

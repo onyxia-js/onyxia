@@ -6,8 +6,11 @@ import {
   encodeFrame,
   isDiscoveryRecord,
   isId,
+  isLogEntry,
   isOutcome,
   isSession,
+  type LogRecord,
+  maxSessionLogs,
   type Outcome,
   parseFrame,
   type Session,
@@ -28,11 +31,14 @@ const NativeWebSocket = (
 export type LiveSession = Session & {
   relayId: string
   project: string
+  logs: readonly LogRecord[]
+  clearLogs(): void
 }
 
 type Link = {
   socket: PanelSocket
   sessions: Map<string, Session>
+  logs: Map<string, LogRecord[]>
   record: DiscoveryRecord
   ready: boolean
 }
@@ -81,6 +87,7 @@ export function useLiveConnection() {
   const [sessions, setSessions] = useState<LiveSession[]>([])
   const [relayReady, setRelayReady] = useState(false)
   const links = useRef(new Map<string, Link>())
+  const nextLogId = useRef(0)
   const pending = useRef(new Map<string, Pending>())
 
   useEffect(() => {
@@ -92,11 +99,16 @@ export function useLiveConnection() {
 
       setRelayReady(connected.some(({ ready }) => ready))
       setSessions(
-        connected.flatMap(({ sessions, record }) =>
+        connected.flatMap(({ sessions, record, logs }) =>
           Array.from(sessions.values(), (session) => ({
             ...session,
             relayId: record.instanceId,
             project: record.project,
+            logs: logs.get(session.id) ?? [],
+            clearLogs() {
+              logs.delete(session.id)
+              publish()
+            },
           })),
         ),
       )
@@ -154,6 +166,7 @@ export function useLiveConnection() {
         const link: Link = {
           socket,
           sessions: new Map(),
+          logs: new Map(),
           record,
           ready: false,
         }
@@ -181,10 +194,26 @@ export function useLiveConnection() {
             publish()
           } else if (
             link.ready &&
+            frame?.type === 'log' &&
+            isId(frame.sessionId) &&
+            link.sessions.has(frame.sessionId) &&
+            isLogEntry(frame.entry)
+          ) {
+            const previous = link.logs.get(frame.sessionId) ?? []
+
+            link.logs.set(frame.sessionId, [
+              ...previous.slice(-(maxSessionLogs - 1)),
+              { ...frame.entry, id: ++nextLogId.current },
+            ])
+
+            publish()
+          } else if (
+            link.ready &&
             frame?.type === 'disconnected' &&
             isId(frame.sessionId)
           ) {
             link.sessions.delete(frame.sessionId)
+            link.logs.delete(frame.sessionId)
             publish()
           } else if (
             link.ready &&

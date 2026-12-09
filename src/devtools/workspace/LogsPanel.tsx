@@ -1,8 +1,8 @@
-import styles from '../ui/devtools.module.css'
 import { One } from 'one'
 import { useEffect, useRef, useState } from 'react'
+import type { LogRecord } from '../protocol.js'
+import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
-import type { Log } from './demo.js'
 
 export function LogsPanel({
   active,
@@ -10,8 +10,8 @@ export function LogsPanel({
   clear,
 }: {
   active: boolean
-  logs: Log[]
-  clear: () => void
+  logs: readonly LogRecord[]
+  clear?: () => void
 }) {
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<{ anchor: number; end: number }>()
@@ -115,8 +115,9 @@ export function LogsPanel({
           className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
           type="button"
           aria-label="Clear logs"
+          disabled={!clear}
           onClick={() => {
-            clear()
+            clear?.()
             setSelection(undefined)
             setCopyStatus('')
             setFollowing(true)
@@ -158,7 +159,9 @@ export function LogsPanel({
                 })
               }}
             >
-              <time>{record.at}</time>
+              <time>
+                {record.at.length === 24 ? record.at.slice(11, 19) : record.at}
+              </time>
               <Icon name={record.level} />
               <span>{record.line}</span>
             </button>

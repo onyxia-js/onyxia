@@ -1,3 +1,4 @@
+import styles from '../ui/devtools.module.css'
 import type { DevtoolsTab, DevtoolsTabProps } from '../ui/contributions.js'
 import { ActionsPanel } from './ActionsPanel.js'
 import { sessions } from './demo.js'
@@ -27,6 +28,42 @@ function PreviewLogs(props: DevtoolsTabProps) {
       logs={workspace.logs}
       clear={clearLogs}
     />
+  )
+}
+
+function LiveLogs({
+  active,
+  logs = [],
+  clearLogs,
+}: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+  return <LogsPanel active={active} logs={logs} clear={clearLogs} />
+}
+
+function WorkspaceSessions(props: DevtoolsTabProps) {
+  if (props.mode === 'preview') {
+    return <SessionsPanel />
+  }
+
+  return (
+    <section
+      className={`${styles['dt-scroll']} ${styles['dt-content']}`}
+      aria-label="Connected sessions"
+    >
+      {props.sessions?.map(({ key, project, label, selected, select }) => (
+        <button
+          className={`${styles['dt-button']} ${styles['dt-row']}`}
+          key={key}
+          type="button"
+          aria-pressed={selected}
+          onClick={select}
+        >
+          <span className={styles['dt-fill']}>
+            {project} · {label}
+          </span>
+          <span className={styles['dt-meta']}>{key.slice(-36, -30)}</span>
+        </button>
+      )) ?? <p className={styles['dt-empty']}>{props.session.label}</p>}
+    </section>
   )
 }
 
@@ -61,14 +98,17 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
     id: 'logs',
     label: 'Logs',
     icon: 'logs',
-    modes: ['preview'],
-    Panel: PreviewLogs,
+    Panel: (props) =>
+      props.mode === 'live' ? (
+        <LiveLogs {...props} />
+      ) : (
+        <PreviewLogs {...props} />
+      ),
   },
   {
     id: 'sessions',
     label: 'Sessions',
     icon: 'sessions',
-    modes: ['preview'],
-    Panel: SessionsPanel,
+    Panel: WorkspaceSessions,
   },
 ]

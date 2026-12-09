@@ -4,6 +4,7 @@ import {
   encodeFrame,
   isGrant,
   isId,
+  isLogEntry,
   isOutcome,
   isSnapshot,
   maxFrameSize,
@@ -201,6 +202,14 @@ export function startDevtoolsRelay(appOrigin: string) {
 
             for (const panel of panels) {
               send(panel, 'session', { session: app.session })
+            }
+          } else if (
+            frame.type === 'log' &&
+            app.session &&
+            isLogEntry(frame.entry)
+          ) {
+            for (const panel of panels) {
+              send(panel, 'log', { sessionId: app.id, entry: frame.entry })
             }
           } else if (
             frame.type === 'outcome' &&

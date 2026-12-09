@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { Command, Outcome, Session } from '../protocol.js'
+import type { Command, LogRecord, Outcome, Session } from '../protocol.js'
 import type { Icon } from './Icon.js'
 
 /** Inputs passed to a contributed DevTools tab. */
@@ -12,6 +12,23 @@ export type DevtoolsTabProps = {
       mode: 'live'
       /** Current session and snapshot from the relay. */
       session: Session
+      /** Recent app console output for this connection. */
+      logs?: readonly LogRecord[]
+      /** Clear the viewer history for this session. */
+      clearLogs?(): void
+      /** Connected sessions and callbacks for selecting them. */
+      sessions?: readonly {
+        /** Identity of the session within the workspace. */
+        key: string
+        /** Project registered with the relay. */
+        project: string
+        /** Label supplied by the connected app. */
+        label: string
+        /** Whether this session is selected. */
+        selected: boolean
+        /** Select this app in the workspace. */
+        select(): void
+      }[]
       /** Send a command to this session. */
       send(command: Command): Promise<Outcome>
     }

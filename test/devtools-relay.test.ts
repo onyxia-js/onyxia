@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test'
+import { connectDevtoolsBridge } from 'onyxia/devtools/bridge'
+import { createTweakStore } from 'onyxia/tweaks'
 import { startDevtoolsRelay } from '../scripts/devtools-relay.ts'
 import { encodeFrame, parseFrame } from '../src/devtools/protocol.ts'
 
@@ -171,6 +173,77 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
 
     expect(reloaded.frames).toEqual([])
   } finally {
+    await relay.stop()
+  }
+})
+
+test('console records are validated and attributed to the connected app', async () => {
+  const relay = startDevtoolsRelay(origin)
+
+  try {
+    const panel = connect(`${relay.endpoint}/panel`)
+
+    await panel.opened
+    panel.send('hello', { grant: relay.panelGrant })
+    await panel.next('ready')
+
+    const app = connect(`${relay.endpoint}/app`, origin)
+
+    await app.opened
+    app.send('hello', { grant: relay.createTicket(), label: 'Web' })
+    await app.next('ready')
+    app.send('snapshot', { snapshot: { actions: [], tweaks: [] } })
+
+    const session = await panel.next('session')
+
+    const entry = {
+      at: '2026-12-09T00:00:00.000Z',
+      level: 'warn',
+      line: 'A real console warning',
+    }
+
+    app.send('log', { entry: { ...entry, level: 'invalid' } })
+    app.send('log', { sessionId: 'spoofed', entry })
+    expect(await panel.next('log')).toMatchObject({
+      sessionId: (session?.session as { id: string } | undefined)?.id,
+      entry,
+    })
+  } finally {
+    await relay.stop()
+  }
+})
+
+test('the bridge forwards real console calls and restores the original console on cleanup', async () => {
+  const relay = startDevtoolsRelay(origin)
+  const original = console.info
+  let stop: (() => void) | undefined
+
+  try {
+    const panel = connect(`${relay.endpoint}/panel`)
+
+    await panel.opened
+    panel.send('hello', { grant: relay.panelGrant })
+    await panel.next('ready')
+
+    stop = connectDevtoolsBridge({
+      endpoint: relay.endpoint,
+      grant: relay.createTicket(),
+      label: 'Web',
+      tweaks: createTweakStore(),
+      captureConsole: true,
+      openSocket: (url) => new WebSocket(url, { headers: { Origin: origin } }),
+    })
+
+    await panel.next('session')
+    console.info('DevTools bridge test', { connected: true })
+    expect(await panel.next('log')).toMatchObject({
+      entry: { level: 'info', line: 'DevTools bridge test {"connected":true}' },
+    })
+
+    stop()
+    expect(console.info).toBe(original)
+  } finally {
+    stop?.()
     await relay.stop()
   }
 })

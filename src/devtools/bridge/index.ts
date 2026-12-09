@@ -13,6 +13,7 @@ import {
 } from '../protocol.js'
 
 import { recordStyle, styleCalls } from '../style-calls.js'
+import { subscribeConsole } from './console.js'
 
 /** Used by the DevTools Bun plugin to record a style call and return its original result. */
 export function recordDevtoolsStyle<T>(
@@ -52,6 +53,8 @@ export interface DevtoolsBridgeOptions extends DevtoolsResume {
   label: string
   /** Store supplied to the app's mounted TweakProvider. */
   tweaks: TweakStore
+  /** Forward console.log, console.info, console.warn, and console.error calls to local DevTools. Enable only in development and keep secrets out of captured output. */
+  captureConsole?: boolean
   /** Open the app-role socket at the given URL. */
   openSocket(url: string): DevtoolsSocket
   /** Save a resume credential in the app's runtime when the relay accepts it. */
@@ -103,6 +106,11 @@ export function connectDevtoolsBridge(
   let reconnect: ReturnType<typeof setTimeout> | undefined
   let publishTimer: ReturnType<typeof setInterval> | undefined
   let publish = () => {}
+  let sendLog: Parameters<typeof subscribeConsole>[0] = () => {}
+  const stopCapture = options.captureConsole
+    ? subscribeConsole((entry) => sendLog(entry))
+    : undefined
+
   const unsubscribe = tweaks.subscribe(() => publish())
 
   function open() {
@@ -125,6 +133,16 @@ export function connectDevtoolsBridge(
     let lastSnapshot = ''
     const inFlight = new Set<string>()
     const current = () => !disposed && socket === connection
+
+    sendLog = (entry) => {
+      if (accepted && current()) {
+        try {
+          connection.send(encodeFrame('log', { entry }))
+        } catch {
+          // Logging must continue even if the relay is unavailable.
+        }
+      }
+    }
 
     publish = () => {
       if (!accepted || !current()) {
@@ -240,6 +258,7 @@ export function connectDevtoolsBridge(
     clearTimeout(reconnect)
     clearInterval(publishTimer)
     unsubscribe()
+    stopCapture?.()
     socket?.close()
   }
 }

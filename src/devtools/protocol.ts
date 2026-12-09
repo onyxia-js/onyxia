@@ -27,6 +27,30 @@ export type DiscoveryRecord = {
   panelGrant: string
 }
 
+export const maxLogLine = 2000
+export const maxSessionLogs = 200
+
+export type LogEntry = {
+  at: string
+  level: 'info' | 'warn' | 'error'
+  line: string
+}
+
+export type LogRecord = LogEntry & { id: number }
+
+export function isLogEntry(value: unknown): value is LogEntry {
+  return (
+    isRecord(value) &&
+    typeof value.at === 'string' &&
+    value.at.length <= 32 &&
+    (value.level === 'info' ||
+      value.level === 'warn' ||
+      value.level === 'error') &&
+    typeof value.line === 'string' &&
+    value.line.length <= maxLogLine
+  )
+}
+
 export type Session = {
   id: string
   label: string

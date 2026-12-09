@@ -12,7 +12,7 @@ export function WorkspaceTabs({
 }: (
   | ({ mode: 'live' } & Pick<
       Extract<DevtoolsTabProps, { mode: 'live' }>,
-      'session' | 'send'
+      'session' | 'send' | 'logs' | 'clearLogs' | 'sessions'
     >)
   | { mode: 'preview'; sessionId: string }
 ) & { visibleCount?: number }) {

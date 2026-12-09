@@ -85,6 +85,15 @@ export default function LiveDevtools() {
           mode="live"
           key={sessionKey(current)}
           session={current}
+          logs={current.logs}
+          clearLogs={current.clearLogs}
+          sessions={sessions.map((session) => ({
+            key: sessionKey(session),
+            project: session.project,
+            label: session.label,
+            selected: current === session,
+            select: () => setSelected(sessionKey(session)),
+          }))}
           send={(command) => send(current, command)}
         />
       ) : (
