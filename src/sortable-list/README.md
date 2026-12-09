@@ -165,6 +165,8 @@ onSortEvent={({ phase, item, to, count }) => {
 }}
 ```
 
+The tested One macOS build exposed the CSS scroll viewport in the accessibility tree, but the native accessibility probe could not find the row controls inside it. The native mouse drag still reordered the list. Check that your app’s chosen viewport exposes controls like `<button aria-label="Move this item up" {...moveUpProps} />` when validating VoiceOver navigation on macOS.
+
 ## Sandbox
 
 Open `/sortable-list` in the sandbox. To run its touch tests with the iOS Stage runtime, build Onyxia from the repository root first.
