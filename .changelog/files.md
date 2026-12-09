@@ -224,4 +224,4 @@ Use `<FileInput acceptPaste />` to accept clipboard files while the field has fo
 
 ### Recheck Linux destinations before committing
 
-Linux Save as discards staged bytes if the destination recheck detects that another process created, replaced, or edited the selected file.
+Linux Save as discards staged bytes if the destination recheck detects that another process created, replaced, or edited the selected file. New destinations on filesystems with hard links also reject a file created at the commit boundary.

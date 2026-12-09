@@ -71,6 +71,7 @@ export async function chooseLinuxSaveDestination(
   return {
     createWritable: () =>
       createLinuxFileWriter(path, {
+        createOnly: !selected,
         mode: selected ? Number(selected.mode & 0o777n) : undefined,
         async beforeCommit() {
           const current = await destinationInfo(path)

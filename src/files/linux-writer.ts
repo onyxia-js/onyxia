@@ -1,4 +1,4 @@
-import { open, rename, rm } from 'node:fs/promises'
+import { link, open, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { SaveWriter } from './index.ts'
 
@@ -7,7 +7,12 @@ export async function createLinuxFileWriter(
   {
     mode,
     beforeCommit,
-  }: { mode?: number; beforeCommit?(): Promise<void> } = {},
+    createOnly,
+  }: {
+    mode?: number
+    beforeCommit?(): Promise<void>
+    createOnly?: boolean
+  } = {},
 ): Promise<SaveWriter> {
   const stage = join(dirname(path), `.${crypto.randomUUID()}.stage`)
   const handle = await open(stage, 'wx', 0o600)
@@ -21,6 +26,15 @@ export async function createLinuxFileWriter(
 
       await handle.close()
       await beforeCommit?.()
+
+      if (createOnly && (await publishNewFile(stage, path))) {
+        return
+      }
+
+      if (createOnly) {
+        await beforeCommit?.()
+      }
+
       await rename(stage, path)
     },
     async abort() {
@@ -31,4 +45,27 @@ export async function createLinuxFileWriter(
       }
     },
   }
+}
+
+async function publishNewFile(stage: string, path: string): Promise<boolean> {
+  try {
+    await link(stage, path)
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      (error.code === 'EPERM' ||
+        error.code === 'EOPNOTSUPP' ||
+        error.code === 'ENOTSUP' ||
+        error.code === 'ENOSYS')
+    ) {
+      return false
+    }
+
+    throw error
+  }
+
+  // The destination already points to the completed inode.
+  await rm(stage, { force: true }).catch(() => {})
+  return true
 }

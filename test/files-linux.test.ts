@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
 import { chooseLinuxSaveDestination } from '../dist/files/linux-save.js'
+import { createLinuxFileWriter } from '../dist/files/linux-writer.js'
 import { linuxStoredFiles } from '../dist/files/linux-store.js'
 import { createLinuxTemporaryFile } from '../dist/files/linux-temporary-file.js'
 
@@ -222,6 +223,40 @@ esac
 
     controller.abort()
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('Linux new destinations preserve files created at the commit boundary', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-linux-exclusive-save-'))
+  const path = join(root, 'new.txt')
+  const bytes = new TextEncoder().encode('completed')
+
+  try {
+    const first = await createLinuxFileWriter(path, { createOnly: true })
+
+    await first.write(bytes)
+    expect(await Bun.file(path).exists()).toBe(false)
+    await first.close()
+    expect(await Bun.file(path).text()).toBe('completed')
+    expect(await readdir(root)).toEqual(['new.txt'])
+    await rm(path)
+
+    const racing = await createLinuxFileWriter(path, {
+      createOnly: true,
+      beforeCommit: () => writeFile(path, 'created by another writer'),
+    })
+
+    try {
+      await racing.write(bytes)
+      await expect(racing.close()).rejects.toHaveProperty('code', 'EEXIST')
+    } finally {
+      await racing.abort()
+    }
+
+    expect(await Bun.file(path).text()).toBe('created by another writer')
+    expect(await readdir(root)).toEqual(['new.txt'])
   } finally {
     await rm(root, { recursive: true, force: true })
   }
