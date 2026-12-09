@@ -93,7 +93,7 @@ export function PdfField() {
 }
 ```
 
-By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
+By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. An empty `{ status: "picked", attachments: [] }` from a custom picker is treated as dismissal. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
 
 ## Attachment previews
 
@@ -121,7 +121,7 @@ export function ImagePreview({ file }: { file?: Attachment }) {
 
 Open a document picker from React. Unmounting cancels the pending selection.
 After an open call returns a successful selection, the caller releases its attachments.
-When a cancelled custom picker rejects with AbortError, open returns a cancelled result.
+An empty selection or a cancelled custom picker rejecting with AbortError returns a cancelled result.
 
 ```ts
 export function useAttachmentPicker(

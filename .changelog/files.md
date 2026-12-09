@@ -381,3 +381,7 @@ If opening temporary storage fails while generating an attachment, an abort that
 ### Validate file counts consistently in controlled fields
 
 `FileInput` reports `E_ONYXIA_FILE_INVALID_LIMIT` through `onError` for invalid `maxFiles` values, including in single-file mode. Picking, dropping, and pasting use the same single-file limit.
+
+### Preserve the current selection when a custom picker yields no files
+
+An empty successful result from a custom React picker is treated as dismissal. A controlled file field keeps its current selection.
