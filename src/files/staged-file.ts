@@ -42,10 +42,24 @@ export async function withStagedFile<T>(
 ): Promise<T> {
   const { file, dispose } = await createTemporaryFile(name, 'export')
 
+  let result: T
+
   try {
-    return await use(file)
-  } finally {
-    // Temporary cleanup must not turn a committed external export into a retry.
-    await dispose().catch(() => {})
+    result = await use(file)
+  } catch (error) {
+    try {
+      await dispose()
+    } catch (cleanup) {
+      throw new AggregateError(
+        [error, cleanup],
+        'Could not export or clean up the staged file',
+      )
+    }
+
+    throw error
   }
+
+  // Temporary cleanup must not turn a committed external export into a retry.
+  await dispose().catch(() => {})
+  return result
 }

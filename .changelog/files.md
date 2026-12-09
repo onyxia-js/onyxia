@@ -293,3 +293,7 @@ Pass an entry from `listStoredFiles()` to `openStoredFile(entry)` to recover byt
 ### Preserve directories during stored-file removal
 
 In browsers, `removeStoredFile(record)` and failed-write cleanup remove entries without recursion. If a nonempty directory appears at the stored file's location during removal, its contents are preserved.
+
+### Preserve Apple export and staging cleanup failures
+
+If an Apple export fails and its temporary staging file also cannot be cleaned up, Onyxia keeps both errors. A confirmed export still reports `"saved"` if only temporary cleanup fails.
