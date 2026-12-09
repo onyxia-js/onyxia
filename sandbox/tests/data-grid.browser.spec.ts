@@ -614,6 +614,23 @@ test('treegrid exposes hierarchy levels and toggles the focused parent with Ente
   await expect(website).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('bulk expansion expands and collapses the grouped rows', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await page.getByRole('button', { name: 'Column settings' }).click()
+  const expand = page.getByRole('button', { name: 'Expand all', exact: true })
+  const collapse = page.getByRole('button', { name: 'Collapse all', exact: true })
+  await expect(expand).toBeDisabled()
+  await page.getByRole('button', { name: 'Group team', exact: true }).click()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toHaveCount(0)
+  await expand.click()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toHaveCount(1)
+  await expect(expand).toBeDisabled()
+  await collapse.click()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toHaveCount(0)
+  await expect(collapse).toBeDisabled()
+})
+
 test('a lazy tree branch can close during loading, retry and reopen from cache', async ({ page }) => {
   await page.goto('/data-grid-tree')
   const tree = page.getByRole('treegrid', { name: 'Projects' })

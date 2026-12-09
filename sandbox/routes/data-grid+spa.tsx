@@ -52,6 +52,7 @@ export default function GridExample() {
         aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
         aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
         direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters resizeColumns reorderColumns
+        expansionControls={settings}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
             {defaults}

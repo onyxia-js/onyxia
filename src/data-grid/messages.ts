@@ -84,6 +84,10 @@ export const defaultGridMessages = {
   /** Accessible action that moves a named row. */
   rowStepLabel: (row: string, direction: 'earlier' | 'later'): string =>
     `Move ${row} ${direction}`,
+  /** Toolbar action for expanding all branches. */
+  expandAll: 'Expand all',
+  /** Toolbar action for collapsing all branches. */
+  collapseAll: 'Collapse all',
   /** Group or tree disclosure label. */
   expand: (expanded: boolean, children: number): string =>
     `${expanded ? 'Collapse' : 'Expand'}${children > 0 ? ` (${children})` : ''}`,

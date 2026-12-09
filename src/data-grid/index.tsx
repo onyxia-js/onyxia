@@ -66,7 +66,13 @@ import { gridResultViewChanged } from './result-view.ts'
 import { getGridRowOrder, requestGridRowMove } from './row-reorder.ts'
 import { SortableGridBody } from './sortable-body.tsx'
 
-import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
+import {
+  getGridExpansionControls,
+  getGridRowExpansion,
+  type GridExpansionControls,
+  type GridRowExpansion,
+} from './row-expansion.ts'
+
 import { RowMoveControls } from './row-move-controls.tsx'
 import { getGridRowPinning } from './row-pinning.ts'
 import {
@@ -117,6 +123,10 @@ export { getGridColumnSort } from './column-sort.ts'
 export type { GridRowExpansion } from './row-expansion.ts'
 /** Reads expansion controls without rendering UI. */
 export { getGridRowExpansion } from './row-expansion.ts'
+/** State and actions for bulk expansion. */
+export type { GridExpansionControls } from './row-expansion.ts'
+/** Gets the shared bulk expansion actions without rendering UI. */
+export { getGridExpansionControls } from './row-expansion.ts'
 /** Reasons and recovery actions for an empty grid. */
 export type { GridEmptyState } from './empty-state.ts'
 /** Reads empty grid state without rendering UI. */
@@ -506,6 +516,13 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Show column visibility, order, pinning and grouping controls. */
   columnSettings?: boolean
+  /** Shows Expand all and Collapse all controls in the toolbar. */
+  expansionControls?: boolean
+  /** Replaces or wraps the bulk expansion toolbar controls. */
+  renderExpansionControls?: (
+    controls: GridExpansionControls,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Replaces or wraps the column settings panel and enables it in the toolbar. */
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show a sort panel with explicit direction and removal buttons for touch and assistive input. */
@@ -672,6 +689,8 @@ export function DataGrid<T extends RowData>({
   facetCounts,
   renderColumnFilter,
   columnSettings,
+  expansionControls,
+  renderExpansionControls,
   renderColumnSettings,
   sortControls,
   renderSortControls,
@@ -1033,6 +1052,11 @@ export function DataGrid<T extends RowData>({
     )
   }
 
+  const expansionControlsState =
+    expansionControls || renderExpansionControls
+      ? getGridExpansionControls(table)
+      : undefined
+
   const toolbar = (
     <>
       {showSearch &&
@@ -1068,6 +1092,27 @@ export function DataGrid<T extends RowData>({
             resize={resizeColumns}
             reorder={reorderColumns}
           />,
+        )}
+      {expansionControlsState &&
+        renderControl(
+          renderExpansionControls,
+          expansionControlsState,
+          <>
+            <button
+              type="button"
+              disabled={!expansionControlsState.canExpand}
+              onClick={expansionControlsState.expandAll}
+            >
+              {labels.expandAll}
+            </button>
+            <button
+              type="button"
+              disabled={!expansionControlsState.canCollapse}
+              onClick={expansionControlsState.collapseAll}
+            >
+              {labels.collapseAll}
+            </button>
+          </>,
         )}
       {selected && (
         <div>

@@ -426,6 +426,10 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+### Expand or collapse all branches
+
+Add `<DataGrid expansionControls ... />` for toolbar actions in a grouped grid. Use `renderExpansionControls={(controls, defaults) => defaults}` to wrap those actions or call `getGridExpansionControls(table).expandAll()` from your own control. Expand all sets TanStack’s global expansion state, so newly loaded branches can also appear expanded. For a lazy tree, enable the toolbar when that behavior fits the app’s loading policy.
+
 ### Customize group and tree disclosure
 
 Set `options.initialState.grouping` to group rows, or pass `getSubRows` to show
@@ -1048,6 +1052,11 @@ import type { Row, RowData } from '@tanstack/table-core'
 ```
 
 ```ts
+import type { Row, RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
 import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from './index.tsx'
 ```
@@ -1391,6 +1400,16 @@ Reads the empty state from a ready table, including any retained pinned rows.
 export function getGridEmptyState<T extends RowData>(
   table: GridTable<T>,
 ): GridEmptyState | undefined
+```
+
+#### `getGridExpansionControls`
+
+Gets the shared bulk expansion actions without rendering UI.
+
+```ts
+export function getGridExpansionControls<T extends RowData>(
+  table: GridTable<T>,
+): GridExpansionControls
 ```
 
 #### `getGridFilters`
@@ -1804,6 +1823,8 @@ export function DataGrid<T extends RowData>({
   facetCounts,
   renderColumnFilter,
   columnSettings,
+  expansionControls,
+  renderExpansionControls,
   renderColumnSettings,
   sortControls,
   renderSortControls,
@@ -2016,6 +2037,11 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   columnSettings?: boolean
+  expansionControls?: boolean
+  renderExpansionControls?: (
+    controls: GridExpansionControls,
+    defaults: ReactNode,
+  ) => ReactNode
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   sortControls?: boolean
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
@@ -2186,6 +2212,12 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnSettings`
   Show column visibility, order, pinning and grouping controls.
+
+- `expansionControls`
+  Shows Expand all and Collapse all controls in the toolbar.
+
+- `renderExpansionControls`
+  Replaces or wraps the bulk expansion toolbar controls.
 
 - `renderColumnSettings`
   Replaces or wraps the column settings panel and enables it in the toolbar.
@@ -3084,6 +3116,60 @@ type GridEntryProps = Pick<
   'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
 >
 ```
+
+#### `GridExpansionControls`
+
+State and actions for bulk expansion in a grouped grid or treegrid.
+
+```ts
+export interface GridExpansionControls {
+  canExpand: boolean
+  canCollapse: boolean
+  expandAll: () => void
+  collapseAll: () => void
+}
+```
+
+**Properties**
+
+- `canExpand`
+  At least one loaded expandable row is collapsed.
+
+- `canCollapse`
+  Whether TanStack has expanded rows to collapse.
+
+- `expandAll`
+  Sets TanStack's all-expanded state when expandable rows remain.
+
+- `collapseAll`
+  Clears TanStack's expansion state.
+
+#### `GridExpansionControls`
+
+State and actions for bulk expansion in a grouped grid or treegrid.
+
+```ts
+export interface GridExpansionControls {
+  canExpand: boolean
+  canCollapse: boolean
+  expandAll: () => void
+  collapseAll: () => void
+}
+```
+
+**Properties**
+
+- `canExpand`
+  At least one loaded expandable row is collapsed.
+
+- `canCollapse`
+  Whether TanStack has expanded rows to collapse.
+
+- `expandAll`
+  Sets TanStack's all-expanded state when expandable rows remain.
+
+- `collapseAll`
+  Clears TanStack's expansion state.
 
 #### `GridFacetOption`
 
@@ -4240,6 +4326,8 @@ export const defaultGridMessages: {
     rowDragStatus: (phase: SortableEvent<unknown>["phase"], row: string, position: number, count: number) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
+    expandAll: string;
+    collapseAll: string;
     expand: (expanded: boolean, children: number) => string;
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
@@ -4353,6 +4441,12 @@ export const defaultGridMessages: {
 
 - `rowStepLabel`
   Accessible action that moves a named row.
+
+- `expandAll`
+  Toolbar action for expanding all branches.
+
+- `collapseAll`
+  Toolbar action for collapsing all branches.
 
 - `expand`
   Group or tree disclosure label.
@@ -4471,6 +4565,8 @@ export const defaultGridMessages: {
     rowDragStatus: (phase: SortableEvent<unknown>["phase"], row: string, position: number, count: number) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
+    expandAll: string;
+    collapseAll: string;
     expand: (expanded: boolean, children: number) => string;
     toggleRowExpansion: (row: string, expanded: boolean, children: number) => string;
     sorted: (direction: "asc" | "desc") => string;
@@ -4584,6 +4680,12 @@ export const defaultGridMessages: {
 
 - `rowStepLabel`
   Accessible action that moves a named row.
+
+- `expandAll`
+  Toolbar action for expanding all branches.
+
+- `collapseAll`
+  Toolbar action for collapsing all branches.
 
 - `expand`
   Group or tree disclosure label.

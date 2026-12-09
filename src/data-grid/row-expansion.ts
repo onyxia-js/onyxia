@@ -1,5 +1,6 @@
 import type { Row, RowData } from '@tanstack/table-core'
 import { getCurrentGridRow } from './current-row.ts'
+import type { GridTable } from './index.tsx'
 import type { dataGridFeatures } from './model.ts'
 
 /** State and actions for an expandable group or tree row. */
@@ -29,6 +30,38 @@ export function getGridRowExpansion<T extends RowData>(
       if (current?.getCanExpand()) {
         current.toggleExpanded(expanded)
       }
+    },
+  }
+}
+
+/** State and actions for bulk expansion in a grouped grid or treegrid. */
+export interface GridExpansionControls {
+  /** At least one loaded expandable row is collapsed. */
+  canExpand: boolean
+  /** Whether TanStack has expanded rows to collapse. */
+  canCollapse: boolean
+  /** Sets TanStack's all-expanded state when expandable rows remain. */
+  expandAll: () => void
+  /** Clears TanStack's expansion state. */
+  collapseAll: () => void
+}
+
+/** Gets the shared bulk expansion actions without rendering UI. */
+export function getGridExpansionControls<T extends RowData>(
+  table: GridTable<T>,
+): GridExpansionControls {
+  const rows = table.getPreExpandedRowModel().flatRows
+
+  return {
+    canExpand: rows.some((row) => row.getCanExpand() && !row.getIsExpanded()),
+    canCollapse: table.getIsSomeRowsExpanded(),
+    expandAll() {
+      if (table.getCanSomeRowsExpand()) {
+        table.toggleAllRowsExpanded(true)
+      }
+    },
+    collapseAll() {
+      table.toggleAllRowsExpanded(false)
     },
   }
 }

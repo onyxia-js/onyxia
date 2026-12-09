@@ -225,6 +225,11 @@ export function registerDataGridScenarios(stage = false) {
     await collapse.tap()
     await waitForGridElement(app, expand)
     await expect(first).toHaveCount(0)
+    await app.getByRole('button', { name: 'Column settings' }).tap()
+    await app.getByRole('button', { name: 'Expand all' }).tap()
+    await waitForGridElement(app, first)
+    await app.getByRole('button', { name: 'Collapse all' }).tap()
+    await expect(first).toHaveCount(0)
   }, { targets })
 
   test('right-to-left layout exposes logical pinning on the right', async () => {

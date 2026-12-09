@@ -38,7 +38,11 @@ import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
-import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
+import {
+  getGridExpansionControls,
+  getGridRowExpansion,
+} from '../src/data-grid/row-expansion.ts'
+
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
 import {
   getGridRowSteps,
@@ -264,6 +268,24 @@ test('grouping aggregates before expansion and preserves the aligned pinned leaf
 
   expect(headers).toEqual(['points', 'team'])
   expect(cells.map((cell) => cell.column.id)).toEqual(headers)
+})
+
+test('headless expansion controls expose actions for loaded groups', () => {
+  const table = createGridTable(options)
+
+  expect(getGridExpansionControls(table).canExpand).toBe(false)
+  table.setGrouping(['team'])
+
+  const expansion = getGridExpansionControls(table)
+
+  expect(expansion.canExpand).toBe(true)
+  expect(expansion.canCollapse).toBe(false)
+  expansion.expandAll()
+  expect(table.store.get().expanded).toBe(true)
+  expect(getGridExpansionControls(table).canExpand).toBe(false)
+  expect(getGridExpansionControls(table).canCollapse).toBe(true)
+  expansion.collapseAll()
+  expect(table.store.get().expanded).toEqual({})
 })
 
 test('column steps stop at resize bounds and preserve hidden columns in a reorder', () => {
