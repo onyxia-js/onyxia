@@ -1658,6 +1658,19 @@ if (stored !== null) {
 }
 ```
 
+### Reveal a loaded row inside a collapsed branch
+
+Call `expandGridRowAncestors(table, rowId)` to open the existing ancestor path in one expansion update. It returns false for an unavailable row or a collapsed ancestor that cannot expand. After controlled expansion applies, call `gridRef.current?.focusCell({ rowId, columnId })` to focus the revealed cell when it is on the current page. The sandbox demonstrates this at `/data-grid-tree?reveal-branch`.
+
+```ts
+import { expandGridRowAncestors } from 'onyxia/data-grid'
+
+const accepted = expandGridRowAncestors(table, 'review')
+// In the app's expansion commit effect, use the stable target IDs.
+if (accepted && expansionApplied)
+  gridRef.current?.focusCell({ rowId: 'review', columnId: 'name' })
+```
+
 ### Locate a row in paginated client results
 
 Use `getGridRowPage(table, rowId)` to find a row’s one-based page in the current results. It follows sorting, filtering, and expansion. A displayed pin resolves to the current page. The helper returns `undefined` when the row is filtered out, collapsed, or the table uses manual pagination. The sandbox at `/data-grid?locate-row` uses this lookup to change pages and then focus the target cell.
@@ -1839,6 +1852,11 @@ import type { GridTable } from './index.tsx'
 
 ```ts
 import type { Row, RowData } from '@tanstack/table-core'
+```
+
+```ts
+import type { Row, RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
@@ -2237,6 +2255,18 @@ export function createGridTable<T extends RowData>(
   },
   T
 >
+```
+
+#### `expandGridRowAncestors`
+
+Requests expansion of a loaded row's ancestors in the current results.
+Returns false if the row is unavailable or a collapsed ancestor cannot expand.
+
+```ts
+export function expandGridRowAncestors<T extends RowData>(
+  table: GridTable<T>,
+  rowId: string,
+): boolean
 ```
 
 #### `exportGridCsv`

@@ -1893,6 +1893,18 @@ test('a completed save leaves focus on a control the user moved to', async ({ pa
   await expect(jump).toBeFocused()
 })
 
+test('revealing a loaded tree record expands its ancestors and focuses its cell', async ({ page }) => {
+  await page.goto('/data-grid-tree?reveal-branch')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const review = tree.getByRole('gridcell', { name: 'Accessibility review', exact: true })
+  await expect(review).toHaveCount(0)
+  await page.getByRole('button', { name: 'Go to Accessibility review', exact: true }).click()
+  await expect(tree.getByRole('gridcell', { name: /Launch/ })).toHaveAttribute('aria-expanded', 'true')
+  await expect(tree.getByRole('gridcell', { name: /Website/ })).toHaveAttribute('aria-expanded', 'true')
+  await expect(tree.getByRole('gridcell', { name: /Archive/ })).toHaveAttribute('aria-expanded', 'false')
+  await expect(review).toBeFocused()
+})
+
 test('treegrid exposes hierarchy levels and toggles the focused parent with Enter', async ({ page }) => {
   await page.goto('/data-grid-tree')
   const tree = page.getByRole('treegrid', { name: 'Projects' })

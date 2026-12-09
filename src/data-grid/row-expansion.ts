@@ -65,3 +65,47 @@ export function getGridExpansionControls<T extends RowData>(
     },
   }
 }
+
+/**
+ * Requests expansion of a loaded row's ancestors in the current results.
+ * Returns false if the row is unavailable or a collapsed ancestor cannot expand.
+ */
+export function expandGridRowAncestors<T extends RowData>(
+  table: GridTable<T>,
+  rowId: string,
+): boolean {
+  const { rowsById } = table.getPreExpandedRowModel()
+
+  if (!Object.hasOwn(rowsById, rowId)) {
+    return false
+  }
+
+  const ancestors = rowsById[rowId].getParentRows()
+
+  if (ancestors.some((row) => !row.getIsExpanded() && !row.getCanExpand())) {
+    return false
+  }
+
+  if (ancestors.length > 0) {
+    table.setExpanded((current) => {
+      if (current === true) {
+        return current
+      }
+
+      const pending = ancestors.filter(
+        (row) => !Object.hasOwn(current, row.id) || !current[row.id],
+      )
+
+      if (!pending.length || pending.some((row) => !row.getCanExpand())) {
+        return current
+      }
+
+      return {
+        ...current,
+        ...Object.fromEntries(pending.map(({ id }) => [id, true])),
+      }
+    })
+  }
+
+  return true
+}

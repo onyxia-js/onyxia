@@ -63,6 +63,7 @@ import {
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
 import {
+  expandGridRowAncestors,
   getGridExpansionControls,
   getGridRowExpansion,
 } from '../src/data-grid/row-expansion.ts'
@@ -557,6 +558,9 @@ test('grouping aggregates before expansion and preserves the aligned pinned leaf
   }
 
   expect(getGridRowExpansion(leaf)).toBeUndefined()
+  disclosure?.setExpanded(false)
+  expect(expandGridRowAncestors(table, leaf.id)).toBe(true)
+  expect(table.getRowModel().rows.map(({ id }) => id)).toContain(leaf.id)
   table.getColumn('points')?.pin('start')
   table.getColumn('name')?.toggleVisibility(false)
 
@@ -1727,6 +1731,38 @@ test('row page lookup follows sort and filter order and respects retained pins',
   expect(getGridRowPage(table, 'c')).toBe(1)
   table.setOptions((current) => ({ ...current, manualPagination: true }))
   expect(getGridRowPage(table, 'b')).toBeUndefined()
+})
+
+test('expanding ancestors opens the entire available path without opening other branches', () => {
+  type TreeItem = { id: string; children?: TreeItem[] }
+
+  const table = createGridTable<TreeItem>({
+    data: [
+      {
+        id: 'root',
+        children: [{ id: 'branch', children: [{ id: 'target' }] }],
+      },
+      { id: 'other', children: [{ id: 'unrelated' }] },
+    ],
+    columns: [{ accessorKey: 'id' }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+    getRowCanExpand: (row) => row.id !== 'root' && row.subRows.length > 0,
+  })
+
+  expect(expandGridRowAncestors(table, 'target')).toBe(false)
+  expect(table.store.get().expanded).toEqual({})
+  expect(expandGridRowAncestors(table, 'missing')).toBe(false)
+  table.setOptions((current) => ({
+    ...current,
+    getRowCanExpand: (row) => row.subRows.length > 0,
+  }))
+
+  expect(expandGridRowAncestors(table, 'target')).toBe(true)
+  expect(table.store.get().expanded).toEqual({ root: true, branch: true })
+  expect(table.getRowModel().rows.map(({ id }) => id)).toContain('target')
+  table.setGlobalFilter('other')
+  expect(expandGridRowAncestors(table, 'target')).toBe(false)
 })
 
 test('row page lookup counts expanded descendants according to the pagination mode', () => {

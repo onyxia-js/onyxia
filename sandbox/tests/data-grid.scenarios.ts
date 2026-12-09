@@ -289,6 +289,18 @@ export function registerDataGridScenarios(stage = false) {
     await waitForGridElement(app, first)
   }, { targets })
 
+  test('revealing a loaded tree record opens all collapsed ancestors', async () => {
+    const app = await open('/data-grid-tree?reveal-branch')
+    const reveal = app.getByRole('button', { name: 'Go to Accessibility review' })
+    const review = app.getByTestId('project-review')
+
+    await waitForGridElement(app, reveal)
+    await expect(review).toHaveCount(0)
+    await reveal.tap()
+    await waitForGridElement(app, review)
+    await expect(app.getByRole('button', { name: 'Expand Archive' })).toExist()
+  }, { targets })
+
   test('expands and collapses nested records through treegrid disclosure', async () => {
     const app = await open('/data-grid-tree')
     const launch = app.getByRole('button', { name: 'Expand Launch (2)' })

@@ -183,6 +183,8 @@ export { getGridHiddenSorts } from './column-sort.ts'
 export type { GridRowExpansion } from './row-expansion.ts'
 /** Reads expansion controls without rendering UI. */
 export { getGridRowExpansion } from './row-expansion.ts'
+/** Opens the loaded ancestors of a filtered grid row. */
+export { expandGridRowAncestors } from './row-expansion.ts'
 /** State and actions for bulk expansion. */
 export type { GridExpansionControls } from './row-expansion.ts'
 /** Gets the shared bulk expansion actions without rendering UI. */

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'one'
-import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
-import { useEffect, useMemo, useState } from 'react'
+import { DataGrid, expandGridRowAncestors, type DataGridHandle, type DataGridOptions } from 'onyxia/data-grid'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 interface Project {
   id: string
@@ -37,10 +37,21 @@ const columns: DataGridOptions<Project>['columns'] = [
 ]
 const getRowId = (project: Project) => project.id
 const getSubRows = (project: Project) => project.children
+const reviewCell = { rowId: 'review', columnId: 'name' }
 
 export default function ProjectTree() {
-  const rtl = useSearchParams().has('rtl')
+  const params = useSearchParams()
+  const rtl = params.has('rtl')
+  const revealBranch = params.has('reveal-branch')
+  const gridRef = useRef<DataGridHandle>(null)
+  const pendingReveal = useRef(false)
   const [expanded, setExpanded] = useState<true | Record<string, boolean>>({})
+  useLayoutEffect(() => {
+    if (pendingReveal.current) {
+      pendingReveal.current = false
+      gridRef.current?.focusCell(reviewCell)
+    }
+  }, [expanded])
   const [attempt, setAttempt] = useState(0)
   const [archive, setArchive] = useState<
     { attempt: number; status: 'error' } | { status: 'ready'; children: Project[] }
@@ -69,6 +80,7 @@ export default function ProjectTree() {
       <h1>Projects</h1>
       <DataGrid
         treeGrid
+        gridRef={gridRef}
         direction={rtl ? 'rtl' : 'ltr'}
         label="Projects"
         getRowLabel={(row) => row.original.name}
@@ -85,6 +97,16 @@ export default function ProjectTree() {
             )}
           </>
         )}
+        renderToolbar={revealBranch ? (table, defaults) => (
+          <>
+            {defaults}
+            <button type="button" onClick={() => {
+              if (gridRef.current?.focusCell(reviewCell)) return
+              pendingReveal.current = true
+              if (!expandGridRowAncestors(table, reviewCell.rowId)) pendingReveal.current = false
+            }}>Go to Accessibility review</button>
+          </>
+        ) : undefined}
         options={{
           data,
           columns,
