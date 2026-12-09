@@ -1,7 +1,9 @@
-import { Link } from 'one'
+import { Link, One } from 'one'
 import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
+
+const lastCopyKey = 'onyxia.sandbox.files.last-copy'
 
 export default function FilesExample() {
   const [status, setStatus] = useState('Choose a file up to 5 MiB.')
@@ -18,6 +20,19 @@ export default function FilesExample() {
     const available = getFileCapabilities()
     setCapabilities({ ...available, storeFile: false })
     if (!available.pick) setStatus('Attachments unavailable.')
+    if (available.openStoredFile) {
+      try {
+        const record = One.Storage.getItem(lastCopyKey)
+        if (record) {
+          const stored = JSON.parse(record) as StoredFile | null
+          if (stored && typeof stored.uri === 'string' && typeof stored.name === 'string' && typeof stored.size === 'number') {
+            setLastStored(stored)
+          }
+        }
+      } catch {
+        setStatus('The last saved file record could not be loaded.')
+      }
+    }
     void probeFileCapabilities().then((confirmed) => {
       if (mounted) setCapabilities(confirmed)
     })
@@ -26,6 +41,15 @@ export default function FilesExample() {
       active.current?.abort()
     }
   }, [])
+
+  function rememberLastCopy(stored?: StoredFile) {
+    setLastStored(stored)
+    if (stored) {
+      One.Storage.setItem(lastCopyKey, JSON.stringify(stored))
+    } else {
+      One.Storage.removeItem(lastCopyKey)
+    }
+  }
 
   async function attach(keep = false, media = false) {
     const controller = new AbortController()
@@ -52,7 +76,7 @@ export default function FilesExample() {
             signal: controller.signal,
             onProgress: ({ bytesRead }) => setStatus(`Keeping attachment… ${bytesRead} bytes copied.`),
           })
-          if (saved.status === 'stored') setLastStored(saved.file)
+          if (saved.status === 'stored') rememberLastCopy(saved.file)
           setStatus(saved.status === 'stored'
             ? `Stored ${saved.file.name} (${saved.file.size} bytes) in app-private storage.`
             : 'App-private storage is unavailable.')
@@ -134,7 +158,7 @@ export default function FilesExample() {
     setStatus('Keeping copy…')
     try {
       const result = await storeFile(suggestFileName(file.name), file.bytes, { mimeType: file.mimeType, media: file.media, signal: controller.signal })
-      if (result.status === 'stored') setLastStored(result.file)
+      if (result.status === 'stored') rememberLastCopy(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
         : 'App-private storage is unavailable.')
@@ -206,7 +230,7 @@ export default function FilesExample() {
     setBusy(true)
     try {
       const result = await removeStoredFile(lastStored)
-      if (result === 'removed' || result === 'missing') setLastStored(undefined)
+      if (result === 'removed' || result === 'missing') rememberLastCopy()
       setStatus({ removed: 'Stored copy removed.', missing: 'The stored file is missing.', busy: 'The stored copy is still in use.', unsupported: 'App-private storage is unavailable.' }[result])
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
@@ -227,8 +251,8 @@ export default function FilesExample() {
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {capabilities?.listStoredFiles && <button type="button" disabled={busy} onClick={listCopies}>List stored copies</button>}
-      {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
-      {lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
+      {capabilities?.openStoredFile && lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
+      {capabilities?.openStoredFile && lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} aria-describedby={explainDownload ? 'attachment-download-help' : undefined} onClick={requestDownload}>Download</button>}
       {explainDownload && <p id="attachment-download-help">Your browser chooses where downloads are saved.</p>}
       <p><Link href="/files-input">Try the controlled file input</Link></p>

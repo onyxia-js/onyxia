@@ -245,6 +245,43 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
   })
 })
 
+test('the app reopens a stored copy after reloading and forgets a removed record', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
+    await chooseTextFile(filesPage, Buffer.from('persisted content'), 'persisted.txt')
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    const status = filesPage.getByRole('status')
+    await expect(status).toHaveText('Stored persisted.txt (17 bytes) in app-private storage.')
+
+    await filesPage.reload()
+    const reopen = filesPage.getByRole('button', { name: 'Reopen last copy' })
+    await reopen.click()
+    await expect(status).toHaveText('Reopened persisted.txt (17 bytes, text/plain).')
+
+    const requested = filesPage.waitForEvent('download')
+    await filesPage.getByRole('button', { name: 'Download', exact: true }).click()
+    const download = await requested
+    const chunks = []
+    for await (const chunk of await download.createReadStream()) {
+      chunks.push(chunk)
+    }
+    expect(Buffer.concat(chunks).toString()).toBe('persisted content')
+
+    await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
+    await expect(status).toHaveText('Stored copy removed.')
+    await filesPage.reload()
+    await expect(filesPage.getByRole('button', { name: 'Choose and keep' })).toBeVisible()
+    await expect(reopen).toHaveCount(0)
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+  })
+})
+
 test('Choose and keep bounds actual bytes when the picker omits the size', async ({
   page,
   browserName,
