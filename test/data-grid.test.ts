@@ -934,6 +934,28 @@ test('CSV export follows visible column order and can include filtered or select
   )
 })
 
+test('CSV export accepts ordered row IDs independent of the visible page and filter', async () => {
+  const table = createGridTable({
+    ...options,
+    initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
+  })
+
+  table.setGlobalFilter('Bob')
+
+  const rowIds = ['c', 'missing', 'a', 'c', 'toString']
+  const exportOptions = { rows: rowIds, columnIds: ['name'] }
+  const expected = 'name\r\nCas\r\nAda\r\n'
+
+  expect(exportGridCsv(table, exportOptions)).toBe(expected)
+  expect(exportGridCsv(table, { ...exportOptions, rows: [] })).toBe('name\r\n')
+
+  const stream = streamGridCsv(table, exportOptions)
+
+  rowIds.reverse()
+  table.setGlobalFilter('Cas')
+  expect(await new Response(stream).text()).toBe(expected)
+})
+
 test('CSV column allowlists keep visible accessor columns in grid order', () => {
   const table = createGridTable({
     ...options,

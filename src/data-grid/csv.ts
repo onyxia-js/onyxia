@@ -11,8 +11,12 @@ type ExportRow<T extends RowData> = ReturnType<
 
 /** Options for exporting loaded grid data to CSV. */
 export interface GridCsvOptions<T extends RowData> {
-  /** Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order. */
-  rows?: 'page' | 'displayed' | 'filtered' | 'selected'
+  /**
+   * Rows to export. Defaults to the model page.
+   * Use displayed to include pinned rows, or pass loaded row IDs in the desired order.
+   * Repeated IDs and IDs absent from the loaded dataset are ignored.
+   */
+  rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
   /** Limits the export to these visible accessor columns, retaining their grid order. */
   columnIds?: readonly string[]
   /** Provides text for a column header. Defaults to the string header or column ID. */
@@ -129,6 +133,14 @@ function getExportRows<T extends RowData>(
   table: GridTable<T>,
   scope: GridCsvOptions<T>['rows'],
 ): ExportRow<T>[] {
+  if (scope !== undefined && typeof scope !== 'string') {
+    const loaded = table.getCoreRowModel().rowsById
+
+    return Array.from(new Set(scope)).flatMap((id) =>
+      Object.hasOwn(loaded, id) ? [loaded[id]] : [],
+    )
+  }
+
   switch (scope) {
     case 'displayed':
       return [
