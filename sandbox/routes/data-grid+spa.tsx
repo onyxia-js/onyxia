@@ -202,6 +202,7 @@ export default function GridExample() {
         }}
         searchDebounceMs={debouncedSearch ? 200 : undefined}
         searchResetKey={searchResetKey}
+        columnFilterResetKey={searchResetKey}
         onSearchPendingChange={showSavedQuery ? setSearchPending : undefined}
         renderSearch={customSearchShortcut ? (filters, _defaults, draft) => (
           <input ref={searchInput} aria-label="Find people" value={draft.text} disabled={!filters.canSearch}

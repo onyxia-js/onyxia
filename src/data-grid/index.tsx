@@ -31,6 +31,7 @@ import { columnRevealOffset } from './column-reveal.ts'
 import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
 import {
   ActiveColumnFilter,
+  ColumnFilterResetContext,
   ColumnSettings,
   HeaderActions,
   Pagination,
@@ -594,6 +595,8 @@ export interface DataGridProps<T extends RowData> {
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
+  /** Change this value to discard built-in column filter drafts when replacing a query. */
+  columnFilterResetKey?: string | number
   /** Shows controls for clearing individual applied column filters. */
   activeColumnFilters?: boolean
   /** Replaces the summary of applied column filters and their individual clear actions. */
@@ -805,6 +808,7 @@ export function DataGrid<T extends RowData>({
   renderClearSearch,
   renderClearFilters,
   columnFilters,
+  columnFilterResetKey,
   facetCounts,
   renderColumnFilter,
   columnSettings,
@@ -1295,6 +1299,12 @@ export function DataGrid<T extends RowData>({
     </button>
   )
 
+  const [filterResetRevision, setFilterResetRevision] = useState(0)
+  const columnFilterDraftKey = useMemo(
+    () => ({ columnFilterResetKey, filterResetRevision }),
+    [columnFilterResetKey, filterResetRevision],
+  )
+
   function renderFilterReset(
     clear: () => void,
     render: DataGridProps<T>['renderClearFilters'],
@@ -1312,6 +1322,13 @@ export function DataGrid<T extends RowData>({
         {label}
       </button>,
     )
+  }
+
+  function renderAllFilterReset(clear: () => void) {
+    return renderFilterReset(() => {
+      setFilterResetRevision((revision) => revision + 1)
+      clear()
+    }, renderClearFilters)
   }
 
   const expansionControlsState =
@@ -1387,7 +1404,7 @@ export function DataGrid<T extends RowData>({
       {filters &&
         (filters.active || searchPending) &&
         displayedCount > 0 &&
-        renderFilterReset(filters.clear, renderClearFilters)}
+        renderAllFilterReset(filters.clear)}
       {refreshControl && renderRefresh
         ? renderRefresh(refreshControl, refreshButton)
         : refreshButton}
@@ -2030,7 +2047,7 @@ export function DataGrid<T extends RowData>({
           defaults = (
             <>
               <div role="status">{labels.noMatches}</div>
-              {renderFilterReset(emptyState.clearFilters, renderClearFilters)}
+              {renderAllFilterReset(emptyState.clearFilters)}
             </>
           )
 
@@ -2343,7 +2360,9 @@ export function DataGrid<T extends RowData>({
 
   return (
     <GridMessagesContext.Provider value={labels}>
-      {renderGrid ? renderGrid(table, grid) : grid}
+      <ColumnFilterResetContext.Provider value={columnFilterDraftKey}>
+        {renderGrid ? renderGrid(table, grid) : grid}
+      </ColumnFilterResetContext.Provider>
     </GridMessagesContext.Provider>
   )
 }

@@ -3,6 +3,8 @@ import { Checkbox } from 'one/ui'
 import {
   type KeyboardEvent,
   type ReactNode,
+  createContext,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -29,6 +31,10 @@ import type {
 
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
+
+export const ColumnFilterResetContext = createContext<object | undefined>(
+  undefined,
+)
 
 export function HeaderActions<T extends RowData>({
   header,
@@ -249,9 +255,11 @@ function RangeFilter({
 }) {
   const labels = useGridMessages()
   const errorId = useId()
+  const resetKey = useContext(ColumnFilterResetContext)
   const min = Array.isArray(value) ? String(value[0] ?? '') : ''
   const max = Array.isArray(value) ? String(value[1] ?? '') : ''
   const [draft, setDraft] = useState<{
+    resetKey: object | undefined
     baseMin: string
     baseMax: string
     min: string
@@ -260,14 +268,20 @@ function RangeFilter({
 
   useEffect(() => {
     setDraft((previous) =>
-      previous?.baseMin === min && previous.baseMax === max
+      previous?.baseMin === min &&
+      previous.baseMax === max &&
+      previous.resetKey === resetKey
         ? previous
         : undefined,
     )
-  }, [min, max])
+  }, [min, max, resetKey])
 
   const current =
-    draft?.baseMin === min && draft.baseMax === max ? draft : undefined
+    draft?.baseMin === min &&
+    draft.baseMax === max &&
+    draft.resetKey === resetKey
+      ? draft
+      : undefined
 
   const minText = current?.min ?? min
   const maxText = current?.max ?? max
@@ -320,6 +334,7 @@ function RangeFilter({
         style={{ width: '100%', boxSizing: 'border-box' }}
         onChange={(event) =>
           setDraft({
+            resetKey,
             baseMin: min,
             baseMax: max,
             min: event.currentTarget.value,
@@ -342,6 +357,7 @@ function RangeFilter({
         style={{ width: '100%', boxSizing: 'border-box' }}
         onChange={(event) =>
           setDraft({
+            resetKey,
             baseMin: min,
             baseMax: max,
             min: minText,
