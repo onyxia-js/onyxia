@@ -29,12 +29,11 @@ export async function createLinuxFileWriter(
       await handle.close()
       await beforeCommit?.()
 
-      if (createOnly && (await publishNewFile(stage, path))) {
-        return
-      }
-
       if (createOnly) {
-        await beforeCommit?.()
+        await link(stage, path)
+        // The destination already points to the completed inode.
+        await rm(stage, { force: true }).catch(() => {})
+        return
       }
 
       await rename(stage, path)
@@ -47,27 +46,4 @@ export async function createLinuxFileWriter(
       }
     },
   }
-}
-
-async function publishNewFile(stage: string, path: string): Promise<boolean> {
-  try {
-    await link(stage, path)
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      'code' in error &&
-      (error.code === 'EPERM' ||
-        error.code === 'EOPNOTSUPP' ||
-        error.code === 'ENOTSUP' ||
-        error.code === 'ENOSYS')
-    ) {
-      return false
-    }
-
-    throw error
-  }
-
-  // The destination already points to the completed inode.
-  await rm(stage, { force: true }).catch(() => {})
-  return true
 }

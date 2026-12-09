@@ -329,3 +329,7 @@ A pending read, streamed save, or storage copy keeps the byte limit and cancella
 ### Preserve macOS destination staging cleanup errors
 
 When publishing a streamed macOS export and removing its destination-side staging file both fail, `E_ONYXIA_FILE_SAVE_FAILED` includes both errors in `error.cause.errors`. A committed export still reports `"saved"`.
+
+### Protect new Linux save destinations on volumes without hard links
+
+Save As fails when a new Linux destination cannot be created atomically without overwriting another file. On a volume that rejects hard links, the original filesystem error is available as `error.cause`.
