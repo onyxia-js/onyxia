@@ -69,7 +69,9 @@ test(
   async () => {
     const app = await open({ path: '/', width: 360 })
     await app.getByRole('button', { name: 'More tabs' }).tap()
-    await app.getByRole('menuitem', { name: 'Sessions' }).tap()
+    await app.getByRole('menuitem', { name: 'Styles' }).tap()
+    await expect(app.getByRole('button', { name: 'Pick element' })).toExist()
+    await app.getByRole('tab', { name: 'Sessions' }).tap()
     await expect(app.getByText('Sessions (2)')).toExist()
     await app.getByRole('button', { name: 'Diagnostics' }).tap()
     await expect(app.getByText('one:dev-server')).toExist()

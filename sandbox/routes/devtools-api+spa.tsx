@@ -28,11 +28,19 @@ export default function DevtoolsApiExample() {
       <h1>DevTools API example</h1>
       {process.env.NODE_ENV === 'development' && <DevtoolsBridge tweaks={tweaks} />}
       <TweakProvider store={tweaks}>{mounted && <Counter />}</TweakProvider>
-      <button type="button" onClick={() => {
-        const step = tweaks.entries().find((entry) => entry.name === 'Step')
-        if (step) tweaks.set(step.id, 2)
-      }}>Set step to 2</button>
-      <button type="button" onClick={() => tweaks.revert()}>Revert step</button>
+      {process.env.NODE_ENV === 'production' ? (
+        <p data-testid="live-tweaks-unavailable">
+          Live tweaks are available in development builds.
+        </p>
+      ) : (
+        <>
+          <button type="button" onClick={() => {
+            const step = tweaks.entries().find((entry) => entry.name === 'Step')
+            if (step) tweaks.set(step.id, 2)
+          }}>Set step to 2</button>
+          <button type="button" onClick={() => tweaks.revert()}>Revert step</button>
+        </>
+      )}
       <button type="button" onClick={async () => {
         const result = await runAction('demo.increment')
         setStatus(result.status)
