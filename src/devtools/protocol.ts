@@ -2,6 +2,11 @@ import * as z from 'zod/mini'
 import type { ActionInfo } from '../commands/types.js'
 import { type CubicBezier, isCubicBezier } from '../controls/easing-value.js'
 import {
+  isSpringParameters,
+  type SpringParameters,
+} from '../controls/spring-value.js'
+
+import {
   isXYAxis,
   isXYPoint,
   type XYAxis,
@@ -26,10 +31,12 @@ const recordSchema = z.custom<Record<string, unknown>>(isRecord)
 const scalarTweakValueSchema = z.union([z.string(), z.boolean(), z.number()])
 const xyPointSchema = z.custom<XYPoint>(isXYPoint)
 const cubicBezierSchema = z.custom<CubicBezier>(isCubicBezier)
+const springParametersSchema = z.custom<SpringParameters>(isSpringParameters)
 const tweakValueSchema = z.union([
   scalarTweakValueSchema,
   xyPointSchema,
   cubicBezierSchema,
+  springParametersSchema,
 ])
 
 const frameSchema = z.object({ v: z.literal(1), type: z.string() })
@@ -95,6 +102,12 @@ const inspectionSchema = z.object({
 const tweakEntryFields = { id: z.string(), name: z.string() }
 const xyAxisSchema = z.custom<XYAxis>(isXYAxis)
 const tweakEntrySchema = z.union([
+  z.object({
+    ...tweakEntryFields,
+    input: z.object({ type: z.literal('spring') }),
+    value: springParametersSchema,
+    override: z.nullable(springParametersSchema),
+  }),
   z.object({
     ...tweakEntryFields,
     input: z.discriminatedUnion('type', [

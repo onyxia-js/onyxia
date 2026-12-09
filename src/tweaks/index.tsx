@@ -15,6 +15,12 @@ import {
 } from '../controls/easing-value.js'
 
 import {
+  isSpringParameters,
+  type SpringParameters,
+  sameSpringParameters,
+} from '../controls/spring-value.js'
+
+import {
   isXYAxis,
   isXYPoint,
   sameXYPoint,
@@ -23,8 +29,14 @@ import {
   type XYPoint,
 } from '../controls/xy-value.js'
 
-/** Values supported by a tweak, including coordinate pairs and cubic Bézier curves. */
-export type TweakValue = number | string | boolean | XYPoint | CubicBezier
+/** Values supported by a tweak, including coordinates, easing curves, and spring parameters. */
+export type TweakValue =
+  | number
+  | string
+  | boolean
+  | XYPoint
+  | CubicBezier
+  | SpringParameters
 
 /** The editor control and optional limits for a tweak. */
 export type TweakInput =
@@ -35,6 +47,7 @@ export type TweakInput =
   | { type: 'select'; options: readonly (string | number)[] }
   | { type: 'xy'; xAxis: XYAxis; yAxis: XYAxis }
   | { type: 'easing' }
+  | { type: 'spring' }
 
 /** Display metadata and editor settings for a tweak. */
 export interface TweakOptions {
@@ -54,7 +67,9 @@ type Widen<T> = T extends string
       ? boolean
       : T extends CubicBezier
         ? CubicBezier
-        : XYPoint
+        : T extends SpringParameters
+          ? SpringParameters
+          : XYPoint
 
 /** Metadata and current value for a mounted tweak. */
 export interface TweakEntry {
@@ -128,6 +143,8 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
       )
     case 'easing':
       return isCubicBezier(entry.value) && isCubicBezier(value)
+    case 'spring':
+      return isSpringParameters(entry.value) && isSpringParameters(value)
     default:
       return typeof value === input.type
   }
@@ -183,7 +200,10 @@ export function createTweakStore(): TweakStore {
           sameXYPoint(previous, value)) ||
         (isCubicBezier(value) &&
           isCubicBezier(previous) &&
-          sameCubicBezier(previous, value))
+          sameCubicBezier(previous, value)) ||
+        (isSpringParameters(value) &&
+          isSpringParameters(previous) &&
+          sameSpringParameters(previous, value))
 
       if (!unchanged) {
         overrides.set(
@@ -295,14 +315,22 @@ export function useTweak<T extends TweakValue>(
   const primitive = typeof value === 'object' ? undefined : value
   const structured =
     typeof value === 'object'
-      ? JSON.stringify('x' in value ? { x: value.x, y: value.y } : value)
+      ? JSON.stringify(
+          'x' in value
+            ? { x: value.x, y: value.y }
+            : 'stiffness' in value
+              ? { stiffness: value.stiffness, damping: value.damping }
+              : value,
+        )
       : ''
 
   // Inline points and curves should stay mounted while a component rerenders.
   const baseline = useMemo(
     () =>
       primitive ??
-      Object.freeze(JSON.parse(structured) as XYPoint | CubicBezier),
+      Object.freeze(
+        JSON.parse(structured) as XYPoint | CubicBezier | SpringParameters,
+      ),
     [primitive, structured],
   )
 
@@ -323,7 +351,9 @@ export function useTweak<T extends TweakValue>(
           xAxis: { min: Math.min(0, baseline.x), max: Math.max(1, baseline.x) },
           yAxis: { min: Math.min(0, baseline.y), max: Math.max(1, baseline.y) },
         }
-      : { type: scalarType }
+      : isSpringParameters(baseline)
+        ? { type: 'spring' }
+        : { type: scalarType }
 
   const inputKey = JSON.stringify(options?.input ?? inferred)
   const override = useSyncExternalStore(
@@ -342,7 +372,9 @@ export function useTweak<T extends TweakValue>(
             ? 'Easing'
             : isXYPoint(baseline)
               ? 'Position'
-              : String(baseline)),
+              : isSpringParameters(baseline)
+                ? 'Spring'
+                : String(baseline)),
         group,
         input: JSON.parse(inputKey) as TweakInput,
         value: baseline,
@@ -352,7 +384,8 @@ export function useTweak<T extends TweakValue>(
 
   return (
     typeof override === typeof value &&
-    Array.isArray(override) === Array.isArray(value)
+    Array.isArray(override) === Array.isArray(value) &&
+    isSpringParameters(override) === isSpringParameters(baseline)
       ? override
       : value
   ) as Widen<T>

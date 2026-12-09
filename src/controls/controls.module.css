@@ -892,7 +892,7 @@
     border: 0;
   }
 
-  .easingGraph {
+  .motionGraph {
     position: relative;
     height: var(--onyxia-easing-graph-height, 128px);
     margin: 4px 12px;
@@ -900,23 +900,23 @@
     border-radius: var(--onyxia-control-radius, 6px);
   }
 
-  .easingGraph svg {
+  .motionGraph svg {
     display: block;
     pointer-events: none;
   }
 
-  .easingGuide,
-  .easingCurve {
+  .motionGuide,
+  .motionCurve {
     fill: none;
     vector-effect: non-scaling-stroke;
   }
 
-  .easingGuide {
+  .motionGuide {
     stroke: var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
     stroke-width: 1;
   }
 
-  .easingCurve {
+  .motionCurve {
     stroke: var(--onyxia-control-accent, light-dark(#005fcc, #76b4ff));
     stroke-width: 2;
     stroke-linecap: round;
@@ -962,30 +962,30 @@
     gap: 6px;
   }
 
-  .easingField,
-  .easingPreset,
-  .easingReplay {
+  .motionField,
+  .motionPreset,
+  .motionReplay {
     --onyxia-control-height: 30px;
     padding: 3px 6px;
     font-size: 12px;
   }
 
-  .easingToolbar {
+  .motionToolbar {
     display: flex;
     gap: 6px;
     align-items: center;
   }
 
-  .easingPreset {
+  .motionPreset {
     flex: 1;
     min-width: 0;
   }
 
-  .easingReplay {
+  .motionReplay {
     cursor: pointer;
   }
 
-  .easingTrack {
+  .motionTrack {
     position: relative;
     height: 12px;
     margin: 0 16px 3px;
@@ -993,7 +993,7 @@
       var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
   }
 
-  .easingSample {
+  .motionSample {
     position: absolute;
     bottom: -5px;
     left: 0;
@@ -1004,7 +1004,7 @@
       --onyxia-control-accent,
       light-dark(#005fcc, #76b4ff)
     );
-    transform: translateX(-50%);
+    margin-left: -4px;
   }
 
   .easingPlaying {
@@ -1026,5 +1026,63 @@
       animation-name: none;
       left: 100%;
     }
+  }
+}
+
+@layer onyxia-controls {
+  .springEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .springEditor .motionGraph {
+    height: var(--onyxia-spring-graph-height, 106px);
+    margin: 0;
+  }
+
+  .springMetrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .springMetrics dt {
+    color: var(--onyxia-control-muted, light-dark(#515d69, #b2bcc5));
+  }
+
+  .springMetrics dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .springParameter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(72px, 30%);
+    align-items: end;
+    gap: 8px;
+  }
+
+  .springTrack {
+    flex: 1;
+    margin-inline: 8px;
+  }
+
+  .springTarget {
+    position: absolute;
+    bottom: -4px;
+    width: 2px;
+    height: 7px;
+    background-color: var(
+      --onyxia-control-border,
+      light-dark(#9aa6b2, #65717e)
+    );
   }
 }

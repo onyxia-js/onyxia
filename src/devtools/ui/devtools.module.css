@@ -696,6 +696,11 @@
   margin: 2px 24px 6px 6px;
 }
 
+.tweakSpring {
+  --onyxia-spring-graph-height: 84px;
+  margin: 2px 24px 6px 6px;
+}
+
 .tweakEasing {
   --onyxia-easing-graph-height: 104px;
   margin: 2px 24px 6px 6px;

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { ColorPicker } from '../../controls/color-picker.js'
 import { EasingEditor } from '../../controls/easing-editor.js'
 import { isCubicBezier } from '../../controls/easing-value.js'
+import { SpringEditor } from '../../controls/spring-editor.js'
+import { isSpringParameters } from '../../controls/spring-value.js'
 import { Slider, Switch } from '../../controls/widgets.js'
 import { XYPad } from '../../controls/xy-pad.js'
 import { isXYPoint } from '../../controls/xy-value.js'
@@ -218,7 +220,9 @@ function TweakEditor({
                 </option>
               ))}
             </select>
-          ) : input.type === 'xy' || input.type === 'easing' ? null : (
+          ) : input.type === 'xy' ||
+            input.type === 'easing' ||
+            input.type === 'spring' ? null : (
             <>
               {input.type === 'number' && typeof current === 'number' && (
                 <NumberStep
@@ -277,6 +281,15 @@ function TweakEditor({
           <Icon name="revert" />
         </button>
       </div>
+      {input.type === 'spring' && isSpringParameters(current) && (
+        <SpringEditor
+          className={styles.tweakSpring}
+          label={name}
+          value={current}
+          disabled={pending}
+          onValueChange={(spring) => void set(spring)}
+        />
+      )}
       {input.type === 'easing' && isCubicBezier(current) && (
         <EasingEditor
           className={styles.tweakEasing}

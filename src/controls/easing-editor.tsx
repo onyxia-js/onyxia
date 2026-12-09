@@ -202,7 +202,7 @@ export function EasingEditor({
       className={cx(styles.easingEditor, className)}
       aria-label={options.label}
     >
-      <div className={styles.easingGraph} ref={graphRef}>
+      <div className={styles.motionGraph} ref={graphRef}>
         <svg
           aria-hidden="true"
           width="100%"
@@ -211,15 +211,15 @@ export function EasingEditor({
           preserveAspectRatio="none"
         >
           <path
-            className={styles.easingGuide}
+            className={styles.motionGuide}
             d={`M0 ${start * 100} H100 M0 ${end * 100} H100`}
           />
           <path
-            className={styles.easingGuide}
+            className={styles.motionGuide}
             d={`M0 ${start * 100} L${curve[0] * 100} ${y1 * 100} M100 ${end * 100} L${curve[2] * 100} ${y2 * 100}`}
           />
           <path
-            className={styles.easingCurve}
+            className={styles.motionCurve}
             d={`M0 ${start * 100} C${curve[0] * 100} ${y1 * 100} ${curve[2] * 100} ${y2 * 100} 100 ${end * 100}`}
           />
         </svg>
@@ -255,7 +255,7 @@ export function EasingEditor({
             label={label}
             min={index % 2 === 0 ? 0 : undefined}
             max={index % 2 === 0 ? 1 : undefined}
-            className={styles.easingField}
+            className={styles.motionField}
             value={curve[index]}
             disabled={options.disabled}
             commit={(coordinate) => {
@@ -267,9 +267,9 @@ export function EasingEditor({
           />
         ))}
       </div>
-      <div className={styles.easingToolbar}>
+      <div className={styles.motionToolbar}>
         <select
-          className={cx(styles.box, styles.easingPreset)}
+          className={cx(styles.box, styles.motionPreset)}
           aria-label={`${options.label} preset`}
           value={preset?.name ?? ''}
           disabled={options.disabled}
@@ -294,7 +294,7 @@ export function EasingEditor({
         </select>
         <button
           type="button"
-          className={cx(styles.box, styles.easingReplay)}
+          className={cx(styles.box, styles.motionReplay)}
           aria-label={`Replay ${options.label}`}
           onClick={() =>
             setPlayback((previous) => ({ id: (previous?.id ?? 0) + 1, curve }))
@@ -303,10 +303,10 @@ export function EasingEditor({
           Replay
         </button>
       </div>
-      <div className={styles.easingTrack} aria-hidden="true">
+      <div className={styles.motionTrack} aria-hidden="true">
         <span
           key={playback?.id}
-          className={cx(styles.easingSample, playback && styles.easingPlaying)}
+          className={cx(styles.motionSample, playback && styles.easingPlaying)}
           style={
             playback && {
               animationDuration: `${duration}ms`,

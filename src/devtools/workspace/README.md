@@ -102,6 +102,36 @@ export function Fade({ opacity }: { opacity: number }) {
 }
 ```
 
+Register a `spring` tweak to tune both parameters in DevTools. The editor plots the response, shows overshoot and settling time, and replays the motion locally. Revert the tweak to restore both values.
+
+```tsx
+import { useValue, Values } from 'one/values'
+import { useTweak } from 'onyxia/tweaks'
+
+export function SpringCard() {
+  const spring = useTweak(
+    { stiffness: 170, damping: 18 },
+    {
+      name: 'Card spring',
+      input: { type: 'spring' },
+    },
+  )
+  const position = useValue(0)
+  return (
+    <button
+      type="button"
+      motion={{ translateX: position }}
+      onClick={() => {
+        position.set(0)
+        void position.setSource(Values.spring(48, { ...spring, mass: 1 }))
+      }}
+    >
+      Move card
+    </button>
+  )
+}
+```
+
 <!-- markdown-lint: context -->
 
 The [web preview](../ui/README.md) uses sample data to demonstrate the workspace.

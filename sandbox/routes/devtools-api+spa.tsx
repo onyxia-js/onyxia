@@ -1,6 +1,8 @@
 import { runAction, useAction } from 'onyxia/commands'
 import { formatCubicBezier } from 'onyxia/controls'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
+import { useReducedMotion } from 'one'
+import { useValue, Values } from 'one/values'
 import { useState } from 'react'
 import { DevtoolsBridge } from '../components/DevtoolsBridge'
 import { InspectableCounter } from '../components/InspectableCounter'
@@ -18,6 +20,13 @@ function Counter() {
     'demo.counter.offset',
   )
   const easing = useTweak([0.25, 0.1, 0.25, 1], { name: 'Count easing', input: { type: 'easing' } }, 'demo.counter.easing')
+  const spring = useTweak(
+    { stiffness: 170, damping: 18 },
+    { name: 'Count spring', input: { type: 'spring' } },
+    'demo.counter.spring',
+  )
+  const scale = useValue(1)
+  const reducedMotion = useReducedMotion()
   const [count, setCount] = useState(0)
   useAction({
     id: 'demo.increment',
@@ -26,12 +35,16 @@ function Counter() {
     effects: { summary: 'Changes the count', appState: true },
     run() {
       setCount((previous) => previous + step)
+      if (!reducedMotion) {
+        scale.set(0.86)
+        void scale.setSource(Values.spring(1, { ...spring, mass: 1 }))
+      }
     },
   })
 
   return (
-    <div style={{ color: accent, fontWeight: emphasized ? 700 : 400, position: 'relative', left: offset.x, top: offset.y, transitionProperty: 'left, top', transitionDuration: '450ms', transitionTimingFunction: formatCubicBezier(easing) }}>
-      <InspectableCounter count={count} step={step} offset={offset} easing={easing} />
+    <div motion={{ scale }} style={{ color: accent, fontWeight: emphasized ? 700 : 400, position: 'relative', left: offset.x, top: offset.y, transitionProperty: 'left, top', transitionDuration: '450ms', transitionTimingFunction: formatCubicBezier(easing) }}>
+      <InspectableCounter count={count} step={step} offset={offset} easing={easing} spring={spring} />
     </div>
   )
 }

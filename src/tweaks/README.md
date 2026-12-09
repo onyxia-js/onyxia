@@ -5,7 +5,7 @@
 
 Live editing of app values during development (grouped controls, shared overrides, instant reset)
 
-Use `useTweak(value, options?)` to make scalar values, coordinate pairs, or easing curves editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
+Use `useTweak(value, options?)` to make scalar values, coordinate pairs, easing curves, or springs editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
 
 ```tsx
 import { TweakProvider, createTweakStore, useTweak } from 'onyxia/tweaks'
@@ -103,6 +103,39 @@ export function Fade({ visible }: { visible: boolean }) {
     >
       Preview
     </p>
+  )
+}
+```
+
+Pass a spring as `{ stiffness, damping }` to set both parameters with one override. Use `type: 'spring'` to select the editor explicitly. DevTools replays the response at rest with unit mass. Use those same conditions when applying the pair to an app animation.
+
+```tsx
+import { useValue, Values } from 'one/values'
+import { useTweak } from 'onyxia/tweaks'
+
+export function SpringDemo() {
+  const spring = useTweak(
+    { stiffness: 170, damping: 18 },
+    {
+      name: 'Card spring',
+      input: { type: 'spring' },
+    },
+  )
+  const position = useValue(0)
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          position.set(0)
+          void position.setSource(Values.spring(100, { ...spring, mass: 1 }))
+        }}
+      >
+        Move card
+      </button>
+      <p motion={{ translateX: position }}>Card</p>
+    </>
   )
 }
 ```
@@ -259,6 +292,9 @@ export type TweakInput =
   | {
       type: 'easing'
     }
+  | {
+      type: 'spring'
+    }
 ```
 
 #### `TweakOptions`
@@ -332,10 +368,16 @@ export interface TweakStore {
 
 #### `TweakValue`
 
-Values supported by a tweak, including coordinate pairs and cubic Bézier curves.
+Values supported by a tweak, including coordinates, easing curves, and spring parameters.
 
 ```ts
-export type TweakValue = number | string | boolean | XYPoint | CubicBezier
+export type TweakValue =
+  | number
+  | string
+  | boolean
+  | XYPoint
+  | CubicBezier
+  | SpringParameters
 ```
 
 #### `Widen`
@@ -349,5 +391,7 @@ type Widen<T> = T extends string
       ? boolean
       : T extends CubicBezier
         ? CubicBezier
-        : XYPoint
+        : T extends SpringParameters
+          ? SpringParameters
+          : XYPoint
 ```
