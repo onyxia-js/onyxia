@@ -603,6 +603,41 @@ test('cancelling a pending pick retains the picker slot and discards all late fi
   await Promise.all(picked.attachments.map(release))
 })
 
+test('release waits for a read even if the transport calls release during startup', async () => {
+  const revoked = chooseFiles([first])
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const fetchBeforeRead = globalThis.fetch
+  let releasing: Promise<void> | undefined
+
+  globalThis.fetch = Object.assign(
+    async (...args: Parameters<typeof fetch>) => {
+      releasing = release(file)
+      await Promise.resolve()
+      return fetchBeforeRead(...args)
+    },
+    fetchBeforeRead,
+  )
+
+  try {
+    expect(await readBytes(file, { maxBytes: 3 })).toEqual(
+      Uint8Array.of(97, 98, 99),
+    )
+
+    expect(releasing).toBeDefined()
+    await releasing
+    expect(revoked).toHaveLength(1)
+  } finally {
+    globalThis.fetch = fetchBeforeRead
+    await release(file)
+  }
+})
+
 test('release waits for all URI borrowers and prevents new borrows', async () => {
   const revoked = chooseFiles([first])
   const selected = await pick()

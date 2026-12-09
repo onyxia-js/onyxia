@@ -439,3 +439,7 @@ Releasing a streamed browser attachment attempts both URL revocation and tempora
 ### Reject local file URLs that would silently open a different path
 
 `openLocalAttachment(uri)` rejects raw tabs, line breaks, and trailing ASCII whitespace that URL parsing would discard. Percent-encoded filenames such as `file:///tmp/report.txt%20` still work.
+
+### Keep an attachment alive from the start of a read
+
+`release(attachment)` waits for an active read even when a transport wrapper requests release during read startup.

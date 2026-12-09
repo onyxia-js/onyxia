@@ -1078,18 +1078,17 @@ async function readBoundedChunks(
     validateRead(attachment, options)
   }
 
-  const reading = readResource(
-    resource,
-    options,
-    withReadProgress(consume, options, attachment.size),
-    start,
-  )
+  const borrow = borrowResource(resource)
 
-  resource.uses.add(reading)
   try {
-    return await reading
+    return await readResource(
+      resource,
+      options,
+      withReadProgress(consume, options, attachment.size),
+      start,
+    )
   } finally {
-    resource.uses.delete(reading)
+    borrow.release()
   }
 }
 
