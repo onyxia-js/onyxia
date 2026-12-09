@@ -8,6 +8,7 @@ const formatTick = format("~s");
 
 type Box = { x: number; y: number; width: number; height: number };
 type Bar = Box & {
+  valueY: number;
   datum: SeriesHit;
   color: string;
   name: string;
@@ -127,15 +128,20 @@ export function computeScene(
     ({ datum, category, from, to, color, name }) => {
       const start = y(from / magnitude);
       const end = y(to / magnitude);
+      const minimumHeight = Math.min(1, plot.height);
       return {
         datum,
+        valueY: end,
         color,
         name,
         x:
           (x(category) ?? plot.x) + (stacked ? 0 : (groups(datum.series) ?? 0)),
-        y: Math.max(plot.y, Math.min(start, end, plot.y + plot.height - 1)),
+        y: Math.max(
+          plot.y,
+          Math.min(start, end, plot.y + plot.height - minimumHeight),
+        ),
         width: stacked ? x.bandwidth() : groups.bandwidth(),
-        height: Math.max(1, Math.abs(start - end)),
+        height: Math.max(minimumHeight, Math.abs(start - end)),
       };
     },
   );
@@ -164,7 +170,11 @@ export function computeScene(
         y: py - 6,
         width: Math.max(0, plot.x - 8),
         align: "right",
-        text: (yAxis?.format ?? formatTick)(Number(value.toPrecision(15))),
+        text:
+          yAxis?.format?.(value) ??
+          (Math.abs(value) >= 1e24
+            ? value.toExponential(3)
+            : formatTick(value)),
       });
     }
   }

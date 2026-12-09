@@ -11,6 +11,10 @@ const titles: Record<string, string> = {
   '/smooth-corners': 'Smooth Corners',
   '/richtext': 'Rich text',
   '/files': 'File attachments',
+  '/charts': 'Bar charts',
+  '/chart-series': 'Grouped and stacked bar charts',
+  '/chart-plots': 'Line, area, scatter, and pie charts',
+  '/chart-interaction': 'Responsive chart interaction',
 }
 
 export default function Layout() {

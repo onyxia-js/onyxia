@@ -34,6 +34,14 @@ export interface SeriesHit<X = string> extends ChartHit<X> {
   series: number;
 }
 
+/** Identity of a selected point, bar, or slice. */
+export interface ChartSelection {
+  /** Zero-based index in the original series values. */
+  index: number;
+  /** Zero-based series index. Defaults to zero. */
+  series?: number;
+}
+
 /** Space inside the chart reserved for axes and labels. */
 export interface ChartMargin {
   /** Space above the plot. */
@@ -78,6 +86,8 @@ export interface ChartOptions {
   className?: string;
   /** Inline styles applied to the chart region. */
   style?: import("react").CSSProperties;
+  /** Controlled active datum. Pass null to expose an unselected state. */
+  selected?: ChartSelection | null;
   /** Show the current value while hovering, focusing, or scrubbing. */
   tooltip?: boolean;
   /** Draw crosshair rules through the active datum on Cartesian plots. */

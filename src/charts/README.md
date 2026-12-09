@@ -105,6 +105,30 @@ Omit `width` to follow the chart container. Set `height={160}` for a fixed plot 
 
 With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
 
+## Keep a selection
+
+Pass the selected datum identity back as `selected={selection}` to highlight the mark. Use `selected={null}` for an empty selection. The selected datum button reports its pressed state, and resizing or scrubbing leaves the app's selection in place.
+
+```tsx
+import { useState } from "react";
+import { Chart, type ChartSelection } from "onyxia/charts";
+
+function VolumeChart() {
+  const [selection, setSelection] = useState<ChartSelection | null>(null);
+
+  return (
+    <Chart
+      type="bar"
+      data={[{ x: "Jan", y: 12 }]}
+      width={280}
+      accessibilityLabel="January volume"
+      selected={selection}
+      onPress={setSelection}
+    />
+  );
+}
+```
+
 ## Target coverage
 
 The One 3.2.0 sandbox example is available at `/charts`. From `sandbox/`, use `bun run build` followed by `bun run serve` to open the production example. In this checkout, `one dev` returned a React invalid-hook error on both `/` and `/charts`.
@@ -292,6 +316,7 @@ export interface ChartOptions {
   yAxis?: AxisSpec<number>;
   className?: string;
   style?: import("react").CSSProperties;
+  selected?: ChartSelection | null;
   tooltip?: boolean;
   crosshair?: boolean;
   id?: string;
@@ -323,6 +348,9 @@ export interface ChartOptions {
 
 - `style`
   Inline styles applied to the chart region.
+
+- `selected`
+  Controlled active datum. Pass null to expose an unselected state.
 
 - `tooltip`
   Show the current value while hovering, focusing, or scrubbing.
@@ -363,6 +391,25 @@ export interface ChartProps extends BarChartOptions {
 
 - `series`
   Use SeriesChartProps to supply named series.
+
+#### `ChartSelection`
+
+Identity of a selected point, bar, or slice.
+
+```ts
+export interface ChartSelection {
+  index: number;
+  series?: number;
+}
+```
+
+**Properties**
+
+- `index`
+  Zero-based index in the original series values.
+
+- `series`
+  Zero-based series index. Defaults to zero.
 
 #### `ChartX`
 

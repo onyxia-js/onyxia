@@ -5,7 +5,7 @@ const data = [{ x: 'Jan', y: 12 }, { x: 'Feb', y: 18 }, { x: 'Mar', y: 8 }]
 
 export default function ChartInteraction() {
   const [compact, setCompact] = useState(false)
-  const [selection, setSelection] = useState('None')
+  const [selection, setSelection] = useState<ChartHit | null>(null)
   const [scrub, setScrub] = useState('Idle')
   const [last, setLast] = useState('None')
 
@@ -28,10 +28,11 @@ export default function ChartInteraction() {
           tooltip
           crosshair
           onScrub={handleScrub}
-          onPress={(hit) => setSelection(hit.x)}
+          selected={selection}
+          onPress={setSelection}
         />
       </div>
-      <p role="status">{`Scrub ${scrub}, last ${last}, selected ${selection}`}</p>
+      <p role="status">{`Scrub ${scrub}, last ${last}, selected ${selection?.x ?? 'None'}`}</p>
     </main>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChartCursor, useChartCursor } from "./interaction.tsx";
+import { ChartCursor, isSelected, useChartCursor } from "./interaction.tsx";
 import { computeScene, hitTest } from "./scene.ts";
 import { PlotChart } from "./plot.tsx";
 import type {
@@ -17,6 +17,7 @@ export type {
   ChartHit,
   ChartMargin,
   ChartOptions,
+  ChartSelection,
   ChartX,
   PlotChartProps,
   PlotDatum,
@@ -107,7 +108,7 @@ function BarChart({
     return {
       hit: bar.datum,
       x: bar.x + bar.width / 2,
-      y: bar.y + bar.height / 2,
+      y: bar.valueY,
       label: labelFor(bar),
     };
   }
@@ -184,6 +185,7 @@ function BarChart({
         ))}
         {scene?.bars.map((bar) => {
           const label = labelFor(bar);
+          const selected = isSelected(props.selected, bar.datum);
           const key = `${bar.datum.series}-${bar.datum.index}`;
           const style = {
             position: "absolute",
@@ -192,12 +194,14 @@ function BarChart({
             width: bar.width,
             height: bar.height,
             backgroundColor: bar.color,
+            boxShadow: selected ? "inset 0 0 0 2px currentColor" : undefined,
           } as const;
           return onPress ? (
             <button
               key={key}
               type="button"
               aria-label={label}
+              aria-pressed={props.selected === undefined ? undefined : selected}
               style={{ ...style, padding: 0, borderWidth: 0, borderRadius: 0 }}
               onFocus={() => cursor.preview(bar.datum)}
               onBlur={() => cursor.preview(null)}
@@ -209,7 +213,13 @@ function BarChart({
               }}
             />
           ) : (
-            <div key={key} role="img" aria-label={label} style={style} />
+            <div
+              key={key}
+              role="img"
+              aria-label={label}
+              aria-current={selected || undefined}
+              style={style}
+            />
           );
         })}
         <ChartCursor

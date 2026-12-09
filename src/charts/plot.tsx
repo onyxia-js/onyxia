@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   ChartCursor,
+  isSelected,
   plotCoordinates,
   useChartCursor,
 } from "./interaction.tsx";
@@ -48,6 +49,12 @@ export function PlotChart({
       hit.series === cursor.active?.series &&
       hit.index === cursor.active?.index,
   );
+  const selectedKey =
+    props.selected && `${props.selected.series ?? 0}-${props.selected.index}`;
+  const selectedSlice =
+    scene?.radii && selectedKey
+      ? scene.paths.find(({ key }) => key === selectedKey)
+      : undefined;
   return (
     <>
       {scene && scene.points.length > 0 ? (
@@ -108,17 +115,31 @@ export function PlotChart({
                     fillOpacity={opacity}
                   />
                 ))}
+                {selectedSlice && (
+                  <path
+                    d={selectedSlice.d}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  />
+                )}
               </g>
               {props.type !== "pie" &&
-                scene.points.map(({ x, y, color, hit }) => (
-                  <circle
-                    key={`${hit.series}-${hit.index}`}
-                    cx={x}
-                    cy={y}
-                    r={props.type === "scatter" ? 4 : 2}
-                    fill={color}
-                  />
-                ))}
+                scene.points.map(({ x, y, color, hit }) => {
+                  const selected = isSelected(props.selected, hit);
+                  const radius = props.type === "scatter" ? 4 : 2;
+                  return (
+                    <circle
+                      key={`${hit.series}-${hit.index}`}
+                      cx={x}
+                      cy={y}
+                      r={radius + (selected ? 2 : 0)}
+                      fill={color}
+                      stroke={selected ? "currentColor" : undefined}
+                      strokeWidth={2}
+                    />
+                  );
+                })}
             </svg>
             {scene.labels.map(({ x, y, text, width, align }) => (
               <span
@@ -187,12 +208,19 @@ export function PlotChart({
               {scene.points.map((point) => {
                 const { hit } = point;
                 const label = labelFor(point);
+                const selected = isSelected(props.selected, hit);
                 return (
-                  <li key={`${hit.series}-${hit.index}`}>
+                  <li
+                    key={`${hit.series}-${hit.index}`}
+                    aria-current={!onPress && selected ? true : undefined}
+                  >
                     {onPress ? (
                       <button
                         type="button"
                         aria-label={label}
+                        aria-pressed={
+                          props.selected === undefined ? undefined : selected
+                        }
                         onFocus={() => cursor.preview(hit)}
                         onBlur={() => cursor.preview(null)}
                         onClick={() => onPress(hit)}

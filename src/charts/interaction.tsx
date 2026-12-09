@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { ChartOptions, SeriesHit } from "./types.ts";
+import type { ChartOptions, ChartSelection, SeriesHit } from "./types.ts";
 
 type PositionEvent = {
   clientX: number;
@@ -30,6 +30,15 @@ export function plotCoordinates(
     y:
       (event.clientY - rect.top) * (rect.height > 0 ? height / rect.height : 1),
   };
+}
+
+export function isSelected(
+  selection: ChartSelection | null | undefined,
+  hit: { series: number; index: number },
+) {
+  return (
+    selection?.index === hit.index && (selection.series ?? 0) === hit.series
+  );
 }
 
 function samePoint<X>(a: SeriesHit<X> | null, b: SeriesHit<X> | null) {

@@ -30,6 +30,7 @@ export default function ChartPlots() {
         height={180}
         innerRadiusRatio={0.45}
         accessibilityLabel="Visits by day"
+        selected={hit}
         onPress={setHit}
       />
       <p role="status">{hit ? `Selected day ${hit.x}: ${hit.y}` : 'Select a value'}</p>
