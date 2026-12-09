@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -195,6 +196,7 @@ type PointerSort<T> = Sort<T> & {
   input: "pointer";
   viewport: HTMLElement;
   sourceRow: HTMLElement;
+  hasHandle: () => boolean;
   geometry: RowGeometry;
   trailingSpace: number;
   grabOffset: number;
@@ -430,12 +432,18 @@ export function SortableList<T>({
 
   function hasPointerElements(active: PointerSort<T>) {
     return (
+      active.hasHandle() &&
       viewport.current === active.viewport &&
       rows.current.get(active.id) === active.sourceRow
     );
   }
 
-  function start(id: string, item: T, event: GestureEvent) {
+  function start(
+    id: string,
+    item: T,
+    event: GestureEvent,
+    hasHandle: () => boolean,
+  ) {
     const view = viewport.current;
     if (
       disabled ||
@@ -460,6 +468,7 @@ export function SortableList<T>({
       input: "pointer",
       viewport: view,
       sourceRow,
+      hasHandle,
       allowed: allowedTargets(item, from),
       item,
       ids,
@@ -528,11 +537,11 @@ export function SortableList<T>({
     }
 
     if (drag.current === active) frame.current = requestAnimationFrame(tick);
+    return active;
   }
 
-  function move(id: string, event: GestureEvent) {
-    const active = drag.current;
-    if (active?.input !== "pointer" || active.id !== id) return;
+  function move(active: PointerSort<T>, event: GestureEvent) {
+    if (drag.current !== active) return;
     if (!hasPointerElements(active)) {
       cancel();
       return;
@@ -545,10 +554,13 @@ export function SortableList<T>({
     update(active, top, offset);
   }
 
-  function finish(id: string, event: GestureEvent, success: boolean) {
-    const active = drag.current;
-    if (active?.input !== "pointer" || active.id !== id) return;
-    if (success) move(id, event);
+  function finish(
+    active: PointerSort<T>,
+    event: GestureEvent,
+    success: boolean,
+  ) {
+    if (drag.current !== active) return;
+    if (success) move(active, event);
     if (drag.current === active) finishSort(active, success);
   }
 
@@ -715,9 +727,9 @@ export function SortableList<T>({
       <SortableRow
         key={id}
         disabled={disabled || disabledIds.has(id)}
-        onStart={(event) => start(id, item, event)}
-        onChange={(event) => move(id, event)}
-        onEnd={(event, success) => finish(id, event, success)}
+        onStart={(event, hasHandle) => start(id, item, event, hasHandle)}
+        onChange={move}
+        onEnd={finish}
         onKeyDown={(event) => keyDown(id, item, event)}
         onFocus={() => {
           if (renderRange && itemLayouts) setFocusedId(id);
@@ -778,7 +790,7 @@ export function SortableList<T>({
   );
 }
 
-function SortableRow({
+function SortableRow<T>({
   disabled,
   onKeyDown,
   onFocus,
@@ -792,21 +804,56 @@ function SortableRow({
   onKeyDown: SortableHandleProps["onKeyDown"];
   onFocus: SortableHandleProps["onFocus"];
   onBlur: SortableHandleProps["onBlur"];
-  onStart: (event: GestureEvent) => void;
-  onChange: (event: GestureEvent) => void;
-  onEnd: (event: GestureEvent, success: boolean) => void;
+  onStart: (
+    event: GestureEvent,
+    hasHandle: () => boolean,
+  ) => PointerSort<T> | undefined;
+  onChange: (sort: PointerSort<T>, event: GestureEvent) => void;
+  onEnd: (sort: PointerSort<T>, event: GestureEvent, success: boolean) => void;
   render: (props: SortableHandleProps) => ReactNode;
 }) {
-  const ref = useGesture(
+  const handleMount = useRef<symbol | null>(null);
+  const pointer = useRef<PointerSort<T> | undefined>(undefined);
+  const gestureRef = useGesture(
     disabled
       ? undefined
       : Gestures.pan({
           activeOffsetY: [-6, 6],
           maxPointers: 1,
-          onStart,
-          onChange,
-          onFinalize: onEnd,
+          onStart(event) {
+            const mount = handleMount.current;
+            if (mount)
+              pointer.current = onStart(
+                event,
+                () => handleMount.current === mount,
+              );
+          },
+          onChange(event) {
+            if (pointer.current) onChange(pointer.current, event);
+          },
+          onFinalize(event, success) {
+            const sort = pointer.current;
+            pointer.current = undefined;
+            if (sort) onEnd(sort, event, success);
+          },
         }),
+  );
+  const ref = useCallback(
+    (target: unknown) => {
+      if (target === null) {
+        handleMount.current = null;
+        gestureRef(null);
+        return;
+      }
+      const mount = Symbol();
+      handleMount.current = mount;
+      const cleanup = gestureRef(target);
+      return () => {
+        if (handleMount.current === mount) handleMount.current = null;
+        cleanup?.();
+      };
+    },
+    [gestureRef],
   );
   return render({
     ref,

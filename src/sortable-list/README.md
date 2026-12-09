@@ -56,7 +56,7 @@ Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to t
 
 Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
 
-The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Replacing the viewport or the dragged row while a pointer sort is active also cancels it. Cancellation keeps the current scroll position.
+The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Replacing the viewport, dragged row, or its handle while a pointer sort is active also cancels it. Cancellation keeps the current scroll position.
 
 Tune the edge zone and speed for your viewport with `autoScroll={{ edgeSize: 32, maxSpeed: 480 }}`. Speed is in CSS pixels per second, so it stays consistent across refresh rates. Pass `autoScroll={false}` to disable pointer edge scrolling. Keyboard sorting still scrolls the selected destination into view.
 

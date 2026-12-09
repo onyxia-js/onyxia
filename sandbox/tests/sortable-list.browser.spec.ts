@@ -111,3 +111,38 @@ test.describe("touch arbitration", () => {
     await expect(second).toHaveText("Item 1");
   });
 });
+
+test("replacing a dragged handle ignores the old release and permits a new sort", async ({
+  page,
+}) => {
+  await page.goto("/sortable-list");
+  const handle = page.getByRole("button", { name: "Drag Item 1", exact: true });
+  const first = page.getByTestId("sortable-position-0");
+  const announcement = page.getByRole("status");
+
+  async function beginDrag() {
+    await expect(handle).toBeVisible();
+    const bounds = await handle.boundingBox();
+    if (!bounds) throw new Error("Sortable handle has no bounds");
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 68, { steps: 8 });
+    await expect(page.getByTestId("sortable-drop-after-1")).toHaveCount(1);
+  }
+
+  await beginDrag();
+  await page
+    .getByRole("button", { name: "Reset order" })
+    .evaluate((button) => button.click());
+  await expect(announcement).toHaveText("Canceled moving Item 1.");
+  await page.mouse.up();
+  await expect(first).toHaveText("Item 1");
+  await expect(announcement).not.toHaveAttribute("data-sort-reorder");
+
+  await beginDrag();
+  await page.mouse.up();
+  await expect(first).toHaveText("Item 2");
+  await expect(announcement).toHaveText("Dropped Item 1, position 2 of 18.");
+});

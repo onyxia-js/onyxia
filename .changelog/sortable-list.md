@@ -54,3 +54,5 @@ Pass `itemLayouts={items.map((_, index) => ({ top: index * 48, height: 48 }))}` 
 Escape brings the original handle back into view after a keyboard preview. Lists using `renderRange` keep a focused handle mounted after it scrolls out of the window.
 
 Use `getMoveProps(selectedId, "up")` in the viewport renderer to put an accessible move control outside the scroll area.
+
+Replacing a handle during a pointer sort cancels that gesture. Its release cannot commit a reorder on the replacement.
