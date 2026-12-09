@@ -54,3 +54,11 @@ One's documentation is in `.one/docs/`. Start with `.one/docs/README.md`. `one m
 3. `one verify` builds the production web app, runs the tests, and audits every static page and one path per dynamic route in light and dark.
 
 `one dev` runs the app with hot reload. `one build --target ios-simulator` builds a native app; the other targets are in `.one/docs/one-build.md`.
+
+## Release notes
+
+Add a short Markdown file under `.changelog/` for each user-facing change worth calling out. Use a level-three heading and describe what users can do or what behavior changed. Include a short example for an API change when it helps. The release PR collects the notes into `CHANGELOG.md` and consumes the entries on merge.
+
+The release workflow maintains one draft PR from `main`. Set `.changelog/version` to choose an exact next version, including the first beta or promotion to stable. The release PR consumes this file with the notes. Without an override, betas increment their sequence number. Stable versions follow Conventional Commits since the last release tag, and a batch of notes with no feature or breaking commit gets a patch bump.
+
+Mark the release PR ready to run the full PR checks. Merging creates the GitHub release and starts the npm publishing workflow. GitHub prereleases publish under the npm `beta` tag.
