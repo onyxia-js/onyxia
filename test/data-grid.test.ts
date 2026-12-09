@@ -252,6 +252,30 @@ test('column steps stop at resize bounds and preserve hidden columns in a reorde
   expect(getGridColumnSteps(table, 'name', 'reorder').increase).toBeUndefined()
 })
 
+test('controlled column resize steps accumulate within the current width limits', () => {
+  let columnSizing: Record<string, number> = {}
+  const table = createGridTable({
+    ...options,
+    defaultColumn: { size: 150, minSize: 145, maxSize: 175 },
+    state: { columnSizing },
+    onColumnSizingChange(update) {
+      columnSizing =
+        typeof update === 'function' ? update(columnSizing) : update
+    },
+  })
+
+  const steps = getGridColumnSteps(table, 'name', 'resize')
+
+  steps.increase?.()
+  steps.increase?.()
+  expect(columnSizing).toEqual({ name: 170 })
+  steps.increase?.()
+  steps.increase?.()
+  expect(columnSizing).toEqual({ name: 175 })
+  steps.decrease?.()
+  expect(columnSizing).toEqual({ name: 165 })
+})
+
 test('column reveal accounts for pinned gutters in both reading directions', () => {
   const column = (
     id: string,

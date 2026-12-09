@@ -193,23 +193,37 @@ function captureColumn<T extends RowData>(
 ): Commit {
   if (action === 'resize') {
     const width = column.getSize()
-    const { min, max } = sizeBounds(table, column)
 
-    return (delta) => {
+    return (delta, step) => {
       const current = table.getColumn(column.id)
 
       if (
         !Number.isFinite(delta) ||
         !current?.getCanResize() ||
-        current.getSize() !== width
+        !current.getIsVisible() ||
+        (!step && current.getSize() !== width)
       ) {
         return
       }
 
-      table.setColumnSizing((old) => ({
-        ...old,
-        [column.id]: Math.min(max, Math.max(min, width + delta)),
-      }))
+      const { min, max } = sizeBounds(table, current)
+      const defaultWidth =
+        current.columnDef.size ?? table.options.defaultColumn?.size ?? 150
+
+      const clamp = (size: number) => Math.min(max, Math.max(min, size))
+
+      table.setColumnSizing((old) => {
+        const saved = old[column.id]
+        const base = clamp(typeof saved === 'number' ? saved : defaultWidth)
+
+        if (!step && base !== width) {
+          return old
+        }
+
+        const next = clamp(base + delta)
+
+        return next === base ? old : { ...old, [column.id]: next }
+      })
     }
   }
 
