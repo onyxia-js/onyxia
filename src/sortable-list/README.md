@@ -60,6 +60,13 @@ The list reports a changed order once on a successful drop, so `onReorder={setIt
 
 Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. The supplied `moveUpProps` and `moveDownProps` also respect this setting.
 
+To reserve positions, pass a pure `canReorder` rule. For example, this keeps the row at index zero pinned. Pointer sorting chooses the closest eligible row, while keyboard and move buttons skip ineligible positions. An unchanged position is always allowed. If a rule changes during a sort and disallows its current destination, the preview returns to the source position.
+
+```tsx
+isItemDisabled={(_item, index) => index === 0}
+canReorder={({ from, to }) => from > 0 && to > 0}
+```
+
 ## Accessibility
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
@@ -121,6 +128,7 @@ export function SortableList<T>({
   onSortEvent,
   disabled,
   isItemDisabled,
+  canReorder,
 }: SortableListProps<T>): ReactNode;
 ```
 
@@ -215,6 +223,9 @@ export interface SortableListProps<T> {
   onSortEvent?: (event: SortableEvent<T>) => void;
   disabled?: boolean;
   isItemDisabled?: (item: T, index: number) => boolean;
+  canReorder?: (
+    move: Pick<SortableEvent<T>, "item" | "from" | "to">,
+  ) => boolean;
 }
 ```
 
@@ -243,6 +254,9 @@ export interface SortableListProps<T> {
 
 - `isItemDisabled`
   Disables sorting controls for an item. Other items can still move past it.
+
+- `canReorder`
+  Determines which final indices an item may move to. Must be pure.
 
 #### `SortableMoveProps`
 
@@ -299,7 +313,7 @@ export interface SortableRowBindings {
   Bind these props to an accessible handle and merge the supplied touch-action style.
 
 - `moveUpProps`
-  Spread onto a named button to move this item one position earlier.
+  Spread onto a named button to move this item to the previous eligible position.
 
 - `moveDownProps`
-  Spread onto a named button to move this item one position later.
+  Spread onto a named button to move this item to the next eligible position.

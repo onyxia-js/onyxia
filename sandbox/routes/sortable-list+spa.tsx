@@ -6,6 +6,7 @@ const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
 export default function SortableListExample() {
   const [items, setItems] = useState(initial);
   const [announcement, setAnnouncement] = useState("");
+  const [firstPinned, setFirstPinned] = useState(false);
   const [firstLocked, setFirstLocked] = useState(false);
   const [disabled, setDisabled] = useState(false);
 
@@ -38,7 +39,10 @@ export default function SortableListExample() {
             setAnnouncement(message[phase]);
           }}
           disabled={disabled}
-          isItemDisabled={(item) => firstLocked && item === "Item 1"}
+          isItemDisabled={(item, index) =>
+            (firstLocked && item === "Item 1") || (firstPinned && index === 0)
+          }
+          canReorder={({ from, to }) => !firstPinned || (from > 0 && to > 0)}
           renderViewport={(ref, rows) => (
             <div
               ref={ref}
@@ -139,7 +143,12 @@ export default function SortableListExample() {
       <button type="button" onClick={() => setFirstLocked(!firstLocked)}>
         {firstLocked ? "Unlock Item 1" : "Lock Item 1"}
       </button>
-      <p role="status" data-testid="sortable-announcement">{announcement}</p>
+      <button type="button" onClick={() => setFirstPinned(!firstPinned)}>
+        {firstPinned ? "Unpin first position" : "Pin first position"}
+      </button>
+      <p role="status" data-testid="sortable-announcement">
+        {announcement}
+      </p>
     </main>
   );
 }

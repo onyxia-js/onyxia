@@ -118,3 +118,26 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "pinned positions are respected by move actions and pointer collisions",
+  async () => {
+    const app = await open("/sortable-list");
+    const first = app.getByTestId("sortable-position-0");
+    const second = app.getByTestId("sortable-position-1");
+    await app.getByRole("button", { name: "Pin first position" }).tap();
+
+    await app.getByRole("button", { name: "Move Item 2 up" }).tap();
+    await expect(first).toHaveText("Item 1");
+    await expect(second).toHaveText("Item 2");
+
+    await app.drag(
+      { locator: app.getByRole("button", { name: "Drag Item 3" }) },
+      { locator: first },
+    );
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 1");
+    await expect(second).toHaveText("Item 3");
+  },
+  { targets: ["headless", "ios"] },
+);

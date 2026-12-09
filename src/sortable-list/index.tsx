@@ -8,7 +8,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { arrayMove, closestRow, edgeOffset } from "./geometry.ts";
+import {
+  arrayMove,
+  closestRow,
+  edgeOffset,
+  findDestination,
+} from "./geometry.ts";
 
 /** Configuration for a controlled vertical list. */
 export interface SortableListProps<T> {
@@ -35,6 +40,10 @@ export interface SortableListProps<T> {
   disabled?: boolean;
   /** Disables sorting controls for an item. Other items can still move past it. */
   isItemDisabled?: (item: T, index: number) => boolean;
+  /** Determines which final indices an item may move to. Must be pure. */
+  canReorder?: (
+    move: Pick<SortableEvent<T>, "item" | "from" | "to">,
+  ) => boolean;
 }
 
 /** A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are zero-based. */
@@ -65,9 +74,9 @@ export interface SortableRowBindings {
   isOver: boolean;
   /** Bind these props to an accessible handle and merge the supplied touch-action style. */
   handleProps: SortableHandleProps;
-  /** Spread onto a named button to move this item one position earlier. */
+  /** Spread onto a named button to move this item to the previous eligible position. */
   moveUpProps: SortableMoveProps;
-  /** Spread onto a named button to move this item one position later. */
+  /** Spread onto a named button to move this item to the next eligible position. */
   moveDownProps: SortableMoveProps;
 }
 
@@ -102,6 +111,7 @@ type Sort<T> = {
 };
 
 type PointerSort<T> = Sort<T> & {
+  allowed?: ReadonlySet<number>;
   input: "pointer";
   geometry: RowGeometry;
   trailingSpace: number;
@@ -116,7 +126,9 @@ type RowGeometry = {
   bottom: number;
 };
 
-type ActiveSort<T> = PointerSort<T> | (Sort<T> & { input: "keyboard" });
+type ActiveSort<T> =
+  | PointerSort<T>
+  | (Sort<T> & { input: "keyboard"; allowed?: ReadonlySet<number> });
 
 /** Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks. */
 export function SortableList<T>({
@@ -128,6 +140,7 @@ export function SortableList<T>({
   onSortEvent,
   disabled = false,
   isItemDisabled,
+  canReorder,
 }: SortableListProps<T>) {
   const ids = items.map(getId);
   const disabledIds = new Set<string>();
@@ -151,6 +164,15 @@ export function SortableList<T>({
   const [preview, setPreview] = useState<{ id: string; target: string } | null>(
     null,
   );
+
+  function allowedTargets(item: T, from: number) {
+    if (!canReorder) return undefined;
+    const allowed = new Set([from]);
+    for (let to = 0; to < ids.length; to++) {
+      if (to !== from && canReorder({ item, from, to })) allowed.add(to);
+    }
+    return allowed;
+  }
 
   function report(
     active: Sort<T> & { input: SortableEvent<T>["input"] },
@@ -221,8 +243,12 @@ export function SortableList<T>({
         ids.some((id, index) => id !== active.ids[index]))
     ) {
       cancel();
-    } else if (active?.input === "pointer") {
-      active.needsMeasure = true;
+    } else if (active) {
+      active.allowed = allowedTargets(items[active.from] as T, active.from);
+      if (active.allowed && !active.allowed.has(active.to)) {
+        select(active, active.from);
+      }
+      if (active.input === "pointer") active.needsMeasure = true;
     }
   });
 
@@ -262,7 +288,10 @@ export function SortableList<T>({
     if (center === undefined) return;
     const y = active.pointerY + active.grabOffset - top + offset;
     translateY.set(y - center);
-    select(active, closestRow(active.geometry.centers, active.from, y));
+    select(
+      active,
+      closestRow(active.geometry.centers, active.from, y, active.allowed),
+    );
   }
 
   function start(id: string, item: T, event: GestureEvent) {
@@ -287,6 +316,7 @@ export function SortableList<T>({
     });
     const active: PointerSort<T> = {
       input: "pointer",
+      allowed: allowedTargets(item, from),
       item,
       ids,
       id,
@@ -366,14 +396,21 @@ export function SortableList<T>({
     id: string,
     item: T,
     from: number,
-    to: number,
+    direction: -1 | 1,
   ): SortableMoveProps {
-    const unavailable =
-      disabled || disabledIds.has(id) || to < 0 || to >= ids.length;
+    const to =
+      disabled || disabledIds.has(id)
+        ? undefined
+        : findDestination(
+            from + direction,
+            direction,
+            ids.length,
+            (to) => canReorder?.({ item, from, to }) ?? true,
+          );
     return {
-      "aria-disabled": unavailable || preview !== null,
+      "aria-disabled": to === undefined || preview !== null,
       onClick(event) {
-        if (unavailable || drag.current || event.defaultPrevented) return;
+        if (to === undefined || drag.current || event.defaultPrevented) return;
         const sort = { id, item, ids, from, to, input: "action" as const };
         if (
           event.currentTarget.ownerDocument.activeElement ===
@@ -420,6 +457,7 @@ export function SortableList<T>({
       if (from < 0) return;
       const next: ActiveSort<T> = {
         input: "keyboard",
+        allowed: allowedTargets(item, from),
         ids,
         id,
         item,
@@ -432,24 +470,36 @@ export function SortableList<T>({
       return;
     }
     if (!active) return;
-    let to: number;
+    let candidate: number;
+    let direction: -1 | 1;
     switch (event.key) {
       case "ArrowUp":
-        to = Math.max(0, active.to - 1);
+        candidate = active.to - 1;
+        direction = -1;
         break;
       case "ArrowDown":
-        to = Math.min(ids.length - 1, active.to + 1);
+        candidate = active.to + 1;
+        direction = 1;
         break;
       case "Home":
-        to = 0;
+        candidate = 0;
+        direction = 1;
         break;
       case "End":
-        to = ids.length - 1;
+        candidate = ids.length - 1;
+        direction = -1;
         break;
       default:
         return;
     }
     event.preventDefault();
+    const to = findDestination(
+      candidate,
+      direction,
+      ids.length,
+      (index) => active.allowed?.has(index) ?? true,
+    );
+    if (to === undefined) return;
     select(active, to);
     const view = viewport.current;
     const rowId = ids[to];
@@ -495,8 +545,8 @@ export function SortableList<T>({
               isDragging,
               isOver: preview?.target === id,
               handleProps,
-              moveUpProps: moveProps(id, item, index, index - 1),
-              moveDownProps: moveProps(id, item, index, index + 1),
+              moveUpProps: moveProps(id, item, index, -1),
+              moveDownProps: moveProps(id, item, index, 1),
             })
           }
         />
