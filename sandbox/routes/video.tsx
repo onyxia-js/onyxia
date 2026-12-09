@@ -21,6 +21,7 @@ export default function VideoDemo() {
   const [readyDuration, setReadyDuration] = useState(0)
   const [observedPosition, setObservedPosition] = useState(0)
   const [observedDuration, setObservedDuration] = useState(0)
+  const [timingRead, setTimingRead] = useState("")
   const [controlled, setControlled] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [lastRequest, setLastRequest] = useState<boolean | null>(null)
@@ -56,6 +57,10 @@ export default function VideoDemo() {
           </button>
         )}
       </div>
+      <button type="button" onClick={() => setTimingRead(`${Math.round(player.currentTime())} of ${Math.round(player.duration())}`)}>
+        Read playback times
+      </button>
+      {timingRead && <p>{timingRead}</p>}
       <button type="button" onClick={() => setSurfaceVisible(!surfaceVisible)}>
         {surfaceVisible ? 'Detach video surface' : 'Attach video surface'}
       </button>

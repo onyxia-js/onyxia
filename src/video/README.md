@@ -173,7 +173,7 @@ function OverlayPlayer({ src }: { src: string }) {
 }
 ```
 
-The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref when needed.
+The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
 ```tsx
 import { useRef } from "react";
@@ -195,6 +195,15 @@ function Preview({ src }: { src: string }) {
       />
       <button type="button" onClick={() => ref.current?.seekTo(0)}>
         Rewind
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          const video = ref.current;
+          if (video) console.log(video.currentTime(), video.duration());
+        }}
+      >
+        Read playback times
       </button>
     </>
   );
@@ -536,6 +545,8 @@ export interface VideoHandle {
   play(): void;
   pause(): void;
   seekTo(position: number): void;
+  currentTime(): number;
+  duration(): number;
   setMuted(muted: boolean): void;
   reload(): void;
 }
@@ -551,6 +562,12 @@ export interface VideoHandle {
 
 - `seekTo`
   Seek in milliseconds. Nonfinite positions are ignored.
+
+- `currentTime`
+  Read the latest observed position in milliseconds.
+
+- `duration`
+  Read the latest observed duration in milliseconds, or zero when unknown.
 
 - `setMuted`
   Set mute where supported, or request a controlled update.

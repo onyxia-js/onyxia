@@ -83,6 +83,10 @@ export interface VideoHandle {
   pause(): void;
   /** Seek in milliseconds. Nonfinite positions are ignored. */
   seekTo(position: number): void;
+  /** Read the latest observed position in milliseconds. */
+  currentTime(): number;
+  /** Read the latest observed duration in milliseconds, or zero when unknown. */
+  duration(): number;
   /** Set mute where supported, or request a controlled update. */
   setMuted(muted: boolean): void;
   /** Start a fresh load of the current URL, retaining playback options and mute. */
@@ -260,6 +264,8 @@ export function useVideo(options: VideoOptions): VideoController {
           seekPosition(position, session.snapshot().duration),
         );
     },
+    currentTime: () => session.snapshot().position,
+    duration: () => session.snapshot().duration,
     setMuted(next) {
       if (!capabilities.mute || next === muted) return;
       if (options.muted === undefined) setLocalMuted(next);

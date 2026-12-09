@@ -13,13 +13,16 @@ import { Video } from "onyxia/video";
   onReady={({ duration }) => console.log(duration)}
   onTimeUpdate={({ position }) => console.log(position)}
   onDurationChange={({ duration }) => console.log(duration)}
-  controls={({ play, seekTo }) => (
+  controls={({ play, seekTo, currentTime, duration }) => (
     <>
       <button type="button" onClick={play}>
         Play lesson
       </button>
       <button type="button" onClick={() => seekTo(30_000)}>
         Skip to 0:30
+      </button>
+      <button type="button" onClick={() => console.log(currentTime(), duration())}>
+        Read playback times
       </button>
     </>
   )}
