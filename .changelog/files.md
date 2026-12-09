@@ -417,3 +417,7 @@ On macOS and iOS, app-private storage rejects a symbolic link in place of its `o
 ### Remove empty Linux picker cache directories on release
 
 Releasing a Linux picker attachment now removes its empty per-selection directory when it matches One’s picker cache layout. Any remaining files in the directory are preserved.
+
+### Count each custom picker attachment reference once
+
+A custom React picker that returns the same attachment reference more than once delivers it once, in first-seen order. Selection limits count the unique references.

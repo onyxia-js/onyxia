@@ -93,7 +93,7 @@ export function PdfField() {
 }
 ```
 
-By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. An empty `{ status: "picked", attachments: [] }` from a custom picker is treated as dismissal. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
+By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. An empty `{ status: "picked", attachments: [] }` from a custom picker is treated as dismissal. If the same attachment reference appears twice in a result, it counts as one file. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
 
 ## Attachment previews
 

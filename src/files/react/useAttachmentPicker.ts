@@ -72,25 +72,29 @@ export function useAttachmentPicker(
           signal: controller.signal,
         })
 
-        if (result.status === 'picked') {
-          if (result.attachments.length === 0) {
-            return { status: 'cancelled' }
-          }
-
-          const reason = controller.signal.aborted
-            ? undefined
-            : rejectSelection(result.attachments, limits)
-
-          if (reason || controller.signal.aborted) {
-            await releaseAll(result.attachments)
-
-            return reason && !controller.signal.aborted
-              ? { status: 'rejected', reason }
-              : { status: 'cancelled' }
-          }
+        if (result.status !== 'picked') {
+          return controller.signal.aborted ? { status: 'cancelled' } : result
         }
 
-        return controller.signal.aborted ? { status: 'cancelled' } : result
+        const attachments = Array.from(new Set(result.attachments))
+
+        if (attachments.length === 0) {
+          return { status: 'cancelled' }
+        }
+
+        const reason = controller.signal.aborted
+          ? undefined
+          : rejectSelection(attachments, limits)
+
+        if (reason || controller.signal.aborted) {
+          await releaseAll(attachments)
+
+          return reason && !controller.signal.aborted
+            ? { status: 'rejected', reason }
+            : { status: 'cancelled' }
+        }
+
+        return { status: 'picked', attachments }
       } catch (error) {
         if (
           controller.signal.aborted &&
