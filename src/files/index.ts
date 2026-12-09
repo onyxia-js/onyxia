@@ -427,12 +427,22 @@ export function attachFiles(
   }
 
   const limits = resolveSelectionLimits(selectionLimits)
-  const entries = Array.from(files, (file) => ({
-    file,
-    name: file.name,
-    mimeType: file.type || undefined,
-    size: file.size,
-  }))
+  const entries: (Pick<Attachment, 'name' | 'mimeType' | 'size'> & {
+    file: BrowserFile
+  })[] = []
+
+  for (const file of files) {
+    if (entries.length === limits.maxFiles) {
+      return { status: 'rejected', reason: 'too-many-files' }
+    }
+
+    entries.push({
+      file,
+      name: file.name,
+      mimeType: file.type || undefined,
+      size: file.size,
+    })
+  }
 
   const reason = rejectSelection(entries, limits)
 

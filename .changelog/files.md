@@ -425,3 +425,7 @@ A custom React picker that returns the same attachment reference more than once 
 ### Verify partial browser responses before reading an attachment range
 
 `readRange` checks that a partial Blob response starts at the requested offset. If it does not, Onyxia discards that response and reads from the correct offset in the full Blob stream.
+
+### Stop browser intake when it reaches the file-count limit
+
+When `attachFiles(files, { maxFiles })` encounters the first excess file, it closes the iterator and rejects the selection without creating temporary URLs.

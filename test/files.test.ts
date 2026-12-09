@@ -83,6 +83,34 @@ function chooseFiles(
 const first = new File(['abc'], 'first.txt')
 const second = new File(['defg'], 'second.txt')
 
+test('limited browser intake stops after the first excess file and closes the iterator', () => {
+  chooseFiles([])
+
+  let closed = false
+  const createUri = spyOn(URL, 'createObjectURL')
+  function* files() {
+    try {
+      yield first
+      yield second
+      throw new Error('Browser intake continued after exceeding maxFiles')
+    } finally {
+      closed = true
+    }
+  }
+
+  try {
+    expect(attachFiles(files(), { maxFiles: 1 })).toEqual({
+      status: 'rejected',
+      reason: 'too-many-files',
+    })
+
+    expect(closed).toBe(true)
+    expect(createUri).not.toHaveBeenCalled()
+  } finally {
+    createUri.mockRestore()
+  }
+})
+
 test('a single-file picker releases every attachment if the provider returns several', async () => {
   const revoked = chooseFiles([first, second])
 
