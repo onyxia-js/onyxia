@@ -9,17 +9,13 @@ export default function SortableListExample() {
   const [firstLocked, setFirstLocked] = useState(false);
   const [disabled, setDisabled] = useState(false);
 
-  function move(from: number, to: number) {
-    const next = [...items];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item!);
-    setItems(next);
-  }
-
   return (
     <main style={{ padding: 16, maxWidth: 520 }}>
       <h1>Sortable list</h1>
-      <p>Drag a handle, or use Space to pick up, arrow keys to move, and Space to drop. Swipe the row body to scroll.</p>
+      <p>
+        Drag a handle, or use Space to pick up, arrow keys to move, and Space to
+        drop. Swipe the row body to scroll.
+      </p>
       <button type="button" onClick={() => setDisabled(!disabled)}>
         {disabled ? "Enable dragging" : "Disable dragging"}
       </button>
@@ -64,7 +60,15 @@ export default function SortableListExample() {
           renderItem={(
             item,
             index,
-            { rowRef, motion, isDragging, isOver, handleProps },
+            {
+              rowRef,
+              motion,
+              isDragging,
+              isOver,
+              handleProps,
+              moveUpProps,
+              moveDownProps,
+            },
           ) => (
             <li
               ref={rowRef}
@@ -115,16 +119,14 @@ export default function SortableListExample() {
                   <button
                     type="button"
                     aria-label={`Move ${item} up`}
-                    disabled={handleProps.disabled || index === 0}
-                    onClick={() => move(index, index - 1)}
+                    {...moveUpProps}
                   >
                     Up
                   </button>
                   <button
                     type="button"
                     aria-label={`Move ${item} down`}
-                    disabled={handleProps.disabled || index === items.length - 1}
-                    onClick={() => move(index, index + 1)}
+                    {...moveDownProps}
                   >
                     Down
                   </button>
@@ -137,7 +139,7 @@ export default function SortableListExample() {
       <button type="button" onClick={() => setFirstLocked(!firstLocked)}>
         {firstLocked ? "Unlock Item 1" : "Lock Item 1"}
       </button>
-      <p role="status">{announcement}</p>
+      <p role="status" data-testid="sortable-announcement">{announcement}</p>
     </main>
   );
 }

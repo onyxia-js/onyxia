@@ -2,6 +2,7 @@ import { Gestures, type GestureEvent, useGesture } from "one/gestures";
 import { useValue } from "one/values";
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useLayoutEffect,
   useRef,
@@ -26,22 +27,22 @@ export interface SortableListProps<T> {
     index: number,
     bindings: SortableRowBindings,
   ) => ReactNode;
-  /** Receives a new array after a successful drop that changed the order. */
+  /** Receives a new array after a drop or move action that changed the order. */
   onReorder: (items: T[]) => void;
   /** Reports sorting changes for custom feedback, including live announcements. */
   onSortEvent?: (event: SortableEvent<T>) => void;
-  /** Disables new drags and cancels a drag already in progress. */
+  /** Disables sorting and cancels a sort already in progress. */
   disabled?: boolean;
-  /** Prevents an item from being picked up. Other items can still move past it. */
+  /** Disables sorting controls for an item. Other items can still move past it. */
   isItemDisabled?: (item: T, index: number) => boolean;
 }
 
-/** A lifecycle event for a pointer or keyboard sort. Indices are zero-based. */
+/** A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are zero-based. */
 export interface SortableEvent<T> {
-  /** Sorting stage. A drop can leave the order unchanged. */
+  /** Sorting stage. A move action emits only drop. */
   phase: "start" | "move" | "drop" | "cancel";
   /** Input that started this sort. */
-  input: "pointer" | "keyboard";
+  input: "pointer" | "keyboard" | "action";
   /** The item as it was when sorting began. */
   item: T;
   /** Original item index. */
@@ -64,6 +65,18 @@ export interface SortableRowBindings {
   isOver: boolean;
   /** Bind these props to an accessible handle and merge the supplied touch-action style. */
   handleProps: SortableHandleProps;
+  /** Spread onto a named button to move this item one position earlier. */
+  moveUpProps: SortableMoveProps;
+  /** Spread onto a named button to move this item one position later. */
+  moveDownProps: SortableMoveProps;
+}
+
+/** Props for a caller-owned move button that remains focusable at a boundary. */
+export interface SortableMoveProps {
+  /** Indicates that the action is unavailable without removing keyboard focus. */
+  "aria-disabled": boolean;
+  /** Requests a reorder immediately when the action is available. */
+  onClick: (event: MouseEvent<HTMLElement>) => void;
 }
 
 /** Gesture and cancellation bindings for a caller-owned handle. */
@@ -134,7 +147,10 @@ export function SortableList<T>({
     null,
   );
 
-  function report(active: ActiveSort<T>, phase: SortableEvent<T>["phase"]) {
+  function report(
+    active: Sort<T> & { input: SortableEvent<T>["input"] },
+    phase: SortableEvent<T>["phase"],
+  ) {
     sortListener.current?.({
       phase,
       input: active.input,
@@ -288,6 +304,42 @@ export function SortableList<T>({
     if (drag.current === active) finishSort(active, success);
   }
 
+  function preserveFocus(sort: Sort<T>, handle: HTMLElement) {
+    focusAfterDrop.current = {
+      id: sort.id,
+      handle,
+      before: sort.ids,
+      after: arrayMove(sort.ids, sort.from, sort.to),
+    };
+  }
+
+  function moveProps(
+    id: string,
+    item: T,
+    from: number,
+    to: number,
+  ): SortableMoveProps {
+    const unavailable =
+      disabled || disabledIds.has(id) || to < 0 || to >= ids.length;
+    return {
+      "aria-disabled": unavailable || preview !== null,
+      onClick(event) {
+        if (unavailable || drag.current || event.defaultPrevented) return;
+        const sort = { id, item, ids, from, to, input: "action" as const };
+        if (
+          event.currentTarget.ownerDocument.activeElement ===
+          event.currentTarget
+        ) {
+          preserveFocus(sort, event.currentTarget);
+        } else {
+          focusAfterDrop.current = null;
+        }
+        report(sort, "drop");
+        onReorder(arrayMove(items, from, to));
+      },
+    };
+  }
+
   function keyDown(id: string, item: T, event: KeyboardEvent<HTMLElement>) {
     const active = drag.current;
     if (
@@ -309,14 +361,8 @@ export function SortableList<T>({
       event.preventDefault();
       if (event.repeat) return;
       if (active) {
-        if (active.from !== active.to) {
-          focusAfterDrop.current = {
-            id,
-            handle: event.currentTarget,
-            before: active.ids,
-            after: arrayMove(active.ids, active.from, active.to),
-          };
-        }
+        if (active.from !== active.to)
+          preserveFocus(active, event.currentTarget);
         finishSort(active, true);
         return;
       }
@@ -400,6 +446,8 @@ export function SortableList<T>({
               isDragging,
               isOver: preview?.target === id,
               handleProps,
+              moveUpProps: moveProps(id, item, index, index - 1),
+              moveDownProps: moveProps(id, item, index, index + 1),
             })
           }
         />

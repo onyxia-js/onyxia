@@ -58,13 +58,22 @@ Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle'
 
 The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Cancellation keeps the current scroll position.
 
-Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. Apply the same rule to any separate move buttons that you render.
+Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. The supplied `moveUpProps` and `moveDownProps` also respect this setting.
 
 ## Accessibility
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
 
-Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Keep explicit move controls available for users whose assistive technology intercepts keyboard commands.
+Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Use the optional move bindings for users whose assistive technology intercepts keyboard commands. These buttons remain focusable at a boundary and expose `aria-disabled` when moving is unavailable. A successful move requests an order change and emits a `drop` event with `input: "action"`.
+
+```tsx
+<button type="button" aria-label={`Move ${itemLabel} up`} {...moveUpProps}>
+  Up
+</button>
+<button type="button" aria-label={`Move ${itemLabel} down`} {...moveDownProps}>
+  Down
+</button>
+```
 
 ```tsx
 onSortEvent={({ phase, item, to, count }) => {
@@ -93,7 +102,7 @@ bun run test --platform ios tests/sortable-list.ios-stage.ts
 ```ts
 import { useGesture } from "one/gestures";
 import { useValue } from "one/values";
-import { type KeyboardEvent, type ReactNode } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 ```
 
 ### Functions
@@ -119,12 +128,12 @@ export function SortableList<T>({
 
 #### `SortableEvent`
 
-A lifecycle event for a pointer or keyboard sort. Indices are zero-based.
+A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are zero-based.
 
 ```ts
 export interface SortableEvent<T> {
   phase: "start" | "move" | "drop" | "cancel";
-  input: "pointer" | "keyboard";
+  input: "pointer" | "keyboard" | "action";
   item: T;
   from: number;
   to: number;
@@ -135,7 +144,7 @@ export interface SortableEvent<T> {
 **Properties**
 
 - `phase`
-  Sorting stage. A drop can leave the order unchanged.
+  Sorting stage. A move action emits only drop.
 
 - `input`
   Input that started this sort.
@@ -224,16 +233,35 @@ export interface SortableListProps<T> {
   Renders a row. Attach the measurement ref to the outer row and motion to its inner content.
 
 - `onReorder`
-  Receives a new array after a successful drop that changed the order.
+  Receives a new array after a drop or move action that changed the order.
 
 - `onSortEvent`
   Reports sorting changes for custom feedback, including live announcements.
 
 - `disabled`
-  Disables new drags and cancels a drag already in progress.
+  Disables sorting and cancels a sort already in progress.
 
 - `isItemDisabled`
-  Prevents an item from being picked up. Other items can still move past it.
+  Disables sorting controls for an item. Other items can still move past it.
+
+#### `SortableMoveProps`
+
+Props for a caller-owned move button that remains focusable at a boundary.
+
+```ts
+export interface SortableMoveProps {
+  "aria-disabled": boolean;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+```
+
+**Properties**
+
+- `aria-disabled`
+  Indicates that the action is unavailable without removing keyboard focus.
+
+- `onClick`
+  Requests a reorder immediately when the action is available.
 
 #### `SortableRowBindings`
 
@@ -248,6 +276,8 @@ export interface SortableRowBindings {
   isDragging: boolean;
   isOver: boolean;
   handleProps: SortableHandleProps;
+  moveUpProps: SortableMoveProps;
+  moveDownProps: SortableMoveProps;
 }
 ```
 
@@ -267,3 +297,9 @@ export interface SortableRowBindings {
 
 - `handleProps`
   Bind these props to an accessible handle and merge the supplied touch-action style.
+
+- `moveUpProps`
+  Spread onto a named button to move this item one position earlier.
+
+- `moveDownProps`
+  Spread onto a named button to move this item one position later.

@@ -99,3 +99,22 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "caller-owned move buttons commit and announce a reorder",
+  async () => {
+    const app = await open("/sortable-list");
+    const first = app.getByTestId("sortable-position-0");
+    const second = app.getByTestId("sortable-position-1");
+    await app.getByRole("button", { name: "Move Item 1 down" }).tap();
+    await expect(first).toHaveText("Item 2");
+    await expect(second).toHaveText("Item 1");
+    await expect(app.getByTestId("sortable-announcement")).toHaveText(
+      "Dropped Item 1, position 2 of 18.",
+    );
+    await app.getByRole("button", { name: "Move Item 1 up" }).tap();
+    await expect(first).toHaveText("Item 1");
+    await expect(second).toHaveText("Item 2");
+  },
+  { targets: ["headless", "ios"] },
+);
