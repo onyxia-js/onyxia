@@ -14,18 +14,22 @@ export interface Attachment {
   readonly size?: number;
 }
 
-/** Picker filters and limits applied before ownership transfers to the caller. */
-export interface PickOptions {
-  /** MIME types to offer, including wildcards. */
-  type?: string | string[];
-  /** Whether to allow multiple selections. Defaults to false. */
-  multiple?: boolean;
+/** Limits applied to a selection before the caller receives attachments. */
+export interface SelectionLimits {
   /** Maximum files in one selection. Must be a positive safe integer. */
   maxFiles?: number;
   /** Maximum reported bytes per file. Requires size metadata for each file. */
   maxFileBytes?: number;
   /** Maximum combined reported bytes. Requires size metadata for each file. */
   maxTotalBytes?: number;
+}
+
+/** Picker filters and limits applied before ownership transfers to the caller. */
+export interface PickOptions extends SelectionLimits {
+  /** MIME types to offer, including wildcards. */
+  type?: string | string[];
+  /** Whether to allow multiple selections. Defaults to false. */
+  multiple?: boolean;
 }
 
 /** Why a selection failed the requested limits. */
@@ -71,39 +75,18 @@ export async function pick({
   const web = One.platform === "web";
   if (!canPickAttachments()) return { status: "unsupported" };
 
-  if (
-    maxFiles !== undefined &&
-    (!Number.isSafeInteger(maxFiles) || maxFiles < 1)
-  )
-    throw new RangeError("Invalid maxFiles");
-  validateByteLimit(maxFileBytes, "maxFileBytes");
-  validateByteLimit(maxTotalBytes, "maxTotalBytes");
+  const limits = { maxFiles, maxFileBytes, maxTotalBytes };
+  validateSelectionLimits(limits);
 
   if (picking) throw new Error("An attachment picker is already open");
   picking = true;
   try {
     const result = await One.DocumentPicker.getDocument({ type, multiple });
     if (result.canceled) return { status: "cancelled" };
-    const attachments = result.assets.map(({ uri, name, mimeType, size }) => {
-      const attachment = Object.freeze({
-        [attachmentBrand]: true as const,
-        name,
-        mimeType,
-        size,
-      });
-      resources.set(attachment, {
-        uri,
-        web,
-        reads: new Set(),
-        released: false,
-      });
-      return attachment;
-    });
-    const reason = rejectSelection(attachments, {
-      maxFiles,
-      maxFileBytes,
-      maxTotalBytes,
-    });
+    const attachments = result.assets.map((asset) =>
+      ownAttachment(asset, asset.uri, web),
+    );
+    const reason = rejectSelection(attachments, limits);
     if (reason) {
       const cleanup = await Promise.allSettled(attachments.map(release));
       const failures = cleanup.flatMap((outcome) =>
@@ -122,14 +105,88 @@ export async function pick({
   }
 }
 
+/**
+ * A browser file such as an entry from a file input or DataTransfer.
+ * Generated blobs can be given a name with the browser's File constructor.
+ */
+export type BrowserFile = Blob & { readonly name: string };
+
+/** Whether browser files became owned attachments, did not meet limits, or require a browser client. */
+export type AttachResult =
+  | { status: "attached"; attachments: readonly Attachment[] }
+  | { status: "rejected"; reason: PickRejection }
+  | { status: "unsupported" };
+
+/**
+ * Own temporary references to browser files from an input or drop event.
+ * Release every returned attachment. The original files remain usable by their owner.
+ */
+export function attachFiles(
+  files: Iterable<BrowserFile>,
+  limits: SelectionLimits = {},
+): AttachResult {
+  if (!canAttachBrowserFiles()) return { status: "unsupported" };
+  validateSelectionLimits(limits);
+  const entries = Array.from(files, (file) => ({
+    file,
+    name: file.name,
+    mimeType: file.type || undefined,
+    size: file.size,
+  }));
+  const reason = rejectSelection(entries, limits);
+  if (reason) return { status: "rejected", reason };
+
+  const urls: string[] = [];
+  try {
+    const attachments = entries.map(({ file, ...metadata }) => {
+      const uri = URL.createObjectURL(file);
+      urls.push(uri);
+      return ownAttachment(metadata, uri, true);
+    });
+    return { status: "attached", attachments };
+  } catch (error) {
+    for (const uri of urls) URL.revokeObjectURL(uri);
+    throw error;
+  }
+}
+
+function ownAttachment(
+  { name, mimeType, size }: Omit<Attachment, typeof attachmentBrand>,
+  uri: string,
+  web: boolean,
+): Attachment {
+  const attachment = Object.freeze({
+    [attachmentBrand]: true as const,
+    name,
+    mimeType,
+    size,
+  });
+  resources.set(attachment, { uri, web, reads: new Set(), released: false });
+  return attachment;
+}
+
+function validateSelectionLimits({
+  maxFiles,
+  maxFileBytes,
+  maxTotalBytes,
+}: SelectionLimits) {
+  if (
+    maxFiles !== undefined &&
+    (!Number.isSafeInteger(maxFiles) || maxFiles < 1)
+  )
+    throw new RangeError("Invalid maxFiles");
+  validateByteLimit(maxFileBytes, "maxFileBytes");
+  validateByteLimit(maxTotalBytes, "maxTotalBytes");
+}
+
 function validateByteLimit(value: number | undefined, name: string) {
   if (value !== undefined && (!Number.isSafeInteger(value) || value < 0))
     throw new RangeError(`Invalid ${name}`);
 }
 
 function rejectSelection(
-  attachments: readonly Attachment[],
-  { maxFiles, maxFileBytes, maxTotalBytes }: PickOptions,
+  attachments: readonly Pick<Attachment, "size">[],
+  { maxFiles, maxFileBytes, maxTotalBytes }: SelectionLimits,
 ): PickRejection | undefined {
   if (maxFiles !== undefined && attachments.length > maxFiles)
     return "too-many-files";
@@ -402,6 +459,8 @@ export function download(
 export interface FileCapabilities {
   /** Can pick, read, and release temporary attachments. */
   readonly pick: boolean;
+  /** Can attach browser file input and drop values. */
+  readonly attachFiles: boolean;
   /** Can ask for a destination that confirms a committed write. */
   readonly saveAs: boolean;
   /** Can request a browser-managed download. */
@@ -412,6 +471,7 @@ export interface FileCapabilities {
 export function getFileCapabilities(): FileCapabilities {
   return {
     pick: canPickAttachments(),
+    attachFiles: canAttachBrowserFiles(),
     saveAs: !!browserSavePicker(),
     download: !!browserDownloadDocument()?.body,
   };
@@ -421,6 +481,15 @@ function canPickAttachments() {
   return One.platform === "web"
     ? "document" in globalThis
     : ["ios", "android", "macos"].includes(One.platform);
+}
+
+function canAttachBrowserFiles() {
+  return (
+    One.platform === "web" &&
+    "document" in globalThis &&
+    typeof URL.createObjectURL === "function" &&
+    typeof URL.revokeObjectURL === "function"
+  );
 }
 
 function browserSavePicker(): SavePicker | undefined {

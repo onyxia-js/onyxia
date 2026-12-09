@@ -7,3 +7,5 @@ Set `maxFiles`, `maxFileBytes`, or `maxTotalBytes` to reject a picker selection 
 Use `readChunks(file, options, consume)` to process bounded attachment data one chunk at a time.
 
 Use `getFileCapabilities()` to offer only the file actions available in the current client.
+
+Pass browser file input or drag-and-drop values to `attachFiles(files, limits)` to read and release them through the attachment API.

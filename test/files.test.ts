@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import {
+  attachFiles,
   getFileCapabilities,
   pick,
   readBytes,
@@ -162,6 +163,7 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     });
     expect(getFileCapabilities()).toEqual({
       pick: false,
+      attachFiles: false,
       saveAs: false,
       download: false,
     });
@@ -171,12 +173,14 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     });
     expect(getFileCapabilities()).toEqual({
       pick: true,
+      attachFiles: true,
       saveAs: true,
       download: true,
     });
     Reflect.deleteProperty(globalThis, "showSaveFilePicker");
     expect(getFileCapabilities()).toEqual({
       pick: true,
+      attachFiles: true,
       saveAs: false,
       download: true,
     });
@@ -186,5 +190,41 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     } else {
       Reflect.deleteProperty(globalThis, "showSaveFilePicker");
     }
+  }
+});
+
+test("browser intake uses shared limits and leaves the original file usable", async () => {
+  const revoked = chooseFiles([]);
+  expect(attachFiles([first, second], { maxTotalBytes: 6 })).toEqual({
+    status: "rejected",
+    reason: "total-too-large",
+  });
+  expect(revoked).toHaveLength(0);
+  const attached = attachFiles([first], { maxFileBytes: 3 });
+  if (attached.status !== "attached") throw new Error("Expected attachment");
+  const [file] = attached.attachments;
+  expect(file.name).toBe(first.name);
+  expect(await readBytes(file, { maxBytes: 3 })).toEqual(
+    new Uint8Array([97, 98, 99]),
+  );
+  await release(file);
+  expect(revoked).toHaveLength(1);
+  expect(await first.text()).toBe("abc");
+});
+
+test("browser intake revokes URLs already created if a later file fails", () => {
+  const revoked = chooseFiles([]);
+  const create = URL.createObjectURL;
+  URL.createObjectURL = (file) => {
+    if (file === second) throw new Error("Failed to attach second file");
+    return create(file);
+  };
+  try {
+    expect(() => attachFiles([first, second])).toThrow(
+      "Failed to attach second file",
+    );
+    expect(revoked).toHaveLength(1);
+  } finally {
+    URL.createObjectURL = create;
   }
 });

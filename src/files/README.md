@@ -32,6 +32,31 @@ const selection = await pick({
 if (selection.status === "rejected") console.log(selection.reason);
 ```
 
+Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
+
+```ts
+import { attachFiles, readBytes, release } from "onyxia/files";
+
+async function readDroppedFiles(event: DragEvent) {
+  event.preventDefault();
+  if (!event.dataTransfer?.files.length) return;
+  const result = attachFiles(event.dataTransfer.files, {
+    maxFiles: 3,
+    maxTotalBytes: 5 * 1024 * 1024,
+  });
+  if (result.status !== "attached") return result.status;
+  try {
+    return await Promise.all(
+      result.attachments.map((file) =>
+        readBytes(file, { maxBytes: 5 * 1024 * 1024 }),
+      ),
+    );
+  } finally {
+    await Promise.all(result.attachments.map(release));
+  }
+}
+```
+
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and waits for reads already in progress before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
 Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including when picker size metadata is absent. Web reads stream from the picked blob URL. Native reads request at most 64 KiB at a time and observe cancellation between requests. To cancel, call `controller.abort()` on the controller whose `signal` you passed to `readBytes`.
@@ -113,6 +138,18 @@ Linux has a One picker but lacks the One filesystem backend required for bounded
 ## API reference
 
 ### Functions
+
+#### `attachFiles`
+
+Own temporary references to browser files from an input or drop event.
+Release every returned attachment. The original files remain usable by their owner.
+
+```ts
+export function attachFiles(
+  files: Iterable<BrowserFile>,
+  limits?: SelectionLimits,
+): AttachResult;
+```
 
 #### `download`
 
@@ -226,6 +263,36 @@ export interface Attachment {
 - `size`
   Byte size, when reported by the picker.
 
+#### `AttachResult`
+
+Whether browser files became owned attachments, did not meet limits, or require a browser client.
+
+```ts
+export type AttachResult =
+  | {
+      status: "attached";
+      attachments: readonly Attachment[];
+    }
+  | {
+      status: "rejected";
+      reason: PickRejection;
+    }
+  | {
+      status: "unsupported";
+    };
+```
+
+#### `BrowserFile`
+
+A browser file such as an entry from a file input or DataTransfer.
+Generated blobs can be given a name with the browser's File constructor.
+
+```ts
+export type BrowserFile = Blob & {
+  readonly name: string;
+};
+```
+
 #### `DownloadOptions`
 
 Options for handing bytes to the browser download manager.
@@ -256,6 +323,7 @@ File operations the current runtime exposes. Permissions and picker outcomes are
 ```ts
 export interface FileCapabilities {
   readonly pick: boolean;
+  readonly attachFiles: boolean;
   readonly saveAs: boolean;
   readonly download: boolean;
 }
@@ -265,6 +333,9 @@ export interface FileCapabilities {
 
 - `pick`
   Can pick, read, and release temporary attachments.
+
+- `attachFiles`
+  Can attach browser file input and drop values.
 
 - `saveAs`
   Can ask for a destination that confirms a committed write.
@@ -277,12 +348,9 @@ export interface FileCapabilities {
 Picker filters and limits applied before ownership transfers to the caller.
 
 ```ts
-export interface PickOptions {
+export interface PickOptions extends SelectionLimits {
   type?: string | string[];
   multiple?: boolean;
-  maxFiles?: number;
-  maxFileBytes?: number;
-  maxTotalBytes?: number;
 }
 ```
 
@@ -293,15 +361,6 @@ export interface PickOptions {
 
 - `multiple`
   Whether to allow multiple selections. Defaults to false.
-
-- `maxFiles`
-  Maximum files in one selection. Must be a positive safe integer.
-
-- `maxFileBytes`
-  Maximum reported bytes per file. Requires size metadata for each file.
-
-- `maxTotalBytes`
-  Maximum combined reported bytes. Requires size metadata for each file.
 
 #### `PickRejection`
 
@@ -360,3 +419,26 @@ Whether the destination committed the bytes, was dismissed, or is unavailable.
 ```ts
 export type SaveResult = "saved" | "cancelled" | "unsupported";
 ```
+
+#### `SelectionLimits`
+
+Limits applied to a selection before the caller receives attachments.
+
+```ts
+export interface SelectionLimits {
+  maxFiles?: number;
+  maxFileBytes?: number;
+  maxTotalBytes?: number;
+}
+```
+
+**Properties**
+
+- `maxFiles`
+  Maximum files in one selection. Must be a positive safe integer.
+
+- `maxFileBytes`
+  Maximum reported bytes per file. Requires size metadata for each file.
+
+- `maxTotalBytes`
+  Maximum combined reported bytes. Requires size metadata for each file.

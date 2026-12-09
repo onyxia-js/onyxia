@@ -1,3 +1,4 @@
+import { Link } from 'one'
 import { download, getFileCapabilities, pick, readBytes, release, saveAs } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
@@ -82,6 +83,7 @@ export default function FilesExample() {
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
+      {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       <p role="status">{status}</p>
     </main>
   )
