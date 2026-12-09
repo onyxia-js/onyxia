@@ -1577,6 +1577,46 @@ test('an app destination exports bytes without a built-in picker and can roll ba
   expect(source.locked).toBe(false)
 })
 
+test('an unreadable browser attachment cancels the rejected response body', async () => {
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const originalFetch = globalThis.fetch
+  let cancelled = false
+
+  globalThis.fetch = Object.assign(
+    async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          cancel() {
+            cancelled = true
+            throw new Error('The source failed to cancel')
+          },
+        }),
+        { status: 403 },
+      ),
+    originalFetch,
+  )
+
+  try {
+    await expect(readBytes(file, { maxBytes: 3 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_READ_FAILED',
+    )
+
+    expect(cancelled).toBe(true)
+  } finally {
+    globalThis.fetch = originalFetch
+    await release(file)
+  }
+})
+
 test('attachment read failures keep the platform cause and preserve consumer errors', async () => {
   chooseFiles([first])
 

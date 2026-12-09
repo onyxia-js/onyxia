@@ -785,6 +785,7 @@ async function readResource(
       const response = await fetchAttachment(resource.uri, options, prefix)
 
       if (!response.ok || !response.body) {
+        void response.body?.cancel().catch(() => {})
         throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Cannot read attachment')
       }
 
