@@ -180,10 +180,20 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
       const createWritable = prototype.createWritable
       prototype.createWritable = async function () {
         prototype.createWritable = createWritable
+        const target = this.name
         const writer = await createWritable.call(this)
         return {
           async write(bytes) {
             await writer.write(bytes)
+            const directoryPrototype = FileSystemDirectoryHandle.prototype
+            const remove = directoryPrototype.removeEntry
+            directoryPrototype.removeEntry = async function (name, options) {
+              if (name === target) {
+                directoryPrototype.removeEntry = remove
+                await remove.call(this, name)
+              }
+              return remove.call(this, name, options)
+            }
             throw new DOMException('Storage quota simulated', 'QuotaExceededError')
           },
           close: () => writer.close(),

@@ -2076,16 +2076,7 @@ export async function removeStoredFile(
       return 'missing'
     }
 
-    try {
-      await deleteStoredOutput(file, backend)
-      return 'removed'
-    } catch (error) {
-      if (error instanceof Error && error.name === 'NotFoundError') {
-        return 'missing'
-      }
-
-      throw error
-    }
+    return (await deleteStoredOutput(file, backend)) ? 'removed' : 'missing'
   } finally {
     storedAccess.delete(uri)
     await unlock?.()
@@ -2418,13 +2409,23 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
 async function deleteStoredOutput(file: StoredTarget, backend: StoredBackend) {
   const storage = backend.kind === 'web' ? browserStorage() : undefined
 
-  if (storage) {
-    const directory = await browserStoredDirectory(storage, backend.directory)
+  try {
+    if (storage) {
+      const directory = await browserStoredDirectory(storage, backend.directory)
 
-    return directory.removeEntry(file.name)
+      await directory.removeEntry(file.name)
+    } else {
+      await backend.delete(file.uri)
+    }
+
+    return true
+  } catch (error) {
+    if (error instanceof Error && error.name === 'NotFoundError') {
+      return false
+    }
+
+    throw error
   }
-
-  return backend.delete(file.uri)
 }
 
 async function browserStoredDirectory(
