@@ -651,6 +651,37 @@ For custom controls, pass the same callback to
 `getGridRowSteps(table, row.id, onReorder).later?.()`. See
 `/data-grid-edit` for an example with editing and manual ordering.
 
+Use `dragRows` with `rowHeight={48}` and `onRowReorder={setRows}` to add
+drag handles to the virtual body. A pointer can drag a row and scroll at the
+viewport edge. On a focused handle, press Enter to pick up the row, move with
+the arrow keys or Home and End, then press Enter to drop or Escape to cancel.
+The drag interaction stays within the current page. The callback uses absolute
+data indices and neighboring IDs, like the Earlier and Later actions.
+Drag pauses when the current view cannot represent the app-owned order, such
+as when the table is sorted or filtered. Try it at `/data-grid-reorder`.
+
+```tsx
+;<DataGrid
+  label="People"
+  options={{ ...options, data: rows }}
+  dragRows
+  rowHeight={48}
+  onRowReorder={(next, move) => {
+    setRows(next)
+    announce(`Moved row ${move.id} to position ${move.to + 1}`)
+  }}
+  renderRowDragHandle={(row, bindings) => (
+    <button
+      {...bindings}
+      type="button"
+      aria-label={`Drag ${row.original.name}`}
+    >
+      Drag
+    </button>
+  )}
+/>
+```
+
 ### Append rows as users scroll
 
 Set `loadMore={{ hasMore: nextCursor != null, load: requestNext }}` and append
@@ -1209,7 +1240,7 @@ Gets available manual moves for a row in the client-owned data order.
 export function getGridRowSteps<T extends RowData>(
   table: GridTable<T>,
   rowId: string,
-  onReorder: NonNullable<DataGridProps<T>['onRowReorder']>,
+  onReorder: OnReorder<T>,
 ): GridRowSteps
 ```
 
@@ -1502,6 +1533,8 @@ export function DataGrid<T extends RowData>({
   renderRowPinning,
   onRowActivate,
   onRowReorder,
+  dragRows,
+  renderRowDragHandle,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
@@ -1699,6 +1732,12 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   onRowActivate?: (row: GridRow<T>) => void
   onRowReorder?: (data: T[], move: SortableReorder) => void
+  dragRows?: boolean
+  renderRowDragHandle?: (
+    row: GridRow<T>,
+    bindings: SortableHandleProps,
+    defaults: ReactNode,
+  ) => ReactNode
   renderRowActions?: (
     row: GridRow<T>,
     table: GridTable<T>,
@@ -1847,6 +1886,12 @@ export interface DataGridProps<T extends RowData> {
 
 - `onRowReorder`
   Shows manual row move controls and requests a new data order.
+
+- `dragRows`
+  Enables drag handles for fixed-height rows when onRowReorder is supplied.
+
+- `renderRowDragHandle`
+  Renders an app-owned drag handle with the shared gesture and keyboard bindings.
 
 - `renderRowActions`
   Replace or extend the trailing row actions while retaining the action column layout.
@@ -2979,6 +3024,14 @@ Table instance available to custom renderers.
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
 ```
 
+#### `OnReorder`
+
+```ts
+type OnReorder<T extends RowData> = NonNullable<
+  DataGridProps<T>['onRowReorder']
+>
+```
+
 #### `SavedGridColumnLayout`
 
 JSON-serializable column preferences owned by the app.
@@ -3345,6 +3398,8 @@ export const defaultGridMessages: {
     openRow: (row: string) => string;
     rowPinAction: (position: "top" | "bottom" | "none") => string;
     rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
+    drag: string;
+    dragRow: (row: string) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
     expand: (expanded: boolean, children: number) => string;
@@ -3437,6 +3492,12 @@ export const defaultGridMessages: {
 
 - `rowPinLabel`
   Accessible row pinning action.
+
+- `drag`
+  Visible label for a row drag handle.
+
+- `dragRow`
+  Accessible label for a row drag handle.
 
 - `rowStep`
   Visible action that moves a row in the manual order.
@@ -3548,6 +3609,8 @@ export const defaultGridMessages: {
     openRow: (row: string) => string;
     rowPinAction: (position: "top" | "bottom" | "none") => string;
     rowPinLabel: (row: string, position: "top" | "bottom" | "none") => string;
+    drag: string;
+    dragRow: (row: string) => string;
     rowStep: (direction: "earlier" | "later") => string;
     rowStepLabel: (row: string, direction: "earlier" | "later") => string;
     expand: (expanded: boolean, children: number) => string;
@@ -3640,6 +3703,12 @@ export const defaultGridMessages: {
 
 - `rowPinLabel`
   Accessible row pinning action.
+
+- `drag`
+  Visible label for a row drag handle.
+
+- `dragRow`
+  Accessible label for a row drag handle.
 
 - `rowStep`
   Visible action that moves a row in the manual order.

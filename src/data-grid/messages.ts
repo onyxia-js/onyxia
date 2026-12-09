@@ -51,6 +51,10 @@ export const defaultGridMessages = {
   /** Accessible row pinning action. */
   rowPinLabel: (row: string, position: 'top' | 'bottom' | 'none'): string =>
     position === 'none' ? `Unpin ${row}` : `Pin ${row} to ${position}`,
+  /** Visible label for a row drag handle. */
+  drag: 'Drag',
+  /** Accessible label for a row drag handle. */
+  dragRow: (row: string): string => `Drag ${row}`,
   /** Visible action that moves a row in the manual order. */
   rowStep: (direction: 'earlier' | 'later'): string =>
     direction === 'earlier' ? 'Earlier' : 'Later',

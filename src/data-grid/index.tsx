@@ -17,7 +17,12 @@ import {
   useState,
 } from 'react'
 
-import type { SortableReorder } from '../sortable-list/index.tsx'
+import type {
+  SortableHandleProps,
+  SortableReorder,
+  SortableRowBindings,
+} from '../sortable-list/index.tsx'
+
 import { useBodyColumns } from './body-columns.ts'
 import type { GridCellAddress } from './cell-editor.ts'
 import { columnRevealOffset } from './column-reveal.ts'
@@ -52,6 +57,9 @@ import {
 } from './model.ts'
 
 import { getGridPageSelection } from './page-selection.ts'
+
+import { getGridRowOrder, requestGridRowMove } from './row-reorder.ts'
+import { SortableGridBody } from './sortable-body.tsx'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
 import { RowMoveControls } from './row-move-controls.tsx'
@@ -442,6 +450,14 @@ export interface DataGridProps<T extends RowData> {
   onRowActivate?: (row: GridRow<T>) => void
   /** Shows manual row move controls and requests a new data order. */
   onRowReorder?: (data: T[], move: SortableReorder) => void
+  /** Enables drag handles for fixed-height rows when onRowReorder is supplied. */
+  dragRows?: boolean
+  /** Renders an app-owned drag handle with the shared gesture and keyboard bindings. */
+  renderRowDragHandle?: (
+    row: GridRow<T>,
+    bindings: SortableHandleProps,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Replace or extend the trailing row actions while retaining the action column layout. */
   renderRowActions?: (
     row: GridRow<T>,
@@ -550,6 +566,8 @@ export function DataGrid<T extends RowData>({
   renderRowPinning,
   onRowActivate,
   onRowReorder,
+  dragRows,
+  renderRowDragHandle,
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
@@ -614,6 +632,16 @@ export function DataGrid<T extends RowData>({
   const listRef = useRef<VirtualListHandle>(null)
   const bottomRows = table.getBottomRows()
   const displayedCount = topRows.length + centerRows.length + bottomRows.length
+  const dragRowHeight =
+    (dragRows || renderRowDragHandle) &&
+    onRowReorder &&
+    rowMeasurement !== 'exact' &&
+    rowHeight !== undefined &&
+    Number.isFinite(rowHeight) &&
+    rowHeight > 0
+      ? rowHeight
+      : undefined
+
   const showPinning = pinRows || Boolean(renderRowPinning)
   const showActions = Boolean(
     onRowActivate || showPinning || onRowReorder || renderRowActions,
@@ -621,7 +649,9 @@ export function DataGrid<T extends RowData>({
 
   const rowActionsWidth =
     configuredActionsWidth ??
-    (showPinning ? 156 : actionWidth) + (onRowReorder ? 100 : 0)
+    (showPinning ? 156 : actionWidth) +
+      (onRowReorder ? 100 : 0) +
+      (dragRowHeight === undefined ? 0 : 60)
 
   const state = table.store.get()
   const { pageIndex, pageSize } = state.pagination
@@ -917,7 +947,17 @@ export function DataGrid<T extends RowData>({
     />
   ) : null
 
-  function renderActions(row: GridRow<T>) {
+  function renderActions(row: GridRow<T>, handle?: SortableHandleProps) {
+    const dragHandle = handle ? (
+      <button
+        {...handle}
+        type="button"
+        aria-label={labels.dragRow(getRowLabel(row))}
+      >
+        {labels.drag}
+      </button>
+    ) : null
+
     const pinning = showPinning ? getGridRowPinning(row) : undefined
 
     const pinningControls = pinning ? (
@@ -963,6 +1003,9 @@ export function DataGrid<T extends RowData>({
             {labels.open}
           </button>
         )}
+        {handle && renderRowDragHandle
+          ? renderRowDragHandle(row, handle, dragHandle)
+          : dragHandle}
         {onRowReorder && (
           <RowMoveControls
             table={table}
@@ -982,7 +1025,11 @@ export function DataGrid<T extends RowData>({
 
   const selectionAnchor = useRef<string | null>(null)
 
-  function displayRow(row: GridRow<T>, index: number) {
+  function displayRow(
+    row: GridRow<T>,
+    index: number,
+    sort?: SortableRowBindings,
+  ) {
     const start = row.getStartVisibleCells()
     const center = row.getCenterVisibleCells()
     const end = row.getEndVisibleCells()
@@ -1207,7 +1254,7 @@ export function DataGrid<T extends RowData>({
               flexShrink: 0,
             }}
           >
-            {renderActions(row)}
+            {renderActions(row, sort?.handleProps)}
           </div>
         )}
       </>
@@ -1220,11 +1267,18 @@ export function DataGrid<T extends RowData>({
       <div
         key={row.id}
         role="row"
+        motion={sort?.motion}
         aria-rowindex={groups.length + pageOffset + index + 1}
         aria-level={treeGrid ? row.depth + 1 : undefined}
         style={{
           ...rowStyle,
           ...line,
+          ...(sort?.layoutOffset && {
+            transform: `translateY(${sort.layoutOffset}px)`,
+          }),
+          ...(sort?.dropPosition && {
+            boxShadow: `inset 0 ${sort.dropPosition === 'before' ? 2 : -2}px currentColor`,
+          }),
           ...(rowHeight !== undefined && {
             height: rowHeight,
             overflow: 'hidden',
@@ -1283,6 +1337,24 @@ export function DataGrid<T extends RowData>({
     }
 
     emptyContent = renderEmpty ? renderEmpty(emptyState, defaults) : defaults
+  }
+
+  const bodyProps: Omit<
+    VirtualListProps<GridRow<T>>,
+    'renderItem' | 'measurement' | 'estimatedRowHeight'
+  > = {
+    onEndReached: handleEndReached,
+    items: centerRows,
+    itemKey: (row) => row.id,
+    overscan: rowOverscan,
+    onRange:
+      keyboardNavigation || onBodyRangeChange
+        ? (range) => {
+            keyboard.rangeChanged(range)
+            onBodyRangeChange?.(range)
+          }
+        : undefined,
+    style: { ...styles?.body, flex: 1, minHeight: 0 },
   }
 
   const grid = (
@@ -1457,34 +1529,45 @@ export function DataGrid<T extends RowData>({
                 overflowY: 'auto',
               }}
             >
-              {topRows.map(displayRow)}
+              {topRows.map((row, index) => displayRow(row, index))}
             </div>
           )}
           {displayedCount === 0 ? (
             <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>
               {emptyContent}
             </div>
+          ) : dragRowHeight !== undefined && onRowReorder ? (
+            <SortableGridBody
+              listRef={listRef}
+              body={bodyProps}
+              rowHeight={dragRowHeight}
+              disabled={!getGridRowOrder(table)}
+              renderRow={(row, index, sort) =>
+                displayRow(row, topRows.length + index, sort)
+              }
+              onReorder={(move) => {
+                const target = centerRows[move.to]
+
+                if (target) {
+                  requestGridRowMove(
+                    table,
+                    move.id,
+                    target,
+                    move.input,
+                    onRowReorder,
+                  )
+                }
+              }}
+            />
           ) : (
             <VirtualList
+              {...bodyProps}
               ref={listRef}
-              onEndReached={handleEndReached}
-              items={centerRows}
-              itemKey={(row) => row.id}
               {...(rowMeasurement === 'exact'
                 ? { measurement: rowMeasurement, estimatedRowHeight }
                 : {
                     estimatedRowHeight: rowHeight ?? estimatedRowHeight ?? 44,
                   })}
-              overscan={rowOverscan}
-              onRange={
-                keyboardNavigation || onBodyRangeChange
-                  ? (range) => {
-                      keyboard.rangeChanged(range)
-                      onBodyRangeChange?.(range)
-                    }
-                  : undefined
-              }
-              style={{ ...styles?.body, flex: 1, minHeight: 0 }}
               renderItem={(row, index) =>
                 displayRow(row, topRows.length + index)
               }

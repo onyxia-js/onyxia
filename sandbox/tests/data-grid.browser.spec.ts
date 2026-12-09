@@ -568,3 +568,26 @@ test('invalid stored column preferences leave the default grid usable', async ({
   await page.getByRole('button', { name: 'Save column layout' }).click()
   await expect(page.getByTestId('column-layout-status')).toHaveText('Saved column layout')
 })
+
+test('grid drag handles sort across virtual windows and pause when sorted', async ({ page }) => {
+  await page.goto('/data-grid-reorder')
+  const grid = page.getByRole('grid', { name: 'Reorder people' })
+  const source = grid.getByRole('button', { name: 'Drag Person 0001', exact: true })
+  const last = grid.getByRole('gridcell', { name: 'Person 0120', exact: true })
+
+  await expect(last).toHaveCount(0)
+  await source.focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
+  await expect(last).toBeVisible()
+  await expect(source).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('grid-drag-announcement')).toHaveText(
+    'Moved Person 0001 to position 120 with keyboard',
+  )
+  await expect(source).toBeFocused()
+  expect(await grid.getByRole('button', { name: /^Drag Person/ }).count()).toBeLessThan(25)
+
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await expect(grid.getByRole('button', { name: /^Drag Person/ }).first()).toBeDisabled()
+})

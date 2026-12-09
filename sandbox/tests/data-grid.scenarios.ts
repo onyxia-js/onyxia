@@ -309,6 +309,17 @@ export function registerDataGridScenarios(stage = false) {
     await expect(move).toHaveText('Moved Person 0001 to position 1')
   }, { targets })
 
+  test('drags a grid row through the shared sortable viewport', async () => {
+    const app = await open('/data-grid-reorder')
+    const handle = app.getByRole('button', { name: 'Drag Person 0001' })
+    await waitForGridElement(app, handle)
+    await app.drag({ locator: handle }, { locator: handle, x: 16, y: 70 })
+    await app.clock.settle()
+    await expect(app.getByTestId('grid-drag-announcement')).toHaveText(
+      'Moved Person 0001 to position 2 with pointer',
+    )
+  }, { targets })
+
   test('a cell draft survives virtualization and can be corrected after a failed save', async () => {
     const app = await open('/data-grid-edit')
     await app.getByRole('button', { name: 'Edit Person 0001' }).tap()

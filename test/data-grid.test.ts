@@ -36,7 +36,11 @@ import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
-import { getGridRowSteps } from '../src/data-grid/row-reorder.ts'
+import {
+  getGridRowSteps,
+  requestGridRowMove,
+} from '../src/data-grid/row-reorder.ts'
+
 import {
   getGridRowSelection,
   getGridSelection,
@@ -878,6 +882,31 @@ test('manual row moves report stable neighbors and wait for the controlled data 
   expect(getGridRowSteps(table, 'a', () => undefined)).toEqual({
     earlier: undefined,
     later: undefined,
+  })
+})
+
+test('grid drop destinations resolve page row IDs to global order and preserve off-page neighbors', () => {
+  expect.assertions(3)
+  const pageData = [...data, { id: 'd', name: 'Dee', team: 'Ops', points: 5 }]
+  const table = createGridTable({
+    ...options,
+    data: pageData,
+    initialState: { pagination: { pageIndex: 1, pageSize: 2 } },
+  })
+
+  const [first, last] = table.getRowModel().rows
+
+  expect([first.id, last.id]).toEqual(['c', 'd'])
+  requestGridRowMove(table, last.id, first, 'pointer', (next, move) => {
+    expect(next.map(({ id }) => id)).toEqual(['a', 'b', 'd', 'c'])
+    expect(move).toEqual({
+      id: 'd',
+      from: 3,
+      to: 2,
+      previousId: 'b',
+      nextId: 'c',
+      input: 'pointer',
+    })
   })
 })
 
