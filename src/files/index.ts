@@ -2858,10 +2858,10 @@ function defaultSavePicker(
     }
 
     const { Bun } = globalThis as {
-      Bun?: { which?(name: string): string | null }
+      Bun?: { which?(name: string, options: { PATH: string }): string | null }
     }
 
-    const command = Bun?.which?.('zenity')
+    const command = Bun?.which?.('zenity', { PATH: process.env.PATH ?? '' })
 
     if (command) {
       return async (options) => {

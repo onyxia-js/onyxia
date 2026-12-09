@@ -14,10 +14,12 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
   attachLocalFiles,
+  getFileCapabilities,
   openLocalAttachment,
   readBytes,
   release,
   releaseAll,
+  saveAs,
 } from 'onyxia/files'
 
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
@@ -391,6 +393,48 @@ test('Linux new destinations preserve files created at the commit boundary', asy
     expect(await Bun.file(path).text()).toBe('created by another writer')
     expect(await readdir(root)).toEqual(['new.txt'])
   } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('Linux Save As resolves Zenity against the current PATH', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-linux-save-path-'))
+  const original = {
+    ONE_PLATFORM: process.env.ONE_PLATFORM,
+    DISPLAY: process.env.DISPLAY,
+    PATH: process.env.PATH,
+  }
+
+  const destination = join(root, 'export.txt')
+  const bytes = Uint8Array.of(1, 2)
+
+  try {
+    await writeFile(
+      join(root, 'zenity'),
+      `#!/bin/sh\nprintf '%s\\n' "${destination}"\n`,
+      { mode: 0o700 },
+    )
+
+    process.env.ONE_PLATFORM = 'linux'
+    process.env.DISPLAY = ':90'
+    process.env.PATH = root
+
+    expect(getFileCapabilities().saveAs).toBe(true)
+    expect(await saveAs('export.txt', bytes)).toBe('saved')
+    expect(await Bun.file(destination).bytes()).toEqual(bytes)
+
+    process.env.PATH = join(root, 'missing')
+    expect(getFileCapabilities().saveAs).toBe(false)
+    expect(await saveAs('export.txt', bytes)).toBe('unsupported')
+  } finally {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = value
+      }
+    }
+
     await rm(root, { recursive: true, force: true })
   }
 })

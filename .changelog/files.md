@@ -333,3 +333,7 @@ When publishing a streamed macOS export and removing its destination-side stagin
 ### Protect new Linux save destinations on volumes without hard links
 
 Save As fails when a new Linux destination cannot be created atomically without overwriting another file. On a volume that rejects hard links, the original filesystem error is available as `error.cause`.
+
+### Find Linux Save As on the current PATH
+
+`getFileCapabilities().saveAs` and `saveAs()` both look for Zenity on the current `PATH`, including changes made after the app starts.
