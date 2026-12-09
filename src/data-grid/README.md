@@ -265,6 +265,23 @@ const saving = saveStreamAs('people.csv', source, { signal: controller.signal })
 const cancel = () => controller.abort()
 ```
 
+Pass `onProgress: setProgress` to show how many data rows the stream has generated. The initial header reports zero data rows, and the total reflects the rows captured when the stream was created. Use the result of the save operation to report when the file has been saved.
+
+```tsx
+import { streamGridCsv, type GridCsvProgress } from 'onyxia/data-grid'
+import { useState } from 'react'
+
+const [progress, setProgress] = useState<GridCsvProgress>()
+
+function createSource() {
+  return streamGridCsv(table, { rows: 'selected', onProgress: setProgress })
+}
+
+const label = progress
+  ? `${progress.generatedRows} of ${progress.totalRows} rows generated`
+  : ''
+```
+
 For a server-wide selection, send the active query and excluded IDs to the backend. For an explicit selection, send `{ selectedIds: getGridSelection(table).ids }` so the backend can export records outside the current filter and page. The remote sandbox offers **Save selected people as CSV** for that case. The remote sandbox's **Save matching people as CSV** action reads the server response into `saveStreamAs` after the user chooses a destination. The endpoint builds the CSV with `new Response(streamGridCsv(matchingTable), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })`, where `matchingTable` contains the matching rows after exclusions. For cancellable exports, pass the same signal to `fetch(url, { signal: controller.signal })` and `saveStreamAs(name, source, { maxBytes, signal: controller.signal })`. Keep the cancel action available outside selection-dependent controls while the export is active.
 
 If `saveStreamAs(name, source, options)` returns `"unsupported"` and `getFileCapabilities().download` is true, the remote sandbox prepares at most 1 MiB in memory. A separate click calls `download(name, bytes, { mimeType: "text/csv" })`. The browser manages the destination, so the sandbox reports that it requested the download.
@@ -2437,7 +2454,7 @@ The stream errors if the table replaces its column definitions before a read.
 ```ts
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,
-  { signal, ...options }?: GridCsvStreamOptions<T>,
+  { signal, onProgress, ...options }?: GridCsvStreamOptions<T>,
 ): ReadableStream<Uint8Array>
 ```
 
@@ -4571,6 +4588,44 @@ export interface GridCsvOptions<T extends RowData> {
 - `formatValue`
   Formats a data value. Return a number to preserve a numeric field or null for a blank field.
 
+#### `GridCsvProgress`
+
+Generation progress for the rows captured by a CSV stream.
+
+```ts
+export interface GridCsvProgress {
+  generatedRows: number
+  totalRows: number
+}
+```
+
+**Properties**
+
+- `generatedRows`
+  Number of data rows emitted so far, excluding the header.
+
+- `totalRows`
+  Total data rows captured when the stream was created.
+
+#### `GridCsvProgress`
+
+Generation progress for the rows captured by a CSV stream.
+
+```ts
+export interface GridCsvProgress {
+  generatedRows: number
+  totalRows: number
+}
+```
+
+**Properties**
+
+- `generatedRows`
+  Number of data rows emitted so far, excluding the header.
+
+- `totalRows`
+  Total data rows captured when the stream was created.
+
 #### `GridCsvStreamOptions`
 
 Options for generating a cancellable CSV stream.
@@ -4579,6 +4634,7 @@ Options for generating a cancellable CSV stream.
 export interface GridCsvStreamOptions<T extends RowData>
   extends GridCsvOptions<T> {
   signal?: AbortSignal
+  onProgress?: (progress: GridCsvProgress) => void
 }
 ```
 
@@ -4586,6 +4642,9 @@ export interface GridCsvStreamOptions<T extends RowData>
 
 - `signal`
   Aborts the stream and rejects pending and subsequent reads.
+
+- `onProgress`
+  Called after each emitted record. The header reports zero data rows.
 
 #### `GridCsvStreamOptions`
 
@@ -4595,6 +4654,7 @@ Options for generating a cancellable CSV stream.
 export interface GridCsvStreamOptions<T extends RowData>
   extends GridCsvOptions<T> {
   signal?: AbortSignal
+  onProgress?: (progress: GridCsvProgress) => void
 }
 ```
 
@@ -4602,6 +4662,9 @@ export interface GridCsvStreamOptions<T extends RowData>
 
 - `signal`
   Aborts the stream and rejects pending and subsequent reads.
+
+- `onProgress`
+  Called after each emitted record. The header reports zero data rows.
 
 #### `GridDateRange`
 

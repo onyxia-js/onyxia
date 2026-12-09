@@ -1162,6 +1162,25 @@ test('cancelling a CSV stream stops formatting later records', async () => {
   ).toBe('')
 })
 
+test('CSV progress counts generated data rows using the captured total', async () => {
+  const table = createGridTable(options)
+  const progress: { generatedRows: number; totalRows: number }[] = []
+  const ids = ['b', 'a']
+  const stream = streamGridCsv(table, {
+    rows: ids,
+    onProgress: (value) => progress.push(value),
+  })
+
+  ids.pop()
+  expect(progress).toEqual([])
+  await new Response(stream).text()
+  expect(progress).toEqual([
+    { generatedRows: 0, totalRows: 2 },
+    { generatedRows: 1, totalRows: 2 },
+    { generatedRows: 2, totalRows: 2 },
+  ])
+})
+
 test('aborting a CSV signal rejects reads and stops formatting', async () => {
   const controller = new AbortController()
   const reason = new Error('Export canceled by caller')

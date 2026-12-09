@@ -1,6 +1,6 @@
 import { One, useSearchParams } from 'one'
 import { Checkbox } from 'one/ui'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -167,6 +167,7 @@ export default function GridExample() {
   const [copyStatus, setCopyStatus] = useState('')
   const [saveStatus, setSaveStatus] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saveProgress, setSaveProgress] = useState<GridCsvProgress>()
   const localSave = useRef<AbortController | null>(null)
   useLayoutEffect(() => () => localSave.current?.abort(), [])
   const [copying, setCopying] = useState(false)
@@ -426,10 +427,11 @@ export default function GridExample() {
               const { signal } = controller
               localSave.current = controller
               setSaving(true)
+              setSaveProgress(undefined)
               setSaveStatus('')
               try {
                 const result = await saveStreamAs('people.csv',
-                  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'], signal }),
+                  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'], signal, onProgress: setSaveProgress }),
                   { mimeType: 'text/csv', maxBytes: 1024 * 1024, signal },
                 )
                 setSaveStatus(result === 'saved' ? 'Saved selected rows' :
@@ -473,6 +475,16 @@ export default function GridExample() {
         )}
         getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
+      {saving && saveProgress && saveProgress.totalRows > 0 && (
+        <div role="progressbar"
+          aria-label="CSV rows generated"
+          aria-valuemin={0}
+          aria-valuemax={saveProgress.totalRows}
+          aria-valuenow={saveProgress.generatedRows}
+        >
+          {saveProgress.generatedRows} of {saveProgress.totalRows} rows generated
+        </div>
+      )}
       {saving && <button type="button" onClick={() => localSave.current?.abort()}>Cancel selected CSV export</button>}
       {saveStatus && <p role="status">{saveStatus}</p>}
       {copyStatus && <p role="status">{copyStatus}</p>}

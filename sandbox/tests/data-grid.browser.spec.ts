@@ -1265,7 +1265,7 @@ test('the local CSV cancel action discards a partial save', async ({ page }) => 
   const writeGate = Promise.withResolvers<void>()
   await page.exposeFunction('holdLocalCsvWrite', () => {
     events.push('write')
-    return writeGate.promise
+    return events.length === 2 ? writeGate.promise : undefined
   })
   await page.exposeFunction('recordLocalCsvEvent', (event: string) => { events.push(event) })
   await page.addInitScript(() => {
@@ -1282,16 +1282,21 @@ test('the local CSV cancel action discards a partial save', async ({ page }) => 
 
   await page.goto('/data-grid')
   await page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).check()
+  await page.getByRole('checkbox', { name: 'Select Person 0002', exact: true }).check()
   const save = page.getByRole('button', { name: 'Save selected rows as CSV', exact: true })
   await save.click()
   try {
-    await expect.poll(() => events).toContain('write')
+    await expect.poll(() => events).toEqual(['write', 'write'])
+    const progress = page.getByRole('progressbar', { name: 'CSV rows generated' })
+    await expect(progress).toHaveAttribute('aria-valuenow', '1')
+    await expect(progress).toHaveAttribute('aria-valuemax', '2')
     await page.getByRole('button', { name: 'Cancel selected CSV export', exact: true }).click()
   } finally {
     writeGate.resolve()
   }
   await expect(page.getByText('Save cancelled', { exact: true })).toBeVisible()
-  expect(events).toEqual(['write', 'abort'])
+  expect(events).toEqual(['write', 'write', 'abort'])
+  await expect(page.getByRole('progressbar', { name: 'CSV rows generated' })).toHaveCount(0)
   await expect(save).toBeEnabled()
 })
 

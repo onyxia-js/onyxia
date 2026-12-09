@@ -43,7 +43,15 @@ export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
 ): string {
-  return Array.from(csvRecords(table, options)).join('')
+  return Array.from(csvRecords(table, options).iterator).join('')
+}
+
+/** Generation progress for the rows captured by a CSV stream. */
+export interface GridCsvProgress {
+  /** Number of data rows emitted so far, excluding the header. */
+  generatedRows: number
+  /** Total data rows captured when the stream was created. */
+  totalRows: number
 }
 
 /** Options for generating a cancellable CSV stream. */
@@ -51,6 +59,8 @@ export interface GridCsvStreamOptions<T extends RowData>
   extends GridCsvOptions<T> {
   /** Aborts the stream and rejects pending and subsequent reads. */
   signal?: AbortSignal
+  /** Called after each emitted record. The header reports zero data rows. */
+  onProgress?: (progress: GridCsvProgress) => void
 }
 
 /**
@@ -59,11 +69,12 @@ export interface GridCsvStreamOptions<T extends RowData>
  */
 export function streamGridCsv<T extends RowData>(
   table: GridTable<T>,
-  { signal, ...options }: GridCsvStreamOptions<T> = {},
+  { signal, onProgress, ...options }: GridCsvStreamOptions<T> = {},
 ): ReadableStream<Uint8Array> {
   const columnDefs = table.options.columns
   let records = signal?.aborted ? undefined : csvRecords(table, options)
   const encoder = new TextEncoder()
+  let generatedRows = -1
   let detachAbort: (() => void) | undefined
 
   function release() {
@@ -102,7 +113,7 @@ export function streamGridCsv<T extends RowData>(
         }
 
         try {
-          const record = records?.next()
+          const record = records?.iterator.next()
 
           if (!records || !record) {
             return
@@ -113,6 +124,8 @@ export function streamGridCsv<T extends RowData>(
             controller.close()
           } else {
             controller.enqueue(encoder.encode(record.value))
+            generatedRows += 1
+            onProgress?.({ generatedRows, totalRows: records.totalRows })
           }
         } catch (error) {
           release()
@@ -133,7 +146,7 @@ function csvRecords<T extends RowData>(
   const columns = getExportColumns(table, options)
   const rows = columns.length ? getExportRows(table, scope).slice() : []
 
-  return records()
+  return { iterator: records(), totalRows: rows.length }
 
   function* records() {
     if (!columns.length) {

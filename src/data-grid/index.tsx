@@ -207,9 +207,14 @@ export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
 export { captureGridQuery } from './query.ts'
 /** Resolves a saved query against the current grid schema. */
 export { resolveGridQuery } from './query.ts'
-/** Options for exporting loaded grid rows. */
-export type { GridCsvOptions, GridCsvStreamOptions } from './csv.ts'
-/** Produces CSV from loaded rows and visible columns. */
+/** Options and generation progress for exporting loaded grid rows. */
+export type {
+  GridCsvOptions,
+  GridCsvProgress,
+  GridCsvStreamOptions,
+} from './csv.ts'
+
+/** Produces CSV from the requested loaded rows and accessor columns. */
 export { exportGridCsv } from './csv.ts'
 /** Streams UTF-8 CSV records from loaded rows and visible columns. */
 export { streamGridCsv } from './csv.ts'
