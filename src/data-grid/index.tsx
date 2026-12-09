@@ -3,6 +3,7 @@
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle } from "one";
 import { Checkbox, Scroll, VirtualList } from "one/ui";
+import { Values, useValue } from "one/values";
 import {
   type ComponentRef,
   isValidElement,
@@ -163,6 +164,11 @@ const cellStyle: One.CSSProperties = {
   padding: 6,
 };
 const actionWidth = 96;
+const pinnedStyle: One.CSSProperties = {
+  position: "relative",
+  zIndex: 1,
+  backgroundColor: "light-dark(#fff, #202020)",
+};
 
 /** Renders a TanStack table through One's shared virtual list. */
 export function DataGrid<T extends RowData>({
@@ -258,7 +264,15 @@ export function DataGrid<T extends RowData>({
     listRef,
   );
   const bodyCellRole = keyboardNavigation ? "gridcell" : "cell";
-  const [offset, setOffset] = useState(0);
+  const offset = useValue(0);
+  const overflow = useValue(0);
+  const pinMotion = useMemo(() => {
+    const left = Values.clamp(offset, 0, overflow);
+    return {
+      left: { translateX: left },
+      right: { translateX: Values.subtract(left, overflow) },
+    };
+  }, [offset, overflow]);
   const [viewportWidth, setViewportWidth] = useState(0);
   const width =
     leaves.reduce((total, col) => total + col.getSize(), 0) +
@@ -270,6 +284,7 @@ export function DataGrid<T extends RowData>({
     ? Math.max(0, width - viewportWidth)
     : 0;
   useLayoutEffect(() => {
+    overflow.set(horizontalOverflow);
     if (
       !horizontalRef.current ||
       !viewportWidth ||
@@ -279,18 +294,13 @@ export function DataGrid<T extends RowData>({
     positionedDirection.current = direction;
     const x = direction === "rtl" ? horizontalOverflow : 0;
     horizontalRef.current.scrollTo({ x, y: 0, animated: false });
-    setOffset(x);
-  }, [direction, horizontalOverflow, viewportWidth]);
-  function pinned(side: false | "start" | "end"): One.CSSProperties {
-    if (!side) return {};
-    const x = Math.max(0, Math.min(horizontalOverflow, offset));
-    const pinsLeft = side === (direction === "rtl" ? "end" : "start");
-    return {
-      position: "relative",
-      zIndex: 1,
-      backgroundColor: "light-dark(#fff, #202020)",
-      transform: `translateX(${pinsLeft ? x : x - horizontalOverflow}px)`,
-    };
+    offset.set(x);
+  }, [direction, horizontalOverflow, offset, overflow, viewportWidth]);
+  function pinnedMotion(side: false | "start" | "end") {
+    if (!side) return undefined;
+    return side === (direction === "rtl" ? "end" : "start")
+      ? pinMotion.left
+      : pinMotion.right;
   }
   const pageOffset = state.pagination.pageIndex * state.pagination.pageSize;
   const count = options.manualPagination
@@ -380,6 +390,7 @@ export function DataGrid<T extends RowData>({
           </div>
         )}
         {cells.map((cell) => {
+          const pin = cell.column.getIsPinned();
           const template = cell.getIsAggregated()
             ? cell.column.columnDef.aggregatedCell
             : cell.column.columnDef.cell;
@@ -414,11 +425,12 @@ export function DataGrid<T extends RowData>({
               role={bodyCellRole}
               data-grid-cell=""
               data-grid-column={cell.column.id}
+              motion={pinnedMotion(pin)}
               style={{
                 ...cellStyle,
                 width: cell.column.getSize(),
                 flexShrink: 0,
-                ...pinned(cell.column.getIsPinned()),
+                ...(pin && pinnedStyle),
               }}
             >
               {renderCell ? renderCell(cell, defaults) : defaults}
@@ -502,7 +514,7 @@ export function DataGrid<T extends RowData>({
         ref={horizontalRef}
         style={{ height, direction: "ltr" }}
         onViewportLayout={({ width }) => setViewportWidth(width)}
-        onScroll={(event) => setOffset(event.offset.x)}
+        scrollOffset={offset}
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: Both roles support naming, and only the grid has a key handler. */}
         <div
@@ -593,6 +605,7 @@ export function DataGrid<T extends RowData>({
                       key={header.id}
                       role="columnheader"
                       data-grid-column={header.column.id}
+                      motion={pinnedMotion(pinnedSide)}
                       aria-colspan={header.colSpan}
                       aria-sort={
                         sort === "asc"
@@ -605,7 +618,7 @@ export function DataGrid<T extends RowData>({
                         ...cellStyle,
                         width: header.getSize(),
                         flexShrink: 0,
-                        ...pinned(pinnedSide),
+                        ...(pinnedSide && pinnedStyle),
                       }}
                     >
                       {renderHeader
