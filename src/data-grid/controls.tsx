@@ -1,6 +1,6 @@
 import type { Header, RowData } from '@tanstack/table-core'
 import { Checkbox } from 'one/ui'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import {
   getGridColumnSettings,
@@ -134,6 +134,7 @@ function FacetFilter<T extends RowData>({
   counts?: ReadonlyMap<GridFacetValue, number>
 }) {
   const labels = useGridMessages()
+  const id = useId()
   const [open, setOpen] = useState(false)
   const facets = open ? getGridColumnFacets(filter, counts) : undefined
   const label = labels.filter(filter.column.id)
@@ -148,12 +149,18 @@ function FacetFilter<T extends RowData>({
           aria-label={label}
           style={{ margin: 0, minWidth: 0, maxHeight: 144, overflowY: 'auto' }}
         >
-          {facets.options.map(({ value, count, selected }) => {
+          {facets.options.map(({ value, count, selected }, index) => {
             const choice = labels.facetChoice(value, count)
+            const choiceId = `${id}-${index}`
 
             return (
-              <div key={`${typeof value}:${String(value)}`}>
+              <label
+                key={`${typeof value}:${String(value)}`}
+                htmlFor={choiceId}
+                style={{ display: 'block' }}
+              >
                 <Checkbox.Root
+                  id={choiceId}
                   aria-label={choice}
                   checked={selected}
                   onCheckedChange={(checked) =>
@@ -161,7 +168,7 @@ function FacetFilter<T extends RowData>({
                   }
                 />
                 <span>{choice}</span>
-              </div>
+              </label>
             )
           })}
         </fieldset>
