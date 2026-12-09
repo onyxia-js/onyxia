@@ -10,27 +10,27 @@ import {
 import { acquireProxyRoot } from "../dist/valtio/state.js";
 
 test("Valtio container actions work from a point-in-time snapshot", () => {
-  const state = proxy({ count: 0, increment });
-  const counter = readonly(state);
-  const initial = snapshot(counter);
+  const state$ = proxy({ count: 0, increment });
+  const counter$ = readonly(state$);
+  const counter = snapshot(counter$);
   const counts: number[] = [];
   const unsubscribe = subscribe(
-    counter,
-    () => counts.push(counter.count),
+    counter$,
+    () => counts.push(counter$.count),
     true,
   );
 
-  expect(counter).toBe(state);
-  initial.increment();
-  unsubscribe();
+  expect(counter$).toBe(state$);
   counter.increment();
+  unsubscribe();
+  counter$.increment();
 
-  expect(initial.count).toBe(0);
-  expect(snapshot(counter).count).toBe(2);
+  expect(counter.count).toBe(0);
+  expect(snapshot(counter$).count).toBe(2);
   expect(counts).toEqual([1]);
 
   function increment() {
-    state.count += 1;
+    state$.count += 1;
   }
 });
 

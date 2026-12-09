@@ -10,27 +10,29 @@ bun add valtio@^2.3.2
 
 Create a proxy inside a factory, keep its mutable binding private, and expose the live container with `readonly()`. Actions close over the mutable proxy so they work when called from the container or a snapshot.
 
+Use the `$` suffix for live containers, such as `counter$`. Use the plain name for snapshots, such as `counter`.
+
 ```tsx
 import { proxy, readonly, snapshot, useSnapshot } from "onyxia/valtio";
 
 function createCounter() {
-  const state = proxy({ count: 0, increment });
+  const state$ = proxy({ count: 0, increment });
 
   function increment() {
-    state.count += 1;
+    state$.count += 1;
   }
 
-  return readonly(state);
+  return readonly(state$);
 }
 
-const counter = createCounter();
+const counter$ = createCounter();
 
 function Counter() {
-  const counterState = useSnapshot(counter);
-  return <button onClick={counter.increment}>{counterState.count}</button>;
+  const counter = useSnapshot(counter$);
+  return <button onClick={counter.increment}>{counter.count}</button>;
 }
 
-const initialCount = snapshot(counter).count;
+const counter = snapshot(counter$);
 ```
 
 `readonly()` preserves proxy identity and restricts writes in TypeScript. `snapshot()` reads a point-in-time value. `useSnapshot()` subscribes a component to the properties it reads. Use `subscribe()` for an imperative change listener and call the returned function to unsubscribe.
@@ -39,7 +41,7 @@ const initialCount = snapshot(counter).count;
 
 Store stable live child proxies directly in a parent proxy. Use an explicit proxy for a collection that holds child proxies. `ref()` keeps a value opaque and ends lifecycle traversal at that value.
 
-Register `onMount(state, setup)` during factory initialization. A mounted component calling `useSnapshot()` keeps its root and reachable children active. A shared child runs setup once while any mounted root can reach it. When the last root stops reaching the child, its cleanup runs. Setup can return cleanup functions, disposable objects, or an array of those values. Cleanup runs in reverse order.
+Register `onMount(state$, setup)` during factory initialization. A mounted component calling `useSnapshot()` keeps its root and reachable children active. A shared child runs setup once while any mounted root can reach it. When the last root stops reaching the child, its cleanup runs. Setup can return cleanup functions, disposable objects, or an array of those values. Cleanup runs in reverse order.
 
 ## Retain proxies by ID
 
