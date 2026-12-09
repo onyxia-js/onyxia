@@ -1,13 +1,16 @@
 import { mkdir, rename, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
+import { parseArgs } from "node:util";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startDevtoolsRelay } from "./devtools-relay.ts";
 import type { DiscoveryRecord } from "../src/devtools/protocol.ts";
 
+const sandboxDirectory = fileURLToPath(new URL("../sandbox/", import.meta.url));
+
 export async function startDevtoolsSandbox() {
   const sandbox = Bun.spawn(["one", "dev", "--port", "0"], {
-    cwd: fileURLToPath(new URL("../sandbox/", import.meta.url)),
+    cwd: sandboxDirectory,
     stdout: "pipe",
     stderr: "inherit",
   });
@@ -106,23 +109,106 @@ export async function startDevtoolsSandbox() {
   }
 }
 
-if (import.meta.main) {
+async function runCommand(args: string[], quiet = false) {
+  const command = Bun.spawn(args, {
+    cwd: sandboxDirectory,
+    stdout: quiet ? "ignore" : "inherit",
+    stderr: quiet ? "ignore" : "inherit",
+  });
+  const code = await command.exited;
+  if (code !== 0)
+    throw new Error(`${args[0]} ${args[1]} exited with code ${code}.`);
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: { target: { type: "string", default: "web" } },
+  });
+  const { target } = values;
+  if (target === "ios-simulator") {
+    const device = "776C9DF1-2853-4636-93E4-EF125CF9B24C";
+    await runCommand(["xcrun", "simctl", "bootstatus", device, "-b"]);
+    await runCommand([
+      "one",
+      "dev",
+      "--port",
+      "0",
+      "--target",
+      target,
+      "--device",
+      device,
+    ]);
+    return;
+  }
+  if (target !== "web" && target !== "android") {
+    throw new Error("Expected --target web, ios-simulator, or android.");
+  }
+
+  if (target === "android") await runCommand(["adb", "-d", "get-state"]);
+
   const sandbox = await startDevtoolsSandbox();
   const stop = () => void sandbox.stop();
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
+  const forwardedPorts: string[] = [];
   try {
-    const open = Bun.spawn(["open", sandbox.pairURL()], {
-      stdout: "ignore",
-      stderr: "ignore",
-    });
-    if (await open.exited)
-      throw new Error("Could not open the sandbox in a browser.");
+    const pairURL = sandbox.pairURL();
+    if (target === "android") {
+      const ports = new Set([
+        new URL(sandbox.origin).port,
+        new URL(sandbox.record.endpoint).port,
+      ]);
+      for (const port of ports) {
+        const address = `tcp:${port}`;
+        await runCommand([
+          "adb",
+          "-d",
+          "reverse",
+          "--no-rebind",
+          address,
+          address,
+        ]);
+        forwardedPorts.push(address);
+      }
+      // adb passes the command through the device shell. Quote the pairing URL
+      // so the fragment's ampersand reaches the browser.
+      await runCommand(
+        [
+          "adb",
+          "-d",
+          "shell",
+          "am",
+          "start",
+          "-W",
+          "-a",
+          "android.intent.action.VIEW",
+          "-d",
+          `'${pairURL}'`,
+        ],
+        true,
+      );
+    } else {
+      const open = Bun.spawn(["open", pairURL], {
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      if (await open.exited)
+        throw new Error("Could not open the sandbox in a browser.");
+    }
     console.log(
       "DevTools relay is running. Open the Onyxia DevTools macOS app to connect.",
     );
     await sandbox.exited;
   } finally {
+    process.removeListener("SIGINT", stop);
+    process.removeListener("SIGTERM", stop);
     await sandbox.stop();
+    for (const address of forwardedPorts) {
+      await runCommand(["adb", "-d", "reverse", "--remove", address]).catch(
+        (error) => console.error(error.message),
+      );
+    }
   }
 }
+
+if (import.meta.main) await main();
