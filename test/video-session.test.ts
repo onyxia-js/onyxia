@@ -10,6 +10,10 @@ test("Media3 loading preserves the host's playback intent", () => {
     loading: true,
     ended: false,
   });
+  expect(nativeStatus("playing", 1200, 4000)).toMatchObject({
+    started: true,
+    playing: true,
+  });
   expect(nativeStatus("loading", 1200, 4000, false)).toMatchObject({
     playing: false,
     loading: true,

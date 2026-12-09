@@ -79,7 +79,13 @@ export function Host({
         reportedMediaFailure = false;
         hasPlayed = true;
         showPlaybackFrame();
-        report({ playing: true, loading: false, ended: false, error: null });
+        report({
+          started: true,
+          playing: true,
+          loading: false,
+          ended: false,
+          error: null,
+        });
       },
       pause: () => report({ ...timing(video), playing: false, loading: false }),
       timeupdate: () => report(timing(video)),

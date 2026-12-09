@@ -4,6 +4,8 @@ export interface VideoState {
   ready: boolean;
   /** The host has signaled first-frame readiness for this load. */
   frameReady: boolean;
+  /** The host has reported actual playback at least once for this load. */
+  started: boolean;
   /** The host is playing or waiting for data with playback enabled. */
   playing: boolean;
   /** The host is waiting for data or preparing the source. */
@@ -21,6 +23,7 @@ export interface VideoState {
 export const initial: VideoState = {
   ready: false,
   frameReady: false,
+  started: false,
   playing: false,
   loading: true,
   ended: false,
@@ -56,6 +59,7 @@ export function nativeStatus(
     case "ended":
       return {
         ...timing,
+        ...(status === "playing" ? { started: true } : {}),
         playing:
           status === "playing" ||
           (status === "loading" && playWhenReady === true),

@@ -213,6 +213,7 @@ function createSession(initialOptions: VideoOptions) {
         ...previous,
         ...update,
         frameReady: previous.frameReady || update.frameReady === true,
+        started: previous.started || update.started === true,
       };
       if (
         Object.keys(update).every((key) =>

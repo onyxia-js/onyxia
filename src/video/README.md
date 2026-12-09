@@ -62,18 +62,28 @@ function RepeatPreview({
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
-Use `state.frameReady` to swap an app-owned poster when the host signals first-frame readiness. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. Some fallback hosts do not send a frame signal.
+Use `state.started` and `state.frameReady` to hide an app-owned poster after playback starts and the host signals first-frame readiness. Playback intent during buffering does not set `started`. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. For a host such as the Windows native layer fallback that does not send a frame signal, set `waitForFrame={false}` as in `<Trailer src={src} poster={poster} waitForFrame={false} />`. This uses the observed start to hide the custom poster.
 
 ```tsx
 import { useVideo, VideoControls } from "onyxia/video";
 
-function Trailer({ src, poster }: { src: string; poster: string }) {
+function Trailer({
+  src,
+  poster,
+  waitForFrame = true,
+}: {
+  src: string;
+  poster: string;
+  waitForFrame?: boolean;
+}) {
   const player = useVideo({ src, fit: "cover" });
+  const showPoster =
+    !player.state.started || (waitForFrame && !player.state.frameReady);
   return (
     <>
       <div style={{ position: "relative", height: 220 }}>
         {player.surface}
-        {!player.state.frameReady && (
+        {showPoster && (
           <img
             src={poster}
             alt=""
@@ -335,7 +345,7 @@ function AppPlayer({ src, Host }: { src: string; Host: VideoAdapter["Host"] }) {
 }
 ```
 
-Inside the adapter's `Host`, connect the engine to Onyxia. Call `report` with observed state patches, including timing in milliseconds. Report `ended: false` when a new playback pass starts so each completion can trigger a callback.
+Inside the adapter's `Host`, connect the engine to Onyxia. Call `report` with observed state patches, including timing in milliseconds. On the engine’s actual playback-start event, call `props.report({ started: true, playing: true, ended: false })`. Clearing `ended` lets each playback pass trigger its own completion callback.
 
 ```tsx
 import { useLayoutEffect } from "react";
@@ -849,6 +859,7 @@ A playback snapshot. Times are in milliseconds.
 export interface VideoState {
   ready: boolean;
   frameReady: boolean;
+  started: boolean;
   playing: boolean;
   loading: boolean;
   ended: boolean;
@@ -865,6 +876,9 @@ export interface VideoState {
 
 - `frameReady`
   The host has signaled first-frame readiness for this load.
+
+- `started`
+  The host has reported actual playback at least once for this load.
 
 - `playing`
   The host is playing or waiting for data with playback enabled.

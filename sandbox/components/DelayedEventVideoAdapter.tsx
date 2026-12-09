@@ -5,7 +5,8 @@ function DelayedEventSurface({ connect, report }: VideoSurfaceProps) {
   useLayoutEffect(() => {
     connect((command, position) => {
       if (command === 'seek') report({ position })
-      else report({ playing: command === 'play' })
+      else if (command === 'play') report({ started: true, playing: true })
+      else report({ playing: false })
     })
     report({ ready: true, loading: false, duration: 3034 })
     return () => {
