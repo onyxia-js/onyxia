@@ -1,7 +1,7 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
 
 const columns: DataGridOptions<Person>['columns'] = [
@@ -68,6 +68,13 @@ export default function GridExample() {
     }
   })
   const gridRef = useRef<DataGridHandle>(null)
+  const cellToRestore = useRef<GridCellAddress | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    const cell = cellToRestore.current
+    cellToRestore.current = undefined
+    if (cell) gridRef.current?.focusCell(cell)
+  }, [query])
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
   function updateQuery<K extends keyof GridQuery>(
     key: K,
@@ -129,7 +136,10 @@ export default function GridExample() {
             {defaults}
             <button type="button" onClick={() => {
               try {
-                One.Storage.setItem(queryKey, JSON.stringify(captureGridQuery(table)))
+                One.Storage.setItem(queryKey, JSON.stringify({
+                  ...captureGridQuery(table),
+                  cell: gridRef.current?.getLastFocusedCell(),
+                }))
                 setQueryStorage({ available: true, message: 'Saved query' })
               } catch {
                 setQueryStorage((state) => ({ ...state, message: 'Could not save query' }))
@@ -138,8 +148,13 @@ export default function GridExample() {
             <button type="button" disabled={!queryStorage.available} onClick={() => {
               try {
                 const saved = One.Storage.getItem(queryKey)
-                const restored = saved === null ? undefined : resolveGridQuery(table, JSON.parse(saved), queryValidation)
+                const snapshot = saved === null ? undefined : JSON.parse(saved)
+                const restored = resolveGridQuery(table, snapshot, queryValidation)
                 if (restored) {
+                  const cell = snapshot?.cell
+                  cellToRestore.current = typeof cell?.rowId === 'string' && typeof cell?.columnId === 'string'
+                    ? { rowId: cell.rowId, columnId: cell.columnId }
+                    : undefined
                   setQuery(restored)
                   setPaged(restored.pagination.pageSize !== Number.MAX_SAFE_INTEGER)
                 }

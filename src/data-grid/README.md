@@ -125,6 +125,8 @@ const restored =
 if (restored) setQuery(restored)
 ```
 
+To bookmark a keyboard position alongside a query, store `gridRef.current?.getLastFocusedCell()` with the snapshot. After the restored results commit, call `gridRef.current?.focusCell(savedCell)` from a layout effect or the app's ready callback. An unavailable address leaves focus with the current control. A headless renderer can read the same position with `keyboard.getLastFocusedCell()` and restore it with `keyboard.focus(savedCell.rowId, savedCell.columnId)`.
+
 Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.
 
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
@@ -2086,6 +2088,7 @@ Imperative access to the grid's virtualized body.
 
 ```ts
 export interface DataGridHandle {
+  getLastFocusedCell: () => GridCellAddress | undefined
   focusCell: (address: GridCellAddress) => boolean
   scrollToRow: (
     id: string,
@@ -2101,6 +2104,9 @@ export interface DataGridHandle {
 ```
 
 **Properties**
+
+- `getLastFocusedCell`
+  Returns the last focused data cell if its row and column are still displayed.
 
 - `focusCell`
   Reveals and focuses a displayed cell, including a pinned row. Returns false for unavailable cells or when keyboard navigation is disabled.
@@ -3671,6 +3677,7 @@ export interface GridKeyboardBindings {
   beforeGrid: FocusBoundaryProps
   afterGrid: FocusBoundaryProps
   focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  getLastFocusedCell: () => GridCellAddress | undefined
   rangeChanged: (range: { first: number; end: number }) => void
   cell: (
     rowId: string,
@@ -3698,6 +3705,9 @@ export interface GridKeyboardBindings {
 
 - `focus`
   Focuses a cell by its stable row and column IDs. Returns false for an unavailable address.
+
+- `getLastFocusedCell`
+  Returns the last focused data cell if its row and column are still displayed.
 
 - `rangeChanged`
   Accepts the virtual list range to configure Page Up and Page Down distance.
@@ -3716,6 +3726,7 @@ export interface GridKeyboardBindings {
   beforeGrid: FocusBoundaryProps
   afterGrid: FocusBoundaryProps
   focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  getLastFocusedCell: () => GridCellAddress | undefined
   rangeChanged: (range: { first: number; end: number }) => void
   cell: (
     rowId: string,
@@ -3743,6 +3754,9 @@ export interface GridKeyboardBindings {
 
 - `focus`
   Focuses a cell by its stable row and column IDs. Returns false for an unavailable address.
+
+- `getLastFocusedCell`
+  Returns the last focused data cell if its row and column are still displayed.
 
 - `rangeChanged`
   Accepts the virtual list range to configure Page Up and Page Down distance.

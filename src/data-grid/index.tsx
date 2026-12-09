@@ -278,6 +278,8 @@ export type DataGridRequest =
 
 /** Imperative access to the grid's virtualized body. */
 export interface DataGridHandle {
+  /** Returns the last focused data cell if its row and column are still displayed. */
+  getLastFocusedCell: () => GridCellAddress | undefined
   /** Reveals and focuses a displayed cell, including a pinned row. Returns false for unavailable cells or when keyboard navigation is disabled. */
   focusCell: (address: GridCellAddress) => boolean
   /** Requests that a row in the current virtual body be brought into view. Returns whether the request was accepted. */
@@ -1089,6 +1091,7 @@ export function DataGrid<T extends RowData>({
   useImperativeHandle(
     gridRef,
     () => ({
+      getLastFocusedCell: keyboard.getLastFocusedCell,
       focusCell: ({ rowId, columnId }) => keyboard.focus(rowId, columnId),
       scrollToRow(id, scrollOptions) {
         const index = centerRows.findIndex((row) => row.id === id)
@@ -1102,7 +1105,7 @@ export function DataGrid<T extends RowData>({
       },
       scrollToColumn,
     }),
-    [centerRows, keyboard.focus, scrollToColumn],
+    [centerRows, keyboard.focus, keyboard.getLastFocusedCell, scrollToColumn],
   )
 
   function pinnedMotion(side: false | 'start' | 'end') {

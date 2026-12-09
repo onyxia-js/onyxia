@@ -1313,7 +1313,10 @@ test('a saved query survives reload and restores search, filters, sort, and page
   await grid.getByRole('button', { name: 'Name (ascending)', exact: true }).click()
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await expect(pageStatus).toHaveText('Page 2')
-  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+  const savedCell = grid.getByRole('gridcell', { name: 'Person 0071', exact: true })
+  await savedCell.focus()
+  await expect(savedCell).toBeFocused()
+  await page.getByRole('button', { name: 'Save query', exact: true }).press('Enter')
 
   await expect(page.getByText('Saved query', { exact: true })).toBeVisible()
   await page.reload()
@@ -1324,7 +1327,7 @@ test('a saved query survives reload and restores search, filters, sort, and page
   await expect(minimum).toHaveValue('20')
   await expect(grid.getByRole('button', { name: 'Name (descending)', exact: true })).toBeVisible()
   await expect(pageStatus).toHaveText('Page 2')
-  await expect(grid.getByRole('gridcell', { name: 'Person 0074', exact: true })).toBeVisible()
+  await expect(savedCell).toBeFocused()
 
   await page.getByRole('button', { name: 'Forget saved query', exact: true }).click()
   await expect(search).toHaveValue('Person 00')
@@ -1348,6 +1351,24 @@ test('a malformed saved query leaves active results usable and can be overwritte
   await search.fill('Person 0002')
   await restore.click()
   await expect(search).toHaveValue('Person 0001')
+})
+
+test('restoring a saved query leaves focus alone when the saved cell is gone', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [], columnFilters: [], globalFilter: 'Person 1200',
+        pagination: { pageIndex: 0, pageSize: 25 },
+      },
+      cell: { rowId: 'removed-row', columnId: 'name' },
+    }))
+  })
+  await page.goto('/data-grid?saved-query')
+  const restore = page.getByRole('button', { name: 'Restore query', exact: true })
+  await restore.press('Enter')
+  await expect(page.getByRole('gridcell', { name: 'Person 1200', exact: true })).toBeVisible()
+  await expect(restore).toBeFocused()
 })
 
 test('a hidden column filter can be cleared independently from its status notice', async ({ page }) => {

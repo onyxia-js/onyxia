@@ -10,6 +10,8 @@ import {
   useRef,
 } from 'react'
 
+import type { GridCellAddress } from './cell-editor.ts'
+
 /** Keyboard column ID for a row selection cell. */
 export const selectionKeyboardColumn = -1
 /** Keyboard column ID for a row actions cell. */
@@ -83,6 +85,8 @@ export interface GridKeyboardBindings {
   afterGrid: FocusBoundaryProps
   /** Focuses a cell by its stable row and column IDs. Returns false for an unavailable address. */
   focus: (rowId: string, columnId: GridKeyboardColumn) => boolean
+  /** Returns the last focused data cell if its row and column are still displayed. */
+  getLastFocusedCell: () => GridCellAddress | undefined
   /** Accepts the virtual list range to configure Page Up and Page Down distance. */
   rangeChanged: (range: { first: number; end: number }) => void
   /** Binds a cell with optional selection, activation, and logical arrow handling. Return true from navigate to consume the arrow. */
@@ -406,6 +410,18 @@ export function useGridKeyboard({
     afterGrid: { ref: afterGrid, tabIndex: -1 },
     focus(rowId, columnId) {
       return focusAt(rowIndices.get(rowId) ?? -1, columns.indexOf(columnId))
+    },
+    getLastFocusedCell() {
+      const last = lastCell.current
+
+      if (
+        last &&
+        typeof last.column === 'string' &&
+        rowIndices.has(last.row) &&
+        columns.includes(last.column)
+      ) {
+        return { rowId: last.row, columnId: last.column }
+      }
     },
     rangeChanged({ first, end }: { first: number; end: number }) {
       rowsPerPage.current = Math.max(1, end - first)
