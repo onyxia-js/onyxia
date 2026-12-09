@@ -45,6 +45,7 @@ test('video plays, seeks, replaces its source, loops, and reports failure', asyn
   await appears(app.getByText('Duration 0'))
   await tap('Clear clip')
   await appears(app.getByText('Metadata pending'))
+  await expect(app.getByRole('image', { name: 'Test clip' })).toExist()
   await tap('Long clip')
   await appears(app.getByText('Duration 4000'))
   await expect(app.getByText('Playback failed')).toHaveCount(0)

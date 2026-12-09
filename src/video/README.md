@@ -31,7 +31,7 @@ function Trailer({ src }: { src: string }) {
 }
 ```
 
-Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart.
+Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart.
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
@@ -259,7 +259,7 @@ function RetryableLesson({ src }: { src: string }) {
 The Apple adapters require One 3.2 or newer for native HTML video.
 
 - Web, iOS and macOS use inline video with Onyxia's transport. Mute is supported. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback starts.
-- Android uses One's Media3 surface. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster overlays the surface until the first frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
+- Android uses One's Media3 surface. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
 - Linux and Windows can use One hosts that advertise native inline video. The GTK and WinUI surfaces expose mute and all three fit modes with Onyxia-owned transport. Hosts without the inline player expose an unavailable state. Use the capability check in the lesson example to render an app fallback. The Linux GTK backend was exercised with bundled MP4 files and HTTP MP4 endpoints that support byte ranges. In a GTK integration harness, the mute toggle silenced decoded audio and an assistive-technology client used the shared slider to seek a real clip. A full native Linux One app and Windows playback still need runtime verification.
 
 For bundled clips in One, pass a URL resolved through the bundler, for example `<Video src={new URL("./lesson.mp4", import.meta.url).href} />`. Remote codecs, streaming formats and URL schemes are subject to the underlying player.

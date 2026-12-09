@@ -35,4 +35,6 @@ Reuse the default transport with translated labels, for example `<VideoControls 
 
 Retry failed media at the same URL with `player.reload()` from `useVideo({ src })`.
 
+Use `<Video src="" poster="/lesson.jpg" fit="cover" />` to keep a fitted poster visible when a clip is cleared.
+
 See the [video usage guide](../src/video/README.md) for the headless controller and host support.

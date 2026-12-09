@@ -272,7 +272,13 @@ export function useVideo(options: VideoOptions): VideoController {
       <img
         src={options.poster}
         alt={options.label ?? "Video"}
-        style={options.surfaceStyle}
+        style={{
+          display: "block",
+          width: "100%",
+          height: "100%",
+          objectFit: options.fit ?? "contain",
+          ...options.surfaceStyle,
+        }}
       />
     ) : null,
   };

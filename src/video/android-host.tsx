@@ -63,6 +63,7 @@ export function Host({
   const buffering = useRef(false);
   const reportsPlayWhenReady = useRef(false);
   const [firstFrame, setFirstFrame] = useState(false);
+  const [started, setStarted] = useState(false);
   const revision = useRef(0);
   const [command, setCommand] = useState<(typeof queue)[number]>();
   const hasPending = queue.length > 0;
@@ -157,6 +158,7 @@ export function Host({
             report({ error, playing: false, loading: false });
           }}
           onPlaybackStatus={(status, position, duration, playWhenReady) => {
+            if (status === "playing") setStarted(true);
             buffering.current = status === "loading";
             if (playWhenReady !== undefined)
               reportsPlayWhenReady.current = true;
@@ -182,7 +184,7 @@ export function Host({
           accessibilityLabel={label}
         />
       </div>
-      {poster && !firstFrame && (
+      {poster && !(started && firstFrame) && (
         <img
           src={poster}
           alt=""
