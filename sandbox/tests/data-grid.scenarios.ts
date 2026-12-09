@@ -100,4 +100,26 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('checkbox', { name: 'Select Person 0001' })).toHaveCount(1)
     await expect(app.getByRole('button', { name: 'Name' })).toExist()
   }, { targets })
+  test('bulk actions receive all selected IDs across pages and filters', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Paginate rows' }).tap()
+    const selectPage = app.getByRole('checkbox', { name: 'Select current page' })
+    await selectPage.tap()
+    await app.getByRole('button', { name: 'Next page' }).tap()
+    await selectPage.tap()
+    await app.getByRole('textbox', { name: 'Search rows' }).fill('Person 1200')
+    await app.getByRole('button', { name: 'Inspect selection' }).tap()
+    await expect(app.getByText('Inspected 50 selected records')).toExist()
+  }, { targets })
+  test('app-owned row actions coexist with the default pin controls', async () => {
+    const app = await open('/data-grid')
+    if (stage) {
+      const grid = app.getByRole('grid', { name: 'People' })
+      await app.swipe({ locator: grid, x: 365, y: 25 }, { locator: grid, x: 30, y: 25 })
+      await app.clock.advance(600)
+    }
+    await app.getByRole('button', { name: 'Inspect Person 0001' }).tap()
+    await expect(app.getByText('Inspected Person 0001')).toExist()
+    await expect(app.getByRole('button', { name: 'Pin Person 0001 to top' })).toExist()
+  }, { targets })
 }

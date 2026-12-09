@@ -19,6 +19,8 @@ export default function GridExample() {
   const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([])
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
   const [rtl, setRtl] = useState(false)
+  const [inspectedPerson, setInspectedPerson] = useState<string>()
+  const [inspectedSelection, setInspectedSelection] = useState(0)
   const [settings, setSettings] = useState(false)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
@@ -53,8 +55,23 @@ export default function GridExample() {
             }}
           />
         ) : defaults}
+        renderRowActions={(row, _table, defaults) => (
+          <>
+            {defaults}
+            <button type="button" aria-label={`Inspect ${row.original.name}`} onClick={() => setInspectedPerson(row.original.name)}>
+              Inspect
+            </button>
+          </>
+        )}
+        renderSelectionActions={({ ids }) => (
+          <button type="button" disabled={ids.length === 0} onClick={() => setInspectedSelection(ids.length)}>
+            Inspect selection
+          </button>
+        )}
         getRowLabel={(row) => row.original.name}
       />
+      {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}
+      {inspectedPerson && <p role="status">Inspected {inspectedPerson}</p>}
     </main>
   )
 }

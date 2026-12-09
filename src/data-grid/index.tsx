@@ -73,6 +73,16 @@ export interface DataGridColumnFilter<T extends RowData> {
   setValue: (value: unknown) => void;
 }
 
+/** Selection information for an app-owned bulk action. */
+export interface DataGridSelection<T extends RowData> {
+  /** All selected IDs, including IDs outside the current data or page. */
+  ids: readonly string[];
+  /** Selected rows available in the loaded dataset. */
+  loadedRows: readonly GridRow<T>[];
+  /** Clears the current selection through TanStack's state callback. */
+  clear: () => void;
+}
+
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
@@ -120,6 +130,19 @@ export interface DataGridProps<T extends RowData> {
   pinRows?: boolean;
   /** Activate a row through its own focusable control. */
   onRowActivate?: (row: GridRow<T>) => void;
+  /** Replace or extend the trailing row actions while retaining the action column layout. */
+  renderRowActions?: (
+    row: GridRow<T>,
+    table: GridTable<T>,
+    defaults: ReactNode,
+  ) => ReactNode;
+  /** Width in pixels for the row actions column. */
+  rowActionsWidth?: number;
+  /** Render application actions beside the selection count and clear button. */
+  renderSelectionActions?: (
+    selection: DataGridSelection<T>,
+    table: GridTable<T>,
+  ) => ReactNode;
   /** Accessible name for row controls. */
   getRowLabel?: (row: GridRow<T>) => string;
   /** Override header content and actions within the aligned header cell. */
@@ -193,6 +216,9 @@ export function DataGrid<T extends RowData>({
   reorderColumns,
   pinRows,
   onRowActivate,
+  renderRowActions,
+  rowActionsWidth: configuredActionsWidth,
+  renderSelectionActions,
   getRowLabel = (row) => row.id,
   renderHeader,
   renderCell,
@@ -246,8 +272,9 @@ export function DataGrid<T extends RowData>({
   );
   const bottomRows = table.getBottomRows();
   const displayedCount = topRows.length + centerRows.length + bottomRows.length;
-  const showActions = Boolean(onRowActivate || pinRows);
-  const rowActionsWidth = pinRows ? 156 : actionWidth;
+  const showActions = Boolean(onRowActivate || pinRows || renderRowActions);
+  const rowActionsWidth =
+    configuredActionsWidth ?? (pinRows ? 156 : actionWidth);
   const state = table.store.get();
   const leaves = [
     ...table.getStartVisibleLeafColumns(),
@@ -306,9 +333,10 @@ export function DataGrid<T extends RowData>({
   const count = options.manualPagination
     ? options.rowCount
     : table.getRowCount();
-  const selectedCount = Object.values(state.rowSelection).filter(
-    Boolean,
-  ).length;
+  const selectedIds = selection
+    ? Object.keys(state.rowSelection).filter((id) => state.rowSelection[id])
+    : [];
+  const clearSelection = () => table.resetRowSelection(true);
   const toolbar = (
     <>
       {search && (
@@ -324,14 +352,22 @@ export function DataGrid<T extends RowData>({
       {columnSettings && <ColumnSettings table={table} direction={direction} />}
       {selection && (
         <div>
-          <span role="status">{selectedCount} selected</span>{" "}
+          <span role="status">{selectedIds.length} selected</span>{" "}
           <button
             type="button"
-            disabled={!selectedCount}
-            onClick={() => table.resetRowSelection(true)}
+            disabled={!selectedIds.length}
+            onClick={clearSelection}
           >
             Clear selection
           </button>
+          {renderSelectionActions?.(
+            {
+              ids: selectedIds,
+              loadedRows: table.getSelectedRowModel().flatRows,
+              clear: clearSelection,
+            },
+            table,
+          )}
         </div>
       )}
     </>
@@ -357,6 +393,50 @@ export function DataGrid<T extends RowData>({
       hasNextPage={hasNextPage}
     />
   ) : null;
+  function renderActions(row: GridRow<T>) {
+    const defaults = (
+      <>
+        {onRowActivate && (
+          <button
+            type="button"
+            aria-label={`Open ${getRowLabel(row)}`}
+            onClick={() => onRowActivate(row)}
+          >
+            Open
+          </button>
+        )}
+        {pinRows &&
+          row.getCanPin() &&
+          (row.getIsPinned() ? (
+            <button
+              type="button"
+              aria-label={`Unpin ${getRowLabel(row)}`}
+              onClick={() => row.pin(false)}
+            >
+              Unpin
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                aria-label={`Pin ${getRowLabel(row)} to top`}
+                onClick={() => row.pin("top")}
+              >
+                Pin top
+              </button>
+              <button
+                type="button"
+                aria-label={`Pin ${getRowLabel(row)} to bottom`}
+                onClick={() => row.pin("bottom")}
+              >
+                Pin bottom
+              </button>
+            </>
+          ))}
+      </>
+    );
+    return renderRowActions ? renderRowActions(row, table, defaults) : defaults;
+  }
   function displayRow(row: GridRow<T>, index: number) {
     const cells = [
       ...row.getStartVisibleCells(),
@@ -447,43 +527,7 @@ export function DataGrid<T extends RowData>({
               flexShrink: 0,
             }}
           >
-            {onRowActivate && (
-              <button
-                type="button"
-                aria-label={`Open ${getRowLabel(row)}`}
-                onClick={() => onRowActivate(row)}
-              >
-                Open
-              </button>
-            )}
-            {pinRows &&
-              row.getCanPin() &&
-              (row.getIsPinned() ? (
-                <button
-                  type="button"
-                  aria-label={`Unpin ${getRowLabel(row)}`}
-                  onClick={() => row.pin(false)}
-                >
-                  Unpin
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    aria-label={`Pin ${getRowLabel(row)} to top`}
-                    onClick={() => row.pin("top")}
-                  >
-                    Pin top
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Pin ${getRowLabel(row)} to bottom`}
-                    onClick={() => row.pin("bottom")}
-                  >
-                    Pin bottom
-                  </button>
-                </>
-              ))}
+            {renderActions(row)}
           </div>
         )}
       </>

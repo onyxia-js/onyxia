@@ -91,6 +91,21 @@ The default column filter searches text with `includesString` unless the column 
 />;
 ```
 
+Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
+
+```tsx
+<DataGrid
+  label="People"
+  options={options}
+  selection
+  renderSelectionActions={({ ids }) => (
+    <button disabled={!ids.length} onClick={() => archivePeople(ids)}>
+      Archive selected
+    </button>
+  )}
+/>;
+```
+
 Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior.
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
@@ -523,6 +538,9 @@ export function DataGrid<T extends RowData>({
   reorderColumns,
   pinRows,
   onRowActivate,
+  renderRowActions,
+  rowActionsWidth: configuredActionsWidth,
+  renderSelectionActions,
   getRowLabel,
   renderHeader,
   renderCell,
@@ -667,6 +685,16 @@ export interface DataGridProps<T extends RowData> {
   reorderColumns?: boolean;
   pinRows?: boolean;
   onRowActivate?: (row: GridRow<T>) => void;
+  renderRowActions?: (
+    row: GridRow<T>,
+    table: GridTable<T>,
+    defaults: ReactNode,
+  ) => ReactNode;
+  rowActionsWidth?: number;
+  renderSelectionActions?: (
+    selection: DataGridSelection<T>,
+    table: GridTable<T>,
+  ) => ReactNode;
   getRowLabel?: (row: GridRow<T>) => string;
   renderHeader?: (
     header: GridHeader<T>,
@@ -752,6 +780,15 @@ export interface DataGridProps<T extends RowData> {
 - `onRowActivate`
   Activate a row through its own focusable control.
 
+- `renderRowActions`
+  Replace or extend the trailing row actions while retaining the action column layout.
+
+- `rowActionsWidth`
+  Width in pixels for the row actions column.
+
+- `renderSelectionActions`
+  Render application actions beside the selection count and clear button.
+
 - `getRowLabel`
   Accessible name for row controls.
 
@@ -820,6 +857,29 @@ export type DataGridRequest =
 
 - `retry`
   Starts another request.
+
+#### `DataGridSelection`
+
+Selection information for an app-owned bulk action.
+
+```ts
+export interface DataGridSelection<T extends RowData> {
+  ids: readonly string[];
+  loadedRows: readonly GridRow<T>[];
+  clear: () => void;
+}
+```
+
+**Properties**
+
+- `ids`
+  All selected IDs, including IDs outside the current data or page.
+
+- `loadedRows`
+  Selected rows available in the loaded dataset.
+
+- `clear`
+  Clears the current selection through TanStack's state callback.
 
 #### `Features`
 
