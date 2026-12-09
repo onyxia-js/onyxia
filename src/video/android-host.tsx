@@ -133,6 +133,7 @@ export function Host({
       if (!pending || pending.revision <= (command?.revision ?? 0)) {
         return
       }
+
       if (pending.kind !== 'seek') {
         preparingIntent.current = undefined
         playbackEnabled.current = pending.kind === 'play'
@@ -178,6 +179,7 @@ export function Host({
             if (!attached.current) {
               return
             }
+
             setFirstFrame(true)
             report({ frameReady: true })
           }}
@@ -185,9 +187,11 @@ export function Host({
             if (!attached.current) {
               return
             }
+
             if (!nativeFill) {
               onVideoSize(width, height)
             }
+
             nativeReady.current = true
             setReady(true)
 
@@ -211,6 +215,7 @@ export function Host({
             if (!attached.current) {
               return
             }
+
             metadataPending.current = false
             preparingIntent.current = undefined
             buffering.current = false
@@ -226,13 +231,16 @@ export function Host({
             if (!attached.current) {
               return
             }
+
             if (status === 'playing') {
               setStarted(true)
             }
+
             buffering.current = status === 'loading'
             if (playWhenReady !== undefined) {
               reportsPlayWhenReady.current = true
             }
+
             // Preserve legacy playback intent across repeated endpoint reports.
             if (status !== 'loading' && status !== 'ended') {
               playbackEnabled.current = status === 'playing'
@@ -251,6 +259,7 @@ export function Host({
               if (requested !== undefined) {
                 update.playing = requested
               }
+
               if (!nativeReady.current || requested === true) {
                 update.loading = true
               }
@@ -259,6 +268,7 @@ export function Host({
             if (seeking !== undefined) {
               update.seeking = seeking
             }
+
             latestDuration.current = milliseconds(duration)
             if (
               metadataPending.current &&

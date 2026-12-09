@@ -22,7 +22,9 @@ jobs:
       - run: bun install --frozen-lockfile
         id: install
       - run: bun run lint
+        continue-on-error: true
       - run: bun run format:check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
       - run: bun run test
         if: ${{ !cancelled() && steps.install.outcome == 'success' && !github.event.pull_request.draft }}

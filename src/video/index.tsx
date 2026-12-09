@@ -181,6 +181,7 @@ function createSession(initialOptions: VideoOptions) {
         if (!send) {
           return
         }
+
         send = null
         reportsBeforeConfiguration.length = 0
         state = initial
@@ -188,6 +189,7 @@ function createSession(initialOptions: VideoOptions) {
         for (const listener of listeners) {
           listener()
         }
+
         return
       }
 
@@ -205,6 +207,7 @@ function createSession(initialOptions: VideoOptions) {
       for (const [kind, position] of commands) {
         dispatch(kind, position)
       }
+
       if (restorePlaying) {
         dispatch(options?.playing ? 'play' : 'pause')
       }
@@ -213,12 +216,14 @@ function createSession(initialOptions: VideoOptions) {
       if (kind !== 'seek') {
         playbackRequests++
       }
+
       dispatch(kind, position)
     },
     requestPlaying(next: boolean) {
       if (!options?.src) {
         return
       }
+
       if (options.playing === undefined) {
         playbackRequests++
         dispatch(next ? 'play' : 'pause')
@@ -235,6 +240,7 @@ function createSession(initialOptions: VideoOptions) {
         if (send) {
           reportsBeforeConfiguration.push(update)
         }
+
         return
       }
 
@@ -262,6 +268,7 @@ function createSession(initialOptions: VideoOptions) {
       for (const listener of listeners) {
         listener()
       }
+
       if (next.ready && !readyReported) {
         readyReported = true
         options?.onReady?.(next)
@@ -270,15 +277,19 @@ function createSession(initialOptions: VideoOptions) {
       if (next.frameReady && !previous.frameReady) {
         options?.onFirstFrame?.(next)
       }
+
       if (next.duration !== previous.duration) {
         options?.onDurationChange?.(next)
       }
+
       if (next.position !== previous.position) {
         options?.onTimeUpdate?.(next)
       }
+
       if (next.error && next.error !== previous.error) {
         options?.onError?.(next)
       }
+
       if (next.ended && !previous.ended) {
         options?.onEnded?.(next)
         if (
@@ -316,6 +327,7 @@ function MountedVideoSurface({
           if (!connected) {
             return
           }
+
           connected = false
         }
 

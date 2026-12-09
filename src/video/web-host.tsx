@@ -54,6 +54,7 @@ export function Host({
       if (reportedMediaFailure) {
         return
       }
+
       reportedMediaFailure = true
       report({
         playing: false,
@@ -71,6 +72,7 @@ export function Host({
       if (!hasFrame || !hasPlayed || showedFrame) {
         return
       }
+
       showedFrame = true
       onPlaybackFrame?.()
     }
@@ -107,6 +109,7 @@ export function Host({
         if (video.seeking) {
           return
         }
+
         // A paused seek can reach the endpoint without a playback pass ending.
         report({
           ...timing(video),
@@ -163,6 +166,7 @@ export function Host({
           if (video.seeking) {
             report({ seeking: true })
           }
+
           break
       }
     })
@@ -173,16 +177,20 @@ export function Host({
       if (!attached) {
         return
       }
+
       if (video.error) {
         events.error()
       }
+
       if (video.readyState >= 1) {
         events.loadedmetadata()
       }
+
       // A browser can have loaded a cached frame before listeners attached.
       if (One.platform === 'web' && video.readyState >= 2) {
         events.loadeddata()
       }
+
       if (video.readyState >= 3) {
         events.canplay()
       }
@@ -199,6 +207,7 @@ export function Host({
       if (One.platform === 'web') {
         video.pause()
       }
+
       connect(null)
     }
   }, [connect, report, onVideoSize, onPlaybackFrame])
