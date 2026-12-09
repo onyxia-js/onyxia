@@ -8,10 +8,10 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. It builds o
 
 ## Installation
 
-Run this in your One app.
+Install from the `beta` tag in your One app until Onyxia v1 is stable.
 
 ```sh
-bun add onyxia
+bun add onyxia@beta
 ```
 
 Import the modules you need through their `onyxia/<module>` subpaths.

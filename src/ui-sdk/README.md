@@ -10,7 +10,7 @@ Render Vercel UI SDK primitives as One elements with `createParts(primitive, { r
 Install the matching UI SDK beta packages in the One app. UI SDK requires React 19 and a matching React DOM version. This example uses the sandbox's React version.
 
 ```sh
-bun add onyxia @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
+bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
 bun add react@19.3.0 react-dom@19.3.0
 ```
 
