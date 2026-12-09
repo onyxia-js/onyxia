@@ -25,7 +25,10 @@ export function getGridPagination<T extends RowData>(
     knownTotal && Number.isSafeInteger(total) && total >= 0 ? total : undefined
 
   const canPrevious = !disabled && table.getCanPreviousPage()
-  const canNext = !disabled && (hasNextPage ?? table.getCanNextPage())
+  const canNext =
+    !disabled &&
+    (pageCount === undefined || pageIndex + 1 < pageCount) &&
+    (hasNextPage ?? table.getCanNextPage())
 
   function canGoToPage(page: number) {
     return (
@@ -47,7 +50,11 @@ export function getGridPagination<T extends RowData>(
     canGoToPage,
     previous() {
       if (canPrevious) {
-        table.previousPage()
+        table.setPageIndex((current) =>
+          pageCount === undefined
+            ? current - 1
+            : Math.min(current - 1, Math.max(0, pageCount - 1)),
+        )
       }
     },
     next() {

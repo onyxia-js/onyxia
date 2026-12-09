@@ -346,3 +346,27 @@ test('copies loaded selected rows and reports a clipboard failure', async ({
   expect(writes).toHaveLength(2)
   await expect(copy).toBeEnabled()
 })
+
+test('Previous recovers a remote page after a server total shrinks', async ({ page }) => {
+  await page.route('**/data-grid-people?*', async (route) => {
+    const requestedPage = new URL(route.request().url()).searchParams.get('page')
+    if (requestedPage === '2') {
+      await route.fulfill({ json: { rows: [], rowCount: 10 } })
+    } else {
+      await route.continue()
+    }
+  })
+  await page.goto('/data-grid-remote')
+  const next = page.getByRole('button', { name: 'Next page' })
+  const previous = page.getByRole('button', { name: 'Previous page' })
+  const pageNumber = page.getByTestId('data-grid-page')
+
+  await next.click()
+  await expect(pageNumber).toHaveText('Page 2')
+  await next.click()
+  await expect(pageNumber).toHaveText('Page 3')
+  await expect(next).toBeDisabled()
+  await previous.click()
+  await expect(pageNumber).toHaveText('Page 1')
+  await expect(page.getByRole('checkbox', { name: 'Select Person 0001' })).toBeEnabled()
+})

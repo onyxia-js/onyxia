@@ -606,6 +606,29 @@ test('headless filters reset controlled paging without losing the other filters'
   expect(table.store.get().rowSelection).toEqual({ a: true })
 })
 
+test('pagination recovers after a known total shrinks and bounds a stale next cursor', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    rowCount: 13,
+    initialState: { pagination: { pageIndex: 4, pageSize: 10 } },
+  })
+
+  const paging = getGridPagination(table, { hasNextPage: true })
+
+  expect(paging.canNext).toBe(false)
+  paging.next()
+  expect(getGridPagination(table).page).toBe(5)
+  paging.previous()
+  expect(getGridPagination(table).page).toBe(2)
+  expect(getGridPagination(table, { hasNextPage: true }).canNext).toBe(false)
+
+  table.setOptions((previous) => ({ ...previous, rowCount: 0 }))
+  getGridPagination(table).previous()
+  expect(getGridPagination(table).page).toBe(1)
+  expect(getGridPagination(table).canPrevious).toBe(false)
+})
+
 test('pagination bindings validate destinations and support server cursors', () => {
   const table = createGridTable({
     ...options,
