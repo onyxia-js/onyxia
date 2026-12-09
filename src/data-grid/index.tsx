@@ -1167,7 +1167,11 @@ export function DataGrid<T extends RowData>({
           aria-label={label}
           aria-busy={loading}
           aria-rowcount={
-            count == null || displayedCount > rows.length
+            count == null ||
+            !Number.isSafeInteger(count) ||
+            count < 0 ||
+            displayedCount > rows.length ||
+            (displayedCount > 0 && pageOffset + displayedCount > count)
               ? -1
               : groups.length + count
           }
@@ -1198,6 +1202,7 @@ export function DataGrid<T extends RowData>({
                 {selection && (
                   <div
                     role="columnheader"
+                    aria-colindex={1}
                     style={{
                       ...cellStyle,
                       ...styles?.headerCell,
@@ -1220,7 +1225,7 @@ export function DataGrid<T extends RowData>({
                       )}
                   </div>
                 )}
-                {group.headers.map(({ header, pin }) => {
+                {group.headers.map(({ header, pin, firstColumn }) => {
                   const sort =
                     !header.isPlaceholder &&
                     state.sorting[0]?.id === header.column.id
@@ -1245,6 +1250,7 @@ export function DataGrid<T extends RowData>({
                       role="columnheader"
                       data-grid-column={header.column.id}
                       motion={pinnedMotion(pin)}
+                      aria-colindex={firstColumn + Number(Boolean(selection))}
                       aria-colspan={header.colSpan}
                       aria-sort={
                         sort === 'asc'
@@ -1272,6 +1278,9 @@ export function DataGrid<T extends RowData>({
                 {showActions && (
                   <div
                     role="columnheader"
+                    aria-colindex={
+                      leaves.length + Number(Boolean(selection)) + 1
+                    }
                     style={{
                       ...cellStyle,
                       ...styles?.headerCell,

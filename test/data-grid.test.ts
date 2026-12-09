@@ -239,6 +239,23 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
     ],
   })
 
+  const positions = () =>
+    gridHeaderRows(table).map(({ headers }) =>
+      headers.map(({ header, firstColumn }) => [header.column.id, firstColumn]),
+    )
+
+  expect(positions()).toEqual([
+    [
+      ['identity', 1],
+      ['points', 3],
+    ],
+    [
+      ['name', 1],
+      ['team', 2],
+      ['points', 3],
+    ],
+  ])
+
   table.getColumn('name')?.pin('start')
   table.getColumn('points')?.pin('end')
 
@@ -263,6 +280,12 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
       ['team', false, 140, 1],
       ['points', 'end', 90, 1],
     ],
+  ])
+
+  expect(positions()[0]).toEqual([
+    ['identity', 1],
+    ['identity', 2],
+    ['points', 3],
   ])
 
   table.getColumn('team')?.toggleVisibility(false)

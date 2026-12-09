@@ -53,8 +53,10 @@ test('server cursor pages use continuation tokens and preserve selection', async
   const next = page.getByRole('button', { name: 'Next page' })
   const previous = page.getByRole('button', { name: 'Previous page' })
   const pageStatus = page.getByTestId('data-grid-page')
+  const table = page.getByRole('table', { name: 'Remote people' })
 
   await expect(first).toBeEnabled()
+  await expect(table).toHaveAttribute('aria-rowcount', '1201')
   const initialRequest = page.waitForResponse((response) => {
     const url = new URL(response.url())
     return url.pathname === '/data-grid-people' && url.searchParams.get('mode') === 'cursor'
@@ -63,6 +65,7 @@ test('server cursor pages use continuation tokens and preserve selection', async
   const firstResponse = await (await initialRequest).json()
 
   expect(firstResponse.rowCount).toBeUndefined()
+  await expect(table).toHaveAttribute('aria-rowcount', '-1')
   expect(firstResponse.nextCursor).toBe('10')
   await first.check()
   await expect(previous).toBeDisabled()
@@ -163,3 +166,39 @@ for (const direction of ['ltr', 'rtl']) {
     })).toBeFocused()
   })
 }
+
+test('spanning and pinned headers use the same column indices as body cells', async ({
+  page,
+}) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const group = grid.getByRole('columnheader', { name: 'Identity', exact: true })
+  const headerRows = grid.locator('[data-grid-header]').getByRole('row')
+
+  async function headerIndices(index: number) {
+    return headerRows.nth(index).getByRole('columnheader').evaluateAll((headers) =>
+      headers.map((header) => header.getAttribute('aria-colindex')),
+    )
+  }
+
+  await page.getByRole('button', { name: 'Group column headers' }).click()
+  await expect(group).toHaveAttribute('aria-colindex', '2')
+  await expect(group).toHaveAttribute('aria-colspan', '2')
+  await expect.poll(() => headerIndices(0)).toEqual(['1', '2', '4', '5'])
+  await expect.poll(() => headerIndices(1)).toEqual(['1', '2', '3', '4', '5'])
+
+  await page.getByRole('button', { name: 'Column settings' }).click()
+  await page.getByRole('button', { name: 'Pin name left' }).click()
+  await expect(group).toHaveCount(2)
+  await expect(group.nth(0)).toHaveAttribute('aria-colindex', '2')
+  await expect(group.nth(1)).toHaveAttribute('aria-colindex', '3')
+  await expect(group.nth(0)).toHaveAttribute('aria-colspan', '1')
+  await expect(group.nth(1)).toHaveAttribute('aria-colspan', '1')
+
+  await page.getByRole('button', { name: 'Hide team' }).click()
+  await expect(group).toHaveCount(1)
+  await expect(grid).toHaveAttribute('aria-colcount', '4')
+  await expect.poll(() => headerIndices(0)).toEqual(['1', '2', '3', '4'])
+  const name = grid.getByRole('gridcell', { name: 'Person 0001', exact: true })
+  await expect(name).toHaveAttribute('aria-colindex', '2')
+})

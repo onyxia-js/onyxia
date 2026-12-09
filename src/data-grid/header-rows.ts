@@ -3,24 +3,26 @@ import type { GridTable } from './index.tsx'
 
 export function gridHeaderRows<T extends RowData>(table: GridTable<T>) {
   const groups = table.getHeaderGroups()
+  const regions = table.getIsSomeColumnsPinned()
+    ? ([
+        { pin: 'start', groups: table.getStartHeaderGroups() },
+        { pin: false, groups: table.getCenterHeaderGroups() },
+        { pin: 'end', groups: table.getEndHeaderGroups() },
+      ] as const)
+    : ([{ pin: false, groups }] as const)
 
-  if (!table.getIsSomeColumnsPinned()) {
-    return groups.map(({ id, headers }) => ({
-      id,
-      headers: headers.map((header) => ({ header, pin: false as const })),
-    }))
-  }
+  return groups.map(({ id }, index) => {
+    let columnIndex = 1
 
-  const regions = [
-    { pin: 'start', groups: table.getStartHeaderGroups() },
-    { pin: false, groups: table.getCenterHeaderGroups() },
-    { pin: 'end', groups: table.getEndHeaderGroups() },
-  ] as const
+    const headers = regions.flatMap(({ pin, groups: regionGroups }) =>
+      (regionGroups[index]?.headers ?? []).map((header) => {
+        const firstColumn = columnIndex
 
-  return groups.map(({ id }, index) => ({
-    id,
-    headers: regions.flatMap(({ pin, groups: regionGroups }) =>
-      (regionGroups[index]?.headers ?? []).map((header) => ({ header, pin })),
-    ),
-  }))
+        columnIndex += header.colSpan
+        return { header, pin, firstColumn }
+      }),
+    )
+
+    return { id, headers }
+  })
 }
