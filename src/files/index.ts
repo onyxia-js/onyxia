@@ -419,29 +419,179 @@ export async function createAttachment(
     }
   }
 
-  const { file, dispose } =
-    process.env.ONE_PLATFORM === 'linux' && linux
-      ? await (
-          await import('./linux-temporary-file.ts')
-        ).createLinuxTemporaryFile(name)
-      : await (await import('./staged-file.ts')).createTemporaryFile(
-          name,
-          'attachment',
+  const temporary = await createNativeTemporaryAttachment(name)
+
+  return disposeOnFailure<CreateAttachmentResult>(
+    temporary.dispose,
+    async () => {
+      checkAbort(signal, 'Attachment creation aborted')
+      await temporary.write(snapshot)
+      checkAbort(signal, 'Attachment creation aborted')
+      return {
+        status: 'attached',
+        attachment: ownAttachment(
+          metadata,
+          temporary.uri,
+          temporary.backend,
+          temporary.dispose,
+        ),
+      }
+    },
+  )
+}
+
+/** Byte limit, progress, cancellation, and metadata for a streamed attachment. */
+export interface CreateStreamAttachmentOptions
+  extends ReadOptions,
+    StoreFileOptions {}
+
+/**
+ * Create an owned temporary attachment from a byte stream. Release it after its last consumer.
+ * Browsers require writable origin-private storage for the temporary bytes.
+ */
+export async function createAttachmentFromStream(
+  name: string,
+  source: ReadableStream<Uint8Array>,
+  options: CreateStreamAttachmentOptions,
+): Promise<CreateAttachmentResult> {
+  const browser = canAttachBrowserFiles()
+  const linux = process.env.ONE_PLATFORM === 'linux' && hasLinuxFiles()
+
+  if (browser ? !canStoreFiles() : !linux && !canCreateNativeAttachment()) {
+    return { status: 'unsupported' }
+  }
+
+  assertFileName(name)
+  validateReadOptions(options)
+
+  const { mimeType, media, signal } = options
+  const metadata = { name, mimeType, media: media ? { ...media } : undefined }
+
+  if (browser) {
+    const storage = browserStorage()
+
+    if (!storage) {
+      return { status: 'unsupported' }
+    }
+
+    const temporary = await createBrowserTemporaryAttachment(storage, mimeType)
+
+    return disposeOnFailure<CreateAttachmentResult>(
+      temporary.dispose,
+      async () => {
+        const size = await writeStream(
+          source,
+          options,
+          temporary.createWritable,
         )
 
+        checkAbort(signal, 'Attachment creation aborted')
+
+        const uri = await temporary.createUri()
+
+        checkAbort(signal, 'Attachment creation aborted')
+        return {
+          status: 'attached',
+          attachment: ownAttachment(
+            { ...metadata, size },
+            uri,
+            'web',
+            temporary.dispose,
+          ),
+        }
+      },
+    )
+  }
+
+  const temporary = await createNativeTemporaryAttachment(name)
+
+  return disposeOnFailure<CreateAttachmentResult>(
+    temporary.dispose,
+    async () => {
+      const size = await writeStream(source, options, temporary.createWritable)
+
+      checkAbort(signal, 'Attachment creation aborted')
+      return {
+        status: 'attached',
+        attachment: ownAttachment(
+          { ...metadata, size },
+          temporary.uri,
+          temporary.backend,
+          temporary.dispose,
+        ),
+      }
+    },
+  )
+}
+
+async function createNativeTemporaryAttachment(name: string) {
+  if (process.env.ONE_PLATFORM === 'linux') {
+    const { createLinuxTemporaryFile } = await import(
+      './linux-temporary-file.ts'
+    )
+
+    const { file, dispose } = await createLinuxTemporaryFile(name)
+
+    return { ...file, dispose, backend: 'linux' as const }
+  }
+
+  const { createTemporaryFile } = await import('./staged-file.ts')
+  const { file, dispose } = await createTemporaryFile(name, 'attachment')
+
+  return {
+    uri: file.uri,
+    write: (bytes: Uint8Array) => file.write(bytes),
+    createWritable: () => openNativeOutput(file),
+    dispose,
+    backend: 'native' as const,
+  }
+}
+
+async function createBrowserTemporaryAttachment(
+  storage: BrowserStorage,
+  mimeType?: string,
+) {
+  const root = await storage.getDirectory()
+  const directory = await root.getDirectoryHandle(
+    'onyxia-temporary-attachments',
+    { create: true },
+  )
+
+  const id = crypto.randomUUID()
+  const file = await directory.getFileHandle(id, { create: true })
+  let uri: string | undefined
+
+  return {
+    createWritable: () => file.createWritable(),
+    async createUri() {
+      const blob = await file.getFile()
+
+      uri = URL.createObjectURL(blob.slice(0, blob.size, mimeType))
+      return uri
+    },
+    async dispose() {
+      if (uri) {
+        URL.revokeObjectURL(uri)
+        uri = undefined
+      }
+
+      try {
+        await directory.removeEntry(id)
+      } catch (error) {
+        if (!(error instanceof Error) || error.name !== 'NotFoundError') {
+          throw error
+        }
+      }
+    },
+  }
+}
+
+async function disposeOnFailure<T>(
+  dispose: () => Promise<void>,
+  work: () => Promise<T>,
+): Promise<T> {
   try {
-    checkAbort(signal, 'Attachment creation aborted')
-    await file.write(snapshot)
-    checkAbort(signal, 'Attachment creation aborted')
-    return {
-      status: 'attached',
-      attachment: ownAttachment(
-        metadata,
-        file.uri,
-        linux ? 'linux' : 'native',
-        dispose,
-      ),
-    }
+    return await work()
   } catch (error) {
     try {
       await dispose()
@@ -1926,7 +2076,11 @@ function canStoreFiles() {
 }
 
 type StorageDirectoryHandle = {
-  getDirectoryHandle(name: string): Promise<StorageDirectoryHandle>
+  removeEntry(name: string): Promise<void>
+  getDirectoryHandle(
+    name: string,
+    options?: { create: boolean },
+  ): Promise<StorageDirectoryHandle>
   getFileHandle(
     name: string,
     options: { create: boolean },

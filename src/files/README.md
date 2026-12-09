@@ -126,6 +126,25 @@ if (result.status === 'attached') {
 }
 ```
 
+Use `createAttachmentFromStream` when a response body or generator already exposes a byte stream. It writes bounded chunks to temporary storage and returns an attachment whose URI can be used for preview. Browsers need writable origin-private storage. Once reading starts, a failed or cancelled copy cancels the source and removes incomplete bytes.
+
+```ts
+import { createAttachmentFromStream, release } from 'onyxia/files'
+
+const result = await createAttachmentFromStream('report.pdf', reportStream, {
+  maxBytes: 20 * 1024 * 1024,
+  mimeType: 'application/pdf',
+  signal,
+})
+if (result.status === 'attached') {
+  try {
+    await showAttachment(result.attachment)
+  } finally {
+    await release(result.attachment)
+  }
+}
+```
+
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release.
 
 Use `borrowAttachmentUri` when a preview, media control, or upload client needs a URI. For React previews, `useAttachmentUri(file)` manages the borrow while a component is mounted. Keep the borrow until that consumer has finished, including any asynchronous reads. Release the borrow before awaiting attachment cleanup. The URI remains temporary and must not be saved in app records.
@@ -485,6 +504,19 @@ export function createAttachment(
   name: string,
   bytes: Uint8Array,
   { mimeType, media, signal }?: CreateAttachmentOptions,
+): Promise<CreateAttachmentResult>
+```
+
+#### `createAttachmentFromStream`
+
+Create an owned temporary attachment from a byte stream. Release it after its last consumer.
+Browsers require writable origin-private storage for the temporary bytes.
+
+```ts
+export function createAttachmentFromStream(
+  name: string,
+  source: ReadableStream<Uint8Array>,
+  options: CreateStreamAttachmentOptions,
 ): Promise<CreateAttachmentResult>
 ```
 
@@ -882,6 +914,16 @@ export type CreateAttachmentResult =
   | {
       status: 'unsupported'
     }
+```
+
+#### `CreateStreamAttachmentOptions`
+
+Byte limit, progress, cancellation, and metadata for a streamed attachment.
+
+```ts
+export interface CreateStreamAttachmentOptions
+  extends ReadOptions,
+    StoreFileOptions {}
 ```
 
 #### `DownloadOptions`

@@ -3,6 +3,7 @@ import {
   attachFiles,
   borrowAttachmentUri,
   createAttachment,
+  createAttachmentFromStream,
   downloadAttachment,
   getFileCapabilities,
   isFileError,
@@ -1404,4 +1405,25 @@ test('a generated attachment owns a snapshot and releases its temporary URI', as
     'code',
     'E_ONYXIA_FILE_RELEASED',
   )
+})
+
+test('streamed temporary attachments do not read the source when storage is unavailable', async () => {
+  chooseFiles([])
+
+  let pulls = 0
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      pull() {
+        pulls++
+      },
+    },
+    { highWaterMark: 0 },
+  )
+
+  expect(
+    await createAttachmentFromStream('generated.bin', stream, { maxBytes: 10 }),
+  ).toEqual({ status: 'unsupported' })
+
+  expect(stream.locked).toBe(false)
+  expect(pulls).toBe(0)
 })

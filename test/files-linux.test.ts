@@ -37,7 +37,12 @@ test('Linux generated attachments use isolated temporary files and clean up afte
   try {
     expect(first.file.uri).not.toBe(second.file.uri)
     await first.file.write(new Uint8Array([1, 2]))
-    await second.file.write(new Uint8Array([3, 4]))
+
+    const writer = await second.file.createWritable()
+
+    await writer.write(new Uint8Array([3]))
+    await writer.write(new Uint8Array([4]))
+    await writer.close()
     await first.dispose()
     await first.dispose()
     expect(await Bun.file(new URL(first.file.uri)).exists()).toBe(false)
