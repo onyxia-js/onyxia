@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 import { columnRevealOffset } from "./column-reveal.ts";
+import { gridHeaderRows } from "./header-rows.ts";
 import { useGridKeyboard } from "./keyboard.ts";
 import {
   ColumnSettings,
@@ -284,7 +285,7 @@ export function DataGrid<T extends RowData>({
       },
     },
   });
-  const groups = table.getHeaderGroups();
+  const groups = gridHeaderRows(table);
   const rows = table.getRowModel().rows;
   const topRows = table.getTopRows();
   const centerRows = table.getCenterRows();
@@ -691,16 +692,9 @@ export function DataGrid<T extends RowData>({
                       )}
                   </div>
                 )}
-                {group.headers.map((header) => {
-                  const leafHeaders = header
-                    .getLeafHeaders()
-                    .filter((leaf) => leaf.subHeaders.length === 0);
-                  const side = leafHeaders[0]?.column.getIsPinned() ?? false;
-                  const pinnedSide =
-                    leafHeaders.every(
-                      (leaf) => leaf.column.getIsPinned() === side,
-                    ) && side;
+                {group.headers.map(({ header, pin }) => {
                   const sort =
+                    !header.isPlaceholder &&
                     state.sorting[0]?.id === header.column.id
                       ? header.column.getIsSorted()
                       : false;
@@ -720,7 +714,7 @@ export function DataGrid<T extends RowData>({
                       key={header.id}
                       role="columnheader"
                       data-grid-column={header.column.id}
-                      motion={pinnedMotion(pinnedSide)}
+                      motion={pinnedMotion(pin)}
                       aria-colspan={header.colSpan}
                       aria-sort={
                         sort === "asc"
@@ -733,7 +727,7 @@ export function DataGrid<T extends RowData>({
                         ...cellStyle,
                         width: header.getSize(),
                         flexShrink: 0,
-                        ...(pinnedSide && pinnedStyle),
+                        ...(pin && pinnedStyle),
                       }}
                     >
                       {renderHeader

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
+import { gridHeaderRows } from "../src/data-grid/header-rows.ts";
 import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
 import {
   createGridTable,
@@ -130,4 +131,54 @@ test("column reveal accounts for pinned gutters in both reading directions", () 
       offset: 0,
     }),
   ).toBeUndefined();
+});
+
+test("nested header spans split at pin boundaries and keep widths after hiding a child", () => {
+  const table = createGridTable({
+    ...options,
+    columns: [
+      {
+        id: "identity",
+        columns: [
+          { accessorKey: "name", size: 180 },
+          { accessorKey: "team", size: 140 },
+        ],
+      },
+      { accessorKey: "points", size: 90 },
+    ],
+  });
+  table.getColumn("name")?.pin("start");
+  table.getColumn("points")?.pin("end");
+  const widths = () =>
+    gridHeaderRows(table).map(({ headers }) =>
+      headers.map(({ header, pin }) => [
+        header.column.id,
+        pin,
+        header.getSize(),
+        header.colSpan,
+      ]),
+    );
+  expect(widths()).toEqual([
+    [
+      ["identity", "start", 180, 1],
+      ["identity", false, 140, 1],
+      ["points", "end", 90, 1],
+    ],
+    [
+      ["name", "start", 180, 1],
+      ["team", false, 140, 1],
+      ["points", "end", 90, 1],
+    ],
+  ]);
+  table.getColumn("team")?.toggleVisibility(false);
+  expect(widths()).toEqual([
+    [
+      ["identity", "start", 180, 1],
+      ["points", "end", 90, 1],
+    ],
+    [
+      ["name", "start", 180, 1],
+      ["points", "end", 90, 1],
+    ],
+  ]);
 });

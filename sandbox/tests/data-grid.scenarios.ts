@@ -160,4 +160,15 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByText('Name (priority 2)')).toHaveCount(0)
     await expect(app.getByText('Team (priority 1)')).toExist()
   }, { targets })
+  test('a nested header splits when one of its child columns is pinned', async () => {
+    const app = await open('/data-grid')
+    await app.getByRole('button', { name: 'Group column headers' }).tap()
+    const group = app.getByRole('columnheader', { name: 'Identity' })
+    await expect(group).toHaveCount(1)
+    await app.getByRole('button', { name: 'Column settings' }).tap()
+    await app.getByRole('button', { name: 'Pin name left' }).tap()
+    await expect(group).toHaveCount(2)
+    await app.getByRole('button', { name: 'Hide team' }).tap()
+    await expect(group).toHaveCount(1)
+  }, { targets })
 }

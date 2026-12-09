@@ -7,6 +7,10 @@ const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'team', header: 'Team', size: 260, filterFn: 'includesString' },
   { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', filterFn: 'inNumberRange' },
 ]
+const nestedColumns: DataGridOptions<Person>['columns'] = [
+  { id: 'identity', header: 'Identity', columns: columns.slice(0, 2) },
+  ...columns.slice(2),
+]
 const getRowId = (person: Person) => person.id
 
 export default function GridExample() {
@@ -15,6 +19,7 @@ export default function GridExample() {
   const [rtl, setRtl] = useState(false)
   const [inspectedPerson, setInspectedPerson] = useState<string>()
   const [inspectedSelection, setInspectedSelection] = useState(0)
+  const [nested, setNested] = useState(false)
   const [settings, setSettings] = useState(false)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
@@ -36,8 +41,9 @@ export default function GridExample() {
       <button type="button" onClick={() => gridRef.current?.scrollToRow("1200", { animated: false })}>Jump to Person 1200</button>
       <button type="button" onClick={() => gridRef.current?.scrollToColumn("points", { animated: false })}>Jump to Points column</button>
       <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left layout</button>
+      <button type="button" aria-pressed={nested} onClick={() => setNested(!nested)}>Group column headers</button>
       <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
-        options={{ data, columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
+        options={{ data, columns: nested ? nestedColumns : columns, getRowId, keepPinnedRows: true, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
           onRowSelectionChange: setRowSelection }}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
           <input
