@@ -242,6 +242,22 @@ const result = download("report.pdf", bytes, { mimeType: "application/pdf" });
 if (result === "requested") console.log("Check your browser downloads");
 ```
 
+Use `downloadAttachment` to hand an existing attachment to the browser without collecting its bytes. The request retains a short URI borrow so the browser can start the download. If the app releases the attachment immediately after the request, cleanup waits for this borrow. The browser manages download completion.
+
+```ts
+import { type Attachment, downloadAttachment, release } from "onyxia/files";
+
+async function downloadSelection(file: Attachment) {
+  try {
+    if (downloadAttachment(file) === "requested") {
+      showMessage("Check your browser downloads");
+    }
+  } finally {
+    await release(file);
+  }
+}
+```
+
 Call `getFileCapabilities()` on the client to decide which controls to show. In a server-rendered React route, call it after mount so the first render matches the server HTML.
 
 ```tsx
@@ -332,6 +348,18 @@ export function download(
   name: string,
   bytes: Uint8Array,
   options?: DownloadOptions,
+): DownloadResult;
+```
+
+#### `downloadAttachment`
+
+Request a browser download using an attachment's existing URL.
+Dispatches from a user gesture. Attachment release waits briefly for the URL handoff.
+
+```ts
+export function downloadAttachment(
+  attachment: Attachment,
+  name?: string,
 ): DownloadResult;
 ```
 

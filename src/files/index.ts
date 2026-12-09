@@ -1003,22 +1003,54 @@ export function download(
   if (!document?.body) return "unsupported";
   assertFileName(name);
 
-  const anchor = document.createElement("a");
   const uri = URL.createObjectURL(
     new Blob([new Uint8Array(bytes)], {
       type: options?.mimeType ?? "application/octet-stream",
     }),
   );
+  return requestBrowserDownload(document, uri, name, () =>
+    URL.revokeObjectURL(uri),
+  );
+}
+
+/**
+ * Request a browser download using an attachment's existing URL.
+ * Dispatches from a user gesture. Attachment release waits briefly for the URL handoff.
+ */
+export function downloadAttachment(
+  attachment: Attachment,
+  name = attachment.name,
+): DownloadResult {
+  const document = browserDownloadDocument();
+  if (!document?.body) return "unsupported";
+  assertFileName(name);
+  const borrowed = borrowAttachmentUri(attachment);
+  return requestBrowserDownload(document, borrowed.uri, name, borrowed.release);
+}
+
+function requestBrowserDownload(
+  document: BrowserDownloadDocument,
+  uri: string,
+  name: string,
+  dispose: () => void,
+): DownloadResult {
+  let requested = false;
   try {
-    anchor.href = uri;
-    anchor.download = name;
-    document.body.append(anchor);
-    anchor.click();
-    return "requested";
+    const anchor = document.createElement("a");
+    try {
+      anchor.href = uri;
+      anchor.download = name;
+      document.body?.append(anchor);
+      anchor.click();
+      requested = true;
+      return "requested";
+    } finally {
+      anchor.remove();
+    }
   } finally {
     // Give the browser time to consume the URL after dispatching the click.
-    setTimeout(() => URL.revokeObjectURL(uri), 60_000);
-    anchor.remove();
+    if (requested) setTimeout(dispose, 60_000);
+    else dispose();
   }
 }
 

@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import {
   attachFiles,
   borrowAttachmentUri,
+  downloadAttachment,
   getFileCapabilities,
   isFileError,
   pick,
@@ -535,4 +536,37 @@ test("files errors expose stable codes while preserving error classes", async ()
     "E_ONYXIA_FILE_RELEASED",
   );
   expect(isFileError(new Error("Unrelated platform failure"))).toBe(false);
+});
+
+test("browser download hands off the existing URL and holds it through early release", async () => {
+  const revoked = chooseFiles([first]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  const anchor = { href: "", download: "", click() {}, remove() {} };
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: { body: { append() {} }, createElement: () => anchor },
+  });
+  const originalTimeout = globalThis.setTimeout;
+  const timers: (() => void)[] = [];
+  globalThis.setTimeout = ((callback: () => void, delay: number) => {
+    expect(delay).toBe(60_000);
+    timers.push(callback);
+  }) as typeof setTimeout;
+  try {
+    expect(downloadAttachment(file)).toBe("requested");
+  } finally {
+    globalThis.setTimeout = originalTimeout;
+  }
+  const releasing = release(file);
+  try {
+    expect(anchor.download).toBe(first.name);
+    expect(await (await fetch(anchor.href)).text()).toBe("abc");
+    expect(revoked).toHaveLength(0);
+  } finally {
+    for (const finish of timers) finish();
+    await releasing;
+  }
+  expect(revoked).toEqual([anchor.href]);
 });

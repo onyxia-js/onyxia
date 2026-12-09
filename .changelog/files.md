@@ -45,3 +45,5 @@ Stored attachment records preserve the reported MIME type for later reopening. S
 Use `isFileError(error)` and its `code` to handle attachment errors without matching message text.
 
 Use `useAttachmentUri(file)` from `onyxia/files/react` to keep a preview’s URI readable and release the borrow when the attachment changes or the component unmounts.
+
+Use `downloadAttachment(file)` to send a selected file directly to the browser’s download manager without reading it into a byte array first.
