@@ -1471,6 +1471,43 @@ test('column settings honor permissions and restore initial layout independently
   expect(table.store.get().globalFilter).toBe('Ada')
 })
 
+test('explicit column width changes are bounded and use replacement column permissions', () => {
+  const table = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: 'name', minSize: 60, maxSize: 300 },
+      ...options.columns.slice(1),
+    ],
+  })
+
+  const sizing = getGridColumnSettings(table, 'name')
+
+  sizing?.setWidth?.(500)
+  expect(getGridColumnSettings(table, 'name')?.width).toBe(300)
+  sizing?.setWidth?.(NaN)
+  expect(getGridColumnSettings(table, 'name')?.width).toBe(300)
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [
+      { accessorKey: 'name', minSize: 100, maxSize: 300 },
+      ...options.columns.slice(1),
+    ],
+  }))
+
+  sizing?.setWidth?.(50)
+  expect(getGridColumnSettings(table, 'name')?.width).toBe(100)
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [
+      { accessorKey: 'name', enableResizing: false },
+      ...options.columns.slice(1),
+    ],
+  }))
+
+  sizing?.setWidth?.(200)
+  expect(table.store.get().columnSizing).toEqual({ name: 100 })
+})
+
 test('resetting a column width restores its initial override and preserves other widths', () => {
   const table = createGridTable({
     ...options,

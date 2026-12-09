@@ -3,6 +3,7 @@ import { orderColumns } from '@tanstack/table-core/static-functions'
 import { Gestures, useGesture } from 'one/gestures'
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
 import { arrayMove, closestRow } from '../sortable-list/geometry.ts'
+import { getGridColumnSizeBounds } from './column-sizing.ts'
 import type { GridTable } from './index.tsx'
 import { useGridMessages } from './messages.ts'
 
@@ -122,19 +123,6 @@ function movableColumns<T extends RowData>(table: GridTable<T>) {
     .filter((item) => !item.getIsGrouped())
 }
 
-function sizeBounds<T extends RowData>(
-  table: GridTable<T>,
-  column: NonNullable<ReturnType<GridTable<T>['getColumn']>>,
-) {
-  return {
-    min: column.columnDef.minSize ?? table.options.defaultColumn?.minSize ?? 20,
-    max:
-      column.columnDef.maxSize ??
-      table.options.defaultColumn?.maxSize ??
-      Number.MAX_SAFE_INTEGER,
-  }
-}
-
 /** Available actions for one column adjustment. An unavailable step is undefined. */
 export interface GridColumnSteps {
   /** Narrows the column or moves it earlier in reading order. */
@@ -170,7 +158,7 @@ export function getGridColumnSteps<T extends RowData>(
 
   if (action === 'resize') {
     const width = column.getSize()
-    const { min, max } = sizeBounds(table, column)
+    const { min, max } = getGridColumnSizeBounds(table, column)
 
     return {
       decrease: width > min ? step(-10) : undefined,
@@ -207,7 +195,7 @@ function captureColumn<T extends RowData>(
         return
       }
 
-      const { min, max } = sizeBounds(table, current)
+      const { min, max } = getGridColumnSizeBounds(table, current)
       const defaultWidth =
         current.columnDef.size ?? table.options.defaultColumn?.size ?? 150
 

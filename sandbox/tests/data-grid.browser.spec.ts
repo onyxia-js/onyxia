@@ -1152,6 +1152,34 @@ test('a lazy tree branch can close during loading, retry and reopen from cache',
   await expect(loading).toHaveCount(0)
 })
 
+test('column settings accept exact widths and discard invalid or cancelled drafts', async ({ page }) => {
+  await page.goto('/data-grid-layout')
+  const table = page.getByRole('table', { name: 'People layout', exact: true })
+  const input = page.getByRole('textbox', { name: 'Width of name in pixels', exact: true })
+  const apply = page.getByRole('button', { name: 'Apply name width', exact: true })
+  const header = table.locator('[role="columnheader"][data-grid-column="name"]')
+  await expect(input).toHaveValue('160')
+  await expect(page.getByRole('textbox', { name: 'Width of points in pixels', exact: true })).toHaveCount(0)
+
+  await input.fill('208')
+  await input.press('Enter')
+  await expect(header).toHaveCSS('width', '208px')
+  await expect(input).toBeFocused()
+
+  await input.fill('999')
+  await apply.press('Enter')
+  await expect(apply).toBeFocused()
+  await expect(apply).toBeDisabled()
+  await expect(input).toHaveValue('260')
+  await expect(header).toHaveCSS('width', '260px')
+
+  await input.fill('invalid')
+  await expect(apply).toBeDisabled()
+  await input.press('Escape')
+  await expect(input).toHaveValue('260')
+  await expect(header).toHaveCSS('width', '260px')
+})
+
 test('resetting one column width preserves other widths and pinning', async ({ page }) => {
   await page.goto('/data-grid')
   await page.getByRole('button', { name: 'Column settings', exact: true }).click()

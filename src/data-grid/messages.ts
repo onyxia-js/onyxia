@@ -143,6 +143,10 @@ export const defaultGridMessages = {
     `Pin ${column} ${edge}`,
   /** Restore default column settings. */
   resetColumns: 'Reset columns',
+  /** Label for a column width entry field. */
+  columnWidth: (column: string): string => `Width of ${column} in pixels`,
+  /** Applies the entered width for a column. */
+  applyColumnWidth: (column: string): string => `Apply ${column} width`,
   /** Restores the initial width for a single column. */
   resetColumnWidth: (column: string): string => `Reset ${column} width`,
   /** Pointer and keyboard handle label. */

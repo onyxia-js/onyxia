@@ -1,7 +1,8 @@
 import type { RowData } from '@tanstack/table-core'
+import { getGridColumnSizeBounds } from './column-sizing.ts'
 import type { GridColumnSettings, GridTable } from './index.tsx'
 
-/** Reads visibility, grouping, logical pinning, and width reset controls for a column. */
+/** Reads visibility, grouping, logical pinning, and width controls for a column. */
 export function getGridColumnSettings<T extends RowData>(
   table: GridTable<T>,
   columnId: string,
@@ -27,6 +28,30 @@ export function getGridColumnSettings<T extends RowData>(
     visible: column.getIsVisible(),
     grouped: column.getIsGrouped(),
     pinned: column.getIsPinned(),
+    width: column.getSize(),
+    setWidth:
+      !column.columns.length && column.getCanResize()
+        ? (width) => {
+            const current = readColumn()
+
+            if (
+              !Number.isFinite(width) ||
+              !current?.getCanResize() ||
+              current.columns.length
+            ) {
+              return
+            }
+
+            const { min, max } = getGridColumnSizeBounds(table, current)
+            const next = Math.min(max, Math.max(min, width))
+
+            table.setColumnSizing((sizing) =>
+              sizing[columnId] === next
+                ? sizing
+                : { ...sizing, [columnId]: next },
+            )
+          }
+        : undefined,
     resetWidth:
       column.getCanResize() && !Object.is(widthOverride, initialWidth)
         ? () => {

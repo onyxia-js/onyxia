@@ -890,7 +890,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 ### Build an app-owned column settings panel
 
-The settings panel includes a reset for each resizable column. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
+The settings panel accepts a width in pixels and includes a reset for each resizable column. Use `getGridColumnSettings(table, columnId)?.setWidth?.(208)` to apply a clamped width from a custom control. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
 
 Use `renderColumnSettings` to render column settings inside the toolbar.
 `getGridColumnSettings(table, 'team')` exposes the current state and the
@@ -1569,7 +1569,7 @@ export function getGridColumnFilter<T extends RowData>(
 
 #### `getGridColumnSettings`
 
-Reads visibility, grouping, logical pinning, and width reset controls for a column.
+Reads visibility, grouping, logical pinning, and width controls for a column.
 
 ```ts
 export function getGridColumnSettings<T extends RowData>(
@@ -3149,6 +3149,8 @@ export interface GridColumnSettings {
   visible: boolean
   grouped: boolean
   pinned: 'start' | 'end' | false
+  width: number
+  setWidth?: (width: number) => void
   resetWidth?: () => void
   setVisible?: (visible: boolean) => void
   toggleGrouping?: () => void
@@ -3166,6 +3168,12 @@ export interface GridColumnSettings {
 
 - `pinned`
   Logical pinned edge, or false for an unpinned column.
+
+- `width`
+  Current resolved width in pixels.
+
+- `setWidth`
+  Sets a finite width in pixels, clamped to the current column limits, when resizing is permitted.
 
 - `resetWidth`
   Restores this column’s initial width when resizing is permitted and a reset would change its override.
@@ -5084,6 +5092,8 @@ export const defaultGridMessages: {
     groupColumn: (column: string) => string;
     pinColumn: (column: string, edge: "left" | "right") => string;
     resetColumns: string;
+    columnWidth: (column: string) => string;
+    applyColumnWidth: (column: string) => string;
     resetColumnWidth: (column: string) => string;
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
@@ -5249,6 +5259,12 @@ export const defaultGridMessages: {
 
 - `resetColumns`
   Restore default column settings.
+
+- `columnWidth`
+  Label for a column width entry field.
+
+- `applyColumnWidth`
+  Applies the entered width for a column.
 
 - `resetColumnWidth`
   Restores the initial width for a single column.
@@ -5347,6 +5363,8 @@ export const defaultGridMessages: {
     groupColumn: (column: string) => string;
     pinColumn: (column: string, edge: "left" | "right") => string;
     resetColumns: string;
+    columnWidth: (column: string) => string;
+    applyColumnWidth: (column: string) => string;
     resetColumnWidth: (column: string) => string;
     columnHandle: (column: string, action: "resize" | "reorder") => string;
     columnStep: (action: "resize" | "reorder", increase: boolean) => string;
@@ -5512,6 +5530,12 @@ export const defaultGridMessages: {
 
 - `resetColumns`
   Restore default column settings.
+
+- `columnWidth`
+  Label for a column width entry field.
+
+- `applyColumnWidth`
+  Applies the entered width for a column.
 
 - `resetColumnWidth`
   Restores the initial width for a single column.

@@ -352,6 +352,8 @@ export function ColumnSettings<T extends RowData>({
           toggleGrouping,
           setPinned,
           resetWidth,
+          setWidth,
+          width,
         } = settings
 
         return (
@@ -375,9 +377,10 @@ export function ColumnSettings<T extends RowData>({
                 {labels.groupColumn(id)}
               </button>
             )}
-            {resize && visible && column.getCanResize() && (
+            {resize && visible && setWidth && (
               <>
                 <ColumnSteps table={table} columnId={id} action="resize" />
+                <ColumnWidth columnId={id} width={width} setWidth={setWidth} />
                 <button
                   type="button"
                   aria-disabled={!resetWidth}
@@ -417,6 +420,60 @@ export function ColumnSettings<T extends RowData>({
         {labels.resetColumns}
       </button>
     </div>
+  )
+}
+
+function ColumnWidth({
+  columnId,
+  width,
+  setWidth,
+}: {
+  columnId: string
+  width: number
+  setWidth: (width: number) => void
+}) {
+  const labels = useGridMessages()
+  const [draft, setDraft] = useState<{ width: number; text: string }>()
+
+  useEffect(() => {
+    setDraft((previous) => (previous?.width === width ? previous : undefined))
+  }, [width])
+
+  const pending = draft?.width === width ? draft.text : undefined
+  const proposed = pending?.trim() ? Number(pending) : NaN
+  const canApply = Number.isFinite(proposed)
+
+  function apply() {
+    if (canApply) {
+      setWidth(proposed)
+      setDraft(undefined)
+    }
+  }
+
+  return (
+    <span style={{ display: 'inline-flex' }}>
+      <input
+        aria-label={labels.columnWidth(columnId)}
+        inputMode="decimal"
+        value={pending ?? String(width)}
+        onChange={(event) =>
+          setDraft({ width, text: event.currentTarget.value })
+        }
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            apply()
+          } else if (event.key === 'Escape' && pending !== undefined) {
+            event.preventDefault()
+            setDraft(undefined)
+          }
+        }}
+        style={{ width: 64 }}
+      />
+      <button type="button" aria-disabled={!canApply} onClick={apply}>
+        {labels.applyColumnWidth(columnId)}
+      </button>
+    </span>
   )
 }
 
