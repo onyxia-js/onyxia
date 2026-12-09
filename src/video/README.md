@@ -31,7 +31,24 @@ function Trailer({ src }: { src: string }) {
 }
 ```
 
-Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart.
+Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. In uncontrolled playback, call `pause()` from that callback to stop after the current pass.
+
+```tsx
+import { useVideo } from "onyxia/video";
+
+function RepeatPreview({ src, finishThisPass }: { src: string; finishThisPass: boolean }) {
+  const player = useVideo({
+    src,
+    autoPlay: true,
+    muted: true,
+    loop: true,
+    onEnded: () => {
+      if (finishThisPass) player.pause();
+    },
+  });
+  return player.surface;
+}
+```
 
 The timing callbacks report observed changes in milliseconds. A paused seek can fire `onTimeUpdate`, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
@@ -643,7 +660,7 @@ export interface VideoOptions {
   Called when the observed duration changes. Zero represents an unknown duration.
 
 - `onEnded`
-  Called each time playback reaches the end, including when looping.
+  Called at the end of each pass, before any automatic loop restart.
 
 - `onError`
   Called when the host reports a new failure.

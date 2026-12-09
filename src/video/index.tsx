@@ -65,7 +65,7 @@ export interface VideoOptions {
   onTimeUpdate?: (state: VideoState) => void;
   /** Called when the observed duration changes. Zero represents an unknown duration. */
   onDurationChange?: (state: VideoState) => void;
-  /** Called each time playback reaches the end, including when looping. */
+  /** Called at the end of each pass, before any automatic loop restart. */
   onEnded?: (state: VideoState) => void;
   /** Called when the host reports a new failure. */
   onError?: (state: VideoState) => void;
@@ -121,7 +121,7 @@ function createSession(initialOptions: VideoOptions) {
   let state = initialOptions.src ? initial : { ...initial, loading: false };
   let options: VideoOptions | undefined = initialOptions;
   let send: ((kind: VideoCommand, position?: number) => void) | null = null;
-  let playbackRequested = false;
+  let playbackRequests = 0;
   let wasAttached = false;
   let readyReported = false;
   const pending = new Map<
@@ -154,7 +154,7 @@ function createSession(initialOptions: VideoOptions) {
       if (
         options?.autoPlay &&
         options.playing === undefined &&
-        !playbackRequested
+        playbackRequests === 0
       )
         dispatch("play");
     },
@@ -184,12 +184,13 @@ function createSession(initialOptions: VideoOptions) {
       if (restorePlaying) dispatch(options?.playing ? "play" : "pause");
     },
     command(kind: VideoCommand, position?: number) {
-      if (kind !== "seek") playbackRequested = true;
+      if (kind !== "seek") playbackRequests++;
       dispatch(kind, position);
     },
     report(update: Partial<VideoState>) {
       if (!options) return;
       const previous = state;
+      const playbackBeforeReport = playbackRequests;
       const next = { ...previous, ...update };
       if (
         Object.keys(update).every((key) =>
@@ -212,7 +213,12 @@ function createSession(initialOptions: VideoOptions) {
       if (next.error && next.error !== previous.error) options?.onError?.(next);
       if (next.ended && !previous.ended) {
         options?.onEnded?.(next);
-        if (options?.loop && options.playing !== false) send?.("play");
+        if (
+          options?.loop &&
+          options.playing !== false &&
+          playbackRequests === playbackBeforeReport
+        )
+          send?.("play");
       }
     },
   };

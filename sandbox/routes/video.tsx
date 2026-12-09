@@ -11,6 +11,7 @@ const clips = [
 export default function VideoDemo() {
   const [clip, setClip] = useState(0)
   const [loop, setLoop] = useState(false)
+  const [stopAtEnd, setStopAtEnd] = useState(false)
   const [customControls, setCustomControls] = useState(false)
   const [overlayControls, setOverlayControls] = useState(false)
   const [localizedControls, setLocalizedControls] = useState(false)
@@ -37,7 +38,10 @@ export default function VideoDemo() {
     onReady: ({ duration }) => setReadyDuration(Math.round(duration)),
     onTimeUpdate: ({ position }) => setObservedPosition(Math.round(position)),
     onDurationChange: ({ duration }) => setObservedDuration(Math.round(duration)),
-    onEnded: () => setEnds((count) => count + 1),
+    onEnded: () => {
+      setEnds((count) => count + 1)
+      if (stopAtEnd) player.pause()
+    },
     onError: () => setErrors((count) => count + 1),
   })
   const { state } = player
@@ -122,6 +126,9 @@ export default function VideoDemo() {
       {player.capabilities.fill && (
         <button type="button" onClick={() => setFit('fill')} aria-pressed={fit === 'fill'}>Fill frame</button>
       )}
+      <button type="button" aria-pressed={stopAtEnd} onClick={() => setStopAtEnd(!stopAtEnd)}>
+        Stop after this pass
+      </button>
       <button type="button" onClick={() => setLoop(!loop)} aria-pressed={loop}>Loop</button>
       <button type="button" onClick={() => setClip(0)}>Short clip</button>
       <button type="button" onClick={() => setClip(1)}>Long clip</button>

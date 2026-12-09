@@ -225,3 +225,16 @@ test('detaching clears observed playback and reattaching restores controlled int
   await tap('Apply pause')
   await appears(app.getByText('Stopped'))
 }, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
+
+test('an app can stop a looping video from the end callback', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await tap('Loop')
+  await tap('Stop after this pass')
+  await tap('Play')
+  await appears(app.getByText('Playing'))
+  await appears(app.getByText('Ends 1'))
+  await appears(app.getByText('Stopped'))
+  await expect(app.getByText('Position 2000')).toExist()
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
