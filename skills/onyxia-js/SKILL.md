@@ -40,6 +40,8 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Add the built-in workspace tabs                            | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md) |
 | Render the DevTools web workspace                          | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)               |
 | Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)       |
+| Inspect managed Coreframe development                      | [`onyxia/devtools/coreframe`](../../src/devtools/coreframe/README.md) |
+| Check database query health                                | [`onyxia/devtools/queries`](../../src/devtools/queries/README.md)     |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 

@@ -51,6 +51,18 @@
       "types": "./dist/devtools/styles/index.d.ts",
       "default": "./dist/devtools/styles/index.js"
     },
+    "./devtools/coreframe": {
+      "types": "./dist/devtools/coreframe/index.d.ts",
+      "default": "./dist/devtools/coreframe/index.js"
+    },
+    "./devtools/queries": {
+      "types": "./dist/devtools/queries/index.d.ts",
+      "default": "./dist/devtools/queries/index.js"
+    },
+    "./devtools/queries/drizzle": {
+      "types": "./dist/devtools/queries/drizzle/index.d.ts",
+      "default": "./dist/devtools/queries/drizzle/index.js"
+    },
     "./tweaks": {
       "types": "./dist/tweaks/index.d.ts",
       "default": "./dist/tweaks/index.js"
