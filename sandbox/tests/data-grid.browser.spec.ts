@@ -317,3 +317,32 @@ test('remote facets use server counts and reset paging when a choice changes', a
   await expect(engineering).toHaveCount(0)
   await expect(pageOne).toBeEnabled()
 })
+
+test('copies loaded selected rows and reports a clipboard failure', async ({
+  page,
+}) => {
+  const writes: string[] = []
+  await page.exposeFunction('recordGridClipboardWrite', (text: string) => {
+    writes.push(text)
+    if (writes.length > 1) throw new Error('Clipboard unavailable')
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: Reflect.get(window, 'recordGridClipboardWrite'),
+      },
+    })
+  })
+  await page.goto('/data-grid')
+  const copy = page.getByRole('button', { name: 'Copy selected rows as CSV' })
+  await expect(copy).toBeDisabled()
+  await page.getByRole('checkbox', { name: 'Select Person 0001' }).check()
+  await copy.click()
+  await expect(page.getByText('Copied selected rows')).toBeVisible()
+  expect(writes).toEqual(['Name,Team,Points\r\nPerson 0001,Design,1\r\n'])
+
+  await copy.click()
+  await expect(page.getByText('Could not copy selected rows')).toBeVisible()
+  expect(writes).toHaveLength(2)
+  await expect(copy).toBeEnabled()
+})

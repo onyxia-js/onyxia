@@ -1,4 +1,5 @@
-import { DataGrid, gridFacetFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { One } from 'one'
+import { DataGrid, exportGridCsv, gridFacetFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
 
@@ -19,6 +20,8 @@ export default function GridExample() {
   const [rtl, setRtl] = useState(false)
   const [inspectedPerson, setInspectedPerson] = useState<string>()
   const [inspectedSelection, setInspectedSelection] = useState(0)
+  const [copyStatus, setCopyStatus] = useState('')
+  const [copying, setCopying] = useState(false)
   const [nested, setNested] = useState(false)
   const [settings, setSettings] = useState(false)
   const [firstVisible, setFirstVisible] = useState(0)
@@ -72,10 +75,25 @@ export default function GridExample() {
             )}
           </>
         )}
-        renderSelectionActions={({ ids }) => (
-          <button type="button" disabled={ids.length === 0} onClick={() => setInspectedSelection(ids.length)}>
-            Inspect selection
-          </button>
+        renderSelectionActions={({ ids, loadedRows }, table) => (
+          <>
+            <button type="button" disabled={ids.length === 0} onClick={() => setInspectedSelection(ids.length)}>
+              Inspect selection
+            </button>
+            <button type="button" disabled={copying || loadedRows.length === 0} onClick={async () => {
+              setCopying(true)
+              setCopyStatus('')
+              try {
+                const csv = exportGridCsv(table, { rows: 'selected' })
+                const copied = csv && await One.Clipboard.setString(csv)
+                setCopyStatus(copied ? 'Copied selected rows' : 'Could not copy selected rows')
+              } catch {
+                setCopyStatus('Could not copy selected rows')
+              } finally {
+                setCopying(false)
+              }
+            }}>Copy selected rows as CSV</button>
+          </>
         )}
         onBodyRangeChange={paged ? ({ first }) => setFirstVisible(first) : undefined}
         renderFooter={(table, defaults) => (
@@ -90,6 +108,7 @@ export default function GridExample() {
         )}
         getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
+      {copyStatus && <p role="status">{copyStatus}</p>}
       {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}
       {inspectedPerson && <p role="status">Inspected {inspectedPerson}</p>}
     </main>

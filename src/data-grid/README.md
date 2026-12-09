@@ -143,6 +143,38 @@ import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 />
 ```
 
+Use One’s clipboard from an app-owned selection action to copy CSV. Disable the action when `loadedRows.length === 0` and use the clipboard result to announce whether the copy succeeded.
+
+```tsx
+import { One } from 'one'
+import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
+
+;<DataGrid
+  label="People"
+  options={options}
+  selection
+  renderSelectionActions={({ loadedRows }, table) => (
+    <button
+      type="button"
+      disabled={loadedRows.length === 0}
+      onClick={async () => {
+        try {
+          const csv = exportGridCsv(table, { rows: 'selected' })
+          const copied = csv && (await One.Clipboard.setString(csv))
+          announce(
+            copied ? 'Copied selected rows' : 'Could not copy selected rows',
+          )
+        } catch {
+          announce('Could not copy selected rows')
+        }
+      }}
+    >
+      Copy selected rows as CSV
+    </button>
+  )}
+/>
+```
+
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
 
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
