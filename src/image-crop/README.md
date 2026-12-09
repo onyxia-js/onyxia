@@ -90,6 +90,28 @@ const bounds = getCropPixelBounds(initial, image); // width: 400, height: 400
 
 Use the dimensions of the displayed image after applying its orientation. Apply `bounds` to the same orientation in your encoder. For a headless editor, `getCropPixelBounds(editor.pixelCrop, image)` uses the constrained crop even before the first interaction.
 
+### Pass the selection to an encoder
+
+For a picked photo on web or iOS, pass the confirmed pixel bounds to One's image manipulator from the app. On iOS this example expects a local `file://` URI. Keep encoding behind a user action such as `onClick={applyCrop}` so dragging only changes the selection.
+
+```ts
+import { One } from "one";
+import { getCropPixelBounds, type Crop, type Size } from "onyxia/image-crop";
+
+export async function encodeCrop(uri: string, crop: Crop, image: Size) {
+  const bounds = getCropPixelBounds(crop, image);
+  if (!bounds) return null;
+  const { x, y, width, height } = bounds;
+
+  return One.ImageManipulator.transform(uri, {
+    crop: { x, y, width, height },
+    format: "png",
+  });
+}
+```
+
+Keep the source alive until `await encodeCrop(uri, crop, image)` finishes. The app owns the returned image and releases it after its final use with `URL.revokeObjectURL(output.uri)` on web or `await One.FileSystem.delete(output.uri)` on iOS. Use your app's encoder on other targets.
+
 ## Custom markup and styles
 
 Call `useImageCrop({ ...props, sourceKey: props.src })` for layout and input bindings. The image frame is relative to the viewport. The selection and handles are relative to the image frame. Keep the target's ref, events, and `touchAction` when applying your own layout and appearance.
