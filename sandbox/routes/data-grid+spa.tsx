@@ -57,6 +57,7 @@ const queryKey = 'sandbox.people-query'
 const columnAliases = new Map([['department', 'team']])
 const queryValidation: GridQueryValidation = {
   columnAliases,
+  migrateColumnFilter: (id, value) => id === 'team' && value === 'Creative' ? ['Design'] : value,
   globalFilter: (value) => value === undefined || typeof value === 'string',
   columnFilter(id, value) {
     switch (id) {

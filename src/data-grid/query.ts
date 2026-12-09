@@ -35,6 +35,10 @@ export interface SavedGridQuery {
 export interface GridQueryValidation {
   /** One-hop mapping from saved column IDs to current IDs. */
   columnAliases?: ReadonlyMap<string, string>
+  /** Converts a saved search before validation. Return the original value to preserve it. */
+  migrateGlobalFilter?: (value: unknown) => unknown
+  /** Converts a saved filter using the current column ID before validation. */
+  migrateColumnFilter?: (columnId: string, value: unknown) => unknown
   /** Accepts a decoded search value. Omit for trusted values. */
   globalFilter?: (value: unknown) => boolean
   /** Accepts a decoded filter value for the specific column. Omit for trusted values. */
@@ -62,7 +66,7 @@ export function captureGridQuery<T extends RowData>(
 
 /**
  * Resolves a saved query against current table capabilities.
- * Starts at page one when validation discards a sort, filter, or grouping. The app applies the returned state.
+ * Starts at page one when migration changes a value or validation discards a sort, filter, or grouping. The app applies the returned state.
  */
 export function resolveGridQuery<T extends RowData>(
   table: GridTable<T>,
@@ -122,6 +126,8 @@ export function resolveGridQuery<T extends RowData>(
     }
   }
 
+  let migratedColumnFilter = false
+
   for (const entry of query.columnFilters) {
     const filter = record(entry)
 
@@ -132,14 +138,24 @@ export function resolveGridQuery<T extends RowData>(
     const id = validation.columnAliases?.get(filter.id) ?? filter.id
 
     if (
-      Object.hasOwn(filter, 'value') &&
-      columns.get(id)?.getCanFilter() &&
-      !seenFilters.has(id) &&
-      (!validation.columnFilter || validation.columnFilter(id, filter.value))
+      !Object.hasOwn(filter, 'value') ||
+      !columns.get(id)?.getCanFilter() ||
+      seenFilters.has(id)
     ) {
-      columnFilters.push({ id, value: filter.value })
-      seenFilters.add(id)
+      continue
     }
+
+    const value = validation.migrateColumnFilter
+      ? validation.migrateColumnFilter(id, filter.value)
+      : filter.value
+
+    if (validation.columnFilter && !validation.columnFilter(id, value)) {
+      continue
+    }
+
+    migratedColumnFilter ||= !Object.is(value, filter.value)
+    columnFilters.push({ id, value })
+    seenFilters.add(id)
   }
 
   const grouping = Array.isArray(query.grouping)
@@ -153,13 +169,19 @@ export function resolveGridQuery<T extends RowData>(
       ]
     : undefined
 
+  const canSearch = canSetGridSearch(table)
+  const search =
+    canSearch && validation.migrateGlobalFilter
+      ? validation.migrateGlobalFilter(query.globalFilter)
+      : query.globalFilter
+
   const globalFilter =
-    canSetGridSearch(table) &&
-    (!validation.globalFilter || validation.globalFilter(query.globalFilter))
-      ? query.globalFilter
+    canSearch && (!validation.globalFilter || validation.globalFilter(search))
+      ? search
       : undefined
 
   const queryChanged =
+    migratedColumnFilter ||
     sorting.length !== query.sorting.length ||
     columnFilters.length !== query.columnFilters.length ||
     (Array.isArray(query.grouping) &&

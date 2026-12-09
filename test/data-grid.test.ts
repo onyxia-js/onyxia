@@ -248,6 +248,48 @@ test('a saved query restores valid filters, grouping, and sort priority against 
   ).toBeUndefined()
 })
 
+test('saved query values migrate before validation and reset the page only when changed', () => {
+  const table = createGridTable(options)
+  const saved = {
+    version: 1,
+    query: {
+      sorting: [],
+      columnFilters: [{ id: 'department', value: 'Creative' }],
+      globalFilter: { query: 'Ada' },
+      pagination: { pageIndex: 4, pageSize: 10 },
+    },
+  }
+
+  const restored = resolveGridQuery(table, saved, {
+    columnAliases: new Map([['department', 'team']]),
+    migrateColumnFilter: (id, value) =>
+      id === 'team' && value === 'Creative' ? ['Design'] : value,
+    columnFilter: (id, value) => id === 'team' && Array.isArray(value),
+    migrateGlobalFilter: (value) => (value as { query: string }).query,
+    globalFilter: (value) => typeof value === 'string',
+  })
+
+  expect(restored).toEqual({
+    sorting: [],
+    columnFilters: [{ id: 'team', value: ['Design'] }],
+    globalFilter: 'Ada',
+    pagination: { pageIndex: 0, pageSize: 10 },
+  })
+
+  const unchanged = { ...restored, pagination: { pageIndex: 4, pageSize: 10 } }
+
+  expect(
+    resolveGridQuery(
+      table,
+      { version: 1, query: unchanged },
+      {
+        migrateColumnFilter: (_id, value) => value,
+        migrateGlobalFilter: (value) => value,
+      },
+    ),
+  ).toEqual(unchanged)
+})
+
 test('saved global search respects filter permissions and resets the page', () => {
   const table = createGridTable({
     ...options,

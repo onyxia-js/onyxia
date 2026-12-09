@@ -2909,6 +2909,27 @@ test('a saved query restores grouping after a column ID is renamed', async ({ pa
   await expect(grid.getByRole('button', { name: /Expand Design/ })).toBeVisible()
 })
 
+test('restoring a legacy filter migrates its value and opens the first matching page', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-query', JSON.stringify({
+      version: 1,
+      query: {
+        sorting: [],
+        columnFilters: [{ id: 'department', value: 'Creative' }],
+        pagination: { pageIndex: 4, pageSize: 10 },
+      },
+    }))
+  })
+  await page.goto('/data-grid?saved-query')
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+  await expect(page.getByText('Restored saved query', { exact: true })).toBeVisible()
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 1')
+  await expect(grid).toHaveAttribute('aria-rowcount', '401')
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeVisible()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0002', exact: true })).toHaveCount(0)
+})
+
 test('a malformed saved query leaves active results usable and can be overwritten', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-query', '{broken')
