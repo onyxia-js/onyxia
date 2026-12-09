@@ -1,5 +1,6 @@
+import { platform } from 'one'
 import { Gestures, useGesture } from 'one/gestures'
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   constrainCrop,
   containFrame,
@@ -87,7 +88,8 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     )
   }
 
-  function cancelDrag(): boolean {
+  const { onCancel } = props
+  const cancelDrag = useCallback((): boolean => {
     const origin = active.current
 
     if (!origin) {
@@ -96,11 +98,28 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
 
     active.current = null
     if (origin.changed) {
-      props.onCancel?.(origin.crop)
+      onCancel?.(origin.crop)
     }
 
     return true
-  }
+  }, [onCancel])
+
+  useEffect(() => {
+    if (platform !== 'web') {
+      return
+    }
+
+    // A pointer drag can start while keyboard focus is outside the crop editor.
+    function cancelOnEscape(event: Event) {
+      if ('key' in event && event.key === 'Escape' && cancelDrag()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
+
+    document.addEventListener('keydown', cancelOnEscape, true)
+    return () => document.removeEventListener('keydown', cancelOnEscape, true)
+  }, [cancelDrag])
 
   return {
     frame,

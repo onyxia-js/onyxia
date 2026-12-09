@@ -51,7 +51,7 @@ for (const mode of ["default", "headless"]) {
     await page.mouse.up();
     await expect(completed).toHaveText("100, 80, 159, 159");
 
-    await move.focus();
+    await page.getByRole("button", { name: "Disable editing" }).focus();
     const center = await pressCenter(page, move);
     await page.mouse.move(center.x + 16, center.y + 10, { steps: 10 });
     await expect(crop).toHaveText("132, 100, 159, 159");
