@@ -118,6 +118,26 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
+Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
+
+```tsx
+import { DataGrid, exportGridCsv } from "onyxia/data-grid";
+
+<DataGrid
+  label="People"
+  options={options}
+  selection
+  renderSelectionActions={({ loadedRows }, table) => (
+    <button
+      disabled={!loadedRows.length}
+      onClick={() => saveCsv(exportGridCsv(table, { rows: "selected" }))}
+    >
+      Save selected rows
+    </button>
+  )}
+/>;
+```
+
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
 
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
@@ -179,6 +199,16 @@ The default renderer uses table semantics and Tab navigation through mounted con
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
 import type { VirtualListHandle, VirtualListProps } from "one";
 import { type ReactNode, type Ref } from "react";
+```
+
+```ts
+import type { RowData } from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
+```
+
+```ts
+import type { RowData } from "@tanstack/table-core";
+import type { GridTable } from "./index.tsx";
 ```
 
 ```ts
@@ -416,6 +446,17 @@ export function createGridTable<T extends RowData>(
   },
   T
 >;
+```
+
+#### `exportGridCsv`
+
+Produces CSV from loaded data using visible accessor columns in their displayed order.
+
+```ts
+export function exportGridCsv<T extends RowData>(
+  table: GridTable<T>,
+  options?: GridCsvOptions<T>,
+): string;
 ```
 
 #### `getGridColumnSteps`
@@ -1039,6 +1080,38 @@ export interface DataGridSelection<T extends RowData> {
 - `clear`
   Clears the current selection through TanStack's state callback.
 
+#### `ExportColumn`
+
+```ts
+type ExportColumn<T extends RowData> = ReturnType<
+  GridTable<T>["getVisibleLeafColumns"]
+>[number];
+```
+
+#### `ExportColumn`
+
+```ts
+type ExportColumn<T extends RowData> = ReturnType<
+  GridTable<T>["getVisibleLeafColumns"]
+>[number];
+```
+
+#### `ExportRow`
+
+```ts
+type ExportRow<T extends RowData> = ReturnType<
+  GridTable<T>["getRowModel"]
+>["rows"][number];
+```
+
+#### `ExportRow`
+
+```ts
+type ExportRow<T extends RowData> = ReturnType<
+  GridTable<T>["getRowModel"]
+>["rows"][number];
+```
+
 #### `Features`
 
 ```ts
@@ -1355,6 +1428,60 @@ export interface GridColumnSteps {
 
 - `increase`
   Widens the column or moves it later in reading order.
+
+#### `GridCsvOptions`
+
+Options for exporting loaded grid data to CSV.
+
+```ts
+export interface GridCsvOptions<T extends RowData> {
+  rows?: "page" | "filtered" | "selected";
+  formatHeader?: (column: ExportColumn<T>) => string;
+  formatValue?: (
+    value: unknown,
+    row: ExportRow<T>,
+    column: ExportColumn<T>,
+  ) => string | number | boolean | null | undefined;
+}
+```
+
+**Properties**
+
+- `rows`
+  Rows to export. Defaults to the current page.
+
+- `formatHeader`
+  Provides text for a column header. Defaults to the string header or column ID.
+
+- `formatValue`
+  Formats a data value. Return a number to preserve a numeric field or null for a blank field.
+
+#### `GridCsvOptions`
+
+Options for exporting loaded grid data to CSV.
+
+```ts
+export interface GridCsvOptions<T extends RowData> {
+  rows?: "page" | "filtered" | "selected";
+  formatHeader?: (column: ExportColumn<T>) => string;
+  formatValue?: (
+    value: unknown,
+    row: ExportRow<T>,
+    column: ExportColumn<T>,
+  ) => string | number | boolean | null | undefined;
+}
+```
+
+**Properties**
+
+- `rows`
+  Rows to export. Defaults to the current page.
+
+- `formatHeader`
+  Provides text for a column header. Defaults to the string header or column ID.
+
+- `formatValue`
+  Formats a data value. Return a number to preserve a numeric field or null for a blank field.
 
 #### `GridHeader`
 

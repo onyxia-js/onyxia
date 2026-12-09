@@ -36,6 +36,10 @@ import {
   useGridTable,
 } from "./model.ts";
 
+/** Options for exporting loaded grid rows. */
+export type { GridCsvOptions } from "./csv.ts";
+/** Produces CSV from loaded rows and visible columns. */
+export { exportGridCsv } from "./csv.ts";
 /** Localizable labels and formatters for built-in grid controls. */
 export type { DataGridMessages } from "./messages.ts";
 /** English fallback labels and formatters. */

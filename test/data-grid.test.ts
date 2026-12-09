@@ -4,6 +4,7 @@ import {
   resolveGridColumnLayout,
 } from "../src/data-grid/column-layout.ts";
 import { columnRevealOffset } from "../src/data-grid/column-reveal.ts";
+import { exportGridCsv } from "../src/data-grid/csv.ts";
 import { gridHeaderRows } from "../src/data-grid/header-rows.ts";
 import { getGridColumnSteps } from "../src/data-grid/column-handle.ts";
 import {
@@ -251,4 +252,50 @@ test("saved layouts ignore malformed overrides and duplicate pin entries", () =>
     columnSizing: { points: 120 },
     columnPinning: { start: ["name"], end: ["team"] },
   });
+});
+
+test("CSV export follows visible column order and can include filtered or selected rows beyond the page", () => {
+  const table = createGridTable({
+    ...options,
+    initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
+  });
+  table.getColumn("team")?.toggleVisibility(false);
+  table.getColumn("points")?.pin("start");
+  table.setSorting([{ id: "points", desc: true }]);
+  table.getRow("a").toggleSelected();
+  table.getRow("c").toggleSelected();
+  expect(exportGridCsv(table)).toBe("points,name\r\n7,Cas\r\n");
+  expect(exportGridCsv(table, { rows: "filtered" })).toBe(
+    "points,name\r\n7,Cas\r\n3,Bob\r\n2,Ada\r\n",
+  );
+  expect(exportGridCsv(table, { rows: "selected" })).toBe(
+    "points,name\r\n2,Ada\r\n7,Cas\r\n",
+  );
+  table.setGlobalFilter("Bob");
+  expect(exportGridCsv(table, { rows: "filtered" })).toBe(
+    "points,name\r\n3,Bob\r\n",
+  );
+  expect(exportGridCsv(table, { rows: "selected" })).toBe(
+    "points,name\r\n2,Ada\r\n7,Cas\r\n",
+  );
+});
+
+test("CSV export quotes fields and treats formula-like strings as text", () => {
+  const table = createGridTable({
+    data: [
+      { name: 'Comma, "quote"\nnewline', points: -10 },
+      { name: "=SUM(1,2)", points: 0 },
+      { name: "  +123", points: 4 },
+    ],
+    columns: [{ accessorKey: "name" }, { accessorKey: "points" }],
+  });
+  expect(
+    exportGridCsv(table, {
+      formatHeader: (column) => (column.id === "name" ? "Full name" : "Points"),
+      formatValue: (value) =>
+        typeof value === "number" ? value : String(value),
+    }),
+  ).toBe(
+    'Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n',
+  );
 });
