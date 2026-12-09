@@ -534,7 +534,7 @@ Add `<DataGrid sortControls ... />` for a sort panel. Press Escape inside the op
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
 renderer. It returns the column's direction and priority with the same actions
-as the default controls. The default header uses TanStack’s `column.getToggleSortingHandler()`, including any `options.isMultiSortEvent` supplied by the app. Use that handler on an app-owned header or `sort.setDirection('desc')` for an explicit toolbar action or `sort.earlier?.()` to promote a secondary sort. In a controlled grid, explicit actions such as `sort.setDirection('desc')` and `sort.clear()` also compose when the owner batches updates.
+as the default controls. The default header uses `<button onClick={sort.toggleFromEvent}>Name{sort.labelSuffix(messages)}</button>` to apply the current `options.isMultiSortEvent` and identify the direction and priority in the button’s accessible name. Use the same bindings on an app-owned header or `sort.setDirection('desc')` for an explicit toolbar action or `sort.earlier?.()` to promote a secondary sort. In a controlled grid, explicit actions such as `sort.setDirection('desc')` and `sort.clear()` also compose when the owner batches updates.
 
 ```tsx
 import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
@@ -2950,6 +2950,8 @@ export interface GridColumnSort {
   later?: () => void
   canRemove: boolean
   cycle: (multi?: boolean) => void
+  toggleFromEvent: (event: unknown) => void
+  labelSuffix: (messages?: Partial<SortMessages>) => string
   setDirection: (direction: 'asc' | 'desc') => void
   clear: () => void
 }
@@ -2974,6 +2976,12 @@ export interface GridColumnSort {
 
 - `cycle`
   Cycles the direction using TanStack's sorting and multi-sort settings.
+
+- `toggleFromEvent`
+  Cycles the sort using the table's current multi-sort event policy.
+
+- `labelSuffix`
+  Formats the header's direction and, when multiple sorts are active, its priority.
 
 - `setDirection`
   Sets a direction, preserving other sorts when multi-sort is permitted.
@@ -2993,6 +3001,8 @@ export interface GridColumnSort {
   later?: () => void
   canRemove: boolean
   cycle: (multi?: boolean) => void
+  toggleFromEvent: (event: unknown) => void
+  labelSuffix: (messages?: Partial<SortMessages>) => string
   setDirection: (direction: 'asc' | 'desc') => void
   clear: () => void
 }
@@ -3017,6 +3027,12 @@ export interface GridColumnSort {
 
 - `cycle`
   Cycles the direction using TanStack's sorting and multi-sort settings.
+
+- `toggleFromEvent`
+  Cycles the sort using the table's current multi-sort event policy.
+
+- `labelSuffix`
+  Formats the header's direction and, when multiple sorts are active, its priority.
 
 - `setDirection`
   Sets a direction, preserving other sorts when multi-sort is permitted.
@@ -4128,6 +4144,18 @@ export interface SavedGridColumnLayout {
 
 - `layout`
   Layout values captured from the table.
+
+#### `SortMessages`
+
+```ts
+type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
+```
+
+#### `SortMessages`
+
+```ts
+type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
+```
 
 ### Constants
 

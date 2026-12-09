@@ -1282,6 +1282,24 @@ test('header sorting follows the application multi-sort event policy', async ({ 
   await expect(grid.getByRole('button', { name: 'Team (ascending) (priority 2)' })).toHaveCount(1)
 })
 
+test('a custom header reuses sort event handling and accessible sort labels', async ({ page }) => {
+  await page.goto('/data-grid?custom-header')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await grid.getByRole('button', { name: 'Name', exact: true }).click()
+  await grid.getByRole('button', { name: 'Sort by Team', exact: true }).click({ modifiers: ['Alt'] })
+
+  const team = grid.getByRole('button', { name: 'Sort by Team (ascending) (priority 2)', exact: true })
+  await expect(team).toBeVisible()
+  await expect(grid.getByRole('columnheader', { name: 'Name (ascending) (priority 1)' }))
+    .toHaveAttribute('aria-sort', 'ascending')
+
+  await team.focus()
+  await team.press('Enter')
+  await expect(grid.getByRole('button', { name: 'Sort by Team (descending)', exact: true })).toBeFocused()
+  await expect(grid.getByRole('columnheader', { name: 'Sort by Team (descending)' }))
+    .toHaveAttribute('aria-sort', 'descending')
+})
+
 test('changing sort priority updates the reordered header semantics', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

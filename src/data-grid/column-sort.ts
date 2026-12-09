@@ -1,6 +1,9 @@
 import type { RowData } from '@tanstack/table-core'
 import { arrayMove } from '../sortable-list/geometry.ts'
 import type { GridTable } from './index.tsx'
+import { type DataGridMessages, defaultGridMessages } from './messages.ts'
+
+type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
 
 /** State and actions for an app-owned column sort control. */
 export interface GridColumnSort {
@@ -16,6 +19,10 @@ export interface GridColumnSort {
   canRemove: boolean
   /** Cycles the direction using TanStack's sorting and multi-sort settings. */
   cycle: (multi?: boolean) => void
+  /** Cycles the sort using the table's current multi-sort event policy. */
+  toggleFromEvent: (event: unknown) => void
+  /** Formats the header's direction and, when multiple sorts are active, its priority. */
+  labelSuffix: (messages?: Partial<SortMessages>) => string
   /** Sets a direction, preserving other sorts when multi-sort is permitted. */
   setDirection: (direction: 'asc' | 'desc') => void
   /** Removes this column's sort when removal is permitted. */
@@ -43,6 +50,7 @@ export function getGridColumnSort<T extends RowData>(
     (table.options.enableSortingRemoval ?? true) &&
     (count <= 1 || (table.options.enableMultiRemove ?? true))
 
+  const direction = column.getIsSorted()
   const sortIndex = column.getSortIndex()
   const sortCount = table.store.get().sorting.length
 
@@ -62,7 +70,7 @@ export function getGridColumnSort<T extends RowData>(
   }
 
   return {
-    direction: column.getIsSorted(),
+    direction,
     priority: sortIndex + 1,
     earlier: sortIndex > 0 ? () => movePriority(-1) : undefined,
     later:
@@ -71,6 +79,20 @@ export function getGridColumnSort<T extends RowData>(
         : undefined,
     canRemove: canRemove(sortCount),
     cycle: (multi = false) => readSortable()?.toggleSorting(undefined, multi),
+    toggleFromEvent: (event) =>
+      readSortable()?.getToggleSortingHandler()?.(event),
+    labelSuffix({
+      sorted = defaultGridMessages.sorted,
+      sortPriority = defaultGridMessages.sortPriority,
+    } = {}) {
+      if (!direction) {
+        return ''
+      }
+
+      return (
+        sorted(direction) + (sortCount > 1 ? sortPriority(sortIndex + 1) : '')
+      )
+    },
     setDirection(direction) {
       const currentColumn = readSortable()
 

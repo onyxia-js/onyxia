@@ -108,6 +108,13 @@ test('explicit column sorting preserves priority and respects removal settings',
   ])
 
   expect(getGridColumnSort(table, 'name')?.priority).toBe(2)
+  expect(
+    getGridColumnSort(table, 'name')?.labelSuffix({
+      sorted: () => ' (descendente)',
+      sortPriority: (priority) => ` (prioridad ${priority})`,
+    }),
+  ).toBe(' (descendente) (prioridad 2)')
+
   expect(getGridColumnSort(table, 'name')?.canRemove).toBe(false)
   name?.clear()
   expect(table.store.get().sorting).toHaveLength(2)
@@ -176,6 +183,7 @@ test('retained sort and filter controls respect updated column permissions', () 
   sort?.earlier?.()
   sort?.setDirection('desc')
   sort?.cycle()
+  sort?.toggleFromEvent({ shiftKey: true })
   sort?.clear()
   filter?.setValue('Ada')
   expect(table.store.get().sorting).toEqual([

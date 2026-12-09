@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { DataGrid, exportGridCsv, gridFacetFilter, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { DataGrid, exportGridCsv, getGridColumnSort, gridFacetFilter, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -30,7 +30,9 @@ export default function GridExample() {
   const [firstVisible, setFirstVisible] = useState(0)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
-  const showAccessibilityLinks = useSearchParams().has('accessible')
+  const searchParams = useSearchParams()
+  const showAccessibilityLinks = searchParams.has('accessible')
+  const customHeader = searchParams.has('custom-header')
   const gridRef = useRef<DataGridHandle>(null)
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
   return (
@@ -68,6 +70,15 @@ export default function GridExample() {
             (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
           ),
         }}
+        renderHeader={customHeader ? (header, table, defaults) => {
+          if (header.isPlaceholder || header.column.id !== 'team') return defaults
+          const sort = getGridColumnSort(table, header.column.id)
+          return sort ? (
+            <button type="button" onClick={sort.toggleFromEvent}>
+              Sort by Team{sort.labelSuffix()}
+            </button>
+          ) : defaults
+        } : undefined}
         renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
           <input
             aria-label="Minimum points"
