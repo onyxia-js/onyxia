@@ -1324,14 +1324,30 @@ async function chooseSaveDestination(
   signal?: AbortSignal,
 ) {
   try {
-    return await picker.call(globalThis, { suggestedName: name, signal })
+    const destination = await picker.call(globalThis, {
+      suggestedName: name,
+      signal,
+    })
+
+    checkSaveAbort(signal)
+    return destination
   } catch (error) {
     checkSaveAbort(signal)
     if (error instanceof Error && error.name === 'AbortError') {
       return 'cancelled' as const
     }
 
-    throw error
+    if (isFileError(error)) {
+      throw error
+    }
+
+    throw fileError(
+      'E_ONYXIA_FILE_SAVE_FAILED',
+      'Could not choose a save destination',
+      {
+        cause: error,
+      },
+    )
   }
 }
 
@@ -2432,9 +2448,7 @@ function defaultSavePicker(): SaveDestinationPicker | undefined {
       return async (options) => {
         const { chooseLinuxSaveDestination } = await import('./linux-save.ts')
 
-        return saveDestinationOperation(() =>
-          chooseLinuxSaveDestination(command, options),
-        )
+        return chooseLinuxSaveDestination(command, options)
       }
     }
 

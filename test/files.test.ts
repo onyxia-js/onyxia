@@ -1707,3 +1707,28 @@ test('filename suggestions retain ordinary names and replace path syntax', () =>
     'attachment',
   ])
 })
+
+test('save picker failures retain their cause and caller abort takes precedence over dismissal', async () => {
+  const bytes = new Uint8Array([1])
+  const denied = new DOMException('Save picker is blocked', 'SecurityError')
+
+  await expect(
+    saveAs('report.txt', bytes, {
+      destinationPicker: async () => {
+        throw denied
+      },
+    }),
+  ).rejects.toMatchObject({ code: 'E_ONYXIA_FILE_SAVE_FAILED', cause: denied })
+
+  const controller = new AbortController()
+
+  await expect(
+    saveAs('report.txt', bytes, {
+      signal: controller.signal,
+      destinationPicker: async () => {
+        controller.abort()
+        return 'cancelled'
+      },
+    }),
+  ).rejects.toMatchObject({ name: 'AbortError', code: 'E_ONYXIA_FILE_ABORTED' })
+})

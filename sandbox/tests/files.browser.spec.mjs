@@ -107,6 +107,26 @@ async function withStoragePage({ page, browserName, playwright, baseURL }, use) 
   }
 }
 
+async function storedFileInventory(page) {
+  return page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory()
+    let directory
+    try {
+      const documents = await root.getDirectoryHandle('documents')
+      directory = await documents.getDirectoryHandle('onyxia-files')
+    } catch (error) {
+      if (error.name === 'NotFoundError') return {}
+      throw error
+    }
+
+    const files = {}
+    for await (const [name, entry] of directory.entries()) {
+      files[name] = (await entry.getFile()).size
+    }
+    return files
+  })
+}
+
 test('private storage rolls back cancelled writes and allows retrying a cancelled reopen', async ({
   page,
   browserName,
@@ -115,6 +135,7 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
 }) => {
   await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
     await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
     await chooseTextFile(filesPage)
     const status = filesPage.getByRole('status')
     await expect(status).toContainText('Temporary attachment released.')
@@ -133,12 +154,7 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
     await filesPage.evaluate(() => window.resumeStoredWrite())
     await expect(status).toHaveText('Storage cancelled.')
-    expect(await filesPage.evaluate(async () => {
-      const root = await navigator.storage.getDirectory()
-      const documents = await root.getDirectoryHandle('documents')
-      const directory = await documents.getDirectoryHandle('onyxia-files')
-      return (await directory.keys().next()).done
-    })).toBe(true)
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
 
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
@@ -174,6 +190,7 @@ test('Choose and keep bounds actual bytes when the picker omits the size', async
 }) => {
   await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
     await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
     const status = filesPage.getByRole('status')
     const choose = filesPage.getByRole('button', { name: 'Choose and keep' })
 
@@ -198,17 +215,11 @@ test('Choose and keep bounds actual bytes when the picker omits the size', async
         : 'The file exceeds 5 MiB.')
     }
 
-    const sizes = await filesPage.evaluate(async () => {
-      const root = await navigator.storage.getDirectory()
-      const documents = await root.getDirectoryHandle('documents')
-      const directory = await documents.getDirectoryHandle('onyxia-files')
-      const sizes = []
-      for await (const [, entry] of directory.entries()) {
-        sizes.push((await entry.getFile()).size)
-      }
-      return sizes
-    })
-    expect(sizes).toEqual([3])
+    const inventory = await storedFileInventory(filesPage)
+    expect(Object.entries(inventory).filter(([name]) => !(name in baseline)).map(([, size]) => size)).toEqual([3])
+    await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
+    await expect(status).toHaveText('Stored copy removed.')
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
   })
 })
 
@@ -273,6 +284,7 @@ test('save-as confirms commits and preserves the destination on cancellation or 
       Object.defineProperty(window, 'showSaveFilePicker', {
         configurable: true,
         value: async ({ suggestedName }) => {
+          if (window.failSavePicker) throw new DOMException('Save picker is blocked', 'SecurityError')
           const directory = await navigator.storage.getDirectory()
           const file = await directory.getFileHandle(suggestedName, { create: true })
           return {
@@ -310,6 +322,12 @@ test('save-as confirms commits and preserves the destination on cancellation or 
     await save.click()
     await expect(status).toHaveText('File saved.')
     expect(await savedText()).toBe('attachment fixture')
+
+    await filesPage.evaluate(() => { window.failSavePicker = true })
+    await save.click()
+    await expect(status).toHaveText('The file could not be saved. Try again.')
+    expect(await savedText()).toBe('attachment fixture')
+    await filesPage.evaluate(() => { window.failSavePicker = false })
 
     await chooseTextFile(filesPage, Buffer.from('discard this update'))
     await filesPage.evaluate(() => { window.holdSaveWrite = true })
