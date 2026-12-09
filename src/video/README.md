@@ -29,7 +29,7 @@ function Trailer({ src }: { src: string }) {
 
 Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart.
 
-The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, with a seek slider on the web. The buttons stop at the start or end of the clip and are disabled until its duration is known.
+The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known.
 
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
 

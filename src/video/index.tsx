@@ -1,6 +1,5 @@
 import { One } from "one";
-
-type CSSProperties = One.CSSProperties;
+import { Slider } from "one/ui";
 import {
   type ComponentType,
   type ReactNode,
@@ -15,6 +14,8 @@ import {
 import { getHost } from "./host.ts";
 import type { VideoCommand, VideoSurfaceProps } from "./host-types.ts";
 import { initial, seekPosition, type VideoState } from "./session.ts";
+
+type CSSProperties = One.CSSProperties;
 
 /** Observed host playback state. */
 export type { VideoState } from "./session.ts";
@@ -246,6 +247,69 @@ function timeLabel(ms: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function VideoSeekSlider({ player }: { player: VideoController }) {
+  const { duration, position, ready } = player.state;
+  const system = One.platform === "ios" || One.platform === "android";
+  const step = duration > 0 ? Math.min(0.1, duration / 1000) : 0.1;
+  return (
+    <Slider.Root
+      aria-label="Seek in seconds"
+      min={0}
+      max={duration > 0 ? duration / 1000 : 1}
+      step={step}
+      largeStep={5}
+      value={Math.min(position, duration) / 1000}
+      disabled={!ready || duration <= 0}
+      onValueChange={(seconds) => player.seekTo(seconds * 1000)}
+      style={{ width: 148 }}
+    >
+      <Slider.Control
+        style={{
+          display: "flex",
+          alignItems: "center",
+          height: 32,
+          marginInline: system ? 0 : 10,
+        }}
+      >
+        {system ? (
+          <Slider.Track>
+            <Slider.Indicator />
+            <Slider.Thumb />
+          </Slider.Track>
+        ) : (
+          <Slider.Track
+            style={{
+              width: "100%",
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: "#8b95a1",
+            }}
+          >
+            <Slider.Indicator
+              style={{
+                height: "100%",
+                borderRadius: 2,
+                backgroundColor: "light-dark(#225bd2, #95b5ff)",
+              }}
+            />
+            <Slider.Thumb
+              aria-label="Seek in seconds"
+              aria-valuetext={`${position / 1000} seconds`}
+              style={{
+                top: -7,
+                width: 18,
+                height: 18,
+                borderRadius: 9,
+                backgroundColor: "light-dark(#225bd2, #95b5ff)",
+              }}
+            />
+          </Slider.Track>
+        )}
+      </Slider.Control>
+    </Slider.Root>
+  );
+}
+
 /** Accessible play, pause, seek, time, and mute controls for a controller. */
 export function VideoControls({
   player,
@@ -285,19 +349,7 @@ export function VideoControls({
       >
         Back 5 seconds
       </button>
-      {One.platform === "web" && (
-        <input
-          type="range"
-          aria-label="Seek"
-          aria-valuetext={timeLabel(state.position)}
-          min={0}
-          max={state.duration || 1}
-          step={1}
-          disabled={!canSeek}
-          value={Math.min(state.position, state.duration)}
-          onChange={(event) => player.seekTo(Number(event.currentTarget.value))}
-        />
-      )}
+      <VideoSeekSlider player={player} />
       <button
         type="button"
         disabled={!canSeek || state.position >= state.duration}
