@@ -80,20 +80,29 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     );
   }
 
+  function cancelDrag(): boolean {
+    const origin = active.current;
+    if (!origin) return false;
+    active.current = null;
+    if (origin.changed) props.onCancel?.(origin.crop);
+    return true;
+  }
+
   return {
     frame,
     selection: display,
     pixelCrop: crop,
+    cancelDrag,
     targets: {
-      move: useTarget("move", crop, disabled, active, adjust, props.onCancel),
-      nw: useTarget("nw", crop, disabled, active, adjust, props.onCancel),
-      n: useTarget("n", crop, disabled, active, adjust, props.onCancel),
-      ne: useTarget("ne", crop, disabled, active, adjust, props.onCancel),
-      e: useTarget("e", crop, disabled, active, adjust, props.onCancel),
-      se: useTarget("se", crop, disabled, active, adjust, props.onCancel),
-      s: useTarget("s", crop, disabled, active, adjust, props.onCancel),
-      sw: useTarget("sw", crop, disabled, active, adjust, props.onCancel),
-      w: useTarget("w", crop, disabled, active, adjust, props.onCancel),
+      move: useTarget("move", crop, disabled, active, adjust, cancelDrag),
+      nw: useTarget("nw", crop, disabled, active, adjust, cancelDrag),
+      n: useTarget("n", crop, disabled, active, adjust, cancelDrag),
+      ne: useTarget("ne", crop, disabled, active, adjust, cancelDrag),
+      e: useTarget("e", crop, disabled, active, adjust, cancelDrag),
+      se: useTarget("se", crop, disabled, active, adjust, cancelDrag),
+      s: useTarget("s", crop, disabled, active, adjust, cancelDrag),
+      sw: useTarget("sw", crop, disabled, active, adjust, cancelDrag),
+      w: useTarget("w", crop, disabled, active, adjust, cancelDrag),
     },
     nudge(handle, dx, dy) {
       if (!active.current) propose(crop, handle, dx, dy, true);
@@ -116,7 +125,7 @@ function useTarget(
     y: number,
     done: boolean,
   ) => void,
-  onCancel: UseImageCropOptions["onCancel"],
+  cancelDrag: () => boolean,
 ): CropTargetProps {
   const start = useRef<DragOrigin | null>(null);
   const gestureRef = useGesture(
@@ -145,18 +154,18 @@ function useTarget(
         const origin = start.current;
         start.current = null;
         if (!origin || active.current !== origin) return;
-        active.current = null;
-        if (success) {
-          adjust(
-            origin.crop,
-            handle,
-            windowX - origin.x,
-            windowY - origin.y,
-            true,
-          );
-        } else if (origin.changed) {
-          onCancel?.(origin.crop);
+        if (!success) {
+          cancelDrag();
+          return;
         }
+        active.current = null;
+        adjust(
+          origin.crop,
+          handle,
+          windowX - origin.x,
+          windowY - origin.y,
+          true,
+        );
       },
     }),
   );
@@ -188,6 +197,11 @@ function useTarget(
     onPointerDown: (event) => event.preventDefault(),
     style: { touchAction: "none" },
     onKeyDown: (event) => {
+      if (event.key === "Escape" && cancelDrag()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       const step = event.shiftKey ? 10 : 1;
       const x =
         event.key === "ArrowLeft"

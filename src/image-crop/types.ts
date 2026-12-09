@@ -73,7 +73,7 @@ export interface UseImageCropOptions extends CropConstraints {
   onChange: (crop: PixelCrop) => void;
   /** Receives the final proposal after a successful drag or keyboard step. */
   onComplete?: (crop: PixelCrop) => void;
-  /** Receives the starting crop when the input system cancels a drag that emitted changes. Configuration changes discard the drag. */
+  /** Receives the starting crop when an active drag is cancelled that emitted changes. Configuration changes discard the drag. */
   onCancel?: (start: PixelCrop) => void;
   /** Disables drag and keyboard interaction. */
   disabled?: boolean;
@@ -103,6 +103,8 @@ export interface ImageCropEditor {
   pixelCrop: PixelCrop;
   /** Button bindings by handle. Spread onto whichever targets you render. */
   targets: Record<CropHandle, CropTargetProps>;
+  /** Cancel an active drag and return whether there was one to cancel. */
+  cancelDrag: () => boolean;
   /** Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging. */
   nudge: (handle: CropHandle, dx: number, dy: number) => void;
   /** Place a square handle inside the image frame, using a 20-layout-unit default. */

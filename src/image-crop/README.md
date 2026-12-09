@@ -38,7 +38,7 @@ export function Editor({ src }: { src: string }) {
 
 A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 50 }}` is relative to the original image axes. Proposals always use original-image pixels, as do limits like `minWidth={64}`. Bounds and maximums take priority over impossible minimums.
 
-Drag the selection to move it or drag any edge or corner handle to resize it. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit. Without that callback, the caller retains the latest proposal. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
+Drag the selection to move it or drag any edge or corner handle to resize it. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. Without that callback, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
 
 ## Initialize and apply a crop
 
@@ -342,6 +342,7 @@ export interface ImageCropEditor {
   selection: ImageFrame;
   pixelCrop: PixelCrop;
   targets: Record<CropHandle, CropTargetProps>;
+  cancelDrag: () => boolean;
   nudge: (handle: CropHandle, dx: number, dy: number) => void;
   getHandleFrame: (
     handle: Exclude<CropHandle, "move">,
@@ -363,6 +364,9 @@ export interface ImageCropEditor {
 
 - `targets`
   Button bindings by handle. Spread onto whichever targets you render.
+
+- `cancelDrag`
+  Cancel an active drag and return whether there was one to cancel.
 
 - `nudge`
   Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging.
@@ -508,7 +512,7 @@ export interface UseImageCropOptions extends CropConstraints {
   Receives the final proposal after a successful drag or keyboard step.
 
 - `onCancel`
-  Receives the starting crop when the input system cancels a drag that emitted changes. Configuration changes discard the drag.
+  Receives the starting crop when an active drag is cancelled that emitted changes. Configuration changes discard the drag.
 
 - `disabled`
   Disables drag and keyboard interaction.
