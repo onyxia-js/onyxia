@@ -162,7 +162,7 @@ With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, colu
 </button>
 ```
 
-Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
+Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
 ```tsx
 import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
@@ -2989,6 +2989,7 @@ Options for exporting loaded grid data to CSV.
 ```ts
 export interface GridCsvOptions<T extends RowData> {
   rows?: 'page' | 'displayed' | 'filtered' | 'selected'
+  columnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
@@ -3002,6 +3003,9 @@ export interface GridCsvOptions<T extends RowData> {
 
 - `rows`
   Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order.
+
+- `columnIds`
+  Limits the export to these visible accessor columns, retaining their grid order.
 
 - `formatHeader`
   Provides text for a column header. Defaults to the string header or column ID.
@@ -3016,6 +3020,7 @@ Options for exporting loaded grid data to CSV.
 ```ts
 export interface GridCsvOptions<T extends RowData> {
   rows?: 'page' | 'displayed' | 'filtered' | 'selected'
+  columnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
@@ -3029,6 +3034,9 @@ export interface GridCsvOptions<T extends RowData> {
 
 - `rows`
   Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order.
+
+- `columnIds`
+  Limits the export to these visible accessor columns, retaining their grid order.
 
 - `formatHeader`
   Provides text for a column header. Defaults to the string header or column ID.

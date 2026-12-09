@@ -442,7 +442,7 @@ test('copies loaded selected rows and reports a clipboard failure', async ({
   await page.getByRole('checkbox', { name: 'Select Person 0001' }).check()
   await copy.click()
   await expect(page.getByText('Copied selected rows')).toBeVisible()
-  expect(writes).toEqual(['Name,Team,Points\r\nPerson 0001,Design,1\r\n'])
+  expect(writes).toEqual(['Name,Team\r\nPerson 0001,Design\r\n'])
 
   await copy.click()
   await expect(page.getByText('Could not copy selected rows')).toBeVisible()

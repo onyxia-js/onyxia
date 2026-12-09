@@ -673,6 +673,32 @@ test('CSV export follows visible column order and can include filtered or select
   )
 })
 
+test('CSV column allowlists keep visible accessor columns in grid order', () => {
+  const table = createGridTable({
+    ...options,
+    columns: [...options.columns, { id: 'actions', header: 'Actions' }],
+    initialState: {
+      columnVisibility: { team: false },
+      columnPinning: { start: ['points'], end: [] },
+    },
+  })
+
+  const columnIds = ['name', 'points', 'team', 'actions', 'missing', 'name']
+
+  expect(exportGridCsv(table, { columnIds })).toBe(
+    'points,name\r\n2,Ada\r\n3,Bob\r\n7,Cas\r\n',
+  )
+
+  expect(exportGridCsv(table, { columnIds: ['name'] })).toBe(
+    'name\r\nAda\r\nBob\r\nCas\r\n',
+  )
+
+  expect(exportGridCsv(table, { columnIds: [] })).toBe('')
+  expect(
+    exportGridCsv(table, { columnIds: ['team', 'actions', 'missing'] }),
+  ).toBe('')
+})
+
 test('displayed CSV includes retained pinned rows in display order without duplicates', () => {
   const table = createGridTable({
     ...options,

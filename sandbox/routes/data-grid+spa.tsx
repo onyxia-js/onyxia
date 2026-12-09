@@ -95,7 +95,7 @@ export default function GridExample() {
               setCopying(true)
               setCopyStatus('')
               try {
-                const csv = exportGridCsv(table, { rows: 'selected' })
+                const csv = exportGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'] })
                 const copied = csv && await One.Clipboard.setString(csv)
                 setCopyStatus(copied ? 'Copied selected rows' : 'Could not copy selected rows')
               } catch {

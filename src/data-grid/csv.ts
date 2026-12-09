@@ -13,6 +13,8 @@ type ExportRow<T extends RowData> = ReturnType<
 export interface GridCsvOptions<T extends RowData> {
   /** Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order. */
   rows?: 'page' | 'displayed' | 'filtered' | 'selected'
+  /** Limits the export to these visible accessor columns, retaining their grid order. */
+  columnIds?: readonly string[]
   /** Provides text for a column header. Defaults to the string header or column ID. */
   formatHeader?: (column: ExportColumn<T>) => string
   /** Formats a data value. Return a number to preserve a numeric field or null for a blank field. */
@@ -28,11 +30,14 @@ export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
 ): string {
+  const allowed = options.columnIds && new Set(options.columnIds)
   const columns = [
     ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
-  ].filter((column) => column.accessorFn)
+  ].filter(
+    (column) => column.accessorFn && (!allowed || allowed.has(column.id)),
+  )
 
   if (!columns.length) {
     return ''
