@@ -15,6 +15,7 @@ import {
   findDestination,
   projectedIndex,
   reorderNeighbors,
+  windowIndices,
 } from "./geometry.ts";
 
 /** Settings for pointer edge scrolling in a sortable viewport. */
@@ -39,6 +40,8 @@ export interface SortableListProps<T> {
   ) => ReactNode;
   /** Row bounds in scroll-content coordinates when the viewport mounts only a window of rows. */
   itemLayouts?: readonly SortableItemLayout[];
+  /** Limit the rows passed to renderViewport when itemLayouts is supplied. */
+  renderRange?: SortableRenderRange;
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
   renderItem: (
     item: T,
@@ -67,6 +70,14 @@ export interface SortableItemLayout {
   top: number;
   /** Full row height in CSS pixels. */
   height: number;
+}
+
+/** A window of rows in the current controlled order. */
+export interface SortableRenderRange {
+  /** First index in the window, inclusive. */
+  start: number;
+  /** Last index in the window, exclusive. */
+  end: number;
 }
 
 /** A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are zero-based. */
@@ -204,6 +215,7 @@ export function SortableList<T>({
   renderItem,
   renderViewport,
   itemLayouts,
+  renderRange,
   onReorder,
   onSortEvent,
   autoScroll,
@@ -676,55 +688,66 @@ export function SortableList<T>({
     }
   }
 
+  function renderRow(item: T, index: number) {
+    const id = ids[index] as string;
+    const isDragging = preview?.activeId === id;
+    const isOver = preview?.overId === id;
+    return (
+      <SortableRow
+        key={id}
+        disabled={disabled || disabledIds.has(id)}
+        onStart={(event) => start(id, item, event)}
+        onChange={(event) => move(id, event)}
+        onEnd={(event, success) => finish(id, event, success)}
+        onKeyDown={(event) => keyDown(id, item, event)}
+        onBlur={() => {
+          if (drag.current?.input === "keyboard" && drag.current.id === id)
+            cancel();
+        }}
+        render={(handleProps) =>
+          renderItem(item, index, {
+            rowRef: (node) => {
+              if (node) rows.current.set(id, node);
+              else rows.current.delete(id);
+            },
+            motion:
+              isDragging && preview?.input === "pointer"
+                ? { translateY }
+                : undefined,
+            isDragging,
+            isOver,
+            projectedIndex: preview
+              ? projectedIndex(index, preview.from, preview.to)
+              : index,
+            dropPosition:
+              isOver && preview && preview.from !== preview.to
+                ? preview.from < preview.to
+                  ? "after"
+                  : "before"
+                : undefined,
+            handleProps,
+            moveUpProps: moveProps(id, item, index, -1),
+            moveDownProps: moveProps(id, item, index, 1),
+          })
+        }
+      />
+    );
+  }
+
+  const renderedRows =
+    itemLayouts && renderRange
+      ? windowIndices(
+          ids.length,
+          renderRange.start,
+          renderRange.end,
+          preview?.from,
+        ).map((index) => renderRow(items[index] as T, index))
+      : items.map(renderRow);
   return renderViewport(
     (node) => {
       viewport.current = node;
     },
-    items.map((item, index) => {
-      const id = getId(item);
-      const isDragging = preview?.activeId === id;
-      const isOver = preview?.overId === id;
-      return (
-        <SortableRow
-          key={id}
-          disabled={disabled || disabledIds.has(id)}
-          onStart={(event) => start(id, item, event)}
-          onChange={(event) => move(id, event)}
-          onEnd={(event, success) => finish(id, event, success)}
-          onKeyDown={(event) => keyDown(id, item, event)}
-          onBlur={() => {
-            if (drag.current?.input === "keyboard" && drag.current.id === id)
-              cancel();
-          }}
-          render={(handleProps) =>
-            renderItem(item, index, {
-              rowRef: (node) => {
-                if (node) rows.current.set(id, node);
-                else rows.current.delete(id);
-              },
-              motion:
-                isDragging && preview?.input === "pointer"
-                  ? { translateY }
-                  : undefined,
-              isDragging,
-              isOver,
-              projectedIndex: preview
-                ? projectedIndex(index, preview.from, preview.to)
-                : index,
-              dropPosition:
-                isOver && preview && preview.from !== preview.to
-                  ? preview.from < preview.to
-                    ? "after"
-                    : "before"
-                  : undefined,
-              handleProps,
-              moveUpProps: moveProps(id, item, index, -1),
-              moveDownProps: moveProps(id, item, index, 1),
-            })
-          }
-        />
-      );
-    }),
+    renderedRows,
     { preview, cancel },
   );
 }

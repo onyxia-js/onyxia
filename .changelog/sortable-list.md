@@ -49,4 +49,4 @@ Use `dropPosition` and `projectedIndex` for custom insertion feedback. The viewp
 
 Use `onReorder={(items, { id, previousId, nextId }) => saveMove(id, previousId, nextId)}` to persist a move using stable IDs.
 
-Pass `itemLayouts={items.map((_, index) => ({ top: index * 48, height: 48 }))}` so a windowed renderer can sort across unmounted rows.
+Pass `itemLayouts={items.map((_, index) => ({ top: index * 48, height: 48 }))}` so a windowed renderer can sort across unmounted rows. Use `renderRange={{ start, end }}` to create only the visible row elements and retain the active row automatically.

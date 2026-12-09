@@ -77,13 +77,17 @@ Provide one `itemLayouts` entry per controlled item when the viewport renders on
 const itemLayouts = items.map((_, index) => ({ top: index * 48, height: 48 }));
 ```
 
-Render a spacer at the full content height and position visible rows using those same offsets. Include the source row at `preview.from` until the interaction ends, even after it scrolls out of view. Keep stable keys when a row enters or leaves the window. Use `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row if you render a semantic list.
+Pass `renderRange` with the visible range and any overscan. Its start is inclusive and end is exclusive. The viewport receives the requested rows plus the active source if it is outside that range. Render a spacer at the full content height and position the supplied rows using their original indices and layout offsets. A semantic list can expose `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row.
 
 ```tsx
-const mounted = new Set(rows.slice(firstVisible, lastVisible));
-if (preview) mounted.add(rows[preview.from]);
-const renderedRows = rows.filter((row) => mounted.has(row));
+itemLayouts={itemLayouts}
+renderRange={{
+  start: Math.floor(scrollTop / 48) - 2,
+  end: Math.ceil((scrollTop + viewportHeight) / 48) + 2,
+}}
 ```
+
+If you manage the rendered window yourself, omit `renderRange` and keep the source at `preview.from` mounted until the interaction ends.
 
 See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.tsx) for fixed-height windowing.
 
@@ -194,6 +198,7 @@ export function SortableList<T>({
   renderItem,
   renderViewport,
   itemLayouts,
+  renderRange,
   onReorder,
   onSortEvent,
   autoScroll,
@@ -325,6 +330,7 @@ export interface SortableListProps<T> {
     bindings: SortableViewportBindings,
   ) => ReactNode;
   itemLayouts?: readonly SortableItemLayout[];
+  renderRange?: SortableRenderRange;
   renderItem: (
     item: T,
     index: number,
@@ -354,6 +360,9 @@ export interface SortableListProps<T> {
 
 - `itemLayouts`
   Row bounds in scroll-content coordinates when the viewport mounts only a window of rows.
+
+- `renderRange`
+  Limit the rows passed to renderViewport when itemLayouts is supplied.
 
 - `renderItem`
   Renders a row. Attach the measurement ref to the outer row and motion to its inner content.
@@ -425,6 +434,25 @@ export interface SortablePreview {
 
 - `input`
   Input that started this sort.
+
+#### `SortableRenderRange`
+
+A window of rows in the current controlled order.
+
+```ts
+export interface SortableRenderRange {
+  start: number;
+  end: number;
+}
+```
+
+**Properties**
+
+- `start`
+  First index in the window, inclusive.
+
+- `end`
+  Last index in the window, exclusive.
 
 #### `SortableReorder`
 

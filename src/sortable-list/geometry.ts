@@ -23,6 +23,30 @@ export function arrayMove<T>(
   return result;
 }
 
+/** Return the requested window and its retained source in controlled order. */
+export function windowIndices(
+  count: number,
+  start: number,
+  end: number,
+  retain?: number,
+) {
+  const first = Number.isFinite(start)
+    ? Math.max(0, Math.min(count, Math.trunc(start)))
+    : 0;
+  const last = Number.isFinite(end)
+    ? Math.max(first, Math.min(count, Math.trunc(end)))
+    : count;
+  const window = Array.from(
+    { length: last - first },
+    (_, index) => first + index,
+  );
+  if (retain !== undefined && retain >= 0 && retain < count) {
+    if (retain < first) window.unshift(retain);
+    if (retain >= last) window.push(retain);
+  }
+  return window;
+}
+
 /** Read the neighbors of a moved ID from the original order. */
 export function reorderNeighbors(
   ids: readonly string[],

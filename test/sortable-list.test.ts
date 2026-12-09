@@ -4,6 +4,7 @@ import {
   edgeScrollStep,
   projectedIndex,
   reorderNeighbors,
+  windowIndices,
 } from "../src/sortable-list/geometry.ts";
 
 test("edge scrolling travels the same distance at different refresh rates", () => {
@@ -80,4 +81,11 @@ test("persistence neighbors match the proposed order, including either boundary"
       });
     }
   }
+});
+
+test("window selection retains the active row once and preserves order", () => {
+  expect(windowIndices(1000, 24, 27, 0)).toEqual([0, 24, 25, 26]);
+  expect(windowIndices(1000, 24, 27, 31)).toEqual([24, 25, 26, 31]);
+  expect(windowIndices(1000, 24, 27, 25)).toEqual([24, 25, 26]);
+  expect(windowIndices(3, -4, 9, 2)).toEqual([0, 1, 2]);
 });

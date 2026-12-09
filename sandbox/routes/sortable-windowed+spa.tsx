@@ -14,6 +14,10 @@ export default function SortableWindowedExample() {
   const [items, setItems] = useState(initial);
   const [scrollTop, setScrollTop] = useState(0);
   const [announcement, setAnnouncement] = useState("");
+  const range = {
+    start: Math.floor(scrollTop / rowHeight) - 2,
+    end: Math.ceil((scrollTop + viewportHeight) / rowHeight) + 2,
+  };
 
   return (
     <main style={{ padding: 16, maxWidth: 520 }}>
@@ -21,46 +25,37 @@ export default function SortableWindowedExample() {
       <SortableList
         items={items}
         itemLayouts={itemLayouts}
+        renderRange={range}
         getId={String}
         onReorder={setItems}
         onSortEvent={({ phase, item, to }) => {
           if (phase === "drop")
             setAnnouncement(`Dropped item ${item} at position ${to + 1}.`);
         }}
-        renderViewport={(ref, rows, { preview }) => {
-          const first = Math.max(0, Math.floor(scrollTop / rowHeight) - 2);
-          const last = Math.min(
-            count,
-            Math.ceil((scrollTop + viewportHeight) / rowHeight) + 2,
-          );
-          return (
-            <div
-              ref={ref}
-              data-testid="windowed-viewport"
-              onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        renderViewport={(ref, rows) => (
+          <div
+            ref={ref}
+            data-testid="windowed-viewport"
+            onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+            style={{
+              height: viewportHeight,
+              overflowY: "auto",
+              overflowX: "hidden",
+            }}
+          >
+            <ul
               style={{
-                height: viewportHeight,
-                overflowY: "auto",
-                overflowX: "hidden",
+                height: count * rowHeight,
+                position: "relative",
+                margin: 0,
+                padding: 0,
+                listStyle: "none",
               }}
             >
-              <ul
-                style={{
-                  height: count * rowHeight,
-                  position: "relative",
-                  margin: 0,
-                  padding: 0,
-                  listStyle: "none",
-                }}
-              >
-                {rows.filter(
-                  (_, index) =>
-                    (index >= first && index < last) || index === preview?.from,
-                )}
-              </ul>
-            </div>
-          );
-        }}
+              {rows}
+            </ul>
+          </div>
+        )}
         renderItem={(
           item,
           index,
