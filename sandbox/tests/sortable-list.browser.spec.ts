@@ -67,7 +67,12 @@ test.describe("touch arbitration", () => {
   test("a handle drag reorders and a subsequent body swipe scrolls", async ({
     page,
     context,
+    browserName,
   }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Touch dispatch uses Chromium’s DevTools protocol.",
+    );
     await page.goto("/sortable-list");
     const viewport = page.getByTestId("sortable-viewport");
     const handle = page.getByRole("button", {

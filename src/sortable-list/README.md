@@ -188,12 +188,12 @@ cd sandbox
 bun run test --platform ios tests/sortable-list.ios-stage.ts
 ```
 
-To run the production-web regression tests for keyboard and touch input, install Chromium through Playwright and run the sandbox test script. The runner starts and stops its own sandbox server.
+Run the production-web regression suite with Playwright. It checks keyboard and mouse behavior in Chromium, Firefox, and WebKit. Touch input is dispatched in Chromium. The runner starts and stops its own sandbox server.
 
 ```sh
 cd sandbox
 bun install --frozen-lockfile
-bunx --no-install playwright install chromium
+bunx --no-install playwright install chromium firefox webkit
 bun run test:sortable:web
 ```
 
