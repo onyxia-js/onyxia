@@ -15,6 +15,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | What you want to do                                        | Public import and usage guide                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------- |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
+| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
 | Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)             |
 | Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                 |
@@ -29,6 +30,8 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One
+
+For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates.
 
 ### Use themed controls
 

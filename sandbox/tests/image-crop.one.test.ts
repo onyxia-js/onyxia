@@ -1,0 +1,12 @@
+import { expect, open, test } from "one/test";
+
+test("image crop opens with a controlled square selection", async () => {
+  const app = await open("/image-crop");
+  await expect(app.getByRole("image", { name: "Color grid" })).toExist();
+  await expect(app.getByRole("button", { name: "Move crop" })).toExist();
+  await expect(app.getByRole("button", { name: "Resize crop se" })).toExist();
+  await expect(app.getByTestId("crop")).toHaveText("100, 80, 160, 160");
+  await app.getByRole("button", { name: "Disable editing" }).tap();
+  await expect(app.getByRole("button", { name: "Enable editing" })).toExist();
+  await expect(app.getByTestId("completed")).toHaveText("No completed edit");
+}, { targets: ["web"] });

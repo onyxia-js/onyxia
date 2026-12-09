@@ -30,6 +30,7 @@ const moduleStatuses = {
   "./devtools": "experimental",
   "./devtools/bridge": "experimental",
   "./files": "preview",
+  "./image-crop": "preview",
   "./robot": "preview",
   "./robot/react": "preview",
   "./smooth-corners": "preview",

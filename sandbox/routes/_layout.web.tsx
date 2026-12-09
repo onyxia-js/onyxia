@@ -6,6 +6,7 @@ const titles: Record<string, string> = {
   '/controls-presentations': 'Presentation controls',
   '/blocking-image': 'Blocking image example',
   '/devtools-api': 'DevTools API example',
+  '/image-crop': 'Image crop example',
   '/smooth-corners': 'Smooth Corners',
   '/files': 'File attachments',
 }
