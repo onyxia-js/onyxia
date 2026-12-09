@@ -22,17 +22,6 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
         name: id,
         uri: pathToFileURL(path).href,
         createWritable,
-        async write(bytes) {
-          const writer = await createWritable()
-
-          try {
-            await writer.write(bytes)
-            await writer.close()
-          } catch (error) {
-            await writer.abort().catch(() => {})
-            throw error
-          }
-        },
       }
     },
     async getInfo(uri) {

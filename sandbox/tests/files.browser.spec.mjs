@@ -96,7 +96,7 @@ async function withStoragePage({ page, browserName, playwright, baseURL }, use) 
   }
 }
 
-test('a cancelled reopen leaves the app-private copy available to reopen and remove', async ({
+test('private storage rolls back cancelled writes and allows retrying a cancelled reopen', async ({
   page,
   browserName,
   playwright,
@@ -107,6 +107,28 @@ test('a cancelled reopen leaves the app-private copy available to reopen and rem
     await chooseTextFile(filesPage)
     const status = filesPage.getByRole('status')
     await expect(status).toContainText('Temporary attachment released.')
+    await filesPage.evaluate(() => {
+      const prototype = FileSystemFileHandle.prototype
+      const createWritable = prototype.createWritable
+      prototype.createWritable = async function () {
+        prototype.createWritable = createWritable
+        const writer = await createWritable.call(this)
+        await new Promise((resolve) => { window.resumeStoredWrite = resolve })
+        return writer
+      }
+    })
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    await filesPage.waitForFunction(() => typeof window.resumeStoredWrite === 'function')
+    await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
+    await filesPage.evaluate(() => window.resumeStoredWrite())
+    await expect(status).toHaveText('Storage cancelled.')
+    expect(await filesPage.evaluate(async () => {
+      const root = await navigator.storage.getDirectory()
+      const documents = await root.getDirectoryHandle('documents')
+      const directory = await documents.getDirectoryHandle('onyxia-files')
+      return (await directory.keys().next()).done
+    })).toBe(true)
+
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
 

@@ -3,7 +3,6 @@ import type { SaveWriter } from './index.ts'
 export interface StoredTarget {
   name: string
   uri: string
-  write(bytes: Uint8Array): Promise<void>
   createWritable(): Promise<SaveWriter>
 }
 

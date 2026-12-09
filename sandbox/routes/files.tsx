@@ -124,16 +124,22 @@ export default function FilesExample() {
 
   async function store() {
     if (!file) return
+    const controller = new AbortController()
+    active.current = controller
     setBusy(true)
+    setStatus('Keeping copy…')
     try {
-      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType, media: file.media })
+      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType, media: file.media, signal: controller.signal })
       if (result.status === 'stored') setLastStored(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
         : 'App-private storage is unavailable.')
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error))
+      setStatus(isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
+        ? 'Storage cancelled.'
+        : error instanceof Error ? error.message : String(error))
     } finally {
+      active.current = null
       setBusy(false)
     }
   }

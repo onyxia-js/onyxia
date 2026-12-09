@@ -778,6 +778,7 @@ test('browser capabilities require a writable handle for storing and still allow
   )
 
   let denyStorage = false
+  const committing = new AbortController()
   let readStoredFile = async () => file
   const file = new File(['abc'], 'existing.txt')
   const written: number[] = []
@@ -792,7 +793,9 @@ test('browser capabilities require a writable handle for storing and still allow
             async write(bytes: Uint8Array) {
               written.push(...bytes)
             },
-            async close() {},
+            async close() {
+              committing.abort()
+            },
             async abort() {},
           }
         },
@@ -927,6 +930,7 @@ test('browser capabilities require a writable handle for storing and still allow
     expect(written).toEqual([])
 
     const stored = await storeStream('generated.txt', source, {
+      signal: committing.signal,
       maxBytes: 3,
       onProgress: ({ bytesRead }) => progress.push(bytesRead),
     })
