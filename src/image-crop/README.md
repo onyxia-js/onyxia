@@ -185,6 +185,8 @@ export async function encodeCrop(uri: string, crop: Crop, image: Size) {
 
 Keep the source alive until `await encodeCrop(uri, crop, image)` finishes. The app owns the returned image and releases it after its final use with `URL.revokeObjectURL(output.uri)` on web or `await One.FileSystem.delete(output.uri)` on iOS. Use your app's encoder on other targets.
 
+The web sandbox at `/image-crop-export` shows the full handoff. Try `Move right`, `Shrink crop`, and `Encode PNG` to download the current selection.
+
 ## Custom markup and styles
 
 Call `useImageCrop({ ...props, sourceKey: props.src })` for layout and input bindings. The image frame is relative to the viewport. The selection and handles are relative to the image frame. Keep the target's ref, events, and `touchAction` when applying your own layout and appearance.

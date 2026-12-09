@@ -65,3 +65,5 @@ On the web, Escape restores the starting selection during a drag even when keybo
 Pass `imageWidth={0}` and `imageHeight={0}` to preview a source before its dimensions are known. Use `onImageLoad` to supply the decoded size and enable editing.
 
 Change `resetKey` alongside an app-driven crop reset or undo to prevent a pending drag from overwriting the replacement.
+
+The web sandbox shows how to hand the edited selection to an app-owned PNG encoder and offer the result as a download.

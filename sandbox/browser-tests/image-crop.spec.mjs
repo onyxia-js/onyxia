@@ -25,6 +25,40 @@ async function choosePhoto(page, file) {
   await expect(choose).toBeEnabled();
 }
 
+test("the app encodes and downloads the adjusted crop", async ({ page }) => {
+  await page.goto("/image-crop-export");
+  const encode = page.getByRole("button", { name: "Encode PNG" });
+  const status = page.getByRole("status");
+  const download = page.getByRole("link", { name: "Download PNG" });
+
+  await encode.click();
+  await expect(status).toHaveText(
+    /^Crop 100, 80, 160, 160\. PNG 160 × 160, [1-9]\d* bytes\.$/,
+  );
+  const prior = await download.getAttribute("href");
+
+  await page.getByRole("button", { name: "Move right" }).click();
+  await page.getByRole("button", { name: "Shrink crop" }).click();
+  await encode.click();
+  await expect(status).toHaveText(
+    /^Crop 108, 80, 152, 152\. PNG 152 × 152, [1-9]\d* bytes\.$/,
+  );
+  await expect(download).toHaveAttribute("href", /^blob:/);
+  expect(
+    await page.evaluate(
+      (uri) => fetch(uri).then(() => true, () => false),
+      prior,
+    ),
+  ).toBe(false);
+
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    download.click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("crop.png");
+  expect(await file.failure()).toBeNull();
+});
+
 test("the same preview supplies missing dimensions before editing", async ({
   page,
 }) => {
