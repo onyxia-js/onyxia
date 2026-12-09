@@ -131,6 +131,10 @@ export type { GridMatchingSelection } from './matching-selection.ts'
 export { getGridMatchingSelection } from './matching-selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
+/** Editable width input state and actions. */
+export type { GridColumnWidthDraft } from './column-width-draft.ts'
+/** Shares column width editing and validation with custom controls. */
+export { useGridColumnWidthDraft } from './column-width-draft.ts'
 /** Editable jump-to-page input state and actions. */
 export type { GridPageJumpDraft } from './page-jump-draft.ts'
 /** Shares page jump validation and reset behavior with custom controls. */

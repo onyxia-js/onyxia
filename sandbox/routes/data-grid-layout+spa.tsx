@@ -3,9 +3,12 @@ import {
   captureGridColumnLayout,
   createGridTable,
   DataGrid,
+  getGridColumnSettings,
+  useGridColumnWidthDraft,
   resolveGridColumnLayout,
   type DataGridOptions,
   type GridColumnLayout,
+  type GridColumnSettings,
   type GridTable,
 } from 'onyxia/data-grid'
 import { useState } from 'react'
@@ -47,8 +50,36 @@ function loadLayout(table: GridTable<Person>): { layout?: GridColumnLayout; mess
   }
 }
 
+function WidthEditor({ settings }: { settings: GridColumnSettings }) {
+  const draft = useGridColumnWidthDraft('name', settings)
+
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <input
+        aria-label="Width of name in pixels"
+        aria-invalid={draft.invalid || undefined}
+        disabled={!draft.editable}
+        inputMode="decimal"
+        value={draft.text}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing) return
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            draft.apply()
+          } else if (event.key === 'Escape' && draft.discard()) {
+            event.preventDefault()
+          }
+        }}
+      />
+      <button type="button" aria-disabled={!draft.canApply} onClick={draft.apply}>Apply name width</button>
+    </div>
+  )
+}
+
 export default function GridLayoutExample() {
   const params = useSearchParams()
+  const customWidth = params.has('custom-width')
   const gridOptions = params.has('pinned-column')
     ? pinnedOptions
     : params.has('added-column') ? expandedOptions : options
@@ -94,6 +125,10 @@ export default function GridLayoutExample() {
           onColumnPinningChange: (update) => updateLayout('columnPinning', update),
         }}
         columnSettings
+        renderColumnSettings={customWidth ? (table) => {
+          const settings = getGridColumnSettings(table, 'name')
+          return settings ? <WidthEditor settings={settings} /> : null
+        } : undefined}
         resizeColumns
         reorderColumns
         renderFooter={(table, defaults) => (

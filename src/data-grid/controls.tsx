@@ -3,7 +3,6 @@ import { Checkbox } from 'one/ui'
 import {
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
   useId,
   useRef,
   useState,
@@ -17,6 +16,7 @@ import {
 } from './column-settings.ts'
 
 import { gridDateRangeFilter } from './date-range.ts'
+import { useGridColumnWidthDraft } from './column-width-draft.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
 import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
@@ -682,44 +682,35 @@ function ColumnWidth({
   setWidth: (width: number) => void
 }) {
   const labels = useGridMessages()
-  const [draft, setDraft] = useState<{ width: number; text: string }>()
-
-  useEffect(() => {
-    setDraft((previous) => (previous?.width === width ? previous : undefined))
-  }, [width])
-
-  const pending = draft?.width === width ? draft.text : undefined
-  const proposed = pending?.trim() ? Number(pending) : NaN
-  const canApply = Number.isFinite(proposed)
-
-  function apply() {
-    if (canApply) {
-      setWidth(proposed)
-      setDraft(undefined)
-    }
-  }
+  const draft = useGridColumnWidthDraft(columnId, { width, setWidth })
 
   return (
     <span style={{ display: 'inline-flex' }}>
       <input
         aria-label={labels.columnWidth(columnId)}
         inputMode="decimal"
-        value={pending ?? String(width)}
-        onChange={(event) =>
-          setDraft({ width, text: event.currentTarget.value })
-        }
+        aria-invalid={draft.invalid || undefined}
+        value={draft.text}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
         onKeyDown={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing) {
+            return
+          }
+
           if (event.key === 'Enter') {
             event.preventDefault()
-            apply()
-          } else if (event.key === 'Escape' && pending !== undefined) {
+            draft.apply()
+          } else if (event.key === 'Escape' && draft.discard()) {
             event.preventDefault()
-            setDraft(undefined)
           }
         }}
         style={{ width: 64 }}
       />
-      <button type="button" aria-disabled={!canApply} onClick={apply}>
+      <button
+        type="button"
+        aria-disabled={!draft.canApply}
+        onClick={draft.apply}
+      >
         {labels.applyColumnWidth(columnId)}
       </button>
     </span>

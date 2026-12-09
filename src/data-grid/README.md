@@ -1238,6 +1238,45 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
 />
 ```
 
+### Build a custom column width editor
+
+Use `useGridColumnWidthDraft(columnId, settings)` with the binding from `getGridColumnSettings(table, columnId)`. The draft accepts finite widths, and applying it uses the current column limits. The editor discards its draft when the displayed width or column changes. The layout sandbox demonstrates this at `/data-grid-layout?custom-width`.
+
+```tsx
+import {
+  useGridColumnWidthDraft,
+  type GridColumnSettings,
+} from 'onyxia/data-grid'
+
+function WidthEditor({
+  id,
+  settings,
+}: {
+  id: string
+  settings: GridColumnSettings
+}) {
+  const draft = useGridColumnWidthDraft(id, settings)
+
+  return (
+    <>
+      <input
+        aria-label="Column width"
+        aria-invalid={draft.invalid || undefined}
+        disabled={!draft.editable}
+        value={draft.text}
+        onChange={(event) => draft.setText(event.currentTarget.value)}
+      />
+      <button type="button" disabled={!draft.canApply} onClick={draft.apply}>
+        Apply width
+      </button>
+      <button type="button" onClick={draft.discard}>
+        Discard width draft
+      </button>
+    </>
+  )
+}
+```
+
 ### Build a custom page jump
 
 Call `useGridPageJumpDraft(paging)` inside an app-owned pagination control. The hook validates the destination, clears old text when the current page or page size changes, and reports when a known total permits a direct jump. The remote sandbox demonstrates it at `/data-grid-remote?custom-page-jump`.
@@ -1430,6 +1469,10 @@ import type {
   GridPaginationOptions,
   GridTable,
 } from './index.tsx'
+```
+
+```ts
+import type { GridColumnSettings } from './index.tsx'
 ```
 
 ```ts
@@ -2154,6 +2197,18 @@ export function useGridColumnHandle<T extends RowData>(
   onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => void
   onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void
 }
+```
+
+#### `useGridColumnWidthDraft`
+
+Edits a column width before applying it through the grid settings binding.
+A change to the column, its current width, or whether it can resize resets the draft.
+
+```ts
+export function useGridColumnWidthDraft(
+  columnId: string,
+  { width, setWidth }: Pick<GridColumnSettings, 'width' | 'setWidth'>,
+): GridColumnWidthDraft
 ```
 
 #### `useGridKeyboard`
@@ -3899,6 +3954,84 @@ export interface GridColumnSteps {
 
 - `increase`
   Widens the column or moves it later in reading order.
+
+#### `GridColumnWidthDraft`
+
+Input state and actions for a custom column width editor.
+
+```ts
+export interface GridColumnWidthDraft {
+  text: string
+  editable: boolean
+  invalid: boolean
+  canApply: boolean
+  setText: (text: string) => void
+  apply: () => void
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `text`
+  Draft text, or the current width when there is no draft.
+
+- `editable`
+  Whether the column accepts width changes.
+
+- `invalid`
+  Whether the draft is empty or does not contain a finite number.
+
+- `canApply`
+  Whether a width has been entered and can be applied.
+
+- `setText`
+  Edits the width text without resizing the column.
+
+- `apply`
+  Applies the draft using the column's current sizing bounds.
+
+- `discard`
+  Cancels the draft and reports whether there was one to cancel.
+
+#### `GridColumnWidthDraft`
+
+Input state and actions for a custom column width editor.
+
+```ts
+export interface GridColumnWidthDraft {
+  text: string
+  editable: boolean
+  invalid: boolean
+  canApply: boolean
+  setText: (text: string) => void
+  apply: () => void
+  discard: () => boolean
+}
+```
+
+**Properties**
+
+- `text`
+  Draft text, or the current width when there is no draft.
+
+- `editable`
+  Whether the column accepts width changes.
+
+- `invalid`
+  Whether the draft is empty or does not contain a finite number.
+
+- `canApply`
+  Whether a width has been entered and can be applied.
+
+- `setText`
+  Edits the width text without resizing the column.
+
+- `apply`
+  Applies the draft using the column's current sizing bounds.
+
+- `discard`
+  Cancels the draft and reports whether there was one to cancel.
 
 #### `GridCsvOptions`
 
