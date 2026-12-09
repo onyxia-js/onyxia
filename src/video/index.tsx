@@ -319,7 +319,7 @@ export interface VideoControlsProps {
   style?: CSSProperties;
   /** Override individual visible and accessible labels. */
   labels?: Partial<VideoControlLabels>;
-  /** Format elapsed time and duration from milliseconds, including the custom slider value text. */
+  /** Format elapsed time, duration, and supported slider value text from milliseconds. */
   formatTime?: (milliseconds: number) => string;
 }
 
@@ -373,11 +373,15 @@ function VideoSeekSlider({
 }) {
   const { duration, position, ready } = player.state;
   const sliderPosition = Math.min(position, duration);
+  const valueText = formatTime?.(sliderPosition);
   const system = One.platform === "ios" || One.platform === "android";
   const step = duration > 0 ? Math.min(0.1, duration / 1000) : 0.1;
   return (
     <Slider.Root
       aria-label={label}
+      {...(system && valueText !== undefined
+        ? { "aria-valuetext": valueText }
+        : {})}
       data-video-control="seek"
       min={0}
       max={duration > 0 ? duration / 1000 : 1}
@@ -420,9 +424,9 @@ function VideoSeekSlider({
             />
             <Slider.Thumb
               aria-label={label}
-              {...(formatTime
-                ? { "aria-valuetext": formatTime(sliderPosition) }
-                : {})}
+              {...(valueText === undefined
+                ? {}
+                : { "aria-valuetext": valueText })}
               style={{
                 top: -7,
                 width: 18,

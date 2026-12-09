@@ -128,7 +128,7 @@ function LessonCue({ src }: { src: string }) {
 }
 ```
 
-Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport. The shared web and desktop seek thumb also sets its accessible value text with that formatter.
+Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport. The shared web and desktop seek thumb uses the formatter for its accessible value text. Updated iOS and Android hosts can also pass that text to the system slider.
 
 ```tsx
 import { Video, VideoControls } from "onyxia/video";
@@ -549,7 +549,7 @@ export interface VideoControlsProps {
   Override individual visible and accessible labels.
 
 - `formatTime`
-  Format elapsed time and duration from milliseconds, including the custom slider value text.
+  Format elapsed time, duration, and supported slider value text from milliseconds.
 
 #### `VideoFit`
 
