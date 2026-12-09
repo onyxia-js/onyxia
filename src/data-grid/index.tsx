@@ -99,6 +99,10 @@ import {
 export { gridBooleanFilter } from './boolean-filter.ts'
 /** Reads available facet counts and selection for a column. */
 export { getGridColumnFacets } from './facets.ts'
+/** Search results and scoped actions for counted facet choices. */
+export type { GridFacetSearch } from './facets.ts'
+/** Shares facet search results and bulk-action availability with custom controls. */
+export { getGridFacetSearch } from './facets.ts'
 /** Matches scalar cells against the selected facet values. */
 export { gridFacetFilter } from './facets.ts'
 /** Calendar-date bounds for the date range filter. */

@@ -28,6 +28,7 @@ import { exportGridCsv, streamGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import {
   getGridColumnFacets,
+  getGridFacetSearch,
   gridFacetFilter,
 } from '../src/data-grid/facets.ts'
 
@@ -2127,10 +2128,23 @@ test('controlled facet updates compose before the owner renders', () => {
     throw new Error('Expected an eligible team facet filter')
   }
 
-  const facets = getGridColumnFacets(filter)
+  const facets = getGridColumnFacets(
+    filter,
+    new Map([
+      ['Design', 4],
+      ['Ops', 2],
+      ['Other', 1],
+    ]),
+  )
 
   facets.setSelected('Design', true)
-  facets.setSelectedMany(['Ops', 'Other'], true)
+  getGridFacetSearch(facets, '  ').clearMatching()
+  getGridFacetSearch(facets, 'no matches').selectMatching()
+  expect(columnFilters).toEqual([{ id: 'team', value: ['Design'] }])
+  getGridFacetSearch(facets, 'group', ({ value }) =>
+    value === 'Design' ? 'Design' : `Group ${value}`,
+  ).selectMatching()
+
   expect(columnFilters).toEqual([
     { id: 'team', value: ['Design', 'Ops', 'Other'] },
   ])

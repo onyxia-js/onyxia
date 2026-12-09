@@ -1,5 +1,6 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridColumnSort, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { Checkbox } from 'one/ui'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridColumnSort, type GridFacetOption, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -99,6 +100,40 @@ function PointsRangeEditor({ value, setValue }: {
   )
 }
 
+function PeopleFacet({ filter }: { filter: DataGridColumnFilter<Person> }) {
+  const { open, trigger, panel } = useGridDisclosure()
+  const [query, setQuery] = useState('')
+  const facets = getGridColumnFacets(filter)
+  const label = (choice: GridFacetOption) => `${choice.value} (${choice.count})`
+  const search = getGridFacetSearch(facets, query, label)
+
+  return (
+    <>
+      <button type="button" {...trigger}>Filter name</button>
+      {open && (
+        <fieldset {...panel} aria-label="Name choices">
+          <input aria-label="Search name choices" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+          {search.active && (
+            <div>
+              <button type="button" disabled={!search.canSelectMatching} onClick={search.selectMatching}>Select matching choices</button>
+              <button type="button" disabled={!search.canClearMatching} onClick={search.clearMatching}>Clear matching choices</button>
+            </div>
+          )}
+          <div style={{ maxHeight: 120, overflowY: 'auto' }}>
+            {search.choices.map((choice) => (
+              <div key={String(choice.value)} style={{ display: 'flex', gap: 4 }}>
+                <Checkbox.Root aria-label={label(choice)} checked={choice.selected} onCheckedChange={(checked) => facets.setSelected(choice.value, checked)} />
+                <span>{label(choice)}</span>
+              </div>
+            ))}
+            {!search.choices.length && <span role="status">No matching name choices</span>}
+          </div>
+        </fieldset>
+      )}
+    </>
+  )
+}
+
 function PeopleSortPanel({ sort }: { sort: GridColumnSort | undefined }) {
   const { open, trigger, panel, dismiss } = useGridDisclosure()
 
@@ -143,7 +178,8 @@ export default function GridExample() {
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
-  const searchFacet = searchParams.has('search-facet')
+  const customFacet = searchParams.has('custom-facet')
+  const searchFacet = customFacet || searchParams.has('search-facet')
   const sortGroup = searchParams.has('sortable-group')
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
@@ -330,19 +366,23 @@ export default function GridExample() {
             </button>
           ) : defaults
         } : undefined}
-        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' && customRangeFilter ? (
-          <PointsRangeEditor value={value} setValue={setValue} />
-        ) : column.id === 'points' && !defaultRangeFilter ? (
-          <input
-            aria-label="Minimum points"
-            inputMode="numeric"
-            value={Array.isArray(value) ? String(value[0] ?? '') : ''}
-            onChange={(event) => {
-              const min = event.currentTarget.value
-              setValue(min ? [min, null] : undefined)
-            }}
-          />
-        ) : defaults}
+        renderColumnFilter={(filter, defaults) => {
+          const { column, value, setValue } = filter
+          if (column.id === 'name' && customFacet) return <PeopleFacet filter={filter} />
+          return column.id === 'points' && customRangeFilter ? (
+            <PointsRangeEditor value={value} setValue={setValue} />
+          ) : column.id === 'points' && !defaultRangeFilter ? (
+            <input
+              aria-label="Minimum points"
+              inputMode="numeric"
+              value={Array.isArray(value) ? String(value[0] ?? '') : ''}
+              onChange={(event) => {
+                const min = event.currentTarget.value
+                setValue(min ? [min, null] : undefined)
+              }}
+            />
+          ) : defaults
+        }}
         renderRowActions={(row, _table, defaults) => (
           <>
             {defaults}

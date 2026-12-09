@@ -2,6 +2,7 @@ import { constructFilterFn, type RowData } from '@tanstack/table-core'
 import type {
   DataGridColumnFilter,
   GridColumnFacets,
+  GridFacetOption,
   GridFacetValue,
 } from './index.tsx'
 
@@ -81,5 +82,49 @@ export function getGridColumnFacets<T extends RowData>(
       setSelectedMany([value], checked)
     },
     setSelectedMany,
+  }
+}
+
+/** Filtered facet choices and actions scoped to a search term. */
+export interface GridFacetSearch {
+  /** Whether the search text contains a term. */
+  active: boolean
+  /** Choices matching the search, including selected values and counts. */
+  choices: readonly GridFacetOption[]
+  /** Whether an active search has an unselected match. */
+  canSelectMatching: boolean
+  /** Whether an active search has a selected match. */
+  canClearMatching: boolean
+  /** Selects matching values and preserves other selections. */
+  selectMatching: () => void
+  /** Clears matching values and preserves other selections. */
+  clearMatching: () => void
+}
+
+/** Gets searchable facet choices and bulk actions for an app-owned picker. */
+export function getGridFacetSearch(
+  facets: GridColumnFacets,
+  query: string,
+  label?: (option: GridFacetOption) => string,
+): GridFacetSearch {
+  const active = Boolean(query.trim())
+  const choices = facets.search(query, label)
+
+  function setMatching(selected: boolean) {
+    if (active && choices.length) {
+      facets.setSelectedMany(
+        choices.map(({ value }) => value),
+        selected,
+      )
+    }
+  }
+
+  return {
+    active,
+    choices,
+    canSelectMatching: active && choices.some(({ selected }) => !selected),
+    canClearMatching: active && choices.some(({ selected }) => selected),
+    selectMatching: () => setMatching(true),
+    clearMatching: () => setMatching(false),
   }
 }

@@ -13,7 +13,12 @@ import { gridDateRangeFilter } from './date-range.ts'
 import { useGridDisclosure } from './disclosure.ts'
 import { useGridColumnWidthDraft } from './column-width-draft.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
-import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
+import {
+  getGridColumnFacets,
+  getGridFacetSearch,
+  gridFacetFilter,
+} from './facets.ts'
+
 import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
 import type {
   DataGridColumnFilter,
@@ -361,9 +366,11 @@ function FacetChoices({
 }) {
   const labels = useGridMessages()
   const [query, setQuery] = useState('')
-  const choices = facets.search(query, ({ value, count }) =>
+  const search = getGridFacetSearch(facets, query, ({ value, count }) =>
     labels.facetChoice(value, count),
   )
+
+  const { choices } = search
 
   return (
     <fieldset {...panel} aria-label={label} style={{ margin: 0, minWidth: 0 }}>
@@ -376,29 +383,19 @@ function FacetChoices({
           style={{ width: '100%', boxSizing: 'border-box' }}
         />
       )}
-      {query.trim() && (
+      {search.active && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           <button
             type="button"
-            disabled={choices.every(({ selected }) => selected)}
-            onClick={() =>
-              facets.setSelectedMany(
-                choices.map(({ value }) => value),
-                true,
-              )
-            }
+            disabled={!search.canSelectMatching}
+            onClick={search.selectMatching}
           >
             {labels.selectMatchingFacetChoices}
           </button>
           <button
             type="button"
-            disabled={choices.every(({ selected }) => !selected)}
-            onClick={() =>
-              facets.setSelectedMany(
-                choices.map(({ value }) => value),
-                false,
-              )
-            }
+            disabled={!search.canClearMatching}
+            onClick={search.clearMatching}
           >
             {labels.clearMatchingFacetChoices}
           </button>

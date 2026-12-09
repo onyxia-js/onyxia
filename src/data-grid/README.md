@@ -1169,6 +1169,36 @@ const matchingValues = facets.search(text).map(({ value }) => value)
 facets.setSelectedMany(matchingValues, true)
 ```
 
+Use `getGridFacetSearch(facets, text, formatChoice)` to share the match list and bulk-action state with an app-owned picker. Bulk actions apply only to the current matches and do nothing for a blank search or a search with no matches. The sandbox shows a custom picker at `/data-grid?custom-facet`.
+
+```tsx
+import { getGridColumnFacets, getGridFacetSearch } from 'onyxia/data-grid'
+
+const facets = getGridColumnFacets(filter)
+const matches = getGridFacetSearch(facets, text, ({ value }) =>
+  String(value ?? 'Blank'),
+)
+
+matches.active && (
+  <>
+    <button
+      type="button"
+      disabled={!matches.canSelectMatching}
+      onClick={matches.selectMatching}
+    >
+      Select matches
+    </button>
+    <button
+      type="button"
+      disabled={!matches.canClearMatching}
+      onClick={matches.clearMatching}
+    >
+      Clear matches
+    </button>
+  </>
+)
+```
+
 In an app-owned picker, call `getGridColumnFacets(filter).setSelected('Design', true)`
 with the binding from `renderColumnFilter`. For server-provided counts, pass a
 map, for example `getGridColumnFacets(filter, new Map([['Design', 12]]))`.
@@ -1449,7 +1479,27 @@ import { type ReactNode, type Ref } from 'react'
 
 ```ts
 import { type RowData } from '@tanstack/table-core'
-import type { DataGridColumnFilter, GridColumnFacets } from './index.tsx'
+import type {
+  DataGridColumnFilter,
+  GridColumnFacets,
+  GridFacetOption,
+} from './index.tsx'
+```
+
+```ts
+import type {
+  DataGridColumnFilter,
+  GridColumnFacets,
+  GridFacetOption,
+} from './index.tsx'
+```
+
+```ts
+import type {
+  DataGridColumnFilter,
+  GridColumnFacets,
+  GridFacetOption,
+} from './index.tsx'
 ```
 
 ```ts
@@ -2004,6 +2054,18 @@ Gets the shared bulk expansion actions without rendering UI.
 export function getGridExpansionControls<T extends RowData>(
   table: GridTable<T>,
 ): GridExpansionControls
+```
+
+#### `getGridFacetSearch`
+
+Gets searchable facet choices and bulk actions for an app-owned picker.
+
+```ts
+export function getGridFacetSearch(
+  facets: GridColumnFacets,
+  query: string,
+  label?: (option: GridFacetOption) => string,
+): GridFacetSearch
 ```
 
 #### `getGridFilters`
@@ -4504,6 +4566,76 @@ export interface GridFacetOption {
 
 - `selected`
   Whether this value is currently selected.
+
+#### `GridFacetSearch`
+
+Filtered facet choices and actions scoped to a search term.
+
+```ts
+export interface GridFacetSearch {
+  active: boolean
+  choices: readonly GridFacetOption[]
+  canSelectMatching: boolean
+  canClearMatching: boolean
+  selectMatching: () => void
+  clearMatching: () => void
+}
+```
+
+**Properties**
+
+- `active`
+  Whether the search text contains a term.
+
+- `choices`
+  Choices matching the search, including selected values and counts.
+
+- `canSelectMatching`
+  Whether an active search has an unselected match.
+
+- `canClearMatching`
+  Whether an active search has a selected match.
+
+- `selectMatching`
+  Selects matching values and preserves other selections.
+
+- `clearMatching`
+  Clears matching values and preserves other selections.
+
+#### `GridFacetSearch`
+
+Filtered facet choices and actions scoped to a search term.
+
+```ts
+export interface GridFacetSearch {
+  active: boolean
+  choices: readonly GridFacetOption[]
+  canSelectMatching: boolean
+  canClearMatching: boolean
+  selectMatching: () => void
+  clearMatching: () => void
+}
+```
+
+**Properties**
+
+- `active`
+  Whether the search text contains a term.
+
+- `choices`
+  Choices matching the search, including selected values and counts.
+
+- `canSelectMatching`
+  Whether an active search has an unselected match.
+
+- `canClearMatching`
+  Whether an active search has a selected match.
+
+- `selectMatching`
+  Selects matching values and preserves other selections.
+
+- `clearMatching`
+  Clears matching values and preserves other selections.
 
 #### `GridFacetValue`
 
