@@ -465,6 +465,33 @@ test('restoring saved preferences keeps initial sizing, visibility and pins for 
   ).toEqual(snapshot.layout)
 })
 
+test('saved widths yield to the current defaults of fixed-width columns', () => {
+  const previous = createGridTable(options)
+
+  previous.setColumnSizing({ name: 275, team: 260, points: 140 })
+
+  const saved = captureGridColumnLayout(previous)
+
+  const current = createGridTable({
+    ...options,
+    columns: [
+      { accessorKey: 'name', enableResizing: false, size: 180 },
+      { accessorKey: 'team', enableResizing: false, size: 120, maxSize: 160 },
+      { accessorKey: 'points' },
+    ],
+    initialState: { columnSizing: { team: 185 } },
+  })
+
+  const layout = resolveGridColumnLayout(current, saved)
+
+  expect(layout?.columnSizing).toEqual({ team: 160, points: 140 })
+  current.setColumnSizing(layout?.columnSizing ?? {})
+  expect(getGridColumnSteps(current, 'name', 'resize')).toEqual({})
+  expect(current.getColumn('name')?.getSize()).toBe(180)
+  expect(current.getColumn('team')?.getSize()).toBe(160)
+  expect(current.getColumn('points')?.getSize()).toBe(140)
+})
+
 test('saved layouts ignore malformed overrides and duplicate pin entries', () => {
   const table = createGridTable(options)
 

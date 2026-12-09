@@ -88,7 +88,7 @@ export function HeaderActions<T extends RowData>({
           render={renderFilter}
         />
       )}
-      {leaf && resize && (
+      {leaf && resize && column.getCanResize() && (
         <ColumnHandle
           table={table}
           columnId={column.id}
@@ -339,7 +339,8 @@ export function ColumnSettings<T extends RowData>({
 
   return (
     <div>
-      {table.getAllLeafColumns().map(({ id }) => {
+      {table.getAllLeafColumns().map((column) => {
+        const { id } = column
         const settings = getGridColumnSettings(table, id)
 
         if (!settings) {
@@ -376,7 +377,7 @@ export function ColumnSettings<T extends RowData>({
                 {labels.groupColumn(id)}
               </button>
             )}
-            {resize && visible && (
+            {resize && visible && column.getCanResize() && (
               <ColumnSteps table={table} columnId={id} action="resize" />
             )}
             {reorder && visible && !grouped && !pinned && (

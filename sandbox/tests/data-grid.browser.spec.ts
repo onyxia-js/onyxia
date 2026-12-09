@@ -637,6 +637,21 @@ test('column preferences survive a reload and can be cleared', async ({ page }) 
   await expect(pinName).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('stored column preferences preserve app-owned fixed widths', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-column-layout', JSON.stringify({
+      version: 1,
+      knownColumnIds: ['name', 'team', 'points'],
+      layout: { columnSizing: { name: 180, points: 250 } },
+    }))
+  })
+  await page.goto('/data-grid-layout')
+  const table = page.getByRole('table', { name: 'People layout' })
+  await expect(table.locator('[role="columnheader"][data-grid-column="points"]')).toHaveCSS('width', '110px')
+  await expect(page.getByRole('button', { name: /^(Resize|Widen|Narrow) points/i })).toHaveCount(0)
+  await expect(table.locator('[role="columnheader"][data-grid-column="name"]')).toHaveCSS('width', '180px')
+})
+
 test('invalid stored column preferences leave the default grid usable', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('One.Storage.sandbox.people-column-layout', '{broken')

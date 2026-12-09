@@ -232,7 +232,7 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
-Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and preserves initial visibility, sizes, and pinning for newly added columns when the snapshot includes their previous schema. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
+Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves initial visibility, sizes, and pinning for newly added columns when the snapshot includes their previous schema. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
 
 ```tsx
 import {
@@ -1161,6 +1161,7 @@ export function createGridTable<T extends RowData>(
     columnGroupingFeature: import('@tanstack/table-core').TableFeature
     columnOrderingFeature: import('@tanstack/table-core').TableFeature
     columnPinningFeature: import('@tanstack/table-core').TableFeature
+    columnResizingFeature: import('@tanstack/table-core').TableFeature
     columnSizingFeature: import('@tanstack/table-core').TableFeature
     columnVisibilityFeature: import('@tanstack/table-core').TableFeature
     globalFilteringFeature: import('@tanstack/table-core').TableFeature
@@ -1609,6 +1610,7 @@ export function useGridTable<T extends RowData>(
     columnGroupingFeature: import('@tanstack/table-core').TableFeature
     columnOrderingFeature: import('@tanstack/table-core').TableFeature
     columnPinningFeature: import('@tanstack/table-core').TableFeature
+    columnResizingFeature: import('@tanstack/table-core').TableFeature
     columnSizingFeature: import('@tanstack/table-core').TableFeature
     columnVisibilityFeature: import('@tanstack/table-core').TableFeature
     globalFilteringFeature: import('@tanstack/table-core').TableFeature
@@ -3914,6 +3916,7 @@ export const dataGridFeatures: {
     columnGroupingFeature: import("@tanstack/table-core").TableFeature;
     columnOrderingFeature: import("@tanstack/table-core").TableFeature;
     columnPinningFeature: import("@tanstack/table-core").TableFeature;
+    columnResizingFeature: import("@tanstack/table-core").TableFeature;
     columnSizingFeature: import("@tanstack/table-core").TableFeature;
     columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
     globalFilteringFeature: import("@tanstack/table-core").TableFeature;
@@ -3987,6 +3990,7 @@ export const dataGridFeatures: {
     columnGroupingFeature: import("@tanstack/table-core").TableFeature;
     columnOrderingFeature: import("@tanstack/table-core").TableFeature;
     columnPinningFeature: import("@tanstack/table-core").TableFeature;
+    columnResizingFeature: import("@tanstack/table-core").TableFeature;
     columnSizingFeature: import("@tanstack/table-core").TableFeature;
     columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
     globalFilteringFeature: import("@tanstack/table-core").TableFeature;
@@ -4060,6 +4064,7 @@ export const dataGridFeatures: {
     columnGroupingFeature: import("@tanstack/table-core").TableFeature;
     columnOrderingFeature: import("@tanstack/table-core").TableFeature;
     columnPinningFeature: import("@tanstack/table-core").TableFeature;
+    columnResizingFeature: import("@tanstack/table-core").TableFeature;
     columnSizingFeature: import("@tanstack/table-core").TableFeature;
     columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
     globalFilteringFeature: import("@tanstack/table-core").TableFeature;
@@ -4133,6 +4138,7 @@ export const dataGridFeatures: {
     columnGroupingFeature: import("@tanstack/table-core").TableFeature;
     columnOrderingFeature: import("@tanstack/table-core").TableFeature;
     columnPinningFeature: import("@tanstack/table-core").TableFeature;
+    columnResizingFeature: import("@tanstack/table-core").TableFeature;
     columnSizingFeature: import("@tanstack/table-core").TableFeature;
     columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
     globalFilteringFeature: import("@tanstack/table-core").TableFeature;

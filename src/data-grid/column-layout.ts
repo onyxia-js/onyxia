@@ -97,7 +97,10 @@ export function resolveGridColumnLayout<T extends RowData>(
       columnVisibility.push([column.id, visible])
     }
 
-    const size = own(newColumn ? defaults.columnSizing : savedSizing, column.id)
+    const sizing =
+      newColumn || !column.getCanResize() ? defaults.columnSizing : savedSizing
+
+    const size = own(sizing, column.id)
 
     if (typeof size === 'number' && Number.isFinite(size) && size >= 0) {
       const min = column.columnDef.minSize ?? 20

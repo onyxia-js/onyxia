@@ -16,7 +16,7 @@ const options: DataGridOptions<Person> = {
   columns: [
     { accessorKey: 'name', header: 'Name', size: 160, minSize: 100, maxSize: 260 },
     { accessorKey: 'team', header: 'Team', size: 140 },
-    { accessorKey: 'points', header: 'Points', size: 110 },
+    { accessorKey: 'points', header: 'Points', size: 110, enableResizing: false },
   ],
   getRowId: (row) => row.id,
 }

@@ -20,6 +20,7 @@ export function useGridColumnHandle<T extends RowData>(
     !column ||
     column.columns.length > 0 ||
     !column.getIsVisible() ||
+    (action === 'resize' && !column.getCanResize()) ||
     (action === 'reorder' &&
       Boolean(column.getIsPinned() || column.getIsGrouped()))
 
@@ -149,7 +150,12 @@ export function getGridColumnSteps<T extends RowData>(
 ): GridColumnSteps {
   const column = table.getColumn(columnId)
 
-  if (!column || column.columns.length || !column.getIsVisible()) {
+  if (
+    !column ||
+    column.columns.length ||
+    !column.getIsVisible() ||
+    (action === 'resize' && !column.getCanResize())
+  ) {
     return {}
   }
 
@@ -190,9 +196,12 @@ function captureColumn<T extends RowData>(
     const { min, max } = sizeBounds(table, column)
 
     return (delta) => {
+      const current = table.getColumn(column.id)
+
       if (
         !Number.isFinite(delta) ||
-        table.getColumn(column.id)?.getSize() !== width
+        !current?.getCanResize() ||
+        current.getSize() !== width
       ) {
         return
       }
