@@ -308,6 +308,39 @@ test("corrupt files preserve the selection, and replacing a photo releases its U
   expect(released).toBe(true);
 });
 
+for (const mode of ["default", "headless"]) {
+  test(`${mode} discards a drag when a same-size source is replaced`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto("/image-crop");
+    await supplyPhoto(page, sampleFile, browserName);
+    if (mode === "headless") {
+      await page.getByRole("button", { name: "Show custom cropper" }).click();
+    }
+    await page.getByRole("button", { name: "Fit small square" }).click();
+    const crop = page.getByTestId("crop");
+    const completed = page.getByTestId("completed");
+    const move = page.getByRole("button", { name: "Move crop" });
+    const center = await pressCenter(page, move);
+    await page.mouse.move(center.x + 16, center.y + 10, { steps: 10 });
+    await expect(crop).toHaveText("320, 188, 64, 64");
+
+    await page
+      .getByRole("button", { name: "Restore sample" })
+      .evaluate((button) => button.click());
+    await expect(page.getByRole("img", { name: "Color grid" })).toBeVisible();
+    await expect(crop).toHaveText("100, 80, 160, 160");
+    await page.mouse.move(center.x + 24, center.y + 14, { steps: 10 });
+    await page.mouse.up();
+    await expect(crop).toHaveText("100, 80, 160, 160");
+    await expect(completed).toHaveText("No completed edit");
+
+    await page.getByRole("button", { name: "Move right" }).click();
+    await expect(completed).toHaveText("108, 80, 160, 160");
+  });
+}
+
 test("a preview failure prevents confirming the crop", async ({ page }) => {
   await page.route(/image-crop-fixture\.png$/, (route) =>
     route.fulfill({ status: 404, body: "" }),
