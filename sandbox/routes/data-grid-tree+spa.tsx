@@ -1,5 +1,5 @@
-import { useSearchParams } from 'one'
-import { DataGrid, expandGridRowAncestors, type DataGridHandle, type DataGridOptions } from 'onyxia/data-grid'
+import { One, useSearchParams } from 'one'
+import { captureGridExpansion, DataGrid, expandGridRowAncestors, resolveGridExpansion, type DataGridHandle, type DataGridOptions } from 'onyxia/data-grid'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 interface Project {
@@ -37,11 +37,14 @@ const columns: DataGridOptions<Project>['columns'] = [
 ]
 const getRowId = (project: Project) => project.id
 const getSubRows = (project: Project) => project.children
+const expansionKey = 'sandbox.projects-expansion'
 const reviewCell = { rowId: 'review', columnId: 'name' }
 
 export default function ProjectTree() {
   const params = useSearchParams()
   const rtl = params.has('rtl')
+  const saveExpansion = params.has('save-expansion')
+  const [expansionMessage, setExpansionMessage] = useState('')
   const revealBranch = params.has('reveal-branch')
   const gridRef = useRef<DataGridHandle>(null)
   const pendingReveal = useRef(false)
@@ -97,14 +100,36 @@ export default function ProjectTree() {
             )}
           </>
         )}
-        renderToolbar={revealBranch ? (table, defaults) => (
+        renderToolbar={revealBranch || saveExpansion ? (table, defaults) => (
           <>
             {defaults}
-            <button type="button" onClick={() => {
+            {revealBranch && <button type="button" onClick={() => {
               if (gridRef.current?.focusCell(reviewCell)) return
               pendingReveal.current = true
               if (!expandGridRowAncestors(table, reviewCell.rowId)) pendingReveal.current = false
-            }}>Go to Accessibility review</button>
+            }}>Go to Accessibility review</button>}
+            {saveExpansion && (
+              <>
+                <button type="button" onClick={() => {
+                  try {
+                    One.Storage.setItem(expansionKey, JSON.stringify(captureGridExpansion(table)))
+                    setExpansionMessage('Saved open branches')
+                  } catch {
+                    setExpansionMessage('Could not save open branches')
+                  }
+                }}>Save open branches</button>
+                <button type="button" onClick={() => {
+                  try {
+                    const saved = One.Storage.getItem(expansionKey)
+                    const restored = saved === null ? undefined : resolveGridExpansion(table, JSON.parse(saved))
+                    if (restored) setExpanded(restored)
+                    setExpansionMessage(restored ? 'Restored open branches' : 'Could not restore open branches')
+                  } catch {
+                    setExpansionMessage('Could not restore open branches')
+                  }
+                }}>Restore open branches</button>
+              </>
+            )}
           </>
         ) : undefined}
         options={{
@@ -118,6 +143,7 @@ export default function ProjectTree() {
           onExpandedChange: setExpanded,
         }}
       />
+      {expansionMessage && <p role="status">{expansionMessage}</p>}
     </main>
   )
 }

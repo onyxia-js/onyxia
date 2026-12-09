@@ -1658,6 +1658,18 @@ if (stored !== null) {
 }
 ```
 
+### Save open branches
+
+Use `captureGridExpansion(table)` and `resolveGridExpansion(table, saved)` to restore open tree branches or groups. Resolve after the app loads data and applies the saved grouping and filters so branch IDs can be checked against the current results. The snapshot names existing open branches explicitly, so newly added branches start closed when the saved state is restored. The sandbox at `/data-grid-tree?save-expansion` saves and restores this state via One Storage.
+
+```ts
+import { captureGridExpansion, resolveGridExpansion } from 'onyxia/data-grid'
+
+const saved = captureGridExpansion(table)
+const expanded = resolveGridExpansion(updatedTable, saved)
+if (expanded) setExpanded(expanded)
+```
+
 ### Reveal a loaded row inside a collapsed branch
 
 Call `expandGridRowAncestors(table, rowId)` to open the existing ancestor path in one expansion update. It returns false for an unavailable row or a collapsed ancestor that cannot expand. After controlled expansion applies, call `gridRef.current?.focusCell({ rowId, columnId })` to focus the revealed cell when it is on the current page. The sandbox demonstrates this at `/data-grid-tree?reveal-branch`.
@@ -1852,6 +1864,16 @@ import type { GridTable } from './index.tsx'
 
 ```ts
 import type { Row, RowData } from '@tanstack/table-core'
+```
+
+```ts
+import type { Row, RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
+import type { Row, RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
 ```
 
 ```ts
@@ -2073,6 +2095,16 @@ Captures column preferences without retaining mutable table state references.
 export function captureGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridColumnLayout
+```
+
+#### `captureGridExpansion`
+
+Captures open branches in the current results, including descendants inside a closed branch.
+
+```ts
+export function captureGridExpansion<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridExpansion
 ```
 
 #### `captureGridQuery`
@@ -2571,6 +2603,18 @@ export function resolveGridColumnLayout<T extends RowData>(
   saved: unknown,
   columnAliases?: ReadonlyMap<string, string>,
 ): GridColumnLayout | undefined
+```
+
+#### `resolveGridExpansion`
+
+Resolves saved expansion against the current filtered or grouped model.
+Skips missing and ineligible IDs and leaves the table unchanged.
+
+```ts
+export function resolveGridExpansion<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+): Record<string, boolean> | undefined
 ```
 
 #### `resolveGridQuery`
@@ -6999,6 +7043,44 @@ export interface SavedGridColumnLayout {
 
 - `layout`
   Layout values captured from the table.
+
+#### `SavedGridExpansion`
+
+Versioned expansion preferences for an app-owned saved tree or grouped view.
+
+```ts
+export interface SavedGridExpansion {
+  version: 1
+  rowIds: string[]
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `rowIds`
+  IDs of loaded expandable rows that were open when captured.
+
+#### `SavedGridExpansion`
+
+Versioned expansion preferences for an app-owned saved tree or grouped view.
+
+```ts
+export interface SavedGridExpansion {
+  version: 1
+  rowIds: string[]
+}
+```
+
+**Properties**
+
+- `version`
+  Snapshot format version.
+
+- `rowIds`
+  IDs of loaded expandable rows that were open when captured.
 
 #### `SavedGridQuery`
 

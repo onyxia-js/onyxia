@@ -109,3 +109,55 @@ export function expandGridRowAncestors<T extends RowData>(
 
   return true
 }
+
+/** Versioned expansion preferences for an app-owned saved tree or grouped view. */
+export interface SavedGridExpansion {
+  /** Snapshot format version. */
+  version: 1
+  /** IDs of loaded expandable rows that were open when captured. */
+  rowIds: string[]
+}
+
+/** Captures open branches in the current results, including descendants inside a closed branch. */
+export function captureGridExpansion<T extends RowData>(
+  table: GridTable<T>,
+): SavedGridExpansion {
+  const rows = table.getPreExpandedRowModel().flatRows
+
+  return {
+    version: 1,
+    rowIds: rows
+      .filter((row) => row.getCanExpand() && row.getIsExpanded())
+      .map((row) => row.id),
+  }
+}
+
+/**
+ * Resolves saved expansion against the current filtered or grouped model.
+ * Skips missing and ineligible IDs and leaves the table unchanged.
+ */
+export function resolveGridExpansion<T extends RowData>(
+  table: GridTable<T>,
+  saved: unknown,
+): Record<string, boolean> | undefined {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+    return
+  }
+
+  const snapshot = saved as Record<string, unknown>
+
+  if (snapshot.version !== 1 || !Array.isArray(snapshot.rowIds)) {
+    return
+  }
+
+  const { rowsById } = table.getPreExpandedRowModel()
+  const entries = snapshot.rowIds.flatMap((id) =>
+    typeof id === 'string' &&
+    Object.hasOwn(rowsById, id) &&
+    rowsById[id].getCanExpand()
+      ? [[id, true] as const]
+      : [],
+  )
+
+  return Object.fromEntries(entries)
+}

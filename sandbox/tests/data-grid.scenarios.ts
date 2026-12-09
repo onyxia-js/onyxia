@@ -289,6 +289,21 @@ export function registerDataGridScenarios(stage = false) {
     await waitForGridElement(app, first)
   }, { targets })
 
+  test('a tree restores saved open branches after collapsing them', async () => {
+    const app = await open('/data-grid-tree?save-expansion')
+    const launch = app.getByRole('button', { name: 'Expand Launch (2)' })
+    const review = app.getByTestId('project-review')
+
+    await waitForGridElement(app, launch)
+    await launch.tap()
+    await app.getByRole('button', { name: 'Expand Website (1)' }).tap()
+    await app.getByRole('button', { name: 'Save open branches' }).tap()
+    await app.getByRole('button', { name: 'Collapse Launch (2)' }).tap()
+    await expect(review).toHaveCount(0)
+    await app.getByRole('button', { name: 'Restore open branches' }).tap()
+    await waitForGridElement(app, review)
+  }, { targets })
+
   test('revealing a loaded tree record opens all collapsed ancestors', async () => {
     const app = await open('/data-grid-tree?reveal-branch')
     const reveal = app.getByRole('button', { name: 'Go to Accessibility review' })

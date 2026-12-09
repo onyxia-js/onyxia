@@ -63,9 +63,11 @@ import {
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
 import {
+  captureGridExpansion,
   expandGridRowAncestors,
   getGridExpansionControls,
   getGridRowExpansion,
+  resolveGridExpansion,
 } from '../src/data-grid/row-expansion.ts'
 
 import { getGridRowPinning } from '../src/data-grid/row-pinning.ts'
@@ -1763,6 +1765,43 @@ test('expanding ancestors opens the entire available path without opening other 
   expect(table.getRowModel().rows.map(({ id }) => id)).toContain('target')
   table.setGlobalFilter('other')
   expect(expandGridRowAncestors(table, 'target')).toBe(false)
+})
+
+test('saved expansion restores only captured branches that still accept expansion', () => {
+  type TreeRow = { id: string; children?: TreeRow[] }
+  const original = [
+    { id: 'open', children: [{ id: 'a' }] },
+    { id: 'removed', children: [{ id: 'b' }] },
+    { id: 'restricted', children: [{ id: 'c' }] },
+  ]
+
+  const treeOptions: DataGridOptions<TreeRow> = {
+    data: original,
+    columns: [{ accessorKey: 'id' }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+  }
+
+  const table = createGridTable({
+    ...treeOptions,
+    initialState: { expanded: true },
+  })
+
+  const saved = captureGridExpansion(table)
+
+  expect(saved.rowIds).toEqual(['open', 'removed', 'restricted'])
+
+  const current = createGridTable({
+    ...treeOptions,
+    data: [original[0], original[2], { id: 'new', children: [{ id: 'd' }] }],
+    getRowCanExpand: (row) => row.id !== 'restricted' && row.subRows.length > 0,
+  })
+
+  expect(resolveGridExpansion(current, saved)).toEqual({ open: true })
+  expect(current.store.get().expanded).toEqual({})
+  expect(
+    resolveGridExpansion(current, { ...saved, version: 2 }),
+  ).toBeUndefined()
 })
 
 test('row page lookup counts expanded descendants according to the pagination mode', () => {

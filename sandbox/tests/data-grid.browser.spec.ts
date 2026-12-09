@@ -1893,6 +1893,25 @@ test('a completed save leaves focus on a control the user moved to', async ({ pa
   await expect(jump).toBeFocused()
 })
 
+test('a tree restores saved open branches after reload', async ({ page }) => {
+  await page.goto('/data-grid-tree?save-expansion')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const review = tree.getByRole('gridcell', { name: 'Accessibility review', exact: true })
+
+  await tree.getByRole('button', { name: 'Expand Launch (2)', exact: true }).click()
+  await tree.getByRole('button', { name: 'Expand Website (1)', exact: true }).click()
+  await expect(review).toBeVisible()
+  await page.getByRole('button', { name: 'Save open branches', exact: true }).click()
+  await expect(page.getByText('Saved open branches', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(tree.getByRole('button', { name: 'Expand Launch (2)', exact: true })).toBeVisible()
+  await expect(review).toHaveCount(0)
+  await page.getByRole('button', { name: 'Restore open branches', exact: true }).click()
+  await expect(review).toBeVisible()
+  await expect(tree.getByRole('button', { name: 'Expand Archive', exact: true })).toBeVisible()
+})
+
 test('revealing a loaded tree record expands its ancestors and focuses its cell', async ({ page }) => {
   await page.goto('/data-grid-tree?reveal-branch')
   const tree = page.getByRole('treegrid', { name: 'Projects' })
