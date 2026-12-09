@@ -856,17 +856,19 @@ async function consumeStream(
   const reader = stream.getReader()
   const { signal } = options
   let cancelled = false
-  const cancel = () => {
+  const cancel = (reason?: unknown) => {
     if (cancelled) {
       return
     }
 
     cancelled = true
     // A tee branch closes locally but can wait for its sibling before cancelling upstream.
-    void reader.cancel().catch(() => {})
+    void reader.cancel(reason).catch(() => {})
   }
 
-  signal?.addEventListener('abort', cancel, { once: true })
+  const abort = () => cancel(signal?.reason)
+
+  signal?.addEventListener('abort', abort, { once: true })
   try {
     await consumeChunks(
       async () => (await reader.read()).value,
@@ -874,8 +876,11 @@ async function consumeStream(
       consume,
       prefix,
     )
+  } catch (error) {
+    cancel(signal?.aborted ? signal.reason : error)
+    throw error
   } finally {
-    signal?.removeEventListener('abort', cancel)
+    signal?.removeEventListener('abort', abort)
     cancel()
     reader.releaseLock()
   }
@@ -943,9 +948,9 @@ export function openAttachmentStream(
   const controller = new AbortController()
   let pumping: Promise<void> | undefined
 
-  async function stop() {
-    controller.abort()
-    await reader.cancel().catch(() => {
+  async function stop(reason?: unknown) {
+    controller.abort(reason)
+    await reader.cancel(reason).catch(() => {
       // An errored stream has already dropped its queued data.
     })
   }
@@ -958,7 +963,7 @@ export function openAttachmentStream(
         output.error(fileAbortError(signal, 'Attachment read aborted'))
       }
 
-      void stop()
+      void stop(signal?.reason)
     }
 
     signal?.addEventListener('abort', abort, { once: true })
@@ -991,8 +996,8 @@ export function openAttachmentStream(
           output.enqueue(next.value)
         }
       },
-      async cancel() {
-        await stop()
+      async cancel(reason: unknown) {
+        await stop(reason)
         await pumping
       },
     },

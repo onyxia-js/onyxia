@@ -1305,14 +1305,14 @@ test('stream export waits for a destination and aborts on overflow', async () =>
   })
 
   let pulls = 0
-  let cancelled = false
+  let cancellation: unknown
   const stream = new ReadableStream<Uint8Array>(
     {
       pull(controller) {
         controller.enqueue(new Uint8Array([++pulls]))
       },
-      cancel() {
-        cancelled = true
+      cancel(reason: unknown) {
+        cancellation = reason
       },
     },
     { highWaterMark: 0 },
@@ -1334,7 +1334,7 @@ test('stream export waits for a destination and aborts on overflow', async () =>
     expect(written).toEqual([1])
     expect(closed).toBe(0)
     expect(aborted).toBe(1)
-    expect(cancelled).toBe(true)
+    expect(cancellation).toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
     expect(stream.locked).toBe(false)
   } finally {
     if (original) {
@@ -1391,7 +1391,7 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
   }
 
   const [file] = selected.attachments
-  let cancelled = false
+  let cancellation: unknown
 
   globalThis.fetch = Object.assign(
     async () =>
@@ -1401,8 +1401,8 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
             controller.enqueue(new Uint8Array([1]))
             controller.enqueue(new Uint8Array([2]))
           },
-          cancel() {
-            cancelled = true
+          cancel(reason: unknown) {
+            cancellation = reason
           },
         }),
       ),
@@ -1434,7 +1434,7 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
 
     controller.abort(reason)
     await releasing
-    expect(cancelled).toBe(true)
+    expect(cancellation).toBe(reason)
     expect(closeError).toMatchObject({
       cause: reason,
       name: 'AbortError',

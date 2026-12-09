@@ -256,7 +256,7 @@ On Linux, `saveAs(name, bytes)` and `storeFile(name, bytes)` flush staged file c
 
 ### Preserve file operation abort reasons
 
-Call `controller.abort(reason)` to keep the reason in `error.cause` when a file operation rejects with `AbortError`.
+Call `controller.abort(reason)` to keep the reason in `error.cause` when a file operation rejects with `AbortError`. Stream readers also pass the reason to their underlying producer when cancelling.
 
 ### Report picker failures to the current React callback
 

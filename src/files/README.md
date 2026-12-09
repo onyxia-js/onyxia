@@ -320,7 +320,7 @@ if (!response.ok) {
 }
 ```
 
-Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and cancels the read when its consumer cancels. Open the stream inside the cleanup block so validation failures still release the attachment. Finish or cancel the stream before awaiting `release(file)`.
+Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and forwards the cancellation reason to the source stream when its consumer cancels. Open the stream inside the cleanup block so validation failures still release the attachment. Finish or cancel the stream before awaiting `release(file)`.
 
 ```ts
 import { openAttachmentStream, release } from 'onyxia/files'
