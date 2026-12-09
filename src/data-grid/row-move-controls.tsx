@@ -1,7 +1,12 @@
 import type { RowData } from '@tanstack/table-core'
 import { useLayoutEffect, useRef } from 'react'
 import type { SortableReorder } from '../sortable-list/index.tsx'
-import type { DataGridProps, GridTable } from './index.tsx'
+import type {
+  DataGridProps,
+  GridRowReorderPolicy,
+  GridTable,
+} from './index.tsx'
+
 import { useGridMessages } from './messages.ts'
 import { getGridRowSteps } from './row-reorder.ts'
 
@@ -12,11 +17,13 @@ export function RowMoveControls<T extends RowData>({
   rowId,
   label,
   onReorder,
+  policy,
 }: {
   table: GridTable<T>
   rowId: string
   label: string
   onReorder: NonNullable<DataGridProps<T>['onRowReorder']>
+  policy?: GridRowReorderPolicy<T>
 }) {
   const labels = useGridMessages()
   const earlier = useRef<HTMLButtonElement>(null)
@@ -67,20 +74,25 @@ export function RowMoveControls<T extends RowData>({
     }
   })
 
-  const availability = getGridRowSteps(table, rowId, onReorder)
+  const availability = getGridRowSteps(table, rowId, onReorder, policy)
 
   function move(direction: Direction) {
     const button = direction === 'earlier' ? earlier.current : later.current
 
-    const actions = getGridRowSteps(table, rowId, (data, move) => {
-      if (button && button.ownerDocument.activeElement === button) {
-        pending.current = { button, direction, move }
-      } else {
-        pending.current = null
-      }
+    const actions = getGridRowSteps(
+      table,
+      rowId,
+      (data, move) => {
+        if (button && button.ownerDocument.activeElement === button) {
+          pending.current = { button, direction, move }
+        } else {
+          pending.current = null
+        }
 
-      onReorder(data, move)
-    })
+        onReorder(data, move)
+      },
+      policy,
+    )
 
     actions[direction]?.()
   }

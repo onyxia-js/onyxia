@@ -341,6 +341,20 @@ export function registerDataGridScenarios(stage = false) {
     await expect(source).toExist()
   }, { targets })
 
+  if (stage) test('touch drag cannot move a grid row across a protected position', async () => {
+    const app = await open('/data-grid-reorder')
+    await app.getByRole('button', { name: 'Keep Person 0002 in place' }).tap()
+    await app.getByRole('button', { name: 'Move Person 0003 later' }).tap()
+    const status = app.getByTestId('grid-drag-announcement')
+    const message = 'Moved Person 0003 to position 4 with action'
+    await expect(status).toHaveText(message)
+
+    const handle = app.getByRole('button', { name: 'Drag Person 0001' })
+    await app.drag({ locator: handle }, { locator: handle, x: 16, y: 125 })
+    await app.clock.settle()
+    await expect(status).toHaveText(message)
+  }, { targets })
+
   test('a cell draft survives virtualization and can be corrected after a failed save', async () => {
     const app = await open('/data-grid-edit')
     await app.getByRole('button', { name: 'Edit Person 0001' }).tap()

@@ -296,6 +296,14 @@ export interface GridColumnSettings {
   setPinned?: (position: 'start' | 'end' | false) => void
 }
 
+/** App-owned restrictions for manual row ordering. */
+export interface GridRowReorderPolicy<T extends RowData> {
+  /** Disables moving this row. Other rows may move past it if canMove allows it. */
+  isDisabled?: (row: GridRow<T>) => boolean
+  /** Allows the proposed destination. Indices refer to the full data array. Must be pure. */
+  canMove?: (row: GridRow<T>, from: number, to: number) => boolean
+}
+
 /** Available manual row moves in the client-owned data order. */
 export interface GridRowSteps {
   /** Requests a move one position earlier when available. */
@@ -450,6 +458,8 @@ export interface DataGridProps<T extends RowData> {
   onRowActivate?: (row: GridRow<T>) => void
   /** Shows manual row move controls and requests a new data order. */
   onRowReorder?: (data: T[], move: SortableReorder) => void
+  /** Restricts the drag, keyboard, and button paths for manual row ordering. */
+  rowReorderPolicy?: GridRowReorderPolicy<T>
   /** Enables drag handles for fixed-height rows when onRowReorder is supplied. */
   dragRows?: boolean
   /** Renders an app-owned drag handle with the shared gesture and keyboard bindings. */
@@ -566,6 +576,7 @@ export function DataGrid<T extends RowData>({
   renderRowPinning,
   onRowActivate,
   onRowReorder,
+  rowReorderPolicy,
   dragRows,
   renderRowDragHandle,
   renderRowActions,
@@ -1012,6 +1023,7 @@ export function DataGrid<T extends RowData>({
             rowId={row.id}
             label={getRowLabel(row)}
             onReorder={onRowReorder}
+            policy={rowReorderPolicy}
           />
         )}
         {pinning && renderRowPinning
@@ -1542,6 +1554,7 @@ export function DataGrid<T extends RowData>({
               body={bodyProps}
               rowHeight={dragRowHeight}
               disabled={!getGridRowOrder(table)}
+              policy={rowReorderPolicy}
               renderRow={(row, index, sort) =>
                 displayRow(row, topRows.length + index, sort)
               }
@@ -1555,6 +1568,7 @@ export function DataGrid<T extends RowData>({
                     target,
                     move.input,
                     onRowReorder,
+                    rowReorderPolicy,
                   )
                 }
               }}

@@ -621,3 +621,23 @@ test('pointer drag scrolls the grid beyond its initial row window', async ({ pag
     return Number(/position (\d+) with pointer/.exec(text ?? '')?.[1])
   }).toBeGreaterThanOrEqual(15)
 })
+
+test('a protected row keeps its position across drag and move controls', async ({ page }) => {
+  await page.goto('/data-grid-reorder')
+  const grid = page.getByRole('grid', { name: 'Reorder people' })
+  await page.getByRole('button', { name: 'Keep Person 0002 in place' }).click()
+
+  await expect(grid.getByRole('button', { name: 'Drag Person 0002' })).toBeDisabled()
+  await expect(grid.getByRole('button', { name: 'Move Person 0001 later' })).toBeDisabled()
+  await expect(grid.getByRole('button', { name: 'Move Person 0003 earlier' })).toBeDisabled()
+
+  await grid.getByRole('button', { name: 'Drag Person 0001' }).focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('grid-drag-announcement')).toHaveText('')
+
+  await grid.getByRole('button', { name: 'Move Person 0003 later' }).click()
+  await expect(page.getByTestId('grid-drag-announcement')).toHaveText('Moved Person 0003 to position 4 with action')
+  await expect(grid.getByRole('row').filter({ has: page.getByRole('gridcell', { name: 'Person 0002', exact: true }) })).toHaveAttribute('aria-rowindex', '3')
+})

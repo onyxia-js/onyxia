@@ -1,7 +1,17 @@
 import type { RowData } from '@tanstack/table-core'
-import { arrayMove, reorderNeighbors } from '../sortable-list/geometry.ts'
+import {
+  arrayMove,
+  findDestination,
+  reorderNeighbors,
+} from '../sortable-list/geometry.ts'
+
 import type { SortableReorder } from '../sortable-list/index.tsx'
-import type { DataGridProps, GridRowSteps, GridTable } from './index.tsx'
+import type {
+  DataGridProps,
+  GridRowReorderPolicy,
+  GridRowSteps,
+  GridTable,
+} from './index.tsx'
 
 export function getGridRowOrder<T extends RowData>(table: GridTable<T>) {
   const { sorting, grouping, columnFilters, globalFilter } = table.store.get()
@@ -31,26 +41,61 @@ type OnReorder<T extends RowData> = NonNullable<
   DataGridProps<T>['onRowReorder']
 >
 
+function getMoveSource<T extends RowData>(
+  table: GridTable<T>,
+  rowId: string,
+  policy?: GridRowReorderPolicy<T>,
+) {
+  const order = getGridRowOrder(table)
+  const row = order?.rowsById[rowId]
+
+  if (row && order?.rows[row.index] === row && !policy?.isDisabled?.(row)) {
+    return { order, row }
+  }
+}
+
+function stepDestination<T extends RowData>(
+  source: NonNullable<ReturnType<typeof getMoveSource<T>>>,
+  direction: -1 | 1,
+  policy?: GridRowReorderPolicy<T>,
+) {
+  const { row, order } = source
+
+  return findDestination(
+    row.index + direction,
+    direction,
+    order.rows.length,
+    (to) => policy?.canMove?.(row, row.index, to) !== false,
+  )
+}
+
 export function requestGridRowMove<T extends RowData>(
   table: GridTable<T>,
   rowId: string,
   destination: { id: string } | { offset: -1 | 1 },
   input: SortableReorder['input'],
   onReorder: OnReorder<T>,
+  policy?: GridRowReorderPolicy<T>,
 ) {
-  const order = getGridRowOrder(table)
-  const from = order?.rowsById[rowId]?.index
+  const source = getMoveSource(table, rowId, policy)
 
-  if (from === undefined || order?.rows[from]?.id !== rowId) {
+  if (!source) {
     return
   }
 
+  const { order, row } = source
+  const from = row.index
   const to =
     'id' in destination
       ? order.rowsById[destination.id]?.index
-      : from + destination.offset
+      : stepDestination(source, destination.offset, policy)
 
-  if (to === undefined || !order.rows[to] || from === to) {
+  if (
+    to === undefined ||
+    !order.rows[to] ||
+    from === to ||
+    ('id' in destination && policy?.canMove?.(row, from, to) === false)
+  ) {
     return
   }
 
@@ -72,17 +117,17 @@ export function getGridRowSteps<T extends RowData>(
   table: GridTable<T>,
   rowId: string,
   onReorder: OnReorder<T>,
+  policy?: GridRowReorderPolicy<T>,
 ): GridRowSteps {
-  const order = getGridRowOrder(table)
-  const from = order?.rowsById[rowId]?.index
+  const source = getMoveSource(table, rowId, policy)
 
-  if (from === undefined || order?.rows[from]?.id !== rowId) {
+  if (!source) {
     return { earlier: undefined, later: undefined }
   }
 
   return {
     earlier:
-      from > 0
+      stepDestination(source, -1, policy) !== undefined
         ? () =>
             requestGridRowMove(
               table,
@@ -90,12 +135,20 @@ export function getGridRowSteps<T extends RowData>(
               { offset: -1 },
               'action',
               onReorder,
+              policy,
             )
         : undefined,
     later:
-      from < order.rows.length - 1
+      stepDestination(source, 1, policy) !== undefined
         ? () =>
-            requestGridRowMove(table, rowId, { offset: 1 }, 'action', onReorder)
+            requestGridRowMove(
+              table,
+              rowId,
+              { offset: 1 },
+              'action',
+              onReorder,
+              policy,
+            )
         : undefined,
   }
 }

@@ -682,6 +682,27 @@ as when the table is sorted or filtered. Try it at `/data-grid-reorder`.
 />
 ```
 
+Use `rowReorderPolicy` to disable selected handles and constrain destinations
+for pointer, keyboard, and move buttons. The policy receives full-data indices.
+An Earlier or Later move skips denied positions and uses the next allowed
+destination. Pass the same policy to `getGridRowSteps` in custom rendering.
+
+```tsx
+const rowReorderPolicy = {
+  isDisabled: (row) => row.id === firstRowId,
+  canMove: (_row, _from, to) => to > 0,
+}
+
+;<DataGrid
+  label="People"
+  options={options}
+  dragRows
+  rowHeight={48}
+  rowReorderPolicy={rowReorderPolicy}
+  onRowReorder={setRows}
+/>
+```
+
 ### Append rows as users scroll
 
 Set `loadMore={{ hasMore: nextCursor != null, load: requestNext }}` and append
@@ -768,7 +789,12 @@ import type {
 
 ```ts
 import type { RowData } from '@tanstack/table-core'
-import type { DataGridProps, GridRowSteps, GridTable } from './index.tsx'
+import type {
+  DataGridProps,
+  GridRowReorderPolicy,
+  GridRowSteps,
+  GridTable,
+} from './index.tsx'
 ```
 
 ```ts
@@ -1241,6 +1267,7 @@ export function getGridRowSteps<T extends RowData>(
   table: GridTable<T>,
   rowId: string,
   onReorder: OnReorder<T>,
+  policy?: GridRowReorderPolicy<T>,
 ): GridRowSteps
 ```
 
@@ -1533,6 +1560,7 @@ export function DataGrid<T extends RowData>({
   renderRowPinning,
   onRowActivate,
   onRowReorder,
+  rowReorderPolicy,
   dragRows,
   renderRowDragHandle,
   renderRowActions,
@@ -1732,6 +1760,7 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   onRowActivate?: (row: GridRow<T>) => void
   onRowReorder?: (data: T[], move: SortableReorder) => void
+  rowReorderPolicy?: GridRowReorderPolicy<T>
   dragRows?: boolean
   renderRowDragHandle?: (
     row: GridRow<T>,
@@ -1886,6 +1915,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `onRowReorder`
   Shows manual row move controls and requests a new data order.
+
+- `rowReorderPolicy`
+  Restricts the drag, keyboard, and button paths for manual row ordering.
 
 - `dragRows`
   Enables drag handles for fixed-height rows when onRowReorder is supplied.
@@ -2946,6 +2978,25 @@ export interface GridRowPinning {
 
 - `setPosition`
   Moves directly between edges or unpins the row with false.
+
+#### `GridRowReorderPolicy`
+
+App-owned restrictions for manual row ordering.
+
+```ts
+export interface GridRowReorderPolicy<T extends RowData> {
+  isDisabled?: (row: GridRow<T>) => boolean
+  canMove?: (row: GridRow<T>, from: number, to: number) => boolean
+}
+```
+
+**Properties**
+
+- `isDisabled`
+  Disables moving this row. Other rows may move past it if canMove allows it.
+
+- `canMove`
+  Allows the proposed destination. Indices refer to the full data array. Must be pure.
 
 #### `GridRowSelection`
 

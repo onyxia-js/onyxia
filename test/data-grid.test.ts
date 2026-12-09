@@ -911,6 +911,51 @@ test('grid drop destinations resolve page row IDs to global order and preserve o
   })
 })
 
+test('manual row policy skips denied positions and rechecks a move at commit', () => {
+  expect.assertions(5)
+
+  const table = createGridTable({
+    ...options,
+    data: [...data, { id: 'd', name: 'Dee', team: 'Ops', points: 5 }],
+  })
+
+  let allowMoves = true
+
+  const policy = {
+    isDisabled: (row: { id: string }) => row.id === 'b',
+    canMove: (_row: unknown, _from: number, to: number) =>
+      allowMoves && to !== 1,
+  }
+
+  const moved: string[] = []
+  const steps = getGridRowSteps(
+    table,
+    'a',
+    (_next, move) => {
+      moved.push(move.nextId ?? '')
+    },
+    policy,
+  )
+
+  expect(getGridRowSteps(table, 'b', () => {}, policy).later).toBeUndefined()
+  expect(steps.later).toBeDefined()
+  steps.later?.()
+  expect(moved).toEqual(['d'])
+  allowMoves = false
+  steps.later?.()
+  expect(moved).toEqual(['d'])
+  requestGridRowMove(
+    table,
+    'a',
+    { id: 'd' },
+    'pointer',
+    () => moved.push('invalid'),
+    policy,
+  )
+
+  expect(moved).toEqual(['d'])
+})
+
 test('load more is available only when a batch remains and the request is ready', () => {
   let calls = 0
 

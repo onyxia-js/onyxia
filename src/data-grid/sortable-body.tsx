@@ -10,7 +10,7 @@ import {
   type SortableRowBindings,
 } from '../sortable-list/index.tsx'
 
-import type { GridTable } from './index.tsx'
+import type { GridRowReorderPolicy, GridTable } from './index.tsx'
 
 type GridRow<T extends RowData> = ReturnType<
   GridTable<T>['getRowModel']
@@ -26,6 +26,7 @@ export function SortableGridBody<T extends RowData>({
   body,
   rowHeight,
   disabled,
+  policy,
   onReorder,
   renderRow,
 }: {
@@ -33,6 +34,7 @@ export function SortableGridBody<T extends RowData>({
   body: BodyProps<T>
   rowHeight: number
   disabled: boolean
+  policy?: GridRowReorderPolicy<T>
   onReorder: (move: SortableReorder) => void
   renderRow: (
     row: GridRow<T>,
@@ -58,6 +60,19 @@ export function SortableGridBody<T extends RowData>({
       itemLayouts={layouts}
       renderRange="external"
       disabled={disabled}
+      isItemDisabled={policy?.isDisabled}
+      canReorder={
+        policy?.canMove
+          ? ({ item, to }) => {
+              const target = body.items[to]
+
+              return (
+                target !== undefined &&
+                policy.canMove?.(item, item.index, target.index) !== false
+              )
+            }
+          : undefined
+      }
       scrollAdapter={{
         readOffset: () => offset.get(),
         scrollTo: (y) => listRef.current?.scrollTo({ y, animated: false }),
