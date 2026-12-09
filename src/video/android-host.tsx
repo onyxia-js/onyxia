@@ -199,7 +199,8 @@ export function Host({
             buffering.current = status === "loading";
             if (playWhenReady !== undefined)
               reportsPlayWhenReady.current = true;
-            if (status !== "loading")
+            // Preserve legacy playback intent across repeated endpoint reports.
+            if (status !== "loading" && status !== "ended")
               playbackEnabled.current = status === "playing";
             const update = nativeStatus(
               status,

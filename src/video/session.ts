@@ -67,7 +67,7 @@ export function nativeStatus(
           status === "playing" ||
           (status === "loading" && playWhenReady === true),
         loading: status === "loading",
-        ended: status === "ended",
+        ended: status === "ended" && playWhenReady !== false,
       };
     case "failed":
       return { ...timing, playing: false, loading: false };

@@ -28,3 +28,16 @@ test("Media3 loading preserves the host's playback intent", () => {
     loading: false,
   });
 });
+
+test("Media3 distinguishes a paused endpoint from completed playback", () => {
+  expect(nativeStatus("ended", 2000, 2000, false)).toMatchObject({
+    position: 2000,
+    playing: false,
+    ended: false,
+  });
+  expect(nativeStatus("ended", 2000, 2000, true)).toMatchObject({
+    position: 2000,
+    playing: false,
+    ended: true,
+  });
+});
