@@ -31,7 +31,13 @@ import {
 } from '@tanstack/table-core'
 
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
-import type { RowData, TableOptions } from '@tanstack/table-core'
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
+
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
 /** DOM-free TanStack features supported by the grid. */
@@ -85,9 +91,10 @@ export function createGridTable<T extends RowData>(
   })
 }
 
-/** Binds the headless model to React and keeps caller-owned options current. */
-export function useGridTable<T extends RowData>(options: DataGridOptions<T>) {
-  const [table] = useState(() => createGridTable(options))
+/** Subscribes a React component to the state of an existing grid table. */
+export function useGridTableState<T extends RowData>(
+  table: Table<typeof dataGridFeatures, T>,
+): TableState<typeof dataGridFeatures> {
   const subscribe = useMemo(
     () => (notify: () => void) => {
       const subscription = table.store.subscribe(notify)
@@ -97,7 +104,14 @@ export function useGridTable<T extends RowData>(options: DataGridOptions<T>) {
     [table],
   )
 
+  return useSyncExternalStore(subscribe, table.store.get, table.store.get)
+}
+
+/** Binds the headless model to React and keeps caller-owned options current. */
+export function useGridTable<T extends RowData>(options: DataGridOptions<T>) {
+  const [table] = useState(() => createGridTable(options))
+
   table.setOptions(() => ({ ...options, features: dataGridFeatures }))
-  useSyncExternalStore(subscribe, table.store.get, table.store.get)
+  useGridTableState(table)
   return table
 }

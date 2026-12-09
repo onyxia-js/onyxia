@@ -264,6 +264,8 @@ export { createGridTable } from './model.ts'
 export { dataGridFeatures } from './model.ts'
 /** Binds a table to React without rendering UI. */
 export { useGridTable } from './model.ts'
+/** Subscribes app-owned React UI to an existing table's state. */
+export { useGridTableState } from './model.ts'
 
 /** Table instance available to custom renderers. */
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>

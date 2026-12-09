@@ -1,8 +1,8 @@
 import { One, useSearchParams } from 'one'
 import { Checkbox } from 'one/ui'
-import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridColumnSort, type GridFacetOption, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
 
 const columns: DataGridOptions<Person>['columns'] = [
@@ -134,7 +134,9 @@ function PeopleFacet({ filter }: { filter: DataGridColumnFilter<Person> }) {
   )
 }
 
-function PeopleSortPanel({ sort }: { sort: GridColumnSort | undefined }) {
+const PeopleSortPanel = memo(function PeopleSortPanel({ table }: { table: GridTable<Person> }) {
+  const { sorting } = useGridTableState(table)
+  const descending = sorting.some(({ id, desc }) => id === 'name' && desc)
   const { open, trigger, panel, dismiss } = useGridDisclosure()
 
   return (
@@ -142,13 +144,13 @@ function PeopleSortPanel({ sort }: { sort: GridColumnSort | undefined }) {
       <button type="button" {...trigger}>Sort columns</button>
       {open && (
         <fieldset {...panel} aria-label="Sort columns" style={{ display: 'flex', gap: 8 }}>
-          <button type="button" aria-pressed={sort?.direction === 'desc'} onClick={() => sort?.setDirection('desc')}>Sort Name descending</button>
+          <button type="button" aria-pressed={descending} onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}>Sort Name descending</button>
           <button type="button" onClick={dismiss}>Close sort panel</button>
         </fieldset>
       )}
     </>
   )
-}
+})
 
 export default function GridExample() {
   const [query, setQuery] = useState<GridQuery>({
@@ -252,7 +254,7 @@ export default function GridExample() {
         } : searchShortcut} columnFilters resizeColumns reorderColumns
         activeColumnFilters={searchParams.has('active-filters')}
         expansionControls={settings}
-        renderSortControls={customSortPanel ? (table) => <PeopleSortPanel sort={getGridColumnSort(table, 'name')} /> : undefined}
+        renderSortControls={customSortPanel ? (table) => <PeopleSortPanel table={table} /> : undefined}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
             {defaults}

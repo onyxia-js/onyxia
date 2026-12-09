@@ -409,6 +409,39 @@ import { DataGrid } from 'onyxia/data-grid'
 />
 ```
 
+### Subscribe a custom control to an existing table
+
+Use `useGridTableState(table)` in a React component that receives an existing table, including components rendered from a grid slot. The table identity stays stable while its controlled or internal state changes. Render from the returned state and use the table’s shared actions to update it. The custom sort panel at `/data-grid?custom-sort-panel` uses this subscription.
+
+```tsx
+import {
+  DataGrid,
+  getGridColumnSort,
+  useGridTableState,
+} from 'onyxia/data-grid'
+import type { GridTable } from 'onyxia/data-grid'
+
+function SortNameButton({ table }: { table: GridTable<Person> }) {
+  const { sorting } = useGridTableState(table)
+  const pressed = sorting.some(({ id, desc }) => id === 'name' && desc)
+
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
+    >
+      Sort Name descending
+    </button>
+  )
+}
+
+;<DataGrid
+  options={options}
+  renderSortControls={(table) => <SortNameButton table={table} />}
+/>
+```
+
 ### Reuse keyboard navigation in a custom renderer
 
 Pass the body rows and logical column IDs to `useGridKeyboard`. Supply a new `rows` array when the displayed row order changes so navigation can rebuild its row index. Spread
@@ -1758,15 +1791,48 @@ import type { GridTable } from './index.tsx'
 ```
 
 ```ts
-import type { RowData, TableOptions } from '@tanstack/table-core'
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
 ```
 
 ```ts
-import type { RowData, TableOptions } from '@tanstack/table-core'
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
 ```
 
 ```ts
-import type { RowData, TableOptions } from '@tanstack/table-core'
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
+```
+
+```ts
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
+```
+
+```ts
+import type {
+  RowData,
+  Table,
+  TableOptions,
+  TableState,
+} from '@tanstack/table-core'
 ```
 
 ### Functions
@@ -1798,7 +1864,7 @@ Creates a headless grid model with Xplat's TanStack feature set.
 ```ts
 export function createGridTable<T extends RowData>(
   options: DataGridOptions<T>,
-): import('@tanstack/table-core').Table<
+): Table<
   {
     coreReactivityFeature: import('@tanstack/table-core/reactivity').TableReactivityBindings
     columnFacetingFeature: import('@tanstack/table-core').TableFeature
@@ -1817,36 +1883,30 @@ export function createGridTable<T extends RowData>(
     rowSelectionFeature: import('@tanstack/table-core').TableFeature
     rowSortingFeature: import('@tanstack/table-core').TableFeature
     sortedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     filteredRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     groupedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     expandedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     paginatedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
       columnId: string,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedMinMaxValues: (
-      table: import('@tanstack/table-core').Table<
-        import('@tanstack/table-core').TableFeatures,
-        any
-      >,
+      table: Table<import('@tanstack/table-core').TableFeatures, any>,
       columnId: string,
     ) => () => undefined | [number, number]
     facetedUniqueValues: (
-      table: import('@tanstack/table-core').Table<
-        import('@tanstack/table-core').TableFeatures,
-        any
-      >,
+      table: Table<import('@tanstack/table-core').TableFeatures, any>,
       columnId: string,
     ) => () => Map<any, number>
     sortFns: {
@@ -2426,7 +2486,7 @@ Binds the headless model to React and keeps caller-owned options current.
 ```ts
 export function useGridTable<T extends RowData>(
   options: DataGridOptions<T>,
-): import('@tanstack/table-core').Table<
+): Table<
   {
     coreReactivityFeature: import('@tanstack/table-core/reactivity').TableReactivityBindings
     columnFacetingFeature: import('@tanstack/table-core').TableFeature
@@ -2445,36 +2505,30 @@ export function useGridTable<T extends RowData>(
     rowSelectionFeature: import('@tanstack/table-core').TableFeature
     rowSortingFeature: import('@tanstack/table-core').TableFeature
     sortedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     filteredRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     groupedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     expandedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     paginatedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedRowModel: (
-      table: import('@tanstack/table-core').Table<any, any>,
+      table: Table<any, any>,
       columnId: string,
     ) => () => import('@tanstack/table-core').RowModel<any, any>
     facetedMinMaxValues: (
-      table: import('@tanstack/table-core').Table<
-        import('@tanstack/table-core').TableFeatures,
-        any
-      >,
+      table: Table<import('@tanstack/table-core').TableFeatures, any>,
       columnId: string,
     ) => () => undefined | [number, number]
     facetedUniqueValues: (
-      table: import('@tanstack/table-core').Table<
-        import('@tanstack/table-core').TableFeatures,
-        any
-      >,
+      table: Table<import('@tanstack/table-core').TableFeatures, any>,
       columnId: string,
     ) => () => Map<any, number>
     sortFns: {
@@ -2585,6 +2639,16 @@ export function useGridTable<T extends RowData>(
   },
   T
 >
+```
+
+#### `useGridTableState`
+
+Subscribes a React component to the state of an existing grid table.
+
+```ts
+export function useGridTableState<T extends RowData>(
+  table: Table<typeof dataGridFeatures, T>,
+): TableState<typeof dataGridFeatures>
 ```
 
 #### `DataGrid`
@@ -6361,14 +6425,14 @@ export const dataGridFeatures: {
     rowPinningFeature: import("@tanstack/table-core").TableFeature;
     rowSelectionFeature: import("@tanstack/table-core").TableFeature;
     rowSortingFeature: import("@tanstack/table-core").TableFeature;
-    sortedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    filteredRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    groupedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    expandedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    paginatedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedRowModel: (table: import("@tanstack/table-core").Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedMinMaxValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
-    facetedUniqueValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
+    sortedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    filteredRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    groupedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    expandedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    paginatedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedRowModel: (table: Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedMinMaxValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
+    facetedUniqueValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
     sortFns: {
         alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
         alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
@@ -6435,14 +6499,14 @@ export const dataGridFeatures: {
     rowPinningFeature: import("@tanstack/table-core").TableFeature;
     rowSelectionFeature: import("@tanstack/table-core").TableFeature;
     rowSortingFeature: import("@tanstack/table-core").TableFeature;
-    sortedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    filteredRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    groupedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    expandedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    paginatedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedRowModel: (table: import("@tanstack/table-core").Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedMinMaxValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
-    facetedUniqueValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
+    sortedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    filteredRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    groupedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    expandedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    paginatedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedRowModel: (table: Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedMinMaxValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
+    facetedUniqueValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
     sortFns: {
         alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
         alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
@@ -6509,14 +6573,14 @@ export const dataGridFeatures: {
     rowPinningFeature: import("@tanstack/table-core").TableFeature;
     rowSelectionFeature: import("@tanstack/table-core").TableFeature;
     rowSortingFeature: import("@tanstack/table-core").TableFeature;
-    sortedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    filteredRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    groupedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    expandedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    paginatedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedRowModel: (table: import("@tanstack/table-core").Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedMinMaxValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
-    facetedUniqueValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
+    sortedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    filteredRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    groupedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    expandedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    paginatedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedRowModel: (table: Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedMinMaxValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
+    facetedUniqueValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
     sortFns: {
         alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
         alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
@@ -6583,14 +6647,88 @@ export const dataGridFeatures: {
     rowPinningFeature: import("@tanstack/table-core").TableFeature;
     rowSelectionFeature: import("@tanstack/table-core").TableFeature;
     rowSortingFeature: import("@tanstack/table-core").TableFeature;
-    sortedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    filteredRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    groupedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    expandedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    paginatedRowModel: (table: import("@tanstack/table-core").Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedRowModel: (table: import("@tanstack/table-core").Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
-    facetedMinMaxValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
-    facetedUniqueValues: (table: import("@tanstack/table-core").Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
+    sortedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    filteredRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    groupedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    expandedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    paginatedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedRowModel: (table: Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedMinMaxValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
+    facetedUniqueValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
+    sortFns: {
+        alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
+        alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
+        basic: import("@tanstack/table-core").CreatedSortFn<any, any>;
+        datetime: import("@tanstack/table-core").CreatedSortFn<any, any>;
+        text: import("@tanstack/table-core").CreatedSortFn<any, any>;
+        textCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
+    };
+    filterFns: {
+        arrIncludes: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        arrIncludesAll: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        arrHas: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        arrIncludesSome: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        between: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        betweenInclusive: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        empty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        endsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        equals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        equalsString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        equalsStringSensitive: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        inDateRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        inNumberRange: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        includesString: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        includesStringSensitive: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        notEmpty: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        startsWith: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+        weakEquals: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+    };
+    aggregationFns: {
+        sum: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, number>;
+        min: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, (number | Date) | undefined>;
+        max: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, (number | Date) | undefined>;
+        extent: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, [(number | Date) | undefined, (number | Date) | undefined]>;
+        mean: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, number | undefined>;
+        median: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, number | undefined>;
+        unique: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, unknown[]>;
+        uniqueCount: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, number>;
+        count: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, number>;
+        first: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, unknown>;
+        last: import("@tanstack/table-core").AggregationFnDef<any, any, unknown, unknown>;
+    };
+};
+```
+
+#### `dataGridFeatures`
+
+DOM-free TanStack features supported by the grid.
+
+```ts
+export const dataGridFeatures: {
+    coreReactivityFeature: import("@tanstack/table-core/reactivity").TableReactivityBindings;
+    columnFacetingFeature: import("@tanstack/table-core").TableFeature;
+    columnFilteringFeature: import("@tanstack/table-core").TableFeature;
+    columnGroupingFeature: import("@tanstack/table-core").TableFeature;
+    columnOrderingFeature: import("@tanstack/table-core").TableFeature;
+    columnPinningFeature: import("@tanstack/table-core").TableFeature;
+    columnResizingFeature: import("@tanstack/table-core").TableFeature;
+    columnSizingFeature: import("@tanstack/table-core").TableFeature;
+    columnVisibilityFeature: import("@tanstack/table-core").TableFeature;
+    globalFilteringFeature: import("@tanstack/table-core").TableFeature;
+    rowAggregationFeature: import("@tanstack/table-core").TableFeature;
+    rowExpandingFeature: import("@tanstack/table-core").TableFeature;
+    rowPaginationFeature: import("@tanstack/table-core").TableFeature;
+    rowPinningFeature: import("@tanstack/table-core").TableFeature;
+    rowSelectionFeature: import("@tanstack/table-core").TableFeature;
+    rowSortingFeature: import("@tanstack/table-core").TableFeature;
+    sortedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    filteredRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    groupedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    expandedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    paginatedRowModel: (table: Table<any, any>) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedRowModel: (table: Table<any, any>, columnId: string) => () => import("@tanstack/table-core").RowModel<any, any>;
+    facetedMinMaxValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => undefined | [number, number];
+    facetedUniqueValues: (table: Table<import("@tanstack/table-core").TableFeatures, any>, columnId: string) => () => Map<any, number>;
     sortFns: {
         alphanumeric: import("@tanstack/table-core").CreatedSortFn<any, any>;
         alphanumericCaseSensitive: import("@tanstack/table-core").CreatedSortFn<any, any>;
