@@ -6,30 +6,30 @@
 Use `SmoothCorners` for cards, panels, and other content that needs smooth corners in a One app. The same import works on web and native and uses the element's layout dimensions.
 
 ```tsx
-import { SmoothCorners } from "onyxia/smooth-corners";
+import { SmoothCorners } from 'onyxia/smooth-corners'
 
 export function Card() {
-  return (
-    <SmoothCorners
-      corners={{ radius: 24, smoothing: 0.6 }}
-      style={{ backgroundColor: "light-dark(#eef2ff, #262b3e)", padding: 20 }}
-    >
-      <h2>Details</h2>
-      <p>The surface resizes with its content.</p>
-    </SmoothCorners>
-  );
+	return (
+		<SmoothCorners
+			corners={{ radius: 24, smoothing: 0.6 }}
+			style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
+		>
+			<h2>Details</h2>
+			<p>The surface resizes with its content.</p>
+		</SmoothCorners>
+	)
 }
 ```
 
 For different corners on the same surface, pass a per-corner configuration to `corners`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
 
 ```tsx
-<SmoothCorners
-  corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
-  style={{ backgroundColor: "light-dark(#eef2ff, #262b3e)", padding: 20 }}
+;<SmoothCorners
+	corners={{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }}
+	style={{ backgroundColor: 'light-dark(#eef2ff, #262b3e)', padding: 20 }}
 >
-  <h2>Details</h2>
-</SmoothCorners>;
+	<h2>Details</h2>
+</SmoothCorners>
 ```
 
 The sandbox demonstrates resizing at `/smooth-corners` with an interactive counter in [Home.tsx](https://github.com/onyxia-js/onyxia/blob/main/sandbox/components/Home.tsx).
@@ -39,8 +39,8 @@ The sandbox demonstrates resizing at `/smooth-corners` with an interactive count
 ## API reference
 
 ```ts
-import { type SmoothCornerOptions as LisseCornerOptions } from "@lisse/core/path";
-import type { JSX } from "one/jsx";
+import { type SmoothCornerOptions as LisseCornerOptions } from '@lisse/core/path'
+import type { JSX } from 'one/jsx'
 ```
 
 ### Functions
@@ -51,11 +51,11 @@ A div that clips its background and children to smooth corners as it resizes.
 
 ```ts
 export function SmoothCorners({
-  corners,
-  ref,
-  style,
-  ...props
-}: SmoothCornersProps): JSX.Element;
+	corners,
+	ref,
+	style,
+	...props
+}: SmoothCornersProps): JSX.Element
 ```
 
 **Remarks**
@@ -73,7 +73,7 @@ clipped area.
 Options for configuring all four corners together or each corner individually.
 
 ```ts
-export type SmoothCornerOptions = LisseCornerOptions;
+export type SmoothCornerOptions = LisseCornerOptions
 ```
 
 #### `SmoothCornersProps`
@@ -81,9 +81,9 @@ export type SmoothCornerOptions = LisseCornerOptions;
 Props for the wrapper div. The `ref` prop receives the same div used for measurement.
 
 ```ts
-export type SmoothCornersProps = JSX.IntrinsicElements["div"] & {
-  corners: SmoothCornerOptions;
-};
+export type SmoothCornersProps = JSX.IntrinsicElements['div'] & {
+	corners: SmoothCornerOptions
+}
 ```
 
 **Properties**

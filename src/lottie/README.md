@@ -10,31 +10,31 @@ The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view o
 ## Playback and lifecycle
 
 ```tsx
-import { Lottie } from "onyxia/lottie";
+import { Lottie } from 'onyxia/lottie'
 
 export function Intro({
-  playing,
-  position,
+	playing,
+	position,
 }: {
-  playing: boolean;
-  position: number;
+	playing: boolean
+	position: number
 }) {
-  return (
-    <Lottie
-      source={{ url: "https://assets.example.com/intro.json" }}
-      playing={playing}
-      progress={position}
-      speed={1.25}
-      loop={false}
-      fit="contain"
-      style={{ width: 240, height: 160 }}
-      aria-label="Introduction animation"
-      onLoaded={(duration) => console.log("Duration in ms", duration)}
-      onProgress={(progress) => console.log("Position", progress)}
-      onEnded={() => console.log("Finished")}
-      onError={(error) => console.error(error.message)}
-    />
-  );
+	return (
+		<Lottie
+			source={{ url: 'https://assets.example.com/intro.json' }}
+			playing={playing}
+			progress={position}
+			speed={1.25}
+			loop={false}
+			fit="contain"
+			style={{ width: 240, height: 160 }}
+			aria-label="Introduction animation"
+			onLoaded={(duration) => console.log('Duration in ms', duration)}
+			onProgress={(progress) => console.log('Position', progress)}
+			onEnded={() => console.log('Finished')}
+			onError={(error) => console.error(error.message)}
+		/>
+	)
 }
 ```
 
@@ -43,69 +43,69 @@ The default starts each source, plays once at normal speed, and keeps the whole 
 For continuous playback with a stretched composition, enable `loop` and set `fit="fill"`. Use `reloadKey` to retry the same URL. Native hosts require an absolute URL, as in this example.
 
 ```tsx
-import { Lottie } from "onyxia/lottie";
-import { useState } from "react";
+import { Lottie } from 'onyxia/lottie'
+import { useState } from 'react'
 
 export function LoadingAnimation({ url }: { url: string }) {
-  const [attempt, setAttempt] = useState(0);
-  return (
-    <>
-      <Lottie source={{ url }} loop fit="fill" reloadKey={attempt} />
-      <button onClick={() => setAttempt(attempt + 1)}>Reload animation</button>
-    </>
-  );
+	const [attempt, setAttempt] = useState(0)
+	return (
+		<>
+			<Lottie source={{ url }} loop fit="fill" reloadKey={attempt} />
+			<button onClick={() => setAttempt(attempt + 1)}>Reload animation</button>
+		</>
+	)
 }
 ```
 
 ## Inline JSON and custom controls
 
 ```tsx
-import { lottieWeb, useLottie } from "onyxia/lottie";
+import { lottieWeb, useLottie } from 'onyxia/lottie'
 
 export function Preview({ json }: { json: object | string }) {
-  const player = useLottie(
-    { source: { data: json }, autoPlay: false, fit: "cover" },
-    lottieWeb,
-  );
-  return (
-    <section>
-      <div
-        ref={player.attach}
-        style={{ width: 220, height: 180 }}
-        aria-hidden
-      />
-      <button onClick={player.play}>Play</button>
-      <button onClick={player.pause}>Pause</button>
-      <button onClick={player.stop}>Stop</button>
-      <button onClick={() => player.seek(0.5)}>Halfway</button>
-      <output>{player.state.error?.message ?? player.state.status}</output>
-    </section>
-  );
+	const player = useLottie(
+		{ source: { data: json }, autoPlay: false, fit: 'cover' },
+		lottieWeb,
+	)
+	return (
+		<section>
+			<div
+				ref={player.attach}
+				style={{ width: 220, height: 180 }}
+				aria-hidden
+			/>
+			<button onClick={player.play}>Play</button>
+			<button onClick={player.pause}>Pause</button>
+			<button onClick={player.stop}>Stop</button>
+			<button onClick={() => player.seek(0.5)}>Halfway</button>
+			<output>{player.state.error?.message ?? player.state.status}</output>
+		</section>
+	)
 }
 ```
 
 A new inline object identity reloads the composition. Keep it stable between unrelated renders. A URL string can be passed in a new source wrapper each render. Playback state includes progress, duration, and whether the animation is running. For a custom surface with the component API, attach the controller inside the render callback, give the host dimensions, and include the supplied surface for mobile playback. The `engine` prop is optional. An app can supply its own renderer through that prop, or call `useLottie(options, engine)` with an engine whose host has a different type.
 
 ```tsx
-import { Lottie, type LottieEngine } from "onyxia/lottie";
+import { Lottie, type LottieEngine } from 'onyxia/lottie'
 
 export function Custom({ engine }: { engine?: LottieEngine<HTMLDivElement> }) {
-  return (
-    <Lottie
-      engine={engine}
-      autoPlay={false}
-      source={{ url: "https://assets.example.com/intro.json" }}
-      render={({ attach, state, play }, surface) => (
-        <section>
-          <div ref={attach} style={{ height: 160 }}>
-            {surface}
-          </div>
-          <button onClick={play}>Play</button>
-          <output>{state.status}</output>
-        </section>
-      )}
-    />
-  );
+	return (
+		<Lottie
+			engine={engine}
+			autoPlay={false}
+			source={{ url: 'https://assets.example.com/intro.json' }}
+			render={({ attach, state, play }, surface) => (
+				<section>
+					<div ref={attach} style={{ height: 160 }}>
+						{surface}
+					</div>
+					<button onClick={play}>Play</button>
+					<output>{state.status}</output>
+				</section>
+			)}
+		/>
+	)
 }
 ```
 
@@ -118,7 +118,7 @@ One compiles the vendored Swift view and engine into the Apple app. Build with a
 ## API reference
 
 ```ts
-import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from "react";
+import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react'
 ```
 
 ### Functions
@@ -129,9 +129,9 @@ Run Lottie playback independently of presentation with a supplied rendering engi
 
 ```ts
 export function useLottie<Host>(
-  options: LottieOptions,
-  engine: LottieEngine<Host>,
-): LottieController<Host>;
+	options: LottieOptions,
+	engine: LottieEngine<Host>,
+): LottieController<Host>
 ```
 
 #### `Lottie`
@@ -139,7 +139,7 @@ export function useLottie<Host>(
 Render Lottie with a styleable host and no built-in controls.
 
 ```ts
-export function Lottie(props: LottieProps): import("one/jsx").JSX.Element;
+export function Lottie(props: LottieProps): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -150,12 +150,12 @@ Headless state and commands for a Lottie surface.
 
 ```ts
 export interface LottieController<Host> {
-  attach(host: Host | null): void;
-  state: LottieState;
-  play(): void;
-  pause(): void;
-  stop(): void;
-  seek(progress: number): void;
+	attach(host: Host | null): void
+	state: LottieState
+	play(): void
+	pause(): void
+	stop(): void
+	seek(progress: number): void
 }
 ```
 
@@ -185,16 +185,16 @@ Connect a rendering surface and source to a player. Honor abort during setup and
 
 ```ts
 export type LottieEngine<Host> = (options: {
-  host: Host;
-  source: LottieSource;
-  signal: AbortSignal;
-  onProgress(progress: number): void;
-  onEnded(): void;
-  onError(error: Error): void;
+	host: Host
+	source: LottieSource
+	signal: AbortSignal
+	onProgress(progress: number): void
+	onEnded(): void
+	onError(error: Error): void
 }) => Promise<{
-  player: LottiePlayer;
-  duration: number;
-}>;
+	player: LottiePlayer
+	duration: number
+}>
 ```
 
 **Properties**
@@ -228,7 +228,7 @@ export type LottieEngine<Host> = (options: {
 How the composition fits the rendering surface.
 
 ```ts
-export type LottieFit = "contain" | "cover" | "fill";
+export type LottieFit = 'contain' | 'cover' | 'fill'
 ```
 
 #### `LottieOptions`
@@ -237,18 +237,18 @@ Inputs for the headless playback hook.
 
 ```ts
 export interface LottieOptions {
-  source?: LottieSource;
-  reloadKey?: string | number;
-  autoPlay?: boolean;
-  playing?: boolean;
-  progress?: number;
-  speed?: number;
-  loop?: boolean;
-  fit?: LottieFit;
-  onLoaded?(duration: number): void;
-  onProgress?(progress: number): void;
-  onEnded?(): void;
-  onError?(error: Error): void;
+	source?: LottieSource
+	reloadKey?: string | number
+	autoPlay?: boolean
+	playing?: boolean
+	progress?: number
+	speed?: number
+	loop?: boolean
+	fit?: LottieFit
+	onLoaded?(duration: number): void
+	onProgress?(progress: number): void
+	onEnded?(): void
+	onError?(error: Error): void
 }
 ```
 
@@ -296,11 +296,11 @@ Commands an engine implements for a loaded composition.
 
 ```ts
 export interface LottiePlayer {
-  configure(options: { fit: LottieFit; speed: number; loop: boolean }): void;
-  play(): void;
-  pause(): void;
-  seek(progress: number): void;
-  destroy(): void;
+	configure(options: { fit: LottieFit; speed: number; loop: boolean }): void
+	play(): void
+	pause(): void
+	seek(progress: number): void
+	destroy(): void
 }
 ```
 
@@ -327,17 +327,17 @@ Playback inputs, host styling, and optional custom presentation.
 
 ```ts
 export interface LottieProps
-  extends LottieOptions,
-    Omit<
-      ComponentPropsWithoutRef<"div">,
-      "onError" | "onProgress" | "onEnded"
-    > {
-  engine?: LottieEngine<HTMLDivElement>;
-  ref?: Ref<LottieController<HTMLDivElement>>;
-  render?(
-    controller: LottieController<HTMLDivElement>,
-    surface: ReactNode,
-  ): ReactNode;
+	extends LottieOptions,
+		Omit<
+			ComponentPropsWithoutRef<'div'>,
+			'onError' | 'onProgress' | 'onEnded'
+		> {
+	engine?: LottieEngine<HTMLDivElement>
+	ref?: Ref<LottieController<HTMLDivElement>>
+	render?(
+		controller: LottieController<HTMLDivElement>,
+		surface: ReactNode,
+	): ReactNode
 }
 ```
 
@@ -358,12 +358,12 @@ Source for a Lottie JSON composition.
 
 ```ts
 export type LottieSource =
-  | {
-      url: string;
-    }
-  | {
-      data: object | string;
-    };
+	| {
+			url: string
+	  }
+	| {
+			data: object | string
+	  }
 ```
 
 **Properties**
@@ -377,11 +377,11 @@ Lifecycle and playback state.
 
 ```ts
 export interface LottieState {
-  status: "idle" | "loading" | "ready" | "ended" | "error";
-  duration: number;
-  progress: number;
-  playing: boolean;
-  error?: Error;
+	status: 'idle' | 'loading' | 'ready' | 'ended' | 'error'
+	duration: number
+	progress: number
+	playing: boolean
+	error?: Error
 }
 ```
 

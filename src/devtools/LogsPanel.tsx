@@ -1,172 +1,183 @@
-import { One } from "one";
-import { useEffect, useRef, useState } from "react";
-import type { Log } from "./demo.js";
-import { Icon } from "./Icon.js";
+import { One } from 'one'
+import { useEffect, useRef, useState } from 'react'
+import type { Log } from './demo.js'
+import { Icon } from './Icon.js'
 
 export function LogsPanel({
-  active,
-  logs,
-  clear,
+	active,
+	logs,
+	clear,
 }: {
-  active: boolean;
-  logs: Log[];
-  clear: () => void;
+	active: boolean
+	logs: Log[]
+	clear: () => void
 }) {
-  const [query, setQuery] = useState("");
-  const [selection, setSelection] = useState<{ anchor: number; end: number }>();
-  const [following, setFollowing] = useState(true);
-  const [copyStatus, setCopyStatus] = useState("");
-  const scroll = useRef<HTMLDivElement>(null);
-  const search = useRef<HTMLInputElement>(null);
-  const filter = query.trim().toLowerCase();
-  const visible = logs.filter((record) =>
-    `${record.level} ${record.line}`.toLowerCase().includes(filter),
-  );
-  const selected = selection
-    ? visible.filter(
-        ({ id }) =>
-          id >= Math.min(selection.anchor, selection.end) &&
-          id <= Math.max(selection.anchor, selection.end),
-      )
-    : [];
-  const selectedIds = new Set(selected.map(({ id }) => id));
+	const [query, setQuery] = useState('')
+	const [selection, setSelection] = useState<{ anchor: number; end: number }>()
+	const [following, setFollowing] = useState(true)
+	const [copyStatus, setCopyStatus] = useState('')
+	const scroll = useRef<HTMLDivElement>(null)
+	const search = useRef<HTMLInputElement>(null)
+	const filter = query.trim().toLowerCase()
+	const visible = logs.filter((record) =>
+		`${record.level} ${record.line}`.toLowerCase().includes(filter),
+	)
 
-  function jumpToLatest() {
-    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
-    setFollowing(true);
-  }
+	const selected = selection
+		? visible.filter(
+				({ id }) =>
+					id >= Math.min(selection.anchor, selection.end) &&
+					id <= Math.max(selection.anchor, selection.end),
+			)
+		: []
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: New logs trigger auto-scroll.
-  useEffect(() => {
-    if (active && following && !filter && scroll.current) {
-      scroll.current.scrollTop = scroll.current.scrollHeight;
-    }
-  }, [active, following, filter, logs]);
+	const selectedIds = new Set(selected.map(({ id }) => id))
 
-  async function copy() {
-    const success = await One.Clipboard.setString(
-      selected
-        .map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
-        .join("\n"),
-    );
-    setCopyStatus(success ? "Copied" : "Could not copy logs");
-  }
+	function jumpToLatest() {
+		if (scroll.current) {
+			scroll.current.scrollTop = scroll.current.scrollHeight
+		}
 
-  return (
-    <section
-      className="dt-panel"
-      aria-label="Log viewer"
-      onKeyDown={(event) => {
-        if (!(event.metaKey || event.ctrlKey)) return;
-        if (event.key.toLowerCase() === "f") {
-          event.preventDefault();
-          search.current?.focus();
-        }
-        if (
-          event.key.toLowerCase() === "c" &&
-          selected.length &&
-          event.target !== search.current
-        ) {
-          event.preventDefault();
-          void copy();
-        }
-      }}
-    >
-      <div className="dt-toolbar">
-        <input
-          ref={search}
-          className="dt-input dt-fill"
-          aria-label="Find in logs"
-          placeholder="Find in logs"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.currentTarget.value);
-            setSelection(undefined);
-            setCopyStatus("");
-          }}
-        />
-        {selected.length > 0 && (
-          <button
-            className="dt-button dt-copy-hint"
-            type="button"
-            onClick={copy}
-          >
-            <Icon name="copy" /> Copy {selected.length}{" "}
-            {selected.length === 1 ? "row" : "rows"}
-          </button>
-        )}
-        {copyStatus && (
-          <span role="status" className="dt-meta">
-            {copyStatus}
-          </span>
-        )}
-        <button
-          className="dt-button dt-icon-button"
-          type="button"
-          aria-label="Clear logs"
-          onClick={() => {
-            clear();
-            setSelection(undefined);
-            setCopyStatus("");
-            setFollowing(true);
-          }}
-        >
-          <Icon name="clear" />
-        </button>
-      </div>
-      <div
-        className="dt-scroll dt-content"
-        ref={scroll}
-        onScroll={(event) => {
-          if (!filter && active) {
-            const viewport = event.currentTarget;
-            setFollowing(
-              viewport.scrollHeight -
-                viewport.clientHeight -
-                viewport.scrollTop <
-                2,
-            );
-          }
-        }}
-      >
-        {visible.length ? (
-          visible.map((record) => (
-            <button
-              key={record.id}
-              type="button"
-              className={`dt-log dt-log-${record.level}`}
-              aria-label={`${record.at} ${record.level}: ${record.line}`}
-              aria-pressed={selectedIds.has(record.id)}
-              onClick={(event) => {
-                setCopyStatus("");
-                setSelection({
-                  anchor:
-                    event.shiftKey && selection ? selection.anchor : record.id,
-                  end: record.id,
-                });
-              }}
-            >
-              <time>{record.at}</time>
-              <Icon name={record.level} />
-              <span>{record.line}</span>
-            </button>
-          ))
-        ) : (
-          <p className="dt-empty">
-            {filter ? "No matching log records." : "No log records yet."}
-          </p>
-        )}
-      </div>
-      {!following && !filter && visible.length > 0 && (
-        <button
-          type="button"
-          aria-label="Jump to latest logs"
-          className="dt-button dt-primary dt-jump"
-          onClick={jumpToLatest}
-        >
-          <Icon name="latest" />
-        </button>
-      )}
-    </section>
-  );
+		setFollowing(true)
+	}
+
+	// New logs trigger auto-scroll.
+	useEffect(() => {
+		if (active && following && !filter && scroll.current) {
+			scroll.current.scrollTop = scroll.current.scrollHeight
+		}
+	}, [active, following, filter, logs])
+
+	async function copy() {
+		const success = await One.Clipboard.setString(
+			selected
+				.map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
+				.join('\n'),
+		)
+
+		setCopyStatus(success ? 'Copied' : 'Could not copy logs')
+	}
+
+	return (
+		<section
+			className="dt-panel"
+			aria-label="Log viewer"
+			onKeyDown={(event) => {
+				if (!(event.metaKey || event.ctrlKey)) {
+					return
+				}
+
+				if (event.key.toLowerCase() === 'f') {
+					event.preventDefault()
+					search.current?.focus()
+				}
+
+				if (
+					event.key.toLowerCase() === 'c' &&
+					selected.length &&
+					event.target !== search.current
+				) {
+					event.preventDefault()
+					void copy()
+				}
+			}}
+		>
+			<div className="dt-toolbar">
+				<input
+					ref={search}
+					className="dt-input dt-fill"
+					aria-label="Find in logs"
+					placeholder="Find in logs"
+					value={query}
+					onChange={(event) => {
+						setQuery(event.currentTarget.value)
+						setSelection(undefined)
+						setCopyStatus('')
+					}}
+				/>
+				{selected.length > 0 && (
+					<button
+						className="dt-button dt-copy-hint"
+						type="button"
+						onClick={copy}
+					>
+						<Icon name="copy" /> Copy {selected.length}{' '}
+						{selected.length === 1 ? 'row' : 'rows'}
+					</button>
+				)}
+				{copyStatus && (
+					<span role="status" className="dt-meta">
+						{copyStatus}
+					</span>
+				)}
+				<button
+					className="dt-button dt-icon-button"
+					type="button"
+					aria-label="Clear logs"
+					onClick={() => {
+						clear()
+						setSelection(undefined)
+						setCopyStatus('')
+						setFollowing(true)
+					}}
+				>
+					<Icon name="clear" />
+				</button>
+			</div>
+			<div
+				className="dt-scroll dt-content"
+				ref={scroll}
+				onScroll={(event) => {
+					if (!filter && active) {
+						const viewport = event.currentTarget
+
+						setFollowing(
+							viewport.scrollHeight -
+								viewport.clientHeight -
+								viewport.scrollTop <
+								2,
+						)
+					}
+				}}
+			>
+				{visible.length ? (
+					visible.map((record) => (
+						<button
+							key={record.id}
+							type="button"
+							className={`dt-log dt-log-${record.level}`}
+							aria-label={`${record.at} ${record.level}: ${record.line}`}
+							aria-pressed={selectedIds.has(record.id)}
+							onClick={(event) => {
+								setCopyStatus('')
+								setSelection({
+									anchor:
+										event.shiftKey && selection ? selection.anchor : record.id,
+									end: record.id,
+								})
+							}}
+						>
+							<time>{record.at}</time>
+							<Icon name={record.level} />
+							<span>{record.line}</span>
+						</button>
+					))
+				) : (
+					<p className="dt-empty">
+						{filter ? 'No matching log records.' : 'No log records yet.'}
+					</p>
+				)}
+			</div>
+			{!following && !filter && visible.length > 0 && (
+				<button
+					type="button"
+					aria-label="Jump to latest logs"
+					className="dt-button dt-primary dt-jump"
+					onClick={jumpToLatest}
+				>
+					<Icon name="latest" />
+				</button>
+			)}
+		</section>
+	)
 }

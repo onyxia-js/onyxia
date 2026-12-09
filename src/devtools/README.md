@@ -8,26 +8,26 @@ Render the standalone DevTools preview inside a One app.
 The `<Devtools />` preview opens with sample sessions and in-memory actions, logs, tweaks, and styles.
 
 ```tsx
-import Devtools from "onyxia/devtools";
+import Devtools from 'onyxia/devtools'
 
 export default function DevtoolsRoute() {
-  return <Devtools />;
+	return <Devtools />
 }
 ```
 
 In a macOS route, connect the Keep on Top button to the native window level.
 
 ```tsx
-import Devtools from "onyxia/devtools";
-import { useWindow } from "one/desktop";
+import Devtools from 'onyxia/devtools'
+import { useWindow } from 'one/desktop'
 
 export default function DevtoolsWindow() {
-  const { setLevel } = useWindow();
-  return (
-    <Devtools
-      onKeepOnTopChange={(pinned) => setLevel(pinned ? "floating" : "normal")}
-    />
-  );
+	const { setLevel } = useWindow()
+	return (
+		<Devtools
+			onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}
+		/>
+	)
 }
 ```
 
@@ -43,10 +43,10 @@ Renders the standalone DevTools preview with sample sessions.
 
 ```ts
 export default function Devtools({
-  onKeepOnTopChange,
+	onKeepOnTopChange,
 }?: {
-  onKeepOnTopChange?: (pinned: boolean) => void;
-}): import("one/jsx").JSX.Element;
+	onKeepOnTopChange?: (pinned: boolean) => void
+}): import('one/jsx').JSX.Element
 ```
 
 **Parameters**

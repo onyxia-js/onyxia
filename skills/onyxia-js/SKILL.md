@@ -59,14 +59,14 @@ For controlled vertical reordering, import `{ SortableList } from "onyxia/sortab
 For Iconify icons, install a collection such as `bun add -d @iconify-json/heroicons` and register `iconsPlugin()` from `onyxia/icons` in `bun.plugins` in `one.config.ts`. Follow the [icons guide](../../src/icons/README.md) for the app's TypeScript declaration. The build reports missing icons.
 
 ```tsx
-import CheckIcon from "icons:heroicons/check";
+import CheckIcon from 'icons:heroicons/check'
 
 export function Confirm() {
-  return (
-    <button aria-label="Confirm">
-      <CheckIcon aria-hidden />
-    </button>
-  );
+	return (
+		<button aria-label="Confirm">
+			<CheckIcon aria-hidden />
+		</button>
+	)
 }
 ```
 
@@ -75,22 +75,22 @@ export function Confirm() {
 The experimental `onyxia/controls` module provides styled defaults. Install the UI SDK peers in the module guide and set shared CSS tokens at the app root. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
 
 ```tsx
-import { Select, Switch } from "onyxia/controls";
+import { Select, Switch } from 'onyxia/controls'
 
 export function Preferences() {
-  return (
-    <section style={{ "--onyxia-control-accent": "#225bd2" }}>
-      <Switch label="Send reminders" defaultChecked />
-      <Select
-        label="Tags"
-        multiple
-        searchable
-        selectAll
-        clearable
-        options={[{ value: "inbox", label: "Inbox" }]}
-      />
-    </section>
-  );
+	return (
+		<section style={{ '--onyxia-control-accent': '#225bd2' }}>
+			<Switch label="Send reminders" defaultChecked />
+			<Select
+				label="Tags"
+				multiple
+				searchable
+				selectAll
+				clearable
+				options={[{ value: 'inbox', label: 'Inbox' }]}
+			/>
+		</section>
+	)
 }
 ```
 
@@ -99,17 +99,17 @@ export function Preferences() {
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.
 
 ```tsx
-import { SmoothCorners } from "onyxia/smooth-corners";
+import { SmoothCorners } from 'onyxia/smooth-corners'
 
 export function SettingsCard() {
-  return (
-    <SmoothCorners
-      corners={{ radius: 24, smoothing: 0.6 }}
-      style={{ backgroundColor: "light-dark(white, #24262b)", padding: 16 }}
-    >
-      <h2>Settings</h2>
-    </SmoothCorners>
-  );
+	return (
+		<SmoothCorners
+			corners={{ radius: 24, smoothing: 0.6 }}
+			style={{ backgroundColor: 'light-dark(white, #24262b)', padding: 16 }}
+		>
+			<h2>Settings</h2>
+		</SmoothCorners>
+	)
 }
 ```
 
@@ -118,16 +118,16 @@ export function SettingsCard() {
 With React 19 on a One client, `BlockingImage` waits for One to load its `src`. Put the content that should appear together in the same `<Suspense>` boundary and use an Error Boundary to handle a failed image load. Loads are cached by source for the app's lifetime. On server render and on hosts without One's `getImageSize`, the component renders a regular image. Use a client-rendered route or mount the boundary on the client when the fallback must gate the first reveal.
 
 ```tsx
-import { BlockingImage } from "onyxia/suspense";
-import { Suspense } from "react";
+import { BlockingImage } from 'onyxia/suspense'
+import { Suspense } from 'react'
 
 export function AlbumCard({ cover, title }: { cover: string; title: string }) {
-  return (
-    <Suspense fallback={<p>Loading album…</p>}>
-      <BlockingImage src={cover} alt="" width={160} height={160} />
-      <h2>{title}</h2>
-    </Suspense>
-  );
+	return (
+		<Suspense fallback={<p>Loading album…</p>}>
+			<BlockingImage src={cover} alt="" width={160} height={160} />
+			<h2>{title}</h2>
+		</Suspense>
+	)
 }
 ```
 
@@ -138,17 +138,17 @@ Check the installed Onyxia version's peer dependency ranges before adding UI SDK
 `createParts` maps primitive slots to One tags. The generated components share primitive state and accept One props such as `style`, event handlers, and `motion`. For multipart primitives, a slot such as `"count-label": "output"` becomes `Parts.CountLabel`. Omit the `root` mapping to render `Parts.Root` as a provider without a host element.
 
 ```tsx
-import { toggle } from "@ui-sdk/core/toggle";
-import { createParts } from "onyxia/ui-sdk";
+import { toggle } from '@ui-sdk/core/toggle'
+import { createParts } from 'onyxia/ui-sdk'
 
-const { Root: MuteButton } = createParts(toggle, { root: "button" });
+const { Root: MuteButton } = createParts(toggle, { root: 'button' })
 
 export function AudioControls({ locked }: { locked: boolean }) {
-  return (
-    <MuteButton aria-label="Mute audio" disabled={locked}>
-      {({ pressed }) => (pressed ? "Muted" : "Mute")}
-    </MuteButton>
-  );
+	return (
+		<MuteButton aria-label="Mute audio" disabled={locked}>
+			{({ pressed }) => (pressed ? 'Muted' : 'Mute')}
+		</MuteButton>
+	)
 }
 ```
 
@@ -162,42 +162,42 @@ Use `useState(false)` for an independent toggle. Reach for Robot when events hav
 
 ```tsx
 import {
-  createMachine,
-  invoke,
-  type MachineState,
-  state,
-  transition,
-} from "onyxia/robot";
-import { useMachine } from "onyxia/robot/react";
+	createMachine,
+	invoke,
+	type MachineState,
+	state,
+	transition,
+} from 'onyxia/robot'
+import { useMachine } from 'onyxia/robot/react'
 
 export function createLoadMachine(load: () => Promise<void>) {
-  const loading: MachineState<"done" | "error" | "cancel"> = invoke(
-    load,
-    transition("done", "loaded"),
-    transition("error", "idle"),
-    transition("cancel", "idle"),
-  );
+	const loading: MachineState<'done' | 'error' | 'cancel'> = invoke(
+		load,
+		transition('done', 'loaded'),
+		transition('error', 'idle'),
+		transition('cancel', 'idle'),
+	)
 
-  return createMachine({
-    idle: state(transition("start", "loading")),
-    loading,
-    loaded: state(transition("reset", "idle")),
-  });
+	return createMachine({
+		idle: state(transition('start', 'loading')),
+		loading,
+		loaded: state(transition('reset', 'idle')),
+	})
 }
 
 export function LoadControls({
-  machine,
+	machine,
 }: {
-  machine: ReturnType<typeof createLoadMachine>;
+	machine: ReturnType<typeof createLoadMachine>
 }) {
-  const [current, send] = useMachine(machine);
-  if (current.name === "loading") {
-    return <button onClick={() => send("cancel")}>Cancel</button>;
-  }
-  if (current.name === "loaded") {
-    return <button onClick={() => send("reset")}>Reset</button>;
-  }
-  return <button onClick={() => send("start")}>Load</button>;
+	const [current, send] = useMachine(machine)
+	if (current.name === 'loading') {
+		return <button onClick={() => send('cancel')}>Cancel</button>
+	}
+	if (current.name === 'loaded') {
+		return <button onClick={() => send('reset')}>Reset</button>
+	}
+	return <button onClick={() => send('start')}>Load</button>
 }
 ```
 
@@ -208,25 +208,25 @@ Build the definition once for the intended workflow. The `MachineState<"done" | 
 Run `bun add valtio@^2.3.2` if you use this module. Keep the mutable `proxy` inside a factory and expose updates as named methods. `readonly` gives callers a TypeScript read-only view of the same live proxy. In React, `useSnapshot(counter$)` subscribes to the fields the component reads. Outside React, use `snapshot(counter$)` for a point-in-time read or `subscribe(counter$, listener)` to observe changes and get a cleanup function.
 
 ```tsx
-import { proxy, readonly, useSnapshot } from "onyxia/valtio";
+import { proxy, readonly, useSnapshot } from 'onyxia/valtio'
 
 export function createCounter() {
-  const state$ = proxy({
-    count: 0,
-    increment() {
-      state$.count += 1;
-    },
-  });
-  return readonly(state$);
+	const state$ = proxy({
+		count: 0,
+		increment() {
+			state$.count += 1
+		},
+	})
+	return readonly(state$)
 }
 
 export function Counter({
-  counter$,
+	counter$,
 }: {
-  counter$: ReturnType<typeof createCounter>;
+	counter$: ReturnType<typeof createCounter>
 }) {
-  const counter = useSnapshot(counter$);
-  return <button onClick={counter.increment}>{counter.count}</button>;
+	const counter = useSnapshot(counter$)
+	return <button onClick={counter.increment}>{counter.count}</button>
 }
 ```
 
@@ -243,26 +243,26 @@ When working on a One app that already uses Onyxia, actively look for chances to
 Use `registerAction` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listActions()` exposes contracts and availability. `runAction` validates input and output and returns a status with a result or error.
 
 ```ts
-import { registerAction, runAction } from "onyxia/actions";
+import { registerAction, runAction } from 'onyxia/actions'
 
-let count = 3;
+let count = 3
 const registration = registerAction({
-  id: "counter.reset",
-  title: "Reset counter",
-  description: "Set the current count back to zero.",
-  effects: { summary: "Updates the current count", appState: true },
-  result: { fields: { count: { type: "integer" } } },
-  run() {
-    count = 0;
-    return { count };
-  },
-});
+	id: 'counter.reset',
+	title: 'Reset counter',
+	description: 'Set the current count back to zero.',
+	effects: { summary: 'Updates the current count', appState: true },
+	result: { fields: { count: { type: 'integer' } } },
+	run() {
+		count = 0
+		return { count }
+	},
+})
 
 try {
-  const outcome = await runAction("counter.reset");
-  if (outcome.status === "succeeded") console.log(outcome.result); // { count: 0 }
+	const outcome = await runAction('counter.reset')
+	if (outcome.status === 'succeeded') console.log(outcome.result) // { count: 0 }
 } finally {
-  registration.dispose();
+	registration.dispose()
 }
 ```
 
@@ -275,30 +275,30 @@ try {
 Use `useTweak` for a number, string, or boolean you want to tune while the app runs. Create a store for the preview and put a `TweakProvider` around the components it should affect. Group and name a tweak when mounted instances should share the same override.
 
 ```tsx
-import { createTweakStore, TweakProvider, useTweak } from "onyxia/tweaks";
+import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 
-const tweaks = createTweakStore();
+const tweaks = createTweakStore()
 
 function Card() {
-  const padding = useTweak(12, {
-    group: "Card",
-    name: "Padding",
-    input: { type: "number", min: 0, max: 32 },
-  });
-  return <section style={{ padding }}>Preview</section>;
+	const padding = useTweak(12, {
+		group: 'Card',
+		name: 'Padding',
+		input: { type: 'number', min: 0, max: 32 },
+	})
+	return <section style={{ padding }}>Preview</section>
 }
 
 export function CardPreview({ dev }: { dev: boolean }) {
-  return (
-    <TweakProvider store={dev ? tweaks : null}>
-      <Card />
-    </TweakProvider>
-  );
+	return (
+		<TweakProvider store={dev ? tweaks : null}>
+			<Card />
+		</TweakProvider>
+	)
 }
 
 export function previewPadding(value: number) {
-  const entry = tweaks.entries().find((entry) => entry.name === "Padding");
-  return entry ? tweaks.set(entry.id, value) : false;
+	const entry = tweaks.entries().find((entry) => entry.name === 'Padding')
+	return entry ? tweaks.set(entry.id, value) : false
 }
 ```
 
@@ -309,10 +309,10 @@ A local editor can use `tweaks.subscribe(listener)` to track mounted entries and
 The experimental `Devtools` component shows sample sessions, tweaks, styles, actions, and logs in a One route. Use it to explore the interface. Its panels operate on sample data. To expose your own controls, wire a local editor to `tweaks.entries()` and `listActions()` or supply a transport in your tooling.
 
 ```tsx
-import Devtools from "onyxia/devtools";
+import Devtools from 'onyxia/devtools'
 
 export default function DevtoolsRoute() {
-  return <Devtools />;
+	return <Devtools />
 }
 ```
 
@@ -346,15 +346,15 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 With the preview `onyxia/files` module, release every successful selection after use. The attachment guide covers target support and committed save-as.
 
 ```ts
-import { pick, readBytes, release } from "onyxia/files";
+import { pick, readBytes, release } from 'onyxia/files'
 
-const result = await pick();
-if (result.status === "picked") {
-  const [file] = result.attachments;
-  try {
-    console.log(await readBytes(file, { maxBytes: 1024 * 1024 }));
-  } finally {
-    await release(file);
-  }
+const result = await pick()
+if (result.status === 'picked') {
+	const [file] = result.attachments
+	try {
+		console.log(await readBytes(file, { maxBytes: 1024 * 1024 }))
+	} finally {
+		await release(file)
+	}
 }
 ```

@@ -6,84 +6,84 @@
 Declare named operations and broadcast effects for your app. Use `registerAction` when a module owns the handler.
 
 ```ts
-import { registerAction, runAction } from "onyxia/actions";
+import { registerAction, runAction } from 'onyxia/actions'
 
-let count = 0;
+let count = 0
 const registration = registerAction({
-  id: "fixtures.set-count",
-  title: "Set count",
-  group: "Fixtures",
-  description: "Set a known count for the current session.",
-  input: { fields: { count: { type: "integer", minimum: 0, default: 0 } } },
-  result: { fields: { count: { type: "integer" } } },
-  effects: { summary: "Replaces the counter state", appState: true },
-  run(input) {
-    count = Number(input.count);
-    return { count };
-  },
-});
+	id: 'fixtures.set-count',
+	title: 'Set count',
+	group: 'Fixtures',
+	description: 'Set a known count for the current session.',
+	input: { fields: { count: { type: 'integer', minimum: 0, default: 0 } } },
+	result: { fields: { count: { type: 'integer' } } },
+	effects: { summary: 'Replaces the counter state', appState: true },
+	run(input) {
+		count = Number(input.count)
+		return { count }
+	},
+})
 
-await runAction("fixtures.set-count", { count: 3 });
-registration.dispose();
+await runAction('fixtures.set-count', { count: 3 })
+registration.dispose()
 ```
 
 Use `defineAction` with `useActionHandler` when a screen owns the handler but callers need to discover the contract before the screen mounts. The most recently attached action handler runs. A handler can await work and pass its abort signal to that work so the default serialized queue can advance after cancellation or a timeout.
 
 ```tsx
 import {
-  defineAction,
-  listActions,
-  runAction,
-  useActionHandler,
-} from "onyxia/actions";
+	defineAction,
+	listActions,
+	runAction,
+	useActionHandler,
+} from 'onyxia/actions'
 
 const refreshOrders = defineAction({
-  id: "orders.refresh",
-  title: "Refresh orders",
-  description: "Reload the order list.",
-  route: "/orders",
-  result: { fields: { count: { type: "integer" } } },
-  effects: { summary: "Refreshes the order list", appState: true },
-  execution: { cancellable: true },
-});
+	id: 'orders.refresh',
+	title: 'Refresh orders',
+	description: 'Reload the order list.',
+	route: '/orders',
+	result: { fields: { count: { type: 'integer' } } },
+	effects: { summary: 'Refreshes the order list', appState: true },
+	execution: { cancellable: true },
+})
 
 function OrderTools({
-  refresh,
+	refresh,
 }: {
-  refresh: (signal: AbortSignal) => Promise<number>;
+	refresh: (signal: AbortSignal) => Promise<number>
 }) {
-  useActionHandler(refreshOrders, async (_input, { signal }) => ({
-    count: await refresh(signal),
-  }));
+	useActionHandler(refreshOrders, async (_input, { signal }) => ({
+		count: await refresh(signal),
+	}))
 
-  return (
-    <button onClick={() => void runAction(refreshOrders)}>
-      Refresh orders
-    </button>
-  );
+	return (
+		<button onClick={() => void runAction(refreshOrders)}>
+			Refresh orders
+		</button>
+	)
 }
 
-console.log(listActions().find(({ id }) => id === refreshOrders.id));
+console.log(listActions().find(({ id }) => id === refreshOrders.id))
 ```
 
 Install `setActionNavigator` with your router's adapter to open `/orders` before invoking `refreshOrders` from another screen. Dispatch validates the input and the awaited result before returning the outcome. Use the returned cleanup when the router is removed and dispose `refreshOrders` when its declaring module is replaced on hot reload.
 
 ```tsx
 import {
-  runAction,
-  setActionNavigator,
-  type ActionNavigator,
-} from "onyxia/actions";
-import { useEffect } from "react";
+	runAction,
+	setActionNavigator,
+	type ActionNavigator,
+} from 'onyxia/actions'
+import { useEffect } from 'react'
 
 function ActionNavigation({ router }: { router: ActionNavigator }) {
-  useEffect(() => setActionNavigator(router), [router]);
-  return null;
+	useEffect(() => setActionNavigator(router), [router])
+	return null
 }
 
 async function refreshFromAnotherScreen(signal: AbortSignal) {
-  const outcome = await runAction(refreshOrders, {}, { signal });
-  if (outcome.status === "succeeded") console.log(outcome.result?.count);
+	const outcome = await runAction(refreshOrders, {}, { signal })
+	if (outcome.status === 'succeeded') console.log(outcome.result?.count)
 }
 
 // In the declaring module's hot-reload cleanup, call refreshOrders.dispose().
@@ -92,50 +92,50 @@ async function refreshFromAnotherScreen(signal: AbortSignal) {
 Use `useAction` to declare an operation for the lifetime of a component. Actions and effects are available in production, so pass your app's development flag as `enabled` for a development-only tool. Hooks detach on unmount and read the latest render's handler.
 
 ```tsx
-import { useAction } from "onyxia/actions";
+import { useAction } from 'onyxia/actions'
 
 function ResetTool({
-  development,
-  reset,
+	development,
+	reset,
 }: {
-  development: boolean;
-  reset: () => void;
+	development: boolean
+	reset: () => void
 }) {
-  useAction(
-    {
-      id: "fixtures.reset",
-      title: "Reset fixtures",
-      description: "Restore the fixture data.",
-      effects: { summary: "Resets fixture data", testData: true },
-      run: reset,
-    },
-    { enabled: development },
-  );
-  return null;
+	useAction(
+		{
+			id: 'fixtures.reset',
+			title: 'Reset fixtures',
+			description: 'Restore the fixture data.',
+			effects: { summary: 'Resets fixture data', testData: true },
+			run: reset,
+		},
+		{ enabled: development },
+	)
+	return null
 }
 ```
 
 Use `defineEffect` with `useEffectHandler` to notify every attached listener. A successful broadcast reports a `handlerCount`. If handlers fail, dispatch records each failure in the outcome.
 
 ```tsx
-import { defineEffect, runAction, useEffectHandler } from "onyxia/actions";
+import { defineEffect, runAction, useEffectHandler } from 'onyxia/actions'
 
 const cartChanged = defineEffect({
-  id: "cart.changed",
-  title: "Cart changed",
-  description: "Notify mounted cart views.",
-  effects: { summary: "Refreshes cart views", appState: true },
-});
+	id: 'cart.changed',
+	title: 'Cart changed',
+	description: 'Notify mounted cart views.',
+	effects: { summary: 'Refreshes cart views', appState: true },
+})
 
 function CartListener({ refresh }: { refresh: () => void }) {
-  useEffectHandler(cartChanged, () => refresh());
-  return null;
+	useEffectHandler(cartChanged, () => refresh())
+	return null
 }
 
 async function notifyCartViews() {
-  const outcome = await runAction(cartChanged);
-  if (outcome.status === "succeeded") console.log(outcome.result?.handlerCount);
-  else console.error(outcome.error?.failures);
+	const outcome = await runAction(cartChanged)
+	if (outcome.status === 'succeeded') console.log(outcome.result?.handlerCount)
+	else console.error(outcome.error?.failures)
 }
 ```
 
@@ -154,7 +154,7 @@ The One sandbox exercises tweak overrides and component-owned actions at `/devto
 Revision of the discoverable declaration contracts.
 
 ```ts
-export function actionsRevision(): number;
+export function actionsRevision(): number
 ```
 
 #### `attachActionHandler`
@@ -163,10 +163,10 @@ Attach an action handler. Detaching it restores any previous handler.
 
 ```ts
 export function attachActionHandler(
-  action: ActionDefinition | string,
-  run: ActionRun,
-  options?: ActionHandlerOptions,
-): () => void;
+	action: ActionDefinition | string,
+	run: ActionRun,
+	options?: ActionHandlerOptions,
+): () => void
 ```
 
 #### `attachEffectHandler`
@@ -175,10 +175,10 @@ Attach a handler to a broadcast effect and return its cleanup.
 
 ```ts
 export function attachEffectHandler(
-  effect: EffectDefinition | string,
-  run: ActionRun,
-  options?: ActionHandlerOptions,
-): () => void;
+	effect: EffectDefinition | string,
+	run: ActionRun,
+	options?: ActionHandlerOptions,
+): () => void
 ```
 
 #### `defineAction`
@@ -186,7 +186,7 @@ export function attachEffectHandler(
 Declare a action. The newest attached handler runs on invocation.
 
 ```ts
-export function defineAction(declaration: ActionDeclaration): ActionDefinition;
+export function defineAction(declaration: ActionDeclaration): ActionDefinition
 ```
 
 #### `defineEffect`
@@ -194,7 +194,7 @@ export function defineAction(declaration: ActionDeclaration): ActionDefinition;
 Declare a broadcast effect. All attached handlers run in attachment order.
 
 ```ts
-export function defineEffect(declaration: EffectDeclaration): EffectDefinition;
+export function defineEffect(declaration: EffectDeclaration): EffectDefinition
 ```
 
 #### `listActions`
@@ -202,7 +202,7 @@ export function defineEffect(declaration: EffectDeclaration): EffectDefinition;
 List declared actions and effects with their live availability.
 
 ```ts
-export function listActions(): ActionInfo[];
+export function listActions(): ActionInfo[]
 ```
 
 #### `registerAction`
@@ -210,7 +210,7 @@ export function listActions(): ActionInfo[];
 Declare an action together with its handler.
 
 ```ts
-export function registerAction({ run, ...spec }: ActionSpec): ActionHandle;
+export function registerAction({ run, ...spec }: ActionSpec): ActionHandle
 ```
 
 #### `runAction`
@@ -219,10 +219,10 @@ Invoke a registered action or effect in the current app and return its outcome.
 
 ```ts
 export function runAction(
-  action: string | Definition,
-  input?: Record<string, unknown>,
-  options?: ActionInvocationOptions,
-): Promise<ActionOutcome>;
+	action: string | Definition,
+	input?: Record<string, unknown>,
+	options?: ActionInvocationOptions,
+): Promise<ActionOutcome>
 ```
 
 #### `setActionNavigator`
@@ -231,8 +231,8 @@ Install a router navigator and return a cleanup that restores the prior one.
 
 ```ts
 export function setActionNavigator(
-  navigator: ActionNavigator | undefined,
-): () => void;
+	navigator: ActionNavigator | undefined,
+): () => void
 ```
 
 #### `useAction`
@@ -240,7 +240,7 @@ export function setActionNavigator(
 Declare and handle a action for the lifetime of a component.
 
 ```ts
-export function useAction(spec: ActionSpec, options?: ActionHookOptions): void;
+export function useAction(spec: ActionSpec, options?: ActionHookOptions): void
 ```
 
 #### `useActionHandler`
@@ -249,10 +249,10 @@ Attach an action handler that reads the latest render's state.
 
 ```ts
 export function useActionHandler(
-  action: ActionDefinition,
-  run: ActionRun,
-  options?: ActionHookOptions,
-): void;
+	action: ActionDefinition,
+	run: ActionRun,
+	options?: ActionHookOptions,
+): void
 ```
 
 #### `useEffectHandler`
@@ -261,10 +261,10 @@ Attach a broadcast effect handler that reads the latest render's state.
 
 ```ts
 export function useEffectHandler(
-  effect: EffectDefinition,
-  run: ActionRun,
-  options?: ActionHookOptions,
-): void;
+	effect: EffectDefinition,
+	run: ActionRun,
+	options?: ActionHookOptions,
+): void
 ```
 
 ### Types
@@ -275,16 +275,16 @@ Conditions that determine whether a action is available.
 
 ```ts
 export interface ActionAvailability {
-  platforms?: ActionPlatform[];
-  ready?:
-    | boolean
-    | (() =>
-        | {
-            ready: boolean;
-            reason?: string;
-          }
-        | boolean);
-  readyWhen?: string;
+	platforms?: ActionPlatform[]
+	ready?:
+		| boolean
+		| (() =>
+				| {
+						ready: boolean
+						reason?: string
+				  }
+				| boolean)
+	readyWhen?: string
 }
 ```
 
@@ -305,9 +305,9 @@ Services passed to a action or effect handler.
 
 ```ts
 export interface ActionContext {
-  signal: AbortSignal;
-  requestId: string;
-  reportPartialEffect(effect: string): void;
+	signal: AbortSignal
+	requestId: string
+	reportPartialEffect(effect: string): void
 }
 ```
 
@@ -327,7 +327,7 @@ export interface ActionContext {
 Action contract without its implementation.
 
 ```ts
-export type ActionDeclaration = Omit<ActionSpec, "run">;
+export type ActionDeclaration = Omit<ActionSpec, 'run'>
 ```
 
 #### `ActionDefinition`
@@ -336,8 +336,8 @@ Handle for an action declared independently of its handlers.
 
 ```ts
 export interface ActionDefinition extends ActionHandle {
-  readonly id: string;
-  readonly kind: "action";
+	readonly id: string
+	readonly kind: 'action'
 }
 ```
 
@@ -355,12 +355,12 @@ Disclosed categories of changes an action can make.
 
 ```ts
 export interface ActionEffects {
-  summary: string;
-  auth?: boolean;
-  navigation?: boolean;
-  appState?: boolean;
-  testData?: boolean;
-  externalEffects?: boolean;
+	summary: string
+	auth?: boolean
+	navigation?: boolean
+	appState?: boolean
+	testData?: boolean
+	externalEffects?: boolean
 }
 ```
 
@@ -390,10 +390,10 @@ Execution policy declared by a action.
 
 ```ts
 export interface ActionExecution {
-  concurrency?: "serialized" | "overlap";
-  cancellable?: boolean;
-  retryable?: boolean;
-  timeoutMs?: number;
+	concurrency?: 'serialized' | 'overlap'
+	cancellable?: boolean
+	retryable?: boolean
+	timeoutMs?: number
 }
 ```
 
@@ -417,11 +417,11 @@ A captured handler error.
 
 ```ts
 export interface ActionFailure {
-  handler: number;
-  label?: string;
-  name: string;
-  message: string;
-  stack?: string;
+	handler: number
+	label?: string
+	name: string
+	message: string
+	stack?: string
 }
 ```
 
@@ -448,19 +448,19 @@ One form field in a action.
 
 ```ts
 export interface ActionField {
-  type: ActionFieldType;
-  description?: string;
-  default?: unknown;
-  enum?: readonly unknown[];
-  minLength?: number;
-  maxLength?: number;
-  pattern?: string;
-  minimum?: number;
-  maximum?: number;
-  minItems?: number;
-  maxItems?: number;
-  fields?: Record<string, ActionField>;
-  items?: ActionField;
+	type: ActionFieldType
+	description?: string
+	default?: unknown
+	enum?: readonly unknown[]
+	minLength?: number
+	maxLength?: number
+	pattern?: string
+	minimum?: number
+	maximum?: number
+	minItems?: number
+	maxItems?: number
+	fields?: Record<string, ActionField>
+	items?: ActionField
 }
 ```
 
@@ -511,7 +511,7 @@ Named typed fields. `{}` (or omitted) means the action takes no arguments.
 
 ```ts
 export interface ActionFields {
-  fields?: Record<string, ActionField>;
+	fields?: Record<string, ActionField>
 }
 ```
 
@@ -526,12 +526,12 @@ One form field in a action.
 
 ```ts
 export type ActionFieldType =
-  | "string"
-  | "number"
-  | "integer"
-  | "boolean"
-  | "object"
-  | "array";
+	| 'string'
+	| 'number'
+	| 'integer'
+	| 'boolean'
+	| 'object'
+	| 'array'
 ```
 
 #### `ActionHandle`
@@ -540,7 +540,7 @@ Lifetime handle for a action registration.
 
 ```ts
 export interface ActionHandle {
-  dispose(): void;
+	dispose(): void
 }
 ```
 
@@ -555,7 +555,7 @@ Options for an attached handler.
 
 ```ts
 export interface ActionHandlerOptions {
-  label?: string;
+	label?: string
 }
 ```
 
@@ -570,9 +570,9 @@ Outcome of one handler selected at dispatch time.
 
 ```ts
 export interface ActionHandlerOutcome {
-  handler: number;
-  label?: string;
-  status: "not-run" | "succeeded" | "failed" | "cancelled";
+	handler: number
+	label?: string
+	status: 'not-run' | 'succeeded' | 'failed' | 'cancelled'
 }
 ```
 
@@ -593,8 +593,8 @@ Options for a mounted action or effect.
 
 ```ts
 export interface ActionHookOptions {
-  enabled?: boolean;
-  label?: string;
+	enabled?: boolean
+	label?: string
 }
 ```
 
@@ -612,27 +612,27 @@ Snapshot of a discoverable action or effect.
 
 ```ts
 export interface ActionInfo {
-  id: string;
-  title: string;
-  group?: string;
-  description: string;
-  input: ActionFields | undefined;
-  result: ActionFields | undefined;
-  effects: ActionEffects;
-  availability: {
-    ready: boolean;
-    reason?: string;
-    route?:
-      | {
-          url: string;
-        }
-      | {
-          fromInput: true;
-        };
-    readyWhen?: string;
-    platforms?: ActionPlatform[];
-  };
-  execution: ActionExecution | undefined;
+	id: string
+	title: string
+	group?: string
+	description: string
+	input: ActionFields | undefined
+	result: ActionFields | undefined
+	effects: ActionEffects
+	availability: {
+		ready: boolean
+		reason?: string
+		route?:
+			| {
+					url: string
+			  }
+			| {
+					fromInput: true
+			  }
+		readyWhen?: string
+		platforms?: ActionPlatform[]
+	}
+	execution: ActionExecution | undefined
 }
 ```
 
@@ -686,8 +686,8 @@ Options passed by an in-process action caller.
 
 ```ts
 export interface ActionInvocationOptions {
-  signal?: AbortSignal;
-  registryRevision?: number;
+	signal?: AbortSignal
+	registryRevision?: number
 }
 ```
 
@@ -705,16 +705,16 @@ An app router's response to a development navigation request.
 
 ```ts
 export type ActionNavigationResult =
-  | {
-      ok: true;
-      route: string | null;
-    }
-  | {
-      ok: false;
-      code: "navigation_blocked" | "navigation_failed";
-      status: string;
-      message: string;
-    };
+	| {
+			ok: true
+			route: string | null
+	  }
+	| {
+			ok: false
+			code: 'navigation_blocked' | 'navigation_failed'
+			status: string
+			message: string
+	  }
 ```
 
 #### `ActionNavigator`
@@ -723,14 +723,14 @@ Router integration used by actions that declare a route.
 
 ```ts
 export interface ActionNavigator {
-  navigate(url: string, signal: AbortSignal): Promise<ActionNavigationResult>;
-  location():
-    | {
-        route: string | null;
-        modal: boolean;
-      }
-    | undefined;
-  subscribe(listener: () => void): () => void;
+	navigate(url: string, signal: AbortSignal): Promise<ActionNavigationResult>
+	location():
+		| {
+				route: string | null
+				modal: boolean
+		  }
+		| undefined
+	subscribe(listener: () => void): () => void
 }
 ```
 
@@ -751,17 +751,17 @@ Confirmed result of an in-process action invocation.
 
 ```ts
 export interface ActionOutcome {
-  requestId: string;
-  status: "succeeded" | "failed" | "cancelled";
-  result?: Record<string, unknown>;
-  error?: {
-    code: string;
-    message: string;
-    failures?: ActionFailure[];
-  };
-  partialEffects?: string[];
-  handlers?: ActionHandlerOutcome[];
-  completedAt: string;
+	requestId: string
+	status: 'succeeded' | 'failed' | 'cancelled'
+	result?: Record<string, unknown>
+	error?: {
+		code: string
+		message: string
+		failures?: ActionFailure[]
+	}
+	partialEffects?: string[]
+	handlers?: ActionHandlerOutcome[]
+	completedAt: string
 }
 ```
 
@@ -803,12 +803,12 @@ Platforms a action may target.
 
 ```ts
 export type ActionPlatform =
-  | "web"
-  | "ios"
-  | "android"
-  | "macos"
-  | "linux"
-  | "windows";
+	| 'web'
+	| 'ios'
+	| 'android'
+	| 'macos'
+	| 'linux'
+	| 'windows'
 ```
 
 #### `ActionRun`
@@ -816,7 +816,7 @@ export type ActionPlatform =
 Handler shared by actions and effects.
 
 ```ts
-export type ActionRun = ActionSpec["run"];
+export type ActionRun = ActionSpec['run']
 ```
 
 #### `ActionSpec`
@@ -825,17 +825,17 @@ Contract and implementation of a action.
 
 ```ts
 export interface ActionSpec {
-  id: string;
-  title: string;
-  group?: string;
-  description: string;
-  input?: ActionFields;
-  result?: ActionFields;
-  effects: ActionEffects;
-  availability?: ActionAvailability;
-  execution?: ActionExecution;
-  route?: string | ((input: Record<string, unknown>) => string);
-  run(input: Record<string, unknown>, context: ActionContext): unknown;
+	id: string
+	title: string
+	group?: string
+	description: string
+	input?: ActionFields
+	result?: ActionFields
+	effects: ActionEffects
+	availability?: ActionAvailability
+	execution?: ActionExecution
+	route?: string | ((input: Record<string, unknown>) => string)
+	run(input: Record<string, unknown>, context: ActionContext): unknown
 }
 ```
 
@@ -877,7 +877,7 @@ export interface ActionSpec {
 #### `Definition`
 
 ```ts
-type Definition = ActionDefinition | EffectDefinition;
+type Definition = ActionDefinition | EffectDefinition
 ```
 
 #### `EffectDeclaration`
@@ -885,7 +885,7 @@ type Definition = ActionDefinition | EffectDefinition;
 Effect contract. Effects return a fixed handler count.
 
 ```ts
-export type EffectDeclaration = Omit<ActionDeclaration, "result">;
+export type EffectDeclaration = Omit<ActionDeclaration, 'result'>
 ```
 
 #### `EffectDefinition`
@@ -894,8 +894,8 @@ Handle for a broadcast effect.
 
 ```ts
 export interface EffectDefinition extends ActionHandle {
-  readonly id: string;
-  readonly kind: "effect";
+	readonly id: string
+	readonly kind: 'effect'
 }
 ```
 
@@ -915,9 +915,9 @@ Failure carrying a router-specific code.
 
 ```ts
 export class ActionNavigationError extends Error {
-  /** Reason navigation stopped. */
-  readonly code: "navigation_blocked" | "navigation_failed";
-  /** Describe a blocked or failed navigation. */
-  constructor(code: ActionNavigationError["code"], message: string);
+	/** Reason navigation stopped. */
+	readonly code: 'navigation_blocked' | 'navigation_failed'
+	/** Describe a blocked or failed navigation. */
+	constructor(code: ActionNavigationError['code'], message: string)
 }
 ```

@@ -6,17 +6,17 @@
 Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.
 
 ```ts
-import { pick, readBytes, release } from "onyxia/files";
+import { pick, readBytes, release } from 'onyxia/files'
 
 async function attachPdf(signal: AbortSignal) {
-  const result = await pick({ type: "application/pdf" });
-  if (result.status !== "picked") return result.status;
-  try {
-    const file = result.attachments[0];
-    return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal });
-  } finally {
-    await Promise.all(result.attachments.map(release));
-  }
+	const result = await pick({ type: 'application/pdf' })
+	if (result.status !== 'picked') return result.status
+	try {
+		const file = result.attachments[0]
+		return await readBytes(file, { maxBytes: 5 * 1024 * 1024, signal })
+	} finally {
+		await Promise.all(result.attachments.map(release))
+	}
 }
 ```
 
@@ -26,31 +26,31 @@ Set `maxBytes` on each read. Oversized reads reject with `RangeError`, including
 
 ```ts
 function startAttachmentRead() {
-  const controller = new AbortController();
-  return {
-    result: attachPdf(controller.signal),
-    cancel: () => controller.abort(),
-  };
+	const controller = new AbortController()
+	return {
+		result: attachPdf(controller.signal),
+		cancel: () => controller.abort(),
+	}
 }
 ```
 
 Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Write and close failures reject.
 
 ```tsx
-import { saveAs } from "onyxia/files";
+import { saveAs } from 'onyxia/files'
 
 function ExportReport({ bytes }: { bytes: Uint8Array }) {
-  async function handleSave() {
-    try {
-      const result = await saveAs("report.pdf", bytes);
-      if (result === "saved") console.log("Report saved");
-      if (result === "unsupported") console.log("Save picker unavailable");
-    } catch (error) {
-      console.error("Could not save report", error);
-    }
-  }
+	async function handleSave() {
+		try {
+			const result = await saveAs('report.pdf', bytes)
+			if (result === 'saved') console.log('Report saved')
+			if (result === 'unsupported') console.log('Save picker unavailable')
+		} catch (error) {
+			console.error('Could not save report', error)
+		}
+	}
 
-  return <button onClick={handleSave}>Save report</button>;
+	return <button onClick={handleSave}>Save report</button>
 }
 ```
 
@@ -73,7 +73,7 @@ Linux has a One picker but lacks the One filesystem backend required for bounded
 Pick attachments in a client event. Rejects if another pick is active or the picker fails.
 
 ```ts
-export function pick(options?: PickOptions): Promise<PickResult>;
+export function pick(options?: PickOptions): Promise<PickResult>
 ```
 
 #### `readBytes`
@@ -82,9 +82,9 @@ Read independent bytes. Rejects with RangeError if the file exceeds the limit.
 
 ```ts
 export function readBytes(
-  attachment: Attachment,
-  { maxBytes, signal }: ReadOptions,
-): Promise<Uint8Array<ArrayBuffer>>;
+	attachment: Attachment,
+	{ maxBytes, signal }: ReadOptions,
+): Promise<Uint8Array<ArrayBuffer>>
 ```
 
 #### `release`
@@ -92,7 +92,7 @@ export function readBytes(
 Invalidate the reference, wait for active reads, and release its backing resource. Retry if cleanup fails.
 
 ```ts
-export function release(attachment: Attachment): Promise<void>;
+export function release(attachment: Attachment): Promise<void>
 ```
 
 #### `saveAs`
@@ -100,7 +100,7 @@ export function release(attachment: Attachment): Promise<void>;
 Save bytes from a client event. Resolves to saved only after the destination closes successfully.
 
 ```ts
-export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>;
+export function saveAs(name: string, bytes: Uint8Array): Promise<SaveResult>
 ```
 
 ### Constants
@@ -119,10 +119,10 @@ An owned, temporary attachment. Release it when its last consumer finishes.
 
 ```ts
 export interface Attachment {
-  readonly [attachmentBrand]: true;
-  readonly name: string;
-  readonly mimeType?: string;
-  readonly size?: number;
+	readonly [attachmentBrand]: true
+	readonly name: string
+	readonly mimeType?: string
+	readonly size?: number
 }
 ```
 
@@ -146,8 +146,8 @@ Options forwarded to One's document picker.
 
 ```ts
 export interface PickOptions {
-  type?: string | string[];
-  multiple?: boolean;
+	type?: string | string[]
+	multiple?: boolean
 }
 ```
 
@@ -165,13 +165,13 @@ A selection with caller-owned attachments, a dismissal, or an unavailable capabi
 
 ```ts
 export type PickResult =
-  | {
-      status: "picked";
-      attachments: readonly Attachment[];
-    }
-  | {
-      status: "cancelled" | "unsupported";
-    };
+	| {
+			status: 'picked'
+			attachments: readonly Attachment[]
+	  }
+	| {
+			status: 'cancelled' | 'unsupported'
+	  }
 ```
 
 #### `ReadOptions`
@@ -180,8 +180,8 @@ Limits and cancellation for a single read.
 
 ```ts
 export interface ReadOptions {
-  maxBytes: number;
-  signal?: AbortSignal;
+	maxBytes: number
+	signal?: AbortSignal
 }
 ```
 
@@ -198,5 +198,5 @@ export interface ReadOptions {
 Whether the destination committed the bytes, was dismissed, or is unavailable.
 
 ```ts
-export type SaveResult = "saved" | "cancelled" | "unsupported";
+export type SaveResult = 'saved' | 'cancelled' | 'unsupported'
 ```

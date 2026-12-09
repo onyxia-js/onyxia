@@ -6,21 +6,21 @@
 Pass a machine from `onyxia/robot` to `useMachine` to read its current state and send events from a React component.
 
 ```tsx
-import { createMachine, state, transition } from "onyxia/robot";
-import { useMachine } from "onyxia/robot/react";
+import { createMachine, state, transition } from 'onyxia/robot'
+import { useMachine } from 'onyxia/robot/react'
 
 const machine = createMachine({
-  closed: state(transition("open", "opened")),
-  opened: state(transition("close", "closed")),
-});
+	closed: state(transition('open', 'opened')),
+	opened: state(transition('close', 'closed')),
+})
 
 function Toggle() {
-  const [current, send] = useMachine(machine);
-  return current.name === "closed" ? (
-    <button onClick={() => send("open")}>Open</button>
-  ) : (
-    <button onClick={() => send("close")}>Close</button>
-  );
+	const [current, send] = useMachine(machine)
+	return current.name === 'closed' ? (
+		<button onClick={() => send('open')}>Open</button>
+	) : (
+		<button onClick={() => send('close')}>Close</button>
+	)
 }
 ```
 
@@ -36,13 +36,13 @@ Runs a Robot machine in a React component and re-renders on state transitions.
 
 ```ts
 export function useMachine<M extends Machine>(
-  machine: M,
-  initialContext?: M["context"],
+	machine: M,
+	initialContext?: M['context'],
 ): [
-  M["state"] & { context: M["context"] },
-  SendFunction<GetMachineTransitions<M>>,
-  Service<typeof machine>,
-];
+	M['state'] & { context: M['context'] },
+	SendFunction<GetMachineTransitions<M>>,
+	Service<typeof machine>,
+]
 ```
 
 **Parameters**

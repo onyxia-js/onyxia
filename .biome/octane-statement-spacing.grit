@@ -2,140 +2,140 @@ engine biome(1.0)
 language js(typescript, jsx)
 
 pattern pad_gap($previous, $gap) {
-  $_ where {
-    // Insert at the first line ending outside a block comment.
-    if ($gap <: r"((?:[^\S\r\n]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?://[^\r\n]*)?)(\r\n|\r|\n)((?s:.*))"($first_line, $eol, $rest)) {
-      $rest <: not r"[^\S\r\n]*(?:\r\n|\r|\n)(?s:.*)",
-      register_diagnostic(span=$previous, message="Add a blank line after this statement.", fix_kind="safe"),
-      $gap => `$first_line$eol$eol$rest`
-    } else {
-      register_diagnostic(span=$previous, message="Add a blank line after this statement.", fix_kind="safe"),
-      if ($gap <: r"(?s:.*)[\r\n](?s:.*)") {
-        $gap => `$gap$GLOBAL_eol$GLOBAL_eol`
-      } else { $gap => `$GLOBAL_eol$GLOBAL_eol$gap` }
-    }
-  }
+	$_ where {
+		// Insert at the first line ending outside a block comment.
+		if ($gap <: r"((?:[^\S\r\n]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?://[^\r\n]*)?)(\r\n|\r|\n)((?s:.*))"($first_line, $eol, $rest)) {
+			$rest <: not r"[^\S\r\n]*(?:\r\n|\r|\n)(?s:.*)",
+			register_diagnostic(span=$previous, message="Add a blank line after this statement.", fix_kind="safe"),
+			$gap => `$first_line$eol$eol$rest`
+		} else {
+			register_diagnostic(span=$previous, message="Add a blank line after this statement.", fix_kind="safe"),
+			if ($gap <: r"(?s:.*)[\r\n](?s:.*)") {
+				$gap => `$gap$GLOBAL_eol$GLOBAL_eol`
+			} else { $gap => `$GLOBAL_eol$GLOBAL_eol$gap` }
+		}
+	}
 }
 
 pattern pad_asi_guard($previous) {
-  // The parser gives a leading semicolon to the previous statement. Put the
-  // blank line before that semicolon and any line comments attached to it.
-  $_ where {
-    $previous <: r"(?s:(.*?))(\r\n|\n)()((?:[ \t]*//[^\r\n]*(?:\r\n|\n))*[ \t]*;)"($before_guard, $eol, $insertion, $guard),
-    $before_guard <: r"(?s:.*)[\r\n](?s:.*)",
-    $before_guard <: not r"(?s:.*)[\r\n][ \t]*",
-    register_diagnostic(span=$previous, message="Add a blank line before this ASI guard.", fix_kind="safe"),
-    $insertion => $eol
-  }
+	// The parser gives a leading semicolon to the previous statement. Put the
+	// blank line before that semicolon and any line comments attached to it.
+	$_ where {
+		$previous <: r"(?s:(.*?))(\r\n|\n)()((?:[ \t]*//[^\r\n]*(?:\r\n|\n))*[ \t]*;)"($before_guard, $eol, $insertion, $guard),
+		$before_guard <: r"(?s:.*)[\r\n](?s:.*)",
+		$before_guard <: not r"(?s:.*)[\r\n][ \t]*",
+		register_diagnostic(span=$previous, message="Add a blank line before this ASI guard.", fix_kind="safe"),
+		$insertion => $eol
+	}
 }
 
 pattern visit_statement() {
-  $statement where {
-    if ($statement <: or {
-      JsImport(),
-      TsImportEqualsDeclaration()
-    }) { $kind = "import" } else if ($statement <: JsExport()) {
-      $kind = "export"
-    } else if ($statement <: JsDirective()) {
-      $kind = "directive"
-    } else if ($statement <: or {
-      JsVariableStatement(),
-      JsFunctionDeclaration(),
-      JsClassDeclaration(),
-      TsTypeAliasDeclaration(),
-      TsInterfaceDeclaration(),
-      TsEnumDeclaration(),
-      TsModuleDeclaration(),
-      TsExternalModuleDeclaration(),
-      TsGlobalDeclaration()
-    }) { $kind = "declaration" } else { $kind = "other" },
-    if (not $GLOBAL_previous_kind == "") {
-      if (and {
-        $GLOBAL_gap <: r"",
-        $GLOBAL_previous <: r"(?s:.*)\n(?:[ \t]*//[^\r\n]*\r?\n)*[ \t]*;",
-        $statement <: r"[\[(](?s:.*)"
-      }) { maybe $statement <: pad_asi_guard($GLOBAL_previous) } else if (or {
-        $GLOBAL_previous <: r"(?s:.*)[\r\n](?s:.*)",
-        not $GLOBAL_previous_kind == $kind
-      }) { maybe $statement <: pad_gap($GLOBAL_previous, $GLOBAL_gap) }
-    },
-    // Advance through the original source, including trivia between nodes.
-    // Splitting on the empty string counts Unicode scalars plus two ends.
-    $characters = split(string=$statement, separator=""),
-    $length = length(target=$characters),
-    $GLOBAL_count = $length - 2,
-    $GLOBAL_remaining <: advance(),
-    $GLOBAL_remaining <: gap_and_tail($gap, $tail),
-    $GLOBAL_remaining = $tail,
-    $GLOBAL_gap = $gap,
-    $GLOBAL_previous = $statement,
-    $GLOBAL_previous_kind = $kind
-  }
+	$statement where {
+		if ($statement <: or {
+			JsImport(),
+			TsImportEqualsDeclaration()
+		}) { $kind = "import" } else if ($statement <: JsExport()) {
+			$kind = "export"
+		} else if ($statement <: JsDirective()) {
+			$kind = "directive"
+		} else if ($statement <: or {
+			JsVariableStatement(),
+			JsFunctionDeclaration(),
+			JsClassDeclaration(),
+			TsTypeAliasDeclaration(),
+			TsInterfaceDeclaration(),
+			TsEnumDeclaration(),
+			TsModuleDeclaration(),
+			TsExternalModuleDeclaration(),
+			TsGlobalDeclaration()
+		}) { $kind = "declaration" } else { $kind = "other" },
+		if (not $GLOBAL_previous_kind == "") {
+			if (and {
+				$GLOBAL_gap <: r"",
+				$GLOBAL_previous <: r"(?s:.*)\n(?:[ \t]*//[^\r\n]*\r?\n)*[ \t]*;",
+				$statement <: r"[\[(](?s:.*)"
+			}) { maybe $statement <: pad_asi_guard($GLOBAL_previous) } else if (or {
+				$GLOBAL_previous <: r"(?s:.*)[\r\n](?s:.*)",
+				not $GLOBAL_previous_kind == $kind
+			}) { maybe $statement <: pad_gap($GLOBAL_previous, $GLOBAL_gap) }
+		},
+		// Advance through the original source, including trivia between nodes.
+		// Splitting on the empty string counts Unicode scalars plus two ends.
+		$characters = split(string=$statement, separator=""),
+		$length = length(target=$characters),
+		$GLOBAL_count = $length - 2,
+		$GLOBAL_remaining <: advance(),
+		$GLOBAL_remaining <: gap_and_tail($gap, $tail),
+		$GLOBAL_remaining = $tail,
+		$GLOBAL_gap = $gap,
+		$GLOBAL_previous = $statement,
+		$GLOBAL_previous_kind = $kind
+	}
 }
 
 // Bound the size of the dynamic regular expression for long literals.
 pattern advance() {
-  $_ where {
-    if ($GLOBAL_count <: r"(?:[89][0-9]{3}|[1-9][0-9]{4,})") {
-      $GLOBAL_remaining <: r"(?s:.{8000}(.*))"($tail),
-      $GLOBAL_remaining = $tail,
-      $GLOBAL_count = $GLOBAL_count - 8000,
-      $GLOBAL_remaining <: advance()
-    } else {
-      $GLOBAL_remaining <: r`(?s:.{$GLOBAL_count}(.*))`($end),
-      $GLOBAL_remaining = $end
-    }
-  }
+	$_ where {
+		if ($GLOBAL_count <: r"(?:[89][0-9]{3}|[1-9][0-9]{4,})") {
+			$GLOBAL_remaining <: r"(?s:.{8000}(.*))"($tail),
+			$GLOBAL_remaining = $tail,
+			$GLOBAL_count = $GLOBAL_count - 8000,
+			$GLOBAL_remaining <: advance()
+		} else {
+			$GLOBAL_remaining <: r`(?s:.{$GLOBAL_count}(.*))`($end),
+			$GLOBAL_remaining = $end
+		}
+	}
 }
 
 // Consume only whitespace and comments. The rest starts at the next node.
 pattern gap_and_tail($gap, $tail) {
-  r"((?:\s|//[^\r\n\x{2028}\x{2029}]*|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*)((?s:.*))"($gap, $tail)
+	r"((?:\s|//[^\r\n\x{2028}\x{2029}]*|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*)((?s:.*))"($gap, $tail)
 }
 
 pattern visit_list($statements) {
-  $_ where {
-    $GLOBAL_remaining = $statements,
-    $GLOBAL_previous_kind = "",
-    $statements <: some visit_statement()
-  }
+	$_ where {
+		$GLOBAL_remaining = $statements,
+		$GLOBAL_previous_kind = "",
+		$statements <: some visit_statement()
+	}
 }
 
 pattern visit_directive_container($container, $directives, $statements) {
-  $_ where {
-    if ($directives <: some JsDirective()) {
-      // The same cursor crosses from the directive list into the body.
-      $container <: r"(?:\{|\x{feff}?(?:#![^\r\n]*)?)((?s:.*))"($body),
-      $body <: gap_and_tail($prefix, $start),
-      $GLOBAL_remaining = $start,
-      $GLOBAL_previous_kind = "",
-      $directives <: some visit_statement(),
-      maybe $statements <: some visit_statement()
-    } else { $container <: visit_list($statements) }
-  }
+	$_ where {
+		if ($directives <: some JsDirective()) {
+			// The same cursor crosses from the directive list into the body.
+			$container <: r"(?:\{|\x{feff}?(?:#![^\r\n]*)?)((?s:.*))"($body),
+			$body <: gap_and_tail($prefix, $start),
+			$GLOBAL_remaining = $start,
+			$GLOBAL_previous_kind = "",
+			$directives <: some visit_statement(),
+			maybe $statements <: some visit_statement()
+		} else { $container <: visit_list($statements) }
+	}
 }
 
 file(body=and { $file where {
-  if ($file <: r"[^\r\n]*(\r\n|\r|\n)(?s:.*)"($eol)) {
-    $GLOBAL_eol = text(string=$eol)
-  } else { $GLOBAL_eol = "\n" }
+	if ($file <: r"[^\r\n]*(\r\n|\r|\n)(?s:.*)"($eol)) {
+		$GLOBAL_eol = text(string=$eol)
+	} else { $GLOBAL_eol = "\n" }
 },
 maybe or {
-  JsModule(directives=$directives, items=$statements),
-  JsScript(directives=$directives, statements=$statements),
-  TsDeclarationModule(directives=$directives, items=$statements)
+	JsModule(directives=$directives, items=$statements),
+	JsScript(directives=$directives, statements=$statements),
+	TsDeclarationModule(directives=$directives, items=$statements)
 } as $root where {
-  $root <: visit_directive_container($root, $directives, $statements)
+	$root <: visit_directive_container($root, $directives, $statements)
 },
 maybe contains bubble or {
-  JsFunctionBody(directives=$directives, statements=$statements) as $body where {
-    $body <: visit_directive_container($body, $directives, $statements)
-  },
-  or {
-    JsBlockStatement(statements=$statements),
-    JsStaticInitializationBlockClassMember(statements=$statements),
-    JsCaseClause(consequent=$statements),
-    JsDefaultClause(consequent=$statements),
-    TsModuleBlock(items=$statements)
-  } as $container where { $container <: visit_list($statements) }
+	JsFunctionBody(directives=$directives, statements=$statements) as $body where {
+		$body <: visit_directive_container($body, $directives, $statements)
+	},
+	or {
+		JsBlockStatement(statements=$statements),
+		JsStaticInitializationBlockClassMember(statements=$statements),
+		JsCaseClause(consequent=$statements),
+		JsDefaultClause(consequent=$statements),
+		TsModuleBlock(items=$statements)
+	} as $container where { $container <: visit_list($statements) }
 } })

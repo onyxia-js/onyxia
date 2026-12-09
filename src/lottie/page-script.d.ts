@@ -1,2 +1,3 @@
-declare const script: string;
-export default script;
+declare const script: string
+
+export default script

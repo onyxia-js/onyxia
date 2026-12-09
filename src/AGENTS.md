@@ -4,6 +4,6 @@ When you introduce an implementation choice that would surprise a reader, record
 
 ```ts
 // Register before subscribing because the first callback can fire synchronously.
-register(listener);
-subscribe(listener);
+register(listener)
+subscribe(listener)
 ```

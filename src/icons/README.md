@@ -11,22 +11,22 @@ Install each collection your app imports. For Heroicons, run `bun add -d @iconif
 
 ```ts
 // one.config.ts
-import { iconsPlugin } from "onyxia/icons";
+import { iconsPlugin } from 'onyxia/icons'
 
 export default {
-  bun: { plugins: [iconsPlugin({ localDir: "assets/icons" })] },
-};
+	bun: { plugins: [iconsPlugin({ localDir: 'assets/icons' })] },
+}
 ```
 
 Declare the import pattern in an app-level `.d.ts` file included by your TypeScript project. TypeScript checks the component props, and the build reports an error with the import name if the collection, icon, or local SVG is missing.
 
 ```ts
 // icons.d.ts
-declare module "icons:*" {
-  const Icon: import("react").ComponentType<
-    import("react").ComponentPropsWithoutRef<"svg">
-  >;
-  export default Icon;
+declare module 'icons:*' {
+	const Icon: import('react').ComponentType<
+		import('react').ComponentPropsWithoutRef<'svg'>
+	>
+	export default Icon
 }
 ```
 
@@ -35,18 +35,18 @@ declare module "icons:*" {
 Import one component per icon. For app-owned artwork, put `logo.svg` in the configured `localDir` and use the `app` collection name. Use lowercase names with hyphens for both sources. Keep SVGs within [One's portable SVG support](https://github.com/onejs/one/blob/v3.2.0/packages/one/docs/styling-reference.md#svg) for native screens.
 
 ```tsx
-import LogoIcon from "icons:app/logo";
-import CheckIcon from "icons:heroicons/check";
+import LogoIcon from 'icons:app/logo'
+import CheckIcon from 'icons:heroicons/check'
 
 export function Confirmation() {
-  return (
-    <section>
-      <LogoIcon width={32} height={32} aria-label="Acme" />
-      <button aria-label="Confirm">
-        <CheckIcon width={20} height={20} aria-hidden />
-      </button>
-    </section>
-  );
+	return (
+		<section>
+			<LogoIcon width={32} height={32} aria-label="Acme" />
+			<button aria-label="Confirm">
+				<CheckIcon width={20} height={20} aria-hidden />
+			</button>
+		</section>
+	)
 }
 ```
 
@@ -54,13 +54,13 @@ export function Confirmation() {
 
 ```ts
 // one.config.ts
-import { iconsPlugin } from "onyxia/icons";
+import { iconsPlugin } from 'onyxia/icons'
 
 export default {
-  bun: {
-    plugins: [iconsPlugin({ root: import.meta.dir, localDir: "assets/icons" })],
-  },
-};
+	bun: {
+		plugins: [iconsPlugin({ root: import.meta.dir, localDir: 'assets/icons' })],
+	},
+}
 ```
 
 Set the native launcher artwork in One itself with `app: { icon: { source: "assets/launcher.svg" } }` in `one.config.ts`.
@@ -70,7 +70,7 @@ Set the native launcher artwork in One itself with `app: { icon: { source: "asse
 ## API reference
 
 ```ts
-import type { BunPlugin } from "bun";
+import type { BunPlugin } from 'bun'
 ```
 
 ### Functions
@@ -80,15 +80,13 @@ import type { BunPlugin } from "bun";
 Load static `icons:<collection>/<name>` imports as One SVG components.
 
 ```ts
-export function iconsPlugin(options?: IconsPluginOptions): BunPlugin;
+export function iconsPlugin(options?: IconsPluginOptions): BunPlugin
 ```
 
 **Examples**
 
 ```ts
-export default {
-  bun: { plugins: [iconsPlugin({ localDir: "assets/icons" })] },
-};
+export default { bun: { plugins: [iconsPlugin({ localDir: 'assets/icons' })] } }
 ```
 
 ### Types
@@ -99,8 +97,8 @@ Configure where the plugin looks for icon sources.
 
 ```ts
 export interface IconsPluginOptions {
-  root?: string;
-  localDir?: string;
+	root?: string
+	localDir?: string
 }
 ```
 

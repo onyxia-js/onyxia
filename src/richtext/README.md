@@ -6,54 +6,54 @@
 Use `RichTextEditor` in React on the web, or in a One web route such as `routes/editor.web.tsx`. Onyxia mounts the editing surface and leaves toolbars, dialogs, save controls and styling to the app. The accessible name comes from `label="Article body"`.
 
 ```tsx
-import { useRef, useState } from "react";
+import { useRef, useState } from 'react'
 import {
-  RichTextEditor,
-  type RichTextEditorHandle,
-  type RichTextState,
-} from "onyxia/richtext";
+	RichTextEditor,
+	type RichTextEditorHandle,
+	type RichTextState,
+} from 'onyxia/richtext'
 
 export function ArticleEditor({
-  article,
-  saveDraft,
+	article,
+	saveDraft,
 }: {
-  article: { id: string; html: string };
-  saveDraft: (html: string) => void;
+	article: { id: string; html: string }
+	saveDraft: (html: string) => void
 }) {
-  const editor = useRef<RichTextEditorHandle>(null);
-  const [state, setState] = useState<RichTextState>();
+	const editor = useRef<RichTextEditorHandle>(null)
+	const [state, setState] = useState<RichTextState>()
 
-  return (
-    <>
-      <button
-        type="button"
-        disabled={!state?.editable}
-        aria-pressed={state?.active.includes("bold") ?? false}
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={() => editor.current?.apply("bold")}
-      >
-        Bold
-      </button>
-      <button
-        type="button"
-        disabled={!state?.canUndo}
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={() => editor.current?.undo()}
-      >
-        Undo
-      </button>
-      <RichTextEditor
-        key={article.id}
-        ref={editor}
-        label="Article body"
-        className="article-editor"
-        placeholder="Start writing…"
-        defaultHTML={article.html}
-        onChange={saveDraft}
-        onStateChange={setState}
-      />
-    </>
-  );
+	return (
+		<>
+			<button
+				type="button"
+				disabled={!state?.editable}
+				aria-pressed={state?.active.includes('bold') ?? false}
+				onPointerDown={(event) => event.preventDefault()}
+				onClick={() => editor.current?.apply('bold')}
+			>
+				Bold
+			</button>
+			<button
+				type="button"
+				disabled={!state?.canUndo}
+				onPointerDown={(event) => event.preventDefault()}
+				onClick={() => editor.current?.undo()}
+			>
+				Undo
+			</button>
+			<RichTextEditor
+				key={article.id}
+				ref={editor}
+				label="Article body"
+				className="article-editor"
+				placeholder="Start writing…"
+				defaultHTML={article.html}
+				onChange={saveDraft}
+				onStateChange={setState}
+			/>
+		</>
+	)
 }
 ```
 
@@ -75,15 +75,15 @@ Style the editing area through your class and the `.onyxia-richtext-content` chi
 
 ```css
 .article-editor .onyxia-richtext-content {
-  min-height: 10rem;
-  padding: 0.75rem;
+	min-height: 10rem;
+	padding: 0.75rem;
 }
 .article-editor [data-empty][data-placeholder]::before {
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  opacity: 0.6;
-  pointer-events: none;
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	opacity: 0.6;
+	pointer-events: none;
 }
 ```
 
@@ -103,19 +103,19 @@ Commands for a mounted editor. Mutation commands return false when unavailable, 
 
 ```ts
 export interface RichTextEditorHandle {
-  getHTML(): string;
-  setHTML(html: string): boolean;
-  getState(): RichTextState;
-  setSelection(selection: RichTextSelection): boolean;
-  apply(format: Exclude<RichTextFormat, "link">): boolean;
-  linkTo(url: string): boolean;
-  removeLink(): boolean;
-  indent(): boolean;
-  outdent(): boolean;
-  undo(): boolean;
-  redo(): boolean;
-  focus(): void;
-  blur(): void;
+	getHTML(): string
+	setHTML(html: string): boolean
+	getState(): RichTextState
+	setSelection(selection: RichTextSelection): boolean
+	apply(format: Exclude<RichTextFormat, 'link'>): boolean
+	linkTo(url: string): boolean
+	removeLink(): boolean
+	indent(): boolean
+	outdent(): boolean
+	undo(): boolean
+	redo(): boolean
+	focus(): void
+	blur(): void
 }
 ```
 
@@ -166,13 +166,13 @@ Inputs and events for the headless editing surface.
 
 ```ts
 export interface RichTextEditorProps {
-  defaultHTML?: string;
-  label: string;
-  placeholder?: string;
-  className?: string;
-  editable?: boolean;
-  onChange?: (html: string) => void;
-  onStateChange?: (state: RichTextState) => void;
+	defaultHTML?: string
+	label: string
+	placeholder?: string
+	className?: string
+	editable?: boolean
+	onChange?: (html: string) => void
+	onStateChange?: (state: RichTextState) => void
 }
 ```
 
@@ -205,20 +205,20 @@ Formatting commands and active formats reported by the editor.
 
 ```ts
 export type RichTextFormat =
-  | "bold"
-  | "italic"
-  | "underline"
-  | "strikethrough"
-  | "code"
-  | "paragraph"
-  | "heading1"
-  | "heading2"
-  | "heading3"
-  | "blockquote"
-  | "bulletList"
-  | "orderedList"
-  | "codeBlock"
-  | "link";
+	| 'bold'
+	| 'italic'
+	| 'underline'
+	| 'strikethrough'
+	| 'code'
+	| 'paragraph'
+	| 'heading1'
+	| 'heading2'
+	| 'heading3'
+	| 'blockquote'
+	| 'bulletList'
+	| 'orderedList'
+	| 'codeBlock'
+	| 'link'
 ```
 
 #### `RichTextSelection`
@@ -227,8 +227,8 @@ Selection endpoints in document positions. Text counts UTF-16 units and block bo
 
 ```ts
 export interface RichTextSelection {
-  anchor: number;
-  head: number;
+	anchor: number
+	head: number
 }
 ```
 
@@ -246,14 +246,14 @@ A toolbar snapshot. The selection is retained when the editor blurs.
 
 ```ts
 export interface RichTextState {
-  selection: RichTextSelection;
-  active: readonly RichTextFormat[];
-  focused: boolean;
-  editable: boolean;
-  canIndent: boolean;
-  canOutdent: boolean;
-  canUndo: boolean;
-  canRedo: boolean;
+	selection: RichTextSelection
+	active: readonly RichTextFormat[]
+	focused: boolean
+	editable: boolean
+	canIndent: boolean
+	canOutdent: boolean
+	canUndo: boolean
+	canRedo: boolean
 }
 ```
 

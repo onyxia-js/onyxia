@@ -1,158 +1,158 @@
 {
-  "name": "onyxia",
-  "version": "1.0.0-beta.3",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/onyxia-js/onyxia.git"
-  },
-  "type": "module",
-  "exports": {
-    "./files": {
-      "types": "./dist/files/index.d.ts",
-      "default": "./dist/files/index.js"
-    },
-    "./image-crop": {
-      "types": "./dist/image-crop/index.d.ts",
-      "default": "./dist/image-crop/index.js"
-    },
-    "./smooth-corners": {
-      "types": "./dist/smooth-corners/index.d.ts",
-      "default": "./dist/smooth-corners/index.js"
-    },
-    "./controls": {
-      "types": "./dist/controls/index.d.ts",
-      "default": "./dist/controls/index.js"
-    },
-    "./devtools": {
-      "types": "./dist/devtools/index.d.ts",
-      "default": "./dist/devtools/index.js"
-    },
-    "./devtools/bridge": {
-      "types": "./dist/devtools/bridge/index.d.ts",
-      "default": "./dist/devtools/bridge/index.js"
-    },
-    "./tweaks": {
-      "types": "./dist/tweaks/index.d.ts",
-      "default": "./dist/tweaks/index.js"
-    },
-    "./actions": {
-      "types": "./dist/actions/index.d.ts",
-      "default": "./dist/actions/index.js"
-    },
-    "./suspense": {
-      "types": "./dist/suspense/index.d.ts",
-      "default": "./dist/suspense/index.js"
-    },
-    "./robot": {
-      "types": "./dist/robot/index.d.ts",
-      "default": "./dist/robot/index.js"
-    },
-    "./robot/react": {
-      "types": "./dist/robot/react/index.d.ts",
-      "default": "./dist/robot/react/index.js"
-    },
-    "./valtio": {
-      "types": "./dist/valtio/index.d.ts",
-      "default": "./dist/valtio/index.js"
-    },
-    "./ui-sdk": {
-      "types": "./dist/ui-sdk/index.d.ts",
-      "default": "./dist/ui-sdk/index.js"
-    },
-    "./charts": {
-      "types": "./dist/charts/index.d.ts",
-      "default": "./dist/charts/index.js"
-    },
-    "./sortable-list": {
-      "types": "./dist/sortable-list/index.d.ts",
-      "default": "./dist/sortable-list/index.js"
-    },
-    "./icons": {
-      "types": "./dist/icons/index.d.ts",
-      "default": "./dist/icons/index.js"
-    },
-    "./data-grid": {
-      "types": "./dist/data-grid/index.d.ts",
-      "default": "./dist/data-grid/index.js"
-    },
-    "./richtext": {
-      "types": "./dist/richtext/index.d.ts",
-      "default": "./dist/richtext/index.js"
-    },
-    "./video": {
-      "types": "./dist/video/index.d.ts",
-      "default": "./dist/video/index.js"
-    },
-    "./lottie": {
-      "types": "./dist/lottie/index.d.ts",
-      "default": "./dist/lottie/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "docs"
-  ],
-  "scripts": {
-    "build": "tsc && bun scripts/build-lottie-page.ts && cp node_modules/lottie-web/LICENSE.md dist/lottie/LOTTIE-WEB-LICENSE.md && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
-    "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
-    "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
-    "prepack": "bun run build",
-    "lint": "biome lint .",
-    "format:check": "biome format .",
-    "test": "bun run build && bun test ./test/"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@iconify-json/heroicons": "^1.2.3",
-    "@types/bun": "^1.4.5",
-    "@types/d3-format": "^3.0.4",
-    "@types/d3-scale": "^4.0.9",
-    "@types/d3-shape": "^3.2.0",
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/react": "0.1.0-beta.24",
-    "exports-md": "^0.2.20",
-    "lottie-ios": "4.6.1",
-    "one": "3.2.2",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "typescript": "^6.0.3",
-    "valtio": "^2.3.2"
-  },
-  "packageManager": "bun@1.4.5",
-  "peerDependencies": {
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/react": "0.1.0-beta.24",
-    "one": "^3.0.0",
-    "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
-    "valtio": "^2.3.2"
-  },
-  "peerDependenciesMeta": {
-    "@ui-sdk/core": {
-      "optional": true
-    },
-    "@ui-sdk/react": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "valtio": {
-      "optional": true
-    }
-  },
-  "dependencies": {
-    "@iconify/utils": "^3.1.8",
-    "@lisse/core": "^0.7.3",
-    "@tanstack/table-core": "9.3.1",
-    "@tiptap/core": "^3",
-    "@tiptap/pm": "^3",
-    "@tiptap/starter-kit": "^3",
-    "d3-format": "3.1.3",
-    "d3-scale": "4.0.3",
-    "d3-shape": "3.2.0",
-    "lottie-web": "5.13.0",
-    "property-information": "^7.2.0",
-    "saxes": "^6.0.0",
-    "style-to-object": "^2.0.2"
-  }
+	"name": "onyxia",
+	"version": "1.0.0-beta.3",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/onyxia-js/onyxia.git"
+	},
+	"type": "module",
+	"exports": {
+		"./files": {
+			"types": "./dist/files/index.d.ts",
+			"default": "./dist/files/index.js"
+		},
+		"./image-crop": {
+			"types": "./dist/image-crop/index.d.ts",
+			"default": "./dist/image-crop/index.js"
+		},
+		"./smooth-corners": {
+			"types": "./dist/smooth-corners/index.d.ts",
+			"default": "./dist/smooth-corners/index.js"
+		},
+		"./controls": {
+			"types": "./dist/controls/index.d.ts",
+			"default": "./dist/controls/index.js"
+		},
+		"./devtools": {
+			"types": "./dist/devtools/index.d.ts",
+			"default": "./dist/devtools/index.js"
+		},
+		"./devtools/bridge": {
+			"types": "./dist/devtools/bridge/index.d.ts",
+			"default": "./dist/devtools/bridge/index.js"
+		},
+		"./tweaks": {
+			"types": "./dist/tweaks/index.d.ts",
+			"default": "./dist/tweaks/index.js"
+		},
+		"./actions": {
+			"types": "./dist/actions/index.d.ts",
+			"default": "./dist/actions/index.js"
+		},
+		"./suspense": {
+			"types": "./dist/suspense/index.d.ts",
+			"default": "./dist/suspense/index.js"
+		},
+		"./robot": {
+			"types": "./dist/robot/index.d.ts",
+			"default": "./dist/robot/index.js"
+		},
+		"./robot/react": {
+			"types": "./dist/robot/react/index.d.ts",
+			"default": "./dist/robot/react/index.js"
+		},
+		"./valtio": {
+			"types": "./dist/valtio/index.d.ts",
+			"default": "./dist/valtio/index.js"
+		},
+		"./ui-sdk": {
+			"types": "./dist/ui-sdk/index.d.ts",
+			"default": "./dist/ui-sdk/index.js"
+		},
+		"./charts": {
+			"types": "./dist/charts/index.d.ts",
+			"default": "./dist/charts/index.js"
+		},
+		"./sortable-list": {
+			"types": "./dist/sortable-list/index.d.ts",
+			"default": "./dist/sortable-list/index.js"
+		},
+		"./icons": {
+			"types": "./dist/icons/index.d.ts",
+			"default": "./dist/icons/index.js"
+		},
+		"./data-grid": {
+			"types": "./dist/data-grid/index.d.ts",
+			"default": "./dist/data-grid/index.js"
+		},
+		"./richtext": {
+			"types": "./dist/richtext/index.d.ts",
+			"default": "./dist/richtext/index.js"
+		},
+		"./video": {
+			"types": "./dist/video/index.d.ts",
+			"default": "./dist/video/index.js"
+		},
+		"./lottie": {
+			"types": "./dist/lottie/index.d.ts",
+			"default": "./dist/lottie/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"docs"
+	],
+	"scripts": {
+		"build": "tsc && bun scripts/build-lottie-page.ts && cp node_modules/lottie-web/LICENSE.md dist/lottie/LOTTIE-WEB-LICENSE.md && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+		"docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
+		"devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
+		"prepack": "bun run build",
+		"lint": "biome lint .",
+		"format:check": "biome format .",
+		"test": "bun run build && bun test ./test/"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@iconify-json/heroicons": "^1.2.3",
+		"@types/bun": "^1.4.5",
+		"@types/d3-format": "^3.0.4",
+		"@types/d3-scale": "^4.0.9",
+		"@types/d3-shape": "^3.2.0",
+		"@ui-sdk/core": "0.1.0-beta.24",
+		"@ui-sdk/react": "0.1.0-beta.24",
+		"exports-md": "^0.2.20",
+		"lottie-ios": "4.6.1",
+		"one": "3.2.2",
+		"react": "19.3.0",
+		"react-dom": "19.3.0",
+		"typescript": "^6.0.3",
+		"valtio": "^2.3.2"
+	},
+	"packageManager": "bun@1.4.5",
+	"peerDependencies": {
+		"@ui-sdk/core": "0.1.0-beta.24",
+		"@ui-sdk/react": "0.1.0-beta.24",
+		"one": "^3.0.0",
+		"react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
+		"valtio": "^2.3.2"
+	},
+	"peerDependenciesMeta": {
+		"@ui-sdk/core": {
+			"optional": true
+		},
+		"@ui-sdk/react": {
+			"optional": true
+		},
+		"react": {
+			"optional": true
+		},
+		"valtio": {
+			"optional": true
+		}
+	},
+	"dependencies": {
+		"@iconify/utils": "^3.1.8",
+		"@lisse/core": "^0.7.3",
+		"@tanstack/table-core": "9.3.1",
+		"@tiptap/core": "^3",
+		"@tiptap/pm": "^3",
+		"@tiptap/starter-kit": "^3",
+		"d3-format": "3.1.3",
+		"d3-scale": "4.0.3",
+		"d3-shape": "3.2.0",
+		"lottie-web": "5.13.0",
+		"property-information": "^7.2.0",
+		"saxes": "^6.0.0",
+		"style-to-object": "^2.0.2"
+	}
 }

@@ -1,9 +1,9 @@
 import type {
-  Machine,
-  SendFunction,
-  Service,
-  GetMachineTransitions,
-} from "../index.js";
+	Machine,
+	SendFunction,
+	Service,
+	GetMachineTransitions,
+} from '../index.js'
 
 /**
  * Runs a Robot machine in a React component and re-renders on state transitions.
@@ -12,10 +12,10 @@ import type {
  * @returns The current state with context, the send function, and the service.
  */
 export function useMachine<M extends Machine>(
-  machine: M,
-  initialContext?: M["context"],
+	machine: M,
+	initialContext?: M['context'],
 ): [
-  M["state"] & { context: M["context"] },
-  SendFunction<GetMachineTransitions<M>>,
-  Service<typeof machine>,
-];
+	M['state'] & { context: M['context'] },
+	SendFunction<GetMachineTransitions<M>>,
+	Service<typeof machine>,
+]
