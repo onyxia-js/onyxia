@@ -164,6 +164,8 @@ With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, colu
 
 When `gridRef.current?.focusCell({ rowId, columnId })` has to mount a distant cell, focus stays on another control if the user moves there before the cell mounts.
 
+Use `onCopyCell` with `keyboardNavigation` to handle Ctrl+C or Cmd+C on a focused data cell. Return `true` after dispatching your copy action and `false` if the cell should keep normal platform behavior. For example, `onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}` can exclude certain columns. In a headless renderer, supply `copyCell: (rowId, columnId) => copyValue(rowId, columnId)` to `useGridKeyboard`.
+
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 
 ```tsx
@@ -1623,6 +1625,7 @@ export function useGridKeyboard({
   retainColumn,
   recoverRow,
   selectPage,
+  copyCell,
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
@@ -1862,6 +1865,7 @@ export function DataGrid<T extends RowData>({
   getRowLabel,
   renderHeader,
   renderCell,
+  onCopyCell,
   renderRowExpansion,
   renderRow,
   renderPageSelection,
@@ -2105,6 +2109,7 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  onCopyCell?: (cell: GridCell<T>) => boolean
   renderRowExpansion?: (
     row: GridRow<T>,
     expansion: GridRowExpansion,
@@ -2311,6 +2316,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `renderCell`
   Override cell content within the aligned body cell.
+
+- `onCopyCell`
+  Handles the copy shortcut on a focused data cell. Return true when the app handles copying.
 
 - `renderRowExpansion`
   Replaces the disclosure button in an expandable group's or tree row's cell.
@@ -3442,6 +3450,7 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
   selectPage?: () => void
+  copyCell?: (rowId: string, columnId: string) => boolean
 }
 ```
 
@@ -3479,6 +3488,9 @@ export interface GridKeyboardOptions {
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
+
+- `copyCell`
+  Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.
 
 #### `GridKeyboardOptions`
 
@@ -3503,6 +3515,7 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
   selectPage?: () => void
+  copyCell?: (rowId: string, columnId: string) => boolean
 }
 ```
 
@@ -3540,6 +3553,9 @@ export interface GridKeyboardOptions {
 
 - `selectPage`
   Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
+
+- `copyCell`
+  Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut.
 
 #### `GridLoadMoreControls`
 

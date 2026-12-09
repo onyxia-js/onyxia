@@ -106,6 +106,14 @@ export default function GridExample() {
             }}>Copy selected rows as CSV</button>
           </>
         )}
+        onCopyCell={(cell) => {
+          if (cell.column.id === 'points') return false
+          void One.Clipboard.setString(String(cell.getValue() ?? '')).then(
+            (copied) => setCopyStatus(copied ? 'Copied cell' : 'Could not copy cell'),
+            () => setCopyStatus('Could not copy cell'),
+          )
+          return true
+        }}
         onBodyRangeChange={paged ? ({ first }) => setFirstVisible(first) : undefined}
         renderFooter={(table, defaults) => (
           <>

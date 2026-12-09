@@ -487,6 +487,30 @@ test('remote facets use server counts and reset paging when a choice changes', a
   await expect(pageOne).toBeEnabled()
 })
 
+test('the copy shortcut delegates the focused cell and honors app exclusions', async ({ page }) => {
+  const writes: string[] = []
+  await page.exposeFunction('recordGridCellCopy', (text: string) => writes.push(text))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: Reflect.get(window, 'recordGridCellCopy') },
+    })
+  })
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await grid.getByRole('gridcell', { name: 'Person 0001', exact: true }).press('Control+c')
+  await expect(page.getByText('Copied cell', { exact: true })).toHaveCount(1)
+  expect(writes).toEqual(['Person 0001'])
+
+  const row = grid.getByRole('row').filter({
+    has: page.getByRole('gridcell', { name: 'Person 0001', exact: true }),
+  })
+  await row.getByRole('gridcell', { name: 'Design', exact: true }).press('Meta+c')
+  await expect.poll(() => writes).toEqual(['Person 0001', 'Design'])
+  await row.getByRole('gridcell', { name: '1', exact: true }).press('Meta+c')
+  await grid.getByRole('textbox', { name: 'Minimum points', exact: true }).press('Control+c')
+  expect(writes).toEqual(['Person 0001', 'Design'])
+})
+
 test('copies loaded selected rows and reports a clipboard failure', async ({
   page,
 }) => {

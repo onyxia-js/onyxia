@@ -602,6 +602,8 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Override cell content within the aligned body cell. */
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  /** Handles the copy shortcut on a focused data cell. Return true when the app handles copying. */
+  onCopyCell?: (cell: GridCell<T>) => boolean
   /** Replaces the disclosure button in an expandable group's or tree row's cell. */
   renderRowExpansion?: (
     row: GridRow<T>,
@@ -720,6 +722,7 @@ export function DataGrid<T extends RowData>({
   getRowLabel = (row) => String(row.groupingValue ?? row.id),
   renderHeader,
   renderCell,
+  onCopyCell,
   renderRowExpansion,
   renderRow,
   renderPageSelection,
@@ -994,6 +997,16 @@ export function DataGrid<T extends RowData>({
     return parent?.id
   }
 
+  function copyFocusedCell(rowId: string, columnId: string) {
+    const row =
+      table.getRowModel().rowsById[rowId] ??
+      table.getCoreRowModel().rowsById[rowId]
+
+    const cell = row?.getAllCellsByColumnId()[columnId]
+
+    return Boolean(cell && onCopyCell?.(cell))
+  }
+
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const keyboard = useGridKeyboard({
     enabled: keyboardNavigation,
@@ -1006,6 +1019,7 @@ export function DataGrid<T extends RowData>({
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
     recoverRow: treeGrid ? recoverTreeRow : undefined,
+    copyCell: onCopyCell ? copyFocusedCell : undefined,
     selectPage:
       pageSelection && !pageSelection.disabled
         ? () => pageSelection.setChecked(true)

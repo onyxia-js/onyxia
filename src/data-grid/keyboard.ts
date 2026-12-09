@@ -43,6 +43,8 @@ export interface GridKeyboardOptions {
   recoverRow?: (rowId: string) => string | undefined
   /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
   selectPage?: () => void
+  /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
+  copyCell?: (rowId: string, columnId: string) => boolean
 }
 
 type GridEntryProps = Pick<
@@ -125,6 +127,7 @@ export function useGridKeyboard({
   retainColumn,
   recoverRow,
   selectPage,
+  copyCell,
 }: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
@@ -420,6 +423,7 @@ export function useGridKeyboard({
           'F2',
           select && 'Space Shift+Space',
           selectPage && 'Control+A Meta+A',
+          copyCell && typeof column === 'string' && 'Control+C Meta+C',
           activate && 'Enter',
           navigate && 'ArrowLeft ArrowRight',
         ]
@@ -481,6 +485,22 @@ export function useGridKeyboard({
         },
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
           if (selectPageFromKeyboard(event)) {
+            return
+          }
+
+          if (
+            copyCell &&
+            typeof column === 'string' &&
+            !event.defaultPrevented &&
+            !event.repeat &&
+            event.target === event.currentTarget &&
+            (event.ctrlKey || event.metaKey) &&
+            !event.altKey &&
+            !event.shiftKey &&
+            event.key.toLowerCase() === 'c' &&
+            copyCell(row, column)
+          ) {
+            event.preventDefault()
             return
           }
 
