@@ -118,6 +118,8 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
+Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
+
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
 
 ```tsx
@@ -420,6 +422,16 @@ export function resolveGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
   saved: unknown,
 ): GridColumnLayout | undefined;
+```
+
+#### `useGridCellEditor`
+
+Keeps a single draft above the virtualized body and delegates persistence to the app.
+
+```ts
+export function useGridCellEditor<T>(
+  save: (draft: GridCellDraft<T>, signal: AbortSignal) => void | Promise<void>,
+): GridCellEditor<T>;
 ```
 
 #### `useGridColumnHandle`
@@ -1030,6 +1042,192 @@ type Features = typeof dataGridFeatures;
 ```ts
 type GridCell<T extends RowData> = Cell<Features, T, unknown>;
 ```
+
+#### `GridCellAddress`
+
+Stable identity of a cell across filtering, sorting, and virtualization.
+
+```ts
+export interface GridCellAddress {
+  rowId: string;
+  columnId: string;
+}
+```
+
+**Properties**
+
+- `rowId`
+  Row ID from the table's getRowId option.
+
+- `columnId`
+  TanStack column ID.
+
+#### `GridCellAddress`
+
+Stable identity of a cell across filtering, sorting, and virtualization.
+
+```ts
+export interface GridCellAddress {
+  rowId: string;
+  columnId: string;
+}
+```
+
+**Properties**
+
+- `rowId`
+  Row ID from the table's getRowId option.
+
+- `columnId`
+  TanStack column ID.
+
+#### `GridCellDraft`
+
+Draft passed to an app-owned save handler.
+
+```ts
+export interface GridCellDraft<T> extends GridCellAddress {
+  value: T;
+}
+```
+
+**Properties**
+
+- `value`
+  Current draft value.
+
+#### `GridCellDraft`
+
+Draft passed to an app-owned save handler.
+
+```ts
+export interface GridCellDraft<T> extends GridCellAddress {
+  value: T;
+}
+```
+
+**Properties**
+
+- `value`
+  Current draft value.
+
+#### `GridCellEdit`
+
+State of the active edit, or null when no cell is being edited.
+
+```ts
+export type GridCellEdit<T> = GridCellDraft<T> &
+  (
+    | {
+        status: "editing";
+      }
+    | {
+        status: "saving";
+      }
+    | {
+        status: "error";
+        error: unknown;
+      }
+  );
+```
+
+**Properties**
+
+- `status`
+  The previous save failed. The draft remains editable.
+
+- `error`
+  Error thrown by the save handler.
+
+#### `GridCellEdit`
+
+State of the active edit, or null when no cell is being edited.
+
+```ts
+export type GridCellEdit<T> = GridCellDraft<T> &
+  (
+    | {
+        status: "editing";
+      }
+    | {
+        status: "saving";
+      }
+    | {
+        status: "error";
+        error: unknown;
+      }
+  );
+```
+
+**Properties**
+
+- `status`
+  The previous save failed. The draft remains editable.
+
+- `error`
+  Error thrown by the save handler.
+
+#### `GridCellEditor`
+
+Behavior for an app-owned cell editor.
+
+```ts
+export interface GridCellEditor<T> {
+  edit: GridCellEdit<T> | null;
+  begin: (draft: GridCellDraft<T>) => void;
+  setValue: (value: T) => void;
+  commit: () => Promise<boolean>;
+  cancel: () => void;
+}
+```
+
+**Properties**
+
+- `edit`
+  The current edit, retained while its virtual row is unmounted.
+
+- `begin`
+  Starts or replaces the active edit.
+
+- `setValue`
+  Updates the active draft when it is not saving.
+
+- `commit`
+  Saves the active draft. Returns whether this attempt completed successfully.
+
+- `cancel`
+  Discards the edit and aborts an in-flight save signal.
+
+#### `GridCellEditor`
+
+Behavior for an app-owned cell editor.
+
+```ts
+export interface GridCellEditor<T> {
+  edit: GridCellEdit<T> | null;
+  begin: (draft: GridCellDraft<T>) => void;
+  setValue: (value: T) => void;
+  commit: () => Promise<boolean>;
+  cancel: () => void;
+}
+```
+
+**Properties**
+
+- `edit`
+  The current edit, retained while its virtual row is unmounted.
+
+- `begin`
+  Starts or replaces the active edit.
+
+- `setValue`
+  Updates the active draft when it is not saving.
+
+- `commit`
+  Saves the active draft. Returns whether this attempt completed successfully.
+
+- `cancel`
+  Discards the edit and aborts an in-flight save signal.
 
 #### `GridColumnLayout`
 

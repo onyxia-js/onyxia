@@ -31,6 +31,15 @@ import {
   useGridTable,
 } from "./model.ts";
 
+/** Identity, draft, status, and actions for a headless cell editor. */
+export type {
+  GridCellAddress,
+  GridCellDraft,
+  GridCellEdit,
+  GridCellEditor,
+} from "./cell-editor.ts";
+/** Holds a cell draft independently of its virtual row. */
+export { useGridCellEditor } from "./cell-editor.ts";
 /** Column preference types for app-owned storage. */
 export type {
   GridColumnLayout,
