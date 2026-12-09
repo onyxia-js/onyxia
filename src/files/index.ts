@@ -8,6 +8,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_ABORTED'
   | 'E_ONYXIA_FILE_BUSY'
   | 'E_ONYXIA_FILE_INVALID_ATTACHMENT'
+  | 'E_ONYXIA_FILE_INVALID_EXTENSION'
   | 'E_ONYXIA_FILE_INVALID_LIMIT'
   | 'E_ONYXIA_FILE_INVALID_LOCAL_URI'
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
@@ -75,6 +76,8 @@ export interface SelectionLimits {
    * A restricted allowlist rejects missing MIME metadata. This checks metadata only.
    */
   allowedMimeTypes?: readonly string[]
+  /** Permitted filename extensions, such as '.pdf' or 'tar.gz'. Comparison ignores case. */
+  allowedExtensions?: readonly string[]
 }
 
 /** Picker filters and limits applied before ownership transfers to the caller. */
@@ -95,6 +98,7 @@ export type PickRejection =
   | 'unknown-size'
   | 'mime-type-not-allowed'
   | 'unknown-mime-type'
+  | 'extension-not-allowed'
 
 /** A selection with caller-owned attachments, a rejected selection, a dismissal, or an unavailable capability. */
 export type PickResult =
@@ -628,6 +632,7 @@ function resolveSelectionLimits({
   maxFileBytes,
   maxTotalBytes,
   allowedMimeTypes,
+  allowedExtensions,
 }: SelectionLimits) {
   if (
     maxFiles !== undefined &&
@@ -656,15 +661,33 @@ function resolveSelectionLimits({
     )
   }
 
+  const extensions = allowedExtensions?.map((extension) =>
+    extension.trim().toLowerCase().replace(/^\./, ''),
+  )
+
+  if (
+    extensions &&
+    (extensions.length === 0 ||
+      extensions.some((extension) => !extensionPattern.test(extension)))
+  ) {
+    throw fileError(
+      'E_ONYXIA_FILE_INVALID_EXTENSION',
+      'Expected at least one valid allowedExtensions suffix',
+    )
+  }
+
   return {
     maxFiles,
     maxFileBytes,
     maxTotalBytes,
     allowedMimeTypes: mimeTypes?.includes('*/*') ? undefined : mimeTypes,
+    allowedExtensions: extensions,
   }
 }
 
 const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/
+
+const extensionPattern = /^[a-z0-9][a-z0-9_+-]*(?:\.[a-z0-9][a-z0-9_+-]*)*$/
 
 function validateByteLimit(value: number | undefined, name: string) {
   if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) {
@@ -673,8 +696,14 @@ function validateByteLimit(value: number | undefined, name: string) {
 }
 
 function rejectSelection(
-  attachments: readonly Pick<Attachment, 'size' | 'mimeType'>[],
-  { maxFiles, maxFileBytes, maxTotalBytes, allowedMimeTypes }: SelectionLimits,
+  attachments: readonly Pick<Attachment, 'name' | 'size' | 'mimeType'>[],
+  {
+    maxFiles,
+    maxFileBytes,
+    maxTotalBytes,
+    allowedMimeTypes,
+    allowedExtensions,
+  }: SelectionLimits,
 ): PickRejection | undefined {
   if (maxFiles !== undefined && attachments.length > maxFiles) {
     return 'too-many-files'
@@ -683,7 +712,7 @@ function rejectSelection(
   const checkSize = maxFileBytes !== undefined || maxTotalBytes !== undefined
   let remaining = maxTotalBytes ?? Infinity
 
-  for (const { size, mimeType } of attachments) {
+  for (const { name, size, mimeType } of attachments) {
     if (checkSize) {
       if (size === undefined || !Number.isSafeInteger(size) || size < 0) {
         return 'unknown-size'
@@ -714,6 +743,20 @@ function rejectSelection(
         !allowedMimeTypes.includes(`${family}/*`)
       ) {
         return 'mime-type-not-allowed'
+      }
+    }
+
+    if (allowedExtensions) {
+      const normalized = name.toLowerCase()
+
+      if (
+        !allowedExtensions.some(
+          (extension) =>
+            normalized.length > extension.length + 1 &&
+            normalized.endsWith(`.${extension}`),
+        )
+      ) {
+        return 'extension-not-allowed'
       }
     }
   }

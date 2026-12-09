@@ -70,6 +70,7 @@ const statusMessages: Record<FileInputStatus, string> = {
   'mime-type-not-allowed':
     'A selected file type is unavailable for this field.',
   'unknown-mime-type': 'A selected file has no reported type.',
+  'extension-not-allowed': 'A selected file has an unsupported extension.',
   'picker-unavailable': 'File selection is unavailable.',
   'drop-unavailable': 'File drop is unavailable.',
   'selection-failed': 'Could not select files.',
@@ -92,6 +93,7 @@ export function FileInput({
   maxFileBytes,
   maxTotalBytes,
   allowedMimeTypes,
+  allowedExtensions,
 }: FileInputProps) {
   const { open, pending, cancel } = useAttachmentPicker(pick)
   const selectionTarget = useRef<typeof onChange | null>(null)
@@ -109,6 +111,7 @@ export function FileInput({
     maxTotalBytes,
     allowedMimeTypes:
       allowedMimeTypes ?? (typeof type === 'string' ? [type] : type),
+    allowedExtensions,
   }
 
   // Equal MIME lists can be rebuilt by the caller on each render.
@@ -119,6 +122,7 @@ export function FileInput({
     String(maxFileBytes),
     String(maxTotalBytes),
     limits.allowedMimeTypes,
+    allowedExtensions,
   ])
 
   useEffect(() => setCapabilities(getFileCapabilities()), [])

@@ -81,6 +81,7 @@ export default function FilesInputExample() {
           status: { 'mime-type-not-allowed': pdfOnly ? 'Choose a PDF file.' : 'Choose a PDF or plain text file.' },
         }}
         type={pdfOnly ? ['application/pdf'] : ['application/pdf', 'text/plain']}
+        allowedExtensions={pdfOnly ? ['pdf'] : ['pdf', 'txt']}
         multiple
         acceptDrop
         disabled={saving}

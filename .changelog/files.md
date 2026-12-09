@@ -129,3 +129,5 @@ Handle `E_ONYXIA_FILE_SAVE_FAILED` when a destination fails to open, write, or c
 Use `listStoredFiles()` to reconcile app-private copies with your app’s persisted records by storage ID.
 
 Call `releaseAll(files)` to wait for every attachment’s cleanup and report failed releases together.
+
+Use `allowedExtensions: ["pdf", "tar.gz"]` to apply case-insensitive filename rules to picked or dropped files.

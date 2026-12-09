@@ -76,6 +76,16 @@ const selection = await pick({ type: allowedMimeTypes, allowedMimeTypes })
 if (selection.status === 'rejected') console.log(selection.reason)
 ```
 
+Set `allowedExtensions` to check filenames after selection. It accepts suffixes such as `'.pdf'` and `'tar.gz'` and compares them case-insensitively. If both extension and MIME rules are supplied, a selection must satisfy both. One’s document picker still uses MIME types for its dialog filters.
+
+```ts
+const result = await pick({
+  type: 'application/pdf',
+  allowedExtensions: ['pdf'],
+  allowedMimeTypes: ['application/pdf'],
+})
+```
+
 Use `attachFiles(event.dataTransfer.files, limits)` for a browser drop or `attachFiles(input.files, limits)` for a browser file input. It uses the same selection limits as `pick`. Each attachment owns its own temporary URL, so releasing it leaves the original browser file usable.
 
 ```ts
@@ -1084,6 +1094,7 @@ export type FileErrorCode =
   | 'E_ONYXIA_FILE_ABORTED'
   | 'E_ONYXIA_FILE_BUSY'
   | 'E_ONYXIA_FILE_INVALID_ATTACHMENT'
+  | 'E_ONYXIA_FILE_INVALID_EXTENSION'
   | 'E_ONYXIA_FILE_INVALID_LIMIT'
   | 'E_ONYXIA_FILE_INVALID_LOCAL_URI'
   | 'E_ONYXIA_FILE_INVALID_MIME_TYPE'
@@ -1225,6 +1236,7 @@ export type PickRejection =
   | 'unknown-size'
   | 'mime-type-not-allowed'
   | 'unknown-mime-type'
+  | 'extension-not-allowed'
 ```
 
 #### `PickResult`
@@ -1435,6 +1447,7 @@ export interface SelectionLimits {
   maxFileBytes?: number
   maxTotalBytes?: number
   allowedMimeTypes?: readonly string[]
+  allowedExtensions?: readonly string[]
 }
 ```
 
@@ -1452,6 +1465,9 @@ export interface SelectionLimits {
 - `allowedMimeTypes`
   Permitted reported MIME types, including patterns such as image/*.
   A restricted allowlist rejects missing MIME metadata. This checks metadata only.
+
+- `allowedExtensions`
+  Permitted filename extensions, such as '.pdf' or 'tar.gz'. Comparison ignores case.
 
 #### `StoredFile`
 

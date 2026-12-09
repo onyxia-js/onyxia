@@ -1540,3 +1540,40 @@ test('batch release waits for active borrows and reports each failed cleanup onc
     await releaseAll(result.attachments)
   }
 })
+
+test('extension rules match case-insensitive suffixes across picker and browser intake', async () => {
+  const archive = new File(['fixture'], 'Backup.TAR.GZ')
+  const disguised = new File(['fixture'], 'Backup.TAR.GZ.exe')
+  const rejected = chooseFiles([disguised])
+  const limits = { allowedExtensions: ['.tar.gz'] }
+
+  expect(await pick(limits)).toEqual({
+    status: 'rejected',
+    reason: 'extension-not-allowed',
+  })
+
+  expect(rejected).toHaveLength(1)
+
+  expect(
+    attachFiles([archive], {
+      ...limits,
+      allowedMimeTypes: ['application/gzip'],
+    }),
+  ).toEqual({ status: 'rejected', reason: 'unknown-mime-type' })
+
+  const attached = attachFiles([archive], { allowedExtensions: ['TAR.GZ'] })
+
+  if (attached.status !== 'attached') {
+    throw new Error('Expected matching extension')
+  }
+
+  await releaseAll(attached.attachments)
+  chooseFiles([archive], () => {
+    throw Error('Invalid limits opened a picker')
+  })
+
+  await expect(pick({ allowedExtensions: ['../gz'] })).rejects.toHaveProperty(
+    'code',
+    'E_ONYXIA_FILE_INVALID_EXTENSION',
+  )
+})

@@ -82,7 +82,7 @@ export function PdfField() {
 }
 ```
 
-By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. A custom picker passed as `pick={chooseFromLibrary}` must apply the options and return owned attachments. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
+By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` must apply the options and return owned attachments. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
 
 ## Attachment previews
 
@@ -150,6 +150,7 @@ export function FileInput({
   maxFileBytes,
   maxTotalBytes,
   allowedMimeTypes,
+  allowedExtensions,
 }: FileInputProps): import('one/jsx').JSX.Element
 ```
 

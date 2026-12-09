@@ -21,6 +21,7 @@ export default function FilesDropExample() {
           'unknown-size': 'A file has no size metadata.',
           'mime-type-not-allowed': 'Choose images, PDFs, or plain text files.',
           'unknown-mime-type': 'A file has no reported type.',
+          'extension-not-allowed': 'A file has an unsupported extension.',
         }[result.reason])
         return
       }
