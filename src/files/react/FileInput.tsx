@@ -34,6 +34,8 @@ export interface FileInputMessages {
   dropHint?: string
   /** Button that clears the current selection. */
   clearSelection?: string
+  /** Button label for removing one attachment in append mode. */
+  removeFile?(name: string): string
   /** Announcements keyed by selection failure or unsupported action. */
   status?: Partial<Record<FileInputStatus, string>>
 }
@@ -52,7 +54,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   pick?: AttachmentPickerBackend
   /** Enable a drop target where browser file intake is available. */
   acceptDrop?: boolean
-  /** Disable selecting, dropping, or clearing files and discard pending selections. */
+  /** Disable selecting, dropping, or removing files and discard pending selections. */
   disabled?: boolean
   /** Text for the picker trigger. Takes precedence over messages. */
   label?: string
@@ -81,6 +83,22 @@ const statusMessages: Record<FileInputStatus, string> = {
   'directory-not-allowed':
     'Folders cannot be attached. Choose individual files.',
   'selection-failed': 'Could not select files.',
+}
+
+const attachmentKeys = new WeakMap<Attachment, number>()
+let nextAttachmentKey = 0
+
+function attachmentKey(attachment: Attachment) {
+  const existing = attachmentKeys.get(attachment)
+
+  if (existing !== undefined) {
+    return existing
+  }
+
+  const key = nextAttachmentKey++
+
+  attachmentKeys.set(attachment, key)
+  return key
 }
 
 /**
@@ -269,7 +287,28 @@ export function FileInput({
       {dropAvailable && <span> {messages?.dropHint ?? 'or drop here'}</span>}
       {value.length > 0 && (
         <>
-          <p>{value.map((file) => file.name).join(', ')}</p>
+          {append ? (
+            <ul>
+              {Array.from(new Set(value), (file) => (
+                <li key={attachmentKey(file)}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      setStatus(undefined)
+                      onChange(
+                        value.filter((attachment) => attachment !== file),
+                      )
+                    }}
+                  >
+                    {messages?.removeFile?.(file.name) ?? `Remove ${file.name}`}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{value.map((file) => file.name).join(', ')}</p>
+          )}
           <button
             type="button"
             disabled={disabled}

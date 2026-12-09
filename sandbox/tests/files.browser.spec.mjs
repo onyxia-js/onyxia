@@ -329,7 +329,7 @@ test('append mode enforces limits across existing and incoming attachments', asy
   const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
   const field = choose.locator('..')
   await choose.click()
-  await expect(field.getByText('sample.txt')).toBeVisible()
+  await expect(field.getByRole('button', { name: 'Remove sample.txt' })).toBeVisible()
 
   async function drop(names, size = 1) {
     const data = await page.evaluateHandle(({ names, size }) => {
@@ -344,15 +344,21 @@ test('append mode enforces limits across existing and incoming attachments', asy
   }
 
   await drop(['other.txt'])
-  await expect(field.getByText('sample.txt, other.txt')).toBeVisible()
+  await expect(field.getByRole('button', { name: 'Remove other.txt' })).toBeVisible()
   await drop(['near-limit.txt'], 5 * 1024 * 1024)
   await expect(field.getByRole('status')).toHaveText('The selection exceeds the combined size limit.')
   await drop(['third.txt'])
-  await expect(field.getByText('sample.txt, other.txt, third.txt')).toBeVisible()
+  await expect(field.getByRole('button', { name: 'Remove third.txt' })).toBeVisible()
   await drop(['fourth.txt'])
   await expect(field.getByRole('status')).toHaveText('Too many files selected.')
   await expect.poll(() => page.evaluate(() => window.appendReleases)).toBe(2)
-  await expect(field.getByText('sample.txt, other.txt, third.txt')).toBeVisible()
+  await field.getByRole('button', { name: 'Remove other.txt' }).click()
+  await expect(field.getByRole('button', { name: 'Remove other.txt' })).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.appendReleases)).toBe(3)
+  await drop(['fourth.txt'])
+  await expect(field.getByRole('button', { name: 'Remove fourth.txt' })).toBeVisible()
+  await expect(field.getByRole('button', { name: 'Remove sample.txt' })).toBeVisible()
+  await expect(field.getByRole('button', { name: 'Remove third.txt' })).toBeVisible()
 })
 
 test('dropping a folder preserves the controlled file selection', async ({ page }) => {
