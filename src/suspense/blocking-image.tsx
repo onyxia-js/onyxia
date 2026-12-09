@@ -1,6 +1,5 @@
-import * as OneApp from "one";
 import type { JSX } from "one/jsx";
-import { use, useSyncExternalStore } from "react";
+import { useImagesReady } from "./image-loads.js";
 
 /** Attributes for an image that blocks its Suspense boundary on the client. */
 export interface BlockingImageProps
@@ -14,32 +13,12 @@ export interface BlockingImageProps
   alt: string;
 }
 
-const imageLoads = new Map<string, ReturnType<typeof OneApp.getImageSize>>();
-
-function loadImage(src: string) {
-  let load = imageLoads.get(src);
-  if (!load) {
-    load = OneApp.getImageSize(src);
-    imageLoads.set(src, load);
-  }
-  return load;
-}
-
-const subscribe = () => () => {};
-const clientSnapshot = () => typeof OneApp.getImageSize === "function";
-const serverSnapshot = () => false;
-
 /**
- * Wait for One to load the image before revealing the nearest React
+ * Wait for the image to load before revealing the nearest React
  * Suspense boundary. A failed load reaches the nearest Error Boundary.
  * Server rendering emits a normal image so it can load before hydration.
  */
 export function BlockingImage({ src, alt, ...props }: BlockingImageProps) {
-  const client = useSyncExternalStore(
-    subscribe,
-    clientSnapshot,
-    serverSnapshot,
-  );
-  if (client) use(loadImage(src));
+  useImagesReady([src]);
   return <img {...props} src={src} alt={alt} />;
 }

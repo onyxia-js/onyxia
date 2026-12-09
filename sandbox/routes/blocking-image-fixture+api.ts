@@ -4,9 +4,14 @@ const png = Uint8Array.from(
 )
 
 export async function GET(request: Request) {
-  await new Promise<void>((resolve) => setTimeout(() => resolve(), 800))
-  if (new URL(request.url).searchParams.has('broken')) {
-    return new Response('Image unavailable', { status: 404 })
+  const params = new URL(request.url).searchParams
+  const delay = params.has('after') ? 2200 : params.has('before') ? 1200 : 800
+  await new Promise<void>((resolve) => setTimeout(() => resolve(), delay))
+  if (params.has('broken')) {
+    return new Response('Image unavailable', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
   return new Response(png, {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60' },
