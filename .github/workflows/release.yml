@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') }}
+    if: ${{ startsWith(github.event.release.tag_name, 'v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -35,4 +35,6 @@ jobs:
           '
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: npm publish --ignore-scripts --access public
+      - run: npm publish --ignore-scripts --access public --tag "$NPM_DIST_TAG"
+        env:
+          NPM_DIST_TAG: ${{ github.event.release.prerelease && 'beta' || 'latest' }}
