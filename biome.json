@@ -5,6 +5,8 @@
       "!**/dist",
       "!**/bun.lock",
       "!!sandbox",
+      "!!devtools-app/.one",
+      "!devtools-app/routes/routes.d.ts",
       "!!src/robot/vendor"
     ]
   },
