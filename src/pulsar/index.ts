@@ -10,10 +10,16 @@ const presets = {
   error: 'SystemNotificationError',
 }
 
-/** Named system feedback effects provided by Pulsar. */
+/**
+ * Named system feedback effects provided by Pulsar.
+ * @platform ios android
+ */
 export type HapticPreset = keyof typeof presets
 
-/** A control point in a continuous haptic pattern. */
+/**
+ * A control point in a continuous haptic pattern.
+ * @platform ios android
+ */
 export type HapticPoint = {
   /** Whole milliseconds from the start of the pattern. */
   at: number
@@ -30,6 +36,7 @@ function unit(value: number) {
 /**
  * Check whether the current device supports Pulsar playback.
  *
+ * @platform ios android
  * @featured
  */
 export async function isHapticsSupported(): Promise<boolean> {
@@ -39,6 +46,7 @@ export async function isHapticsSupported(): Promise<boolean> {
 /**
  * Play a system preset. Returns false when playback is unavailable.
  *
+ * @platform ios android
  * @featured
  */
 export async function playHaptic(preset: HapticPreset): Promise<boolean> {
@@ -49,6 +57,7 @@ export async function playHaptic(preset: HapticPreset): Promise<boolean> {
  * Play a continuous envelope from time zero to its last control point.
  * Returns false for unavailable playback or an invalid envelope.
  *
+ * @platform ios android
  * @featured
  */
 export async function playHapticPattern(
@@ -87,6 +96,7 @@ export async function playHapticPattern(
 /**
  * Start or update realtime feedback. Both values range from 0 to 1.
  * Returns false for unavailable playback or out-of-range values.
+ * @platform ios android
  */
 export async function setRealtimeHaptics(
   intensity: number,
@@ -99,7 +109,10 @@ export async function setRealtimeHaptics(
   return backend.setRealtime(intensity, sharpness)
 }
 
-/** Stop current pattern or realtime output. */
+/**
+ * Stop current pattern or realtime output.
+ * @platform ios android
+ */
 export async function stopHaptics(): Promise<void> {
   await backend.stop()
 }

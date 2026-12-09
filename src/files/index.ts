@@ -381,10 +381,14 @@ async function runPicker(
 /**
  * A browser file such as an entry from a file input or DataTransfer.
  * Generated blobs can be given a name with the browser's File constructor.
+ * @platform web
  */
 export type BrowserFile = Blob & { readonly name: string }
 
-/** File and directory metadata available during a browser drop event. */
+/**
+ * File and directory metadata available during a browser drop event.
+ * @platform web
+ */
 export interface BrowserFileDrop {
   /** Files exposed by the browser's drag data. */
   files: Iterable<BrowserFile>
@@ -398,6 +402,7 @@ export interface BrowserFileDrop {
 /**
  * Own the files in a browser drop. Reject the entire drop if it includes a
  * reported directory. Call during the drop event and release successful attachments.
+ * @platform web
  */
 export function attachDroppedFiles(
   drop: BrowserFileDrop,
@@ -427,6 +432,7 @@ export type AttachResult =
 /**
  * Own temporary references to browser files from an input or drop event.
  * Release every returned attachment. The original files remain usable by their owner.
+ * @platform web
  */
 export function attachFiles(
   files: Iterable<BrowserFile>,
@@ -2826,13 +2832,19 @@ async function browserStoredDirectory(
   return parent
 }
 
-/** Options for handing bytes to the browser download manager. */
+/**
+ * Options for handing bytes to the browser download manager.
+ * @platform web
+ */
 export interface DownloadOptions {
   /** Media type of the download. Defaults to application/octet-stream. */
   mimeType?: string
 }
 
-/** Whether the browser received a download request or the target lacks that capability. */
+/**
+ * Whether the browser received a download request or the target lacks that capability.
+ * @platform web
+ */
 export type DownloadResult = 'requested' | 'unsupported'
 
 type BrowserDownloadDocument = {
@@ -2845,7 +2857,10 @@ type BrowserDownloadDocument = {
   body?: { append(anchor: unknown): void }
 }
 
-/** Request a download during a user gesture. The browser controls its destination and completion. */
+/**
+ * Request a download during a user gesture. The browser controls its destination and completion.
+ * @platform web
+ */
 export function download(
   name: string,
   bytes: Uint8Array,
@@ -2874,6 +2889,7 @@ export function download(
  * Request a browser download using an attachment's existing URL.
  * Dispatches from a user gesture. Attachment release waits briefly for the URL handoff.
  * The default suggested name replaces path separators from the original name.
+ * @platform web
  */
 export function downloadAttachment(
   attachment: Attachment,

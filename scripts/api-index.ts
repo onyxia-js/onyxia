@@ -1,7 +1,16 @@
 import { join, relative, sep } from 'node:path'
 import ts from 'typescript'
 
-type ApiLink = { subpath: string; featured: boolean }
+type ApiLink = { subpath: string; featured: boolean; platforms: string[] }
+
+const platformNames: Record<string, string> = {
+  android: 'Android',
+  ios: 'iOS',
+  linux: 'Linux',
+  macos: 'macOS',
+  web: 'Web',
+  windows: 'Windows',
+}
 
 export function renderApiIndex(
   cwd: string,
@@ -84,6 +93,27 @@ export function renderApiIndex(
         ts.getJSDocTags(node).some((tag) => tag.tagName.text === 'featured'),
       )
 
+      const platforms = declarations.flatMap((node) =>
+        ts
+          .getJSDocTags(node)
+          .filter((tag) => tag.tagName.text === 'platform')
+          .flatMap((tag) => {
+            const comment = ts.getTextOfJSDocComment(tag.comment)?.trim()
+            const names = comment?.toLowerCase().split(/\s+/) ?? []
+
+            if (
+              !names.length ||
+              names.some((name) => !Object.hasOwn(platformNames, name))
+            ) {
+              throw new Error(
+                `Invalid @platform tag for ${subpath} export ${name}`,
+              )
+            }
+
+            return names
+          }),
+      )
+
       const declaration = declarations[0] ?? symbol.declarations?.find(isLocal)
       const file = declaration?.getSourceFile() ?? source
       const path = relative(cwd, file.fileName).split(sep).join('/')
@@ -99,6 +129,9 @@ export function renderApiIndex(
       targets.set(target, {
         subpath: existing?.subpath ?? `${packageName}${subpath.slice(1)}`,
         featured: existing?.featured || featured,
+        platforms: [
+          ...new Set([...(existing?.platforms ?? []), ...platforms]),
+        ].sort(),
       })
 
       links.set(name, targets)
@@ -107,15 +140,24 @@ export function renderApiIndex(
 
   const featuredLinks: string[] = []
   const otherLinks: string[] = []
+  const platformLinks = new Map<string, string[]>()
 
   for (const [name, targets] of [...links].sort(([left], [right]) =>
     left.localeCompare(right, 'en'),
   )) {
-    for (const [target, { subpath, featured }] of targets) {
+    for (const [target, { subpath, featured, platforms }] of targets) {
       const title = targets.size > 1 ? ` "${subpath}"` : ''
-      const section = featured ? featuredLinks : otherLinks
+      const link = `[\`${name}\`](${target}${title})`
 
-      section.push(`[\`${name}\`](${target}${title})`)
+      if (platforms.length) {
+        const label = `${platforms.map((platform) => platformNames[platform]).join(' / ')} only`
+        const section = platformLinks.get(label) ?? []
+
+        section.push(link)
+        platformLinks.set(label, section)
+      } else {
+        ;(featured ? featuredLinks : otherLinks).push(link)
+      }
     }
   }
 
@@ -125,6 +167,12 @@ export function renderApiIndex(
     sections.push(
       `<details>\n<summary>More APIs (${otherLinks.length})</summary>\n\n${otherLinks.join(',\n')}\n\n</details>`,
     )
+  }
+
+  for (const [label, section] of [...platformLinks].sort(([left], [right]) =>
+    left.localeCompare(right, 'en'),
+  )) {
+    sections.push(`### ${label}\n\n${section.join(',\n')}`)
   }
 
   return sections.filter(Boolean).join('\n\n')
