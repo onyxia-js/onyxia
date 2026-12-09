@@ -982,6 +982,28 @@ test('CSV column allowlists keep visible accessor columns in grid order', () => 
   ).toBe('')
 })
 
+test('CSV can explicitly order accessor columns and include hidden fields', async () => {
+  const table = createGridTable({
+    ...options,
+    columns: [...options.columns, { id: 'actions', header: 'Actions' }],
+    initialState: { columnVisibility: { team: false } },
+  })
+
+  const orderedColumnIds = ['team', 'actions', 'missing', 'name', 'team']
+  const exportOptions = { rows: ['a'] as const, orderedColumnIds }
+  const expected = 'team,name\r\nDesign,Ada\r\n'
+
+  expect(exportGridCsv(table, exportOptions)).toBe(expected)
+  expect(exportGridCsv(table, { ...exportOptions, columnIds: ['name'] })).toBe(
+    'name\r\nAda\r\n',
+  )
+
+  const stream = streamGridCsv(table, exportOptions)
+
+  orderedColumnIds.reverse()
+  expect(await new Response(stream).text()).toBe(expected)
+})
+
 test('displayed CSV includes retained pinned rows in display order without duplicates', () => {
   const table = createGridTable({
     ...options,

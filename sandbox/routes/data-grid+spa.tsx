@@ -180,6 +180,7 @@ export default function GridExample() {
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
   const booleanFilter = searchParams.has('boolean-filter')
+  const csvReport = searchParams.has('csv-report')
   const customFacet = searchParams.has('custom-facet')
   const searchFacet = customFacet || searchParams.has('search-facet')
   const sortGroup = searchParams.has('sortable-group')
@@ -263,6 +264,7 @@ export default function GridExample() {
         options={{
           data: searchFacet ? facetExampleRows : booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
           columns: searchFacet ? facetExampleColumns : booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
+          initialState: csvReport ? { columnVisibility: { team: false } } : undefined,
           getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
           enableFilters: !disableFilters,
           autoResetPageIndex: showSavedQuery ? false : undefined,
@@ -404,7 +406,9 @@ export default function GridExample() {
               setCopying(true)
               setCopyStatus('')
               try {
-                const csv = exportGridCsv(table, { rows: ids, columnIds: ['name', 'team'] })
+                const csv = exportGridCsv(table, csvReport
+                  ? { rows: ids, orderedColumnIds: ['team', 'name'] }
+                  : { rows: ids, columnIds: ['name', 'team'] })
                 const copied = csv && await One.Clipboard.setString(csv)
                 setCopyStatus(copied ? 'Copied selected rows' : 'Could not copy selected rows')
               } catch {

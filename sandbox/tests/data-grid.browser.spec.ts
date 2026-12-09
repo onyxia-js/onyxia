@@ -1303,34 +1303,40 @@ test('a schema change during CSV save discards the partial file', async ({ page 
   expect(committed).toBe(false)
 })
 
-test('copies loaded selected rows and reports a clipboard failure', async ({
-  page,
-}) => {
-  const writes: string[] = []
-  await page.exposeFunction('recordGridClipboardWrite', (text: string) => {
-    writes.push(text)
-    if (writes.length > 1) throw new Error('Clipboard unavailable')
-  })
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: Reflect.get(window, 'recordGridClipboardWrite'),
-      },
+for (const mode of ['csv-view', 'csv-report']) {
+  test(`copies loaded selected rows and reports a clipboard failure with ${mode}`, async ({ page }) => {
+    const writes: string[] = []
+    await page.exposeFunction('recordGridClipboardWrite', (text: string) => {
+      writes.push(text)
+      if (writes.length > 1) throw new Error('Clipboard unavailable')
     })
-  })
-  await page.goto('/data-grid')
-  const copy = page.getByRole('button', { name: 'Copy selected rows as CSV' })
-  await expect(copy).toBeDisabled()
-  await page.getByRole('checkbox', { name: 'Select Person 0001' }).check()
-  await copy.click()
-  await expect(page.getByText('Copied selected rows')).toBeVisible()
-  expect(writes).toEqual(['Name,Team\r\nPerson 0001,Design\r\n'])
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: Reflect.get(window, 'recordGridClipboardWrite'),
+        },
+      })
+    })
+    await page.goto(`/data-grid?${mode}`)
+    if (mode === 'csv-report') {
+      const grid = page.getByRole('grid', { name: 'People', exact: true })
+      await expect(grid.locator('[role="columnheader"][data-grid-column="team"]')).toHaveCount(0)
+    }
+    const copy = page.getByRole('button', { name: 'Copy selected rows as CSV' })
+    await expect(copy).toBeDisabled()
+    await page.getByRole('checkbox', { name: 'Select Person 0001' }).check()
+    await copy.click()
+    await expect(page.getByText('Copied selected rows')).toBeVisible()
+    expect(writes).toEqual([
+      mode === 'csv-report' ? 'Team,Name\r\nDesign,Person 0001\r\n' : 'Name,Team\r\nPerson 0001,Design\r\n',
+    ])
 
-  await copy.click()
-  await expect(page.getByText('Could not copy selected rows')).toBeVisible()
-  expect(writes).toHaveLength(2)
-  await expect(copy).toBeEnabled()
-})
+    await copy.click()
+    await expect(page.getByText('Could not copy selected rows')).toBeVisible()
+    expect(writes).toHaveLength(2)
+    await expect(copy).toBeEnabled()
+  })
+}
 
 for (const mode of ['default-page-jump', 'custom-page-jump']) {
   test(`the ${mode} page jump explains invalid entries and resets after page size changes`, async ({ page }) => {

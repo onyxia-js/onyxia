@@ -17,8 +17,10 @@ export interface GridCsvOptions<T extends RowData> {
    * Repeated IDs and IDs absent from the loaded dataset are ignored.
    */
   rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
-  /** Limits the export to these visible accessor columns, retaining their grid order. */
+  /** Filters the export to these IDs. Without an explicit order, only visible columns are considered. */
   columnIds?: readonly string[]
+  /** Exports these accessor columns in caller order, including hidden columns explicitly named here. */
+  orderedColumnIds?: readonly string[]
   /** Provides text for a column header. Defaults to the string header or column ID. */
   formatHeader?: (column: ExportColumn<T>) => string
   /** Formats a data value. Return a number to preserve a numeric field or null for a blank field. */
@@ -29,7 +31,7 @@ export interface GridCsvOptions<T extends RowData> {
   ) => string | number | boolean | null | undefined
 }
 
-/** Produces CSV from loaded data using visible accessor columns in their displayed order. */
+/** Produces CSV from loaded data using the requested accessor columns. */
 export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
@@ -79,17 +81,10 @@ export function streamGridCsv<T extends RowData>(
 
 function csvRecords<T extends RowData>(
   table: GridTable<T>,
-  { columnIds, rows: scope, formatHeader, formatValue }: GridCsvOptions<T>,
+  options: GridCsvOptions<T>,
 ) {
-  const allowed = columnIds && new Set(columnIds)
-  const columns = [
-    ...table.getStartVisibleLeafColumns(),
-    ...table.getCenterVisibleLeafColumns(),
-    ...table.getEndVisibleLeafColumns(),
-  ].filter(
-    (column) => column.accessorFn && (!allowed || allowed.has(column.id)),
-  )
-
+  const { rows: scope, formatHeader, formatValue } = options
+  const columns = getExportColumns(table, options)
   const rows = columns.length ? getExportRows(table, scope).slice() : []
 
   return records()
@@ -123,6 +118,33 @@ function csvRecords<T extends RowData>(
       )
     }
   }
+}
+
+function getExportColumns<T extends RowData>(
+  table: GridTable<T>,
+  { columnIds, orderedColumnIds }: GridCsvOptions<T>,
+) {
+  const allowed = columnIds && new Set(columnIds)
+
+  if (orderedColumnIds) {
+    const columns = new Map(
+      table.getAllLeafColumns().map((column) => [column.id, column]),
+    )
+
+    return Array.from(new Set(orderedColumnIds)).flatMap((id) => {
+      const column = columns.get(id)
+
+      return column?.accessorFn && (!allowed || allowed.has(id)) ? [column] : []
+    })
+  }
+
+  return [
+    ...table.getStartVisibleLeafColumns(),
+    ...table.getCenterVisibleLeafColumns(),
+    ...table.getEndVisibleLeafColumns(),
+  ].filter(
+    (column) => column.accessorFn && (!allowed || allowed.has(column.id)),
+  )
 }
 
 function csvRecord(fields: string[]): string {

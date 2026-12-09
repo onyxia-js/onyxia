@@ -216,6 +216,8 @@ Use `exportGridCsv(table)` to export the current model page with visible accesso
 
 Pass `rows: approvedIds` when an app-owned bulk action already knows which loaded records to export. For example, `exportGridCsv(table, { rows: ['person-3', 'person-1'], columnIds: ['name'] })` writes Person 3 before Person 1 even if filtering hides them. The same option works with `streamGridCsv(table, { rows: approvedIds })`. Repeated and unloaded IDs are skipped.
 
+Use `orderedColumnIds` for a report with a specific field order. For example, `exportGridCsv(table, { rows: approvedIds, orderedColumnIds: ['team', 'name'] })` writes Team first even if Team is hidden in the grid. Only explicitly named accessor columns are included. Combine it with `columnIds: allowedFields` if an app policy restricts the export further. The `/data-grid?csv-report` sandbox uses this option in its clipboard action.
+
 ```tsx
 import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 
@@ -2096,7 +2098,7 @@ export function createGridTable<T extends RowData>(
 
 #### `exportGridCsv`
 
-Produces CSV from loaded data using visible accessor columns in their displayed order.
+Produces CSV from loaded data using the requested accessor columns.
 
 ```ts
 export function exportGridCsv<T extends RowData>(
@@ -4429,6 +4431,7 @@ Options for exporting loaded grid data to CSV.
 export interface GridCsvOptions<T extends RowData> {
   rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
   columnIds?: readonly string[]
+  orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
@@ -4446,7 +4449,10 @@ export interface GridCsvOptions<T extends RowData> {
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`
-  Limits the export to these visible accessor columns, retaining their grid order.
+  Filters the export to these IDs. Without an explicit order, only visible columns are considered.
+
+- `orderedColumnIds`
+  Exports these accessor columns in caller order, including hidden columns explicitly named here.
 
 - `formatHeader`
   Provides text for a column header. Defaults to the string header or column ID.
@@ -4462,6 +4468,7 @@ Options for exporting loaded grid data to CSV.
 export interface GridCsvOptions<T extends RowData> {
   rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
   columnIds?: readonly string[]
+  orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
@@ -4479,7 +4486,10 @@ export interface GridCsvOptions<T extends RowData> {
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`
-  Limits the export to these visible accessor columns, retaining their grid order.
+  Filters the export to these IDs. Without an explicit order, only visible columns are considered.
+
+- `orderedColumnIds`
+  Exports these accessor columns in caller order, including hidden columns explicitly named here.
 
 - `formatHeader`
   Provides text for a column header. Defaults to the string header or column ID.
@@ -4495,6 +4505,7 @@ Options for exporting loaded grid data to CSV.
 export interface GridCsvOptions<T extends RowData> {
   rows?: 'page' | 'displayed' | 'filtered' | 'selected' | readonly string[]
   columnIds?: readonly string[]
+  orderedColumnIds?: readonly string[]
   formatHeader?: (column: ExportColumn<T>) => string
   formatValue?: (
     value: unknown,
@@ -4512,7 +4523,10 @@ export interface GridCsvOptions<T extends RowData> {
   Repeated IDs and IDs absent from the loaded dataset are ignored.
 
 - `columnIds`
-  Limits the export to these visible accessor columns, retaining their grid order.
+  Filters the export to these IDs. Without an explicit order, only visible columns are considered.
+
+- `orderedColumnIds`
+  Exports these accessor columns in caller order, including hidden columns explicitly named here.
 
 - `formatHeader`
   Provides text for a column header. Defaults to the string header or column ID.
