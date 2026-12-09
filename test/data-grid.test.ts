@@ -24,6 +24,10 @@ import {
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
 import { getGridPagination } from '../src/data-grid/pagination.ts'
 import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
+import {
+  getGridRowSelection,
+  getGridSelection,
+} from '../src/data-grid/selection.ts'
 
 const data = [
   { id: 'a', name: 'Ada', team: 'Design', points: 2 },
@@ -586,4 +590,44 @@ test('pagination bindings validate destinations and support server cursors', () 
   loading.setPageSize(5)
   expect(getGridPagination(table).page).toBe(5)
   expect(getGridPagination(table).pageSize).toBe(10)
+})
+
+test('row and bulk selection bindings preserve mixed and unloaded selection state', () => {
+  type RecordRow = { id: string; children?: RecordRow[] }
+
+  const data: RecordRow[] = [
+    { id: 'parent', children: [{ id: 'child-a' }, { id: 'child-b' }] },
+  ]
+
+  const table = createGridTable({
+    data,
+    columns: [{ accessorKey: 'id' }],
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.children,
+    enableRowSelection: (row) => row.id !== 'parent',
+    initialState: {
+      rowSelection: { 'child-a': true, remote: true, ignored: false },
+    },
+  })
+
+  const parent = table.getRow('parent')
+  const parentSelection = getGridRowSelection(parent)
+
+  expect(parentSelection.checked).toBe(false)
+  expect(parentSelection.indeterminate).toBe(true)
+  expect(parentSelection.disabled).toBe(true)
+  parentSelection.setChecked(true)
+  expect(getGridRowSelection(parent).checked).toBe(false)
+  getGridRowSelection(table.getRow('child-b')).setChecked(true)
+
+  const selection = getGridSelection(table)
+
+  expect(selection.ids).toEqual(['child-a', 'remote', 'child-b'])
+  expect(selection.getLoadedRows().map((row) => row.id)).toEqual([
+    'child-a',
+    'child-b',
+  ])
+
+  selection.clear()
+  expect(getGridSelection(table).ids).toEqual([])
 })

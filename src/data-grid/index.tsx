@@ -45,7 +45,12 @@ import {
 import { getGridPageSelection } from './page-selection.ts'
 
 import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
+import { getGridRowSelection, getGridSelection } from './selection.ts'
 
+/** Gets selection controls for a row, including mixed state for descendants. */
+export { getGridRowSelection } from './selection.ts'
+/** Gets selection across pages, including IDs whose rows are not loaded. */
+export { getGridSelection } from './selection.ts'
 /** Gets pagination controls for either a known total or a cursor-backed table. */
 export { getGridPagination } from './pagination.ts'
 /** Search state and actions for an app-owned filter toolbar. */
@@ -191,6 +196,28 @@ export interface GridPagination {
   goToPage: (page: number) => void
   /** Changes the page size using TanStack's current-row positioning. */
   setPageSize: (size: number) => void
+}
+
+/** State and actions for an app-owned row selection control. */
+export interface GridRowSelection {
+  /** Whether the row is selected. */
+  checked: boolean
+  /** Whether the row is unselected but some descendants are selected. */
+  indeterminate: boolean
+  /** Whether the table prevents selection of this row. */
+  disabled: boolean
+  /** Requests a selection change when the row can be selected. */
+  setChecked: (checked: boolean) => void
+}
+
+/** Selection summary and actions for app-owned bulk controls. */
+export interface GridSelection<T extends RowData> {
+  /** All selected IDs, including IDs outside the current data or page. */
+  ids: readonly string[]
+  /** Reads the currently loaded selected rows when needed. */
+  getLoadedRows: () => readonly GridRow<T>[]
+  /** Clears selection through the table's state callback. */
+  clear: () => void
 }
 
 /** Selection information for an app-owned bulk action. */
@@ -641,12 +668,8 @@ export function DataGrid<T extends RowData>({
     ? options.rowCount
     : table.getRowCount()
 
-  const selectedIds = selection
-    ? Object.keys(state.rowSelection).filter((id) => state.rowSelection[id])
-    : []
-
+  const selected = selection ? getGridSelection(table) : undefined
   const pageSelection = selection ? getGridPageSelection(table) : undefined
-  const clearSelection = () => table.resetRowSelection(true)
   const filters = search ? getGridFilters(table) : undefined
   const toolbar = (
     <>
@@ -666,23 +689,23 @@ export function DataGrid<T extends RowData>({
           reorder={reorderColumns}
         />
       )}
-      {selection && (
+      {selected && (
         <div>
           <span role="status" data-testid="data-grid-selection-count">
-            {labels.selected(selectedIds.length)}
+            {labels.selected(selected.ids.length)}
           </span>{' '}
           <button
             type="button"
-            disabled={!selectedIds.length}
-            onClick={clearSelection}
+            disabled={!selected.ids.length}
+            onClick={selected.clear}
           >
             {labels.clearSelection}
           </button>
           {renderSelectionActions?.(
             {
-              ids: selectedIds,
-              loadedRows: table.getSelectedRowModel().flatRows,
-              clear: clearSelection,
+              ids: selected.ids,
+              loadedRows: selected.getLoadedRows(),
+              clear: selected.clear,
             },
             table,
           )}
@@ -766,6 +789,7 @@ export function DataGrid<T extends RowData>({
     const center = row.getCenterVisibleCells()
     const end = row.getEndVisibleCells()
     const cells = [...start, ...center, ...end]
+    const rowSelection = selection ? getGridRowSelection(row) : undefined
     const expansion = getGridRowExpansion(row)
     const expander = expansion
       ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
@@ -832,8 +856,8 @@ export function DataGrid<T extends RowData>({
           {...keyboard.cell(
             row.id,
             cell.column.id,
-            selection && row.getCanSelect()
-              ? () => row.toggleSelected()
+            rowSelection && !rowSelection.disabled
+              ? () => rowSelection.setChecked(!rowSelection.checked)
               : undefined,
             onRowActivate ? () => onRowActivate(row) : undefined,
           )}
@@ -859,7 +883,7 @@ export function DataGrid<T extends RowData>({
 
     const content = (
       <>
-        {selection && (
+        {rowSelection && (
           // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
             role={bodyCellRole}
@@ -878,10 +902,10 @@ export function DataGrid<T extends RowData>({
               row,
               <Checkbox.Root
                 aria-label={labels.selectRow(getRowLabel(row))}
-                disabled={!row.getCanSelect()}
-                checked={row.getIsSelected()}
-                indeterminate={!row.getIsSelected() && row.getIsSomeSelected()}
-                onCheckedChange={(checked) => row.toggleSelected(checked)}
+                disabled={rowSelection.disabled}
+                checked={rowSelection.checked}
+                indeterminate={rowSelection.indeterminate}
+                onCheckedChange={rowSelection.setChecked}
               />,
             )}
           </div>
@@ -945,8 +969,8 @@ export function DataGrid<T extends RowData>({
         }}
         data-grid-selected={row.getIsSelected() ? '' : undefined}
         aria-selected={
-          keyboardNavigation && selection && row.getCanSelect()
-            ? row.getIsSelected()
+          keyboardNavigation && rowSelection && !rowSelection.disabled
+            ? rowSelection.checked
             : undefined
         }
       >
