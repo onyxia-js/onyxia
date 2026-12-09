@@ -101,6 +101,11 @@
   min-width: 0;
 }
 
+.dt-pin[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--selection);
+}
+
 .dt-session strong {
   overflow-wrap: anywhere;
 }

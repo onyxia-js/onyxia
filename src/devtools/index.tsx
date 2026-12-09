@@ -29,9 +29,17 @@ function createWorkspace(session: Session): Workspace {
   return { route: "/", logs: sampleLogs(session), results: [] };
 }
 
-/** Renders the standalone DevTools preview with sample sessions. */
-export default function Devtools() {
+/**
+ * Renders the standalone DevTools preview with sample sessions.
+ * @param props - Pass `onKeepOnTopChange` to show the window pin control.
+ */
+export default function Devtools({
+  onKeepOnTopChange,
+}: {
+  onKeepOnTopChange?: (pinned: boolean) => void;
+} = {}) {
   const [session, setSession] = useState<Session>(sessions[0]);
+  const [pinned, setPinned] = useState(false);
   const [tab, setTab] = useState("tweaks");
   const [feedback, setFeedback] = useState("");
   const [workspaces, setWorkspaces] = useState(() => ({
@@ -142,6 +150,20 @@ export default function Devtools() {
           {feedback}
         </span>
         <span className="dt-preview">Sample session</span>
+        {onKeepOnTopChange && (
+          <button
+            className="dt-button dt-icon-button dt-pin"
+            type="button"
+            aria-label="Keep on top"
+            aria-pressed={pinned}
+            onClick={() => {
+              onKeepOnTopChange(!pinned);
+              setPinned(!pinned);
+            }}
+          >
+            <Icon name="pin" />
+          </button>
+        )}
       </header>
 
       <Tabs.Root className="dt-tabs" value={tab} onValueChange={setTab}>
