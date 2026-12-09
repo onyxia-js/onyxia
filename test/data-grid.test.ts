@@ -579,6 +579,31 @@ test('page selection changes only expanded rows actually on that page', () => {
   })
 })
 
+test('retained page selection actions use the current page and eligibility', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    data: [{ id: 'a', name: 'Ada', team: 'Design', points: 1 }],
+    initialState: { rowSelection: { outside: true } },
+  })
+
+  const page = getGridPageSelection(table)
+
+  table.setOptions((previous) => ({
+    ...previous,
+    data: [
+      { id: 'b', name: 'Bea', team: 'Ops', points: 2 },
+      { id: 'c', name: 'Cam', team: 'Ops', points: 3 },
+    ],
+    enableRowSelection: (row) => row.id === 'b',
+  }))
+
+  page.setChecked(true)
+  expect(table.store.get().rowSelection).toEqual({ outside: true, b: true })
+  page.setChecked(false)
+  expect(table.store.get().rowSelection).toEqual({ outside: true })
+})
+
 test('mixed page selection preserves single-select and off-page row IDs', () => {
   const table = createGridTable({
     ...options,

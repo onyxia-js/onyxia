@@ -47,7 +47,7 @@ export function People() {
 }
 ```
 
-Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox.
+Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox. Calling `pageSelection.setChecked(true)` uses the page and eligibility at the time of the action.
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
@@ -3426,7 +3426,7 @@ export interface GridPageSelection {
   The page contains no rows eligible for bulk selection.
 
 - `setChecked`
-  Selects or deselects eligible page IDs through the table's state callback.
+  Selects or deselects eligible IDs on the page present when called.
 
 #### `GridPageSelection`
 
@@ -3453,7 +3453,7 @@ export interface GridPageSelection {
   The page contains no rows eligible for bulk selection.
 
 - `setChecked`
-  Selects or deselects eligible page IDs through the table's state callback.
+  Selects or deselects eligible IDs on the page present when called.
 
 #### `GridPagination`
 

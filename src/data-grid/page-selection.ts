@@ -10,7 +10,7 @@ export interface GridPageSelection {
   indeterminate: boolean
   /** The page contains no rows eligible for bulk selection. */
   disabled: boolean
-  /** Selects or deselects eligible page IDs through the table's state callback. */
+  /** Selects or deselects eligible IDs on the page present when called. */
   setChecked: (checked: boolean) => void
 }
 
@@ -29,7 +29,7 @@ export function getGridPageSelection<T extends RowData>(
     indeterminate: selected > 0 && selected < rows.length,
     disabled: rows.length === 0,
     setChecked(checked) {
-      setGridSelectedRows(table, rows, checked)
+      setGridSelectedRows(table, table.getRowModel().rows, checked)
     },
   }
 }
