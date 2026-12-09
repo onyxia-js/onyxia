@@ -527,7 +527,7 @@ export interface CreateStreamAttachmentOptions
 export async function createAttachmentFromStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: CreateStreamAttachmentOptions,
+  options: CreateStreamAttachmentOptions,
 ): Promise<CreateAttachmentResult> {
   const backend = generatedAttachmentBackend(true)
 
@@ -536,9 +536,12 @@ export async function createAttachmentFromStream(
   }
 
   assertFileName(name)
-  validateStreamInput(source, options)
 
-  const { mimeType, media, signal } = options
+  const { mimeType, media, signal, maxBytes, onProgress } = options
+  const read = { signal, maxBytes, onProgress }
+
+  validateStreamInput(source, read)
+
   const metadata = { name, mimeType, media: media ? { ...media } : undefined }
 
   if (backend === 'web') {
@@ -553,11 +556,7 @@ export async function createAttachmentFromStream(
     return disposeOnFailure<CreateAttachmentResult>(
       temporary.dispose,
       async () => {
-        const size = await writeStream(
-          source,
-          options,
-          temporary.createWritable,
-        )
+        const size = await writeStream(source, read, temporary.createWritable)
 
         checkAbort(signal, 'Attachment creation aborted')
 
@@ -582,7 +581,7 @@ export async function createAttachmentFromStream(
   return disposeOnFailure<CreateAttachmentResult>(
     temporary.dispose,
     async () => {
-      const size = await writeStream(source, options, temporary.createWritable)
+      const size = await writeStream(source, read, temporary.createWritable)
 
       checkAbort(signal, 'Attachment creation aborted')
       return {
@@ -904,11 +903,12 @@ export async function readChunks(
 
 async function readBoundedChunks(
   attachment: Attachment,
-  { ...options }: ReadOptions,
+  { maxBytes, signal, onProgress }: ReadOptions,
   consume: ChunkConsumer,
   prefix = false,
 ) {
   const resource = activeResource(attachment)
+  const options = { maxBytes, signal, onProgress }
 
   if (prefix) {
     validateReadOptions(options)
@@ -940,10 +940,10 @@ async function readBoundedChunks(
  */
 export function openAttachmentStream(
   attachment: Attachment,
-  { signal, ...options }: ReadOptions,
+  { signal, maxBytes, onProgress }: ReadOptions,
 ): ReadableStream<Uint8Array> {
   activeResource(attachment)
-  validateRead(attachment, { ...options, signal })
+  validateRead(attachment, { maxBytes, onProgress, signal })
 
   const transfer = new TransformStream<Uint8Array, Uint8Array>()
   const reader = transfer.readable.getReader()
@@ -973,7 +973,7 @@ export function openAttachmentStream(
 
     return readChunks(
       attachment,
-      { ...options, signal: controller.signal },
+      { maxBytes, onProgress, signal: controller.signal },
       (chunk) => writer.write(chunk),
     )
       .then(() => writer.close())
@@ -1397,24 +1397,26 @@ export async function saveAttachmentAs(
   {
     name = suggestFileName(attachment.name),
     mimeType = attachment.mimeType,
-    ...options
+    maxBytes,
+    signal,
+    onProgress,
+    extension,
+    destinationPicker,
   }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
-  const picker =
-    options.destinationPicker ?? defaultSavePicker(options.extension)
+  const picker = destinationPicker ?? defaultSavePicker(extension)
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
   }
 
   return withBorrowedAttachment(attachment, (source) => {
+    const options = { maxBytes, signal, onProgress }
+
     validateRead(source, options)
 
-    return saveFromWriter(
-      name,
-      picker,
-      { signal: options.signal, mimeType },
-      (openOutput) => writeAttachment(source, options, openOutput),
+    return saveFromWriter(name, picker, { signal, mimeType }, (openOutput) =>
+      writeAttachment(source, options, openOutput),
     )
   })
 }
@@ -1426,17 +1428,25 @@ export async function saveAttachmentAs(
 export async function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: SaveStreamOptions,
+  {
+    maxBytes,
+    signal,
+    onProgress,
+    mimeType,
+    destinationPicker,
+    extension,
+  }: SaveStreamOptions,
 ): Promise<SaveResult> {
-  const picker =
-    options.destinationPicker ?? defaultSavePicker(options.extension)
+  const picker = destinationPicker ?? defaultSavePicker(extension)
 
   if (!picker && !canSaveNatively()) {
     return 'unsupported'
   }
 
+  const options = { maxBytes, signal, onProgress }
+
   validateStreamInput(source, options)
-  return saveFromWriter(name, picker, options, (openOutput) =>
+  return saveFromWriter(name, picker, { signal, mimeType }, (openOutput) =>
     writeStream(source, options, openOutput),
   )
 }
@@ -2159,21 +2169,21 @@ export interface StoreStreamOptions extends ReadOptions, StoreFileOptions {}
 export async function storeStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: StoreStreamOptions,
+  options: StoreStreamOptions,
 ): Promise<StoreResult> {
   if (!canStoreFiles()) {
     return { status: 'unsupported' }
   }
 
   assertFileName(name)
-  validateStreamInput(source, options)
 
-  const { mimeType, media } = options
+  const { mimeType, media, signal, maxBytes, onProgress } = options
+  const read = { signal, maxBytes, onProgress }
 
-  return writeStoredFile(
-    { name, mimeType, media },
-    options.signal,
-    (openOutput) => writeStream(source, options, openOutput),
+  validateStreamInput(source, read)
+
+  return writeStoredFile({ name, mimeType, media }, signal, (openOutput) =>
+    writeStream(source, read, openOutput),
   )
 }
 
@@ -2183,17 +2193,20 @@ export async function storeStream(
  */
 export async function storeAttachment(
   attachment: Attachment,
-  { ...options }: ReadOptions,
+  options: ReadOptions,
 ): Promise<StoreResult> {
   if (!canStoreFiles()) {
     return { status: 'unsupported' }
   }
 
-  return withBorrowedAttachment(attachment, (source) => {
-    validateRead(source, options)
+  const { maxBytes, signal, onProgress } = options
+  const read = { maxBytes, signal, onProgress }
 
-    return writeStoredFile(source, options.signal, (openOutput) =>
-      writeAttachment(source, options, openOutput),
+  return withBorrowedAttachment(attachment, (source) => {
+    validateRead(source, read)
+
+    return writeStoredFile(source, signal, (openOutput) =>
+      writeAttachment(source, read, openOutput),
     )
   })
 }

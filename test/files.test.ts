@@ -538,7 +538,7 @@ test('release waits for all URI borrowers and prevents new borrows', async () =>
   await expect(fetch(a.uri)).rejects.toThrow()
 })
 
-test('a pending prefix read retains its initial size limit', async () => {
+test('a pending prefix read retains its initial size limit from a getter', async () => {
   chooseFiles([first])
 
   const selected = await pick()
@@ -548,12 +548,18 @@ test('a pending prefix read retains its initial size limit', async () => {
   }
 
   const [attachment] = selected.attachments
-  const options = { maxBytes: 1 }
+  let maxBytes = 1
+
+  class Options {
+    get maxBytes() {
+      return maxBytes
+    }
+  }
 
   try {
-    const pending = readPrefix(attachment, options)
+    const pending = readPrefix(attachment, new Options())
 
-    options.maxBytes = 3
+    maxBytes = 3
     expect(await pending).toEqual(Uint8Array.of(97))
   } finally {
     await release(attachment)
@@ -1430,10 +1436,17 @@ test('stream export waits for a destination and aborts on overflow', async () =>
 
     dismissed = false
 
-    const options = { maxBytes: 1 }
-    const pending = saveStreamAs('generated.txt', stream, options)
+    let maxBytes = 1
 
-    options.maxBytes = 2
+    class Options {
+      get maxBytes() {
+        return maxBytes
+      }
+    }
+
+    const pending = saveStreamAs('generated.txt', stream, new Options())
+
+    maxBytes = 2
     await expect(pending).rejects.toHaveProperty(
       'code',
       'E_ONYXIA_FILE_TOO_LARGE',

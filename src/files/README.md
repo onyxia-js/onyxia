@@ -753,7 +753,7 @@ Browsers require writable origin-private storage for the temporary bytes.
 export function createAttachmentFromStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: CreateStreamAttachmentOptions,
+  options: CreateStreamAttachmentOptions,
 ): Promise<CreateAttachmentResult>
 ```
 
@@ -815,7 +815,7 @@ Finish or cancel the stream before releasing the attachment.
 ```ts
 export function openAttachmentStream(
   attachment: Attachment,
-  { signal, ...options }: ReadOptions,
+  { signal, maxBytes, onProgress }: ReadOptions,
 ): ReadableStream<Uint8Array>
 ```
 
@@ -990,7 +990,15 @@ UIKit takes ownership of the export once its dialog is shown.
 ```ts
 export function saveAttachmentAs(
   attachment: Attachment,
-  { name, mimeType, ...options }: SaveAttachmentOptions,
+  {
+    name,
+    mimeType,
+    maxBytes,
+    signal,
+    onProgress,
+    extension,
+    destinationPicker,
+  }: SaveAttachmentOptions,
 ): Promise<SaveResult>
 ```
 
@@ -1003,7 +1011,14 @@ Browsers choose a destination before reading. Apple targets stage the bytes befo
 export function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: SaveStreamOptions,
+  {
+    maxBytes,
+    signal,
+    onProgress,
+    mimeType,
+    destinationPicker,
+    extension,
+  }: SaveStreamOptions,
 ): Promise<SaveResult>
 ```
 
@@ -1015,7 +1030,7 @@ Cancellation or a failed read removes the incomplete copy. A borrow keeps the so
 ```ts
 export function storeAttachment(
   attachment: Attachment,
-  { ...options }: ReadOptions,
+  options: ReadOptions,
 ): Promise<StoreResult>
 ```
 
@@ -1041,7 +1056,7 @@ Once reading starts, a failure or abort cancels the source and removes incomplet
 export function storeStream(
   name: string,
   source: ReadableStream<Uint8Array>,
-  { ...options }: StoreStreamOptions,
+  options: StoreStreamOptions,
 ): Promise<StoreResult>
 ```
 
