@@ -34,6 +34,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
+- [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS (system presets, custom patterns, realtime intensity and sharpness)
 - [`onyxia/richtext`](src/richtext/README.md) — A headless rich-text editor for React on the web (HTML drafts, custom toolbars, links, undo and redo)
 - [`onyxia/robot`](src/robot/README.md) — Declarative finite state machines (guarded transitions, shared context, async work tied to a state)
 - [`onyxia/robot/react`](src/robot/react/README.md) — A React hook for running Robot state machines (automatic re-renders on transitions, current context, event dispatch from components)
