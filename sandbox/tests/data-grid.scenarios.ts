@@ -137,4 +137,16 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('button', { name: 'Points' }).tap()
     await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
   }, { targets })
+  test('exact row measurement reaches the last variable-height row', async () => {
+    const app = await open('/data-grid-variable')
+    const lastRow = app.getByRole('checkbox', { name: 'Select Person 0120' })
+    await expect(lastRow).toHaveCount(0)
+    await app.getByRole('button', { name: 'Jump to end of people' }).tap()
+    for (let frame = 0; frame < 20 && (await lastRow.count()) === 0; frame++) {
+      await app.clock.advance(100)
+    }
+    await expect(lastRow).toExist()
+    const range = await app.getByTestId('variable-grid-visible-range').text()
+    expect(Number(range.split(' ').at(-1)) > 100).toBe(true)
+  }, { targets })
 }

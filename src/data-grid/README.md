@@ -114,6 +114,8 @@ For remote data, pass `request={{ status: "loading" }}` while fetching and keep 
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
+For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
+
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
 The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body. Arrow keys move between data cells, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Navigation mounts offscreen body rows before moving focus. Inputs and buttons keep their own key behavior. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
@@ -124,7 +126,7 @@ The default renderer uses table semantics and Tab navigation through mounted con
 
 ```ts
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
-import type { VirtualListHandle } from "one";
+import type { VirtualListHandle, VirtualListProps } from "one";
 import { type ReactNode, type Ref } from "react";
 ```
 
@@ -544,6 +546,9 @@ export function DataGrid<T extends RowData>({
   label,
   height,
   estimatedRowHeight,
+  rowMeasurement,
+  rowOverscan,
+  onBodyRangeChange,
   style,
   className,
   selection,
@@ -700,6 +705,9 @@ export interface DataGridProps<T extends RowData> {
   label: string;
   height?: number;
   estimatedRowHeight?: number;
+  rowMeasurement?: "exact";
+  rowOverscan?: number;
+  onBodyRangeChange?: VirtualListProps<GridRow<T>>["onRange"];
   style?: One.CSSProperties;
   className?: string;
   selection?: boolean;
@@ -771,6 +779,15 @@ export interface DataGridProps<T extends RowData> {
 
 - `estimatedRowHeight`
   Estimated height of one virtual row in pixels.
+
+- `rowMeasurement`
+  Measures all loaded body rows for scroll geometry based on their actual heights.
+
+- `rowOverscan`
+  Number of extra body rows mounted beyond the visible range.
+
+- `onBodyRangeChange`
+  One's visible range callback, using indices in the unpinned body of the current page.
 
 - `style`
   Root styles.

@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/a11y/useSemanticElements: VirtualList inserts scroll and measurement wrappers that require ARIA table roles. */
 /** biome-ignore-all lint/a11y/useFocusableInteractive: Table rows and headers delegate focus to their controls. */
 import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
-import type { VirtualListHandle } from "one";
+import type { VirtualListHandle, VirtualListProps } from "one";
 import { Checkbox, Scroll, VirtualList } from "one/ui";
 import { Values, useValue } from "one/values";
 import {
@@ -115,6 +115,12 @@ export interface DataGridProps<T extends RowData> {
   height?: number;
   /** Estimated height of one virtual row in pixels. */
   estimatedRowHeight?: number;
+  /** Measures all loaded body rows for scroll geometry based on their actual heights. */
+  rowMeasurement?: "exact";
+  /** Number of extra body rows mounted beyond the visible range. */
+  rowOverscan?: number;
+  /** One's visible range callback, using indices in the unpinned body of the current page. */
+  onBodyRangeChange?: VirtualListProps<GridRow<T>>["onRange"];
   /** Root styles. */
   style?: One.CSSProperties;
   /** Root class for styling the default markup. */
@@ -216,7 +222,10 @@ export function DataGrid<T extends RowData>({
   direction = "ltr",
   label,
   height = 360,
-  estimatedRowHeight = 44,
+  estimatedRowHeight,
+  rowMeasurement,
+  rowOverscan,
+  onBodyRangeChange,
   style,
   className,
   selection,
@@ -753,7 +762,11 @@ export function DataGrid<T extends RowData>({
             onEndReached={onEndReached}
             items={centerRows}
             itemKey={(row) => row.id}
-            estimatedRowHeight={estimatedRowHeight}
+            {...(rowMeasurement === "exact"
+              ? { measurement: rowMeasurement, estimatedRowHeight }
+              : { estimatedRowHeight: estimatedRowHeight ?? 44 })}
+            overscan={rowOverscan}
+            onRange={onBodyRangeChange}
             style={{ flex: 1, minHeight: 0 }}
             empty={
               displayedCount || (request && request.status !== "ready")
