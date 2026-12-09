@@ -91,6 +91,8 @@ The default column filter searches text with `includesString` unless the column 
 />;
 ```
 
+The server-paginated sandbox example at `/data-grid-remote` uses `manualPagination: true`, `manualSorting: true`, and `manualFiltering: true` with a real endpoint. It updates sorting or search together with `pageIndex: 0`, cancels superseded requests, and keeps `rowSelection` keyed by stable IDs across responses.
+
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
 ```tsx

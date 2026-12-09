@@ -1,13 +1,7 @@
 import { DataGrid, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
+import { people as data, type Person } from '../components/grid-people'
 
-type Person = { id: string; name: string; team: string; points: number }
-const data: Person[] = Array.from({ length: 1200 }, (_, i) => ({
-  id: String(i + 1),
-  name: `Person ${String(i + 1).padStart(4, '0')}`,
-  team: ['Design', 'Engineering', 'Operations'][i % 3]!,
-  points: i + 1,
-}))
 const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 260, filterFn: 'includesString' },
   { accessorKey: 'team', header: 'Team', size: 260, filterFn: 'includesString' },
