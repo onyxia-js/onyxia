@@ -1619,7 +1619,7 @@ export interface StoredFileLocation {
   readonly uri: string
 }
 
-/** A durable app-private file owned by the caller. Persist the full record to reopen it. */
+/** A durable app-private file owned by the caller. Persist the full record to retain its display metadata. */
 export interface StoredFile extends StoredFileLocation {
   /** Original display name. */
   readonly name: string
@@ -1704,11 +1704,12 @@ export interface OpenStoredOptions {
 }
 
 /**
- * Open a stored copy for bounded reads. Release the returned attachment when done.
+ * Open a stored copy for bounded reads. An inventory entry uses its ID as the display name.
+ * Release the returned attachment when done.
  * That release leaves the stored file in place. Remove it separately with removeStoredFile.
  */
 export async function openStoredFile(
-  stored: StoredFile,
+  stored: StoredFile | StoredFileEntry,
   { signal }: OpenStoredOptions = {},
 ): Promise<OpenStoredResult> {
   const backend = await storedFilesBackend()
@@ -1752,12 +1753,17 @@ export async function openStoredFile(
       return { status: 'busy' }
     }
 
-    attachment = await openStoredAttachment(stored, file, backend, close).catch(
-      (error: unknown) => {
-        checkAbort(signal, abortMessage)
-        throw error
-      },
-    )
+    const metadata = 'name' in stored ? stored : { name: file.name }
+
+    attachment = await openStoredAttachment(
+      metadata,
+      file,
+      backend,
+      close,
+    ).catch((error: unknown) => {
+      checkAbort(signal, abortMessage)
+      throw error
+    })
 
     if (signal?.aborted && attachment) {
       await release(attachment)
@@ -1773,7 +1779,7 @@ export async function openStoredFile(
 }
 
 async function openStoredAttachment(
-  { name, mimeType, media }: StoredFile,
+  { name, mimeType, media }: Pick<StoredFile, 'name' | 'mimeType' | 'media'>,
   file: StoredTarget,
   backend: StoredBackend,
   close: ReleaseStoredLock,

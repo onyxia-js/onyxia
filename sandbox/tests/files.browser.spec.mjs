@@ -282,7 +282,7 @@ test('the app reopens a stored copy after reloading and forgets a removed record
   })
 })
 
-test('a saved copy stays usable in the session when record persistence fails', async ({
+test('a saved copy can be recovered after record persistence fails', async ({
   page,
   browserName,
   playwright,
@@ -307,6 +307,22 @@ test('a saved copy stays usable in the session when record persistence fails', a
 
     await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
     await expect(status).toHaveText('Reopened record-failure.txt (9 bytes, text/plain).')
+    const inventory = await storedFileInventory(filesPage)
+    const [id] = Object.keys(inventory).filter((entry) => !(entry in baseline))
+    expect(id).toBeTruthy()
+
+    await filesPage.reload()
+    await filesPage.getByRole('button', { name: 'List stored copies' }).click()
+    await filesPage.getByRole('button', { name: `Reopen copy ${id}` }).click()
+    await expect(status).toHaveText(`Reopened ${id} (9 bytes).`)
+
+    const requested = filesPage.waitForEvent('download')
+    await filesPage.getByRole('button', { name: 'Download', exact: true }).click()
+    const download = await requested
+    const chunks = []
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+    expect(Buffer.concat(chunks).toString()).toBe('committed')
+
     await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
     await expect(status).toHaveText('Stored copy removed.')
     expect(await storedFileInventory(filesPage)).toEqual(baseline)

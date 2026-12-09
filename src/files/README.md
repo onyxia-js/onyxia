@@ -434,17 +434,37 @@ const result = await removeStoredFile(savedRecord)
 if (result === 'busy') showMessage('Close other open copies and retry.')
 ```
 
-Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. With Web Locks, the inventory skips copies held by an exclusive writer or removal lock in this origin. Run reconciliation after concurrent storage operations settle for a consistent inventory.
+Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. The full record preserves the original display metadata. If a record is missing, call `openStoredFile(entry)` with the inventory entry to recover the bytes. The attachment uses the storage ID as its display name and any MIME type the backend can report. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. With Web Locks, the inventory skips copies held by an exclusive writer or removal lock in this origin. Run reconciliation after concurrent storage operations settle for a consistent inventory.
 
 ```ts
-import { listStoredFiles } from 'onyxia/files'
+import {
+  listStoredFiles,
+  openStoredFile,
+  readBytes,
+  release,
+} from 'onyxia/files'
 
 const result = await listStoredFiles()
 if (result.status === 'listed') {
   const unmatched = result.files.filter(
     ({ id, uri }) => !knownStorageIds.has(id) && !legacyStorageUris.has(uri),
   )
-  showUnmatchedCopies(unmatched)
+  const entry = await chooseCopyToRecover(unmatched)
+  if (entry) {
+    const recovered = await openStoredFile(entry, { signal })
+    if (recovered.status === 'opened') {
+      try {
+        await recoverBytes(
+          await readBytes(recovered.attachment, {
+            maxBytes: 5 * 1024 * 1024,
+            signal,
+          }),
+        )
+      } finally {
+        await release(recovered.attachment)
+      }
+    }
+  }
 }
 ```
 
@@ -813,12 +833,13 @@ export function openLocalAttachment(
 
 #### `openStoredFile`
 
-Open a stored copy for bounded reads. Release the returned attachment when done.
+Open a stored copy for bounded reads. An inventory entry uses its ID as the display name.
+Release the returned attachment when done.
 That release leaves the stored file in place. Remove it separately with removeStoredFile.
 
 ```ts
 export function openStoredFile(
-  stored: StoredFile,
+  stored: StoredFile | StoredFileEntry,
   { signal }?: OpenStoredOptions,
 ): Promise<OpenStoredResult>
 ```
@@ -1778,7 +1799,7 @@ export interface SelectionLimits {
 
 #### `StoredFile`
 
-A durable app-private file owned by the caller. Persist the full record to reopen it.
+A durable app-private file owned by the caller. Persist the full record to retain its display metadata.
 
 ```ts
 export interface StoredFile extends StoredFileLocation {

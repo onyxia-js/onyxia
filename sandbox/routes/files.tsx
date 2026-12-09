@@ -1,5 +1,5 @@
 import { Link, One } from 'one'
-import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile, type StoreResult } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile, type StoredFileEntry, type StoreResult } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 import LocalFileDrop from '../components/LocalFileDrop'
@@ -21,6 +21,7 @@ export default function FilesExample() {
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<{ name: string; mimeType?: string; media?: AttachmentMedia; bytes: Uint8Array }>()
   const [lastStored, setLastStored] = useState<StoredFile>()
+  const [inventory, setInventory] = useState<readonly StoredFileEntry[]>([])
   const picker = useAttachmentPicker()
   const mediaPicker = useAttachmentPicker(pickMedia)
   const active = useRef<AbortController | null>(null)
@@ -53,6 +54,7 @@ export default function FilesExample() {
     }
 
     const stored = result.file
+    setInventory([])
     const message = `Stored ${stored.name} (${stored.size} bytes) in app-private storage.`
     setLastStored(stored)
     try {
@@ -180,14 +182,14 @@ export default function FilesExample() {
     }
   }
 
-  async function reopen() {
-    if (!lastStored) return
+  async function reopen(stored: StoredFile | StoredFileEntry | undefined) {
+    if (!stored) return
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
     setStatus('Reopening stored copy…')
     try {
-      const result = await openStoredFile(lastStored, { signal: controller.signal })
+      const result = await openStoredFile(stored, { signal: controller.signal })
       if (result.status !== 'opened') {
         setStatus({ missing: 'The stored file is missing.', busy: 'The stored copy is being removed.', unsupported: 'App-private storage is unavailable.' }[result.status])
         return
@@ -200,6 +202,10 @@ export default function FilesExample() {
           media: result.attachment.media,
           bytes,
         })
+        if (!('name' in stored)) {
+          const { name, mimeType, media } = result.attachment
+          setLastStored({ ...stored, name, mimeType, media, size: bytes.length })
+        }
         setStatus(`Reopened ${result.attachment.name} (${bytes.length} bytes${result.attachment.mimeType ? `, ${result.attachment.mimeType}` : ''}).`)
       } finally {
         await release(result.attachment)
@@ -219,6 +225,7 @@ export default function FilesExample() {
     try {
       const result = await listStoredFiles()
       if (result.status === 'listed') {
+        setInventory(result.files)
         const count = result.files.length
         setStatus(`Found ${count} stored ${count === 1 ? 'copy' : 'copies'}.`)
       } else {
@@ -238,6 +245,7 @@ export default function FilesExample() {
       const result = await removeStoredFile(lastStored)
       if (result === 'removed' || result === 'missing') {
         setLastStored(undefined)
+        setInventory((entries) => entries.filter(({ id, uri }) => id !== lastStored.id && uri !== lastStored.uri))
         const latest = readLastCopy()
         if (latest && (lastStored.id && latest.id ? lastStored.id === latest.id : lastStored.uri === latest.uri)) {
           One.Storage.removeItem(lastCopyKey)
@@ -253,6 +261,7 @@ export default function FilesExample() {
     }
   }
 
+  const recoverable = inventory.filter(({ id, uri }) => id !== lastStored?.id && uri !== lastStored?.uri)
   const explainDownload = file && capabilities?.download && !capabilities.saveAs
 
   return (
@@ -265,7 +274,7 @@ export default function FilesExample() {
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {capabilities?.listStoredFiles && <button type="button" disabled={busy} onClick={listCopies}>List stored copies</button>}
-      {capabilities?.openStoredFile && lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}
+      {capabilities?.openStoredFile && lastStored && <button type="button" disabled={busy} onClick={() => reopen(lastStored)}>Reopen last copy</button>}
       {capabilities?.openStoredFile && lastStored && <button type="button" disabled={busy} onClick={removeCopy}>Remove last copy</button>}
       {capabilities?.download && <button type="button" disabled={busy || !file} aria-describedby={explainDownload ? 'attachment-download-help' : undefined} onClick={requestDownload}>Download</button>}
       {explainDownload && <p id="attachment-download-help">Your browser chooses where downloads are saved.</p>}
@@ -273,6 +282,15 @@ export default function FilesExample() {
       {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
       {file?.media?.width && file.media.height ? <p>{file.media.width} × {file.media.height} pixels</p> : null}
       <p role="status">{status}</p>
+      {recoverable.length > 0 && (
+        <ul aria-label="Other stored copies">
+          {recoverable.map((entry) => (
+            <li key={entry.id}>
+              <button type="button" disabled={busy} onClick={() => reopen(entry)}>Reopen copy {entry.id}</button>
+            </li>
+          ))}
+        </ul>
+      )}
       <LocalFileDrop />
     </main>
   )

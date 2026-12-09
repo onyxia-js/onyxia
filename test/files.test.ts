@@ -971,6 +971,25 @@ test('browser capabilities require a writable handle for storing and still allow
       await release(existing.attachment)
     }
 
+    const inventoryEntry = {
+      id: '00000000-0000-0000-0000-000000000001',
+      uri: record.uri,
+    }
+
+    const recovered = await openStoredFile(inventoryEntry)
+
+    if (recovered.status !== 'opened') {
+      throw new Error('Expected recovery from the inventory entry')
+    }
+
+    try {
+      expect(recovered.attachment.name).toBe(inventoryEntry.id)
+      expect(recovered.attachment.media).toBeUndefined()
+      expect(await readText(recovered.attachment, { maxBytes: 3 })).toBe('abc')
+    } finally {
+      await release(recovered.attachment)
+    }
+
     expect(await removeStoredFile(record)).toBe('missing')
 
     Object.defineProperty(globalThis, 'FileSystemFileHandle', {

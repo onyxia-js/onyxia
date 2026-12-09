@@ -281,3 +281,7 @@ A pending `useAttachmentPicker().open()` call releases attachments that arrive a
 ### Keep attachment previews available through owner cleanup
 
 `useAttachmentUri(file)` acquires its preview borrow during the React commit. If the parent releases the attachment during that same commit, the preview can still read it until the preview unmounts or changes files.
+
+### Reopen stored files from inventory
+
+Pass an entry from `listStoredFiles()` to `openStoredFile(entry)` to recover bytes when the app's display metadata record is missing. The returned attachment uses its storage ID as its name.
