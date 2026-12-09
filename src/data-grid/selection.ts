@@ -29,6 +29,15 @@ export function getGridSelection<T extends RowData>(
       return displayed
     },
     getLoadedRows: () => table.getSelectedRowModel().flatRows,
+    getUnloadedIds() {
+      if (!ids.length) {
+        return []
+      }
+
+      const loaded = table.getCoreRowModel().rowsById
+
+      return ids.filter((id) => !Object.hasOwn(loaded, id))
+    },
     clear: () => table.resetRowSelection(true),
     clearDisplayed() {
       const rows = displayedRows(table)

@@ -851,7 +851,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 Use `getGridSelection(table)` for a selected count and bulk actions. Send
 `selected.ids` to the server to include IDs from other responses. Call
-`selected.getLoadedRows()` when the action needs row data already in memory.
+`selected.getLoadedRows()` when the action needs row data already in memory. Use `selected.getUnloadedIds()` or the `unloadedIds` passed to `renderSelectionActions` to find selected IDs whose records are absent from the loaded dataset. The server example uses those IDs to clear only unloaded selections.
 For a custom row checkbox, `getGridRowSelection(row)` provides its checked,
 mixed, and disabled states, plus `setChecked(true)` to select the row.
 
@@ -2819,6 +2819,7 @@ export interface DataGridSelection<T extends RowData> {
   ids: readonly string[]
   displayedIds: readonly string[]
   loadedRows: readonly GridRow<T>[]
+  unloadedIds: readonly string[]
   clearDisplayed: () => void
   clear: () => void
 }
@@ -2834,6 +2835,9 @@ export interface DataGridSelection<T extends RowData> {
 
 - `loadedRows`
   Selected rows available in the loaded dataset.
+
+- `unloadedIds`
+  Selected IDs that are absent from the loaded dataset.
 
 - `clearDisplayed`
   Clears selection in the current page and pinned regions, preserving the rest.
@@ -4887,6 +4891,7 @@ export interface GridSelection<T extends RowData> {
   ids: readonly string[]
   getDisplayedIds: () => readonly string[]
   getLoadedRows: () => readonly GridRow<T>[]
+  getUnloadedIds: () => readonly string[]
   clearDisplayed: () => void
   clear: () => void
 }
@@ -4902,6 +4907,9 @@ export interface GridSelection<T extends RowData> {
 
 - `getLoadedRows`
   Reads the currently loaded selected rows when needed.
+
+- `getUnloadedIds`
+  Reads selected IDs that are absent from the loaded dataset.
 
 - `clearDisplayed`
   Clears selection in the current page and pinned regions, preserving the rest.

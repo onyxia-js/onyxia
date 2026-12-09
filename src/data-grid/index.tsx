@@ -449,6 +449,8 @@ export interface GridSelection<T extends RowData> {
   getDisplayedIds: () => readonly string[]
   /** Reads the currently loaded selected rows when needed. */
   getLoadedRows: () => readonly GridRow<T>[]
+  /** Reads selected IDs that are absent from the loaded dataset. */
+  getUnloadedIds: () => readonly string[]
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears selection through the table's state callback. */
@@ -463,6 +465,8 @@ export interface DataGridSelection<T extends RowData> {
   displayedIds: readonly string[]
   /** Selected rows available in the loaded dataset. */
   loadedRows: readonly GridRow<T>[]
+  /** Selected IDs that are absent from the loaded dataset. */
+  unloadedIds: readonly string[]
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears the current selection through TanStack's state callback. */
@@ -1432,6 +1436,7 @@ export function DataGrid<T extends RowData>({
               ids: selected.ids,
               displayedIds: displayedSelectedIds,
               loadedRows: selected.getLoadedRows(),
+              unloadedIds: selected.getUnloadedIds(),
               clear: selected.clear,
               clearDisplayed: selected.clearDisplayed,
             },

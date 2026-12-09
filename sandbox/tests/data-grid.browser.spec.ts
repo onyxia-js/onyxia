@@ -335,6 +335,7 @@ test('server cursor pages use continuation tokens and preserve selection', async
   const first = page.getByRole('checkbox', { name: 'Select Person 0001' })
   const next = page.getByRole('button', { name: 'Next page' })
   const previous = page.getByRole('button', { name: 'Previous page' })
+  const clearUnloaded = page.getByRole('button', { name: 'Clear unloaded selection', exact: true })
   const pageStatus = page.getByTestId('data-grid-page')
   const table = page.getByRole('table', { name: 'Remote people' })
 
@@ -371,11 +372,13 @@ test('server cursor pages use continuation tokens and preserve selection', async
   }
 
   await followCursor(next, '10', 2, 'Person 0011')
+  await expect(clearUnloaded).toBeEnabled()
   await followCursor(next, '20', 3, 'Person 0021')
   await followCursor(previous, '10', 2, 'Person 0011')
   await previous.click()
   await expect(pageStatus).toHaveText('Page 1')
   await expect(first).toBeChecked()
+  await expect(clearUnloaded).toHaveCount(0)
   await followCursor(next, '10', 2, 'Person 0011')
 
   await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 000')
@@ -384,6 +387,15 @@ test('server cursor pages use continuation tokens and preserve selection', async
   await expect(next).toBeDisabled()
   await expect(previous).toBeDisabled()
   await expect(page.getByRole('checkbox', { name: 'Select Person 0011' })).toHaveCount(0)
+
+  const second = page.getByRole('checkbox', { name: 'Select Person 0002', exact: true })
+  await second.check()
+  await page.getByRole('textbox', { name: 'Search rows' }).fill('Person 0002')
+  await expect(first).toHaveCount(0)
+  await clearUnloaded.click()
+  await expect(second).toBeChecked()
+  await expect(page.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
+  await expect(clearUnloaded).toHaveCount(0)
 })
 
 test('cursor row indices follow the returned offsets after a short page', async ({ page }) => {

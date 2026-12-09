@@ -374,7 +374,7 @@ export default function RemoteGridExample() {
             <button type="button" onClick={() => setExcludedIds(null)}>Clear selection</button>
           </>
         ) : defaults}
-        renderSelectionActions={() => excludedIds ? (
+        renderSelectionActions={({ unloadedIds }) => excludedIds ? (
           <>
             <button
               type="button"
@@ -392,16 +392,29 @@ export default function RemoteGridExample() {
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            disabled={!canActOnResults || (!loaded.length && !response?.rowCount)}
-            onClick={() => {
-              setRowSelection({})
-              setExcludedIds(new Set())
-            }}
-          >
-            Select all matching people
-          </button>
+          <>
+            {unloadedIds.length > 0 && (
+              <button type="button" disabled={!canActOnResults} onClick={() => {
+                setRowSelection((current) => {
+                  const next = { ...current }
+                  for (const id of unloadedIds) delete next[id]
+                  return next
+                })
+              }}>
+                Clear unloaded selection
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!canActOnResults || (!loaded.length && !response?.rowCount)}
+              onClick={() => {
+                setRowSelection({})
+                setExcludedIds(new Set())
+              }}
+            >
+              Select all matching people
+            </button>
+          </>
         )}
         options={{
           data: loaded,
