@@ -79,6 +79,8 @@ export interface UseImageCropOptions extends CropConstraints {
   disabled?: boolean
   /** Change when replacing the image to discard any active gesture on the previous source. */
   sourceKey?: string
+  /** Change with an app-driven crop reset to discard pending and active drags without restoring their starting rectangles. */
+  resetKey?: string | number
 }
 
 /** Bindings for a One button that moves or resizes the selection. */

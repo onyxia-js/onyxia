@@ -22,7 +22,10 @@ type DragOrigin = {
   x: number
   y: number
   changed: boolean
+  generation: number
 }
+
+type DragState = { origin: DragOrigin | null; generation: number }
 
 /** Compute crop layout and provide drag and keyboard bindings without rendering any elements. */
 export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
@@ -33,6 +36,7 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
   // A drag belongs to the image, coordinate space, and limits it began with.
   const configuration = JSON.stringify([
     props.sourceKey,
+    props.resetKey,
     props.imageWidth,
     props.imageHeight,
     props.width,
@@ -45,10 +49,11 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     props.disabled,
   ])
 
-  const active = useRef<DragOrigin | null>(null)
+  const drag = useRef<DragState>({ origin: null, generation: 0 })
 
   useLayoutEffect(() => {
-    active.current = null
+    drag.current.origin = null
+    drag.current.generation++
   }, [configuration])
 
   const disabled = !!props.disabled || !frame.width || !frame.height
@@ -90,13 +95,13 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
 
   const { onCancel } = props
   const cancelDrag = useCallback((): boolean => {
-    const origin = active.current
+    const origin = drag.current.origin
 
     if (!origin) {
       return false
     }
 
-    active.current = null
+    drag.current.origin = null
     if (origin.changed) {
       onCancel?.(origin.crop)
     }
@@ -128,18 +133,18 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     disabled,
     cancelDrag,
     targets: {
-      move: useTarget('move', crop, disabled, active, adjust, cancelDrag),
-      nw: useTarget('nw', crop, disabled, active, adjust, cancelDrag),
-      n: useTarget('n', crop, disabled, active, adjust, cancelDrag),
-      ne: useTarget('ne', crop, disabled, active, adjust, cancelDrag),
-      e: useTarget('e', crop, disabled, active, adjust, cancelDrag),
-      se: useTarget('se', crop, disabled, active, adjust, cancelDrag),
-      s: useTarget('s', crop, disabled, active, adjust, cancelDrag),
-      sw: useTarget('sw', crop, disabled, active, adjust, cancelDrag),
-      w: useTarget('w', crop, disabled, active, adjust, cancelDrag),
+      move: useTarget('move', crop, disabled, drag, adjust, cancelDrag),
+      nw: useTarget('nw', crop, disabled, drag, adjust, cancelDrag),
+      n: useTarget('n', crop, disabled, drag, adjust, cancelDrag),
+      ne: useTarget('ne', crop, disabled, drag, adjust, cancelDrag),
+      e: useTarget('e', crop, disabled, drag, adjust, cancelDrag),
+      se: useTarget('se', crop, disabled, drag, adjust, cancelDrag),
+      s: useTarget('s', crop, disabled, drag, adjust, cancelDrag),
+      sw: useTarget('sw', crop, disabled, drag, adjust, cancelDrag),
+      w: useTarget('w', crop, disabled, drag, adjust, cancelDrag),
     },
     nudge(handle, dx, dy) {
-      if (!active.current) {
+      if (!drag.current.origin) {
         propose(crop, handle, dx, dy, true)
       }
     },
@@ -153,7 +158,7 @@ function useTarget(
   handle: CropHandle,
   crop: PixelCrop,
   disabled: boolean,
-  active: { current: DragOrigin | null },
+  drag: { current: DragState },
   adjust: (
     start: PixelCrop,
     handle: CropHandle,
@@ -169,15 +174,25 @@ function useTarget(
       enabled: !disabled,
       maxPointers: 1,
       onBegin: ({ windowX, windowY }) => {
-        start.current = { crop, x: windowX, y: windowY, changed: false }
+        start.current = {
+          crop,
+          x: windowX,
+          y: windowY,
+          changed: false,
+          generation: drag.current.generation,
+        }
       },
       onStart: () => {
-        active.current ??= start.current
+        const pending = start.current
+
+        if (pending?.generation === drag.current.generation) {
+          drag.current.origin ??= pending
+        }
       },
       onChange: ({ windowX, windowY }) => {
         const origin = start.current
 
-        if (origin && active.current === origin) {
+        if (origin && drag.current.origin === origin) {
           origin.changed = true
           adjust(
             origin.crop,
@@ -192,7 +207,7 @@ function useTarget(
         const origin = start.current
 
         start.current = null
-        if (!origin || active.current !== origin) {
+        if (!origin || drag.current.origin !== origin) {
           return
         }
 
@@ -201,7 +216,7 @@ function useTarget(
           return
         }
 
-        active.current = null
+        drag.current.origin = null
         adjust(
           origin.crop,
           handle,
@@ -218,8 +233,8 @@ function useTarget(
       const cleanup = gestureRef(element)
 
       if (!element) {
-        if (active.current === start.current) {
-          active.current = null
+        if (drag.current.origin === start.current) {
+          drag.current.origin = null
         }
 
         start.current = null
@@ -227,8 +242,8 @@ function useTarget(
       }
 
       return () => {
-        if (active.current === start.current) {
-          active.current = null
+        if (drag.current.origin === start.current) {
+          drag.current.origin = null
         }
 
         start.current = null
@@ -239,7 +254,7 @@ function useTarget(
         }
       }
     },
-    [active, gestureRef],
+    [drag, gestureRef],
   )
 
   return {
@@ -270,7 +285,7 @@ function useTarget(
 
       if (x || y) {
         event.preventDefault()
-        if (!active.current) {
+        if (!drag.current.origin) {
           adjust(crop, handle, x, y, true)
         }
       }

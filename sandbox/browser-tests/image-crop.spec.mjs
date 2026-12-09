@@ -131,6 +131,32 @@ test("a small selection remains draggable and keeps its pixel bounds on viewport
   await expect(page.getByTestId("crop")).toHaveText("319, 168, 64, 64");
 });
 
+for (const phase of ["pending", "active"]) {
+  test(`a same-aspect reset discards the ${phase} drag`, async ({ page }) => {
+    await page.goto("/image-crop");
+    const crop = page.getByTestId("crop");
+    const completed = page.getByTestId("completed");
+    const move = page.getByRole("button", { name: "Move crop" });
+    const center = await pressCenter(page, move);
+    if (phase === "active") {
+      await page.mouse.move(center.x + 16, center.y + 10, { steps: 10 });
+      await expect(crop).toHaveText("132, 100, 160, 160");
+    }
+
+    await page
+      .getByRole("button", { name: "Fit square" })
+      .evaluate((button) => button.click());
+    await expect(crop).toHaveText("120, 0, 400, 400");
+    await page.mouse.move(center.x + 26, center.y + 15, { steps: 10 });
+    await page.mouse.up();
+    await expect(crop).toHaveText("120, 0, 400, 400");
+    await expect(completed).toHaveText("No completed edit");
+
+    await page.getByRole("button", { name: "Move right" }).click();
+    await expect(completed).toHaveText("128, 0, 400, 400");
+  });
+}
+
 test("switching formats discards a drag in the old coordinate constraints", async ({
   page,
 }) => {

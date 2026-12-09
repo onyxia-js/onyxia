@@ -63,3 +63,5 @@ Use `renderControls={({ nudge }) => …}` to add tap or keyboard controls beside
 On the web, Escape restores the starting selection during a drag even when keyboard focus is on another control.
 
 Pass `imageWidth={0}` and `imageHeight={0}` to preview a source before its dimensions are known. Use `onImageLoad` to supply the decoded size and enable editing.
+
+Change `resetKey` alongside an app-driven crop reset or undo to prevent a pending drag from overwriting the replacement.

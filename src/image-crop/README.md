@@ -240,6 +240,22 @@ export function CustomCrop(props: ImageCropProps) {
 }
 ```
 
+## Reset a controlled selection
+
+Change `resetKey` when the app replaces the crop during a drag, such as when applying a reset or undo. Normal `onChange` updates keep the current key. When the key changes, the editor discards pending and active drags without calling `onCancel`, so the app's replacement stays in place.
+
+```tsx
+const [resetKey, setResetKey] = useState(0)
+
+function resetSelection() {
+  setCrop(createCenteredCrop(image, { aspect: 1 }))
+  setResetKey((key) => key + 1)
+}
+
+<ImageCrop {...props} crop={crop} onChange={setCrop} resetKey={resetKey} />
+<button type="button" onClick={resetSelection}>Reset crop</button>
+```
+
 ## Responsive layout and alternate controls
 
 The viewport is explicit so the same original-image crop survives layout changes. For a full-width mobile editor, pass `width={Math.min(320, windowWidth - 32)}` after reading `windowWidth` with One's `useWindowSize()`. For a custom panel, pass its measured dimensions. The default editor spreads out the handles on small selections so the center remains draggable.
@@ -679,6 +695,7 @@ export interface UseImageCropOptions extends CropConstraints {
   onCancel?: (start: PixelCrop) => void
   disabled?: boolean
   sourceKey?: string
+  resetKey?: string | number
 }
 ```
 
@@ -713,3 +730,6 @@ export interface UseImageCropOptions extends CropConstraints {
 
 - `sourceKey`
   Change when replacing the image to discard any active gesture on the previous source.
+
+- `resetKey`
+  Change with an app-driven crop reset to discard pending and active drags without restoring their starting rectangles.

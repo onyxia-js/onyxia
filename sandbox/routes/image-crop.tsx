@@ -55,6 +55,7 @@ export function CropExample({
   const pickerRequest = useRef<AbortController | null>(null);
   const imageUrl = useRef(sample.src);
   const [crop, setCrop] = useState(initial);
+  const [resetKey, setResetKey] = useState(0);
   const [format, setFormat] = useState<CropFormat>(formats[0]);
   const [completed, setCompleted] = useState<PixelCrop>();
   const [applied, setApplied] = useState<PixelCrop | null>(null);
@@ -98,6 +99,13 @@ export function CropExample({
         constraints,
       ),
     );
+    setCompleted(undefined);
+    setApplied(null);
+  }
+
+  function fitCrop(maxWidth?: number) {
+    setResetKey((key) => key + 1);
+    setCrop(createCenteredCrop(image, { aspect: format.ratio, maxWidth }));
     setCompleted(undefined);
     setApplied(null);
   }
@@ -188,6 +196,7 @@ export function CropExample({
         aspect={format.ratio}
         minWidth={minimum}
         crop={crop}
+        resetKey={resetKey}
         onChange={setCrop}
         onComplete={setCompleted}
         onCancel={setCrop}
@@ -231,23 +240,14 @@ export function CropExample({
       <button
         type="button"
         disabled={disabled || !hasImageSize}
-        onClick={() =>
-          setCrop(createCenteredCrop(image, { aspect: format.ratio }))
-        }
+        onClick={() => fitCrop()}
       >
         {format === formats[0] ? "Fit square" : "Fit crop"}
       </button>
       <button
         type="button"
         disabled={disabled || !hasImageSize}
-        onClick={() =>
-          setCrop(
-            createCenteredCrop(image, {
-              aspect: format.ratio,
-              maxWidth: minimum,
-            }),
-          )
-        }
+        onClick={() => fitCrop(minimum)}
       >
         {format === formats[0] ? "Fit small square" : "Fit small crop"}
       </button>
