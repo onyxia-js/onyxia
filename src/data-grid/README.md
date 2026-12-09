@@ -190,6 +190,22 @@ import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
 
+With an app-owned editor, use `event.preventDefault()` when Escape cancels a draft. The editable sandbox at `/data-grid-edit` focuses the input when a draft starts and returns focus to the cell when the editor closes. It keeps focus where the user moved it during an asynchronous save.
+
+```tsx
+;<input
+  value={edit.value}
+  onChange={(event) => editor.setValue(event.currentTarget.value)}
+  onKeyDown={(event) => {
+    if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      editor.cancel()
+      gridRef.current?.focusCell(edit)
+    }
+  }}
+/>
+```
+
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
 
 ```tsx

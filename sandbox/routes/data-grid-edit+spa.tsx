@@ -12,6 +12,7 @@ export default function EditableGridExample() {
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
   const grid = useRef<DataGridHandle>(null)
+  const draftToFocus = useRef<string | null>(null)
   const editor = useGridCellEditor<string>(async ({ rowId, value }, signal) => {
     const name = value.trim()
     if (name.length < 2) throw new Error('Enter at least two characters')
@@ -52,22 +53,64 @@ export default function EditableGridExample() {
           if (!edit || edit.rowId !== row.id || edit.columnId !== cell.column.id) {
             return (
               <button type="button" aria-label={`Edit ${row.name}`}
-                onClick={() => editor.begin({ rowId: row.id, columnId: cell.column.id, value: row.name })}
+                onClick={() => {
+                  draftToFocus.current = row.id
+                  editor.begin({ rowId: row.id, columnId: cell.column.id, value: row.name })
+                }}
               >
                 {row.name}
               </button>
             )
           }
+          const address = { rowId: edit.rowId, columnId: edit.columnId }
+          const saving = edit.status === 'saving'
+
+          function cancelEdit() {
+            editor.cancel()
+            grid.current?.focusCell(address)
+          }
+
+          async function saveEdit(source: HTMLDivElement) {
+            if (saving) return
+            const saved = await editor.commit()
+            if (saved && source.contains(source.ownerDocument.activeElement)) {
+              grid.current?.focusCell(address)
+            }
+          }
+
           return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <input aria-label="Draft name" value={edit.value} disabled={edit.status === 'saving'}
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+              onKeyDown={(event) => {
+                if (event.defaultPrevented || event.nativeEvent.isComposing) return
+                if (event.key === 'Escape') {
+                  event.preventDefault()
+                  cancelEdit()
+                } else if (event.key === 'Enter' && event.target === event.currentTarget.querySelector('input')) {
+                  event.preventDefault()
+                  void saveEdit(event.currentTarget)
+                }
+              }}
+            >
+              <input aria-label="Draft name" value={edit.value} readOnly={saving}
+                aria-invalid={edit.status === 'error'}
+                aria-describedby={edit.status === 'error' ? 'name-edit-error' : undefined}
+                ref={(input) => {
+                  if (input && draftToFocus.current === row.id) {
+                    draftToFocus.current = null
+                    input.focus()
+                  }
+                }}
                 onChange={(event) => editor.setValue(event.currentTarget.value)} />
-              <button type="button" disabled={edit.status === 'saving'} onClick={() => void editor.commit()}>
-                Save name
+              <button type="button" aria-disabled={saving} onClick={(event) => {
+                const container = event.currentTarget.parentElement
+                if (container) void saveEdit(container)
+              }}>
+                {saving ? 'Saving name' : 'Save name'}
               </button>
-              <button type="button" onClick={editor.cancel}>Cancel edit</button>
+              <button type="button" onClick={cancelEdit}>Cancel edit</button>
               {edit.status === 'error' && (
-                <p role="alert" data-testid="name-edit-error">
+                <p id="name-edit-error" role="alert" data-testid="name-edit-error">
                   {edit.error instanceof Error ? edit.error.message : 'Could not save name'}
                 </p>
               )}

@@ -25,11 +25,7 @@ test('F2 enters a cell control and Escape resumes grid navigation', async ({
   await page.keyboard.press('Enter')
 
   const draft = grid.getByRole('textbox', { name: 'Draft name' })
-  const editingCell = grid.getByRole('gridcell').filter({
-    has: page.getByRole('textbox', { name: 'Draft name' }),
-  })
-
-  await draft.focus()
+  await expect(draft).toBeFocused()
   await page.keyboard.press('ArrowLeft')
   await expect(draft).toBeFocused()
 
@@ -42,7 +38,8 @@ test('F2 enters a cell control and Escape resumes grid navigation', async ({
   await page.keyboard.press('Escape')
   await expect(draft).toBeFocused()
   await page.keyboard.press('Escape')
-  await expect(editingCell).toBeFocused()
+  await expect(firstCell).toBeFocused()
+  await expect(draft).toHaveCount(0)
 })
 
 test('server cursor pages use continuation tokens and preserve selection', async ({
@@ -435,4 +432,40 @@ test('Shift-click and Shift+Space share a row selection anchor', async ({ page }
   await expect(select('0005')).toBeChecked()
   await expect(select('0006')).toBeChecked()
   await expect(select('0001')).not.toBeChecked()
+})
+
+
+test('keyboard editing retains an invalid draft and restores focus after save', async ({ page }) => {
+  await page.goto('/data-grid-edit')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  await grid.press('Enter')
+  await page.keyboard.press('F2')
+  await page.keyboard.press('Enter')
+  const input = grid.getByRole('textbox', { name: 'Draft name' })
+
+  await expect(input).toBeFocused()
+  await input.fill('x')
+  await input.press('Enter')
+  await expect(grid.getByRole('alert')).toHaveText('Enter at least two characters')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await input.fill('Edited with keyboard')
+  await input.press('Enter')
+  await expect(grid.getByRole('gridcell', { name: 'Edit Edited with keyboard' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
+})
+
+test('a completed save leaves focus on a control the user moved to', async ({ page }) => {
+  await page.goto('/data-grid-edit')
+  const grid = page.getByRole('grid', { name: 'Editable people' })
+  await grid.getByRole('button', { name: 'Edit Person 0001' }).click()
+  const input = grid.getByRole('textbox', { name: 'Draft name' })
+  const jump = page.getByRole('button', { name: 'Jump to first person' })
+
+  await input.fill('Edited without focus change')
+  await input.press('Enter')
+  await jump.focus()
+  await expect(grid.getByRole('button', { name: 'Edit Edited without focus change' })).toBeVisible()
+  await expect(jump).toBeFocused()
 })
