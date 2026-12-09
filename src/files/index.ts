@@ -1729,6 +1729,16 @@ export async function openStoredFile(
   stored: StoredFile | StoredFileEntry,
   { signal }: OpenStoredOptions = {},
 ): Promise<OpenStoredResult> {
+  const location = { id: stored?.id, uri: stored?.uri }
+  const metadata =
+    stored && typeof stored === 'object' && 'name' in stored
+      ? {
+          name: stored.name,
+          mimeType: stored.mimeType,
+          media: stored.media ? { ...stored.media } : undefined,
+        }
+      : undefined
+
   const backend = await storedFilesBackend()
 
   if (!backend) {
@@ -1739,7 +1749,7 @@ export async function openStoredFile(
 
   checkAbort(signal, abortMessage)
 
-  const file = resolveStoredFile(stored, backend)
+  const file = resolveStoredFile(location, backend)
   const access = storedAccess.get(file.uri)
 
   if (typeof access === 'string') {
@@ -1770,10 +1780,8 @@ export async function openStoredFile(
       return { status: 'busy' }
     }
 
-    const metadata = 'name' in stored ? stored : { name: file.name }
-
     attachment = await openStoredAttachment(
-      metadata,
+      metadata ?? { name: file.name },
       file,
       backend,
       close,
@@ -2070,13 +2078,14 @@ export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 export async function removeStoredFile(
   stored: StoredFileLocation,
 ): Promise<RemoveStoredResult> {
+  const location = { id: stored?.id, uri: stored?.uri }
   const backend = await storedFilesBackend()
 
   if (!backend) {
     return 'unsupported'
   }
 
-  const file = resolveStoredFile(stored, backend)
+  const file = resolveStoredFile(location, backend)
   const { uri } = file
 
   if (storedAccess.has(uri)) {

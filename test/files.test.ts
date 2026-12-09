@@ -1037,13 +1037,22 @@ test('browser capabilities require a writable handle for storing and still allow
 
     expect(revoked).toHaveLength(1)
 
-    const existing = await openStoredFile(record)
+    const editable = { ...record, media: { ...record.media } }
+    const opening = openStoredFile(editable)
+
+    editable.uri = 'https://invalid.example/elsewhere'
+    editable.name = 'renamed.txt'
+    editable.media.width = 640
+
+    const existing = await opening
 
     if (existing.status !== 'opened') {
       throw new Error('Expected existing file')
     }
 
     try {
+      expect(existing.attachment.name).toBe(record.name)
+      expect(existing.attachment.media).toEqual(record.media)
       expect(await readText(existing.attachment, { maxBytes: 3 })).toBe('abc')
     } finally {
       await release(existing.attachment)
@@ -1068,7 +1077,11 @@ test('browser capabilities require a writable handle for storing and still allow
       await release(recovered.attachment)
     }
 
-    expect(await removeStoredFile(record)).toBe('missing')
+    const removal = { ...record }
+    const removing = removeStoredFile(removal)
+
+    removal.uri = 'https://invalid.example/elsewhere'
+    expect(await removing).toBe('missing')
 
     Object.defineProperty(globalThis, 'FileSystemFileHandle', {
       configurable: true,

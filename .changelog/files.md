@@ -357,3 +357,7 @@ If a picker returns multiple attachments for a single-file request, Onyxia relea
 ### Keep native batch intake tied to the original selection
 
 `attachLocalFiles(files, limits)` captures the file URLs and display metadata at the start. Editing the array while files are opening leaves the pending batch and its missing-entry indexes intact.
+
+### Keep stored-file operations tied to the original record
+
+`openStoredFile(record)` and `removeStoredFile(record)` capture the storage location when called. Editing the record while an operation is pending cannot redirect it to a different copy. Reopening also retains the original display metadata.
