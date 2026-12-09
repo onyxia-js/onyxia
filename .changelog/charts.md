@@ -1,27 +1,54 @@
-### Experimental bar charts
+### Experimental charts
 
-Render a bar chart with `Chart` from `onyxia/charts` and use `onPress` to receive the selected datum from a named bar.
+Use `Chart` with named series to group or stack bars. Add a legend, format the axis, and use `onPress` to receive the selected datum.
 
 ```tsx
-import { Chart } from "onyxia/charts";
+import { Chart, type SeriesHit } from "onyxia/charts";
 
 <Chart
   type="bar"
-  data={[
-    { x: "Jan", y: 12 },
-    { x: "Feb", y: -5 },
+  series={[
+    { name: "New", values: [{ x: "Jan", y: 12 }] },
+    { name: "Renewals", values: [{ x: "Jan", y: 5 }] },
   ]}
+  stacked
+  legend
   width={280}
   height={180}
-  accessibilityLabel="Monthly balance"
-  onPress={({ x, y }) => console.log(x, y)}
+  accessibilityLabel="Monthly revenue"
+  yAxis={{ format: (value) => `$${value}` }}
+  onPress={({ series, x, y }: SeriesHit) => console.log(series, x, y)}
 />;
 ```
 
-Bar charts also accept `series` with named groups, an optional legend, and separate positive and negative stacks via `stacked`. Use `xAxis` and `yAxis` to format or hide labels and configure ticks and grid lines.
+Use a line or area chart with `y: null` to show gaps. Omit `width` to follow the container. Tooltips and crosshairs preview values as users scrub, while `selected` keeps a committed selection highlighted. Users can also activate named values from the **Chart data** disclosure.
 
-Build line, area, scatter, pie, and donut charts with the same `Chart` component. Use `y: null` for gaps in line and area series. The **Chart data** disclosure exposes named values for keyboard and assistive activation.
+```tsx
+import { useState } from "react";
+import { Chart, type ChartSelection } from "onyxia/charts";
 
-Omit `width` to follow the container. Use `tooltip`, `crosshair`, and `onScrub` to preview values as users explore the plot.
+function VisitsChart() {
+  const [selection, setSelection] = useState<ChartSelection | null>(null);
+  const visits = [
+    { x: "Mon", y: 12 },
+    { x: "Tue", y: null },
+    { x: "Wed", y: 18 },
+  ];
 
-Pass `selected` to keep the selected mark highlighted across pointer, touch, and keyboard input, with the selected datum exposed as pressed.
+  return (
+    <Chart
+      type="line"
+      series={[{ name: "Visits", values: visits }]}
+      height={160}
+      accessibilityLabel="Daily visits"
+      tooltip
+      crosshair
+      onScrub={(datum) => console.log(datum?.x)}
+      selected={selection}
+      onPress={setSelection}
+    />
+  );
+}
+```
+
+See the [charts usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/charts/README.md) for scatter, pie, and donut charts and more axis options.
