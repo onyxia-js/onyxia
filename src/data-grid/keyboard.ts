@@ -45,6 +45,12 @@ export interface GridKeyboardOptions {
   selectPage?: () => void
   /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
   copyCell?: (rowId: string, columnId: string) => boolean
+  /** Handles Control+V or Meta+V on a focused data cell. Return true to consume the shortcut. */
+  pasteCell?: (
+    rowId: string,
+    columnId: string,
+    source: HTMLDivElement,
+  ) => boolean
 }
 
 type GridEntryProps = Pick<
@@ -128,6 +134,7 @@ export function useGridKeyboard({
   recoverRow,
   selectPage,
   copyCell,
+  pasteCell,
 }: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
@@ -424,6 +431,7 @@ export function useGridKeyboard({
           select && 'Space Shift+Space',
           selectPage && 'Control+A Meta+A',
           copyCell && typeof column === 'string' && 'Control+C Meta+C',
+          pasteCell && typeof column === 'string' && 'Control+V Meta+V',
           activate && 'Enter',
           navigate && 'ArrowLeft ArrowRight',
         ]
@@ -488,8 +496,12 @@ export function useGridKeyboard({
             return
           }
 
+          const key = event.key.toLowerCase()
+          const clipboardAction =
+            key === 'c' ? copyCell : key === 'v' ? pasteCell : undefined
+
           if (
-            copyCell &&
+            clipboardAction &&
             typeof column === 'string' &&
             !event.defaultPrevented &&
             !event.repeat &&
@@ -497,8 +509,7 @@ export function useGridKeyboard({
             (event.ctrlKey || event.metaKey) &&
             !event.altKey &&
             !event.shiftKey &&
-            event.key.toLowerCase() === 'c' &&
-            copyCell(row, column)
+            clipboardAction(row, column, event.currentTarget)
           ) {
             event.preventDefault()
             return

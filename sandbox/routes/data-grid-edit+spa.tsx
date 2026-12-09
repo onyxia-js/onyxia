@@ -1,3 +1,4 @@
+import { One } from 'one'
 import { DataGrid, type DataGridHandle, type DataGridOptions, useGridCellEditor } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
 import { people, type Person } from '../components/grid-people'
@@ -11,6 +12,8 @@ const getRowId = (row: Person) => row.id
 export default function EditableGridExample() {
   const [data, setData] = useState(initialRows)
   const [moveAnnouncement, setMoveAnnouncement] = useState('')
+  const [pasteError, setPasteError] = useState('')
+  const pasteAttempt = useRef(0)
   const grid = useRef<DataGridHandle>(null)
   const draftToFocus = useRef<string | null>(null)
   const editor = useGridCellEditor<string>(async ({ rowId, value }, signal) => {
@@ -32,6 +35,22 @@ export default function EditableGridExample() {
         label="Editable people"
         keyboardNavigation
         getRowLabel={(row) => row.original.name}
+        onPasteCell={(cell, source) => {
+          if (cell.column.id !== 'name' || editor.edit) return false
+          const attempt = ++pasteAttempt.current
+          setPasteError('')
+          void One.Clipboard.getString().then((value) => {
+            if (!value || pasteAttempt.current !== attempt ||
+                source.ownerDocument.activeElement !== source) return
+            draftToFocus.current = cell.row.id
+            editor.begin({ rowId: cell.row.id, columnId: cell.column.id, value })
+          }, () => {
+            if (pasteAttempt.current === attempt && source.ownerDocument.activeElement === source) {
+              setPasteError('Could not read clipboard')
+            }
+          })
+          return true
+        }}
         onRowReorder={(next, move) => {
           setData(next)
           setMoveAnnouncement(`Moved ${next[move.to].name} to position ${move.to + 1}`)
@@ -54,6 +73,8 @@ export default function EditableGridExample() {
             return (
               <button type="button" aria-label={`Edit ${row.name}`}
                 onClick={() => {
+                  pasteAttempt.current++
+                  setPasteError('')
                   draftToFocus.current = row.id
                   editor.begin({ rowId: row.id, columnId: cell.column.id, value: row.name })
                 }}
@@ -118,6 +139,7 @@ export default function EditableGridExample() {
           )
         }}
       />
+      {pasteError && <p role="alert">{pasteError}</p>}
       {moveAnnouncement && (
         <p role="status" data-testid="people-move-announcement">{moveAnnouncement}</p>
       )}
