@@ -134,6 +134,32 @@ function ColumnFilter<T extends RowData>({
   return render ? render(filter, defaults) : defaults
 }
 
+function useGridDisclosure() {
+  const id = useId()
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+
+  function dismiss(event: KeyboardEvent) {
+    if (open && event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault()
+      setOpen(false)
+      buttonRef.current?.focus({ preventScroll: true })
+    }
+  }
+
+  return {
+    open,
+    trigger: {
+      ref: buttonRef,
+      'aria-expanded': open,
+      'aria-controls': open ? id : undefined,
+      onClick: () => setOpen((current) => !current),
+      onKeyDown: dismiss,
+    },
+    panel: { id, onKeyDown: dismiss },
+  }
+}
+
 function FacetFilter<T extends RowData>({
   filter,
   counts,
@@ -142,42 +168,24 @@ function FacetFilter<T extends RowData>({
   counts?: ReadonlyMap<GridFacetValue, number>
 }) {
   const labels = useGridMessages()
-  const id = useId()
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+  const { open, trigger, panel } = useGridDisclosure()
   const facets = open ? getGridColumnFacets(filter, counts) : undefined
   const label = labels.filter(filter.column.id)
 
-  function dismiss(event: KeyboardEvent) {
-    if (open && event.key === 'Escape' && !event.defaultPrevented) {
-      event.preventDefault()
-      setOpen(false)
-      trigger.current?.focus({ preventScroll: true })
-    }
-  }
-
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
-        onClick={() => setOpen(!open)}
-        onKeyDown={dismiss}
-      >
+      <button type="button" {...trigger}>
         {label}
       </button>
       {facets && (
         <fieldset
-          id={id}
+          {...panel}
           aria-label={label}
-          onKeyDown={dismiss}
           style={{ margin: 0, minWidth: 0, maxHeight: 144, overflowY: 'auto' }}
         >
           {facets.options.map(({ value, count, selected }, index) => {
             const choice = labels.facetChoice(value, count)
-            const choiceId = `${id}-${index}`
+            const choiceId = `${panel.id}-${index}`
 
             return (
               <label
@@ -229,7 +237,7 @@ export function SortSettings<T extends RowData>({
   table: GridTable<T>
 }) {
   const labels = useGridMessages()
-  const [expanded, setExpanded] = useState(false)
+  const { open, trigger, panel } = useGridDisclosure()
   const multipleSorts = table.store.get().sorting.length > 1
   const columns = table.getAllLeafColumns().flatMap((column) => {
     const sort = getGridColumnSort(table, column.id)
@@ -243,15 +251,15 @@ export function SortSettings<T extends RowData>({
 
   return (
     <div>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
+      <button type="button" {...trigger}>
         {labels.sortColumns}
       </button>
-      {expanded && (
-        <div>
+      {open && (
+        <fieldset
+          {...panel}
+          aria-label={labels.sortColumns}
+          style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}
+        >
           {columns.map(({ column, sort }) => {
             const header = column.columnDef.header
             const label = typeof header === 'string' ? header : column.id
@@ -311,7 +319,7 @@ export function SortSettings<T extends RowData>({
               </div>
             )
           })}
-        </div>
+        </fieldset>
       )}
     </div>
   )

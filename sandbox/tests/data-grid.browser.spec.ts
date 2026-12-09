@@ -854,6 +854,23 @@ test('custom grid markup reuses keyboard focus and virtual row reveal', async ({
   await expect(first).toBeFocused()
 })
 
+test('Escape closes the sort panel and keeps the active sort', async ({ page }) => {
+  await page.goto('/data-grid')
+  const trigger = page.getByRole('button', { name: 'Sort columns', exact: true })
+  const panel = page.getByRole('group', { name: 'Sort columns', exact: true })
+  const sort = panel.getByRole('button', { name: 'Sort Name descending' })
+  await trigger.press('Enter')
+  await expect(panel).toHaveCount(1)
+  await sort.press('Enter')
+  await expect(sort).toHaveAttribute('aria-pressed', 'true')
+  await sort.press('Escape')
+
+  await expect(panel).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await trigger.press('Enter')
+  await expect(sort).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('header sorting follows the application multi-sort event policy', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })
