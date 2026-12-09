@@ -136,6 +136,7 @@ export function useGridKeyboard({
   const lastCell = useRef<{
     row: string
     column: GridKeyboardColumn
+    columnIndex: number
     pinned: boolean
   } | null>(null)
 
@@ -187,6 +188,13 @@ export function useGridKeyboard({
   }
 
   useLayoutEffect(() => {
+    const previous = lastCell.current
+    const currentIndex = previous ? columns.indexOf(previous.column) : -1
+
+    if (previous && currentIndex >= 0) {
+      previous.columnIndex = currentIndex
+    }
+
     restoreFocus.current = (grid, row, column) => {
       const columnIndex = columns.indexOf(column)
       const rowIndex = rows.findIndex((item) => item.id === row)
@@ -212,14 +220,20 @@ export function useGridKeyboard({
         return
       }
 
+      const nextColumn = rowIsDisplayed
+        ? Math.min(lastCell.current?.columnIndex ?? 0, columns.length - 1)
+        : columnIndex
+
       focusedCell.current = null
       lastCell.current = null
       pending.current = null
 
       const replacement = rowIsDisplayed ? undefined : recoverRow?.(row)
-      const replacementIndex = rows.findIndex((item) => item.id === replacement)
+      const nextRow = rowIsDisplayed
+        ? rowIndex
+        : rows.findIndex((item) => item.id === replacement)
 
-      if (!focusAt(replacementIndex, columnIndex, true)) {
+      if (!focusAt(nextRow, nextColumn, true)) {
         retainColumn?.(undefined)
         grid.focus({ preventScroll: true })
       }
@@ -427,6 +441,7 @@ export function useGridKeyboard({
             lastCell.current = {
               row,
               column,
+              columnIndex: columns.indexOf(column),
               pinned:
                 top.some((item) => item.id === row) ||
                 bottom.some((item) => item.id === row),

@@ -512,6 +512,21 @@ test('app control focuses a virtual row and column by stable IDs', async ({ page
   await expect(grid.getByRole('gridcell', { name: '60 / metric 100' })).toBeFocused()
 })
 
+test('hiding a focused column keeps focus on the same row', async ({ page }) => {
+  await page.goto('/data-grid')
+  await page.getByRole('button', { name: 'Column settings', exact: true }).click()
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const row = grid.getByRole('row').filter({
+    has: page.getByRole('gridcell', { name: 'Person 0001', exact: true }),
+  })
+  const team = row.getByRole('gridcell', { name: 'Design', exact: true })
+  await team.focus()
+  await expect(team).toBeFocused()
+  await page.getByRole('button', { name: 'Hide team', exact: true }).evaluate((button) => button.click())
+  await expect(team).toHaveCount(0)
+  await expect(row.getByRole('gridcell', { name: '1', exact: true })).toBeFocused()
+})
+
 test('removing the focused row returns focus to the grid entry point', async ({ page }) => {
   await page.goto('/data-grid-edit')
   const grid = page.getByRole('grid', { name: 'Editable people' })
