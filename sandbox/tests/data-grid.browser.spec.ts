@@ -793,6 +793,34 @@ test('the default numeric filter applies inclusive and open bounds and rejects a
   await expect(grid).toHaveAttribute('aria-rowcount', '1201')
 })
 
+test('a boolean filter keeps No distinct from Any after saving and restoring', async ({ page }) => {
+  await page.goto('/data-grid?boolean-filter&active-filters&saved-query')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const filter = grid.getByRole('combobox', { name: 'Filter reviewed', exact: true })
+  const clear = page.getByRole('button', { name: 'Clear Reviewed filter', exact: true })
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeEnabled()
+  await expect(filter).toHaveValue('')
+  await filter.selectOption({ label: 'No' })
+  await expect(grid).toHaveAttribute('aria-rowcount', '3')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0001', exact: true })).toBeVisible()
+  await expect(grid.getByRole('gridcell', { name: 'Person 0002', exact: true })).toHaveCount(0)
+  await expect(clear).toHaveAccessibleDescription('No')
+  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+
+  await filter.selectOption({ label: 'Yes' })
+  await expect(grid.getByRole('gridcell', { name: 'Person 0002', exact: true })).toBeVisible()
+  await expect(clear).toHaveAccessibleDescription('Yes')
+  await filter.selectOption({ label: 'Any' })
+  await expect(grid).toHaveAttribute('aria-rowcount', '5')
+  await expect(clear).toHaveCount(0)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+  await expect(filter).toHaveValue('false')
+  await expect(clear).toHaveAccessibleDescription('No')
+  await expect(grid).toHaveAttribute('aria-rowcount', '3')
+})
+
 test('the date range filter validates calendar dates and summarizes applied bounds', async ({ page }) => {
   await page.goto('/data-grid?date-filter&active-filters&saved-query')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

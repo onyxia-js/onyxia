@@ -54,6 +54,29 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('checkbox', { name: 'Select Person 0027' })).toHaveCount(0)
   }, { targets })
 
+  if (stage) test('a saved boolean filter restores false as an active value', async () => {
+    const app = await open({
+      path: '/data-grid?boolean-filter&saved-query&active-filters',
+      storage: {
+        'sandbox.people-query': JSON.stringify({
+          version: 1,
+          query: {
+            sorting: [],
+            columnFilters: [{ id: 'reviewed', value: false }],
+            pagination: { pageIndex: 0, pageSize: 25 },
+          },
+        }),
+      },
+    })
+
+    const restore = app.getByRole('button', { name: 'Restore query' })
+    await waitForGridElement(app, restore)
+    await restore.tap()
+    await waitForGridElement(app, app.getByRole('button', { name: 'Clear Reviewed filter' }))
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0001' })).toExist()
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0002' })).toHaveCount(0)
+  }, { targets })
+
   test('a saved query restores the search after it changes', async () => {
     const app = await open('/data-grid?saved-query')
     const save = app.getByRole('button', { name: 'Save query' })

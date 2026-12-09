@@ -77,6 +77,8 @@ The default column filter searches text with `includesString` unless the column 
 
 Use `{ accessorKey: "dueDate", filterFn: gridDateRangeFilter }` for inclusive date-only ranges. Rows use ISO calendar strings such as `"2024-02-29"`. The default inputs accept `YYYY-MM-DD` and leave blank bounds open. Use `parseGridDateRange(start, end)` for app-owned controls or restore validation. It returns `undefined` for invalid or reversed dates. For example, `parseGridDateRange("", "2024-02-29")` returns `[null, "2024-02-29"]`.
 
+Use `{ accessorKey: "reviewed", filterFn: gridBooleanFilter }` for an Any, Yes, or No filter. The column should return boolean values. An app-owned control can call `filter.setValue(false)` for No or `filter.setValue(undefined)` for Any. Customize the option labels through `messages={{ booleanFilterAny: anyLabel, booleanFilterValue: formatBoolean }}`.
+
 ```tsx
 ;<DataGrid
   label="People"
@@ -5622,6 +5624,8 @@ export const defaultGridMessages: {
     invalidDateRange: string;
     applyFilter: (column: string) => string;
     invalidNumberRange: string;
+    booleanFilterAny: string;
+    booleanFilterValue: (value: boolean) => string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -5726,6 +5730,12 @@ export const defaultGridMessages: {
 
 - `invalidNumberRange`
   Describes the requirements for numeric column filter bounds.
+
+- `booleanFilterAny`
+  Unfiltered option for a boolean column filter.
+
+- `booleanFilterValue`
+  Labels true and false in a boolean column filter.
 
 - `facetChoice`
   Counted facet choice label.
@@ -5953,6 +5963,8 @@ export const defaultGridMessages: {
     invalidDateRange: string;
     applyFilter: (column: string) => string;
     invalidNumberRange: string;
+    booleanFilterAny: string;
+    booleanFilterValue: (value: boolean) => string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -6057,6 +6069,12 @@ export const defaultGridMessages: {
 
 - `invalidNumberRange`
   Describes the requirements for numeric column filter bounds.
+
+- `booleanFilterAny`
+  Unfiltered option for a boolean column filter.
+
+- `booleanFilterValue`
+  Labels true and false in a boolean column filter.
 
 - `facetChoice`
   Counted facet choice label.
@@ -6267,6 +6285,14 @@ export const defaultGridMessages: {
 
 - `pageSize`
   Visible label for each numeric page size.
+
+#### `gridBooleanFilter`
+
+Matches boolean cell values exactly. An unset filter accepts every row.
+
+```ts
+export const gridBooleanFilter: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+```
 
 #### `gridDateRangeFilter`
 

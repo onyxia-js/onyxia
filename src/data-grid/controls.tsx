@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react'
 
+import { gridBooleanFilter } from './boolean-filter.ts'
 import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
 import {
   getGridColumnSettings,
@@ -159,7 +160,10 @@ export function ActiveColumnFilter<T extends RowData>({
       text = labels.activeFilterValues(values)
     }
   } else {
-    text = formatPrimitive(value)
+    text =
+      Object.is(filterFn, gridBooleanFilter) && typeof value === 'boolean'
+        ? labels.booleanFilterValue(value)
+        : formatPrimitive(value)
   }
 
   return (
@@ -190,22 +194,44 @@ function ColumnFilter<T extends RowData>({
 
   const filterFn = column.getFilterFn()
   const dateRange = Object.is(filterFn, gridDateRangeFilter)
-  const defaults = Object.is(column.columnDef.filterFn, gridFacetFilter) ? (
-    <FacetFilter filter={filter} counts={facetCounts} />
-  ) : dateRange || Object.is(filterFn, filterFns.inNumberRange) ? (
-    <RangeFilter
-      column={column.id}
-      value={value}
-      setValue={setValue}
-      dateRange={dateRange}
-    />
-  ) : (
-    <input
-      aria-label={labels.filter(column.id)}
-      value={String(value ?? '')}
-      onChange={(event) => setValue(event.currentTarget.value || undefined)}
-    />
-  )
+  let defaults: ReactNode
+
+  if (Object.is(filterFn, gridFacetFilter)) {
+    defaults = <FacetFilter filter={filter} counts={facetCounts} />
+  } else if (dateRange || Object.is(filterFn, filterFns.inNumberRange)) {
+    defaults = (
+      <RangeFilter
+        column={column.id}
+        value={value}
+        setValue={setValue}
+        dateRange={dateRange}
+      />
+    )
+  } else if (Object.is(filterFn, gridBooleanFilter)) {
+    defaults = (
+      <select
+        aria-label={labels.filter(column.id)}
+        value={typeof value === 'boolean' ? String(value) : ''}
+        onChange={(event) => {
+          const selected = event.currentTarget.value
+
+          setValue(selected === '' ? undefined : selected === 'true')
+        }}
+      >
+        <option value="">{labels.booleanFilterAny}</option>
+        <option value="true">{labels.booleanFilterValue(true)}</option>
+        <option value="false">{labels.booleanFilterValue(false)}</option>
+      </select>
+    )
+  } else {
+    defaults = (
+      <input
+        aria-label={labels.filter(column.id)}
+        value={String(value ?? '')}
+        onChange={(event) => setValue(event.currentTarget.value || undefined)}
+      />
+    )
+  }
 
   return render ? render(filter, defaults) : defaults
 }

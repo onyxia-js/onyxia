@@ -1,3 +1,4 @@
+import { gridBooleanFilter } from '../src/data-grid/boolean-filter.ts'
 import {
   gridDateRangeFilter,
   parseGridDateRange,
@@ -104,6 +105,44 @@ test('controlled sorting waits for the owner and page selection preserves stable
   expect(table.store.get().rowSelection).toEqual({ a: true, c: true })
   table.toggleAllPageRowsSelected(false)
   expect(table.store.get().rowSelection).toEqual({ a: true })
+})
+
+test('boolean filters preserve false and do not match blank or string values', () => {
+  const table = createGridTable({
+    data: [
+      { reviewed: true },
+      { reviewed: false },
+      { reviewed: null },
+      { reviewed: 'false' },
+    ],
+    columns: [{ accessorKey: 'reviewed', filterFn: gridBooleanFilter }],
+  })
+
+  const filter = getGridColumnFilter(table, 'reviewed')
+
+  filter?.setValue(false)
+
+  const snapshot = captureGridQuery(table)
+
+  expect(snapshot.query.columnFilters).toEqual([
+    { id: 'reviewed', value: false },
+  ])
+
+  expect(resolveGridQuery(table, snapshot)?.columnFilters).toEqual(
+    snapshot.query.columnFilters,
+  )
+
+  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([
+    false,
+  ])
+
+  filter?.setValue(true)
+  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([
+    true,
+  ])
+
+  filter?.setValue(undefined)
+  expect(table.getRowModel().rows).toHaveLength(4)
 })
 
 test('calendar-date ranges validate leap days and include both bounds without time zones', () => {

@@ -25,6 +25,10 @@ export const defaultGridMessages = {
   /** Describes the requirements for numeric column filter bounds. */
   invalidNumberRange:
     'Enter numbers with the minimum no greater than the maximum.',
+  /** Unfiltered option for a boolean column filter. */
+  booleanFilterAny: 'Any',
+  /** Labels true and false in a boolean column filter. */
+  booleanFilterValue: (value: boolean): string => (value ? 'Yes' : 'No'),
   /** Counted facet choice label. */
   facetChoice: (
     value: string | number | boolean | null,

@@ -1,5 +1,5 @@
 import { One, useSearchParams } from 'one'
-import { captureGridQuery, DataGrid, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
+import { captureGridQuery, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnSort, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridQuery, type GridQueryValidation } from 'onyxia/data-grid'
 import { saveStreamAs } from 'onyxia/files'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -8,6 +8,18 @@ const columns: DataGridOptions<Person>['columns'] = [
   { accessorKey: 'name', header: 'Name', size: 260, filterFn: 'includesString' },
   { accessorKey: 'team', header: 'Team', size: 260, filterFn: gridFacetFilter },
   { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', filterFn: 'inNumberRange' },
+]
+const booleanExampleRows = data.slice(0, 4)
+const booleanColumns: DataGridOptions<Person>['columns'] = [
+  { accessorKey: 'name', header: 'Name', size: 260 },
+  {
+    id: 'reviewed',
+    header: 'Reviewed',
+    accessorFn: (person) => person.points % 2 === 0,
+    cell: ({ getValue }) => getValue() ? 'Yes' : 'No',
+    filterFn: gridBooleanFilter,
+    size: 160,
+  },
 ]
 const dateExampleRows = data.slice(0, 29)
 const dateColumns: DataGridOptions<Person>['columns'] = [
@@ -48,6 +60,8 @@ const queryValidation: GridQueryValidation = {
         return Array.isArray(value) && value.length === 2 &&
           value.every((bound) => bound === null || typeof bound === 'string') &&
           parseGridDateRange(value[0] ?? '', value[1] ?? '') !== undefined
+      case 'reviewed':
+        return typeof value === 'boolean'
       case 'points':
         return Array.isArray(value) && value.length === 2 && value.every((bound) =>
           bound === null || (
@@ -86,6 +100,7 @@ export default function GridExample() {
   const customHeader = searchParams.has('custom-header')
   const defaultRangeFilter = searchParams.has('range-filter')
   const dateFilter = searchParams.has('date-filter')
+  const booleanFilter = searchParams.has('boolean-filter')
   const sortGroup = searchParams.has('sortable-group')
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
@@ -163,8 +178,8 @@ export default function GridExample() {
           </section>
         ) : undefined}
         options={{
-          data: dateFilter ? dateExampleRows : data,
-          columns: dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
+          data: booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
+          columns: booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
           getRowId, keepPinnedRows: true, state: { ...query, rowSelection },
           enableFilters: !disableFilters,
           autoResetPageIndex: showSavedQuery ? false : undefined,

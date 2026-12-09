@@ -94,6 +94,8 @@ import {
   setGridRowRangeSelected,
 } from './selection.ts'
 
+/** Matches boolean cells exactly, preserving false as a selected filter value. */
+export { gridBooleanFilter } from './boolean-filter.ts'
 /** Reads available facet counts and selection for a column. */
 export { getGridColumnFacets } from './facets.ts'
 /** Matches scalar cells against the selected facet values. */
