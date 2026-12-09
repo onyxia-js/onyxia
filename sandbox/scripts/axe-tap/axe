@@ -1,0 +1,41 @@
+#!/usr/bin/env bun
+
+// Translate One's simulator input protocol for tests that only use locator.tap().
+const [command, flag, udid] = process.argv.slice(2)
+const axe = process.env.ONYXIA_AXE_BINARY
+if (command !== 'one-test-input' || flag !== '--udid' || !udid || !axe?.startsWith('/')) {
+  console.error('Set ONYXIA_AXE_BINARY to the absolute path of the upstream AXe executable.')
+  process.exit(2)
+}
+
+console.log(JSON.stringify({ ready: true }))
+for await (const line of console) {
+  try {
+    const [down, up, ...remaining] = JSON.parse(line)
+    const duration = (up?.atMs - down?.atMs) / 1000
+    if (
+      down?.phase !== 'down' ||
+      up?.phase !== 'up' ||
+      down.pointerId !== up.pointerId ||
+      down.x !== up.x ||
+      down.y !== up.y ||
+      !Number.isFinite(down.x) ||
+      !Number.isFinite(down.y) ||
+      !Number.isFinite(duration) ||
+      duration < 0 ||
+      duration > 10 ||
+      remaining.length
+    ) {
+      throw new Error('The AXe adapter supports single stationary taps.')
+    }
+
+    const child = Bun.spawn(
+      [axe, 'touch', '-x', String(down.x), '-y', String(down.y), '--down', '--up', '--delay', String(duration), '--udid', udid],
+      { stdout: 'ignore', stderr: 'inherit' },
+    )
+    if (await child.exited) throw new Error('AXe could not send the simulator touch.')
+    console.log(JSON.stringify({ ok: true }))
+  } catch (error) {
+    console.log(JSON.stringify({ error: String(error) }))
+  }
+}
