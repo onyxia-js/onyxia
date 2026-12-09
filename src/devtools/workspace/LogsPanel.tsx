@@ -68,16 +68,31 @@ export function LogsPanel({
           return
         }
 
-        if (event.key.toLowerCase() === 'f') {
+        const key = event.key.toLowerCase()
+
+        if (key === 'f') {
           event.preventDefault()
           search.current?.focus()
         }
 
-        if (
-          event.key.toLowerCase() === 'c' &&
-          selected.length &&
-          event.target !== search.current
-        ) {
+        if (event.target === search.current) {
+          return
+        }
+
+        if (key === 'a') {
+          event.preventDefault()
+
+          const first = visible[0]
+          const last = visible.at(-1)
+
+          setSelection(
+            first && last ? { anchor: first.id, end: last.id } : undefined,
+          )
+
+          setCopyStatus('')
+        }
+
+        if (key === 'c' && selected.length) {
           event.preventDefault()
           void copy()
         }

@@ -4,7 +4,7 @@ hype: 65
 
 ### Configure DevTools tabs from modules
 
-Choose which tabs appear in the DevTools app with one Bun plugin. On macOS, switch between connected apps in Sessions and stream their console output in Logs by opting in with `connectDevtoolsBridge({ ...options, captureConsole: true })`. The in-app bridge stays at `onyxia/devtools/bridge`. If you embedded the sample workspace using the old default export from `onyxia/devtools`, import `DevtoolsPreview` from `onyxia/devtools/ui`.
+Choose which tabs appear in the DevTools app with one Bun plugin. On macOS, switch between connected apps in Sessions and stream their console output in Logs by opting in with `connectDevtoolsBridge({ ...options, captureConsole: true })`. The in-app bridge stays at `onyxia/devtools/bridge`. In Logs, press **⌘A** then **⌘C** to copy all visible records. If you embedded the sample workspace using the old default export from `onyxia/devtools`, import `DevtoolsPreview` from `onyxia/devtools/ui`.
 
 ```ts
 import { devtoolsPlugin } from 'onyxia/devtools'
