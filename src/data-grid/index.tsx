@@ -981,7 +981,7 @@ export function DataGrid<T extends RowData>({
 
   const selected = selection ? getGridSelection(table) : undefined
   const pageSelection = selection ? getGridPageSelection(table) : undefined
-  const filters = search ? getGridFilters(table) : undefined
+  const filters = search || showFilters ? getGridFilters(table) : undefined
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (
     <button
@@ -995,12 +995,17 @@ export function DataGrid<T extends RowData>({
 
   const toolbar = (
     <>
-      {filters && (
+      {search && filters && (
         <input
           aria-label={labels.search}
           value={String(filters.search ?? '')}
           onChange={(event) => filters.setSearch(event.currentTarget.value)}
         />
+      )}
+      {filters?.active && displayedCount > 0 && (
+        <button type="button" onClick={filters.clear}>
+          {labels.clearFilters}
+        </button>
       )}
       {refreshControl && renderRefresh
         ? renderRefresh(refreshControl, refreshButton)

@@ -529,7 +529,7 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 ### Build custom search and filter controls
 
-Use `getGridFilters(table)` for a search box and a clear-all button. For a custom
+The default toolbar offers Clear filters when a filter is active and the grid still displays rows. Enable it with `<DataGrid columnFilters ... />` or `<DataGrid search ... />`. Use `getGridFilters(table)` for an app-owned search box or clear-all button. For a custom
 column control, use `getGridColumnFilter(table, 'team')?.setValue('Design')`.
 Both bindings reset pagination through TanStack's state callbacks. They preserve
 the selected IDs and work with controlled server requests.

@@ -280,6 +280,26 @@ test('facet counts respond to other filters and keep zero-count choices clearabl
   await expect(first).toBeVisible()
 })
 
+test('clears active search and column filters from a populated grid', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const first = grid.getByRole('checkbox', { name: 'Select Person 0001' })
+  const second = grid.getByRole('checkbox', { name: 'Select Person 0002' })
+  const clear = page.getByRole('button', { name: 'Clear filters' })
+  const search = page.getByRole('textbox', { name: 'Search rows' })
+  await first.check()
+  await search.fill('Person 000')
+  await grid.getByRole('button', { name: 'Filter team' }).click()
+  await grid.getByRole('checkbox', { name: 'Engineering (3)' }).check()
+  await expect(first).toHaveCount(0)
+  await expect(second).toHaveCount(1)
+
+  await clear.click()
+  await expect(search).toHaveValue('')
+  await expect(first).toBeChecked()
+  await expect(clear).toHaveCount(0)
+})
+
 test('remote facets use server counts and reset paging when a choice changes', async ({
   page,
 }) => {
