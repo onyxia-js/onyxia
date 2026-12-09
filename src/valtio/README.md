@@ -8,7 +8,7 @@ bun add valtio@^2.3.2
 
 ## Create a container
 
-Create a proxy inside a factory and expose the same live proxy with `readonly()`, which restricts writes in TypeScript. Keep the mutable binding private so actions like `counter$.increment()` update it through their closure. Use the `$` suffix for live containers and the plain name for snapshots.
+Create a proxy inside a factory and expose the same live proxy with `readonly()`, which restricts writes in TypeScript. Keep the mutable binding private so actions like `counter$.increment()` update it through their closure. The standard naming practice for Onyxia's Valtio containers is to use a `$` suffix for live containers (`counter$`) and the plain name for snapshots (`counter`). This makes the difference visible at each use.
 
 ```ts
 import { proxy, readonly, snapshot } from "onyxia/valtio";
