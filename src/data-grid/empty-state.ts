@@ -1,6 +1,7 @@
 import type { RowData } from '@tanstack/table-core'
 import { getGridFilters } from './filters.ts'
 import type { GridTable } from './index.tsx'
+import { getGridPagination } from './pagination.ts'
 
 /** Explains an empty grid and exposes any recovery action without rendering UI. */
 export type GridEmptyState =
@@ -17,6 +18,8 @@ export type GridEmptyState =
       reason: 'page'
       /** Requests the first page through the pagination state callback. */
       firstPage: () => void
+      /** Requests the latest last available page when the current page is past a known total. */
+      lastPage?: () => void
     }
 
 /** Reads the empty state from a ready table, including any retained pinned rows. */
@@ -31,19 +34,33 @@ export function getGridEmptyState<T extends RowData>(
     return
   }
 
-  const { pagination } = table.store.get()
   const filters = getGridFilters(table)
-  const { data, manualFiltering, manualPagination, rowCount, pageCount } =
-    table.options
+  const { data, manualFiltering, manualPagination } = table.options
+  const paging = getGridPagination(table)
 
   if (
-    pagination.pageIndex > 0 &&
+    paging.page > 1 &&
     (table.getPrePaginatedRowModel().rows.length ||
-      (manualPagination &&
-        ((rowCount == null && pageCount == null) ||
-          table.getPageCount() !== 0)))
+      (manualPagination && paging.pageCount !== 0))
   ) {
-    return { reason: 'page', firstPage: () => table.setPageIndex(0) }
+    const hasLastPage =
+      paging.pageCount !== undefined &&
+      paging.pageCount > 1 &&
+      paging.page > paging.pageCount
+
+    return {
+      reason: 'page',
+      firstPage: () => table.setPageIndex(0),
+      lastPage: hasLastPage
+        ? () => {
+            const current = getGridPagination(table)
+
+            if (current.pageCount && current.page > current.pageCount) {
+              current.goToPage(current.pageCount)
+            }
+          }
+        : undefined,
+    }
   }
 
   if (filters.active && (manualFiltering || data.length)) {

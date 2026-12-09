@@ -1220,6 +1220,29 @@ test('server empty-state recovery honors explicit page counts', () => {
   expect(getGridEmptyState(table)?.reason).toBe('page')
 })
 
+test('empty-page recovery reads the latest known total when invoked', () => {
+  const table = createGridTable({
+    ...options,
+    data: [],
+    manualPagination: true,
+    pageCount: 4,
+    initialState: { pagination: { pageIndex: 6, pageSize: 10 } },
+  })
+
+  const empty = getGridEmptyState(table)
+  const lastPage = empty?.reason === 'page' ? empty.lastPage : undefined
+
+  expect(lastPage).toBeDefined()
+  table.setOptions((previous) => ({ ...previous, pageCount: 2 }))
+  lastPage?.()
+  expect(getGridPagination(table).page).toBe(2)
+  table.setOptions((previous) => ({ ...previous, pageCount: -1 }))
+  expect(getGridEmptyState(table)).toMatchObject({
+    reason: 'page',
+    lastPage: undefined,
+  })
+})
+
 test('pagination recovers after a known total shrinks and bounds a stale next cursor', () => {
   const table = createGridTable({
     ...options,

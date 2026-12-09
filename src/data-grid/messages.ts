@@ -34,6 +34,8 @@ export const defaultGridMessages = {
   emptyPage: 'No rows on this page',
   /** Recovery button in an empty page. */
   returnToFirstPage: 'Return to first page',
+  /** Recovery button when an empty page is past the last available page. */
+  returnToLastPage: 'Return to last available page',
   /** Request-in-progress announcement. */
   loading: 'Loading rows…',
   /** Button that requests another batch of rows. */

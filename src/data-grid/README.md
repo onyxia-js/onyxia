@@ -527,7 +527,7 @@ renderer owns widths, pin positioning, and a configured fixed row height.
 When a request is ready, the grid distinguishes an empty dataset, a filter
 with no matches, and an empty page. Use `renderEmpty` to supply app-specific
 content and keep the built-in recovery action. With a headless renderer,
-`getGridEmptyState(table)?.reason` reads the same result from a ready table. With `manualPagination: true, pageCount: 0`, the grid shows an empty dataset or a filter with no matches, even when the requested page is past page one.
+`getGridEmptyState(table)?.reason` reads the same result from a ready table. With `manualPagination: true, pageCount: 0`, the grid shows an empty dataset or a filter with no matches, even when the requested page is past page one. If the current page is beyond a smaller known total, the default empty state can return to the last available page. Custom empty renderers can call `state.lastPage?.()` when `state.reason === "page"`.
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
@@ -3654,6 +3654,7 @@ export type GridEmptyState =
   | {
       reason: 'page'
       firstPage: () => void
+      lastPage?: () => void
     }
 ```
 
@@ -3670,6 +3671,9 @@ export type GridEmptyState =
 
 - `firstPage`
   Requests the first page through the pagination state callback.
+
+- `lastPage`
+  Requests the latest last available page when the current page is past a known total.
 
 #### `GridEmptyState`
 
@@ -3688,6 +3692,7 @@ export type GridEmptyState =
   | {
       reason: 'page'
       firstPage: () => void
+      lastPage?: () => void
     }
 ```
 
@@ -3704,6 +3709,9 @@ export type GridEmptyState =
 
 - `firstPage`
   Requests the first page through the pagination state callback.
+
+- `lastPage`
+  Requests the latest last available page when the current page is past a known total.
 
 #### `GridEntryProps`
 
@@ -5448,6 +5456,7 @@ export const defaultGridMessages: {
     clearFilters: string;
     emptyPage: string;
     returnToFirstPage: string;
+    returnToLastPage: string;
     loading: string;
     loadMore: string;
     refresh: string;
@@ -5546,6 +5555,9 @@ export const defaultGridMessages: {
 
 - `returnToFirstPage`
   Recovery button in an empty page.
+
+- `returnToLastPage`
+  Recovery button when an empty page is past the last available page.
 
 - `loading`
   Request-in-progress announcement.
@@ -5723,6 +5735,7 @@ export const defaultGridMessages: {
     clearFilters: string;
     emptyPage: string;
     returnToFirstPage: string;
+    returnToLastPage: string;
     loading: string;
     loadMore: string;
     refresh: string;
@@ -5821,6 +5834,9 @@ export const defaultGridMessages: {
 
 - `returnToFirstPage`
   Recovery button in an empty page.
+
+- `returnToLastPage`
+  Recovery button when an empty page is past the last available page.
 
 - `loading`
   Request-in-progress announcement.

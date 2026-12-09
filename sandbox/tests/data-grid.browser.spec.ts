@@ -962,6 +962,23 @@ test('Previous recovers a remote page after a server total shrinks', async ({ pa
   await expect(page.getByRole('checkbox', { name: 'Select Person 0001' })).toBeEnabled()
 })
 
+test('the empty page can return directly to the latest last available page', async ({ page }) => {
+  await page.route('**/data-grid-people?*', async (route) => {
+    if (new URL(route.request().url()).searchParams.get('page') === '119') {
+      await route.fulfill({ json: { rows: [], rowCount: 18 } })
+    } else {
+      await route.continue()
+    }
+  })
+  await page.goto('/data-grid-remote')
+  await page.getByRole('button', { name: 'Last page', exact: true }).click()
+  await expect(page.getByText('No rows on this page', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Return to first page', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: 'Return to last available page', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Page 2')
+  await expect(page.getByRole('checkbox', { name: 'Select Person 0011', exact: true })).toBeEnabled()
+})
+
 test('open row details resize the virtual row and survive scrolling away', async ({ page }) => {
   await page.goto('/data-grid-variable')
   const grid = page.getByRole('grid', { name: 'People with variable row heights', exact: true })

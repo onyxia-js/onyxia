@@ -1949,6 +1949,11 @@ export function DataGrid<T extends RowData>({
               <button type="button" onClick={emptyState.firstPage}>
                 {labels.returnToFirstPage}
               </button>
+              {emptyState.lastPage && (
+                <button type="button" onClick={emptyState.lastPage}>
+                  {labels.returnToLastPage}
+                </button>
+              )}
             </>
           )
 
