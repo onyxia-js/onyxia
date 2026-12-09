@@ -645,6 +645,31 @@ test('cursor row indices follow the returned offsets after a short page', async 
   await expect(fourth).toHaveAttribute('aria-rowindex', '5')
 })
 
+test('server row metadata cannot overflow accessible row numbers', async ({ page }) => {
+  await page.route('**/data-grid-people?*', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: {
+        ...await response.json(),
+        rowCount: Number.MAX_SAFE_INTEGER,
+        rowIndexOffset: Number.MAX_SAFE_INTEGER,
+      },
+    })
+  })
+  await page.goto('/data-grid-remote')
+  const table = page.getByRole('table', { name: 'Remote people' })
+  const first = table.getByRole('row').filter({
+    has: page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }),
+  })
+  const second = table.getByRole('row').filter({
+    has: page.getByRole('checkbox', { name: 'Select Person 0002', exact: true }),
+  })
+  await expect(first).toHaveAttribute('aria-rowindex', '2')
+  await expect(second).toHaveAttribute('aria-rowindex', '3')
+  await expect(table).toHaveAttribute('aria-rowcount', '-1')
+})
+
 test('manual row moves request a new order and pause while sorted', async ({
   page,
 }) => {

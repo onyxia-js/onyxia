@@ -917,7 +917,7 @@ import { DataGrid, getGridFilters } from 'onyxia/data-grid'
 
 ### Build a custom pagination control
 
-For variable-size server pages, pass `rowIndexOffset={response.rowIndexOffset}` with the response rows. If three rows precede the page, set `rowIndexOffset={3}`. The grid adds its header rows when reporting accessible row indices. Keep the offset with retained rows during a new request.
+For variable-size server pages, pass `rowIndexOffset={response.rowIndexOffset}` with the response rows. If three rows precede the page, set `rowIndexOffset={3}`. The grid adds its header rows when reporting accessible row indices. Keep the offset with retained rows during a new request. If the supplied offset would make any displayed row index unsafe, such as `rowIndexOffset={Number.MAX_SAFE_INTEGER}` on a populated page, the grid falls back to the page-based offset. It reports `aria-rowcount="-1"` when the total including header rows cannot be represented safely.
 
 Use `renderPagination={(paging, defaults) => ...}` to enable or replace just the pagination controls. The binding already accounts for `request.status` and `hasNextPage`. For example, use `disabled={paging.disabled}` for a page-size selector and `disabled={!paging.canNext}` on a Next button.
 

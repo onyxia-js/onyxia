@@ -1337,12 +1337,21 @@ export function DataGrid<T extends RowData>({
       : pinMotion.right
   }
 
-  const pageOffset =
-    rowIndexOffset !== undefined &&
-    Number.isSafeInteger(rowIndexOffset) &&
-    rowIndexOffset >= 0
-      ? rowIndexOffset
-      : pageIndex * pageSize
+  function validRowIndexOffset(offset: number | undefined): offset is number {
+    return (
+      offset !== undefined &&
+      Number.isSafeInteger(offset) &&
+      offset >= 0 &&
+      Number.isSafeInteger(offset + groups.length + displayedCount)
+    )
+  }
+
+  const nominalPageOffset = pageIndex * pageSize
+  const pageOffset = validRowIndexOffset(rowIndexOffset)
+    ? rowIndexOffset
+    : validRowIndexOffset(nominalPageOffset)
+      ? nominalPageOffset
+      : 0
 
   const count = options.manualPagination
     ? options.rowCount
@@ -2270,6 +2279,7 @@ export function DataGrid<T extends RowData>({
           aria-rowcount={
             count == null ||
             !Number.isSafeInteger(count) ||
+            !Number.isSafeInteger(groups.length + count) ||
             count < 0 ||
             displayedCount > rows.length ||
             (displayedCount > 0 && pageOffset + displayedCount > count)
