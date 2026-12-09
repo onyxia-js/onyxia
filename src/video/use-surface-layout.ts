@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { SurfaceSize } from "./surface-layout.ts";
 
-export function useSurfaceLayout() {
+export function useSurfaceLayout(measure = true) {
   const viewport = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<SurfaceSize>();
   const [video, setVideo] = useState<SurfaceSize>();
@@ -11,7 +11,7 @@ export function useSurfaceLayout() {
 
   useLayoutEffect(() => {
     const node = viewport.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
+    if (!measure || !node || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const { width, height } = entry.contentRect;
@@ -19,7 +19,7 @@ export function useSurfaceLayout() {
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [measure]);
 
   return { viewport, frame, video, onVideoSize };
 }

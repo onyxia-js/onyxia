@@ -45,8 +45,8 @@ export function Host({
   const Player = android.Android
     .VideoPlayer as ComponentType<AndroidPlayerProps>;
   const nativeFill = Reflect.get(Player, "supportsFill") === true;
-  const contentFit = fit === "fill" && !nativeFill ? "contain" : fit;
-  const { viewport, frame, video, onVideoSize } = useSurfaceLayout();
+  const legacyFill = fit === "fill" && !nativeFill;
+  const { viewport, frame, video, onVideoSize } = useSurfaceLayout(!nativeFill);
   const [queue, setQueue] = useState<
     { kind: VideoCommand; revision: number; position: number }[]
   >([]);
@@ -56,7 +56,12 @@ export function Host({
   const [firstFrame, setFirstFrame] = useState(false);
   const revision = useRef(0);
   const [command, setCommand] = useState<(typeof queue)[number]>();
-  const pending = queue[0];
+  const hasPending = queue.length > 0;
+  const nextCommand = useRef<(typeof queue)[number] | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    nextCommand.current = queue[0];
+  }, [queue]);
 
   useLayoutEffect(() => {
     connect((kind, position = 0) => {
@@ -74,22 +79,24 @@ export function Host({
   }, [connect]);
 
   useEffect(() => {
-    if (!ready || !pending) return;
+    if (!ready || !hasPending) return;
     // Give the native view a render turn to observe each command revision.
     // Keep the last revision mounted when the queue becomes empty.
     const timer = setTimeout(() => {
+      // A drag can replace the next seek more often than the host commits.
+      // Send the latest position without postponing the scheduled commit.
+      const pending = nextCommand.current;
+      if (!pending || pending.revision <= (command?.revision ?? 0)) return;
       setCommand(pending);
       setQueue((previous) =>
         previous[0] === pending ? previous.slice(1) : previous,
       );
     }, 40);
     return () => clearTimeout(timer);
-  }, [ready, pending]);
+  }, [ready, hasPending, command]);
 
   const fillStyle =
-    fit === "fill" && frame && video
-      ? fitSurface(frame, video, fit)
-      : undefined;
+    legacyFill && frame && video ? fitSurface(frame, video, fit) : undefined;
   return (
     <div
       ref={viewport}
@@ -105,14 +112,14 @@ export function Host({
         <Player
           url={src}
           {...(capabilities.mute ? { muted } : {})}
-          contentFit={contentFit}
+          contentFit={legacyFill ? "contain" : fit}
           command={command?.kind}
           commandRevision={command?.revision}
           seekToMs={command?.position}
           style={{ width: "100%", height: "100%" }}
           onFirstFrame={() => setFirstFrame(true)}
           onVideoReady={(width, height, durationMs) => {
-            onVideoSize(width, height);
+            if (!nativeFill) onVideoSize(width, height);
             setReady(true);
             const duration =
               durationMs ??
