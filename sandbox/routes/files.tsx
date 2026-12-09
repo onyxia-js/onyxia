@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, isFileError, openStoredFile, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { download, getFileCapabilities, isFileError, openStoredFile, pickMedia, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -10,6 +10,7 @@ export default function FilesExample() {
   const [file, setFile] = useState<{ name: string; mimeType?: string; bytes: Uint8Array }>()
   const [lastStored, setLastStored] = useState<StoredFile>()
   const picker = useAttachmentPicker()
+  const mediaPicker = useAttachmentPicker(pickMedia)
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -19,13 +20,13 @@ export default function FilesExample() {
     return () => active.current?.abort()
   }, [])
 
-  async function attach(keep = false) {
+  async function attach(keep = false, media = false) {
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
-    setStatus('Choosing a file…')
+    setStatus(media ? 'Choosing media…' : 'Choosing a file…')
     try {
-      const result = await picker.open({ maxFileBytes: 5 * 1024 * 1024 })
+      const result = await (media ? mediaPicker : picker).open({ maxFileBytes: 5 * 1024 * 1024 })
       if (result.status === 'rejected') {
         setStatus(result.reason === 'unknown-size' ? 'The picker could not report the file size.' : 'The file exceeds 5 MiB.')
         return
@@ -158,8 +159,9 @@ export default function FilesExample() {
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>File attachments</h1>
       <button type="button" disabled={busy || !capabilities?.pick} onClick={() => attach()}>Choose file</button>
+      {capabilities?.pickMedia && <button type="button" disabled={busy} onClick={() => attach(false, true)}>Choose photo</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !capabilities.pick} onClick={() => attach(true)}>Choose and keep</button>}
-      <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); active.current?.abort() }}>Cancel attachment</button>
+      <button type="button" disabled={!busy || !active.current} onClick={() => { picker.cancel(); mediaPicker.cancel(); active.current?.abort() }}>Cancel attachment</button>
       {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
       {capabilities?.storeFile && <button type="button" disabled={busy || !file} onClick={store}>Keep in app</button>}
       {lastStored && <button type="button" disabled={busy} onClick={reopen}>Reopen last copy</button>}

@@ -7,6 +7,7 @@ import {
   isFileError,
   openStoredFile,
   pick,
+  pickMedia,
   readBytes,
   readChunks,
   type ReadProgress,
@@ -175,6 +176,8 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     });
     expect(getFileCapabilities()).toEqual({
       pick: false,
+      pickMedia: false,
+      captureMedia: false,
       attachFiles: false,
       saveAs: false,
       storeFile: false,
@@ -186,6 +189,8 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     });
     expect(getFileCapabilities()).toEqual({
       pick: true,
+      pickMedia: true,
+      captureMedia: true,
       attachFiles: true,
       saveAs: true,
       storeFile: false,
@@ -194,6 +199,8 @@ test("file capabilities distinguish server, browser downloads, and confirmed sav
     Reflect.deleteProperty(globalThis, "showSaveFilePicker");
     expect(getFileCapabilities()).toEqual({
       pick: true,
+      pickMedia: true,
+      captureMedia: true,
       attachFiles: true,
       saveAs: false,
       storeFile: false,
@@ -641,4 +648,37 @@ test("browser capabilities require a writable handle for storing and still allow
       );
     else Reflect.deleteProperty(globalThis, "FileSystemFileHandle");
   }
+});
+
+test("media picks return owned references with One's media metadata", async () => {
+  const photo = new File(["fixture"], "photo.jpg", { type: "image/jpeg" });
+  const revoked = chooseFiles([photo]);
+  const result = await pickMedia({ mediaTypes: "images", maxFileBytes: 7 });
+  if (result.status !== "picked") throw new Error("Expected media selection");
+  const [file] = result.attachments;
+  try {
+    expect(file).toMatchObject({
+      name: "photo.jpg",
+      size: 7,
+      mimeType: "image/jpeg",
+    });
+    expect(await readText(file, { maxBytes: 7 })).toBe("fixture");
+  } finally {
+    await release(file);
+  }
+  expect(revoked).toHaveLength(1);
+});
+
+test("abandoned media picks share the picker slot and release late files", async () => {
+  const photo = new File(["fixture"], "photo.jpg", { type: "image/jpeg" });
+  const opened = Promise.withResolvers<() => void>();
+  const revoked = chooseFiles([photo], opened.resolve);
+  const controller = new AbortController();
+  const selection = pickMedia({ signal: controller.signal });
+  const submit = await opened.promise;
+  await expect(pick()).rejects.toHaveProperty("code", "E_ONYXIA_FILE_BUSY");
+  controller.abort();
+  submit();
+  expect(await selection).toEqual({ status: "cancelled" });
+  expect(revoked).toHaveLength(1);
 });

@@ -124,7 +124,86 @@ export async function pick({
   signal,
   ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
-  const backend = pickerBackend();
+  return runPicker(pickerBackend(), selectionLimits, signal, async () => {
+    const result = await One.DocumentPicker.getDocument({ type, multiple });
+    return result.canceled ? null : result.assets;
+  });
+}
+
+/** Media offered by a photo library or camera picker. */
+export type AttachmentMediaType = "images" | "videos";
+
+/** Options for picking media attachments with One. */
+export interface PickMediaOptions extends SelectionLimits {
+  /** Choose from a library or launch the camera. Defaults to library. */
+  source?: "library" | "camera";
+  /** Media types to offer. Defaults to images. */
+  mediaTypes?: AttachmentMediaType | AttachmentMediaType[];
+  /** Allow multiple library selections. The camera captures one item. */
+  multiple?: boolean;
+  /** Optional photo quality from zero to one, as supported by the platform. */
+  quality?: number;
+  /** Discard any selection returned after abort, then release its temporary files. */
+  signal?: AbortSignal;
+}
+
+/**
+ * Pick photos or videos as owned attachments. Camera permissions and usage
+ * descriptions follow One.ImagePicker's platform requirements.
+ */
+export async function pickMedia({
+  source = "library",
+  mediaTypes,
+  multiple,
+  quality,
+  signal,
+  ...selectionLimits
+}: PickMediaOptions = {}): Promise<PickResult> {
+  const camera = source === "camera";
+  if (
+    camera &&
+    One.platform === "macos" &&
+    (mediaTypes === "videos" ||
+      (Array.isArray(mediaTypes) && !mediaTypes.includes("images")))
+  )
+    return { status: "unsupported" };
+
+  return runPicker(
+    mediaPickerBackend(camera),
+    selectionLimits,
+    signal,
+    async () => {
+      const options = {
+        mediaTypes,
+        quality,
+        selectionLimit: multiple && !camera ? 0 : 1,
+      };
+      const result = camera
+        ? await One.ImagePicker.launchCamera(options)
+        : await One.ImagePicker.launchLibrary(options);
+      return result.canceled
+        ? null
+        : result.assets.map((asset) => ({
+            uri: asset.uri,
+            name:
+              asset.fileName || (asset.type === "video" ? "Video" : "Photo"),
+            mimeType: asset.mimeType,
+            size: asset.fileSize,
+          }));
+    },
+  );
+}
+
+type PickedAsset = Pick<Attachment, "name" | "mimeType" | "size"> & {
+  uri: string;
+};
+
+async function runPicker(
+  backend: AttachmentBackend | undefined,
+  selectionLimits: SelectionLimits,
+  signal: AbortSignal | undefined,
+  open: () => Promise<readonly PickedAsset[] | null>,
+): Promise<PickResult> {
   if (!backend) return { status: "unsupported" };
   if (signal?.aborted) return { status: "cancelled" };
 
@@ -137,9 +216,9 @@ export async function pick({
     );
   picking = true;
   try {
-    const result = await One.DocumentPicker.getDocument({ type, multiple });
-    if (result.canceled) return { status: "cancelled" };
-    const attachments = result.assets.map((asset) =>
+    const assets = await open();
+    if (!assets?.length) return { status: "cancelled" };
+    const attachments = assets.map((asset) =>
       ownAttachment(asset, asset.uri, backend),
     );
     const reason = signal?.aborted
@@ -1058,6 +1137,10 @@ function requestBrowserDownload(
 export interface FileCapabilities {
   /** Can pick, read, and release temporary attachments. */
   readonly pick: boolean;
+  /** Can select photo or video attachments from One's media library. */
+  readonly pickMedia: boolean;
+  /** Can offer One's camera picker. Permissions and recording modes vary by target. */
+  readonly captureMedia: boolean;
   /** Can attach browser file input and drop values. */
   readonly attachFiles: boolean;
   /** Can ask for a destination that confirms a committed write. */
@@ -1072,6 +1155,8 @@ export interface FileCapabilities {
 export function getFileCapabilities(): FileCapabilities {
   return {
     pick: pickerBackend() !== undefined,
+    pickMedia: mediaPickerBackend(false) !== undefined,
+    captureMedia: mediaPickerBackend(true) !== undefined,
     attachFiles: canAttachBrowserFiles(),
     saveAs: canSaveNatively() || !!browserSavePicker(),
     storeFile: canStoreFiles(),
@@ -1084,6 +1169,16 @@ function pickerBackend(): AttachmentBackend | undefined {
   if (One.platform === "web")
     return canAttachBrowserFiles() ? "web" : undefined;
   if (One.platform === "linux") return hasLinuxFiles() ? "linux" : undefined;
+  if (hasOneFileSystem()) return "native";
+}
+
+function mediaPickerBackend(camera: boolean): AttachmentBackend | undefined {
+  const method = camera
+    ? One.ImagePicker?.launchCamera
+    : One.ImagePicker?.launchLibrary;
+  if (typeof method !== "function") return;
+  if (One.platform === "web")
+    return canAttachBrowserFiles() ? "web" : undefined;
   if (hasOneFileSystem()) return "native";
 }
 

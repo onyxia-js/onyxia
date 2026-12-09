@@ -33,6 +33,26 @@ controller.abort();
 console.log((await selection).status);
 ```
 
+Use `pickMedia` to pick from One’s photo library. The selected copies follow the same limits, cancellation, reads, and release contract as document picks. Pass `source: "camera"` after following One’s camera permission and usage-description requirements.
+
+```ts
+import { pickMedia, release, storeAttachment } from "onyxia/files";
+
+const result = await pickMedia({
+  mediaTypes: ["images", "videos"],
+  maxFileBytes: 20 * 1024 * 1024,
+  signal,
+});
+if (result.status === "picked") {
+  const [file] = result.attachments;
+  try {
+    await storeAttachment(file, { maxBytes: 20 * 1024 * 1024, signal });
+  } finally {
+    await release(file);
+  }
+}
+```
+
 Use `maxFiles`, `maxFileBytes`, and `maxTotalBytes` to enforce attachment policy before adding a selection to app state. Byte limits at pick time require size metadata. Rejected selections release every temporary reference before returning. Keep a bound on each `readBytes` call to enforce the actual byte count.
 
 ```ts
@@ -401,6 +421,22 @@ export function pick({
 }?: PickOptions): Promise<PickResult>;
 ```
 
+#### `pickMedia`
+
+Pick photos or videos as owned attachments. Camera permissions and usage
+descriptions follow One.ImagePicker's platform requirements.
+
+```ts
+export function pickMedia({
+  source,
+  mediaTypes,
+  multiple,
+  quality,
+  signal,
+  ...selectionLimits
+}?: PickMediaOptions): Promise<PickResult>;
+```
+
 #### `readBytes`
 
 Read independent bytes. Rejects with RangeError if the file exceeds the limit.
@@ -538,6 +574,14 @@ export interface Attachment {
 - `size`
   Byte size, when reported by the picker.
 
+#### `AttachmentMediaType`
+
+Media offered by a photo library or camera picker.
+
+```ts
+export type AttachmentMediaType = "images" | "videos";
+```
+
 #### `AttachmentUri`
 
 A URI borrow keeps an attachment's backing resource alive until the borrower releases it.
@@ -617,6 +661,8 @@ File operations the current runtime exposes. Permissions and picker outcomes are
 ```ts
 export interface FileCapabilities {
   readonly pick: boolean;
+  readonly pickMedia: boolean;
+  readonly captureMedia: boolean;
   readonly attachFiles: boolean;
   readonly saveAs: boolean;
   readonly storeFile: boolean;
@@ -628,6 +674,12 @@ export interface FileCapabilities {
 
 - `pick`
   Can pick, read, and release temporary attachments.
+
+- `pickMedia`
+  Can select photo or video attachments from One's media library.
+
+- `captureMedia`
+  Can offer One's camera picker. Permissions and recording modes vary by target.
 
 - `attachFiles`
   Can attach browser file input and drop values.
@@ -688,6 +740,37 @@ export type OpenStoredResult =
       status: "missing" | "busy" | "unsupported";
     };
 ```
+
+#### `PickMediaOptions`
+
+Options for picking media attachments with One.
+
+```ts
+export interface PickMediaOptions extends SelectionLimits {
+  source?: "library" | "camera";
+  mediaTypes?: AttachmentMediaType | AttachmentMediaType[];
+  multiple?: boolean;
+  quality?: number;
+  signal?: AbortSignal;
+}
+```
+
+**Properties**
+
+- `source`
+  Choose from a library or launch the camera. Defaults to library.
+
+- `mediaTypes`
+  Media types to offer. Defaults to images.
+
+- `multiple`
+  Allow multiple library selections. The camera captures one item.
+
+- `quality`
+  Optional photo quality from zero to one, as supported by the platform.
+
+- `signal`
+  Discard any selection returned after abort, then release its temporary files.
 
 #### `PickOptions`
 

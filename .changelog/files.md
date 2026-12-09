@@ -47,3 +47,5 @@ Use `isFileError(error)` and its `code` to handle attachment errors without matc
 Use `useAttachmentUri(file)` from `onyxia/files/react` to keep a preview’s URI readable and release the borrow when the attachment changes or the component unmounts.
 
 Use `downloadAttachment(file)` to send a selected file directly to the browser’s download manager without reading it into a byte array first.
+
+Use `pickMedia(options)` to bring photos or videos from One’s media picker into the same owned attachment workflow.
