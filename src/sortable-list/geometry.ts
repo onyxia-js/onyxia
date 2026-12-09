@@ -54,18 +54,34 @@ export function findDestination(
   }
 }
 
-/** Compute a bounded scroll step from the pointer position in the viewport. */
-export function edgeOffset(
+/** Compute a bounded scroll step and preserve subpixel travel between frames. */
+export function edgeScrollStep(
   y: number,
   height: number,
   offset: number,
   max: number,
+  elapsedMs: number,
+  remainder: number,
+  edgeSize: number,
+  maxSpeed: number,
 ) {
-  const threshold = Math.min(40, height / 2);
-  if (threshold <= 0) return offset;
+  const threshold = Math.min(edgeSize, height / 2);
+  if (threshold <= 0 || maxSpeed <= 0) return { next: offset, remainder: 0 };
   const strength =
     (Math.max(0, y - height + threshold) - Math.max(0, threshold - y)) /
     threshold;
-  const step = Math.round(12 * Math.max(-1, Math.min(1, strength)));
-  return Math.max(0, Math.min(max, offset + step));
+  if (strength === 0 || (strength < 0 ? offset <= 0 : offset >= max)) {
+    return { next: offset, remainder: 0 };
+  }
+  const elapsed = Math.max(0, Math.min(elapsedMs, 50));
+  const distance =
+    (maxSpeed * Math.max(-1, Math.min(1, strength)) * elapsed) / 1000;
+  const travel =
+    distance + (Math.sign(remainder) === Math.sign(strength) ? remainder : 0);
+  const step = Math.trunc(travel);
+  const next = Math.max(0, Math.min(max, offset + step));
+  return {
+    next,
+    remainder: step === 0 || (next > 0 && next < max) ? travel - step : 0,
+  };
 }

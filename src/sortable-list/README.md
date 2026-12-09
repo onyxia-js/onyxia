@@ -58,6 +58,8 @@ Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle'
 
 The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Cancellation keeps the current scroll position.
 
+Tune the edge zone and speed for your viewport with `autoScroll={{ edgeSize: 32, maxSpeed: 480 }}`. Speed is in CSS pixels per second, so it stays consistent across refresh rates. Pass `autoScroll={false}` to disable pointer edge scrolling. Keyboard sorting still scrolls the selected destination into view.
+
 Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. The supplied `moveUpProps` and `moveDownProps` also respect this setting.
 
 To reserve positions, pass a pure `canReorder` rule. For example, this keeps the row at index zero pinned. Pointer sorting chooses the closest eligible row, while keyboard and move buttons skip ineligible positions. An unchanged position is always allowed. If a rule changes during a sort and disallows its current destination, the preview returns to the source position.
@@ -126,6 +128,7 @@ export function SortableList<T>({
   renderViewport,
   onReorder,
   onSortEvent,
+  autoScroll,
   disabled,
   isItemDisabled,
   canReorder,
@@ -133,6 +136,25 @@ export function SortableList<T>({
 ```
 
 ### Types
+
+#### `SortableAutoScrollOptions`
+
+Settings for pointer edge scrolling in a sortable viewport.
+
+```ts
+export interface SortableAutoScrollOptions {
+  edgeSize?: number;
+  maxSpeed?: number;
+}
+```
+
+**Properties**
+
+- `edgeSize`
+  Distance from either viewport edge in CSS pixels. Defaults to 40.
+
+- `maxSpeed`
+  Maximum scroll speed in CSS pixels per second. Defaults to 720.
 
 #### `SortableEvent`
 
@@ -221,6 +243,7 @@ export interface SortableListProps<T> {
   ) => ReactNode;
   onReorder: (items: T[]) => void;
   onSortEvent?: (event: SortableEvent<T>) => void;
+  autoScroll?: false | SortableAutoScrollOptions;
   disabled?: boolean;
   isItemDisabled?: (item: T, index: number) => boolean;
   canReorder?: (
@@ -248,6 +271,9 @@ export interface SortableListProps<T> {
 
 - `onSortEvent`
   Reports sorting changes for custom feedback, including live announcements.
+
+- `autoScroll`
+  Configure pointer edge scrolling, or pass false to disable it.
 
 - `disabled`
   Disables sorting and cancels a sort already in progress.

@@ -1,0 +1,53 @@
+import { expect, test } from "bun:test";
+import { edgeScrollStep } from "../src/sortable-list/geometry.ts";
+
+test("edge scrolling travels the same distance at different refresh rates", () => {
+  function travel(fps: number) {
+    let offset = 200;
+    let remainder = 0;
+    for (let frame = 0; frame < fps; frame++) {
+      const step = edgeScrollStep(
+        365,
+        400,
+        offset,
+        1200,
+        1000 / fps,
+        remainder,
+        40,
+        720,
+      );
+      offset = step.next;
+      remainder = step.remainder;
+    }
+    return offset;
+  }
+
+  expect(travel(60)).toBe(290);
+  expect(travel(120)).toBe(290);
+});
+
+test("edge scrolling clears carry at rest and bounds progress after a stalled frame", () => {
+  expect(edgeScrollStep(200, 400, 200, 1200, 8, 0.75, 40, 720)).toEqual({
+    next: 200,
+    remainder: 0,
+  });
+  expect(edgeScrollStep(400, 400, 200, 1200, 1000, 0, 40, 720)).toEqual({
+    next: 236,
+    remainder: 0,
+  });
+  expect(edgeScrollStep(400, 400, 1199, 1200, 1000, 0.75, 40, 720)).toEqual({
+    next: 1200,
+    remainder: 0,
+  });
+});
+
+test("edge scrolling reverses direction without carrying travel from the opposite edge", () => {
+  expect(edgeScrollStep(0, 400, 200, 1200, 25, 0.75, 40, 720)).toEqual({
+    next: 182,
+    remainder: 0,
+  });
+  expect(edgeScrollStep(0, 400, 200, 1200, 25, 0.75, 40, 0)).toEqual({
+    next: 200,
+    remainder: 0,
+  });
+});

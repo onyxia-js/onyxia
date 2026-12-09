@@ -40,3 +40,5 @@ Bind `moveUpProps` and `moveDownProps` to your own buttons to provide accessible
 Rows can resize while a pointer drag is active. Collision detection and the auto-scroll limit update to match the new layout.
 
 Use `canReorder` to reserve positions and apply the same destination rule to drags, keyboard sorting, and move buttons.
+
+Use `autoScroll={{ edgeSize: 32, maxSpeed: 480 }}` to tune pointer auto-scroll. The maximum speed is measured in CSS pixels per second.

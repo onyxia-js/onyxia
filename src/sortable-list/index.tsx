@@ -11,9 +11,17 @@ import {
 import {
   arrayMove,
   closestRow,
-  edgeOffset,
+  edgeScrollStep,
   findDestination,
 } from "./geometry.ts";
+
+/** Settings for pointer edge scrolling in a sortable viewport. */
+export interface SortableAutoScrollOptions {
+  /** Distance from either viewport edge in CSS pixels. Defaults to 40. */
+  edgeSize?: number;
+  /** Maximum scroll speed in CSS pixels per second. Defaults to 720. */
+  maxSpeed?: number;
+}
 
 /** Configuration for a controlled vertical list. */
 export interface SortableListProps<T> {
@@ -36,6 +44,8 @@ export interface SortableListProps<T> {
   onReorder: (items: T[]) => void;
   /** Reports sorting changes for custom feedback, including live announcements. */
   onSortEvent?: (event: SortableEvent<T>) => void;
+  /** Configure pointer edge scrolling, or pass false to disable it. */
+  autoScroll?: false | SortableAutoScrollOptions;
   /** Disables sorting and cancels a sort already in progress. */
   disabled?: boolean;
   /** Disables sorting controls for an item. Other items can still move past it. */
@@ -138,6 +148,7 @@ export function SortableList<T>({
   renderViewport,
   onReorder,
   onSortEvent,
+  autoScroll,
   disabled = false,
   isItemDisabled,
   canReorder,
@@ -154,6 +165,7 @@ export function SortableList<T>({
   const drag = useRef<ActiveSort<T> | null>(null);
   const frame = useRef(0);
   const sortListener = useRef(onSortEvent);
+  const scrollOptions = useRef(autoScroll);
   const focusAfterDrop = useRef<{
     id: string;
     handle: HTMLElement;
@@ -214,6 +226,7 @@ export function SortableList<T>({
 
   useLayoutEffect(() => {
     sortListener.current = onSortEvent;
+    scrollOptions.current = autoScroll;
     const pending = focusAfterDrop.current;
     if (
       pending &&
@@ -340,7 +353,9 @@ export function SortableList<T>({
     report(active, "start");
     update(active, bounds.top, offset);
 
-    function tick() {
+    let previousTime: number | undefined;
+    let remainder = 0;
+    function tick(time: number) {
       if (drag.current !== active || !view) return;
       const bounds = view.getBoundingClientRect();
       const offset = view.scrollTop;
@@ -350,13 +365,26 @@ export function SortableList<T>({
         0,
         active.geometry.bottom + active.trailingSpace - view.clientHeight,
       );
-      const next = edgeOffset(
-        active.pointerY - bounds.top,
-        bounds.height,
-        offset,
-        max,
-      );
-      if (next !== offset) view.scrollTop = next;
+      const options = scrollOptions.current;
+      if (options === false) {
+        remainder = 0;
+      } else {
+        const edgeSize = options?.edgeSize ?? 40;
+        const maxSpeed = options?.maxSpeed ?? 720;
+        const step = edgeScrollStep(
+          active.pointerY - bounds.top,
+          bounds.height,
+          offset,
+          max,
+          time - (previousTime ?? time),
+          remainder,
+          Number.isFinite(edgeSize) ? edgeSize : 40,
+          Number.isFinite(maxSpeed) ? maxSpeed : 720,
+        );
+        remainder = step.remainder;
+        if (step.next !== offset) view.scrollTop = step.next;
+      }
+      previousTime = time;
       update(active, bounds.top, view.scrollTop);
       if (drag.current === active) frame.current = requestAnimationFrame(tick);
     }
