@@ -301,3 +301,7 @@ Onyxia reports Apple staging setup failures as `E_ONYXIA_FILE_SAVE_FAILED` with 
 ### Preserve changed destinations during streamed macOS exports
 
 When macOS detects that a selected file changed during a streamed export, Onyxia leaves the changed file in place and reports `E_ONYXIA_FILE_SAVE_FAILED`. Cancellation before publishing the staged copy also leaves the destination in place.
+
+### Preserve abort reasons during macOS Save As setup
+
+Cancelling while the macOS save panel is being configured stops it from opening. If panel setup or destination lookup also fails, the export preserves the caller’s cancellation reason.

@@ -84,14 +84,7 @@ async function saveToDestination(
 ): Promise<'saved' | 'cancelled'> {
   checkSaveAbort(signal)
 
-  const panel = await NSSavePanel.init()
-
-  await panel.setNameFieldStringValue(name)
-  await panel.setCanCreateDirectories(true)
-
-  checkSaveAbort(signal)
-
-  const response = await presentSavePanel(panel, signal).catch(
+  const destination = await chooseDestination(name, signal).catch(
     (error: unknown) => {
       checkSaveAbort(signal)
       throw error
@@ -99,8 +92,33 @@ async function saveToDestination(
   )
 
   checkSaveAbort(signal)
-  if (response === 'cancel' || response === 0) {
+
+  if (destination === null) {
     return 'cancelled'
+  }
+
+  write(destination)
+  return 'saved'
+}
+
+async function chooseDestination(
+  name: string,
+  signal: AbortSignal | undefined,
+): Promise<string | null> {
+  const panel = await NSSavePanel.init()
+
+  checkSaveAbort(signal)
+  await panel.setNameFieldStringValue(name)
+  checkSaveAbort(signal)
+  await panel.setCanCreateDirectories(true)
+  checkSaveAbort(signal)
+
+  const response = await presentSavePanel(panel, signal)
+
+  checkSaveAbort(signal)
+
+  if (response === 'cancel' || response === 0) {
+    return null
   }
 
   if (response !== 'OK' && response !== 1) {
@@ -113,9 +131,7 @@ async function saveToDestination(
     throw new Error('The save dialog returned no destination')
   }
 
-  checkSaveAbort(signal)
-  write(destination)
-  return 'saved'
+  return destination
 }
 
 async function presentSavePanel(panel: NSSavePanel, signal?: AbortSignal) {
