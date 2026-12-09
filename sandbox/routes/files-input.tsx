@@ -1,7 +1,7 @@
 import { Link } from 'one'
 import { type Attachment, createAttachment, createAttachmentFromStream, downloadAttachment, getFileCapabilities, probeFileCapabilities, releaseAll, saveAttachmentAs } from 'onyxia/files'
 import { type AttachmentPickerBackend, FileInput } from 'onyxia/files/react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AttachmentPreviewLink from '../components/AttachmentPreviewLink'
 
 export default function FilesInputExample() {
@@ -37,10 +37,11 @@ export default function FilesInputExample() {
     void releaseAll(removed).catch(console.error)
   }
 
-  const pickSample: AttachmentPickerBackend = async ({ signal }) => {
+  const canStreamSample = capabilities?.createAttachmentFromStream
+  const pickSample = useCallback<AttachmentPickerBackend>(async ({ signal }) => {
     const bytes = new TextEncoder().encode('Sample attachment')
     const options = { mimeType: 'text/plain', signal }
-    const result = capabilities?.createAttachmentFromStream
+    const result = canStreamSample
       ? await createAttachmentFromStream(
           'sample.txt',
           new ReadableStream<Uint8Array>({
@@ -55,7 +56,7 @@ export default function FilesInputExample() {
     return result.status === 'attached'
       ? { status: 'picked', attachments: [result.attachment] }
       : result
-  }
+  }, [canStreamSample])
 
   async function exportSelection() {
     if (files.length !== 1) return

@@ -53,7 +53,7 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
   onChange(value: readonly Attachment[]): void
   /** Called when opening the picker or accepting files fails. */
   onError?(error: unknown): void
-  /** Custom picker that returns owned attachments for the field to validate. */
+  /** Custom picker that returns owned attachments for the field to validate. Keep its identity stable while a selection is pending. */
   pick?: AttachmentPickerBackend
   /** Enable a drop target where browser file intake is available. */
   acceptDrop?: boolean
@@ -191,7 +191,7 @@ export function FileInput({
       pickerVersion.current++
       cancel()
     },
-    [cancel, disabled, policy],
+    [cancel, disabled, pick, policy],
   )
 
   useLayoutEffect(() => {

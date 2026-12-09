@@ -309,3 +309,7 @@ Cancelling while the macOS save panel is being configured stops it from opening.
 ### Preserve abort reasons before iOS export presentation
 
 If cancelling an iOS save coincides with a failure while staging bytes, locating a presenter, or configuring the document picker, Onyxia reports the caller’s abort reason. Once UIKit presents the picker, Onyxia waits for the picker’s result before releasing the staged copy.
+
+### Discard pending selections when the file input switches pickers
+
+When a controlled `FileInput` receives a different `pick` callback, it leaves the current selection in place and releases any attachments returned by the previous picker.

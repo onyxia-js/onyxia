@@ -862,7 +862,7 @@ test('save-as confirms commits and preserves the destination on cancellation or 
   })
 })
 
-for (const change of ['changing the MIME policy', 'clearing the controlled value']) {
+for (const change of ['changing the MIME policy', 'clearing the controlled value', 'switching the picker backend']) {
   test(`${change} discards and releases a late picker result`, async ({ page }) => {
     await page.goto('/files-input')
     const choose = page.getByRole('button', { name: 'Choose attachments', exact: true })
@@ -905,7 +905,8 @@ for (const change of ['changing the MIME policy', 'clearing the controlled value
       await page.getByRole('button', { name: 'Clear attachments' }).click()
       await expect(preview).toHaveCount(0)
     } else {
-      await page.getByRole('checkbox', { name: 'PDFs only' }).check()
+      const option = change === 'switching the picker backend' ? 'Use sample picker' : 'PDFs only'
+      await page.getByRole('checkbox', { name: option }).check()
     }
     await page.getByTestId('delayed-picker').setInputFiles({
       name: 'old-policy.txt',
