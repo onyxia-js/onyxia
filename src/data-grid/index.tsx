@@ -31,7 +31,7 @@ import { columnRevealOffset } from './column-reveal.ts'
 import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
 import {
   ActiveColumnFilter,
-  ColumnFilterResetContext,
+  ColumnFilterDraftContext,
   ColumnSettings,
   HeaderActions,
   Pagination,
@@ -597,6 +597,8 @@ export interface DataGridProps<T extends RowData> {
   columnFilters?: boolean
   /** Change this value to discard built-in column filter drafts when replacing a query. */
   columnFilterResetKey?: string | number
+  /** Reports whether any built-in column range filter has unapplied text. */
+  onColumnFilterPendingChange?: (pending: boolean) => void
   /** Shows controls for clearing individual applied column filters. */
   activeColumnFilters?: boolean
   /** Replaces the summary of applied column filters and their individual clear actions. */
@@ -809,6 +811,7 @@ export function DataGrid<T extends RowData>({
   renderClearFilters,
   columnFilters,
   columnFilterResetKey,
+  onColumnFilterPendingChange,
   facetCounts,
   renderColumnFilter,
   columnSettings,
@@ -1300,10 +1303,29 @@ export function DataGrid<T extends RowData>({
   )
 
   const [filterResetRevision, setFilterResetRevision] = useState(0)
-  const columnFilterDraftKey = useMemo(
-    () => ({ columnFilterResetKey, filterResetRevision }),
-    [columnFilterResetKey, filterResetRevision],
+  const pendingColumnFilters = useRef(new Set<string>())
+  const [columnFilterPending, setColumnFilterPending] = useState(false)
+  const setPendingColumnFilter = useCallback((id: string, pending: boolean) => {
+    if (pending) {
+      pendingColumnFilters.current.add(id)
+    } else {
+      pendingColumnFilters.current.delete(id)
+    }
+
+    setColumnFilterPending(pendingColumnFilters.current.size > 0)
+  }, [])
+
+  const columnFilterDrafts = useMemo(
+    () => ({
+      resetKey: { columnFilterResetKey, filterResetRevision },
+      setPending: setPendingColumnFilter,
+    }),
+    [columnFilterResetKey, filterResetRevision, setPendingColumnFilter],
   )
+
+  useLayoutEffect(() => {
+    onColumnFilterPendingChange?.(columnFilterPending)
+  }, [onColumnFilterPendingChange, columnFilterPending])
 
   function renderFilterReset(
     clear: () => void,
@@ -1324,10 +1346,10 @@ export function DataGrid<T extends RowData>({
     )
   }
 
-  function renderAllFilterReset(clear: () => void) {
+  function renderAllFilterReset(clear?: () => void) {
     return renderFilterReset(() => {
       setFilterResetRevision((revision) => revision + 1)
-      clear()
+      clear?.()
     }, renderClearFilters)
   }
 
@@ -1402,9 +1424,9 @@ export function DataGrid<T extends RowData>({
           labels.clearSearch,
         )}
       {filters &&
-        (filters.active || searchPending) &&
-        displayedCount > 0 &&
-        renderAllFilterReset(filters.clear)}
+        (filters.active || searchPending || columnFilterPending) &&
+        (displayedCount > 0 || !filters.active) &&
+        renderAllFilterReset(filters.active ? filters.clear : undefined)}
       {refreshControl && renderRefresh
         ? renderRefresh(refreshControl, refreshButton)
         : refreshButton}
@@ -2360,9 +2382,9 @@ export function DataGrid<T extends RowData>({
 
   return (
     <GridMessagesContext.Provider value={labels}>
-      <ColumnFilterResetContext.Provider value={columnFilterDraftKey}>
+      <ColumnFilterDraftContext.Provider value={columnFilterDrafts}>
         {renderGrid ? renderGrid(table, grid) : grid}
-      </ColumnFilterResetContext.Provider>
+      </ColumnFilterDraftContext.Provider>
     </GridMessagesContext.Provider>
   )
 }

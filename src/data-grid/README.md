@@ -726,7 +726,7 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 
 Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For an app-owned `DataGrid` input, bind `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` so the built-in Clear filters action cancels the same draft. Bind `value={draft.text}`, call `draft.setText(text, composing)` on change, and call `draft.flush()` to apply immediately. Use `useGridSearchDraft(appliedSearch, updateSearch, 200)` to manage the draft in a fully headless renderer.
 
-When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Pass `columnFilterResetKey={queryRevision}` alongside it to discard built-in numeric and date range drafts when restoring the same filter values. The built-in Clear filters action also discards these drafts. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
+When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Pass `columnFilterResetKey={queryRevision}` alongside it to discard built-in numeric and date range drafts when restoring the same filter values. The built-in Clear filters action also discards these drafts without changing the page when there are no applied filters. Pass `onColumnFilterPendingChange={setColumnFilterPending}` to track unapplied built-in range inputs, for example to disable saving a view until the user applies or clears the edits. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
 
 Use `<DataGrid keyboardNavigation search searchShortcut {...props} />` to focus the built-in search input with Slash while the grid or a cell has focus. The shortcut leaves nested inputs and controls in charge of their own events. Press Escape to return to the original cell or the grid entry while keeping the search. For a custom input, pass `searchShortcut={(returnToGrid) => focusSearchInput(searchRef.current, returnToGrid)}`. Save the supplied callback for Escape and return true after focusing the input. Headless renderers can pass the same callback as `useGridKeyboard({ rows, columns, focusSearch })`.
 
@@ -2212,6 +2212,7 @@ export function DataGrid<T extends RowData>({
   renderClearFilters,
   columnFilters,
   columnFilterResetKey,
+  onColumnFilterPendingChange,
   facetCounts,
   renderColumnFilter,
   columnSettings,
@@ -2447,6 +2448,7 @@ export interface DataGridProps<T extends RowData> {
   renderClearFilters?: (clear: () => void, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
   columnFilterResetKey?: string | number
+  onColumnFilterPendingChange?: (pending: boolean) => void
   activeColumnFilters?: boolean
   renderActiveColumnFilters?: (
     filters: readonly GridActiveColumnFilter[],
@@ -2660,6 +2662,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `columnFilterResetKey`
   Change this value to discard built-in column filter drafts when replacing a query.
+
+- `onColumnFilterPendingChange`
+  Reports whether any built-in column range filter has unapplied text.
 
 - `activeColumnFilters`
   Shows controls for clearing individual applied column filters.

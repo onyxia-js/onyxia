@@ -33,6 +33,11 @@ export function registerDataGridScenarios(stage = false) {
 
     await waitForGridElement(app, minimum)
     await minimum.fill('20')
+    const clear = app.getByRole('button', { name: 'Clear filters' })
+    await waitForGridElement(app, clear)
+    await clear.tap()
+    await expect(clear).toHaveCount(0)
+    await minimum.fill('20')
     await maximum.fill('22')
     await app.getByRole('button', { name: 'Apply points filter' }).tap()
     await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0020' }))

@@ -112,6 +112,7 @@ export default function GridExample() {
   const debouncedSearch = searchParams.has('debounced-search') || customSearchShortcut
   const [searchResetKey, setSearchResetKey] = useState(0)
   const [searchPending, setSearchPending] = useState(false)
+  const [columnFilterPending, setColumnFilterPending] = useState(false)
   const [queryStorage, setQueryStorage] = useState(() => {
     try {
       return { available: showSavedQuery && One.Storage.getItem(queryKey) !== null, message: '' }
@@ -203,6 +204,7 @@ export default function GridExample() {
         searchDebounceMs={debouncedSearch ? 200 : undefined}
         searchResetKey={searchResetKey}
         columnFilterResetKey={searchResetKey}
+        onColumnFilterPendingChange={showSavedQuery ? setColumnFilterPending : undefined}
         onSearchPendingChange={showSavedQuery ? setSearchPending : undefined}
         renderSearch={customSearchShortcut ? (filters, _defaults, draft) => (
           <input ref={searchInput} aria-label="Find people" value={draft.text} disabled={!filters.canSearch}
@@ -231,7 +233,7 @@ export default function GridExample() {
             <button type="button" aria-pressed={disableFilters} onClick={() => setDisableFilters((disabled) => !disabled)}>
               Disable filtering
             </button>
-            <button type="button" disabled={searchPending} onClick={() => {
+            <button type="button" disabled={searchPending || columnFilterPending} onClick={() => {
               try {
                 One.Storage.setItem(queryKey, JSON.stringify({
                   ...captureGridQuery(table),

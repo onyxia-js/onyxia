@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -32,9 +33,13 @@ import type {
 import { useGridMessages } from './messages.ts'
 import type { dataGridFeatures } from './model.ts'
 
-export const ColumnFilterResetContext = createContext<object | undefined>(
-  undefined,
-)
+export const ColumnFilterDraftContext = createContext<
+  | {
+      resetKey: object
+      setPending: (id: string, pending: boolean) => void
+    }
+  | undefined
+>(undefined)
 
 export function HeaderActions<T extends RowData>({
   header,
@@ -255,7 +260,7 @@ function RangeFilter({
 }) {
   const labels = useGridMessages()
   const errorId = useId()
-  const resetKey = useContext(ColumnFilterResetContext)
+  const { resetKey, setPending } = useContext(ColumnFilterDraftContext) ?? {}
   const min = Array.isArray(value) ? String(value[0] ?? '') : ''
   const max = Array.isArray(value) ? String(value[1] ?? '') : ''
   const [draft, setDraft] = useState<{
@@ -291,6 +296,15 @@ function RangeFilter({
 
   const invalid = range === undefined
   const changed = minText !== min || maxText !== max
+
+  useLayoutEffect(() => {
+    if (!changed || !setPending) {
+      return
+    }
+
+    setPending(errorId, true)
+    return () => setPending(errorId, false)
+  }, [changed, errorId, setPending])
 
   function apply() {
     if (!changed || !range) {
