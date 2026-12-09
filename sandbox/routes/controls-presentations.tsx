@@ -19,8 +19,8 @@ export default function ControlsPresentationsFixture() {
 
   return (
     <Toast.Provider>
-      <main className={styles['controls-fixture']}>
-        <div className={styles['controls-fixture-stack']}>
+      <main className={styles.controlsFixture}>
+        <div className={styles.controlsFixtureStack}>
           <h1>Presentations</h1>
           <Dialog open={dialog} onOpenChange={setDialog} trigger="Open preferences" title="Preferences">
             <TextInput label="Project name" />

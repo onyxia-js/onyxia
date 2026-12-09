@@ -46,23 +46,23 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
 
   return (
     <section
-      className={`${styles['dt-scroll']} ${styles['dt-content']}`}
+      className={`${styles.scroll} ${styles.content}`}
       aria-label="Connected sessions"
     >
       {props.sessions?.map(({ key, project, label, selected, select }) => (
         <button
-          className={`${styles['dt-button']} ${styles['dt-row']}`}
+          className={`${styles.button} ${styles.row}`}
           key={key}
           type="button"
           aria-pressed={selected}
           onClick={select}
         >
-          <span className={styles['dt-fill']}>
+          <span className={styles.fill}>
             {project} · {label}
           </span>
-          <span className={styles['dt-meta']}>{key.slice(-36, -30)}</span>
+          <span className={styles.meta}>{key.slice(-36, -30)}</span>
         </button>
-      )) ?? <p className={styles['dt-empty']}>{props.session.label}</p>}
+      )) ?? <p className={styles.empty}>{props.session.label}</p>}
     </section>
   )
 }

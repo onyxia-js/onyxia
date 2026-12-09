@@ -13,9 +13,9 @@ export default function RichTextExample() {
   const [linkError, setLinkError] = useState(false)
 
   return (
-    <main className={styles['richtext-example']}>
+    <main className={styles.richtextExample}>
       <h1>Rich text</h1>
-      <div role="group" aria-label="Formatting" className={styles['richtext-toolbar']}>
+      <div role="group" aria-label="Formatting" className={styles.richtextToolbar}>
         {([
           ['bold', 'Bold'],
           ['italic', 'Italic'],
@@ -39,7 +39,7 @@ export default function RichTextExample() {
         <button type="button" disabled={!state?.canUndo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.undo()}>Undo</button>
         <button type="button" disabled={!state?.canRedo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.redo()}>Redo</button>
       </div>
-      <form className={styles['richtext-toolbar']} onSubmit={(event) => {
+      <form className={styles.richtextToolbar} onSubmit={(event) => {
         event.preventDefault()
         setLinkError(!editor.current?.linkTo(url))
       }}>
@@ -52,7 +52,7 @@ export default function RichTextExample() {
       <RichTextEditor
         ref={editor}
         label="Document"
-        className={styles['richtext-surface']}
+        className={styles.richtextSurface}
         defaultHTML={html}
         placeholder="Start writing…"
         editable={editable}

@@ -1,39 +1,39 @@
-.richtext-example {
+.richtextExample {
   box-sizing: border-box;
   max-width: 50rem;
   margin: 2rem auto;
   padding: 0 1rem;
 }
 
-.richtext-toolbar {
+.richtextToolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
 
-.richtext-toolbar button[aria-pressed="true"] {
+.richtextToolbar button[aria-pressed="true"] {
   background: Highlight;
   color: HighlightText;
 }
 
-.richtext-surface {
+.richtextSurface {
   margin: 0.75rem 0;
   border: 1px solid GrayText;
   border-radius: 0.5rem;
 }
 
-.richtext-surface:focus-within {
+.richtextSurface:focus-within {
   outline: 2px solid Highlight;
 }
 
-.richtext-surface [class~="onyxia-richtext-content"] {
+.richtextSurface [class~="onyxia-richtext-content"] {
   min-height: 12rem;
   padding: 0.75rem 1rem;
   outline: none;
 }
 
-.richtext-surface [data-empty][data-placeholder]::before {
+.richtextSurface [data-empty][data-placeholder]::before {
   content: attr(data-placeholder);
   color: GrayText;
   float: left;
@@ -41,7 +41,7 @@
   pointer-events: none;
 }
 
-.richtext-example pre {
+.richtextExample pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

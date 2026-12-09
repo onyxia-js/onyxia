@@ -42,26 +42,26 @@ export default function LiveDevtools() {
         {sessions.length > 1 || (selected && !current && soleSession) ? (
           <Menu.Root>
             <Menu.Trigger
-              className={`${styles['dt-button']} ${styles['dt-session-trigger']}`}
+              className={`${styles.button} ${styles.sessionTrigger}`}
               aria-label="App session"
             >
               {current && <SessionIcon label={current.label} />}
-              <span className={styles['dt-project-name']}>
+              <span className={styles.projectName}>
                 {current?.project ?? 'Choose a session'}
               </span>
               <Icon name="down" />
             </Menu.Trigger>
             <Menu.Popup
-              className={`${styles['dt-menu']} ${styles['dt-session-menu']}`}
+              className={`${styles.menu} ${styles.sessionMenu}`}
               align="start"
             >
               {sessions.map((session) => (
                 <Menu.Item
-                  className={styles['dt-menu-item']}
+                  className={styles.menuItem}
                   key={sessionKey(session)}
                   onClick={() => setSelected(sessionKey(session))}
                 >
-                  <span className={styles['dt-fill']}>
+                  <span className={styles.fill}>
                     {session.project} · {session.label} ·{' '}
                     {session.id.slice(0, 6)}
                   </span>
@@ -72,9 +72,9 @@ export default function LiveDevtools() {
             </Menu.Popup>
           </Menu.Root>
         ) : (
-          <div className={styles['dt-session-heading']}>
+          <div className={styles.sessionHeading}>
             {current && <SessionIcon label={current.label} />}
-            <span className={styles['dt-project-name']}>
+            <span className={styles.projectName}>
               {current?.project ?? 'DevTools'}
             </span>
           </div>
@@ -97,8 +97,8 @@ export default function LiveDevtools() {
           send={(command) => send(current, command)}
         />
       ) : (
-        <div className={`${styles['dt-panel']} ${styles['dt-centered']}`}>
-          <p className={styles['dt-empty']} role="status">
+        <div className={`${styles.panel} ${styles.centered}`}>
+          <p className={styles.empty} role="status">
             {sessions.length > 0
               ? 'Choose an app session to open its DevTools.'
               : selected
@@ -115,7 +115,7 @@ export default function LiveDevtools() {
 
 function SessionIcon({ label }: { label: string }) {
   return (
-    <span className={styles['dt-session-platform-icon']}>
+    <span className={styles.sessionPlatformIcon}>
       <Icon
         name={label === 'Web' ? 'web' : label === 'iOS' ? 'phone' : 'sessions'}
       />

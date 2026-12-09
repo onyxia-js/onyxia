@@ -111,28 +111,27 @@ export function DevtoolsPreview({
       <ProjectBar path={projectPath} onKeepOnTopChange={onKeepOnTopChange}>
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles['dt-button']} ${styles['dt-session-trigger']}`}
+            className={`${styles.button} ${styles.sessionTrigger}`}
             aria-label={`App session, ${session.platform} ${session.name}`}
           >
-            <span className={styles['dt-session-platform-icon']}>
+            <span className={styles.sessionPlatformIcon}>
               <Icon name={session.icon} />
             </span>
-            <span className={styles['dt-project-name']}>{session.name}</span>
+            <span className={styles.projectName}>{session.name}</span>
             <Icon name="down" />
           </Menu.Trigger>
           <Menu.Popup
-            className={`${styles['dt-menu']} ${styles['dt-session-menu']}`}
+            className={`${styles.menu} ${styles.sessionMenu}`}
             align="start"
           >
             {sessions.map((item) => (
               <Menu.Item
-                className={styles['dt-menu-item']}
+                className={styles.menuItem}
                 key={item.id}
                 onClick={() => setSession(item)}
               >
                 <Icon name={item.icon} />
-                {item.name}{' '}
-                <span className={styles['dt-meta']}>{item.platform}</span>
+                {item.name} <span className={styles.meta}>{item.platform}</span>
                 {item.id === session.id && <Icon name="check" />}
               </Menu.Item>
             ))}
@@ -162,23 +161,23 @@ export function SessionsPanel() {
   const [diagnostics, setDiagnostics] = useState(false)
 
   return (
-    <div className={`${styles['dt-scroll']} ${styles['dt-content']}`}>
-      <h2 className={`${styles['dt-heading']} ${styles['dt-heading-first']}`}>
+    <div className={`${styles.scroll} ${styles.content}`}>
+      <h2 className={`${styles.heading} ${styles.headingFirst}`}>
         Sessions ({sessions.length})
       </h2>
       {sessions.map((session) => (
-        <div className={styles['dt-row']} key={session.id}>
-          <div className={styles['dt-fill']}>{session.name}</div>
-          <span className={`${styles['dt-inline']} ${styles['dt-platform']}`}>
-            <span className={styles['dt-session-platform-icon']}>
+        <div className={styles.row} key={session.id}>
+          <div className={styles.fill}>{session.name}</div>
+          <span className={`${styles.inline} ${styles.platform}`}>
+            <span className={styles.sessionPlatformIcon}>
               <Icon name={session.icon} />
             </span>
-            <span className={styles['dt-meta']}>{session.platform}</span>
+            <span className={styles.meta}>{session.platform}</span>
           </span>
         </div>
       ))}
       <button
-        className={`${styles['dt-button']} ${styles['dt-diagnostics']}`}
+        className={`${styles.button} ${styles.diagnostics}`}
         type="button"
         aria-expanded={diagnostics}
         onClick={() => setDiagnostics(!diagnostics)}
@@ -186,9 +185,9 @@ export function SessionsPanel() {
         <Icon name={diagnostics ? 'down' : 'right'} /> Diagnostics
       </button>
       {diagnostics && (
-        <div className={styles['dt-row']}>
+        <div className={styles.row}>
           <code>one:dev-server</code>{' '}
-          <span className={styles['dt-meta']}>Sample backend</span>
+          <span className={styles.meta}>Sample backend</span>
         </div>
       )}
     </div>

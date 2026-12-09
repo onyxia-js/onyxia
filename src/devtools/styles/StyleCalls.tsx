@@ -12,9 +12,9 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
   )
 
   return (
-    <div className={styles['dt-content']}>
+    <div className={styles.content}>
       <input
-        className={`${styles['dt-input']} ${styles['dt-style-filter']}`}
+        className={`${styles.input} ${styles.styleFilter}`}
         aria-label="Filter CSS calls"
         placeholder="Filter CSS calls"
         value={query}
@@ -22,10 +22,10 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
       />
       {visible.map(({ location, source, className }) => (
         <section
-          className={`${styles['dt-editor-group']} ${styles['dt-style-call']}`}
+          className={`${styles.editorGroup} ${styles.styleCall}`}
           key={location}
         >
-          <h2 className={styles['dt-heading']}>{location}</h2>
+          <h2 className={styles.heading}>{location}</h2>
           <pre>{source}</pre>
           <div>
             Classes <code>{className || 'None'}</code>
@@ -33,7 +33,7 @@ export function StyleCalls({ calls }: { calls: readonly StyleCall[] }) {
         </section>
       ))}
       {!visible.length && (
-        <p className={styles['dt-empty']} role="status">
+        <p className={styles.empty} role="status">
           {calls.length
             ? 'No CSS calls match your filter.'
             : 'No CSS calls captured. Enable the DevTools Styles Bun plugin in the app’s development build.'}

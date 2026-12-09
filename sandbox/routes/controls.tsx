@@ -36,8 +36,8 @@ export default function ControlsFixture() {
   const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 8, 9, 30))
 
   return (
-    <main className={styles['controls-fixture']}>
-      <div className={styles['controls-fixture-stack']}>
+    <main className={styles.controlsFixture}>
+      <div className={styles.controlsFixtureStack}>
         <h1>Controls</h1>
         <Switch label="Notifications" checked={notifications} onCheckedChange={setNotifications} data-testid="notifications" />
         <output data-testid="notification-state">{notifications ? 'Notifications on' : 'Notifications off'}</output>

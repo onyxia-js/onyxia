@@ -35,7 +35,7 @@ export function ActionsPanel({
   if (action) {
     return (
       <form
-        className={styles['dt-panel']}
+        className={styles.panel}
         onSubmit={(event) => {
           event.preventDefault()
           run(action, input)
@@ -46,24 +46,24 @@ export function ActionsPanel({
           }
         }}
       >
-        <div className={styles['dt-scroll']}>
-          <div className={`${styles['dt-content']} ${styles['dt-form']}`}>
+        <div className={styles.scroll}>
+          <div className={`${styles.content} ${styles.form}`}>
             <button
               type="button"
-              className={styles['dt-button']}
+              className={styles.button}
               aria-label="Back to actions"
               onClick={() => setAction(undefined)}
             >
               <Icon name="left" /> Back to actions{' '}
-              <kbd className={styles['dt-meta']}>Esc</kbd>
+              <kbd className={styles.meta}>Esc</kbd>
             </button>
             <h2>{action.title}</h2>
-            <p className={styles['dt-meta']}>{action.description}</p>
+            <p className={styles.meta}>{action.description}</p>
             {action.fields?.map((field, index) => (
-              <label key={field.id} className={styles['dt-field']}>
+              <label key={field.id} className={styles.field}>
                 {field.label}
                 <input
-                  className={styles['dt-input']}
+                  className={styles.input}
                   ref={index === 0 ? firstField : undefined}
                   value={input[field.id]}
                   required
@@ -79,9 +79,9 @@ export function ActionsPanel({
             {result && <Result result={result} />}
           </div>
         </div>
-        <footer className={styles['dt-action-footer']}>
+        <footer className={styles.actionFooter}>
           <button
-            className={`${styles['dt-button']} ${styles['dt-primary']}`}
+            className={`${styles.button} ${styles.primary}`}
             type="submit"
             aria-label="Run action"
           >
@@ -94,11 +94,11 @@ export function ActionsPanel({
 
   return (
     <>
-      <div className={styles['dt-scroll']}>
-        <div className={`${styles['dt-content']} ${styles['dt-action-list']}`}>
+      <div className={styles.scroll}>
+        <div className={`${styles.content} ${styles.actionList}`}>
           {actionGroups.map((group) => (
             <section key={group.title}>
-              <h2 className={styles['dt-action-group-title']}>{group.title}</h2>
+              <h2 className={styles.actionGroupTitle}>{group.title}</h2>
               {group.actions.map((item) => {
                 const outcome = results.find(
                   (result) => result.action.id === item.id,
@@ -108,7 +108,7 @@ export function ActionsPanel({
                   <button
                     key={item.id}
                     type="button"
-                    className={styles['dt-action-row']}
+                    className={styles.actionRow}
                     onClick={() => {
                       if (item.fields) {
                         setInput(
@@ -127,7 +127,7 @@ export function ActionsPanel({
                     }}
                   >
                     <span>{item.title}</span>
-                    <span className={styles['dt-meta']}>
+                    <span className={styles.meta}>
                       {outcome
                         ? outcome.failed
                           ? 'Failed'
@@ -151,15 +151,15 @@ export function ActionsPanel({
         </div>
       </div>
       {results.length > 0 && (
-        <footer className={styles['dt-action-footer']}>
+        <footer className={styles.actionFooter}>
           <Menu.Root>
-            <Menu.Trigger className={styles['dt-button']}>
+            <Menu.Trigger className={styles.button}>
               Results <Icon name="down" />
             </Menu.Trigger>
-            <Menu.Popup className={styles['dt-menu']} side="top" align="end">
+            <Menu.Popup className={styles.menu} side="top" align="end">
               {results.map(({ action }) => (
                 <Menu.Item
-                  className={styles['dt-menu-item']}
+                  className={styles.menuItem}
                   key={action.id}
                   onClick={() => setDetail(action.id)}
                 >
@@ -185,15 +185,15 @@ function Result({
 
   return (
     <section
-      className={styles['dt-outcome']}
+      className={styles.outcome}
       aria-label={`${result.action.title} result`}
     >
-      <div className={styles['dt-inline']}>
+      <div className={styles.inline}>
         <strong
           className={
             result.failed
-              ? `${styles['dt-error']} ${styles['dt-fill']} ${styles['dt-outcome-status']}`
-              : `${styles['dt-success']} ${styles['dt-fill']} ${styles['dt-outcome-status']}`
+              ? `${styles.error} ${styles.fill} ${styles.outcomeStatus}`
+              : `${styles.success} ${styles.fill} ${styles.outcomeStatus}`
           }
           role="status"
         >
@@ -201,7 +201,7 @@ function Result({
         </strong>
         {!result.failed && (
           <button
-            className={styles['dt-button']}
+            className={styles.button}
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
@@ -210,7 +210,7 @@ function Result({
           </button>
         )}
         {close && (
-          <button type="button" className={styles['dt-button']} onClick={close}>
+          <button type="button" className={styles.button} onClick={close}>
             Dismiss
           </button>
         )}

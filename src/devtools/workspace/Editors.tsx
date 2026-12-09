@@ -48,16 +48,16 @@ export function TweaksPanel({ session }: { session: Session }) {
         setQuery={setQuery}
         session={session}
       />
-      <div className={`${styles['dt-scroll']} ${styles['dt-editor-content']}`}>
+      <div className={`${styles.scroll} ${styles.editorContent}`}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)
 
           return (
-            <section className={styles['dt-editor-group']} key={title}>
+            <section className={styles.editorGroup} key={title}>
               <h2>
                 <button
                   type="button"
-                  className={`${styles['dt-button']} ${styles['dt-disclosure']}`}
+                  className={`${styles.button} ${styles.disclosure}`}
                   aria-expanded={open}
                   disabled={Boolean(filter)}
                   onClick={() =>
@@ -86,7 +86,7 @@ export function TweaksPanel({ session }: { session: Session }) {
           )
         })}
         {!groups.length && (
-          <p className={styles['dt-empty']}>No tweaks match your filter.</p>
+          <p className={styles.empty}>No tweaks match your filter.</p>
         )}
       </div>
       <EditorFooter {...edits} />

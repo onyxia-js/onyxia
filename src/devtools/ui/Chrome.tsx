@@ -17,19 +17,19 @@ export function ProjectBar({
   const [feedback, setFeedback] = useState('')
 
   return (
-    <header className={styles['dt-project-bar']}>
+    <header className={styles.projectBar}>
       {children}
       {path && (
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
+            className={`${styles.button} ${styles.iconButton}`}
             aria-label="Project actions"
           >
             <Icon name="dots" />
           </Menu.Trigger>
-          <Menu.Popup className={styles['dt-menu']} align="start">
+          <Menu.Popup className={styles.menu} align="start">
             <Menu.Item
-              className={styles['dt-menu-item']}
+              className={styles.menuItem}
               onClick={async () =>
                 setFeedback(
                   (await One.Clipboard.setString(path))
@@ -43,12 +43,12 @@ export function ProjectBar({
           </Menu.Popup>
         </Menu.Root>
       )}
-      <span className={styles['dt-project-feedback']} role="status">
+      <span className={styles.projectFeedback} role="status">
         {feedback}
       </span>
       {onKeepOnTopChange && (
         <button
-          className={`${styles['dt-button']} ${styles['dt-icon-button']}${pinned ? ` ${styles['dt-project-pinned']}` : ''}`}
+          className={`${styles.button} ${styles.iconButton}${pinned ? ` ${styles.projectPinned}` : ''}`}
           type="button"
           aria-label="Keep on top"
           aria-pressed={pinned}
@@ -82,34 +82,28 @@ export function TabBar({
   visibleCount?: number
 }) {
   return (
-    <div className={styles['dt-nav']}>
-      <Tabs.List className={styles['dt-tab-list']} aria-label="DevTools panels">
+    <div className={styles.nav}>
+      <Tabs.List className={styles.tabList} aria-label="DevTools panels">
         {tabs.slice(0, visibleCount).map(({ id, label, icon }) => {
           const active = selected === id
 
           return (
             <Tabs.Tab
-              className={`${styles['dt-tab']}${active ? ` ${styles['dt-tab-selected']}` : ''}`}
+              className={`${styles.tab}${active ? ` ${styles.tabSelected}` : ''}`}
               key={id}
               value={id}
               aria-label={label}
             >
-              <span className={styles['dt-tab-hover']} aria-hidden="true" />
+              <span className={styles.tabHover} aria-hidden="true" />
               {icon && <Icon name={icon} />}
-              <span className={styles['dt-tab-label']}>
+              <span className={styles.tabLabel}>
                 {label}
-                <span
-                  className={styles['dt-tab-label-sizer']}
-                  aria-hidden="true"
-                >
+                <span className={styles.tabLabelSizer} aria-hidden="true">
                   {label}
                 </span>
               </span>
               {active && (
-                <span
-                  className={styles['dt-tab-indicator']}
-                  aria-hidden="true"
-                />
+                <span className={styles.tabIndicator} aria-hidden="true" />
               )}
             </Tabs.Tab>
           )
@@ -118,15 +112,15 @@ export function TabBar({
       {visibleCount < tabs.length && (
         <Menu.Root>
           <Menu.Trigger
-            className={`${styles['dt-button']} ${styles['dt-icon-button']}`}
+            className={`${styles.button} ${styles.iconButton}`}
             aria-label="More tabs"
           >
             <Icon name="dots" />
           </Menu.Trigger>
-          <Menu.Popup className={styles['dt-menu']} align="end">
+          <Menu.Popup className={styles.menu} align="end">
             {tabs.slice(visibleCount).map(({ id, label, icon }) => (
               <Menu.Item
-                className={styles['dt-menu-item']}
+                className={styles.menuItem}
                 key={id}
                 aria-current={selected === id ? 'true' : undefined}
                 onClick={() => select(id)}

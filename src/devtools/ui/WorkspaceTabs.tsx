@@ -26,18 +26,14 @@ export function WorkspaceTabs({
 
   if (selected === undefined) {
     return (
-      <p className={styles['dt-empty']} role="status">
+      <p className={styles.empty} role="status">
         No DevTools tabs configured.
       </p>
     )
   }
 
   return (
-    <Tabs.Root
-      className={styles['dt-tabs']}
-      value={selected}
-      onValueChange={select}
-    >
+    <Tabs.Root className={styles.tabs} value={selected} onValueChange={select}>
       <TabBar
         tabs={available}
         selected={selected}
@@ -45,12 +41,7 @@ export function WorkspaceTabs({
         visibleCount={visibleCount}
       />
       {available.map(({ id, Panel }) => (
-        <Tabs.Panel
-          key={id}
-          value={id}
-          className={styles['dt-panel']}
-          keepMounted
-        >
+        <Tabs.Panel key={id} value={id} className={styles.panel} keepMounted>
           <Panel {...context} active={selected === id} />
         </Tabs.Panel>
       ))}

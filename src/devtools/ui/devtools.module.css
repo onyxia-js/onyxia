@@ -27,7 +27,7 @@
 /* Keep the devtools and dt-content class hooks available to contributed panels. */
 .devtools,
 [class~="devtools"],
-.dt-menu {
+.menu {
   color-scheme: light dark;
   --dt-color-surface: light-dark(#ffffff, #1f1f22);
   --dt-color-surface-raised: light-dark(#fafafa, #27272b);
@@ -85,8 +85,8 @@
 
 .devtools *,
 [class~="devtools"] *,
-.dt-menu *,
-.dt-menu {
+.menu *,
+.menu {
   box-sizing: border-box;
 }
 
@@ -105,70 +105,70 @@
 [class~="devtools"] pre,
 .devtools kbd,
 [class~="devtools"] kbd,
-.dt-menu code {
+.menu code {
   font-family: var(--mono);
 }
 
 .devtools svg,
 [class~="devtools"] svg,
-.dt-menu svg {
+.menu svg {
   flex-shrink: 0;
 }
 
-.dt-project-bar,
-.dt-session-heading,
-.dt-nav,
-.dt-tab-list,
-.dt-inline,
-.dt-toolbar,
-.dt-row,
-.dt-editor-row,
-.dt-add-property {
+.projectBar,
+.sessionHeading,
+.nav,
+.tabList,
+.inline,
+.toolbar,
+.row,
+.editorRow,
+.addProperty {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.dt-project-bar,
-.dt-nav,
-.dt-toolbar {
+.projectBar,
+.nav,
+.toolbar {
   flex-shrink: 0;
   border-bottom: 1px solid var(--dt-color-border);
 }
 
-.dt-project-bar,
-.dt-nav {
+.projectBar,
+.nav {
   background-color: var(--dt-color-surface-raised);
 }
 
-.dt-project-bar {
+.projectBar {
   min-height: 36px;
   gap: 3px;
   padding: 5px 9px;
 }
 
-.dt-project-feedback {
+.projectFeedback {
   flex: 1;
   font-size: 11px;
   color: var(--dt-color-text-muted);
 }
 
-.dt-session-trigger,
-.dt-session-heading {
+.sessionTrigger,
+.sessionHeading {
   min-width: 0;
   flex-shrink: 1;
 }
 
-.dt-session-platform-icon {
+.sessionPlatformIcon {
   color: var(--dt-color-platform-icon);
 }
 
-.dt-button.dt-project-pinned {
+.button.projectPinned {
   color: var(--dt-color-chip-text);
   background-color: var(--dt-color-chip-surface);
 }
 
-.dt-project-name {
+.projectName {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -176,23 +176,23 @@
   font-weight: 600;
 }
 
-.dt-nav {
+.nav {
   min-height: 30px;
   padding: 0 8px;
   gap: 0;
 }
 
-.dt-tab-list {
+.tabList {
   gap: 0;
   min-width: 0;
   flex-wrap: wrap;
 }
 
-.dt-button,
-.dt-tab,
-.dt-action-row,
-.dt-log,
-.dt-switch {
+.button,
+.tab,
+.actionRow,
+.log,
+.switch {
   color: inherit;
   background: none;
   border: 0;
@@ -200,8 +200,8 @@
   cursor: pointer;
 }
 
-.dt-button,
-.dt-tab {
+.button,
+.tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -213,12 +213,12 @@
   line-height: 1.333333;
 }
 
-.dt-button:disabled {
+.button:disabled {
   cursor: default;
   opacity: 0.5;
 }
 
-.dt-tab {
+.tab {
   position: relative;
   flex-shrink: 0;
   min-height: 28px;
@@ -229,23 +229,23 @@
   white-space: nowrap;
 }
 
-.dt-tab-label {
+.tabLabel {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.dt-tab-label-sizer {
+.tabLabelSizer {
   height: 0;
   visibility: hidden;
   font-weight: 600;
 }
 
-.dt-tab-selected {
+.tabSelected {
   font-weight: 600;
 }
 
-.dt-tab-indicator {
+.tabIndicator {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -255,25 +255,25 @@
   background-color: var(--dt-color-control-text);
 }
 
-.dt-tab-hover {
+.tabHover {
   position: absolute;
   inset: 4px 3px 5px;
   border-radius: 5px;
   pointer-events: none;
 }
 
-.dt-tab:hover .dt-tab-hover {
+.tab:hover .tabHover {
   background-color: var(--dt-color-control-hover);
 }
 
-.dt-icon-button {
+.iconButton {
   width: 24px;
   min-width: 24px;
   padding: 0;
   flex-shrink: 0;
 }
 
-.dt-input {
+.input {
   color: inherit;
   background-color: var(--dt-color-surface-raised);
   border: 1px solid var(--dt-color-border-control);
@@ -286,18 +286,18 @@
   line-height: 16px;
 }
 
-.dt-input::placeholder {
+.input::placeholder {
   color: var(--dt-color-text-muted);
 }
 
 .devtools button:focus-visible,
 [class~="devtools"] button:focus-visible,
-.dt-input:focus-visible {
+.input:focus-visible {
   outline: 2px solid var(--dt-color-tab-active);
   outline-offset: -1px;
 }
 
-.dt-menu {
+.menu {
   padding: 3px;
   background-color: var(--dt-color-surface);
   border: 1px solid var(--dt-color-border-control);
@@ -306,12 +306,12 @@
   line-height: 16px;
 }
 
-.dt-session-menu {
+.sessionMenu {
   max-height: 280px;
   overflow-y: auto;
 }
 
-.dt-menu-item {
+.menuItem {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -321,13 +321,13 @@
   cursor: pointer;
 }
 
-.dt-menu-item[data-highlighted],
-.dt-menu-item:hover {
+.menuItem[data-highlighted],
+.menuItem:hover {
   background-color: var(--dt-color-surface-hover);
 }
 
-.dt-tabs,
-.dt-panel {
+.tabs,
+.panel {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -335,13 +335,13 @@
   min-width: 0;
 }
 
-.dt-panel {
+.panel {
   position: relative;
 }
-.dt-panel[hidden] {
+.panel[hidden] {
   display: none;
 }
-.dt-scroll {
+.scroll {
   flex: 1;
   flex-basis: 0px;
   width: 100%;
@@ -349,38 +349,38 @@
   min-height: 0;
   overflow-y: auto;
 }
-.dt-content,
+.content,
 [class~="dt-content"] {
   width: 100%;
   padding: 8px 10px 24px;
 }
-.dt-fill {
+.fill {
   flex: 1;
   min-width: 0;
 }
 
-.dt-meta,
-.dt-empty {
+.meta,
+.empty {
   color: var(--dt-color-text-subtle);
 }
 
-.dt-meta {
+.meta {
   font-size: 11px;
 }
 
-.dt-empty {
+.empty {
   padding: 24px 4px;
   text-align: center;
 }
 
-.dt-centered {
+.centered {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.devtools .dt-heading,
-[class~="devtools"] .dt-heading {
+.devtools .heading,
+[class~="devtools"] .heading {
   margin: 14px 0 4px;
   color: var(--dt-color-text-heading);
   font-size: 11px;
@@ -389,45 +389,45 @@
   letter-spacing: 0.6px;
 }
 
-.devtools .dt-heading-first,
-[class~="devtools"] .dt-heading-first {
+.devtools .headingFirst,
+[class~="devtools"] .headingFirst {
   margin-top: 0;
 }
 
-.dt-row {
+.row {
   gap: 8px;
   min-height: 28px;
   padding: 2px 6px;
   border-bottom: 1px solid var(--dt-color-border-row);
 }
 
-.dt-platform {
+.platform {
   gap: 5px;
 }
-.dt-diagnostics {
+.diagnostics {
   align-self: flex-start;
   margin-top: 9px;
 }
-.dt-toolbar {
+.toolbar {
   gap: 8px;
   padding: 6px 10px;
 }
 
-.dt-action-list {
+.actionList {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.devtools .dt-action-group-title,
-[class~="devtools"] .dt-action-group-title {
+.devtools .actionGroupTitle,
+[class~="devtools"] .actionGroupTitle {
   padding: 0 10px 4px;
   color: var(--dt-color-text-subtle);
   font-size: 12px;
   font-weight: 600;
 }
 
-.dt-action-row {
+.actionRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -442,37 +442,37 @@
   text-align: left;
 }
 
-.dt-action-row + .dt-action-row {
+.actionRow + .actionRow {
   border-top: 1px solid var(--dt-color-border-row);
 }
 
-.dt-action-row:disabled {
+.actionRow:disabled {
   cursor: default;
   opacity: 0.5;
 }
 
-.dt-form {
+.form {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.dt-form > .dt-button {
+.form > .button {
   align-self: flex-start;
 }
-.dt-form h2 {
+.form h2 {
   font-size: 17px;
   font-weight: 600;
 }
 
-.dt-field {
+.field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.dt-action-footer,
-.dt-footer {
+.actionFooter,
+.footer {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -480,39 +480,39 @@
   justify-content: flex-end;
 }
 
-.dt-action-footer {
+.actionFooter {
   padding: 8px 10px;
   border-top: 1px solid var(--dt-color-border-row);
 }
 
-.dt-footer {
+.footer {
   min-height: 41px;
   padding: 6px 9px;
   border-top: 1px solid var(--dt-color-border);
   background-color: var(--dt-color-surface-raised);
 }
 
-.dt-primary {
+.primary {
   background-color: var(--dt-color-primary);
   color: var(--dt-color-onprimary);
 }
 
-.dt-footer .dt-primary {
+.footer .primary {
   background-color: var(--dt-color-text);
   color: var(--dt-color-surface);
 }
 
-.dt-footer .dt-primary:hover {
+.footer .primary:hover {
   background-color: var(--dt-color-text-secondary);
 }
 
-.dt-outcome {
+.outcome {
   padding: 8px;
   border-radius: 6px;
   background-color: var(--dt-color-surface-raised);
 }
 
-.dt-outcome pre {
+.outcome pre {
   margin-top: 2px;
   color: var(--dt-color-text-code);
   white-space: pre-wrap;
@@ -520,24 +520,24 @@
   font-size: 11px;
 }
 
-.dt-outcome-status {
+.outcomeStatus {
   font-size: 12px;
   font-weight: 600;
 }
-.dt-outcome .dt-inline {
+.outcome .inline {
   gap: 7px;
 }
-.dt-success {
+.success {
   color: var(--dt-color-success-text);
 }
-.dt-error {
+.error {
   color: var(--dt-color-error-text);
 }
-.dt-copy-hint {
+.copyHint {
   font-size: 11px;
 }
 
-.dt-log {
+.log {
   display: flex;
   width: 100%;
   align-items: flex-start;
@@ -549,7 +549,7 @@
   user-select: none;
 }
 
-.dt-log time {
+.log time {
   color: var(--dt-color-text-muted);
   font-family: ui-monospace, monospace;
   font-size: 11px;
@@ -557,7 +557,7 @@
   flex-shrink: 0;
 }
 
-.dt-log > span {
+.log > span {
   flex: 1;
   min-width: 0;
   font-family: ui-monospace, monospace;
@@ -566,34 +566,34 @@
   overflow-wrap: anywhere;
 }
 
-.dt-button:hover:not(:disabled, .dt-primary),
-.dt-action-row:hover:not(:disabled) {
+.button:hover:not(:disabled, .primary),
+.actionRow:hover:not(:disabled) {
   background-color: var(--dt-color-surface-hover);
 }
 
-.dt-log-warn {
+.logWarn {
   background-color: var(--dt-color-warning-surface);
 }
-.dt-log-warn svg {
+.logWarn svg {
   color: var(--dt-color-log-warning-text);
 }
-.dt-log-error {
+.logError {
   background-color: var(--dt-color-error-surface);
 }
-.dt-log-error svg {
+.logError svg {
   color: var(--dt-color-error-text);
 }
 
-.dt-log[aria-pressed="true"] {
+.log[aria-pressed="true"] {
   border-left: 2px solid var(--dt-color-tab-active);
   padding-left: 4px;
 }
 
-.dt-log-info[aria-pressed="true"] {
+.logInfo[aria-pressed="true"] {
   background-color: var(--dt-color-chip-surface);
 }
 
-.dt-jump {
+.jump {
   position: absolute;
   bottom: 12px;
   left: 50%;
@@ -603,34 +603,34 @@
   border-radius: 18px;
 }
 
-.dt-editor-toolbar {
+.editorToolbar {
   border-bottom: 0;
   gap: 6px;
 }
-.dt-editor-content {
+.editorContent {
   padding: 10px;
 }
-.dt-editor-group + .dt-editor-group {
+.editorGroup + .editorGroup {
   margin-top: 8px;
 }
 
-.dt-disclosure {
+.disclosure {
   min-height: 26px;
   padding-left: 0;
   font-weight: 600;
 }
 
-.dt-editor-row {
+.editorRow {
   min-height: 30px;
   padding-left: 6px;
   border-left: 2px solid transparent;
 }
 
-.dt-dirty {
+.dirty {
   border-left-color: var(--dt-color-tab-active);
 }
 
-.dt-editor-value {
+.editorValue {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -640,12 +640,12 @@
   min-width: 0;
 }
 
-.dt-editor-value > .dt-input {
+.editorValue > .input {
   flex: 1;
   width: 100%;
 }
 
-.dt-switch {
+.switch {
   display: flex;
   align-items: center;
   width: 32px;
@@ -655,50 +655,50 @@
   background-color: var(--dt-color-switch-off-track);
 }
 
-.dt-switch span {
+.switch span {
   width: 12px;
   height: 12px;
   border-radius: 6px;
   background-color: var(--dt-color-switch-off-thumb);
 }
 
-.dt-switch-on {
+.switchOn {
   justify-content: flex-end;
   background-color: var(--dt-color-primary);
 }
 
-.dt-switch-on span {
+.switchOn span {
   background-color: var(--dt-color-onprimary);
 }
 
-.dt-switch:disabled {
+.switch:disabled {
   cursor: default;
   opacity: 0.5;
 }
 
-.dt-editor-row:not(.dt-dirty) .dt-revert {
+.editorRow:not(.dirty) .revert {
   visibility: hidden;
 }
 
-.dt-style-filter {
+.styleFilter {
   width: 100%;
 }
 
-.dt-style-call {
+.styleCall {
   overflow-wrap: anywhere;
 }
 
-.dt-style-call pre {
+.styleCall pre {
   white-space: pre-wrap;
 }
 
-.dt-element {
+.element {
   margin-bottom: 8px;
   background-color: var(--dt-color-surface-raised);
   border-radius: 6px;
 }
 
-.dt-element-summary {
+.elementSummary {
   width: 100%;
   min-height: 36px;
   justify-content: space-between;
@@ -708,27 +708,27 @@
   text-align: left;
 }
 
-.dt-element-summary code {
+.elementSummary code {
   display: block;
   font-size: 12px;
 }
-.dt-element-details {
+.elementDetails {
   padding: 0 8px 6px;
   overflow-wrap: anywhere;
 }
-.dt-add-property {
+.addProperty {
   flex-wrap: wrap;
 }
 
-.devtools .dt-editor-heading,
-[class~="devtools"] .dt-editor-heading {
+.devtools .editorHeading,
+[class~="devtools"] .editorHeading {
   padding: 4px 0 6px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.devtools .dt-status,
-[class~="devtools"] .dt-status {
+.devtools .status,
+[class~="devtools"] .status {
   padding: 6px 9px;
   border-top: 1px solid var(--dt-color-border);
   background-color: var(--dt-color-surface-raised);
@@ -737,6 +737,6 @@
   font-size: 12px;
 }
 
-.dt-live-scroll {
+.liveScroll {
   overflow: auto;
 }

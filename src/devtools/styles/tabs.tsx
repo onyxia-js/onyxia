@@ -11,7 +11,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
     icon: 'styles',
     Panel: (props) =>
       props.mode === 'live' ? (
-        <div className={`${styles['dt-scroll']} ${styles['dt-live-scroll']}`}>
+        <div className={`${styles.scroll} ${styles.liveScroll}`}>
           <StyleCalls calls={props.session.snapshot.styles ?? []} />
         </div>
       ) : (
