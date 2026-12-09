@@ -178,17 +178,20 @@ for (const direction of ['ltr', 'rtl']) {
 test('spanning and pinned headers use the same column indices as body cells', async ({
   page,
 }) => {
-  await page.goto('/data-grid')
-  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  await page.goto('/data-grid?accessible')
+  // Check the name separately so layout queries do not repeatedly resolve it in Firefox.
+  const grid = page.locator('#people-grid')
   const group = grid.getByRole('columnheader', { name: 'Identity', exact: true })
-  const headerRows = grid.locator('[data-grid-header]').getByRole('row')
+  const headerRows = grid.locator('[data-grid-header] [role="row"]')
 
   async function headerIndices(index: number) {
-    return headerRows.nth(index).getByRole('columnheader').evaluateAll((headers) =>
+    return headerRows.nth(index).locator('[role="columnheader"]').evaluateAll((headers) =>
       headers.map((header) => header.getAttribute('aria-colindex')),
     )
   }
 
+  await expect(grid).toHaveAccessibleName('People')
+  await expect(grid).toHaveAccessibleDescription('Press Enter to enter the grid, then use arrow keys to move between cells.')
   await page.getByRole('button', { name: 'Group column headers' }).click()
   await expect(group).toHaveAttribute('aria-colindex', '2')
   await expect(group).toHaveAttribute('aria-colspan', '2')

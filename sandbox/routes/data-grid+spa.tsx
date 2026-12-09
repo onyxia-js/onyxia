@@ -1,4 +1,4 @@
-import { One } from 'one'
+import { One, useSearchParams } from 'one'
 import { DataGrid, exportGridCsv, gridFacetFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -27,11 +27,13 @@ export default function GridExample() {
   const [firstVisible, setFirstVisible] = useState(0)
   const [paged, setPaged] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
+  const showAccessibilityLinks = useSearchParams().has('accessible')
   const gridRef = useRef<DataGridHandle>(null)
   const [request, setRequest] = useState<DataGridRequest>({ status: 'ready' })
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
-      <h1>People</h1>
+      <h1 id="people-grid-title">People</h1>
+      {showAccessibilityLinks && <p id="people-grid-instructions">Press Enter to enter the grid, then use arrow keys to move between cells.</p>}
       <button type="button" aria-expanded={settings} onClick={() => setSettings(!settings)}>Column settings</button>
       <button type="button" aria-pressed={paged} onClick={() => {
         setPagination({ pageIndex: 0, pageSize: paged ? Number.MAX_SAFE_INTEGER : 25 })
@@ -46,7 +48,10 @@ export default function GridExample() {
       <button type="button" onClick={() => gridRef.current?.scrollToColumn("points", { animated: false })}>Jump to Points column</button>
       <button type="button" aria-pressed={rtl} onClick={() => setRtl(!rtl)}>Right-to-left layout</button>
       <button type="button" aria-pressed={nested} onClick={() => setNested(!nested)}>Group column headers</button>
-      <DataGrid direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters resizeColumns reorderColumns
+      <DataGrid id="people-grid"
+        aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
+        aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
+        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search columnFilters resizeColumns reorderColumns
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
             {defaults}
