@@ -30,6 +30,16 @@ export interface SortableAutoScrollOptions {
   maxSpeed?: number
 }
 
+/** Connects sorting to a viewport whose scrolling is controlled by another component. */
+export interface SortableScrollAdapter {
+  /** Reads the current vertical offset in layout pixels. */
+  readOffset: () => number
+  /** Scrolls immediately to a vertical offset in layout pixels. */
+  scrollTo: (offset: number) => void
+  /** Reports the height of the full content, including rows outside the window. */
+  readContentHeight: () => number
+}
+
 /** Configuration for a controlled vertical list. */
 export interface SortableListProps<T> {
   /** Items in the order supplied by the caller. */
@@ -46,6 +56,8 @@ export interface SortableListProps<T> {
   itemLayouts?: readonly SortableItemLayout[]
   /** Limit the rows passed to renderViewport when itemLayouts is supplied. */
   renderRange?: SortableRenderRange
+  /** Connects scrolling to an external virtual viewport. The viewport ref still measures its bounds. */
+  scrollAdapter?: SortableScrollAdapter
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
   renderItem: (
     item: T,
@@ -132,6 +144,8 @@ export interface SortablePreview {
 export interface SortableViewportBindings {
   /** Current proposed move, or null when the list is idle. */
   preview: SortablePreview | null
+  /** Original indices to keep mounted when an external list manages virtualization. */
+  retainedIndices: readonly number[]
   /** Discards an active sort without requesting a reorder. */
   cancel: () => void
   /** Get props for a move button by stable item ID, including an unmounted item. */
@@ -241,6 +255,7 @@ export function SortableList<T>({
   renderViewport,
   itemLayouts,
   renderRange,
+  scrollAdapter,
   onReorder,
   onSortEvent,
   autoScroll,
@@ -265,6 +280,7 @@ export function SortableList<T>({
   const frame = useRef(0)
   const sortListener = useRef(onSortEvent)
   const scrollOptions = useRef(autoScroll)
+  const committedScrollAdapter = useRef(scrollAdapter)
   const committedLayouts = useRef(itemLayouts)
   const blockedFocus = useRef<FocusRequest | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
@@ -276,12 +292,24 @@ export function SortableList<T>({
 
   const [focusedId, setFocusedId] = useState<string | null>(null)
 
+  function readOffset(view: HTMLElement) {
+    return committedScrollAdapter.current?.readOffset() ?? view.scrollTop
+  }
+
+  function scrollTo(view: HTMLElement, offset: number) {
+    if (committedScrollAdapter.current) {
+      committedScrollAdapter.current.scrollTo(offset)
+    } else {
+      view.scrollTop = offset
+    }
+  }
+
   function publishPreview(active: ActiveSort<T>, overId: string) {
     const view = viewport.current
     const geometry =
       active.input === 'pointer'
         ? active.geometry
-        : view && measure(view.getBoundingClientRect().top, view.scrollTop)
+        : view && measure(view.getBoundingClientRect().top, readOffset(view))
 
     setPreviewLayouts(geometry ? geometry.layouts : [])
     setPreview({
@@ -372,6 +400,7 @@ export function SortableList<T>({
   useLayoutEffect(() => {
     sortListener.current = onSortEvent
     scrollOptions.current = autoScroll
+    committedScrollAdapter.current = scrollAdapter
 
     const layoutChanged = committedLayouts.current !== itemLayouts
     const layoutModeChanged =
@@ -573,13 +602,16 @@ export function SortableList<T>({
     }
 
     const bounds = view.getBoundingClientRect()
-    const offset = view.scrollTop
+    const offset = readOffset(view)
     const geometry = measure(bounds.top, offset)
     const center = geometry?.centers[from]
 
     if (!geometry || center === undefined) {
       return
     }
+
+    const contentHeight =
+      committedScrollAdapter.current?.readContentHeight() ?? view.scrollHeight
 
     const observer = new ResizeObserver(() => {
       active.needsMeasure = true
@@ -598,8 +630,8 @@ export function SortableList<T>({
       to: from,
       geometry,
       trailingSpace:
-        view.scrollHeight > view.clientHeight
-          ? Math.max(0, view.scrollHeight - geometry.bottom)
+        contentHeight > view.clientHeight
+          ? Math.max(0, contentHeight - geometry.bottom)
           : 0,
       grabOffset:
         center + bounds.top - offset + event.translation.y - event.windowY,
@@ -634,7 +666,7 @@ export function SortableList<T>({
 
       const view = active.viewport
       const bounds = view.getBoundingClientRect()
-      const offset = view.scrollTop
+      const offset = readOffset(view)
 
       if (!refresh(active, bounds.top, offset)) {
         return
@@ -666,12 +698,12 @@ export function SortableList<T>({
 
         remainder = step.remainder
         if (step.next !== offset) {
-          view.scrollTop = step.next
+          scrollTo(view, step.next)
         }
       }
 
       previousTime = time
-      update(active, bounds.top, view.scrollTop)
+      update(active, bounds.top, readOffset(view))
       if (drag.current === active) {
         frame.current = requestAnimationFrame(tick)
       }
@@ -696,7 +728,7 @@ export function SortableList<T>({
 
     const view = active.viewport
     const top = view.getBoundingClientRect().top
-    const offset = view.scrollTop
+    const offset = readOffset(view)
 
     active.pointerY = event.windowY
     if (!refresh(active, top, offset)) {
@@ -795,23 +827,22 @@ export function SortableList<T>({
     if (view) {
       const layout = committedLayouts.current?.[index]
 
+      const offset = readOffset(view)
+
       if (layout) {
-        if (layout.top < view.scrollTop) {
-          view.scrollTop = layout.top
-        } else if (
-          layout.top + layout.height >
-          view.scrollTop + view.clientHeight
-        ) {
-          view.scrollTop = layout.top + layout.height - view.clientHeight
+        if (layout.top < offset) {
+          scrollTo(view, layout.top)
+        } else if (layout.top + layout.height > offset + view.clientHeight) {
+          scrollTo(view, layout.top + layout.height - view.clientHeight)
         }
       } else if (row) {
         const bounds = view.getBoundingClientRect()
         const rect = row.getBoundingClientRect()
 
         if (rect.top < bounds.top) {
-          view.scrollTop += rect.top - bounds.top
+          scrollTo(view, offset + rect.top - bounds.top)
         } else if (rect.bottom > bounds.bottom) {
-          view.scrollTop += rect.bottom - bounds.bottom
+          scrollTo(view, offset + rect.bottom - bounds.bottom)
         }
       }
     }
@@ -943,12 +974,12 @@ export function SortableList<T>({
         onEnd={finish}
         onKeyDown={(event) => keyDown(id, item, event)}
         onFocus={() => {
-          if (renderRange && itemLayouts) {
+          if ((renderRange || scrollAdapter) && itemLayouts) {
             setFocusedId(id)
           }
         }}
         onBlur={() => {
-          if (renderRange && itemLayouts) {
+          if ((renderRange || scrollAdapter) && itemLayouts) {
             setFocusedId((current) => (current === id ? null : current))
           }
 
@@ -1010,12 +1041,21 @@ export function SortableList<T>({
         ).map((index) => renderRow(items[index] as T, index))
       : items.map(renderRow)
 
+  const retainedIndices = windowIndices(
+    ids.length,
+    0,
+    0,
+    preview?.from,
+    focusedId === null ? undefined : ids.indexOf(focusedId),
+    focusRequest ? ids.indexOf(focusRequest.id) : undefined,
+  )
+
   return renderViewport(
     (node) => {
       viewport.current = node
     },
     renderedRows,
-    { preview, cancel, getMoveProps },
+    { preview, retainedIndices, cancel, getMoveProps },
   )
 }
 

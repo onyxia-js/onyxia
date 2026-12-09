@@ -206,3 +206,19 @@ test("keyboard focus survives accepted and discarded controlled saves", async ({
   await expect(first).toHaveText("Item 1");
   await expect(otherControl).toBeFocused();
 });
+
+test("keyboard sorting scrolls and retains its handle through One VirtualList", async ({ page }) => {
+  await page.goto("/sortable-virtual");
+  const source = page.getByRole("button", { name: "Drag virtual item 1", exact: true });
+  const last = page.getByTestId("virtual-sortable-position-119");
+  await expect(last).toHaveCount(0);
+  await source.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("End");
+  await expect(last).toHaveText("Item 120");
+  await expect(source).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(last).toHaveText("Item 1");
+  await expect(source).toBeFocused();
+  expect(await page.getByRole("button", { name: /Drag virtual item/ }).count()).toBeLessThan(20);
+});

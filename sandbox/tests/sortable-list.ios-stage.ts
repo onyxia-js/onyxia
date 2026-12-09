@@ -203,3 +203,18 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "sortable handles commit a drop through One VirtualList",
+  async () => {
+    const app = await open("/sortable-virtual");
+    const handle = app.getByRole("button", { name: "Drag virtual item 1" });
+    const first = app.getByTestId("virtual-sortable-position-0");
+    const second = app.getByTestId("virtual-sortable-position-1");
+    await app.drag({ locator: handle }, { locator: handle, x: 24, y: 76 });
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 2");
+    await expect(second).toHaveText("Item 1");
+  },
+  { targets: ["headless"] },
+);
