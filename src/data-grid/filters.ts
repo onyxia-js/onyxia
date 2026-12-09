@@ -7,10 +7,19 @@ export interface GridFilters {
   search: unknown
   /** Whether a global or column filter is active. */
   active: boolean
-  /** Sets the global filter and returns to the first page. */
+  /** Whether the table currently permits global search. */
+  canSearch: boolean
+  /** Sets the global filter and returns to the first page when search is permitted. */
   setSearch: (value: unknown) => void
   /** Clears the global and column filters and returns to the first page. */
   clear: () => void
+}
+
+export function canSetGridSearch<T extends RowData>(table: GridTable<T>) {
+  return (
+    table.options.enableFilters !== false &&
+    table.options.enableGlobalFilter !== false
+  )
 }
 
 /** Gets the search and filter reset bindings without rendering UI. */
@@ -26,9 +35,12 @@ export function getGridFilters<T extends RowData>(
   return {
     search: globalFilter,
     active: hasSearch || columnFilters.length > 0,
+    canSearch: canSetGridSearch(table),
     setSearch(value) {
-      table.setGlobalFilter(value)
-      table.setPageIndex(0)
+      if (canSetGridSearch(table)) {
+        table.setGlobalFilter(value)
+        table.setPageIndex(0)
+      }
     },
     clear() {
       table.setGlobalFilter(undefined)

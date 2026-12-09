@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 /** Text and actions for a search input whose applied value may lag behind typing. */
 export interface GridSearchDraft {
@@ -69,6 +69,11 @@ export function useGridSearchDraft(
     return () => clearTimeout(handle)
   }, [current, delay, value])
 
+  const cancel = useCallback(() => {
+    clearTimeout(timer.current)
+    setDraft(undefined)
+  }, [])
+
   return {
     text: current?.text ?? value,
     pending: current !== undefined && current.text !== value,
@@ -93,9 +98,6 @@ export function useGridSearchDraft(
         }
       }
     },
-    cancel() {
-      clearTimeout(timer.current)
-      setDraft(undefined)
-    },
+    cancel,
   }
 }

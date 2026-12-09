@@ -2029,6 +2029,31 @@ test('restoring a saved query starts on page one when filtering has been disable
   await expect(grid).toHaveAttribute('aria-rowcount', '1201')
 })
 
+test('disabling search cancels the pending draft and prevents the focus shortcut', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/data-grid?saved-query&debounced-search&search-shortcut')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search rows', exact: true })
+  const toggle = page.getByRole('button', { name: 'Disable filtering', exact: true })
+  const save = page.getByRole('button', { name: 'Save query', exact: true })
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000)
+  await search.fill('Person 1200')
+  await expect(save).toBeDisabled()
+
+  await toggle.press('Enter')
+  await expect(search).toBeDisabled()
+  await expect(search).toHaveValue('')
+  await expect(save).toBeEnabled()
+  await grid.press('/')
+  await expect(grid).toBeFocused()
+  await page.clock.runFor(250)
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await toggle.press('Enter')
+  await grid.press('/')
+  await expect(search).toBeFocused()
+})
+
 test('restoring the same applied search discards an unapplied draft', async ({ page }) => {
   await page.clock.install()
   await page.goto('/data-grid?saved-query&debounced-search')

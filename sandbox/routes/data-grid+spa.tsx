@@ -76,7 +76,7 @@ export default function GridExample() {
   const composingSearch = useRef(false)
   const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
   const showSavedQuery = searchParams.has('saved-query')
-  const disableFilters = searchParams.has('disable-filters')
+  const [disableFilters, setDisableFilters] = useState(() => searchParams.has('disable-filters'))
   const debouncedSearch = searchParams.has('debounced-search') || customSearchShortcut
   const [searchResetKey, setSearchResetKey] = useState(0)
   const [searchPending, setSearchPending] = useState(false)
@@ -129,7 +129,7 @@ export default function GridExample() {
       <DataGrid id="people-grid"
         aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
         aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
-        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search={!disableFilters} searchShortcut={customSearchShortcut ? (returnToGrid) => {
+        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search searchShortcut={customSearchShortcut ? (returnToGrid) => {
           const input = searchInput.current
           input?.focus()
           if (input && input.ownerDocument.activeElement === input) {
@@ -167,8 +167,8 @@ export default function GridExample() {
         searchDebounceMs={debouncedSearch ? 200 : undefined}
         searchResetKey={searchResetKey}
         onSearchPendingChange={showSavedQuery ? setSearchPending : undefined}
-        renderSearch={customSearchShortcut ? (_filters, _defaults, draft) => (
-          <input ref={searchInput} aria-label="Find people" value={draft.text}
+        renderSearch={customSearchShortcut ? (filters, _defaults, draft) => (
+          <input ref={searchInput} aria-label="Find people" value={draft.text} disabled={!filters.canSearch}
             onBlur={() => { returnFromSearch.current = undefined }}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || composingSearch.current) return
@@ -191,6 +191,9 @@ export default function GridExample() {
         renderToolbar={showSavedQuery ? (table, defaults) => (
           <>
             {defaults}
+            <button type="button" aria-pressed={disableFilters} onClick={() => setDisableFilters((disabled) => !disabled)}>
+              Disable filtering
+            </button>
             <button type="button" disabled={searchPending} onClick={() => {
               try {
                 One.Storage.setItem(queryKey, JSON.stringify({

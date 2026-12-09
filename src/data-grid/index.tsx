@@ -38,6 +38,7 @@ import {
 
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
 import {
+  canSetGridSearch,
   getGridFilters,
   getGridHiddenFilters,
   type GridFilters,
@@ -1099,6 +1100,7 @@ export function DataGrid<T extends RowData>({
   }
 
   const pageSelection = selection ? getGridPageSelection(table) : undefined
+  const canSearch = canSetGridSearch(table)
   const searchInput = useRef<HTMLInputElement>(null)
   const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
 
@@ -1125,12 +1127,13 @@ export function DataGrid<T extends RowData>({
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
     recoverRow: treeGrid ? recoverTreeRow : undefined,
-    focusSearch:
-      typeof searchShortcut === 'function'
+    focusSearch: canSearch
+      ? typeof searchShortcut === 'function'
         ? searchShortcut
         : searchShortcut && (search || renderSearch)
           ? focusDefaultSearch
-          : undefined,
+          : undefined
+      : undefined,
     copyCell: onCopyCell
       ? (rowId, columnId) => {
           const cell = getFocusedDataCell(rowId, columnId)
@@ -1218,7 +1221,16 @@ export function DataGrid<T extends RowData>({
   )
 
   const composingSearch = useRef(false)
-  const { pending: searchPending } = searchDraft
+  const { cancel: cancelSearchDraft } = searchDraft
+  const searchPending = canSearch && searchDraft.pending
+
+  useLayoutEffect(() => {
+    if (!canSearch) {
+      composingSearch.current = false
+      returnFromSearch.current = undefined
+      cancelSearchDraft()
+    }
+  }, [canSearch, cancelSearchDraft])
 
   useLayoutEffect(() => {
     onSearchPendingChange?.(searchPending)
@@ -1266,6 +1278,7 @@ export function DataGrid<T extends RowData>({
           <input
             ref={searchInput}
             aria-label={labels.search}
+            disabled={!canSearch}
             value={searchDraft.text}
             onChange={(event) =>
               searchDraft.setText(
@@ -1309,7 +1322,7 @@ export function DataGrid<T extends RowData>({
           />,
         )}
       {filters &&
-        (filters.active || searchDraft.pending) &&
+        (filters.active || searchPending) &&
         displayedCount > 0 &&
         renderFilterReset(filters.clear)}
       {refreshControl && renderRefresh

@@ -751,6 +751,8 @@ column control, use `getGridColumnFilter(table, 'team')?.setValue('Design')`.
 Both bindings reset pagination through TanStack's state callbacks. They preserve
 the selected IDs and work with controlled server requests.
 
+If your app changes filtering permissions, use `disabled={!filters.canSearch}` on an app-owned input. The default search input disables itself and discards pending text. A retained `filters.setSearch(text)` checks current permissions before changing the search or page.
+
 With `manualFiltering: true`, calls such as `getGridFilters(table).setSearch(false)` can send typed values to the server. The grid treats `false` and `0` as active filters and uses `undefined`, `null`, or an empty string for no global filter.
 
 ```tsx
@@ -766,6 +768,7 @@ import { DataGrid, getGridFilters } from 'onyxia/data-grid'
         {defaults}
         <input
           aria-label="Search people"
+          disabled={!filters.canSearch}
           value={String(filters.search ?? '')}
           onChange={(event) => filters.setSearch(event.currentTarget.value)}
         />
@@ -3813,6 +3816,7 @@ Search state and actions for an app-owned filter toolbar.
 export interface GridFilters {
   search: unknown
   active: boolean
+  canSearch: boolean
   setSearch: (value: unknown) => void
   clear: () => void
 }
@@ -3826,8 +3830,11 @@ export interface GridFilters {
 - `active`
   Whether a global or column filter is active.
 
+- `canSearch`
+  Whether the table currently permits global search.
+
 - `setSearch`
-  Sets the global filter and returns to the first page.
+  Sets the global filter and returns to the first page when search is permitted.
 
 - `clear`
   Clears the global and column filters and returns to the first page.
@@ -3840,6 +3847,7 @@ Search state and actions for an app-owned filter toolbar.
 export interface GridFilters {
   search: unknown
   active: boolean
+  canSearch: boolean
   setSearch: (value: unknown) => void
   clear: () => void
 }
@@ -3853,8 +3861,11 @@ export interface GridFilters {
 - `active`
   Whether a global or column filter is active.
 
+- `canSearch`
+  Whether the table currently permits global search.
+
 - `setSearch`
-  Sets the global filter and returns to the first page.
+  Sets the global filter and returns to the first page when search is permitted.
 
 - `clear`
   Clears the global and column filters and returns to the first page.

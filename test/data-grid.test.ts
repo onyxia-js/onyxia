@@ -1156,6 +1156,30 @@ test('headless filters reset controlled paging without losing the other filters'
   expect(table.store.get().rowSelection).toEqual({ a: true })
 })
 
+test('retained search commands honor changed permissions and can still clear search', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    manualFiltering: true,
+    initialState: {
+      globalFilter: 'Ada',
+      pagination: { pageIndex: 2, pageSize: 1 },
+    },
+  })
+
+  const filters = getGridFilters(table)
+
+  expect(filters.canSearch).toBe(true)
+  table.setOptions((previous) => ({ ...previous, enableGlobalFilter: false }))
+  expect(getGridFilters(table).canSearch).toBe(false)
+  filters.setSearch('Bob')
+  expect(table.store.get().globalFilter).toBe('Ada')
+  expect(table.store.get().pagination.pageIndex).toBe(2)
+  filters.clear()
+  expect(table.store.get().globalFilter).toBeUndefined()
+  expect(table.store.get().pagination.pageIndex).toBe(0)
+})
+
 test('manual search recognizes typed filters that a server can treat as active', () => {
   const table = createGridTable({
     ...options,

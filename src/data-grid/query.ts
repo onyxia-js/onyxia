@@ -6,6 +6,7 @@ import type {
   SortingState,
 } from '@tanstack/table-core'
 
+import { canSetGridSearch } from './filters.ts'
 import type { GridTable } from './index.tsx'
 
 /** Controlled state slices that determine a grid's result query. */
@@ -147,8 +148,7 @@ export function resolveGridQuery<T extends RowData>(
     : undefined
 
   const globalFilter =
-    table.options.enableFilters !== false &&
-    table.options.enableGlobalFilter !== false &&
+    canSetGridSearch(table) &&
     (!validation.globalFilter || validation.globalFilter(query.globalFilter))
       ? query.globalFilter
       : undefined
