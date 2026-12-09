@@ -424,4 +424,4 @@ test('seeking a paused looping clip to its end leaves it paused', async () => {
   await button('Play').tap()
   await appears(app.getByText('Playing'))
   await expect(app.getByText('Ends 0')).toExist()
-}, { targets: ['web'] })
+}, { targets: ['web', 'ios', 'android', 'macos', 'linux'] })
