@@ -115,6 +115,25 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('button', { name: 'Points (descending)' })).toExist()
   }, { targets })
 
+  test('groups rows and opens and closes the named group', async () => {
+    const app = await open('/data-grid')
+    const first = app.getByRole('checkbox', { name: 'Select Person 0001' })
+    await waitForGridElement(app, first)
+    await app.getByRole('button', { name: 'Column settings' }).tap()
+    await app.getByRole('button', { name: 'Group team' }).tap()
+    await app.getByRole('button', { name: 'Column settings' }).tap()
+    const expand = app.getByRole('button', { name: 'Expand Design (400)' })
+    await waitForGridElement(app, expand)
+    await expect(app.getByRole('checkbox', { name: 'Select Design' })).toExist()
+    await expect(first).toHaveCount(0)
+    await expand.tap()
+    await waitForGridElement(app, first)
+    const collapse = app.getByRole('button', { name: 'Collapse Design (400)' })
+    await collapse.tap()
+    await waitForGridElement(app, expand)
+    await expect(first).toHaveCount(0)
+  }, { targets })
+
   test('right-to-left layout exposes logical pinning on the right', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Right-to-left layout' }).tap()

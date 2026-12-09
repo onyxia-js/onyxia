@@ -16,6 +16,7 @@ import {
 } from '../src/data-grid/model.ts'
 
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
+import { getGridRowExpansion } from '../src/data-grid/row-expansion.ts'
 
 const data = [
   { id: 'a', name: 'Ada', team: 'Design', points: 2 },
@@ -69,8 +70,22 @@ test('grouping aggregates before expansion and preserves the aligned pinned leaf
 
   expect(group.getValue('points')).toBe(5)
   expect(table.getRowModel().rows).toHaveLength(2)
-  group.toggleExpanded()
+
+  const disclosure = getGridRowExpansion(group)
+
+  expect(disclosure?.expanded).toBe(false)
+  expect(disclosure?.childCount).toBe(2)
+  disclosure?.setExpanded(true)
+  expect(getGridRowExpansion(group)?.expanded).toBe(true)
   expect(table.getRowModel().rows).toHaveLength(4)
+
+  const leaf = table.getRowModel().rows[1]
+
+  if (!leaf) {
+    throw new Error('Expected an expanded leaf row')
+  }
+
+  expect(getGridRowExpansion(leaf)).toBeUndefined()
   table.getColumn('points')?.pin('start')
   table.getColumn('name')?.toggleVisibility(false)
 

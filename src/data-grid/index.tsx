@@ -43,6 +43,12 @@ import {
 
 import { getGridPageSelection } from './page-selection.ts'
 
+import { getGridRowExpansion, type GridRowExpansion } from './row-expansion.ts'
+
+/** State and actions for an expandable group or tree row. */
+export type { GridRowExpansion } from './row-expansion.ts'
+/** Reads expansion controls without rendering UI. */
+export { getGridRowExpansion } from './row-expansion.ts'
 /** Reasons and recovery actions for an empty grid. */
 export type { GridEmptyState } from './empty-state.ts'
 /** Reads empty grid state without rendering UI. */
@@ -260,6 +266,12 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   /** Override cell content within the aligned body cell. */
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  /** Replaces the disclosure button in an expandable group's or tree row's cell. */
+  renderRowExpansion?: (
+    row: GridRow<T>,
+    expansion: GridRowExpansion,
+    defaults: ReactNode,
+  ) => ReactNode
   /** Replace row content while retaining row layout and semantics. */
   renderRow?: (row: GridRow<T>, defaults: ReactNode) => ReactNode
   /** Replace the page selection control. */
@@ -335,9 +347,10 @@ export function DataGrid<T extends RowData>({
   renderRowActions,
   rowActionsWidth: configuredActionsWidth,
   renderSelectionActions,
-  getRowLabel = (row) => row.id,
+  getRowLabel = (row) => String(row.groupingValue ?? row.id),
   renderHeader,
   renderCell,
+  renderRowExpansion,
   renderRow,
   renderPageSelection,
   renderRowSelection,
@@ -710,7 +723,8 @@ export function DataGrid<T extends RowData>({
     const center = row.getCenterVisibleCells()
     const end = row.getEndVisibleCells()
     const cells = [...start, ...center, ...end]
-    const expander = row.getCanExpand()
+    const expansion = getGridRowExpansion(row)
+    const expander = expansion
       ? (cells.find((cell) => cell.getIsGrouped()) ?? cells[0])
       : undefined
 
@@ -737,17 +751,33 @@ export function DataGrid<T extends RowData>({
         (Template ?? text)
       )
 
+      let disclosure: ReactNode = null
+
+      if (cell === expander && expansion) {
+        const { expanded, childCount, setExpanded } = expansion
+        const button = (
+          <button
+            type="button"
+            aria-label={labels.toggleRowExpansion(
+              getRowLabel(row),
+              expanded,
+              childCount,
+            )}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {labels.expand(expanded, childCount)}
+          </button>
+        )
+
+        disclosure = renderRowExpansion
+          ? renderRowExpansion(row, expansion, button)
+          : button
+      }
+
       const defaults = (
         <>
-          {cell === expander && (
-            <button
-              type="button"
-              aria-expanded={row.getIsExpanded()}
-              onClick={() => row.toggleExpanded()}
-            >
-              {labels.expand(row.getIsExpanded(), row.subRows.length)}
-            </button>
-          )}
+          {disclosure}
           {content}
         </>
       )

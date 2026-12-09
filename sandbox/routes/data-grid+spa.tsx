@@ -60,9 +60,11 @@ export default function GridExample() {
         renderRowActions={(row, _table, defaults) => (
           <>
             {defaults}
-            <button type="button" aria-label={`Inspect ${row.original.name}`} onClick={() => setInspectedPerson(row.original.name)}>
-              Inspect
-            </button>
+            {!row.getIsGrouped() && (
+              <button type="button" aria-label={`Inspect ${row.original.name}`} onClick={() => setInspectedPerson(row.original.name)}>
+                Inspect
+              </button>
+            )}
           </>
         )}
         renderSelectionActions={({ ids }) => (
@@ -81,7 +83,7 @@ export default function GridExample() {
             }}>Jump to last row on page</button>}
           </>
         )}
-        getRowLabel={(row) => row.original.name}
+        getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
       {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}
       {inspectedPerson && <p role="status">Inspected {inspectedPerson}</p>}

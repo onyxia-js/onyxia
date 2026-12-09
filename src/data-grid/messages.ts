@@ -47,6 +47,12 @@ export const defaultGridMessages = {
   /** Group or tree disclosure label. */
   expand: (expanded: boolean, children: number): string =>
     `${expanded ? 'Collapse' : 'Expand'} (${children})`,
+  /** Accessible group or tree disclosure label. */
+  toggleRowExpansion: (
+    row: string,
+    expanded: boolean,
+    children: number,
+  ): string => `${expanded ? 'Collapse' : 'Expand'} ${row} (${children})`,
   /** Header suffix for the current sort direction, including its spacing. */
   sorted: (direction: 'asc' | 'desc'): string =>
     direction === 'asc' ? ' (ascending)' : ' (descending)',
