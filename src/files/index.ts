@@ -1832,7 +1832,9 @@ export async function openLocalAttachment(
     return { status: 'unsupported' }
   }
 
-  checkAbort(signal, 'Opening the local file was aborted')
+  const abortMessage = 'Opening the local file was aborted'
+
+  checkAbort(signal, abortMessage)
 
   const url = parseLocalAttachmentUri(uri)
   const mediaSnapshot = media ? { ...media } : undefined
@@ -1841,9 +1843,14 @@ export async function openLocalAttachment(
     assertFileName(name)
   }
 
-  const info = await localFileInfo(url, backend === 'linux')
+  const info = await localFileInfo(url, backend === 'linux').catch(
+    (error: unknown) => {
+      checkAbort(signal, abortMessage)
+      throw error
+    },
+  )
 
-  checkAbort(signal, 'Opening the local file was aborted')
+  checkAbort(signal, abortMessage)
   if (!info.exists) {
     return { status: 'missing' }
   }

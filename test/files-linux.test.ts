@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { openLocalAttachment, readBytes, release } from 'onyxia/files'
 import { deleteLinuxFile, linuxFile } from '../dist/files/linux-file.js'
 import { chooseLinuxSaveDestination } from '../dist/files/linux-save.js'
 import { createLinuxFileWriter } from '../dist/files/linux-writer.js'
@@ -38,6 +39,60 @@ test('Linux attachment intake streams a local cache copy and tolerates an evicte
     )
   } finally {
     await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('Linux opens caller-owned files without deleting their contents on release', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'onyxia-linux-local-'))
+  const originalPlatform = process.env.ONE_PLATFORM
+  const path = join(root, 'report # draft.txt')
+  const uri = pathToFileURL(path).href
+  const bytes = Uint8Array.of(1, 2, 3)
+
+  process.env.ONE_PLATFORM = 'linux'
+  try {
+    await writeFile(path, bytes)
+
+    const result = await openLocalAttachment(uri)
+
+    if (result.status !== 'opened') {
+      throw new Error('Expected a local attachment')
+    }
+
+    const { attachment } = result
+
+    try {
+      expect(attachment.name).toBe('report # draft.txt')
+      expect(await readBytes(attachment, { maxBytes: 3 })).toEqual(bytes)
+    } finally {
+      await release(attachment)
+    }
+
+    expect(await Bun.file(path).bytes()).toEqual(bytes)
+
+    // Following the link fails with ELOOP after the lookup has started.
+    const loop = join(root, 'loop')
+
+    await symlink(loop, loop)
+
+    const controller = new AbortController()
+    const opening = openLocalAttachment(pathToFileURL(loop).href, {
+      signal: controller.signal,
+    })
+
+    controller.abort()
+    await expect(opening).rejects.toMatchObject({
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+    })
+  } finally {
+    if (originalPlatform === undefined) {
+      delete process.env.ONE_PLATFORM
+    } else {
+      process.env.ONE_PLATFORM = originalPlatform
+    }
+
+    await rm(root, { recursive: true, force: true })
   }
 })
 
