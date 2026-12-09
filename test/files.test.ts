@@ -5,6 +5,7 @@ import {
   downloadAttachment,
   getFileCapabilities,
   isFileError,
+  openAttachmentStream,
   openStoredFile,
   pick,
   pickMedia,
@@ -1102,5 +1103,98 @@ test('stream export waits for a destination and aborts on overflow', async () =>
     } else {
       Reflect.deleteProperty(globalThis, 'showSaveFilePicker')
     }
+  }
+})
+
+test('attachment streams deliver exact bytes and remain lazy until first read', async () => {
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  const progress: number[] = []
+
+  try {
+    const stream = openAttachmentStream(file, {
+      maxBytes: 3,
+      onProgress: ({ bytesRead }) => progress.push(bytesRead),
+    })
+
+    expect(progress).toEqual([])
+    expect(await new Response(stream).text()).toBe('abc')
+    expect(progress).toEqual([3])
+
+    const unused = openAttachmentStream(file, { maxBytes: 3 })
+
+    await release(file)
+    await expect(unused.getReader().read()).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_RELEASED',
+    )
+  } finally {
+    await release(file)
+  }
+})
+
+test('aborting an attachment stream unblocks release while the consumer is idle', async () => {
+  const originalFetch = globalThis.fetch
+
+  chooseFiles([first])
+
+  const selected = await pick()
+
+  if (selected.status !== 'picked') {
+    throw new Error('Expected selection')
+  }
+
+  const [file] = selected.attachments
+  let cancelled = false
+
+  globalThis.fetch = Object.assign(
+    async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1]))
+            controller.enqueue(new Uint8Array([2]))
+          },
+          cancel() {
+            cancelled = true
+          },
+        }),
+      ),
+    originalFetch,
+  )
+
+  try {
+    const controller = new AbortController()
+    const stream = openAttachmentStream(file, {
+      maxBytes: 3,
+      signal: controller.signal,
+    })
+
+    const reader = stream.getReader()
+
+    expect(await reader.read()).toEqual({
+      done: false,
+      value: new Uint8Array([1]),
+    })
+
+    const releasing = release(file)
+
+    controller.abort()
+    await releasing
+    expect(cancelled).toBe(true)
+    await expect(reader.read()).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_ABORTED',
+    )
+  } finally {
+    globalThis.fetch = originalFetch
+    await release(file)
   }
 })

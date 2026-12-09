@@ -637,6 +637,70 @@ export async function readChunks(
   }
 }
 
+/**
+ * Open a bounded byte stream for a stream consumer. Reading starts on the first pull.
+ * Finish or cancel the stream before releasing the attachment.
+ */
+export function openAttachmentStream(
+  attachment: Attachment,
+  { signal, ...options }: ReadOptions,
+): ReadableStream<Uint8Array> {
+  activeResource(attachment)
+  validateRead(attachment, { ...options, signal })
+
+  const transfer = new TransformStream<Uint8Array, Uint8Array>()
+  const reader = transfer.readable.getReader()
+  const writer = transfer.writable.getWriter()
+  const controller = new AbortController()
+  let pumping: Promise<void> | undefined
+
+  async function stop() {
+    controller.abort()
+    await reader.cancel().catch(() => {
+      // An errored stream has already dropped its queued data.
+    })
+  }
+
+  function startReading(): Promise<void> {
+    signal?.addEventListener('abort', stop, { once: true })
+
+    return readChunks(
+      attachment,
+      { ...options, signal: controller.signal },
+      (chunk) => writer.write(chunk),
+    )
+      .then(() => writer.close())
+      .catch((error) => writer.abort(error).catch(() => {}))
+      .finally(() => signal?.removeEventListener('abort', stop))
+  }
+
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(output) {
+        checkAbort(signal)
+        pumping ??= startReading()
+
+        const next = await reader.read().catch((error: unknown) => {
+          checkAbort(signal)
+          throw error
+        })
+
+        checkAbort(signal)
+        if (next.done) {
+          output.close()
+        } else {
+          output.enqueue(next.value)
+        }
+      },
+      async cancel() {
+        await stop()
+        await pumping
+      },
+    },
+    { highWaterMark: 0 },
+  )
+}
+
 function withReadProgress(
   consume: ChunkConsumer,
   { signal, onProgress }: Pick<ReadOptions, 'signal' | 'onProgress'>,

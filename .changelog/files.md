@@ -103,3 +103,5 @@ Use `storeStream(name, response.body, { maxBytes, signal })` to store streamed b
 Use `saveStreamAs(name, source, { maxBytes, signal })` to export generated streams to a user-selected destination with a size limit and cancellation.
 
 Use `await probeFileCapabilities()` to check browser storage access before showing storage controls.
+
+Use `openAttachmentStream(file, { maxBytes, signal })` to pass bounded attachment bytes to a stream consumer.

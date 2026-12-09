@@ -166,6 +166,22 @@ try {
 }
 ```
 
+Use `openAttachmentStream` when an uploader or other byte consumer accepts a `ReadableStream`. The stream starts reading on demand, applies the same size limit as `readChunks`, and cancels the read when its consumer cancels. Finish or cancel the stream before awaiting `release(file)`.
+
+```ts
+import { openAttachmentStream, release } from 'onyxia/files'
+
+const stream = openAttachmentStream(file, {
+  maxBytes: 20 * 1024 * 1024,
+  signal,
+})
+try {
+  await stream.pipeTo(destination, { signal })
+} finally {
+  await release(file)
+}
+```
+
 Use `storeFile` to keep bytes in app-private documents after the attachment is released. Each write creates a new storage ID. Save the full record with `await saveRecord(stored.file)`. The app owns the stored file. Its `uri` points to the location at write time.
 
 ```ts
@@ -436,6 +452,18 @@ Identify an error with an Onyxia files code. Platform errors can have their own 
 
 ```ts
 export function isFileError(error: unknown): error is FileError
+```
+
+#### `openAttachmentStream`
+
+Open a bounded byte stream for a stream consumer. Reading starts on the first pull.
+Finish or cancel the stream before releasing the attachment.
+
+```ts
+export function openAttachmentStream(
+  attachment: Attachment,
+  { signal, ...options }: ReadOptions,
+): ReadableStream<Uint8Array>
 ```
 
 #### `openStoredFile`
