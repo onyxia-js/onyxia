@@ -24,8 +24,12 @@ const messages: Partial<DataGridMessages> = {
 export default function LocalizedGridExample() {
   return (
     <main lang="es" style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
-      <h1>Personas</h1>
+      <h1 id="people-grid-title">Personas</h1>
+      <p id="people-grid-instructions">Use los filtros para buscar personas por nombre.</p>
       <DataGrid
+        id="people-grid"
+        aria-labelledby="people-grid-title"
+        aria-describedby="people-grid-instructions"
         label="Personas"
         options={options}
         messages={messages}

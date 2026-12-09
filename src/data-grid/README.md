@@ -47,6 +47,8 @@ export function People() {
 }
 ```
 
+Use the app’s visible heading and instructions as the grid’s accessible name and description. For example, give the heading `id="people-title"` and the instructions `id="people-keys"`, then pass `<DataGrid id="people-grid" label="People" aria-labelledby="people-title" aria-describedby="people-keys" ... />`. The `label` provides a fallback name. The ID belongs to the semantic grid inside its scroll container.
+
 Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox. Calling `pageSelection.setChecked(true)` uses the page and eligibility at the time of the action.
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
@@ -1745,6 +1747,9 @@ export function DataGrid<T extends RowData>({
   direction,
   messages,
   label,
+  id,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   height,
   estimatedRowHeight,
   rowHeight,
@@ -1947,6 +1952,9 @@ export interface DataGridProps<T extends RowData> {
   direction?: 'ltr' | 'rtl'
   messages?: Partial<DataGridMessages>
   label: string
+  id?: string
+  'aria-labelledby'?: string
+  'aria-describedby'?: string
   height?: number
   estimatedRowHeight?: number
   rowHeight?: number
@@ -2070,7 +2078,16 @@ export interface DataGridProps<T extends RowData> {
   Overrides English strings and formatters in the default renderer.
 
 - `label`
-  Accessible name of the table.
+  Fallback accessible name of the table, grid, or treegrid.
+
+- `id`
+  ID on the semantic table, grid, or treegrid element.
+
+- `aria-labelledby`
+  IDs of visible elements that supply the accessible name.
+
+- `aria-describedby`
+  IDs of elements that describe the grid or its keyboard controls.
 
 - `height`
   Bounded viewport height in pixels.

@@ -456,8 +456,14 @@ export interface DataGridProps<T extends RowData> {
   direction?: 'ltr' | 'rtl'
   /** Overrides English strings and formatters in the default renderer. */
   messages?: Partial<DataGridMessages>
-  /** Accessible name of the table. */
+  /** Fallback accessible name of the table, grid, or treegrid. */
   label: string
+  /** ID on the semantic table, grid, or treegrid element. */
+  id?: string
+  /** IDs of visible elements that supply the accessible name. */
+  'aria-labelledby'?: string
+  /** IDs of elements that describe the grid or its keyboard controls. */
+  'aria-describedby'?: string
   /** Bounded viewport height in pixels. */
   height?: number
   /** Estimated height of one virtual row in pixels. */
@@ -634,6 +640,9 @@ export function DataGrid<T extends RowData>({
   direction = 'ltr',
   messages,
   label,
+  id,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   height = 360,
   estimatedRowHeight,
   rowHeight,
@@ -1535,10 +1544,13 @@ export function DataGrid<T extends RowData>({
         {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: The table, grid, and treegrid roles support accessible names. */}
         <div
           {...keyboard.grid}
+          id={id}
           data-grid-table=""
           dir={direction}
           role={treeGrid ? 'treegrid' : keyboardNavigation ? 'grid' : 'table'}
           aria-label={label}
+          aria-labelledby={labelledBy}
+          aria-describedby={describedBy}
           aria-busy={loading}
           aria-multiselectable={
             keyboardNavigation &&

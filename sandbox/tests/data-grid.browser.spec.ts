@@ -42,6 +42,17 @@ test('F2 enters a cell control and Escape resumes grid navigation', async ({
   await expect(draft).toHaveCount(0)
 })
 
+test('the grid uses the app heading and instructions', async ({ page }) => {
+  await page.goto('/data-grid-locale')
+  const grid = page.getByRole('table', { name: 'Personas', exact: true })
+  await expect(grid).toHaveAttribute('id', 'people-grid')
+  await expect(grid).toHaveAccessibleDescription('Use los filtros para buscar personas por nombre.')
+  await page.getByRole('heading', { name: 'Personas', exact: true }).evaluate((heading) => {
+    heading.setAttribute('aria-label', 'Directorio de personal')
+  })
+  await expect(page.getByRole('table', { name: 'Directorio de personal', exact: true })).toHaveCount(1)
+})
+
 test('server cursor pages use continuation tokens and preserve selection', async ({
   page,
 }) => {
