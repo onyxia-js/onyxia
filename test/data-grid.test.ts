@@ -13,7 +13,7 @@ import {
 } from '../src/data-grid/column-settings.ts'
 
 import { getGridColumnSort } from '../src/data-grid/column-sort.ts'
-import { exportGridCsv } from '../src/data-grid/csv.ts'
+import { exportGridCsv, streamGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
 import {
   getGridColumnFacets,
@@ -742,6 +742,56 @@ test('CSV export quotes fields and treats formula-like strings as text', () => {
   ).toBe(
     'Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n',
   )
+})
+
+test('CSV streaming captures selected rows and column order and formats on demand', async () => {
+  const table = createGridTable(options)
+
+  table.getRow('a').toggleSelected()
+  table.getRow('c').toggleSelected()
+
+  const values: unknown[] = []
+  const exportOptions = {
+    rows: 'selected' as const,
+    formatValue: (value: unknown) => {
+      values.push(value)
+      return value === 'Ada' ? 'Adá, café' : String(value)
+    },
+  }
+
+  const expected = exportGridCsv(table, exportOptions)
+
+  values.length = 0
+
+  const stream = streamGridCsv(table, exportOptions)
+
+  table.setRowSelection({})
+  table.getColumn('team')?.toggleVisibility(false)
+  await Promise.resolve()
+  expect(values).toEqual([])
+  expect(await new Response(stream).text()).toBe(expected)
+  expect(values).toHaveLength(6)
+})
+
+test('cancelling a CSV stream stops formatting later records', async () => {
+  const table = createGridTable(options)
+  const values: unknown[] = []
+  const reader = streamGridCsv(table, {
+    formatValue: (value) => {
+      values.push(value)
+      return String(value)
+    },
+  }).getReader()
+
+  expect((await reader.read()).done).toBe(false)
+  expect(values).toEqual([])
+  expect((await reader.read()).done).toBe(false)
+  await reader.cancel()
+  expect((await reader.read()).done).toBe(true)
+  expect(values).toHaveLength(3)
+  expect(
+    await new Response(streamGridCsv(table, { columnIds: [] })).text(),
+  ).toBe('')
 })
 
 test('page selection changes only expanded rows actually on that page', () => {

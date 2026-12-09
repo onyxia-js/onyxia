@@ -30,7 +30,41 @@ export function exportGridCsv<T extends RowData>(
   table: GridTable<T>,
   options: GridCsvOptions<T> = {},
 ): string {
-  const allowed = options.columnIds && new Set(options.columnIds)
+  return Array.from(csvRecords(table, options)).join('')
+}
+
+/** Streams UTF-8 CSV one record at a time using the rows and columns captured at creation. */
+export function streamGridCsv<T extends RowData>(
+  table: GridTable<T>,
+  options: GridCsvOptions<T> = {},
+): ReadableStream<Uint8Array> {
+  const records = csvRecords(table, options)
+  const encoder = new TextEncoder()
+
+  return new ReadableStream(
+    {
+      pull(controller) {
+        const record = records.next()
+
+        if (record.done) {
+          controller.close()
+        } else {
+          controller.enqueue(encoder.encode(record.value))
+        }
+      },
+      cancel() {
+        records.return(undefined)
+      },
+    },
+    { highWaterMark: 0 },
+  )
+}
+
+function csvRecords<T extends RowData>(
+  table: GridTable<T>,
+  { columnIds, rows: scope, formatHeader, formatValue }: GridCsvOptions<T>,
+) {
+  const allowed = columnIds && new Set(columnIds)
   const columns = [
     ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
@@ -39,43 +73,43 @@ export function exportGridCsv<T extends RowData>(
     (column) => column.accessorFn && (!allowed || allowed.has(column.id)),
   )
 
-  if (!columns.length) {
-    return ''
-  }
+  const rows = columns.length ? getExportRows(table, scope).slice() : []
 
-  const rows = getExportRows(table, options.rows)
+  return records()
 
-  const header = columns.map((column) => {
-    const name = column.columnDef.header
+  function* records() {
+    if (!columns.length) {
+      return
+    }
 
-    return csvField(
-      options.formatHeader
-        ? options.formatHeader(column)
-        : typeof name === 'string'
-          ? name
-          : column.id,
-    )
-  })
+    const header = columns.map((column) => {
+      const name = column.columnDef.header
 
-  const records = [header.join(',')]
+      return csvField(
+        formatHeader
+          ? formatHeader(column)
+          : typeof name === 'string'
+            ? name
+            : column.id,
+      )
+    })
 
-  for (const row of rows) {
-    records.push(
-      columns
-        .map((column) => {
+    yield csvRecord(header)
+
+    for (const row of rows) {
+      yield csvRecord(
+        columns.map((column) => {
           const value: unknown = row.getValue(column.id)
 
-          return csvField(
-            options.formatValue
-              ? options.formatValue(value, row, column)
-              : value,
-          )
-        })
-        .join(','),
-    )
+          return csvField(formatValue ? formatValue(value, row, column) : value)
+        }),
+      )
+    }
   }
+}
 
-  return `${records.join('\r\n')}\r\n`
+function csvRecord(fields: string[]): string {
+  return `${fields.join(',')}\r\n`
 }
 
 function getExportRows<T extends RowData>(

@@ -511,6 +511,40 @@ test('the copy shortcut delegates the focused cell and honors app exclusions', a
   expect(writes).toEqual(['Person 0001', 'Design'])
 })
 
+test('saves selected grid records as streamed CSV', async ({ page }) => {
+  let saved: { name: string; type: string[]; chunks: string[] } | undefined
+  await page.exposeFunction('recordGridSave', (result: typeof saved) => {
+    saved = result
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async (options: { suggestedName: string; types: { accept: Record<string, string[]> }[] }) => ({
+        createWritable: async () => {
+          const chunks: string[] = []
+          return {
+            write: async (bytes: Uint8Array) => { chunks.push(new TextDecoder().decode(bytes)) },
+            close: () => Reflect.get(window, 'recordGridSave')({
+              name: options.suggestedName,
+              type: options.types[0].accept['text/csv'],
+              chunks,
+            }),
+            abort: async () => {},
+          }
+        },
+      }),
+    })
+  })
+  await page.goto('/data-grid')
+  const save = page.getByRole('button', { name: 'Save selected rows as CSV' })
+  await expect(save).toBeDisabled()
+  await page.getByRole('checkbox', { name: 'Select Person 0001', exact: true }).check()
+  await save.click()
+  await expect(page.getByText('Saved selected rows', { exact: true })).toBeVisible()
+  expect(saved).toEqual({
+    name: 'people.csv', type: ['.csv'], chunks: ['Name,Team\r\n', 'Person 0001,Design\r\n'],
+  })
+})
+
 test('copies loaded selected rows and reports a clipboard failure', async ({
   page,
 }) => {

@@ -139,6 +139,8 @@ export { getGridPageSelection } from './page-selection.ts'
 export type { GridCsvOptions } from './csv.ts'
 /** Produces CSV from loaded rows and visible columns. */
 export { exportGridCsv } from './csv.ts'
+/** Streams UTF-8 CSV records from loaded rows and visible columns. */
+export { streamGridCsv } from './csv.ts'
 /** Localizable labels and formatters for built-in grid controls. */
 export type { DataGridMessages } from './messages.ts'
 /** English fallback labels and formatters. */

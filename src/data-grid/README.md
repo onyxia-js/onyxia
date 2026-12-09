@@ -190,6 +190,19 @@ import { DataGrid, exportGridCsv } from 'onyxia/data-grid'
 />
 ```
 
+Use `streamGridCsv(table, options)` to send UTF-8 records to a file writer without building the entire CSV string. It captures row membership and column order when called, then reads values and formats each record as the consumer pulls. Keep the table schema and row data immutable during the export. Start `saveStreamAs` from a user gesture, and handle the result in the application.
+
+```ts
+import { streamGridCsv } from 'onyxia/data-grid'
+import { saveStreamAs } from 'onyxia/files'
+
+const result = await saveStreamAs(
+  'people.csv',
+  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'] }),
+  { mimeType: 'text/csv', maxBytes: 1024 * 1024 },
+)
+```
+
 Use One’s clipboard from an app-owned selection action to copy CSV. Disable the action when `loadedRows.length === 0` and use the clipboard result to announce whether the copy succeeded.
 
 ```tsx
@@ -1091,6 +1104,11 @@ import type { GridTable } from './index.tsx'
 ```
 
 ```ts
+import type { RowData } from '@tanstack/table-core'
+import type { GridTable } from './index.tsx'
+```
+
+```ts
 import type {
   ColumnOrderState,
   ColumnPinningState,
@@ -1575,6 +1593,17 @@ export function setGridRowRangeSelected<T extends RowData>(
   targetId: string,
   checked?: boolean,
 ): boolean
+```
+
+#### `streamGridCsv`
+
+Streams UTF-8 CSV one record at a time using the rows and columns captured at creation.
+
+```ts
+export function streamGridCsv<T extends RowData>(
+  table: GridTable<T>,
+  options?: GridCsvOptions<T>,
+): ReadableStream<Uint8Array>
 ```
 
 #### `useGridCellEditor`
@@ -2507,6 +2536,22 @@ type ExportColumn<T extends RowData> = ReturnType<
 >[number]
 ```
 
+#### `ExportColumn`
+
+```ts
+type ExportColumn<T extends RowData> = ReturnType<
+  GridTable<T>['getVisibleLeafColumns']
+>[number]
+```
+
+#### `ExportRow`
+
+```ts
+type ExportRow<T extends RowData> = ReturnType<
+  GridTable<T>['getRowModel']
+>['rows'][number]
+```
+
 #### `ExportRow`
 
 ```ts
@@ -3015,6 +3060,37 @@ export interface GridColumnSteps {
 
 - `increase`
   Widens the column or moves it later in reading order.
+
+#### `GridCsvOptions`
+
+Options for exporting loaded grid data to CSV.
+
+```ts
+export interface GridCsvOptions<T extends RowData> {
+  rows?: 'page' | 'displayed' | 'filtered' | 'selected'
+  columnIds?: readonly string[]
+  formatHeader?: (column: ExportColumn<T>) => string
+  formatValue?: (
+    value: unknown,
+    row: ExportRow<T>,
+    column: ExportColumn<T>,
+  ) => string | number | boolean | null | undefined
+}
+```
+
+**Properties**
+
+- `rows`
+  Rows to export. Defaults to the model page. Use displayed to include pinned rows in their rendered order.
+
+- `columnIds`
+  Limits the export to these visible accessor columns, retaining their grid order.
+
+- `formatHeader`
+  Provides text for a column header. Defaults to the string header or column ID.
+
+- `formatValue`
+  Formats a data value. Return a number to preserve a numeric field or null for a blank field.
 
 #### `GridCsvOptions`
 

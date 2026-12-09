@@ -1,5 +1,6 @@
 import { One, useSearchParams } from 'one'
-import { DataGrid, exportGridCsv, gridFacetFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { DataGrid, exportGridCsv, gridFacetFilter, streamGridCsv, type DataGridHandle, type DataGridOptions, type DataGridRequest } from 'onyxia/data-grid'
+import { saveStreamAs } from 'onyxia/files'
 import { useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
 
@@ -21,6 +22,8 @@ export default function GridExample() {
   const [inspectedPerson, setInspectedPerson] = useState<string>()
   const [inspectedSelection, setInspectedSelection] = useState(0)
   const [copyStatus, setCopyStatus] = useState('')
+  const [saveStatus, setSaveStatus] = useState('')
+  const [saving, setSaving] = useState(false)
   const [copying, setCopying] = useState(false)
   const [nested, setNested] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -104,6 +107,22 @@ export default function GridExample() {
                 setCopying(false)
               }
             }}>Copy selected rows as CSV</button>
+            <button type="button" disabled={saving || loadedRows.length === 0} onClick={async () => {
+              setSaving(true)
+              setSaveStatus('')
+              try {
+                const result = await saveStreamAs('people.csv',
+                  streamGridCsv(table, { rows: 'selected', columnIds: ['name', 'team'] }),
+                  { mimeType: 'text/csv', maxBytes: 1024 * 1024 },
+                )
+                setSaveStatus(result === 'saved' ? 'Saved selected rows' :
+                  result === 'cancelled' ? 'Save cancelled' : 'Saving files is unavailable')
+              } catch {
+                setSaveStatus('Could not save selected rows')
+              } finally {
+                setSaving(false)
+              }
+            }}>Save selected rows as CSV</button>
           </>
         )}
         onCopyCell={(cell) => {
@@ -127,6 +146,7 @@ export default function GridExample() {
         )}
         getRowLabel={(row) => row.getIsGrouped() ? String(row.groupingValue) : row.original.name}
       />
+      {saveStatus && <p role="status">{saveStatus}</p>}
       {copyStatus && <p role="status">{copyStatus}</p>}
       {inspectedSelection > 0 && <p role="status">Inspected {inspectedSelection} selected records</p>}
       {inspectedPerson && <p role="status">Inspected {inspectedPerson}</p>}
