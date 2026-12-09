@@ -197,3 +197,7 @@ Replacing a regular file through Linux Save as preserves its access permissions.
 ### Cancel a streamed copy without waiting for other consumers
 
 Cancelling a save or copy of one branch from `source.tee()` releases that branch and rolls back output while the other branch stays available.
+
+### Protect stored copies across browser tabs
+
+Browsers with Web Locks report `"busy"` when one tab tries to remove a stored copy that another tab is reading or writing.

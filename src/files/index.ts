@@ -10,6 +10,7 @@ import {
 
 import type { StoredBackend, StoredTarget } from './stored-backend.ts'
 import { matchesStoredLocation, storedFileId } from './stored-location.ts'
+import { lockStoredFile, type ReleaseStoredLock } from './stored-lock.ts'
 
 /** Stable codes for errors raised by the files API itself. */
 export type FileErrorCode =
@@ -1556,7 +1557,7 @@ export type OpenStoredResult =
   | { status: 'opened'; attachment: Attachment }
   | { status: 'missing' | 'busy' | 'unsupported' }
 
-// Only operations through this module in the current runtime participate.
+// Track local operations for inventory and environments without cross-tab locks.
 const storedAccess = new Map<string, number | 'removing' | 'writing'>()
 
 /** Options for reopening an app-private stored file. */
@@ -1593,6 +1594,7 @@ export async function openStoredFile(
   storedAccess.set(file.uri, (access ?? 0) + 1)
 
   let attachment: Attachment | undefined
+  let unlock: ReleaseStoredLock | undefined
   const close = () => {
     const count = storedAccess.get(file.uri)
 
@@ -1601,9 +1603,18 @@ export async function openStoredFile(
     } else {
       storedAccess.delete(file.uri)
     }
+
+    return unlock?.()
   }
 
   try {
+    unlock = await lockStoredFile(backend, file.uri, 'shared')
+    checkAbort(signal, abortMessage)
+
+    if (!unlock) {
+      return { status: 'busy' }
+    }
+
     attachment = await openStoredAttachment(stored, file, backend, close).catch(
       (error: unknown) => {
         checkAbort(signal, abortMessage)
@@ -1619,7 +1630,7 @@ export async function openStoredFile(
     return attachment ? { status: 'opened', attachment } : { status: 'missing' }
   } finally {
     if (!attachment) {
-      close()
+      await close()
     }
   }
 }
@@ -1628,7 +1639,7 @@ async function openStoredAttachment(
   { name, mimeType, media }: StoredFile,
   file: StoredTarget,
   backend: StoredBackend,
-  close: () => void,
+  close: ReleaseStoredLock,
 ): Promise<Attachment | undefined> {
   const storage = browserStorage()
 
@@ -1664,7 +1675,7 @@ async function openStoredAttachment(
       'web',
       () => {
         URL.revokeObjectURL(uri)
-        close()
+        return close()
       },
     )
   }
@@ -1800,7 +1811,7 @@ async function localFileInfo(
   return { exists: info.exists && !info.isDirectory, size: info.size }
 }
 
-/** Result of removing a stored copy. Busy means this runtime has an open reference or a write or removal in progress. */
+/** Result of removing a stored copy. Busy means the file has an open reference or a write or removal in progress. */
 export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 
 /**
@@ -1823,7 +1834,16 @@ export async function removeStoredFile(
   }
 
   storedAccess.set(uri, 'removing')
+
+  let unlock: ReleaseStoredLock | undefined
+
   try {
+    unlock = await lockStoredFile(backend, uri, 'exclusive')
+
+    if (!unlock) {
+      return 'busy'
+    }
+
     const info = await backend.getInfo(uri)
 
     if (!info.exists || info.isDirectory) {
@@ -1834,6 +1854,7 @@ export async function removeStoredFile(
     return 'removed'
   } finally {
     storedAccess.delete(uri)
+    await unlock?.()
   }
 }
 
@@ -2061,7 +2082,16 @@ async function writeStoredFile(
   const file = backend.file(id)
 
   storedAccess.set(file.uri, 'writing')
+
+  let unlock: ReleaseStoredLock | undefined
+
   try {
+    unlock = await lockStoredFile(backend, file.uri, 'exclusive')
+
+    if (!unlock) {
+      throw fileError('E_ONYXIA_FILE_BUSY', 'The stored file is busy')
+    }
+
     const size = await write(file)
 
     return {
@@ -2076,6 +2106,10 @@ async function writeStoredFile(
       },
     }
   } catch (error) {
+    if (!unlock) {
+      throw error
+    }
+
     try {
       if ((await backend.getInfo(file.uri)).exists) {
         await backend.delete(file.uri)
@@ -2090,6 +2124,7 @@ async function writeStoredFile(
     throw error
   } finally {
     storedAccess.delete(file.uri)
+    await unlock?.()
   }
 }
 

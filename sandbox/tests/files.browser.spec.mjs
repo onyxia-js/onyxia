@@ -167,6 +167,12 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
 
     await filesPage.getByRole('button', { name: 'Keep in app' }).click()
     await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
+    const inventory = await storedFileInventory(filesPage)
+    const id = Object.keys(inventory).find((name) => !(name in baseline))
+    const lockName = `onyxia:files:opfs://one/documents/onyxia-files/${id}`
+    const anotherTab = await filesPage.context().newPage()
+    await anotherTab.goto('/files')
+
 
     await filesPage.evaluate(() => {
       const prototype = FileSystemFileHandle.prototype
@@ -179,12 +185,31 @@ test('private storage rolls back cancelled writes and allows retrying a cancelle
     })
     await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
     await filesPage.waitForFunction(() => typeof window.resumeStoredReopen === 'function')
+    expect(await anotherTab.evaluate((name) =>
+      navigator.locks.request(name, { ifAvailable: true }, (lock) => Boolean(lock)),
+    lockName)).toBe(false)
     await filesPage.getByRole('button', { name: 'Cancel operation' }).click()
     await filesPage.evaluate(() => window.resumeStoredReopen())
     await expect(status).toHaveText('Reopen cancelled.')
 
     await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
     await expect(status).toHaveText('Reopened attachment.txt (18 bytes, text/plain).')
+    await anotherTab.evaluate((name) => {
+      window.readingStoredFile = false
+      window.otherStoredRead = navigator.locks.request(name, { mode: 'shared' }, async () => {
+        window.readingStoredFile = true
+        await new Promise((resolve) => { window.releaseStoredFile = resolve })
+      })
+    }, lockName)
+    await anotherTab.waitForFunction(() => window.readingStoredFile)
+    await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
+    await expect(status).toHaveText('The stored copy is still in use.')
+    await anotherTab.evaluate(async () => {
+      window.releaseStoredFile()
+      await window.otherStoredRead
+    })
+    await anotherTab.close()
+
     await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
     await expect(status).toHaveText('Stored copy removed.')
     await expect(filesPage.getByRole('button', { name: 'Reopen last copy' })).toHaveCount(0)

@@ -385,6 +385,13 @@ if (result.status === 'opened') {
 }
 ```
 
+On browsers with Web Locks, same-origin tabs can open shared references to a copy. `removeStoredFile(record)` returns `"busy"` while a tab holds a reference or is writing or removing the copy. Release all open references before retrying.
+
+```ts
+const result = await removeStoredFile(savedRecord)
+if (result === 'busy') showMessage('Close other open copies and retry.')
+```
+
 Use `listStoredFiles()` to reconcile stored copies with the app's persisted records. Its entries carry the current URI and storage ID. Display names and MIME types come from the app's records. An entry can be passed to `removeStoredFile(entry)` if the app decides to remove it. In apps with multiple windows or tabs, run reconciliation after their pending writes have settled.
 
 ```ts
@@ -1488,7 +1495,7 @@ export interface ReadTextOptions extends ReadOptions {
 
 #### `RemoveStoredResult`
 
-Result of removing a stored copy. Busy means this runtime has an open reference or a write or removal in progress.
+Result of removing a stored copy. Busy means the file has an open reference or a write or removal in progress.
 
 ```ts
 export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
