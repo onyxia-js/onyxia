@@ -83,3 +83,11 @@ test('pin input fills the code and reports completion', async () => {
   await app.getByRole('textbox', { name: 'Verification code' }).fill('1234')
   await expect(app.getByTestId('completed-code')).toHaveText('1234')
 }, { targets: ['headless', 'web'] })
+
+test('rating selects a half star and clears when pressed again', async () => {
+  const app = await open({ path: '/controls-search', height: 1900 })
+  await app.getByRole('radio', { name: '2.5 stars' }).tap()
+  await expect(app.getByTestId('rating-value')).toHaveText('2.5')
+  await app.getByRole('radio', { name: '2.5 stars' }).tap()
+  await expect(app.getByTestId('rating-value')).toHaveText('Unrated')
+}, { targets: ['headless', 'web'] })

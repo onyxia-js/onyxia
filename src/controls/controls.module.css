@@ -571,3 +571,45 @@
 .pinSlot[data-disabled] {
   opacity: 0.6;
 }
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.ratingItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.ratingStar {
+  position: relative;
+  display: flex;
+  color: var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
+}
+
+.ratingFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  display: flex;
+  color: var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
+}
+
+.ratingFill svg {
+  flex-shrink: 0;
+}
+
+.ratingRadio:focus-visible {
+  outline: 2px solid var(--onyxia-control-accent, light-dark(#225bd2, #95b5ff));
+  outline-offset: -2px;
+}
+
+.rating[data-disabled] {
+  opacity: 0.6;
+}

@@ -109,6 +109,8 @@ For inline date selection, import `Calendar` from `"onyxia/controls"` and render
 
 For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `<PinInput label="Code" length={4} onComplete={verify} />`. Add `secure` to mask the code.
 
+For a half-star rating, import `InputRating` from `"onyxia/controls"` and render `<InputRating label="Experience" step={0.5} onValueChange={saveRating} />`. Pass `readOnly` and a numeric `value` to display an average.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

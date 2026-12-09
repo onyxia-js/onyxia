@@ -26,6 +26,8 @@ export {
   Tooltip,
 } from './presentations'
 
+export type { InputRatingProps } from './rating'
+export { InputRating } from './rating'
 export type { SegmentedControlProps, TabOption, TabsProps } from './segments'
 export { SegmentedControl, Tabs } from './segments'
 export type { ControlOption, SelectProps } from './select'

@@ -1,4 +1,4 @@
-import { Calendar, DateRangeInput, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, DateRangeInput, InputRating, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
@@ -13,6 +13,7 @@ export default function SearchControlsFixture() {
   const [calendar, setCalendar] = useState('')
   const [stay, setStay] = useState('')
   const [code, setCode] = useState('')
+  const [rating, setRating] = useState<number | null>(null)
 
   return (
     <main className={styles.fixture}>
@@ -47,6 +48,8 @@ export default function SearchControlsFixture() {
         <output data-testid="stay-value">{stay}</output>
         <PinInput label="Verification code" length={4} onComplete={setCode} />
         <output data-testid="completed-code">{code}</output>
+        <InputRating label="Experience" step={0.5} deselectable onValueChange={setRating} />
+        <output data-testid="rating-value">{rating ?? 'Unrated'}</output>
       </div>
     </main>
   )

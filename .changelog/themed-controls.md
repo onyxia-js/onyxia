@@ -52,3 +52,13 @@ export function CodeField({ verify }: { verify: (code: string) => void }) {
   return <PinInput label="Code" length={4} onComplete={verify} />
 }
 ```
+
+Collect whole or fractional ratings with `InputRating`.
+
+```tsx
+import { InputRating } from 'onyxia/controls'
+
+export function ExperienceRating() {
+  return <InputRating label="Experience" step={0.5} onValueChange={(score) => console.log(score)} />
+}
+```
