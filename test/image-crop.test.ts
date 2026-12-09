@@ -1,3 +1,4 @@
+import { getDefaultCropTargetLayout } from "../src/image-crop/target-layout.ts";
 import { describe, it, expect } from "bun:test";
 import {
   containFrame,
@@ -237,4 +238,45 @@ it("rounds the clipped edges outward for a pixel encoder", () => {
   ).toEqual({ unit: "px", x: 100, y: 75, width: 200, height: 150 });
   expect(getCropPixelBounds({ ...start, width: 0, x: 12.5 }, size)).toBeNull();
   expect(getCropPixelBounds({ ...start, x: 401 }, size)).toBeNull();
+});
+
+it("keeps default handles and the center move area reachable at small sizes and at edges", () => {
+  const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+  for (const frame of [
+    { width: 320, height: 200 },
+    { width: 16, height: 8 },
+  ]) {
+    for (const selection of [
+      { x: 0, y: 0, width: 0, height: 0 },
+      { x: frame.width - 1, y: frame.height - 1, width: 1, height: 1 },
+      { x: 0, y: 0, ...frame },
+    ]) {
+      const layout = getDefaultCropTargetLayout(frame, selection);
+      const boxes = handles.map(layout.resize);
+      const centerX = layout.move.x + layout.move.width / 2;
+      const centerY = layout.move.y + layout.move.height / 2;
+
+      for (const [index, box] of boxes.entries()) {
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(frame.height);
+        expect(
+          centerX > box.x &&
+            centerX < box.x + box.width &&
+            centerY > box.y &&
+            centerY < box.y + box.height,
+        ).toBe(false);
+        for (const other of boxes.slice(index + 1)) {
+          const overlap =
+            Math.min(box.x + box.width, other.x + other.width) -
+            Math.max(box.x, other.x);
+          const verticalOverlap =
+            Math.min(box.y + box.height, other.y + other.height) -
+            Math.max(box.y, other.y);
+          expect(Math.min(overlap, verticalOverlap)).toBeLessThanOrEqual(1e-9);
+        }
+      }
+    }
+  }
 });

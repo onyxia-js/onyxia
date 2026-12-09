@@ -6,6 +6,7 @@ import {
   dragCrop,
   fromNaturalCrop,
 } from "./geometry.ts";
+import { getCropHandleFrame } from "./target-layout.ts";
 import type {
   CropTargetProps,
   CropHandle,
@@ -50,6 +51,19 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
 
   const disabled = !!props.disabled || !frame.width || !frame.height;
 
+  function propose(
+    start: PixelCrop,
+    handle: CropHandle,
+    dx: number,
+    dy: number,
+    done: boolean,
+  ) {
+    if (disabled) return;
+    const next = dragCrop(start, handle, dx, dy, natural, props);
+    props.onChange(next);
+    if (done) props.onComplete?.(next);
+  }
+
   function adjust(
     start: PixelCrop,
     handle: CropHandle,
@@ -57,17 +71,13 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     y: number,
     done: boolean,
   ) {
-    if (disabled) return;
-    const next = dragCrop(
+    propose(
       start,
       handle,
       (x * natural.width) / frame.width,
       (y * natural.height) / frame.height,
-      natural,
-      props,
+      done,
     );
-    props.onChange(next);
-    if (done) props.onComplete?.(next);
   }
 
   return {
@@ -85,24 +95,11 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
       sw: useTarget("sw", crop, disabled, active, adjust, props.onCancel),
       w: useTarget("w", crop, disabled, active, adjust, props.onCancel),
     },
+    nudge(handle, dx, dy) {
+      if (!active.current) propose(crop, handle, dx, dy, true);
+    },
     getHandleFrame(handle, size = 20) {
-      const x =
-        display.x +
-        display.width *
-          (handle.includes("w") ? 0 : handle.includes("e") ? 1 : 0.5);
-      const y =
-        display.y +
-        display.height *
-          (handle.includes("n") ? 0 : handle.includes("s") ? 1 : 0.5);
-      const hitSize = Number.isFinite(size) ? Math.max(0, size) : 20;
-      const width = Math.min(hitSize, frame.width);
-      const height = Math.min(hitSize, frame.height);
-      return {
-        x: Math.max(0, Math.min(x - width / 2, frame.width - width)),
-        y: Math.max(0, Math.min(y - height / 2, frame.height - height)),
-        width,
-        height,
-      };
+      return getCropHandleFrame(frame, display, handle, size);
     },
   };
 }

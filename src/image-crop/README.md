@@ -109,6 +109,23 @@ export function CustomCrop(props: ImageCropProps) {
 }
 ```
 
+## Responsive layout and alternate controls
+
+The viewport is explicit so the same original-image crop survives layout changes. For a full-width mobile editor, pass `width={Math.min(320, windowWidth - 32)}` after reading `windowWidth` with One's `useWindowSize()`. For a custom panel, pass its measured dimensions. The default editor spreads out the handles on small selections so the center remains draggable.
+
+Use `targetLabels={{ move: "Déplacer le cadrage" }}` to localize the default buttons. Headless callers can assign their own accessible names and offer buttons that edit the crop without dragging. `nudge` takes original-image pixel deltas and applies the same constraints as a drag.
+
+```tsx
+const editor = useImageCrop(options);
+
+<button type="button" disabled={options.disabled} onClick={() => editor.nudge("move", 8, 0)}>
+  Move right
+</button>
+<button type="button" disabled={options.disabled} onClick={() => editor.nudge("se", 8, 8)}>
+  Grow crop
+</button>
+```
+
 ## Sandbox checks
 
 From `sandbox/`, run the Chromium smoke test and the separate iOS headless touch test. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels.
@@ -325,6 +342,7 @@ export interface ImageCropEditor {
   selection: ImageFrame;
   pixelCrop: PixelCrop;
   targets: Record<CropHandle, CropTargetProps>;
+  nudge: (handle: CropHandle, dx: number, dy: number) => void;
   getHandleFrame: (
     handle: Exclude<CropHandle, "move">,
     size?: number,
@@ -346,6 +364,9 @@ export interface ImageCropEditor {
 - `targets`
   Button bindings by handle. Spread onto whichever targets you render.
 
+- `nudge`
+  Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging.
+
 - `getHandleFrame`
   Place a square handle inside the image frame, using a 20-layout-unit default.
 
@@ -358,6 +379,7 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
   src: string;
   alt: string;
   ruleOfThirds?: boolean;
+  targetLabels?: Partial<Record<CropHandle, string>>;
 }
 ```
 
@@ -371,6 +393,9 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
 
 - `ruleOfThirds`
   Displays a rule-of-thirds grid.
+
+- `targetLabels`
+  Accessible names for the default move and resize targets.
 
 #### `ImageFrame`
 

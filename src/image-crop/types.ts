@@ -103,6 +103,8 @@ export interface ImageCropEditor {
   pixelCrop: PixelCrop;
   /** Button bindings by handle. Spread onto whichever targets you render. */
   targets: Record<CropHandle, CropTargetProps>;
+  /** Propose and complete an edit using original-image pixel deltas. Ignored while disabled or dragging. */
+  nudge: (handle: CropHandle, dx: number, dy: number) => void;
   /** Place a square handle inside the image frame, using a 20-layout-unit default. */
   getHandleFrame: (
     handle: Exclude<CropHandle, "move">,

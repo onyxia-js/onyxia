@@ -1,18 +1,21 @@
-import { Fragment } from 'react'
-import type { UseImageCropOptions } from './types.ts'
-import { useImageCrop } from './use-image-crop.ts'
+import { Fragment } from "react";
+import { getDefaultCropTargetLayout } from "./target-layout.ts";
+import type { CropHandle, UseImageCropOptions } from "./types.ts";
+import { useImageCrop } from "./use-image-crop.ts";
 
 /** Props for the ready-to-use crop editor. */
-export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
+export interface ImageCropProps extends Omit<UseImageCropOptions, "sourceKey"> {
   /** Image URI. */
-  src: string
+  src: string;
   /** Alternative text for the image. */
-  alt: string
+  alt: string;
   /** Displays a rule-of-thirds grid. */
-  ruleOfThirds?: boolean
+  ruleOfThirds?: boolean;
+  /** Accessible names for the default move and resize targets. */
+  targetLabels?: Partial<Record<CropHandle, string>>;
 }
 
-const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
+const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 
 /** Render a selection editor whose callbacks return original-image pixel rectangles. */
 export function ImageCrop(props: ImageCropProps) {
@@ -20,26 +23,27 @@ export function ImageCrop(props: ImageCropProps) {
     frame,
     selection: display,
     targets,
-    getHandleFrame,
   } = useImageCrop({
     ...props,
     sourceKey: props.src,
-  })
+  });
+
+  const layout = getDefaultCropTargetLayout(frame, display);
 
   return (
     <div
       style={{
-        position: 'relative',
+        position: "relative",
         width: props.width,
         height: props.height,
         flexShrink: 0,
-        backgroundColor: '#171717',
+        backgroundColor: "#171717",
       }}
     >
       {frame.width > 0 && frame.height > 0 && (
         <div
           style={{
-            position: 'absolute',
+            position: "absolute",
             left: frame.x,
             top: frame.y,
             width: frame.width,
@@ -50,24 +54,39 @@ export function ImageCrop(props: ImageCropProps) {
             src={props.src}
             alt={props.alt}
             style={{
-              display: 'block',
+              display: "block",
               width: frame.width,
               height: frame.height,
             }}
           />
           <button
             {...targets.move}
+            aria-label={props.targetLabels?.move ?? targets.move["aria-label"]}
             style={{
               ...targets.move.style,
-              position: 'absolute',
+              position: "absolute",
               padding: 0,
-              boxSizing: 'border-box',
+              boxSizing: "border-box",
+              left: layout.move.x,
+              top: layout.move.y,
+              width: layout.move.width,
+              height: layout.move.height,
+              border: 0,
+              backgroundColor: "transparent",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              pointerEvents: "none",
+              boxSizing: "border-box",
               left: display.x,
               top: display.y,
               width: display.width,
               height: display.height,
-              border: '2px solid white',
-              backgroundColor: 'rgba(255,255,255,0.12)',
+              border: "2px solid white",
+              backgroundColor: "rgba(255,255,255,0.12)",
             }}
           />
           {props.ruleOfThirds &&
@@ -75,54 +94,56 @@ export function ImageCrop(props: ImageCropProps) {
               <Fragment key={fraction}>
                 <div
                   style={{
-                    position: 'absolute',
-                    pointerEvents: 'none',
+                    position: "absolute",
+                    pointerEvents: "none",
                     left: display.x + display.width * fraction,
                     top: display.y,
                     width: 1,
                     height: display.height,
-                    backgroundColor: 'white',
+                    backgroundColor: "white",
                   }}
                 />
                 <div
                   style={{
-                    position: 'absolute',
-                    pointerEvents: 'none',
+                    position: "absolute",
+                    pointerEvents: "none",
                     left: display.x,
                     top: display.y + display.height * fraction,
                     width: display.width,
                     height: 1,
-                    backgroundColor: 'white',
+                    backgroundColor: "white",
                   }}
                 />
               </Fragment>
             ))}
           {handles.map((handle) => {
-            const { x, y, width, height } = getHandleFrame(handle)
-
+            const { x, y, width, height } = layout.resize(handle);
             return (
               <button
                 key={handle}
                 {...targets[handle]}
+                aria-label={
+                  props.targetLabels?.[handle] ?? targets[handle]["aria-label"]
+                }
                 style={{
                   ...targets[handle].style,
-                  position: 'absolute',
+                  position: "absolute",
                   padding: 0,
-                  boxSizing: 'border-box',
+                  boxSizing: "border-box",
                   left: x,
                   top: y,
                   width,
                   height,
-                  border: '1px solid #333',
-                  backgroundColor: 'white',
+                  border: "1px solid #333",
+                  backgroundColor: "white",
                 }}
               />
-            )
+            );
           })}
         </div>
       )}
     </div>
-  )
+  );
 }
 
 /** Crop geometry and coordinate conversions. */
@@ -136,8 +157,7 @@ export {
   fromNaturalCrop,
   getCropPixelBounds,
   toNaturalCrop,
-} from './geometry.ts'
-
+} from "./geometry.ts";
 /** Coordinate, handle and constraint types for crop geometry. */
 export type {
   Crop,
@@ -150,7 +170,7 @@ export type {
   PixelCrop,
   Size,
   UseImageCropOptions,
-} from './types.ts'
+} from "./types.ts";
 
 /** Headless crop geometry and interaction bindings. */
-export { useImageCrop } from './use-image-crop.ts'
+export { useImageCrop } from "./use-image-crop.ts";
