@@ -193,6 +193,7 @@ export function Select(props: SelectProps) {
         filter={false}
         items={rows}
         disabled={props.disabled}
+        modal={false}
         virtualFocus
       >
         <div className={styles.selectActions}>

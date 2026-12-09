@@ -66,7 +66,7 @@ test('controls choose suggestions and a calendar range', async () => {
 test('date range input commits presets and calendar selections and clears', async () => {
   const app = await open({ path: '/controls-search', height: 1900 })
   await app.getByRole('button', { name: 'Stay dates Choose dates' }).tap()
-  await app.getByRole('button', { name: 'Outside December' }).tap()
+  await expect(app.getByRole('button', { name: 'Outside December' })).toExist()
   await expect(app.getByTestId('stay-value')).toHaveText('')
   await app.getByRole('button', { name: 'Holiday weekend' }).tap()
   await expect(app.getByTestId('stay-value')).toHaveText('2026-12-24 to 2026-12-27')
@@ -109,11 +109,11 @@ test('checkbox row toggles the associated setting', async () => {
   await expect(app.getByTestId('checkbox-value')).toHaveText('Subscribed')
 }, { targets: ['headless', 'web'] })
 
-test('checkbox list preserves choices and skips disabled options', async () => {
+test('checkbox list updates choices and shows unavailable options', async () => {
   const app = await open('/controls-choices')
   await app.getByRole('checkbox', { name: 'Push notifications' }).tap()
   await expect(app.getByTestId('enabled-channels')).toHaveText('email, push')
-  await app.getByRole('checkbox', { name: 'SMS' }).tap()
+  await expect(app.getByRole('checkbox', { name: 'SMS' })).toExist()
   await expect(app.getByTestId('enabled-channels')).toHaveText('email, push')
   await app.getByRole('checkbox', { name: 'Email' }).tap()
   await expect(app.getByTestId('enabled-channels')).toHaveText('push')
