@@ -21,6 +21,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
 | Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                   |
 | Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)             |
+| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                 |
 | Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)   |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
 | Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)             |
@@ -46,6 +47,8 @@ For embedded playback, import `{ Video, useVideo } from "onyxia/video"` (experim
 For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
 
 For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a One `.web.tsx` route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, and use `onStateChange={setToolbarState}` and the editor ref for app-owned controls.
+
+For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
 For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
 

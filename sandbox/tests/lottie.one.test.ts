@@ -1,0 +1,33 @@
+import { expect, open, test } from 'one/test'
+
+test('Lottie seeks, completes, replaces its asset and recovers from invalid JSON', async () => {
+  const app = await open('/lottie')
+  const events = app.getByTestId('events')
+  await expect(events).toHaveText('loaded:1000')
+  await app.getByRole('button', { name: 'Seek' }).tap()
+  await expect(app.getByTestId('progress')).toHaveText('0.50')
+  await app.getByRole('button', { name: 'Play' }).tap()
+  await app.clock.advance(750)
+  await expect(events).toHaveText('loaded:1000,ended')
+  await app.getByRole('button', { name: 'Pause' }).tap()
+  await app.getByRole('button', { name: 'Invalid JSON' }).tap()
+  await expect(events).toHaveText('loaded:1000,ended,error')
+  await app.getByRole('button', { name: 'Load remote' }).tap()
+  await expect(events).toHaveText('loaded:1000,ended,error,loaded:1000')
+  await app.getByRole('button', { name: 'Missing URL' }).tap()
+  await expect(events).toHaveText('loaded:1000,ended,error,loaded:1000,error')
+  await app.getByRole('button', { name: 'Clear' }).tap()
+}, { targets: ['web'] })
+
+test('Lottie ignores a pending URL after clearing and can load again', async () => {
+  const app = await open('/lottie')
+  const events = app.getByTestId('events')
+  await expect(events).toHaveText('loaded:1000')
+  await app.getByRole('button', { name: 'Load slow asset' }).tap()
+  await app.getByRole('button', { name: 'Clear' }).tap()
+  await app.clock.advance(750)
+  await expect(events).toHaveText('loaded:1000')
+  await app.getByRole('button', { name: 'Inline' }).tap()
+  await app.clock.settle()
+  await expect(events).toHaveText('loaded:1000,loaded:1000')
+}, { targets: ['web'] })

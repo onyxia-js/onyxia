@@ -82,6 +82,10 @@
     "./video": {
       "types": "./dist/video/index.d.ts",
       "default": "./dist/video/index.js"
+    },
+    "./lottie": {
+      "types": "./dist/lottie/index.d.ts",
+      "default": "./dist/lottie/index.js"
     }
   },
   "files": [
@@ -89,7 +93,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && bun scripts/build-lottie-page.ts && cp node_modules/lottie-web/LICENSE.md dist/lottie/LOTTIE-WEB-LICENSE.md && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
@@ -145,6 +149,7 @@
     "d3-format": "3.1.3",
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.0",
+    "lottie-web": "5.13.0",
     "property-information": "^7.2.0",
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2"
