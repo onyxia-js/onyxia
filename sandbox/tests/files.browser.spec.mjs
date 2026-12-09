@@ -282,6 +282,37 @@ test('the app reopens a stored copy after reloading and forgets a removed record
   })
 })
 
+test('a saved copy stays usable in the session when record persistence fails', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.addInitScript(() => {
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (key.endsWith('onyxia.sandbox.files.last-copy')) {
+          throw new DOMException('Record storage full', 'QuotaExceededError')
+        }
+        return setItem.call(this, key, value)
+      }
+    })
+    await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
+    await chooseTextFile(filesPage, Buffer.from('committed'), 'record-failure.txt')
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    const status = filesPage.getByRole('status')
+    await expect(status).toHaveText('Stored record-failure.txt (9 bytes) in app-private storage. The record could not be saved for the next launch.')
+
+    await filesPage.getByRole('button', { name: 'Reopen last copy' }).click()
+    await expect(status).toHaveText('Reopened record-failure.txt (9 bytes, text/plain).')
+    await filesPage.getByRole('button', { name: 'Remove last copy' }).click()
+    await expect(status).toHaveText('Stored copy removed.')
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+  })
+})
+
 test('removing an older copy in another tab preserves the latest saved record', async ({
   page,
   browserName,

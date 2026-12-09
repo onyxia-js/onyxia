@@ -1,5 +1,5 @@
 import { Link, One } from 'one'
-import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, listStoredFiles, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile, type StoreResult } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 import LocalFileDrop from '../components/LocalFileDrop'
@@ -46,9 +46,21 @@ export default function FilesExample() {
     }
   }, [])
 
-  function rememberLastCopy(stored: StoredFile) {
+  function reportStoredCopy(result: StoreResult) {
+    if (result.status !== 'stored') {
+      setStatus('App-private storage is unavailable.')
+      return
+    }
+
+    const stored = result.file
+    const message = `Stored ${stored.name} (${stored.size} bytes) in app-private storage.`
     setLastStored(stored)
-    One.Storage.setItem(lastCopyKey, JSON.stringify(stored))
+    try {
+      One.Storage.setItem(lastCopyKey, JSON.stringify(stored))
+      setStatus(message)
+    } catch {
+      setStatus(`${message} The record could not be saved for the next launch.`)
+    }
   }
 
   async function attach(keep = false, media = false) {
@@ -76,10 +88,7 @@ export default function FilesExample() {
             signal: controller.signal,
             onProgress: ({ bytesRead }) => setStatus(`Keeping attachment… ${bytesRead} bytes copied.`),
           })
-          if (saved.status === 'stored') rememberLastCopy(saved.file)
-          setStatus(saved.status === 'stored'
-            ? `Stored ${saved.file.name} (${saved.file.size} bytes) in app-private storage.`
-            : 'App-private storage is unavailable.')
+          reportStoredCopy(saved)
           return
         }
         setStatus('Reading attachment…')
@@ -158,10 +167,7 @@ export default function FilesExample() {
     setStatus('Keeping copy…')
     try {
       const result = await storeFile(suggestFileName(file.name), file.bytes, { mimeType: file.mimeType, media: file.media, signal: controller.signal })
-      if (result.status === 'stored') rememberLastCopy(result.file)
-      setStatus(result.status === 'stored'
-        ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
-        : 'App-private storage is unavailable.')
+      reportStoredCopy(result)
     } catch (error) {
       setStatus(isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED'
         ? 'Storage cancelled.'
