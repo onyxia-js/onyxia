@@ -73,7 +73,7 @@ Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cel
 />
 ```
 
-The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `renderColumnFilter` for structured values. For example, pair `{ accessorKey: "points", filterFn: "inNumberRange" }` with an input that submits a minimum and an open upper bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
+The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `{ accessorKey: "points", filterFn: "inNumberRange" }` for built-in minimum and maximum inputs. Leave either bound blank for an open range, then press Enter or Apply to commit. Escape discards the draft. Use `renderColumnFilter` to replace the inputs and `filter.setValue([minimum, maximum])` to apply a range, with `null` for an open bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
 
 ```tsx
 ;<DataGrid
@@ -5471,6 +5471,10 @@ Default English strings and formatters for the grid's built-in presentation.
 export const defaultGridMessages: {
     search: string;
     filter: (column: string) => string;
+    filterMinimum: (column: string) => string;
+    filterMaximum: (column: string) => string;
+    applyFilter: (column: string) => string;
+    invalidNumberRange: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -5546,6 +5550,18 @@ export const defaultGridMessages: {
 
 - `filter`
   Label for an individual column filter.
+
+- `filterMinimum`
+  Lower-bound input label for a numeric column filter.
+
+- `filterMaximum`
+  Upper-bound input label for a numeric column filter.
+
+- `applyFilter`
+  Button for applying a numeric column filter.
+
+- `invalidNumberRange`
+  Describes the requirements for numeric column filter bounds.
 
 - `facetChoice`
   Counted facet choice label.
@@ -5750,6 +5766,10 @@ Default English strings and formatters for the grid's built-in presentation.
 export const defaultGridMessages: {
     search: string;
     filter: (column: string) => string;
+    filterMinimum: (column: string) => string;
+    filterMaximum: (column: string) => string;
+    applyFilter: (column: string) => string;
+    invalidNumberRange: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
     selected: (count: number) => string;
     selectedOutsideView: (count: number) => string;
@@ -5825,6 +5845,18 @@ export const defaultGridMessages: {
 
 - `filter`
   Label for an individual column filter.
+
+- `filterMinimum`
+  Lower-bound input label for a numeric column filter.
+
+- `filterMaximum`
+  Upper-bound input label for a numeric column filter.
+
+- `applyFilter`
+  Button for applying a numeric column filter.
+
+- `invalidNumberRange`
+  Describes the requirements for numeric column filter bounds.
 
 - `facetChoice`
   Counted facet choice label.

@@ -758,6 +758,40 @@ test('clears active search and column filters from a populated grid', async ({ p
   await expect(clear).toHaveCount(0)
 })
 
+test('the default numeric filter applies inclusive and open bounds and rejects a reversed range', async ({ page }) => {
+  await page.goto('/data-grid?range-filter')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const minimum = grid.getByRole('textbox', { name: 'Minimum points', exact: true })
+  const maximum = grid.getByRole('textbox', { name: 'Maximum points', exact: true })
+  const apply = grid.getByRole('button', { name: 'Apply points filter', exact: true })
+  await expect(apply).toBeDisabled()
+  await minimum.fill('20')
+  await maximum.fill('22')
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+  await apply.click()
+  await expect(grid).toHaveAttribute('aria-rowcount', '4')
+  await expect(grid.getByRole('gridcell', { name: 'Person 0020', exact: true })).toBeVisible()
+  await expect(grid.getByRole('gridcell', { name: 'Person 0022', exact: true })).toBeVisible()
+
+  await minimum.fill('25')
+  await expect(minimum).toHaveAttribute('aria-invalid', 'true')
+  await expect(minimum).toHaveAccessibleDescription('Enter numbers with the minimum no greater than the maximum.')
+  await expect(apply).toBeDisabled()
+  await minimum.press('Enter')
+  await expect(grid).toHaveAttribute('aria-rowcount', '4')
+  await minimum.press('Escape')
+  await expect(minimum).toHaveValue('20')
+  await expect(maximum).toHaveValue('22')
+
+  await minimum.fill('')
+  await minimum.press('Enter')
+  await expect(grid).toHaveAttribute('aria-rowcount', '23')
+  await expect(maximum).toHaveValue('22')
+  await maximum.fill('')
+  await apply.click()
+  await expect(grid).toHaveAttribute('aria-rowcount', '1201')
+})
+
 test('remote facets use server counts and reset paging when a choice changes', async ({
   page,
 }) => {

@@ -26,6 +26,20 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByTestId('data-grid-selection-count')).toHaveText('1 selected')
   }, { targets })
 
+  test('the built-in range filter applies both numeric bounds', async () => {
+    const app = await open('/data-grid?range-filter')
+    const minimum = app.getByRole('textbox', { name: 'Minimum points' })
+    const maximum = app.getByRole('textbox', { name: 'Maximum points' })
+
+    await waitForGridElement(app, minimum)
+    await minimum.fill('20')
+    await maximum.fill('22')
+    await app.getByRole('button', { name: 'Apply points filter' }).tap()
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0020' }))
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0022' })).toExist()
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0023' })).toHaveCount(0)
+  }, { targets })
+
   test('a saved query restores the search after it changes', async () => {
     const app = await open('/data-grid?saved-query')
     const save = app.getByRole('button', { name: 'Save query' })

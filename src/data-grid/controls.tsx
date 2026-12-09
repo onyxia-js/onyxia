@@ -1,4 +1,4 @@
-import type { Header, RowData } from '@tanstack/table-core'
+import { type Header, type RowData, filterFns } from '@tanstack/table-core'
 import { Checkbox } from 'one/ui'
 import {
   type KeyboardEvent,
@@ -119,6 +119,8 @@ function ColumnFilter<T extends RowData>({
 
   const defaults = Object.is(column.columnDef.filterFn, gridFacetFilter) ? (
     <FacetFilter filter={filter} counts={facetCounts} />
+  ) : Object.is(column.getFilterFn(), filterFns.inNumberRange) ? (
+    <NumberRangeFilter column={column.id} value={value} setValue={setValue} />
   ) : (
     <input
       aria-label={labels.filter(column.id)}
@@ -128,6 +130,122 @@ function ColumnFilter<T extends RowData>({
   )
 
   return render ? render(filter, defaults) : defaults
+}
+
+function NumberRangeFilter({
+  column,
+  value,
+  setValue,
+}: {
+  column: string
+  value: unknown
+  setValue: (value: unknown) => void
+}) {
+  const labels = useGridMessages()
+  const errorId = useId()
+  const min = Array.isArray(value) ? String(value[0] ?? '') : ''
+  const max = Array.isArray(value) ? String(value[1] ?? '') : ''
+  const [draft, setDraft] = useState<{
+    baseMin: string
+    baseMax: string
+    min: string
+    max: string
+  }>()
+
+  useEffect(() => {
+    setDraft((previous) =>
+      previous?.baseMin === min && previous.baseMax === max
+        ? previous
+        : undefined,
+    )
+  }, [min, max])
+
+  const current =
+    draft?.baseMin === min && draft.baseMax === max ? draft : undefined
+
+  const minText = current?.min ?? min
+  const maxText = current?.max ?? max
+  const lower = minText.trim() ? Number(minText) : null
+  const upper = maxText.trim() ? Number(maxText) : null
+  const invalid =
+    (lower !== null && !Number.isFinite(lower)) ||
+    (upper !== null && !Number.isFinite(upper)) ||
+    (lower !== null && upper !== null && lower > upper)
+
+  const changed = minText !== min || maxText !== max
+
+  function apply() {
+    if (!changed || invalid) {
+      return
+    }
+
+    setValue(lower === null && upper === null ? undefined : [lower, upper])
+    setDraft(undefined)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing) {
+      return
+    }
+
+    if (event.key === 'Escape' && current) {
+      event.preventDefault()
+      setDraft(undefined)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      apply()
+    }
+  }
+
+  return (
+    <fieldset
+      aria-label={labels.filter(column)}
+      style={{ margin: 0, minWidth: 0, border: 0, padding: 0 }}
+    >
+      <input
+        aria-label={labels.filterMinimum(column)}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
+        inputMode="decimal"
+        value={minText}
+        style={{ width: '100%', boxSizing: 'border-box' }}
+        onChange={(event) =>
+          setDraft({
+            baseMin: min,
+            baseMax: max,
+            min: event.currentTarget.value,
+            max: maxText,
+          })
+        }
+        onKeyDown={onKeyDown}
+      />
+      <input
+        aria-label={labels.filterMaximum(column)}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
+        inputMode="decimal"
+        value={maxText}
+        style={{ width: '100%', boxSizing: 'border-box' }}
+        onChange={(event) =>
+          setDraft({
+            baseMin: min,
+            baseMax: max,
+            min: minText,
+            max: event.currentTarget.value,
+          })
+        }
+        onKeyDown={onKeyDown}
+      />
+      <button type="button" disabled={!changed || invalid} onClick={apply}>
+        {labels.applyFilter(column)}
+      </button>
+      {invalid && (
+        <span id={errorId} role="status">
+          {labels.invalidNumberRange}
+        </span>
+      )}
+    </fieldset>
+  )
 }
 
 function useGridDisclosure() {

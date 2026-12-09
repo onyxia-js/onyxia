@@ -7,6 +7,15 @@ export const defaultGridMessages = {
   search: 'Search rows',
   /** Label for an individual column filter. */
   filter: (column: string): string => `Filter ${column}`,
+  /** Lower-bound input label for a numeric column filter. */
+  filterMinimum: (column: string): string => `Minimum ${column}`,
+  /** Upper-bound input label for a numeric column filter. */
+  filterMaximum: (column: string): string => `Maximum ${column}`,
+  /** Button for applying a numeric column filter. */
+  applyFilter: (column: string): string => `Apply ${column} filter`,
+  /** Describes the requirements for numeric column filter bounds. */
+  invalidNumberRange:
+    'Enter numbers with the minimum no greater than the maximum.',
   /** Counted facet choice label. */
   facetChoice: (
     value: string | number | boolean | null,

@@ -69,6 +69,7 @@ export default function GridExample() {
   const searchParams = useSearchParams()
   const showAccessibilityLinks = searchParams.has('accessible')
   const customHeader = searchParams.has('custom-header')
+  const defaultRangeFilter = searchParams.has('range-filter')
   const sortGroup = searchParams.has('sortable-group')
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
@@ -247,7 +248,7 @@ export default function GridExample() {
             </button>
           ) : defaults
         } : undefined}
-        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' ? (
+        renderColumnFilter={({ column, value, setValue }, defaults) => column.id === 'points' && !defaultRangeFilter ? (
           <input
             aria-label="Minimum points"
             inputMode="numeric"
