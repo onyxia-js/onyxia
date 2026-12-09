@@ -74,6 +74,32 @@ const result = download("report.pdf", bytes, { mimeType: "application/pdf" });
 if (result === "requested") console.log("Check your browser downloads");
 ```
 
+Call `getFileCapabilities()` on the client to decide which controls to show. In a server-rendered React route, call it after mount so the first render matches the server HTML.
+
+```tsx
+import { useEffect, useState } from "react";
+import { getFileCapabilities } from "onyxia/files";
+
+function FileActions({
+  onSave,
+  onDownload,
+}: {
+  onSave: () => void;
+  onDownload: () => void;
+}) {
+  const [capabilities, setCapabilities] =
+    useState<ReturnType<typeof getFileCapabilities>>();
+  useEffect(() => setCapabilities(getFileCapabilities()), []);
+
+  return (
+    <>
+      {capabilities?.saveAs && <button onClick={onSave}>Save as</button>}
+      {capabilities?.download && <button onClick={onDownload}>Download</button>}
+    </>
+  );
+}
+```
+
 | Target                 | `pick` and attachment lifetime                                      | `saveAs`                                |
 | ---------------------- | ------------------------------------------------------------------- | --------------------------------------- |
 | Web client             | One document picker, streamed blob read, URL revocation             | Where `showSaveFilePicker` is available |
@@ -98,6 +124,14 @@ export function download(
   bytes: Uint8Array,
   options?: DownloadOptions,
 ): DownloadResult;
+```
+
+#### `getFileCapabilities`
+
+Query the current client before rendering file actions. On the server all capabilities are false.
+
+```ts
+export function getFileCapabilities(): FileCapabilities;
 ```
 
 #### `pick`
@@ -214,6 +248,29 @@ Whether the browser received a download request or the target lacks that capabil
 ```ts
 export type DownloadResult = "requested" | "unsupported";
 ```
+
+#### `FileCapabilities`
+
+File operations the current runtime exposes. Permissions and picker outcomes are determined when invoked.
+
+```ts
+export interface FileCapabilities {
+  readonly pick: boolean;
+  readonly saveAs: boolean;
+  readonly download: boolean;
+}
+```
+
+**Properties**
+
+- `pick`
+  Can pick, read, and release temporary attachments.
+
+- `saveAs`
+  Can ask for a destination that confirms a committed write.
+
+- `download`
+  Can request a browser-managed download.
 
 #### `PickOptions`
 

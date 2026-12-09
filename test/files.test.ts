@@ -1,5 +1,11 @@
 import { afterEach, expect, test } from "bun:test";
-import { pick, readBytes, readChunks, release } from "onyxia/files";
+import {
+  getFileCapabilities,
+  pick,
+  readBytes,
+  readChunks,
+  release,
+} from "onyxia/files";
 
 const originalDocument = Object.getOwnPropertyDescriptor(
   globalThis,
@@ -140,5 +146,45 @@ test("streamed bytes are bounded even when metadata understates the size", async
     expect(delivered).toBeLessThanOrEqual(3);
   } finally {
     await release(file);
+  }
+});
+
+test("file capabilities distinguish server, browser downloads, and confirmed saves", () => {
+  const savePicker = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "showSaveFilePicker",
+  );
+  try {
+    Reflect.deleteProperty(globalThis, "document");
+    Object.defineProperty(globalThis, "showSaveFilePicker", {
+      configurable: true,
+      value: () => {},
+    });
+    expect(getFileCapabilities()).toEqual({
+      pick: false,
+      saveAs: false,
+      download: false,
+    });
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { body: {} },
+    });
+    expect(getFileCapabilities()).toEqual({
+      pick: true,
+      saveAs: true,
+      download: true,
+    });
+    Reflect.deleteProperty(globalThis, "showSaveFilePicker");
+    expect(getFileCapabilities()).toEqual({
+      pick: true,
+      saveAs: false,
+      download: true,
+    });
+  } finally {
+    if (savePicker) {
+      Object.defineProperty(globalThis, "showSaveFilePicker", savePicker);
+    } else {
+      Reflect.deleteProperty(globalThis, "showSaveFilePicker");
+    }
   }
 });

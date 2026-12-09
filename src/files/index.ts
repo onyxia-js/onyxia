@@ -68,15 +68,8 @@ export async function pick({
   maxFileBytes,
   maxTotalBytes,
 }: PickOptions = {}): Promise<PickResult> {
-  const platform = One.platform;
-  const web = platform === "web";
-  if (
-    web
-      ? !("document" in globalThis)
-      : !["ios", "android", "macos"].includes(platform)
-  ) {
-    return { status: "unsupported" };
-  }
+  const web = One.platform === "web";
+  if (!canPickAttachments()) return { status: "unsupported" };
 
   if (
     maxFiles !== undefined &&
@@ -320,10 +313,8 @@ export async function saveAs(
   name: string,
   bytes: Uint8Array,
 ): Promise<SaveResult> {
-  const picker = (globalThis as { showSaveFilePicker?: SavePicker })
-    .showSaveFilePicker;
-  if (One.platform !== "web" || typeof picker !== "function")
-    return "unsupported";
+  const picker = browserSavePicker();
+  if (!picker) return "unsupported";
   assertFileName(name);
   if (saving) throw new Error("A save dialog is already active");
 
@@ -384,10 +375,8 @@ export function download(
   bytes: Uint8Array,
   options?: DownloadOptions,
 ): DownloadResult {
-  if (One.platform !== "web" || !("document" in globalThis))
-    return "unsupported";
-  const document = globalThis.document as unknown as BrowserDownloadDocument;
-  if (!document.body) return "unsupported";
+  const document = browserDownloadDocument();
+  if (!document?.body) return "unsupported";
   assertFileName(name);
 
   const anchor = document.createElement("a");
@@ -407,4 +396,41 @@ export function download(
     setTimeout(() => URL.revokeObjectURL(uri), 60_000);
     anchor.remove();
   }
+}
+
+/** File operations the current runtime exposes. Permissions and picker outcomes are determined when invoked. */
+export interface FileCapabilities {
+  /** Can pick, read, and release temporary attachments. */
+  readonly pick: boolean;
+  /** Can ask for a destination that confirms a committed write. */
+  readonly saveAs: boolean;
+  /** Can request a browser-managed download. */
+  readonly download: boolean;
+}
+
+/** Query the current client before rendering file actions. On the server all capabilities are false. */
+export function getFileCapabilities(): FileCapabilities {
+  return {
+    pick: canPickAttachments(),
+    saveAs: !!browserSavePicker(),
+    download: !!browserDownloadDocument()?.body,
+  };
+}
+
+function canPickAttachments() {
+  return One.platform === "web"
+    ? "document" in globalThis
+    : ["ios", "android", "macos"].includes(One.platform);
+}
+
+function browserSavePicker(): SavePicker | undefined {
+  if (One.platform !== "web" || !("document" in globalThis)) return;
+  const picker = (globalThis as { showSaveFilePicker?: SavePicker })
+    .showSaveFilePicker;
+  if (typeof picker === "function") return picker;
+}
+
+function browserDownloadDocument(): BrowserDownloadDocument | undefined {
+  if (One.platform !== "web" || !("document" in globalThis)) return;
+  return globalThis.document as unknown as BrowserDownloadDocument;
 }

@@ -1,13 +1,19 @@
-import { download, pick, readBytes, release, saveAs } from 'onyxia/files'
+import { download, getFileCapabilities, pick, readBytes, release, saveAs } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
   const [status, setStatus] = useState('Choose a file up to 5 MiB.')
+  const [capabilities, setCapabilities] = useState<ReturnType<typeof getFileCapabilities>>()
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>()
   const active = useRef<AbortController | null>(null)
 
-  useEffect(() => () => active.current?.abort(), [])
+  useEffect(() => {
+    const available = getFileCapabilities()
+    setCapabilities(available)
+    if (!available.pick) setStatus('Attachments unavailable.')
+    return () => active.current?.abort()
+  }, [])
 
   async function attach() {
     const controller = new AbortController()
@@ -72,10 +78,10 @@ export default function FilesExample() {
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
       <h1>File attachments</h1>
-      <button type="button" disabled={busy} onClick={attach}>Choose file</button>
+      <button type="button" disabled={busy || !capabilities?.pick} onClick={attach}>Choose file</button>
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
-      <button type="button" disabled={busy || !file} onClick={save}>Save as</button>
-      <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>
+      {capabilities?.saveAs && <button type="button" disabled={busy || !file} onClick={save}>Save as</button>}
+      {capabilities?.download && <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>}
       <p role="status">{status}</p>
     </main>
   )

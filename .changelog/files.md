@@ -5,3 +5,5 @@ Use `onyxia/files` to pick temporary attachments with One, read them with an exp
 Set `maxFiles`, `maxFileBytes`, or `maxTotalBytes` to reject a picker selection and automatically release its temporary files.
 
 Use `readChunks(file, options, consume)` to process bounded attachment data one chunk at a time.
+
+Use `getFileCapabilities()` to offer only the file actions available in the current client.
