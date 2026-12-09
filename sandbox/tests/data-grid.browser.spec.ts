@@ -504,6 +504,29 @@ test('removing the focused row returns focus to the grid entry point', async ({ 
   await expect(grid.getByRole('gridcell', { name: 'Edit Person 0002' })).toBeFocused()
 })
 
+test('keyboard Select current page preserves off-page selections and input shortcuts', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const count = page.getByTestId('data-grid-selection-count')
+  await page.getByRole('button', { name: 'Paginate rows', exact: true }).click()
+
+  const filter = grid.getByRole('textbox', { name: 'Minimum points', exact: true })
+  await filter.press('Control+a')
+  await expect(filter).toBeFocused()
+  await expect(count).toHaveText('0 selected')
+
+  await expect(grid).toHaveAttribute('aria-keyshortcuts', 'Control+A Meta+A')
+  await grid.press('Control+a')
+  await expect(count).toHaveText('25 selected')
+  await expect(grid.getByRole('checkbox', { name: 'Select current page' })).toBeChecked()
+
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await grid.getByRole('gridcell', { name: 'Person 0026', exact: true }).press('Meta+a')
+  await expect(count).toHaveText('50 selected')
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await expect(grid.getByRole('checkbox', { name: 'Select Person 0001', exact: true })).toBeChecked()
+})
+
 test('Shift+Space selects an inclusive range in the controlled grid', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

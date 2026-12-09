@@ -40,11 +40,13 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   /** Finds a displayed replacement for a removed focused row, such as a visible ancestor. */
   recoverRow?: (rowId: string) => string | undefined
+  /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
+  selectPage?: () => void
 }
 
 type GridEntryProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur' | 'aria-keyshortcuts'
 >
 
 type FocusBoundaryProps = Pick<
@@ -119,6 +121,7 @@ export function useGridKeyboard({
   revealColumn,
   retainColumn,
   recoverRow,
+  selectPage,
 }: GridKeyboardOptions): GridKeyboardBindings {
   const gridRef = useRef<HTMLDivElement | null>(null)
   const beforeGrid = useRef<HTMLSpanElement | null>(null)
@@ -236,7 +239,32 @@ export function useGridKeyboard({
     boundary?.focus({ preventScroll: true })
   }
 
+  function selectPageFromKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      !selectPage ||
+      event.defaultPrevented ||
+      event.target !== event.currentTarget ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'a'
+    ) {
+      return false
+    }
+
+    event.preventDefault()
+    if (!event.repeat) {
+      selectPage()
+    }
+
+    return true
+  }
+
   function enter(event: KeyboardEvent<HTMLDivElement>) {
+    if (selectPageFromKeyboard(event)) {
+      return
+    }
+
     if (
       event.target !== event.currentTarget ||
       (event.key !== 'Enter' && event.key !== 'ArrowDown')
@@ -292,6 +320,8 @@ export function useGridKeyboard({
     grid: {
       ref: enabled ? gridRef : undefined,
       tabIndex: enabled ? 0 : undefined,
+      'aria-keyshortcuts':
+        enabled && selectPage ? 'Control+A Meta+A' : undefined,
       onKeyDown: enabled ? enter : undefined,
       onBlur: enabled || retainColumn ? leave : undefined,
     },
@@ -330,6 +360,7 @@ export function useGridKeyboard({
         'aria-keyshortcuts': [
           'F2',
           select && 'Space Shift+Space',
+          selectPage && 'Control+A Meta+A',
           activate && 'Enter',
           navigate && 'ArrowLeft ArrowRight',
         ]
@@ -371,6 +402,10 @@ export function useGridKeyboard({
           }
         },
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+          if (selectPageFromKeyboard(event)) {
+            return
+          }
+
           if (
             event.defaultPrevented ||
             event.altKey ||

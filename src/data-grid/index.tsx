@@ -991,6 +991,7 @@ export function DataGrid<T extends RowData>({
     return parent?.id
   }
 
+  const pageSelection = selection ? getGridPageSelection(table) : undefined
   const keyboard = useGridKeyboard({
     enabled: keyboardNavigation,
     direction,
@@ -1002,6 +1003,10 @@ export function DataGrid<T extends RowData>({
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
     recoverRow: treeGrid ? recoverTreeRow : undefined,
+    selectPage:
+      pageSelection && !pageSelection.disabled
+        ? () => pageSelection.setChecked(true)
+        : undefined,
   })
 
   useImperativeHandle(
@@ -1039,7 +1044,6 @@ export function DataGrid<T extends RowData>({
     : table.getRowCount()
 
   const selected = selection ? getGridSelection(table) : undefined
-  const pageSelection = selection ? getGridPageSelection(table) : undefined
   const showSearch = search || Boolean(renderSearch)
   const filters =
     showSearch || showFilters || renderClearFilters

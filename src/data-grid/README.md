@@ -283,7 +283,7 @@ For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body c
 
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
 
-The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data, selection, and row action cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. Space toggles the focused row when `selection` is enabled and sets the selection anchor. Move to another row and press Shift+Space to select the eligible rows between the anchor and the focused row in display order. Click a default row checkbox to set the same anchor, then Shift-click another row checkbox to select a range with the pointer. Shift-click or press Shift+Space on a selected row to clear its range while preserving selections outside it. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Press F2 in a cell to focus its first available control. Press Escape inside that control to return to the cell. A control can keep Escape for its own action by calling `event.preventDefault()` in its key handler. Inputs and buttons keep their own arrow-key behavior. Tab and Shift+Tab move among the mounted controls in the current body row, then continue outside the grid. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
+The default renderer uses table semantics and Tab navigation through mounted controls. Add `<DataGrid keyboardNavigation ... />` to use grid semantics and a keyboard entry point. Focus the grid and press Enter or Down to enter the body at the last focused cell if it is still in the current model. Arrow keys move between data, selection, and row action cells, Page Up and Page Down move a viewport at a time, Home and End move to the edges of a row, and Ctrl+Home and Ctrl+End move to the first or last cell on the current page. With `selection` enabled, Ctrl+A or Cmd+A selects eligible rows on the current page and keeps selections from other pages. Space toggles the focused row and sets the selection anchor. Move to another row and press Shift+Space to select the eligible rows between the anchor and the focused row in display order. Click a default row checkbox to set the same anchor, then Shift-click another row checkbox to select a range with the pointer. Shift-click or press Shift+Space on a selected row to clear its range while preserving selections outside it. Enter runs `onRowActivate` when supplied. Navigation mounts offscreen body rows before moving focus. Press F2 in a cell to focus its first available control. Press Escape inside that control to return to the cell. A control can keep Escape for its own action by calling `event.preventDefault()` in its key handler. Inputs and buttons keep their own arrow-key behavior. Tab and Shift+Tab move among the mounted controls in the current body row, then continue outside the grid. Use `renderGrid={(table) => <CustomGrid table={table} />}` for a different focus model.
 
 ### Reuse keyboard navigation in a custom renderer
 
@@ -293,7 +293,7 @@ your own elements, and supply their roles and names. Connect One’s
 `VirtualList` through `listRef` and `onRange={keyboard.rangeChanged}`.
 Place visually hidden spans before and after the grid using the respective
 bindings to keep Tab exit within the app's normal focus order. With pinned
-rows, supply `topRows` and `bottomRows` in addition to the virtual body.
+rows, supply `topRows` and `bottomRows` in addition to the virtual body. Pass `selectPage: () => getGridPageSelection(table).setChecked(true)` to add the page-selection shortcut to custom markup.
 The `/data-grid-headless` sandbox uses these bindings without mounting
 `DataGrid`.
 
@@ -1618,6 +1618,7 @@ export function useGridKeyboard({
   revealColumn,
   retainColumn,
   recoverRow,
+  selectPage,
 }: GridKeyboardOptions): GridKeyboardBindings
 ```
 
@@ -3117,7 +3118,7 @@ export type GridEmptyState =
 ```ts
 type GridEntryProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur' | 'aria-keyshortcuts'
 >
 ```
 
@@ -3126,7 +3127,7 @@ type GridEntryProps = Pick<
 ```ts
 type GridEntryProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur'
+  'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur' | 'aria-keyshortcuts'
 >
 ```
 
@@ -3431,6 +3432,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  selectPage?: () => void
 }
 ```
 
@@ -3465,6 +3467,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `selectPage`
+  Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
 
 #### `GridKeyboardOptions`
 
@@ -3488,6 +3493,7 @@ export interface GridKeyboardOptions {
   revealColumn?: (column: GridKeyboardColumn) => void
   retainColumn?: (column: string | undefined) => void
   recoverRow?: (rowId: string) => string | undefined
+  selectPage?: () => void
 }
 ```
 
@@ -3522,6 +3528,9 @@ export interface GridKeyboardOptions {
 
 - `recoverRow`
   Finds a displayed replacement for a removed focused row, such as a visible ancestor.
+
+- `selectPage`
+  Selects the current page when Control+A or Meta+A is pressed on the grid or a cell.
 
 #### `GridLoadMoreControls`
 
