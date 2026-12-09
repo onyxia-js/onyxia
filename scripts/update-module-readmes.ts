@@ -51,14 +51,16 @@ const updates = await Promise.all(
           .text();
       const [paragraph] = withoutModuleStatus(intro)
         .replace(/^# .+\r?\n/, "")
+        .split(/^ {0,3}##(?:[ \t]|$)/m, 1)[0]
         .trim()
         .split(/\r?\n[^\S\r\n]*\r?\n/, 1);
       const description = paragraph.replace(/\r?\n[ \t]*/g, " ");
+      const link = `- [\`${packageName}/${modulePath}\`](${readmePath})`;
       return {
         readme,
         existing,
         updated: `${guide}${boundary}\n${formatted}`,
-        entry: `- [\`${packageName}/${modulePath}\`](${readmePath}) — ${description}`,
+        entry: description ? `${link} — ${description}` : link,
       };
     }),
 );
