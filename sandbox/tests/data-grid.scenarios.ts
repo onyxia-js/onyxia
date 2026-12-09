@@ -40,6 +40,20 @@ export function registerDataGridScenarios(stage = false) {
     await expect(app.getByRole('checkbox', { name: 'Select Person 0023' })).toHaveCount(0)
   }, { targets })
 
+  test('the built-in date filter includes a leap day', async () => {
+    const app = await open('/data-grid?date-filter')
+    const start = app.getByRole('textbox', { name: 'Start date for date' })
+    const end = app.getByRole('textbox', { name: 'End date for date' })
+
+    await waitForGridElement(app, start)
+    await start.fill('2024-02-28')
+    await end.fill('2024-02-29')
+    await app.getByRole('button', { name: 'Apply date filter' }).tap()
+    await waitForGridElement(app, app.getByRole('checkbox', { name: 'Select Person 0029' }))
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0028' })).toExist()
+    await expect(app.getByRole('checkbox', { name: 'Select Person 0027' })).toHaveCount(0)
+  }, { targets })
+
   test('a saved query restores the search after it changes', async () => {
     const app = await open('/data-grid?saved-query')
     const save = app.getByRole('button', { name: 'Save query' })

@@ -11,7 +11,16 @@ export const defaultGridMessages = {
   filterMinimum: (column: string): string => `Minimum ${column}`,
   /** Upper-bound input label for a numeric column filter. */
   filterMaximum: (column: string): string => `Maximum ${column}`,
-  /** Button for applying a numeric column filter. */
+  /** Start input label for a calendar-date filter. */
+  filterStartDate: (column: string): string => `Start date for ${column}`,
+  /** End input label for a calendar-date filter. */
+  filterEndDate: (column: string): string => `End date for ${column}`,
+  /** Format hint for date inputs. */
+  dateFilterFormat: 'YYYY-MM-DD',
+  /** Describes the requirements for calendar-date bounds. */
+  invalidDateRange:
+    'Enter dates as YYYY-MM-DD with the start no later than the end.',
+  /** Button for applying a range filter. */
   applyFilter: (column: string): string => `Apply ${column} filter`,
   /** Describes the requirements for numeric column filter bounds. */
   invalidNumberRange:

@@ -793,6 +793,37 @@ test('the default numeric filter applies inclusive and open bounds and rejects a
   await expect(grid).toHaveAttribute('aria-rowcount', '1201')
 })
 
+test('the date range filter validates calendar dates and summarizes applied bounds', async ({ page }) => {
+  await page.goto('/data-grid?date-filter&active-filters&saved-query')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const start = grid.getByRole('textbox', { name: 'Start date for date', exact: true })
+  const end = grid.getByRole('textbox', { name: 'End date for date', exact: true })
+  const apply = grid.getByRole('button', { name: 'Apply date filter', exact: true })
+  await expect(apply).toBeDisabled()
+  await start.fill('2024-02-28')
+  await end.fill('2024-02-30')
+  await expect(end).toHaveAttribute('aria-invalid', 'true')
+  await expect(apply).toBeDisabled()
+  await expect(grid).toHaveAttribute('aria-rowcount', '30')
+
+  await end.fill('2024-02-29')
+  await end.press('Enter')
+  await expect(grid).toHaveAttribute('aria-rowcount', '3')
+  await expect(grid.getByRole('gridcell', { name: '2024-02-29', exact: true })).toBeVisible()
+  const clear = page.getByRole('button', { name: 'Clear Date filter', exact: true })
+  await expect(clear).toHaveAccessibleDescription('2024-02-28 to 2024-02-29')
+  await start.fill('')
+  await apply.click()
+  await expect(grid).toHaveAttribute('aria-rowcount', '30')
+  await expect(clear).toHaveAccessibleDescription('At most 2024-02-29')
+  await page.getByRole('button', { name: 'Save query', exact: true }).click()
+  await clear.click()
+  await expect(clear).toHaveCount(0)
+  await page.getByRole('button', { name: 'Restore query', exact: true }).click()
+  await expect(end).toHaveValue('2024-02-29')
+  await expect(clear).toHaveAccessibleDescription('At most 2024-02-29')
+})
+
 test('remote range filters reset paging and scope facets and matching selection', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })

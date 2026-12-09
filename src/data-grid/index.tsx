@@ -98,6 +98,12 @@ import {
 export { getGridColumnFacets } from './facets.ts'
 /** Matches scalar cells against the selected facet values. */
 export { gridFacetFilter } from './facets.ts'
+/** Calendar-date bounds for the date range filter. */
+export type { GridDateRange } from './date-range.ts'
+/** Matches ISO calendar dates against inclusive bounds. */
+export { gridDateRangeFilter } from './date-range.ts'
+/** Validates user-entered ISO calendar-date bounds. */
+export { parseGridDateRange } from './date-range.ts'
 /** Gets load-more availability and actions without rendering UI. */
 export { getGridLoadMore } from './load-more.ts'
 /** Reads the refresh action without rendering UI. */

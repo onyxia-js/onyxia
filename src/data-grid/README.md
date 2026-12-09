@@ -75,6 +75,8 @@ Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cel
 
 The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `{ accessorKey: "points", filterFn: "inNumberRange" }` for built-in minimum and maximum inputs. Leave either bound blank for an open range, then press Enter or Apply to commit. Escape discards the draft. Use `renderColumnFilter` to replace the inputs and `filter.setValue([minimum, maximum])` to apply a range, with `null` for an open bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
 
+Use `{ accessorKey: "dueDate", filterFn: gridDateRangeFilter }` for inclusive date-only ranges. Rows use ISO calendar strings such as `"2024-02-29"`. The default inputs accept `YYYY-MM-DD` and leave blank bounds open. Use `parseGridDateRange(start, end)` for app-owned controls or restore validation. It returns `undefined` for invalid or reversed dates. For example, `parseGridDateRange("", "2024-02-29")` returns `[null, "2024-02-29"]`.
+
 ```tsx
 ;<DataGrid
   label="People"
@@ -1847,6 +1849,17 @@ Lists each sortable column or group once, regardless of how its header is render
 export function getGridSortControls<T extends RowData>(
   table: GridTable<T>,
 ): GridSortControls
+```
+
+#### `parseGridDateRange`
+
+Parses an inclusive date range. Blanks are open bounds. Invalid or reversed dates return undefined.
+
+```ts
+export function parseGridDateRange(
+  start: string,
+  end: string,
+): GridDateRange | undefined
 ```
 
 #### `resetGridColumnSettings`
@@ -3711,6 +3724,22 @@ export interface GridCsvOptions<T extends RowData> {
 
 - `formatValue`
   Formats a data value. Return a number to preserve a numeric field or null for a blank field.
+
+#### `GridDateRange`
+
+Inclusive calendar-date bounds in YYYY-MM-DD form. Null leaves a bound open.
+
+```ts
+export type GridDateRange = readonly [string | null, string | null]
+```
+
+#### `GridDateRange`
+
+Inclusive calendar-date bounds in YYYY-MM-DD form. Null leaves a bound open.
+
+```ts
+export type GridDateRange = readonly [string | null, string | null]
+```
 
 #### `GridEmptyState`
 
@@ -5587,6 +5616,10 @@ export const defaultGridMessages: {
     filter: (column: string) => string;
     filterMinimum: (column: string) => string;
     filterMaximum: (column: string) => string;
+    filterStartDate: (column: string) => string;
+    filterEndDate: (column: string) => string;
+    dateFilterFormat: string;
+    invalidDateRange: string;
     applyFilter: (column: string) => string;
     invalidNumberRange: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
@@ -5676,8 +5709,20 @@ export const defaultGridMessages: {
 - `filterMaximum`
   Upper-bound input label for a numeric column filter.
 
+- `filterStartDate`
+  Start input label for a calendar-date filter.
+
+- `filterEndDate`
+  End input label for a calendar-date filter.
+
+- `dateFilterFormat`
+  Format hint for date inputs.
+
+- `invalidDateRange`
+  Describes the requirements for calendar-date bounds.
+
 - `applyFilter`
-  Button for applying a numeric column filter.
+  Button for applying a range filter.
 
 - `invalidNumberRange`
   Describes the requirements for numeric column filter bounds.
@@ -5902,6 +5947,10 @@ export const defaultGridMessages: {
     filter: (column: string) => string;
     filterMinimum: (column: string) => string;
     filterMaximum: (column: string) => string;
+    filterStartDate: (column: string) => string;
+    filterEndDate: (column: string) => string;
+    dateFilterFormat: string;
+    invalidDateRange: string;
     applyFilter: (column: string) => string;
     invalidNumberRange: string;
     facetChoice: (value: string | number | boolean | null, count: number) => string;
@@ -5991,8 +6040,20 @@ export const defaultGridMessages: {
 - `filterMaximum`
   Upper-bound input label for a numeric column filter.
 
+- `filterStartDate`
+  Start input label for a calendar-date filter.
+
+- `filterEndDate`
+  End input label for a calendar-date filter.
+
+- `dateFilterFormat`
+  Format hint for date inputs.
+
+- `invalidDateRange`
+  Describes the requirements for calendar-date bounds.
+
 - `applyFilter`
-  Button for applying a numeric column filter.
+  Button for applying a range filter.
 
 - `invalidNumberRange`
   Describes the requirements for numeric column filter bounds.
@@ -6206,6 +6267,14 @@ export const defaultGridMessages: {
 
 - `pageSize`
   Visible label for each numeric page size.
+
+#### `gridDateRangeFilter`
+
+Filters ISO calendar-date cells using inclusive bounds and local-time-independent comparisons.
+
+```ts
+export const gridDateRangeFilter: import("@tanstack/table-core").CreatedFilterFn<any, any>;
+```
 
 #### `gridFacetFilter`
 

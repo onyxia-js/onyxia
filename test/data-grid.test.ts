@@ -1,3 +1,8 @@
+import {
+  gridDateRangeFilter,
+  parseGridDateRange,
+} from '../src/data-grid/date-range.ts'
+
 import { captureGridQuery, resolveGridQuery } from '../src/data-grid/query.ts'
 import { expect, test } from 'bun:test'
 import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
@@ -99,6 +104,45 @@ test('controlled sorting waits for the owner and page selection preserves stable
   expect(table.store.get().rowSelection).toEqual({ a: true, c: true })
   table.toggleAllPageRowsSelected(false)
   expect(table.store.get().rowSelection).toEqual({ a: true })
+})
+
+test('calendar-date ranges validate leap days and include both bounds without time zones', () => {
+  expect(parseGridDateRange('2023-02-29', '')).toBeUndefined()
+  expect(parseGridDateRange('2024-02-30', '')).toBeUndefined()
+  expect(parseGridDateRange('2024-03-01', '2024-02-29')).toBeUndefined()
+  expect(parseGridDateRange('', '2024-02-29')).toEqual([null, '2024-02-29'])
+
+  const table = createGridTable({
+    data: [
+      { date: '2024-02-28' },
+      { date: '2024-02-29' },
+      { date: '2024-03-01' },
+      { date: '2024-02-30' },
+      { date: null },
+    ],
+    columns: [{ accessorKey: 'date', filterFn: gridDateRangeFilter }],
+  })
+
+  getGridColumnFilter(table, 'date')?.setValue(
+    parseGridDateRange('2024-02-29', '2024-03-01'),
+  )
+
+  expect(table.getRowModel().rows.map((row) => row.original.date)).toEqual([
+    '2024-02-29',
+    '2024-03-01',
+  ])
+
+  getGridColumnFilter(table, 'date')?.setValue(
+    parseGridDateRange('', '2024-02-29'),
+  )
+
+  expect(table.getRowModel().rows.map((row) => row.original.date)).toEqual([
+    '2024-02-28',
+    '2024-02-29',
+  ])
+
+  getGridColumnFilter(table, 'date')?.setValue(parseGridDateRange('', ''))
+  expect(table.getRowModel().rows).toHaveLength(5)
 })
 
 test('a saved query restores valid filters, grouping, and sort priority against the current schema', () => {

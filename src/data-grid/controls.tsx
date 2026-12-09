@@ -15,6 +15,7 @@ import {
   resetGridColumnSettings,
 } from './column-settings.ts'
 
+import { gridDateRangeFilter, parseGridDateRange } from './date-range.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import { getGridColumnFacets, gridFacetFilter } from './facets.ts'
 import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
@@ -118,7 +119,10 @@ export function ActiveColumnFilter<T extends RowData>({
   const valueId = useId()
   const { columnId, label, value, clear } = filter
   const column = table.getColumn(columnId)
-  const isRange = Object.is(column?.getFilterFn(), filterFns.inNumberRange)
+  const filterFn = column?.getFilterFn()
+  const isRange =
+    Object.is(filterFn, filterFns.inNumberRange) ||
+    Object.is(filterFn, gridDateRangeFilter)
 
   function formatPrimitive(item: unknown) {
     if (item === null || item === '') {
@@ -184,10 +188,17 @@ function ColumnFilter<T extends RowData>({
   const labels = useGridMessages()
   const { column, value, setValue } = filter
 
+  const filterFn = column.getFilterFn()
+  const dateRange = Object.is(filterFn, gridDateRangeFilter)
   const defaults = Object.is(column.columnDef.filterFn, gridFacetFilter) ? (
     <FacetFilter filter={filter} counts={facetCounts} />
-  ) : Object.is(column.getFilterFn(), filterFns.inNumberRange) ? (
-    <NumberRangeFilter column={column.id} value={value} setValue={setValue} />
+  ) : dateRange || Object.is(filterFn, filterFns.inNumberRange) ? (
+    <RangeFilter
+      column={column.id}
+      value={value}
+      setValue={setValue}
+      dateRange={dateRange}
+    />
   ) : (
     <input
       aria-label={labels.filter(column.id)}
@@ -199,14 +210,16 @@ function ColumnFilter<T extends RowData>({
   return render ? render(filter, defaults) : defaults
 }
 
-function NumberRangeFilter({
+function RangeFilter({
   column,
   value,
   setValue,
+  dateRange,
 }: {
   column: string
   value: unknown
   setValue: (value: unknown) => void
+  dateRange: boolean
 }) {
   const labels = useGridMessages()
   const errorId = useId()
@@ -232,21 +245,19 @@ function NumberRangeFilter({
 
   const minText = current?.min ?? min
   const maxText = current?.max ?? max
-  const lower = minText.trim() ? Number(minText) : null
-  const upper = maxText.trim() ? Number(maxText) : null
-  const invalid =
-    (lower !== null && !Number.isFinite(lower)) ||
-    (upper !== null && !Number.isFinite(upper)) ||
-    (lower !== null && upper !== null && lower > upper)
+  const range = dateRange
+    ? parseGridDateRange(minText, maxText)
+    : parseNumberRange(minText, maxText)
 
+  const invalid = range === undefined
   const changed = minText !== min || maxText !== max
 
   function apply() {
-    if (!changed || invalid) {
+    if (!changed || !range) {
       return
     }
 
-    setValue(lower === null && upper === null ? undefined : [lower, upper])
+    setValue(range[0] === null && range[1] === null ? undefined : range)
     setDraft(undefined)
   }
 
@@ -270,10 +281,15 @@ function NumberRangeFilter({
       style={{ margin: 0, minWidth: 0, border: 0, padding: 0 }}
     >
       <input
-        aria-label={labels.filterMinimum(column)}
+        aria-label={
+          dateRange
+            ? labels.filterStartDate(column)
+            : labels.filterMinimum(column)
+        }
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
-        inputMode="decimal"
+        inputMode={dateRange ? undefined : 'decimal'}
+        placeholder={dateRange ? labels.dateFilterFormat : undefined}
         value={minText}
         style={{ width: '100%', boxSizing: 'border-box' }}
         onChange={(event) =>
@@ -287,10 +303,15 @@ function NumberRangeFilter({
         onKeyDown={onKeyDown}
       />
       <input
-        aria-label={labels.filterMaximum(column)}
+        aria-label={
+          dateRange
+            ? labels.filterEndDate(column)
+            : labels.filterMaximum(column)
+        }
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
-        inputMode="decimal"
+        inputMode={dateRange ? undefined : 'decimal'}
+        placeholder={dateRange ? labels.dateFilterFormat : undefined}
         value={maxText}
         style={{ width: '100%', boxSizing: 'border-box' }}
         onChange={(event) =>
@@ -308,11 +329,26 @@ function NumberRangeFilter({
       </button>
       {invalid && (
         <span id={errorId} role="status">
-          {labels.invalidNumberRange}
+          {dateRange ? labels.invalidDateRange : labels.invalidNumberRange}
         </span>
       )}
     </fieldset>
   )
+}
+
+function parseNumberRange(start: string, end: string) {
+  const lower = start.trim() ? Number(start) : null
+  const upper = end.trim() ? Number(end) : null
+
+  if (
+    (lower !== null && !Number.isFinite(lower)) ||
+    (upper !== null && !Number.isFinite(upper)) ||
+    (lower !== null && upper !== null && lower > upper)
+  ) {
+    return
+  }
+
+  return [lower, upper] as const
 }
 
 function useGridDisclosure() {
