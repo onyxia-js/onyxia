@@ -31,9 +31,10 @@ function Trailer({ src }: { src: string }) {
 }
 ```
 
-Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. In uncontrolled playback, call `pause()` from that callback to stop after the current pass.
+Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. Call `pause()` from that callback to stop after the current pass. With a controlled player, apply the pause request through the `playing` prop.
 
 ```tsx
+import { useState } from "react";
 import { useVideo } from "onyxia/video";
 
 function RepeatPreview({
@@ -43,9 +44,11 @@ function RepeatPreview({
   src: string;
   finishThisPass: boolean;
 }) {
+  const [playing, setPlaying] = useState(true);
   const player = useVideo({
     src,
-    autoPlay: true,
+    playing,
+    onPlayingChange: setPlaying,
     muted: true,
     loop: true,
     onEnded: () => {
@@ -763,7 +766,7 @@ export interface VideoOptions {
   Called when the observed duration changes. Zero represents an unknown duration.
 
 - `onEnded`
-  Called at the end of each pass, before any automatic loop restart.
+  Called at the end of each pass. Request pause here to prevent automatic replay.
 
 - `onError`
   Called when the host reports a new failure.

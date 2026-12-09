@@ -67,7 +67,7 @@ export interface VideoOptions {
   onTimeUpdate?: (state: VideoState) => void;
   /** Called when the observed duration changes. Zero represents an unknown duration. */
   onDurationChange?: (state: VideoState) => void;
-  /** Called at the end of each pass, before any automatic loop restart. */
+  /** Called at the end of each pass. Request pause here to prevent automatic replay. */
   onEnded?: (state: VideoState) => void;
   /** Called when the host reports a new failure. */
   onError?: (state: VideoState) => void;
@@ -192,6 +192,17 @@ function createSession(initialOptions: VideoOptions) {
       if (kind !== "seek") playbackRequests++;
       dispatch(kind, position);
     },
+    requestPlaying(next: boolean) {
+      if (!options?.src) return;
+      if (options.playing === undefined) {
+        playbackRequests++;
+        dispatch(next ? "play" : "pause");
+      } else if (!next) {
+        // A pause requested by onEnded must win over this pass's loop restart.
+        playbackRequests++;
+      }
+      options?.onPlayingChange?.(next);
+    },
     report(update: Partial<VideoState>) {
       if (!options) return;
       const previous = state;
@@ -292,10 +303,7 @@ export function useVideo(options: VideoOptions): VideoController {
   }, [session, playing]);
 
   const requestPlaying = (next: boolean) => {
-    const current = session.configuration();
-    if (!current?.src || !capabilities.playback) return;
-    if (current.playing === undefined) session.command(next ? "play" : "pause");
-    current.onPlayingChange?.(next);
+    if (capabilities.playback) session.requestPlaying(next);
   };
 
   return {
