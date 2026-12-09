@@ -27,3 +27,18 @@ test('page selection preserves IDs from other pages', async () => {
   await app.getByRole('button', { name: 'Clear selection' }).tap()
   await expect(app.getByText('0 selected')).toExist()
 }, { targets: ['web', 'ios'] })
+
+test('remote feedback keeps the last rows visible and supports retry', async () => {
+  const app = await open('/data-grid')
+  const firstRow = app.getByText('Person 0001')
+  await expect(firstRow).toExist()
+  await app.getByRole('button', { name: 'Preview loading' }).tap()
+  await expect(app.getByText('Loading rows…')).toExist()
+  await expect(firstRow).toExist()
+  await app.getByRole('button', { name: 'Preview request failure' }).tap()
+  await expect(app.getByText('Could not refresh people')).toExist()
+  await expect(firstRow).toExist()
+  await app.getByRole('button', { name: 'Retry' }).tap()
+  await expect(app.getByText('Could not refresh people')).toHaveCount(0)
+  await expect(firstRow).toExist()
+}, { targets: ['web', 'ios'] })

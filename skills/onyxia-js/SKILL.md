@@ -51,7 +51,7 @@ For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"
 
 For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS and macOS. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
-For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
+For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering. Pass `request={{ status: "loading" }}` to announce remote requests while retaining existing rows.
 
 For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (preview) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`. Use `onSortEvent` to announce position changes in a live region. For persistence, `onReorder(next, move)` supplies the moved ID and its new neighbors. For windowed lists, pass `itemLayouts` and `renderRange` to keep the visible window and the active row mounted. Use `getMoveProps(id, "up")` in the viewport renderer for reorder controls outside the scroll area.
 

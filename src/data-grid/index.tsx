@@ -1,106 +1,122 @@
 /** biome-ignore-all lint/a11y/useSemanticElements: VirtualList inserts scroll and measurement wrappers that require ARIA table roles. */
 /** biome-ignore-all lint/a11y/useFocusableInteractive: Table rows and headers delegate focus to their controls. */
-import type { Cell, Header, Row, RowData } from '@tanstack/table-core'
-import { Checkbox, Scroll, VirtualList } from 'one/ui'
-import { isValidElement, type ReactNode, useState } from 'react'
-import { ColumnSettings, HeaderActions, Pagination } from './controls.tsx'
+import type { Cell, Header, Row, RowData } from "@tanstack/table-core";
+import { Checkbox, Scroll, VirtualList } from "one/ui";
+import { isValidElement, type ReactNode, useState } from "react";
+import { ColumnSettings, HeaderActions, Pagination } from "./controls.tsx";
 import {
   type DataGridOptions,
   type dataGridFeatures,
   useGridTable,
-} from './model.ts'
+} from "./model.ts";
 
 /** Binds caller-owned column handles to resizing or reordering. */
-export { useGridColumnHandle } from './column-handle.ts'
+export { useGridColumnHandle } from "./column-handle.ts";
 /** Options including controlled state and callbacks. */
-export type { DataGridOptions } from './model.ts'
+export type { DataGridOptions } from "./model.ts";
 /** Creates a DOM-free table for custom renderers. */
-export { createGridTable } from './model.ts'
+export { createGridTable } from "./model.ts";
 /** Default TanStack feature set. */
-export { dataGridFeatures } from './model.ts'
+export { dataGridFeatures } from "./model.ts";
 /** Binds a table to React without rendering UI. */
-export { useGridTable } from './model.ts'
+export { useGridTable } from "./model.ts";
 
 /** Table instance available to custom renderers. */
-export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
+export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>;
+type Features = typeof dataGridFeatures;
+type GridRow<T extends RowData> = Row<Features, T>;
+type GridHeader<T extends RowData> = Header<Features, T, unknown>;
+type GridCell<T extends RowData> = Cell<Features, T, unknown>;
 
-type Features = typeof dataGridFeatures
-type GridRow<T extends RowData> = Row<Features, T>
-type GridHeader<T extends RowData> = Header<Features, T, unknown>
-type GridCell<T extends RowData> = Cell<Features, T, unknown>
+/** Caller-owned request state. Existing rows can remain visible during refresh or failure. */
+export type DataGridRequest =
+  | { /** A request is in flight. */ status: "loading" }
+  | {
+      /** The latest request failed. */
+      status: "error";
+      /** User-facing description of the failure. */
+      message: string;
+      /** Starts another request. */
+      retry?: () => void;
+    }
+  | { /** The latest request succeeded. */ status: "ready" };
 
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
-  options: DataGridOptions<T>
+  options: DataGridOptions<T>;
   /** Accessible name of the table. */
-  label: string
+  label: string;
   /** Bounded viewport height in pixels. */
-  height?: number
+  height?: number;
   /** Estimated height of one virtual row in pixels. */
-  estimatedRowHeight?: number
+  estimatedRowHeight?: number;
   /** Root styles. */
-  style?: One.CSSProperties
+  style?: One.CSSProperties;
   /** Root class for styling the default markup. */
-  className?: string
+  className?: string;
   /** Show row and page selection controls. */
-  selection?: boolean
+  selection?: boolean;
   /** Show free-text search. */
-  search?: boolean
+  search?: boolean;
   /** Show filter inputs in eligible leaf headers. */
-  columnFilters?: boolean
+  columnFilters?: boolean;
   /** Show column visibility, order, pinning and grouping controls. */
-  columnSettings?: boolean
+  columnSettings?: boolean;
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
-  pagination?: boolean
+  pagination?: boolean;
   /** Page-size choices used by the default footer. */
-  pageSizeOptions?: readonly number[]
+  pageSizeOptions?: readonly number[];
   /** Enable resize handles. */
-  resizeColumns?: boolean
+  resizeColumns?: boolean;
   /** Enable horizontal reorder handles. */
-  reorderColumns?: boolean
+  reorderColumns?: boolean;
   /** Activate a row through its own focusable control. */
-  onRowActivate?: (row: GridRow<T>) => void
+  onRowActivate?: (row: GridRow<T>) => void;
   /** Accessible name for row controls. */
-  getRowLabel?: (row: GridRow<T>) => string
+  getRowLabel?: (row: GridRow<T>) => string;
   /** Override header content and actions within the aligned header cell. */
   renderHeader?: (
     header: GridHeader<T>,
     table: GridTable<T>,
     defaults: ReactNode,
-  ) => ReactNode
+  ) => ReactNode;
   /** Override cell content within the aligned body cell. */
-  renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
+  renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode;
   /** Replace row content while retaining row layout and semantics. */
-  renderRow?: (row: GridRow<T>, defaults: ReactNode) => ReactNode
+  renderRow?: (row: GridRow<T>, defaults: ReactNode) => ReactNode;
   /** Replace the page selection control. */
-  renderPageSelection?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderPageSelection?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
   /** Replace the row selection control. */
-  renderRowSelection?: (row: GridRow<T>, defaults: ReactNode) => ReactNode
+  renderRowSelection?: (row: GridRow<T>, defaults: ReactNode) => ReactNode;
   /** Replace or wrap the toolbar including selection actions. */
-  renderToolbar?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderToolbar?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
   /** Replace or wrap pagination controls. */
-  renderFooter?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderFooter?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
   /** Replace all default presentation and use the same headless model. */
-  renderGrid?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
+  renderGrid?: (table: GridTable<T>, defaults: ReactNode) => ReactNode;
   /** Content shown when the current model has no rows. */
-  empty?: ReactNode
+  empty?: ReactNode;
+  /** Current request state for a remote dataset. */
+  request?: DataGridRequest;
+  /** Replaces the loading or error announcement. */
+  renderRequest?: (request: DataGridRequest, defaults: ReactNode) => ReactNode;
+  /** Overrides Next availability for cursor pagination with an unknown total. */
+  hasNextPage?: boolean;
 }
 
 const line: One.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'stretch',
-}
-
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "stretch",
+};
 const cellStyle: One.CSSProperties = {
-  borderBottom: '1px solid light-dark(#ddd, #454545)',
-  boxSizing: 'border-box',
-  overflow: 'hidden',
+  borderBottom: "1px solid light-dark(#ddd, #454545)",
+  boxSizing: "border-box",
+  overflow: "hidden",
   padding: 6,
-}
-
-const actionWidth = 96
+};
+const actionWidth = 96;
 
 /** Renders a TanStack table through One's shared virtual list. */
 export function DataGrid<T extends RowData>({
@@ -128,7 +144,10 @@ export function DataGrid<T extends RowData>({
   renderToolbar,
   renderFooter,
   renderGrid,
-  empty = 'No rows',
+  empty = "No rows",
+  request,
+  renderRequest,
+  hasNextPage,
 }: DataGridProps<T>) {
   const table = useGridTable({
     ...options,
@@ -139,62 +158,55 @@ export function DataGrid<T extends RowData>({
         pageSize: pagination ? 25 : Number.MAX_SAFE_INTEGER,
       },
     },
-  })
-
-  const groups = table.getHeaderGroups()
-  const rows = table.getRowModel().rows
-  const state = table.store.get()
+  });
+  const groups = table.getHeaderGroups();
+  const rows = table.getRowModel().rows;
+  const state = table.store.get();
   const leaves = [
     ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
-  ]
-
-  const [offset, setOffset] = useState(0)
-  const [viewportWidth, setViewportWidth] = useState(0)
+  ];
+  const [offset, setOffset] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
   const width =
     leaves.reduce((total, col) => total + col.getSize(), 0) +
     (selection ? actionWidth : 0) +
-    (onRowActivate ? actionWidth : 0)
-
-  function pinned(side: false | 'start' | 'end'): One.CSSProperties {
-    if (!side) {
-      return {}
-    }
-
-    const distance = viewportWidth ? Math.max(0, width - viewportWidth) : 0
-    const x = Math.max(0, Math.min(distance, offset))
-
+    (onRowActivate ? actionWidth : 0);
+  function pinned(side: false | "start" | "end"): One.CSSProperties {
+    if (!side) return {};
+    const distance = viewportWidth ? Math.max(0, width - viewportWidth) : 0;
+    const x = Math.max(0, Math.min(distance, offset));
     return {
-      position: 'relative',
+      position: "relative",
       zIndex: 1,
-      backgroundColor: 'light-dark(#fff, #202020)',
-      transform: `translateX(${side === 'start' ? x : x - distance}px)`,
-    }
+      backgroundColor: "light-dark(#fff, #202020)",
+      transform: `translateX(${side === "start" ? x : x - distance}px)`,
+    };
   }
-
-  const pageOffset = state.pagination.pageIndex * state.pagination.pageSize
+  const pageOffset = state.pagination.pageIndex * state.pagination.pageSize;
   const count = options.manualPagination
     ? options.rowCount
-    : table.getRowCount()
-
-  const selectedCount = Object.values(state.rowSelection).filter(Boolean).length
+    : table.getRowCount();
+  const selectedCount = Object.values(state.rowSelection).filter(
+    Boolean,
+  ).length;
   const toolbar = (
     <>
       {search && (
         <input
           aria-label="Search rows"
-          value={String(state.globalFilter ?? '')}
+          value={String(state.globalFilter ?? "")}
           onChange={(event) => {
-            table.setGlobalFilter(event.currentTarget.value)
-            table.setPageIndex(0)
+            table.setGlobalFilter(event.currentTarget.value);
+            table.setPageIndex(0);
           }}
         />
       )}
       {columnSettings && <ColumnSettings table={table} />}
       {selection && (
         <div>
-          <span role="status">{selectedCount} selected</span>{' '}
+          <span role="status">{selectedCount} selected</span>{" "}
           <button
             type="button"
             disabled={!selectedCount}
@@ -205,15 +217,32 @@ export function DataGrid<T extends RowData>({
         </div>
       )}
     </>
-  )
-
+  );
+  const loading = request?.status === "loading";
+  const notice = loading ? (
+    <div role="status">Loading rows…</div>
+  ) : request?.status === "error" ? (
+    <div>
+      <div role="alert">{request.message}</div>
+      {request.retry && (
+        <button type="button" onClick={request.retry}>
+          Retry
+        </button>
+      )}
+    </div>
+  ) : null;
   const footer = pagination ? (
-    <Pagination table={table} pageSizeOptions={pageSizeOptions} />
-  ) : null
-
+    <Pagination
+      table={table}
+      pageSizeOptions={pageSizeOptions}
+      disabled={loading}
+      hasNextPage={hasNextPage}
+    />
+  ) : null;
   const grid = (
     <div className={className} style={style}>
       {renderToolbar ? renderToolbar(table, toolbar) : toolbar}
+      {request && renderRequest ? renderRequest(request, notice) : notice}
       <Scroll
         axis="x"
         style={{ height }}
@@ -224,13 +253,14 @@ export function DataGrid<T extends RowData>({
           data-grid-table=""
           role="table"
           aria-label={label}
+          aria-busy={loading}
           aria-rowcount={count == null ? -1 : groups.length + count}
           aria-colcount={
             leaves.length +
             Number(Boolean(selection)) +
             Number(Boolean(onRowActivate))
           }
-          style={{ display: 'flex', flexDirection: 'column', width, height }}
+          style={{ display: "flex", flexDirection: "column", width, height }}
         >
           <div data-grid-header="" role="rowgroup" style={{ flexShrink: 0 }}>
             {groups.map((group, index) => (
@@ -270,19 +300,16 @@ export function DataGrid<T extends RowData>({
                 {group.headers.map((header) => {
                   const leafHeaders = header
                     .getLeafHeaders()
-                    .filter((leaf) => leaf.subHeaders.length === 0)
-
-                  const side = leafHeaders[0]?.column.getIsPinned() ?? false
+                    .filter((leaf) => leaf.subHeaders.length === 0);
+                  const side = leafHeaders[0]?.column.getIsPinned() ?? false;
                   const pinnedSide =
                     leafHeaders.every(
                       (leaf) => leaf.column.getIsPinned() === side,
-                    ) && side
-
+                    ) && side;
                   const sort =
                     state.sorting[0]?.id === header.column.id
                       ? header.column.getIsSorted()
-                      : false
-
+                      : false;
                   const defaults = header.isPlaceholder ? null : (
                     <HeaderActions
                       header={header}
@@ -291,8 +318,7 @@ export function DataGrid<T extends RowData>({
                       resize={resizeColumns}
                       reorder={reorderColumns}
                     />
-                  )
-
+                  );
                   return (
                     <div
                       key={header.id}
@@ -300,10 +326,10 @@ export function DataGrid<T extends RowData>({
                       data-grid-column={header.column.id}
                       aria-colspan={header.colSpan}
                       aria-sort={
-                        sort === 'asc'
-                          ? 'ascending'
-                          : sort === 'desc'
-                            ? 'descending'
+                        sort === "asc"
+                          ? "ascending"
+                          : sort === "desc"
+                            ? "descending"
                             : undefined
                       }
                       style={{
@@ -317,7 +343,7 @@ export function DataGrid<T extends RowData>({
                         ? renderHeader(header, table, defaults)
                         : defaults}
                     </div>
-                  )
+                  );
                 })}
                 {onRowActivate && (
                   <div
@@ -335,17 +361,15 @@ export function DataGrid<T extends RowData>({
             itemKey={(row) => row.id}
             estimatedRowHeight={estimatedRowHeight}
             style={{ flex: 1, minHeight: 0 }}
-            empty={empty}
+            empty={request && request.status !== "ready" ? null : empty}
             renderItem={(row, index) => {
               const cells = [
                 ...row.getStartVisibleCells(),
                 ...row.getCenterVisibleCells(),
                 ...row.getEndVisibleCells(),
-              ]
-
+              ];
               const expander =
-                cells.find((cell) => cell.getIsGrouped()) ?? cells[0]
-
+                cells.find((cell) => cell.getIsGrouped()) ?? cells[0];
               const content = (
                 <>
                   {selection && (
@@ -378,14 +402,12 @@ export function DataGrid<T extends RowData>({
                   {cells.map((cell) => {
                     const template = cell.getIsAggregated()
                       ? cell.column.columnDef.aggregatedCell
-                      : cell.column.columnDef.cell
-
+                      : cell.column.columnDef.cell;
                     const value = cell.getIsPlaceholder()
                       ? null
-                      : typeof template === 'function'
+                      : typeof template === "function"
                         ? template(cell.getContext())
-                        : (template ?? cell.renderValue())
-
+                        : (template ?? cell.renderValue());
                     const defaults = (
                       <>
                         {cell === expander && row.getCanExpand() && (
@@ -394,18 +416,17 @@ export function DataGrid<T extends RowData>({
                             aria-expanded={row.getIsExpanded()}
                             onClick={() => row.toggleExpanded()}
                           >
-                            {row.getIsExpanded() ? 'Collapse' : 'Expand'} (
+                            {row.getIsExpanded() ? "Collapse" : "Expand"} (
                             {row.subRows.length})
                           </button>
                         )}
-                        {value == null || typeof value === 'boolean'
+                        {value == null || typeof value === "boolean"
                           ? null
                           : isValidElement(value)
                             ? value
                             : String(value)}
                       </>
-                    )
-
+                    );
                     return (
                       <div
                         key={cell.id}
@@ -421,7 +442,7 @@ export function DataGrid<T extends RowData>({
                       >
                         {renderCell ? renderCell(cell, defaults) : defaults}
                       </div>
-                    )
+                    );
                   })}
                   {onRowActivate && (
                     <div
@@ -443,27 +464,25 @@ export function DataGrid<T extends RowData>({
                     </div>
                   )}
                 </>
-              )
-
+              );
               return (
                 <div
                   role="row"
                   aria-rowindex={groups.length + pageOffset + index + 1}
                   style={line}
-                  data-grid-selected={row.getIsSelected() ? '' : undefined}
+                  data-grid-selected={row.getIsSelected() ? "" : undefined}
                 >
                   {renderRow ? renderRow(row, content) : content}
                 </div>
-              )
+              );
             }}
           />
         </div>
       </Scroll>
       {renderFooter ? renderFooter(table, footer) : footer}
     </div>
-  )
-
-  return renderGrid ? renderGrid(table, grid) : grid
+  );
+  return renderGrid ? renderGrid(table, grid) : grid;
 }
 
 function renderControl<T>(
@@ -471,5 +490,5 @@ function renderControl<T>(
   value: T,
   defaults: ReactNode,
 ) {
-  return render ? render(value, defaults) : defaults
+  return render ? render(value, defaults) : defaults;
 }
