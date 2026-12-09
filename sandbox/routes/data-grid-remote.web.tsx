@@ -179,6 +179,8 @@ export default function RemoteGridExample() {
   const [sharedQuery] = useState(() => readSharedQuery(params.get('view'), params.get('mode') === 'cursor'))
   const [query, setQuery] = useState<Query>(sharedQuery ?? defaultQuery)
   const customPageJump = params.has('custom-page-jump')
+  const showScopeSwitch = params.has('switch-dataset')
+  const [dataScope, setDataScope] = useState('everyone')
   const showLoadingGate = params.has('wait-for-load')
   const [enabled, setEnabled] = useState(!showLoadingGate)
   const [searchPending, setSearchPending] = useState(false)
@@ -205,7 +207,7 @@ export default function RemoteGridExample() {
   const [exporting, setExporting] = useState(false)
   useEffect(() => () => selectionSave.current?.abort(), [])
   const cursorMode = query.cursors !== undefined
-  const { data: response, request } = useGridRequest(query, loadPeople, 'Could not load people', { enabled })
+  const { data: response, request } = useGridRequest(query, loadPeople, 'Could not load people', { enabled, dataScope })
   const sharedLastPage = request.status === 'ready' && query === sharedQuery && !cursorMode && response?.rowCount !== undefined
     ? Math.max(0, Math.ceil(response.rowCount / query.pagination.pageSize) - 1)
     : undefined
@@ -360,6 +362,20 @@ export default function RemoteGridExample() {
   return (
     <main style={{ padding: 12 }}>
       <h1>People from the server</h1>
+      {showScopeSwitch && (
+        <button type="button" onClick={() => {
+          const next = dataScope === 'everyone' ? 'last-person' : 'everyone'
+          setDataScope(next)
+          setRowSelection({})
+          setExcludedIds(null)
+          setQuery({
+            ...defaultQuery,
+            globalFilter: next === 'last-person' ? 'Person 1200' : '',
+          })
+        }}>
+          Switch people dataset
+        </button>
+      )}
       {showLoadingGate && (
         <button type="button" onClick={() => setEnabled(!enabled)}>
           {enabled ? 'Pause people loading' : 'Enable people loading'}

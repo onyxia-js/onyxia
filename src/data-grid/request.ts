@@ -6,6 +6,8 @@ import type { DataGridRequest } from './index.tsx'
 export interface GridRequestOptions<Data = unknown> {
   /** Set false to cancel the current request and wait without clearing retained data. Defaults to true. */
   enabled?: boolean
+  /** Change this key when the dataset changes to discard retained data immediately. */
+  dataScope?: string | number
   /** Data for the first query, read once on mount. */
   initialData?: Data
   /** Reloads seeded data on mount. Defaults to false. */
@@ -35,18 +37,21 @@ export function useGridRequest<Query, Data>(
   errorMessage: string,
   {
     enabled = true,
+    dataScope,
     initialData,
     revalidateOnMount,
   }: GridRequestOptions<Data> = {},
 ): GridRequestResult<Data> {
   const [attempt, setAttempt] = useState(0)
+  const scope = useMemo(() => ({ dataScope }), [dataScope])
   const runInputs = useMemo(
-    () => ({ query, load, attempt, enabled }),
-    [query, load, attempt, enabled],
+    () => ({ query, load, attempt, enabled, scope }),
+    [query, load, attempt, enabled, scope],
   )
 
   const [seed] = useState(() => ({
     data: initialData,
+    scope,
     freshInputs:
       initialData !== undefined && !revalidateOnMount ? runInputs : undefined,
   }))
@@ -86,7 +91,12 @@ export function useGridRequest<Query, Data>(
           setSettled((previous) => ({
             inputs: runInputs,
             outcome: { status: 'error', error },
-            data: previous ? previous.data : seed.data,
+            data:
+              previous?.inputs.scope === runInputs.scope
+                ? previous.data
+                : seed.scope === runInputs.scope
+                  ? seed.data
+                  : undefined,
           }))
         }
       }
@@ -105,7 +115,12 @@ export function useGridRequest<Query, Data>(
       : 'loading'
 
   return {
-    data: settled ? settled.data : seed.data,
+    data:
+      settled?.inputs.scope === scope
+        ? settled.data
+        : seed.scope === scope
+          ? seed.data
+          : undefined,
     request:
       outcome?.status === 'error'
         ? { status: 'error', message: errorMessage, retry: reload }

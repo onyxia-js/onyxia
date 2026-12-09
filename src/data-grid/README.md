@@ -1301,6 +1301,17 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
 />
 ```
 
+When the dataset changes, pass a new `dataScope` to discard the previous rows immediately. Keep the scope stable across sorting, paging, and filtering within the same dataset. The remote sandbox demonstrates a switch at `/data-grid-remote?switch-dataset`.
+
+```tsx
+import { useGridRequest } from 'onyxia/data-grid'
+
+const result = useGridRequest(query, loadPeople, 'Could not load people', {
+  dataScope: accountId,
+  enabled: accountId !== undefined,
+})
+```
+
 ### Build a custom sort or filter disclosure
 
 Use `useGridDisclosure()` to share the built-in panels’ open state, accessible trigger and panel relationship, and Escape handling. Spread `trigger` on a button and `panel` on the content it reveals. Call `dismiss()` to close and return focus, or `setOpen(false)` to close without moving focus. The sandbox demonstrates a custom sort panel at `/data-grid?custom-sort-panel`.
@@ -2461,7 +2472,12 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
-  { enabled, initialData, revalidateOnMount }?: GridRequestOptions<Data>,
+  {
+    enabled,
+    dataScope,
+    initialData,
+    revalidateOnMount,
+  }?: GridRequestOptions<Data>,
 ): GridRequestResult<Data>
 ```
 
@@ -5805,6 +5821,7 @@ Controls when the headless grid loader may run.
 ```ts
 export interface GridRequestOptions<Data = unknown> {
   enabled?: boolean
+  dataScope?: string | number
   initialData?: Data
   revalidateOnMount?: boolean
 }
@@ -5814,6 +5831,9 @@ export interface GridRequestOptions<Data = unknown> {
 
 - `enabled`
   Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
+- `dataScope`
+  Change this key when the dataset changes to discard retained data immediately.
 
 - `initialData`
   Data for the first query, read once on mount.
@@ -5828,6 +5848,7 @@ Controls when the headless grid loader may run.
 ```ts
 export interface GridRequestOptions<Data = unknown> {
   enabled?: boolean
+  dataScope?: string | number
   initialData?: Data
   revalidateOnMount?: boolean
 }
@@ -5837,6 +5858,9 @@ export interface GridRequestOptions<Data = unknown> {
 
 - `enabled`
   Set false to cancel the current request and wait without clearing retained data. Defaults to true.
+
+- `dataScope`
+  Change this key when the dataset changes to discard retained data immediately.
 
 - `initialData`
   Data for the first query, read once on mount.

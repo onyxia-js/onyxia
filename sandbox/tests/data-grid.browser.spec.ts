@@ -340,6 +340,38 @@ test('a remote grid waits for permission and can pause an in-flight request', as
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
+test('switching datasets discards retained rows through loading and failure', async ({ page }) => {
+  const started = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  let attempts = 0
+  await page.route('**/data-grid-people?**', async (route) => {
+    const query = new URL(route.request().url()).searchParams.get('query')
+    if (query === 'Person 1200' && ++attempts === 1) {
+      started.resolve()
+      await release.promise
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.continue()
+    }
+  })
+
+  await page.goto('/data-grid-remote?switch-dataset')
+  const first = page.getByRole('checkbox', { name: 'Select Person 0001', exact: true })
+  await expect(first).toBeEnabled()
+  await page.getByRole('button', { name: 'Switch people dataset' }).click()
+  try {
+    await started.promise
+    await expect(first).toHaveCount(0)
+  } finally {
+    release.resolve()
+  }
+
+  await expect(page.getByRole('alert')).toHaveText('Could not load people')
+  await expect(first).toHaveCount(0)
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Select Person 1200', exact: true })).toBeEnabled()
+})
+
 test('a failed remote query retains rows and retries the current query', async ({ page }) => {
   const attempts: string[] = []
   await page.route('**/data-grid-people?**', async (route) => {
