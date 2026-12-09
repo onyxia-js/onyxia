@@ -132,10 +132,12 @@ export function useGridKeyboard({
   >(() => undefined)
 
   const nodes = useRef(new Map<string, HTMLDivElement>())
-  const pending = useRef<string | null>(null)
-  const lastCell = useRef<{ row: string; column: GridKeyboardColumn } | null>(
-    null,
-  )
+  const pending = useRef<{ id: string; recover: boolean } | null>(null)
+  const lastCell = useRef<{
+    row: string
+    column: GridKeyboardColumn
+    pinned: boolean
+  } | null>(null)
 
   const rowsPerPage = useRef(1)
   const rows = enabled ? [...top, ...center, ...bottom] : []
@@ -147,7 +149,7 @@ export function useGridKeyboard({
     revealColumn?.(columnId)
   }
 
-  function focusAt(rowIndex: number, columnIndex: number) {
+  function focusAt(rowIndex: number, columnIndex: number, recover = false) {
     const row = rows[rowIndex]
     const column = columns[columnIndex]
 
@@ -162,7 +164,7 @@ export function useGridKeyboard({
     if (node) {
       focusCell(node, column)
     } else {
-      pending.current = id
+      pending.current = { id, recover }
       retainColumn?.(typeof column === 'string' ? column : undefined)
       if (retainColumn) {
         revealColumn?.(column)
@@ -187,9 +189,26 @@ export function useGridKeyboard({
   useLayoutEffect(() => {
     restoreFocus.current = (grid, row, column) => {
       const columnIndex = columns.indexOf(column)
-      const rowIsDisplayed = rows.some((item) => item.id === row)
+      const rowIndex = rows.findIndex((item) => item.id === row)
+      const rowIsDisplayed = rowIndex >= 0
 
-      if (!enabled || (rowIsDisplayed && columnIndex >= 0)) {
+      if (!enabled) {
+        return
+      }
+
+      if (rowIsDisplayed && columnIndex >= 0) {
+        const replacement = nodes.current.get(keyFor(row, column))
+
+        if (replacement && grid.contains(replacement)) {
+          focusCell(replacement, column)
+        } else if (
+          lastCell.current?.pinned &&
+          rowIndex >= top.length &&
+          rowIndex < top.length + center.length
+        ) {
+          focusAt(rowIndex, columnIndex, true)
+        }
+
         return
       }
 
@@ -200,7 +219,7 @@ export function useGridKeyboard({
       const replacement = rowIsDisplayed ? undefined : recoverRow?.(row)
       const replacementIndex = rows.findIndex((item) => item.id === replacement)
 
-      if (!focusAt(replacementIndex, columnIndex)) {
+      if (!focusAt(replacementIndex, columnIndex, true)) {
         retainColumn?.(undefined)
         grid.focus({ preventScroll: true })
       }
@@ -388,16 +407,31 @@ export function useGridKeyboard({
           }
 
           nodes.current.set(id, node)
-          if (pending.current === id) {
+          if (pending.current?.id === id) {
+            const { recover } = pending.current
+
             pending.current = null
-            focusCell(node, column)
+
+            if (
+              !recover ||
+              node.ownerDocument.activeElement === node.ownerDocument.body
+            ) {
+              focusCell(node, column)
+            }
           }
         },
         onFocus(event: FocusEvent<HTMLDivElement>) {
           if (event.currentTarget.contains(event.target)) {
             retainColumn?.(typeof column === 'string' ? column : undefined)
             pending.current = null
-            lastCell.current = { row, column }
+            lastCell.current = {
+              row,
+              column,
+              pinned:
+                top.some((item) => item.id === row) ||
+                bottom.some((item) => item.id === row),
+            }
+
             focusedCell.current = id
           }
         },

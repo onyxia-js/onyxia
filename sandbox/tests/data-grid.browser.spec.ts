@@ -225,6 +225,27 @@ test('pinned rows retain selection when moving between edges and back to the bod
   await expect(checkbox).toBeChecked()
 })
 
+test('keyboard pinning restores focus to the relocated actions cell', async ({ page }) => {
+  await page.goto('/data-grid')
+  const grid = page.getByRole('grid', { name: 'People', exact: true })
+  const top = grid.locator('[data-grid-pinned-rows="top"]')
+  const bottom = grid.locator('[data-grid-pinned-rows="bottom"]')
+  const pinTop = grid.getByRole('button', { name: 'Pin Person 0001 to top', exact: true })
+  const pinBottom = top.getByRole('button', { name: 'Pin Person 0001 to bottom', exact: true })
+
+  await pinTop.press('Enter')
+  await expect(top.getByRole('gridcell').filter({
+    has: page.getByRole('button', { name: 'Pin Person 0001 to bottom', exact: true }),
+  })).toBeFocused()
+  await pinBottom.press('Enter')
+  await expect(bottom.getByRole('gridcell').filter({
+    has: page.getByRole('button', { name: 'Unpin Person 0001', exact: true }),
+  })).toBeFocused()
+  await bottom.getByRole('button', { name: 'Unpin Person 0001', exact: true }).press('Enter')
+  await expect(bottom).toHaveCount(0)
+  await expect(grid.getByRole('gridcell').filter({ has: page.getByRole('button', { name: 'Pin Person 0001 to top', exact: true }) })).toBeFocused()
+})
+
 test('spanning and pinned headers use the same column indices as body cells', async ({
   page,
 }) => {
