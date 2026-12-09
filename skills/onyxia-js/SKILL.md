@@ -113,6 +113,8 @@ For a half-star rating, import `InputRating` from `"onyxia/controls"` and render
 
 For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<ColorPicker label="Brand color" defaultValue="#0088cc" onValueCommit={saveColor} />`. Use its color subparts as children to customize the layout.
 
+For a link preview, render `<HoverCard href="/people/ada" content="Verification workflow maintainer">Ada</HoverCard>` from `"onyxia/controls"`. Hovering or keyboard focus reveals the preview.
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

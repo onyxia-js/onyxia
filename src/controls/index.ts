@@ -5,6 +5,7 @@ export type {
   ColorPreset,
   ColorSliderProps,
 } from './color-picker'
+
 export {
   ColorArea,
   ColorField,
@@ -12,6 +13,7 @@ export {
   ColorSlider,
   ColorSwatch,
 } from './color-picker'
+
 export type { DateRangeInputProps, DateRangePreset } from './date-range'
 export { DateRangeInput } from './date-range'
 export type { DateInputProps } from './dates'
@@ -23,6 +25,8 @@ export type {
 } from './editors'
 
 export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
+export type { HoverCardProps } from './hover-card'
+export { HoverCard } from './hover-card'
 export type { PinInputProps } from './pin-input'
 export { PinInput } from './pin-input'
 export type { DialogProps, MenuProps, PopoverProps } from './presentations'

@@ -1,7 +1,7 @@
 import styles from '../components/ControlsFixture.module.css'
 import { Toast } from 'one/ui'
 import {
-  AlertDialog, BottomSheet, ContextMenu, Dialog, DropdownMenu, MenuItem,
+  AlertDialog, BottomSheet, ContextMenu, Dialog, DropdownMenu, HoverCard, MenuItem,
   Popover, TextInput, ToastViewport, Tooltip,
 } from 'onyxia/controls'
 import { useState } from 'react'
@@ -40,6 +40,9 @@ export default function ControlsPresentationsFixture() {
           </ContextMenu>
           <output data-testid="last-action">{lastAction}</output>
           <Tooltip text="Saved changes sync across devices."><button type="button">About sync</button></Tooltip>
+          <HoverCard href="/controls" label="Controls preview" content={<p>Inputs, selections, and shared controls.</p>}>
+            Browse controls
+          </HoverCard>
           <SaveButton />
         </div>
       </main>

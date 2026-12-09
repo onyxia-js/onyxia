@@ -72,3 +72,13 @@ export function BrandColor() {
   return <ColorPicker label="Brand color" defaultValue="#0088cc" showAlpha />
 }
 ```
+
+Show a link preview on hover or keyboard focus with `HoverCard`.
+
+```tsx
+import { HoverCard } from 'onyxia/controls'
+
+export function AdaLink() {
+  return <HoverCard href="/people/ada" content="Verification workflow maintainer">Ada</HoverCard>
+}
+```
