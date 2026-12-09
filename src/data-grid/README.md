@@ -206,7 +206,7 @@ With an app-owned editor, use `event.preventDefault()` when Escape cancels a dra
 />
 ```
 
-Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`.
+Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, and leaves new columns in their default layout. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox restores validated preferences before mounting the grid and uses `One.Storage.setItem(key, JSON.stringify(snapshot))` when the user saves.
 
 ```tsx
 import {

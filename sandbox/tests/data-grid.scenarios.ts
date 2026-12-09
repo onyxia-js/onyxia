@@ -230,6 +230,29 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('button', { name: 'Narrow name, current width 270 pixels' }).tap()
     await expect(app.getByRole('button', { name: 'Widen name, current width 260 pixels' })).toExist()
   }, { targets })
+  if (stage) test('restores and clears preferences from the modeled storage service', async () => {
+    const app = await open({
+      path: '/data-grid-layout',
+      storage: {
+        'sandbox.people-column-layout': JSON.stringify({
+          version: 1,
+          layout: {
+            columnOrder: ['points', 'team', 'name'],
+            columnVisibility: { team: false },
+            columnSizing: { name: 190 },
+            columnPinning: { start: [], end: ['name'] },
+          },
+        }),
+      },
+    })
+
+    await expect(app.getByRole('button', { name: 'Team' })).toHaveCount(0)
+    await expect(app.getByRole('button', { name: 'Widen name, current width 190 pixels' })).toExist()
+    await app.getByRole('button', { name: 'Forget saved layout' }).tap()
+    await expect(app.getByRole('button', { name: 'Team' })).toExist()
+    await expect(app.getByTestId('column-layout-status')).toHaveText('Restored default column layout')
+  }, { targets })
+
   test('jumping to a column brings its controls into reach', async () => {
     const app = await open('/data-grid')
     await app.getByRole('button', { name: 'Jump to Points column' }).tap()

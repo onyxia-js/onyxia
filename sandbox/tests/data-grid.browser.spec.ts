@@ -524,3 +524,47 @@ test('a lazy tree branch can close during loading, retry and reopen from cache',
   await expect(child).toBeVisible()
   await expect(loading).toHaveCount(0)
 })
+
+test('column preferences survive a reload and can be cleared', async ({ page }) => {
+  await page.goto('/data-grid-layout')
+  const grid = page.getByRole('table', { name: 'People layout' })
+  const headers = () => grid.getByRole('columnheader').evaluateAll((cells) =>
+    cells.map((cell) => cell.getAttribute('data-grid-column')),
+  )
+  const movePoints = page.getByRole('button', { name: 'Move points earlier' })
+  const pinName = page.getByRole('button', { name: 'Pin name right' })
+
+  await movePoints.click()
+  await movePoints.click()
+  await pinName.click()
+  await page.getByRole('button', { name: 'Hide team' }).click()
+  await page.getByRole('button', { name: 'Widen name, current width 160 pixels' }).click()
+  await page.getByRole('button', { name: 'Save column layout' }).click()
+  await expect(page.getByTestId('column-layout-status')).toHaveText('Saved column layout')
+
+  await page.reload()
+  await expect.poll(headers).toEqual(['points', 'name'])
+  await expect(pinName).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Widen name, current width 170 pixels' })).toBeEnabled()
+  await pinName.click()
+  await expect.poll(headers).toEqual(['points', 'name'])
+
+  await page.getByRole('button', { name: 'Forget saved layout' }).click()
+  await expect.poll(headers).toEqual(['name', 'team', 'points'])
+  await page.reload()
+  await expect.poll(headers).toEqual(['name', 'team', 'points'])
+  await expect(pinName).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('invalid stored column preferences leave the default grid usable', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('One.Storage.sandbox.people-column-layout', '{broken')
+  })
+  await page.goto('/data-grid-layout')
+  await expect(page.getByTestId('column-layout-status')).toHaveText('Could not restore column layout')
+  await expect(page.getByRole('columnheader', { name: 'Team' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hide team' }).click()
+  await expect(page.getByRole('columnheader', { name: 'Team' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save column layout' }).click()
+  await expect(page.getByTestId('column-layout-status')).toHaveText('Saved column layout')
+})
