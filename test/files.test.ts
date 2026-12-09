@@ -1600,9 +1600,12 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
 })
 
 test('bounded attachment blobs retain multipart bytes and type after release', async () => {
-  const text = new File(['abc'], 'first.txt', { type: 'text/plain' })
+  const bytes = Uint8Array.of(0, 127, 255)
+  const source = new File([bytes], 'attachment.bin', {
+    type: 'application/octet-stream',
+  })
 
-  chooseFiles([text])
+  chooseFiles([source])
 
   const selected = await pick()
 
@@ -1630,17 +1633,35 @@ test('bounded attachment blobs retain multipart bytes and type after release', a
     await release(file)
   }
 
-  const parsed = await new Response(form).formData()
-  const attachment = parsed.get('attachment')
+  using server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    async fetch(request) {
+      const data = await request.formData()
+      const attachment = data.get('attachment')
 
-  expect(attachment).toBeInstanceOf(File)
-  if (!(attachment instanceof File)) {
-    throw new Error('Expected multipart attachment')
-  }
+      if (!(attachment instanceof File)) {
+        return new Response(null, { status: 400 })
+      }
 
-  expect(attachment.name).toBe(text.name)
-  expect(attachment.type).toBe(text.type)
-  expect(await attachment.text()).toBe('abc')
+      return Response.json({
+        method: request.method,
+        name: attachment.name,
+        type: attachment.type,
+        bytes: [...new Uint8Array(await attachment.arrayBuffer())],
+      })
+    },
+  })
+
+  const uploaded = await fetch(server.url, { method: 'POST', body: form })
+
+  expect(uploaded.ok).toBe(true)
+  expect(await uploaded.json()).toEqual({
+    method: 'POST',
+    name: source.name,
+    type: source.type,
+    bytes: [...bytes],
+  })
 })
 
 test('a locked source fails before opening a save dialog', async () => {
