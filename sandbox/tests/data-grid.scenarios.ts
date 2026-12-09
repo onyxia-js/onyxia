@@ -443,6 +443,8 @@ export function registerDataGridScenarios(stage = false) {
     await app.getByRole('textbox', { name: 'Buscar personas' }).fill('Person 0001')
     await expect(app.getByRole('checkbox', { name: 'Seleccionar Person 0001' })).toExist()
     await expect(app.getByTestId('data-grid-page')).toHaveText('Página 1')
+    await app.getByRole('button', { name: 'Ordenar por nombre descendente' }).tap()
+    await expect(app.getByRole('button', { name: 'Nombre (descendente)' })).toExist()
   }, { targets })
   test('known totals allow direct, first, and last page navigation', async () => {
     const app = await open('/data-grid')

@@ -1,4 +1,4 @@
-import { DataGrid, type DataGridMessages, type DataGridOptions } from 'onyxia/data-grid'
+import { DataGrid, getGridColumnSort, type DataGridMessages, type DataGridOptions } from 'onyxia/data-grid'
 import { people, type Person } from '../components/grid-people'
 
 const options: DataGridOptions<Person> = {
@@ -35,7 +35,20 @@ export default function LocalizedGridExample() {
         messages={messages}
         selection
         pagination
-        search
+        renderSearch={({ search, setSearch }) => (
+          <label>
+            Buscar personas
+            <input aria-label="Buscar personas" value={String(search ?? '')} onChange={(event) => setSearch(event.currentTarget.value)} />
+          </label>
+        )}
+        renderSortControls={(table) => {
+          const sort = getGridColumnSort(table, 'name')
+          return sort && (
+            <button type="button" aria-pressed={sort.direction === 'desc'} onClick={() => sort.setDirection('desc')}>
+              Ordenar por nombre descendente
+            </button>
+          )
+        }}
         columnFilters
         getRowLabel={(row) => row.original.name}
       />

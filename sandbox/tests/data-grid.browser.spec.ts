@@ -53,6 +53,18 @@ test('the grid uses the app heading and instructions', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Directorio de personal', exact: true })).toHaveCount(1)
 })
 
+test('app-owned search and sort controls share the default grid model', async ({ page }) => {
+  await page.goto('/data-grid-locale')
+  const table = page.getByRole('table', { name: 'Personas', exact: true })
+  await page.getByRole('button', { name: 'Siguiente', exact: true }).click()
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Página 2')
+  await page.getByRole('textbox', { name: 'Buscar personas', exact: true }).fill('Person 000')
+  await expect(page.getByTestId('data-grid-page')).toHaveText('Página 1')
+  await expect(table.getByRole('cell', { name: 'Person 0001', exact: true })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Ordenar por nombre descendente', exact: true }).click()
+  await expect(table.getByRole('columnheader', { name: 'Nombre (descendente)' })).toHaveAttribute('aria-sort', 'descending')
+})
+
 test('server cursor pages use continuation tokens and preserve selection', async ({
   page,
 }) => {

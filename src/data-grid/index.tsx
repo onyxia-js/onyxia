@@ -35,7 +35,7 @@ import {
 } from './controls.tsx'
 
 import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
-import { getGridFilters } from './filters.ts'
+import { getGridFilters, type GridFilters } from './filters.ts'
 import { gridHeaderRows } from './header-rows.ts'
 import {
   actionsKeyboardColumn,
@@ -488,6 +488,8 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   /** Show free-text search. */
   search?: boolean
+  /** Replaces or wraps the search input using the shared search and clear actions. */
+  renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   /** Show filter inputs in eligible leaf headers. */
   columnFilters?: boolean
   /** Supplies server-provided facet counts by column ID for the default picker. */
@@ -503,6 +505,8 @@ export interface DataGridProps<T extends RowData> {
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show a sort panel with explicit direction and removal buttons for touch and assistive input. */
   sortControls?: boolean
+  /** Replaces or wraps the sort panel and enables it in the toolbar. */
+  renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
   /** Returns to the first virtual row after a sort or filter change. Defaults to true. */
@@ -655,12 +659,14 @@ export function DataGrid<T extends RowData>({
   styles,
   selection,
   search,
+  renderSearch,
   columnFilters,
   facetCounts,
   renderColumnFilter,
   columnSettings,
   renderColumnSettings,
   sortControls,
+  renderSortControls,
   pagination,
   resetScrollOnQueryChange = true,
   pageSizeOptions,
@@ -990,7 +996,8 @@ export function DataGrid<T extends RowData>({
 
   const selected = selection ? getGridSelection(table) : undefined
   const pageSelection = selection ? getGridPageSelection(table) : undefined
-  const filters = search || showFilters ? getGridFilters(table) : undefined
+  const showSearch = search || Boolean(renderSearch)
+  const filters = showSearch || showFilters ? getGridFilters(table) : undefined
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (
     <button
@@ -1004,13 +1011,17 @@ export function DataGrid<T extends RowData>({
 
   const toolbar = (
     <>
-      {search && filters && (
-        <input
-          aria-label={labels.search}
-          value={String(filters.search ?? '')}
-          onChange={(event) => filters.setSearch(event.currentTarget.value)}
-        />
-      )}
+      {showSearch &&
+        filters &&
+        renderControl(
+          renderSearch,
+          filters,
+          <input
+            aria-label={labels.search}
+            value={String(filters.search ?? '')}
+            onChange={(event) => filters.setSearch(event.currentTarget.value)}
+          />,
+        )}
       {filters?.active && displayedCount > 0 && (
         <button type="button" onClick={filters.clear}>
           {labels.clearFilters}
@@ -1019,7 +1030,12 @@ export function DataGrid<T extends RowData>({
       {refreshControl && renderRefresh
         ? renderRefresh(refreshControl, refreshButton)
         : refreshButton}
-      {sortControls && <SortSettings table={table} />}
+      {(sortControls || renderSortControls) &&
+        renderControl(
+          renderSortControls,
+          table,
+          <SortSettings table={table} />,
+        )}
       {(columnSettings || renderColumnSettings) &&
         renderControl(
           renderColumnSettings,

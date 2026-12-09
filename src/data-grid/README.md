@@ -530,6 +530,34 @@ import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
 />
 ```
 
+### Replace individual toolbar controls
+
+Pass `renderSearch` or `renderSortControls` to replace just that control. Providing a slot enables the control. Return its `defaults` argument to wrap the built-in presentation. The localized sandbox uses both slots.
+
+```tsx
+import { DataGrid, getGridColumnSort } from 'onyxia/data-grid'
+
+;<DataGrid
+  label="People"
+  options={options}
+  renderSearch={({ search, setSearch }) => (
+    <input
+      aria-label="Find people"
+      value={String(search ?? '')}
+      onChange={(event) => setSearch(event.currentTarget.value)}
+    />
+  )}
+  renderSortControls={(table) => (
+    <button
+      type="button"
+      onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
+    >
+      Sort by name descending
+    </button>
+  )}
+/>
+```
+
 ### Build custom search and filter controls
 
 The default toolbar offers Clear filters when a filter is active and the grid still displays rows. Enable it with `<DataGrid columnFilters ... />` or `<DataGrid search ... />`. Use `getGridFilters(table)` for an app-owned search box or clear-all button. For a custom
@@ -1764,12 +1792,14 @@ export function DataGrid<T extends RowData>({
   styles,
   selection,
   search,
+  renderSearch,
   columnFilters,
   facetCounts,
   renderColumnFilter,
   columnSettings,
   renderColumnSettings,
   sortControls,
+  renderSortControls,
   pagination,
   resetScrollOnQueryChange,
   pageSizeOptions,
@@ -1969,6 +1999,7 @@ export interface DataGridProps<T extends RowData> {
   styles?: DataGridStyles<T>
   selection?: boolean
   search?: boolean
+  renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   columnFilters?: boolean
   facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   renderColumnFilter?: (
@@ -1978,6 +2009,7 @@ export interface DataGridProps<T extends RowData> {
   columnSettings?: boolean
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   sortControls?: boolean
+  renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   pagination?: boolean
   resetScrollOnQueryChange?: boolean
   pageSizeOptions?: readonly number[]
@@ -2127,6 +2159,9 @@ export interface DataGridProps<T extends RowData> {
 - `search`
   Show free-text search.
 
+- `renderSearch`
+  Replaces or wraps the search input using the shared search and clear actions.
+
 - `columnFilters`
   Show filter inputs in eligible leaf headers.
 
@@ -2144,6 +2179,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `sortControls`
   Show a sort panel with explicit direction and removal buttons for touch and assistive input.
+
+- `renderSortControls`
+  Replaces or wraps the sort panel and enables it in the toolbar.
 
 - `pagination`
   Show pagination controls. Set an initial page size or pass controlled pagination.
