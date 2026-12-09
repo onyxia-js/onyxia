@@ -365,6 +365,58 @@ test('removing a copy already removed outside the app reports it missing', async
   })
 })
 
+test('removing a stored copy preserves a directory that replaced the file', async ({
+  page,
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  await withStoragePage({ page, browserName, playwright, baseURL }, async (filesPage) => {
+    await filesPage.goto('/files')
+    const baseline = await storedFileInventory(filesPage)
+    await chooseTextFile(filesPage)
+    await filesPage.getByRole('button', { name: 'Keep in app' }).click()
+    const status = filesPage.getByRole('status')
+    await expect(status).toHaveText('Stored attachment.txt (18 bytes) in app-private storage.')
+
+    const inventory = await storedFileInventory(filesPage)
+    const [id] = Object.keys(inventory).filter((entry) => !(entry in baseline))
+    expect(id).toBeTruthy()
+    await filesPage.evaluate((target) => {
+      const remove = FileSystemDirectoryHandle.prototype.removeEntry
+      FileSystemDirectoryHandle.prototype.removeEntry = async function (name, options) {
+        if (name === target) {
+          FileSystemDirectoryHandle.prototype.removeEntry = remove
+          await remove.call(this, name)
+          const directory = await this.getDirectoryHandle(name, { create: true })
+          const marker = await directory.getFileHandle('keep.txt', { create: true })
+          const writer = await marker.createWritable()
+          await writer.write('preserve this file')
+          await writer.close()
+        }
+        return remove.call(this, name, options)
+      }
+    }, id)
+
+    const remove = filesPage.getByRole('button', { name: 'Remove last copy' })
+    await remove.click()
+    await expect(remove).toBeEnabled()
+    await expect(status).not.toHaveText('Stored copy removed.')
+    const data = await filesPage.evaluate(async (target) => {
+      const root = await navigator.storage.getDirectory()
+      const documents = await root.getDirectoryHandle('documents')
+      const copies = await documents.getDirectoryHandle('onyxia-files')
+      const directory = await copies.getDirectoryHandle(target)
+      const marker = await directory.getFileHandle('keep.txt')
+      const content = await (await marker.getFile()).text()
+      await copies.removeEntry(target, { recursive: true })
+      return content
+    }, id)
+    expect(data).toBe('preserve this file')
+    expect(await storedFileInventory(filesPage)).toEqual(baseline)
+  })
+})
+
 test('removing an older copy in another tab preserves the latest saved record', async ({
   page,
   browserName,

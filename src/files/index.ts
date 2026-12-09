@@ -2052,7 +2052,8 @@ export async function removeStoredFile(
     return 'unsupported'
   }
 
-  const { uri } = resolveStoredFile(stored, backend)
+  const file = resolveStoredFile(stored, backend)
+  const { uri } = file
 
   if (storedAccess.has(uri)) {
     return 'busy'
@@ -2076,7 +2077,7 @@ export async function removeStoredFile(
     }
 
     try {
-      await backend.delete(uri)
+      await deleteStoredOutput(file, backend)
       return 'removed'
     } catch (error) {
       if (error instanceof Error && error.name === 'NotFoundError') {
@@ -2354,8 +2355,10 @@ async function writeStoredFile(
     }
 
     try {
-      if ((await backend.getInfo(file.uri)).exists) {
-        await backend.delete(file.uri)
+      const info = await backend.getInfo(file.uri)
+
+      if (info.exists && !info.isDirectory) {
+        await deleteStoredOutput(file, backend)
       }
     } catch (cleanup) {
       throw new AggregateError(
@@ -2410,6 +2413,18 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
         : undefined,
     delete: (uri) => One.FileSystem.delete(uri),
   }
+}
+
+async function deleteStoredOutput(file: StoredTarget, backend: StoredBackend) {
+  const storage = backend.kind === 'web' ? browserStorage() : undefined
+
+  if (storage) {
+    const directory = await browserStoredDirectory(storage, backend.directory)
+
+    return directory.removeEntry(file.name)
+  }
+
+  return backend.delete(file.uri)
 }
 
 async function browserStoredDirectory(

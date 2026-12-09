@@ -289,3 +289,7 @@ Pass an entry from `listStoredFiles()` to `openStoredFile(entry)` to recover byt
 ### Handle stored files that disappear during removal
 
 `removeStoredFile(record)` returns `"missing"` if the browser reports that the stored copy disappeared before deletion finished.
+
+### Preserve directories during stored-file removal
+
+In browsers, `removeStoredFile(record)` and failed-write cleanup remove entries without recursion. If a nonempty directory appears at the stored file's location during removal, its contents are preserved.
