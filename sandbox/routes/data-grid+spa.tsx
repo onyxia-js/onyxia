@@ -73,6 +73,7 @@ export default function GridExample() {
   const searchShortcut = searchParams.has('search-shortcut')
   const customSearchShortcut = searchParams.has('custom-search-shortcut')
   const searchInput = useRef<HTMLInputElement>(null)
+  const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
   const showSavedQuery = searchParams.has('saved-query')
   const [queryStorage, setQueryStorage] = useState(() => {
     try {
@@ -123,10 +124,14 @@ export default function GridExample() {
       <DataGrid id="people-grid"
         aria-labelledby={showAccessibilityLinks ? 'people-grid-title' : undefined}
         aria-describedby={showAccessibilityLinks ? 'people-grid-instructions' : undefined}
-        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search searchShortcut={customSearchShortcut ? () => {
+        direction={rtl ? "rtl" : "ltr"} keyboardNavigation sortControls gridRef={gridRef} pinRows request={request} pagination={paged} pageNavigation label="People" selection search searchShortcut={customSearchShortcut ? (returnToGrid) => {
           const input = searchInput.current
           input?.focus()
-          return Boolean(input && input.ownerDocument.activeElement === input)
+          if (input && input.ownerDocument.activeElement === input) {
+            returnFromSearch.current = returnToGrid
+            return true
+          }
+          return false
         } : searchShortcut} columnFilters resizeColumns reorderColumns
         expansionControls={settings}
         renderColumnSettings={settings ? (_table, defaults) => (
@@ -155,6 +160,12 @@ export default function GridExample() {
         }}
         renderSearch={customSearchShortcut ? ({ search, setSearch }) => (
           <input ref={searchInput} aria-label="Find people" value={String(search ?? '')}
+            onBlur={() => { returnFromSearch.current = undefined }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !event.nativeEvent.isComposing && returnFromSearch.current?.()) {
+                event.preventDefault()
+              }
+            }}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
         ) : undefined}

@@ -44,8 +44,8 @@ export interface GridKeyboardOptions {
   retainColumn?: (column: string | undefined) => void
   /** Finds a displayed replacement for a removed focused row, such as a visible ancestor. */
   recoverRow?: (rowId: string) => string | undefined
-  /** Focuses search when Slash is pressed on the grid or one of its cells. Return true when focus moved. */
-  focusSearch?: () => boolean
+  /** Focuses search from the grid. The supplied callback returns to the origin or the grid entry. Return true when focus moved. */
+  focusSearch?: (returnToGrid: () => boolean) => boolean
   /** Selects the current page when Control+A or Meta+A is pressed on the grid or a cell. */
   selectPage?: () => void
   /** Handles Control+C or Meta+C on a focused data cell. Return true to consume the shortcut. */
@@ -237,7 +237,15 @@ export function useGridKeyboard({
     return true
   }
 
+  function focusAddress(row: string, column: GridKeyboardColumn) {
+    return focusAt(rowIndices.get(row) ?? -1, columns.indexOf(column))
+  }
+
+  const latestFocus = useRef(focusAddress)
+
   useLayoutEffect(() => {
+    latestFocus.current = focusAddress
+
     const previous = lastCell.current
     const currentIndex = previous ? columns.indexOf(previous.column) : -1
 
@@ -345,9 +353,15 @@ export function useGridKeyboard({
     return true
   }
 
-  function focusSearchFromKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+  function focusSearchFromKeyboard(
+    event: KeyboardEvent<HTMLDivElement>,
+    origin?: { row: string; column: GridKeyboardColumn },
+  ) {
+    const grid = gridRef.current
+
     if (
       !focusSearch ||
+      !grid ||
       event.defaultPrevented ||
       event.repeat ||
       event.nativeEvent.isComposing ||
@@ -355,8 +369,24 @@ export function useGridKeyboard({
       event.key !== '/' ||
       event.ctrlKey ||
       event.metaKey ||
-      event.altKey ||
-      !focusSearch()
+      event.altKey
+    ) {
+      return false
+    }
+
+    if (
+      !focusSearch(() => {
+        if (gridRef.current !== grid) {
+          return false
+        }
+
+        if (origin && latestFocus.current(origin.row, origin.column)) {
+          return true
+        }
+
+        grid.focus({ preventScroll: true })
+        return grid.ownerDocument.activeElement === grid
+      })
     ) {
       return false
     }
@@ -434,9 +464,7 @@ export function useGridKeyboard({
     row: { 'data-grid-body-row': '' },
     beforeGrid: { ref: beforeGrid, tabIndex: -1 },
     afterGrid: { ref: afterGrid, tabIndex: -1 },
-    focus(rowId, columnId) {
-      return focusAt(rowIndices.get(rowId) ?? -1, columns.indexOf(columnId))
-    },
+    focus: focusAddress,
     getLastFocusedCell() {
       const last = lastCell.current
 
@@ -565,7 +593,10 @@ export function useGridKeyboard({
               }
             : undefined,
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-          if (selectPageFromKeyboard(event) || focusSearchFromKeyboard(event)) {
+          if (
+            selectPageFromKeyboard(event) ||
+            focusSearchFromKeyboard(event, { row, column })
+          ) {
             return
           }
 

@@ -545,8 +545,8 @@ export interface DataGridProps<T extends RowData> {
   selection?: boolean
   /** Show free-text search. */
   search?: boolean
-  /** Enable Slash from the keyboard grid or supply a callback that focuses an app-owned search control. */
-  searchShortcut?: boolean | (() => boolean)
+  /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
+  searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   /** Replaces or wraps the search input using the shared search and clear actions. */
   renderSearch?: (filters: GridFilters, defaults: ReactNode) => ReactNode
   /** Replaces or wraps the shared clear action in the toolbar and filtered empty state. */
@@ -1082,12 +1082,18 @@ export function DataGrid<T extends RowData>({
 
   const pageSelection = selection ? getGridPageSelection(table) : undefined
   const searchInput = useRef<HTMLInputElement>(null)
+  const returnFromSearch = useRef<(() => boolean) | undefined>(undefined)
 
-  function focusDefaultSearch() {
+  function focusDefaultSearch(returnToGrid: () => boolean) {
     const input = searchInput.current
 
     input?.focus()
-    return Boolean(input && input.ownerDocument.activeElement === input)
+    if (input && input.ownerDocument.activeElement === input) {
+      returnFromSearch.current = returnToGrid
+      return true
+    }
+
+    return false
   }
 
   const keyboard = useGridKeyboard({
@@ -1224,6 +1230,19 @@ export function DataGrid<T extends RowData>({
             aria-label={labels.search}
             value={String(filters.search ?? '')}
             onChange={(event) => filters.setSearch(event.currentTarget.value)}
+            onBlur={() => {
+              returnFromSearch.current = undefined
+            }}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'Escape' &&
+                !event.defaultPrevented &&
+                !event.nativeEvent.isComposing &&
+                returnFromSearch.current?.()
+              ) {
+                event.preventDefault()
+              }
+            }}
           />,
         )}
       {filters?.active &&
