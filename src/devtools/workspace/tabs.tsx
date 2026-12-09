@@ -46,25 +46,27 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
   }
 
   return (
-    <section
-      className={cx(styles.scroll, styles.content)}
-      aria-label="Connected sessions"
-    >
-      {props.sessions?.map(({ key, project, label, selected, select }) => (
-        <button
-          className={cx(styles.button, styles.row)}
-          key={key}
-          type="button"
-          aria-pressed={selected}
-          onClick={select}
-        >
-          <span className={styles.fill}>
-            {project} · {label}
-          </span>
-          <span className={styles.meta}>{key.slice(-36, -30)}</span>
-        </button>
-      )) ?? <p className={styles.empty}>{props.session.label}</p>}
-    </section>
+    <div className={styles.tabGrid}>
+      <section
+        className={cx(styles.bodyCell, styles.content)}
+        aria-label="Connected sessions"
+      >
+        {props.sessions?.map(({ key, project, label, selected, select }) => (
+          <button
+            className={cx(styles.button, styles.row)}
+            key={key}
+            type="button"
+            aria-pressed={selected}
+            onClick={select}
+          >
+            <span className={styles.fill}>
+              {project} · {label}
+            </span>
+            <span className={styles.meta}>{key.slice(-36, -30)}</span>
+          </button>
+        )) ?? <p className={styles.empty}>{props.session.label}</p>}
+      </section>
+    </div>
   )
 }
 

@@ -37,44 +37,33 @@ export function LiveInspector({ session, send }: LivePanelProps) {
   }
 
   return (
-    <>
+    <div className={styles.tabGrid}>
       {inspection && (
-        <div className={cx(styles.toolbar, styles.editorToolbar)}>
-          <button
-            type="button"
-            className={styles.button}
-            aria-pressed={picking}
-            disabled={pending}
-            onClick={() =>
-              void request(picking ? 'inspect.cancel' : 'inspect.start')
-            }
-          >
-            <Icon name="pick" />
-            {picking ? 'Cancel pick' : 'Pick element'}
-          </button>
-          {element && (
-            <button
-              type="button"
-              className={styles.button}
-              disabled={pending}
-              onClick={() => void request('inspect.clear')}
-            >
-              Clear selection
-            </button>
+        <PickerToolbar
+          picking={inspection.picking}
+          selected={Boolean(element)}
+          pending={pending}
+          togglePick={() =>
+            void request(picking ? 'inspect.cancel' : 'inspect.start')
+          }
+          clear={() => void request('inspect.clear')}
+        />
+      )}
+      {(picking || error) && (
+        <div className={styles.noticeCell}>
+          {picking && (
+            <p role="status" className={styles.status}>
+              Click an element in the connected app. Press Escape to cancel.
+            </p>
+          )}
+          {error && (
+            <p role="status" className={styles.status}>
+              {error}
+            </p>
           )}
         </div>
       )}
-      {picking && (
-        <p role="status" className={styles.status}>
-          Click an element in the connected app. Press Escape to cancel.
-        </p>
-      )}
-      {error && (
-        <p role="status" className={styles.status}>
-          {error}
-        </p>
-      )}
-      <div className={cx(styles.scroll, styles.liveScroll)}>
+      <div className={styles.bodyCell}>
         {element ? (
           <ElementInspector
             key={element.id}
@@ -87,7 +76,48 @@ export function LiveInspector({ session, send }: LivePanelProps) {
           <StyleCalls calls={calls} />
         )}
       </div>
-    </>
+    </div>
+  )
+}
+
+function PickerToolbar({
+  picking,
+  selected,
+  pending,
+  togglePick,
+  clear,
+}: {
+  picking: boolean
+  selected: boolean
+  pending: boolean
+  togglePick(): void
+  clear(): void
+}) {
+  return (
+    <div
+      className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
+    >
+      <button
+        type="button"
+        className={styles.button}
+        aria-pressed={picking}
+        disabled={pending}
+        onClick={() => togglePick()}
+      >
+        <Icon name="pick" />
+        {picking ? 'Cancel pick' : 'Pick element'}
+      </button>
+      {selected && (
+        <button
+          type="button"
+          className={styles.button}
+          disabled={pending}
+          onClick={clear}
+        >
+          Clear selection
+        </button>
+      )}
+    </div>
   )
 }
 

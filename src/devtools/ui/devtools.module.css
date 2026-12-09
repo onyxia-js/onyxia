@@ -341,13 +341,34 @@
 .panel[hidden] {
   display: none;
 }
-.scroll {
+/* Optional cells collapse while the body takes the remaining space. */
+.tabGrid {
+  position: relative;
+  display: grid;
   flex: 1;
-  flex-basis: 0px;
-  width: 100%;
-  height: 0;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "toolbar" "notice" "body" "footer";
+}
+.toolbarCell {
+  grid-area: toolbar;
+  min-width: 0;
+}
+.noticeCell {
+  grid-area: notice;
+  min-width: 0;
+}
+.bodyCell {
+  grid-area: body;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.footerCell {
+  grid-area: footer;
+  min-width: 0;
 }
 .content,
 [class~="dt-content"] {
@@ -788,8 +809,4 @@
   color: var(--dt-color-text-muted);
   overflow-wrap: anywhere;
   font-size: 12px;
-}
-
-.liveScroll {
-  overflow: auto;
 }

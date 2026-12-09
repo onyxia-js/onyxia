@@ -19,7 +19,7 @@ export function PreviewStyles({ session }: { session: Session }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <>
+    <div className={styles.tabGrid}>
       <EditorToolbar
         label="Filter properties"
         query={query}
@@ -84,7 +84,7 @@ export function PreviewStyles({ session }: { session: Session }) {
           </div>
         </StyleProperties>
       ))}
-    </>
+    </div>
   )
 }
 
@@ -116,7 +116,7 @@ function StyleProperties({
 
   return (
     <>
-      <div className={cx(styles.scroll, styles.editorContent)}>
+      <div className={cx(styles.bodyCell, styles.editorContent)}>
         {children}
         <InspectorSections
           tweaks={null}

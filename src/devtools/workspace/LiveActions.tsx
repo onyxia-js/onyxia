@@ -66,8 +66,8 @@ export function LiveActions({
   }
 
   return (
-    <>
-      <div className={cx(styles.scroll, styles.liveScroll)}>
+    <div className={styles.tabGrid}>
+      <div className={styles.bodyCell}>
         {action ? (
           <ActionEditor
             key={action.id}
@@ -93,7 +93,7 @@ export function LiveActions({
         )}
       </div>
       {action ? (
-        <footer className={styles.actionFooter}>
+        <footer className={cx(styles.footerCell, styles.actionFooter)}>
           <button
             type="button"
             className={cx(styles.button, styles.primary)}
@@ -106,7 +106,7 @@ export function LiveActions({
         </footer>
       ) : (
         results.length > 0 && (
-          <footer className={styles.actionFooter}>
+          <footer className={cx(styles.footerCell, styles.actionFooter)}>
             <Menu.Root>
               <Menu.Trigger className={styles.button}>
                 Results <Icon name="down" />
@@ -126,7 +126,7 @@ export function LiveActions({
           </footer>
         )
       )}
-    </>
+    </div>
   )
 }
 

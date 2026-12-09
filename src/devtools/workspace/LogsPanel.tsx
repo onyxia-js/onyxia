@@ -1,6 +1,6 @@
 import { cx } from '../../cx/index.js'
 import { One } from 'one'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import type { LogRecord } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
@@ -74,7 +74,7 @@ export function LogsPanel({
 
   return (
     <section
-      className={styles.panel}
+      className={styles.tabGrid}
       aria-label="Log viewer"
       onKeyDown={(event) => {
         if (!(event.metaKey || event.ctrlKey)) {
@@ -111,51 +111,29 @@ export function LogsPanel({
         }
       }}
     >
-      <div className={styles.toolbar}>
-        <input
-          ref={search}
-          className={cx(styles.input, styles.fill)}
-          aria-label="Find in logs"
-          placeholder="Find in logs"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.currentTarget.value)
-            setSelection(undefined)
-            setCopyStatus('')
-          }}
-        />
-        {selected.length > 0 && (
-          <button
-            className={cx(styles.button, styles.copyHint)}
-            type="button"
-            onClick={copy}
-          >
-            <Icon name="copy" /> Copy {selected.length}{' '}
-            {selected.length === 1 ? 'row' : 'rows'}
-          </button>
-        )}
-        {copyStatus && (
-          <span role="status" className={styles.meta}>
-            {copyStatus}
-          </span>
-        )}
-        <button
-          className={cx(styles.button, styles.iconButton)}
-          type="button"
-          aria-label="Clear logs"
-          disabled={!clear}
-          onClick={() => {
-            clear?.()
+      <LogToolbar
+        searchRef={search}
+        query={query}
+        selectedCount={selected.length}
+        copyStatus={copyStatus}
+        copy={copy}
+        changeQuery={(next) => {
+          setQuery(next)
+          setSelection(undefined)
+          setCopyStatus('')
+        }}
+        clear={
+          clear &&
+          (() => {
+            clear()
             setSelection(undefined)
             setCopyStatus('')
             setFollowing(true)
-          }}
-        >
-          <Icon name="clear" />
-        </button>
-      </div>
+          })
+        }
+      />
       <div
-        className={cx(styles.scroll, styles.content)}
+        className={cx(styles.bodyCell, styles.content)}
         ref={scroll}
         onScroll={(event) => {
           if (!filter && active) {
@@ -219,5 +197,60 @@ export function LogsPanel({
         </button>
       )}
     </section>
+  )
+}
+
+function LogToolbar({
+  searchRef,
+  query,
+  changeQuery,
+  selectedCount,
+  copyStatus,
+  copy,
+  clear,
+}: {
+  searchRef: Ref<HTMLInputElement>
+  query: string
+  changeQuery(query: string): void
+  selectedCount: number
+  copyStatus: string
+  copy(): Promise<void>
+  clear?: () => void
+}) {
+  return (
+    <div className={cx(styles.toolbarCell, styles.toolbar)}>
+      <input
+        ref={searchRef}
+        className={cx(styles.input, styles.fill)}
+        aria-label="Find in logs"
+        placeholder="Find in logs"
+        value={query}
+        onChange={(event) => changeQuery(event.currentTarget.value)}
+      />
+      {selectedCount > 0 && (
+        <button
+          className={cx(styles.button, styles.copyHint)}
+          type="button"
+          onClick={copy}
+        >
+          <Icon name="copy" /> Copy {selectedCount}{' '}
+          {selectedCount === 1 ? 'row' : 'rows'}
+        </button>
+      )}
+      {copyStatus && (
+        <span role="status" className={styles.meta}>
+          {copyStatus}
+        </span>
+      )}
+      <button
+        className={cx(styles.button, styles.iconButton)}
+        type="button"
+        aria-label="Clear logs"
+        disabled={!clear}
+        onClick={clear}
+      >
+        <Icon name="clear" />
+      </button>
+    </div>
   )
 }

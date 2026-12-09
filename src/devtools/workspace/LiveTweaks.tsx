@@ -14,8 +14,10 @@ export function LiveTweaksPanel({
   const { feedback, pending, submit } = useTweakCommands(send)
 
   return (
-    <>
-      <div className={cx(styles.toolbar, styles.editorToolbar)}>
+    <div className={styles.tabGrid}>
+      <div
+        className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
+      >
         <input
           className={cx(styles.input, styles.fill)}
           aria-label="Filter tweaks"
@@ -24,7 +26,7 @@ export function LiveTweaksPanel({
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </div>
-      <div className={cx(styles.scroll, styles.liveScroll)}>
+      <div className={styles.bodyCell}>
         <LiveTweaks
           entries={session.snapshot.tweaks}
           query={query}
@@ -33,11 +35,11 @@ export function LiveTweaksPanel({
         />
       </div>
       {feedback && (
-        <p role="status" className={styles.status}>
+        <p role="status" className={cx(styles.footerCell, styles.status)}>
           {feedback}
         </p>
       )}
-    </>
+    </div>
   )
 }
 

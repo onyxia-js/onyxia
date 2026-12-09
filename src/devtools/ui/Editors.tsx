@@ -53,7 +53,9 @@ export function EditorToolbar({
   children?: ReactNode
 }) {
   return (
-    <div className={cx(styles.toolbar, styles.editorToolbar)}>
+    <div
+      className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
+    >
       <input
         className={cx(styles.input, styles.fill)}
         aria-label={label}
@@ -135,7 +137,7 @@ export function EditorFooter({
   }
 
   return (
-    <footer className={styles.footer}>
+    <footer className={cx(styles.footerCell, styles.footer)}>
       <span
         className={cx(styles.fill, styles.meta)}
         role="status"

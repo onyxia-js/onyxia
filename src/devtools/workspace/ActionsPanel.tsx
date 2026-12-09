@@ -36,7 +36,7 @@ export function ActionsPanel({
   if (action) {
     return (
       <form
-        className={styles.panel}
+        className={styles.tabGrid}
         onSubmit={(event) => {
           event.preventDefault()
           run(action, input)
@@ -47,7 +47,7 @@ export function ActionsPanel({
           }
         }}
       >
-        <div className={styles.scroll}>
+        <div className={styles.bodyCell}>
           <div className={cx(styles.content, styles.form)}>
             <button
               type="button"
@@ -80,7 +80,7 @@ export function ActionsPanel({
             {result && <Result result={result} />}
           </div>
         </div>
-        <footer className={styles.actionFooter}>
+        <footer className={cx(styles.footerCell, styles.actionFooter)}>
           <button
             className={cx(styles.button, styles.primary)}
             type="submit"
@@ -94,8 +94,8 @@ export function ActionsPanel({
   }
 
   return (
-    <>
-      <div className={styles.scroll}>
+    <div className={styles.tabGrid}>
+      <div className={styles.bodyCell}>
         <div className={cx(styles.content, styles.actionList)}>
           {actionGroups.map((group) => (
             <section key={group.title}>
@@ -152,7 +152,7 @@ export function ActionsPanel({
         </div>
       </div>
       {results.length > 0 && (
-        <footer className={styles.actionFooter}>
+        <footer className={cx(styles.footerCell, styles.actionFooter)}>
           <Menu.Root>
             <Menu.Trigger className={styles.button}>
               Results <Icon name="down" />
@@ -171,7 +171,7 @@ export function ActionsPanel({
           </Menu.Root>
         </footer>
       )}
-    </>
+    </div>
   )
 }
 

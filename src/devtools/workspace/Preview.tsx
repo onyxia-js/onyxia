@@ -162,35 +162,37 @@ export function SessionsPanel() {
   const [diagnostics, setDiagnostics] = useState(false)
 
   return (
-    <div className={cx(styles.scroll, styles.content)}>
-      <h2 className={cx(styles.heading, styles.headingFirst)}>
-        Sessions ({sessions.length})
-      </h2>
-      {sessions.map((session) => (
-        <div className={styles.row} key={session.id}>
-          <div className={styles.fill}>{session.name}</div>
-          <span className={cx(styles.inline, styles.platform)}>
-            <span className={styles.sessionPlatformIcon}>
-              <Icon name={session.icon} />
+    <div className={styles.tabGrid}>
+      <div className={cx(styles.bodyCell, styles.content)}>
+        <h2 className={cx(styles.heading, styles.headingFirst)}>
+          Sessions ({sessions.length})
+        </h2>
+        {sessions.map((session) => (
+          <div className={styles.row} key={session.id}>
+            <div className={styles.fill}>{session.name}</div>
+            <span className={cx(styles.inline, styles.platform)}>
+              <span className={styles.sessionPlatformIcon}>
+                <Icon name={session.icon} />
+              </span>
+              <span className={styles.meta}>{session.platform}</span>
             </span>
-            <span className={styles.meta}>{session.platform}</span>
-          </span>
-        </div>
-      ))}
-      <button
-        className={cx(styles.button, styles.diagnostics)}
-        type="button"
-        aria-expanded={diagnostics}
-        onClick={() => setDiagnostics(!diagnostics)}
-      >
-        <Icon name={diagnostics ? 'down' : 'right'} /> Diagnostics
-      </button>
-      {diagnostics && (
-        <div className={styles.row}>
-          <code>one:dev-server</code>{' '}
-          <span className={styles.meta}>Sample backend</span>
-        </div>
-      )}
+          </div>
+        ))}
+        <button
+          className={cx(styles.button, styles.diagnostics)}
+          type="button"
+          aria-expanded={diagnostics}
+          onClick={() => setDiagnostics(!diagnostics)}
+        >
+          <Icon name={diagnostics ? 'down' : 'right'} /> Diagnostics
+        </button>
+        {diagnostics && (
+          <div className={styles.row}>
+            <code>one:dev-server</code>{' '}
+            <span className={styles.meta}>Sample backend</span>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

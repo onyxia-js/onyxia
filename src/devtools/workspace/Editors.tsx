@@ -42,14 +42,14 @@ export function TweaksPanel({ session }: { session: Session }) {
     .filter(({ keys }) => keys.length)
 
   return (
-    <>
+    <div className={styles.tabGrid}>
       <EditorToolbar
         label="Filter tweaks"
         query={query}
         setQuery={setQuery}
         session={session}
       />
-      <div className={cx(styles.scroll, styles.editorContent)}>
+      <div className={cx(styles.bodyCell, styles.editorContent)}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)
 
@@ -91,6 +91,6 @@ export function TweaksPanel({ session }: { session: Session }) {
         )}
       </div>
       <EditorFooter {...edits} />
-    </>
+    </div>
   )
 }
