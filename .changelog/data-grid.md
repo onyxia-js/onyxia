@@ -4,34 +4,11 @@ hype: 100
 
 ### Virtualized data grid
 
-Use `DataGrid` to render a virtualized One grid with search, sorting, and row selection. Stable row IDs keep selection attached to the same rows when their order changes.
+A customizable grid for large local and server-backed datasets, with row and column virtualization, pagination and incremental loading, and expandable trees.
 
-```tsx
-import { DataGrid } from "onyxia/data-grid";
+- Find records with search, typed filters, facets, and multi-column sorting.
+- Navigate by keyboard, select rows or ranges across pages, run row and bulk actions, and edit cells inline.
+- Pin and reorder rows, customize column layouts, and restore saved views.
+- Copy cell values or export displayed, selected, or filtered records to CSV.
 
-<DataGrid
-  label="People"
-  height={320}
-  search
-  selection
-  options={{
-    data: people,
-    columns: [{ accessorKey: "name", header: "Name" }],
-    getRowId: (person) => person.id,
-    state: { sorting, rowSelection },
-    onSortingChange: setSorting,
-    onRowSelectionChange: setRowSelection,
-  }}
-/>;
-```
-
-Use `useGridTable` to render the processed rows with your own UI.
-
-```tsx
-import { useGridTable } from "onyxia/data-grid";
-
-const table = useGridTable(options);
-const rows = table.getRowModel().rows;
-```
-
-See the [data grid usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/data-grid/README.md) for pagination, grouping, and column controls.
+See the [data-grid usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/data-grid/README.md).

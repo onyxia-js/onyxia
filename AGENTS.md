@@ -88,7 +88,7 @@ hype: 75
 ### Release note heading
 ```
 
-Every entry needs one short example per distinct capability it introduces. A single snippet can demonstrate multiple capabilities when they belong to the same workflow. For a large feature set such as a new package, highlight a few representative capabilities, show one concise example of each, and link to the usage guide for the full API.
+Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly. Link to the module usage guide for setup, code examples, and API details.
 
 Keep pending `.changelog/` entries accurate as the release evolves. If an unreleased API or behavior changes, revise the existing entry and its examples to describe what will ship. Remove the entry if the change is dropped before release.
 
