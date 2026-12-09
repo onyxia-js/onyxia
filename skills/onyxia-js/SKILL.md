@@ -17,6 +17,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                 |
 | Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                   |
 | Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                         |
+| Send a file between online peers with a one-time invite    | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)              |
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                           |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)         |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)                 |

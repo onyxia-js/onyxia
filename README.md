@@ -35,6 +35,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
+- [`onyxia/iroh`](src/iroh/README.md) — One-time file transfers between Iroh peers (QR-friendly invites, receiver approval, streamed attachments)
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/power-search`](src/power-search/README.md) — Structured filter editor for One apps (field and operator selection, removable filter tokens, custom value editors)
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)

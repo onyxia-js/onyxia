@@ -1,8 +1,15 @@
 import { devtoolsPlugin } from 'onyxia/devtools'
-
+import { irohWasmPlugin } from './iroh-wasm-plugin.ts'
 
 export default {
-  bun: { plugins: [devtoolsPlugin({ modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'] })] },
+  bun: {
+    plugins: [
+      devtoolsPlugin({
+        modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'],
+      }),
+      irohWasmPlugin,
+    ],
+  },
 
   app: {
     name: 'sandbox',

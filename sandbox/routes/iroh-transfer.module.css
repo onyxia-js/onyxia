@@ -1,0 +1,68 @@
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  width: min(100% - 2rem, 34rem);
+  margin: clamp(2rem, 8vh, 6rem) auto;
+  overflow-wrap: anywhere;
+}
+
+.panel h1,
+.panel h2,
+.panel p {
+  margin: 0 0 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.controls,
+.link,
+.progress {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.link {
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.link label,
+.link input,
+.progress progress {
+  width: 100%;
+}
+
+.panel button,
+.link input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.panel button {
+  border: 1px solid light-dark(#747983, #828895);
+  border-radius: 0.5rem;
+  background: light-dark(#fff, #23252b);
+  color: light-dark(#19202b, #f1f4f9);
+  cursor: pointer;
+}
+
+.panel .primary {
+  background: light-dark(#1c4fcc, #a8bcff);
+  color: light-dark(#fff, #141e3c);
+}
+
+.qr {
+  width: min(100%, 20rem);
+  height: auto;
+  margin: 0.75rem 0;
+}
+
+.filename {
+  font-weight: 600;
+}

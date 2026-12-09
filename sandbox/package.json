@@ -15,11 +15,14 @@
     "test:sortable:web": "playwright test --config sortable-playwright.config.ts"
   },
   "dependencies": {
+    "@daviroo/iroh-web": "0.1.2",
     "one": "3.2.2",
-    "onyxia": "link:.."
+    "onyxia": "link:..",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "@types/qrcode": "^1.5.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   }

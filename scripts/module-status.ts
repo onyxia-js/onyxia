@@ -39,6 +39,7 @@ const moduleStatuses = {
   './files': 'preview',
   './files/react': 'preview',
   './icons': 'experimental',
+  './iroh': 'experimental',
   './image-crop': 'preview',
   './lottie': 'experimental',
   './pulsar': 'experimental',
