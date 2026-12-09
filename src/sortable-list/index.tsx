@@ -32,6 +32,8 @@ export interface SortableListProps<T> {
   onSortEvent?: (event: SortableEvent<T>) => void;
   /** Disables new drags and cancels a drag already in progress. */
   disabled?: boolean;
+  /** Prevents an item from being picked up. Other items can still move past it. */
+  isItemDisabled?: (item: T, index: number) => boolean;
 }
 
 /** A lifecycle event for a pointer or keyboard sort. Indices are zero-based. */
@@ -68,7 +70,7 @@ export interface SortableRowBindings {
 export interface SortableHandleProps {
   /** Attach to the handle element. */
   ref: ReturnType<typeof useGesture>;
-  /** Reflect the list's disabled state on the handle. */
+  /** Reflect the row's effective disabled state on the handle. */
   disabled: boolean;
   /** Preserves touch drag versus scroll arbitration. */
   style: { touchAction: "auto" | "none" };
@@ -107,14 +109,22 @@ export function SortableList<T>({
   onReorder,
   onSortEvent,
   disabled = false,
+  isItemDisabled,
 }: SortableListProps<T>) {
   const ids = items.map(getId);
+  const disabledIds = new Set<string>();
+  if (isItemDisabled) {
+    ids.forEach((id, index) => {
+      if (isItemDisabled(items[index] as T, index)) disabledIds.add(id);
+    });
+  }
   const viewport = useRef<HTMLElement | null>(null);
   const rows = useRef(new Map<string, HTMLElement>());
   const drag = useRef<ActiveSort<T> | null>(null);
   const frame = useRef(0);
   const sortListener = useRef(onSortEvent);
   const focusAfterDrop = useRef<{
+    id: string;
     handle: HTMLElement;
     before: string[];
     after: string[];
@@ -172,6 +182,7 @@ export function SortableList<T>({
       const { activeElement, body } = handle.ownerDocument;
       if (
         !disabled &&
+        !disabledIds.has(pending.id) &&
         ids.length === pending.after.length &&
         ids.every((id, index) => id === pending.after[index]) &&
         (!activeElement || activeElement === body || activeElement === handle)
@@ -183,6 +194,7 @@ export function SortableList<T>({
     if (
       active &&
       (disabled ||
+        disabledIds.has(active.id) ||
         ids.length !== active.ids.length ||
         ids.some((id, index) => id !== active.ids[index]))
     ) {
@@ -205,7 +217,13 @@ export function SortableList<T>({
 
   function start(id: string, item: T, event: GestureEvent) {
     const view = viewport.current;
-    if (disabled || drag.current || !view || rows.current.size !== ids.length)
+    if (
+      disabled ||
+      disabledIds.has(id) ||
+      drag.current ||
+      !view ||
+      rows.current.size !== ids.length
+    )
       return;
     const from = ids.indexOf(id);
     if (from < 0) return;
@@ -274,6 +292,7 @@ export function SortableList<T>({
     const active = drag.current;
     if (
       disabled ||
+      disabledIds.has(id) ||
       event.defaultPrevented ||
       event.altKey ||
       event.ctrlKey ||
@@ -292,6 +311,7 @@ export function SortableList<T>({
       if (active) {
         if (active.from !== active.to) {
           focusAfterDrop.current = {
+            id,
             handle: event.currentTarget,
             before: active.ids,
             after: arrayMove(active.ids, active.from, active.to),
@@ -358,7 +378,7 @@ export function SortableList<T>({
       return (
         <SortableRow
           key={id}
-          disabled={disabled}
+          disabled={disabled || disabledIds.has(id)}
           onStart={(event) => start(id, item, event)}
           onChange={(event) => move(id, event)}
           onEnd={(event, success) => finish(id, event, success)}

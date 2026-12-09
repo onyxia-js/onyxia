@@ -32,3 +32,5 @@ import { SortableList } from "onyxia/sortable-list";
 ```
 
 Keyboard users can pick up and drop rows with Space or Enter, move with the arrow keys, and cancel with Escape. Use `onSortEvent` to announce the current position in a live region.
+
+Use `isItemDisabled` to prevent individual rows from being picked up. Disabling the active row cancels its sort.

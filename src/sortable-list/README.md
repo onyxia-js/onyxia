@@ -58,6 +58,8 @@ Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle'
 
 The list reports a changed order once on a successful drop, so `onReorder={setItems}` applies the result. A canceled gesture, Escape on a focused handle, a change to the item ID order, or `disabled={true}` discards the preview. Cancellation keeps the current scroll position.
 
+Use `isItemDisabled={(item) => !item.canReorder}` to disable selected handles. If the active item becomes disabled, its sort cancels. Other rows can still move past a disabled item, so its index may change. Apply the same rule to any separate move buttons that you render.
+
 ## Accessibility
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape or leaving the handle cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
@@ -109,6 +111,7 @@ export function SortableList<T>({
   onReorder,
   onSortEvent,
   disabled,
+  isItemDisabled,
 }: SortableListProps<T>): ReactNode;
 ```
 
@@ -171,7 +174,7 @@ export interface SortableHandleProps {
   Attach to the handle element.
 
 - `disabled`
-  Reflect the list's disabled state on the handle.
+  Reflect the row's effective disabled state on the handle.
 
 - `style`
   Preserves touch drag versus scroll arbitration.
@@ -202,6 +205,7 @@ export interface SortableListProps<T> {
   onReorder: (items: T[]) => void;
   onSortEvent?: (event: SortableEvent<T>) => void;
   disabled?: boolean;
+  isItemDisabled?: (item: T, index: number) => boolean;
 }
 ```
 
@@ -227,6 +231,9 @@ export interface SortableListProps<T> {
 
 - `disabled`
   Disables new drags and cancels a drag already in progress.
+
+- `isItemDisabled`
+  Prevents an item from being picked up. Other items can still move past it.
 
 #### `SortableRowBindings`
 

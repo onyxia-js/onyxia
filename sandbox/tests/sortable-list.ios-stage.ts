@@ -78,3 +78,24 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "an individually disabled handle cannot start a sort and can be re-enabled",
+  async () => {
+    const app = await open("/sortable-list");
+    const handle = app.getByRole("button", { name: "Drag Item 1" });
+    const first = app.getByTestId("sortable-position-0");
+    const from = { locator: handle };
+    const to = { locator: handle, x: 24, y: 84 };
+    await app.getByRole("button", { name: "Lock Item 1" }).tap();
+    await app.drag(from, to);
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 1");
+
+    await app.getByRole("button", { name: "Unlock Item 1" }).tap();
+    await app.drag(from, to);
+    await app.clock.settle();
+    await expect(first).toHaveText("Item 2");
+  },
+  { targets: ["headless", "ios"] },
+);
