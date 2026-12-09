@@ -1,0 +1,71 @@
+import { expect, open, test } from 'one/test'
+
+async function appears(locator: ReturnType<Awaited<ReturnType<typeof open>>['getByText']>) {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    if (await locator.count() === 1) return
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  await expect(locator).toExist()
+}
+
+test('video plays, seeks, replaces its source, loops, and reports failure', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await appears(app.getByText('Duration 2000'))
+  await tap('Seek to one second')
+  await appears(app.getByText('Position 1000'))
+  await tap('Play')
+  await appears(app.getByText('Playing'))
+  await tap('Pause')
+  await appears(app.getByText('Stopped'))
+  await tap('Long clip')
+  await appears(app.getByText('Duration 4000'))
+  await appears(app.getByText('Position 0'))
+  await tap('Short clip')
+  await appears(app.getByText('Duration 2000'))
+  await tap('Loop')
+  await tap('Mute')
+  await appears(app.getByText('Audio muted'))
+  await tap('Play')
+  await appears(app.getByText('Ends 1'))
+  await appears(app.getByText('Playing'))
+  await tap('Missing clip')
+  await appears(app.getByText('Playback failed'))
+  await appears(app.getByText('Duration 0'))
+  await tap('Clear clip')
+  await appears(app.getByText('Metadata pending'))
+}, { targets: ['web'] })
+
+test('controlled video reports transport requests and waits for the playing prop', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await tap('Control playback')
+  await tap('Play')
+  await appears(app.getByText('Play requested'))
+  await expect(app.getByText('Stopped')).toExist()
+  await tap('Apply play')
+  await appears(app.getByText('Playing'))
+  await tap('Pause')
+  await appears(app.getByText('Pause requested'))
+  await expect(app.getByText('Playing')).toExist()
+  await tap('Apply pause')
+  await appears(app.getByText('Stopped'))
+}, { targets: ['web'] })
+
+test('native video reports readiness, commands and source replacement', async () => {
+  const app = await open('/video')
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  await appears(app.getByText('Metadata ready'))
+  await appears(app.getByText('Duration 2000'))
+  await tap('Long clip')
+  await appears(app.getByText('Duration 4000'))
+  await tap('Seek to one second')
+  await appears(app.getByText('Position 1000'))
+  await tap('Loop')
+  await tap('Play')
+  await appears(app.getByText('Playing'))
+  await tap('Pause')
+  await appears(app.getByText('Stopped'))
+}, { targets: ['ios', 'android'] })

@@ -78,6 +78,10 @@
     "./richtext": {
       "types": "./dist/richtext/index.d.ts",
       "default": "./dist/richtext/index.js"
+    },
+    "./video": {
+      "types": "./dist/video/index.d.ts",
+      "default": "./dist/video/index.js"
     }
   },
   "files": [

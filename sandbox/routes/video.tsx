@@ -1,0 +1,60 @@
+import { One } from 'one'
+import { useState } from 'react'
+import { useVideo, VideoControls } from 'onyxia/video'
+
+const clips = [
+  One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
+  One.platform === 'web' ? '/video/second.webm' : new URL('../public/video/second.mp4', import.meta.url).href,
+  'https://127.0.0.1:1/missing.mp4',
+]
+
+export default function VideoDemo() {
+  const [clip, setClip] = useState(0)
+  const [loop, setLoop] = useState(false)
+  const [cover, setCover] = useState(false)
+  const [ends, setEnds] = useState(0)
+  const [controlled, setControlled] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [lastRequest, setLastRequest] = useState<boolean | null>(null)
+  const player = useVideo({
+    src: clips[clip] ?? '',
+    label: 'Test clip',
+    poster: One.platform === 'web' ? '/video/poster.png' : new URL('../public/video/poster.png', import.meta.url).href,
+    fit: cover ? 'cover' : 'contain',
+    loop,
+    playing: controlled ? playing : undefined,
+    onPlayingChange: setLastRequest,
+    onEnded: () => setEnds((count) => count + 1),
+  })
+  const { state } = player
+  return (
+    <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
+      <h1>Video playback</h1>
+      <div style={{ width: 280, height: 158, backgroundColor: '#111' }}>{player.surface}</div>
+      <VideoControls player={player} />
+      <button type="button" onClick={() => setControlled(!controlled)} aria-pressed={controlled}>
+        Control playback
+      </button>
+      {controlled && (
+        <button type="button" onClick={() => setPlaying(!playing)}>
+          {playing ? 'Apply pause' : 'Apply play'}
+        </button>
+      )}
+      <button type="button" onClick={() => player.seekTo(1000)}>Seek to one second</button>
+      <button type="button" onClick={() => setCover(!cover)} aria-pressed={cover}>Cover frame</button>
+      <button type="button" onClick={() => setLoop(!loop)} aria-pressed={loop}>Loop</button>
+      <button type="button" onClick={() => setClip(0)}>Short clip</button>
+      <button type="button" onClick={() => setClip(1)}>Long clip</button>
+      <button type="button" onClick={() => setClip(2)}>Missing clip</button>
+      <button type="button" onClick={() => setClip(3)}>Clear clip</button>
+      <p>{state.ready ? 'Metadata ready' : 'Metadata pending'}</p>
+      <p>{state.playing ? 'Playing' : 'Stopped'}</p>
+      <p>{`Position ${Math.round(state.position)}`}</p>
+      <p>{`Duration ${Math.round(state.duration)}`}</p>
+      <p>{`Ends ${ends}`}</p>
+      {lastRequest !== null && <p>{lastRequest ? 'Play requested' : 'Pause requested'}</p>}
+      {player.muted && <p>Audio muted</p>}
+      {state.error && <p>Playback failed</p>}
+    </main>
+  )
+}

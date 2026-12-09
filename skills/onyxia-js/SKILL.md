@@ -19,6 +19,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                   |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)         |
+| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                   |
 | Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)             |
 | Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)   |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)             |
@@ -39,6 +40,8 @@ Omit `width` for a container-sized chart. Add `tooltip`, `crosshair`, or `onScru
 Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One
+
+For embedded playback, import `{ Video, useVideo } from "onyxia/video"` (experimental). Use `<Video src={clipUrl} surfaceStyle={{ height: 220 }} />` for the default transport. For a custom layout, call `const player = useVideo({ src: clipUrl })`, render `player.surface`, and wire controls such as `<button onClick={player.play}>Play</button>`. Check the host capability flags before offering mute or stretch-to-fill.
 
 For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
 

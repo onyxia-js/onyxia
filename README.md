@@ -38,5 +38,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/tweaks`](src/tweaks/README.md) — Use `useTweak(value, options?)` to make primitive values editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Render Vercel UI SDK primitives as One elements with `createParts(primitive, { root: "button" })`. The parts share the primitive's state and take One's element props, including refs, event handlers, styles and motion.
 - [`onyxia/valtio`](src/valtio/README.md) — Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio as an optional peer, so apps that use other Onyxia modules can omit it.
+- [`onyxia/video`](src/video/README.md) — `onyxia/video` provides a playback controller with time in milliseconds and a surface selected by One for the current target.
 
 <!-- End generated module list. -->

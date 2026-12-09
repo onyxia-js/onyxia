@@ -43,6 +43,7 @@ const moduleStatuses = {
   "./tweaks": "preview",
   "./ui-sdk": "preview",
   "./valtio": "preview",
+  "./video": "experimental",
 } as const satisfies Record<ModuleSubpath, ModuleStatus>;
 
 const generatedBanner =
