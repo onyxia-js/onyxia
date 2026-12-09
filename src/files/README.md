@@ -54,6 +54,15 @@ function ExportReport({ bytes }: { bytes: Uint8Array }) {
 }
 ```
 
+Use `download` from a user gesture if your app can hand the bytes to the browser's download manager. A `"requested"` result means the module dispatched the request. The browser decides where it goes and whether it finishes.
+
+```ts
+import { download } from "onyxia/files";
+
+const result = download("report.pdf", bytes, { mimeType: "application/pdf" });
+if (result === "requested") console.log("Check your browser downloads");
+```
+
 | Target                 | `pick` and attachment lifetime                                      | `saveAs`                                |
 | ---------------------- | ------------------------------------------------------------------- | --------------------------------------- |
 | Web client             | One document picker, streamed blob read, URL revocation             | Where `showSaveFilePicker` is available |
@@ -67,6 +76,18 @@ Linux has a One picker but lacks the One filesystem backend required for bounded
 ## API reference
 
 ### Functions
+
+#### `download`
+
+Request a download during a user gesture. The browser controls its destination and completion.
+
+```ts
+export function download(
+  name: string,
+  bytes: Uint8Array,
+  options?: DownloadOptions,
+): DownloadResult;
+```
 
 #### `pick`
 
@@ -139,6 +160,29 @@ export interface Attachment {
 
 - `size`
   Byte size, when reported by the picker.
+
+#### `DownloadOptions`
+
+Options for handing bytes to the browser download manager.
+
+```ts
+export interface DownloadOptions {
+  mimeType?: string;
+}
+```
+
+**Properties**
+
+- `mimeType`
+  Media type of the download. Defaults to application/octet-stream.
+
+#### `DownloadResult`
+
+Whether the browser received a download request or the target lacks that capability.
+
+```ts
+export type DownloadResult = "requested" | "unsupported";
+```
 
 #### `PickOptions`
 

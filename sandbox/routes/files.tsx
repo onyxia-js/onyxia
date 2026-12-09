@@ -1,4 +1,4 @@
-import { pick, readBytes, release, saveAs } from 'onyxia/files'
+import { download, pick, readBytes, release, saveAs } from 'onyxia/files'
 import { useEffect, useRef, useState } from 'react'
 
 export default function FilesExample() {
@@ -42,12 +42,22 @@ export default function FilesExample() {
     }
   }
 
+  function requestDownload() {
+    if (!file) return
+    try {
+      const result = download(file.name, file.bytes)
+      setStatus(result === "requested" ? "Download requested. Check your browser downloads." : "Downloads are unavailable here.")
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   async function save() {
     if (!file) return
     setBusy(true)
     try {
       const result = await saveAs(file.name, file.bytes)
-      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'Save-as unavailable.' }[result])
+      setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'This browser cannot confirm a save. Use Download instead.' }[result])
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
     } finally {
@@ -61,6 +71,7 @@ export default function FilesExample() {
       <button type="button" disabled={busy} onClick={attach}>Choose file</button>
       <button type="button" disabled={!busy} onClick={() => active.current?.abort()}>Cancel read</button>
       <button type="button" disabled={busy || !file} onClick={save}>Save as</button>
+      <button type="button" disabled={busy || !file} onClick={requestDownload}>Download</button>
       <p role="status">{status}</p>
     </main>
   )

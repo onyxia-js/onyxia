@@ -358,7 +358,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 
 ## Attach files
 
-With the preview `onyxia/files` module, release every successful selection after use. The attachment guide covers target support and committed save-as.
+With the preview `onyxia/files` module, release every successful selection after use. Use `saveAs(name, bytes)` to confirm a write where supported, or `download(name, bytes)` to hand the file to the browser.
 
 ```ts
 import { pick, readBytes, release } from 'onyxia/files'
