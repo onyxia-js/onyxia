@@ -65,24 +65,41 @@ export async function chooseLinuxSaveDestination(
     throw new Error('The Linux save dialog did not return a local file path')
   }
 
-  return {
-    async createWritable() {
-      const mode = await destinationMode(path)
+  const selected = await destinationInfo(path)
 
-      return createLinuxFileWriter(path, mode)
-    },
+  checkSaveAbort(signal)
+  return {
+    createWritable: () =>
+      createLinuxFileWriter(path, {
+        mode: selected ? Number(selected.mode & 0o777n) : undefined,
+        async beforeCommit() {
+          const current = await destinationInfo(path)
+
+          if (
+            current?.dev !== selected?.dev ||
+            current?.ino !== selected?.ino ||
+            current?.size !== selected?.size ||
+            current?.mtimeNs !== selected?.mtimeNs ||
+            current?.ctimeNs !== selected?.ctimeNs
+          ) {
+            throw new Error(
+              'The selected Linux destination changed while saving',
+            )
+          }
+        },
+      }),
   }
 }
 
-async function destinationMode(path: string): Promise<number | undefined> {
+async function destinationInfo(path: string) {
   try {
-    const info = await lstat(path)
+    const info = await lstat(path, { bigint: true })
 
     if (!info.isFile()) {
       throw new Error('The selected Linux destination is not a regular file')
     }
 
-    return info.mode & 0o777
+    return info
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return

@@ -4,7 +4,10 @@ import type { SaveWriter } from './index.ts'
 
 export async function createLinuxFileWriter(
   path: string,
-  mode?: number,
+  {
+    mode,
+    beforeCommit,
+  }: { mode?: number; beforeCommit?(): Promise<void> } = {},
 ): Promise<SaveWriter> {
   const stage = join(dirname(path), `.${crypto.randomUUID()}.stage`)
   const handle = await open(stage, 'wx', 0o600)
@@ -17,6 +20,7 @@ export async function createLinuxFileWriter(
       }
 
       await handle.close()
+      await beforeCommit?.()
       await rename(stage, path)
     },
     async abort() {

@@ -173,6 +173,32 @@ esac
       chooseLinuxSaveDestination(command, { suggestedName: 'invalid.txt' }),
     ).rejects.toThrow('did not return a local file path')
 
+    for (const existing of [true, false]) {
+      if (!existing) {
+        await rm(path)
+      }
+
+      const chosen = await chooseLinuxSaveDestination(command, options)
+
+      if (typeof chosen === 'string') {
+        throw new Error(chosen)
+      }
+
+      const pending = await chosen.createWritable()
+
+      await pending.write(new Uint8Array([1, 2, 3]))
+      await writeFile(path, existing ? 'edited elsewhere' : 'created elsewhere')
+      await expect(pending.close()).rejects.toThrow('destination changed')
+
+      await pending.abort()
+      expect(await Bun.file(path).text()).toBe(
+        existing ? 'edited elsewhere' : 'created elsewhere',
+      )
+    }
+
+    await writeFile(path, 'new')
+    expect((await readdir(root)).sort()).toEqual(['report draft.txt', 'zenity'])
+
     const link = join(root, 'symlink.txt')
     const linkCommand = join(root, 'link-chooser')
 
@@ -181,15 +207,9 @@ esac
       mode: 0o700,
     })
 
-    const symlinkOutput = await chooseLinuxSaveDestination(linkCommand, options)
-
-    if (typeof symlinkOutput === 'string') {
-      throw new Error(symlinkOutput)
-    }
-
-    await expect(symlinkOutput.createWritable()).rejects.toThrow(
-      'not a regular file',
-    )
+    await expect(
+      chooseLinuxSaveDestination(linkCommand, options),
+    ).rejects.toThrow('not a regular file')
 
     expect(await Bun.file(link).text()).toBe('new')
     expect(await Bun.file(path).text()).toBe('new')

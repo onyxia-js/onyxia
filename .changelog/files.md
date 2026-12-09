@@ -221,3 +221,7 @@ Use `<FileInput multiple selectionMode="append" />` to build one selection acros
 ### Paste files into a browser attachment field
 
 Use `<FileInput acceptPaste />` to accept clipboard files while the field has focus. The field applies its usual selection rules and leaves text paste alone.
+
+### Recheck Linux destinations before committing
+
+Linux Save as discards staged bytes if the destination recheck detects that another process created, replaced, or edited the selected file.
