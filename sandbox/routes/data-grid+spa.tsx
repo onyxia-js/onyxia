@@ -1,0 +1,39 @@
+import { DataGrid, type DataGridOptions } from 'onyxia/data-grid'
+import { useState } from 'react'
+
+type Person = { id: string; name: string; team: string; points: number }
+const data: Person[] = Array.from({ length: 1200 }, (_, i) => ({
+  id: String(i + 1),
+  name: `Person ${String(i + 1).padStart(4, '0')}`,
+  team: ['Design', 'Engineering', 'Operations'][i % 3]!,
+  points: i + 1,
+}))
+const columns: DataGridOptions<Person>['columns'] = [
+  { accessorKey: 'name', header: 'Name', size: 260, filterFn: 'includesString' },
+  { accessorKey: 'team', header: 'Team', size: 260, filterFn: 'includesString' },
+  { accessorKey: 'points', header: 'Points', size: 230, aggregationFn: 'sum', enableColumnFilter: false },
+]
+const getRowId = (person: Person) => person.id
+
+export default function GridExample() {
+  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([])
+  const [rowSelection, setRowSelection] = useState<Record<string, true>>({})
+  const [settings, setSettings] = useState(false)
+  const [paged, setPaged] = useState(false)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER })
+  return (
+    <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
+      <h1>People</h1>
+      <button type="button" aria-expanded={settings} onClick={() => setSettings(!settings)}>Column settings</button>
+      <button type="button" aria-pressed={paged} onClick={() => {
+        setPagination({ pageIndex: 0, pageSize: paged ? Number.MAX_SAFE_INTEGER : 25 })
+        setPaged(!paged)
+      }}>Paginate rows</button>
+      <DataGrid pagination={paged} label="People" selection search columnFilters columnSettings={settings} resizeColumns reorderColumns
+        options={{ data, columns, getRowId, state: { sorting, rowSelection, pagination }, onPaginationChange: setPagination, onSortingChange: setSorting,
+          onRowSelectionChange: setRowSelection }}
+        getRowLabel={(row) => row.original.name}
+      />
+    </main>
+  )
+}

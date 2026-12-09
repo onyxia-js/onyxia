@@ -14,6 +14,7 @@ From your One app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import e
 
 | What you want to do                                        | Public import and usage guide                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)           |
 | Render a bar chart with named, selectable marks            | [`onyxia/charts`](../../src/charts/README.md)                 |
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                   |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md) |
@@ -38,6 +39,8 @@ Check maturity before adopting an API. The module links above lead to the usage 
 For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons.
 
 For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a One `.web.tsx` route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, and use `onStateChange={setToolbarState}` and the editor ref for app-owned controls.
+
+For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `useGridTable(options)` for caller-owned rendering.
 
 For controlled vertical reordering, import `{ SortableList } from "onyxia/sortable-list"` (experimental) and pass `items={items}` and `onReorder={setItems}`. Use stable IDs with `getId`, supply the scroll container through `renderViewport`, and bind your row and handle in `renderItem`.
 

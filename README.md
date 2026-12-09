@@ -23,6 +23,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/actions`](src/actions/README.md) — Declare named operations and broadcast effects for your app. Use `registerAction` when a module owns the handler.
 - [`onyxia/charts`](src/charts/README.md) — Render a bar chart with `Chart` in React or a One app. Supply dimensions such as `width={280}` and `height={180}` in layout pixels. Positive and negative values extend from zero.
 - [`onyxia/controls`](src/controls/README.md) — Import `onyxia/controls` in a One app for controls that are styled on first render. The module uses React 19 and the UI SDK peers listed below for its shared tab behavior. One includes the baseline stylesheet when it bundles the import.
+- [`onyxia/data-grid`](src/data-grid/README.md) — Use `DataGrid` for an aligned header and a virtualized body. Pass stable row IDs with `getRowId: (row) => row.id` so selection survives sorting, filtering, paging, and replacement of the data.
 - [`onyxia/devtools`](src/devtools/README.md) — Render the standalone DevTools preview inside a One app.
 - [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`.
 - [`onyxia/files`](src/files/README.md) — Use `onyxia/files` to attach documents through One. Each successful pick transfers ownership of its temporary attachments to the caller. Release every attachment in a `finally` block once its last consumer finishes.

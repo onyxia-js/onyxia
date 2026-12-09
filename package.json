@@ -71,6 +71,10 @@
       "types": "./dist/icons/index.d.ts",
       "default": "./dist/icons/index.js"
     },
+    "./data-grid": {
+      "types": "./dist/data-grid/index.d.ts",
+      "default": "./dist/data-grid/index.js"
+    },
     "./richtext": {
       "types": "./dist/richtext/index.d.ts",
       "default": "./dist/richtext/index.js"
@@ -81,7 +85,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && cp src/data-grid/XPLAT-LICENSE dist/data-grid/ && cp src/charts/XPLAT-LICENSE dist/charts/ && cp src/devtools/devtools.css src/devtools/TABLER-LICENSE dist/devtools/ && cp src/controls/controls.css dist/controls/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
@@ -129,6 +133,7 @@
   "dependencies": {
     "@iconify/utils": "^3.1.8",
     "@lisse/core": "^0.7.3",
+    "@tanstack/table-core": "9.3.1",
     "@tiptap/core": "^3",
     "@tiptap/pm": "^3",
     "@tiptap/starter-kit": "^3",
