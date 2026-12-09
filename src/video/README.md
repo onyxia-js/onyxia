@@ -147,6 +147,8 @@ function usePlaybackBridge(
 
 For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />` with the same `Video` import above.
 
+A source failure reaches `onError` once even if a pending play request also fails. Changing the source clears the error and lets the new source report its own failure. When the host supplies a diagnostic message, the controller exposes it as `state.error`.
+
 ## Host support
 
 The Apple adapters require One 3.2 or newer for native HTML video.

@@ -32,9 +32,16 @@ test('video plays, seeks, replaces its source, loops, and reports failure', asyn
   await appears(app.getByText('Playing'))
   await tap('Missing clip')
   await appears(app.getByText('Playback failed'))
+  await expect(app.getByText('Errors 1')).toExist()
   await appears(app.getByText('Duration 0'))
   await tap('Clear clip')
   await appears(app.getByText('Metadata pending'))
+  await tap('Long clip')
+  await appears(app.getByText('Duration 4000'))
+  await expect(app.getByText('Playback failed')).toHaveCount(0)
+  await tap('Missing clip')
+  await appears(app.getByText('Playback failed'))
+  await expect(app.getByText('Errors 2')).toExist()
 }, { targets: ['web'] })
 
 test('controlled video reports transport requests and waits for the playing prop', async () => {

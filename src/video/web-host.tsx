@@ -42,13 +42,31 @@ export function Host({
   useLayoutEffect(() => {
     const video = ref.current;
     if (!video) return;
+    let reportedMediaFailure = false;
+    const reportMediaError = (fallback = "Video could not be loaded") => {
+      if (reportedMediaFailure) return;
+      reportedMediaFailure = true;
+      report({
+        playing: false,
+        loading: false,
+        error: video.error?.message || fallback,
+      });
+    };
     connect((kind, position = 0) => {
       const attempt = kind === "seek" ? failure.current : ++failure.current;
       switch (kind) {
         case "play":
           void video.play().catch((error: unknown) => {
-            if (failure.current === attempt) {
-              report({ playing: false, loading: false, error: String(error) });
+            if (failure.current !== attempt || reportedMediaFailure) return;
+            const message =
+              error instanceof Error ? error.message : String(error);
+            if (
+              video.error ||
+              (error instanceof Error && error.name === "NotSupportedError")
+            ) {
+              reportMediaError(message);
+            } else {
+              report({ playing: false, loading: false, error: message });
             }
           });
           break;
@@ -70,6 +88,7 @@ export function Host({
       canplay: () => report({ loading: false }),
       waiting: () => report({ loading: true }),
       playing: () => {
+        reportedMediaFailure = false;
         onPlaybackFrame?.();
         report({ playing: true, loading: false, ended: false, error: null });
       },
@@ -84,12 +103,7 @@ export function Host({
           playing: false,
           loading: false,
         }),
-      error: () =>
-        report({
-          playing: false,
-          loading: false,
-          error: video.error?.message || "Video could not be loaded",
-        }),
+      error: () => reportMediaError(),
     };
     for (const [name, listener] of Object.entries(events))
       video.addEventListener(name, listener);

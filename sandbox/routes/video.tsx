@@ -5,7 +5,7 @@ import { useVideo, VideoControls, type VideoFit } from 'onyxia/video'
 const clips = [
   One.platform === 'web' ? '/video/clip.webm' : new URL('../public/video/clip.mp4', import.meta.url).href,
   One.platform === 'web' ? '/video/second.webm' : new URL('../public/video/second.mp4', import.meta.url).href,
-  'https://127.0.0.1:1/missing.mp4',
+  One.platform === 'web' ? 'data:video/mp4;base64,bm90LW1lZGlh' : 'https://127.0.0.1:1/missing.mp4',
 ]
 
 export default function VideoDemo() {
@@ -14,6 +14,7 @@ export default function VideoDemo() {
   const [customControls, setCustomControls] = useState(false)
   const [fit, setFit] = useState<VideoFit>('contain')
   const [ends, setEnds] = useState(0)
+  const [errors, setErrors] = useState(0)
   const [controlled, setControlled] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [lastRequest, setLastRequest] = useState<boolean | null>(null)
@@ -23,9 +24,11 @@ export default function VideoDemo() {
     poster: One.platform === 'web' ? '/video/poster.png' : new URL('../public/video/poster.png', import.meta.url).href,
     fit,
     loop,
+    autoPlay: clip === 2,
     playing: controlled ? playing : undefined,
     onPlayingChange: setLastRequest,
     onEnded: () => setEnds((count) => count + 1),
+    onError: () => setErrors((count) => count + 1),
   })
   const { state } = player
   return (
@@ -78,6 +81,7 @@ export default function VideoDemo() {
       <p>{`Position ${Math.round(state.position)}`}</p>
       <p>{`Duration ${Math.round(state.duration)}`}</p>
       <p>{`Ends ${ends}`}</p>
+      <p>{`Errors ${errors}`}</p>
       {lastRequest !== null && <p>{lastRequest ? 'Play requested' : 'Pause requested'}</p>}
       {player.muted && <p>Audio muted</p>}
       {state.error && <p>Playback failed</p>}
