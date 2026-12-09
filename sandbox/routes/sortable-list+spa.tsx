@@ -5,6 +5,7 @@ const initial = Array.from({ length: 18 }, (_, index) => `Item ${index + 1}`);
 
 export default function SortableListExample() {
   const [items, setItems] = useState(initial);
+  const [viewportVersion, setViewportVersion] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const [firstPinned, setFirstPinned] = useState(false);
   const [firstLocked, setFirstLocked] = useState(false);
@@ -20,7 +21,13 @@ export default function SortableListExample() {
       <button type="button" onClick={() => setDisabled(!disabled)}>
         {disabled ? "Enable dragging" : "Disable dragging"}
       </button>
-      <button type="button" onClick={() => setItems(initial)}>
+      <button
+        type="button"
+        onClick={() => {
+          setItems(initial);
+          setViewportVersion((version) => version + 1);
+        }}
+      >
         Reset order
       </button>
       <div data-testid="sortable-region">
@@ -45,6 +52,7 @@ export default function SortableListExample() {
           canReorder={({ from, to }) => !firstPinned || (from > 0 && to > 0)}
           renderViewport={(ref, rows) => (
             <div
+              key={viewportVersion}
               ref={ref}
               style={{ height: 320, overflowY: "auto", overflowX: "hidden" }}
             >

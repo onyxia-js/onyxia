@@ -141,3 +141,19 @@ test(
   },
   { targets: ["headless", "ios"] },
 );
+
+test(
+  "a sideways handle gesture does not start a vertical sort",
+  async () => {
+    const app = await open("/sortable-list");
+    const handle = app.getByRole("button", { name: "Drag Item 1" });
+    await app.drag(
+      { locator: handle, x: 24, y: 22 },
+      { locator: handle, x: 130, y: 22 },
+    );
+    await app.clock.settle();
+    await expect(app.getByTestId("sortable-position-0")).toHaveText("Item 1");
+    await expect(app.getByTestId("sortable-announcement")).toHaveText("");
+  },
+  { targets: ["headless", "ios"] },
+);

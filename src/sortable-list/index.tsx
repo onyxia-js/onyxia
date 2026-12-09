@@ -123,6 +123,8 @@ type Sort<T> = {
 type PointerSort<T> = Sort<T> & {
   allowed?: ReadonlySet<number>;
   input: "pointer";
+  viewport: HTMLElement;
+  sourceRow: HTMLElement;
   geometry: RowGeometry;
   trailingSpace: number;
   grabOffset: number;
@@ -252,6 +254,7 @@ export function SortableList<T>({
       active &&
       (disabled ||
         disabledIds.has(active.id) ||
+        (active.input === "pointer" && !hasPointerElements(active)) ||
         ids.length !== active.ids.length ||
         ids.some((id, index) => id !== active.ids[index]))
     ) {
@@ -307,6 +310,13 @@ export function SortableList<T>({
     );
   }
 
+  function hasPointerElements(active: PointerSort<T>) {
+    return (
+      viewport.current === active.viewport &&
+      rows.current.get(active.id) === active.sourceRow
+    );
+  }
+
   function start(id: string, item: T, event: GestureEvent) {
     const view = viewport.current;
     if (
@@ -318,7 +328,8 @@ export function SortableList<T>({
     )
       return;
     const from = ids.indexOf(id);
-    if (from < 0) return;
+    const sourceRow = rows.current.get(id);
+    if (from < 0 || !sourceRow) return;
     const bounds = view.getBoundingClientRect();
     const offset = view.scrollTop;
     const geometry = measure(bounds.top, offset);
@@ -329,6 +340,8 @@ export function SortableList<T>({
     });
     const active: PointerSort<T> = {
       input: "pointer",
+      viewport: view,
+      sourceRow,
       allowed: allowedTargets(item, from),
       item,
       ids,
@@ -356,7 +369,12 @@ export function SortableList<T>({
     let previousTime: number | undefined;
     let remainder = 0;
     function tick(time: number) {
-      if (drag.current !== active || !view) return;
+      if (drag.current !== active) return;
+      if (!hasPointerElements(active)) {
+        cancel();
+        return;
+      }
+      const view = active.viewport;
       const bounds = view.getBoundingClientRect();
       const offset = view.scrollTop;
       refresh(active, bounds.top, offset);
@@ -394,9 +412,12 @@ export function SortableList<T>({
 
   function move(id: string, event: GestureEvent) {
     const active = drag.current;
-    if (active?.input !== "pointer" || active.id !== id || !viewport.current)
+    if (active?.input !== "pointer" || active.id !== id) return;
+    if (!hasPointerElements(active)) {
+      cancel();
       return;
-    const view = viewport.current;
+    }
+    const view = active.viewport;
     const top = view.getBoundingClientRect().top;
     const offset = view.scrollTop;
     active.pointerY = event.windowY;
@@ -604,7 +625,7 @@ function SortableRow({
     disabled
       ? undefined
       : Gestures.pan({
-          minDist: 6,
+          activeOffsetY: [-6, 6],
           maxPointers: 1,
           onStart,
           onChange,

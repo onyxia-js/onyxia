@@ -42,3 +42,5 @@ Rows can resize while a pointer drag is active. Collision detection and the auto
 Use `canReorder` to reserve positions and apply the same destination rule to drags, keyboard sorting, and move buttons.
 
 Use `autoScroll={{ edgeSize: 32, maxSpeed: 480 }}` to tune pointer auto-scroll. The maximum speed is measured in CSS pixels per second.
+
+Pointer sorting starts after vertical movement. Replacing the active viewport or dragged row cancels the pointer sort.
