@@ -98,7 +98,7 @@ export function PlotChart(props: PlotChartProps) {
                   width,
                   textAlign: align,
                   fontSize: 10,
-                  lineHeight: "12px",
+                  lineHeight: 1.2,
                   pointerEvents: "none",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
