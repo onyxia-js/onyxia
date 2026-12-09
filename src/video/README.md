@@ -153,7 +153,7 @@ The Apple adapters require One 3.2 or newer for native HTML video.
 
 - Web, iOS and macOS use inline video with Onyxia's transport. Mute is supported. The Apple adapter sizes and clips the native surface for contain, cover and fill, and overlays the poster until playback starts.
 - Android uses One's Media3 surface. Onyxia stretches the measured video surface for fill. The poster overlays the surface until the first frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
-- Linux can use a One host that advertises native inline video. The GTK surface supports mute and all three fit modes with Onyxia-owned transport. Older Linux hosts and Windows expose an unavailable state. Use the capability check in the lesson example to render an app fallback.
+- Linux and Windows can use One hosts that advertise native inline video. The GTK and WinUI surfaces expose mute and all three fit modes with Onyxia-owned transport. Hosts without the inline player expose an unavailable state. Use the capability check in the lesson example to render an app fallback.
 
 For bundled clips in One, pass a URL resolved through the bundler, for example `<Video src={new URL("./lesson.mp4", import.meta.url).href} />`. Remote codecs, streaming formats and URL schemes are subject to the underlying player.
 

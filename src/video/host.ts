@@ -18,6 +18,10 @@ export function getHost() {
       return Reflect.get(globalThis, "peachLinuxVideoAvailable") === true
         ? web
         : unavailable;
+    case "windows":
+      return Reflect.get(globalThis, "peachWindowsVideoAvailable") === true
+        ? web
+        : unavailable;
     default:
       return unavailable;
   }
