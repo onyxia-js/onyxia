@@ -316,13 +316,24 @@
     min-width: 0;
   }
 
+  .ox-control-select-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ox-control-select-status {
+    padding: 0 6px;
+  }
+
   .ox-control-select-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     text-align: start;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
 
   .ox-control-select-panel {
@@ -385,6 +396,7 @@
   .ox-control-switch:focus-visible,
   .ox-control-slider-thumb:focus-visible,
   .ox-control-segment:focus-visible,
+  .ox-control-option[data-active],
   .ox-control-option:focus-visible,
   .ox-control-clear:focus-visible {
     outline: 2px solid

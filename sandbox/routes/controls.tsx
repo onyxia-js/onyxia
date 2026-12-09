@@ -55,7 +55,7 @@ export default function ControlsFixture() {
         <Slider label="Price range" defaultValue={[15, 80]} minStepsBetweenValues={2} showValue />
         <Select label="Move to" value={folder} onValueChange={setFolder} options={choices} />
         <output data-testid="folder-value">{folder ?? 'No folder'}</output>
-        <Select label="Tags" multiple searchable value={tags} onValueChange={setTags} options={choices} />
+        <Select label="Tags" multiple searchable selectAll clearable value={tags} onValueChange={setTags} options={choices} />
         <output data-testid="tag-value">{tags.join(', ') || 'No tags'}</output>
         <DateInput label="Date" value={date} onValueChange={setDate} />
         <TimeInput label="Time" value={date} onValueChange={setDate} />

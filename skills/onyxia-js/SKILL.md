@@ -34,12 +34,20 @@ Check maturity before adopting an API. The module links above lead to the usage 
 The experimental `onyxia/controls` module provides styled defaults. Install the UI SDK peers in the module guide and set shared CSS tokens at the app root. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
 
 ```tsx
-import { Switch } from "onyxia/controls";
+import { Select, Switch } from "onyxia/controls";
 
 export function Preferences() {
   return (
     <section style={{ "--onyxia-control-accent": "#225bd2" }}>
       <Switch label="Send reminders" defaultChecked />
+      <Select
+        label="Tags"
+        multiple
+        searchable
+        selectAll
+        clearable
+        options={[{ value: "inbox", label: "Inbox" }]}
+      />
     </section>
   );
 }

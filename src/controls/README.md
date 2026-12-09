@@ -59,8 +59,21 @@ Themed switches, sliders, toggles and progress bars use the shared parts enabled
 
 ```tsx
 <Slider label="Budget range" defaultValue={[20, 80]} showValue />
-<Select label="Tags" multiple searchable options={tags} value={chosen} onValueChange={setChosen} />
+<Select label="Tags" multiple searchable selectAll clearable options={tags} value={chosen} onValueChange={setChosen} />
 <Tabs label="Settings" options={[{ value: "account", label: "Account", panel: <Account /> }]} />
+```
+
+Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
+
+```tsx
+<Select
+  label="Labels"
+  multiple
+  searchable
+  selectAll
+  clearable
+  options={labels}
+/>;
 ```
 
 Presentations use One controls so focus restoration, modality, native actions, and sheet gestures follow host behavior. The theme reaches rendered triggers and shared popup content. The OS can still draw picker menus, context menus, alerts, sheet decorations, and tooltip bubbles.
@@ -386,7 +399,7 @@ export function SegmentedControl({
 
 #### `Select`
 
-A shared select with an inline listbox, keyboard navigation and optional filtering.
+A shared select with a listbox, keyboard navigation and optional filtering.
 
 ```ts
 export function Select(props: SelectProps): import("one/jsx").JSX.Element;
@@ -917,6 +930,10 @@ type MultipleSelectProps = SelectBaseProps & {
   multiple: true;
   value?: readonly string[];
   defaultValue?: readonly string[];
+  selectAll?: boolean;
+  selectAllLabel?: string;
+  clearable?: boolean;
+  clearLabel?: string;
   onValueChange?: (value: string[]) => void;
 };
 ```
@@ -931,6 +948,18 @@ type MultipleSelectProps = SelectBaseProps & {
 
 - `defaultValue`
   The initial uncontrolled selection.
+
+- `selectAll`
+  Adds a row that toggles all enabled choices matching the current filter.
+
+- `selectAllLabel`
+  Accessible and visible name of the bulk-selection row.
+
+- `clearable`
+  Adds a clear button and enables Delete or Backspace on the closed trigger.
+
+- `clearLabel`
+  Accessible name of the clear button.
 
 - `onValueChange`
   Receives the next set of selected values.
@@ -942,6 +971,10 @@ type MultipleSelectProps = SelectBaseProps & {
   multiple: true;
   value?: readonly string[];
   defaultValue?: readonly string[];
+  selectAll?: boolean;
+  selectAllLabel?: string;
+  clearable?: boolean;
+  clearLabel?: string;
   onValueChange?: (value: string[]) => void;
 };
 ```
@@ -956,6 +989,18 @@ type MultipleSelectProps = SelectBaseProps & {
 
 - `defaultValue`
   The initial uncontrolled selection.
+
+- `selectAll`
+  Adds a row that toggles all enabled choices matching the current filter.
+
+- `selectAllLabel`
+  Accessible and visible name of the bulk-selection row.
+
+- `clearable`
+  Adds a clear button and enables Delete or Backspace on the closed trigger.
+
+- `clearLabel`
+  Accessible name of the clear button.
 
 - `onValueChange`
   Receives the next set of selected values.
