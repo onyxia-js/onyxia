@@ -27,9 +27,15 @@ export function getGridColumnSort<T extends RowData>(
   table: GridTable<T>,
   columnId: string,
 ): GridColumnSort | undefined {
-  const column = table.getColumn(columnId)
+  const readSortable = () => {
+    const current = table.getColumn(columnId)
 
-  if (!column?.getCanSort()) {
+    return current?.getCanSort() ? current : undefined
+  }
+
+  const column = readSortable()
+
+  if (!column) {
     return
   }
 
@@ -41,6 +47,10 @@ export function getGridColumnSort<T extends RowData>(
   const sortCount = table.store.get().sorting.length
 
   function movePriority(offset: -1 | 1) {
+    if (!readSortable()) {
+      return
+    }
+
     table.setSorting((current) => {
       const from = current.findIndex(({ id }) => id === columnId)
       const to = from + offset
@@ -60,8 +70,14 @@ export function getGridColumnSort<T extends RowData>(
         ? () => movePriority(1)
         : undefined,
     canRemove: canRemove(sortCount),
-    cycle: (multi = false) => column.toggleSorting(undefined, multi),
+    cycle: (multi = false) => readSortable()?.toggleSorting(undefined, multi),
     setDirection(direction) {
+      const currentColumn = readSortable()
+
+      if (!currentColumn) {
+        return
+      }
+
       const desc = direction === 'desc'
 
       table.setSorting((current) => {
@@ -72,7 +88,7 @@ export function getGridColumnSort<T extends RowData>(
           return current
         }
 
-        if (!column.getCanMultiSort()) {
+        if (!currentColumn.getCanMultiSort()) {
           return [entry]
         }
 
@@ -89,6 +105,10 @@ export function getGridColumnSort<T extends RowData>(
       })
     },
     clear() {
+      if (!readSortable()) {
+        return
+      }
+
       table.setSorting((current) =>
         canRemove(current.length) && current.some(({ id }) => id === columnId)
           ? current.filter(({ id }) => id !== columnId)

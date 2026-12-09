@@ -53,8 +53,12 @@ export function getGridColumnFilter<T extends RowData>(
     column,
     value: column.getFilterValue(),
     setValue(value) {
-      column.setFilterValue(value)
-      table.setPageIndex(0)
+      const current = table.getColumn(columnId)
+
+      if (current?.getCanFilter()) {
+        current.setFilterValue(value)
+        table.setPageIndex(0)
+      }
     },
   }
 }

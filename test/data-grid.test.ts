@@ -145,6 +145,44 @@ test('controlled explicit sort actions compose before the owner renders', () => 
   expect(sorting).toEqual([{ id: 'points', desc: true }])
 })
 
+test('retained sort and filter controls respect updated column permissions', () => {
+  const table = createGridTable({
+    ...options,
+    manualPagination: true,
+    initialState: {
+      sorting: [
+        { id: 'team', desc: false },
+        { id: 'name', desc: false },
+      ],
+      pagination: { pageIndex: 1, pageSize: 10 },
+    },
+  })
+
+  const sort = getGridColumnSort(table, 'name')
+  const filter = getGridColumnFilter(table, 'name')
+
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [
+      { accessorKey: 'name', enableSorting: false, enableColumnFilter: false },
+      ...options.columns.slice(1),
+    ],
+  }))
+
+  sort?.earlier?.()
+  sort?.setDirection('desc')
+  sort?.cycle()
+  sort?.clear()
+  filter?.setValue('Ada')
+  expect(table.store.get().sorting).toEqual([
+    { id: 'team', desc: false },
+    { id: 'name', desc: false },
+  ])
+
+  expect(table.store.get().columnFilters).toEqual([])
+  expect(table.store.get().pagination.pageIndex).toBe(1)
+})
+
 test('sort priority moves preserve directions and recheck the current sort order', () => {
   const table = createGridTable({
     ...options,
