@@ -515,6 +515,8 @@ export interface DataGridProps<T extends RowData> {
   keyboardNavigation?: boolean
   /** Keeps keyboard focus in the nearest displayed row when the focused row disappears. */
   focusNearestRow?: boolean
+  /** Chooses a displayed replacement row before the grid tries its built-in focus recovery. */
+  recoverFocusedRow?: (rowId: string, table: GridTable<T>) => string | undefined
   /** Uses treegrid semantics, indents nested rows, and enables keyboard disclosure. */
   treeGrid?: boolean
   /** Reading direction for column layout, pinning and horizontal navigation. */
@@ -747,6 +749,7 @@ export function DataGrid<T extends RowData>({
   renderRefresh,
   keyboardNavigation: enableKeyboardNavigation = false,
   focusNearestRow,
+  recoverFocusedRow,
   treeGrid = false,
   direction = 'ltr',
   messages,
@@ -1080,10 +1083,20 @@ export function DataGrid<T extends RowData>({
     }
   }
 
-  function recoverTreeRow(rowId: string) {
+  function recoverFocusRow(rowId: string) {
     const displayed = new Set(
       [...topRows, ...centerRows, ...bottomRows].map((row) => row.id),
     )
+
+    const replacement = recoverFocusedRow?.(rowId, table)
+
+    if (replacement !== undefined && displayed.has(replacement)) {
+      return replacement
+    }
+
+    if (!treeGrid) {
+      return
+    }
 
     let parent = table.getPreExpandedRowModel().rowsById[rowId]?.getParentRow()
 
@@ -1129,7 +1142,7 @@ export function DataGrid<T extends RowData>({
     listRef,
     revealColumn: revealKeyboardColumn,
     retainColumn: bodyTracks ? retainColumn : undefined,
-    recoverRow: treeGrid ? recoverTreeRow : undefined,
+    recoverRow: treeGrid || recoverFocusedRow ? recoverFocusRow : undefined,
     focusNearestRow,
     focusSearch: canSearch
       ? typeof searchShortcut === 'function'

@@ -1112,6 +1112,18 @@ test('opt-in removal recovery keeps focus in the nearest row and the same column
   await expect(actions('Person 0119')).toBeFocused()
 })
 
+test('an app can recover focus to another row from the same team', async ({ page }) => {
+  await page.goto('/data-grid-edit?team-focus&nearest-focus')
+  const grid = page.getByRole('grid', { name: 'Editable people', exact: true })
+  const remove = (person: string) => page.getByRole('button', { name: `Remove ${person}`, exact: true })
+  await remove('Person 0002').press('Enter')
+  await expect(remove('Person 0002')).toHaveCount(0)
+  const teammateActions = grid.getByRole('gridcell').filter({ has: remove('Person 0005') })
+  await expect(teammateActions).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(grid.getByRole('gridcell', { name: 'Edit Person 0005', exact: true })).toBeFocused()
+})
+
 test('selection reports rows outside the current view without treating virtual rows as hidden', async ({ page }) => {
   await page.goto('/data-grid')
   const grid = page.getByRole('grid', { name: 'People', exact: true })

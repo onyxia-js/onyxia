@@ -43,6 +43,10 @@ export default function EditableGridExample() {
         label="Editable people"
         keyboardNavigation
         focusNearestRow={params.has('nearest-focus')}
+        recoverFocusedRow={params.has('team-focus') ? (rowId, table) => {
+          const team = initialRows.find((row) => row.id === rowId)?.team
+          return table.getCenterRows().find((row) => row.original.team === team)?.id
+        } : undefined}
         getRowLabel={(row) => row.original.name}
         onPasteText={One.platform !== 'web' ? undefined : (cell, value) => {
           if (cell.column.id !== 'name' || editor.edit) return false

@@ -187,7 +187,7 @@ simulated failure and retry.
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
-With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused row leaves the model, the grid returns focus to its entry point so Enter can resume navigation. Set `<DataGrid keyboardNavigation focusNearestRow {...props} />` to keep focus in the same column at the previous displayed position, or the last row if that position is gone. Headless renderers can pass `focusNearestRow: true` to `useGridKeyboard`. Tree grids and custom `recoverRow` callbacks get the first chance to choose a replacement.
+With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused row leaves the model, the grid returns focus to its entry point so Enter can resume navigation. Set `<DataGrid keyboardNavigation focusNearestRow {...props} />` to keep focus in the same column at the previous displayed position, or the last row if that position is gone. Headless renderers can pass `focusNearestRow: true` to `useGridKeyboard`. Use `recoverFocusedRow={(rowId, table) => findRelatedRow(rowId, table)?.id}` to choose a displayed replacement in the default renderer. If the app declines, a tree grid tries a visible ancestor before trying `focusNearestRow`. A headless renderer can provide the same policy as `recoverRow: (rowId) => findRelatedRow(rowId, table)?.id`.
 
 ```tsx
 ;<button
@@ -2149,6 +2149,7 @@ export function DataGrid<T extends RowData>({
   renderRefresh,
   keyboardNavigation: enableKeyboardNavigation,
   focusNearestRow,
+  recoverFocusedRow,
   treeGrid,
   direction,
   messages,
@@ -2375,6 +2376,7 @@ export interface DataGridProps<T extends RowData> {
   ) => ReactNode
   keyboardNavigation?: boolean
   focusNearestRow?: boolean
+  recoverFocusedRow?: (rowId: string, table: GridTable<T>) => string | undefined
   treeGrid?: boolean
   direction?: 'ltr' | 'rtl'
   messages?: Partial<DataGridMessages>
@@ -2526,6 +2528,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `focusNearestRow`
   Keeps keyboard focus in the nearest displayed row when the focused row disappears.
+
+- `recoverFocusedRow`
+  Chooses a displayed replacement row before the grid tries its built-in focus recovery.
 
 - `treeGrid`
   Uses treegrid semantics, indents nested rows, and enables keyboard disclosure.
