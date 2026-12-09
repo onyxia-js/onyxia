@@ -3,6 +3,7 @@ import {
   attachFiles,
   borrowAttachmentUri,
   getFileCapabilities,
+  isFileError,
   pick,
   readBytes,
   readChunks,
@@ -509,4 +510,29 @@ test("streamed and buffered saves share the dialog slot until commit", async () 
     else Reflect.deleteProperty(globalThis, "showSaveFilePicker");
     await release(file);
   }
+});
+
+test("files errors expose stable codes while preserving error classes", async () => {
+  chooseFiles([first]);
+  const result = await pick();
+  if (result.status !== "picked") throw new Error("Expected selection");
+  const [file] = result.attachments;
+  const tooLarge = await readBytes(file, { maxBytes: 2 }).catch(
+    (error: unknown) => error,
+  );
+  expect(tooLarge).toBeInstanceOf(RangeError);
+  expect(isFileError(tooLarge)).toBe(true);
+  expect(tooLarge).toHaveProperty("code", "E_ONYXIA_FILE_TOO_LARGE");
+  await expect(
+    readBytes(file, { maxBytes: 3, signal: AbortSignal.abort() }),
+  ).rejects.toMatchObject({
+    name: "AbortError",
+    code: "E_ONYXIA_FILE_ABORTED",
+  });
+  await release(file);
+  await expect(readBytes(file, { maxBytes: 3 })).rejects.toHaveProperty(
+    "code",
+    "E_ONYXIA_FILE_RELEASED",
+  );
+  expect(isFileError(new Error("Unrelated platform failure"))).toBe(false);
 });

@@ -1,5 +1,35 @@
 import { One } from "one";
+import { fileError, hasFileErrorCode } from "./file-error.ts";
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from "./linux-file.ts";
+
+/** Stable codes for errors raised by the files API itself. */
+export type FileErrorCode =
+  | "E_ONYXIA_FILE_ABORTED"
+  | "E_ONYXIA_FILE_BUSY"
+  | "E_ONYXIA_FILE_INVALID_ATTACHMENT"
+  | "E_ONYXIA_FILE_INVALID_LIMIT"
+  | "E_ONYXIA_FILE_INVALID_MIME_TYPE"
+  | "E_ONYXIA_FILE_INVALID_NAME"
+  | "E_ONYXIA_FILE_INVALID_STORED_URI"
+  | "E_ONYXIA_FILE_READ_FAILED"
+  | "E_ONYXIA_FILE_RELEASED"
+  | "E_ONYXIA_FILE_TOO_LARGE";
+
+/** An error raised by Onyxia, with a code suitable for app-level handling. */
+export interface FileError extends Error {
+  /** Machine-readable reason for the failure. */
+  readonly code: FileErrorCode;
+}
+
+/** Identify an error with an Onyxia files code. Platform errors can have their own codes. */
+export function isFileError(error: unknown): error is FileError {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    hasFileErrorCode(error.code)
+  );
+}
 
 const attachmentBrand: unique symbol = Symbol("attachment");
 
@@ -101,7 +131,10 @@ export async function pick({
   const limits = resolveSelectionLimits(selectionLimits);
 
   if (picking || (One.platform === "ios" && saving))
-    throw new Error("An attachment picker is already open");
+    throw fileError(
+      "E_ONYXIA_FILE_BUSY",
+      "An attachment picker is already open",
+    );
   picking = true;
   try {
     const result = await One.DocumentPicker.getDocument({ type, multiple });
@@ -209,7 +242,7 @@ function resolveSelectionLimits({
     maxFiles !== undefined &&
     (!Number.isSafeInteger(maxFiles) || maxFiles < 1)
   )
-    throw new RangeError("Invalid maxFiles");
+    throw fileError("E_ONYXIA_FILE_INVALID_LIMIT", "Invalid maxFiles");
   validateByteLimit(maxFileBytes, "maxFileBytes");
   validateByteLimit(maxTotalBytes, "maxTotalBytes");
   const mimeTypes = allowedMimeTypes?.map((pattern) =>
@@ -222,7 +255,10 @@ function resolveSelectionLimits({
         (pattern) => pattern !== "*/*" && !mimePattern.test(pattern),
       ))
   ) {
-    throw new TypeError("Expected at least one valid allowedMimeTypes pattern");
+    throw fileError(
+      "E_ONYXIA_FILE_INVALID_MIME_TYPE",
+      "Expected at least one valid allowedMimeTypes pattern",
+    );
   }
   return {
     maxFiles,
@@ -236,7 +272,7 @@ const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/;
 
 function validateByteLimit(value: number | undefined, name: string) {
   if (value !== undefined && (!Number.isSafeInteger(value) || value < 0))
-    throw new RangeError(`Invalid ${name}`);
+    throw fileError("E_ONYXIA_FILE_INVALID_LIMIT", `Invalid ${name}`);
 }
 
 function rejectSelection(
@@ -273,9 +309,7 @@ function rejectSelection(
 
 function checkAbort(signal?: AbortSignal) {
   if (signal?.aborted) {
-    const error = new Error("Attachment read aborted");
-    error.name = "AbortError";
-    throw error;
+    throw fileError("E_ONYXIA_FILE_ABORTED", "Attachment read aborted");
   }
 }
 
@@ -293,7 +327,7 @@ async function consumeChunks(
     checkAbort(signal);
     if (!bytes) return;
     if (bytes.length > remaining)
-      throw new RangeError("Attachment exceeds maxBytes");
+      throw fileError("E_ONYXIA_FILE_TOO_LARGE", "Attachment exceeds maxBytes");
     if (bytes.length > 0) {
       remaining -= bytes.length;
       await consume(bytes);
@@ -310,7 +344,7 @@ async function readResource(
     if (resource.backend === "web") {
       const response = await fetch(resource.uri, { signal: options.signal });
       if (!response.ok || !response.body)
-        throw new Error("Cannot read attachment");
+        throw fileError("E_ONYXIA_FILE_READ_FAILED", "Cannot read attachment");
       return await consumeStream(response.body, options, consume);
     }
     if (resource.backend === "linux")
@@ -400,11 +434,12 @@ function validateRead(
   attachment: Attachment,
   { maxBytes, signal }: ReadOptions,
 ) {
-  if (maxBytes === undefined) throw new RangeError("Expected maxBytes");
+  if (maxBytes === undefined)
+    throw fileError("E_ONYXIA_FILE_INVALID_LIMIT", "Expected maxBytes");
   validateByteLimit(maxBytes, "maxBytes");
   checkAbort(signal);
   if (attachment.size !== undefined && attachment.size > maxBytes) {
-    throw new RangeError("Attachment exceeds maxBytes");
+    throw fileError("E_ONYXIA_FILE_TOO_LARGE", "Attachment exceeds maxBytes");
   }
 }
 
@@ -480,15 +515,18 @@ export function borrowAttachmentUri(attachment: Attachment): AttachmentUri {
 
 function activeResource(attachment: Attachment): Resource {
   const resource = resources.get(attachment);
-  if (!resource || resource.released)
-    throw new Error("Attachment is invalid or released");
+  if (!resource)
+    throw fileError("E_ONYXIA_FILE_INVALID_ATTACHMENT", "Invalid attachment");
+  if (resource.released)
+    throw fileError("E_ONYXIA_FILE_RELEASED", "Attachment is released");
   return resource;
 }
 
 /** Invalidate the reference, wait for active reads and URI borrows, and release its backing resource. Retry if cleanup fails. */
 export async function release(attachment: Attachment): Promise<void> {
   const resource = resources.get(attachment);
-  if (!resource) throw new Error("Invalid attachment");
+  if (!resource)
+    throw fileError("E_ONYXIA_FILE_INVALID_ATTACHMENT", "Invalid attachment");
   resource.released = true;
   resource.cleanup ??= (async () => {
     await Promise.allSettled(resource.uses);
@@ -609,7 +647,7 @@ async function withSaveDialog(
 ): Promise<SaveResult> {
   assertFileName(name);
   if (saving || (One.platform === "ios" && picking))
-    throw new Error("A save dialog is already active");
+    throw fileError("E_ONYXIA_FILE_BUSY", "A save dialog is already active");
   saving = true;
   try {
     return await save();
@@ -635,7 +673,10 @@ function canSaveNatively() {
 
 function assertFileName(name: string) {
   if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) {
-    throw new Error("Expected a file name without path separators");
+    throw fileError(
+      "E_ONYXIA_FILE_INVALID_NAME",
+      "Expected a file name without path separators",
+    );
   }
 }
 
@@ -761,11 +802,19 @@ function resolveStoredFile(
   stored: StoredFile,
   directory: StorageDirectory,
 ): StorageFile {
-  const id = stored.uri.split("/").at(-1) ?? "";
+  const id =
+    typeof stored?.uri === "string" ? (stored.uri.split("/").at(-1) ?? "") : "";
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
-    throw new Error("Invalid stored file URI");
+    throw fileError(
+      "E_ONYXIA_FILE_INVALID_STORED_URI",
+      "Invalid stored file URI",
+    );
   const file = new One.FileSystem.File(directory, id);
-  if (file.uri !== stored.uri) throw new Error("Invalid stored file URI");
+  if (file.uri !== stored.uri)
+    throw fileError(
+      "E_ONYXIA_FILE_INVALID_STORED_URI",
+      "Invalid stored file URI",
+    );
   return file;
 }
 

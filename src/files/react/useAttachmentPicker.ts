@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fileError } from "../file-error.ts";
 import { type PickOptions, type PickResult, pick, release } from "../index.ts";
 
 /** A custom picker that applies the options and transfers ownership on a picked result. */
@@ -41,7 +42,10 @@ export function useAttachmentPicker(
     async (options?: Omit<PickOptions, "signal">): Promise<PickResult> => {
       if (!mounted.current) return { status: "cancelled" };
       if (active.current)
-        throw new Error("An attachment picker is already open");
+        throw fileError(
+          "E_ONYXIA_FILE_BUSY",
+          "An attachment picker is already open",
+        );
 
       const controller = new AbortController();
       active.current = controller;

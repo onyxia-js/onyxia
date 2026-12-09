@@ -268,6 +268,23 @@ function FileActions({
 }
 ```
 
+Use `isFileError(error)` to handle errors raised by Onyxia. Size-bound failures are `RangeError` instances and cancellation during reads uses the name `AbortError`. Picker dismissal, unsupported targets, and selection policy rejections continue to return result statuses.
+
+```ts
+import { isFileError, readBytes } from "onyxia/files";
+
+try {
+  const bytes = await readBytes(file, { maxBytes: 1024 * 1024, signal });
+  await upload(bytes);
+} catch (error) {
+  if (isFileError(error) && error.code === "E_ONYXIA_FILE_TOO_LARGE") {
+    showMessage("Choose a file up to 1 MiB.");
+  } else {
+    throw error;
+  }
+}
+```
+
 | Target          | `pick` and attachment lifetime                                      | `saveAs`                                |
 | --------------- | ------------------------------------------------------------------- | --------------------------------------- |
 | Web client      | One document picker, streamed blob read, URL revocation             | Where `showSaveFilePicker` is available |
@@ -324,6 +341,14 @@ Query the current client before rendering file actions. On the server all capabi
 
 ```ts
 export function getFileCapabilities(): FileCapabilities;
+```
+
+#### `isFileError`
+
+Identify an error with an Onyxia files code. Platform errors can have their own codes.
+
+```ts
+export function isFileError(error: unknown): error is FileError;
 ```
 
 #### `openStoredFile`
@@ -587,6 +612,39 @@ export interface FileCapabilities {
 
 - `download`
   Can request a browser-managed download.
+
+#### `FileError`
+
+An error raised by Onyxia, with a code suitable for app-level handling.
+
+```ts
+export interface FileError extends Error {
+  readonly code: FileErrorCode;
+}
+```
+
+**Properties**
+
+- `code`
+  Machine-readable reason for the failure.
+
+#### `FileErrorCode`
+
+Stable codes for errors raised by the files API itself.
+
+```ts
+export type FileErrorCode =
+  | "E_ONYXIA_FILE_ABORTED"
+  | "E_ONYXIA_FILE_BUSY"
+  | "E_ONYXIA_FILE_INVALID_ATTACHMENT"
+  | "E_ONYXIA_FILE_INVALID_LIMIT"
+  | "E_ONYXIA_FILE_INVALID_MIME_TYPE"
+  | "E_ONYXIA_FILE_INVALID_NAME"
+  | "E_ONYXIA_FILE_INVALID_STORED_URI"
+  | "E_ONYXIA_FILE_READ_FAILED"
+  | "E_ONYXIA_FILE_RELEASED"
+  | "E_ONYXIA_FILE_TOO_LARGE";
+```
 
 #### `OpenStoredResult`
 

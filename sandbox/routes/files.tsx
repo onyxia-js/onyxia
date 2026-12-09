@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { download, getFileCapabilities, openStoredFile, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { download, getFileCapabilities, isFileError, openStoredFile, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -66,7 +66,13 @@ export default function FilesExample() {
       setFile({ name: attachment.name, mimeType: attachment.mimeType, bytes })
       setStatus(`Read ${attachment.name} (${bytes.length} bytes). Temporary attachment released.`)
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error))
+      if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
+        setStatus('Attachment cancelled.')
+      } else if (isFileError(error) && error.code === 'E_ONYXIA_FILE_TOO_LARGE') {
+        setStatus('The file exceeds 5 MiB.')
+      } else {
+        setStatus(error instanceof Error ? error.message : String(error))
+      }
     } finally {
       active.current = null
       setBusy(false)
