@@ -1968,6 +1968,17 @@ test('tree pages count expanded descendants when numbering rows', async ({ page 
   await expect(tree).toHaveAttribute('aria-rowcount', '3')
 })
 
+test('a server tree uses supplied sibling positions and omits invalid metadata', async ({ page }) => {
+  await page.goto('/data-grid-tree?server-tree-position')
+  const tree = page.getByRole('treegrid', { name: 'Projects' })
+  const launch = tree.getByRole('row').filter({ has: page.getByTestId('project-launch') })
+  const archive = tree.getByRole('row').filter({ has: page.getByTestId('project-archive') })
+  await expect(launch).toHaveAttribute('aria-posinset', '21')
+  await expect(launch).toHaveAttribute('aria-setsize', '-1')
+  await expect(archive).not.toHaveAttribute('aria-posinset')
+  await expect(archive).not.toHaveAttribute('aria-setsize')
+})
+
 test('a tree restores saved open branches after reload', async ({ page }) => {
   await page.goto('/data-grid-tree?save-expansion')
   const tree = page.getByRole('treegrid', { name: 'Projects' })

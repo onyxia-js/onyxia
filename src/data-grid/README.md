@@ -1739,8 +1739,20 @@ To keep each open branch together on a client page, set
 root rows, while accessible row numbers count each visible descendant. For
 client trees, a row can also report its position within its own branch, such
 as `aria-posinset="2"` with `aria-setsize="2"` for the second of two siblings.
-With `options.manualPagination: true`, the grid omits sibling positions
-because the loaded page may contain only part of a branch.
+With `options.manualPagination: true`, pass `getTreeRowPosition` when the
+server provides sibling positions. An `index` is one-based and `count: -1`
+means the total is unknown. If a row lacks metadata or its position falls
+outside the supplied count, the grid omits both attributes.
+
+```tsx
+;<DataGrid
+  label="Projects"
+  treeGrid
+  options={{ ...options, manualPagination: true }}
+  getTreeRowPosition={(row) => row.original.siblingPosition}
+/>
+```
+
 Try `/data-grid-tree?page-by-branch` to expand Launch on the first page and
 see Archive's row number update on the next page.
 
@@ -3113,6 +3125,7 @@ export function DataGrid<T extends RowData>({
   focusNearestRow,
   recoverFocusedRow,
   treeGrid,
+  getTreeRowPosition,
   direction,
   messages,
   label,
@@ -3346,6 +3359,7 @@ export interface DataGridProps<T extends RowData> {
   focusNearestRow?: boolean
   recoverFocusedRow?: (rowId: string, table: GridTable<T>) => string | undefined
   treeGrid?: boolean
+  getTreeRowPosition?: (row: GridRow<T>) => GridTreeRowPosition | undefined
   direction?: 'ltr' | 'rtl'
   messages?: Partial<DataGridMessages>
   label: string
@@ -3511,6 +3525,9 @@ export interface DataGridProps<T extends RowData> {
 
 - `treeGrid`
   Uses treegrid semantics, indents nested rows, and enables keyboard disclosure.
+
+- `getTreeRowPosition`
+  Supplies sibling metadata from app data. Return undefined to use the client tree's positions.
 
 - `direction`
   Reading direction for column layout, pinning and horizontal navigation.
@@ -7091,6 +7108,25 @@ Table instance available to custom renderers.
 ```ts
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
 ```
+
+#### `GridTreeRowPosition`
+
+Accessible position of a row within its tree branch.
+
+```ts
+export interface GridTreeRowPosition {
+  index: number
+  count: number
+}
+```
+
+**Properties**
+
+- `index`
+  One-based position among siblings.
+
+- `count`
+  Number of siblings including this row. Use -1 when the total is unknown.
 
 #### `GridView`
 

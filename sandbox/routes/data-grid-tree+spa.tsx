@@ -45,6 +45,7 @@ export default function ProjectTree() {
   const rtl = params.has('rtl')
   const saveExpansion = params.has('save-expansion')
   const pageByBranch = params.has('page-by-branch')
+  const serverPositions = params.has('server-tree-position')
   const [expansionMessage, setExpansionMessage] = useState('')
   const revealBranch = params.has('reveal-branch')
   const gridRef = useRef<DataGridHandle>(null)
@@ -85,6 +86,10 @@ export default function ProjectTree() {
       <DataGrid
         treeGrid
         pagination={pageByBranch}
+        getTreeRowPosition={serverPositions ? (row) => {
+          if (row.id === 'launch') return { index: 21, count: -1 }
+          if (row.id === 'archive') return { index: 22, count: 20 }
+        } : undefined}
         pageSizeOptions={pageByBranch ? [1] : undefined}
         gridRef={gridRef}
         direction={rtl ? 'rtl' : 'ltr'}
@@ -142,6 +147,7 @@ export default function ProjectTree() {
           getSubRows,
           getRowCanExpand: (row) => row.id === 'archive' || row.subRows.length > 0,
           autoResetExpanded: false,
+          manualPagination: serverPositions,
           ...(pageByBranch && {
             paginateExpandedRows: false,
             initialState: { pagination: { pageIndex: 0, pageSize: 1 } },

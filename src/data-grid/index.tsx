@@ -591,6 +591,14 @@ export interface DataGridStyles<T extends RowData> {
   pinnedRows?: One.CSSProperties
 }
 
+/** Accessible position of a row within its tree branch. */
+export interface GridTreeRowPosition {
+  /** One-based position among siblings. */
+  index: number
+  /** Number of siblings including this row. Use -1 when the total is unknown. */
+  count: number
+}
+
 /** Configuration for the default One grid renderer. */
 export interface DataGridProps<T extends RowData> {
   /** TanStack data, columns, state, callbacks and model options. */
@@ -621,6 +629,8 @@ export interface DataGridProps<T extends RowData> {
   recoverFocusedRow?: (rowId: string, table: GridTable<T>) => string | undefined
   /** Uses treegrid semantics, indents nested rows, and enables keyboard disclosure. */
   treeGrid?: boolean
+  /** Supplies sibling metadata from app data. Return undefined to use the client tree's positions. */
+  getTreeRowPosition?: (row: GridRow<T>) => GridTreeRowPosition | undefined
   /** Reading direction for column layout, pinning and horizontal navigation. */
   direction?: 'ltr' | 'rtl'
   /** Overrides English strings and formatters in the default renderer. */
@@ -868,6 +878,7 @@ export function DataGrid<T extends RowData>({
   focusNearestRow,
   recoverFocusedRow,
   treeGrid = false,
+  getTreeRowPosition,
   direction = 'ltr',
   messages,
   label,
@@ -1005,7 +1016,7 @@ export function DataGrid<T extends RowData>({
       return
     }
 
-    const positions = new Map<string, { index: number; count: number }>()
+    const positions = new Map<string, GridTreeRowPosition>()
 
     function addSiblings(siblings: typeof rows) {
       for (const [index, row] of siblings.entries()) {
@@ -2157,7 +2168,19 @@ export function DataGrid<T extends RowData>({
     const rowStyle =
       typeof styles?.row === 'function' ? styles.row(row) : styles?.row
 
-    const siblings = siblingPositions?.get(row.id)
+    const siblings = treeGrid
+      ? (getTreeRowPosition?.(row) ?? siblingPositions?.get(row.id))
+      : undefined
+
+    const validSiblings =
+      siblings &&
+      Number.isSafeInteger(siblings.index) &&
+      siblings.index > 0 &&
+      (siblings.count === -1 ||
+        (Number.isSafeInteger(siblings.count) &&
+          siblings.count >= siblings.index))
+        ? siblings
+        : undefined
 
     return (
       <div
@@ -2167,8 +2190,8 @@ export function DataGrid<T extends RowData>({
         {...keyboard.row}
         aria-rowindex={groups.length + pageOffset + index + 1}
         aria-level={treeGrid ? row.depth + 1 : undefined}
-        aria-posinset={siblings?.index}
-        aria-setsize={siblings?.count}
+        aria-posinset={validSiblings?.index}
+        aria-setsize={validSiblings?.count}
         style={{
           ...rowStyle,
           ...line,
