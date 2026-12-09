@@ -377,7 +377,7 @@ if (result.status === 'listed') {
 
 On web, stored files belong to the current origin and are subject to browser storage policies. Check `(await probeFileCapabilities()).storeFile` after mount to see whether the browser exposes a writable interface and grants access to its storage root. Web writes require a writable file handle. Existing files can still be reopened with `openStoredFile(record)` when only read access is available. Quota and write errors reject `storeFile`.
 
-Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. A dismissed dialog returns `"cancelled"`. Other targets return `"unsupported"`. Destination write and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
+Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination write and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. An open system dialog stays under platform control, and UIKit takes ownership of the export once its dialog is presented.
 
 ```ts
 import { isFileError, saveAs } from 'onyxia/files'
@@ -454,6 +454,14 @@ import { download } from 'onyxia/files'
 
 const result = download('report.pdf', bytes, { mimeType: 'application/pdf' })
 if (result === 'requested') console.log('Check your browser downloads')
+```
+
+Use `suggestFileName(displayName)` before passing a display name to a generated-byte export. It replaces path separators and NUL and supplies a fallback for an empty name, `.`, or `..`. The destination may enforce additional filename rules.
+
+```ts
+import { saveAs, suggestFileName } from 'onyxia/files'
+
+await saveAs(suggestFileName(report.title + '.pdf'), bytes)
 ```
 
 Use `downloadAttachment` to hand an existing attachment to the browser without collecting its bytes. The request retains a short URI borrow so the browser can start the download. If the app releases the attachment immediately after the request, cleanup waits for this borrow. The browser manages download completion. Both `downloadAttachment(file)` and `saveAttachmentAs(file, { maxBytes })` replace path separators in the default suggested name with underscores. The attachment keeps its original display name.
@@ -875,6 +883,16 @@ export function storeStream(
   source: ReadableStream<Uint8Array>,
   options: StoreStreamOptions,
 ): Promise<StoreResult>
+```
+
+#### `suggestFileName`
+
+Suggest a base name from display text. Replaces path separators and NUL with underscores
+and uses "attachment" for an empty name, ".", or "..".
+The chosen destination may apply additional naming rules.
+
+```ts
+export function suggestFileName(name: string): string
 ```
 
 ### Constants

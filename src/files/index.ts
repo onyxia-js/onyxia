@@ -1181,7 +1181,7 @@ export interface SaveAttachmentOptions extends SaveStreamOptions {
 export async function saveAttachmentAs(
   attachment: Attachment,
   {
-    name = suggestedAttachmentName(attachment),
+    name = suggestFileName(attachment.name),
     ...options
   }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
@@ -1341,7 +1341,12 @@ function canSaveNatively() {
   )
 }
 
-function suggestedAttachmentName({ name }: Attachment) {
+/**
+ * Suggest a base name from display text. Replaces path separators and NUL with underscores
+ * and uses "attachment" for an empty name, ".", or "..".
+ * The chosen destination may apply additional naming rules.
+ */
+export function suggestFileName(name: string): string {
   if (!name || name === '.' || name === '..') {
     return 'attachment'
   }
@@ -2078,7 +2083,7 @@ export function download(
  */
 export function downloadAttachment(
   attachment: Attachment,
-  name = suggestedAttachmentName(attachment),
+  name = suggestFileName(attachment.name),
 ): DownloadResult {
   const document = browserDownloadDocument()
 

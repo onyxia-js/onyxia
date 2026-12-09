@@ -41,9 +41,20 @@ test('picker reads bounded bytes and hands them to the browser download manager'
   await chooseTextFile(page, Buffer.alloc(5 * 1024 * 1024 + 1), 'oversized.txt')
   await expect(page.getByRole('status')).toHaveText('The file exceeds 5 MiB.')
 
-  await chooseTextFile(page)
+  await page.evaluate(() => {
+    const click = HTMLInputElement.prototype.click
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') return click.call(this)
+      HTMLInputElement.prototype.click = click
+      const files = new DataTransfer()
+      files.items.add(new File(['attachment fixture'], 'my\\attachment.txt', { type: 'text/plain' }))
+      this.files = files.files
+      queueMicrotask(() => this.dispatchEvent(new Event('change')))
+    }
+  })
+  await page.getByRole('button', { name: 'Choose file', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText(
-    'Read attachment.txt (18 bytes). Temporary attachment released.',
+    'Read my\\attachment.txt (18 bytes). Temporary attachment released.',
   )
 
   await expect(page.getByRole('button', { name: 'Save as', exact: true })).toHaveCount(0)
@@ -52,7 +63,7 @@ test('picker reads bounded bytes and hands them to the browser download manager'
   const requested = page.waitForEvent('download')
   await downloadButton.click()
   const download = await requested
-  expect(download.suggestedFilename()).toBe('attachment.txt')
+  expect(download.suggestedFilename()).toBe('my_attachment.txt')
   const chunks = []
 
   for await (const chunk of await download.createReadStream()) {

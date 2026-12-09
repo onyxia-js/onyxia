@@ -28,6 +28,7 @@ import {
   saveStreamAs,
   storeFile,
   storeStream,
+  suggestFileName,
 } from 'onyxia/files'
 
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
@@ -1695,4 +1696,14 @@ test('file exports report both write and discard failures', async () => {
       ],
     })
   }
+})
+
+test('filename suggestions retain ordinary names and replace path syntax', () => {
+  expect(suggestFileName('résumé.pdf')).toBe('résumé.pdf')
+  expect(suggestFileName('a/b\\c\0.txt')).toBe('a_b_c_.txt')
+  expect(['', '.', '..'].map(suggestFileName)).toEqual([
+    'attachment',
+    'attachment',
+    'attachment',
+  ])
 })

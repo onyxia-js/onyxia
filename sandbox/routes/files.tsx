@@ -1,5 +1,5 @@
 import { Link } from 'one'
-import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, type StoredFile } from 'onyxia/files'
+import { type AttachmentMedia, download, getFileCapabilities, isFileError, openStoredFile, pickMedia, probeFileCapabilities, readBytes, release, removeStoredFile, saveAs, storeAttachment, storeFile, suggestFileName, type StoredFile } from 'onyxia/files'
 import { useAttachmentPicker } from 'onyxia/files/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -92,7 +92,7 @@ export default function FilesExample() {
   function requestDownload() {
     if (!file) return
     try {
-      const result = download(file.name, file.bytes, { mimeType: file.mimeType })
+      const result = download(suggestFileName(file.name), file.bytes, { mimeType: file.mimeType })
       setStatus(result === "requested" ? "Download requested. Check your browser downloads." : "Downloads are unavailable here.")
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error))
@@ -106,7 +106,7 @@ export default function FilesExample() {
     setBusy(true)
     setStatus('Choosing a save destination…')
     try {
-      const result = await saveAs(file.name, file.bytes, { signal: controller.signal })
+      const result = await saveAs(suggestFileName(file.name), file.bytes, { signal: controller.signal })
       setStatus({ saved: 'File saved.', cancelled: 'Save cancelled.', unsupported: 'This browser cannot confirm a save. Use Download instead.' }[result])
     } catch (error) {
       if (isFileError(error) && error.code === 'E_ONYXIA_FILE_ABORTED') {
@@ -129,7 +129,7 @@ export default function FilesExample() {
     setBusy(true)
     setStatus('Keeping copy…')
     try {
-      const result = await storeFile(file.name, file.bytes, { mimeType: file.mimeType, media: file.media, signal: controller.signal })
+      const result = await storeFile(suggestFileName(file.name), file.bytes, { mimeType: file.mimeType, media: file.media, signal: controller.signal })
       if (result.status === 'stored') setLastStored(result.file)
       setStatus(result.status === 'stored'
         ? `Stored ${result.file.name} (${result.file.size} bytes) in app-private storage.`
