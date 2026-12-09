@@ -1,16 +1,170 @@
+import * as z from 'zod/mini'
 import type { ActionInfo } from '../commands/types.js'
-import { isCubicBezier } from '../controls/easing-value.js'
-import { isXYAxis, isXYPoint } from '../controls/xy-value.js'
-import type { TweakEntry, TweakValue } from '../tweaks/index.js'
+import { type CubicBezier, isCubicBezier } from '../controls/easing-value.js'
+import {
+  isXYAxis,
+  isXYPoint,
+  type XYAxis,
+  type XYPoint,
+} from '../controls/xy-value.js'
+
+import type { TweakEntry } from '../tweaks/index.js'
 import type { StyleCall } from './style-calls.js'
 
 export const maxFrameSize = 256 * 1024
+export const maxLogLine = 2000
+export const maxSessionLogs = 200
 
-export type Command =
-  | { type: 'action.run'; id: string; input: Record<string, unknown> }
-  | { type: 'tweak.set'; id: string; value: TweakValue }
-  | { type: 'tweak.revert'; id: string }
-  | { type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear' }
+const idSchema = z.string().check(z.regex(/^[\w:./-]{1,256}$/))
+const grantSchema = z.string().check(z.regex(/^[\da-f]{64}$/))
+const loopbackSocketSchema = z.string().check(
+  z.regex(/^ws:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/),
+  z.refine((value) => Number(value.slice(value.lastIndexOf(':') + 1)) <= 65535),
+)
+
+const recordSchema = z.custom<Record<string, unknown>>(isRecord)
+const scalarTweakValueSchema = z.union([z.string(), z.boolean(), z.number()])
+const xyPointSchema = z.custom<XYPoint>(isXYPoint)
+const cubicBezierSchema = z.custom<CubicBezier>(isCubicBezier)
+const tweakValueSchema = z.union([
+  scalarTweakValueSchema,
+  xyPointSchema,
+  cubicBezierSchema,
+])
+
+const frameSchema = z.object({ v: z.literal(1), type: z.string() })
+
+const commandIdSchema = z.string().check(z.minLength(1), z.maxLength(4096))
+const commandSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('action.run'),
+    id: commandIdSchema,
+    input: recordSchema,
+  }),
+  z.object({
+    type: z.literal('tweak.set'),
+    id: commandIdSchema,
+    value: tweakValueSchema,
+  }),
+  z.object({ type: z.literal('tweak.revert'), id: commandIdSchema }),
+  z.object({
+    type: z.literal(['inspect.start', 'inspect.cancel', 'inspect.clear']),
+  }),
+])
+
+const outcomeSchema = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), result: z.optional(recordSchema) }),
+  z.object({ ok: z.literal(false), message: z.string() }),
+])
+
+const discoveryRecordSchema = z.object({
+  v: z.literal(1),
+  instanceId: idSchema,
+  project: z.string(),
+  endpoint: loopbackSocketSchema,
+  panelGrant: grantSchema,
+})
+
+const logEntrySchema = z.object({
+  at: z.string().check(z.maxLength(32)),
+  level: z.enum(['info', 'warn', 'error']),
+  line: z.string().check(z.maxLength(maxLogLine)),
+})
+
+const inspectionSchema = z.object({
+  picking: z.boolean(),
+  element: z.optional(
+    z.object({
+      id: z.int(),
+      name: z.string(),
+      selector: z.string(),
+      classes: z.array(z.string()),
+      tweakIds: z.array(z.string()),
+      props: z.optional(
+        recordSchema.check(z.refine((props) => isInspectValue(props, 6))),
+      ),
+      styles: recordSchema.check(
+        z.refine((styles) =>
+          Object.values(styles).every((value) => typeof value === 'string'),
+        ),
+      ),
+    }),
+  ),
+})
+
+const tweakEntryFields = { id: z.string(), name: z.string() }
+const xyAxisSchema = z.custom<XYAxis>(isXYAxis)
+const tweakEntrySchema = z.union([
+  z.object({
+    ...tweakEntryFields,
+    input: z.discriminatedUnion('type', [
+      z.object({ type: z.enum(['number', 'string', 'boolean', 'color']) }),
+      z.object({
+        type: z.literal('select'),
+        options: z.array(z.union([z.string(), z.number()])),
+      }),
+    ]),
+    value: scalarTweakValueSchema,
+    override: z.nullable(scalarTweakValueSchema),
+  }),
+  z.object({
+    ...tweakEntryFields,
+    input: z.object({
+      type: z.literal('xy'),
+      xAxis: xyAxisSchema,
+      yAxis: xyAxisSchema,
+    }),
+    value: xyPointSchema,
+    override: z.nullable(xyPointSchema),
+  }),
+  z.object({
+    ...tweakEntryFields,
+    input: z.object({ type: z.literal('easing') }),
+    value: cubicBezierSchema,
+    override: z.nullable(cubicBezierSchema),
+  }),
+])
+
+// The workspace uses metadata beyond the fields checked here, so callers keep
+// the original snapshot.
+const snapshotSchema = z.object({
+  actions: z.array(
+    z.object({
+      id: idSchema,
+      title: z.string(),
+      description: z.string(),
+      effects: z.object({ summary: z.string() }),
+      availability: z.object({
+        ready: z.boolean(),
+        reason: z.optional(z.string()),
+      }),
+      input: z.optional(recordSchema),
+    }),
+  ),
+  tweaks: z.array(tweakEntrySchema),
+  styles: z.optional(
+    z.array(
+      z.object({
+        location: z.string(),
+        source: z.string(),
+        className: z.string(),
+      }),
+    ),
+  ),
+  inspection: z.optional(inspectionSchema),
+})
+
+const sessionSchema = z.object({
+  id: idSchema,
+  label: z.string(),
+  snapshot: snapshotSchema,
+})
+
+export type Command = z.infer<typeof commandSchema>
+export type Outcome = z.infer<typeof outcomeSchema>
+export type DiscoveryRecord = z.infer<typeof discoveryRecordSchema>
+export type LogEntry = z.infer<typeof logEntrySchema>
+export type LogRecord = LogEntry & { id: number }
 
 export type InspectValue =
   | null
@@ -42,42 +196,6 @@ export type Snapshot = {
   inspection?: Inspection
 }
 
-export type Outcome =
-  | { ok: true; result?: Record<string, unknown> }
-  | { ok: false; message: string }
-
-export type DiscoveryRecord = {
-  v: 1
-  instanceId: string
-  project: string
-  endpoint: string
-  panelGrant: string
-}
-
-export const maxLogLine = 2000
-export const maxSessionLogs = 200
-
-export type LogEntry = {
-  at: string
-  level: 'info' | 'warn' | 'error'
-  line: string
-}
-
-export type LogRecord = LogEntry & { id: number }
-
-export function isLogEntry(value: unknown): value is LogEntry {
-  return (
-    isRecord(value) &&
-    typeof value.at === 'string' &&
-    value.at.length <= 32 &&
-    (value.level === 'info' ||
-      value.level === 'warn' ||
-      value.level === 'error') &&
-    typeof value.line === 'string' &&
-    value.line.length <= maxLogLine
-  )
-}
-
 export type Session = {
   id: string
   label: string
@@ -96,7 +214,8 @@ export function parseFrame(text: unknown) {
   try {
     const value: unknown = JSON.parse(text)
 
-    if (isRecord(value) && value.v === 1 && typeof value.type === 'string') {
+    // The frame's payload is validated by the receiver based on its message type.
+    if (isRecord(value) && frameSchema.safeParse(value).success) {
       return value
     }
   } catch {}
@@ -113,76 +232,30 @@ export function encodeFrame(type: string, fields: object = {}) {
 }
 
 export function isId(value: unknown): value is string {
-  return typeof value === 'string' && /^[\w:./-]{1,256}$/.test(value)
+  return idSchema.safeParse(value).success
 }
 
 export function isGrant(value: unknown): value is string {
-  return typeof value === 'string' && /^[\da-f]{64}$/.test(value)
+  return grantSchema.safeParse(value).success
 }
 
 export function isLoopbackSocket(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    /^ws:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(value) &&
-    Number(value.slice(value.lastIndexOf(':') + 1)) <= 65535
-  )
-}
-
-function isScalarTweakValue(
-  value: unknown,
-): value is number | string | boolean {
-  return (
-    typeof value === 'string' ||
-    typeof value === 'boolean' ||
-    (typeof value === 'number' && Number.isFinite(value))
-  )
-}
-
-export function isTweakValue(value: unknown): value is TweakValue {
-  return isScalarTweakValue(value) || isXYPoint(value) || isCubicBezier(value)
+  return loopbackSocketSchema.safeParse(value).success
 }
 
 export function parseCommand(value: unknown): Command | undefined {
-  if (
-    isRecord(value) &&
-    (value.type === 'inspect.start' ||
-      value.type === 'inspect.cancel' ||
-      value.type === 'inspect.clear')
-  ) {
-    return { type: value.type }
-  }
+  const result = commandSchema.safeParse(value)
 
-  if (
-    !isRecord(value) ||
-    typeof value.id !== 'string' ||
-    value.id.length === 0 ||
-    value.id.length > 4096
-  ) {
-    return
-  }
-
-  const { id } = value
-
-  switch (value.type) {
-    case 'action.run':
-      if (isRecord(value.input)) {
-        return { type: value.type, id, input: value.input }
-      }
-
-      break
-    case 'tweak.set':
-      if (isTweakValue(value.value)) {
-        return { type: value.type, id, value: value.value }
-      }
-
-      break
-    case 'tweak.revert':
-      return { type: value.type, id }
-  }
+  return result.success ? result.data : undefined
 }
 
-function isInspectValue(value: unknown, depth: number): value is InspectValue {
-  if (value === null || isScalarTweakValue(value)) {
+function isInspectValue(value: unknown, depth: number): boolean {
+  if (
+    value === null ||
+    typeof value === 'string' ||
+    typeof value === 'boolean' ||
+    (typeof value === 'number' && Number.isFinite(value))
+  ) {
     return true
   }
 
@@ -193,133 +266,22 @@ function isInspectValue(value: unknown, depth: number): value is InspectValue {
   )
 }
 
-function isTweakEntry(value: unknown): value is TweakEntry {
-  if (
-    !isRecord(value) ||
-    typeof value.id !== 'string' ||
-    typeof value.name !== 'string' ||
-    !isRecord(value.input)
-  ) {
-    return false
-  }
-
-  const { input, override, value: baseline } = value
-
-  if (input.type === 'easing') {
-    return (
-      isCubicBezier(baseline) && (override === null || isCubicBezier(override))
-    )
-  }
-
-  if (input.type === 'xy') {
-    return (
-      isXYAxis(input.xAxis) &&
-      isXYAxis(input.yAxis) &&
-      isXYPoint(baseline) &&
-      (override === null || isXYPoint(override))
-    )
-  }
-
-  return (
-    ['number', 'string', 'boolean', 'color', 'select'].includes(
-      String(input.type),
-    ) &&
-    (input.type !== 'select' ||
-      (Array.isArray(input.options) &&
-        input.options.every(
-          (option: unknown) =>
-            typeof option === 'string' || typeof option === 'number',
-        ))) &&
-    isScalarTweakValue(baseline) &&
-    (override === null || isScalarTweakValue(override))
-  )
-}
-
-function isInspection(value: unknown): value is Inspection {
-  if (!isRecord(value) || typeof value.picking !== 'boolean') {
-    return false
-  }
-
-  const element = value.element
-  const isStrings = (items: unknown) =>
-    Array.isArray(items) && items.every((item) => typeof item === 'string')
-
-  return (
-    element === undefined ||
-    (isRecord(element) &&
-      Number.isSafeInteger(element.id) &&
-      typeof element.name === 'string' &&
-      typeof element.selector === 'string' &&
-      isStrings(element.classes) &&
-      isStrings(element.tweakIds) &&
-      (element.props === undefined ||
-        (isRecord(element.props) && isInspectValue(element.props, 6))) &&
-      isRecord(element.styles) &&
-      Object.values(element.styles).every((style) => typeof style === 'string'))
-  )
-}
-
 export function isSnapshot(value: unknown): value is Snapshot {
-  return (
-    isRecord(value) &&
-    (value.inspection === undefined || isInspection(value.inspection)) &&
-    (value.styles === undefined ||
-      (Array.isArray(value.styles) &&
-        value.styles.every(
-          (style) =>
-            isRecord(style) &&
-            typeof style.location === 'string' &&
-            typeof style.source === 'string' &&
-            typeof style.className === 'string',
-        ))) &&
-    Array.isArray(value.actions) &&
-    value.actions.every(
-      (action) =>
-        isRecord(action) &&
-        isId(action.id) &&
-        typeof action.title === 'string' &&
-        typeof action.description === 'string' &&
-        isRecord(action.effects) &&
-        typeof action.effects.summary === 'string' &&
-        isRecord(action.availability) &&
-        typeof action.availability.ready === 'boolean' &&
-        (action.availability.reason === undefined ||
-          typeof action.availability.reason === 'string') &&
-        (action.input === undefined || isRecord(action.input)),
-    ) &&
-    Array.isArray(value.tweaks) &&
-    value.tweaks.every(isTweakEntry)
-  )
+  return snapshotSchema.safeParse(value).success
 }
 
 export function isOutcome(value: unknown): value is Outcome {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    (value.ok === true &&
-      (value.result === undefined || isRecord(value.result))) ||
-    (value.ok === false && typeof value.message === 'string')
-  )
+  return outcomeSchema.safeParse(value).success
 }
 
 export function isDiscoveryRecord(value: unknown): value is DiscoveryRecord {
-  return (
-    isRecord(value) &&
-    value.v === 1 &&
-    isId(value.instanceId) &&
-    typeof value.project === 'string' &&
-    isLoopbackSocket(value.endpoint) &&
-    isGrant(value.panelGrant)
-  )
+  return discoveryRecordSchema.safeParse(value).success
 }
 
 export function isSession(value: unknown): value is Session {
-  return (
-    isRecord(value) &&
-    isId(value.id) &&
-    typeof value.label === 'string' &&
-    isSnapshot(value.snapshot)
-  )
+  return sessionSchema.safeParse(value).success
+}
+
+export function isLogEntry(value: unknown): value is LogEntry {
+  return logEntrySchema.safeParse(value).success
 }

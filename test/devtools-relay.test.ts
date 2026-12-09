@@ -184,7 +184,20 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
     app.send('hello', { grant: relay.createTicket(), label: 'Web' })
 
     const resumeGrant = (await app.next('ready'))?.resumeGrant
-    const snapshot = { actions: [], tweaks: [] }
+    const snapshot = {
+      actions: [],
+      tweaks: [
+        {
+          id: 'display scale',
+          name: 'Scale',
+          group: 'Display',
+          input: { type: 'select', options: [1, 2, 'auto'] },
+          value: 1,
+          override: null,
+        },
+      ],
+    }
+
     const styles = [
       {
         location: 'app.tsx:4:21',
@@ -197,17 +210,19 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
 
     const session = (await panel.next('session'))?.session as { id: string }
 
-    expect(session).toMatchObject({ snapshot: { styles } })
+    expect(session).toMatchObject({ snapshot: { ...snapshot, styles } })
 
     const command = { type: 'action.run', id: 'demo.increment', input: {} }
 
     panel.send('request', {
       requestId: 'first',
       sessionId: session.id,
-      command,
+      command: { ...command, extra: 'ignored' },
     })
 
     const interrupted = await app.next('invoke')
+
+    expect(interrupted?.command).toEqual(command)
 
     app.socket.close()
     await panel.next('disconnected')
