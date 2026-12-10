@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { embedAppleImages } from '../src/lottie/apple-assets.ts'
+import { embedNativeImages } from '../src/lottie/native-assets.ts'
 
 test('embeds each remote bitmap once and leaves precompositions and inline images intact', async () => {
   let requests = 0
@@ -20,7 +20,7 @@ test('embeds each remote bitmap once and leaves precompositions and inline image
     { id: 'composition', layers: [] },
   ]
 
-  await embedAppleImages({ assets }, new AbortController().signal)
+  await embedNativeImages({ assets }, new AbortController().signal)
   expect(requests).toBe(1)
   expect(assets).toEqual([
     { p: 'data:application/octet-stream;base64,AQID', e: 1, u: '' },
@@ -30,7 +30,7 @@ test('embeds each remote bitmap once and leaves precompositions and inline image
   ])
 })
 
-test('a failed remote bitmap rejects the Apple composition load', async () => {
+test('a failed remote bitmap rejects a native composition load', async () => {
   using server = Bun.serve({
     port: 0,
     fetch: () => new Response(null, { status: 404 }),
@@ -39,6 +39,6 @@ test('a failed remote bitmap rejects the Apple composition load', async () => {
   const composition = { assets: [{ p: server.url.href }] }
 
   await expect(
-    embedAppleImages(composition, new AbortController().signal),
+    embedNativeImages(composition, new AbortController().signal),
   ).rejects.toThrow('Lottie image request failed (HTTP 404).')
 })
