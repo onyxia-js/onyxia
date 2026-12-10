@@ -43,30 +43,30 @@ export interface RichTextState {
   canRedo: boolean
 }
 
-/** Commands for a mounted editor. Mutation commands return false when unavailable, including during composition or in read-only mode. */
+/** Commands for a mounted editor. Await mutation commands for a success result. They resolve to false when unavailable, including during composition or in read-only mode. */
 export interface RichTextEditorHandle {
-  /** Read normalized document HTML. */
+  /** Read the latest normalized document HTML reported by the editing surface. */
   getHTML(): string
   /** Replace the document as an undoable edit and notify onChange. */
-  setHTML(html: string): boolean
-  /** Read current selection, formatting, focus and history state. */
+  setHTML(html: string): Promise<boolean>
+  /** Read the latest selection, formatting, focus and history state reported by the editing surface. */
   getState(): RichTextState
-  /** Apply a document selection. Returns false for invalid or unavailable endpoints. */
-  setSelection(selection: RichTextSelection): boolean
+  /** Apply a document selection. Resolves to false for invalid or unavailable endpoints. */
+  setSelection(selection: RichTextSelection): Promise<boolean>
   /** Apply or toggle formatting and focus the editor on success. */
-  apply(format: Exclude<RichTextFormat, 'link'>): boolean
+  apply(format: Exclude<RichTextFormat, 'link'>): Promise<boolean>
   /** Add or update a link at the selection. */
-  linkTo(url: string): boolean
+  linkTo(url: string): Promise<boolean>
   /** Remove the link at the selection. */
-  removeLink(): boolean
+  removeLink(): Promise<boolean>
   /** Nest the selected list item. */
-  indent(): boolean
+  indent(): Promise<boolean>
   /** Lift the selected list item. */
-  outdent(): boolean
+  outdent(): Promise<boolean>
   /** Undo the previous edit or group of edits. */
-  undo(): boolean
+  undo(): Promise<boolean>
   /** Redo the previous undone edit or group of edits. */
-  redo(): boolean
+  redo(): Promise<boolean>
   /** Focus the editor. */
   focus(): void
   /** Blur the editor. */
@@ -79,10 +79,14 @@ export interface RichTextEditorProps {
   defaultHTML?: string
   /** Accessible name for the editable textbox. */
   label: string
-  /** Empty document hint made available to CSS and assistive technology. */
+  /** Empty document hint exposed to assistive technology and displayed by default on native. */
   placeholder?: string
-  /** Class applied to the outer mount element. Style its .onyxia-richtext-content child to customize the editor. */
+  /** Class applied to the outer mount element. On web, style its .onyxia-richtext-content child to customize the editor. */
   className?: string
+  /** CSS text for the native editor document. Web apps style the content with their app stylesheet. */
+  nativeCSS?: string
+  /** Receives an error when the native editing surface becomes unavailable or fails to start. Change the React key to retry. */
+  onError?: (error: Error) => void
   /** Whether the document can be edited. Defaults to true. */
   editable?: boolean
   /** Receives normalized HTML after document changes, including undo and redo. */

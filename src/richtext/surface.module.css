@@ -1,0 +1,3 @@
+.nativeSurface {
+  height: var(--onyxia-richtext-height, 192px);
+}

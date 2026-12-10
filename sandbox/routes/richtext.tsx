@@ -11,6 +11,7 @@ export default function RichTextExample() {
   const [editable, setEditable] = useState(true)
   const [url, setURL] = useState('')
   const [linkError, setLinkError] = useState(false)
+  const [error, setError] = useState('')
 
   return (
     <main className={styles.richtextExample}>
@@ -39,9 +40,9 @@ export default function RichTextExample() {
         <button type="button" disabled={!state?.canUndo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.undo()}>Undo</button>
         <button type="button" disabled={!state?.canRedo} onPointerDown={(event) => event.preventDefault()} onClick={() => editor.current?.redo()}>Redo</button>
       </div>
-      <form className={styles.richtextToolbar} onSubmit={(event) => {
+      <form className={styles.richtextToolbar} onSubmit={async (event) => {
         event.preventDefault()
-        setLinkError(!editor.current?.linkTo(url))
+        setLinkError(!(await editor.current?.linkTo(url)))
       }}>
         <input aria-label="Link URL" placeholder="https://example.com" value={url} onChange={(event) => setURL(event.currentTarget.value)} disabled={!editable} />
         <button disabled={!editable || !url.trim()}>Apply link</button>
@@ -56,13 +57,13 @@ export default function RichTextExample() {
         defaultHTML={html}
         placeholder="Start writing…"
         editable={editable}
+        onError={(error) => setError(error.message)}
         onChange={setHTML}
         onStateChange={setState}
       />
-      <details>
-        <summary>Document HTML</summary>
-        <pre data-testid="document-html">{html}</pre>
-      </details>
+      {error && <p role="alert">{error}</p>}
+      <h2>Document HTML</h2>
+      <pre data-testid="document-html">{html}</pre>
     </main>
   )
 }

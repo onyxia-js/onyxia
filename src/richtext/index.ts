@@ -6,4 +6,4 @@ export type {
   RichTextState,
 } from './contract.ts'
 
-export { RichTextEditor } from './editor.web.tsx'
+export { RichTextEditor } from './editor.tsx'

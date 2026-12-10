@@ -77,7 +77,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`release`](src/files/index.ts#L1414),
 [`releaseAll`](src/files/index.ts#L1440),
 [`resolveGridQuery`](src/data-grid/query.ts#L86),
-[`RichTextEditor`](src/richtext/editor.web.tsx#L161),
+[`RichTextEditor`](src/richtext/editor.tsx#L13),
 [`runAction`](src/commands/registry.ts#L432),
 [`saveAttachmentAs`](src/files/index.ts#L1618),
 [`saveStreamAs`](src/files/index.ts#L1653),
@@ -647,7 +647,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/power-search`](src/power-search/README.md) — Structured filter editor for One apps (field and operator selection, removable filter tokens, custom value editors)
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)
-- [`onyxia/richtext`](src/richtext/README.md) — A headless rich-text editor for React on the web (HTML drafts, custom toolbars, links, undo and redo)
+- [`onyxia/richtext`](src/richtext/README.md) — Headless rich-text editing across web and native (HTML drafts, custom toolbars, links, undo and redo)
 - [`onyxia/robot`](src/robot/README.md) — Declarative finite state machines (guarded transitions, shared context, async work tied to a state)
 - [`onyxia/robot/react`](src/robot/react/README.md) — A React hook for running Robot state machines (automatic re-renders on transitions, current context, event dispatch from components)
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)

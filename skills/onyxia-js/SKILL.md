@@ -55,7 +55,7 @@ For embedded playback, import `{ Video, useVideo } from "onyxia/video"` (experim
 
 For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview) and pass `crop={crop}` and `onChange={setCrop}`. The callback returns original-image pixel coordinates. Use `id="avatar-crop"` and `aria-label="Avatar crop"` to identify and name the default editor. For custom markup, call `useImageCrop({ ...options, sourceKey: src })` and spread `targets.move` or `targets.se` onto your own buttons. Use `createCenteredCrop(image, limits)` for the initial selection and `getCropPixelBounds(crop, image)` before encoding. Use `renderControls` beside the default viewport or `editor.nudge("move", 8, 0)` in a headless editor for buttons that edit without dragging. Pass a URI and pixel dimensions from `One.ImagePicker.launchLibrary({ mediaTypes: "images" })` for a picked photo. For a URL with unknown dimensions, start with `imageWidth={0}` and `imageHeight={0}` and set them from `onImageLoad={setSize}`. Increment `resetKey` with an app-driven replacement to discard a pending or active drag.
 
-For browser rich-text editing, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a One `.web.tsx` route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, and use `onStateChange={setToolbarState}` and the editor ref for app-owned controls.
+For rich-text editing on web, iOS, Android, and macOS, import `{ RichTextEditor } from "onyxia/richtext"` (experimental) in a shared route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, then use `onStateChange={setToolbarState}` for app-owned controls and await commands such as `await editor.current?.apply("bold")`. Use `nativeCSS` for styling the embedded document.
 
 For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS and macOS. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
@@ -404,7 +404,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/`](../../sandbox/routes/index.tsx) renders the standalone DevTools preview.
 - [`/devtools-api`](../../sandbox/routes/devtools-api.tsx) combines an editable step size with a component-owned increment action.
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
-- [`/richtext`](../../sandbox/routes/richtext.web.tsx) demonstrates app-owned formatting controls, link editing, history, and read-only mode.
+- [`/richtext`](../../sandbox/routes/richtext.tsx) demonstrates app-owned formatting controls, link editing, history, and read-only mode.
 - [`/sortable-list`](../../sandbox/routes/sortable-list+spa.tsx) demonstrates touch reordering, edge auto-scroll, and move buttons.
 - [`/sortable-windowed`](../../sandbox/routes/sortable-windowed+spa.tsx) demonstrates reordering across a 1,000-row windowed list.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.

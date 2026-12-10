@@ -1,19 +1,22 @@
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
-
 import type {
   RichTextEditorHandle,
   RichTextEditorProps,
   RichTextFormat,
 } from './contract.ts'
+
+export type EditorOptions = Pick<
+  RichTextEditorProps,
+  'label' | 'placeholder' | 'editable'
+>
+
+type EditorCommands = {
+  [Key in keyof RichTextEditorHandle]: (
+    ...args: Parameters<RichTextEditorHandle[Key]>
+  ) => Awaited<ReturnType<RichTextEditorHandle[Key]>>
+}
 
 const formats = {
   bold: ['bold'],
@@ -32,7 +35,7 @@ const formats = {
   link: ['link'],
 } satisfies Record<RichTextFormat, [string, Record<string, unknown>?]>
 
-function bind(editor: Editor): RichTextEditorHandle {
+function bind(editor: Editor): EditorCommands {
   const canEdit = () =>
     !editor.isDestroyed && editor.isEditable && !editor.view.composing
 
@@ -153,126 +156,87 @@ function bind(editor: Editor): RichTextEditorHandle {
   }
 }
 
-/**
- * Mounts the headless browser editor in a React or One web app. The ref is populated after mounting.
- *
- * @featured
- */
-export const RichTextEditor = forwardRef<
-  RichTextEditorHandle,
-  RichTextEditorProps
->(function RichTextEditor(props, ref) {
-  const mount = useRef<HTMLElement | null>(null)
-  const initialHTML = useRef(props.defaultHTML)
-  const options = useRef(props)
-  const [handle, setHandle] = useState<RichTextEditorHandle | null>(null)
-  const engine = useRef<Editor | null>(null)
-  const publish = useRef<(() => void) | null>(null)
-
-  useImperativeHandle<RichTextEditorHandle | null, RichTextEditorHandle | null>(
-    ref,
-    () => handle,
-    [handle],
-  )
-
-  useEffect(() => {
-    options.current = props
+export function mountEditor(
+  element: HTMLElement,
+  html: string,
+  options: EditorOptions,
+  onChange: NonNullable<RichTextEditorProps['onChange']>,
+  onStateChange: NonNullable<RichTextEditorProps['onStateChange']>,
+) {
+  const { label, editable } = options
+  const editor = new Editor({
+    element,
+    content: html,
+    editable: editable ?? true,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [1, 2, 3] },
+        horizontalRule: false,
+        trailingNode: false,
+        link: { openOnClick: false },
+      }),
+    ],
+    editorProps: {
+      attributes: {
+        class: 'onyxia-richtext-content',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': label,
+        'aria-readonly': String(editable === false),
+      },
+    },
+    onUpdate: ({ editor }) => onChange(editor.getHTML()),
   })
 
-  useEffect(() => {
-    if (!mount.current) {
+  const commands = bind(editor)
+  let previous = ''
+  const emit = () => {
+    const dom = editor.view.dom
+
+    if (editor.isEmpty) {
+      if (!dom.hasAttribute('data-empty')) {
+        dom.setAttribute('data-empty', '')
+      }
+    } else if (dom.hasAttribute('data-empty')) {
+      dom.removeAttribute('data-empty')
+    }
+
+    const state = commands.getState()
+    const key = JSON.stringify(state)
+
+    if (key === previous) {
       return
     }
 
-    const { label, editable } = options.current
-    const editor = new Editor({
-      element: mount.current,
-      content: initialHTML.current ?? '',
-      editable: editable ?? true,
-      extensions: [
-        StarterKit.configure({
-          heading: { levels: [1, 2, 3] },
-          horizontalRule: false,
-          trailingNode: false,
-          link: { openOnClick: false },
-        }),
-      ],
-      editorProps: {
-        attributes: {
-          class: 'onyxia-richtext-content',
-          role: 'textbox',
-          'aria-multiline': 'true',
-          'aria-label': label,
-          'aria-readonly': String(editable === false),
-        },
-      },
-      onUpdate: ({ editor }) => options.current.onChange?.(editor.getHTML()),
-    })
+    previous = key
+    onStateChange(state)
+  }
 
-    const commands = bind(editor)
-    let previous = ''
-    const emit = () => {
-      const dom = editor.view.dom
+  editor.on('transaction', emit).on('focus', emit).on('blur', emit)
 
-      if (editor.isEmpty) {
-        if (!dom.hasAttribute('data-empty')) {
-          dom.setAttribute('data-empty', '')
-        }
-      } else if (dom.hasAttribute('data-empty')) {
-        dom.removeAttribute('data-empty')
-      }
-
-      const state = commands.getState()
-      const key = JSON.stringify(state)
-
-      if (key === previous) {
-        return
-      }
-
-      previous = key
-      options.current.onStateChange?.(state)
-    }
-
-    editor.on('transaction', emit).on('focus', emit).on('blur', emit)
-    engine.current = editor
-    publish.current = emit
-    setHandle(commands)
-    emit()
-    return () => {
-      engine.current = null
-      publish.current = null
-      editor.destroy()
-    }
-  }, [])
-
-  useEffect(() => {
-    const editor = engine.current
-
-    if (!editor) {
-      return
-    }
-
-    const editable = props.editable ?? true
+  function configure(options: EditorOptions) {
+    const editable = options.editable ?? true
 
     if (editor.isEditable !== editable) {
       editor.setEditable(editable, false)
     }
 
-    editor.view.dom.setAttribute('aria-label', props.label)
+    editor.view.dom.setAttribute('aria-label', options.label)
     editor.view.dom.setAttribute('aria-readonly', String(!editable))
 
     const dom = editor.view.dom
 
-    if (props.placeholder) {
-      dom.setAttribute('data-placeholder', props.placeholder)
-      dom.setAttribute('aria-placeholder', props.placeholder)
+    if (options.placeholder) {
+      dom.setAttribute('data-placeholder', options.placeholder)
+      dom.setAttribute('aria-placeholder', options.placeholder)
     } else {
       dom.removeAttribute('data-placeholder')
       dom.removeAttribute('aria-placeholder')
     }
 
-    publish.current?.()
-  }, [props.editable, props.label, props.placeholder])
+    emit()
+  }
 
-  return <div ref={mount} className={props.className} />
-})
+  configure(options)
+  return { commands, configure, destroy: () => editor.destroy() }
+}
