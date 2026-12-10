@@ -40,7 +40,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createMachine`](src/robot/vendor/core/machine.js#L154),
 [`createParts`](src/ui-sdk/index.ts#L88),
 [`createPowerSearchConfig`](src/power-search/types.ts#L129),
-[`createTransferSecret`](src/iroh/index.ts#L77),
+[`createTransferSecret`](src/iroh/index.ts#L110),
 [`createTweakStore`](src/tweaks/index.tsx#L158),
 [`createWebDevtoolsInspector`](src/devtools/bridge/web/index.web.ts#L145),
 [`cx`](src/cx/index.ts#L6),
@@ -95,8 +95,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`TextArea`](src/controls/editors.tsx#L249),
 [`TextInput`](src/controls/editors.tsx#L136),
 [`Tooltip`](src/controls/presentations.tsx#L242),
-[`transferAlpn`](src/iroh/index.ts#L13),
-[`transferFile`](src/iroh/index.ts#L89),
+[`transferAlpn`](src/iroh/index.ts#L14),
+[`transferFile`](src/iroh/index.ts#L122),
 [`transition`](src/robot/vendor/core/machine.js#L53),
 [`TweakProvider`](src/tweaks/index.tsx#L279),
 [`Typeahead`](src/controls/typeahead.tsx#L302),
@@ -119,7 +119,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L655)
 
 <details>
-<summary>More APIs (475)</summary>
+<summary>More APIs (476)</summary>
 
 [`AccordionProps`](src/controls/accordion.tsx#L20),
 [`AccordionSection`](src/controls/accordion.tsx#L8),
@@ -270,7 +270,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FileInputMessages`](src/files/react/FileInput.tsx#L33),
 [`FileInputProps`](src/files/react/FileInput.tsx#L51),
 [`FileInputStatus`](src/files/react/FileInput.tsx#L24),
-[`FileOffer`](src/iroh/index.ts#L16),
+[`FileOffer`](src/iroh/index.ts#L17),
 [`formatCubicBezier`](src/controls/easing-value.ts#L33),
 [`fromNaturalCrop`](src/image-crop/geometry.ts#L93),
 [`getFileCapabilities`](src/files/index.ts#L2971),
@@ -532,6 +532,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`StoreResult`](src/files/index.ts#L2423),
 [`storeStream`](src/files/index.ts#L2467),
 [`StoreStreamOptions`](src/files/index.ts#L2461),
+[`StreamAcceptance`](src/iroh/index.ts#L27),
 [`subscribe`](src/valtio/state.ts#L187),
 [`suggestFileName`](src/files/index.ts#L1854),
 [`SwitchProps`](src/controls/widgets.tsx#L41),
@@ -548,9 +549,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Tokenizer`](src/controls/tokenizer.tsx#L24),
 [`TokenizerProps`](src/controls/tokenizer.tsx#L7),
 [`toNaturalCrop`](src/image-crop/geometry.ts#L81),
-[`TransferConnection`](src/iroh/index.ts#L24),
-[`TransferOptions`](src/iroh/index.ts#L43),
-[`TransferResult`](src/iroh/index.ts#L68),
+[`TransferConnection`](src/iroh/index.ts#L57),
+[`TransferOptions`](src/iroh/index.ts#L76),
+[`TransferResult`](src/iroh/index.ts#L101),
 [`Transition`](src/robot/index.d.ts#L288),
 [`TweakEntry`](src/tweaks/index.tsx#L75),
 [`TweakInput`](src/tweaks/index.tsx#L42),

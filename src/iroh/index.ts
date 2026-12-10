@@ -1,3 +1,4 @@
+import * as z from 'zod/mini'
 import {
   type Attachment,
   createAttachmentFromStream,
@@ -27,6 +28,30 @@ export interface StreamAcceptance {
   /** Read through end-of-stream before resolving. Honor the transfer's abort signal. */
   consume(source: ReadableStream<Uint8Array>): Promise<void>
 }
+
+const fileOfferSchema = z.object({
+  name: z
+    .string()
+    .check(
+      z.refine(
+        (name) =>
+          name.trim().length > 0 &&
+          name.length <= 255 &&
+          name !== '.' &&
+          name !== '..' &&
+          !/[/\\\0]/.test(name),
+        'Invalid filename.',
+      ),
+    ),
+  size: z
+    .number()
+    .check(
+      z.refine(
+        (size) => Number.isSafeInteger(size) && size >= 0,
+        'The file is larger than this device allows.',
+      ),
+    ),
+}) satisfies z.ZodMiniType<FileOffer>
 
 /** A dedicated Iroh connection, compatible with the browser binding. */
 export interface TransferConnection {
@@ -370,33 +395,29 @@ function validateOffer(value: unknown, maxBytes: number): FileOffer {
     throw new Error('Invalid file offer.')
   }
 
-  const { name, size } = value
+  const result = fileOfferSchema.safeParse(value)
 
-  if (
-    typeof name !== 'string' ||
-    !name.trim() ||
-    name.length > 255 ||
-    name === '.' ||
-    name === '..' ||
-    /[/\\\0]/.test(name)
-  ) {
-    throw new Error('Invalid filename.')
+  if (!result.success) {
+    if (result.error.issues.some(({ path }) => path[0] === 'name')) {
+      throw new Error('Invalid filename.')
+    }
+
+    if (result.error.issues.some(({ path }) => path[0] === 'size')) {
+      throw new Error('The file is larger than this device allows.')
+    }
+
+    throw new Error('Invalid file offer.')
   }
 
-  if (
-    typeof size !== 'number' ||
-    !Number.isSafeInteger(size) ||
-    size < 0 ||
-    size > maxBytes
-  ) {
+  if (result.data.size > maxBytes) {
     throw new Error('The file is larger than this device allows.')
   }
 
   const mimeType = 'mimeType' in value ? value.mimeType : undefined
 
   if (typeof mimeType === 'string' && /^[ -~]{1,128}$/.test(mimeType)) {
-    return { name, size, mimeType }
+    return { ...result.data, mimeType }
   }
 
-  return { name, size }
+  return result.data
 }
