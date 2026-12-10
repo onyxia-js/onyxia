@@ -1,16 +1,27 @@
 import { useMemo, useRef, useState } from 'react'
-import { Android } from 'one/android'
-import { embedAppleImages } from './apple-assets.ts'
+import type { AppleView } from './apple-view.tsx'
+import { embedNativeImages } from './native-assets.ts'
 import { loadComposition } from './composition.ts'
-import type { Playback } from './page.ts'
+import type { LottieProps } from './index.tsx'
 import type { LottieController, LottieEngine, LottieFit } from './types.ts'
 import { useLottieSession } from './use-lottie.ts'
-import type { AppleView } from './apple-view.tsx'
-import type { LottieProps } from './index.tsx'
+
+interface Playback {
+  fit: LottieFit
+  speed: number
+  loop: boolean
+  playing: boolean
+  progress: number
+  seekRevision: number
+}
 
 type NativeSurface =
   | { kind: 'apple'; json: string; View: typeof AppleView }
-  | { kind: 'android'; html: string; script: string }
+  | {
+      kind: 'android'
+      json: string
+      View: typeof import('./android-view.tsx').AndroidView
+    }
 
 type NativeSession = NativeSurface & {
   message(value: string): void
@@ -37,17 +48,15 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
   let surface: NativeSurface
 
   if (apple) {
-    await embedAppleImages(composition, signal)
-
     const { AppleView: View } = await import('./apple-view.tsx')
 
     surface = { kind: 'apple', json: JSON.stringify(composition), View }
   } else {
-    const { default: script } = await import('./page-script.js')
-    const json = JSON.stringify(composition)
-    const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}</style><body><script>globalThis.onyxiaComposition=${json.replaceAll('<', '\\u003c')};</script>`
+    await embedNativeImages(composition, signal)
 
-    surface = { kind: 'android', html, script }
+    const { AndroidView: View } = await import('./android-view.tsx')
+
+    surface = { kind: 'android', json: JSON.stringify(composition), View }
   }
 
   signal.throwIfAborted()
@@ -175,24 +184,13 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
   })
 }
 
-type AndroidHandle = React.ComponentRef<typeof Android.WebView>
-
 function NativeView({
-  props,
   page,
   command,
-  androidRef,
 }: {
-  props: LottieProps
   page: NativeSession | null
   command: { revision: number; value: string }
-  androidRef: React.RefObject<AndroidHandle | null>
 }) {
-  const source = useMemo(
-    () => (page?.kind === 'android' ? { html: page.html } : null),
-    [page],
-  )
-
   if (!page) {
     return null
   }
@@ -208,26 +206,12 @@ function NativeView({
     )
   }
 
-  if (!source) {
-    return null
-  }
-
-  const style = {
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-  } as const
-
   return (
-    <Android.WebView
-      ref={androidRef}
-      source={source}
-      injectedJavaScript={page.script}
-      style={style}
-      testID={typeof props.id === 'string' ? props.id : undefined}
-      onMessage={page.message}
-      onError={page.fail}
-      onProcessTerminate={() => page.fail('Lottie WebView terminated.')}
+    <page.View
+      json={page.json}
+      command={command.value}
+      message={page.message}
+      fail={page.fail}
     />
   )
 }
@@ -250,7 +234,6 @@ export function NativeLottie({
 
   const nextId = useRef(0)
   const [command, setCommand] = useState({ revision: 0, value: '' })
-  const androidRef = useRef<AndroidHandle>(null)
   const bridge = useMemo<NativeHost | null>(
     () =>
       host === null
@@ -268,16 +251,10 @@ export function NativeLottie({
             send(playback) {
               const value = JSON.stringify(playback)
 
-              if (process.env.ONE_PLATFORM === 'android') {
-                androidRef.current?.evaluateJavaScript(
-                  `globalThis.onyxiaUpdate?.(${value})`,
-                )
-              } else {
-                setCommand((previous) => ({
-                  revision: previous.revision + 1,
-                  value,
-                }))
-              }
+              setCommand((previous) => ({
+                revision: previous.revision + 1,
+                value,
+              }))
             },
           },
     [host],
@@ -288,11 +265,9 @@ export function NativeLottie({
   return renderHost(
     { ...controller, attach: setHost },
     <NativeView
-      props={props}
       key={page?.id}
       page={page?.document ?? null}
       command={command}
-      androidRef={androidRef}
     />,
   )
 }

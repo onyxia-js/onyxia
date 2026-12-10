@@ -1,6 +1,6 @@
-// Lottie's native image provider reads embedded image bytes synchronously.
+// Native Lottie image providers read embedded bytes synchronously.
 // Resolve network references before mounting so playback never waits on I/O.
-export async function embedAppleImages(
+export async function embedNativeImages(
   composition: Record<string, unknown>,
   signal: AbortSignal,
 ) {

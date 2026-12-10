@@ -1,24 +1,14 @@
 import { cp, rm } from 'node:fs/promises'
 
-const result = await Bun.build({
-  entrypoints: ['src/lottie/page.ts'],
-  target: 'browser',
-  format: 'iife',
-  minify: true,
-})
-
-if (!result.success) {
-  throw new AggregateError(result.logs, 'Lottie page build failed')
-}
-
-const script = (await result.outputs[0].text()).replace(
-  /<\/script/gi,
-  '<\\/script',
-)
-
-await Bun.write(
-  'dist/lottie/page-script.js',
-  `export default ${JSON.stringify(script)};\n`,
+// Remove artifacts from the former Android WebView page when reusing dist.
+await Promise.all(
+  [
+    'page.js',
+    'page.d.ts',
+    'page-script.js',
+    'apple-assets.js',
+    'apple-assets.d.ts',
+  ].map((file) => rm(`dist/lottie/${file}`, { force: true })),
 )
 
 // One discovers Swift imports in the consumer's native dependency graph.
@@ -31,6 +21,22 @@ await Bun.write(
   'dist/lottie/apple-view.js',
   'export { AppleView } from "./apple-view.tsx";\n',
 )
+
+// Keep the Kotlin Compose source beside its import for One's Android source build.
+await Bun.write(
+  'dist/lottie/android-view.tsx',
+  Bun.file('src/lottie/android-view.tsx'),
+)
+
+await Bun.write(
+  'dist/lottie/android-view.js',
+  'export { AndroidView } from "./android-view.tsx";\n',
+)
+
+const androidSource = 'lottie/native/android'
+
+await rm(`dist/${androidSource}`, { recursive: true, force: true })
+await cp(`src/${androidSource}`, `dist/${androidSource}`, { recursive: true })
 
 const nativePackage = 'lottie/native/OnyxiaLottie'
 

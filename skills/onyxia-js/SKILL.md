@@ -17,7 +17,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                   |
 | Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                     |
 | Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                           |
-| Send or stream a file through a one-time peer invite    | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                |
+| Send or stream a file through a one-time peer invite       | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                |
 | Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                             |
 | Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)           |
 | Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)                   |
@@ -57,7 +57,7 @@ For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview)
 
 For Tiptap-compatible rich-text editing on web and native One hosts, import `{ RichTextEditor }` from `"onyxia/richtext"` (experimental) in a shared route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, then use `onStateChange={setToolbarState}` for app-owned controls and await commands such as `await editor.current?.apply("bold")`. Style the shared editing surface with `className` and your app's CSS Module. Native editing uses the built-in StarterKit schema and ProseMirror history, but paste is plain text and Tiptap input rules, paste rules, automatic link detection, and custom extension plugins are not run yet.
 
-For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS and macOS. For app-owned surfaces and controls, call `useLottie(options, engine)`.
+For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS, macOS, and Android. Android builds need One's Android source build and `com.airbnb.android:lottie:6.7.1` in `native.androidModules.dependencies`. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
 For iOS and Android haptics, import `{ playHaptic }` from `"onyxia/pulsar"` (experimental) and call `await playHaptic("success")` from an interaction handler.
 

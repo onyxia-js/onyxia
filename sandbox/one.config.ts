@@ -32,6 +32,9 @@ export default {
   },
   web: { defaultRenderMode: 'ssg' },
   native: {
+    androidModules: {
+      dependencies: ['com.airbnb.android:lottie:6.7.1'],
+    },
     app: {
       scheme: 'onyxia-sandbox',
       imagePicker: { camera: 'Scan file transfer invites.' },
