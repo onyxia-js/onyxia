@@ -1,0 +1,88 @@
+.editorSurface {
+  position: relative;
+  width: 100%;
+  min-height: var(--onyxia-richtext-height, 192px);
+  box-sizing: border-box;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: inherit;
+  overflow-wrap: anywhere;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.content > :first-child {
+  margin-block-start: 0;
+}
+
+.content > :last-child {
+  margin-block-end: 0;
+}
+
+.content[data-empty][data-placeholder]::before {
+  content: attr(data-placeholder);
+  display: block;
+  height: 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.paragraph,
+.heading,
+.blockquote,
+.codeBlock {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-inline-end: -1px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  visibility: hidden;
+}
+
+.editorSurface[data-focused] .caret {
+  visibility: visible;
+}
+
+.selectedText {
+  background-color: rgb(60 130 246 / 28%);
+}
+
+.nativeInput {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: inherit;
+  z-index: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nativeInput::placeholder,
+.nativeInput::selection {
+  color: transparent;
+  background-color: transparent;
+}

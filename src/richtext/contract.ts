@@ -81,12 +81,8 @@ export interface RichTextEditorProps {
   label: string
   /** Empty document hint exposed to assistive technology and displayed by default on native. */
   placeholder?: string
-  /** Class applied to the outer mount element. On web, style its .onyxia-richtext-content child to customize the editor. */
+  /** Class applied to the editor surface. On web, style its .onyxia-richtext-content child; on native, styles inherit into the rendered document and input. */
   className?: string
-  /** CSS text for the native editor document. Web apps style the content with their app stylesheet. */
-  nativeCSS?: string
-  /** Receives an error when the native editing surface becomes unavailable or fails to start. Change the React key to retry. */
-  onError?: (error: Error) => void
   /** Whether the document can be edited. Defaults to true. */
   editable?: boolean
   /** Receives normalized HTML after document changes, including undo and redo. */

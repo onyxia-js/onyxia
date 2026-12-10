@@ -138,7 +138,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-page.ts && bun scripts/build-richtext-page.ts && bun scripts/build-pulsar.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-page.ts && bun scripts/build-pulsar.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
@@ -199,6 +199,7 @@
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.0",
     "lottie-web": "5.13.0",
+    "parse5": "^8.1.1",
     "property-information": "^7.2.0",
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2",

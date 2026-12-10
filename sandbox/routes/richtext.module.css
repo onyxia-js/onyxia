@@ -24,13 +24,16 @@
   border-radius: 0.5rem;
 }
 
+.richtextSurface > * {
+  min-height: 12rem;
+  padding: 0.75rem 1rem;
+}
+
 .richtextSurface:focus-within {
   outline: 2px solid Highlight;
 }
 
 .richtextSurface [class~="onyxia-richtext-content"] {
-  min-height: 12rem;
-  padding: 0.75rem 1rem;
   outline: none;
 }
 

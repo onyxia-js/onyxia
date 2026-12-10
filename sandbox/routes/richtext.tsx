@@ -11,7 +11,6 @@ export default function RichTextExample() {
   const [editable, setEditable] = useState(true)
   const [url, setURL] = useState('')
   const [linkError, setLinkError] = useState(false)
-  const [error, setError] = useState('')
 
   return (
     <main className={styles.richtextExample}>
@@ -57,11 +56,9 @@ export default function RichTextExample() {
         defaultHTML={html}
         placeholder="Start writing…"
         editable={editable}
-        onError={(error) => setError(error.message)}
         onChange={setHTML}
         onStateChange={setState}
       />
-      {error && <p role="alert">{error}</p>}
       <h2>Document HTML</h2>
       <pre data-testid="document-html">{html}</pre>
     </main>
