@@ -37,6 +37,7 @@ Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the modu
 - Continue developing each module until it covers the functionality, states, interactions, and integration points a real app needs. Treat a first slice or proof of concept as a milestone. Verify it against the target app workflows and document the remaining gaps you confirm.
 - Make every UI element headless and customizable, with sensible defaults. Expose state and behavior independently of presentation so consumers can replace the rendering and styling while reusing the behavior.
 - Onyxia supports all One hosts. Reuse applicable UI SDK primitives through the `src/ui-sdk/` adapter for shared control behavior. If a primitive should support a behavior and falls short on any host, fix the gap where it belongs so every consumer benefits. Fix primitive behavior in UI SDK, adaptation in `src/ui-sdk/`, and host behavior in One.
+- Do not use a WebView as a workaround for native support on iOS, Android, Linux, or macOS unless the user explicitly requests that workaround. Fix missing native behavior at the appropriate layer and report any host gaps that remain.
 
 ## Choose when to use a state machine
 
