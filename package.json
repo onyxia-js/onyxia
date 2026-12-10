@@ -132,6 +132,14 @@
       "types": "./dist/lottie/index.d.ts",
       "default": "./dist/lottie/index.js"
     },
+    "./pandacss": {
+      "types": "./dist/pandacss/index.d.ts",
+      "default": "./dist/pandacss/index.js"
+    },
+    "./pandacss/preset": {
+      "types": "./dist/pandacss/preset/index.d.ts",
+      "default": "./dist/pandacss/preset/index.js"
+    },
     "./pulsar": {
       "types": "./dist/pulsar/index.d.ts",
       "default": "./dist/pulsar/index.js"
@@ -150,7 +158,6 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && bun scripts/copy-module-readmes.ts",
     "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && cp -R src/recorder/native dist/recorder/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
@@ -163,6 +170,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@iconify-json/heroicons": "^1.2.3",
+    "@pandacss/dev": "2.7.0",
     "@types/bun": "^1.4.5",
     "@types/d3-format": "^3.0.4",
     "@types/d3-scale": "^4.0.9",

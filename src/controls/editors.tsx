@@ -9,6 +9,10 @@ type FieldFrameProps = {
   description?: ReactNode
   error?: ReactNode
   disabled?: boolean
+  classNames?: Partial<
+    Record<'field' | 'label' | 'description' | 'error', string>
+  >
+  unstyled?: boolean
   children: ReactNode
 }
 
@@ -18,23 +22,34 @@ export function FieldFrame({
   description,
   error,
   disabled,
+  classNames,
+  unstyled,
   children,
 }: FieldFrameProps) {
   return (
-    <div className={styles.field} data-disabled={disabled || undefined}>
+    <div
+      className={cx(!unstyled && styles.field, classNames?.field)}
+      data-disabled={disabled || undefined}
+    >
       {label != null && (
-        <label htmlFor={id} id={`${id}-label`}>
+        <label htmlFor={id} id={`${id}-label`} className={classNames?.label}>
           {label}
         </label>
       )}
       {children}
       {description != null && (
-        <div id={`${id}-description`} className={styles.help}>
+        <div
+          id={`${id}-description`}
+          className={cx(!unstyled && styles.help, classNames?.description)}
+        >
           {description}
         </div>
       )}
       {error != null && (
-        <div id={`${id}-error`} className={styles.error}>
+        <div
+          id={`${id}-error`}
+          className={cx(!unstyled && styles.error, classNames?.error)}
+        >
           {error}
         </div>
       )}

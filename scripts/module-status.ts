@@ -44,6 +44,8 @@ const moduleStatuses = {
   './iroh': 'experimental',
   './image-crop': 'preview',
   './lottie': 'experimental',
+  './pandacss': 'experimental',
+  './pandacss/preset': 'experimental',
   './pulsar': 'experimental',
   './power-search': 'experimental',
   './recorder': 'experimental',

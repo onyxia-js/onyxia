@@ -30,6 +30,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)             |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)                       |
 | Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)                       |
+| Style Button and Select with Panda                         | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)        |
 | Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                           |
 | Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                             |
 | Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)                 |
@@ -158,6 +159,10 @@ export function Confirm() {
   )
 }
 ```
+
+### Use Panda CSS controls
+
+Add `pandaPreset` from [`onyxia/pandacss/preset`](../../src/pandacss/preset/README.md) (experimental) to your Panda 2 config. After running `bunx panda build`, bind the generated recipes once with `createButton(onyxiaButton)` and `createSelect(onyxiaSelect)` from `onyxia/pandacss`. Pass `variants={{ variant: 'outline' }}` to Button or `variants={{ variant: 'rounded' }}` to Select. Apps can extend both recipes and add their own typed variants. Follow the [Panda CSS guide](../../src/pandacss/README.md) for setup and per-part overrides.
 
 ### Use themed controls
 

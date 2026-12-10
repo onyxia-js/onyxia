@@ -17,11 +17,38 @@ export type ControlOption = {
   disabled?: boolean
 }
 
+/** Visible parts of the Select that accept caller-supplied CSS classes. */
+export type SelectPart =
+  | 'field'
+  | 'label'
+  | 'description'
+  | 'error'
+  | 'root'
+  | 'actions'
+  | 'trigger'
+  | 'value'
+  | 'icon'
+  | 'clear'
+  | 'clearIcon'
+  | 'content'
+  | 'input'
+  | 'list'
+  | 'item'
+  | 'itemLabel'
+  | 'itemDescription'
+  | 'status'
+
 type SelectBaseProps = {
   /** Stable ID of the trigger. */
   id?: string
   /** CSS class on the outer control. */
   className?: string
+  /** Classes for the individual parts of the control. */
+  classNames?: Partial<Record<SelectPart, string>>
+  /** Omit the control's default CSS classes so the caller can supply its own. */
+  unstyled?: boolean
+  /** Replaces the decorative trigger chevron. Pass null to omit it. */
+  icon?: ReactNode
   /** Visible, associated field label. */
   label: string
   /** Additional accessible field instructions. */
@@ -70,6 +97,8 @@ type MultipleSelectProps = SelectBaseProps & {
   clearable?: boolean
   /** Accessible name of the clear button. */
   clearLabel?: string
+  /** Replaces the decorative clear icon. Pass null to omit it. */
+  clearIcon?: ReactNode
   /** Receives the next set of selected values. */
   onValueChange?: (value: string[]) => void
 }
@@ -137,6 +166,10 @@ export function Select(props: SelectProps) {
   const showClear =
     props.multiple && props.clearable && values.length > 0 && !props.disabled
 
+  function part(partName: SelectPart, ...defaults: string[]) {
+    return cx(...(props.unstyled ? [] : defaults), props.classNames?.[partName])
+  }
+
   function changeMany(next: string[]) {
     if (props.multiple) {
       if (props.value === undefined) {
@@ -174,10 +207,12 @@ export function Select(props: SelectProps) {
       description={props.description}
       error={props.error}
       disabled={props.disabled}
+      classNames={props.classNames}
+      unstyled={props.unstyled}
     >
       <SelectParts.Root
         aria-labelledby={`${id}-label`}
-        className={cx(styles.select, props.className)}
+        className={cx(part('root', styles.select), props.className)}
         {...(props.multiple
           ? { multiple: true as const, value: [...values] }
           : {
@@ -200,7 +235,7 @@ export function Select(props: SelectProps) {
         modal={false}
         virtualFocus
       >
-        <div className={styles.selectActions}>
+        <div className={part('actions', styles.selectActions)}>
           <SelectParts.Trigger
             id={id}
             ref={trigger}
@@ -213,7 +248,7 @@ export function Select(props: SelectProps) {
             )}
             aria-invalid={props.error != null || undefined}
             aria-describedby={describedBy(id, props.description, props.error)}
-            className={cx(styles.box, styles.selectTrigger)}
+            className={part('trigger', styles.box, styles.selectTrigger)}
             onKeyDown={(event) => {
               if (
                 !open &&
@@ -225,33 +260,16 @@ export function Select(props: SelectProps) {
               }
             }}
           >
-            <span id={`${id}-summary`} data-placeholder={!summary || undefined}>
+            <span
+              id={`${id}-summary`}
+              data-placeholder={!summary || undefined}
+              className={props.classNames?.value}
+            >
               {summary || (props.placeholder ?? 'Select an option')}
             </span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </SelectParts.Trigger>
-          {showClear && !open && (
-            <button
-              type="button"
-              className={styles.clear}
-              aria-label={props.clearLabel ?? `Clear ${props.label}`}
-              onClick={() => {
-                trigger.current?.focus()
-                changeMany([])
-                setOpen(false)
-              }}
-            >
+            {props.icon === undefined ? (
               <svg
+                className={props.classNames?.icon}
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"
@@ -260,8 +278,47 @@ export function Select(props: SelectProps) {
                 strokeWidth="2"
                 aria-hidden
               >
-                <path d="M18 6 6 18M6 6l12 12" />
+                <path d="m6 9 6 6 6-6" />
               </svg>
+            ) : (
+              props.icon != null && (
+                <span className={props.classNames?.icon} aria-hidden>
+                  {props.icon}
+                </span>
+              )
+            )}
+          </SelectParts.Trigger>
+          {showClear && !open && (
+            <button
+              type="button"
+              className={part('clear', styles.clear)}
+              aria-label={props.clearLabel ?? `Clear ${props.label}`}
+              onClick={() => {
+                trigger.current?.focus()
+                changeMany([])
+                setOpen(false)
+              }}
+            >
+              {props.clearIcon === undefined ? (
+                <svg
+                  className={props.classNames?.clearIcon}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              ) : (
+                props.clearIcon != null && (
+                  <span className={props.classNames?.clearIcon} aria-hidden>
+                    {props.clearIcon}
+                  </span>
+                )
+              )}
             </button>
           )}
         </div>
@@ -272,19 +329,19 @@ export function Select(props: SelectProps) {
           ))}
         <SelectParts.Content
           alignItemWithTrigger={false}
-          className={styles.selectPanel}
+          className={part('content', styles.selectPanel)}
         >
           {props.searchable && (
             <SelectParts.Input
               role="combobox"
               aria-label={`${props.label}: ${props.searchLabel ?? 'Filter options'}`}
               placeholder={props.searchLabel ?? 'Filter options'}
-              className={styles.box}
+              className={part('input', styles.box)}
             />
           )}
           <SelectParts.List
             aria-labelledby={`${id}-label`}
-            className={styles.selectList}
+            className={part('list', styles.selectList)}
           >
             {rows.map((option) => (
               <SelectParts.Item
@@ -295,17 +352,21 @@ export function Select(props: SelectProps) {
                 aria-selected={
                   option.value === bulkKey ? allSelected : undefined
                 }
-                className={styles.option}
+                className={part('item', styles.option)}
               >
-                <span>{option.label}</span>
+                <span className={props.classNames?.itemLabel}>
+                  {option.label}
+                </span>
                 {option.description && (
-                  <span className={styles.help}>{option.description}</span>
+                  <span className={part('itemDescription', styles.help)}>
+                    {option.description}
+                  </span>
                 )}
               </SelectParts.Item>
             ))}
           </SelectParts.List>
           {visible.length === 0 && (
-            <SelectParts.Status className={styles.help}>
+            <SelectParts.Status className={part('status', styles.help)}>
               {props.emptyText ?? 'No options'}
             </SelectParts.Status>
           )}

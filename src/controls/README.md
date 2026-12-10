@@ -154,6 +154,28 @@ function SelectExample() {
 }
 ```
 
+Use `classNames` to style Select's parts, and pass `unstyled` when supplying the complete appearance. Use `icon` or `clearIcon` to replace the decorative icons, or pass `null` to omit them.
+
+```tsx
+import { Select } from 'onyxia/controls'
+import styles from './preferences.module.css'
+
+function LanguagePicker() {
+  return (
+    <Select
+      label="Language"
+      unstyled
+      icon={null}
+      classNames={{
+        trigger: styles.languageTrigger,
+        content: styles.languageMenu,
+      }}
+      options={[{ value: 'en', label: 'English' }]}
+    />
+  )
+}
+```
+
 Presentations use One controls so focus restoration, modality, native actions, and sheet gestures follow host behavior. The theme reaches rendered triggers and shared popup content. The OS can still draw picker menus, context menus, alerts, sheet decorations, and tooltip bubbles.
 
 ```tsx
@@ -3122,6 +3144,7 @@ type MultipleSelectProps = SelectBaseProps & {
   selectAllLabel?: string
   clearable?: boolean
   clearLabel?: string
+  clearIcon?: ReactNode
   onValueChange?: (value: string[]) => void
 }
 ```
@@ -3148,6 +3171,9 @@ type MultipleSelectProps = SelectBaseProps & {
 
 - `clearLabel`
   Accessible name of the clear button.
+
+- `clearIcon`
+  Replaces the decorative clear icon. Pass null to omit it.
 
 - `onValueChange`
   Receives the next set of selected values.
@@ -3163,6 +3189,7 @@ type MultipleSelectProps = SelectBaseProps & {
   selectAllLabel?: string
   clearable?: boolean
   clearLabel?: string
+  clearIcon?: ReactNode
   onValueChange?: (value: string[]) => void
 }
 ```
@@ -3189,6 +3216,9 @@ type MultipleSelectProps = SelectBaseProps & {
 
 - `clearLabel`
   Accessible name of the clear button.
+
+- `clearIcon`
+  Replaces the decorative clear icon. Pass null to omit it.
 
 - `onValueChange`
   Receives the next set of selected values.
@@ -3669,6 +3699,9 @@ export type SegmentedControlProps = Choices & {
 type SelectBaseProps = {
   id?: string
   className?: string
+  classNames?: Partial<Record<SelectPart, string>>
+  unstyled?: boolean
+  icon?: ReactNode
   label: string
   description?: ReactNode
   error?: ReactNode
@@ -3689,6 +3722,15 @@ type SelectBaseProps = {
 
 - `className`
   CSS class on the outer control.
+
+- `classNames`
+  Classes for the individual parts of the control.
+
+- `unstyled`
+  Omit the control's default CSS classes so the caller can supply its own.
+
+- `icon`
+  Replaces the decorative trigger chevron. Pass null to omit it.
 
 - `label`
   Visible, associated field label.
@@ -3726,6 +3768,9 @@ type SelectBaseProps = {
 type SelectBaseProps = {
   id?: string
   className?: string
+  classNames?: Partial<Record<SelectPart, string>>
+  unstyled?: boolean
+  icon?: ReactNode
   label: string
   description?: ReactNode
   error?: ReactNode
@@ -3746,6 +3791,15 @@ type SelectBaseProps = {
 
 - `className`
   CSS class on the outer control.
+
+- `classNames`
+  Classes for the individual parts of the control.
+
+- `unstyled`
+  Omit the control's default CSS classes so the caller can supply its own.
+
+- `icon`
+  Replaces the decorative trigger chevron. Pass null to omit it.
 
 - `label`
   Visible, associated field label.
@@ -3776,6 +3830,58 @@ type SelectBaseProps = {
 
 - `name`
   Name used to submit selected values with a form.
+
+#### `SelectPart`
+
+Visible parts of the Select that accept caller-supplied CSS classes.
+
+```ts
+export type SelectPart =
+  | 'field'
+  | 'label'
+  | 'description'
+  | 'error'
+  | 'root'
+  | 'actions'
+  | 'trigger'
+  | 'value'
+  | 'icon'
+  | 'clear'
+  | 'clearIcon'
+  | 'content'
+  | 'input'
+  | 'list'
+  | 'item'
+  | 'itemLabel'
+  | 'itemDescription'
+  | 'status'
+```
+
+#### `SelectPart`
+
+Visible parts of the Select that accept caller-supplied CSS classes.
+
+```ts
+export type SelectPart =
+  | 'field'
+  | 'label'
+  | 'description'
+  | 'error'
+  | 'root'
+  | 'actions'
+  | 'trigger'
+  | 'value'
+  | 'icon'
+  | 'clear'
+  | 'clearIcon'
+  | 'content'
+  | 'input'
+  | 'list'
+  | 'item'
+  | 'itemLabel'
+  | 'itemDescription'
+  | 'status'
+```
 
 #### `SelectProps`
 
