@@ -151,6 +151,24 @@ Report OS-wide shortcut availability, its mechanism and key assignment behavior.
 export const getGlobalShortcutSupport: () => Promise<GlobalShortcutSupport>;
 ```
 
+### Functions
+
+#### `parseAccelerator`
+
+Parse an accelerator string such as `'Ctrl+Alt+KeyK'` into its normalized
+form. Keys are physical `KeyboardEvent.code` names — global shortcuts fire
+by position, not by produced character, so single letters like `'k'` are
+rejected. Returns a structured error instead of throwing.
+
+```ts
+export function parseAccelerator(
+  input: string,
+  options?: {
+    platform?: AcceleratorPlatform
+  },
+): ParseAcceleratorResult
+```
+
 ### Types
 
 #### `Accelerator`
@@ -513,22 +531,4 @@ export type ParseAcceleratorResult =
       ok: false
       error: GlobalShortcutError
     }
-```
-
-### Functions
-
-#### `parseAccelerator`
-
-Parse an accelerator string such as `'Ctrl+Alt+KeyK'` into its normalized
-form. Keys are physical `KeyboardEvent.code` names — global shortcuts fire
-by position, not by produced character, so single letters like `'k'` are
-rejected. Returns a structured error instead of throwing.
-
-```ts
-export function parseAccelerator(
-  input: string,
-  options?: {
-    platform?: AcceleratorPlatform
-  },
-): ParseAcceleratorResult
 ```
