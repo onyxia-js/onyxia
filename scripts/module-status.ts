@@ -43,6 +43,7 @@ const moduleStatuses = {
   './global-shortcuts': 'experimental',
   './icons': 'experimental',
   './iroh': 'experimental',
+  './intersection-observer': 'experimental',
   './image-crop': 'preview',
   './lottie': 'experimental',
   './pandacss': 'experimental',
