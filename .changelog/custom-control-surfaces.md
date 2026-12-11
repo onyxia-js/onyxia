@@ -27,3 +27,8 @@ export function UpdatePreference({
   )
 }
 ```
+
+#### Limitations
+
+- Surfaces use Onyxia HTML and CSS instead of One's native platform menus, dialogs, and sheets.
+- `ToastViewport` must be connected to a toaster created with `createToaster`.

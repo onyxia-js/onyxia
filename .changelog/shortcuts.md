@@ -22,3 +22,8 @@ export function ProjectBindings({ shortcuts }: { shortcuts: ShortcutRuntime }) {
 ```
 
 See the [shortcuts usage guide](../src/shortcuts/README.md) for event forwarding, lifecycle cleanup, and platform behavior.
+
+#### Limitations
+
+- Native apps must forward focused element keyboard events; One does not provide a shared app-level native key stream. iOS and Android delivery must be supplied by the app.
+- This module does not register OS-wide shortcuts, and app code cannot intercept OS-reserved shortcuts.

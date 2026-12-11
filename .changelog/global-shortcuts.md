@@ -23,3 +23,8 @@ if (!result.ok) console.warn(result.error.message)
 ```
 
 See the [global shortcuts guide](../src/global-shortcuts/README.md) for platform limits and cleanup.
+
+#### Limitations
+
+- OS-wide registration is currently supported on macOS desktop only; other targets report unsupported.
+- Carbon does not display the optional shortcut description. The consuming app must include the package's Swift source in its native build.

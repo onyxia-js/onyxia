@@ -47,3 +47,8 @@ export function Preferences() {
 ```
 
 See the [Panda CSS guide](../src/pandacss/README.md) for setup, token paths, recipe names, and part customization.
+
+#### Limitations
+
+- This API is experimental and requires Panda CSS 2 plus the `@ui-sdk/core` and `@ui-sdk/react` peer packages.
+- Select uses Onyxia-rendered sheets or popovers rather than the operating system's picker or action sheet.

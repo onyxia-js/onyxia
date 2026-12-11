@@ -32,3 +32,8 @@ export function receiveStream(
 ```
 
 See the [Iroh usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/iroh/README.md) for setup and receiver approval.
+
+#### Limitations
+
+- Each transfer uses a dedicated connection for one file, and both peers must use the same invite secret. Set `maxBytes` to bound accepted file size.
+- Live video preview depends on browser or device codec support.

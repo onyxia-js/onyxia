@@ -15,3 +15,8 @@ export function IntroAnimation({ url }: { url: string }) {
 ```
 
 See the [Lottie usage guide](../src/lottie/README.md) for Android setup and playback details.
+
+#### Limitations
+
+- The default native renderer supports iOS, macOS, and Android; web uses SVG rendering. Linux and Windows need an app-supplied engine.
+- Android requires One's Android source build and the Lottie Gradle dependency shown above.

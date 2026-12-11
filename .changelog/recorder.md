@@ -15,3 +15,9 @@ const take = await recorder.stop()
 await upload(take.bytes, { type: take.mimeType })
 recorder.dispose()
 ```
+
+#### Limitations
+
+- Linux and Windows are unsupported. Browser capture requires a secure context and a user gesture.
+- Recording pauses when the app or page backgrounds and needs an explicit resume. Native WAV files are stored in reclaimable app-cache storage; move them to permanent storage for long-term retention.
+- The API does not promise background recording or compressed formats such as AAC.

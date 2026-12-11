@@ -29,3 +29,8 @@ function DraftEditor({ saveDraft }: { saveDraft: (html: string) => void }) {
 ```
 
 See the [Rich text usage guide](../src/richtext/README.md) for native styling and supported editing behavior.
+
+#### Limitations
+
+- Native paste is plain text. Native editing does not run Tiptap input or paste rules, automatic link detection, or custom extension plugins.
+- Native editing supports the built-in StarterKit schema; app-owned toolbars and draft storage remain the caller's responsibility.

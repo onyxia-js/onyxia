@@ -20,3 +20,9 @@ if (support.available) {
   // Later, call await tray.destroy().
 }
 ```
+
+#### Limitations
+
+- Tray support is macOS only and requires a One native app build with the Swift source-module bridge. Other targets report unavailable.
+- Keeping the process alive after its last window closes requires `lastWindowClosed: 'stay'` and a residency handle. Native icon and menu rendering cannot be styled by the package.
+- Hide-on-close needs caller code in `onCloseRequest`; One does not currently expose a package API to hide windows automatically on close.
