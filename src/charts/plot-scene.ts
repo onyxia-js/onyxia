@@ -4,7 +4,13 @@ import { scaleLinear, scalePoint, scaleUtc } from 'd3-scale'
 import { arc, area, line, pie } from 'd3-shape'
 import type { AxisSpec, ChartX, PlotChartProps, SeriesHit } from './types.ts'
 
-export const palette = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f']
+export const palette = [
+  'var(--onyxia-chart-series-1, #4e79a7)',
+  'var(--onyxia-chart-series-2, #f28e2b)',
+  'var(--onyxia-chart-series-3, #e15759)',
+  'var(--onyxia-chart-series-4, #76b7b2)',
+  'var(--onyxia-chart-series-5, #59a14f)',
+]
 
 const formatNumber = format('~s')
 const formatDate = new Intl.DateTimeFormat('en', {

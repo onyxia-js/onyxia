@@ -180,7 +180,7 @@ function BarChart({
               top: y,
               width,
               height,
-              backgroundColor: '#9aa3ad',
+              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
               opacity: 0.5,
             }}
           />

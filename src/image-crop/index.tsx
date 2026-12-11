@@ -16,6 +16,8 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   id?: string
   /** Accessible name for the editor group. */
   'aria-label'?: string
+  /** Extra CSS class on the crop viewport. */
+  className?: string
   /** Image URI. */
   src: string
   /** Alternative text for the image. */
@@ -60,6 +62,7 @@ export function ImageCrop(props: ImageCropProps) {
     <fieldset
       id={props.id}
       aria-label={props['aria-label']}
+      className={props.className}
       style={{
         position: 'relative',
         width: props.width,
@@ -67,9 +70,9 @@ export function ImageCrop(props: ImageCropProps) {
         flexShrink: 0,
         margin: 0,
         padding: 0,
-        border: 0,
+        border: '1px solid var(--onyxia-image-crop-border, #333)',
         minWidth: 0,
-        backgroundColor: '#171717',
+        backgroundColor: 'var(--onyxia-image-crop-canvas, #171717)',
       }}
     >
       <CropImage
@@ -116,8 +119,9 @@ export function ImageCrop(props: ImageCropProps) {
               top: display.y,
               width: display.width,
               height: display.height,
-              border: '2px solid white',
-              backgroundColor: 'rgba(255,255,255,0.12)',
+              border: '2px solid var(--onyxia-image-crop-selection, white)',
+              backgroundColor:
+                'var(--onyxia-image-crop-selection-fill, rgb(255 255 255 / 0.12))',
             }}
           />
           {props.ruleOfThirds &&
@@ -131,7 +135,7 @@ export function ImageCrop(props: ImageCropProps) {
                     top: display.y,
                     width: 1,
                     height: display.height,
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--onyxia-image-crop-grid, white)',
                   }}
                 />
                 <div
@@ -142,7 +146,7 @@ export function ImageCrop(props: ImageCropProps) {
                     top: display.y + display.height * fraction,
                     width: display.width,
                     height: 1,
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--onyxia-image-crop-grid, white)',
                   }}
                 />
               </Fragment>
@@ -166,8 +170,9 @@ export function ImageCrop(props: ImageCropProps) {
                   top: y,
                   width,
                   height,
-                  border: '1px solid #333',
-                  backgroundColor: 'white',
+                  border:
+                    '1px solid var(--onyxia-image-crop-handle-border, #333)',
+                  backgroundColor: 'var(--onyxia-image-crop-handle, white)',
                 }}
               />
             )

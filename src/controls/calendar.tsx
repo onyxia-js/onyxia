@@ -1,6 +1,7 @@
 import { calendar } from '@ui-sdk/core/calendar'
 import { addMonths, formatDate, monthGrid, todayDate } from '@ui-sdk/core/date'
 import { type ReactNode, useState } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
 
@@ -89,6 +90,8 @@ export function useCalendar({
 }
 
 type CalendarPresentation = CalendarOptions & {
+  /** Extra CSS class on the calendar root. */
+  className?: string
   /** Accessible label for the calendar. */
   label?: string
   /** Renders the content of each selectable day. */
@@ -171,7 +174,7 @@ export function Calendar(props: CalendarProps) {
       locale={props.locale}
       weekStartsOn={props.weekStartsOn ?? 0}
       aria-label={props.label ?? 'Calendar'}
-      className={styles.calendar}
+      className={cx(styles.calendar, props.className)}
     >
       <CalendarPanel
         parts={CalendarParts}

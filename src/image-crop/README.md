@@ -667,6 +667,7 @@ Props for the ready-to-use crop editor.
 export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   id?: string
   'aria-label'?: string
+  className?: string
   src: string
   alt: string
   onImageLoad?: (size: Size) => void
@@ -684,6 +685,9 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
 
 - `aria-label`
   Accessible name for the editor group.
+
+- `className`
+  Extra CSS class on the crop viewport.
 
 - `src`
   Image URI.

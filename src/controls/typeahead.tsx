@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import { createParts } from '../ui-sdk/index'
+import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 import { containsFocus, FieldFrame } from './editors'
 import type { ControlOption } from './select'
@@ -126,6 +127,8 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
   placeholder?: string
   /** Disables editing and selection. */
   disabled?: boolean
+  /** Extra CSS class on the editable suggestion control. */
+  className?: string
   /** Renders the content of a suggestion. */
   renderOption?: (option: ControlOption) => ReactNode
 }
@@ -208,7 +211,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
   return (
     <FieldFrame id={id} label={label} disabled={disabled}>
       <SuggestionParts.Root
-        className={styles.select}
+        className={cx(styles.select, props.className)}
         {...(props.multiple
           ? {
               multiple: true as const,

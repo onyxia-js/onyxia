@@ -1,5 +1,5 @@
 import type { JSX } from 'one/jsx-runtime'
-import { forwardRef } from 'react'
+import { createElement, forwardRef, type ComponentType } from 'react'
 import {
   Select as ControlSelect,
   type SelectPart,
@@ -23,6 +23,66 @@ export type PandaButtonProps<Variants> = Omit<
 export type PandaSelectProps<Variants> = SelectProps & {
   /** Options from the app's generated slot recipe, including app-defined variants. */
   variants?: Variants
+}
+
+type ControlClassName<ControlProps> = ControlProps extends {
+  className?: infer ClassName
+}
+  ? ClassName
+  : string
+
+/** Props added when binding an app's generated Panda recipe to a control. */
+export type PandaControlProps<ControlProps, Variants> =
+  ControlProps extends unknown
+    ? Omit<ControlProps, 'className' | 'variants'> & {
+        /** Options from the app's generated recipe, including app-defined variants. */
+        variants?: Variants
+        /** Adds app-generated Panda classes to the control's own class. */
+        className?: ControlClassName<ControlProps>
+      }
+    : never
+
+function mergeControlClass<ControlProps>(
+  recipeClass: string,
+  className: unknown,
+): ControlClassName<ControlProps> {
+  if (typeof className === 'function') {
+    return ((state: unknown) =>
+      cx(
+        recipeClass,
+        Reflect.apply(className, undefined, [state]) as string | undefined,
+      )) as ControlClassName<ControlProps>
+  }
+
+  return cx(
+    recipeClass,
+    typeof className === 'string' ? className : undefined,
+  ) as ControlClassName<ControlProps>
+}
+
+/**
+ * Bind a generated Panda recipe to an Onyxia control that accepts `className`.
+ * The wrapper keeps the control's behavior and merges app classes after the
+ * recipe classes, while `variants` follows the bound recipe's generated type.
+ * @featured
+ */
+export function createControl<
+  ControlProps extends { className?: unknown },
+  Variants,
+>(
+  Control: ComponentType<ControlProps>,
+  recipe: (variants?: Variants) => string,
+) {
+  return function PandaControl({
+    variants,
+    className,
+    ...props
+  }: PandaControlProps<ControlProps, Variants>) {
+    return createElement(Control, {
+      ...props,
+      className: mergeControlClass<ControlProps>(recipe(variants), className),
+    } as unknown as ControlProps)
+  }
 }
 
 /**

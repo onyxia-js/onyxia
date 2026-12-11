@@ -28,6 +28,8 @@ export type DialogProps = Omit<
   children?: ReactNode
   /** Label of the default close button. Pass null to supply your own close action. */
   closeLabel?: string | null
+  /** Extra CSS class on the popup surface. */
+  className?: string
 }
 
 function DialogContent({
@@ -36,9 +38,10 @@ function DialogContent({
   description,
   children,
   closeLabel = 'Close',
+  className,
 }: Pick<
   DialogProps,
-  'trigger' | 'title' | 'description' | 'children' | 'closeLabel'
+  'trigger' | 'title' | 'description' | 'children' | 'closeLabel' | 'className'
 >) {
   return (
     <>
@@ -47,7 +50,7 @@ function DialogContent({
       )}
       <OneDialog.Viewport>
         <OneDialog.Backdrop />
-        <OneDialog.Popup className={styles.surface}>
+        <OneDialog.Popup className={cx(styles.surface, className)}>
           <OneDialog.Title className={styles.surfaceTitle}>
             {title}
           </OneDialog.Title>
@@ -79,6 +82,7 @@ export function Dialog({
   description,
   children,
   closeLabel,
+  className,
   ...props
 }: DialogProps) {
   return (
@@ -88,6 +92,7 @@ export function Dialog({
         title={title}
         description={description}
         closeLabel={closeLabel}
+        className={className}
       >
         {children}
       </DialogContent>
@@ -106,6 +111,7 @@ export function BottomSheet({
   description,
   children,
   closeLabel,
+  className,
   ...props
 }: Omit<DialogProps, 'presentation'>) {
   return (
@@ -115,6 +121,7 @@ export function BottomSheet({
         title={title}
         description={description}
         closeLabel={closeLabel}
+        className={className}
       >
         {children}
       </DialogContent>
@@ -135,6 +142,8 @@ export type PopoverProps = Pick<
   children?: ReactNode
   /** Preferred side of the trigger, where the platform exposes positioning. */
   side?: ComponentProps<typeof OnePopover.Popup>['side']
+  /** Extra CSS class on the popup surface. */
+  className?: string
 }
 
 /** A themed anchored panel using One's platform popover presentation. */
@@ -142,6 +151,7 @@ export function Popover({
   trigger,
   title,
   side,
+  className,
   children,
   ...props
 }: PopoverProps) {
@@ -149,7 +159,7 @@ export function Popover({
     <OnePopover.Root {...props}>
       <OnePopover.Trigger className={styles.box}>{trigger}</OnePopover.Trigger>
       <OnePopover.Viewport>
-        <OnePopover.Popup side={side} className={styles.surface}>
+        <OnePopover.Popup side={side} className={cx(styles.surface, className)}>
           <OnePopover.Title className={styles.surfaceTitle}>
             {title}
           </OnePopover.Title>
@@ -166,6 +176,8 @@ export type MenuProps = {
   trigger: string
   /** Supply One Menu parts or Onyxia MenuItem children. */
   children: ReactNode
+  /** Extra CSS class on the menu surface. */
+  className?: string
 }
 
 /**
@@ -173,14 +185,14 @@ export type MenuProps = {
  *
  * @featured
  */
-export function DropdownMenu({ trigger, children }: MenuProps) {
+export function DropdownMenu({ trigger, children, className }: MenuProps) {
   return (
     <OneMenu.Root>
       <OneMenu.Trigger className={styles.box}>{trigger}</OneMenu.Trigger>
       <OneMenu.Popup
         side="bottom"
         align="start"
-        className={cx(styles.surface, styles.menu)}
+        className={cx(styles.surface, styles.menu, className)}
       >
         {children}
       </OneMenu.Popup>
@@ -196,6 +208,7 @@ export function DropdownMenu({ trigger, children }: MenuProps) {
 export function ContextMenu({
   trigger,
   children,
+  className,
 }: Omit<MenuProps, 'trigger'> & {
   /** Content on which the context gesture is recognized. */
   trigger: ReactNode
@@ -203,7 +216,9 @@ export function ContextMenu({
   return (
     <OneContextMenu.Root>
       <OneContextMenu.Trigger>{trigger}</OneContextMenu.Trigger>
-      <OneContextMenu.Popup className={cx(styles.surface, styles.menu)}>
+      <OneContextMenu.Popup
+        className={cx(styles.surface, styles.menu, className)}
+      >
         {children}
       </OneContextMenu.Popup>
     </OneContextMenu.Root>
@@ -215,6 +230,7 @@ export function MenuItem({
   children,
   disabled,
   onClick,
+  className,
 }: {
   /** Visible title of the action. */
   children: string
@@ -222,10 +238,12 @@ export function MenuItem({
   disabled?: boolean
   /** Handler invoked when the action is chosen. */
   onClick: () => void
+  /** Extra CSS class on the menu item. */
+  className?: string
 }) {
   return (
     <OneMenu.Item
-      className={styles.menuItem}
+      className={cx(styles.menuItem, className)}
       disabled={disabled}
       onClick={onClick}
     >
@@ -242,17 +260,22 @@ export function MenuItem({
 export function Tooltip({
   text,
   children,
+  className,
 }: {
   /** Plain text used by the rendered bubble and native hints. */
   text: string
   /** A trigger element accepted by One's render prop. */
   children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>
+  /** Extra CSS class on the tooltip popup. */
+  className?: string
 }) {
   return (
     <OneTooltip.Root>
       <OneTooltip.Trigger render={children} />
       <OneTooltip.Viewport>
-        <OneTooltip.Popup className={cx(styles.surface, styles.tooltip)}>
+        <OneTooltip.Popup
+          className={cx(styles.surface, styles.tooltip, className)}
+        >
           {text}
         </OneTooltip.Popup>
       </OneTooltip.Viewport>
@@ -294,6 +317,7 @@ export function AlertDialog({
   onConfirm,
   cancelLabel = 'Cancel',
   destructive,
+  className,
 }: {
   /** Whether the confirmation is open. */
   open: boolean
@@ -313,6 +337,8 @@ export function AlertDialog({
   cancelLabel?: string
   /** Marks the confirmation as destructive on native and in the shared style. */
   destructive?: boolean
+  /** Extra CSS class on the confirmation surface. */
+  className?: string
 }) {
   return (
     <OneAlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -323,7 +349,7 @@ export function AlertDialog({
       )}
       <OneAlertDialog.Viewport>
         <OneAlertDialog.Backdrop />
-        <OneAlertDialog.Popup className={styles.surface}>
+        <OneAlertDialog.Popup className={cx(styles.surface, className)}>
           <OneAlertDialog.Title className={styles.surfaceTitle}>
             {title}
           </OneAlertDialog.Title>

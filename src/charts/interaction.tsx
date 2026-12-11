@@ -213,7 +213,7 @@ export function ChartCursor({
               top: plot.y,
               width: 1,
               height: plot.height,
-              backgroundColor: '#9aa3ad',
+              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
             }}
           />
           <span
@@ -225,7 +225,7 @@ export function ChartCursor({
               top: datum.y,
               width: plot.width,
               height: 1,
-              backgroundColor: '#9aa3ad',
+              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
             }}
           />
         </>
@@ -242,8 +242,8 @@ export function ChartCursor({
             padding: '3px 6px',
             borderRadius: 4,
             fontSize: 12,
-            color: '#fff',
-            backgroundColor: '#222a36',
+            color: 'var(--onyxia-chart-tooltip-color, #fff)',
+            backgroundColor: 'var(--onyxia-chart-tooltip-background, #222a36)',
             overflowWrap: 'anywhere',
           }}
         >

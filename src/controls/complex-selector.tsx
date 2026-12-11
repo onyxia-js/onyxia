@@ -60,6 +60,8 @@ export type ComplexSelectorProps<Value> = Pick<
     renderValue: (value: Value) => ReactNode
     /** Renders the app-owned picker. */
     children: (context: ComplexSelectorContext<Value>) => ReactNode
+    /** Extra CSS class on the field root. */
+    className?: string
     /** Extra CSS class for the popup. */
     contentClassName?: string
   }
@@ -86,6 +88,7 @@ export function ComplexSelector<Value>({
   placeholder = 'Choose an option',
   renderValue,
   children,
+  className,
   contentClassName,
   open,
   onOpenChange,
@@ -149,6 +152,7 @@ export function ComplexSelector<Value>({
       description={description}
       error={error}
       disabled={disabled}
+      className={className}
     >
       <SelectorParts.Root
         controller={controller}

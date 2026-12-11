@@ -3,6 +3,7 @@ import { Head, Slot, usePathname } from 'one'
 
 const titles: Record<string, string> = {
   '/controls': 'Controls',
+  '/pandacss': 'Panda CSS controls',
   '/controls-presentations': 'Presentation controls',
   '/blocking-image': 'Blocking image example',
   '/devtools-api': 'DevTools API example',

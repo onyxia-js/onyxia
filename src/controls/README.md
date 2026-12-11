@@ -39,7 +39,7 @@ export function Preferences() {
 }
 ```
 
-The primary tokens are `--onyxia-control-accent`, `--onyxia-control-surface`, `--onyxia-control-text`, `--onyxia-control-muted`, `--onyxia-control-border`, `--onyxia-control-track`, `--onyxia-control-selected`, `--onyxia-control-recessed`, `--onyxia-control-switch-thumb`, `--onyxia-control-height`, and `--onyxia-control-radius`. Feedback also uses `--onyxia-control-success`, `--onyxia-control-warning`, and `--onyxia-control-danger`. Unlayered app CSS can override the default `onyxia-controls` layer.
+The primary tokens are `--onyxia-control-accent`, `--onyxia-control-surface`, `--onyxia-control-text`, `--onyxia-control-muted`, `--onyxia-control-border`, `--onyxia-control-track`, `--onyxia-control-selected`, `--onyxia-control-recessed`, `--onyxia-control-switch-thumb`, `--onyxia-control-height`, and `--onyxia-control-radius`. Feedback also uses `--onyxia-control-success`, `--onyxia-control-warning`, and `--onyxia-control-danger`. Baseline control styles use Panda's `base` layer, so Panda recipe and utility classes can override them. Unlayered app CSS also takes precedence.
 
 ```css
 :root {
@@ -47,6 +47,34 @@ The primary tokens are `--onyxia-control-accent`, `--onyxia-control-surface`, `-
   --onyxia-control-selected: light-dark(#d3efe1, #234337);
   --onyxia-control-radius: 8px;
   --onyxia-control-warning: light-dark(#8a5400, #ffc86a);
+}
+```
+
+In Panda apps, pass generated utility classes through `className` to customize a control's documented visual root. For editors this is the input or textarea; for dialogs and popovers it is the popup surface. `Select` exposes per-part `classNames` instead.
+
+```tsx
+import { Dialog, TextInput } from 'onyxia/controls'
+import { css } from '../styled-system/css/index.mjs'
+
+export function BrandedFields() {
+  return (
+    <>
+      <TextInput
+        label="Project name"
+        className={css({
+          borderColor: 'blue.700',
+          _focusVisible: { outlineColor: 'blue.700' },
+        })}
+      />
+      <Dialog
+        trigger="Open settings"
+        title="Settings"
+        className={css({ maxWidth: '42rem' })}
+      >
+        <p>Customize the popup surface with Panda utilities.</p>
+      </Dialog>
+    </>
+  )
 }
 ```
 
@@ -79,7 +107,7 @@ function TextInputExample() {
 }
 ```
 
-Themed switches, sliders, toggles and progress bars use the shared parts enabled by a One skin. Select renders a shared anchored listbox with disabled choices, optional filtering, and single or multiple selection. Segmented choices use One's radio semantics. Tabs use the UI SDK tabs behavior through `onyxia/ui-sdk`.
+Themed switches, sliders, toggles and progress bars use the shared parts enabled by a One skin. Select keeps its single- or multiple-selection behavior and renders its own list UI: `presentation="auto"` opens an Onyxia-rendered sheet on small touch screens and an anchored listbox elsewhere. The sheet has swipe dismissal, a custom dimmed backdrop, and safe-area spacing; Select does not invoke the platform's picker or system actionsheet. Set `presentation="popover"` or `presentation="sheet"` to force a layout. Segmented choices use One's radio semantics. Tabs use the UI SDK tabs behavior through `onyxia/ui-sdk`.
 
 ```tsx
 import {
@@ -143,6 +171,7 @@ function SelectExample() {
       searchable
       selectAll
       clearable
+      presentation="auto"
       options={[
         { value: 'home', label: 'Home' },
         { value: 'work', label: 'Work' },
@@ -1401,12 +1430,16 @@ export type CalendarOptions = {
 
 ```ts
 type CalendarPresentation = CalendarOptions & {
+  className?: string
   label?: string
   renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
 }
 ```
 
 **Properties**
+
+- `className`
+  Extra CSS class on the calendar root.
 
 - `label`
   Accessible label for the calendar.
@@ -1418,12 +1451,16 @@ type CalendarPresentation = CalendarOptions & {
 
 ```ts
 type CalendarPresentation = CalendarOptions & {
+  className?: string
   label?: string
   renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
 }
 ```
 
 **Properties**
+
+- `className`
+  Extra CSS class on the calendar root.
 
 - `label`
   Accessible label for the calendar.
@@ -1675,6 +1712,7 @@ type Choices = {
   onValueChange?: (value: string) => void
   disabled?: boolean
   fill?: boolean
+  className?: string
 }
 ```
 
@@ -1697,6 +1735,9 @@ type Choices = {
 
 - `fill`
   Lets the segments share the available width.
+
+- `className`
+  Extra CSS class on the root.
 
 #### `Choices`
 
@@ -1708,6 +1749,7 @@ type Choices = {
   onValueChange?: (value: string) => void
   disabled?: boolean
   fill?: boolean
+  className?: string
 }
 ```
 
@@ -1731,6 +1773,9 @@ type Choices = {
 - `fill`
   Lets the segments share the available width.
 
+- `className`
+  Extra CSS class on the root.
+
 #### `CollapsibleProps`
 
 A single section that can be opened or closed.
@@ -2045,6 +2090,7 @@ export type ComplexSelectorProps<Value> = Pick<
     placeholder?: ReactNode
     renderValue: (value: Value) => ReactNode
     children: (context: ComplexSelectorContext<Value>) => ReactNode
+    className?: string
     contentClassName?: string
   }
 ```
@@ -2092,6 +2138,9 @@ export type ComplexSelectorProps<Value> = Pick<
 
 - `children`
   Renders the app-owned picker.
+
+- `className`
+  Extra CSS class on the field root.
 
 - `contentClassName`
   Extra CSS class for the popup.
@@ -2120,6 +2169,7 @@ export type ComplexSelectorProps<Value> = Pick<
     placeholder?: ReactNode
     renderValue: (value: Value) => ReactNode
     children: (context: ComplexSelectorContext<Value>) => ReactNode
+    className?: string
     contentClassName?: string
   }
 ```
@@ -2167,6 +2217,9 @@ export type ComplexSelectorProps<Value> = Pick<
 
 - `children`
   Renders the app-owned picker.
+
+- `className`
+  Extra CSS class on the field root.
 
 - `contentClassName`
   Extra CSS class for the popup.
@@ -2521,6 +2574,7 @@ export type DialogProps = Omit<
   description?: string
   children?: ReactNode
   closeLabel?: string | null
+  className?: string
 }
 ```
 
@@ -2540,6 +2594,9 @@ export type DialogProps = Omit<
 
 - `closeLabel`
   Label of the default close button. Pass null to supply your own close action.
+
+- `className`
+  Extra CSS class on the popup surface.
 
 #### `DialogProps`
 
@@ -2555,6 +2612,7 @@ export type DialogProps = Omit<
   description?: string
   children?: ReactNode
   closeLabel?: string | null
+  className?: string
 }
 ```
 
@@ -2575,6 +2633,9 @@ export type DialogProps = Omit<
 - `closeLabel`
   Label of the default close button. Pass null to supply your own close action.
 
+- `className`
+  Extra CSS class on the popup surface.
+
 #### `EasingEditorOptions`
 
 Controlled or uncontrolled cubic Bézier editing and drag preview.
@@ -2693,6 +2754,7 @@ type EditorFrameProps = {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  className?: string
 }
 ```
 
@@ -2715,6 +2777,9 @@ type EditorFrameProps = {
 
 - `onValueChange`
   Receives text after a user edit.
+
+- `className`
+  Extra CSS class on the editable element.
 
 #### `EditorFrameProps`
 
@@ -2726,6 +2791,7 @@ type EditorFrameProps = {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  className?: string
 }
 ```
 
@@ -2748,6 +2814,9 @@ type EditorFrameProps = {
 
 - `onValueChange`
   Receives text after a user edit.
+
+- `className`
+  Extra CSS class on the editable element.
 
 #### `FieldProps`
 
@@ -3003,6 +3072,7 @@ Props for the themed parts of a dropdown command menu.
 export type MenuProps = {
   trigger: string
   children: ReactNode
+  className?: string
 }
 ```
 
@@ -3013,6 +3083,9 @@ export type MenuProps = {
 
 - `children`
   Supply One Menu parts or Onyxia MenuItem children.
+
+- `className`
+  Extra CSS class on the menu surface.
 
 #### `MenuProps`
 
@@ -3022,6 +3095,7 @@ Props for the themed parts of a dropdown command menu.
 export type MenuProps = {
   trigger: string
   children: ReactNode
+  className?: string
 }
 ```
 
@@ -3032,6 +3106,9 @@ export type MenuProps = {
 
 - `children`
   Supply One Menu parts or Onyxia MenuItem children.
+
+- `className`
+  Extra CSS class on the menu surface.
 
 #### `MeterProps`
 
@@ -3408,6 +3485,7 @@ export type PopoverProps = Pick<
   title: string
   children?: ReactNode
   side?: ComponentProps<typeof OnePopover.Popup>['side']
+  className?: string
 }
 ```
 
@@ -3424,6 +3502,9 @@ export type PopoverProps = Pick<
 
 - `side`
   Preferred side of the trigger, where the platform exposes positioning.
+
+- `className`
+  Extra CSS class on the popup surface.
 
 #### `PopoverProps`
 
@@ -3438,6 +3519,7 @@ export type PopoverProps = Pick<
   title: string
   children?: ReactNode
   side?: ComponentProps<typeof OnePopover.Popup>['side']
+  className?: string
 }
 ```
 
@@ -3455,6 +3537,9 @@ export type PopoverProps = Pick<
 - `side`
   Preferred side of the trigger, where the platform exposes positioning.
 
+- `className`
+  Extra CSS class on the popup surface.
+
 #### `ProgressBarProps`
 
 Progress props, with a null value for indeterminate progress.
@@ -3712,6 +3797,7 @@ type SelectBaseProps = {
   searchLabel?: string
   emptyText?: string
   name?: string
+  presentation?: SelectPresentation
 }
 ```
 
@@ -3761,6 +3847,10 @@ type SelectBaseProps = {
 
 - `name`
   Name used to submit selected values with a form.
+
+- `presentation`
+  Uses a custom bottom sheet on small touch screens when set to `auto`.
+  Defaults to `auto`; choose `popover` or `sheet` to force one presentation.
 
 #### `SelectBaseProps`
 
@@ -3781,6 +3871,7 @@ type SelectBaseProps = {
   searchLabel?: string
   emptyText?: string
   name?: string
+  presentation?: SelectPresentation
 }
 ```
 
@@ -3831,6 +3922,10 @@ type SelectBaseProps = {
 - `name`
   Name used to submit selected values with a form.
 
+- `presentation`
+  Uses a custom bottom sheet on small touch screens when set to `auto`.
+  Defaults to `auto`; choose `popover` or `sheet` to force one presentation.
+
 #### `SelectPart`
 
 Visible parts of the Select that accept caller-supplied CSS classes.
@@ -3881,6 +3976,22 @@ export type SelectPart =
   | 'itemLabel'
   | 'itemDescription'
   | 'status'
+```
+
+#### `SelectPresentation`
+
+Popup presentation used by the Select.
+
+```ts
+export type SelectPresentation = 'popover' | 'sheet' | 'auto'
+```
+
+#### `SelectPresentation`
+
+Popup presentation used by the Select.
+
+```ts
+export type SelectPresentation = 'popover' | 'sheet' | 'auto'
 ```
 
 #### `SelectProps`
@@ -4580,8 +4691,9 @@ Props for a searchable field with removable selections.
 ```ts
 export type TokenizerProps = Omit<
   TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
+  'value' | 'defaultValue' | 'onValueChange' | 'className'
 > & {
+  className?: string
   value?: readonly ControlOption[]
   defaultValue?: readonly ControlOption[]
   onValueChange?: (value: readonly ControlOption[]) => void
@@ -4591,6 +4703,9 @@ export type TokenizerProps = Omit<
 ```
 
 **Properties**
+
+- `className`
+  Extra CSS class on the token field wrapper.
 
 - `value`
   Controlled selections, in display order.
@@ -4614,8 +4729,9 @@ Props for a searchable field with removable selections.
 ```ts
 export type TokenizerProps = Omit<
   TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
+  'value' | 'defaultValue' | 'onValueChange' | 'className'
 > & {
+  className?: string
   value?: readonly ControlOption[]
   defaultValue?: readonly ControlOption[]
   onValueChange?: (value: readonly ControlOption[]) => void
@@ -4625,6 +4741,9 @@ export type TokenizerProps = Omit<
 ```
 
 **Properties**
+
+- `className`
+  Extra CSS class on the token field wrapper.
 
 - `value`
   Controlled selections, in display order.
@@ -4653,6 +4772,7 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
   onValueChange?: (value: ControlOption | null) => void
   placeholder?: string
   disabled?: boolean
+  className?: string
   renderOption?: (option: ControlOption) => ReactNode
 }
 ```
@@ -4676,6 +4796,9 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
 
 - `disabled`
   Disables editing and selection.
+
+- `className`
+  Extra CSS class on the editable suggestion control.
 
 - `renderOption`
   Renders the content of a suggestion.
@@ -4692,6 +4815,7 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
   onValueChange?: (value: ControlOption | null) => void
   placeholder?: string
   disabled?: boolean
+  className?: string
   renderOption?: (option: ControlOption) => ReactNode
 }
 ```
@@ -4715,6 +4839,9 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
 
 - `disabled`
   Disables editing and selection.
+
+- `className`
+  Extra CSS class on the editable suggestion control.
 
 - `renderOption`
   Renders the content of a suggestion.
@@ -5150,6 +5277,7 @@ export function AlertDialog({
   onConfirm,
   cancelLabel,
   destructive,
+  className,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -5160,6 +5288,7 @@ export function AlertDialog({
   onConfirm: () => void
   cancelLabel?: string
   destructive?: boolean
+  className?: string
 }): import('one/jsx').JSX.Element
 ```
 
@@ -5192,6 +5321,9 @@ export function AlertDialog({
 - `destructive`
   Marks the confirmation as destructive on native and in the shared style.
 
+- `className`
+  Extra CSS class on the confirmation surface.
+
 #### `BottomSheet`
 
 A bottom sheet with the dialog panel's theme and One's snap point props.
@@ -5203,6 +5335,7 @@ export function BottomSheet({
   description,
   children,
   closeLabel,
+  className,
   ...props
 }: Omit<DialogProps, 'presentation'>): import('one/jsx').JSX.Element
 ```
@@ -5372,6 +5505,7 @@ export function ComplexSelector<Value>({
   placeholder,
   renderValue,
   children,
+  className,
   contentClassName,
   open,
   onOpenChange,
@@ -5388,6 +5522,7 @@ Right-click or long-press command menu with themed shared menu parts.
 export function ContextMenu({
   trigger,
   children,
+  className,
 }: Omit<MenuProps, 'trigger'> & {
   trigger: ReactNode
 }): import('one/jsx').JSX.Element
@@ -5460,6 +5595,7 @@ export function Dialog({
   description,
   children,
   closeLabel,
+  className,
   ...props
 }: DialogProps): import('one/jsx').JSX.Element
 ```
@@ -5472,6 +5608,7 @@ A command menu whose trigger and shared popup take the controls theme.
 export function DropdownMenu({
   trigger,
   children,
+  className,
 }: MenuProps): import('one/jsx').JSX.Element
 ```
 
@@ -5548,10 +5685,12 @@ export function MenuItem({
   children,
   disabled,
   onClick,
+  className,
 }: {
   children: string
   disabled?: boolean
   onClick: () => void
+  className?: string
 }): import('one/jsx').JSX.Element
 ```
 
@@ -5565,6 +5704,9 @@ export function MenuItem({
 
 - `onClick`
   Handler invoked when the action is chosen.
+
+- `className`
+  Extra CSS class on the menu item.
 
 #### `Meter`
 
@@ -5627,6 +5769,7 @@ export function Popover({
   trigger,
   title,
   side,
+  className,
   children,
   ...props
 }: PopoverProps): import('one/jsx').JSX.Element
@@ -5681,6 +5824,7 @@ export function SegmentedControl({
   options,
   defaultValue,
   fill,
+  className,
   ...props
 }: SegmentedControlProps): import('one/jsx').JSX.Element
 ```
@@ -5763,6 +5907,7 @@ export function Tabs({
   onValueChange,
   fill,
   disabled,
+  className,
   activateOnFocus,
   keepMounted,
 }: TabsProps): import('one/jsx').JSX.Element
@@ -5867,6 +6012,7 @@ export function Tokenizer({
   loadOptions,
   renderToken,
   removeLabel,
+  className,
   ...field
 }: TokenizerProps): import('one/jsx').JSX.Element
 ```
@@ -5879,9 +6025,11 @@ Tooltip text, styled where One renders the tooltip bubble.
 export function Tooltip({
   text,
   children,
+  className,
 }: {
   text: string
   children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>
+  className?: string
 }): import('one/jsx').JSX.Element
 ```
 
@@ -5892,6 +6040,9 @@ export function Tooltip({
 
 - `children`
   A trigger element accepted by One's render prop.
+
+- `className`
+  Extra CSS class on the tooltip popup.
 
 #### `Typeahead`
 

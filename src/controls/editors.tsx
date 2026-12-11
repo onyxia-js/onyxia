@@ -9,6 +9,7 @@ type FieldFrameProps = {
   description?: ReactNode
   error?: ReactNode
   disabled?: boolean
+  className?: string
   classNames?: Partial<
     Record<'field' | 'label' | 'description' | 'error', string>
   >
@@ -22,13 +23,14 @@ export function FieldFrame({
   description,
   error,
   disabled,
+  className,
   classNames,
   unstyled,
   children,
 }: FieldFrameProps) {
   return (
     <div
-      className={cx(!unstyled && styles.field, classNames?.field)}
+      className={cx(!unstyled && styles.field, classNames?.field, className)}
       data-disabled={disabled || undefined}
     >
       {label != null && (
@@ -120,6 +122,8 @@ type EditorFrameProps = {
   defaultValue?: string
   /** Receives text after a user edit. */
   onValueChange?: (value: string) => void
+  /** Extra CSS class on the editable element. */
+  className?: string
 }
 
 /** Single-line editor props, including native autocomplete and keyboard hints. */

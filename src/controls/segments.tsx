@@ -1,6 +1,7 @@
 import { tabs } from '@ui-sdk/core/tabs'
 import { Radio, RadioGroup } from 'one/ui'
 import type { ReactNode } from 'react'
+import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
 import type { ControlOption } from './select'
@@ -18,6 +19,8 @@ type Choices = {
   disabled?: boolean
   /** Lets the segments share the available width. */
   fill?: boolean
+  /** Extra CSS class on the root. */
+  className?: string
 }
 
 /** A single choice from a group of segments. */
@@ -38,6 +41,7 @@ export function SegmentedControl({
   options,
   defaultValue,
   fill,
+  className,
   ...props
 }: SegmentedControlProps) {
   return (
@@ -47,7 +51,7 @@ export function SegmentedControl({
         defaultValue ?? options.find((item) => !item.disabled)?.value
       }
       aria-label={label}
-      className={styles.segments}
+      className={cx(styles.segments, className)}
       data-fill={fill || undefined}
     >
       {options.map((item) => (
@@ -100,12 +104,13 @@ export function Tabs({
   onValueChange,
   fill,
   disabled,
+  className,
   activateOnFocus = true,
   keepMounted,
 }: TabsProps) {
   return (
     <TabParts.Root
-      className={styles.tabs}
+      className={cx(styles.tabs, className)}
       value={value}
       defaultValue={defaultValue}
       activation={activateOnFocus ? 'automatic' : 'manual'}

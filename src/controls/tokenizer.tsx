@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react'
+import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 import type { ControlOption } from './select'
 import { SuggestionField, type TypeaheadProps } from './typeahead'
@@ -6,8 +7,10 @@ import { SuggestionField, type TypeaheadProps } from './typeahead'
 /** Props for a searchable field with removable selections. */
 export type TokenizerProps = Omit<
   TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
+  'value' | 'defaultValue' | 'onValueChange' | 'className'
 > & {
+  /** Extra CSS class on the token field wrapper. */
+  className?: string
   /** Controlled selections, in display order. */
   value?: readonly ControlOption[]
   /** Initial selections when uncontrolled. */
@@ -29,6 +32,7 @@ export function Tokenizer({
   loadOptions,
   renderToken,
   removeLabel,
+  className,
   ...field
 }: TokenizerProps) {
   const [selection, setSelection] = useState(defaultValue)
@@ -42,7 +46,7 @@ export function Tokenizer({
   }
 
   return (
-    <div className={styles.tokenizer}>
+    <div className={cx(styles.tokenizer, className)}>
       {selected.length > 0 && (
         <ul aria-label={field.label} className={styles.tokens}>
           {selected.map((option) => (

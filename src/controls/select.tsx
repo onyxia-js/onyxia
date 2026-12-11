@@ -38,6 +38,9 @@ export type SelectPart =
   | 'itemDescription'
   | 'status'
 
+/** Popup presentation used by the Select. */
+export type SelectPresentation = 'popover' | 'sheet' | 'auto'
+
 type SelectBaseProps = {
   /** Stable ID of the trigger. */
   id?: string
@@ -69,6 +72,11 @@ type SelectBaseProps = {
   emptyText?: string
   /** Name used to submit selected values with a form. */
   name?: string
+  /**
+   * Uses a custom bottom sheet on small touch screens when set to `auto`.
+   * Defaults to `auto`; choose `popover` or `sheet` to force one presentation.
+   */
+  presentation?: SelectPresentation
 }
 
 type SingleSelectProps = SelectBaseProps & {
@@ -230,9 +238,9 @@ export function Select(props: SelectProps) {
         query={query}
         onQueryChange={setQuery}
         filter={false}
+        presentation={props.presentation ?? 'auto'}
         items={rows}
         disabled={props.disabled}
-        modal={false}
         virtualFocus
       >
         <div className={part('actions', styles.selectActions)}>

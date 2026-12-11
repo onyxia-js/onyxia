@@ -162,7 +162,32 @@ export function Confirm() {
 
 ### Use Panda CSS controls
 
-Add `pandaPreset` from [`onyxia/pandacss/preset`](../../src/pandacss/preset/README.md) (experimental) to your Panda 2 config. After running `bunx panda build`, bind the generated recipes once with `createButton(onyxiaButton)` and `createSelect(onyxiaSelect)` from `onyxia/pandacss`. Pass `variants={{ variant: 'outline' }}` to Button or `variants={{ variant: 'rounded' }}` to Select. Apps can extend both recipes and add their own typed variants. Follow the [Panda CSS guide](../../src/pandacss/README.md) for setup and per-part overrides.
+Add `pandaPreset` from [`onyxia/pandacss/preset`](../../src/pandacss/preset/README.md) (experimental) to your Panda 2 config. After running `bunx panda build`, use `createButton` and `createSelect` for their specialized APIs. Bind recipes to other Onyxia controls with `createControl(Component, recipe)`. Apps can change recipe defaults, redefine or add typed variant axes, and override each instance with Panda classes. Select defaults to `presentation="auto"`: small touch screens use an Onyxia-rendered sheet, while other hosts use the anchored listbox. This is custom UI, not a platform picker or system actionsheet. Follow the [Panda CSS guide](../../src/pandacss/README.md) for setup and recipe names.
+
+```tsx
+import { TextInput } from 'onyxia/controls'
+import { createControl, createSelect } from 'onyxia/pandacss'
+import {
+  onyxiaSelect,
+  onyxiaTextInput,
+} from '../styled-system/recipes/index.mjs'
+
+const ProjectInput = createControl(TextInput, onyxiaTextInput)
+const Select = createSelect(onyxiaSelect)
+
+export function ProjectSettings() {
+  return (
+    <>
+      <ProjectInput label="Project" variants={{ size: 'lg' }} />
+      <Select
+        label="Notifications"
+        presentation="auto"
+        options={[{ value: 'daily', label: 'Daily' }]}
+      />
+    </>
+  )
+}
+```
 
 ### Use themed controls
 

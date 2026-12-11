@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "one dev",
+    "dev": "panda build && one dev",
+    "panda:dev": "panda dev",
+    "panda:build": "panda build",
     "iroh:desktop": "bun scripts/iroh-desktop.ts",
-    "build": "one build",
+    "build": "panda build && one build",
     "serve": "one serve",
-    "check": "one check",
+    "check": "panda build && one check",
     "test": "one test",
     "verify": "one verify",
     "test:files:web": "playwright test --config files-playwright.config.ts",
@@ -22,6 +24,9 @@
     "qrcode": "1.5.4"
   },
   "devDependencies": {
+    "@pandacss/dev": "2.7.0",
+    "@pandacss/preset-base": "2.7.0",
+    "@pandacss/preset-panda": "2.7.0",
     "@playwright/test": "1.65.2",
     "@types/qrcode": "^1.5.6",
     "react": "19.3.0",

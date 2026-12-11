@@ -107,7 +107,7 @@ export function PlotChart({
                   x2={x2}
                   y1={y1}
                   y2={y2}
-                  stroke="#9aa3ad"
+                  stroke="var(--onyxia-chart-grid, #9aa3ad)"
                   strokeOpacity={0.5}
                 />
               ))}

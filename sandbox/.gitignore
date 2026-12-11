@@ -1,6 +1,7 @@
 /.one/
 /dist/
 /generated/
+/styled-system/
 /node_modules/
 /routes/routes.d.ts
 /test-results/
