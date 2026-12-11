@@ -1,5 +1,325 @@
 # Changelog
 
+## 1.0.0-beta.6 (2026-12-11)
+
+### Render controls with Onyxia-owned surfaces
+
+Onyxia controls now render custom HTML and CSS across hosts while using shared UI SDK behavior. Menus, dialogs, sheets, date and time fields, and notifications do not rely on One's skin or platform UI. See the [controls guide](../src/controls/README.md) for setup and examples.
+
+Compatibility: `CheckboxInput` now uses the native `onChange` event. `Dialog` accepts `dialog` or `sheet` presentation instead of One's adaptive presentation. `BottomSheet` no longer accepts One snap points, and `ToastViewport` now requires an Onyxia toaster from `createToaster`.
+
+```tsx
+import { CheckboxInput } from 'onyxia/controls'
+
+export function UpdatePreference({
+  checked,
+  setChecked,
+}: {
+  checked: boolean
+  setChecked: (checked: boolean) => void
+}) {
+  return (
+    <CheckboxInput
+      label="Product updates"
+      checked={checked}
+      onChange={(event) => setChecked(event.currentTarget.checked)}
+    />
+  )
+}
+```
+
+#### Limitations
+
+- Surfaces use Onyxia HTML and CSS instead of One's native platform menus, dialogs, and sheets.
+- `ToastViewport` must be connected to a toaster created with `createToaster`.
+
+### Tiptap-compatible rich-text editing on native One hosts
+
+Use `onyxia/richtext` in a shared One route. Native editing uses Tiptap's built-in StarterKit schema and ProseMirror transactions and history, rendered with One HTML and native text input. It shares HTML, selection positions, built-in formatting, and undo behavior with web. Apps retain control of their toolbars and draft storage. Native paste is plain text; Tiptap input rules, paste rules, automatic link detection, and custom extension plugins are not run yet. The WebView-only `nativeCSS` and `onError` props are removed; style all hosts through `className` and app CSS.
+
+Commands that previously returned a boolean now return a promise, including on the web. Await the result before checking whether an edit succeeded.
+
+```tsx
+import { useRef } from 'react'
+import { RichTextEditor, type RichTextEditorHandle } from 'onyxia/richtext'
+
+function DraftEditor({ saveDraft }: { saveDraft: (html: string) => void }) {
+  const editor = useRef<RichTextEditorHandle>(null)
+
+  return (
+    <>
+      <button type="button" onClick={async () => {
+        if (await editor.current?.apply('bold')) {
+          console.log('Bold applied')
+        }
+      }}>Bold</button>
+      <RichTextEditor ref={editor} label="Draft" onChange={saveDraft} />
+    </>
+  )
+}
+```
+
+See the [Rich text usage guide](../src/richtext/README.md) for native styling and supported editing behavior.
+
+#### Limitations
+
+- Native paste is plain text. Native editing does not run Tiptap input or paste rules, automatic link detection, or custom extension plugins.
+- Native editing supports the built-in StarterKit schema; app-owned toolbars and draft storage remain the caller's responsibility.
+
+### Stream Iroh transfers and scan invites on mobile
+
+The One sandbox supports file transfers on native targets, with an in-app QR scanner on mobile. Recipients can approve an Iroh file transfer for immediate stream consumption. The One web sandbox demonstrates playback of a fragmented MP4 while it arrives.
+
+```ts
+import { transferFile, type FileOffer, type TransferConnection } from 'onyxia/iroh'
+
+export function receiveStream(
+  connection: TransferConnection,
+  secret: string,
+  approve: (offer: FileOffer) => Promise<boolean>,
+  destination: WritableStream<Uint8Array>,
+  signal: AbortSignal,
+) {
+  return transferFile(connection, {
+    side: 'guest',
+    secret,
+    signal,
+    maxBytes: 20 * 1024 * 1024,
+    async accept(offer) {
+      if (!(await approve(offer))) {
+        return false
+      }
+      return { consume: (source) => source.pipeTo(destination, { signal }) }
+    },
+  })
+}
+```
+
+See the [Iroh usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/iroh/README.md) for setup and receiver approval.
+
+#### Limitations
+
+- Each transfer uses a dedicated connection for one file, and both peers must use the same invite secret. Set `maxBytes` to bound accepted file size.
+- Live video preview depends on browser or device codec support.
+
+### Panda CSS recipes for Onyxia controls
+
+The Panda preset defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens, plus recipes across the controls and styled widgets. Bind a single-root recipe with `createControl`, a named-part recipe with `createSlotControl`, or use the specialized Button and Select factories. Apps can replace theme tokens and recipe defaults, add variant axes, or define new variants. Editors, sliders, charts, crop editors, and video seek controls expose typed class hooks for instance styling. The built-in secondary and destructive Button variants now apply their colors directly. Select uses a custom sheet on small touch screens and an anchored popup elsewhere.
+
+Compatibility: `onyxiaSlider` is now a slot recipe and must be bound with `createSlotControl` instead of `createControl`.
+
+```tsx
+import { TextInput } from 'onyxia/controls'
+import {
+  createControl,
+  createSelect,
+  createSlotControl,
+} from 'onyxia/pandacss'
+import {
+  onyxiaSelect,
+  onyxiaSlider,
+  onyxiaTextInput,
+} from '../styled-system/recipes/index.mjs'
+import { Slider } from 'onyxia/controls'
+
+const ProjectInput = createControl(TextInput, onyxiaTextInput)
+const Select = createSelect(onyxiaSelect)
+const VolumeSlider = createSlotControl(Slider, onyxiaSlider)
+
+export function Preferences() {
+  return (
+    <>
+      <ProjectInput label="Project" variants={{ size: 'lg' }} />
+      <VolumeSlider
+        label="Volume"
+        defaultValue={50}
+        variants={{ size: 'lg' }}
+      />
+      <Select
+        label="Theme"
+        presentation="auto"
+        variants={{ variant: 'rounded' }}
+        options={[{ value: 'system', label: 'System' }]}
+      />
+    </>
+  )
+}
+```
+
+See the [Panda CSS guide](../src/pandacss/README.md) for setup, token paths, recipe names, and part customization.
+
+#### Limitations
+
+- This API is experimental and requires Panda CSS 2 plus the `@ui-sdk/core` and `@ui-sdk/react` peer packages.
+- Select uses Onyxia-rendered sheets or popovers rather than the operating system's picker or action sheet.
+
+### Add native macOS system tray support
+
+One macOS apps can create a native status item with app-owned menu actions, controlled checkboxes and radio groups, window visibility helpers, and a releasable residency hold. One's desktop config must set `lastWindowClosed: 'stay'` for the process to remain alive after its final window closes. Linux, Windows, web and mobile report tray support as unavailable. See the [tray usage guide](../src/tray/README.md).
+
+```ts
+import { createTray, getTrayAvailability } from 'onyxia/tray'
+import { openWindow } from 'one/desktop'
+
+const support = await getTrayAvailability()
+if (support.available) {
+  const tray = await createTray({
+    id: 'workspace',
+    icon: { type: 'named', name: 'tray.full' },
+    onActivate: () => void openWindow('main'),
+  })
+  // Later, call await tray.destroy().
+}
+```
+
+#### Limitations
+
+- Tray support is macOS only and requires a One native app build with the Swift source-module bridge. Other targets report unavailable.
+- Keeping the process alive after its last window closes requires `lastWindowClosed: 'stay'` and a residency handle. Native icon and menu rendering cannot be styled by the package.
+- Hide-on-close needs caller code in `onCloseRequest`; One does not currently expose a package API to hide windows automatically on close.
+
+### Render Lottie natively on Android
+
+Android playback now uses Airbnb's native Lottie renderer instead of a WebView. Add the Lottie Android Gradle dependency to `one.config.ts` and build with One's Android source build.
+
+```tsx
+import { Lottie } from 'onyxia/lottie'
+
+export function IntroAnimation({ url }: { url: string }) {
+  return <Lottie source={{ url }} loop />
+}
+```
+
+See the [Lottie usage guide](../src/lottie/README.md) for Android setup and playback details.
+
+#### Limitations
+
+- The default native renderer supports iOS, macOS, and Android; web uses SVG rendering. Linux and Windows need an app-supplied engine.
+- Android requires One's Android source build and the Lottie Gradle dependency shown above.
+
+### Record microphone audio as portable WAV
+
+`onyxia/recorder` captures microphone audio as 16-bit PCM WAV on web, iOS, Android, and macOS. It reports permission, recording state, duration, meter level, interruptions, and capability limits through one headless API. See the [recorder guide](../src/recorder/README.md).
+
+```ts
+import { createAudioRecorder } from 'onyxia/recorder'
+
+const recorder = createAudioRecorder()
+await recorder.start()
+const take = await recorder.stop()
+await upload(take.bytes, { type: take.mimeType })
+recorder.dispose()
+```
+
+#### Limitations
+
+- Linux and Windows are unsupported. Browser capture requires a secure context and a user gesture.
+- Recording pauses when the app or page backgrounds and needs an explicit resume. Native WAV files are stored in reclaimable app-cache storage; move them to permanent storage for long-term retention.
+- The API does not promise background recording or compressed formats such as AAC.
+
+### Tune springs with overshoot and settling readouts
+
+Use `SpringEditor` to tune stiffness and damping with sliders or exact values. DevTools shows the response, measures peak overshoot and 2% settling time, and replays the motion. Resetting a spring tweak restores both values together.
+
+```tsx
+import { SpringEditor } from 'onyxia/controls'
+
+export function SpringPreview() {
+  return (
+    <SpringEditor
+      label="Card spring"
+      defaultValue={{ stiffness: 170, damping: 18 }}
+      onValueChange={(spring) => console.log(spring)}
+    />
+  )
+}
+```
+
+See the [spring editor guide](src/controls/README.md#spring-editor) for custom controls and the [DevTools workspace guide](src/devtools/workspace/README.md) for live tweaks.
+
+#### Limitations
+
+- `SpringEditor` models unit mass, accepts stiffness from 1 to 1000 and damping from 0 to 100, and limits its plot and replay to eight seconds.
+
+### Add scoped in-app shortcuts
+
+`onyxia/shortcuts` provides headless combo and sequence matching, contextual scopes, recording, remapping, validation, and explain traces. One commands remain the place for ordinary app actions and menu shortcuts; advanced bindings can call One command actions. Native One apps forward focused element keyboard events to the runtime, while browser targets can attach listeners directly. OS-wide registration stays in `onyxia/global-shortcuts`.
+
+```tsx
+import { useCommandAction } from 'one'
+import { useEffect } from 'react'
+import type { ShortcutRuntime } from 'onyxia/shortcuts'
+
+export function ProjectBindings({ shortcuts }: { shortcuts: ShortcutRuntime }) {
+  const runCommand = useCommandAction()
+  useEffect(() => {
+    const binding = shortcuts.bind({ sequence: 'g p', handler: () => runCommand('projects.open') })
+    return () => binding.dispose()
+  }, [shortcuts, runCommand])
+  return null
+}
+```
+
+See the [shortcuts usage guide](../src/shortcuts/README.md) for event forwarding, lifecycle cleanup, and platform behavior.
+
+#### Limitations
+
+- Native apps must forward focused element keyboard events; One does not provide a shared app-level native key stream. iOS and Android delivery must be supplied by the app.
+- This module does not register OS-wide shortcuts, and app code cannot intercept OS-reserved shortcuts.
+
+### Add the Onyxia camera module
+
+`onyxia/camera` exposes One's inline camera and permission APIs alongside an observable recording-session controller with elapsed-time updates. One remains responsible for capture behavior and media output. See the [camera usage guide](../src/camera/README.md).
+
+```tsx
+import { useRef, useState } from 'react'
+import type { CameraHandle } from 'onyxia/camera'
+import { Camera, createCameraSession } from 'onyxia/camera'
+
+function CameraRecorder() {
+  const ref = useRef<CameraHandle>(null)
+  const [ready, setReady] = useState(false)
+  const session = useRef<ReturnType<typeof createCameraSession> | null>(null)
+  return <>
+    <Camera ref={ref} style={{ flex: 1 }} codeTypes={[]}
+      onStateChange={(state) => setReady(state === 'ready')} />
+    <button type="button" disabled={!ready} onClick={() => {
+      if (ref.current) {
+        session.current ??= createCameraSession(ref.current)
+        void session.current.startRecording()
+      }
+    }}>Record</button>
+  </>
+}
+```
+
+### Register OS-wide shortcuts on macOS
+
+`onyxia/global-shortcuts` adds normalized accelerators, conflict and reserved-key errors, lifecycle cleanup, and typed availability. macOS uses Carbon; Linux, web, iOS, and Android explicitly report unsupported until One exposes the required host APIs.
+
+```ts
+import { createGlobalShortcuts } from 'onyxia/global-shortcuts'
+
+function openQuickEntry() {
+  console.log('Open quick entry')
+}
+
+const shortcuts = createGlobalShortcuts()
+const result = await shortcuts.register({
+  id: 'quick-entry',
+  accelerator: 'Mod+Shift+Space',
+  onPress: () => openQuickEntry(),
+})
+if (!result.ok) console.warn(result.error.message)
+```
+
+See the [global shortcuts guide](../src/global-shortcuts/README.md) for platform limits and cleanup.
+
+#### Limitations
+
+- OS-wide registration is currently supported on macOS desktop only; other targets report unsupported.
+- Carbon does not display the optional shortcut description. The consuming app must include the package's Swift source in its native build.
+
 ## 1.0.0-beta.5 (2026-12-10)
 
 ### New themed controls
