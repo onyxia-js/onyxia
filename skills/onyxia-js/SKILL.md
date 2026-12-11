@@ -32,6 +32,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)                                              |
 | Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
 | Style Button and Select with Panda                       | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)                               |
+| Use UnoCSS utility attributes in One                     | [`onyxia/unocss`](../../src/unocss/README.md) (experimental)                                   |
 | Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                                                  |
 | Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
 | Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
@@ -215,6 +216,10 @@ export function Confirm() {
   )
 }
 ```
+
+### Add UnoCSS to One
+
+Install the optional peers and register `unoCSSPlugin()` from [`onyxia/unocss`](../../src/unocss/README.md) in `bun.plugins`. Import `onyxia:uno.css` from a shared route or layout, and add `/** @jsxImportSource react */` to files using attributes such as `<div p="x-4 y-2">`. The plugin supplies React's JSX prop types and generates CSS during the build.
 
 ### Use Panda CSS controls
 

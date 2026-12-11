@@ -60,6 +60,7 @@ const moduleStatuses = {
   './tweaks': 'preview',
   './tweaks/bun': 'experimental',
   './ui-sdk': 'preview',
+  './unocss': 'experimental',
   './tray': 'experimental',
   './valtio': 'preview',
   './video': 'experimental',

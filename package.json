@@ -136,6 +136,10 @@
       "types": "./dist/lottie/index.d.ts",
       "default": "./dist/lottie/index.js"
     },
+    "./unocss": {
+      "types": "./dist/unocss/index.d.ts",
+      "default": "./dist/unocss/index.js"
+    },
     "./pandacss": {
       "types": "./dist/pandacss/index.d.ts",
       "default": "./dist/pandacss/index.js"
@@ -187,6 +191,9 @@
     "@types/parse5": "6.0.3",
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
+    "@unocss/core": "^66.14.0",
+    "@unocss/preset-attributify": "^66.14.0",
+    "@unocss/preset-wind3": "^66.14.0",
     "exports-md": "^0.2.20",
     "lottie-ios": "4.6.1",
     "mdast-util-from-markdown": "^2.1.0",
@@ -201,6 +208,9 @@
   "peerDependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
+    "@unocss/core": "^66.14.0",
+    "@unocss/preset-attributify": "^66.14.0",
+    "@unocss/preset-wind3": "^66.14.0",
     "one": "^3.2.0",
     "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
     "valtio": "^2.3.2"
@@ -210,6 +220,15 @@
       "optional": true
     },
     "@ui-sdk/react": {
+      "optional": true
+    },
+    "@unocss/core": {
+      "optional": true
+    },
+    "@unocss/preset-attributify": {
+      "optional": true
+    },
+    "@unocss/preset-wind3": {
       "optional": true
     },
     "react": {

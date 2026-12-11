@@ -104,6 +104,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`transition`](src/robot/vendor/core/machine.js#L53),
 [`TweakProvider`](src/tweaks/index.tsx#L279),
 [`Typeahead`](src/controls/typeahead.tsx#L305),
+[`unoCSSPlugin`](src/unocss/index.ts#L119),
 [`useAction`](src/commands/hooks.ts#L30),
 [`useActionHandler`](src/commands/hooks.ts#L132),
 [`useAttachmentPicker`](src/files/react/useAttachmentPicker.ts#L34),
@@ -123,7 +124,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (586)</summary>
+<summary>More APIs (587)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -672,6 +673,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`TweakValue`](src/tweaks/index.tsx#L33),
 [`TypeaheadProps`](src/controls/typeahead.tsx#L117),
 [`TypeaheadSearchOptions`](src/controls/typeahead.tsx#L19),
+[`UnoCSSPluginOptions`](src/unocss/index.ts#L29),
 [`useCalendar`](src/controls/calendar.tsx#L33),
 [`useEasingEditor`](src/controls/easing-editor.tsx#L43),
 [`useGridColumnHandle`](src/data-grid/column-handle.ts#L13),
@@ -796,6 +798,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)
 - [`onyxia/tweaks/bun`](src/tweaks/bun/README.md) — Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)
+- [`onyxia/unocss`](src/unocss/README.md) — Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shared web and native output)
 - [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, reusable state by ID)
 - [`onyxia/video`](src/video/README.md) — Customizable video playback for One apps (accessible seek controls, first-frame poster handoff, replaceable playback surfaces)
 
