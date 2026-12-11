@@ -784,6 +784,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/global-shortcuts`](src/global-shortcuts/README.md) — OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
+- [`onyxia/intersection-observer`](src/intersection-observer/README.md) — Headless visibility observation for One elements (viewport or element roots, margins and thresholds, React state and callbacks).
 - [`onyxia/iroh`](src/iroh/README.md) — One-time file transfers between Iroh peers (QR-friendly invites, receiver approval, streamed attachments)
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/pandacss`](src/pandacss/README.md) — Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned variants, custom Select sheets)

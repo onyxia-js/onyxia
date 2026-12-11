@@ -163,6 +163,10 @@
     "./recorder": {
       "types": "./dist/recorder/index.d.ts",
       "default": "./dist/recorder/index.js"
+    },
+    "./intersection-observer": {
+      "types": "./dist/intersection-observer/index.d.ts",
+      "default": "./dist/intersection-observer/index.js"
     }
   },
   "files": [

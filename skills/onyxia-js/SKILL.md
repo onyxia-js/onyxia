@@ -21,6 +21,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Render a chart with named, selectable values             | [`onyxia/charts`](../../src/charts/README.md)                                                  |
 | Send or stream a file through a one-time peer invite     | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                                       |
 | Import individual Iconify or app-owned SVG icons         | [`onyxia/icons`](../../src/icons/README.md)                                                    |
+| Observe an element’s visibility                          | [`onyxia/intersection-observer`](../../src/intersection-observer/README.md) (experimental)     |
 | Give a card smooth corners that follow its size          | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)                                  |
 | Select a crop in original image pixels                   | [`onyxia/image-crop`](../../src/image-crop/README.md)                                          |
 | Play an embedded video with app-owned controls           | [`onyxia/video`](../../src/video/README.md)                                                    |
