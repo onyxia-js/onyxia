@@ -119,7 +119,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L655)
 
 <details>
-<summary>More APIs (493)</summary>
+<summary>More APIs (504)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -167,6 +167,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`AttachmentUri`](src/files/index.ts#L1350),
 [`AttachmentUriState`](src/files/react/index.ts#L19),
 [`AttachResult`](src/files/index.ts#L427),
+[`AudioRecorder`](src/recorder/types.ts#L98),
 [`AxisSpec`](src/charts/types.ts#L58),
 [`BarChartOptions`](src/charts/types.ts#L100),
 [`BlockingBackgroundImage`](src/suspense/blocking-background-image.tsx#L19),
@@ -217,6 +218,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createAttachmentFromStream`](src/files/index.ts#L579),
 [`CreateAttachmentOptions`](src/files/index.ts#L503),
 [`CreateAttachmentResult`](src/files/index.ts#L509),
+[`createAudioRecorder`](src/recorder/index.ts#L11),
 [`createGlobalShortcuts`](src/global-shortcuts/index.ts#L23),
 [`CreateGlobalShortcutsOptions`](src/global-shortcuts/types.ts#L195),
 [`createGridTable`](src/data-grid/model.ts#L85),
@@ -305,6 +307,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`getGridSortControls`](src/data-grid/column-sort.ts#L87),
 [`GetMachineStateObject`](src/robot/index.d.ts#L320),
 [`GetMachineTransitions`](src/robot/index.d.ts#L339),
+[`getRecorderCapabilities`](src/recorder/index.ts#L7),
 [`GetTransitionsFromStates`](src/robot/index.d.ts#L323),
 [`GlobalShortcut`](src/global-shortcuts/types.ts#L144),
 [`GlobalShortcutCode`](src/global-shortcuts/types.ts#L51),
@@ -470,6 +473,14 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`readRange`](src/files/index.ts#L1252),
 [`ReadTextOptions`](src/files/index.ts#L1311),
 [`recordDevtoolsStyle`](src/devtools/bridge/index.ts#L20),
+[`RecorderCapabilities`](src/recorder/types.ts#L44),
+[`RecorderError`](src/recorder/types.ts#L30),
+[`RecorderErrorCode`](src/recorder/types.ts#L19),
+[`RecorderOptions`](src/recorder/types.ts#L60),
+[`RecorderPermissionState`](src/recorder/types.ts#L11),
+[`RecorderSnapshot`](src/recorder/types.ts#L84),
+[`RecorderState`](src/recorder/types.ts#L2),
+[`RecordingResult`](src/recorder/types.ts#L68),
 [`ReduceFunction`](src/robot/index.d.ts#L202),
 [`Reducer`](src/robot/index.d.ts#L264),
 [`ref`](src/valtio/state.ts#L181),
@@ -665,6 +676,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/power-search`](src/power-search/README.md) — Structured filter editor for One apps (field and operator selection, removable filter tokens, custom value editors)
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)
+- [`onyxia/recorder`](src/recorder/README.md) — Cross-platform microphone capture for One apps (PCM WAV output, metering, interruption-aware lifecycle)
 - [`onyxia/richtext`](src/richtext/README.md) — Cross-platform Tiptap StarterKit editing with an app-owned surface (shared HTML, native text input, schema-driven commands and history)
 - [`onyxia/robot`](src/robot/README.md) — Declarative finite state machines (guarded transitions, shared context, async work tied to a state)
 - [`onyxia/robot/react`](src/robot/react/README.md) — A React hook for running Robot state machines (automatic re-renders on transitions, current context, event dispatch from components)

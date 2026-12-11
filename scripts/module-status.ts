@@ -46,6 +46,7 @@ const moduleStatuses = {
   './lottie': 'experimental',
   './pulsar': 'experimental',
   './power-search': 'experimental',
+  './recorder': 'experimental',
   './richtext': 'experimental',
   './robot': 'preview',
   './robot/react': 'preview',
