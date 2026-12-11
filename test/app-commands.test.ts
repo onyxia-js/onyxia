@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test'
 import {
-  attachActionHandler,
+  attachAppCommandHandler,
   attachEffectHandler,
-  defineAction,
+  defineAppCommand,
   defineEffect,
-  actionsRevision,
-  listActions,
-  registerAction,
-  runAction,
-  setActionNavigator,
-} from '../dist/commands/registry.js'
+  appCommandsRevision,
+  listAppCommands,
+  registerAppCommand,
+  runAppCommand,
+  setAppCommandNavigator,
+} from 'onyxia/app-commands'
 
 const contract = (id: string) => ({
   id,
@@ -19,32 +19,32 @@ const contract = (id: string) => ({
 })
 
 test('actions validate input, apply defaults, and restore older handlers', async () => {
-  const action = defineAction({
+  const action = defineAppCommand({
     ...contract('test.handler'),
     input: { fields: { count: { type: 'integer', minimum: 0, default: 2 } } },
     result: { fields: { count: { type: 'integer' } } },
   })
 
-  const first = attachActionHandler(action, ({ count }) => ({ count }))
-  const last = attachActionHandler(action, ({ count }) => ({
+  const first = attachAppCommandHandler(action, ({ count }) => ({ count }))
+  const last = attachAppCommandHandler(action, ({ count }) => ({
     count: Number(count) + 1,
   }))
 
   try {
-    expect((await runAction(action)).result).toEqual({ count: 3 })
-    expect((await runAction(action, { count: -1 })).error?.code).toBe(
+    expect((await runAppCommand(action)).result).toEqual({ count: 3 })
+    expect((await runAppCommand(action, { count: -1 })).error?.code).toBe(
       'invalid_selection',
     )
 
-    expect((await runAction(action, { extra: true })).error?.code).toBe(
+    expect((await runAppCommand(action, { extra: true })).error?.code).toBe(
       'invalid_selection',
     )
 
     last()
-    expect((await runAction(action)).result).toEqual({ count: 2 })
+    expect((await runAppCommand(action)).result).toEqual({ count: 2 })
     first()
     expect(
-      listActions().find(({ id }) => id === action.id)?.availability.ready,
+      listAppCommands().find(({ id }) => id === action.id)?.availability.ready,
     ).toBe(false)
   } finally {
     last()
@@ -70,7 +70,7 @@ test('effects broadcast in order, even if an earlier handler fails', async () =>
   })
 
   try {
-    const outcome = await runAction(effect)
+    const outcome = await runAppCommand(effect)
 
     expect(calls).toEqual(['first', 'second'])
     expect(outcome.handlers?.map(({ status }) => status)).toEqual([
@@ -84,9 +84,9 @@ test('effects broadcast in order, even if an earlier handler fails', async () =>
     })
 
     first()
-    expect((await runAction(effect)).result).toEqual({ handlerCount: 1 })
+    expect((await runAppCommand(effect)).result).toEqual({ handlerCount: 1 })
     second()
-    expect((await runAction(effect)).result).toEqual({ handlerCount: 0 })
+    expect((await runAppCommand(effect)).result).toEqual({ handlerCount: 0 })
   } finally {
     first()
     second()
@@ -97,7 +97,7 @@ test('effects broadcast in order, even if an earlier handler fails', async () =>
 test('a timeout reports promptly while holding the serial slot until the handler settles', async () => {
   const gate = Promise.withResolvers<void>()
   const entered = Promise.withResolvers<AbortSignal>()
-  const first = registerAction({
+  const first = registerAppCommand({
     ...contract('test.deadline'),
     execution: { timeoutMs: 30 },
     async run(_input, { signal, reportPartialEffect }) {
@@ -108,7 +108,7 @@ test('a timeout reports promptly while holding the serial slot until the handler
   })
 
   let secondRan = false
-  const second = registerAction({
+  const second = registerAppCommand({
     ...contract('test.queued'),
     run() {
       secondRan = true
@@ -116,9 +116,9 @@ test('a timeout reports promptly while holding the serial slot until the handler
   })
 
   try {
-    const pending = runAction('test.deadline')
+    const pending = runAppCommand('test.deadline')
     const signal = await entered.promise
-    const queued = runAction('test.queued')
+    const queued = runAppCommand('test.queued')
 
     expect(await pending).toMatchObject({
       status: 'failed',
@@ -139,7 +139,7 @@ test('a timeout reports promptly while holding the serial slot until the handler
 })
 
 test('route-owned actions navigate and validate the awaited handler result', async () => {
-  const action = defineAction({
+  const action = defineAppCommand({
     ...contract('test.route'),
     route: '/checkout',
     result: { fields: { count: { type: 'integer' } } },
@@ -147,10 +147,10 @@ test('route-owned actions navigate and validate the awaited handler result', asy
 
   const visited: string[] = []
   let detach: (() => void) | undefined
-  const removeNavigator = setActionNavigator({
+  const removeNavigator = setAppCommandNavigator({
     async navigate(url) {
       visited.push(url)
-      detach = attachActionHandler(action, async () => ({
+      detach = attachAppCommandHandler(action, async () => ({
         count: 'invalid',
       }))
 
@@ -161,7 +161,7 @@ test('route-owned actions navigate and validate the awaited handler result', asy
   })
 
   try {
-    const outcome = await runAction(action)
+    const outcome = await runAppCommand(action)
 
     expect(visited).toEqual(['/checkout'])
     expect(outcome).toMatchObject({
@@ -171,8 +171,13 @@ test('route-owned actions navigate and validate the awaited handler result', asy
     })
 
     expect(
-      (await runAction(action, {}, { registryRevision: actionsRevision() - 1 }))
-        .error?.code,
+      (
+        await runAppCommand(
+          action,
+          {},
+          { registryRevision: appCommandsRevision() - 1 },
+        )
+      ).error?.code,
     ).toBe('stale_identity')
   } finally {
     detach?.()

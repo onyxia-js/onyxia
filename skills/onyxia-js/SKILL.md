@@ -37,7 +37,8 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
 | Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
 | Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
-| Expose a named app operation or broadcast a notification | [`onyxia/commands`](../../src/commands/README.md)                                              |
+| Expose a named app operation or broadcast a notification | [`onyxia/app-commands`](../../src/app-commands/README.md)                                      |
+| Strip command metadata in production bundles             | [`onyxia/app-commands/bun`](../../src/app-commands/bun/README.md)                              |
 | Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
 | Add scoped in-app keyboard shortcuts and sequences       | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                                            |
 | Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                                                  |
@@ -303,7 +304,7 @@ Use `<Accordion sections={sections} />` for related disclosure panels.
 
 For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `renderValue` and render your options as children, calling the supplied `select(value)` when the user chooses a value.
 
-For a searchable action dialog, import `CommandPalette` from `"onyxia/commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/commands/palette/README.md).
+For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/app-commands/palette/README.md).
 
 For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
 
@@ -456,17 +457,17 @@ export function Counter({
 
 ## Add local app controls
 
-When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAction("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
+When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAppCommand("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
 
 ### Invoke named actions and broadcast effects
 
-Use `registerAction` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listActions()` exposes contracts and availability. `runAction` validates input and output and returns a status with a result or error.
+Use `registerAppCommand` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listAppCommands()` exposes contracts and availability. `runAppCommand` validates input and output and returns a status with a result or error.
 
 ```ts
-import { registerAction, runAction } from 'onyxia/commands'
+import { registerAppCommand, runAppCommand } from 'onyxia/app-commands'
 
 let count = 3
-const registration = registerAction({
+const registration = registerAppCommand({
   id: 'counter.reset',
   title: 'Reset counter',
   description: 'Set the current count back to zero.',
@@ -479,15 +480,16 @@ const registration = registerAction({
 })
 
 try {
-  const outcome = await runAction('counter.reset')
+  const outcome = await runAppCommand('counter.reset')
   if (outcome.status === 'succeeded') console.log(outcome.result) // { count: 0 }
 } finally {
   registration.dispose()
 }
 ```
 
-- Use `useAction(spec)` when a mounted component owns the whole operation. Use `defineAction(declaration)` with `useActionHandler(action, handler)` when the contract should be discoverable independently of that component. The newest attached handler runs. Give a screen-owned action a `route` and install `setActionNavigator(navigator)` when dispatch should open its owning screen.
-- Use `defineEffect(declaration)` with `useEffectHandler(effect, handler)` to notify every attached handler. Invoke it with `runAction(effect)` and inspect `outcome.handlers` for individual outcomes.
+- Use `useAppCommand(spec)` when a mounted component owns the whole operation. Use `defineAppCommand(declaration)` with `useAppCommandHandler(action, handler)` when the contract should be discoverable independently of that component. The newest attached handler runs. Give a screen-owned action a `route` and install `setAppCommandNavigator(navigator)` when dispatch should open its owning screen.
+- Use `defineEffect(declaration)` with `useEffectHandler(effect, handler)` to notify every attached handler. Invoke it with `runAppCommand(effect)` and inspect `outcome.handlers` for individual outcomes.
+- Add `productionAppCommands()` from `onyxia/app-commands/bun` to `bun.plugins` in `one.config.ts` to strip static descriptive metadata from production bundles. See the [Bun plugin guide](../../src/app-commands/bun/README.md).
 - Dispatch is in-process and actions run serially by default. Await the work a handler owns and honor `context.signal` for cancellation. Gate development-only registrations in the app and call `registration.dispose()` when a module-owned registration ends, including on hot reload.
 
 ### Tune values without editing source

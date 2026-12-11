@@ -1,37 +1,37 @@
 import { One } from 'one'
 import {
-  type ActionFields,
-  type ActionValidation,
+  type AppCommandFields,
+  type AppCommandValidation,
   validateActionDeclaration,
   validateActionInput,
   validateActionOutput,
 } from './schema.js'
 
 import {
-  type ActionDeclaration,
-  type ActionDefinition,
-  type ActionFailure,
-  type ActionHandle,
-  type ActionHandlerOptions,
-  type ActionHandlerOutcome,
-  type ActionInfo,
-  type ActionInvocationOptions,
-  type ActionNavigator,
-  type ActionOutcome,
-  type ActionRun,
-  type ActionSpec,
+  type AppCommandDeclaration,
+  type AppCommandDefinition,
+  type AppCommandFailure,
+  type AppCommandHandle,
+  type AppCommandHandlerOptions,
+  type AppCommandHandlerOutcome,
+  type AppCommandInfo,
+  type AppCommandInvocationOptions,
+  type AppCommandNavigator,
+  type AppCommandOutcome,
+  type AppCommandRun,
+  type AppCommandSpec,
   type EffectDeclaration,
   type EffectDefinition,
-  ActionNavigationError,
+  AppCommandNavigationError,
 } from './types.js'
 
-type Definition = ActionDefinition | EffectDefinition
+type Definition = AppCommandDefinition | EffectDefinition
 type Kind = Definition['kind']
-type Owner = { spec: ActionDeclaration; key: string }
-type Entry = { kind: Kind; spec: ActionDeclaration; owners?: Owner[] }
-type Handler = ActionHandlerOptions & {
+type Owner = { spec: AppCommandDeclaration; key: string }
+type Entry = { kind: Kind; spec: AppCommandDeclaration; owners?: Owner[] }
+type Handler = AppCommandHandlerOptions & {
   kind: Kind
-  run: ActionRun
+  run: AppCommandRun
   active: Set<AbortController>
 }
 
@@ -46,7 +46,7 @@ function createRegistry() {
   return {
     entries: new Map<string, Entry>(),
     handlers: new Map<string, Handler[]>(),
-    navigators: [] as { value: ActionNavigator | undefined }[],
+    navigators: [] as { value: AppCommandNavigator | undefined }[],
     revision: 0,
     queue: Promise.resolve(),
     sequence: 0,
@@ -57,7 +57,7 @@ realm[registryKey] ??= createRegistry()
 
 const state = realm[registryKey]
 const noHandler = 'no handler attached; its owning component is not mounted'
-const effectResult: ActionFields = {
+const effectResult: AppCommandFields = {
   fields: { handlerCount: { type: 'integer' } },
 }
 
@@ -74,7 +74,7 @@ function once(cleanup: () => void) {
   }
 }
 
-function assertDeclaration(spec: ActionDeclaration, kind: Kind) {
+function assertDeclaration(spec: AppCommandDeclaration, kind: Kind) {
   const errors = validateActionDeclaration(spec)
 
   if (kind === 'effect' && spec?.route !== undefined) {
@@ -97,7 +97,7 @@ function assertDeclaration(spec: ActionDeclaration, kind: Kind) {
   }
 }
 
-function define(spec: ActionDeclaration, kind: Kind): Definition {
+function define(spec: AppCommandDeclaration, kind: Kind): Definition {
   assertDeclaration(spec, kind)
   if (state.entries.has(spec.id)) {
     throw new Error(`Action "${spec.id}" is already registered`)
@@ -122,12 +122,14 @@ function define(spec: ActionDeclaration, kind: Kind): Definition {
 }
 
 /**
- * Declare a action. The newest attached handler runs on invocation.
+ * Declare an action. The newest attached handler runs on invocation.
  *
  * @featured
  */
-export function defineAction(declaration: ActionDeclaration): ActionDefinition {
-  return define(declaration, 'action') as ActionDefinition
+export function defineAppCommand(
+  declaration: AppCommandDeclaration,
+): AppCommandDefinition {
+  return define(declaration, 'action') as AppCommandDefinition
 }
 
 /**
@@ -142,8 +144,8 @@ export function defineEffect(declaration: EffectDeclaration): EffectDefinition {
 function attach(
   definition: Definition | string,
   kind: Kind,
-  run: ActionRun,
-  options?: ActionHandlerOptions,
+  run: AppCommandRun,
+  options?: AppCommandHandlerOptions,
 ) {
   const id = typeof definition === 'string' ? definition : definition.id
   const declared = state.entries.get(id)
@@ -177,10 +179,10 @@ function attach(
 }
 
 /** Attach an action handler. Detaching it restores any previous handler. */
-export function attachActionHandler(
-  action: ActionDefinition | string,
-  run: ActionRun,
-  options?: ActionHandlerOptions,
+export function attachAppCommandHandler(
+  action: AppCommandDefinition | string,
+  run: AppCommandRun,
+  options?: AppCommandHandlerOptions,
 ): () => void {
   return attach(action, 'action', run, options)
 }
@@ -188,8 +190,8 @@ export function attachActionHandler(
 /** Attach a handler to a broadcast effect and return its cleanup. */
 export function attachEffectHandler(
   effect: EffectDefinition | string,
-  run: ActionRun,
-  options?: ActionHandlerOptions,
+  run: AppCommandRun,
+  options?: AppCommandHandlerOptions,
 ): () => void {
   return attach(effect, 'effect', run, options)
 }
@@ -199,13 +201,16 @@ export function attachEffectHandler(
  *
  * @featured
  */
-export function registerAction({ run, ...spec }: ActionSpec): ActionHandle {
+export function registerAppCommand({
+  run,
+  ...spec
+}: AppCommandSpec): AppCommandHandle {
   if (typeof run !== 'function') {
     throw new Error(`Invalid action handler for "${spec.id}"`)
   }
 
-  const definition = defineAction(spec)
-  const detach = attachActionHandler(definition, run)
+  const definition = defineAppCommand(spec)
+  const detach = attachAppCommandHandler(definition, run)
 
   return {
     dispose: once(() => {
@@ -215,7 +220,7 @@ export function registerAction({ run, ...spec }: ActionSpec): ActionHandle {
   }
 }
 
-export function declarationKey(declaration: ActionDeclaration) {
+export function declarationKey(declaration: AppCommandDeclaration) {
   return JSON.stringify(declaration, (_key, value: unknown) => {
     if (typeof value === 'function') {
       return '[function]'
@@ -235,7 +240,7 @@ export function declarationKey(declaration: ActionDeclaration) {
   })
 }
 
-export function retainAction(spec: ActionDeclaration, key: string) {
+export function retainAction(spec: AppCommandDeclaration, key: string) {
   assertDeclaration(spec, 'action')
 
   const existing = state.entries.get(spec.id)
@@ -275,13 +280,13 @@ export function retainAction(spec: ActionDeclaration, key: string) {
 }
 
 /** Revision of the discoverable declaration contracts. */
-export function actionsRevision(): number {
+export function appCommandsRevision(): number {
   return state.revision
 }
 
 /** Install a router navigator and return a cleanup that restores the prior one. */
-export function setActionNavigator(
-  navigator: ActionNavigator | undefined,
+export function setAppCommandNavigator(
+  navigator: AppCommandNavigator | undefined,
 ): () => void {
   const registration = { value: navigator }
 
@@ -297,7 +302,7 @@ function attachedHandlers(entry: Entry) {
   )
 }
 
-function availability(spec: ActionDeclaration): {
+function availability(spec: AppCommandDeclaration): {
   ready: boolean
   reason?: string
 } {
@@ -319,7 +324,7 @@ function availability(spec: ActionDeclaration): {
 }
 
 /** List declared actions and effects with their live availability. */
-export function listActions(): ActionInfo[] {
+export function listAppCommands(): AppCommandInfo[] {
   return [...state.entries.values()].map((entry) => {
     const { spec, kind } = entry
     const handlers = attachedHandlers(entry)
@@ -358,11 +363,11 @@ export function listActions(): ActionInfo[] {
   })
 }
 
-type WorkResult = Pick<ActionOutcome, 'status' | 'error' | 'result'>
+type WorkResult = Pick<AppCommandOutcome, 'status' | 'error' | 'result'>
 const fail = (
   code: string,
   message: string,
-  failures?: ActionFailure[],
+  failures?: AppCommandFailure[],
 ): WorkResult => ({
   status: 'failed',
   error: { code, message, ...(failures?.length ? { failures } : {}) },
@@ -407,7 +412,7 @@ async function resolveHandlers(
     const outcome = await navigator.navigate(url, controller.signal)
 
     if (!outcome.ok) {
-      throw new ActionNavigationError(outcome.code, outcome.message)
+      throw new AppCommandNavigationError(outcome.code, outcome.message)
     }
 
     partialEffects.push(`navigated to ${url}`)
@@ -432,14 +437,14 @@ async function resolveHandlers(
  *
  * @featured
  */
-export async function runAction(
+export async function runAppCommand(
   action: string | Definition,
   input?: Record<string, unknown>,
-  options: ActionInvocationOptions = {},
-): Promise<ActionOutcome> {
+  options: AppCommandInvocationOptions = {},
+): Promise<AppCommandOutcome> {
   const id = typeof action === 'string' ? action : action.id
   const requestId = `onyxia-${++state.sequence}`
-  const completed = (work: WorkResult): ActionOutcome => ({
+  const completed = (work: WorkResult): AppCommandOutcome => ({
     ...work,
     requestId,
     completedAt: new Date().toISOString(),
@@ -463,7 +468,7 @@ export async function runAction(
 
   const entry = registered
   const { kind, spec } = entry
-  let validated: ActionValidation
+  let validated: AppCommandValidation
 
   try {
     validated = validateActionInput(spec.input, input)
@@ -484,12 +489,12 @@ export async function runAction(
   const callerSignal = spec.execution?.cancellable ? options.signal : undefined
   const cancel = () => controller.abort('cancelled')
   const timeout = setTimeout(() => controller.abort('timeout'), duration)
-  const handlers: ActionHandlerOutcome[] = []
+  const handlers: AppCommandHandlerOutcome[] = []
   const partialEffects: string[] = []
-  const failures: ActionFailure[] = []
-  let current: ActionHandlerOutcome | undefined
-  let finish!: (result: ActionOutcome) => void
-  const outcome = new Promise<ActionOutcome>((resolve) => {
+  const failures: AppCommandFailure[] = []
+  let current: AppCommandHandlerOutcome | undefined
+  let finish!: (result: AppCommandOutcome) => void
+  const outcome = new Promise<AppCommandOutcome>((resolve) => {
     finish = resolve
   })
 
@@ -686,7 +691,7 @@ export async function runAction(
     } catch (error) {
       if (!signal.aborted) {
         const code =
-          error instanceof ActionNavigationError
+          error instanceof AppCommandNavigationError
             ? error.code
             : 'execution_failure'
 

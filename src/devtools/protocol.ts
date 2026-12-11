@@ -1,5 +1,5 @@
 import * as z from 'zod/mini'
-import type { ActionInfo } from '../commands/types.js'
+import type { AppCommandInfo } from '../app-commands/types.js'
 import { type CubicBezier, isCubicBezier } from '../controls/easing-value.js'
 import {
   isSpringParameters,
@@ -145,8 +145,8 @@ const snapshotSchema = z.object({
     z.object({
       id: idSchema,
       title: z.string(),
-      description: z.string(),
-      effects: z.object({ summary: z.string() }),
+      description: z.optional(z.string()),
+      effects: z.optional(z.object({ summary: z.optional(z.string()) })),
       availability: z.object({
         ready: z.boolean(),
         reason: z.optional(z.string()),
@@ -203,7 +203,7 @@ export type Inspection = {
 }
 
 export type Snapshot = {
-  actions: ActionInfo[]
+  actions: AppCommandInfo[]
   tweaks: readonly TweakEntry[]
   styles?: StyleCall[]
   inspection?: Inspection

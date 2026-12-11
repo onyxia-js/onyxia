@@ -1,21 +1,21 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
-  attachActionHandler,
+  attachAppCommandHandler,
   attachEffectHandler,
   declarationKey,
   retainAction,
 } from './registry.js'
 
 import type {
-  ActionDefinition,
-  ActionHandlerOptions,
-  ActionRun,
-  ActionSpec,
+  AppCommandDefinition,
+  AppCommandHandlerOptions,
+  AppCommandRun,
+  AppCommandSpec,
   EffectDefinition,
 } from './types.js'
 
 /** Options for a mounted action or effect. */
-export interface ActionHookOptions {
+export interface AppCommandHookOptions {
   /** Set false to detach the handler while keeping its component mounted. */
   enabled?: boolean
   /** Static component label for handler diagnostics. */
@@ -23,11 +23,14 @@ export interface ActionHookOptions {
 }
 
 /**
- * Declare and handle a action for the lifetime of a component.
+ * Declare and handle an action for the lifetime of a component.
  *
  * @featured
  */
-export function useAction(spec: ActionSpec, options?: ActionHookOptions): void {
+export function useAppCommand(
+  spec: AppCommandSpec,
+  options?: AppCommandHookOptions,
+): void {
   const enabled = options?.enabled !== false
   const label = options?.label
   const latest = useRef(spec)
@@ -76,7 +79,7 @@ export function useAction(spec: ActionSpec, options?: ActionHookOptions): void {
     let detach: () => void
 
     try {
-      detach = attachActionHandler(
+      detach = attachAppCommandHandler(
         current.id,
         (input, context) => latest.current.run(input, context),
         { label },
@@ -93,15 +96,15 @@ export function useAction(spec: ActionSpec, options?: ActionHookOptions): void {
   }, [key, enabled, label])
 }
 
-function useHandler<T extends ActionDefinition | EffectDefinition>(
+function useHandler<T extends AppCommandDefinition | EffectDefinition>(
   attach: (
     definition: T,
-    run: ActionRun,
-    options: ActionHandlerOptions,
+    run: AppCommandRun,
+    options: AppCommandHandlerOptions,
   ) => () => void,
   definition: T,
-  run: ActionRun,
-  options?: ActionHookOptions,
+  run: AppCommandRun,
+  options?: AppCommandHookOptions,
 ) {
   const enabled = options?.enabled !== false
   const label = options?.label
@@ -129,12 +132,12 @@ function useHandler<T extends ActionDefinition | EffectDefinition>(
  *
  * @featured
  */
-export function useActionHandler(
-  action: ActionDefinition,
-  run: ActionRun,
-  options?: ActionHookOptions,
+export function useAppCommandHandler(
+  action: AppCommandDefinition,
+  run: AppCommandRun,
+  options?: AppCommandHookOptions,
 ): void {
-  useHandler(attachActionHandler, action, run, options)
+  useHandler(attachAppCommandHandler, action, run, options)
 }
 
 /**
@@ -144,8 +147,8 @@ export function useActionHandler(
  */
 export function useEffectHandler(
   effect: EffectDefinition,
-  run: ActionRun,
-  options?: ActionHookOptions,
+  run: AppCommandRun,
+  options?: AppCommandHookOptions,
 ): void {
   useHandler(attachEffectHandler, effect, run, options)
 }

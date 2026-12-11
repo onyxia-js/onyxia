@@ -2,7 +2,7 @@ import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
 import { useState } from 'react'
-import type { ActionInfo } from '../../commands/index.js'
+import type { AppCommandInfo } from '../../app-commands/index.js'
 import { isRecord, type Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import { Icon } from '../ui/Icon.js'
@@ -37,7 +37,7 @@ export function LiveActions({
     }
   }
 
-  function launch(item: ActionInfo) {
+  function launch(item: AppCommandInfo) {
     if (hasFields(item)) {
       setInput('{}')
       setError(false)
@@ -130,7 +130,7 @@ export function LiveActions({
   )
 }
 
-function hasFields(action: ActionInfo) {
+function hasFields(action: AppCommandInfo) {
   return (
     isRecord(action.input?.fields) &&
     Object.keys(action.input.fields).length > 0
@@ -144,11 +144,11 @@ function ActionList({
   outcomes,
   launch,
 }: {
-  actions: ActionInfo[]
+  actions: AppCommandInfo[]
   pending: boolean
   running?: string
   outcomes: ReadonlyMap<string, Outcome>
-  launch(action: ActionInfo): void
+  launch(action: AppCommandInfo): void
 }) {
   const groups = Map.groupBy(
     actions,
@@ -242,7 +242,7 @@ function ActionEditor({
   input,
   setInput,
 }: {
-  action: ActionInfo
+  action: AppCommandInfo
   outcome?: Outcome
   error: boolean
   pending: boolean
@@ -266,8 +266,12 @@ function ActionEditor({
         <kbd className={styles.meta}>Esc</kbd>
       </button>
       <h2>{action.title}</h2>
-      <p className={styles.meta}>{action.description}</p>
-      <p className={styles.meta}>{action.effects.summary}</p>
+      {action.description && (
+        <p className={styles.meta}>{action.description}</p>
+      )}
+      {action.effects?.summary && (
+        <p className={styles.meta}>{action.effects.summary}</p>
+      )}
       <label className={styles.field}>
         Arguments (JSON)
         <textarea

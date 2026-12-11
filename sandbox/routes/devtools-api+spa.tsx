@@ -1,4 +1,4 @@
-import { runAction, useAction } from 'onyxia/commands'
+import { runAppCommand, useAppCommand } from 'onyxia/app-commands'
 import { formatCubicBezier } from 'onyxia/controls'
 import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useReducedMotion } from 'one'
@@ -28,7 +28,7 @@ function Counter() {
   const scale = useValue(1)
   const reducedMotion = useReducedMotion()
   const [count, setCount] = useState(0)
-  useAction({
+  useAppCommand({
     id: 'demo.increment',
     title: 'Increment',
     description: 'Increment the demo counter by the current step.',
@@ -72,7 +72,7 @@ export default function DevtoolsApiExample() {
         </>
       )}
       <button type="button" onClick={async () => {
-        const result = await runAction('demo.increment')
+        const result = await runAppCommand('demo.increment')
         setStatus(result.status)
       }}>Run increment</button>
       <button type="button" onClick={() => setMounted(!mounted)}>

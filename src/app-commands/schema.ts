@@ -1,7 +1,7 @@
 // Adapted from Octane Xplat.
 
-/** One form field in a action. */
-export type ActionFieldType =
+/** One form field in an action. */
+export type AppCommandFieldType =
   | 'string'
   | 'number'
   | 'integer'
@@ -9,10 +9,10 @@ export type ActionFieldType =
   | 'object'
   | 'array'
 
-/** One form field in a action. */
-export interface ActionField {
+/** One form field in an action. */
+export interface AppCommandField {
   /** Field value kind. */
-  type: ActionFieldType
+  type: AppCommandFieldType
   /** Human-readable field help. */
   description?: string
   /** Applied when the caller omits the field. */
@@ -34,18 +34,18 @@ export interface ActionField {
   /** Max array length. */
   maxItems?: number
   /** For `object`: named nested fields. Defaults apply to top-level fields only. */
-  fields?: Record<string, ActionField>
+  fields?: Record<string, AppCommandField>
   /** For `array`: element contract. */
-  items?: ActionField
+  items?: AppCommandField
 }
 
 /** Named typed fields. `{}` (or omitted) means the action takes no arguments. */
-export interface ActionFields {
+export interface AppCommandFields {
   /** Child fields for object fields. */
-  fields?: Record<string, ActionField>
+  fields?: Record<string, AppCommandField>
 }
 
-export type ActionValidation =
+export type AppCommandValidation =
   | { ok: true; value: Record<string, unknown> }
   | { ok: false; errors: string[] }
 
@@ -118,7 +118,7 @@ const validateFields = (
   }
 }
 
-/** Declaration sanity: id shape, required metadata, compilable field patterns. */
+/** Validate IDs, display metadata, and field contracts. */
 export function validateActionDeclaration(action: unknown): string[] {
   const problems: string[] = []
 
@@ -143,13 +143,19 @@ export function validateActionDeclaration(action: unknown): string[] {
     problems.push('group: must be a non-empty section label')
   }
 
-  if (typeof action.description !== 'string' || !action.description.trim()) {
-    problems.push('description: required')
+  if (
+    action.description !== undefined &&
+    (typeof action.description !== 'string' || !action.description.trim())
+  ) {
+    problems.push('description: must be a non-empty string')
   }
 
   const effects = action.effects
 
-  if (!isRecord(effects) || typeof effects.summary !== 'string') {
+  if (
+    effects !== undefined &&
+    (!isRecord(effects) || typeof effects.summary !== 'string')
+  ) {
     problems.push('effects.summary: required')
   }
 
@@ -171,7 +177,7 @@ export function validateActionDeclaration(action: unknown): string[] {
 }
 
 const checkValue = (
-  field: ActionField,
+  field: AppCommandField,
   value: unknown,
   path: string,
   errors: string[],
@@ -264,7 +270,7 @@ const checkValue = (
 }
 
 function checkFields(
-  fields: Record<string, ActionField>,
+  fields: Record<string, AppCommandField>,
   value: Record<string, unknown>,
   path: string,
   errors: string[],
@@ -299,10 +305,10 @@ function checkFields(
 }
 
 function validateAgainst(
-  contract: ActionFields | undefined,
+  contract: AppCommandFields | undefined,
   value: unknown,
   basePath: string,
-): ActionValidation {
+): AppCommandValidation {
   if (!isRecord(value)) {
     return {
       ok: false,
@@ -320,16 +326,16 @@ function validateAgainst(
 
 /** Type-check + apply defaults + reject undeclared fields. */
 export function validateActionInput(
-  contract: ActionFields | undefined,
+  contract: AppCommandFields | undefined,
   input: unknown,
-): ActionValidation {
+): AppCommandValidation {
   return validateAgainst(contract, input ?? {}, 'input')
 }
 
 /** Result-contract validation — invalid output fails explicitly. */
 export function validateActionOutput(
-  contract: ActionFields | undefined,
+  contract: AppCommandFields | undefined,
   output: unknown,
-): ActionValidation {
+): AppCommandValidation {
   return validateAgainst(contract, output ?? {}, 'result')
 }

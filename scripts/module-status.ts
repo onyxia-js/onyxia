@@ -25,9 +25,10 @@ type ModuleStatus = keyof typeof statuses
 type ModuleSubpath = keyof typeof import('../package.json')['exports']
 
 const moduleStatuses = {
+  './app-commands': 'preview',
+  './app-commands/bun': 'experimental',
+  './app-commands/palette': 'experimental',
   './camera': 'experimental',
-  './commands': 'preview',
-  './commands/palette': 'experimental',
   './charts': 'experimental',
   './controls': 'experimental',
   './cx': 'preview',

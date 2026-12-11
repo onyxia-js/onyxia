@@ -1,4 +1,4 @@
-import { listActions, runAction } from '../../commands/index.js'
+import { listAppCommands, runAppCommand } from '../../app-commands/index.js'
 import type { TweakStore } from '../../tweaks/index.js'
 import {
   type Command,
@@ -83,7 +83,7 @@ async function execute(
 ): Promise<Outcome> {
   switch (command.type) {
     case 'action.run': {
-      const outcome = await runAction(command.id, command.input)
+      const outcome = await runAppCommand(command.id, command.input)
 
       return outcome.status === 'succeeded'
         ? { ok: true, result: outcome.result }
@@ -187,7 +187,7 @@ export function connectDevtoolsBridge(
       }
 
       try {
-        const base = { actions: listActions(), tweaks: tweaks.entries() }
+        const base = { actions: listAppCommands(), tweaks: tweaks.entries() }
         let snapshot: typeof base & { inspection?: Inspection } = base
         let text = encodeFrame('snapshot', { snapshot })
         // Preserve room for the relay's session envelope and keep optional data bounded.
