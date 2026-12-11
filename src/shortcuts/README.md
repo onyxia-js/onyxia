@@ -65,6 +65,22 @@ export function ShortcutSurface({ runtime }: { runtime: ShortcutRuntime }) {
 
 When using a native boundary with nested `within` bindings, pass the origin-first ancestry as the second `handleEvent` argument when the host provides it. `handleEvent` includes the runtime boundary automatically. Native capture and cancellation depend on One delivering a cancelable keyboard event to the focused element. Hardware keyboard events are not available from the on-screen keyboard API. iOS and Android app-level delivery must be supplied by the app and is not inferred from `One.Keyboard`.
 
+```ts
+import { createShortcuts } from 'onyxia/shortcuts'
+
+const editor = document.querySelector('#editor')
+if (!editor) throw new Error('Missing editor')
+const shortcuts = createShortcuts({ target: editor })
+shortcuts.bindWithin(editor, {
+  combo: 'Mod+K',
+  handler: () => console.log('Open editor actions'),
+})
+
+editor.addEventListener('keydown', (event) => {
+  shortcuts.handleEvent(event, event.composedPath())
+})
+```
+
 ## Bind combos, chords, and sequences
 
 A combo is one key with optional modifiers, such as `Mod+k` or `Shift+ArrowDown`. The aliases `Mod` and `CtrlOrMeta` resolve to Command on Apple platforms and Control elsewhere. A sequence uses whitespace between steps (`g p`); each step must arrive before `sequenceTimeout` expires. Bindings may select `keydown` or `keyup`, allow repeats, prevent the host default, or stop delivery to ancestor shortcut boundaries.

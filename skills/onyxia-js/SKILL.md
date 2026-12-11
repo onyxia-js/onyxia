@@ -12,40 +12,41 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
-| What you want to do                                        | Public import and usage guide                                           |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Register an OS-wide desktop shortcut                       | [`onyxia/global-shortcuts`](../../src/global-shortcuts/README.md) (experimental; macOS only) |
-| Combine CSS Module classes and conditional classes         | [`onyxia/cx`](../../src/cx/README.md)                                   |
-| Render a virtualized data grid                             | [`onyxia/data-grid`](../../src/data-grid/README.md)                     |
-| Render a chart with named, selectable values               | [`onyxia/charts`](../../src/charts/README.md)                           |
-| Send or stream a file through a one-time peer invite       | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                |
-| Import individual Iconify or app-owned SVG icons           | [`onyxia/icons`](../../src/icons/README.md)                             |
-| Give a card smooth corners that follow its size            | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)           |
-| Select a crop in original image pixels                     | [`onyxia/image-crop`](../../src/image-crop/README.md)                   |
-| Play an embedded video with app-owned controls             | [`onyxia/video`](../../src/video/README.md)                             |
-| Record microphone audio as PCM WAV                          | [`onyxia/recorder`](../../src/recorder/README.md) (experimental; web, iOS, Android, and macOS) |
-| Edit HTML with app-owned formatting controls               | [`onyxia/richtext`](../../src/richtext/README.md)                       |
-| Play and scrub Lottie JSON animations                      | [`onyxia/lottie`](../../src/lottie/README.md)                           |
-| Play Pulsar haptics on iOS and Android                     | [`onyxia/pulsar`](../../src/pulsar/README.md)                           |
-| Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)             |
-| Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)                       |
-| Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                       |
-| Style Button and Select with Panda                         | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)        |
-| Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                           |
-| Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                             |
-| Run that workflow from a React component                   | [`onyxia/robot/react`](../../src/robot/react/README.md)                 |
-| Share reactive state and manage its lifetime               | [`onyxia/valtio`](../../src/valtio/README.md)                           |
-| Expose a named app operation or broadcast a notification   | [`onyxia/commands`](../../src/commands/README.md)                       |
-| Add scoped in-app keyboard shortcuts and sequences         | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                      |
-| Tune app values live through your own editor               | [`onyxia/tweaks`](../../src/tweaks/README.md)                           |
-| Pick, read, and release temporary attachments              | [`onyxia/files`](../../src/files/README.md)                             |
-| Render a controlled React file picker                      | [`onyxia/files/react`](../../src/files/react/README.md)                 |
-| Configure DevTools contributions                           | [`onyxia/devtools`](../../src/devtools/README.md)                       |
-| Connect a development app to DevTools                      | [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md)         |
-| Pick and inspect live web elements                         | [`onyxia/devtools/bridge/web`](../../src/devtools/bridge/web/README.md) |
-| Add the built-in workspace tabs                            | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md)   |
-| Render the DevTools workspace and contribute tabs          | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)                 |
-| Inspect Panda CSS calls in DevTools                        | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)         |
+| What you want to do                                      | Public import and usage guide                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Register an OS-wide desktop shortcut                     | [`onyxia/global-shortcuts`](../../src/global-shortcuts/README.md) (experimental; macOS only)   |
+| Combine CSS Module classes and conditional classes       | [`onyxia/cx`](../../src/cx/README.md)                                                          |
+| Render a virtualized data grid                           | [`onyxia/data-grid`](../../src/data-grid/README.md)                                            |
+| Render a chart with named, selectable values             | [`onyxia/charts`](../../src/charts/README.md)                                                  |
+| Send or stream a file through a one-time peer invite     | [`onyxia/iroh`](../../src/iroh/README.md) (experimental)                                       |
+| Import individual Iconify or app-owned SVG icons         | [`onyxia/icons`](../../src/icons/README.md)                                                    |
+| Give a card smooth corners that follow its size          | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)                                  |
+| Select a crop in original image pixels                   | [`onyxia/image-crop`](../../src/image-crop/README.md)                                          |
+| Play an embedded video with app-owned controls           | [`onyxia/video`](../../src/video/README.md)                                                    |
+| Record microphone audio as PCM WAV                       | [`onyxia/recorder`](../../src/recorder/README.md) (experimental; web, iOS, Android, and macOS) |
+| Edit HTML with app-owned formatting controls             | [`onyxia/richtext`](../../src/richtext/README.md)                                              |
+| Play and scrub Lottie JSON animations                    | [`onyxia/lottie`](../../src/lottie/README.md)                                                  |
+| Play Pulsar haptics on iOS and Android                   | [`onyxia/pulsar`](../../src/pulsar/README.md)                                                  |
+| Reorder a vertical list with drag handles                | [`onyxia/sortable-list`](../../src/sortable-list/README.md)                                    |
+| Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)                                              |
+| Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
+| Style Button and Select with Panda                       | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)                               |
+| Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                                                  |
+| Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
+| Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
+| Share reactive state and manage its lifetime             | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
+| Expose a named app operation or broadcast a notification | [`onyxia/commands`](../../src/commands/README.md)                                              |
+| Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
+| Add scoped in-app keyboard shortcuts and sequences       | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                                            |
+| Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                                                  |
+| Pick, read, and release temporary attachments            | [`onyxia/files`](../../src/files/README.md)                                                    |
+| Render a controlled React file picker                    | [`onyxia/files/react`](../../src/files/react/README.md)                                        |
+| Configure DevTools contributions                         | [`onyxia/devtools`](../../src/devtools/README.md)                                              |
+| Connect a development app to DevTools                    | [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md)                                |
+| Pick and inspect live web elements                       | [`onyxia/devtools/bridge/web`](../../src/devtools/bridge/web/README.md)                        |
+| Add the built-in workspace tabs                          | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md)                          |
+| Render the DevTools workspace and contribute tabs        | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)                                        |
+| Inspect Panda CSS calls in DevTools                      | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)                                |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
@@ -65,24 +66,18 @@ For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) a
 
 For iOS and Android haptics, import `{ playHaptic }` from `"onyxia/pulsar"` (experimental) and call `await playHaptic("success")` from an interaction handler.
 
-For microphone recording, import `{ createAudioRecorder }` from `"onyxia/recorder"` (experimental). Declare `native.app.audio.microphone` in One app configuration. On web, call `start()` directly from a user interaction. Use `subscribe()` for recording state, elapsed duration, and meter level. `stop()` returns portable 16-bit PCM WAV bytes; native hosts also return a cache path to delete after its final use. Capture pauses when the app or page backgrounds. Linux and Windows report unsupported because the supplied One hosts do not expose PCM recording.
+For microphone recording, import `{ createAudioRecorder }` from `"onyxia/recorder"` (experimental). Declare `native.app.audio.microphone` in the One app configuration, call `start()` from a user interaction on web, and use `subscribe()` for recording state, elapsed duration, and meter level. `stop()` returns portable 16-bit PCM WAV bytes and native hosts also return a cache path that the app must delete after its final use. Capture pauses when the app or page backgrounds. Linux and Windows report unsupported because the supplied One hosts do not expose PCM recording.
 
 ```ts
-import { One } from 'one'
 import { createAudioRecorder } from 'onyxia/recorder'
-
-declare const recordButton: HTMLButtonElement
-declare function upload(bytes: Uint8Array, options: { type: string }): Promise<void>
+import { One } from 'one'
 
 const recorder = createAudioRecorder()
-recordButton.addEventListener('click', () => void recorder.start())
-
-async function finishRecording() {
-  const take = await recorder.stop()
-  await upload(take.bytes, { type: take.mimeType })
-  if (take.path) await One.FileSystem.delete(take.path)
-  recorder.dispose()
-}
+await recorder.start()
+const take = await recorder.stop()
+await upload(take.bytes, { type: take.mimeType })
+if (take.path) await One.FileSystem.delete(take.path)
+recorder.dispose()
 ```
 
 For a virtualized grid, import `{ DataGrid } from "onyxia/data-grid"` (experimental) and pass `options={{ data, columns, getRowId }}`. Use `aria-labelledby="people-title"` and `aria-describedby="people-keys"` to reference app-owned headings and instructions. Use `useGridTableState(table)` in a child that needs live state from an existing table. Use `useGridTable(options)` for caller-owned rendering and `useGridKeyboard({ rows, columns, listRef })` to bind the shared grid keyboard behavior to custom markup. Pass `request={{ status: "loading" }}` to announce remote requests while retaining existing rows. Use `useGridRequest(query, loadPeople, 'Could not load people')` for an abortable loader with retained data and retry. Pass `{ initialData: prefetchedPeople, revalidateOnMount: true }` to show existing results while fetching newer data. Pass `{ enabled: accountId !== undefined }` as the fourth argument to wait until the app has the required query inputs. Set `dataScope: accountId` to clear retained rows on a dataset change. Pass `refresh={{ refresh: refetch }}` for a refresh button and One pull-to-refresh on supported hosts. Pass `loadMore={{ hasMore, load: requestNext }}` to append rows from the virtual scroll edge or a button. Add `pinRows` for controls that keep chosen rows above or below the scrolling body. Use `getGridRowPinning(row)?.setPosition("bottom")` to move a row in a custom control. Store `captureGridRowPinning(table)` and use `resolveGridRowPinning(table, saved)` to restore eligible loaded rows in the same edge order. Use `gridRef.current?.scrollToRow(id)` or `gridRef.current?.scrollToColumn(id)` to reveal a row or column by stable ID. Use `searchDebounceMs={200}` and `onSearchPendingChange={setSearchPending}` for remote search. Pass `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` to share debouncing and Clear filters with an app-owned input, or use `useGridSearchDraft(appliedSearch, updateSearch, 200)` in a fully headless renderer. Add `searchShortcut` with `search` and `keyboardNavigation` to focus search with Slash and return to the grid with Escape. Enable `keyboardNavigation` for arrow-key movement across virtualized data, selection, and action cells. Add `focusNearestRow` to keep focus at the previous displayed position when the focused row disappears. Pass `recoverFocusedRow={(rowId, table) => findRelatedRow(rowId, table)?.id}` to choose a displayed replacement by app rules. With `selection`, Ctrl+A or Cmd+A selects eligible rows on the current page. Store `gridRef.current?.getLastFocusedCell()` to preserve the last displayed data cell with a saved view. Use `gridRef.current?.focusCell({ rowId, columnId })` to reveal and focus a body cell from app UI. Press F2 to enter a cell control and Escape to return to the cell. Use `onEditCell={(cell) => openEditor(cell)}` to start an app-owned editor directly when F2 is pressed. Tab and Shift+Tab move through mounted controls in the current row and then leave the grid. Set `filterFn: "inNumberRange"` for default minimum and maximum inputs. Set `filterFn: gridDateRangeFilter` for calendar-date columns and use `parseGridDateRange(start, end)` to validate custom date bounds. Set `filterFn: gridBooleanFilter` for an Any, Yes, or No filter on a boolean column. Use `renderColumnFilter` to replace them or supply a custom picker. In a custom range component, use `useGridRangeDraft(value, setValue, 'number')` to share validation, pending status, and resets. Set `filterFn: gridFacetFilter` on a scalar column and enable `columnFilters` for counted multi-select facets. The default picker searches long lists, and app-owned pickers can call `getGridColumnFacets(filter).search(text)`. Use `facets.setSelectedMany(facets.search(text).map(({ value }) => value), true)` to select the matches and preserve selections outside the search. Use `getGridFacetSearch(facets, text, formatChoice)` for shared matching choices and bulk-action availability. Pass `facetCounts={new Map([["team", new Map(teamCounts)]])}` to use server counts with the default picker. Use `renderSearch` and `renderSortControls` to replace individual toolbar controls. Spread `useGridDisclosure()` bindings on a custom sort or facet trigger and panel to share Escape and focus restoration. Use `renderClearFilters={(clear) => <ResetFilters onClick={clear} />}` to replace the clear action in the toolbar and filtered empty state. Use `getGridFilters(table).clearSearch()` to preserve applied column filters, or customize the built-in action with `renderClearSearch`. Add `activeColumnFilters` to display applied values and individual clear actions for all column filters, or use `getGridActiveColumnFilters(table)` in a headless renderer. Use `getGridHiddenFilters(table)` to list and clear filters on hidden columns, or use `renderHiddenFilters={(filters, defaults) => <HiddenFilters filters={filters}>{defaults}</HiddenFilters>}` to customize the default notice. Use `getGridFilters(table).setSearch(query)` to search from a custom toolbar and reset the page. Bind `disabled={!filters.canSearch}` to honor the current filtering permissions. Set `direction="rtl"` for mirrored column layout and navigation. Add `renderRowActions` or `renderSelectionActions` for app-owned workflows. Pass `onRowReorder={setData}` to offer manual Earlier and Later moves in flat client-owned data. Add `dragRows` and `rowHeight={48}` for shared pointer and keyboard sorting in the virtual body. Set `rowReorderPolicy={{ isDisabled, canMove }}` to constrain every manual move. Use `onRowDragEvent` and `renderRowDragStatus` to customize feedback for pickup, movement, drop, and cancellation. Read `getGridSelection(table).ids` from a custom bulk toolbar to include explicit selections across server pages. Call `getGridSelection(table).getUnloadedIds()` or read `unloadedIds` from `renderSelectionActions` to identify selected records the app still needs to load. To check which of those selections still exist on the server, send `{ selectedIds: getGridSelection(table).ids }` to an app-owned endpoint. Call `selection.clearIds(missingIds, { ifUnchanged: true })` to clear only the unavailable IDs from that selection snapshot. Use `getGridSelection(table).getDisplayedIds()` for selected rows in the current page and pinned regions, or call `getGridSelection(table).clearDisplayed()` to clear just those selections. Use `getGridMatchingSelection(loadedIds, excludedIds)` and `renderSelectionSummary` for app-owned all-matching selection. Use the exclusions set returned from `updateExclusions(update)` to track preview validity across checkbox updates. Use `setGridRowRangeSelected(table, anchorId, targetId)` to add the displayed range to selection. In the default grid, Shift-click or press Shift+Space on a selected row to clear its range. Use `getGridColumnSteps(table, columnId, "reorder")` for app-owned move buttons. Use `renderColumnSettings={(table) => <ColumnMenu table={table} />}` with `getGridColumnSettings(table, "name")` and `useGridColumnWidthDraft(columnId, settings)` for an app-owned column menu. Call `getGridColumnSettings(table, "name")?.resetWidth?.()` to restore just that column’s initial width. Use `getGridColumnSettings(table, "name")?.setWidth?.(208)` to apply a width within its current limits. Set `options.isMultiSortEvent` to customize how headers add a secondary sort. In a custom header, bind `onClick={sort.toggleFromEvent}` and append `sort.labelSuffix(messages)` to the button label. Use `renderHiddenSorts={(sorts, defaults) => <SortNotice count={sorts.length}>{defaults}</SortNotice>}` to customize the hidden-sort notice. Read `getGridSortControls(table).columns` to build a custom panel for sortable groups and columns. Enable `sortControls` for touch-friendly multi-column sorting and changing sort priority, or call `getGridColumnSort(table, "name")?.setDirection("desc")` from a custom control. Save a query including column grouping with `captureGridQuery(table)` and pass the result of `resolveGridQuery(table, saved, validation)` to the app’s controlled query setter. If validation drops part of the saved query, `restored.pagination.pageIndex` starts at zero. Increment `searchResetKey={queryRevision}` alongside a successful restore to discard an unapplied search draft, and pass `columnFilterResetKey={queryRevision}` to discard unapplied built-in column ranges. Use `onColumnFilterPendingChange={setColumnFilterPending}` for actions that depend on the applied ranges. The `/data-grid?saved-query` sandbox stores snapshots with `One.Storage.setItem(key, JSON.stringify(snapshot))`. The remote sandbox shares them with `new URLSearchParams({ view: JSON.stringify(snapshot) })`. Save preferences with `captureGridColumnLayout(table)` and validate them on load with `resolveGridColumnLayout(table, saved)`. For a renamed column, pass a map such as `new Map([["name", "fullName"]])` to layout restore or as `columnAliases` to query validation. Use `migrateColumnFilter: (id, value) => convertLegacyFilter(id, value)` to update a saved filter before validation. Pass `pageSizes: [10, 25, 50]` to restore a supported size when opening a saved query. Use `captureGridView(table)` and `resolveGridView(table, saved, validation)` to persist query and layout together. Snapshots record known column IDs so restore keeps initial order and pin positions, sizing, and visibility for newly added columns. The `/data-grid-layout` sandbox saves snapshots in `One.Storage` and seeds controlled `options.state` so Reset columns uses the app defaults in `options.initialState`. Set `rowMeasurement="exact"` when distant jumps should account for variable row heights. Use app-owned `expandedIds.has(row.id)` in a cell details disclosure so its state survives virtualization. The variable-height sandbox uses `gridRef.current?.scrollToRow("1", { animated: true, viewPosition: 0 })` to return to the start. Use `useGridCellEditor(save)` to keep a draft when its virtual row unmounts. Use `editor.dirty` to detect unsaved changes, and pass `{ baseline: currentValue }` to `begin` when opening with pasted data. The save callback receives `(draft, signal, baseline)` so the app can send the expected original value for a conditional write. Check `await editor.commit()` before advancing after a save. Cancellation returns false promptly. In an app-owned editor, call `event.preventDefault()` before canceling on Escape and use `gridRef.current?.focusCell(edit)` to return to the cell. Pass `messages={{ search: "Buscar personas" }}` to localize built-in controls. Use `onCopyCell={(cell) => copyValue(cell.getValue())}` with keyboard navigation to handle Ctrl+C or Cmd+C on the focused data cell. Use `onPasteText={(cell, text) => startDraft(cell, text)}` to receive text from browser paste events. Use `onPasteCell={(cell, source) => startPaste(cell, source)}` to handle Ctrl+V or Cmd+V through an app-owned draft. Return true when the app uses the shortcut. Use `exportGridCsv(table, { rows: "selected", columnIds: ["name", "team"] })` to export loaded selections with an explicit set of columns, then call `One.Clipboard.setString(csv)` from an app-owned copy button. Use `saveStreamAs("people.csv", streamGridCsv(table), { maxBytes })` to write grid CSV without collecting the file in memory. Pass the same `signal` to both for a cancellable local export. Use `onProgress: setProgress` to show rows generated against the captured total. For server-wide export, send `{ selectedIds: getGridSelection(table).ids }` for explicit selections or the query and exclusions for an all-matching selection. Stream the backend response into `saveStreamAs(name, source, { maxBytes, signal })` and pass the same signal to `fetch(url, { signal })` so a cancel action stops both operations. If there is no streaming save picker, the remote sandbox collects a size-limited CSV and offers `download(name, bytes, { mimeType: "text/csv" })` from a separate click. Use `exportGridCsv(table, { rows: approvedIds })` for a specific set of loaded rows in caller order. Use `exportGridCsv(table, { rows: 'filtered-records' })` to include matching records inside collapsed groups and omit group summaries. Pass `orderedColumnIds: ["team", "name"]` to use report field order and include those fields if hidden. Use `exportGridCsv(table, { rows: "displayed" })` to include pinned rows in display order. Add `pageNavigation` alongside `pagination` to jump to known pages. Call `getGridRowPage(table, rowId)` to locate a loaded row in the current client-side results before navigating. Customize the range error with `messages={{ invalidPage: formatPageRange }}`. Pass `rowIndexOffset={response.rowIndexOffset}` for accessible numbering across variable-size server pages. Pass `resetScrollOnQueryChange={false}` to preserve scroll anchoring after sorting or filtering. Use `renderPagination={(paging) => <Pager paging={paging} />}` to customize paging with the shared request and cursor state. Call `useGridPageJumpDraft(paging)` in a custom pager to share page-entry validation and draft resets. Use `getGridPagination(table, { hasNextPage }).next()` with a fully headless renderer. Use `getGridPageSelection(table)` for custom page selection controls. Use `columnOverscan={2}` and `rowHeight={36}` for wide, horizontally virtualized grids. Pass `styles={{ cell: { paddingInline: 10 } }}` to style the aligned cell wrappers. Set `cell: StatusCell` on a column to render a React component with the TanStack cell context. Use `renderEmpty={(state, defaults) => state.reason === "empty" ? <AddPerson /> : defaults}` to customize empty results. Call `state.lastPage?.()` from a custom empty state when `state.reason === "page"` to recover to the latest known last page, even when `options.keepPinnedRows` keeps pinned rows visible. Add `expansionControls` to show bulk expand and collapse actions in a grouped grid. Use `getGridRowExpansion(row)?.setExpanded(true)` to open a group from a custom control. Use `expandGridRowAncestors(table, rowId)` to open the full loaded path to a collapsed descendant. Use `captureGridExpansion(table)` and `resolveGridExpansion(table, saved)` to persist open branches. Pass `treeGrid` alongside `options.getSubRows` for nested rows with hierarchy semantics. On server-paged trees, use `getTreeRowPosition={(row) => row.original.siblingPosition}` to supply a one-based sibling index and count. Enter toggles a parent, and the horizontal arrows on the hierarchy cell expand, collapse, and move among visible branches. A collapsed branch returns focus to its visible ancestor when the focused child disappears. Pass `recoverRow` to `useGridKeyboard` to use this pattern in custom markup. For lazy branches, use `getRowCanExpand` and load children from controlled `expanded` state.
@@ -141,6 +136,39 @@ if (support.supported) {
   })
   if (!result.ok) console.warn(result.error.message)
   // Call await shortcuts.dispose() when the owning service ends.
+}
+```
+
+### Add a system tray item on macOS
+
+Use [`onyxia/tray`](../../src/tray/README.md) for a native AppKit status item with host-rendered menus and app-owned actions. The supplied One host currently exposes tray support on macOS only; Xplat's GTK and Windows backends do not have a One tray extension point. Set `lastWindowClosed: 'stay'` when the app should keep running after its final window closes, then release both the tray and residency handle with their owner.
+
+```ts
+import { defineDesktop, openWindow } from 'one/desktop'
+import { createTray, getTrayAvailability, keepAppResident } from 'onyxia/tray'
+
+export default defineDesktop({
+  lastWindowClosed: 'stay',
+  windows: { main: { route: '/', size: [900, 650] } },
+})
+
+const support = await getTrayAvailability()
+if (support.available) {
+  const residency = await keepAppResident()
+  const tray = await createTray({
+    id: 'workspace',
+    icon: { type: 'named', name: 'tray.full' },
+    onActivate: () => void openWindow('main'),
+    menu: [
+      {
+        type: 'action',
+        key: 'show',
+        label: 'Show Workspace',
+        onSelect: () => void openWindow('main'),
+      },
+    ],
+  })
+  // On shutdown, call await tray.destroy() and await residency.release().
 }
 ```
 

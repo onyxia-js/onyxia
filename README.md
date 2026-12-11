@@ -43,6 +43,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createSelect`](src/pandacss/index.tsx#L157),
 [`createSlotControl`](src/pandacss/index.tsx#L94),
 [`createTransferSecret`](src/iroh/index.ts#L110),
+[`createTray`](src/tray/index.ts#L41),
 [`createTweakStore`](src/tweaks/index.tsx#L158),
 [`createWebDevtoolsInspector`](src/devtools/bridge/web/index.web.ts#L145),
 [`cx`](src/cx/index.ts#L6),
@@ -58,6 +59,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`exportGridCsv`](src/data-grid/csv.ts#L46),
 [`FileInput`](src/files/react/FileInput.tsx#L120),
 [`getCropPixelBounds`](src/image-crop/geometry.ts#L185),
+[`getTrayAvailability`](src/tray/index.ts#L33),
 [`guard`](src/robot/vendor/core/machine.js#L34),
 [`iconsPlugin`](src/icons/index.ts#L29),
 [`ImageCrop`](src/image-crop/index.tsx#L51),
@@ -121,7 +123,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (561)</summary>
+<summary>More APIs (578)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -637,6 +639,23 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`TransferOptions`](src/iroh/index.ts#L76),
 [`TransferResult`](src/iroh/index.ts#L101),
 [`Transition`](src/robot/index.d.ts#L288),
+[`Tray`](src/tray/types.ts#L185),
+[`TrayActionItem`](src/tray/types.ts#L48),
+[`TrayAvailability`](src/tray/types.ts#L9),
+[`TrayCheckboxItem`](src/tray/types.ts#L62),
+[`TrayError`](src/tray/types.ts#L206),
+[`TrayErrorCode`](src/tray/types.ts#L197),
+[`TrayIcon`](src/tray/types.ts#L14),
+[`TrayMenuItem`](src/tray/types.ts#L142),
+[`TrayOptions`](src/tray/types.ts#L151),
+[`TrayPlatformIcons`](src/tray/types.ts#L36),
+[`TrayRadioGroupItem`](src/tray/types.ts#L90),
+[`TrayRadioOption`](src/tray/types.ts#L78),
+[`TraySectionItem`](src/tray/types.ts#L122),
+[`TraySeparatorItem`](src/tray/types.ts#L134),
+[`TraySubmenuItem`](src/tray/types.ts#L108),
+[`TrayUnavailableReason`](src/tray/types.ts#L2),
+[`TrayUpdate`](src/tray/types.ts#L169),
 [`TweakEntry`](src/tweaks/index.tsx#L75),
 [`TweakInput`](src/tweaks/index.tsx#L42),
 [`TweakOptions`](src/tweaks/index.tsx#L53),
@@ -697,6 +716,15 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`setRealtimeHaptics`](src/pulsar/index.ts#L101),
 [`stopHaptics`](src/pulsar/index.ts#L116)
 
+### macOS only
+
+[`AppResidency`](src/tray/types.ts#L221),
+[`areAppWindowsVisible`](src/tray/index.ts#L69),
+[`hideAppWindows`](src/tray/index.ts#L55),
+[`keepAppResident`](src/tray/index.ts#L78),
+[`showAppWindows`](src/tray/index.ts#L48),
+[`toggleAppWindows`](src/tray/index.ts#L62)
+
 ### Web only
 
 [`attachDroppedFiles`](src/files/index.ts#L407),
@@ -745,6 +773,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)
 - [`onyxia/sortable-list`](src/sortable-list/README.md) — Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)
 - [`onyxia/suspense`](src/suspense/README.md) — React Suspense components for loading visual assets (images, video posters, runtime fonts, parallel preloading)
+- [`onyxia/tray`](src/tray/README.md) — Native macOS status items for One apps (host-native menus, activation events, window visibility and explicit app residency)
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)
 - [`onyxia/tweaks/bun`](src/tweaks/bun/README.md) — Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)

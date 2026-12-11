@@ -144,6 +144,10 @@
       "types": "./dist/pulsar/index.d.ts",
       "default": "./dist/pulsar/index.js"
     },
+    "./tray": {
+      "types": "./dist/tray/index.d.ts",
+      "default": "./dist/tray/index.js"
+    },
     "./global-shortcuts": {
       "types": "./dist/global-shortcuts/index.d.ts",
       "default": "./dist/global-shortcuts/index.js"
@@ -165,7 +169,8 @@
     "lint": "biome lint .",
     "lint:markdown": "bun scripts/lint-module-readmes.ts",
     "format:check": "biome format .",
-    "test": "bun run build && bun test ./test/"
+    "test": "bun run build && bun test ./test/",
+    "postbuild": "bun scripts/build-tray.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

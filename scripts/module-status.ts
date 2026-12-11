@@ -59,6 +59,7 @@ const moduleStatuses = {
   './tweaks': 'preview',
   './tweaks/bun': 'experimental',
   './ui-sdk': 'preview',
+  './tray': 'experimental',
   './valtio': 'preview',
   './video': 'experimental',
 } as const satisfies Record<ModuleSubpath, ModuleStatus>
