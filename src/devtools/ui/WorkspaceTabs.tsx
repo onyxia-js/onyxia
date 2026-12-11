@@ -1,11 +1,11 @@
 import { tabs as tabsPrimitive } from '@ui-sdk/core/tabs'
 import { tooltip } from '@ui-sdk/core/tooltip'
 import { useEffect, useRef, useState } from 'react'
-import { createParts } from '../../ui-sdk/index.js'
-import type { DevtoolsTab, DevtoolsTabProps } from './contributions.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
+import type { DevtoolsTab, DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import styles from './devtools.module.css'
-import { Icon } from './Icon.js'
-import { tabs } from './registry.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
+import { tabs } from 'onyxia/devtools/ui/registry.js'
 
 const TabParts = createParts(tabsPrimitive, {
   root: 'div',

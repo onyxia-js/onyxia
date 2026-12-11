@@ -1,13 +1,13 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
-import type { DevtoolsTab, DevtoolsTabProps } from '../ui/contributions.js'
-import { ActionsPanel } from './ActionsPanel.js'
-import { sessions } from './demo.js'
-import { TweaksPanel } from './Editors.js'
-import { LiveActions } from './LiveActions.js'
-import { LiveTweaksPanel } from './LiveTweaks.js'
-import { LogsPanel } from './LogsPanel.js'
-import { SessionsPanel, usePreviewWorkspace } from './Preview.js'
+import type { DevtoolsTab, DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
+import { ActionsPanel } from 'onyxia/devtools/workspace/ActionsPanel.js'
+import { sessions } from 'onyxia/devtools/workspace/demo.js'
+import { TweaksPanel } from 'onyxia/devtools/workspace/Editors.js'
+import { LiveActions } from 'onyxia/devtools/workspace/LiveActions.js'
+import { LiveTweaksPanel } from 'onyxia/devtools/workspace/LiveTweaks.js'
+import { LogsPanel } from 'onyxia/devtools/workspace/LogsPanel.js'
+import { SessionsPanel, usePreviewWorkspace } from 'onyxia/devtools/workspace/Preview.js'
 
 function PreviewActions({ sessionId }: { sessionId: string }) {
   const { workspace, run } = usePreviewWorkspace()

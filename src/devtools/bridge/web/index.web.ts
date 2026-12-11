@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
-import type { InspectedElement, InspectValue } from '../../protocol.js'
-import type { DevtoolsInspector } from '../index.js'
+import type { InspectedElement, InspectValue } from 'onyxia/devtools/protocol.js'
+import type { DevtoolsInspector } from 'onyxia/devtools/bridge/index.js'
 
 /** Data an app exposes when a developer picks this component's host element. */
 export interface DevtoolsElementOptions {

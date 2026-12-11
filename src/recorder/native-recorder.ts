@@ -1,6 +1,6 @@
 import { One } from 'one'
-import { inspectWav } from './wav'
-import { resolveRecorderOptions } from './options'
+import { inspectWav } from 'onyxia/recorder/wav.js'
+import { resolveRecorderOptions } from 'onyxia/recorder/options.js'
 import {
   RecorderError,
   type AudioRecorder,
@@ -10,14 +10,14 @@ import {
   type RecorderSnapshot,
   type RecorderState,
   type RecordingResult,
-} from './types'
+} from 'onyxia/recorder/types.js'
 
 import type {
   NativePermissionBridge,
   NativeRecording,
   NativeRecorderBridge,
   NativeRecorderStatus,
-} from './native-types'
+} from 'onyxia/recorder/native-types.js'
 
 type NativeRecorderOptions = {
   bridge: NativeRecorderBridge

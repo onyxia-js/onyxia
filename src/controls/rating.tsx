@@ -6,10 +6,10 @@ import {
 } from '@ui-sdk/core/rating'
 
 import { Fragment, type ReactNode, useId } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-import { describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** Configuration for an editable or read-only rating. */
 export type InputRatingProps = Pick<

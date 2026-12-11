@@ -2,36 +2,36 @@ import { type Header, type RowData, filterFns } from '@tanstack/table-core'
 import { Checkbox } from 'one/ui'
 import { type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 
-import { gridBooleanFilter } from './boolean-filter.ts'
-import { getGridColumnSteps, useGridColumnHandle } from './column-handle.ts'
+import { gridBooleanFilter } from 'onyxia/data-grid/boolean-filter.js'
+import { getGridColumnSteps, useGridColumnHandle } from 'onyxia/data-grid/column-handle.js'
 import {
   getGridColumnSettings,
   resetGridColumnSettings,
-} from './column-settings.ts'
+} from 'onyxia/data-grid/column-settings.js'
 
-import { gridDateRangeFilter } from './date-range.ts'
-import { useGridDisclosure, type GridDisclosure } from './disclosure.ts'
-import { useGridColumnWidthDraft } from './column-width-draft.ts'
-import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
+import { gridDateRangeFilter } from 'onyxia/data-grid/date-range.js'
+import { useGridDisclosure, type GridDisclosure } from 'onyxia/data-grid/disclosure.js'
+import { useGridColumnWidthDraft } from 'onyxia/data-grid/column-width-draft.js'
+import { getGridColumnSort, getGridSortControls } from 'onyxia/data-grid/column-sort.js'
 import {
   getGridColumnFacets,
   getGridFacetSearch,
   gridFacetFilter,
-} from './facets.ts'
+} from 'onyxia/data-grid/facets.js'
 
-import { getGridColumnFilter, type GridActiveColumnFilter } from './filters.ts'
+import { getGridColumnFilter, type GridActiveColumnFilter } from 'onyxia/data-grid/filters.js'
 import type {
   DataGridColumnFilter,
   GridPagination,
   GridColumnFacets,
   GridFacetValue,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
-import { useGridMessages } from './messages.ts'
-import type { dataGridFeatures } from './model.ts'
-import { useGridPageJumpDraft } from './page-jump-draft.ts'
-import { useGridRangeDraft } from './range-draft.ts'
+import { useGridMessages } from 'onyxia/data-grid/messages.js'
+import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
+import { useGridPageJumpDraft } from 'onyxia/data-grid/page-jump-draft.js'
+import { useGridRangeDraft } from 'onyxia/data-grid/range-draft.js'
 
 export function HeaderActions<T extends RowData>({
   header,

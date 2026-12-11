@@ -3,7 +3,7 @@ import type {
   GridPagination,
   GridPaginationOptions,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
 function readPagination<T extends RowData>(
   table: GridTable<T>,

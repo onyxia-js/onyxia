@@ -1,6 +1,6 @@
-import { parseAccelerator } from './accelerator.js'
-import type { HotkeyBackend } from './backend-types.js'
-import { staticallyReserved } from './reserved.js'
+import { parseAccelerator } from 'onyxia/global-shortcuts/accelerator.js'
+import type { HotkeyBackend } from 'onyxia/global-shortcuts/backend-types.js'
+import { staticallyReserved } from 'onyxia/global-shortcuts/reserved.js'
 import type {
   Accelerator,
   CreateGlobalShortcutsOptions,
@@ -10,7 +10,7 @@ import type {
   GlobalShortcutResult,
   GlobalShortcutSupport,
   GlobalShortcuts,
-} from './types.js'
+} from 'onyxia/global-shortcuts/types.js'
 
 interface Registration {
   readonly token: symbol

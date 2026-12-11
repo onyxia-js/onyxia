@@ -1,5 +1,5 @@
 import { One } from 'one'
-import { checkSaveAbort, fileError } from './file-error.ts'
+import { checkSaveAbort, fileError } from 'onyxia/files/file-error.js'
 
 type TemporaryFile = InstanceType<typeof One.FileSystem.File>
 

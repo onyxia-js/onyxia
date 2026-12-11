@@ -26,7 +26,7 @@ import {
   installFieldsetInterface,
   installPerformanceEntries,
   installRootDocumentMethods,
-} from './compat.js'
+} from 'onyxia/ui-sdk/compat.js'
 
 type Tag = keyof JSX.IntrinsicElements & keyof ReactJSX.IntrinsicElements
 type SlotTags<P extends Primitive> = { [Slot in SlotName<P>]?: Tag }

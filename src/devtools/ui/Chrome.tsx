@@ -1,9 +1,9 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './devtools.module.css'
 import { One } from 'one'
-import { Menu } from './menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { type ReactNode, useState } from 'react'
-import { Icon } from './Icon.tsx'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 export function ProjectBar({
   children,

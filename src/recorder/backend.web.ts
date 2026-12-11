@@ -1,6 +1,6 @@
 import { One } from 'one'
-import { encodeWav } from './wav'
-import { resolveRecorderOptions } from './options'
+import { encodeWav } from 'onyxia/recorder/wav.js'
+import { resolveRecorderOptions } from 'onyxia/recorder/options.js'
 import {
   RecorderError,
   type AudioRecorder,
@@ -10,7 +10,7 @@ import {
   type RecorderSnapshot,
   type RecorderState,
   type RecordingResult,
-} from './types'
+} from 'onyxia/recorder/types.js'
 
 const workletSource = `class OnyxiaRecorderTap extends AudioWorkletProcessor {
   process(inputs) {

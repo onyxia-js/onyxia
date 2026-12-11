@@ -3,8 +3,8 @@ import { timeInput, type TimeInputState } from '@ui-sdk/core/time-input'
 import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 import type { JSX } from 'one/jsx'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 const DateParts = createParts(dateInput, {

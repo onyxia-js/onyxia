@@ -2,7 +2,7 @@ import type {
   DataGridLoadMore,
   DataGridRequest,
   GridLoadMoreControls,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
 /** Gets load-more availability and an action that respects the current request state. */
 export function getGridLoadMore(

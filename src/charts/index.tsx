@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChartCursor, isSelected, useChartCursor } from './interaction.tsx'
-import { cx } from '../cx/index.ts'
-import { computeScene, hitTest } from './scene.ts'
-import { PlotChart } from './plot.tsx'
+import { ChartCursor, isSelected, useChartCursor } from 'onyxia/charts/interaction.js'
+import { cx } from 'onyxia/cx/index.js'
+import { computeScene, hitTest } from 'onyxia/charts/scene.js'
+import { PlotChart } from 'onyxia/charts/plot.js'
 import styles from './chart.module.css'
 import type {
   ChartProps,
   PlotChartProps,
   SeriesChartProps,
   SeriesHit,
-} from './types.ts'
+} from 'onyxia/charts/types.js'
 
 export type {
   AxisSpec,
@@ -28,7 +28,7 @@ export type {
   SeriesChartProps,
   SeriesHit,
   SeriesSpec,
-} from './types.ts'
+} from 'onyxia/charts/types.js'
 
 /**
  * Render an accessible bar, line, area, scatter, or pie chart.

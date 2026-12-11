@@ -1,18 +1,18 @@
-export type { AccordionProps, AccordionSection } from './accordion'
-export { Accordion } from './accordion'
-export type { CalendarOptions, CalendarProps, CalendarRange } from './calendar'
-export { Calendar, useCalendar } from './calendar'
-export type { CheckboxInputProps } from './checkbox-input'
-export { CheckboxInput } from './checkbox-input'
-export type { CheckboxListProps } from './checkbox-list'
-export { CheckboxList } from './checkbox-list'
-export type { CollapsibleProps } from './collapsible'
-export { Collapsible } from './collapsible'
+export type { AccordionProps, AccordionSection } from 'onyxia/controls/accordion.js'
+export { Accordion } from 'onyxia/controls/accordion.js'
+export type { CalendarOptions, CalendarProps, CalendarRange } from 'onyxia/controls/calendar.js'
+export { Calendar, useCalendar } from 'onyxia/controls/calendar.js'
+export type { CheckboxInputProps } from 'onyxia/controls/checkbox-input.js'
+export { CheckboxInput } from 'onyxia/controls/checkbox-input.js'
+export type { CheckboxListProps } from 'onyxia/controls/checkbox-list.js'
+export { CheckboxList } from 'onyxia/controls/checkbox-list.js'
+export type { CollapsibleProps } from 'onyxia/controls/collapsible.js'
+export { Collapsible } from 'onyxia/controls/collapsible.js'
 export type {
   ColorPickerProps,
   ColorPreset,
   ColorSliderProps,
-} from './color-picker'
+} from 'onyxia/controls/color-picker.js'
 
 export {
   ColorArea,
@@ -20,44 +20,44 @@ export {
   ColorPicker,
   ColorSlider,
   ColorSwatch,
-} from './color-picker'
+} from 'onyxia/controls/color-picker.js'
 
 export type {
   ComplexSelectorContext,
   ComplexSelectorProps,
-} from './complex-selector'
+} from 'onyxia/controls/complex-selector.js'
 
-export { ComplexSelector } from './complex-selector'
-export type { DateRangeInputProps, DateRangePreset } from './date-range'
-export { DateRangeInput } from './date-range'
-export type { DateInputProps } from './dates'
-export { DateInput, DateTimeInput, TimeInput } from './dates'
-export type { EasingEditorOptions, EasingEditorProps } from './easing-editor'
-export { EasingEditor, useEasingEditor } from './easing-editor'
-export type { CubicBezier } from './easing-value'
-export { formatCubicBezier } from './easing-value'
+export { ComplexSelector } from 'onyxia/controls/complex-selector.js'
+export type { DateRangeInputProps, DateRangePreset } from 'onyxia/controls/date-range.js'
+export { DateRangeInput } from 'onyxia/controls/date-range.js'
+export type { DateInputProps } from 'onyxia/controls/dates.js'
+export { DateInput, DateTimeInput, TimeInput } from 'onyxia/controls/dates.js'
+export type { EasingEditorOptions, EasingEditorProps } from 'onyxia/controls/easing-editor.js'
+export { EasingEditor, useEasingEditor } from 'onyxia/controls/easing-editor.js'
+export type { CubicBezier } from 'onyxia/controls/easing-value.js'
+export { formatCubicBezier } from 'onyxia/controls/easing-value.js'
 export type {
   NumberInputProps,
   TextAreaProps,
   TextInputProps,
-} from './editors'
+} from 'onyxia/controls/editors.js'
 
-export { NumberInput, SearchInput, TextArea, TextInput } from './editors'
-export type { FieldProps } from './field'
-export { Field } from './field'
-export type { HoverCardProps } from './hover-card'
-export { HoverCard } from './hover-card'
-export type { MeterProps } from './meter'
-export { Meter } from './meter'
-export type { PinInputProps } from './pin-input'
-export { PinInput } from './pin-input'
+export { NumberInput, SearchInput, TextArea, TextInput } from 'onyxia/controls/editors.js'
+export type { FieldProps } from 'onyxia/controls/field.js'
+export { Field } from 'onyxia/controls/field.js'
+export type { HoverCardProps } from 'onyxia/controls/hover-card.js'
+export { HoverCard } from 'onyxia/controls/hover-card.js'
+export type { MeterProps } from 'onyxia/controls/meter.js'
+export { Meter } from 'onyxia/controls/meter.js'
+export type { PinInputProps } from 'onyxia/controls/pin-input.js'
+export { PinInput } from 'onyxia/controls/pin-input.js'
 export type {
   DialogProps,
   MenuProps,
   PopoverProps,
   ToastViewportProps,
   Toaster,
-} from './presentations'
+} from 'onyxia/controls/presentations.js'
 
 export {
   AlertDialog,
@@ -70,30 +70,30 @@ export {
   Popover,
   ToastViewport,
   Tooltip,
-} from './presentations'
+} from 'onyxia/controls/presentations.js'
 
-export type { RadioListProps } from './radio-list'
-export { RadioList } from './radio-list'
-export type { InputRatingProps } from './rating'
-export { InputRating } from './rating'
-export type { SegmentedControlProps, TabOption, TabsProps } from './segments'
-export { SegmentedControl, Tabs } from './segments'
+export type { RadioListProps } from 'onyxia/controls/radio-list.js'
+export { RadioList } from 'onyxia/controls/radio-list.js'
+export type { InputRatingProps } from 'onyxia/controls/rating.js'
+export { InputRating } from 'onyxia/controls/rating.js'
+export type { SegmentedControlProps, TabOption, TabsProps } from 'onyxia/controls/segments.js'
+export { SegmentedControl, Tabs } from 'onyxia/controls/segments.js'
 export type {
   ControlOption,
   SelectPart,
   SelectPresentation,
   SelectProps,
-} from './select'
+} from 'onyxia/controls/select.js'
 
-export { Select } from './select'
-export type { SpringEditorOptions, SpringEditorProps } from './spring-editor'
-export { SpringEditor, useSpringEditor } from './spring-editor'
-export type { SpringParameters, SpringResponse } from './spring-value'
-export { analyzeSpring } from './spring-value'
-export type { TokenizerProps } from './tokenizer'
-export { Tokenizer } from './tokenizer'
-export type { TypeaheadProps, TypeaheadSearchOptions } from './typeahead'
-export { Typeahead, useTypeahead } from './typeahead'
+export { Select } from 'onyxia/controls/select.js'
+export type { SpringEditorOptions, SpringEditorProps } from 'onyxia/controls/spring-editor.js'
+export { SpringEditor, useSpringEditor } from 'onyxia/controls/spring-editor.js'
+export type { SpringParameters, SpringResponse } from 'onyxia/controls/spring-value.js'
+export { analyzeSpring } from 'onyxia/controls/spring-value.js'
+export type { TokenizerProps } from 'onyxia/controls/tokenizer.js'
+export { Tokenizer } from 'onyxia/controls/tokenizer.js'
+export type { TypeaheadProps, TypeaheadSearchOptions } from 'onyxia/controls/typeahead.js'
+export { Typeahead, useTypeahead } from 'onyxia/controls/typeahead.js'
 export type {
   ProgressBarProps,
   SliderPart,
@@ -102,7 +102,7 @@ export type {
   SwitchProps,
   ToggleButtonGroupProps,
   ToggleButtonProps,
-} from './widgets'
+} from 'onyxia/controls/widgets.js'
 
 export {
   ProgressBar,
@@ -111,8 +111,8 @@ export {
   Switch,
   ToggleButton,
   ToggleButtonGroup,
-} from './widgets'
+} from 'onyxia/controls/widgets.js'
 
-export type { XYPadOptions, XYPadProps } from './xy-pad'
-export { useXYPad, XYPad } from './xy-pad'
-export type { XYAxis, XYPoint } from './xy-value'
+export type { XYPadOptions, XYPadProps } from 'onyxia/controls/xy-pad.js'
+export { useXYPad, XYPad } from 'onyxia/controls/xy-pad.js'
+export type { XYAxis, XYPoint } from 'onyxia/controls/xy-value.js'

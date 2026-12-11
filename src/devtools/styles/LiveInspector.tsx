@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { cx } from '../../cx/index.js'
-import type { InspectedElement } from '../protocol.js'
-import type { StyleCall } from '../style-calls.js'
-import type { DevtoolsTabProps } from '../ui/contributions.js'
+import { cx } from 'onyxia/cx/index.js'
+import type { InspectedElement } from 'onyxia/devtools/protocol.js'
+import type { StyleCall } from 'onyxia/devtools/style-calls.js'
+import type { DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import styles from '../ui/devtools.module.css'
-import { Icon } from '../ui/Icon.js'
-import { LiveTweaks, useTweakCommands } from '../workspace/LiveTweaks.js'
-import { InspectorSections } from './InspectorSections.js'
-import { StyleCalls } from './StyleCalls.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
+import { LiveTweaks, useTweakCommands } from 'onyxia/devtools/workspace/LiveTweaks.js'
+import { InspectorSections } from 'onyxia/devtools/styles/InspectorSections.js'
+import { StyleCalls } from 'onyxia/devtools/styles/StyleCalls.js'
 
 type LivePanelProps = Extract<DevtoolsTabProps, { mode: 'live' }>
 

@@ -1,9 +1,9 @@
 import { collapsible } from '@ui-sdk/core/collapsible'
 import type { ReactNode } from 'react'
-import { createParts } from '../../ui-sdk/index.js'
-import type { InspectValue } from '../protocol.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
+import type { InspectValue } from 'onyxia/devtools/protocol.js'
 import styles from '../ui/devtools.module.css'
-import { Icon } from '../ui/Icon.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 const CollapsibleParts = createParts(collapsible, {
   root: 'div',

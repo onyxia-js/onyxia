@@ -1,18 +1,18 @@
-import { compileCombo } from '../bindings/parseCombo.js'
-import { buildModifierState } from '../bindings/canonicalizeStep.js'
-import { matchesStep } from '../runtime/dispatch.js'
+import { compileCombo } from 'onyxia/shortcuts/engine/bindings/parseCombo.js'
+import { buildModifierState } from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
+import { matchesStep } from 'onyxia/shortcuts/engine/runtime/dispatch.js'
 import type {
   CompiledBlocklistEntry,
   CompiledStep,
   Platform,
-} from '../types/internal.js'
+} from 'onyxia/shortcuts/engine/types/internal.js'
 
 import type {
   NormalizedKeyEvent,
   ShortcutBlocklist,
   ShortcutBlocklistEntry,
   ShortcutValidationError,
-} from '../types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
 export function compileBlocklist(
   blocklist: ShortcutBlocklist | undefined,

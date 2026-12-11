@@ -1,7 +1,7 @@
 import type { RowData } from '@tanstack/table-core'
-import { getGridFilters } from './filters.ts'
-import type { GridTable } from './index.tsx'
-import { getGridPagination } from './pagination.ts'
+import { getGridFilters } from 'onyxia/data-grid/filters.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
+import { getGridPagination } from 'onyxia/data-grid/pagination.js'
 
 /** Explains an empty grid and exposes any recovery action without rendering UI. */
 export type GridEmptyState =

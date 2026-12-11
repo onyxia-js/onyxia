@@ -1,11 +1,11 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from '../ui/menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { useState } from 'react'
-import type { AppCommandInfo } from '../../app-commands/index.js'
-import { isRecord, type Outcome } from '../protocol.js'
-import type { DevtoolsTabProps } from '../ui/contributions.js'
-import { Icon } from '../ui/Icon.js'
+import type { AppCommandInfo } from 'onyxia/app-commands/index.js'
+import { isRecord, type Outcome } from 'onyxia/devtools/protocol.js'
+import type { DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 export function LiveActions({
   session,

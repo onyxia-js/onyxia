@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   'Meta+Tab',
@@ -31,7 +31,7 @@ const combos = [
 ]
 
 /** Reserved OS-level shortcuts on macOS (Mission Control, Spotlight, screenshots, quit/hide). */
-export const macOsShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const macOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map((combo) =>
     blocklistEntry(combo, { category: 'os', platform: 'mac' }),
   )

@@ -1,7 +1,7 @@
 import type { JSX } from 'one/jsx'
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 
 /** A themed checkbox with a label and optional supporting text. */

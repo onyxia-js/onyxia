@@ -1,4 +1,4 @@
-import type { VideoSurfaceProps } from './host-types.ts'
+import type { VideoSurfaceProps } from 'onyxia/video/host-types.js'
 
 type PosterProps = Pick<VideoSurfaceProps, 'fit' | 'label' | 'style'> & {
   src: string

@@ -8,18 +8,18 @@ import {
   type PickOptions,
   type PickRejection,
   releaseAll,
-} from '../index.ts'
+} from 'onyxia/files/index.js'
 
 import {
   rejectSelection,
   resolvePickerLimits,
   resolveSelectionLimits,
-} from '../selection-limits.ts'
+} from 'onyxia/files/selection-limits.js'
 
 import {
   type AttachmentPickerBackend,
   useAttachmentPicker,
-} from './useAttachmentPicker.ts'
+} from 'onyxia/files/react/useAttachmentPicker.js'
 
 /** Feedback codes whose displayed text can be customized. */
 export type FileInputStatus =

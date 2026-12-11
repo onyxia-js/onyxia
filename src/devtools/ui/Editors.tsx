@@ -1,7 +1,7 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './devtools.module.css'
 import { type ReactNode, useState } from 'react'
-import { Icon } from './Icon.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 type Value = string | boolean
 

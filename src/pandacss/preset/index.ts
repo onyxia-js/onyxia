@@ -1,6 +1,6 @@
 import type { Preset, RecipeConfig, SlotRecipeConfig } from '@pandacss/dev'
-import type { SelectPart } from '../../controls/select'
-import type { SliderPart } from '../../controls/widgets'
+import type { SelectPart } from 'onyxia/controls/select.js'
+import type { SliderPart } from 'onyxia/controls/widgets.js'
 
 const focusRing = {
   outline: '2px solid',

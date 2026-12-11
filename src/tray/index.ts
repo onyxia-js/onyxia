@@ -1,6 +1,6 @@
-import { backend } from './backend'
-import { createTrayRuntime } from './runtime'
-import type { AppResidency, Tray, TrayAvailability, TrayOptions } from './types'
+import { backend } from 'onyxia/tray/backend.js'
+import { createTrayRuntime } from 'onyxia/tray/runtime.js'
+import type { AppResidency, Tray, TrayAvailability, TrayOptions } from 'onyxia/tray/types.js'
 
 export type {
   AppResidency,
@@ -20,9 +20,9 @@ export type {
   TraySubmenuItem,
   TrayUnavailableReason,
   TrayUpdate,
-} from './types'
+} from 'onyxia/tray/types.js'
 
-export { TrayError } from './types'
+export { TrayError } from 'onyxia/tray/types.js'
 
 const runtime = createTrayRuntime(backend)
 

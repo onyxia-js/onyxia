@@ -1,6 +1,6 @@
 import { One } from 'one'
-import { RecorderError } from './types'
-import type { AudioRecorder, RecorderCapabilities } from './types'
+import { RecorderError } from 'onyxia/recorder/types.js'
+import type { AudioRecorder, RecorderCapabilities } from 'onyxia/recorder/types.js'
 
 /** Host implementation selected by One's platform file resolution. */
 export const backend = {

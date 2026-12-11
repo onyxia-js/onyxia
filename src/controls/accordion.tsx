@@ -1,8 +1,8 @@
 import { accordion } from '@ui-sdk/core/accordion'
 import type { ComponentProps, ReactNode } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
-import { DisclosureChevron } from './collapsible'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
+import { DisclosureChevron } from 'onyxia/controls/collapsible.js'
 import styles from './controls.module.css'
 
 /** A named section inside a disclosure group. */

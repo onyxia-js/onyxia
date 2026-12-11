@@ -2,10 +2,10 @@ import type {
   BindingRecord,
   Candidate,
   SequenceState,
-} from '../types/internal.js'
+} from 'onyxia/shortcuts/engine/types/internal.js'
 
-import type { NormalizedKeyEvent, SequenceSnapshot } from '../types/public.js'
-import { matchesStep } from '../runtime/dispatch.js'
+import type { NormalizedKeyEvent, SequenceSnapshot } from 'onyxia/shortcuts/engine/types/public.js'
+import { matchesStep } from 'onyxia/shortcuts/engine/runtime/dispatch.js'
 
 export class SequenceMachine {
   private states: SequenceState[] = []

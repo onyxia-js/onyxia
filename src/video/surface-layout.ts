@@ -1,4 +1,4 @@
-import type { VideoFit } from './index.tsx'
+import type { VideoFit } from 'onyxia/video/index.js'
 
 export interface SurfaceSize {
   width: number

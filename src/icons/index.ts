@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { getIconData, iconToHTML, iconToSVG } from '@iconify/utils'
 import type { BunPlugin } from 'bun'
-import { compileSvg } from './svg.ts'
+import { compileSvg } from 'onyxia/icons/svg.js'
 
 /** Configure where the plugin looks for icon sources. */
 export interface IconsPluginOptions {

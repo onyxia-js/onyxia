@@ -1,7 +1,7 @@
 import { type ReactNode, useId, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import type { ControlOption } from './select'
+import type { ControlOption } from 'onyxia/controls/select.js'
 
 /** Settings for a labeled list that allows one selected option. */
 export type RadioListProps = {

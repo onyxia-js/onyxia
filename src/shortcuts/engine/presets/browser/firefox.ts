@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   ['Ctrl+Shift+P', 'windows'],
@@ -112,7 +112,7 @@ const combos = [
 ] as const
 
 /** Reserved shortcuts specific to Firefox, beyond the common browser set. */
-export const firefoxBrowserShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const firefoxBrowserShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map(([combo, platform]) =>
     blocklistEntry(combo, {
       category: 'browser',

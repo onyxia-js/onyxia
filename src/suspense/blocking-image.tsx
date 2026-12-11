@@ -1,5 +1,5 @@
 import type { JSX } from 'one/jsx'
-import { useImagesReady } from './image-loads.js'
+import { useImagesReady } from 'onyxia/suspense/image-loads.js'
 
 /** Attributes for an image that blocks its Suspense boundary on the client. */
 export interface BlockingImageProps

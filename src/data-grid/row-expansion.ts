@@ -1,7 +1,7 @@
 import type { Row, RowData } from '@tanstack/table-core'
-import { getCurrentGridRow } from './current-row.ts'
-import type { GridTable } from './index.tsx'
-import type { dataGridFeatures } from './model.ts'
+import { getCurrentGridRow } from 'onyxia/data-grid/current-row.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
+import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
 
 /** State and actions for an expandable group or tree row. */
 export interface GridRowExpansion {

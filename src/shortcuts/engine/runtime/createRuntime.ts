@@ -1,32 +1,32 @@
-import type { ShortcutEvent } from '../types/public.js'
-import { compileBinding, normalizeScopes } from '../bindings/compileBinding.js'
+import type { ShortcutEvent } from 'onyxia/shortcuts/engine/types/public.js'
+import { compileBinding, normalizeScopes } from 'onyxia/shortcuts/engine/bindings/compileBinding.js'
 import {
   compileBlocklist,
   compileBlocklistCombo,
   findBlockedEntries,
   findBlocklistMatches,
   toShortcutValidationError,
-} from '../blocklists/compileBlocklist.js'
+} from 'onyxia/shortcuts/engine/blocklists/compileBlocklist.js'
 
-import type { ShortcutHost } from '../../host-types.js'
-import { normalizeKeyboardEvent } from '../events/normalizeKeyboardEvent.js'
+import type { ShortcutHost } from 'onyxia/shortcuts/host-types.js'
+import { normalizeKeyboardEvent } from 'onyxia/shortcuts/engine/events/normalizeKeyboardEvent.js'
 import {
   chooseWinner,
   evaluateEditablePolicy,
   applyConsumption,
   matchesStep,
-} from './dispatch.js'
+} from 'onyxia/shortcuts/engine/runtime/dispatch.js'
 
-import { PauseState } from './pauseState.js'
-import { RecordStateController } from './recordState.js'
+import { PauseState } from 'onyxia/shortcuts/engine/runtime/pauseState.js'
+import { RecordStateController } from 'onyxia/shortcuts/engine/runtime/recordState.js'
 import {
   resolveActiveScopes,
   pickMatchedScope,
-} from '../scopes/resolveActiveScopes.js'
+} from 'onyxia/shortcuts/engine/scopes/resolveActiveScopes.js'
 
-import { SequenceMachine } from '../sequences/SequenceMachine.js'
-import { buildWhenContext } from '../when/buildWhenContext.js'
-import { compileWhenClause } from '../when/compileWhenClause.js'
+import { SequenceMachine } from 'onyxia/shortcuts/engine/sequences/SequenceMachine.js'
+import { buildWhenContext } from 'onyxia/shortcuts/engine/when/buildWhenContext.js'
+import { compileWhenClause } from 'onyxia/shortcuts/engine/when/compileWhenClause.js'
 import type {
   BindingHandle,
   BindingInput,
@@ -48,7 +48,7 @@ import type {
   ShortcutValidationResult,
   NormalizedKeyEvent,
   WhenTrace,
-} from '../types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
 import type {
   BindingRecord,
@@ -56,9 +56,9 @@ import type {
   CompiledWhenClause,
   EvaluateResult,
   SequenceState,
-} from '../types/internal.js'
+} from 'onyxia/shortcuts/engine/types/internal.js'
 
-import { RESERVED_CONTEXT_NAMES } from '../types/internal.js'
+import { RESERVED_CONTEXT_NAMES } from 'onyxia/shortcuts/engine/types/internal.js'
 
 type BindingSetState = {
   slotOrder: number

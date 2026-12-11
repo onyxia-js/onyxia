@@ -1,8 +1,8 @@
-import { createShortcuts as createRuntime } from './engine/runtime/createRuntime.js'
-import { host } from './host.js'
-import type { ShortcutOptions, ShortcutRuntime } from './engine/types/public.js'
+import { createShortcuts as createRuntime } from 'onyxia/shortcuts/engine/runtime/createRuntime.js'
+import { host } from 'onyxia/shortcuts/host.js'
+import type { ShortcutOptions, ShortcutRuntime } from 'onyxia/shortcuts/engine/types/public.js'
 
-export * from './shared.js'
+export * from 'onyxia/shortcuts/shared.js'
 
 /**
  * Creates a headless shortcut runtime.

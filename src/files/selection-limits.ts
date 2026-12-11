@@ -1,5 +1,5 @@
-import { fileError } from './file-error.ts'
-import type { Attachment, PickRejection, SelectionLimits } from './index.ts'
+import { fileError } from 'onyxia/files/file-error.js'
+import type { Attachment, PickRejection, SelectionLimits } from 'onyxia/files/index.js'
 
 export function resolvePickerLimits(
   options: SelectionLimits & { multiple?: boolean },

@@ -4,7 +4,7 @@ import {
   createAttachmentFromStream,
   openAttachmentStream,
   release,
-} from '../files/index.ts'
+} from 'onyxia/files/index.js'
 
 /**
  * Iroh application protocol identifier for one-file transfers.

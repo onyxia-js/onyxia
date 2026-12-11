@@ -4,9 +4,9 @@ import {
   Select as ControlSelect,
   type SelectPart,
   type SelectProps,
-} from '../controls/select'
+} from 'onyxia/controls/select.js'
 
-import { cx } from '../cx/index'
+import { cx } from 'onyxia/cx/index.js'
 
 /** Button element props and the variant selections accepted by its Panda recipe. */
 export type PandaButtonProps<Variants> = Omit<

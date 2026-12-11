@@ -11,10 +11,10 @@ import {
   resolveGridColumnLayout,
   type GridColumnLayout,
   type SavedGridColumnLayout,
-} from './column-layout.ts'
+} from 'onyxia/data-grid/column-layout.js'
 
-import { canSetGridSearch } from './filters.ts'
-import type { GridTable } from './index.tsx'
+import { canSetGridSearch } from 'onyxia/data-grid/filters.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
 
 /** Controlled state slices that determine a grid's result query. */
 export interface GridQuery {

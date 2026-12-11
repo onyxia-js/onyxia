@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import type { CalendarRange } from '../controls/calendar.js'
-import type { DateRangePreset } from '../controls/date-range.js'
-import type { ControlOption } from '../controls/select.js'
+import type { CalendarRange } from 'onyxia/controls/calendar.js'
+import type { DateRangePreset } from 'onyxia/controls/date-range.js'
+import type { ControlOption } from 'onyxia/controls/select.js'
 
 /** Serializable value attached to one filter. */
 export type PowerSearchValue =

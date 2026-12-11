@@ -26,9 +26,9 @@ import type {
   RichTextFormat,
   RichTextSelection,
   RichTextState,
-} from './contract.ts'
+} from 'onyxia/richtext/contract.js'
 
-import { parseNativeHTML, serializeNativeHTML } from './native-dom.ts'
+import { parseNativeHTML, serializeNativeHTML } from 'onyxia/richtext/native-dom.js'
 
 const schema = getSchema([
   StarterKit.configure({

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
-import type { Command, LogRecord, Outcome, Session } from '../protocol.js'
-import type { Icon } from './Icon.js'
+import type { Command, LogRecord, Outcome, Session } from 'onyxia/devtools/protocol.js'
+import type { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 /** Inputs passed to a contributed DevTools tab. */
 export type DevtoolsTabProps = {

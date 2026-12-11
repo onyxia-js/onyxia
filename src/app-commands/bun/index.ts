@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { BunPlugin } from 'bun'
-import { stripMetadata } from './strip-metadata.js'
+import { stripMetadata } from 'onyxia/app-commands/bun/strip-metadata.js'
 
 /**
  * Strip static, descriptive app command and effect metadata in production bundles.

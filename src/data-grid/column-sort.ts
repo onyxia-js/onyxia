@@ -1,7 +1,7 @@
 import type { RowData } from '@tanstack/table-core'
-import { arrayMove } from '../sortable-list/geometry.ts'
-import type { GridTable } from './index.tsx'
-import { type DataGridMessages, defaultGridMessages } from './messages.ts'
+import { arrayMove } from 'onyxia/sortable-list/geometry.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
+import { type DataGridMessages, defaultGridMessages } from 'onyxia/data-grid/messages.js'
 
 type SortMessages = Pick<DataGridMessages, 'sorted' | 'sortPriority'>
 

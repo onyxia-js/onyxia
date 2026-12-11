@@ -1,13 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { fileError, isAbortError } from '../file-error.ts'
+import { fileError, isAbortError } from 'onyxia/files/file-error.js'
 import {
   type PickOptions,
   type PickResult,
   pick,
   releaseAll,
-} from '../index.ts'
+} from 'onyxia/files/index.js'
 
-import { rejectSelection, resolvePickerLimits } from '../selection-limits.ts'
+import { rejectSelection, resolvePickerLimits } from 'onyxia/files/selection-limits.js'
 
 /** A custom picker that transfers ownership of its picked attachments to the hook. */
 export type AttachmentPickerBackend = (

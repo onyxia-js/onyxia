@@ -2,7 +2,7 @@ import type {
   ShortcutCapabilities,
   ShortcutEvent,
   ShortcutPlatform,
-} from './engine/types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
 export interface ShortcutHost {
   platform(): ShortcutPlatform

@@ -1,15 +1,15 @@
-import type { ShortcutEvent } from '../types/public.js'
+import type { ShortcutEvent } from 'onyxia/shortcuts/engine/types/public.js'
 import type {
   KeyEventType,
   RecordOptions,
   RecordingSession,
   ShortcutRecording,
-} from '../types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
-import type { NormalizedKeyEvent, ErrorInfo } from '../types/public.js'
-import type { RecordingState } from '../types/internal.js'
-import { parseBindingToken } from '../bindings/canonicalizeStep.js'
-import type { ShortcutHost } from '../../host-types.js'
+import type { NormalizedKeyEvent, ErrorInfo } from 'onyxia/shortcuts/engine/types/public.js'
+import type { RecordingState } from 'onyxia/shortcuts/engine/types/internal.js'
+import { parseBindingToken } from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
+import type { ShortcutHost } from 'onyxia/shortcuts/host-types.js'
 
 export class RecordStateController {
   private state: RecordingState | null = null

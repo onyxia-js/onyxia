@@ -1,4 +1,4 @@
-import { unsupportedBackend } from './backend-unsupported.js'
+import { unsupportedBackend } from 'onyxia/global-shortcuts/backend-unsupported.js'
 
 export const backend = unsupportedBackend(
   'web',

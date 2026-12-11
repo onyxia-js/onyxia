@@ -1,4 +1,4 @@
-import { NativeLottie } from './native-player.tsx'
+import { NativeLottie } from 'onyxia/lottie/native-player.js'
 import {
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -6,9 +6,9 @@ import {
   type Ref,
 } from 'react'
 
-import type { LottieController, LottieEngine, LottieOptions } from './types.ts'
-import { useLottie } from './use-lottie.ts'
-import { lottieWeb } from './web.ts'
+import type { LottieController, LottieEngine, LottieOptions } from 'onyxia/lottie/types.js'
+import { useLottie } from 'onyxia/lottie/use-lottie.js'
+import { lottieWeb } from 'onyxia/lottie/web.js'
 
 /** Playback inputs, host styling, and optional custom presentation. */
 export interface LottieProps
@@ -115,8 +115,8 @@ function Presentation({
   )
 }
 
-export { useLottie } from './use-lottie.ts'
-export { lottieWeb } from './web.ts'
+export { useLottie } from 'onyxia/lottie/use-lottie.js'
+export { lottieWeb } from 'onyxia/lottie/web.js'
 export type {
   LottieController,
   LottieEngine,
@@ -125,4 +125,4 @@ export type {
   LottiePlayer,
   LottieSource,
   LottieState,
-} from './types.ts'
+} from 'onyxia/lottie/types.js'

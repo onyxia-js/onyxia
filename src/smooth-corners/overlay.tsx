@@ -1,6 +1,6 @@
 import type { GradientConfig, SmoothCornerOptions } from '@lisse/core/path'
 import { useId } from 'react'
-import { createShadowLayers, type SmoothCornerShadows } from './shadows.tsx'
+import { createShadowLayers, type SmoothCornerShadows } from 'onyxia/smooth-corners/shadows.js'
 
 /** A solid, dashed, or dotted stroke that follows the surface outline. */
 export interface SmoothCornerBorder {

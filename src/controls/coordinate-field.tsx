@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TextInput } from './editors'
+import { TextInput } from 'onyxia/controls/editors.js'
 
 export function CoordinateField({
   min,

@@ -1,6 +1,6 @@
 import { link, open, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { SaveWriter } from './index.ts'
+import type { SaveWriter } from 'onyxia/files/index.js'
 
 export async function createLinuxFileWriter(
   path: string,

@@ -1,5 +1,5 @@
 import type { JSX } from 'one/jsx'
-import { useImagesReady } from './image-loads.js'
+import { useImagesReady } from 'onyxia/suspense/image-loads.js'
 
 /** HTML video props with a required preview image. */
 export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {

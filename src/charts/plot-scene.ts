@@ -2,7 +2,7 @@
 import { format } from 'd3-format'
 import { scaleLinear, scalePoint, scaleUtc } from 'd3-scale'
 import { arc, area, line, pie } from 'd3-shape'
-import type { AxisSpec, ChartX, PlotChartProps, SeriesHit } from './types.ts'
+import type { AxisSpec, ChartX, PlotChartProps, SeriesHit } from 'onyxia/charts/types.js'
 
 export const palette = [
   'var(--onyxia-chart-series-1, #4e79a7)',

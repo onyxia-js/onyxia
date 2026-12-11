@@ -23,22 +23,22 @@ import type {
   SortableHandleProps,
   SortableReorder,
   SortableRowBindings,
-} from '../sortable-list/index.tsx'
+} from 'onyxia/sortable-list/index.js'
 
-import { useBodyColumns } from './body-columns.ts'
-import type { GridCellAddress } from './cell-editor.ts'
-import { columnRevealOffset } from './column-reveal.ts'
-import { getGridHiddenSorts, type GridHiddenSort } from './column-sort.ts'
+import { useBodyColumns } from 'onyxia/data-grid/body-columns.js'
+import type { GridCellAddress } from 'onyxia/data-grid/cell-editor.js'
+import { columnRevealOffset } from 'onyxia/data-grid/column-reveal.js'
+import { getGridHiddenSorts, type GridHiddenSort } from 'onyxia/data-grid/column-sort.js'
 import {
   ActiveColumnFilter,
   ColumnSettings,
   HeaderActions,
   Pagination,
   SortSettings,
-} from './controls.tsx'
+} from 'onyxia/data-grid/controls.js'
 
-import { ColumnFilterDraftContext } from './range-draft.ts'
-import { getGridEmptyState, type GridEmptyState } from './empty-state.ts'
+import { ColumnFilterDraftContext } from 'onyxia/data-grid/range-draft.js'
+import { getGridEmptyState, type GridEmptyState } from 'onyxia/data-grid/empty-state.js'
 import {
   canSetGridSearch,
   getGridActiveColumnFilters,
@@ -47,162 +47,162 @@ import {
   type GridActiveColumnFilter,
   type GridFilters,
   type GridHiddenFilter,
-} from './filters.ts'
+} from 'onyxia/data-grid/filters.js'
 
-import { gridHeaderRows } from './header-rows.ts'
+import { gridHeaderRows } from 'onyxia/data-grid/header-rows.js'
 import {
   actionsKeyboardColumn,
   type GridKeyboardColumn,
   selectionKeyboardColumn,
   useGridKeyboard,
-} from './keyboard.ts'
+} from 'onyxia/data-grid/keyboard.js'
 
-import { getGridLoadMore } from './load-more.ts'
+import { getGridLoadMore } from 'onyxia/data-grid/load-more.js'
 import {
   type DataGridMessages,
   defaultGridMessages,
   GridMessagesContext,
-} from './messages.ts'
+} from 'onyxia/data-grid/messages.js'
 
 import {
   type DataGridOptions,
   type dataGridFeatures,
   useGridTable,
-} from './model.ts'
+} from 'onyxia/data-grid/model.js'
 
-import { getGridPageSelection } from './page-selection.ts'
-import { getExpandedGridPageRange, getGridPagination } from './pagination.ts'
+import { getGridPageSelection } from 'onyxia/data-grid/page-selection.js'
+import { getExpandedGridPageRange, getGridPagination } from 'onyxia/data-grid/pagination.js'
 
-import { type GridSearchDraft, useGridSearchDraft } from './search-draft.ts'
-import { getGridRefresh } from './refresh.ts'
+import { type GridSearchDraft, useGridSearchDraft } from 'onyxia/data-grid/search-draft.js'
+import { getGridRefresh } from 'onyxia/data-grid/refresh.js'
 
-import { gridResultViewChanged } from './result-view.ts'
-import { getGridRowOrder, requestGridRowMove } from './row-reorder.ts'
-import { SortableGridBody } from './sortable-body.tsx'
+import { gridResultViewChanged } from 'onyxia/data-grid/result-view.js'
+import { getGridRowOrder, requestGridRowMove } from 'onyxia/data-grid/row-reorder.js'
+import { SortableGridBody } from 'onyxia/data-grid/sortable-body.js'
 
 import {
   getGridExpansionControls,
   getGridRowExpansion,
   type GridExpansionControls,
   type GridRowExpansion,
-} from './row-expansion.ts'
+} from 'onyxia/data-grid/row-expansion.js'
 
-import { RowMoveControls } from './row-move-controls.tsx'
-import { getGridRowPinning } from './row-pinning.ts'
+import { RowMoveControls } from 'onyxia/data-grid/row-move-controls.js'
+import { getGridRowPinning } from 'onyxia/data-grid/row-pinning.js'
 import {
   getGridRowSelection,
   getGridSelection,
   setGridRowRangeSelected,
-} from './selection.ts'
+} from 'onyxia/data-grid/selection.js'
 
-export { gridBooleanFilter } from './boolean-filter.ts'
-export { getGridColumnFacets } from './facets.ts'
-export type { GridFacetSearch } from './facets.ts'
-export { getGridFacetSearch } from './facets.ts'
-export { gridFacetFilter } from './facets.ts'
-export type { GridDateRange } from './date-range.ts'
-export { gridDateRangeFilter } from './date-range.ts'
-export { parseGridDateRange } from './date-range.ts'
-export { getGridLoadMore } from './load-more.ts'
-export { getGridRefresh } from './refresh.ts'
-export { getGridRowSteps } from './row-reorder.ts'
-export { getGridColumnSettings } from './column-settings.ts'
-export { resetGridColumnSettings } from './column-settings.ts'
-export { getGridRowPinning } from './row-pinning.ts'
-export type { SavedGridRowPinning } from './row-pinning.ts'
-export { captureGridRowPinning } from './row-pinning.ts'
-export { resolveGridRowPinning } from './row-pinning.ts'
-export { getGridRowSelection } from './selection.ts'
-export { setGridRowRangeSelected } from './selection.ts'
-export { getGridSelection } from './selection.ts'
-export type { GridMatchingSelection } from './matching-selection.ts'
-export { getGridMatchingSelection } from './matching-selection.ts'
-export { getGridPagination } from './pagination.ts'
-export { getGridRowPage } from './pagination.ts'
-export type { GridDisclosure } from './disclosure.ts'
-export { useGridDisclosure } from './disclosure.ts'
-export type { GridColumnWidthDraft } from './column-width-draft.ts'
-export { useGridColumnWidthDraft } from './column-width-draft.ts'
-export type { GridPageJumpDraft } from './page-jump-draft.ts'
-export { useGridPageJumpDraft } from './page-jump-draft.ts'
-export type { GridFilters } from './filters.ts'
-export { getGridFilters } from './filters.ts'
-export type { GridSearchDraft } from './search-draft.ts'
-export { useGridSearchDraft } from './search-draft.ts'
-export type { GridActiveColumnFilter } from './filters.ts'
-export { getGridActiveColumnFilters } from './filters.ts'
-export type { GridHiddenFilter } from './filters.ts'
-export { getGridHiddenFilters } from './filters.ts'
-export { getGridColumnFilter } from './filters.ts'
-export type { GridColumnSort } from './column-sort.ts'
-export { getGridColumnSort } from './column-sort.ts'
-export type { GridSortControls, GridSortableColumn } from './column-sort.ts'
-export { getGridSortControls } from './column-sort.ts'
-export type { GridHiddenSort } from './column-sort.ts'
-export { getGridHiddenSorts } from './column-sort.ts'
-export type { GridRowExpansion } from './row-expansion.ts'
-export { getGridRowExpansion } from './row-expansion.ts'
-export type { SavedGridExpansion } from './row-expansion.ts'
-export { captureGridExpansion } from './row-expansion.ts'
-export { resolveGridExpansion } from './row-expansion.ts'
-export { expandGridRowAncestors } from './row-expansion.ts'
-export type { GridExpansionControls } from './row-expansion.ts'
-export { getGridExpansionControls } from './row-expansion.ts'
-export type { GridEmptyState } from './empty-state.ts'
-export { getGridEmptyState } from './empty-state.ts'
-export type { GridPageSelection } from './page-selection.ts'
-export { getGridPageSelection } from './page-selection.ts'
-export type { GridRangeDraft } from './range-draft.ts'
-export { useGridRangeDraft } from './range-draft.ts'
-export type { GridRequestOptions, GridRequestResult } from './request.ts'
-export { useGridRequest } from './request.ts'
-export type { GridQuery, SavedGridQuery, GridQueryValidation } from './query.ts'
-export { captureGridQuery } from './query.ts'
-export { resolveGridQuery } from './query.ts'
-export type { GridView, SavedGridView } from './query.ts'
-export { captureGridView } from './query.ts'
-export { resolveGridView } from './query.ts'
+export { gridBooleanFilter } from 'onyxia/data-grid/boolean-filter.js'
+export { getGridColumnFacets } from 'onyxia/data-grid/facets.js'
+export type { GridFacetSearch } from 'onyxia/data-grid/facets.js'
+export { getGridFacetSearch } from 'onyxia/data-grid/facets.js'
+export { gridFacetFilter } from 'onyxia/data-grid/facets.js'
+export type { GridDateRange } from 'onyxia/data-grid/date-range.js'
+export { gridDateRangeFilter } from 'onyxia/data-grid/date-range.js'
+export { parseGridDateRange } from 'onyxia/data-grid/date-range.js'
+export { getGridLoadMore } from 'onyxia/data-grid/load-more.js'
+export { getGridRefresh } from 'onyxia/data-grid/refresh.js'
+export { getGridRowSteps } from 'onyxia/data-grid/row-reorder.js'
+export { getGridColumnSettings } from 'onyxia/data-grid/column-settings.js'
+export { resetGridColumnSettings } from 'onyxia/data-grid/column-settings.js'
+export { getGridRowPinning } from 'onyxia/data-grid/row-pinning.js'
+export type { SavedGridRowPinning } from 'onyxia/data-grid/row-pinning.js'
+export { captureGridRowPinning } from 'onyxia/data-grid/row-pinning.js'
+export { resolveGridRowPinning } from 'onyxia/data-grid/row-pinning.js'
+export { getGridRowSelection } from 'onyxia/data-grid/selection.js'
+export { setGridRowRangeSelected } from 'onyxia/data-grid/selection.js'
+export { getGridSelection } from 'onyxia/data-grid/selection.js'
+export type { GridMatchingSelection } from 'onyxia/data-grid/matching-selection.js'
+export { getGridMatchingSelection } from 'onyxia/data-grid/matching-selection.js'
+export { getGridPagination } from 'onyxia/data-grid/pagination.js'
+export { getGridRowPage } from 'onyxia/data-grid/pagination.js'
+export type { GridDisclosure } from 'onyxia/data-grid/disclosure.js'
+export { useGridDisclosure } from 'onyxia/data-grid/disclosure.js'
+export type { GridColumnWidthDraft } from 'onyxia/data-grid/column-width-draft.js'
+export { useGridColumnWidthDraft } from 'onyxia/data-grid/column-width-draft.js'
+export type { GridPageJumpDraft } from 'onyxia/data-grid/page-jump-draft.js'
+export { useGridPageJumpDraft } from 'onyxia/data-grid/page-jump-draft.js'
+export type { GridFilters } from 'onyxia/data-grid/filters.js'
+export { getGridFilters } from 'onyxia/data-grid/filters.js'
+export type { GridSearchDraft } from 'onyxia/data-grid/search-draft.js'
+export { useGridSearchDraft } from 'onyxia/data-grid/search-draft.js'
+export type { GridActiveColumnFilter } from 'onyxia/data-grid/filters.js'
+export { getGridActiveColumnFilters } from 'onyxia/data-grid/filters.js'
+export type { GridHiddenFilter } from 'onyxia/data-grid/filters.js'
+export { getGridHiddenFilters } from 'onyxia/data-grid/filters.js'
+export { getGridColumnFilter } from 'onyxia/data-grid/filters.js'
+export type { GridColumnSort } from 'onyxia/data-grid/column-sort.js'
+export { getGridColumnSort } from 'onyxia/data-grid/column-sort.js'
+export type { GridSortControls, GridSortableColumn } from 'onyxia/data-grid/column-sort.js'
+export { getGridSortControls } from 'onyxia/data-grid/column-sort.js'
+export type { GridHiddenSort } from 'onyxia/data-grid/column-sort.js'
+export { getGridHiddenSorts } from 'onyxia/data-grid/column-sort.js'
+export type { GridRowExpansion } from 'onyxia/data-grid/row-expansion.js'
+export { getGridRowExpansion } from 'onyxia/data-grid/row-expansion.js'
+export type { SavedGridExpansion } from 'onyxia/data-grid/row-expansion.js'
+export { captureGridExpansion } from 'onyxia/data-grid/row-expansion.js'
+export { resolveGridExpansion } from 'onyxia/data-grid/row-expansion.js'
+export { expandGridRowAncestors } from 'onyxia/data-grid/row-expansion.js'
+export type { GridExpansionControls } from 'onyxia/data-grid/row-expansion.js'
+export { getGridExpansionControls } from 'onyxia/data-grid/row-expansion.js'
+export type { GridEmptyState } from 'onyxia/data-grid/empty-state.js'
+export { getGridEmptyState } from 'onyxia/data-grid/empty-state.js'
+export type { GridPageSelection } from 'onyxia/data-grid/page-selection.js'
+export { getGridPageSelection } from 'onyxia/data-grid/page-selection.js'
+export type { GridRangeDraft } from 'onyxia/data-grid/range-draft.js'
+export { useGridRangeDraft } from 'onyxia/data-grid/range-draft.js'
+export type { GridRequestOptions, GridRequestResult } from 'onyxia/data-grid/request.js'
+export { useGridRequest } from 'onyxia/data-grid/request.js'
+export type { GridQuery, SavedGridQuery, GridQueryValidation } from 'onyxia/data-grid/query.js'
+export { captureGridQuery } from 'onyxia/data-grid/query.js'
+export { resolveGridQuery } from 'onyxia/data-grid/query.js'
+export type { GridView, SavedGridView } from 'onyxia/data-grid/query.js'
+export { captureGridView } from 'onyxia/data-grid/query.js'
+export { resolveGridView } from 'onyxia/data-grid/query.js'
 export type {
   GridCsvOptions,
   GridCsvProgress,
   GridCsvStreamOptions,
-} from './csv.ts'
+} from 'onyxia/data-grid/csv.js'
 
-export { exportGridCsv } from './csv.ts'
-export { streamGridCsv } from './csv.ts'
-export type { DataGridMessages } from './messages.ts'
-export { defaultGridMessages } from './messages.ts'
+export { exportGridCsv } from 'onyxia/data-grid/csv.js'
+export { streamGridCsv } from 'onyxia/data-grid/csv.js'
+export type { DataGridMessages } from 'onyxia/data-grid/messages.js'
+export { defaultGridMessages } from 'onyxia/data-grid/messages.js'
 export type {
   GridCellAddress,
   GridCellDraft,
   GridCellEdit,
   GridCellEditor,
-} from './cell-editor.ts'
+} from 'onyxia/data-grid/cell-editor.js'
 
-export type { GridCellEditStart, GridCellEditorOptions } from './cell-editor.ts'
-export { useGridCellEditor } from './cell-editor.ts'
+export type { GridCellEditStart, GridCellEditorOptions } from 'onyxia/data-grid/cell-editor.js'
+export { useGridCellEditor } from 'onyxia/data-grid/cell-editor.js'
 export type {
   GridColumnLayout,
   SavedGridColumnLayout,
-} from './column-layout.ts'
+} from 'onyxia/data-grid/column-layout.js'
 
-export { useGridKeyboard } from './keyboard.ts'
-export { selectionKeyboardColumn } from './keyboard.ts'
-export { actionsKeyboardColumn } from './keyboard.ts'
-export type { GridKeyboardColumn } from './keyboard.ts'
-export type { GridKeyboardOptions } from './keyboard.ts'
-export type { GridKeyboardBindings } from './keyboard.ts'
+export { useGridKeyboard } from 'onyxia/data-grid/keyboard.js'
+export { selectionKeyboardColumn } from 'onyxia/data-grid/keyboard.js'
+export { actionsKeyboardColumn } from 'onyxia/data-grid/keyboard.js'
+export type { GridKeyboardColumn } from 'onyxia/data-grid/keyboard.js'
+export type { GridKeyboardOptions } from 'onyxia/data-grid/keyboard.js'
+export type { GridKeyboardBindings } from 'onyxia/data-grid/keyboard.js'
 
-export { captureGridColumnLayout } from './column-layout.ts'
-export { resolveGridColumnLayout } from './column-layout.ts'
-export type { GridColumnSteps } from './column-handle.ts'
-export { getGridColumnSteps } from './column-handle.ts'
-export { useGridColumnHandle } from './column-handle.ts'
-export type { DataGridOptions } from './model.ts'
-export { createGridTable } from './model.ts'
-export { dataGridFeatures } from './model.ts'
-export { useGridTable } from './model.ts'
-export { useGridTableState } from './model.ts'
+export { captureGridColumnLayout } from 'onyxia/data-grid/column-layout.js'
+export { resolveGridColumnLayout } from 'onyxia/data-grid/column-layout.js'
+export type { GridColumnSteps } from 'onyxia/data-grid/column-handle.js'
+export { getGridColumnSteps } from 'onyxia/data-grid/column-handle.js'
+export { useGridColumnHandle } from 'onyxia/data-grid/column-handle.js'
+export type { DataGridOptions } from 'onyxia/data-grid/model.js'
+export { createGridTable } from 'onyxia/data-grid/model.js'
+export { dataGridFeatures } from 'onyxia/data-grid/model.js'
+export { useGridTable } from 'onyxia/data-grid/model.js'
+export { useGridTableState } from 'onyxia/data-grid/model.js'
 
 /** Table instance available to custom renderers. */
 export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>

@@ -1,8 +1,8 @@
 import { forwardRef, lazy, Suspense } from 'react'
-import type { RichTextEditorHandle, RichTextEditorProps } from './contract.ts'
-import { WebEditor } from './web-editor.tsx'
+import type { RichTextEditorHandle, RichTextEditorProps } from 'onyxia/richtext/contract.js'
+import { WebEditor } from 'onyxia/richtext/web-editor.js'
 
-const NativeEditor = lazy(() => import('./native-editor.tsx'))
+const NativeEditor = lazy(() => import('onyxia/richtext/native-editor.js'))
 
 /**
  * Mounts a Tiptap-compatible headless editor for React on the web and across One hosts.

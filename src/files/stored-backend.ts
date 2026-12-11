@@ -1,4 +1,4 @@
-import type { SaveWriter } from './index.ts'
+import type { SaveWriter } from 'onyxia/files/index.js'
 
 export interface StoredTarget {
   name: string

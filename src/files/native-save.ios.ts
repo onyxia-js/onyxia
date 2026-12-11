@@ -4,8 +4,8 @@ import {
   type UIWindow,
 } from 'one/ios/UIKit'
 
-import { checkSaveAbort } from './file-error.ts'
-import { withStagedFile } from './staged-file.ts'
+import { checkSaveAbort } from 'onyxia/files/file-error.js'
+import { withStagedFile } from 'onyxia/files/staged-file.js'
 
 type ExportResult = 'saved' | 'cancelled'
 

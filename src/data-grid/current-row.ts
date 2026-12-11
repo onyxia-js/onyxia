@@ -1,5 +1,5 @@
 import type { Row, RowData } from '@tanstack/table-core'
-import type { dataGridFeatures } from './model.ts'
+import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
 
 export function getCurrentGridRow<T extends RowData>({
   table,

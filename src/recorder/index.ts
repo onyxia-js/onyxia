@@ -1,7 +1,7 @@
-import { backend } from './backend'
-import type { AudioRecorder, RecorderCapabilities } from './types'
+import { backend } from 'onyxia/recorder/backend.js'
+import type { AudioRecorder, RecorderCapabilities } from 'onyxia/recorder/types.js'
 
-export type * from './types'
+export type * from 'onyxia/recorder/types.js'
 
 /** Return the current One host's microphone recording capabilities. */
 export const getRecorderCapabilities: () => RecorderCapabilities =

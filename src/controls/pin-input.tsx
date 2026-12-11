@@ -1,9 +1,9 @@
 import { type OTPInputOptions, otpInput } from '@ui-sdk/core/otp-input'
 import { type ReactNode, useId } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-import { describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** Configuration for a fixed-length code field backed by one native input. */
 export type PinInputProps = Pick<

@@ -1,5 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
-import type { GridTable } from './index.tsx'
+import type { GridTable } from 'onyxia/data-grid/index.js'
 
 type ExportColumn<T extends RowData> = ReturnType<
   GridTable<T>['getVisibleLeafColumns']

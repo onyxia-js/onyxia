@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   'Mod+N',
@@ -26,5 +26,5 @@ const combos = [
 ]
 
 /** Reserved shortcuts every major browser owns (new tab, reload, address bar, devtools). */
-export const commonBrowserShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const commonBrowserShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map((combo) => blocklistEntry(combo, { category: 'browser' }))

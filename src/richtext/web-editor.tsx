@@ -6,8 +6,8 @@ import {
   useState,
 } from 'react'
 
-import type { RichTextEditorHandle, RichTextEditorProps } from './contract.ts'
-import { mountEditor } from './engine.web.ts'
+import type { RichTextEditorHandle, RichTextEditorProps } from 'onyxia/richtext/contract.js'
+import { mountEditor } from 'onyxia/richtext/engine.web.js'
 
 type EditorSession = ReturnType<typeof mountEditor>
 

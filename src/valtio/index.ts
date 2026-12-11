@@ -3,9 +3,9 @@ export {
   PinnedProxyScope,
   createPinnedProxyStore,
   usePinnedProxy,
-} from './pinned-proxy.js'
+} from 'onyxia/valtio/pinned-proxy.js'
 
-export type { PinnedProxyRegistry } from './pinned-proxy-registry.js'
+export type { PinnedProxyRegistry } from 'onyxia/valtio/pinned-proxy-registry.js'
 
 export {
   type DeepReadonly,
@@ -21,13 +21,13 @@ export {
   ref,
   snapshot,
   subscribe,
-} from './state.js'
+} from 'onyxia/valtio/state.js'
 
-export { useSnapshot } from './state-react.js'
+export { useSnapshot } from 'onyxia/valtio/state-react.js'
 
 export {
   type ProjectionSource,
   type ValtioProjection,
   type ValtioProjectionOptions,
   createProjection,
-} from './projection.js'
+} from 'onyxia/valtio/projection.js'

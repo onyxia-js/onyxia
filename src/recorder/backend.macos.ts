@@ -1,11 +1,11 @@
 import { OnyxiaRecorder } from './native/OnyxiaRecorder/Recorder.swift'
-import { createNativeRecorder } from './native-recorder'
+import { createNativeRecorder } from 'onyxia/recorder/native-recorder.js'
 import type {
   NativePermissionBridge,
   NativeRecorderBridge,
-} from './native-types'
+} from 'onyxia/recorder/native-types.js'
 
-import type { RecorderCapabilities, RecorderPermissionState } from './types'
+import type { RecorderCapabilities, RecorderPermissionState } from 'onyxia/recorder/types.js'
 
 const mapPermission = (state: string): RecorderPermissionState =>
   state === 'granted' ||

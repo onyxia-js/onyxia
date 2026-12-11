@@ -4,7 +4,7 @@ import {
   attachEffectHandler,
   declarationKey,
   retainAction,
-} from './registry.js'
+} from 'onyxia/app-commands/registry.js'
 
 import type {
   AppCommandDefinition,
@@ -12,7 +12,7 @@ import type {
   AppCommandRun,
   AppCommandSpec,
   EffectDefinition,
-} from './types.js'
+} from 'onyxia/app-commands/types.js'
 
 /** Options for a mounted action or effect. */
 export interface AppCommandHookOptions {

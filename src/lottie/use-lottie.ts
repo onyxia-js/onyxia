@@ -13,7 +13,7 @@ import type {
   LottieOptions,
   LottiePlayer,
   LottieState,
-} from './types.ts'
+} from 'onyxia/lottie/types.js'
 
 const idle: LottieState = {
   status: 'idle',

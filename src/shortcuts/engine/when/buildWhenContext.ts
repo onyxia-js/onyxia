@@ -1,5 +1,5 @@
-import type { NormalizedKeyEvent } from '../types/public.js'
-import type { Platform } from '../types/internal.js'
+import type { NormalizedKeyEvent } from 'onyxia/shortcuts/engine/types/public.js'
+import type { Platform } from 'onyxia/shortcuts/engine/types/internal.js'
 
 export function buildWhenContext(
   userContext: Record<string, unknown>,

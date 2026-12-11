@@ -5,7 +5,7 @@ import {
   createAssetCache,
   useAssetLoads,
   waitForAssets,
-} from './asset-loads.js'
+} from 'onyxia/suspense/asset-loads.js'
 
 /** Runtime fonts and the content that should reveal with them. */
 export interface BlockingFontsProps {

@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   'Alt+Tab',
@@ -66,7 +66,7 @@ const combos = [
 ]
 
 /** Reserved OS-level shortcuts on Windows (task switching, Snap, system keys). */
-export const windowsOsShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const windowsOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map((combo) =>
     blocklistEntry(combo, { category: 'os', platform: 'windows' }),
   )

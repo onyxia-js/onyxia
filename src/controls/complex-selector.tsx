@@ -7,10 +7,10 @@ import {
 
 import { type ReactNode, useId, useRef, useState } from 'react'
 
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-import { describedBy, FieldFrame } from './editors'
+import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** State and actions passed to an app-owned picker surface. */
 export type ComplexSelectorContext<Value> = {

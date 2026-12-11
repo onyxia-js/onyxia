@@ -2,9 +2,9 @@ import { execFile } from 'node:child_process'
 import { lstat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { promisify } from 'node:util'
-import { checkSaveAbort } from './file-error.ts'
-import type { SaveDestination, SaveDestinationPicker } from './index.ts'
-import { createLinuxFileWriter } from './linux-writer.ts'
+import { checkSaveAbort } from 'onyxia/files/file-error.js'
+import type { SaveDestination, SaveDestinationPicker } from 'onyxia/files/index.js'
+import { createLinuxFileWriter } from 'onyxia/files/linux-writer.js'
 
 const run = promisify(execFile)
 const cancelledExitCode = 10

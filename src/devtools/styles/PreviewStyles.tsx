@@ -1,17 +1,17 @@
-import { Menu } from '../ui/menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { type ReactNode, useState } from 'react'
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
 import {
   EditorFooter,
   EditorRow,
   EditorToolbar,
   useEdits,
-} from '../ui/Editors.js'
+} from 'onyxia/devtools/ui/Editors.js'
 
-import { Icon } from '../ui/Icon.js'
-import { type Session, sampleElements } from '../workspace/demo.js'
-import { InspectorSections } from './InspectorSections.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
+import { type Session, sampleElements } from 'onyxia/devtools/workspace/demo.js'
+import { InspectorSections } from 'onyxia/devtools/styles/InspectorSections.js'
 
 export function PreviewStyles({ session }: { session: Session }) {
   const [element, setElement] = useState(0)

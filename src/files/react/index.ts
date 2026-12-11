@@ -1,19 +1,19 @@
 import { useLayoutEffect, useState } from 'react'
-import { type Attachment, borrowAttachmentUri } from '../index.ts'
+import { type Attachment, borrowAttachmentUri } from 'onyxia/files/index.js'
 
 export type {
   FileInputMessages,
   FileInputProps,
   FileInputStatus,
-} from './FileInput.tsx'
+} from 'onyxia/files/react/FileInput.js'
 
-export { FileInput } from './FileInput.tsx'
+export { FileInput } from 'onyxia/files/react/FileInput.js'
 export type {
   AttachmentPicker,
   AttachmentPickerBackend,
-} from './useAttachmentPicker.ts'
+} from 'onyxia/files/react/useAttachmentPicker.js'
 
-export { useAttachmentPicker } from './useAttachmentPicker.ts'
+export { useAttachmentPicker } from 'onyxia/files/react/useAttachmentPicker.js'
 
 /** Whether a component can currently use its attachment URI. */
 export type AttachmentUriState =

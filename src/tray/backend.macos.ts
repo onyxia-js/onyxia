@@ -1,6 +1,6 @@
-import type { Backend, NativeTrayEvent, NativeTrayOptions } from './backend'
+import type { Backend, NativeTrayEvent, NativeTrayOptions } from 'onyxia/tray/backend.js'
 import { OnyxiaTray } from './native/OnyxiaTray/Tray.swift'
-import { type TrayAvailability, TrayError } from './types'
+import { type TrayAvailability, TrayError } from 'onyxia/tray/types.js'
 
 let eventHandler: ((event: NativeTrayEvent) => void) | undefined
 

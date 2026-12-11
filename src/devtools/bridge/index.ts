@@ -1,5 +1,5 @@
-import { listAppCommands, runAppCommand } from '../../app-commands/index.js'
-import type { TweakStore } from '../../tweaks/index.js'
+import { listAppCommands, runAppCommand } from 'onyxia/app-commands/index.js'
+import type { TweakStore } from 'onyxia/tweaks/index.js'
 import {
   type Command,
   encodeFrame,
@@ -11,10 +11,10 @@ import {
   type Outcome,
   parseCommand,
   parseFrame,
-} from '../protocol.js'
+} from 'onyxia/devtools/protocol.js'
 
-import { recordStyle, styleCalls } from '../style-calls.js'
-import { subscribeConsole } from './console.js'
+import { recordStyle, styleCalls } from 'onyxia/devtools/style-calls.js'
+import { subscribeConsole } from 'onyxia/devtools/bridge/console.js'
 
 /** Used by the DevTools Bun plugin to record a style call and return its original result. */
 export function recordDevtoolsStyle<T>(

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import type { GridPagination } from './index.tsx'
+import type { GridPagination } from 'onyxia/data-grid/index.js'
 
 /** Editable page destination and actions for custom pagination controls. */
 export interface GridPageJumpDraft {

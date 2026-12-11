@@ -3,7 +3,7 @@ import type {
   AcceleratorPlatform,
   GlobalShortcutError,
   GlobalShortcutSupport,
-} from './types.js'
+} from 'onyxia/global-shortcuts/types.js'
 
 /** One registration request handed to a platform backend. */
 export interface BindRequest {

@@ -6,16 +6,16 @@ import {
   containFrame,
   dragCrop,
   fromNaturalCrop,
-} from './geometry.ts'
+} from 'onyxia/image-crop/geometry.js'
 
-import { getCropHandleFrame } from './target-layout.ts'
+import { getCropHandleFrame } from 'onyxia/image-crop/target-layout.js'
 import type {
   CropHandle,
   CropTargetProps,
   ImageCropEditor,
   PixelCrop,
   UseImageCropOptions,
-} from './types.ts'
+} from 'onyxia/image-crop/types.js'
 
 type DragOrigin = {
   crop: PixelCrop

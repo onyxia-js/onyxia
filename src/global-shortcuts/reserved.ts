@@ -1,4 +1,4 @@
-import type { Accelerator, AcceleratorPlatform } from './types.js'
+import type { Accelerator, AcceleratorPlatform } from 'onyxia/global-shortcuts/types.js'
 
 /**
  * Accelerators the OS reserves before any API call can succeed. Checked in

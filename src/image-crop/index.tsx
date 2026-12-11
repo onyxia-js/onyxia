@@ -1,15 +1,15 @@
 import { Fragment, type ReactNode, useRef } from 'react'
-import { cx } from '../cx/index.ts'
-import { getDefaultCropTargetLayout } from './target-layout.ts'
+import { cx } from 'onyxia/cx/index.js'
+import { getDefaultCropTargetLayout } from 'onyxia/image-crop/target-layout.js'
 import type {
   CropHandle,
   ImageCropActions,
   ImageFrame,
   Size,
   UseImageCropOptions,
-} from './types.ts'
+} from 'onyxia/image-crop/types.js'
 
-import { useImageCrop } from './use-image-crop.ts'
+import { useImageCrop } from 'onyxia/image-crop/use-image-crop.js'
 import styles from './image-crop.module.css'
 
 /** Visible crop-editor parts that accept caller-supplied CSS classes. */
@@ -255,7 +255,7 @@ export {
   fromNaturalCrop,
   getCropPixelBounds,
   toNaturalCrop,
-} from './geometry.ts'
+} from 'onyxia/image-crop/geometry.js'
 
 export type {
   Crop,
@@ -269,6 +269,6 @@ export type {
   PixelCrop,
   Size,
   UseImageCropOptions,
-} from './types.ts'
+} from 'onyxia/image-crop/types.js'
 
-export { useImageCrop } from './use-image-crop.ts'
+export { useImageCrop } from 'onyxia/image-crop/use-image-crop.js'

@@ -1,4 +1,4 @@
-import { interpret } from '../core/machine.js';
+import { interpret } from 'onyxia/robot/vendor/core/machine.js';
 const { create, freeze } = Object;
 
 function valueEnumerable(value) {

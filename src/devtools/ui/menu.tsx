@@ -8,7 +8,7 @@ import {
 
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useId } from 'react'
-import { createParts } from '../../ui-sdk/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 
 const MenuParts = createParts(menu, {
   trigger: 'button',

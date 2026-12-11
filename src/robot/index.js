@@ -1,1 +1,1 @@
-export * from './vendor/core/machine.js'
+export * from 'onyxia/robot/vendor/core/machine.js'

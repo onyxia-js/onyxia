@@ -2,7 +2,7 @@ import type {
   DataGridRefresh,
   DataGridRequest,
   GridRefreshControls,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
 /** Gets the shared refresh state and action for toolbar and pull-to-refresh controls. */
 export function getGridRefresh(

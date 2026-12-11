@@ -1,7 +1,7 @@
-import type { DevtoolsTab } from '../ui/contributions.js'
-import { sessions } from '../workspace/demo.js'
-import { LiveInspector } from './LiveInspector.js'
-import { PreviewStyles } from './PreviewStyles.js'
+import type { DevtoolsTab } from 'onyxia/devtools/ui/contributions.js'
+import { sessions } from 'onyxia/devtools/workspace/demo.js'
+import { LiveInspector } from 'onyxia/devtools/styles/LiveInspector.js'
+import { PreviewStyles } from 'onyxia/devtools/styles/PreviewStyles.js'
 
 export const devtoolsTabs: readonly DevtoolsTab[] = [
   {

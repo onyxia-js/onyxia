@@ -1,4 +1,4 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
 import {
@@ -6,11 +6,11 @@ import {
   EditorRow,
   EditorToolbar,
   useEdits,
-} from '../ui/Editors.js'
+} from 'onyxia/devtools/ui/Editors.js'
 
-import { Icon } from '../ui/Icon.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
-import { type Session, tweakDefaults } from './demo.js'
+import { type Session, tweakDefaults } from 'onyxia/devtools/workspace/demo.js'
 
 const tweakGroups = [
   { title: 'Framework', keys: ['Slow animations'] },

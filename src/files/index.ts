@@ -5,24 +5,24 @@ import {
   fileError,
   hasFileErrorCode,
   isAbortError,
-} from './file-error.ts'
+} from 'onyxia/files/file-error.js'
 
-import { deleteLinuxFile, hasLinuxFiles, linuxFile } from './linux-file.ts'
+import { deleteLinuxFile, hasLinuxFiles, linuxFile } from 'onyxia/files/linux-file.js'
 import {
   mimePattern,
   rejectSelection,
   resolvePickerLimits,
   resolveSelectionLimits,
   validateByteLimit,
-} from './selection-limits.ts'
+} from 'onyxia/files/selection-limits.js'
 
-import type { StoredBackend, StoredTarget } from './stored-backend.ts'
-import { matchesStoredLocation, storedFileId } from './stored-location.ts'
+import type { StoredBackend, StoredTarget } from 'onyxia/files/stored-backend.js'
+import { matchesStoredLocation, storedFileId } from 'onyxia/files/stored-location.js'
 import {
   exclusiveStoredFiles,
   lockStoredFile,
   type ReleaseStoredLock,
-} from './stored-lock.ts'
+} from 'onyxia/files/stored-lock.js'
 
 /** Stable codes for errors raised by the files API itself. */
 export type FileErrorCode =
@@ -670,7 +670,7 @@ async function creationStep<T>(
 async function createNativeTemporaryAttachment(name: string) {
   if (process.env.ONE_PLATFORM === 'linux') {
     const { createLinuxTemporaryFile } = await import(
-      './linux-temporary-file.ts'
+      'onyxia/files/linux-temporary-file.js'
     )
 
     const { file, dispose } = await createLinuxTemporaryFile(name)
@@ -678,7 +678,7 @@ async function createNativeTemporaryAttachment(name: string) {
     return { ...file, dispose, backend: 'linux' as const }
   }
 
-  const { createTemporaryFile } = await import('./staged-file.ts')
+  const { createTemporaryFile } = await import('onyxia/files/staged-file.js')
   const { file, dispose } = await createTemporaryFile(name, 'attachment')
 
   return {
@@ -1471,7 +1471,7 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
 
   if (backend === 'linux') {
     if (process.env.ONE_PLATFORM === 'linux') {
-      return import('./linux-picker-cleanup.ts').then(
+      return import('onyxia/files/linux-picker-cleanup.js').then(
         ({ releaseLinuxPickerFile }) => releaseLinuxPickerFile(uri),
       )
     }
@@ -1551,7 +1551,7 @@ export async function saveAs(
     const snapshot = new Uint8Array(bytes)
 
     if (!picker && process.env.ONE_PLATFORM === 'macos') {
-      const { nativeSaveAs } = await import('./native-save.macos.ts')
+      const { nativeSaveAs } = await import('onyxia/files/native-save.macos.js')
 
       return destinationOperation(() =>
         nativeSaveAs(name, snapshot.buffer, signal),
@@ -1559,7 +1559,7 @@ export async function saveAs(
     }
 
     if (!picker && process.env.ONE_PLATFORM === 'ios') {
-      const { nativeSaveAs } = await import('./native-save.ios.ts')
+      const { nativeSaveAs } = await import('onyxia/files/native-save.ios.js')
 
       return destinationOperation(() =>
         nativeSaveAs(name, snapshot.buffer, signal),
@@ -1688,7 +1688,7 @@ async function saveFromWriter(
       (process.env.ONE_PLATFORM === 'macos' ||
         process.env.ONE_PLATFORM === 'ios')
     ) {
-      const { withStagedFile } = await import('./staged-file.ts')
+      const { withStagedFile } = await import('onyxia/files/staged-file.js')
 
       return withStagedFile(name, signal, async (source) => {
         await write(() =>
@@ -1697,7 +1697,7 @@ async function saveFromWriter(
 
         checkAbort(signal)
         if (process.env.ONE_PLATFORM === 'macos') {
-          const { saveStagedCopy } = await import('./native-save.macos.ts')
+          const { saveStagedCopy } = await import('onyxia/files/native-save.macos.js')
 
           checkAbort(signal)
           return destinationOperation(() =>
@@ -1706,7 +1706,7 @@ async function saveFromWriter(
         }
 
         if (process.env.ONE_PLATFORM === 'ios') {
-          const { exportCopy } = await import('./native-save.ios.ts')
+          const { exportCopy } = await import('onyxia/files/native-save.ios.js')
 
           checkAbort(signal)
           return destinationOperation(() => exportCopy(source.uri, signal))
@@ -2697,7 +2697,7 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
     const namespace = linuxFilesNamespace()
 
     if (namespace) {
-      const { linuxStoredFiles } = await import('./linux-store.ts')
+      const { linuxStoredFiles } = await import('onyxia/files/linux-store.js')
 
       return linuxStoredFiles(namespace)
     }
@@ -3242,7 +3242,7 @@ function defaultSavePicker(
 
     if (command) {
       return async (options) => {
-        const { chooseLinuxSaveDestination } = await import('./linux-save.ts')
+        const { chooseLinuxSaveDestination } = await import('onyxia/files/linux-save.js')
 
         return chooseLinuxSaveDestination(command, options)
       }

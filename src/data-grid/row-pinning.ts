@@ -1,7 +1,7 @@
 import type { Row, RowData, RowPinningState } from '@tanstack/table-core'
-import { getCurrentGridRow } from './current-row.ts'
-import type { GridRowPinning, GridTable } from './index.tsx'
-import type { dataGridFeatures } from './model.ts'
+import { getCurrentGridRow } from 'onyxia/data-grid/current-row.js'
+import type { GridRowPinning, GridTable } from 'onyxia/data-grid/index.js'
+import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
 
 /** Reads row pinning controls when the model allows pinning. */
 export function getGridRowPinning<T extends RowData>(

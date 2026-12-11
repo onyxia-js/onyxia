@@ -2,7 +2,7 @@ import { One } from 'one'
 import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
 
 import { FileManager, NSData, NSURL } from 'one/macos/Foundation'
-import { checkSaveAbort } from './file-error.ts'
+import { checkSaveAbort } from 'onyxia/files/file-error.js'
 
 export function nativeSaveAs(
   name: string,

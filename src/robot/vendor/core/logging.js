@@ -1,4 +1,4 @@
-import { d } from './machine.js';
+import { d } from 'onyxia/robot/vendor/core/machine.js';
 
 d._onEnter = function(machine, to, state, prevState, event) {
   console.log(`Enter state ${to}`);

@@ -1,8 +1,8 @@
 import { calendar } from '@ui-sdk/core/calendar'
 import { addMonths, formatDate, monthGrid, todayDate } from '@ui-sdk/core/date'
 import { type ReactNode, useState } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 /** ISO date strings bounding a selected period, inclusive. */

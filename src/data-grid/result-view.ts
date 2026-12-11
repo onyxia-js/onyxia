@@ -1,4 +1,4 @@
-import type { GridQuery } from './query.ts'
+import type { GridQuery } from 'onyxia/data-grid/query.js'
 
 export function gridResultViewChanged(
   previous: GridQuery,

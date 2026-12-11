@@ -2,10 +2,10 @@ import {
   canonicalizePrimaryKey,
   parseBindingToken,
   stepToExpression,
-} from './canonicalizeStep.js'
+} from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
 
-import type { CompiledStep, ModifierName, Platform } from '../types/internal.js'
-import { MODIFIER_ORDER } from '../types/internal.js'
+import type { CompiledStep, ModifierName, Platform } from 'onyxia/shortcuts/engine/types/internal.js'
+import { MODIFIER_ORDER } from 'onyxia/shortcuts/engine/types/internal.js'
 
 const DIGIT_CODE_PATTERN = /^Digit([0-9])$/i
 const KEY_CODE_PATTERN = /^Key([a-z])$/i

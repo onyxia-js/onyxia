@@ -1,4 +1,4 @@
-import { unsupportedBackend } from './backend-unsupported.js'
+import { unsupportedBackend } from 'onyxia/global-shortcuts/backend-unsupported.js'
 
 // One's Linux host has no package hook for GObject Introspection or D-Bus.
 // The XDG portal cannot be reached from app JavaScript without that host seam.

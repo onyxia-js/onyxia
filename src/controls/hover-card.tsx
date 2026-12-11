@@ -5,8 +5,8 @@ import {
 } from '@ui-sdk/core/hover-card'
 
 import type { ReactNode } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 /** A link and its optional hover or keyboard-focus preview. */

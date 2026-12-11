@@ -5,7 +5,7 @@ import type {
   CameraSession,
   CameraSessionSnapshot,
   CameraSessionStartOptions,
-} from './types'
+} from 'onyxia/camera/types.js'
 
 export type {
   CameraCapturedPicture,
@@ -21,7 +21,7 @@ export type {
   CameraSessionSnapshot,
   CameraSessionStartOptions,
   CameraSessionState,
-} from './types'
+} from 'onyxia/camera/types.js'
 
 export { Camera }
 

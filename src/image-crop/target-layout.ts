@@ -1,4 +1,4 @@
-import type { CropHandle, ImageFrame, Size } from './types.ts'
+import type { CropHandle, ImageFrame, Size } from 'onyxia/image-crop/types.js'
 
 type ResizeHandle = Exclude<CropHandle, 'move'>
 

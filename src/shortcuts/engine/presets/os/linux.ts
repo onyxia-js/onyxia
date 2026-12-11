@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   'Meta+L',
@@ -25,7 +25,7 @@ const combos = [
 ]
 
 /** Reserved OS-level shortcuts on Linux desktops (window/workspace management). */
-export const linuxOsShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const linuxOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map((combo) =>
     blocklistEntry(combo, { category: 'os', platform: 'linux' }),
   )

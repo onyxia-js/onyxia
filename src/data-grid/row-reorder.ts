@@ -3,15 +3,15 @@ import {
   arrayMove,
   findDestination,
   reorderNeighbors,
-} from '../sortable-list/geometry.ts'
+} from 'onyxia/sortable-list/geometry.js'
 
-import type { SortableReorder } from '../sortable-list/index.tsx'
+import type { SortableReorder } from 'onyxia/sortable-list/index.js'
 import type {
   DataGridProps,
   GridRowReorderPolicy,
   GridRowSteps,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
 export function getGridRowOrder<T extends RowData>(table: GridTable<T>) {
   const { sorting, grouping, columnFilters, globalFilter } = table.store.get()

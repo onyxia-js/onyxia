@@ -1,14 +1,14 @@
 import type { RowData } from '@tanstack/table-core'
 import { useLayoutEffect, useRef } from 'react'
-import type { SortableReorder } from '../sortable-list/index.tsx'
+import type { SortableReorder } from 'onyxia/sortable-list/index.js'
 import type {
   DataGridProps,
   GridRowReorderPolicy,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
-import { useGridMessages } from './messages.ts'
-import { getGridRowSteps } from './row-reorder.ts'
+import { useGridMessages } from 'onyxia/data-grid/messages.js'
+import { getGridRowSteps } from 'onyxia/data-grid/row-reorder.js'
 
 type Direction = 'earlier' | 'later'
 

@@ -3,7 +3,7 @@ import type {
   ShortcutBlocklistEntry,
   ShortcutBrowser,
   ShortcutPlatform,
-} from '../types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
 type BlocklistEntryOptions = {
   category: ShortcutBlocklistCategory

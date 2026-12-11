@@ -1,10 +1,10 @@
 import { tabs } from '@ui-sdk/core/tabs'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-import type { ControlOption } from './select'
+import type { ControlOption } from 'onyxia/controls/select.js'
 
 type Choices = {
   /** Accessible name of the choices. */

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import type { VideoSurfaceProps } from './host-types.ts'
-import { Poster } from './poster.tsx'
+import type { VideoSurfaceProps } from 'onyxia/video/host-types.js'
+import { Poster } from 'onyxia/video/poster.js'
 
 export const capabilities = {
   playback: false,

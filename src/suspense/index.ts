@@ -1,31 +1,31 @@
 export {
   BlockingBackgroundImage,
   type BlockingBackgroundImageProps,
-} from './blocking-background-image.js'
+} from 'onyxia/suspense/blocking-background-image.js'
 
 export {
   BlockingFonts,
   type BlockingFontsProps,
   preloadFonts,
   resetFontErrors,
-} from './blocking-fonts.js'
+} from 'onyxia/suspense/blocking-fonts.js'
 
 export {
   BlockingImage,
   type BlockingImageProps,
-} from './blocking-image.js'
+} from 'onyxia/suspense/blocking-image.js'
 
 export {
   BlockingImages,
   type BlockingImagesProps,
-} from './blocking-images.js'
+} from 'onyxia/suspense/blocking-images.js'
 
 export {
   BlockingVideoPoster,
   type BlockingVideoPosterProps,
-} from './blocking-video-poster.js'
+} from 'onyxia/suspense/blocking-video-poster.js'
 
 export {
   preloadImage,
   resetImageError,
-} from './image-loads.js'
+} from 'onyxia/suspense/image-loads.js'

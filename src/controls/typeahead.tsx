@@ -9,11 +9,11 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { createParts } from '../ui-sdk/index'
-import { cx } from '../cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import { containsFocus, FieldFrame } from './editors'
-import type { ControlOption } from './select'
+import { containsFocus, FieldFrame } from 'onyxia/controls/editors.js'
+import type { ControlOption } from 'onyxia/controls/select.js'
 
 /** Configuration for searching and navigating a list of suggestions. */
 export type TypeaheadSearchOptions = {

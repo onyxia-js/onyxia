@@ -8,10 +8,10 @@ import {
   useState,
 } from 'react'
 
-import type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
-import { milliseconds, nativeStatus } from './session.ts'
-import { fitSurface } from './surface-layout.ts'
-import { useSurfaceLayout } from './use-surface-layout.ts'
+import type { VideoCommand, VideoSurfaceProps } from 'onyxia/video/host-types.js'
+import { milliseconds, nativeStatus } from 'onyxia/video/session.js'
+import { fitSurface } from 'onyxia/video/surface-layout.js'
+import { useSurfaceLayout } from 'onyxia/video/use-surface-layout.js'
 
 export const capabilities = {
   playback: true,

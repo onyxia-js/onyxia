@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import type { DataGridRequest } from './index.tsx'
+import type { DataGridRequest } from 'onyxia/data-grid/index.js'
 
 /** Controls when the headless grid loader may run. */
 export interface GridRequestOptions<Data = unknown> {

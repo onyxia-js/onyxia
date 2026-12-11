@@ -1,20 +1,20 @@
 import * as z from 'zod/mini'
-import type { AppCommandInfo } from '../app-commands/types.js'
-import { type CubicBezier, isCubicBezier } from '../controls/easing-value.js'
+import type { AppCommandInfo } from 'onyxia/app-commands/types.js'
+import { type CubicBezier, isCubicBezier } from 'onyxia/controls/easing-value.js'
 import {
   isSpringParameters,
   type SpringParameters,
-} from '../controls/spring-value.js'
+} from 'onyxia/controls/spring-value.js'
 
 import {
   isXYAxis,
   isXYPoint,
   type XYAxis,
   type XYPoint,
-} from '../controls/xy-value.js'
+} from 'onyxia/controls/xy-value.js'
 
-import type { TweakEntry } from '../tweaks/index.js'
-import type { StyleCall } from './style-calls.js'
+import type { TweakEntry } from 'onyxia/tweaks/index.js'
+import type { StyleCall } from 'onyxia/devtools/style-calls.js'
 
 export const maxFrameSize = 256 * 1024
 export const maxLogLine = 2000

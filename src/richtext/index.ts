@@ -4,6 +4,6 @@ export type {
   RichTextFormat,
   RichTextSelection,
   RichTextState,
-} from './contract.ts'
+} from 'onyxia/richtext/contract.js'
 
-export { RichTextEditor } from './editor.tsx'
+export { RichTextEditor } from 'onyxia/richtext/editor.js'

@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import type { SurfaceSize } from './surface-layout.ts'
+import type { SurfaceSize } from 'onyxia/video/surface-layout.js'
 
 export function useSurfaceLayout(measure = true) {
   const viewport = useRef<HTMLDivElement>(null)

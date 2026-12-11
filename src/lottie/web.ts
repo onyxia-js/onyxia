@@ -1,6 +1,6 @@
-import { loadComposition } from './composition.ts'
+import { loadComposition } from 'onyxia/lottie/composition.js'
 import type { AnimationItem } from 'lottie-web'
-import type { LottieEngine, LottieFit } from './types.ts'
+import type { LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
 
 // One's shared DOM types omit browser-only element creation.
 interface BrowserHost {

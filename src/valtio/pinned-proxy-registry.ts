@@ -1,4 +1,4 @@
-import { proxy, type Proxy as MutableProxy } from './state.js'
+import { proxy, type Proxy as MutableProxy } from 'onyxia/valtio/state.js'
 
 /** Registry of Valtio proxies retained by stable string identity. */
 export type PinnedProxyRegistry<T extends object> = {

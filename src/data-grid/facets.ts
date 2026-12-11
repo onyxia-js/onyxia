@@ -4,7 +4,7 @@ import type {
   GridColumnFacets,
   GridFacetOption,
   GridFacetValue,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
 function isFacetValue(value: unknown): value is GridFacetValue {
   return (

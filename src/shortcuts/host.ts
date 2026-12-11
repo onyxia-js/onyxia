@@ -2,9 +2,9 @@ import type {
   ShortcutCapabilities,
   ShortcutEvent,
   ShortcutPlatform,
-} from './engine/types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
-import { delay, type ShortcutHost } from './host-types.js'
+import { delay, type ShortcutHost } from 'onyxia/shortcuts/host-types.js'
 
 function browserWindow(target: object): Window | undefined {
   const node = target as {

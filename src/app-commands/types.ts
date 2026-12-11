@@ -1,4 +1,4 @@
-import type { AppCommandFields } from './schema.js'
+import type { AppCommandFields } from 'onyxia/app-commands/schema.js'
 
 /** Platforms an action may target. */
 export type AppCommandPlatform =

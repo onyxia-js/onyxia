@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import type { GridColumnSettings } from './index.tsx'
+import type { GridColumnSettings } from 'onyxia/data-grid/index.js'
 
 /** Input state and actions for a custom column width editor. */
 export interface GridColumnWidthDraft {

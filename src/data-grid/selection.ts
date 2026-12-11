@@ -1,13 +1,13 @@
 import type { Row, RowData } from '@tanstack/table-core'
-import { getCurrentGridRow } from './current-row.ts'
+import { getCurrentGridRow } from 'onyxia/data-grid/current-row.js'
 import type {
   GridClearSelectionOptions,
   GridRowSelection,
   GridSelection,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
-import type { dataGridFeatures } from './model.ts'
+import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
 
 /** Gets selection across pages, including IDs whose rows are not loaded. */
 export function getGridSelection<T extends RowData>(

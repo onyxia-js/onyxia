@@ -6,11 +6,11 @@ import {
 
 import type { JSX } from 'one/jsx'
 import { useCallback, useEffect, useState } from 'react'
-import { type SmoothCornerBorders, SurfaceOverlay } from './overlay.tsx'
-import type { SmoothCornerShadows } from './shadows.tsx'
+import { type SmoothCornerBorders, SurfaceOverlay } from 'onyxia/smooth-corners/overlay.js'
+import type { SmoothCornerShadows } from 'onyxia/smooth-corners/shadows.js'
 
-export type { SmoothCornerBorder, SmoothCornerBorders } from './overlay.tsx'
-export type { SmoothCornerShadow, SmoothCornerShadows } from './shadows.tsx'
+export type { SmoothCornerBorder, SmoothCornerBorders } from 'onyxia/smooth-corners/overlay.js'
+export type { SmoothCornerShadow, SmoothCornerShadows } from 'onyxia/smooth-corners/shadows.js'
 
 /** Options for configuring all four corners together or each corner individually. */
 export type SmoothCornerOptions = LisseCornerOptions

@@ -1,4 +1,4 @@
-import type { FileError, FileErrorCode } from './index.ts'
+import type { FileError, FileErrorCode } from 'onyxia/files/index.js'
 
 const codes: Record<FileErrorCode, true> = {
   E_ONYXIA_FILE_ABORTED: true,

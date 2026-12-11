@@ -1,4 +1,4 @@
-import { type LogEntry, maxLogLine } from '../protocol.js'
+import { type LogEntry, maxLogLine } from 'onyxia/devtools/protocol.js'
 
 const listeners = new Set<(entry: LogEntry) => void>()
 const methods = ['log', 'info', 'warn', 'error'] as const

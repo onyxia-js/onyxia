@@ -6,7 +6,7 @@ import type {
   PercentCrop,
   PixelCrop,
   Size,
-} from './types.ts'
+} from 'onyxia/image-crop/types.js'
 
 const positive = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0)
 const finite = (n: number) => (Number.isFinite(n) ? n : 0)

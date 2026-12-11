@@ -1,7 +1,7 @@
 import { collapsible } from '@ui-sdk/core/collapsible'
 import type { ComponentProps, ReactNode } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 const CollapsibleParts = createParts(collapsible, {

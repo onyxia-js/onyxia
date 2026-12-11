@@ -1,4 +1,4 @@
-import type { LottieSource } from './types.ts'
+import type { LottieSource } from 'onyxia/lottie/types.js'
 
 export async function loadComposition(
   source: LottieSource,

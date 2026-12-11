@@ -1,6 +1,6 @@
 import type { RowData } from '@tanstack/table-core'
-import type { GridTable } from './index.tsx'
-import { setGridSelectedRows } from './selection.ts'
+import type { GridTable } from 'onyxia/data-grid/index.js'
+import { setGridSelectedRows } from 'onyxia/data-grid/selection.js'
 
 /** Bindings for a checkbox that selects only eligible rows on the current page. */
 export interface GridPageSelection {

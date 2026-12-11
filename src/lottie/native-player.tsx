@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
-import type { AppleView } from './apple-view.tsx'
-import { embedNativeImages } from './native-assets.ts'
-import { loadComposition } from './composition.ts'
-import type { LottieProps } from './index.tsx'
-import type { LottieController, LottieEngine, LottieFit } from './types.ts'
-import { useLottieSession } from './use-lottie.ts'
+import type { AppleView } from 'onyxia/lottie/apple-view.js'
+import { embedNativeImages } from 'onyxia/lottie/native-assets.js'
+import { loadComposition } from 'onyxia/lottie/composition.js'
+import type { LottieProps } from 'onyxia/lottie/index.js'
+import type { LottieController, LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
+import { useLottieSession } from 'onyxia/lottie/use-lottie.js'
 
 interface Playback {
   fit: LottieFit
@@ -20,7 +20,7 @@ type NativeSurface =
   | {
       kind: 'android'
       json: string
-      View: typeof import('./android-view.tsx').AndroidView
+      View: typeof import('onyxia/lottie/android-view.js').AndroidView
     }
 
 type NativeSession = NativeSurface & {
@@ -48,13 +48,13 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
   let surface: NativeSurface
 
   if (apple) {
-    const { AppleView: View } = await import('./apple-view.tsx')
+    const { AppleView: View } = await import('onyxia/lottie/apple-view.js')
 
     surface = { kind: 'apple', json: JSON.stringify(composition), View }
   } else {
     await embedNativeImages(composition, signal)
 
-    const { AndroidView: View } = await import('./android-view.tsx')
+    const { AndroidView: View } = await import('onyxia/lottie/android-view.js')
 
     surface = { kind: 'android', json: JSON.stringify(composition), View }
   }

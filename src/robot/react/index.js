@@ -1,1 +1,1 @@
-export { useMachine } from '../vendor/react-robot/machine.js'
+export { useMachine } from 'onyxia/robot/vendor/react-robot/machine.js'

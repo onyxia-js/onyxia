@@ -2,7 +2,7 @@ import type {
   CompiledStep,
   ModifierName,
   ParsedModifierName,
-} from '../types/internal.js'
+} from 'onyxia/shortcuts/engine/types/internal.js'
 
 export function canonicalizePrimaryKey(key: string): string {
   if (key === '+') {

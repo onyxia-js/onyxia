@@ -3,7 +3,7 @@ import type {
   NativeMenuItem,
   NativeTrayEvent,
   NativeTrayOptions,
-} from './backend'
+} from 'onyxia/tray/backend.js'
 
 import type {
   AppResidency,
@@ -18,9 +18,9 @@ import type {
   TrayRadioGroupItem,
   TrayRadioOption,
   TrayUpdate,
-} from './types'
+} from 'onyxia/tray/types.js'
 
-import { TrayError } from './types'
+import { TrayError } from 'onyxia/tray/types.js'
 
 type MenuCallback =
   | { type: 'action'; item: TrayActionItem }

@@ -1,4 +1,4 @@
-import { RecorderError, type RecorderOptions } from './types'
+import { RecorderError, type RecorderOptions } from 'onyxia/recorder/types.js'
 
 export function resolveRecorderOptions(
   current: Required<RecorderOptions>,

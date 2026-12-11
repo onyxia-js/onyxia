@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { cx } from '../cx/index.ts'
-import type { ChartOptions, ChartSelection, SeriesHit } from './types.ts'
+import { cx } from 'onyxia/cx/index.js'
+import type { ChartOptions, ChartSelection, SeriesHit } from 'onyxia/charts/types.js'
 import styles from './chart.module.css'
 
 type PositionEvent = {

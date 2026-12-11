@@ -1,18 +1,18 @@
 import { useReducedMotion } from 'one'
 import { useValue, Values } from 'one/values'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import { CoordinateField } from './coordinate-field'
+import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   analyzeSpring,
   isSpringParameters,
   type SpringParameters,
   sameSpringParameters,
   springBounds,
-} from './spring-value'
+} from 'onyxia/controls/spring-value.js'
 
-import { Slider } from './widgets'
+import { Slider } from 'onyxia/controls/widgets.js'
 
 const defaultSpring: SpringParameters = Object.freeze({
   stiffness: 170,

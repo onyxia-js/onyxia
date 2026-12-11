@@ -1,5 +1,5 @@
-import { compileCombo } from './parseCombo.js'
-import type { CompiledStep, Platform } from '../types/internal.js'
+import { compileCombo } from 'onyxia/shortcuts/engine/bindings/parseCombo.js'
+import type { CompiledStep, Platform } from 'onyxia/shortcuts/engine/types/internal.js'
 
 export function compileSequence(
   source: string,

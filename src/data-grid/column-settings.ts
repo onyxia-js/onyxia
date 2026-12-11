@@ -1,6 +1,6 @@
 import type { RowData } from '@tanstack/table-core'
-import { getGridColumnSizeBounds } from './column-sizing.ts'
-import type { GridColumnSettings, GridTable } from './index.tsx'
+import { getGridColumnSizeBounds } from 'onyxia/data-grid/column-sizing.js'
+import type { GridColumnSettings, GridTable } from 'onyxia/data-grid/index.js'
 
 /** Reads visibility, grouping, logical pinning, and width controls for a column. */
 export function getGridColumnSettings<T extends RowData>(

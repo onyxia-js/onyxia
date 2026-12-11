@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useImagesReady } from './image-loads.js'
+import { useImagesReady } from 'onyxia/suspense/image-loads.js'
 
 /** The image URLs and content to reveal together. */
 export interface BlockingImagesProps {

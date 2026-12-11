@@ -2,7 +2,7 @@ import { rmdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deleteLinuxFile } from './linux-file.ts'
+import { deleteLinuxFile } from 'onyxia/files/linux-file.js'
 
 export async function releaseLinuxPickerFile(uri: string) {
   await deleteLinuxFile(uri)

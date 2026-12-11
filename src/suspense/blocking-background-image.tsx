@@ -1,6 +1,6 @@
 import type { JSX } from 'one/jsx'
 import type { ReactNode } from 'react'
-import { useImagesReady } from './image-loads.js'
+import { useImagesReady } from 'onyxia/suspense/image-loads.js'
 
 /** Attributes for content with a decorative background image. */
 export interface BlockingBackgroundImageProps

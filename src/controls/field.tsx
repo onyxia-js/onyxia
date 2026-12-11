@@ -1,7 +1,7 @@
 import { field } from '@ui-sdk/core/field'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 const FieldParts = createParts(field, {

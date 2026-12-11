@@ -1,7 +1,7 @@
 import { type ReactNode, useId, useRef, useState } from 'react'
-import { SearchInput, Select } from '../controls/index.js'
-import { cx } from '../cx/index.js'
-import { initialOperand, OperandEditor, validOperand } from './editor.js'
+import { SearchInput, Select } from 'onyxia/controls/index.js'
+import { cx } from 'onyxia/cx/index.js'
+import { initialOperand, OperandEditor, validOperand } from 'onyxia/power-search/editor.js'
 import styles from './power-search.module.css'
 import {
   type PowerSearchChange,
@@ -11,7 +11,7 @@ import {
   type PowerSearchOperator,
   type PowerSearchValue,
   rangeOf,
-} from './types.js'
+} from 'onyxia/power-search/types.js'
 
 export type {
   PowerSearchChange,
@@ -21,9 +21,9 @@ export type {
   PowerSearchFilter,
   PowerSearchOperator,
   PowerSearchValue,
-} from './types.js'
+} from 'onyxia/power-search/types.js'
 
-export { createPowerSearchConfig } from './types.js'
+export { createPowerSearchConfig } from 'onyxia/power-search/types.js'
 
 /** Controlled structured filters and an optional free-text search field. */
 export type PowerSearchProps = {

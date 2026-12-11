@@ -1,4 +1,4 @@
-import { d, invoke } from './machine.js';
+import { d, invoke } from 'onyxia/robot/vendor/core/machine.js';
 
 const invokePromiseType = Object.getPrototypeOf(invoke(Promise.resolve()));
 

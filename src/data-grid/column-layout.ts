@@ -6,8 +6,8 @@ import type {
   RowData,
 } from '@tanstack/table-core'
 
-import { getGridColumnSizeBounds } from './column-sizing.ts'
-import type { GridTable } from './index.tsx'
+import { getGridColumnSizeBounds } from 'onyxia/data-grid/column-sizing.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
 
 /** TanStack state slices that define the column layout. */
 export interface GridColumnLayout {

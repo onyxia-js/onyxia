@@ -4,7 +4,7 @@ import type {
   GlobalShortcutCode,
   GlobalShortcutError,
   GlobalShortcutErrorCode,
-} from './types.js'
+} from 'onyxia/global-shortcuts/types.js'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const LETTER_CODES = [...LETTERS].map((c) => `Key${c}` as const)

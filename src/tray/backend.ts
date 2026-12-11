@@ -1,4 +1,4 @@
-import { type TrayAvailability, TrayError } from './types'
+import { type TrayAvailability, TrayError } from 'onyxia/tray/types.js'
 
 const unsupportedMessage =
   'One currently exposes no system tray extension point on this host. Tray items are available on macOS through AppKit.'

@@ -1,5 +1,5 @@
 import { compile } from '@casbin/expression-eval'
-import type { CompiledWhenClause } from '../types/internal.js'
+import type { CompiledWhenClause } from 'onyxia/shortcuts/engine/types/internal.js'
 
 export function compileWhenClause(source: string): CompiledWhenClause {
   const evaluateRaw = compile(source) as (

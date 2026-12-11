@@ -1,4 +1,4 @@
-import { blocklistEntry } from '../blocklistEntry.js'
+import { blocklistEntry } from 'onyxia/shortcuts/engine/presets/blocklistEntry.js'
 
 const combos = [
   ['Ctrl+Shift+N', 'windows'],
@@ -112,7 +112,7 @@ const combos = [
 ] as const
 
 /** Reserved shortcuts specific to Edge, beyond the common browser set. */
-export const edgeBrowserShortcuts: import('../../types/public.js').ShortcutBlocklistEntry[] =
+export const edgeBrowserShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
   combos.map(([combo, platform]) =>
     blocklistEntry(combo, { category: 'browser', browser: 'edge', platform }),
   )

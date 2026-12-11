@@ -3,7 +3,7 @@ export {
   useAppCommand,
   useAppCommandHandler,
   useEffectHandler,
-} from './hooks.js'
+} from 'onyxia/app-commands/hooks.js'
 
 export {
   attachAppCommandHandler,
@@ -15,13 +15,13 @@ export {
   registerAppCommand,
   runAppCommand,
   setAppCommandNavigator,
-} from './registry.js'
+} from 'onyxia/app-commands/registry.js'
 
 export type {
   AppCommandField,
   AppCommandFieldType,
   AppCommandFields,
-} from './schema.js'
+} from 'onyxia/app-commands/schema.js'
 
 export {
   type AppCommandAvailability,
@@ -45,4 +45,4 @@ export {
   AppCommandNavigationError,
   type AppCommandNavigationResult,
   type AppCommandPlatform,
-} from './types.js'
+} from 'onyxia/app-commands/types.js'

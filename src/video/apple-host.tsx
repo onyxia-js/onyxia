@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
-import type { VideoSurfaceProps } from './host-types.ts'
-import { fitSurface } from './surface-layout.ts'
-import { useSurfaceLayout } from './use-surface-layout.ts'
-import { capabilities, Host as DOMVideo } from './web-host.tsx'
+import type { VideoSurfaceProps } from 'onyxia/video/host-types.js'
+import { fitSurface } from 'onyxia/video/surface-layout.js'
+import { useSurfaceLayout } from 'onyxia/video/use-surface-layout.js'
+import { capabilities, Host as DOMVideo } from 'onyxia/video/web-host.js'
 
 export { capabilities }
 

@@ -6,14 +6,14 @@ import {
   Select,
   Switch,
   TextInput,
-} from '../controls/index.js'
+} from 'onyxia/controls/index.js'
 
 import {
   type PowerSearchEditorContext,
   type PowerSearchOperator,
   type PowerSearchValue,
   rangeOf,
-} from './types.js'
+} from 'onyxia/power-search/types.js'
 
 export function initialOperand(
   operator: PowerSearchOperator,

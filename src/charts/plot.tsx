@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
-import { cx } from '../cx/index.ts'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './chart.module.css'
 import {
   ChartCursor,
   isSelected,
   plotCoordinates,
   useChartCursor,
-} from './interaction.tsx'
+} from 'onyxia/charts/interaction.js'
 
-import { computePlotScene, formatX, hitTestPlot } from './plot-scene.ts'
-import type { PlotChartProps } from './types.ts'
+import { computePlotScene, formatX, hitTestPlot } from 'onyxia/charts/plot-scene.js'
+import type { PlotChartProps } from 'onyxia/charts/types.js'
 
 export function PlotChart({
   props,

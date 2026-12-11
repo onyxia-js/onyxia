@@ -1,8 +1,8 @@
 // Adapted from @octane-xplat/charts. See the root LICENSE.
 import { format } from 'd3-format'
 import { scaleBand, scaleLinear } from 'd3-scale'
-import { palette } from './plot-scene.ts'
-import type { ChartProps, SeriesChartProps, SeriesHit } from './types.ts'
+import { palette } from 'onyxia/charts/plot-scene.js'
+import type { ChartProps, SeriesChartProps, SeriesHit } from 'onyxia/charts/types.js'
 
 const formatTick = format('~s')
 

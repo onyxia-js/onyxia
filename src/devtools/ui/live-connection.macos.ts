@@ -14,7 +14,7 @@ import {
   type Outcome,
   parseFrame,
   type Session,
-} from '../protocol.ts'
+} from 'onyxia/devtools/protocol.js'
 
 interface PanelSocket {
   onopen: (() => void) | null

@@ -1,10 +1,10 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
-import { Menu } from './menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { Icon, ProjectBar, WorkspaceTabs } from 'onyxia/devtools/ui'
 import { useEffect, useState } from 'react'
-import { type LiveSession, useLiveConnection } from './live-connection.macos.ts'
+import { type LiveSession, useLiveConnection } from 'onyxia/devtools/ui/live-connection.macos.js'
 
 const sessionKey = (session: LiveSession) => `${session.relayId}:${session.id}`
 

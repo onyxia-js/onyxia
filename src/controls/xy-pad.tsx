@@ -1,9 +1,9 @@
 import { type GestureEvent, Gestures, useGesture } from 'one/gestures'
 import type { JSX } from 'one/jsx'
 import { useCallback, useRef, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import { CoordinateField } from './coordinate-field'
+import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   clampAxis,
   isXYAxis,
@@ -12,7 +12,7 @@ import {
   withinAxis,
   type XYAxis,
   type XYPoint,
-} from './xy-value'
+} from 'onyxia/controls/xy-value.js'
 
 /** State and change callbacks for a bounded two-axis control. */
 export type XYPadOptions = {

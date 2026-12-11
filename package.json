@@ -182,7 +182,7 @@
     "lint:markdown": "bun scripts/lint-module-readmes.ts",
     "format:check": "biome format .",
     "test": "bun run build && bun test ./test/",
-    "postbuild": "bun scripts/build-tray.ts"
+    "postbuild": "bun scripts/build-tray.ts && bun scripts/rewrite-internal-imports.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

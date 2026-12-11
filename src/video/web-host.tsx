@@ -1,7 +1,7 @@
 import { One } from 'one'
 import { useLayoutEffect, useRef } from 'react'
-import type { VideoSurfaceProps } from './host-types.ts'
-import { milliseconds } from './session.ts'
+import type { VideoSurfaceProps } from 'onyxia/video/host-types.js'
+import { milliseconds } from 'onyxia/video/session.js'
 
 export const capabilities = {
   playback: true,

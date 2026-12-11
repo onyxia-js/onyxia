@@ -5,7 +5,7 @@ import {
   validateActionDeclaration,
   validateActionInput,
   validateActionOutput,
-} from './schema.js'
+} from 'onyxia/app-commands/schema.js'
 
 import {
   type AppCommandDeclaration,
@@ -23,7 +23,7 @@ import {
   type EffectDeclaration,
   type EffectDefinition,
   AppCommandNavigationError,
-} from './types.js'
+} from 'onyxia/app-commands/types.js'
 
 type Definition = AppCommandDefinition | EffectDefinition
 type Kind = Definition['kind']

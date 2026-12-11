@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import type { ControlOption } from './select'
-import { SuggestionField, type TypeaheadProps } from './typeahead'
+import type { ControlOption } from 'onyxia/controls/select.js'
+import { SuggestionField, type TypeaheadProps } from 'onyxia/controls/typeahead.js'
 
 /** Props for a searchable field with removable selections. */
 export type TokenizerProps = Omit<

@@ -1,4 +1,4 @@
-import type { RecorderPermissionState, RecorderState } from './types'
+import type { RecorderPermissionState, RecorderState } from 'onyxia/recorder/types.js'
 
 export type NativeRecorderStatus = {
   state: RecorderState

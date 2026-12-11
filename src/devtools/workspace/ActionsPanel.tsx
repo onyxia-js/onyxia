@@ -1,9 +1,9 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from '../ui/menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../ui/Icon.js'
-import { type Action, actionGroups } from './demo.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
+import { type Action, actionGroups } from 'onyxia/devtools/workspace/demo.js'
 
 export type ActionResult = {
   action: Action

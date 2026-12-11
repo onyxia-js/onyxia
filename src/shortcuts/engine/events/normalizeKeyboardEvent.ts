@@ -1,6 +1,6 @@
-import type { ShortcutEvent } from '../types/public.js'
-import { canonicalizePrimaryKey } from '../bindings/canonicalizeStep.js'
-import type { NormalizedKeyEvent } from '../types/public.js'
+import type { ShortcutEvent } from 'onyxia/shortcuts/engine/types/public.js'
+import { canonicalizePrimaryKey } from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
+import type { NormalizedKeyEvent } from 'onyxia/shortcuts/engine/types/public.js'
 
 export function normalizeKeyboardEvent(
   event: ShortcutEvent,

@@ -1,7 +1,7 @@
-import { macKeyCode } from './accelerator.js'
-import type { HotkeyBackend } from './backend-types.js'
+import { macKeyCode } from 'onyxia/global-shortcuts/accelerator.js'
+import type { HotkeyBackend } from 'onyxia/global-shortcuts/backend-types.js'
 import * as swift from './native/OnyxiaGlobalShortcuts/GlobalShortcuts.swift'
-import type { Accelerator, GlobalShortcutSupport } from './types.js'
+import type { Accelerator, GlobalShortcutSupport } from 'onyxia/global-shortcuts/types.js'
 
 const carbonModifiers = (accelerator: Accelerator) =>
   (accelerator.meta ? 256 : 0) |

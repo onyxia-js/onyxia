@@ -8,15 +8,15 @@ import {
   SortableList,
   type SortableReorder,
   type SortableRowBindings,
-} from '../sortable-list/index.tsx'
+} from 'onyxia/sortable-list/index.js'
 
 import type {
   GridRowDragEvent,
   GridRowReorderPolicy,
   GridTable,
-} from './index.tsx'
+} from 'onyxia/data-grid/index.js'
 
-import { useGridMessages } from './messages.ts'
+import { useGridMessages } from 'onyxia/data-grid/messages.js'
 
 type GridRow<T extends RowData> = ReturnType<
   GridTable<T>['getRowModel']

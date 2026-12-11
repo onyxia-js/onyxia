@@ -1,5 +1,5 @@
 import * as OneApp from 'one'
-import { createAssetCache, useAssetLoads } from './asset-loads.js'
+import { createAssetCache, useAssetLoads } from 'onyxia/suspense/asset-loads.js'
 
 // Only browsers expose an Image constructor with HTML image decoding.
 const { Image: BrowserImage } = globalThis as typeof globalThis & {

@@ -1,4 +1,4 @@
-import type { SortableEvent } from '../sortable-list/index.tsx'
+import type { SortableEvent } from 'onyxia/sortable-list/index.js'
 import { createContext, useContext } from 'react'
 
 /** Default English strings and formatters for the grid's built-in presentation. */

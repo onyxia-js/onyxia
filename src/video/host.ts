@@ -1,8 +1,8 @@
 import { One } from 'one'
-import * as android from './android-host.tsx'
-import * as apple from './apple-host.tsx'
-import * as unavailable from './unavailable-host.tsx'
-import * as web from './web-host.tsx'
+import * as android from 'onyxia/video/android-host.js'
+import * as apple from 'onyxia/video/apple-host.js'
+import * as unavailable from 'onyxia/video/unavailable-host.js'
+import * as web from 'onyxia/video/web-host.js'
 
 // One's platform suffix lookup does not select emitted npm .js siblings.
 export function getHost() {

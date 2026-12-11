@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 
-import { parseGridDateRange } from './date-range.ts'
+import { parseGridDateRange } from 'onyxia/data-grid/date-range.js'
 
 export const ColumnFilterDraftContext = createContext<
   | {

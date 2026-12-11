@@ -11,9 +11,9 @@ import {
 import {
   createPinnedProxyRegistry,
   type PinnedProxyRegistry,
-} from './pinned-proxy-registry.js'
+} from 'onyxia/valtio/pinned-proxy-registry.js'
 
-import { proxy, type Proxy as MutableProxy } from './state.js'
+import { proxy, type Proxy as MutableProxy } from 'onyxia/valtio/state.js'
 
 /** Context handle created by {@link createPinnedProxyStore}. */
 export type PinnedProxyContext<T extends object> =

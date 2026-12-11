@@ -1,7 +1,7 @@
 type CSSProperties = One.CSSProperties
 
-import type { VideoFit } from './index.ts'
-import type { VideoState } from './session.ts'
+import type { VideoFit } from 'onyxia/video/index.js'
+import type { VideoState } from 'onyxia/video/session.js'
 
 /** A playback command accepted by a video surface. */
 export type VideoCommand = 'play' | 'pause' | 'seek'

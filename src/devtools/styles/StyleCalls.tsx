@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { cx } from '../../cx/index.js'
-import type { StyleCall } from '../style-calls.js'
+import { cx } from 'onyxia/cx/index.js'
+import type { StyleCall } from 'onyxia/devtools/style-calls.js'
 import styles from '../ui/devtools.module.css'
 
 export function StyleCalls({

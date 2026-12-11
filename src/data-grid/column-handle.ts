@@ -2,10 +2,10 @@ import type { RowData } from '@tanstack/table-core'
 import { orderColumns } from '@tanstack/table-core/static-functions'
 import { Gestures, useGesture } from 'one/gestures'
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
-import { arrayMove, closestRow } from '../sortable-list/geometry.ts'
-import { getGridColumnSizeBounds } from './column-sizing.ts'
-import type { GridTable } from './index.tsx'
-import { useGridMessages } from './messages.ts'
+import { arrayMove, closestRow } from 'onyxia/sortable-list/geometry.js'
+import { getGridColumnSizeBounds } from 'onyxia/data-grid/column-sizing.js'
+import type { GridTable } from 'onyxia/data-grid/index.js'
+import { useGridMessages } from 'onyxia/data-grid/messages.js'
 
 type Commit = (delta: number, step: boolean) => void
 

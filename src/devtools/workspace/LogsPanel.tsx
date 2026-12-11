@@ -1,9 +1,9 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import { One } from 'one'
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import type { LogRecord } from '../protocol.js'
+import type { LogRecord } from 'onyxia/devtools/protocol.js'
 import styles from '../ui/devtools.module.css'
-import { Icon } from '../ui/Icon.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
 const logLevelClasses = {
   info: styles.logInfo,

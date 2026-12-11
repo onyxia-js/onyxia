@@ -1,13 +1,13 @@
-import { backend } from './backend.js'
-import { createRegistry } from './registry.js'
+import { backend } from 'onyxia/global-shortcuts/backend.js'
+import { createRegistry } from 'onyxia/global-shortcuts/registry.js'
 import type {
   CreateGlobalShortcutsOptions,
   GlobalShortcutSupport,
   GlobalShortcuts,
-} from './types.js'
+} from 'onyxia/global-shortcuts/types.js'
 
-export { parseAccelerator } from './accelerator.js'
-export type * from './types.js'
+export { parseAccelerator } from 'onyxia/global-shortcuts/accelerator.js'
+export type * from 'onyxia/global-shortcuts/types.js'
 
 const registry = createRegistry(backend)
 

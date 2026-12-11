@@ -6,8 +6,8 @@ import {
 } from '@ui-sdk/core/dialog'
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { cx } from '../../cx/index.js'
-import { createParts } from '../../ui-sdk/index.js'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './palette.module.css'
 
 /** A searchable action in the command palette. */

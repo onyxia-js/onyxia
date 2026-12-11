@@ -1,6 +1,6 @@
 import type { JSX } from 'one/jsx-runtime'
 import { type ReactNode, useId, useRef, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 
 type FieldFrameProps = {

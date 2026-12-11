@@ -1,12 +1,12 @@
-import type { ShortcutEvent } from '../types/public.js'
-import { buildModifierState } from '../bindings/canonicalizeStep.js'
+import type { ShortcutEvent } from 'onyxia/shortcuts/engine/types/public.js'
+import { buildModifierState } from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
 import type {
   BindingRecord,
   Candidate,
   CompiledStep,
-} from '../types/internal.js'
+} from 'onyxia/shortcuts/engine/types/internal.js'
 
-import type { NormalizedKeyEvent } from '../types/public.js'
+import type { NormalizedKeyEvent } from 'onyxia/shortcuts/engine/types/public.js'
 
 export function matchesStep(
   event: NormalizedKeyEvent,

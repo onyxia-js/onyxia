@@ -20,7 +20,7 @@ import {
   projectedOffset,
   reorderNeighbors,
   windowIndices,
-} from './geometry.ts'
+} from 'onyxia/sortable-list/geometry.js'
 
 /** Settings for pointer edge scrolling in a sortable viewport. */
 export interface SortableAutoScrollOptions {

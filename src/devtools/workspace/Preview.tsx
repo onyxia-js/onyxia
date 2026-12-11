@@ -1,11 +1,11 @@
-import { cx } from '../../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from '../ui/menu.js'
+import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { createContext, useContext, useState } from 'react'
-import { ProjectBar } from '../ui/Chrome.js'
-import { Icon } from '../ui/Icon.js'
-import { WorkspaceTabs } from '../ui/WorkspaceTabs.js'
-import type { ActionResult } from './ActionsPanel.js'
+import { ProjectBar } from 'onyxia/devtools/ui/Chrome.js'
+import { Icon } from 'onyxia/devtools/ui/Icon.js'
+import { WorkspaceTabs } from 'onyxia/devtools/ui/WorkspaceTabs.js'
+import type { ActionResult } from 'onyxia/devtools/workspace/ActionsPanel.js'
 import {
   type Action,
   type Log,
@@ -13,7 +13,7 @@ import {
   type Session,
   sampleLogs,
   sessions,
-} from './demo.js'
+} from 'onyxia/devtools/workspace/demo.js'
 
 const PreviewContext = createContext<{
   workspace: Workspace

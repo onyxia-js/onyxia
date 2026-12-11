@@ -1,5 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
-import type { DataGridColumnFilter, GridTable } from './index.tsx'
+import type { DataGridColumnFilter, GridTable } from 'onyxia/data-grid/index.js'
 
 /** Search state and actions for an app-owned filter toolbar. */
 export interface GridFilters {

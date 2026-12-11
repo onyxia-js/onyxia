@@ -1,6 +1,6 @@
 import type { One } from 'one'
-import { cx } from '../cx/index.ts'
-import { Slider as OnyxiaSlider } from '../controls/widgets.js'
+import { cx } from 'onyxia/cx/index.js'
+import { Slider as OnyxiaSlider } from 'onyxia/controls/widgets.js'
 import {
   type ComponentType,
   type ReactNode,
@@ -14,16 +14,16 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { getHost } from './host.ts'
-import type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
-import { Poster } from './poster.tsx'
-import { initial, seekPosition, type VideoState } from './session.ts'
+import { getHost } from 'onyxia/video/host.js'
+import type { VideoCommand, VideoSurfaceProps } from 'onyxia/video/host-types.js'
+import { Poster } from 'onyxia/video/poster.js'
+import { initial, seekPosition, type VideoState } from 'onyxia/video/session.js'
 import styles from './video.module.css'
 
 type CSSProperties = One.CSSProperties
 
-export type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
-export type { VideoState } from './session.ts'
+export type { VideoCommand, VideoSurfaceProps } from 'onyxia/video/host-types.js'
+export type { VideoState } from 'onyxia/video/session.js'
 
 /** Host implementation for use with the shared controller. */
 export interface VideoAdapter {

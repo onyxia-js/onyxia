@@ -8,9 +8,9 @@ import {
   useState,
 } from 'react'
 
-import type { RichTextEditorHandle, RichTextEditorProps } from './contract.ts'
+import type { RichTextEditorHandle, RichTextEditorProps } from 'onyxia/richtext/contract.js'
 import styles from './native-editor.module.css'
-import { NativeRichTextModel, renderRichText } from './native-engine.ts'
+import { NativeRichTextModel, renderRichText } from 'onyxia/richtext/native-engine.js'
 
 export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
   function NativeEditor(props, ref) {

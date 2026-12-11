@@ -1,4 +1,4 @@
-import type { StoredBackend } from './stored-backend.ts'
+import type { StoredBackend } from 'onyxia/files/stored-backend.js'
 
 type LockMode = 'shared' | 'exclusive'
 

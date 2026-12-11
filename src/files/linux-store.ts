@@ -2,9 +2,9 @@ import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { checkSaveAbort } from './file-error.ts'
-import { createLinuxFileWriter } from './linux-writer.ts'
-import type { StoredBackend } from './stored-backend.ts'
+import { checkSaveAbort } from 'onyxia/files/file-error.js'
+import { createLinuxFileWriter } from 'onyxia/files/linux-writer.js'
+import type { StoredBackend } from 'onyxia/files/stored-backend.js'
 
 export function linuxStoredFiles(namespace: string): StoredBackend {
   const xdg = process.env.XDG_DATA_HOME

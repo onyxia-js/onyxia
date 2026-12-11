@@ -1,7 +1,7 @@
 import { type MeterOptions, type MeterState, meter } from '@ui-sdk/core/meter'
 import type { ReactNode } from 'react'
-import { cx } from '../cx/index.js'
-import { createParts } from '../ui-sdk/index'
+import { cx } from 'onyxia/cx/index.js'
+import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 /** A bounded numeric reading and its circular presentation. */

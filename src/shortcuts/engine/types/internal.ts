@@ -6,7 +6,7 @@ import type {
   ShortcutHandler,
   ShortcutRecording,
   WhenTrace,
-} from './public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
 export type Platform = 'mac' | 'windows' | 'linux' | 'other'
 export type ModifierName = 'Ctrl' | 'Meta' | 'Alt' | 'Shift'

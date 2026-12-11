@@ -3,7 +3,7 @@ import type {
   SendFunction,
   Service,
   GetMachineTransitions,
-} from '../index.js'
+} from 'onyxia/robot/index.js'
 
 /**
  * Runs a Robot machine in a React component and re-renders on state transitions.

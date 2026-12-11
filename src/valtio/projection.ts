@@ -1,4 +1,4 @@
-import { type ReadonlyProxy, proxy, readonly } from './state.js'
+import { type ReadonlyProxy, proxy, readonly } from 'onyxia/valtio/state.js'
 
 /** Vanilla state that owns its data, writes, and change notifications. */
 export interface ProjectionSource<State extends object, Write, Result = void> {

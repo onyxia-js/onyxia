@@ -10,7 +10,7 @@ import {
   useRef,
 } from 'react'
 
-import type { GridCellAddress } from './cell-editor.ts'
+import type { GridCellAddress } from 'onyxia/data-grid/cell-editor.js'
 
 /** Keyboard column ID for a row selection cell. */
 export const selectionKeyboardColumn = -1

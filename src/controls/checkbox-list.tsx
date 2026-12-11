@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react'
-import { cx } from '../cx/index.js'
-import { CheckboxInput } from './checkbox-input'
+import { cx } from 'onyxia/cx/index.js'
+import { CheckboxInput } from 'onyxia/controls/checkbox-input.js'
 import styles from './controls.module.css'
-import type { ControlOption } from './select'
+import type { ControlOption } from 'onyxia/controls/select.js'
 
 /** A themed group for choosing any number of supplied options. */
 export type CheckboxListProps = {

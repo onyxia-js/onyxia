@@ -6,7 +6,7 @@ import {
   type Proxy as MutableProxy,
   type ReadonlyProxy,
   type Snapshot,
-} from './state.js'
+} from 'onyxia/valtio/state.js'
 
 /**
  * Subscribe to a live proxy and activate its reachable lifecycle graph for this consumer.

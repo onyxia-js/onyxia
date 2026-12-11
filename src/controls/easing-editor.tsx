@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react'
-import { cx } from '../cx/index.js'
+import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
-import { CoordinateField } from './coordinate-field'
+import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   type CubicBezier,
   formatCubicBezier,
   isCubicBezier,
   sameCubicBezier,
-} from './easing-value'
+} from 'onyxia/controls/easing-value.js'
 
-import { useXYPadSurface } from './xy-pad'
-import type { XYPoint } from './xy-value'
+import { useXYPadSurface } from 'onyxia/controls/xy-pad.js'
+import type { XYPoint } from 'onyxia/controls/xy-value.js'
 
 const presets = [
   { name: 'Ease', value: [0.25, 0.1, 0.25, 1] },

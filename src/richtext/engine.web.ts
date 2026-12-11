@@ -5,7 +5,7 @@ import type {
   RichTextEditorHandle,
   RichTextEditorProps,
   RichTextFormat,
-} from './contract.ts'
+} from 'onyxia/richtext/contract.js'
 
 export type EditorOptions = Pick<
   RichTextEditorProps,

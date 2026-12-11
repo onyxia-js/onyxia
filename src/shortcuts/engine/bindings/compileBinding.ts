@@ -1,14 +1,14 @@
-import { compileCombo } from './parseCombo.js'
-import { compileSequence } from './parseSequence.js'
-import { compileWhenClause } from '../when/compileWhenClause.js'
+import { compileCombo } from 'onyxia/shortcuts/engine/bindings/parseCombo.js'
+import { compileSequence } from 'onyxia/shortcuts/engine/bindings/parseSequence.js'
+import { compileWhenClause } from 'onyxia/shortcuts/engine/when/compileWhenClause.js'
 import type {
   BindingInput,
   BindingSpec,
   EditablePolicy,
   ShortcutHandler,
-} from '../types/public.js'
+} from 'onyxia/shortcuts/engine/types/public.js'
 
-import type { BindingRecord, Platform } from '../types/internal.js'
+import type { BindingRecord, Platform } from 'onyxia/shortcuts/engine/types/internal.js'
 
 type CompileBindingOptions = {
   input: BindingInput
