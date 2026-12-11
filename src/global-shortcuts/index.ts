@@ -1,0 +1,25 @@
+import { backend } from './backend.js'
+import { createRegistry } from './registry.js'
+import type {
+  CreateGlobalShortcutsOptions,
+  GlobalShortcutSupport,
+  GlobalShortcuts,
+} from './types.js'
+
+export { parseAccelerator } from './accelerator.js'
+export type * from './types.js'
+
+const registry = createRegistry(backend)
+
+/**
+ * Report OS-wide shortcut availability, its mechanism and key assignment behavior.
+ */
+export const getGlobalShortcutSupport: () => Promise<GlobalShortcutSupport> =
+  registry.getGlobalShortcutSupport
+
+/**
+ * Create an isolated registry for system-wide shortcuts. Call `dispose` when its owner ends.
+ */
+export const createGlobalShortcuts: (
+  options?: CreateGlobalShortcutsOptions,
+) => GlobalShortcuts = registry.createGlobalShortcuts

@@ -119,8 +119,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L655)
 
 <details>
-<summary>More APIs (476)</summary>
+<summary>More APIs (493)</summary>
 
+[`Accelerator`](src/global-shortcuts/types.ts#L32),
+[`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
 [`AccordionProps`](src/controls/accordion.tsx#L20),
 [`AccordionSection`](src/controls/accordion.tsx#L8),
 [`action`](src/robot/vendor/core/machine.js#L31),
@@ -215,6 +217,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createAttachmentFromStream`](src/files/index.ts#L579),
 [`CreateAttachmentOptions`](src/files/index.ts#L503),
 [`CreateAttachmentResult`](src/files/index.ts#L509),
+[`createGlobalShortcuts`](src/global-shortcuts/index.ts#L23),
+[`CreateGlobalShortcutsOptions`](src/global-shortcuts/types.ts#L195),
 [`createGridTable`](src/data-grid/model.ts#L85),
 [`createPinnedProxyStore`](src/valtio/pinned-proxy.ts#L23),
 [`CreateStreamAttachmentOptions`](src/files/index.ts#L571),
@@ -274,6 +278,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`formatCubicBezier`](src/controls/easing-value.ts#L33),
 [`fromNaturalCrop`](src/image-crop/geometry.ts#L93),
 [`getFileCapabilities`](src/files/index.ts#L2971),
+[`getGlobalShortcutSupport`](src/global-shortcuts/index.ts#L17),
 [`getGridActiveColumnFilters`](src/data-grid/filters.ts#L91),
 [`getGridColumnFacets`](src/data-grid/facets.ts#L32),
 [`getGridColumnFilter`](src/data-grid/filters.ts#L146),
@@ -301,6 +306,17 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`GetMachineStateObject`](src/robot/index.d.ts#L320),
 [`GetMachineTransitions`](src/robot/index.d.ts#L339),
 [`GetTransitionsFromStates`](src/robot/index.d.ts#L323),
+[`GlobalShortcut`](src/global-shortcuts/types.ts#L144),
+[`GlobalShortcutCode`](src/global-shortcuts/types.ts#L51),
+[`GlobalShortcutError`](src/global-shortcuts/types.ts#L110),
+[`GlobalShortcutErrorCode`](src/global-shortcuts/types.ts#L99),
+[`GlobalShortcutEvent`](src/global-shortcuts/types.ts#L122),
+[`GlobalShortcutMechanism`](src/global-shortcuts/types.ts#L11),
+[`GlobalShortcutOptions`](src/global-shortcuts/types.ts#L132),
+[`GlobalShortcutPlatform`](src/global-shortcuts/types.ts#L2),
+[`GlobalShortcutResult`](src/global-shortcuts/types.ts#L157),
+[`GlobalShortcuts`](src/global-shortcuts/types.ts#L172),
+[`GlobalShortcutSupport`](src/global-shortcuts/types.ts#L14),
 [`GridActiveColumnFilter`](src/data-grid/filters.ts#L85),
 [`gridBooleanFilter`](src/data-grid/boolean-filter.ts#L4),
 [`GridCellAddress`](src/data-grid/cell-editor.ts#L4),
@@ -411,6 +427,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`OpenStoredOptions`](src/files/index.ts#L1958),
 [`OpenStoredResult`](src/files/index.ts#L1950),
 [`PaletteCommand`](src/commands/palette/index.tsx#L14),
+[`parseAccelerator`](src/global-shortcuts/accelerator.ts#L430),
 [`parseGridDateRange`](src/data-grid/date-range.ts#L19),
 [`PercentCrop`](src/image-crop/types.ts#L13),
 [`PickMediaOptions`](src/files/index.ts#L199),
@@ -641,6 +658,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/devtools/workspace`](src/devtools/workspace/README.md) — The built-in workspace contribution for DevTools (live tweaks, live actions, app console logs, connected sessions)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
+- [`onyxia/global-shortcuts`](src/global-shortcuts/README.md) — OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
 - [`onyxia/iroh`](src/iroh/README.md) — One-time file transfers between Iroh peers (QR-friendly invites, receiver approval, streamed attachments)
