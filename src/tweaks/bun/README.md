@@ -5,6 +5,10 @@
 
 Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
 
+## Usage
+
+### Add the plugin to a Bun build
+
 ```ts
 import { productionTweaks } from 'onyxia/tweaks/bun'
 
@@ -15,6 +19,8 @@ await Bun.build({
   plugins: [productionTweaks()],
 })
 ```
+
+### Register the plugin in One
 
 The plugin uses the bundle's `process.env.NODE_ENV`. In production, `useTweak(12)` returns `12` without running React hooks. In development, it uses the live hook. One sets the mode for its builds, and the DevTools workspace already registers this plugin.
 

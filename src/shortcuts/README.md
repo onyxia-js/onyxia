@@ -7,6 +7,8 @@ Headless keyboard shortcut matching for One apps (scoped bindings, sequences and
 
 ## Use One commands for ordinary actions
 
+### Declare a One command
+
 One commands already provide named app actions, desktop menu entries, and simple key shortcuts. Declare those with `defineCommands` and handle them with `useCommand`; add this module when an app needs scopes, sequences, context predicates, recording, or user remapping.
 
 ```tsx
@@ -21,6 +23,8 @@ export function ProjectCommands({ openProject }: { openProject: () => void }) {
   return null
 }
 ```
+
+### Bind an advanced shortcut to a command
 
 For an advanced binding that should invoke a declared command, use One's `useCommandAction` in the binding owner. This keeps labels, menus, and command availability with One while the shortcut runtime handles only the additional matching behavior.
 
@@ -44,6 +48,8 @@ export function ProjectBindings({ shortcuts }: { shortcuts: ShortcutRuntime }) {
 
 ## Create a runtime and deliver keyboard events
 
+### Create and dispose the runtime
+
 The engine has no UI. In a browser, pass a `Document` or element as `target` to attach listeners and clean them up with `dispose()`. On iOS, Android, macOS, Linux, and Windows One hosts, forward a focused One element's `nativeEvent` from `onKeyDown` and `onKeyUp` to `handleEvent`. One does not expose a shared app-level native key stream. `getCapabilities()` reports the active delivery mode, and `globalRegistration` is always `false`; system-wide shortcuts belong to `onyxia/global-shortcuts`.
 
 ```tsx
@@ -62,6 +68,8 @@ export function ShortcutSurface({ runtime }: { runtime: ShortcutRuntime }) {
   )
 }
 ```
+
+### Forward native key events and ancestry
 
 When using a native boundary with nested `within` bindings, pass the origin-first ancestry as the second `handleEvent` argument when the host provides it. `handleEvent` includes the runtime boundary automatically. Native capture and cancellation depend on One delivering a cancelable keyboard event to the focused element. Hardware keyboard events are not available from the on-screen keyboard API. iOS and Android app-level delivery must be supplied by the app and is not inferred from `One.Keyboard`.
 
@@ -111,6 +119,8 @@ shortcuts.bind({
 
 ## Resolve scopes, context, and conflicts
 
+### Set active scopes and dispatch priorities
+
 `getActiveScopes` returns scopes from most specific to least specific; `root` is always included. `when` is a boolean expression over context values and built-in `event`, `scope`, and `runtime` values. Runtime context updates are read on the next event without rebinding. Higher priority wins, then sequences, scope order, narrower `within` boundaries, and binding registration order determine the winner. `canDispatch` can reject a candidate and allow the next eligible binding to run.
 
 ```ts
@@ -133,6 +143,8 @@ shortcuts.bind({
 })
 shortcuts.batchContext({ 'editor.dirty': false, 'editor.locked': true })
 ```
+
+### Allow shortcuts in editable controls
 
 Editable targets are ignored by default. `allow-in-editable` permits them, and `allow-if-meta` permits them only with Ctrl or Command. Composition events never dispatch. Browser and OS reservations can be configured as a blocklist and checked with `validateShortcut`; the package exports `commonBrowserShortcuts`, browser-specific lists for Chrome, Edge, Firefox, and Safari, and OS lists for macOS, Windows, and Linux. Only browser reservations can be prevented when the browser delivers the event. OS reservations are validation information because app code cannot intercept OS shortcuts. Blocklists do not silently reject bindings.
 

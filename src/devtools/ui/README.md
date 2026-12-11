@@ -5,6 +5,10 @@
 
 A shared workspace for the DevTools app (icon rail navigation, contributed panels, sample sessions)
 
+## Usage
+
+### Create a DevTools tab
+
 Each tab supplies a panel and an icon for the left navigation rail. The panel receives either a live session and a command sender or the selected sample session ID. Pass a built-in Tabler icon name or a custom icon component that renders decorative artwork.
 
 ```tsx
@@ -40,6 +44,8 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
 ]
 ```
 
+### Register the tab module
+
 Point the module's entry at its built tab file, then list the module in the DevTools plugin configuration. The entry runs at build time, so keep the React panel in the separate tab file.
 
 ```ts
@@ -59,6 +65,8 @@ export default {
   bun: { plugins: [devtoolsPlugin({ modules: ['your-devtools-module'] })] },
 }
 ```
+
+### Render a live session
 
 The DevTools app uses `ProjectBar` and `WorkspaceTabs` to render a live session. The app supplies its own session picker and command sender.
 
@@ -83,6 +91,8 @@ export function ConnectedWorkspace({
   )
 }
 ```
+
+### Preview a session with sample data
 
 For a One web route with sample data, use the same configuration above and export the preview.
 

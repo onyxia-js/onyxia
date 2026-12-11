@@ -5,6 +5,10 @@
 
 Named app commands and events (typed inputs and results, discoverable actions, shared effect listeners)
 
+## Usage
+
+### Register a module-owned action
+
 Declare named operations and broadcast effects for your app. Use `registerAction` when a module owns the handler.
 
 ```ts
@@ -28,6 +32,8 @@ const registration = registerAction({
 await runAction('fixtures.set-count', { count: 3 })
 registration.dispose()
 ```
+
+### Attach a screen-owned action handler
 
 Use `defineAction` with `useActionHandler` when a screen owns the handler but callers need to discover the contract before the screen mounts. The most recently attached action handler runs. A handler can await work and pass its abort signal to that work so the default serialized queue can advance after cancellation or a timeout.
 
@@ -68,6 +74,8 @@ function OrderTools({
 console.log(listActions().find(({ id }) => id === refreshOrders.id))
 ```
 
+### Navigate before running an action
+
 Install `setActionNavigator` with your router's adapter to open `/orders` before invoking `refreshOrders` from another screen. Dispatch validates the input and the awaited result before returning the outcome. Use the returned cleanup when the router is removed and dispose `refreshOrders` when its declaring module is replaced on hot reload.
 
 ```tsx
@@ -90,6 +98,8 @@ async function refreshFromAnotherScreen(signal: AbortSignal) {
 
 // In the declaring module's hot-reload cleanup, call refreshOrders.dispose().
 ```
+
+### Register a component-scoped action
 
 Use `useAction` to declare an operation for the lifetime of a component. Actions and effects are available in production, so pass your app's development flag as `enabled` for a development-only tool. Hooks detach on unmount and read the latest render's handler.
 
@@ -116,6 +126,8 @@ function ResetTool({
   return null
 }
 ```
+
+### Broadcast an effect
 
 Use `defineEffect` with `useEffectHandler` to notify every attached listener. A successful broadcast reports a `handlerCount`. If handlers fail, dispatch records each failure in the outcome.
 

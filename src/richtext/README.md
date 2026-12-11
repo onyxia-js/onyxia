@@ -5,6 +5,10 @@
 
 Cross-platform Tiptap StarterKit editing with an app-owned surface (shared HTML, native text input, schema-driven commands and history)
 
+## Usage
+
+### Add a rich text editor
+
 Use `RichTextEditor` in React on the web or in a shared One route such as `routes/editor.tsx` across One hosts. Web uses Tiptap's editor view. Native hosts render the same StarterKit document with One HTML and native text input, using ProseMirror's schema, commands, transactions, and history. Native supports the built-in StarterKit formats, Enter in paragraphs and lists, common Tiptap formatting shortcuts, and list indentation with Tab. Native paste is plain text, and it does not run Tiptap's input rules, paste rules, automatic link detection, or custom extension plugins yet. The app owns toolbars, dialogs, save controls, and styling. Give the surface an accessible name with `label`, and use `onStateChange` to enable controls once the editor is ready.
 
 ```tsx
@@ -61,6 +65,8 @@ export function ArticleEditor({
 
 ### HTML and history
 
+#### Save HTML and control history
+
 Persist `onChange={saveDraft}` and initialize with `defaultHTML={article.html}`. Saving and re-rendering preserve the live editing session. Use `key={article.id}` for a new session with fresh history. Await `setHTML` to replace a document as an undoable edit. Tiptap groups related edits into undo steps.
 
 ```tsx
@@ -96,6 +102,8 @@ function DraftEditor({
 }
 ```
 
+#### Check how HTML round trips
+
 HTML round trips through the editor schema. For example, `<p><b>Hi</b></p>` serializes as `<p><strong>Hi</strong></p>`. The schema covers paragraphs, headings 1–3, quotes, bullet and numbered lists, code blocks, line breaks, bold, italic, underline, strike, inline code and links. Extra structure and attributes can be normalized or dropped. Apply your app's HTML policy when accepting and displaying untrusted content.
 
 ```html
@@ -103,6 +111,8 @@ HTML round trips through the editor schema. For example, `<p><b>Hi</b></p>` seri
 ```
 
 ### Selection and controls
+
+#### Read and set the selection
 
 Selection positions count UTF-16 text units and document boundaries. For `<p>Hello</p>`, `setSelection({ anchor: 6, head: 1 })` selects the word backward. Reuse positions from `state.selection` while the document is unchanged. The editor retains the selection while an app-owned URL field has focus. Await commands to check the result before taking a dependent action. During composition or in read-only mode, mutations resolve to `false`.
 
@@ -146,6 +156,8 @@ function LinkEditor() {
   )
 }
 ```
+
+#### Build editing controls
 
 Use `editable={false}` for read-only mode. For list tools, `state.canIndent` and `state.canOutdent` track which action is available at the selection.
 
@@ -191,6 +203,8 @@ function ListEditor({ readOnly }: { readOnly: boolean }) {
 
 ### Styling
 
+#### Style the web editor
+
 Style the editing area through `className` and your app stylesheet. On web, the `.onyxia-richtext-content` child is the editable element. Native renders the document and input as children of the class you provide, so inherited text styles and descendant selectors apply to both. The editor exposes an empty-state attribute and the placeholder text for apps that want to show it visually.
 
 ```css
@@ -206,6 +220,8 @@ Style the editing area through `className` and your app stylesheet. On web, the 
   pointer-events: none;
 }
 ```
+
+#### Set the native editor height
 
 On native hosts, set `--onyxia-richtext-height` on the outer class to change the default 192 px minimum height. The placeholder uses the same text as the accessible input label hint.
 

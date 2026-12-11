@@ -5,6 +5,10 @@
 
 Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 
+## Usage
+
+### Import an icon component
+
 Use `onyxia/icons` to turn imports such as `import Check from 'icons:heroicons/check'` into SVG components at build time. The plugin reads the installed Iconify collection during the build and emits a module containing just the selected icon.
 
 ```tsx
@@ -17,6 +21,8 @@ function CheckExample() {
 
 ## Setup
 
+### Install a collection and register the plugin
+
 Install each collection your app imports. For Heroicons, run `bun add -d @iconify-json/heroicons`. Register the plugin in your One config.
 
 ```ts
@@ -27,6 +33,8 @@ export default {
   bun: { plugins: [iconsPlugin({ localDir: 'assets/icons' })] },
 }
 ```
+
+### Declare icon import types
 
 Declare the import pattern in an app-level `.d.ts` file included by your TypeScript project. TypeScript checks the component props, and the build reports an error with the import name if the collection, icon, or local SVG is missing.
 
@@ -41,6 +49,8 @@ declare module 'icons:*' {
 ```
 
 ## Use icons
+
+### Use collection icons and local artwork
 
 Import one component per icon. For app-owned artwork, put `logo.svg` in the configured `localDir` and use the `app` collection name. Use lowercase names with hyphens for both sources. Keep SVGs within [One's portable SVG support](https://github.com/onejs/one/blob/v3.2.0/packages/one/docs/styling-reference.md#svg) for native screens.
 
@@ -60,6 +70,8 @@ export function Confirmation() {
 }
 ```
 
+### Set the icon resolution root
+
 `root` defaults to the build process's working directory. If you invoke One from outside the app directory, resolve collections and local SVGs from the config directory instead.
 
 ```ts
@@ -72,6 +84,8 @@ export default {
   },
 }
 ```
+
+### Set the native launcher icon
 
 Set the native launcher artwork in One itself with `app: { icon: { source: "assets/launcher.svg" } }` in `one.config.ts`.
 

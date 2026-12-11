@@ -5,6 +5,10 @@
 
 Web element picking for connected development apps (hover highlight, registered tweaks and props, computed CSS)
 
+## Usage
+
+### Attach the web inspector
+
 Pass a web inspector to the [DevTools bridge](../README.md) in your browser entry point. In the DevTools app, configure the [Styles module](../../styles/README.md). Open **Styles → Pick element**, then click an element in the connected browser. Press Escape to cancel a pick. Use **Clear selection** to return to the captured CSS calls.
 
 ```tsx
@@ -31,6 +35,8 @@ export function WebDevtoolsBridge({
   return null
 }
 ```
+
+### Expose component props and tweaks
 
 Attach `useDevtoolsElement` to the component's host element to provide the **Props** and **Tweaks** rows for that element. Pass the current prop values that may be sent to DevTools and use the same explicit ID as the tweak registered under the app's [TweakProvider](../../../tweaks/README.md). Props are read-only. Expand an object or array to inspect its fields. Edit or reset a tweak to update it in the app. Every element can show computed styles, including elements without a registration.
 

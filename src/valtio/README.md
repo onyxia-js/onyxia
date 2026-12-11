@@ -5,6 +5,10 @@
 
 Valtio helpers for app state (read-only live proxies, reactive snapshots, reusable state by ID)
 
+## Usage
+
+### Install Valtio
+
 Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio as an optional peer, so apps that use other Onyxia modules can omit it.
 
 ```sh
@@ -37,6 +41,8 @@ console.log(counter.count, snapshot(counter$).count) // 0, 1
 
 ## Read and subscribe
 
+### Read snapshots in React
+
 `snapshot(counter$)` captures a point-in-time value. In React, `useSnapshot(counter$)` subscribes to the fields the component reads. This button reads `counter.count` and calls the action from the snapshot.
 
 ```tsx
@@ -47,6 +53,8 @@ function Counter() {
   return <button onClick={counter.increment}>{counter.count}</button>
 }
 ```
+
+### Subscribe outside React
 
 Outside React, use `subscribe(counter$, listener)` to observe changes and call the returned function when the listener is no longer needed. This example passes `true` to deliver the notification synchronously.
 
@@ -67,6 +75,8 @@ unsubscribe()
 
 ## Compose containers
 
+### Compose live child proxies
+
 Store live child proxies directly in a parent proxy so the parent sees changes to the same children. Wrap a collection in an explicit proxy when it holds child containers, as in `counters$` below.
 
 ```ts
@@ -77,6 +87,8 @@ counter$.increment()
 const dashboard = snapshot(dashboard$)
 console.log(dashboard.counters[0].count)
 ```
+
+### Keep an opaque reference
 
 Use `ref(value)` for an opaque reference. For example, `ref(counter$)` leaves that counter available as a live value while excluding it from the parent's reactive and lifecycle traversal.
 
@@ -91,6 +103,8 @@ console.log(references.counter === externalCounter$) // true
 ```
 
 ## Manage setup and cleanup
+
+### Set up shared work on mount
 
 Register `onMount(state$, setup)` inside the factory. When either of the two components below mounts, its `useSnapshot()` call starts the shared clock. Both can read the same clock while a single interval runs. The interval stops once both components unmount.
 
@@ -124,6 +138,8 @@ function ClockBadge() {
 }
 ```
 
+### Return cleanup handlers
+
 Setup can also return a disposable object or an array of cleanup functions and disposable objects. In this callback, cleanup stops the timer before unsubscribing because entries are disposed in reverse order.
 
 ```ts
@@ -143,6 +159,8 @@ function createTickingCounter() {
 ```
 
 ## Retain proxies by ID
+
+### Share proxies by ID
 
 Create a context with `createPinnedProxyStore<State>()` and give it to both `PinnedProxyScope` and `usePinnedProxy()`. The hook calls the plain-object initializer when it creates a proxy. In this example, row `b` keeps its count when it goes offscreen because it remains in `retainIds`. Removing `b` from `retainIds` prunes its proxy after commit.
 
@@ -176,6 +194,8 @@ function CounterList({ showB }: { showB: boolean }) {
   )
 }
 ```
+
+### Keep a component-local proxy
 
 Without the scope, the hook keeps a proxy local to the mounted component. Each row below has its own count even though both use the same ID.
 

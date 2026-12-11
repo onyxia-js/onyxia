@@ -5,6 +5,10 @@
 
 Interactive charts for React and One (bars, lines, areas, scatter plots and pies, stacked series, tap selection)
 
+## Usage
+
+### Render a bar chart
+
 Render a bar chart with `Chart` in React or a One app. Supply dimensions such as `width={280}` and `height={180}` in layout pixels. Positive and negative values extend from zero.
 
 ```tsx
@@ -27,6 +31,8 @@ function ChartExample() {
 }
 ```
 
+### Handle chart selection
+
 With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The names include both category and value, such as `Feb: -5`.
 
 ```tsx
@@ -44,6 +50,8 @@ function ChartExample() {
   )
 }
 ```
+
+### Render a read-only chart
 
 Omit `onPress` for a read-only chart with individually named marks.
 
@@ -96,6 +104,8 @@ function ChartExample() {
 
 ## Line, area, scatter, and pie
 
+### Plot lines, areas, and scatter points
+
 Use `type="line"` or `type="area"` to connect points in series order, and `type="scatter"` to show individual points. A `y: null` value breaks a line or area path. The default horizontal scale follows the first valid coordinate, or you can specify `xScale="time"`, `xScale="linear"`, or `xScale="category"`.
 
 ```tsx
@@ -122,6 +132,8 @@ function ChartExample() {
   )
 }
 ```
+
+### Render a pie or donut chart
 
 Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
 
@@ -262,12 +274,16 @@ At `/chart-interaction`, Chromium passed container resizing, mouse and emulated 
 
 ### Run the iOS Simulator smoke suite
 
+#### Build with iOS diagnostics
+
 Build the sandbox with `{ native: { app: { ios: { diagnostics: true } } } }` and use a booted simulator. The sandbox includes a tap-only adapter for [upstream AXe](https://github.com/cameroncooke/AXe/releases/tag/v2.2.0), tested with AXe 2.2.0. It translates One's `locator.tap()` input into a simulator touch. Use One's AXe build directly when available.
 
 ```ts
 // one.config.ts
 export default { native: { app: { ios: { diagnostics: true } } } }
 ```
+
+#### Run the simulator checks
 
 From `sandbox/`, set `SIMULATOR_UDID` to your existing simulator's UDID and `ONYXIA_AXE_BINARY` to the absolute path of the unpacked AXe executable. Keep the bundle and frameworks from the release beside that executable.
 

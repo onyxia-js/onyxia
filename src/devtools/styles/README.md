@@ -9,6 +9,10 @@ Element and Panda CSS inspection for running apps (tweaks, props, computed style
 
 Inspect Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location, authored call, and most recent class string for each captured call site.
 
+## Usage
+
+### Inspect an element’s styles
+
 When a connected app uses the [web inspector](../bridge/web/README.md), choose **Styles → Pick element** and click the element in the app. DevTools shows **Tweaks**, **Props**, then **Styles**. Filter computed styles by property or value. If the element has classes from a captured Panda CSS call, the Styles section shows that call and its source location.
 
 ```ts
@@ -28,6 +32,8 @@ export function attachWebDevtools(options: DevtoolsBridgeOptions) {
 
 ## Setup
 
+### Set up Panda and the styles plugin
+
 In One, run `bunx panda build` with your existing Panda config and import the generated stylesheet. Run `bunx panda dev` to rebuild the stylesheet as sources change. Use the CLI path with One 3.2.2, which rejects the `onLoad.defer` hook used by `@pandacss/bun`. [Panda CLI guide](https://panda-css.com/docs/get-started/cli) Add the Styles module to the DevTools app config to show the tab. Use the same config in the inspected app’s development build to capture calls, then connect it using the [DevTools bridge](../bridge/README.md). The plugin preserves each call and its result.
 
 ```ts
@@ -43,6 +49,8 @@ export default {
   },
 }
 ```
+
+### Find the source of a style
 
 Render a component that uses `css()`, then open **Styles** in the connected DevTools window. Enter a filename, property, or class in **Filter CSS calls** to find the call. For example, filter by `padding` to find this component's style.
 

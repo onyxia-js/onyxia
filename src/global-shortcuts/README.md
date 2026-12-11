@@ -36,6 +36,8 @@ export async function stopShortcuts() {
 
 ## Check availability and parse preferences
 
+### Check host availability
+
 Availability reports the actual operating-system mechanism and whether the requested key assignment is exact or desktop-managed. Web, mobile and Linux currently report unsupported. Linux portal registration needs a One GTK/D-Bus extension point that One does not expose to packages; app commands only handle foreground input.
 
 ```ts
@@ -57,6 +59,8 @@ if (parsed.ok)
 else console.error(parsed.error.message)
 ```
 
+### Parse a saved accelerator
+
 Accelerators use physical key codes (`KeyK`, `Digit1`, `Space`) and `Mod` means Command on macOS or Control elsewhere. At least one of Control, Alt, or Meta is required, except for F13 through F24. The normalized order is `Ctrl+Alt+Shift+Meta+Code`.
 
 ```ts
@@ -68,6 +72,8 @@ if (parsed.ok) console.log(parsed.accelerator.text) // Meta+Shift+KeyK
 ```
 
 ## Handle registration outcomes
+
+### Handle registration errors
 
 Registration can fail with a machine-readable `error.code`, message, and the associated ID and accelerator when available. This example branches on a conflict so the app can offer a replacement key.
 
@@ -95,6 +101,8 @@ if (!result.ok && result.error.code === 'conflict') {
 | `unavailable`         | The operating-system shortcut service failed or refused the request.                    |
 | `unsupported`         | This target cannot register background OS shortcuts.                                    |
 | `disposed`            | The registry was disposed before registration completed.                                |
+
+### Read shortcut press events
 
 The `onPress` event includes the registration `id`, canonical accelerator, and a millisecond timestamp. A thrown handler error is sent to `onError`; without that option it is surfaced as an asynchronous unhandled rejection.
 

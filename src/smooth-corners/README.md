@@ -5,6 +5,10 @@
 
 Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)
 
+## Usage
+
+### Render a smooth-corner surface
+
 Use `SmoothCorners` for cards, panels, and other content that needs smooth corners in a One app. The same import works on web and native and uses the element's layout dimensions.
 
 ```tsx
@@ -23,6 +27,8 @@ export function Card() {
 }
 ```
 
+### Set individual corners
+
 For different corners on the same surface, pass a per-corner configuration to `corners`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
 
 ```tsx
@@ -39,6 +45,8 @@ function SmoothCornersExample() {
   )
 }
 ```
+
+### Draw borders
 
 Pass `borders` for strokes inside, centered on, or outside the clipping boundary. Use a solid color or a gradient, choose a solid, dashed, or dotted stroke, and adjust its opacity. Border widths are measured in layout pixels and take up no space in layout. The border frame anchors the overlay at the top-left of the clipped element. Put its sizing and margins on `frameStyle`, and put surface padding and backgrounds on `style`.
 
@@ -77,6 +85,8 @@ export function BorderedCard({ selected }: { selected: boolean }) {
   )
 }
 ```
+
+### Add inner and outer shadows
 
 Pass `shadows` for inner and outer shadows with configurable color, offset, blur, spread, and opacity. Each side accepts a single shadow or an array with the topmost shadow first. Drop shadows paint outside the clipping boundary.
 

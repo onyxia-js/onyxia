@@ -5,6 +5,10 @@
 
 A React hook for running Robot state machines (automatic re-renders on transitions, current context, event dispatch from components)
 
+## Usage
+
+### Read state and send events from React
+
 Pass a machine from `onyxia/robot` to `useMachine` to read its current state and send events from a React component.
 
 ```tsx

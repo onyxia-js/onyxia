@@ -9,6 +9,10 @@ Lottie animation playback for React and One (native Apple rendering, custom cont
 
 The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS, and Airbnb Lottie Android 6.7.1 in a native Android view. Web uses lottie-web's SVG engine. The headless hook accepts app-owned engines, including on Linux and Windows.
 
+## Usage
+
+### Configure the Android build
+
 Android builds need One's Android source build and the Lottie Android Gradle dependency. Add the dependency to `one.config.ts` before building the native app.
 
 ```ts
@@ -22,6 +26,8 @@ export default {
 ```
 
 ## Playback and lifecycle
+
+### Render an animation
 
 ```tsx
 import { Lottie } from 'onyxia/lottie'
@@ -52,6 +58,8 @@ export function Intro({
 }
 ```
 
+### Seek and observe playback completion
+
 The default starts each source, plays once at normal speed, and keeps the whole composition visible. Use `<Lottie source={{ url }} playing={false} progress={0.5} onEnded={() => console.log('Finished')} />` to pause at the midpoint and observe completion when playback resumes. Changes to `progress` seek without pausing a running animation. Progress is normalized and duration is in milliseconds. Finite playback stops at the end and fires `onEnded` once per playback. Change the source to replace the player, or omit it to clear the surface.
 
 ```tsx
@@ -68,6 +76,8 @@ function LottieExample({ url }: { url: string }) {
   )
 }
 ```
+
+### Loop, stretch, or reload the animation
 
 For continuous playback with a stretched composition, enable `loop` and set `fit="fill"`. Use `reloadKey` to retry the same URL. Native hosts require an absolute URL, as in this example.
 
@@ -87,6 +97,8 @@ export function LoadingAnimation({ url }: { url: string }) {
 ```
 
 ## Inline JSON and custom controls
+
+### Play inline JSON with custom controls
 
 ```tsx
 import { lottieWeb, useLottie } from 'onyxia/lottie'
@@ -113,6 +125,8 @@ export function Preview({ json }: { json: object | string }) {
 }
 ```
 
+### Render a custom playback surface
+
 A new inline object identity reloads the composition. Keep it stable between unrelated renders. A URL string can be passed in a new source wrapper each render. Playback state includes progress, duration, and whether the animation is running. For a custom surface with the component API, attach the controller inside the render callback, give the host dimensions, and include the supplied surface for mobile playback. The `engine` prop is optional. An app can supply its own renderer through that prop, or call `useLottie(options, engine)` with an engine whose host has a different type.
 
 ```tsx
@@ -138,6 +152,8 @@ export function Custom({ engine }: { engine?: LottieEngine<HTMLDivElement> }) {
 }
 ```
 
+### Load assets with a custom engine
+
 The bundled SVG engine disables expressions by default. Use single-file JSON compositions and bake expressions into keyframes. Relative image paths in a URL composition resolve against its final URL. Use absolute or embedded image assets in inline compositions. Browser cross-origin requests need the asset server's CORS headers. Native hosts fetch URL compositions through One and embed referenced bitmap assets before playback, so failed bitmap requests reach `onError`. The SVG engine can substitute missing images. Supply an app-owned engine for Linux or Windows through `useLottie({ source: { url } }, engine)`. Readiness signals that the renderer initialized the composition.
 
 ```ts
@@ -145,6 +161,8 @@ import { useLottie } from 'onyxia/lottie'
 
 const player = useLottie({ source: { url }, onError: reportError }, engine)
 ```
+
+### Build for iOS or macOS
 
 One compiles the vendored Swift view and engine into the Apple app. Build with a One Apple runtime that matches the installed Xcode toolchain. For example, run `bunx one build --target ios-simulator` or `bunx one build --target macos` in a One 3.2.2 consumer with Xcode 27.2. The package ships [upstream notices and the Apple privacy manifest](native/OnyxiaLottie/Vendor/UPSTREAM.md) with the native sources.
 

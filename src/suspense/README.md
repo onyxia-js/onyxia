@@ -5,6 +5,10 @@
 
 React Suspense components for loading visual assets (images, video posters, runtime fonts, parallel preloading)
 
+## Usage
+
+### Wait for one image
+
 Use the components in `onyxia/suspense` to reveal parts of a screen once their images, video posters, or runtime fonts are ready. For a single `BlockingImage`, the closest React Suspense boundary waits for decoding in the browser or for One’s image loader on a supported native host.
 
 ```tsx
@@ -20,6 +24,8 @@ export function AlbumCard({ cover }: { cover: string }) {
   )
 }
 ```
+
+### Wait for multiple images
 
 Use `BlockingImages` for a comparison or gallery that needs several assets for one reveal. It starts the listed requests in parallel and renders its children when every source is ready.
 
@@ -115,6 +121,8 @@ export function Title({ fontUrl }: { fontUrl: string }) {
 
 ### Preload and retry
 
+#### Preload likely assets
+
 Start a likely next load with `preloadImage` or `preloadFonts`. Image preloads share a per-URL promise with image, background, and poster components. Settled requests expire after five minutes. A React transition keeps already revealed content visible while a replacement loads.
 
 ```tsx
@@ -131,6 +139,8 @@ function prepareTitle(fontUrl: string) {
 }
 ```
 
+#### Retry a failed load
+
 A load failure reaches the closest Error Boundary. To retry the same URL, clear the cached failure and then reset that boundary. For an image group, call `resetImageError` on each source to keep successful and pending loads shared. For fonts, pass the same font map to `resetFontErrors`.
 
 ```tsx
@@ -146,6 +156,8 @@ function retryTitle(fontUrl: string, resetBoundary: () => void) {
   resetBoundary()
 }
 ```
+
+#### Mount a client-side reveal
 
 Server-rendered pages emit their image markup immediately so the browser can start loading before hydration. The blocking behavior applies to client reveals, for example when this boundary mounts after a user opens a comparison. On unsupported hosts, the components render directly.
 

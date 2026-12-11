@@ -5,6 +5,10 @@
 
 One-time file transfers between Iroh peers (QR-friendly invites, receiver approval, streamed attachments)
 
+## Usage
+
+### Connect the peers
+
 Use the same invite secret on both peers and open a dedicated Iroh connection using `transferAlpn`. The host app can display a link containing the endpoint ticket and secret as a QR code. Close the host endpoint after one transfer or when the invite expires.
 
 ```ts
@@ -45,6 +49,8 @@ export async function joinInvite(link: URL) {
   }
 }
 ```
+
+### Send and receive an attachment
 
 On the sending device, pass the attachment and keep it alive until the transfer settles. On the receiving device, provide a confirmation callback before any file bytes are accepted. Use an abort signal to cancel the transfer and close the connection. Progress reflects locally streamed bytes. The receiving app owns the resulting temporary attachment.
 
@@ -94,6 +100,8 @@ export async function receiveFile(
 }
 ```
 
+### Stream an incoming file
+
 Return a stream consumer from `accept` to process an approved file as bytes arrive. The offer includes the sender's media type when available. The consumer reads through EOF before resolving, and successful streaming returns `{ status: 'streamed' }`. For video, the sandbox feeds the approved stream into a browser media buffer.
 
 ```ts
@@ -127,6 +135,8 @@ export function receiveStream(
 
 ## Try the sandbox
 
+### Try a transfer in the browser
+
 Build and serve the web sandbox to open File Transfer at `/iroh-transfer` in two browser tabs. Choose **Receive a file**, **Send a file**, or **Stream sample video** to display an invite. Copy the invite to the second tab, or use **Scan invite** in the mobile app. The recipient can approve a download or select **Watch video** when the sample codec is supported. To open a browser invite from the phone's camera, serve the sandbox on an HTTPS address the phone can reach.
 
 ```sh
@@ -137,6 +147,8 @@ bun run --cwd sandbox build
 bun run --cwd sandbox serve
 ```
 
+### Pair with an iPhone
+
 For a paired iPhone, launch the native sandbox using One with your signing setup and device identifier. Choose **File Transfer** after launch. The same route is included in the macOS, Android, Linux and Windows builds where the installed One toolchain offers those targets. Android uses the sandbox's private documents when the platform has no save picker. Live preview uses the browser media buffer on web and in the Apple and Android transport views. Linux and Windows open the approved live preview in the system browser.
 
 ```sh
@@ -144,12 +156,16 @@ cd sandbox
 one dev --target ios --device "$IPHONE_UDID"
 ```
 
+### Launch the desktop transport
+
 On Linux, use the desktop launcher to start a local Bun transport alongside the native sandbox. Keep the launcher running while transferring files. On Windows, use the same wrapper around the commands that build and start your Windows sandbox.
 
 ```sh
 cd sandbox
 bun run iroh:desktop -- sh -c 'one build --target linux && .one/native/linux/run'
 ```
+
+### Configure the sandbox relay
 
 The sandbox uses the same Iroh protocol on web and native. The [sandbox bundler plugin](https://github.com/onyxia-js/onyxia/blob/main/sandbox/iroh-wasm-plugin.ts) initializes the Wasm binding. Set `ONYXIA_IROH_RELAY_URL` before building to use your own relay instead of the default Iroh relays.
 
