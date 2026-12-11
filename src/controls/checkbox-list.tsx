@@ -69,7 +69,8 @@ export function CheckboxList({
             disabled={disabled || option.disabled}
             readOnly={readOnly}
             checked={checked.includes(option.value)}
-            onCheckedChange={(next) => {
+            onChange={(event) => {
+              const next = event.currentTarget.checked
               const changed = next
                 ? [...new Set([...checked, option.value])]
                 : checked.filter((selected) => selected !== option.value)

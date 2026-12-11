@@ -1,12 +1,21 @@
-import { Field as OneField } from 'one/ui'
-import type { ComponentProps, ReactNode } from 'react'
+import { field } from '@ui-sdk/core/field'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cx } from '../cx/index.js'
+import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
 
-/** Standard One form field configuration with themed labeling and feedback. */
+const FieldParts = createParts(field, {
+  root: 'div',
+  label: 'label',
+  description: 'p',
+  error: 'div',
+  control: 'input',
+})
+
+/** A form field with a label, optional description, and validation feedback. */
 export type FieldProps = Omit<
-  ComponentProps<typeof OneField.Root>,
-  'children' | 'className' | 'label' | 'render' | 'skin'
+  ComponentProps<typeof FieldParts.Root>,
+  'children' | 'className'
 > & {
   /** Visible label connected to the field's control. */
   label: ReactNode
@@ -14,13 +23,13 @@ export type FieldProps = Omit<
   description?: ReactNode
   /** Replaces the validation message when the field is invalid. */
   error?: ReactNode
-  /** Form-aware control, such as One Input or Onyxia DateInput. */
-  children: ReactNode
-  /** Additional CSS class on the field. */
+  /** Form-aware control, such as an Onyxia input or select. */
+  children: ReactElement
+  /** Additional class on the field. */
   className?: string
 }
 
-/** Adds themed labeling and validation feedback to a One form control. */
+/** Adds a label, description, and validation feedback to a form control. */
 export function Field({
   label,
   description,
@@ -30,20 +39,20 @@ export function Field({
   ...props
 }: FieldProps) {
   return (
-    <OneField.Root {...props} className={cx(styles.field, className)}>
-      <OneField.Label>{label}</OneField.Label>
-      {children}
+    <FieldParts.Root {...props} className={cx(styles.field, className)}>
+      <FieldParts.Label>{label}</FieldParts.Label>
+      <FieldParts.Control render={children} />
       {description != null && (
-        <OneField.Description className={styles.help}>
+        <FieldParts.Description className={styles.help}>
           {description}
-        </OneField.Description>
+        </FieldParts.Description>
       )}
-      <OneField.Error
+      <FieldParts.Error
         className={styles.error}
         match={props.invalid && !props.disabled ? true : undefined}
       >
         {error}
-      </OneField.Error>
-    </OneField.Root>
+      </FieldParts.Error>
+    </FieldParts.Root>
   )
 }

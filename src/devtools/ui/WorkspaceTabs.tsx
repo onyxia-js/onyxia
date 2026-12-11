@@ -1,5 +1,5 @@
 import { tabs as tabsPrimitive } from '@ui-sdk/core/tabs'
-import { Tooltip } from 'one/ui'
+import { tooltip } from '@ui-sdk/core/tooltip'
 import { useEffect, useRef, useState } from 'react'
 import { createParts } from '../../ui-sdk/index.js'
 import type { DevtoolsTab, DevtoolsTabProps } from './contributions.js'
@@ -12,6 +12,11 @@ const TabParts = createParts(tabsPrimitive, {
   list: 'div',
   tab: 'button',
   panel: 'div',
+})
+
+const TooltipParts = createParts(tooltip, {
+  trigger: 'button',
+  content: 'div',
 })
 
 function RailTab({
@@ -29,8 +34,8 @@ function RailTab({
   }, [active])
 
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger
+    <TooltipParts.Root>
+      <TooltipParts.Trigger
         render={
           <TabParts.Tab
             ref={button}
@@ -50,12 +55,10 @@ function RailTab({
           </TabParts.Tab>
         }
       />
-      <Tooltip.Viewport>
-        <Tooltip.Popup className={styles.tabTooltip} side="inline-end">
-          {label}
-        </Tooltip.Popup>
-      </Tooltip.Viewport>
-    </Tooltip.Root>
+      <TooltipParts.Content className={styles.tabTooltip} side="inline-end">
+        {label}
+      </TooltipParts.Content>
+    </TooltipParts.Root>
   )
 }
 

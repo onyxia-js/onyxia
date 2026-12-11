@@ -1,8 +1,15 @@
-import { Collapsible } from 'one/ui'
+import { collapsible } from '@ui-sdk/core/collapsible'
 import type { ReactNode } from 'react'
+import { createParts } from '../../ui-sdk/index.js'
 import type { InspectValue } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
+
+const CollapsibleParts = createParts(collapsible, {
+  root: 'div',
+  trigger: 'button',
+  panel: 'div',
+})
 
 export function InspectorSections({
   tweaks,
@@ -67,15 +74,15 @@ function InspectField({ name, value }: { name: string; value: InspectValue }) {
   const summary = Array.isArray(value) ? `Array (${size})` : `Object (${size})`
 
   return (
-    <Collapsible.Root>
-      <Collapsible.Trigger className={styles.inspectDisclosure}>
+    <CollapsibleParts.Root>
+      <CollapsibleParts.Trigger className={styles.inspectDisclosure}>
         <Icon name="right" />
         <span>{name}</span>
         <code>{summary}</code>
-      </Collapsible.Trigger>
-      <Collapsible.Panel className={styles.inspectNested}>
+      </CollapsibleParts.Trigger>
+      <CollapsibleParts.Panel className={styles.inspectNested}>
         <InspectFields value={value} />
-      </Collapsible.Panel>
-    </Collapsible.Root>
+      </CollapsibleParts.Panel>
+    </CollapsibleParts.Root>
   )
 }

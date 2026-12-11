@@ -1,6 +1,7 @@
-import { Accordion as OneAccordion } from 'one/ui'
+import { accordion } from '@ui-sdk/core/accordion'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../cx/index.js'
+import { createParts } from '../ui-sdk/index'
 import { DisclosureChevron } from './collapsible'
 import styles from './controls.module.css'
 
@@ -16,16 +17,10 @@ export type AccordionSection = {
   disabled?: boolean
 }
 
-/** Open state, sections, and focus behavior of a themed accordion. */
-export type AccordionProps = Pick<
-  ComponentProps<typeof OneAccordion.Root>,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'multiple'
-  | 'disabled'
-  | 'loopFocus'
-  | 'keepMounted'
+/** Open state and sections of a themed accordion. */
+export type AccordionProps = Omit<
+  ComponentProps<typeof AccordionParts.Root>,
+  'children' | 'className' | 'aria-label'
 > & {
   /** Sections in display and keyboard order. */
   sections: readonly AccordionSection[]
@@ -35,8 +30,16 @@ export type AccordionProps = Pick<
   className?: string
 }
 
+const AccordionParts = createParts(accordion, {
+  root: 'div',
+  item: 'div',
+  header: 'div',
+  trigger: 'button',
+  panel: 'div',
+})
+
 /**
- * A group of collapsible sections with shared One keyboard navigation.
+ * A group of expandable sections with shared state and keyboard behavior.
  *
  * @featured
  */
@@ -47,31 +50,31 @@ export function Accordion({
   ...props
 }: AccordionProps) {
   return (
-    <OneAccordion.Root
+    <AccordionParts.Root
       {...props}
       aria-label={label}
       className={cx(styles.accordion, className)}
     >
       {sections.map((section) => (
-        <OneAccordion.Item
+        <AccordionParts.Item
           key={section.value}
           value={section.value}
           disabled={section.disabled}
           className={styles.disclosure}
         >
-          <OneAccordion.Header className={styles.accordionHeader}>
-            <OneAccordion.Trigger
+          <AccordionParts.Header className={styles.accordionHeader}>
+            <AccordionParts.Trigger
               className={cx(styles.box, styles.disclosureTrigger)}
             >
               {section.title}
               <DisclosureChevron />
-            </OneAccordion.Trigger>
-          </OneAccordion.Header>
-          <OneAccordion.Panel className={styles.disclosurePanel}>
+            </AccordionParts.Trigger>
+          </AccordionParts.Header>
+          <AccordionParts.Panel className={styles.disclosurePanel}>
             {section.children}
-          </OneAccordion.Panel>
-        </OneAccordion.Item>
+          </AccordionParts.Panel>
+        </AccordionParts.Item>
       ))}
-    </OneAccordion.Root>
+    </AccordionParts.Root>
   )
 }

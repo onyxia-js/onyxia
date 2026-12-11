@@ -1,4 +1,4 @@
-import { Popover } from 'one/ui'
+import { popover } from '@ui-sdk/core/popover'
 import { useState } from 'react'
 import { ColorPicker } from '../../controls/color-picker.js'
 import { EasingEditor } from '../../controls/easing-editor.js'
@@ -9,11 +9,18 @@ import { Slider, Switch } from '../../controls/widgets.js'
 import { XYPad } from '../../controls/xy-pad.js'
 import { isXYPoint } from '../../controls/xy-value.js'
 import { cx } from '../../cx/index.js'
+import { createParts } from '../../ui-sdk/index.js'
 import type { TweakEntry, TweakValue } from '../../tweaks/index.js'
 import type { Command, Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
+
+const PopoverParts = createParts(popover, {
+  trigger: 'button',
+  content: 'div',
+  title: 'h2',
+})
 
 export function LiveTweaksPanel({
   session,
@@ -363,7 +370,7 @@ function TweakSlider({
       step={step && Number.isFinite(step) && step > 0 ? step : 1}
       disabled={disabled}
       onValueChange={setPreview}
-      onValueCommitted={(next) => {
+      onValueCommit={(next) => {
         setPreview(undefined)
         if (next !== value) {
           commit(next)
@@ -387,14 +394,14 @@ function TweakColor({
   const [preview, setPreview] = useState<string>()
 
   return (
-    <Popover.Root
+    <PopoverParts.Root
       onOpenChange={(open) => {
         if (!open) {
           setPreview(undefined)
         }
       }}
     >
-      <Popover.Trigger
+      <PopoverParts.Trigger
         className={cx(styles.button, styles.tweakColor)}
         aria-label={`Edit ${name}, ${value}`}
         disabled={disabled}
@@ -404,31 +411,32 @@ function TweakColor({
           style={{ backgroundColor: value }}
         />
         <code>{value}</code>
-      </Popover.Trigger>
-      <Popover.Viewport>
-        <Popover.Popup
-          className={cx(styles.menu, styles.tweakColorPopup)}
-          side="bottom"
-          align="end"
-        >
-          <Popover.Title className={styles.editorHeading}>{name}</Popover.Title>
-          <ColorPicker
-            label={name}
-            format="hex"
-            value={preview ?? value}
-            showAlpha
-            disabled={disabled}
-            onValueChange={setPreview}
-            onValueCommit={(next) => {
-              setPreview(undefined)
-              if (next !== value) {
-                commit(next)
-              }
-            }}
-          />
-        </Popover.Popup>
-      </Popover.Viewport>
-    </Popover.Root>
+      </PopoverParts.Trigger>
+      <PopoverParts.Content
+        inline
+        className={cx(styles.menu, styles.tweakColorPopup)}
+        side="bottom"
+        align="end"
+      >
+        <PopoverParts.Title className={styles.editorHeading}>
+          {name}
+        </PopoverParts.Title>
+        <ColorPicker
+          label={name}
+          format="hex"
+          value={preview ?? value}
+          showAlpha
+          disabled={disabled}
+          onValueChange={setPreview}
+          onValueCommit={(next) => {
+            setPreview(undefined)
+            if (next !== value) {
+              commit(next)
+            }
+          }}
+        />
+      </PopoverParts.Content>
+    </PopoverParts.Root>
   )
 }
 

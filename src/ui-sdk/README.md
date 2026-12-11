@@ -83,16 +83,16 @@ function CounterExample() {
 
 ## Platform support
 
-The adapter uses UI SDK's React primitive renderer. Native primitives need to use the DOM subset provided by One. For behavior that requires browser APIs such as React DOM portals, use a web platform file, for example `menu.web.tsx`, alongside a shared `menu.tsx` implementation using `one/ui`. Generic SDK primitives retain the upstream React prop types so their value parameters stay inferred.
-
-```tsx
-// menu.tsx
-export { Menu } from 'one/ui'
-```
+The adapter uses UI SDK's React primitive renderer. Native primitives need to use the DOM subset provided by One. Keep Onyxia's markup and styling in Onyxia on every host. When behavior requires a browser API such as a React DOM portal, isolate that behavior in a web platform file and provide a custom implementation for other hosts instead of switching to a One UI component or platform UI. Generic SDK primitives retain the upstream React prop types so their value parameters stay inferred.
 
 ```tsx
 // menu.web.tsx
-export * as Menu from '@ui-sdk/react/menu'
+import { createPortal } from 'react-dom'
+import type { ReactNode } from 'react'
+
+export function MenuPortal({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body)
+}
 ```
 
 Pass `disabled` directly to form controls on native. UI SDK checks for disabled ancestor fieldsets using browser form behavior.

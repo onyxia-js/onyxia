@@ -1,7 +1,7 @@
 import { cx } from '../../cx/index.js'
 import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
-import { Menu } from 'one/ui'
+import { Menu } from './menu.js'
 import { Icon, ProjectBar, WorkspaceTabs } from 'onyxia/devtools/ui'
 import { useEffect, useState } from 'react'
 import { type LiveSession, useLiveConnection } from './live-connection.macos.ts'

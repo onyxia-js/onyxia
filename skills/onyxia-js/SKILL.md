@@ -29,7 +29,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Play Pulsar haptics on iOS and Android                     | [`onyxia/pulsar`](../../src/pulsar/README.md)                           |
 | Reorder a vertical list with drag handles                  | [`onyxia/sortable-list`](../../src/sortable-list/README.md)             |
 | Reveal an image and its surrounding content together       | [`onyxia/suspense`](../../src/suspense/README.md)                       |
-| Use themed controls with shared styling and native editing | [`onyxia/controls`](../../src/controls/README.md)                       |
+| Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                       |
 | Style Button and Select with Panda                         | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)        |
 | Render a headless UI SDK primitive with One elements       | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                           |
 | Define which events a workflow accepts in each state       | [`onyxia/robot`](../../src/robot/README.md)                             |
@@ -189,9 +189,9 @@ export function ProjectSettings() {
 }
 ```
 
-### Use themed controls
+### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module provides styled defaults. Install the UI SDK peers in the module guide and set shared CSS tokens at the app root. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
+The experimental `onyxia/controls` module provides Onyxia-owned styling and shared UI SDK behavior through the adapter; it does not require One's skin. Install the peers listed in the module guide. Its date and time fields use custom keyboard-editable segments, and its dialogs, menus, sheets, and popovers render custom surfaces. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'
@@ -232,9 +232,9 @@ For a link preview, render `<HoverCard href="/people/ada" content="Verification 
 
 For a bounded measurement, render `<Meter label="Storage used" value={6} max={10} showValue />` from `"onyxia/controls"`.
 
-For a themed checkbox row, render `<CheckboxInput label="Product updates" checked={checked} onCheckedChange={setChecked} />` from `"onyxia/controls"`. Use `<CheckboxList label="Channels" options={channels} onValueChange={setChannels} />` for several checked values. Use `<RadioList label="Primary channel" options={channels} onValueChange={setPrimary} />` to pick one.
+For a checkbox row, render `<CheckboxInput label="Product updates" checked={checked} onChange={(event) => setChecked(event.currentTarget.checked)} />` from `"onyxia/controls"`. Use `<CheckboxList label="Channels" options={channels} onValueChange={setChannels} />` for several checked values. Use `<RadioList label="Primary channel" options={channels} onValueChange={setPrimary} />` to pick one.
 
-For themed One form labels and validation feedback, render `<Field label="Display name" name="displayName"><Input /></Field>` using `Field` from `"onyxia/controls"` and `Input` from `"one/ui"`.
+For form labels and validation feedback, render `<Field label="Display name" name="displayName"><TextInput /></Field>` using `Field` and `TextInput` from `"onyxia/controls"`.
 
 For one expandable section, render `<Collapsible trigger="Details"><p>Delivery information</p></Collapsible>` from `"onyxia/controls"`.
 
@@ -310,7 +310,7 @@ export function AudioControls({ locked }: { locked: boolean }) {
 }
 ```
 
-On native, pass `disabled` directly to the control. For a primitive that depends on browser DOM behavior such as portals, isolate that implementation in a file like `menu.web.tsx` and use a compatible control such as `Menu` from `one/ui` in `menu.tsx`.
+On native, pass `disabled` directly to the control. For a popup that must keep the same appearance across hosts, prefer an inline custom surface such as `DropdownMenu` from `onyxia/controls`. If a new control depends on browser-only behavior such as portals, keep that implementation in a `.web.tsx` file and provide a shared or host-specific implementation for the other platforms.
 
 ## Organize state and workflows
 

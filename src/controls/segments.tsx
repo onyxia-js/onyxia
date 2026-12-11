@@ -1,6 +1,6 @@
 import { tabs } from '@ui-sdk/core/tabs'
-import { Radio, RadioGroup } from 'one/ui'
 import type { ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { cx } from '../cx/index.js'
 import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
@@ -32,39 +32,64 @@ export type SegmentedControlProps = Choices & {
 }
 
 /**
- * A shared segmented choice with One's radio selection and arrow-key navigation.
+ * A segmented choice styled by Onyxia and backed by native radio inputs.
  *
  * @featured
  */
 export function SegmentedControl({
   label,
   options,
+  value,
   defaultValue,
+  onValueChange,
+  disabled,
   fill,
+  name,
   className,
-  ...props
 }: SegmentedControlProps) {
+  const id = useId()
+  const radioName = name ?? id
+  const initialValue =
+    defaultValue ?? options.find((item) => !item.disabled)?.value
+
+  const [inner, setInner] = useState(initialValue)
+  const selected = value ?? inner
+
   return (
-    <RadioGroup
-      {...props}
-      defaultValue={
-        defaultValue ?? options.find((item) => !item.disabled)?.value
-      }
-      aria-label={label}
+    <fieldset
       className={cx(styles.segments, className)}
       data-fill={fill || undefined}
+      disabled={disabled}
     >
+      <legend className={styles.visuallyHidden}>{label}</legend>
       {options.map((item) => (
-        <Radio.Root
+        <label
           key={item.value}
-          value={item.value}
-          disabled={item.disabled}
           className={styles.segment}
+          data-disabled={item.disabled || disabled || undefined}
+          data-selected={selected === item.value || undefined}
         >
-          {item.label}
-        </Radio.Root>
+          <input
+            type="radio"
+            name={radioName}
+            value={item.value}
+            className={styles.visuallyHidden}
+            disabled={item.disabled}
+            checked={selected === item.value}
+            onChange={(event) => {
+              if (event.currentTarget.checked) {
+                if (value === undefined) {
+                  setInner(item.value)
+                }
+
+                onValueChange?.(item.value)
+              }
+            }}
+          />
+          <span>{item.label}</span>
+        </label>
       ))}
-    </RadioGroup>
+    </fieldset>
   )
 }
 

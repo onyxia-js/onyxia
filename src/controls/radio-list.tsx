@@ -1,21 +1,26 @@
-import { Radio, RadioGroup } from 'one/ui'
-import { type ComponentProps, type ReactNode, useId } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { cx } from '../cx/index.js'
 import styles from './controls.module.css'
 import type { ControlOption } from './select'
 
 /** Settings for a labeled list that allows one selected option. */
-export type RadioListProps = Pick<
-  ComponentProps<typeof RadioGroup>,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'disabled'
-  | 'readOnly'
-  | 'required'
-  | 'name'
-  | 'form'
-> & {
+export type RadioListProps = {
+  /** Controlled selected value. */
+  value?: string | null
+  /** Initial selected value. */
+  defaultValue?: string | null
+  /** Receives the selected value. */
+  onValueChange?: (value: string | null) => void
+  /** Disables every choice. */
+  disabled?: boolean
+  /** Keeps the value submitted and focusable, but prevents changes. */
+  readOnly?: boolean
+  /** Requires a selected choice before form submission. */
+  required?: boolean
+  /** Name used to submit the selected value. */
+  name?: string
+  /** ID of the form to submit with. */
+  form?: string
   /** Visible and accessible group label. */
   label: string
   /** Choices in display order. */
@@ -24,13 +29,13 @@ export type RadioListProps = Pick<
   horizontal?: boolean
   /** Draws a divider between vertical rows. */
   hasDividers?: boolean
-  /** Extra CSS class on the group. */
+  /** Extra CSS class for the group. */
   className?: string
   /** Replaces each option's label content. */
   renderOption?: (option: ControlOption) => ReactNode
 }
 
-/** A themed single-choice list using One's radio keyboard and form behavior. */
+/** An Onyxia-styled choice list with native radio keyboard and form behavior. */
 export function RadioList({
   label,
   options,
@@ -41,16 +46,30 @@ export function RadioList({
   ...group
 }: RadioListProps) {
   const id = useId()
+  const [inner, setInner] = useState(group.defaultValue)
+  const value = group.value === undefined ? inner : group.value
+  const name = group.name ?? id
+
+  function select(next: string) {
+    if (group.readOnly || group.disabled) {
+      return
+    }
+
+    if (group.value === undefined) {
+      setInner(next)
+    }
+
+    group.onValueChange?.(next)
+  }
 
   return (
     <fieldset
       disabled={group.disabled}
       className={cx(styles.choiceGroup, className)}
+      aria-disabled={group.readOnly || undefined}
     >
       <legend id={id}>{label}</legend>
-      <RadioGroup
-        {...group}
-        aria-labelledby={id}
+      <div
         className={styles.choiceList}
         data-horizontal={horizontal || undefined}
         data-dividers={(!horizontal && hasDividers) || undefined}
@@ -59,17 +78,30 @@ export function RadioList({
           const descriptionId = `${id}-description-${index}`
 
           return (
-            <Radio.Root
+            <label
               key={option.value}
-              value={option.value}
-              disabled={option.disabled}
-              aria-label={option.label}
-              aria-describedby={option.description ? descriptionId : undefined}
               className={styles.choiceRow}
+              data-disabled={group.disabled || option.disabled || undefined}
             >
-              <span className={styles.radioBox} aria-hidden>
-                <Radio.Indicator className={styles.radioDot} />
-              </span>
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                form={group.form}
+                required={group.required}
+                checked={value === option.value}
+                disabled={group.disabled || option.disabled}
+                aria-describedby={
+                  option.description ? descriptionId : undefined
+                }
+                className={styles.radioBox}
+                onChange={() => select(option.value)}
+                onClick={(event) => {
+                  if (group.readOnly) {
+                    event.preventDefault()
+                  }
+                }}
+              />
               <span className={styles.choiceCopy}>
                 <span>
                   {renderOption ? renderOption(option) : option.label}
@@ -80,10 +112,10 @@ export function RadioList({
                   </span>
                 )}
               </span>
-            </Radio.Root>
+            </label>
           )
         })}
-      </RadioGroup>
+      </div>
     </fieldset>
   )
 }

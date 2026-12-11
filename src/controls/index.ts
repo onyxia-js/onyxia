@@ -51,11 +51,19 @@ export type { MeterProps } from './meter'
 export { Meter } from './meter'
 export type { PinInputProps } from './pin-input'
 export { PinInput } from './pin-input'
-export type { DialogProps, MenuProps, PopoverProps } from './presentations'
+export type {
+  DialogProps,
+  MenuProps,
+  PopoverProps,
+  ToastViewportProps,
+  Toaster,
+} from './presentations'
+
 export {
   AlertDialog,
   BottomSheet,
   ContextMenu,
+  createToaster,
   Dialog,
   DropdownMenu,
   MenuItem,

@@ -1,6 +1,6 @@
 import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from 'one/ui'
+import { Menu } from '../ui/menu.js'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../ui/Icon.js'
 import { type Action, actionGroups } from './demo.js'

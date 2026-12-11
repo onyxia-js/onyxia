@@ -1,6 +1,6 @@
 import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from 'one/ui'
+import { Menu } from '../ui/menu.js'
 import { createContext, useContext, useState } from 'react'
 import { ProjectBar } from '../ui/Chrome.js'
 import { Icon } from '../ui/Icon.js'

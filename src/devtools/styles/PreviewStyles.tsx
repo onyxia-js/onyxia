@@ -1,4 +1,4 @@
-import { Menu } from 'one/ui'
+import { Menu } from '../ui/menu.js'
 import { type ReactNode, useState } from 'react'
 import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'

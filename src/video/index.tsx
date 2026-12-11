@@ -1,6 +1,6 @@
-import { One } from 'one'
-import { Slider } from 'one/ui'
+import type { One } from 'one'
 import { cx } from '../cx/index.ts'
+import { Slider as OnyxiaSlider } from '../controls/widgets.js'
 import {
   type ComponentType,
   type ReactNode,
@@ -527,24 +527,22 @@ function VideoSeekSlider({
 }) {
   const { duration, position, ready } = player.state
   const sliderPosition = Math.min(position, duration)
-  const valueText = formatTime?.(sliderPosition)
-  const system = One.platform === 'ios' || One.platform === 'android'
   const max = duration > 0 ? duration / 1000 : 1
   // Make the last step land on the exact end even for fractional durations.
   const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
 
   return (
-    <Slider.Root
+    <OnyxiaSlider
       aria-label={label}
-      {...(system && valueText !== undefined
-        ? { 'aria-valuetext': valueText }
-        : {})}
       data-video-control="seek"
       min={0}
       max={max}
       step={step}
       largeStep={5}
       value={sliderPosition / 1000}
+      format={(seconds) =>
+        formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000)
+      }
       disabled={!ready || duration <= 0}
       onValueChange={(seconds) => {
         const atEnd = max - seconds <= Number.EPSILON * max * 4
@@ -552,53 +550,12 @@ function VideoSeekSlider({
         player.seekTo(atEnd ? duration : seconds * 1000)
       }}
       style={{ width: 148 }}
-    >
-      <Slider.Control
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          height: 32,
-          marginInline: system ? 0 : 10,
-        }}
-      >
-        {system ? (
-          <Slider.Track>
-            <Slider.Indicator />
-            <Slider.Thumb />
-          </Slider.Track>
-        ) : (
-          <Slider.Track
-            className={cx(styles.seekTrack, classNames?.seekTrack)}
-            style={{
-              width: '100%',
-              height: 4,
-              borderRadius: 2,
-            }}
-          >
-            <Slider.Indicator
-              className={cx(styles.seekFill, classNames?.seekFill)}
-              style={{
-                height: '100%',
-                borderRadius: 2,
-              }}
-            />
-            <Slider.Thumb
-              className={cx(styles.seekThumb, classNames?.seekThumb)}
-              aria-label={label}
-              {...(valueText === undefined
-                ? {}
-                : { 'aria-valuetext': valueText })}
-              style={{
-                top: -7,
-                width: 18,
-                height: 18,
-                borderRadius: 9,
-              }}
-            />
-          </Slider.Track>
-        )}
-      </Slider.Control>
-    </Slider.Root>
+      classNames={{
+        track: cx(styles.seekTrack, classNames?.seekTrack),
+        fill: cx(styles.seekFill, classNames?.seekFill),
+        thumb: cx(styles.seekThumb, classNames?.seekThumb),
+      }}
+    />
   )
 }
 

@@ -194,7 +194,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
               onValueChange={(value) =>
                 previewValue({ ...current, [key]: value })
               }
-              onValueCommitted={(value) => commit({ ...current, [key]: value })}
+              onValueCommit={(value) => commit({ ...current, [key]: value })}
             />
             <CoordinateField
               label={label}

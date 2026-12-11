@@ -61,7 +61,7 @@ export default function SearchControlsFixture() {
         />
         <output data-testid="color-value">{color}</output>
         <Meter label="Storage used" value={6} max={10} showValue />
-        <CheckboxInput label="Product updates" checked={subscribed} onCheckedChange={setSubscribed} />
+        <CheckboxInput label="Product updates" checked={subscribed} onChange={(event) => setSubscribed(event.currentTarget.checked)} />
         <output data-testid="checkbox-value">{subscribed ? 'Subscribed' : 'Unsubscribed'}</output>
       </div>
     </main>

@@ -1,6 +1,6 @@
 import { cx } from '../../cx/index.js'
 import styles from '../ui/devtools.module.css'
-import { Menu } from 'one/ui'
+import { Menu } from '../ui/menu.js'
 import { useState } from 'react'
 import type { ActionInfo } from '../../commands/index.js'
 import { isRecord, type Outcome } from '../protocol.js'

@@ -1,12 +1,19 @@
-import { Collapsible as OneCollapsible } from 'one/ui'
+import { collapsible } from '@ui-sdk/core/collapsible'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../cx/index.js'
+import { createParts } from '../ui-sdk/index'
 import styles from './controls.module.css'
 
+const CollapsibleParts = createParts(collapsible, {
+  root: 'div',
+  trigger: 'button',
+  panel: 'div',
+})
+
 /** A single section that can be opened or closed. */
-export type CollapsibleProps = Pick<
-  ComponentProps<typeof OneCollapsible.Root>,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'disabled' | 'id'
+export type CollapsibleProps = Omit<
+  ComponentProps<typeof CollapsibleParts.Root>,
+  'children' | 'className'
 > & {
   /** Content of the button that toggles the panel. */
   trigger: ReactNode
@@ -35,7 +42,7 @@ export function DisclosureChevron() {
   )
 }
 
-/** A themed disclosure built on One's accessible trigger and panel. */
+/** An Onyxia-styled disclosure using shared keyboard and panel behavior. */
 export function Collapsible({
   trigger,
   children,
@@ -44,22 +51,22 @@ export function Collapsible({
   ...props
 }: CollapsibleProps) {
   return (
-    <OneCollapsible.Root
+    <CollapsibleParts.Root
       {...props}
       className={cx(styles.disclosure, className)}
     >
-      <OneCollapsible.Trigger
+      <CollapsibleParts.Trigger
         className={cx(styles.box, styles.disclosureTrigger)}
       >
         {trigger}
         <DisclosureChevron />
-      </OneCollapsible.Trigger>
-      <OneCollapsible.Panel
+      </CollapsibleParts.Trigger>
+      <CollapsibleParts.Panel
         keepMounted={keepMounted}
         className={styles.disclosurePanel}
       >
         {children}
-      </OneCollapsible.Panel>
-    </OneCollapsible.Root>
+      </CollapsibleParts.Panel>
+    </CollapsibleParts.Root>
   )
 }
