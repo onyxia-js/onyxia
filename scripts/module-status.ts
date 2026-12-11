@@ -39,6 +39,7 @@ const moduleStatuses = {
   './devtools/styles': 'experimental',
   './files': 'preview',
   './files/react': 'preview',
+  './global-shortcuts': 'experimental',
   './icons': 'experimental',
   './iroh': 'experimental',
   './image-crop': 'preview',
