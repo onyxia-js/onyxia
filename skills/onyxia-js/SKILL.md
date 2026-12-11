@@ -194,11 +194,16 @@ export function ProjectSettings() {
 The experimental `onyxia/controls` module provides styled defaults. Install the UI SDK peers in the module guide and set shared CSS tokens at the app root. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
 
 ```tsx
-import { Select, Switch } from 'onyxia/controls'
+import { Select, Switch, TextInput } from 'onyxia/controls'
+import { css } from '../styled-system/css/index.mjs'
 
 export function Preferences() {
   return (
-    <section style={{ '--onyxia-control-accent': '#225bd2' }}>
+    <section>
+      <TextInput
+        label="Project name"
+        classNames={{ input: css({ borderColor: 'onyxia.primary' }) }}
+      />
       <Switch label="Send reminders" defaultChecked />
       <Select
         label="Tags"

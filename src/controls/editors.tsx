@@ -124,6 +124,13 @@ type EditorFrameProps = {
   onValueChange?: (value: string) => void
   /** Extra CSS class on the editable element. */
   className?: string
+  /** Classes for the field frame, its messages, the editable element, and the clear action. */
+  classNames?: Partial<
+    Record<
+      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
+      string
+    >
+  >
 }
 
 /** Single-line editor props, including native autocomplete and keyboard hints. */
@@ -164,6 +171,7 @@ export function TextInput({
   onValueChange,
   clearable = false,
   clearLabel = 'Clear text',
+  classNames,
   type = 'text',
   ref,
   ...props
@@ -188,6 +196,7 @@ export function TextInput({
       description={description}
       error={error}
       disabled={disabled}
+      classNames={classNames}
     >
       <div className={styles.editorFrame}>
         <input
@@ -207,7 +216,12 @@ export function TextInput({
               : ref
           }
           id={editorId}
-          className={cx(styles.box, styles.editor, className)}
+          className={cx(
+            styles.box,
+            styles.editor,
+            className,
+            classNames?.input,
+          )}
           disabled={disabled}
           type={type}
           value={clearable || value !== undefined ? current : undefined}
@@ -226,7 +240,7 @@ export function TextInput({
         {clearable && current && !disabled && !props.readOnly && (
           <button
             type="button"
-            className={styles.clear}
+            className={cx(styles.clear, classNames?.clear)}
             aria-label={clearLabel}
             onClick={() => {
               editor.current?.focus()
@@ -275,6 +289,7 @@ export function TextArea({
   value,
   defaultValue,
   onValueChange,
+  classNames,
   rows = 3,
   ...props
 }: TextAreaProps) {
@@ -288,11 +303,17 @@ export function TextArea({
       description={description}
       error={error}
       disabled={disabled}
+      classNames={classNames}
     >
       <textarea
         {...props}
         id={editorId}
-        className={cx(styles.box, styles.textarea, className)}
+        className={cx(
+          styles.box,
+          styles.textarea,
+          className,
+          classNames?.input,
+        )}
         disabled={disabled}
         rows={rows}
         style={{ height: rows * 22 + 18, ...props.style }}

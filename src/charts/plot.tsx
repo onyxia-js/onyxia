@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { cx } from '../cx/index.ts'
+import styles from './chart.module.css'
 import {
   ChartCursor,
   isSelected,
@@ -107,7 +109,7 @@ export function PlotChart({
                   x2={x2}
                   y1={y1}
                   y2={y2}
-                  stroke="var(--onyxia-chart-grid, #9aa3ad)"
+                  className={cx(styles.grid, props.classNames?.grid)}
                   strokeOpacity={0.5}
                 />
               ))}
@@ -182,6 +184,7 @@ export function PlotChart({
               plot={scene.plot}
               tooltip={tooltip}
               crosshair={crosshair && !scene.radii}
+              classNames={props.classNames}
             />
           </div>
           {props.legend && (

@@ -240,16 +240,34 @@ function PreviewInSpanish({ src }: { src: string }) {
 }
 ```
 
-The part attributes let your stylesheet target individual controls. The track and accent variables style the shared slider on web and desktop. On iOS and Android the system slider uses the platform appearance.
+`VideoControls` accepts classes for the seek track, fill, and thumb. On web and desktop those classes style the shared slider. iOS and Android retain the host slider appearance.
+
+```tsx
+import { VideoControls, type VideoController } from 'onyxia/video'
+import styles from './lesson-video.module.css'
+
+export function LessonTransport({ player }: { player: VideoController }) {
+  return (
+    <VideoControls
+      player={player}
+      classNames={{
+        seekTrack: styles.seekTrack,
+        seekFill: styles.seekFill,
+        seekThumb: styles.seekThumb,
+      }}
+    />
+  )
+}
+```
 
 ```css
-.lesson-transport [data-video-control="playback"] {
-  font-weight: 600;
+.seekTrack {
+  background-color: #999;
 }
 
-.lesson-transport [data-video-control="seek"] {
-  --onyxia-video-seek-track: #999;
-  --onyxia-video-seek-accent: #6c57cb;
+.seekFill,
+.seekThumb {
+  background-color: #6c57cb;
 }
 ```
 
@@ -572,6 +590,7 @@ export function VideoControls({
   player,
   className,
   style,
+  classNames,
   labels,
   formatTime,
 }: VideoControlsProps): import('one/jsx').JSX.Element
@@ -719,6 +738,14 @@ export interface VideoController extends VideoHandle {
 - `surface`
   Render this node once to attach the host player. Commands can be issued before attachment.
 
+#### `VideoControlsPart`
+
+Seek slider parts that accept caller-supplied CSS classes.
+
+```ts
+export type VideoControlsPart = 'seekTrack' | 'seekFill' | 'seekThumb'
+```
+
 #### `VideoControlsProps`
 
 Props for the optional default transport.
@@ -727,6 +754,7 @@ Props for the optional default transport.
 export interface VideoControlsProps {
   player: VideoController
   className?: string
+  classNames?: Partial<Record<VideoControlsPart, string>>
   style?: CSSProperties
   labels?: Partial<VideoControlLabels>
   formatTime?: (milliseconds: number) => string
@@ -740,6 +768,9 @@ export interface VideoControlsProps {
 
 - `className`
   Class for the controls container.
+
+- `classNames`
+  Classes for the shared seek track, fill, and thumb on web and desktop.
 
 - `style`
   Inline styles for the controls container.

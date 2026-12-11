@@ -86,6 +86,45 @@ export function createControl<
 }
 
 /**
+ * Bind a generated Panda slot recipe to a control that exposes `classNames`.
+ * The factory merges recipe classes with caller classes for each part and
+ * keeps the control's behavior and props intact.
+ * @featured
+ */
+export function createSlotControl<
+  ControlProps extends {
+    classNames?: Partial<Record<Parts, string>>
+  },
+  Variants,
+  Parts extends string,
+>(
+  Control: ComponentType<ControlProps>,
+  recipe: (variants?: Variants) => Partial<Record<Parts, string>>,
+) {
+  return function PandaSlotControl({
+    variants,
+    classNames,
+    ...props
+  }: Omit<ControlProps, 'classNames' | 'variants'> & {
+    /** Options from the app's generated slot recipe. */
+    variants?: Variants
+    /** Adds classes to the generated classes for their matching parts. */
+    classNames?: Partial<Record<Parts, string>>
+  }) {
+    const merged = { ...recipe(variants) }
+
+    for (const part of Object.keys(classNames ?? {}) as Parts[]) {
+      merged[part] = cx(merged[part], classNames?.[part])
+    }
+
+    return createElement(Control, {
+      ...props,
+      classNames: merged,
+    } as unknown as ControlProps)
+  }
+}
+
+/**
  * Bind the app's generated Panda button recipe to a native button element.
  * The button defaults to type="button" and accepts an element ref.
  * @featured

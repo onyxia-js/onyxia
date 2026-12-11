@@ -38,6 +38,63 @@ export function Editor({ src }: { src: string }) {
 }
 ```
 
+Style the ready-to-use editor's viewport, selection, rule-of-thirds lines, and handles with `classNames`. The viewport class is combined with `className` and remains the target for the Panda `onyxiaImageCrop` recipe.
+
+```tsx
+import { ImageCrop, type PixelCrop } from 'onyxia/image-crop'
+import { useState } from 'react'
+import styles from './avatar-crop.module.css'
+
+export function StyledEditor({ src }: { src: string }) {
+  const [crop, setCrop] = useState<PixelCrop>({
+    unit: 'px',
+    x: 40,
+    y: 30,
+    width: 160,
+    height: 160,
+  })
+
+  return (
+    <ImageCrop
+      src={src}
+      alt="Avatar"
+      width={320}
+      height={260}
+      imageWidth={640}
+      imageHeight={520}
+      crop={crop}
+      onChange={setCrop}
+      classNames={{
+        viewport: styles.viewport,
+        selection: styles.selection,
+        grid: styles.grid,
+        handle: styles.handle,
+      }}
+    />
+  )
+}
+```
+
+```css
+.viewport {
+  border-color: #225bd2;
+}
+
+.selection {
+  border-color: #225bd2;
+  background-color: rgb(34 91 210 / 0.12);
+}
+
+.grid {
+  background-color: #225bd2;
+}
+
+.handle {
+  border-color: white;
+  background-color: #225bd2;
+}
+```
+
 Set `id="avatar-crop"` to identify the viewport and `aria-label="Avatar crop"` to give its handles a named group. Group names help distinguish editors when an app shows more than one cropper.
 A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 50 }}` is relative to the original image axes. Proposals always use original-image pixels, as do limits like `minWidth={64}`. Bounds and maximums take priority over impossible minimums.
 Drag the selection to move it or drag any edge or corner handle to resize it. With `aspect={1}`, a corner follows the closest point on its square-resize diagonal, so a change in drag direction does not jump the crop size. Focus a target and use the arrow keys for a one-layout-unit step or hold Shift for ten. With `onComplete={saveSelection}`, the callback receives the final rectangle after a successful drag or key step. Pass `onCancel={setCrop}` to restore the starting crop if the input system cancels an edit or the user presses Escape while a crop target has focus. On the web, Escape also cancels an active drag when focus is elsewhere. A second touch on the active target also cancels the drag. Without `onCancel={setCrop}`, the caller retains the latest proposal. Call `editor.cancelDrag()` from a custom editor action to cancel explicitly. Changing the source, viewport dimensions, constraints, or disabled state discards any active drag.
@@ -659,6 +716,14 @@ export interface ImageCropEditor extends ImageCropActions {
 - `getHandleFrame`
   Place a square handle inside the image frame, using a 20-layout-unit default.
 
+#### `ImageCropPart`
+
+Visible crop-editor parts that accept caller-supplied CSS classes.
+
+```ts
+export type ImageCropPart = 'viewport' | 'selection' | 'grid' | 'handle'
+```
+
 #### `ImageCropProps`
 
 Props for the ready-to-use crop editor.
@@ -668,6 +733,7 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   id?: string
   'aria-label'?: string
   className?: string
+  classNames?: Partial<Record<ImageCropPart, string>>
   src: string
   alt: string
   onImageLoad?: (size: Size) => void
@@ -688,6 +754,9 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
 
 - `className`
   Extra CSS class on the crop viewport.
+
+- `classNames`
+  Classes for the viewport, selection, thirds grid, and resize handles.
 
 - `src`
   Image URI.

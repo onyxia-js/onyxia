@@ -1,5 +1,6 @@
 import type { Preset, RecipeConfig, SlotRecipeConfig } from '@pandacss/dev'
 import type { SelectPart } from '../../controls/select'
+import type { SliderPart } from '../../controls/widgets'
 
 const focusRing = {
   outline: '2px solid',
@@ -82,9 +83,10 @@ const button = {
       default: solidButton,
       solid: solidButton,
       destructive: {
-        '--onyxia-button-background': '{colors.onyxia.destructive}',
-        '--onyxia-button-color': 'white',
-        '--onyxia-button-hover': '{colors.onyxia.destructive/90}',
+        backgroundColor: 'onyxia.destructive',
+        color: 'white',
+        _hover: { backgroundColor: 'onyxia.destructive/90' },
+        _active: { backgroundColor: 'onyxia.destructive/90' },
         _focusVisible: { outlineColor: 'onyxia.destructive' },
       },
       outline: {
@@ -108,9 +110,10 @@ const button = {
         },
       },
       secondary: {
-        '--onyxia-button-background': '{colors.onyxia.secondary}',
-        '--onyxia-button-color': '{colors.onyxia.onSecondary}',
-        '--onyxia-button-hover': '{colors.onyxia.secondary/80}',
+        backgroundColor: 'onyxia.secondary',
+        color: 'onyxia.onSecondary',
+        _hover: { backgroundColor: 'onyxia.secondary/80' },
+        _active: { backgroundColor: 'onyxia.secondary/80' },
       },
       ghost: {
         backgroundColor: 'transparent',
@@ -179,6 +182,87 @@ const selectSlots = [
   'itemDescription',
   'status',
 ] as const satisfies readonly SelectPart[]
+
+const sliderSlots = [
+  'root',
+  'readout',
+  'control',
+  'track',
+  'fill',
+  'thumb',
+] as const satisfies readonly SliderPart[]
+
+const slider = {
+  className: 'onyxia-slider',
+  slots: sliderSlots,
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1.5',
+      color: 'onyxia.foreground',
+    },
+    readout: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '2',
+    },
+    control: {
+      display: 'flex',
+      alignItems: 'center',
+      height: '32px',
+      marginInline: '9px',
+      '&[data-orientation="vertical"]': {
+        justifyContent: 'center',
+        width: '32px',
+        height: '144px',
+        marginBlock: '9px',
+        marginInline: 0,
+      },
+    },
+    track: {
+      width: 'full',
+      height: '5px',
+      borderRadius: 'full',
+      backgroundColor: 'onyxia.control.track',
+      '&[data-orientation="vertical"]': {
+        width: '5px',
+        height: 'full',
+      },
+    },
+    fill: {
+      height: 'full',
+      borderRadius: 'inherit',
+      backgroundColor: 'onyxia.primary',
+      '&[data-orientation="vertical"]': { width: 'full' },
+    },
+    thumb: {
+      top: '-6.5px',
+      width: '18px',
+      height: '18px',
+      borderRadius: 'full',
+      backgroundColor: 'onyxia.primary',
+      '&[data-orientation="vertical"]': { top: 'auto', left: '-6.5px' },
+    },
+  },
+  variants: {
+    variant: {
+      default: {},
+      filled: { track: { backgroundColor: 'onyxia.primary/20' } },
+      destructive: {
+        fill: { backgroundColor: 'onyxia.destructive' },
+        thumb: { backgroundColor: 'onyxia.destructive' },
+      },
+    },
+    size: {
+      sm: { thumb: { width: '16px', height: '16px' } },
+      md: {},
+      lg: { thumb: { width: '24px', height: '24px' } },
+    },
+  },
+  defaultVariants: { variant: 'default', size: 'md' },
+} satisfies SlotRecipeConfig
 
 const selectBorder = {
   borderWidth: '1px',
@@ -383,7 +467,6 @@ const controls = {
   onyxiaCheckboxList: choiceRecipe('onyxia-checkbox-list'),
   onyxiaRadioList: choiceRecipe('onyxia-radio-list'),
   onyxiaSwitch: choiceRecipe('onyxia-switch'),
-  onyxiaSlider: choiceRecipe('onyxia-slider'),
   onyxiaToggleButton: choiceRecipe('onyxia-toggle-button'),
   onyxiaToggleButtonGroup: choiceRecipe('onyxia-toggle-button-group'),
   onyxiaProgressBar: statusRecipe('onyxia-progress-bar'),
@@ -462,6 +545,7 @@ const controls = {
     boxSizing: 'border-box',
     overflow: 'hidden',
     borderRadius: 'md',
+    '--onyxia-image-crop-border': '{colors.onyxia.imageCrop.border}',
     '--onyxia-image-crop-canvas': '{colors.onyxia.imageCrop.canvas}',
     '--onyxia-image-crop-selection': '{colors.onyxia.imageCrop.selection}',
     '--onyxia-image-crop-selection-fill':
@@ -778,6 +862,7 @@ export const pandaPreset: Preset = {
               series5: color('#59a14f', '#8bd17c'),
             },
             imageCrop: {
+              border: color('#333333', '#333333'),
               canvas: color('#171717', '#171717'),
               selection: color('#ffffff', '#ffffff'),
               selectionFill: color(
@@ -792,7 +877,7 @@ export const pandaPreset: Preset = {
         },
       },
       recipes: { onyxiaButton: button, ...controls },
-      slotRecipes: { onyxiaSelect: select },
+      slotRecipes: { onyxiaSelect: select, onyxiaSlider: slider },
     },
   },
   staticCss: {
@@ -811,7 +896,6 @@ export const pandaPreset: Preset = {
         onyxiaCheckboxList: ['*'],
         onyxiaRadioList: ['*'],
         onyxiaSwitch: ['*'],
-        onyxiaSlider: ['*'],
         onyxiaToggleButton: ['*'],
         onyxiaToggleButtonGroup: ['*'],
         onyxiaProgressBar: ['*'],
@@ -853,6 +937,7 @@ export const pandaPreset: Preset = {
         onyxiaEasingEditor: ['*'],
         onyxiaSpringEditor: ['*'],
         onyxiaSelect: ['*'],
+        onyxiaSlider: ['*'],
       },
     },
   },

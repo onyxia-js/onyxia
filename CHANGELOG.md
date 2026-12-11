@@ -403,9 +403,9 @@ import { Switch, TextInput } from "onyxia/controls";
 
 export function Preferences() {
   return (
-    <section style={{ "--onyxia-control-accent": "#225bd2" }}>
+    <section>
       <Switch label="Send reminders" defaultChecked />
-      <TextInput label="Display name" placeholder="Ada" />
+      <TextInput label="Display name" placeholder="Ada" className="displayName" />
     </section>
   );
 }

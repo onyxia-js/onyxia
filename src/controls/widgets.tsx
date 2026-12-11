@@ -146,6 +146,15 @@ export function Switch({
 
 type SliderValue = number | readonly number[]
 
+/** Parts that accept caller-supplied classes on a Slider. */
+export type SliderPart =
+  | 'root'
+  | 'readout'
+  | 'control'
+  | 'track'
+  | 'fill'
+  | 'thumb'
+
 /** A single value or range, with One's dragging and keyboard APIs. */
 export type SliderProps<Value extends SliderValue = number> = Omit<
   ComponentProps<typeof OneSlider.Root<Value>>,
@@ -155,6 +164,8 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   label?: string
   /** Displays the formatted value beside the label. */
   showValue?: boolean
+  /** Adds classes to the slider's named visual parts. */
+  classNames?: Partial<Record<SliderPart, string>>
 }
 
 /**
@@ -166,6 +177,7 @@ export function Slider<Value extends SliderValue = number>({
   label,
   showValue,
   className,
+  classNames,
   ...props
 }: SliderProps<Value>) {
   const value = props.value ?? props.defaultValue
@@ -177,23 +189,29 @@ export function Slider<Value extends SliderValue = number>({
       <OneSlider.Root<Value>
         {...props}
         skin="onyxia-slider"
-        className={partClass(styles.slider, className)}
+        className={partClass(cx(styles.slider, classNames?.root), className)}
       >
         {(label || showValue) && (
-          <div className={styles.readout}>
+          <div className={cx(styles.readout, classNames?.readout)}>
             {label && <span>{label}</span>}
             {showValue && <OneSlider.Value />}
           </div>
         )}
-        <OneSlider.Control className={styles.sliderTarget}>
-          <OneSlider.Track className={styles.sliderTrack}>
-            <OneSlider.Indicator className={styles.sliderFill} />
+        <OneSlider.Control
+          className={cx(styles.sliderTarget, classNames?.control)}
+        >
+          <OneSlider.Track
+            className={cx(styles.sliderTrack, classNames?.track)}
+          >
+            <OneSlider.Indicator
+              className={cx(styles.sliderFill, classNames?.fill)}
+            />
             {Array.from({ length: count }, (_, index) => (
               <OneSlider.Thumb
                 // One identifies each ordered thumb by index.
                 key={index}
                 index={index}
-                className={styles.sliderThumb}
+                className={cx(styles.sliderThumb, classNames?.thumb)}
                 aria-label={
                   count === 1 ? name : name ? `${name} ${index + 1}` : undefined
                 }

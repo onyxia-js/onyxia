@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, useRef } from 'react'
+import { cx } from '../cx/index.ts'
 import { getDefaultCropTargetLayout } from './target-layout.ts'
 import type {
   CropHandle,
@@ -9,6 +10,10 @@ import type {
 } from './types.ts'
 
 import { useImageCrop } from './use-image-crop.ts'
+import styles from './image-crop.module.css'
+
+/** Visible crop-editor parts that accept caller-supplied CSS classes. */
+export type ImageCropPart = 'viewport' | 'selection' | 'grid' | 'handle'
 
 /** Props for the ready-to-use crop editor. */
 export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
@@ -18,6 +23,8 @@ export interface ImageCropProps extends Omit<UseImageCropOptions, 'sourceKey'> {
   'aria-label'?: string
   /** Extra CSS class on the crop viewport. */
   className?: string
+  /** Classes for the viewport, selection, thirds grid, and resize handles. */
+  classNames?: Partial<Record<ImageCropPart, string>>
   /** Image URI. */
   src: string
   /** Alternative text for the image. */
@@ -62,7 +69,11 @@ export function ImageCrop(props: ImageCropProps) {
     <fieldset
       id={props.id}
       aria-label={props['aria-label']}
-      className={props.className}
+      className={cx(
+        styles.viewport,
+        props.classNames?.viewport,
+        props.className,
+      )}
       style={{
         position: 'relative',
         width: props.width,
@@ -70,9 +81,7 @@ export function ImageCrop(props: ImageCropProps) {
         flexShrink: 0,
         margin: 0,
         padding: 0,
-        border: '1px solid var(--onyxia-image-crop-border, #333)',
         minWidth: 0,
-        backgroundColor: 'var(--onyxia-image-crop-canvas, #171717)',
       }}
     >
       <CropImage
@@ -111,6 +120,7 @@ export function ImageCrop(props: ImageCropProps) {
           />
           <div
             aria-hidden="true"
+            className={cx(styles.selection, props.classNames?.selection)}
             style={{
               position: 'absolute',
               pointerEvents: 'none',
@@ -119,9 +129,6 @@ export function ImageCrop(props: ImageCropProps) {
               top: display.y,
               width: display.width,
               height: display.height,
-              border: '2px solid var(--onyxia-image-crop-selection, white)',
-              backgroundColor:
-                'var(--onyxia-image-crop-selection-fill, rgb(255 255 255 / 0.12))',
             }}
           />
           {props.ruleOfThirds &&
@@ -135,8 +142,8 @@ export function ImageCrop(props: ImageCropProps) {
                     top: display.y,
                     width: 1,
                     height: display.height,
-                    backgroundColor: 'var(--onyxia-image-crop-grid, white)',
                   }}
+                  className={cx(styles.grid, props.classNames?.grid)}
                 />
                 <div
                   style={{
@@ -146,8 +153,8 @@ export function ImageCrop(props: ImageCropProps) {
                     top: display.y + display.height * fraction,
                     width: display.width,
                     height: 1,
-                    backgroundColor: 'var(--onyxia-image-crop-grid, white)',
                   }}
+                  className={cx(styles.grid, props.classNames?.grid)}
                 />
               </Fragment>
             ))}
@@ -161,6 +168,7 @@ export function ImageCrop(props: ImageCropProps) {
                 aria-label={
                   props.targetLabels?.[handle] ?? targets[handle]['aria-label']
                 }
+                className={cx(styles.handle, props.classNames?.handle)}
                 style={{
                   ...targets[handle].style,
                   position: 'absolute',
@@ -170,9 +178,6 @@ export function ImageCrop(props: ImageCropProps) {
                   top: y,
                   width,
                   height,
-                  border:
-                    '1px solid var(--onyxia-image-crop-handle-border, #333)',
-                  backgroundColor: 'var(--onyxia-image-crop-handle, white)',
                 }}
               />
             )

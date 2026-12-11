@@ -1,0 +1,15 @@
+@layer base {
+  .grid {
+    background-color: var(--onyxia-chart-grid, #9aa3ad);
+    stroke: var(--onyxia-chart-grid, #9aa3ad);
+  }
+
+  .crosshair {
+    background-color: var(--onyxia-chart-grid, #9aa3ad);
+  }
+
+  .tooltip {
+    color: var(--onyxia-chart-tooltip-color, #fff);
+    background-color: var(--onyxia-chart-tooltip-background, #222a36);
+  }
+}

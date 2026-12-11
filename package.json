@@ -158,7 +158,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && cp -R src/recorder/native dist/recorder/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && tsc -p tsconfig.devtools-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/devtools/ui/devtools.module.css dist/devtools/ui/ && cp src/controls/controls.module.css dist/controls/ && cp src/commands/palette/palette.module.css dist/commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/charts/chart.module.css dist/charts/ && cp src/image-crop/image-crop.module.css dist/image-crop/ && cp src/video/video.module.css dist/video/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && cp -R src/recorder/native dist/recorder/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",

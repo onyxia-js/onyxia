@@ -14,6 +14,9 @@ export default defineConfig({
         colors: {
           onyxia: {
             primary: { value: { base: '#3a5ccc', _dark: '#a9baff' } },
+            chart: {
+              series1: { value: { base: '#3a5ccc', _dark: '#a9baff' } },
+            },
           },
         },
       },
@@ -34,8 +37,8 @@ export default defineConfig({
           variants: {
             variant: {
               brand: {
-                '--onyxia-control-border': '{colors.onyxia.primary}',
-                '--onyxia-control-accent': '{colors.onyxia.primary}',
+                borderColor: 'onyxia.primary',
+                _focusVisible: { outlineColor: 'onyxia.primary' },
               },
             },
           },

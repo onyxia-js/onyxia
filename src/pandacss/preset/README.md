@@ -19,7 +19,7 @@ export default defineConfig({
 })
 ```
 
-Apps can replace any of these scale values through `theme.extend.tokens`. For example, change the `spacing.3` and `fontSizes.sm` tokens to tune all Onyxia recipes that use them.
+Apps can replace scale values through `theme.extend.tokens` and light/dark colors through `theme.extend.semanticTokens`. Shared control, chart, and image-crop defaults use tokens under `colors.onyxia`; for example, change `spacing.3`, `fontSizes.sm`, and `colors.onyxia.chart.grid` without referring to component CSS properties.
 
 ```ts
 import { defineConfig } from '@pandacss/dev'
@@ -33,12 +33,27 @@ export default defineConfig({
         spacing: { '3': { value: '14px' } },
         fontSizes: { sm: { value: '15px' } },
       },
+      semanticTokens: {
+        colors: {
+          onyxia: {
+            chart: {
+              grid: { value: { base: '#a0aaa5', _dark: '#65716d' } },
+            },
+            control: {
+              selected: { value: { base: '#d3efe1', _dark: '#234337' } },
+            },
+            imageCrop: {
+              border: { value: { base: '#225bd2', _dark: '#95b5ff' } },
+            },
+          },
+        },
+      },
     },
   },
 })
 ```
 
-Bind a generated recipe to an existing control with `createControl`. App recipe declarations can change its base styles and defaults, replace the built-in variants, or add new typed variants. Button and Select use their specialized factories so Button refs and Select slots remain available.
+Bind a generated recipe to an existing control with `createControl`. Bind Slider's named-part recipe with `createSlotControl`. App recipe declarations can change base styles and defaults, replace built-in variants, or add new typed variants. Button and Select use their specialized factories so Button refs and Select slots remain available.
 
 ```tsx
 import { TextInput } from 'onyxia/controls'

@@ -1,8 +1,5 @@
 :root {
   color-scheme: light dark;
-  --onyxia-control-accent: light-dark(#136650, #84d6b2);
-  --onyxia-control-selected: light-dark(#d3efe1, #234337);
-  --onyxia-control-radius: 8px;
 }
 
 .controlsFixture {
@@ -21,6 +18,16 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.controlsFixture input,
+.controlsFixture textarea,
+.controlsFixture button {
+  border-radius: 8px;
+}
+
+.controlsFixture [role="switch"][aria-checked="true"] {
+  background-color: light-dark(#136650, #84d6b2);
 }
 
 .controlsFixture h1 {

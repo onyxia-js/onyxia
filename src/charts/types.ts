@@ -54,6 +54,9 @@ export interface ChartMargin {
   left?: number
 }
 
+/** Chart parts that accept caller-supplied CSS classes. */
+export type ChartStylePart = 'grid' | 'crosshair' | 'tooltip'
+
 /** Presentation options for an axis. */
 export interface AxisSpec<Value> {
   /** Show labels. Defaults to true. */
@@ -84,6 +87,8 @@ export interface ChartOptions {
   yAxis?: AxisSpec<number>
   /** Class applied to the chart region. */
   className?: string
+  /** Classes for grid lines, crosshairs, and tooltips. */
+  classNames?: Partial<Record<ChartStylePart, string>>
   /** Inline styles applied to the chart region. */
   style?: import('react').CSSProperties
   /** Controlled active datum. Pass null to expose an unselected state. */

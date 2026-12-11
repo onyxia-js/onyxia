@@ -1,5 +1,6 @@
 import { One } from 'one'
 import { Slider } from 'one/ui'
+import { cx } from '../cx/index.ts'
 import {
   type ComponentType,
   type ReactNode,
@@ -17,6 +18,7 @@ import { getHost } from './host.ts'
 import type { VideoCommand, VideoSurfaceProps } from './host-types.ts'
 import { Poster } from './poster.tsx'
 import { initial, seekPosition, type VideoState } from './session.ts'
+import styles from './video.module.css'
 
 type CSSProperties = One.CSSProperties
 
@@ -459,6 +461,8 @@ export interface VideoControlsProps {
   player: VideoController
   /** Class for the controls container. */
   className?: string
+  /** Classes for the shared seek track, fill, and thumb on web and desktop. */
+  classNames?: Partial<Record<VideoControlsPart, string>>
   /** Inline styles for the controls container. */
   style?: CSSProperties
   /** Override individual visible and accessible labels. */
@@ -466,6 +470,9 @@ export interface VideoControlsProps {
   /** Format elapsed time, duration, and supported slider value text from milliseconds. */
   formatTime?: (milliseconds: number) => string
 }
+
+/** Seek slider parts that accept caller-supplied CSS classes. */
+export type VideoControlsPart = 'seekTrack' | 'seekFill' | 'seekThumb'
 
 /** Visible button text and accessible transport names. */
 export interface VideoControlLabels {
@@ -511,10 +518,12 @@ function VideoSeekSlider({
   player,
   label,
   formatTime,
+  classNames,
 }: {
   player: VideoController
   label: string
   formatTime?: (milliseconds: number) => string
+  classNames?: VideoControlsProps['classNames']
 }) {
   const { duration, position, ready } = player.state
   const sliderPosition = Math.min(position, duration)
@@ -559,22 +568,22 @@ function VideoSeekSlider({
           </Slider.Track>
         ) : (
           <Slider.Track
+            className={cx(styles.seekTrack, classNames?.seekTrack)}
             style={{
               width: '100%',
               height: 4,
               borderRadius: 2,
-              backgroundColor: 'var(--onyxia-video-seek-track, #8b95a1)',
             }}
           >
             <Slider.Indicator
+              className={cx(styles.seekFill, classNames?.seekFill)}
               style={{
                 height: '100%',
                 borderRadius: 2,
-                backgroundColor:
-                  'var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))',
               }}
             />
             <Slider.Thumb
+              className={cx(styles.seekThumb, classNames?.seekThumb)}
               aria-label={label}
               {...(valueText === undefined
                 ? {}
@@ -584,8 +593,6 @@ function VideoSeekSlider({
                 width: 18,
                 height: 18,
                 borderRadius: 9,
-                backgroundColor:
-                  'var(--onyxia-video-seek-accent, light-dark(#225bd2, #95b5ff))',
               }}
             />
           </Slider.Track>
@@ -656,6 +663,7 @@ export function VideoControls({
   player,
   className,
   style,
+  classNames,
   labels,
   formatTime,
 }: VideoControlsProps) {
@@ -700,6 +708,7 @@ export function VideoControls({
         player={player}
         label={text.seek}
         formatTime={formatTime}
+        classNames={classNames}
       />
       <button
         type="button"

@@ -88,6 +88,7 @@ export type { TypeaheadProps, TypeaheadSearchOptions } from './typeahead'
 export { Typeahead, useTypeahead } from './typeahead'
 export type {
   ProgressBarProps,
+  SliderPart,
   SliderProps,
   SpinnerProps,
   SwitchProps,

@@ -168,6 +168,47 @@ function ChartExample() {
 }
 ```
 
+## Style chart parts
+
+Use `classNames` to style grid lines, crosshairs, and tooltips separately. Data colors remain component inputs through each datum's `color`, a named series' `color`, or the chart's `color` prop.
+
+```tsx
+import { Chart } from 'onyxia/charts'
+import styles from './chart.module.css'
+
+export function StyledChart() {
+  return (
+    <Chart
+      type="bar"
+      data={[{ x: 'Jan', y: 12, color: '#225bd2' }]}
+      width={280}
+      height={180}
+      accessibilityLabel="January volume"
+      tooltip
+      crosshair
+      classNames={{
+        grid: styles.grid,
+        crosshair: styles.crosshair,
+        tooltip: styles.tooltip,
+      }}
+    />
+  )
+}
+```
+
+```css
+.grid,
+.crosshair {
+  background-color: #a0aaa5;
+  stroke: #a0aaa5;
+}
+
+.tooltip {
+  color: white;
+  background-color: #225bd2;
+}
+```
+
 ## Keep a selection
 
 Pass the selected datum identity back as `selected={selection}` to highlight the mark. Use `selected={null}` for an empty selection. The selected datum button reports its pressed state, and resizing or scrubbing leaves the app's selection in place.
@@ -393,6 +434,7 @@ export interface ChartOptions {
   margin?: ChartMargin
   yAxis?: AxisSpec<number>
   className?: string
+  classNames?: Partial<Record<ChartStylePart, string>>
   style?: import('react').CSSProperties
   selected?: ChartSelection | null
   tooltip?: boolean
@@ -423,6 +465,9 @@ export interface ChartOptions {
 
 - `className`
   Class applied to the chart region.
+
+- `classNames`
+  Classes for grid lines, crosshairs, and tooltips.
 
 - `style`
   Inline styles applied to the chart region.
@@ -488,6 +533,14 @@ export interface ChartSelection {
 
 - `series`
   Zero-based series index. Defaults to zero.
+
+#### `ChartStylePart`
+
+Chart parts that accept caller-supplied CSS classes.
+
+```ts
+export type ChartStylePart = 'grid' | 'crosshair' | 'tooltip'
+```
 
 #### `ChartX`
 

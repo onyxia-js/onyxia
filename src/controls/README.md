@@ -11,23 +11,20 @@ Import `onyxia/controls` in a One app for controls that are styled on first rend
 bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
 ```
 
-Set CSS custom properties on a containing element. Use `:root` when a theme should also reach content presented in a portal.
+Use ordinary classes for instance styling. Editors accept `classNames` for their field, label, messages, input, and clear action; `Select` accepts classes for each of its parts. Other controls accept `className` on their visual root. In Panda apps, use the preset's [theme tokens](../pandacss/README.md#override-onyxias-token-scales) for shared defaults and generated classes for instance overrides.
 
 ```tsx
-import { SearchInput, Select, Switch } from 'onyxia/controls'
+import { Select, Switch, TextInput } from 'onyxia/controls'
+import styles from './preferences.module.css'
 
 export function Preferences() {
   return (
-    <section
-      style={{
-        '--onyxia-control-accent': '#225bd2',
-        '--onyxia-control-radius': '8px',
-      }}
-    >
-      <SearchInput label="Find settings" />
-      <Switch label="Send reminders" defaultChecked />
+    <section>
+      <TextInput label="Find settings" classNames={{ input: styles.input }} />
+      <Switch label="Send reminders" defaultChecked className={styles.switch} />
       <Select
         label="Delivery window"
+        classNames={{ trigger: styles.selectTrigger }}
         options={[
           { value: 'morning', label: 'Morning' },
           { value: 'evening', label: 'Evening' },
@@ -39,14 +36,15 @@ export function Preferences() {
 }
 ```
 
-The primary tokens are `--onyxia-control-accent`, `--onyxia-control-surface`, `--onyxia-control-text`, `--onyxia-control-muted`, `--onyxia-control-border`, `--onyxia-control-track`, `--onyxia-control-selected`, `--onyxia-control-recessed`, `--onyxia-control-switch-thumb`, `--onyxia-control-height`, and `--onyxia-control-radius`. Feedback also uses `--onyxia-control-success`, `--onyxia-control-warning`, and `--onyxia-control-danger`. Baseline control styles use Panda's `base` layer, so Panda recipe and utility classes can override them. Unlayered app CSS also takes precedence.
-
 ```css
-:root {
-  --onyxia-control-accent: light-dark(#136650, #84d6b2);
-  --onyxia-control-selected: light-dark(#d3efe1, #234337);
-  --onyxia-control-radius: 8px;
-  --onyxia-control-warning: light-dark(#8a5400, #ffc86a);
+.input {
+  border-color: #225bd2;
+  border-radius: 8px;
+}
+
+.switch,
+.selectTrigger {
+  border-radius: 8px;
 }
 ```
 
@@ -61,10 +59,12 @@ export function BrandedFields() {
     <>
       <TextInput
         label="Project name"
-        className={css({
-          borderColor: 'blue.700',
-          _focusVisible: { outlineColor: 'blue.700' },
-        })}
+        classNames={{
+          input: css({
+            borderColor: 'blue.700',
+            _focusVisible: { outlineColor: 'blue.700' },
+          }),
+        }}
       />
       <Dialog
         trigger="Open settings"
@@ -2755,6 +2755,12 @@ type EditorFrameProps = {
   defaultValue?: string
   onValueChange?: (value: string) => void
   className?: string
+  classNames?: Partial<
+    Record<
+      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
+      string
+    >
+  >
 }
 ```
 
@@ -2780,6 +2786,9 @@ type EditorFrameProps = {
 
 - `className`
   Extra CSS class on the editable element.
+
+- `classNames`
+  Classes for the field frame, its messages, the editable element, and the clear action.
 
 #### `EditorFrameProps`
 
@@ -2792,6 +2801,12 @@ type EditorFrameProps = {
   defaultValue?: string
   onValueChange?: (value: string) => void
   className?: string
+  classNames?: Partial<
+    Record<
+      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
+      string
+    >
+  >
 }
 ```
 
@@ -2818,6 +2833,9 @@ type EditorFrameProps = {
 - `className`
   Extra CSS class on the editable element.
 
+- `classNames`
+  Classes for the field frame, its messages, the editable element, and the clear action.
+
 #### `FieldProps`
 
 Standard One form field configuration with themed labeling and feedback.
@@ -4110,6 +4128,34 @@ type SingleSelectProps = SelectBaseProps & {
 - `onValueChange`
   Receives a selected value.
 
+#### `SliderPart`
+
+Parts that accept caller-supplied classes on a Slider.
+
+```ts
+export type SliderPart =
+  | 'root'
+  | 'readout'
+  | 'control'
+  | 'track'
+  | 'fill'
+  | 'thumb'
+```
+
+#### `SliderPart`
+
+Parts that accept caller-supplied classes on a Slider.
+
+```ts
+export type SliderPart =
+  | 'root'
+  | 'readout'
+  | 'control'
+  | 'track'
+  | 'fill'
+  | 'thumb'
+```
+
 #### `SliderProps`
 
 A single value or range, with One's dragging and keyboard APIs.
@@ -4121,6 +4167,7 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
 > & {
   label?: string
   showValue?: boolean
+  classNames?: Partial<Record<SliderPart, string>>
 }
 ```
 
@@ -4131,6 +4178,9 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
 
 - `showValue`
   Displays the formatted value beside the label.
+
+- `classNames`
+  Adds classes to the slider's named visual parts.
 
 #### `SliderProps`
 
@@ -4143,6 +4193,7 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
 > & {
   label?: string
   showValue?: boolean
+  classNames?: Partial<Record<SliderPart, string>>
 }
 ```
 
@@ -4153,6 +4204,9 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
 
 - `showValue`
   Displays the formatted value beside the label.
+
+- `classNames`
+  Adds classes to the slider's named visual parts.
 
 #### `SliderValue`
 
@@ -5846,6 +5900,7 @@ export function Slider<Value extends SliderValue = number>({
   label,
   showValue,
   className,
+  classNames,
   ...props
 }: SliderProps<Value>): import('one/jsx').JSX.Element
 ```
@@ -5928,6 +5983,7 @@ export function TextArea({
   value,
   defaultValue,
   onValueChange,
+  classNames,
   rows,
   ...props
 }: TextAreaProps): JSX.Element
@@ -5950,6 +6006,7 @@ export function TextInput({
   onValueChange,
   clearable,
   clearLabel,
+  classNames,
   type,
   ref,
   ...props

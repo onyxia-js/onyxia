@@ -1,0 +1,13 @@
+@layer base {
+  .seekTrack {
+    background-color: var(--onyxia-video-seek-track, #8b95a1);
+  }
+
+  .seekFill,
+  .seekThumb {
+    background-color: var(
+      --onyxia-video-seek-accent,
+      light-dark(#225bd2, #95b5ff)
+    );
+  }
+}

@@ -15,14 +15,19 @@ import {
   TextInput,
 } from 'onyxia/controls'
 import { Chart as BaseChart } from 'onyxia/charts'
-import { createButton, createControl, createSelect } from 'onyxia/pandacss'
+import {
+  createButton,
+  createControl,
+  createSelect,
+  createSlotControl,
+} from 'onyxia/pandacss'
 import { useState } from 'react'
 
 const Button = createButton(onyxiaButton)
 const Chart = createControl(BaseChart, onyxiaChart)
 const ThemedTextInput = createControl(TextInput, onyxiaTextInput)
 const ThemedCheckboxList = createControl(CheckboxList, onyxiaCheckboxList)
-const ThemedSlider = createControl(Slider, onyxiaSlider)
+const ThemedSlider = createSlotControl(Slider, onyxiaSlider)
 const Select = createSelect(onyxiaSelect)
 
 const options = [
@@ -103,6 +108,10 @@ export default function PandaCSSFixture() {
           }
           showValue
           variants={{ size: 'lg' }}
+          classNames={{
+            track: css({ backgroundColor: 'onyxia.accent' }),
+            thumb: css({ backgroundColor: 'onyxia.primary' }),
+          }}
         />
         <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '3' })}>
           <Button variants={{ variant: 'brand', size: 'lg' }}>
@@ -234,9 +243,6 @@ export default function PandaCSSFixture() {
             { x: 'Week 2', y: 18 },
             { x: 'Week 3', y: 15 },
           ]}
-          className={css({
-            '--onyxia-chart-series-1': '{colors.onyxia.primary}',
-          })}
         />
       </section>
     </main>

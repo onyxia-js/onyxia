@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
+import { cx } from '../cx/index.ts'
 import type { ChartOptions, ChartSelection, SeriesHit } from './types.ts'
+import styles from './chart.module.css'
 
 type PositionEvent = {
   clientX: number
@@ -189,10 +191,12 @@ export function ChartCursor({
   crosshair,
   width,
   plot,
+  classNames,
 }: Pick<ChartOptions, 'tooltip' | 'crosshair'> & {
   datum: { x: number; y: number; label: string } | undefined
   width: number
   plot: { x: number; y: number; width: number; height: number }
+  classNames?: ChartOptions['classNames']
 }) {
   if (!datum) {
     return null
@@ -213,8 +217,8 @@ export function ChartCursor({
               top: plot.y,
               width: 1,
               height: plot.height,
-              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
             }}
+            className={cx(styles.crosshair, classNames?.crosshair)}
           />
           <span
             aria-hidden="true"
@@ -225,8 +229,8 @@ export function ChartCursor({
               top: datum.y,
               width: plot.width,
               height: 1,
-              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
             }}
+            className={cx(styles.crosshair, classNames?.crosshair)}
           />
         </>
       )}
@@ -242,10 +246,9 @@ export function ChartCursor({
             padding: '3px 6px',
             borderRadius: 4,
             fontSize: 12,
-            color: 'var(--onyxia-chart-tooltip-color, #fff)',
-            backgroundColor: 'var(--onyxia-chart-tooltip-background, #222a36)',
             overflowWrap: 'anywhere',
           }}
+          className={cx(styles.tooltip, classNames?.tooltip)}
         >
           {datum.label}
         </span>

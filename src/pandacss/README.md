@@ -43,7 +43,7 @@ export default function Layout() {
 
 ## Override Onyxia's token scales
 
-Apps can replace a token value through Panda's `theme.extend.tokens`; recipe styles that use that token update with it. The app config is applied after presets, so its values win.
+Apps can replace scales through `theme.extend.tokens` and semantic colors through `theme.extend.semanticTokens`; recipes update through those token names. The app config is applied after presets, so its values win.
 
 ```ts
 import { defineConfig } from '@pandacss/dev'
@@ -56,6 +56,22 @@ export default defineConfig({
       tokens: {
         spacing: { '3': { value: '14px' } },
         fontSizes: { sm: { value: '15px' } },
+      },
+      semanticTokens: {
+        colors: {
+          onyxia: {
+            primary: { value: { base: '#136650', _dark: '#84d6b2' } },
+            control: {
+              selected: { value: { base: '#d3efe1', _dark: '#234337' } },
+            },
+            chart: {
+              grid: { value: { base: '#a0aaa5', _dark: '#65716d' } },
+            },
+            imageCrop: {
+              canvas: { value: { base: '#171717', _dark: '#171717' } },
+            },
+          },
+        },
       },
     },
   },
@@ -121,7 +137,7 @@ export function Preferences() {
 
 ## Bind recipes to other Onyxia controls
 
-Use `createControl` to bind a generated recipe to a control with a `className` prop. The factory preserves the control's props and behavior, merges the generated class with the control's own class, and infers `variants` from the generated recipe. The app can add or replace recipe axes and values in Panda config.
+Use `createControl` to bind a generated recipe to a control with a `className` prop. The factory preserves the control's props and behavior, merges the generated class with the control's own class, and infers `variants` from the generated recipe. Use `createSlotControl` for controls with named `classNames` parts; the generated slot recipe and variants stay typed while instance classes are merged into their matching parts.
 
 ```tsx
 import { TextInput } from 'onyxia/controls'
@@ -141,7 +157,32 @@ export function AccountName() {
 }
 ```
 
-The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind each recipe with `createControl`; use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. Specialized recipes style their rendered surfaces with Onyxia semantic tokens. DataGrid cells read `--onyxia-control-border` and `--onyxia-control-surface`; Chart exposes `--onyxia-chart-grid`, tooltip colors, and five series colors; RichTextEditor styles its mount and `.onyxia-richtext-content`; ImageCrop exposes canvas, selection, grid, and handle colors. Replace these values in an app recipe or on an instance with ordinary Panda declarations.
+`Slider` exposes root, readout, control, track, fill, and thumb parts. Bind its generated slot recipe with `createSlotControl`, then style only the parts needed by an instance.
+
+```tsx
+import { Slider } from 'onyxia/controls'
+import { createSlotControl } from 'onyxia/pandacss'
+import { css } from '../styled-system/css/index.mjs'
+import { onyxiaSlider } from '../styled-system/recipes/index.mjs'
+
+const ThemedSlider = createSlotControl(Slider, onyxiaSlider)
+
+export function VolumeControl() {
+  return (
+    <ThemedSlider
+      label="Volume"
+      defaultValue={60}
+      variants={{ size: 'lg' }}
+      classNames={{
+        track: css({ backgroundColor: 'onyxia.accent' }),
+        thumb: css({ backgroundColor: 'onyxia.primary' }),
+      }}
+    />
+  )
+}
+```
+
+The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind single-root recipes with `createControl`, the Slider's named parts with `createSlotControl`, and use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. DataGrid, Chart, and ImageCrop use semantic color tokens under `colors.onyxia`; Chart also accepts per-series and per-datum colors, while Chart and ImageCrop expose named classes for instance styling. RichTextEditor styles its mount and `.onyxia-richtext-content` selector.
 
 ```tsx
 import { Chart } from 'onyxia/charts'
@@ -157,12 +198,19 @@ export function WeeklyRevenue() {
       type="bar"
       accessibilityLabel="Weekly revenue"
       data={[
-        { x: 'Week 1', y: 12 },
+        { x: 'Week 1', y: 12, color: '#225bd2' },
         { x: 'Week 2', y: 18 },
       ]}
-      className={css({
-        '--onyxia-chart-series-1': '{colors.onyxia.primary}',
-      })}
+      classNames={{
+        grid: css({
+          backgroundColor: 'onyxia.border',
+          stroke: 'onyxia.border',
+        }),
+        tooltip: css({
+          color: 'onyxia.onPrimary',
+          backgroundColor: 'onyxia.primary',
+        }),
+      }}
     />
   )
 }
@@ -249,7 +297,7 @@ export function Filters() {
 
 ## Change defaults and add variants across the app
 
-Extend a component recipe under `theme.extend.recipes` and `onyxiaSelect` under `theme.extend.slotRecipes`. Change semantic colors, base styles, existing variants, or default selections. Add variant values or whole axes in the same config. Every component recipe is emitted with all of its built-in values, and the preset's static CSS includes app extensions. Run `bunx panda build` again so new options appear in generated types and styles.
+Extend component recipes under `theme.extend.recipes` and the `onyxiaSelect` and `onyxiaSlider` slot recipes under `theme.extend.slotRecipes`. Change semantic colors, base styles, existing variants, or default selections. Add variant values or whole axes in the same config. Every component recipe is emitted with all of its built-in values, and the preset's static CSS includes app extensions. Run `bunx panda build` again so new options appear in generated types and styles.
 
 ```ts
 // panda.config.ts
@@ -289,8 +337,8 @@ export default defineConfig({
           variants: {
             variant: {
               brand: {
-                '--onyxia-control-border': '{colors.onyxia.primary}',
-                '--onyxia-control-accent': '{colors.onyxia.primary}',
+                borderColor: 'onyxia.primary',
+                _focusVisible: { outlineColor: 'onyxia.primary' },
               },
             },
           },
@@ -434,6 +482,43 @@ export function createSelect<Variants>(
   ...props
 }: PandaSelectProps<Variants>) => JSX.Element
 ```
+
+#### `createSlotControl`
+
+Bind a generated Panda slot recipe to a control that exposes `classNames`.
+The factory merges recipe classes with caller classes for each part and
+keeps the control's behavior and props intact.
+
+```ts
+export function createSlotControl<
+  ControlProps extends {
+    classNames?: Partial<Record<Parts, string>>
+  },
+  Variants,
+  Parts extends string,
+>(
+  Control: ComponentType<ControlProps>,
+  recipe: (variants?: Variants) => Partial<Record<Parts, string>>,
+): ({
+  variants,
+  classNames,
+  ...props
+}: Omit<ControlProps, 'classNames' | 'variants'> & {
+  variants?: Variants
+  classNames?: Partial<Record<Parts, string>>
+}) => import('react').ReactElement<
+  ControlProps,
+  string | import('react').JSXElementConstructor<any>
+>
+```
+
+**Properties**
+
+- `variants`
+  Options from the app's generated slot recipe.
+
+- `classNames`
+  Adds classes to the generated classes for their matching parts.
 
 ### Types
 

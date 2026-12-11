@@ -1,0 +1,23 @@
+@layer base {
+  .viewport {
+    border: 1px solid var(--onyxia-image-crop-border, #333);
+    background-color: var(--onyxia-image-crop-canvas, #171717);
+  }
+
+  .selection {
+    border: 2px solid var(--onyxia-image-crop-selection, #fff);
+    background-color: var(
+      --onyxia-image-crop-selection-fill,
+      rgb(255 255 255 / 0.12)
+    );
+  }
+
+  .grid {
+    background-color: var(--onyxia-image-crop-grid, #fff);
+  }
+
+  .handle {
+    border: 1px solid var(--onyxia-image-crop-handle-border, #333);
+    background-color: var(--onyxia-image-crop-handle, #fff);
+  }
+}

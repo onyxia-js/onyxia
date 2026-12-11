@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChartCursor, isSelected, useChartCursor } from './interaction.tsx'
+import { cx } from '../cx/index.ts'
 import { computeScene, hitTest } from './scene.ts'
 import { PlotChart } from './plot.tsx'
+import styles from './chart.module.css'
 import type {
   ChartProps,
   PlotChartProps,
@@ -17,6 +19,7 @@ export type {
   ChartMargin,
   ChartOptions,
   ChartSelection,
+  ChartStylePart,
   ChartX,
   PlotChartProps,
   PlotDatum,
@@ -180,9 +183,9 @@ function BarChart({
               top: y,
               width,
               height,
-              backgroundColor: 'var(--onyxia-chart-grid, #9aa3ad)',
               opacity: 0.5,
             }}
+            className={cx(styles.grid, props.classNames?.grid)}
           />
         ))}
         {scene?.labels.map(({ key, x, y, width, text, align }) => (
@@ -259,6 +262,7 @@ function BarChart({
           plot={scene.plot}
           tooltip={tooltip}
           crosshair={crosshair}
+          classNames={props.classNames}
         />
       </div>
       {props.series && props.legend && scene && (
