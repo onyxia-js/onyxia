@@ -16,6 +16,20 @@ export default { bun: { plugins: [productionAppCommands()] } }
 
 See the [app commands usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/README.md) and [Bun plugin setup](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/bun/README.md).
 
+### Compose and style a command palette
+
+Build a custom command palette with headless dialog and search parts, or style its named parts with the Panda slot recipe.
+
+```tsx
+import { CommandPalette } from 'onyxia/app-commands/palette'
+
+export function ProjectCommands() {
+  return <CommandPalette classNames={{ input: 'search' }} commands={[{ value: 'refresh', label: 'Refresh', run: () => console.log('refresh') }]} />
+}
+```
+
+See the [palette guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/palette/README.md). The Panda `onyxiaCommandPalette` recipe is now a slot recipe. Bind it with `createSlotControl`.
+
 #### Limitations
 
 The plugin transforms direct calls with inline object declarations and static metadata. Code that relies on descriptive metadata at runtime should omit the plugin.

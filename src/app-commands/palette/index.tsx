@@ -51,13 +51,36 @@ export type CommandPaletteProps = Pick<
   closeOnSelect?: boolean
   /** Called when a command rejects. */
   onCommandError?: (error: unknown, command: PaletteCommand) => void
+  /** Skip the built-in palette styles. */
+  unstyled?: boolean
+  /** Classes applied to individual palette parts. */
+  classNames?: Partial<Record<CommandPalettePart, string>>
   /** Extra class on the dialog content. */
   className?: string
   /** Replaces a command row's visible content. */
   renderCommand?: (command: PaletteCommand, pending: boolean) => ReactNode
 }
 
-const DialogParts = createParts(dialog, {
+/** Parts that accept caller-provided palette classes. */
+export type CommandPalettePart =
+  | 'trigger'
+  | 'backdrop'
+  | 'content'
+  | 'header'
+  | 'title'
+  | 'close'
+  | 'commands'
+  | 'input'
+  | 'list'
+  | 'item'
+  | 'label'
+  | 'shortcut'
+  | 'status'
+  | 'empty'
+  | 'error'
+
+/** Headless dialog primitives for composing a palette. */
+export const CommandPaletteDialog = createParts(dialog, {
   trigger: 'button',
   backdrop: 'div',
   content: 'div',
@@ -65,7 +88,21 @@ const DialogParts = createParts(dialog, {
   close: 'button',
 })
 
-const CommandParts = createParts(command, {
+/** Headless search and selection primitives for composing a palette. */
+export const CommandPaletteSearch: ReturnType<
+  typeof createParts<
+    typeof command,
+    {
+      root: 'div'
+      input: 'input'
+      list: 'div'
+      item: 'div'
+      empty: 'div'
+      status: 'div'
+      shortcut: 'kbd'
+    }
+  >
+> = createParts(command, {
   root: 'div',
   input: 'input',
   list: 'div',
@@ -91,8 +128,172 @@ export function CommandPalette({
   onCommandError,
   renderCommand,
   className,
+  classNames,
+  unstyled,
   ...dialogOptions
 }: CommandPaletteProps) {
+  const { controller, input, pending, failed, byValue, run, onOpenChange } =
+    useCommandPalette({
+      commands,
+      closeOnSelect,
+      onCommandError,
+      ...dialogOptions,
+    })
+
+  const part = (name: CommandPalettePart, defaultClass?: string) =>
+    cx(!unstyled && defaultClass, classNames?.[name])
+
+  return (
+    <CommandPaletteDialog.Root
+      {...dialogOptions}
+      controller={controller}
+      onOpenChange={onOpenChange}
+    >
+      <CommandPaletteDialog.Trigger
+        className={part('trigger', styles.trigger)}
+        shortcut={shortcut}
+      >
+        {trigger}
+      </CommandPaletteDialog.Trigger>
+      <CommandPaletteDialog.Backdrop
+        className={part('backdrop', styles.backdrop)}
+      />
+      <CommandPaletteDialog.Content
+        initialFocus={() => input.current}
+        className={cx(part('content', styles.content), className)}
+      >
+        <header className={part('header', styles.header)}>
+          <CommandPaletteDialog.Title className={part('title', styles.title)}>
+            {title}
+          </CommandPaletteDialog.Title>
+          <CommandPaletteDialog.Close className={part('close', styles.trigger)}>
+            Close
+          </CommandPaletteDialog.Close>
+        </header>
+        <CommandPaletteSearch.Root
+          items={commands.map(
+            ({ value, label, keywords, disabled, shortcut }) => ({
+              value,
+              label,
+              keywords,
+              disabled,
+              shortcut,
+            }),
+          )}
+          onAction={run}
+          // The rendered status provides announcements on One hosts.
+          announcement={() => null}
+          pendingAnnouncement=""
+          className={part('commands', styles.commands)}
+        >
+          <CommandPaletteSearch.Input
+            ref={input}
+            className={part('input', styles.input)}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+          />
+          <CommandPaletteSearch.List
+            className={part('list', styles.list)}
+            aria-label={title}
+          >
+            {({ items }) =>
+              items.map((item) => {
+                if (typeof item === 'string' || !('value' in item)) {
+                  return null
+                }
+
+                const entry = byValue.get(item.value)
+
+                if (!entry) {
+                  return null
+                }
+
+                return (
+                  <CommandPaletteSearch.Item
+                    key={entry.value}
+                    value={entry.value}
+                    label={entry.label}
+                    aria-label={entry.label}
+                    disabled={entry.disabled}
+                    shortcut={entry.shortcut}
+                    className={part('item', styles.item)}
+                  >
+                    {({ pending }) =>
+                      renderCommand ? (
+                        renderCommand(entry, pending)
+                      ) : (
+                        <>
+                          {entry.icon}
+                          <span className={part('label', styles.label)}>
+                            {entry.label}
+                            {entry.description && (
+                              <small>{entry.description}</small>
+                            )}
+                          </span>
+                          {entry.shortcut && (
+                            <CommandPaletteSearch.Shortcut
+                              className={part('shortcut')}
+                            >
+                              {({ text }) => text}
+                            </CommandPaletteSearch.Shortcut>
+                          )}
+                        </>
+                      )
+                    }
+                  </CommandPaletteSearch.Item>
+                )
+              })
+            }
+          </CommandPaletteSearch.List>
+          <CommandPaletteSearch.Status
+            className={part(
+              'status',
+              pending ? styles.empty : styles.announcement,
+            )}
+          >
+            {({ count }) =>
+              pending
+                ? 'Running command…'
+                : `${count} ${count === 1 ? 'command' : 'commands'}`
+            }
+          </CommandPaletteSearch.Status>
+          <CommandPaletteSearch.Empty className={part('empty', styles.empty)}>
+            {emptyText}
+          </CommandPaletteSearch.Empty>
+        </CommandPaletteSearch.Root>
+        {failed && (
+          <div role="alert" className={part('error')}>
+            The command could not be completed.
+          </div>
+        )}
+      </CommandPaletteDialog.Content>
+    </CommandPaletteDialog.Root>
+  )
+}
+
+/** Options for headless palette execution and dialog state. */
+export type UseCommandPaletteOptions = Pick<
+  CommandPaletteProps,
+  | 'commands'
+  | 'closeOnSelect'
+  | 'onCommandError'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+>
+
+/**
+ * Manage palette execution, errors, and dialog state for custom rendering.
+ * Pass the returned controller and onOpenChange to CommandPaletteDialog.Root,
+ * run to CommandPaletteSearch.Root, and input to the search input ref.
+ * @featured
+ */
+export function useCommandPalette({
+  commands,
+  closeOnSelect = true,
+  onCommandError,
+  ...dialogOptions
+}: UseCommandPaletteOptions) {
   const [controller] = useState(() => createDialogController())
   const input = useRef<HTMLInputElement>(null)
   const [failed, setFailed] = useState(false)
@@ -135,121 +336,18 @@ export function CommandPalette({
     }
   }
 
-  return (
-    <DialogParts.Root
-      {...dialogOptions}
-      controller={controller}
-      onOpenChange={(open, details) => {
-        dialogOptions.onOpenChange?.(open, details)
-        if (!details.canceled) {
-          session.current += 1
-          if (open) {
-            setFailed(false)
-          }
-        }
-      }}
-    >
-      <DialogParts.Trigger className={styles.trigger} shortcut={shortcut}>
-        {trigger}
-      </DialogParts.Trigger>
-      <DialogParts.Backdrop className={styles.backdrop} />
-      <DialogParts.Content
-        initialFocus={() => input.current}
-        className={cx(styles.content, className)}
-      >
-        <header className={styles.header}>
-          <DialogParts.Title className={styles.title}>
-            {title}
-          </DialogParts.Title>
-          <DialogParts.Close className={styles.trigger}>
-            Close
-          </DialogParts.Close>
-        </header>
-        <CommandParts.Root
-          items={commands.map(
-            ({ value, label, keywords, disabled, shortcut }) => ({
-              value,
-              label,
-              keywords,
-              disabled,
-              shortcut,
-            }),
-          )}
-          onAction={run}
-          // The rendered status provides announcements on One hosts.
-          announcement={() => null}
-          pendingAnnouncement=""
-          className={styles.commands}
-        >
-          <CommandParts.Input
-            ref={input}
-            className={styles.input}
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-          />
-          <CommandParts.List className={styles.list} aria-label={title}>
-            {({ items }) =>
-              items.map((item) => {
-                if (typeof item === 'string' || !('value' in item)) {
-                  return null
-                }
+  const onOpenChange: NonNullable<DialogOptions['onOpenChange']> = (
+    open,
+    details,
+  ) => {
+    dialogOptions.onOpenChange?.(open, details)
+    if (!details.canceled) {
+      session.current += 1
+      if (open) {
+        setFailed(false)
+      }
+    }
+  }
 
-                const entry = byValue.get(item.value)
-
-                if (!entry) {
-                  return null
-                }
-
-                return (
-                  <CommandParts.Item
-                    key={entry.value}
-                    value={entry.value}
-                    label={entry.label}
-                    aria-label={entry.label}
-                    disabled={entry.disabled}
-                    shortcut={entry.shortcut}
-                    className={styles.item}
-                  >
-                    {({ pending }) =>
-                      renderCommand ? (
-                        renderCommand(entry, pending)
-                      ) : (
-                        <>
-                          {entry.icon}
-                          <span className={styles.label}>
-                            {entry.label}
-                            {entry.description && (
-                              <small>{entry.description}</small>
-                            )}
-                          </span>
-                          {entry.shortcut && (
-                            <CommandParts.Shortcut>
-                              {({ text }) => text}
-                            </CommandParts.Shortcut>
-                          )}
-                        </>
-                      )
-                    }
-                  </CommandParts.Item>
-                )
-              })
-            }
-          </CommandParts.List>
-          <CommandParts.Status
-            className={pending ? styles.empty : styles.announcement}
-          >
-            {({ count }) =>
-              pending
-                ? 'Running command…'
-                : `${count} ${count === 1 ? 'command' : 'commands'}`
-            }
-          </CommandParts.Status>
-          <CommandParts.Empty className={styles.empty}>
-            {emptyText}
-          </CommandParts.Empty>
-        </CommandParts.Root>
-        {failed && <div role="alert">The command could not be completed.</div>}
-      </DialogParts.Content>
-    </DialogParts.Root>
-  )
+  return { controller, input, pending, failed, byValue, run, onOpenChange }
 }

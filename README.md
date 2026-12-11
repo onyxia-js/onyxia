@@ -32,7 +32,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Chart`](src/charts/index.tsx#L38),
 [`CheckboxInput`](src/controls/checkbox-input.tsx#L33),
 [`ColorPicker`](src/controls/color-picker.tsx#L138),
-[`CommandPalette`](src/app-commands/palette/index.tsx#L83),
+[`CommandPalette`](src/app-commands/palette/index.tsx#L120),
 [`connectDevtoolsBridge`](src/devtools/bridge/index.ts#L131),
 [`createButton`](src/pandacss/index.tsx#L132),
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
@@ -110,6 +110,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useAppCommandHandler`](src/app-commands/hooks.ts#L132),
 [`useAttachmentPicker`](src/files/react/useAttachmentPicker.ts#L34),
 [`useAttachmentUri`](src/files/react/index.ts#L31),
+[`useCommandPalette`](src/app-commands/palette/index.tsx#L291),
 [`useDevtoolsElement`](src/devtools/bridge/web/index.web.ts#L22),
 [`useEffectHandler`](src/app-commands/hooks.ts#L145),
 [`useGridCellEditor`](src/data-grid/cell-editor.ts#L64),
@@ -125,7 +126,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (591)</summary>
+<summary>More APIs (595)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -226,7 +227,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ColorSlider`](src/controls/color-picker.tsx#L81),
 [`ColorSliderProps`](src/controls/color-picker.tsx#L41),
 [`ColorSwatch`](src/controls/color-picker.tsx#L100),
+[`CommandPaletteDialog`](src/app-commands/palette/index.tsx#L83),
+[`CommandPalettePart`](src/app-commands/palette/index.tsx#L65),
 [`CommandPaletteProps`](src/app-commands/palette/index.tsx#L34),
+[`CommandPaletteSearch`](src/app-commands/palette/index.tsx#L92),
 [`commonBrowserShortcuts`](src/shortcuts/engine/presets/browser/common.ts#L29),
 [`ComplexSelector`](src/controls/complex-selector.tsx#L76),
 [`ComplexSelectorContext`](src/controls/complex-selector.tsx#L16),
@@ -678,6 +682,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`TypeaheadSearchOptions`](src/controls/typeahead.tsx#L19),
 [`UnoCSSPluginOptions`](src/unocss/index.ts#L29),
 [`useCalendar`](src/controls/calendar.tsx#L33),
+[`UseCommandPaletteOptions`](src/app-commands/palette/index.tsx#L275),
 [`useEasingEditor`](src/controls/easing-editor.tsx#L43),
 [`useGridColumnHandle`](src/data-grid/column-handle.ts#L13),
 [`useGridColumnWidthDraft`](src/data-grid/column-width-draft.ts#L27),

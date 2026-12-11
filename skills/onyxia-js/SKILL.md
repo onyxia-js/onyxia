@@ -304,7 +304,7 @@ Use `<Accordion sections={sections} />` for related disclosure panels.
 
 For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `renderValue` and render your options as children, calling the supplied `select(value)` when the user chooses a value.
 
-For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. See the [command palette guide](../../src/app-commands/palette/README.md).
+For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. Use `useCommandPalette`, `CommandPaletteDialog`, and `CommandPaletteSearch` for app-owned rendering, or bind `onyxiaCommandPalette` with `createSlotControl` for Panda slot styles. See the [command palette guide](../../src/app-commands/palette/README.md).
 
 For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
 

@@ -194,9 +194,36 @@ export function VolumeControl() {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Bind a command palette recipe
+
+Bind the generated slot recipe to style each palette part. Pass `unstyled` to use Panda styles without the built-in CSS Module.
+
+```tsx
+import { CommandPalette } from 'onyxia/app-commands/palette'
+import { createSlotControl } from 'onyxia/pandacss'
+import { onyxiaCommandPalette } from '../styled-system/recipes/index.mjs'
+
+const ThemedPalette = createSlotControl(CommandPalette, onyxiaCommandPalette)
+
+export function ProjectPalette() {
+  return (
+    <ThemedPalette
+      unstyled
+      commands={[
+        {
+          value: 'refresh',
+          label: 'Refresh',
+          run: () => console.log('refresh'),
+        },
+      ]}
+    />
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Choose recipes for other controls
 
-The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind single-root recipes with `createControl`, the Slider's named parts with `createSlotControl`, and use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. DataGrid, Chart, and ImageCrop use semantic color tokens under `colors.onyxia`; Chart also accepts per-series and per-datum colors, while Chart and ImageCrop expose named classes for instance styling. RichTextEditor styles its mount and `.onyxia-richtext-content` selector.
+The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind single-root recipes with `createControl`, the Slider and command palette named parts with `createSlotControl`, and use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. DataGrid, Chart, and ImageCrop use semantic color tokens under `colors.onyxia`; Chart also accepts per-series and per-datum colors, while Chart and ImageCrop expose named classes for instance styling. RichTextEditor styles its mount and `.onyxia-richtext-content` selector.
 
 ```tsx
 import { Chart } from 'onyxia/charts'
@@ -313,7 +340,7 @@ export function Filters() {
 
 ### ![](../../assets/readme-icons/palette.svg)Extend the built-in recipes
 
-Extend component recipes under `theme.extend.recipes` and the `onyxiaSelect` and `onyxiaSlider` slot recipes under `theme.extend.slotRecipes`. Change semantic colors, base styles, existing variants, or default selections. Add variant values or whole axes in the same config. Every component recipe is emitted with all of its built-in values, and the preset's static CSS includes app extensions. Run `bunx panda build` again so new options appear in generated types and styles.
+Extend component recipes under `theme.extend.recipes` and the `onyxiaSelect`, `onyxiaSlider`, and `onyxiaCommandPalette` slot recipes under `theme.extend.slotRecipes`. Change semantic colors, base styles, existing variants, or default selections. Add variant values or whole axes in the same config. Every component recipe is emitted with all of its built-in values, and the preset's static CSS includes app extensions. Run `bunx panda build` again so new options appear in generated types and styles.
 
 ```ts
 // panda.config.ts

@@ -498,7 +498,6 @@ const controls = {
   onyxiaMenuItem: controlRecipe('onyxia-menu-item'),
   onyxiaTooltip: controlRecipe('onyxia-tooltip'),
   onyxiaToastViewport: controlRecipe('onyxia-toast-viewport'),
-  onyxiaCommandPalette: controlRecipe('onyxia-command-palette'),
   onyxiaPowerSearch: controlRecipe('onyxia-power-search'),
   onyxiaDataGrid: controlRecipe('onyxia-data-grid', {
     color: 'onyxia.foreground',
@@ -747,6 +746,28 @@ const select = {
   defaultVariants: { variant: 'outline', size: 'md' },
 } satisfies SlotRecipeConfig<SelectPart>
 
+const commandPalette = {
+  className: 'onyxia-command-palette',
+  slots: [
+    'trigger',
+    'backdrop',
+    'content',
+    'header',
+    'title',
+    'close',
+    'commands',
+    'input',
+    'list',
+    'item',
+    'label',
+    'shortcut',
+    'status',
+    'empty',
+    'error',
+  ],
+  base: { content: controlTokens },
+} satisfies SlotRecipeConfig
+
 function color(light: string, dark: string) {
   return { value: { base: light, _dark: dark } }
 }
@@ -877,7 +898,11 @@ export const pandaPreset: Preset = {
         },
       },
       recipes: { onyxiaButton: button, ...controls },
-      slotRecipes: { onyxiaSelect: select, onyxiaSlider: slider },
+      slotRecipes: {
+        onyxiaSelect: select,
+        onyxiaSlider: slider,
+        onyxiaCommandPalette: commandPalette,
+      },
     },
   },
   staticCss: {
