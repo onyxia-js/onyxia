@@ -100,6 +100,8 @@ hype: 75
 
 Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly. Include a short, representative code snippet in each feature entry to give readers a taste of its public API. Put JSX inside a component and define the state, data, and callbacks it uses or pass them as typed props. Link to the module usage guide for full setup, additional examples, and API details.
 
+Every changelog entry must end with a separate level-four `Limitations` heading (`#### Limitations`) that lists relevant restrictions, unsupported platforms, prerequisites, or behavior boundaries. If there are no known limitations, write `None known.` under the heading.
+
 Keep pending `.changelog/` entries accurate as the release evolves. If an unreleased API or behavior changes, revise the existing entry and its examples to describe what will ship. Remove the entry if the change is dropped before release.
 
 The release workflow maintains one draft PR from `main`. Set `.changelog/version` to choose an exact next version, including the first beta or promotion to stable. The release PR consumes this file with the notes. Without an override, betas increment their sequence number. Stable versions follow Conventional Commits since the last release tag, and a batch of notes with no feature or breaking commit gets a patch bump.
