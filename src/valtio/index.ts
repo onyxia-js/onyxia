@@ -24,3 +24,10 @@ export {
 } from './state.js'
 
 export { useSnapshot } from './state-react.js'
+
+export {
+  type ProjectionSource,
+  type ValtioProjection,
+  type ValtioProjectionOptions,
+  createProjection,
+} from './projection.js'

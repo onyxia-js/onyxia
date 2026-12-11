@@ -36,7 +36,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                                                  |
 | Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
 | Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
-| Share reactive state and manage its lifetime             | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
+| Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
 | Expose a named app operation or broadcast a notification | [`onyxia/commands`](../../src/commands/README.md)                                              |
 | Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
 | Add scoped in-app keyboard shortcuts and sequences       | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                                            |
@@ -449,6 +449,7 @@ export function Counter({
 }
 ```
 
+- Use `createProjection(source)` to expose existing vanilla state through Valtio. Implement `getSnapshot()`, `subscribe(listener)`, and `write(change)` on the source. Read with `useSnapshot(projection.state$)`, forward changes with `projection.write(change)`, and call `projection.dispose()` when the source connection ends. See the [projection examples](../../src/valtio/README.md#project-vanilla-state).
 - Compose containers by nesting live proxies, for example `proxy({ counter: counter$ })`. Use `ref(value)` for an opaque value that should stay outside the parent's reactive and lifecycle traversal.
 - Use `onMount(state$, () => unsubscribe)` for a shared resource that starts when the first mounted `useSnapshot` consumer observes the container and cleans up after the last one leaves.
 - For a virtualized list, pair `usePinnedProxy(store, id, initializer)` with a `PinnedProxyScope` using the same context from `createPinnedProxyStore()`. Keep IDs in `retainIds` while their state should survive unmounting. Removing an ID prunes its stored proxy after commit. Outside a scope, each mounted hook owns its own copy.

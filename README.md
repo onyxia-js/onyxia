@@ -124,7 +124,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (587)</summary>
+<summary>More APIs (591)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -246,6 +246,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`CreateGlobalShortcutsOptions`](src/global-shortcuts/types.ts#L195),
 [`createGridTable`](src/data-grid/model.ts#L85),
 [`createPinnedProxyStore`](src/valtio/pinned-proxy.ts#L23),
+[`createProjection`](src/valtio/projection.ts#L44),
 [`createShortcuts`](src/shortcuts/index.ts#L38),
 [`CreateStreamAttachmentOptions`](src/files/index.ts#L571),
 [`createToaster`](src/controls/index.ts#L66),
@@ -500,6 +501,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ProgressBar`](src/controls/widgets.tsx#L574),
 [`ProgressBarProps`](src/controls/widgets.tsx#L557),
 [`ProjectBar`](src/devtools/ui/Chrome.tsx#L8),
+[`ProjectionSource`](src/valtio/projection.ts#L4),
 [`Proxy`](src/valtio/state.ts#L65),
 [`RadioList`](src/controls/radio-list.tsx#L39),
 [`RadioListProps`](src/controls/radio-list.tsx#L7),
@@ -690,6 +692,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useTypeahead`](src/controls/typeahead.tsx#L34),
 [`useVideoControlVisibility`](src/video/index.tsx#L581),
 [`useXYPad`](src/controls/xy-pad.tsx#L45),
+[`ValtioProjection`](src/valtio/projection.ts#L25),
+[`ValtioProjectionOptions`](src/valtio/projection.ts#L16),
 [`VideoAdapter`](src/video/index.tsx#L29),
 [`VideoCapabilities`](src/video/index.tsx#L101),
 [`VideoCommand`](src/video/host-types.ts#L7),
@@ -799,7 +803,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/tweaks/bun`](src/tweaks/bun/README.md) — Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)
 - [`onyxia/unocss`](src/unocss/README.md) — Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shared web and native output)
-- [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, reusable state by ID)
+- [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, vanilla state projections, reusable state by ID)
 - [`onyxia/video`](src/video/README.md) — Customizable video playback for One apps (accessible seek controls, first-frame poster handoff, replaceable playback surfaces)
 
 <!-- End generated module list. -->
