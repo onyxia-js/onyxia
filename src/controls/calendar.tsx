@@ -89,13 +89,15 @@ export function useCalendar({
   }
 }
 
+type CalendarDay = ReturnType<typeof useCalendar>['days'][number]
+
 type CalendarPresentation = CalendarOptions & {
   /** Extra CSS class on the calendar root. */
   className?: string
   /** Accessible label for the calendar. */
   label?: string
   /** Renders the content of each selectable day. */
-  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
+  renderDay?: (day: CalendarDay) => ReactNode
 }
 
 type SingleCalendar = {

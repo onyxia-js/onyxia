@@ -46,13 +46,16 @@ import type {
   ShortcutCapabilities,
   ShortcutRuntime,
   ShortcutValidationResult,
+  NormalizedKeyEvent,
   WhenTrace,
 } from '../types/public.js'
 
 import type {
   BindingRecord,
   Candidate,
+  CompiledWhenClause,
   EvaluateResult,
+  SequenceState,
 } from '../types/internal.js'
 
 import { RESERVED_CONTEXT_NAMES } from '../types/internal.js'
@@ -109,7 +112,7 @@ export function createShortcuts(
   const bindings = new Map<string, BindingRecord>()
   const bindingOrder: string[] = []
   const bindingSetByBindingId = new Map<string, BindingSetState>()
-  const whenCache = new Map<string, ReturnType<typeof compileWhenClause>>()
+  const whenCache = new Map<string, CompiledWhenClause>()
   const pauseState = new PauseState()
   const recordState = new RecordStateController(host)
   const sequenceMachine = new SequenceMachine()
@@ -507,7 +510,7 @@ export function createShortcuts(
       activeScopesAfterPause,
     )
 
-    const nextStates = [] as ReturnType<typeof sequenceMachine.cloneActive>
+    const nextStates = [] as SequenceState[]
     const candidates: Candidate[] = []
 
     for (const binding of getBindingRecords()) {
@@ -673,7 +676,7 @@ export function createShortcuts(
 
   function dispatchWinner(
     candidate: Candidate,
-    normalized: ReturnType<typeof normalizeKeyboardEvent>,
+    normalized: NormalizedKeyEvent,
     activeScopes: readonly string[],
   ): void {
     try {
@@ -725,7 +728,7 @@ export function createShortcuts(
 
   function evaluateCanDispatch(
     candidate: Candidate,
-    normalized: ReturnType<typeof normalizeKeyboardEvent>,
+    normalized: NormalizedKeyEvent,
     getContext: () => Record<string, unknown>,
     reportErrors: boolean,
   ): CanDispatchTrace | undefined {
@@ -760,7 +763,7 @@ export function createShortcuts(
 
   function toShortcutCandidate(
     candidate: Candidate,
-    normalized: ReturnType<typeof normalizeKeyboardEvent>,
+    normalized: NormalizedKeyEvent,
     context: Record<string, unknown>,
   ): ShortcutCandidate {
     return {
@@ -778,7 +781,7 @@ export function createShortcuts(
   }
 
   function buildRuntimeContext(
-    normalized: ReturnType<typeof normalizeKeyboardEvent> | undefined,
+    normalized: NormalizedKeyEvent | undefined,
     activeScopes: readonly string[],
     matchedScope: string,
   ): Record<string, unknown> {

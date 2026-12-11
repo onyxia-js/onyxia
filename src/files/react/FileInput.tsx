@@ -3,6 +3,7 @@ import {
   type Attachment,
   attachDroppedFiles,
   type BrowserFileDrop,
+  type FileCapabilities,
   getFileCapabilities,
   type PickOptions,
   type PickRejection,
@@ -154,7 +155,7 @@ export function FileInput({
   } | null>(null)
 
   const [capabilities, setCapabilities] =
-    useState<ReturnType<typeof getFileCapabilities>>()
+    useState<FileCapabilities>()
 
   const [status, setStatus] = useState<FileInputStatus>()
 

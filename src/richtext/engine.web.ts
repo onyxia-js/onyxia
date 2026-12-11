@@ -15,8 +15,12 @@ export type EditorOptions = Pick<
 type EditorCommands = {
   [Key in keyof RichTextEditorHandle]: (
     ...args: Parameters<RichTextEditorHandle[Key]>
-  ) => Awaited<ReturnType<RichTextEditorHandle[Key]>>
+  ) => EditorCommandResult<Key>
 }
+
+type EditorCommandResult<Key extends keyof RichTextEditorHandle> = Awaited<
+  ReturnType<RichTextEditorHandle[Key]>
+>
 
 const formats = {
   bold: ['bold'],

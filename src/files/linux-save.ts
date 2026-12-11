@@ -3,7 +3,7 @@ import { lstat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { promisify } from 'node:util'
 import { checkSaveAbort } from './file-error.ts'
-import type { SaveDestinationPicker } from './index.ts'
+import type { SaveDestination, SaveDestinationPicker } from './index.ts'
 import { createLinuxFileWriter } from './linux-writer.ts'
 
 const run = promisify(execFile)
@@ -13,7 +13,7 @@ const closedExitCode = 11
 export async function chooseLinuxSaveDestination(
   command: string,
   { suggestedName, signal }: Parameters<SaveDestinationPicker>[0],
-): ReturnType<SaveDestinationPicker> {
+): Promise<SaveDestination | 'cancelled' | 'unsupported'> {
   checkSaveAbort(signal)
 
   let path: string

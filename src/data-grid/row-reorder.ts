@@ -54,8 +54,12 @@ function getMoveSource<T extends RowData>(
   }
 }
 
+type GridMoveSource<T extends RowData> = NonNullable<
+  ReturnType<typeof getMoveSource<T>>
+>
+
 function stepDestination<T extends RowData>(
-  source: NonNullable<ReturnType<typeof getMoveSource<T>>>,
+  source: GridMoveSource<T>,
   direction: -1 | 1,
   policy?: GridRowReorderPolicy<T>,
 ) {

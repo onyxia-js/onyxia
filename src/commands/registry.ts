@@ -1,6 +1,7 @@
 import { One } from 'one'
 import {
   type ActionFields,
+  type ActionValidation,
   validateActionDeclaration,
   validateActionInput,
   validateActionOutput,
@@ -34,9 +35,11 @@ type Handler = ActionHandlerOptions & {
   active: Set<AbortController>
 }
 
+type Registry = ReturnType<typeof createRegistry>
+
 const registryKey = Symbol.for('onyxia.dev-actions')
 const realm = globalThis as typeof globalThis & {
-  [registryKey]?: ReturnType<typeof createRegistry>
+  [registryKey]?: Registry
 }
 
 function createRegistry() {
@@ -460,7 +463,7 @@ export async function runAction(
 
   const entry = registered
   const { kind, spec } = entry
-  let validated: ReturnType<typeof validateActionInput>
+  let validated: ActionValidation
 
   try {
     validated = validateActionInput(spec.input, input)

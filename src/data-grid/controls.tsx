@@ -10,7 +10,7 @@ import {
 } from './column-settings.ts'
 
 import { gridDateRangeFilter } from './date-range.ts'
-import { useGridDisclosure } from './disclosure.ts'
+import { useGridDisclosure, type GridDisclosure } from './disclosure.ts'
 import { useGridColumnWidthDraft } from './column-width-draft.ts'
 import { getGridColumnSort, getGridSortControls } from './column-sort.ts'
 import {
@@ -360,7 +360,7 @@ function FacetChoices({
   column,
 }: {
   facets: GridColumnFacets
-  panel: ReturnType<typeof useGridDisclosure>['panel']
+  panel: GridDisclosure['panel']
   label: string
   column: string
 }) {

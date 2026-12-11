@@ -67,6 +67,11 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
     : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
 }
 
+type CreatePartsResult<
+  P extends Primitive,
+  Tags extends SlotTags<P>,
+> = P extends { generic?: object } ? Parts<P, Tags> : OneParts<P, Tags>
+
 /**
  * Renders UI SDK slots as One elements. The returned `Root` owns the
  * primitive instance and shares it with the other parts.
@@ -91,7 +96,7 @@ export function createParts<
 >(
   primitive: P,
   tags: Tags,
-): P extends { generic?: object } ? Parts<P, Tags> : OneParts<P, Tags> {
+): CreatePartsResult<P, Tags> {
   // Both runtimes render the same React elements. One supplies the host
   // implementation and accepts its own event, ref, style and motion props.
   installFieldsetInterface()
@@ -131,5 +136,5 @@ export function createParts<
     }
   }
 
-  return parts as ReturnType<typeof createParts<P, Tags>>
+  return parts as CreatePartsResult<P, Tags>
 }

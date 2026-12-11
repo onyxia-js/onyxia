@@ -68,6 +68,7 @@ import type { CameraHandle } from 'onyxia/camera'
 import {
   Camera,
   createCameraSession,
+  type CameraSession,
   type CameraSessionSnapshot,
 } from 'onyxia/camera'
 
@@ -75,7 +76,7 @@ export function Recorder() {
   const handle = useRef<CameraHandle>(null)
   const [ready, setReady] = useState(false)
   const [snapshot, setSnapshot] = useState<CameraSessionSnapshot>()
-  const session = useRef<ReturnType<typeof createCameraSession> | null>(null)
+  const session = useRef<CameraSession | null>(null)
 
   function attachSession() {
     if (!session.current && handle.current) {

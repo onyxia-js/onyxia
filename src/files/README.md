@@ -748,7 +748,7 @@ Call `getFileCapabilities()` on the client for a synchronous check of available 
 
 ```tsx
 import { useEffect, useState } from 'react'
-import { getFileCapabilities } from 'onyxia/files'
+import { getFileCapabilities, type FileCapabilities } from 'onyxia/files'
 
 function FileActions({
   onSave,
@@ -760,7 +760,7 @@ function FileActions({
   onCreateAttachment: () => void
 }) {
   const [capabilities, setCapabilities] =
-    useState<ReturnType<typeof getFileCapabilities>>()
+    useState<FileCapabilities>()
   useEffect(() => setCapabilities(getFileCapabilities()), [])
 
   return (

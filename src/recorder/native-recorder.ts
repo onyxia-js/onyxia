@@ -14,6 +14,7 @@ import {
 
 import type {
   NativePermissionBridge,
+  NativeRecording,
   NativeRecorderBridge,
   NativeRecorderStatus,
 } from './native-types'
@@ -258,7 +259,7 @@ export function createNativeRecorder({
       throw new RecorderError('invalid-state', `Cannot stop while ${state}.`)
     }
 
-    let output: Awaited<ReturnType<NativeRecorderBridge['stop']>>
+    let output: NativeRecording
 
     try {
       output = await bridge.stop(id)

@@ -9,14 +9,14 @@ import {
 import type { RichTextEditorHandle, RichTextEditorProps } from './contract.ts'
 import { mountEditor } from './engine.web.ts'
 
+type EditorSession = ReturnType<typeof mountEditor>
+
 export const WebEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(
   function WebEditor(props, ref) {
     const mount = useRef<HTMLElement | null>(null)
     const initialHTML = useRef(props.defaultHTML)
     const options = useRef(props)
-    const [session, setSession] = useState<ReturnType<
-      typeof mountEditor
-    > | null>(null)
+    const [session, setSession] = useState<EditorSession | null>(null)
 
     useEffect(() => {
       options.current = props
