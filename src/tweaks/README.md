@@ -7,7 +7,7 @@ Live editing of app values during development (grouped controls, shared override
 
 ## Usage
 
-### Enable live tweaks
+### ![](../../assets/readme-icons/adjustments.svg)Enable live tweaks
 
 Use `useTweak(value, options?)` to make scalar values, coordinate pairs, easing curves, or springs editable through live controls, with optional labels and groups. Without a provider, the hook returns its input. Named tweaks with the same group share one override. An unnamed tweak uses its mounted React identity unless tooling supplies a stable call-site ID.
 
@@ -37,7 +37,7 @@ export function App({ development }: { development: boolean }) {
 }
 ```
 
-### Share and identify overrides
+### ![](../../assets/readme-icons/adjustments.svg)Share and identify overrides
 
 With `<App development={true} />`, both cards share one radius override and each card gets its own padding override. Without the provider, `<App development={false} />` uses the original values. Tooling can supply a stable ID as the third argument to `useTweak`.
 
@@ -58,7 +58,7 @@ function CardWithStablePadding() {
 }
 ```
 
-### Edit a coordinate pair
+### ![](../../assets/readme-icons/adjustments.svg)Edit a coordinate pair
 
 Use an XY tweak to edit a coordinate pair together and reset it as one value. Set `xAxis` and `yAxis` for the app’s coordinate system. If you omit `input`, each inferred axis spans zero to one and expands to include the baseline coordinate.
 
@@ -88,7 +88,7 @@ export function OffsetCard() {
 }
 ```
 
-### Edit an easing curve
+### ![](../../assets/readme-icons/adjustments.svg)Edit an easing curve
 
 Pass a cubic Bézier tuple to edit easing. Use the order `[x1, y1, x2, y2]`. The two X values must be between zero and one. The DevTools editor commits and resets the full curve together.
 
@@ -117,7 +117,7 @@ export function Fade({ visible }: { visible: boolean }) {
 }
 ```
 
-### Tune a spring
+### ![](../../assets/readme-icons/adjustments.svg)Tune a spring
 
 Pass a spring as `{ stiffness, damping }` to set both parameters with one override. Use `type: 'spring'` to select the editor explicitly. DevTools replays the response at rest with unit mass. Use those same conditions when applying the pair to an app animation.
 
@@ -152,7 +152,7 @@ export function SpringDemo() {
 }
 ```
 
-### Manage overrides from a local editor
+### ![](../../assets/readme-icons/adjustments.svg)Manage overrides from a local editor
 
 In development, a local editor can subscribe to mounted entries and change or revert an override. The overrides are in memory. Source instrumentation, source-file writes, and remote transport require separate tooling.
 
@@ -171,7 +171,7 @@ if (radius) {
 unsubscribe()
 ```
 
-### Use production defaults with DevTools
+### ![](../../assets/readme-icons/settings.svg)Use production defaults with DevTools
 
 Configure the [DevTools workspace module](../devtools/workspace/README.md) in the app's build to use tweak defaults in production. Default and option expressions still evaluate as usual.
 
@@ -185,7 +185,7 @@ export default {
 }
 ```
 
-### Use production defaults with the standalone plugin
+### ![](../../assets/readme-icons/plug.svg)Use production defaults with the standalone plugin
 
 For builds without the workspace, import `productionTweaks` from the [standalone Bun plugin](./bun/README.md).
 

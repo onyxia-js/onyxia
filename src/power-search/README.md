@@ -7,7 +7,7 @@ Structured filter editor for One apps (field and operator selection, removable f
 
 ## Usage
 
-### Build a controlled search form
+### ![](../../assets/readme-icons/search.svg)Build a controlled search form
 
 Use `PowerSearch` with a catalog of fields and operators and a controlled filter list. The app owns search execution. Use the emitted field and operator keys to build a local or backend query. Add `query` and `onQueryChange` to collect free text separately, and pass `resultCount` when the app knows how many matches there are. Mark a filter `readOnly` to retain it when the user clears editable filters.
 
@@ -73,7 +73,7 @@ export function IssueSearch({ count }: { count: number }) {
 }
 ```
 
-### Choose editors for filter operators
+### ![](../../assets/readme-icons/filter.svg)Choose editors for filter operators
 
 Choose an editor kind for each operator. The picker includes text, numbers, booleans, single or multiple choices, dates, and date ranges. An operator with `kind: 'none'` needs no operand. Supply a custom editor with `render`, `isValid`, and optional `formatValue`.
 

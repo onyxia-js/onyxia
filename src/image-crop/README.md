@@ -7,7 +7,7 @@ A customizable image cropper (drag and resize, fixed aspect ratios, crop coordin
 
 ## Usage
 
-### Add a controlled crop editor
+### ![](../../assets/readme-icons/photo.svg)Add a controlled crop editor
 
 Use `ImageCrop` to place a controlled selection over a contain-fitted image with `width={320}` and `height={260}` as the viewport and `imageWidth={640}` and `imageHeight={400}` as the original image dimensions.
 
@@ -42,7 +42,7 @@ export function Editor({ src }: { src: string }) {
 }
 ```
 
-### Style the editor parts
+### ![](../../assets/readme-icons/palette.svg)Style the editor parts
 
 Style the ready-to-use editor's viewport, selection, rule-of-thirds lines, and handles with `classNames`. The viewport class is combined with `className` and remains the target for the Panda `onyxiaImageCrop` recipe.
 
@@ -101,7 +101,7 @@ export function StyledEditor({ src }: { src: string }) {
 }
 ```
 
-### Configure crop handles and interactions
+### ![](../../assets/readme-icons/photo.svg)Configure crop handles and interactions
 
 Set `id="avatar-crop"` to identify the viewport and `aria-label="Avatar crop"` to give its handles a named group. Group names help distinguish editors when an app shows more than one cropper.
 A percentage input such as `crop={{ unit: "%", x: 25, y: 25, width: 50, height: 50 }}` is relative to the original image axes. Proposals always use original-image pixels, as do limits like `minWidth={64}`. Bounds and maximums take priority over impossible minimums.
@@ -140,7 +140,7 @@ function ImageCropExample() {
 }
 ```
 
-## Load a source with unknown dimensions
+## ![](../../assets/readme-icons/photo.svg)Load a source with unknown dimensions
 
 Pass zero dimensions until `onImageLoad` reports the size of the preview. Crop controls become usable when the caller supplies the decoded dimensions. Key the editor state by `src` when changing the image. The sandbox route `/image-crop-source` starts with zero dimensions so you can try this flow.
 
@@ -188,7 +188,7 @@ function CropWithMeasuredImage({ src }: { src: string }) {
 
 ## Start from a picked photo
 
-### Load the selected photo
+### ![](../../assets/readme-icons/photo.svg)Load the selected photo
 
 Pass the picked URI and pixel dimensions to the editor. On hosts where the picker omits dimensions, `getImageSize(asset.uri)` can read them. Initialize the replacement crop and source together, and keep the current photo when the picker is cancelled.
 
@@ -222,7 +222,7 @@ export async function choosePhoto() {
 }
 ```
 
-### Read decoded image dimensions
+### ![](../../assets/readme-icons/photo.svg)Read decoded image dimensions
 
 Use `onImageLoad={setDecodedSize}` to observe the size reported when One displays the photo, or `onImageError={setImageError}` to show a recovery action. The app owns the picked URI. Keep it alive until both the editor and any encoder are finished. For web blob URLs, call `URL.revokeObjectURL(uri)` after the last consumer releases the URI, including when reading dimensions fails.
 
@@ -248,7 +248,7 @@ function ImageCropExample() {
 
 ## Initialize and apply a crop
 
-### Compute the initial crop and export bounds
+### ![](../../assets/readme-icons/file-download.svg)Compute the initial crop and export bounds
 
 Initialize or reset a selection with `createCenteredCrop(image, limits)`. When the user confirms, `getCropPixelBounds(crop, image)` clips the rectangle and rounds the edges outward for an encoder. The returned bounds can differ slightly from the selection's aspect ratio. An empty selection returns `null`.
 
@@ -260,7 +260,7 @@ const initial = createCenteredCrop(image, { aspect: 1 }) // x: 120, y: 0
 const bounds = getCropPixelBounds(initial, image) // width: 400, height: 400
 ```
 
-### Use oriented image dimensions
+### ![](../../assets/readme-icons/photo.svg)Use oriented image dimensions
 
 Use the dimensions of the displayed image after applying its orientation. Apply `bounds` to the same orientation in your encoder. For a headless editor, `getCropPixelBounds(editor.pixelCrop, image)` uses the constrained crop even before the first interaction.
 
@@ -270,7 +270,7 @@ import { getCropPixelBounds } from 'onyxia/image-crop'
 const bounds = getCropPixelBounds(editor.pixelCrop, image)
 ```
 
-### Switch aspect presets
+### ![](../../assets/readme-icons/refresh.svg)Switch aspect presets
 
 Update the aspect and the controlled crop together. Fit the dimensions to the new constraints, then place that rectangle around the old center. The final clamp keeps it within the image when the old center is near an edge.
 
@@ -297,7 +297,7 @@ function cropWithAspect(crop: PixelCrop, image: Size, aspect: number) {
 
 ### Pass the selection to an encoder
 
-#### Encode the selected pixels
+#### ![](../../assets/readme-icons/list.svg)Encode the selected pixels
 
 For a picked photo on web or iOS, pass the confirmed pixel bounds to One's image manipulator from the app. On iOS this example expects a local `file://` URI. Keep encoding behind a user action such as `onClick={applyCrop}` so dragging only changes the selection.
 
@@ -317,7 +317,7 @@ export async function encodeCrop(uri: string, crop: Crop, image: Size) {
 }
 ```
 
-#### Keep the source alive while encoding
+#### ![](../../assets/readme-icons/photo.svg)Keep the source alive while encoding
 
 Keep the source alive until `await encodeCrop(uri, crop, image)` finishes. The app owns the returned image and releases it after its final use with `URL.revokeObjectURL(output.uri)` on web or `await One.FileSystem.delete(output.uri)` on iOS. Use your app's encoder on other targets.
 
@@ -331,7 +331,7 @@ URL.revokeObjectURL(output.uri)
 
 The web sandbox at `/image-crop-export` shows the full handoff. Try `Move right`, `Shrink crop`, and `Encode PNG` to download the current selection.
 
-## Custom markup and styles
+## ![](../../assets/readme-icons/palette.svg)Custom markup and styles
 
 Call `useImageCrop({ ...props, sourceKey: props.src })` for layout and input bindings. The image frame is relative to the viewport. The selection and handles are relative to the image frame. Keep the target's ref, events, and `touchAction` when applying your own layout and appearance.
 
@@ -386,7 +386,7 @@ export function CustomCrop(props: ImageCropProps) {
 }
 ```
 
-## Reset a controlled selection
+## ![](../../assets/readme-icons/refresh.svg)Reset a controlled selection
 
 Change `resetKey` when the app replaces the crop during a drag, such as when applying a reset or undo. Normal `onChange` updates keep the current key. When the key changes, the editor discards pending and active drags without calling `onCancel`, so the app's replacement stays in place.
 
@@ -420,7 +420,7 @@ function ImageCropExample() {
 
 ## Responsive layout and alternate controls
 
-### Fit the viewport and add custom controls
+### ![](../../assets/readme-icons/eye.svg)Fit the viewport and add custom controls
 
 The viewport is explicit so the same original-image crop survives layout changes. For a full-width mobile editor, pass `width={Math.min(320, windowWidth - 32)}` after reading `windowWidth` with One's `useWindowSize()`. For a custom panel, pass its measured dimensions. The default editor spreads out the handles on small selections so the center remains draggable.
 Use `targetLabels={{ move: "Déplacer le cadrage" }}` to localize the default handles. Add `renderControls` for app-owned buttons next to the default viewport. The callback receives the constrained `pixelCrop`, the editor’s effective `disabled` state, and the same commands as `useImageCrop`.
@@ -446,7 +446,7 @@ export function EditorWithButtons(props: ImageCropProps) {
 }
 ```
 
-### Add buttons to nudge the selection
+### ![](../../assets/readme-icons/arrows-sort.svg)Add buttons to nudge the selection
 
 `nudge("move", 8, 0)` moves eight original-image pixels and applies the same constraints and completion callback as a drag. A headless editor can call `editor.nudge("se", 8, 8)` from a resize button.
 
@@ -457,7 +457,7 @@ editor.nudge('se', 8, 8)
 
 ## Sandbox checks
 
-### Run the browser checks
+### ![](../../assets/readme-icons/circle-check.svg)Run the browser checks
 
 Build Onyxia with `bun run build` from the repository root, then run these commands from `sandbox/`. The Playwright suite starts a production sandbox server and checks pointer and keyboard editing in Chromium, Firefox, and WebKit, plus touch editing in Chromium. The suite checks picker cancellation, successful selection, and corrupt-file recovery in all three engines. For the Firefox file-delivery cases, the test attaches One's file input and sets its files directly because the automated detached chooser closes before Playwright can supply a file. The touch test uses One's iOS bundle and checks move, resize, cancellation, and completion in original-image pixels. To check the image pipeline, choose a photo in the running sandbox and confirm that `Use crop` reports bounds for that photo.
 
@@ -468,7 +468,7 @@ bun run test --target web tests/image-crop.one.test.ts
 bun run test --platform ios tests/image-crop-native.ts
 ```
 
-### Test an existing sandbox
+### ![](../../assets/readme-icons/circle-check.svg)Test an existing sandbox
 
 To test an existing production sandbox, set `CROP_TEST_URL` to its origin. Playwright sends the same crop checks to that server.
 
@@ -476,7 +476,7 @@ To test an existing production sandbox, set `CROP_TEST_URL` to its origin. Playw
 CROP_TEST_URL=http://127.0.0.1:44010 bun run test:crop:web
 ```
 
-### Run the iOS gesture checks
+### ![](../../assets/readme-icons/code.svg)Run the iOS gesture checks
 
 For installed iOS gesture coverage, build the sandbox and run the same test on an available simulator. Set `CROP_IOS_UDID` to its existing UDID and put a One-enabled AXe binary on `PATH`. The binary must support `one-test-input`. The sandbox enables iOS diagnostics and registers the deep-link scheme used to open `/image-crop`.
 

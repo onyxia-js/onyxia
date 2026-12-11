@@ -7,7 +7,7 @@ Declarative finite state machines (guarded transitions, shared context, async wo
 
 ## Usage
 
-### Define and run a state machine
+### ![](../../assets/readme-icons/code.svg)Define and run a state machine
 
 Use `onyxia/robot` to define and run finite state machines.
 
@@ -25,7 +25,7 @@ const service = interpret(machine, ({ machine }) => {
 service.send('start')
 ```
 
-### Run the machine in a React component
+### ![](../../assets/readme-icons/code.svg)Run the machine in a React component
 
 Use `onyxia/robot/react` to run a machine in a React component. This button sends an event based on the current state.
 

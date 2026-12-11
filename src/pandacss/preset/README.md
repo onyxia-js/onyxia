@@ -7,7 +7,7 @@ Panda recipes for Onyxia UI controls (shared light and dark tokens, app-defined 
 
 ## Usage
 
-### Register the Panda preset
+### ![](../../../assets/readme-icons/refresh.svg)Register the Panda preset
 
 Add `pandaPreset` to the app's Panda config to register Onyxia's spacing, size, font-size, line-height, font-family, radius, semantic color tokens, and control recipes. The spacing and sizing scales use a 4px base step; the light/dark semantic palette lives under `colors.onyxia`. [Gluestack UI](https://github.com/gluestack/gluestack-ui/tree/main/src/components/ui) guides components with direct counterparts; [Astryx](https://github.com/meta/astryx) informs compound patterns Gluestack does not cover. Both are visual references only. See the [Panda CSS guide](../README.md) for the component recipe list, binding factories, and app overrides.
 
@@ -23,7 +23,7 @@ export default defineConfig({
 })
 ```
 
-### Override tokens and theme colors
+### ![](../../../assets/readme-icons/palette.svg)Override tokens and theme colors
 
 Apps can replace scale values through `theme.extend.tokens` and light/dark colors through `theme.extend.semanticTokens`. Shared control, chart, and image-crop defaults use tokens under `colors.onyxia`; for example, change `spacing.3`, `fontSizes.sm`, and `colors.onyxia.chart.grid` without referring to component CSS properties.
 
@@ -59,7 +59,7 @@ export default defineConfig({
 })
 ```
 
-### Bind generated recipes
+### ![](../../../assets/readme-icons/palette.svg)Bind generated recipes
 
 Bind a generated recipe to an existing control with `createControl`. Bind Slider's named-part recipe with `createSlotControl`. App recipe declarations can change base styles and defaults, replace built-in variants, or add new typed variants. Button and Select use their specialized factories so Button refs and Select slots remain available.
 

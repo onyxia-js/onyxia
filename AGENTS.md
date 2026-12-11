@@ -24,6 +24,8 @@ The build publishes module READMEs under `docs/` in the npm package. Name each f
 
 Give each step in a module README's usage guide a short heading that summarizes what the reader can do. Place it immediately above the instructions and example.
 
+Prefix step headings with a decorative Tabler outline icon from `assets/readme-icons/`. Use empty alt text and put the heading text directly after the image reference so GitHub keeps the same heading anchor. Follow the relative path from the README, as in `### ![](../../assets/readme-icons/adjustments.svg)Enable live tweaks`. Reuse icons for similar actions. The vendored assets use Tabler Icons 3.57.0 with a 16 px height and trailing space in the SVG.
+
 In each module README's usage guide, show how to use every capability where you first introduce it, including setup, configuration, and behaviors that require caller code. Put a short, accurate example in a fenced code block immediately after the paragraph that introduces the capability. Include the public import and any inputs needed to understand new snippets. Put JSX elements inside a small component function. Never declare JSX elements at module scope in example snippets. A single example can cover several capabilities when it exercises each one. A bare API name or signature does not count as a usage example.
 
 For example, introduce press handling with `<Chart type="bar" data={[{ x: "Jan", y: 12 }]} width={280} height={180} onPress={({ y }) => console.log(y)} />` to show how a caller receives the selected value.

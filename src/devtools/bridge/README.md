@@ -7,7 +7,7 @@ A live connection between a running app and DevTools (remote actions, live tweak
 
 ## Usage
 
-### Connect an app to the relay
+### ![](../../../assets/readme-icons/plug.svg)Connect an app to the relay
 
 Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`. Set `captureConsole: true` to forward `console.log`, `console.info`, `console.warn`, and `console.error` from the connected development app. Keep secrets out of captured output.
 
@@ -61,7 +61,7 @@ function DebugApp({
 }
 ```
 
-### Enable web element inspection
+### ![](../../../assets/readme-icons/search.svg)Enable web element inspection
 
 Pass the [web inspector](./web/README.md) to let a connected DevTools window pick elements in the browser. Configure the bridge in your browser entry point and use the returned cleanup when it unmounts.
 
@@ -80,7 +80,7 @@ export function attachWebDevtools(options: DevtoolsBridgeOptions) {
 }
 ```
 
-### Capture Panda CSS calls
+### ![](../../../assets/readme-icons/palette.svg)Capture Panda CSS calls
 
 Use the [DevTools Styles Bun plugin](../styles/README.md) in the app's development build to include executed style calls in the bridge snapshots.
 

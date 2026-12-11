@@ -5,7 +5,7 @@
 
 OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
 
-## Register an OS-wide shortcut
+## ![](../../assets/readme-icons/keyboard.svg)Register an OS-wide shortcut
 
 Create a registry for the lifetime of the app service that owns the binding. `register` reports expected failures as a discriminated result; it does not substitute a foreground One command.
 
@@ -36,7 +36,7 @@ export async function stopShortcuts() {
 
 ## Check availability and parse preferences
 
-### Check host availability
+### ![](../../assets/readme-icons/circle-check.svg)Check host availability
 
 Availability reports the actual operating-system mechanism and whether the requested key assignment is exact or desktop-managed. Web, mobile and Linux currently report unsupported. Linux portal registration needs a One GTK/D-Bus extension point that One does not expose to packages; app commands only handle foreground input.
 
@@ -59,7 +59,7 @@ if (parsed.ok)
 else console.error(parsed.error.message)
 ```
 
-### Parse a saved accelerator
+### ![](../../assets/readme-icons/keyboard.svg)Parse a saved accelerator
 
 Accelerators use physical key codes (`KeyK`, `Digit1`, `Space`) and `Mod` means Command on macOS or Control elsewhere. At least one of Control, Alt, or Meta is required, except for F13 through F24. The normalized order is `Ctrl+Alt+Shift+Meta+Code`.
 
@@ -73,7 +73,7 @@ if (parsed.ok) console.log(parsed.accelerator.text) // Meta+Shift+KeyK
 
 ## Handle registration outcomes
 
-### Handle registration errors
+### ![](../../assets/readme-icons/alert-circle.svg)Handle registration errors
 
 Registration can fail with a machine-readable `error.code`, message, and the associated ID and accelerator when available. This example branches on a conflict so the app can offer a replacement key.
 
@@ -102,7 +102,7 @@ if (!result.ok && result.error.code === 'conflict') {
 | `unsupported`         | This target cannot register background OS shortcuts.                                    |
 | `disposed`            | The registry was disposed before registration completed.                                |
 
-### Read shortcut press events
+### ![](../../assets/readme-icons/keyboard.svg)Read shortcut press events
 
 The `onPress` event includes the registration `id`, canonical accelerator, and a millisecond timestamp. A thrown handler error is sent to `onError`; without that option it is surfaced as an asynchronous unhandled rejection.
 
@@ -120,7 +120,7 @@ const result = await shortcuts.register({
 if (!result.ok) console.error(result.error.code)
 ```
 
-## Unregister and dispose
+## ![](../../assets/readme-icons/trash.svg)Unregister and dispose
 
 Release one binding by ID or with its `shortcut.unregister()` method. `unregisterAll()` preserves a usable registry. `dispose()` releases every binding, is safe to call repeatedly, and makes later registrations return `disposed`. `list()` returns a snapshot of live registrations.
 

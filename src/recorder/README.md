@@ -7,7 +7,7 @@ Cross-platform microphone capture for One apps (PCM WAV output, metering, interr
 
 ## Usage
 
-### Import the recorder API
+### ![](../../assets/readme-icons/plug.svg)Import the recorder API
 
 `onyxia/recorder` exposes microphone behavior and state without choosing UI. It writes 16-bit PCM WAV on the web, iOS, Android, and macOS. Linux and Windows report unsupported because the supplied One hosts do not expose a native PCM capture backend.
 
@@ -18,7 +18,7 @@ const capabilities = getRecorderCapabilities()
 if (!capabilities.supported) console.log(capabilities.reason)
 ```
 
-## Install and configure
+## ![](../../assets/readme-icons/plug.svg)Install and configure
 
 Install Onyxia in a One app and import the recorder from its public subpath. Native apps must declare why they need microphone access before One builds the host. On iOS and Android, configure `native.app.audio.microphone` in `one.config.ts`; the iOS usage string and Android `RECORD_AUDIO` manifest permission are generated from it. macOS also needs microphone privacy access in the signed app.
 
@@ -35,7 +35,7 @@ export default {
 
 ## Create and control a take
 
-### Record and stop a take
+### ![](../../assets/readme-icons/volume.svg)Record and stop a take
 
 Create one recorder per independent capture flow. Subscribe to its snapshot, request permission when the caller needs to explain a denial, and start only after the user chooses to record. `start()` also requests access when permission is still undetermined. An unsupported or denied start rejects with `RecorderError` and updates the snapshot.
 
@@ -67,7 +67,7 @@ unsubscribe()
 recorder.dispose()
 ```
 
-### Check recording capabilities
+### ![](../../assets/readme-icons/circle-check.svg)Check recording capabilities
 
 Use `getRecorderCapabilities()` before showing controls. It reports support, pause and metering availability, whether a user gesture is required, and background behavior. Browser permission and capture require a secure context and a user gesture; call `start()` directly from the interaction handler. Browser recording pauses when the page becomes hidden. Native recording pauses when the app backgrounds and requires an explicit `resume()` after returning.
 
@@ -83,7 +83,7 @@ if (capabilities.supported) {
 }
 ```
 
-### Track the input level
+### ![](../../assets/readme-icons/volume.svg)Track the input level
 
 Snapshots include `meterLevel` from 0 to 1 while recording on all implemented hosts. A `subscribe()` listener receives an immediate snapshot and periodic duration and meter updates. It returns an unsubscribe function; dispose the recorder when its owner ends.
 
@@ -99,7 +99,7 @@ const stopWatching = recorder.subscribe(
 // Call stopWatching() when this observer no longer needs updates.
 ```
 
-### Pause, restart, or cancel a take
+### ![](../../assets/readme-icons/clock.svg)Pause, restart, or cancel a take
 
 Pause and resume preserve the same take. `restart(options)` discards that take before opening a new one. `cancel()` discards it without producing output. OS audio interruptions move the state to `interrupted`, then to `paused` when the interruption clears; the app decides whether to resume or discard. A browser track that ends stays interrupted until `resume()` reacquires the input. Route loss and native capture failures reject with a typed error.
 
@@ -117,7 +117,7 @@ await recorder.cancel()
 
 ## WAV output and ownership
 
-### Read and release a WAV take
+### ![](../../assets/readme-icons/volume.svg)Read and release a WAV take
 
 `stop()` returns a complete 16-bit little-endian PCM WAV with `mimeType: 'audio/wav'`, actual sample rate, channel count, and duration excluding pauses. Web output is held in `bytes`. Native output includes those bytes and an app-private cache `path`; the app owns the completed file and must delete it after its last consumer finishes. `cancel()` and `dispose()` remove only unfinished native takes. Empty takes reject with `RecorderError` instead of returning an empty file.
 
@@ -135,7 +135,7 @@ async function finishRecording(recorder: AudioRecorder) {
 }
 ```
 
-### Configure audio capture
+### ![](../../assets/readme-icons/volume.svg)Configure audio capture
 
 Sample rates from 8000 to 192000 Hz are requests; the result reports the WAV header's actual rate. Unsupported device rates reject with a typed capture error. Supported channel requests are mono and stereo. Native output uses app-cache storage, which the OS may reclaim, so move a file to app-owned permanent storage before long-term retention. The consumer API currently does not promise background recording, AAC, or other compressed formats.
 

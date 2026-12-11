@@ -7,7 +7,7 @@ Native macOS status items for One apps (host-native menus, activation events, wi
 
 ## Usage guide
 
-### Check tray availability
+### ![](../../assets/readme-icons/circle-check.svg)Check tray availability
 
 `onyxia/tray` creates a system status item on One's macOS AppKit desktop host. Check availability before setup: web, iOS, Android, Linux and Windows return a typed unsupported result because the supplied One host has no tray extension point on those targets.
 
@@ -27,7 +27,7 @@ async function startTray() {
 }
 ```
 
-### Configure the status item icon
+### ![](../../assets/readme-icons/palette.svg)Configure the status item icon
 
 On macOS, use an SF Symbol name or an absolute image path. `isTemplate` lets a monochrome file icon adapt to the menu bar. `title` appears beside the icon; `tooltip` is the hover label. Icons and menus use native AppKit presentation and cannot be styled by this package.
 
@@ -46,7 +46,7 @@ const tray = await createTray({
 })
 ```
 
-### Handle creation errors
+### ![](../../assets/readme-icons/alert-circle.svg)Handle creation errors
 
 If a host is unsupported or native registration fails, operations reject with `TrayError` and a stable `code`. Check availability to avoid offering unavailable controls, and catch errors around creation when setup can still fail at runtime.
 
@@ -69,7 +69,7 @@ async function createOptionalTray() {
 }
 ```
 
-### Add a menu and activation handler
+### ![](../../assets/readme-icons/list.svg)Add a menu and activation handler
 
 Menu rows are app-owned data with app-owned actions. AppKit draws the native menu. A primary click calls `onActivate`; a secondary click opens `menu`. Without `onActivate`, clicking the status item opens the menu. Actions, checkboxes, radio groups, submenus, sections, separators, and disabled rows are supported.
 
@@ -136,7 +136,7 @@ const tray = await createTray({
 })
 ```
 
-### Update checkbox and radio values
+### ![](../../assets/readme-icons/refresh.svg)Update checkbox and radio values
 
 Checkboxes and radio groups are controlled. Their callbacks report the requested value; the host checkmark updates after the app sends the new value through `update`. Stable row keys must be unique among siblings. Menu data remains independent of rendering, so apps can use the same actions in their own custom UI.
 
@@ -162,7 +162,7 @@ async function refreshTray(
 }
 ```
 
-### Update and destroy the status item
+### ![](../../assets/readme-icons/trash.svg)Update and destroy the status item
 
 `update` applies the latest icon, title, tooltip, menu and activation callback. Use `null` to clear title, tooltip, menu or activation behavior. Updates after destruction reject with `TrayError` code `destroyed`; `destroy` is idempotent and releases the native status item.
 
@@ -177,7 +177,7 @@ async function refreshAndDispose(tray: Tray) {
 }
 ```
 
-### Show and hide app windows
+### ![](../../assets/readme-icons/eye.svg)Show and hide app windows
 
 Window helpers show and focus eligible app windows, hide them, toggle visibility and report whether any are visible. When the app has no open window, `showAppWindows()` returns `false`; use an activation callback to call One's `openWindow` and recreate a closed window.
 
@@ -198,7 +198,7 @@ async function manageWindows() {
 }
 ```
 
-### Keep the app resident
+### ![](../../assets/readme-icons/device-desktop.svg)Keep the app resident
 
 To stay resident after the last window closes, declare `lastWindowClosed: 'stay'` in One's desktop configuration and acquire a residency handle. Releasing the handle restores the previous macOS activation policy. One does not currently expose a package API for automatically hiding a window in its close handler, so apps that want hide-on-close should prevent that close in their window's `onCloseRequest` and call `hideAppWindows`.
 
@@ -218,7 +218,7 @@ async function holdResident() {
 }
 ```
 
-### Handle unsupported hosts
+### ![](../../assets/readme-icons/alert-circle.svg)Handle unsupported hosts
 
 On unsupported targets, `getTrayAvailability` returns `available: false` and native operations reject with `TrayError`; no operation silently succeeds without a tray. The macOS implementation requires a One native app build with the Swift source-module bridge.
 

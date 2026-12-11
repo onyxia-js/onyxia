@@ -7,7 +7,7 @@ A Bun plugin for assembling DevTools (module resolution, contributed tabs, build
 
 ## Usage
 
-### Configure the DevTools plugin
+### ![](../../assets/readme-icons/plug.svg)Configure the DevTools plugin
 
 Add one plugin to your One configuration. The `modules` list controls which tabs appear and in what order. Use the same module in the inspected app's development build when it needs instrumentation, such as capturing Panda CSS calls.
 
@@ -22,7 +22,7 @@ export default {
 }
 ```
 
-### Add the workspace tabs
+### ![](../../assets/readme-icons/code.svg)Add the workspace tabs
 
 Add `'onyxia/devtools/workspace'` to include the built-in workspace tabs. Use the [bridge](./bridge/README.md) in the inspected app and the [UI contribution interface](./ui/README.md) to author a tab.
 

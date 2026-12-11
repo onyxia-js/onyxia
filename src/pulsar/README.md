@@ -7,14 +7,14 @@ Software Mansion haptics for One on iOS and Android (system presets, custom patt
 
 ## Usage
 
-### Install and build for iOS
+### ![](../../assets/readme-icons/device-mobile.svg)Install and build for iOS
 
 ```sh
 bun add onyxia
 bunx one build --target ios
 ```
 
-### Play a preset on supported devices
+### ![](../../assets/readme-icons/volume.svg)Play a preset on supported devices
 
 One links the bundled Pulsar iOS bridge when building the app. Query support on the current device before enabling haptic controls. On other platforms and devices without compatible haptic hardware, playback returns `false`.
 
@@ -28,7 +28,7 @@ export async function confirmSelection() {
 }
 ```
 
-### Configure the Android build
+### ![](../../assets/readme-icons/device-mobile.svg)Configure the Android build
 
 Android requires a One Android source build with `OneAppContext` support. Add the following to your `one.config.ts`, then build with `one build --target android` using that source-built CLI. Pulsar plays custom patterns and realtime feedback. System presets use One’s Android haptics service because Pulsar’s preset factory requires an Activity and One’s Kotlin module receives application context.
 
@@ -45,7 +45,7 @@ export default {
 }
 ```
 
-### Play a custom pattern
+### ![](../../assets/readme-icons/volume.svg)Play a custom pattern
 
 Play a custom pattern with at least two points in increasing whole milliseconds, starting at zero. Intensity and sharpness range from 0 to 1. The last point sets the duration.
 
@@ -61,7 +61,7 @@ export function playPulse() {
 }
 ```
 
-### Update haptics during an interaction
+### ![](../../assets/readme-icons/volume.svg)Update haptics during an interaction
 
 Call the same realtime function to start feedback and update it as input changes. Stop feedback when the interaction ends or is cancelled.
 

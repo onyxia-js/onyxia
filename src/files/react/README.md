@@ -7,7 +7,7 @@ React hooks for picking and managing attachments (pending state, cancellation, c
 
 ## Usage
 
-### Open the attachment picker
+### ![](../../../assets/readme-icons/file.svg)Open the attachment picker
 
 Use `useAttachmentPicker` to open One's picker from a React event. It exposes `pending` for disabling the trigger while a dialog is outstanding. Calling `cancel()`, aborting the signal passed to `open({ signal })`, or unmounting discards any pending selection and releases late files after the platform picker finishes. Once `open()` returns a successful selection, the caller owns its attachments.
 
@@ -48,7 +48,7 @@ export function ReadDocument({
 }
 ```
 
-### Handle picker failures
+### ![](../../../assets/readme-icons/alert-circle.svg)Handle picker failures
 
 A picker can reject if its platform is busy or the operation fails. A custom picker that rejects with `AbortError` in response to `cancel()` produces a `"cancelled"` result. Handle rejected calls with the same error path you use for `await pick(options)`. See the `onyxia/files` guide in `docs/files.md` for platform capabilities and result handling.
 
@@ -63,7 +63,7 @@ try {
 
 ## Controlled field
 
-### Add a file input
+### ![](../../../assets/readme-icons/pencil.svg)Add a file input
 
 Use `FileInput` to offer a picker button, with `acceptDrop` for browser drops and `acceptPaste` for clipboard files pasted while the field has focus. Set `value` to the current selection. If the browser identifies a folder in a drop, the field rejects the entire drop and announces `directory-not-allowed`. A successful pick or drop sends a replacement selection to `onChange` by default. Set `multiple` and `selectionMode="append"` to build a selection across picks and drops. Limits apply to the combined selection, and a rejected addition releases the new attachments. In append mode each row can be removed on its own. `onChange` receives the remaining attachments and the caller releases the removed one. Use `messages.removeFile(name)` to label these buttons. In a browser, focus moves to the next remaining row, the previous row, or the picker trigger after removing a focused row. Clearing sends an empty array, including while a picker is open. Cancelled and rejected selections leave `value` in place. If the app changes `onChange` while the picker is open, the latest committed callback receives the selection. Setting `disabled`, changing the attachments in `value`, replacing the `pick` callback, or changing selection rules such as `allowedMimeTypes` during a pick discards the pending selection and releases any files returned later. Keep a custom picker stable during a selection, for example with `useCallback`. The app owns the new attachments as soon as `onChange` is called and releases any files it removes. Pass `messages` to localize the field labels and feedback by status code. The `label` prop still overrides the picker button text.
 
@@ -112,7 +112,7 @@ export function PdfField() {
 }
 ```
 
-### Validate file types and extensions
+### ![](../../../assets/readme-icons/circle-check.svg)Validate file types and extensions
 
 By default, `type` filters the picker and checks reported MIME types for the field. Supply `allowedMimeTypes` to choose a different metadata policy, such as `allowedMimeTypes={["application/pdf", "application/octet-stream"]}`. Pass `allowedExtensions={["pdf"]}` to also check filename suffixes. A custom picker passed as `pick={chooseFromLibrary}` transfers ownership to the field. The field checks the selection rules and releases rejected files before notifying the caller. An empty `{ status: "picked", attachments: [] }` from a custom picker is treated as dismissal. If the same attachment reference appears twice in a result, it counts as one file. Custom pickers can also use the options to filter their own menus. The same contract works with `useAttachmentPicker(chooseFromLibrary)`.
 
@@ -132,7 +132,7 @@ function FileInputExample() {
 }
 ```
 
-## Attachment previews
+## ![](../../../assets/readme-icons/eye.svg)Attachment previews
 
 Use `useAttachmentUri` to hold a temporary URI while a preview is mounted. The hook releases its borrow when the attachment changes or the preview unmounts. The app still owns the attachment and releases it when removing it from the selection.
 

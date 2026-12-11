@@ -7,7 +7,7 @@ Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned var
 
 ## Set up Panda and bind the controls
 
-### Install Panda and configure the preset
+### ![](../../assets/readme-icons/refresh.svg)Install Panda and configure the preset
 
 Install Panda CSS 2 and the UI SDK peers used by [Select](../controls/README.md). Add the [Onyxia preset](./preset/README.md) to the app's Panda config. It defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens; the Panda presets provide the standard utilities.
 
@@ -31,7 +31,7 @@ export default defineConfig({
 })
 ```
 
-### Generate styles and bind controls
+### ![](../../assets/readme-icons/palette.svg)Generate styles and bind controls
 
 Generate the recipes and stylesheet with `bunx panda build`. Run `bunx panda dev` during development and run the build before a production One build. Import the generated stylesheet once in the app layout. Bind the generated recipes once at module scope so the components retain their identity when a parent re-renders.
 
@@ -45,7 +45,7 @@ export default function Layout() {
 }
 ```
 
-## Override Onyxia's token scales
+## ![](../../assets/readme-icons/palette.svg)Override Onyxia's token scales
 
 Apps can replace scales through `theme.extend.tokens` and semantic colors through `theme.extend.semanticTokens`; recipes update through those token names. The app config is applied after presets, so its values win.
 
@@ -93,7 +93,7 @@ export const Select = createSelect(onyxiaSelect)
 
 ## Use the built-in variants
 
-### Style a button
+### ![](../../assets/readme-icons/palette.svg)Style a button
 
 Button accepts the ordinary button element props and a ref. Its Gluestack-inspired `variants.action` values are `primary`, `secondary`, `positive`, `negative`, and `default`; `variants.variant` accepts `solid`, `outline`, and `link`, plus the `default`, `destructive`, `secondary`, and `ghost` aliases. Sizes are `xs`, `sm`, `md`, `lg`, `xl`, and `icon`, with `default` retained as the default size. The element defaults to `type="button"` and accepts `type="submit"` for forms.
 
@@ -116,7 +116,7 @@ export function SaveAction() {
 }
 ```
 
-### Style a select
+### ![](../../assets/readme-icons/palette.svg)Style a select
 
 Select keeps the single- and multiple-selection, search, and form behavior of [`onyxia/controls` Select](../controls/README.md). Its variants are `outline` (default), `underlined`, and `rounded`. Its sizes are `sm`, `md` (default), `lg`, and `xl`. The default `auto` presentation uses an Onyxia-rendered sheet on small touch screens and an anchored popup elsewhere. The sheet is custom UI with swipe dismissal and safe-area styling; it does not open a platform picker or system actionsheet. Pass `presentation="popover"` or `presentation="sheet"` to force either layout.
 
@@ -145,7 +145,7 @@ export function Preferences() {
 
 ## Bind recipes to other Onyxia controls
 
-### Bind a single-part recipe
+### ![](../../assets/readme-icons/palette.svg)Bind a single-part recipe
 
 Use `createControl` to bind a generated recipe to a control with a `className` prop. The factory preserves the control's props and behavior, merges the generated class with the control's own class, and infers `variants` from the generated recipe. Use `createSlotControl` for controls with named `classNames` parts; the generated slot recipe and variants stay typed while instance classes are merged into their matching parts.
 
@@ -167,7 +167,7 @@ export function AccountName() {
 }
 ```
 
-### Bind a slider recipe
+### ![](../../assets/readme-icons/palette.svg)Bind a slider recipe
 
 `Slider` exposes root, readout, control, track, fill, and thumb parts. Bind its generated slot recipe with `createSlotControl`, then style only the parts needed by an instance.
 
@@ -194,7 +194,7 @@ export function VolumeControl() {
 }
 ```
 
-### Choose recipes for other controls
+### ![](../../assets/readme-icons/palette.svg)Choose recipes for other controls
 
 The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind single-root recipes with `createControl`, the Slider's named parts with `createSlotControl`, and use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. DataGrid, Chart, and ImageCrop use semantic color tokens under `colors.onyxia`; Chart also accepts per-series and per-datum colors, while Chart and ImageCrop expose named classes for instance styling. RichTextEditor styles its mount and `.onyxia-richtext-content` selector.
 
@@ -259,7 +259,7 @@ export function DeliveryOptions() {
 }
 ```
 
-## Override an instance
+## ![](../../assets/readme-icons/palette.svg)Override an instance
 
 Pass the output of Panda's `css()` to Button's `className` or to Select's `classNames`. Panda puts these utilities above the recipe layer, so an app can override both base and state declarations. Select accepts classes for every visible [Select part](../controls/README.md#selectpart), from the field label to the popup and options. Pass `unstyled` on either control to skip its recipe and supply your own classes. Use `icon` or `clearIcon` to supply a decorative replacement, or pass `null` to omit it.
 
@@ -311,7 +311,7 @@ export function Filters() {
 
 ## Change defaults and add variants across the app
 
-### Extend the built-in recipes
+### ![](../../assets/readme-icons/palette.svg)Extend the built-in recipes
 
 Extend component recipes under `theme.extend.recipes` and the `onyxiaSelect` and `onyxiaSlider` slot recipes under `theme.extend.slotRecipes`. Change semantic colors, base styles, existing variants, or default selections. Add variant values or whole axes in the same config. Every component recipe is emitted with all of its built-in values, and the preset's static CSS includes app extensions. Run `bunx panda build` again so new options appear in generated types and styles.
 
@@ -401,7 +401,7 @@ export function Toolbar() {
 }
 ```
 
-### Replace a recipe
+### ![](../../assets/readme-icons/refresh.svg)Replace a recipe
 
 Bind a different generated recipe to either factory to replace its styling and variant API entirely. A replacement Select slot recipe can use any of Select's part names.
 

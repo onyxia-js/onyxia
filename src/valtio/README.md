@@ -7,7 +7,7 @@ Valtio helpers for app state (read-only live proxies, reactive snapshots, reusab
 
 ## Usage
 
-### Install Valtio
+### ![](../../assets/readme-icons/plug.svg)Install Valtio
 
 Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio as an optional peer, so apps that use other Onyxia modules can omit it.
 
@@ -15,7 +15,7 @@ Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio a
 bun add valtio@^2.3.2
 ```
 
-## Create a container
+## ![](../../assets/readme-icons/code.svg)Create a container
 
 Create a proxy inside a factory and expose the same live proxy with `readonly()`, which restricts writes in TypeScript. Keep the mutable binding private so actions like `counter$.increment()` update it through their closure. The standard naming practice for Onyxia's Valtio containers is to use a `$` suffix for live containers (`counter$`) and the plain name for snapshots (`counter`). This makes the difference visible at each use.
 
@@ -41,7 +41,7 @@ console.log(counter.count, snapshot(counter$).count) // 0, 1
 
 ## Read and subscribe
 
-### Read snapshots in React
+### ![](../../assets/readme-icons/eye.svg)Read snapshots in React
 
 `snapshot(counter$)` captures a point-in-time value. In React, `useSnapshot(counter$)` subscribes to the fields the component reads. This button reads `counter.count` and calls the action from the snapshot.
 
@@ -54,7 +54,7 @@ function Counter() {
 }
 ```
 
-### Subscribe outside React
+### ![](../../assets/readme-icons/eye.svg)Subscribe outside React
 
 Outside React, use `subscribe(counter$, listener)` to observe changes and call the returned function when the listener is no longer needed. This example passes `true` to deliver the notification synchronously.
 
@@ -75,7 +75,7 @@ unsubscribe()
 
 ## Compose containers
 
-### Compose live child proxies
+### ![](../../assets/readme-icons/link.svg)Compose live child proxies
 
 Store live child proxies directly in a parent proxy so the parent sees changes to the same children. Wrap a collection in an explicit proxy when it holds child containers, as in `counters$` below.
 
@@ -88,7 +88,7 @@ const dashboard = snapshot(dashboard$)
 console.log(dashboard.counters[0].count)
 ```
 
-### Keep an opaque reference
+### ![](../../assets/readme-icons/link.svg)Keep an opaque reference
 
 Use `ref(value)` for an opaque reference. For example, `ref(counter$)` leaves that counter available as a live value while excluding it from the parent's reactive and lifecycle traversal.
 
@@ -104,7 +104,7 @@ console.log(references.counter === externalCounter$) // true
 
 ## Manage setup and cleanup
 
-### Set up shared work on mount
+### ![](../../assets/readme-icons/layout.svg)Set up shared work on mount
 
 Register `onMount(state$, setup)` inside the factory. When either of the two components below mounts, its `useSnapshot()` call starts the shared clock. Both can read the same clock while a single interval runs. The interval stops once both components unmount.
 
@@ -138,7 +138,7 @@ function ClockBadge() {
 }
 ```
 
-### Return cleanup handlers
+### ![](../../assets/readme-icons/code.svg)Return cleanup handlers
 
 Setup can also return a disposable object or an array of cleanup functions and disposable objects. In this callback, cleanup stops the timer before unsubscribing because entries are disposed in reverse order.
 
@@ -160,7 +160,7 @@ function createTickingCounter() {
 
 ## Retain proxies by ID
 
-### Share proxies by ID
+### ![](../../assets/readme-icons/link.svg)Share proxies by ID
 
 Create a context with `createPinnedProxyStore<State>()` and give it to both `PinnedProxyScope` and `usePinnedProxy()`. The hook calls the plain-object initializer when it creates a proxy. In this example, row `b` keeps its count when it goes offscreen because it remains in `retainIds`. Removing `b` from `retainIds` prunes its proxy after commit.
 
@@ -195,7 +195,7 @@ function CounterList({ showB }: { showB: boolean }) {
 }
 ```
 
-### Keep a component-local proxy
+### ![](../../assets/readme-icons/code.svg)Keep a component-local proxy
 
 Without the scope, the hook keeps a proxy local to the mounted component. Each row below has its own count even though both use the same ID.
 

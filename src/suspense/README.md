@@ -7,7 +7,7 @@ React Suspense components for loading visual assets (images, video posters, runt
 
 ## Usage
 
-### Wait for one image
+### ![](../../assets/readme-icons/clock.svg)Wait for one image
 
 Use the components in `onyxia/suspense` to reveal parts of a screen once their images, video posters, or runtime fonts are ready. For a single `BlockingImage`, the closest React Suspense boundary waits for decoding in the browser or for One’s image loader on a supported native host.
 
@@ -25,7 +25,7 @@ export function AlbumCard({ cover }: { cover: string }) {
 }
 ```
 
-### Wait for multiple images
+### ![](../../assets/readme-icons/clock.svg)Wait for multiple images
 
 Use `BlockingImages` for a comparison or gallery that needs several assets for one reveal. It starts the listed requests in parallel and renders its children when every source is ready.
 
@@ -54,7 +54,7 @@ export function Comparison({
 }
 ```
 
-### Decorative backgrounds
+### ![](../../assets/readme-icons/photo.svg)Decorative backgrounds
 
 Use `BlockingBackgroundImage` when a CSS background and its foreground content should appear together. The component renders a `div`. Set `backgroundPosition` or `backgroundSize` in `style` to override the default centered crop.
 
@@ -76,7 +76,7 @@ export function Hero() {
 }
 ```
 
-### Video previews
+### ![](../../assets/readme-icons/player-play.svg)Video previews
 
 In a web route, use `BlockingVideoPoster` to reveal an HTML video player with its poster ready. Once the player mounts, its usual media props control downloading and playback. For example, `preload="none"` lets the browser defer downloading the clip until the viewer plays it.
 
@@ -100,7 +100,7 @@ export function Trailer() {
 }
 ```
 
-### Runtime fonts
+### ![](../../assets/readme-icons/text-size.svg)Runtime fonts
 
 Use `BlockingFonts` for a small subtree that depends on specific runtime fonts, such as a headline set in a font selected by the user. Map each font’s PostScript name to its URL and use that name in `fontFamily`. Give different font files distinct names.
 
@@ -121,7 +121,7 @@ export function Title({ fontUrl }: { fontUrl: string }) {
 
 ### Preload and retry
 
-#### Preload likely assets
+#### ![](../../assets/readme-icons/refresh.svg)Preload likely assets
 
 Start a likely next load with `preloadImage` or `preloadFonts`. Image preloads share a per-URL promise with image, background, and poster components. Settled requests expire after five minutes. A React transition keeps already revealed content visible while a replacement loads.
 
@@ -139,7 +139,7 @@ function prepareTitle(fontUrl: string) {
 }
 ```
 
-#### Retry a failed load
+#### ![](../../assets/readme-icons/alert-circle.svg)Retry a failed load
 
 A load failure reaches the closest Error Boundary. To retry the same URL, clear the cached failure and then reset that boundary. For an image group, call `resetImageError` on each source to keep successful and pending loads shared. For fonts, pass the same font map to `resetFontErrors`.
 
@@ -157,7 +157,7 @@ function retryTitle(fontUrl: string, resetBoundary: () => void) {
 }
 ```
 
-#### Mount a client-side reveal
+#### ![](../../assets/readme-icons/layout.svg)Mount a client-side reveal
 
 Server-rendered pages emit their image markup immediately so the browser can start loading before hydration. The blocking behavior applies to client reveals, for example when this boundary mounts after a user opens a comparison. On unsupported hosts, the components render directly.
 

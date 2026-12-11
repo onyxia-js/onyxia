@@ -7,7 +7,7 @@ A customizable data grid for large tables (virtual rows, aligned headers, select
 
 ## Set up a grid
 
-### Render virtual rows
+### ![](../../assets/readme-icons/layout.svg)Render virtual rows
 
 Use `DataGrid` for an aligned header and a virtualized body. Pass stable row IDs with `getRowId: (row) => row.id` so selection survives sorting, filtering, paging, and replacement of the data.
 
@@ -53,7 +53,7 @@ export function People() {
 }
 ```
 
-### Name and describe the grid
+### ![](../../assets/readme-icons/accessible.svg)Name and describe the grid
 
 Use the app’s visible heading and instructions as the grid’s accessible name and description. For example, give the heading `id="people-title"` and the instructions `id="people-keys"`, then pass `<DataGrid id="people-grid" label="People" aria-labelledby="people-title" aria-describedby="people-keys" ... />`. The `label` provides a fallback name. The ID belongs to the semantic grid inside its scroll container.
 
@@ -78,7 +78,7 @@ function DataGridExample() {
 }
 ```
 
-### Control TanStack state from the app
+### ![](../../assets/readme-icons/code.svg)Control TanStack state from the app
 
 Pass TanStack state slices and their change callbacks together. For example, `state: { pagination }, onPaginationChange: setPagination` lets a server-backed app own the page. Add `manualPagination: true, rowCount: total` when the rows already represent that page. With local data, `<DataGrid pagination ... />` starts at 25 rows per page. The default without paging shows all model rows through One's virtual list. Page selection affects the current page’s displayed rows that permit multiple selection and preserves IDs on other pages, including expanded children beyond the page boundary. Use `getGridPageSelection(table)` to bind this behavior to a custom checkbox. Calling `pageSelection.setChecked(true)` uses the page and eligibility at the time of the action.
 
@@ -101,7 +101,7 @@ function DataGridExample() {
 }
 ```
 
-### Enable column settings and handles
+### ![](../../assets/readme-icons/layout.svg)Enable column settings and handles
 
 Use `columnSettings` to show visibility, grouping, and pinning controls. Enable `resizeColumns` and `reorderColumns` to drag dedicated handles with a mouse or touch, or focus one and press Left or Right. Escape cancels the in-progress drag. Enable `columnSettings` alongside those options to offer Narrow, Widen, Move earlier, and Move later buttons. Sorting, filtering, and selection use ordinary focusable controls. Grouped rows can expand and render TanStack aggregates such as `{ accessorKey: "points", aggregationFn: "sum" }`.
 
@@ -115,7 +115,7 @@ function DataGridExample() {
 }
 ```
 
-### Group column headers
+### ![](../../assets/readme-icons/layout.svg)Group column headers
 
 Use a grouped column definition such as `{ id: "identity", header: "Identity", columns: [{ accessorKey: "name" }, { accessorKey: "team" }] }` to render nested headers. When pinning puts children in separate regions, each region renders its own group segment so the pinned header stays above its pinned cells.
 
@@ -141,7 +141,7 @@ function DataGridExample() {
 }
 ```
 
-### Enable the sort panel
+### ![](../../assets/readme-icons/arrows-sort.svg)Enable the sort panel
 
 Use `<DataGrid options={options} sortControls />` to show a Sort columns panel with explicit ascending, descending, priority, and removal controls. Choosing another column adds it to the end of the current sort priority when multi-sort is allowed. When several columns are sorted, headers show their priority and the panel lets users move a sort earlier or later. The primary header reports its direction through `aria-sort`. When pinning splits that header across regions, the first segment in reading order carries the attribute. The panel respects TanStack options such as `enableMultiSort: false` and `maxMultiSortColCount: 2`.
 
@@ -155,7 +155,7 @@ function DataGridExample() {
 }
 ```
 
-### Style the grid and replace slots
+### ![](../../assets/readme-icons/refresh.svg)Style the grid and replace slots
 
 Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. With `keyboardNavigation`, focus follows the active cell when pinning moves its row or returns it to the body. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
@@ -181,7 +181,7 @@ function DataGridExample() {
 
 ## Filter and page through results
 
-### Filter text and numbers
+### ![](../../assets/readme-icons/filter.svg)Filter text and numbers
 
 The default column filter searches text with `includesString` unless the column or table specifies a different filter function. Use `{ accessorKey: "points", filterFn: "inNumberRange" }` for built-in minimum and maximum inputs. Leave either bound blank for an open range, then press Enter or Apply to commit. Escape discards the draft. Use `renderColumnFilter` to replace the inputs and `filter.setValue([minimum, maximum])` to apply a range, with `null` for an open bound. The binding resets pagination on changes and exposes `column.getFacetedUniqueValues()` for picker options.
 
@@ -192,7 +192,7 @@ const pointsColumn = {
 } as const
 ```
 
-### Filter a date range
+### ![](../../assets/readme-icons/filter.svg)Filter a date range
 
 Use `{ accessorKey: "dueDate", filterFn: gridDateRangeFilter }` for inclusive date-only ranges. Rows use ISO calendar strings such as `"2024-02-29"`. The default inputs accept `YYYY-MM-DD` and leave blank bounds open. Use `parseGridDateRange(start, end)` for app-owned controls or restore validation. It returns `undefined` for invalid or reversed dates. For example, `parseGridDateRange("", "2024-02-29")` returns `[null, "2024-02-29"]`.
 
@@ -203,7 +203,7 @@ const dueDateColumn = { accessorKey: 'dueDate', filterFn: gridDateRangeFilter }
 const openStart = parseGridDateRange('', '2024-02-29')
 ```
 
-### Filter boolean values
+### ![](../../assets/readme-icons/filter.svg)Filter boolean values
 
 Use `{ accessorKey: "reviewed", filterFn: gridBooleanFilter }` for an Any, Yes, or No filter. The column should return boolean values. An app-owned control can call `filter.setValue(false)` for No or `filter.setValue(undefined)` for Any. Customize the option labels through `messages={{ booleanFilterAny: anyLabel, booleanFilterValue: formatBoolean }}`.
 
@@ -235,7 +235,7 @@ function DataGridExample() {
 }
 ```
 
-### Add page navigation
+### ![](../../assets/readme-icons/arrows-sort.svg)Add page navigation
 
 Add `<DataGrid pagination pageNavigation ... />` to show First page, Last page, and a one-based page input when the total is known. For server-side pagination, provide `rowCount` or `pageCount` to make those destinations available. Cursor-backed grids with `pageCount: -1` retain Previous and Next. Changes to `state.pagination` scroll the unpinned body to its first row once the new page is ready. Invalid jump entries show the valid range. Press Escape to restore the current page in the input, or customize the message with `messages={{ invalidPage: formatPageRange }}`.
 
@@ -254,7 +254,7 @@ function DataGridExample() {
 }
 ```
 
-### Preserve scroll position across queries
+### ![](../../assets/readme-icons/arrows-sort.svg)Preserve scroll position across queries
 
 Sorting and filtering also return the unpinned body to its first row when results are ready. Use `<DataGrid resetScrollOnQueryChange={false} ... />` to preserve scroll anchoring when the query changes.
 
@@ -275,7 +275,7 @@ resets them on search, sort, or page-size changes. Numeric range filters send `m
 
 ## Save and restore queries
 
-### Capture a saved query
+### ![](../../assets/readme-icons/filter.svg)Capture a saved query
 
 Capture a saved search with `captureGridQuery(table)` and restore it against the current columns with `resolveGridQuery(table, saved, validation)`. The app can own search, filters, sorting, grouping, and pagination together and call `setQuery(restored)` once. With `options={{ ...options, autoResetPageIndex: false }}`, the restore keeps the saved page for an unchanged query. If validation removes a sort, filter, or grouping, or the table now has `enableGlobalFilter: false` and the snapshot contains search text, restore keeps the page size and returns to page one. Use `setQuery(next => ({ ...next, pagination: { ...next.pagination, pageIndex: 0 } }))` in controls that should start a new query on page one. The resolved page is the requested page. Clamp it in the app after new results arrive if the saved page no longer exists. The sandbox at `/data-grid?saved-query` uses `One.Storage` to keep a query across reloads and offers Save, Restore, and Forget actions.
 
@@ -296,7 +296,7 @@ const restored =
 if (restored) setQuery((current) => ({ ...current, ...restored }))
 ```
 
-### Restore a query from a URL
+### ![](../../assets/readme-icons/device-floppy.svg)Restore a query from a URL
 
 The remote sandbox uses **Copy query link** to put a saved query in a URL and resolves it before sending the first request. A numbered page is preserved when it still exists. If it is past the end, use the returned total to request the last available page, for example `Math.max(0, Math.ceil(rowCount / pageSize) - 1)`. For cursors, start at page one with a fresh token cache.
 
@@ -313,7 +313,7 @@ const restored = resolveGridQuery(
 )
 ```
 
-### Restore the focused cell
+### ![](../../assets/readme-icons/device-floppy.svg)Restore the focused cell
 
 To bookmark a keyboard position alongside a query, store `gridRef.current?.getLastFocusedCell()` with the snapshot. After the restored results commit, call `gridRef.current?.focusCell(savedCell)` from a layout effect or the app's ready callback. An unavailable address leaves focus with the current control. A headless renderer can read the same position with `keyboard.getLastFocusedCell()` and restore it with `keyboard.focus(savedCell.rowId, savedCell.columnId)`.
 
@@ -328,7 +328,7 @@ const bookmark = {
 if (bookmark.cell) gridRef.current?.focusCell(bookmark.cell)
 ```
 
-### Handle older query snapshots
+### ![](../../assets/readme-icons/filter.svg)Handle older query snapshots
 
 Older snapshots can omit grouping. Merge restored state with `setQuery((current) => ({ ...current, ...restored }))` to preserve the current grouping for those snapshots. Encode app-specific filter values before storage and validate decoded values with callbacks like `columnFilter: (id, value) => id === 'name' && typeof value === 'string'`. Capturing a query retains the app's immutable value objects and copies the surrounding grid state.
 
@@ -343,7 +343,7 @@ if (restored) setQuery((current) => ({ ...current, ...restored }))
 
 ## Customize row and column interactions
 
-### Add row actions
+### ![](../../assets/readme-icons/layout.svg)Add row actions
 
 Use `renderRowActions={(row, table, defaults) => ...}` to add actions to the aligned trailing column. Keep `defaults` to retain pinning and row activation, or supply your own controls and set `rowActionsWidth={180}` to fit them. For bulk actions, use `renderSelectionActions` to receive all selected IDs and the selected rows currently loaded. For server-side pagination, submit the IDs so selections on other pages are included.
 
@@ -366,7 +366,7 @@ function DataGridExample() {
 }
 ```
 
-### Build custom column handles
+### ![](../../assets/readme-icons/layout.svg)Build custom column handles
 
 Use `useGridColumnHandle(table, columnId, "resize")` or `useGridColumnHandle(table, columnId, "reorder")` in a custom header component. Spread the returned bindings on your button to retain touch, mouse, and keyboard behavior. For custom button-based settings, use `getGridColumnSteps(table, columnId, "resize")` or `getGridColumnSteps(table, columnId, "reorder")`. The returned `decrease` and `increase` handlers are absent at the corresponding size or order limits.
 
@@ -391,7 +391,7 @@ function Example() {
 }
 ```
 
-### Show loading and error states
+### ![](../../assets/readme-icons/alert-circle.svg)Show loading and error states
 
 For remote data, pass `request={{ status: "loading" }}` while fetching and keep the previous rows in `options.data` during a refresh. Use `request={{ status: "error", message: "Could not load people", retry: refetch }}` for a retryable failure. The empty message appears once the request is ready. Reuse an application status component through `renderRequest`. For cursor pagination with an unknown total, set `pageCount: -1` in the table options and pass `hasNextPage={nextCursor != null}`.
 
@@ -418,7 +418,7 @@ function DataGridExample() {
 }
 ```
 
-### Refresh remote data
+### ![](../../assets/readme-icons/refresh.svg)Refresh remote data
 
 Pass `refresh={{ refresh: refetch }}` to enable a toolbar button and One’s
 pull-to-refresh where the host supports it. Keep the old rows in `options.data`
@@ -448,7 +448,7 @@ function DataGridExample() {
 }
 ```
 
-### Scroll to a row by ID
+### ![](../../assets/readme-icons/arrows-sort.svg)Scroll to a row by ID
 
 Pass `gridRef={gridRef}` with `const gridRef = useRef<DataGridHandle>(null)` and call `gridRef.current?.scrollToRow(id, { animated: false })` to jump to an ID in the current virtual body. The method returns `false` for a filtered-out, off-page, pinned, or unavailable row. Load or reveal that row in the model before calling it. Call `gridRef.current?.scrollToColumn(columnId, { animated: false })` to reveal a visible column, with room for pinned columns where possible. A hidden or missing column returns `false`. For incremental loading, pass `onEndReached={loadMore}` and let the app deduplicate calls and check whether more data is available.
 
@@ -478,7 +478,7 @@ function DataGridExample() {
 }
 ```
 
-### Focus a cell by row and column
+### ![](../../assets/readme-icons/accessible.svg)Focus a cell by row and column
 
 With `keyboardNavigation` enabled, use `gridRef.current?.focusCell({ rowId, columnId })` to focus a validation error or return focus after closing an editor. The request can reveal virtualized rows and columns. It returns false when the address is unavailable, such as a hidden column or a row on another page. If a focused row leaves the model, the grid returns focus to its entry point so Enter can resume navigation. Set `<DataGrid keyboardNavigation focusNearestRow {...props} />` to keep focus in the same column at the previous displayed position, or the last row if that position is gone. Headless renderers can pass `focusNearestRow: true` to `useGridKeyboard`. Use `recoverFocusedRow={(rowId, table) => findRelatedRow(rowId, table)?.id}` to choose a displayed replacement in the default renderer. If the app declines, a tree grid tries a visible ancestor before trying `focusNearestRow`. A headless renderer can provide the same policy as `recoverRow: (rowId) => findRelatedRow(rowId, table)?.id`. If a data update also removes the focused column, the replacement row receives focus at the nearest remaining column position.
 
@@ -501,7 +501,7 @@ function Example() {
 
 When `gridRef.current?.focusCell({ rowId, columnId })` has to mount a distant cell, focus stays on another control if the user moves there before the cell mounts.
 
-### Copy a focused cell
+### ![](../../assets/readme-icons/accessible.svg)Copy a focused cell
 
 Use `onCopyCell` with `keyboardNavigation` to handle Ctrl+C or Cmd+C on a focused data cell. Return `true` after dispatching your copy action and `false` if the cell should keep normal platform behavior. For example, `onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}` can exclude certain columns. In a headless renderer, supply `copyCell: (rowId, columnId) => copyValue(rowId, columnId)` to `useGridKeyboard`.
 Use `onPasteText={(cell, text) => startDraft(cell, text)}` to receive plain text directly from a browser paste event on a focused data cell. Return `true` to consume the event. A nested input or other cell control keeps its own paste behavior. Use `pasteText` for a headless keyboard renderer. Enable one paste path per host, for example `onPasteCell={One.platform === "web" ? undefined : startPaste}`, so the shortcut callback leaves the browser paste event available.
@@ -530,7 +530,7 @@ function DataGridExample() {
 
 ## Export data
 
-### Export the current page as CSV
+### ![](../../assets/readme-icons/file-download.svg)Export the current page as CSV
 
 Use `exportGridCsv(table)` to export the current model page with visible accessor columns in logical grid order. Use `{ rows: "displayed" }` to export pinned top rows, the full virtual body for the current page, and pinned bottom rows in display order. Use `{ rows: "filtered" }` to export the pre-pagination model or `{ rows: "selected" }` to export selected rows in the loaded data, regardless of the current filter. For unloaded server pages, send the filters or selected IDs to your backend. Pass `columnIds: ["name", "team"]` to restrict the export to those visible accessor columns in grid order. Override values with `formatValue` and headers with `formatHeader`. The exporter quotes commas, quotes, and line breaks, and prefixes formula-like strings with an apostrophe.
 Use `exportGridCsv(table, { rows: 'filtered-records' })` for the loaded records matching the query, including records inside collapsed groups and tree branches. The export follows the sorted model before expansion and pagination and skips generated group summaries. The `/data-grid?csv-filtered-records` sandbox uses this option to copy matching records.
@@ -550,7 +550,7 @@ const selectedNames = exportGridCsv(table, {
 const approved = streamGridCsv(table, { rows: ['person-3', 'person-1'] })
 ```
 
-### Choose which rows and columns to export
+### ![](../../assets/readme-icons/file-download.svg)Choose which rows and columns to export
 
 Use `orderedColumnIds` for a report with a specific field order. For example, `exportGridCsv(table, { rows: approvedIds, orderedColumnIds: ['team', 'name'] })` writes Team first even if Team is hidden in the grid. Only explicitly named accessor columns are included. Combine it with `columnIds: allowedFields` if an app policy restricts the export further. The `/data-grid?csv-report` sandbox uses this option in its clipboard action.
 
@@ -576,7 +576,7 @@ function DataGridExample() {
 }
 ```
 
-### Stream CSV to a file
+### ![](../../assets/readme-icons/file.svg)Stream CSV to a file
 
 Use `streamGridCsv(table, options)` to send UTF-8 records to a file writer without building the entire CSV string. It captures row membership and column order when called, then reads values and formats each record as the consumer pulls. Keep row data immutable and pass a stable column definitions array, such as `options={{ data, columns: memoizedColumns }}`. Replacing that array during the export rejects the next read, and `saveStreamAs` discards the incomplete output. Start `saveStreamAs` from a user gesture, and handle the result in the application.
 
@@ -591,7 +591,7 @@ const result = await saveStreamAs(
 )
 ```
 
-### Cancel a streaming export
+### ![](../../assets/readme-icons/file-download.svg)Cancel a streaming export
 
 For a cancellable local export, give `streamGridCsv` and `saveStreamAs` the same signal. Calling `controller.abort()` stops future CSV reads and lets the save operation discard partial output.
 
@@ -607,7 +607,7 @@ const saving = saveStreamAs('people.csv', source, { signal: controller.signal })
 const cancel = () => controller.abort()
 ```
 
-### Report export progress
+### ![](../../assets/readme-icons/file-download.svg)Report export progress
 
 Pass `onProgress: setProgress` to show how many data rows the stream has generated. The initial header reports zero data rows, and the total reflects the rows captured when the stream was created. Use the result of the save operation to report when the file has been saved.
 
@@ -626,7 +626,7 @@ const label = progress
   : ''
 ```
 
-### Export a server-wide selection
+### ![](../../assets/readme-icons/file-download.svg)Export a server-wide selection
 
 For a server-wide selection, send the active query and excluded IDs to the backend. For an explicit selection, send `{ selectedIds: getGridSelection(table).ids }` so the backend can export records outside the current filter and page. The remote sandbox offers **Save selected people as CSV** for that case. The remote sandbox's **Save matching people as CSV** action reads the server response into `saveStreamAs` after the user chooses a destination. The endpoint builds the CSV with `new Response(streamGridCsv(matchingTable), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })`, where `matchingTable` contains the matching rows after exclusions. For cancellable exports, pass the same signal to `fetch(url, { signal: controller.signal })` and `saveStreamAs(name, source, { maxBytes, signal: controller.signal })`. Keep the cancel action available outside selection-dependent controls while the export is active.
 
@@ -641,7 +641,7 @@ const response = new Response(streamGridCsv(matchingTable), {
 })
 ```
 
-### Fall back to a browser download
+### ![](../../assets/readme-icons/file-download.svg)Fall back to a browser download
 
 If `saveStreamAs(name, source, options)` returns `"unsupported"` and `getFileCapabilities().download` is true, the remote sandbox prepares at most 1 MiB in memory. A separate click starts the download. The browser manages the destination, so the sandbox reports that it requested the download.
 
@@ -658,7 +658,7 @@ if (result === 'unsupported' && getFileCapabilities().download) {
 download(preparedCsv.name, preparedCsv.bytes, { mimeType: 'text/csv' })
 ```
 
-### Copy selected rows as CSV
+### ![](../../assets/readme-icons/layout.svg)Copy selected rows as CSV
 
 Use One’s clipboard from an app-owned selection action to copy CSV. Disable the action when `loadedRows.length === 0` and use the clipboard result to announce whether the copy succeeded.
 
@@ -700,7 +700,7 @@ function DataGridExample() {
 
 ## Edit cells
 
-### Keep drafts outside virtual rows
+### ![](../../assets/readme-icons/pencil.svg)Keep drafts outside virtual rows
 
 Keep an edit above the virtualized body with `useGridCellEditor(async (draft, signal) => saveCell(draft, signal))`. In `renderCell`, match `edit.rowId` and `edit.columnId` before showing the draft controls. Call `begin({ rowId, columnId, value })` to open an editor, `setValue(next)` to update its draft, and `commit()` to save. Throw from the save handler for validation or persistence failures and render `edit.error` to let the user correct or retry. The hook keeps the draft as rows mount and unmount. An app owns the updated data and should pass the supplied abort signal to its transport and check it before publishing a result.
 
@@ -711,7 +711,7 @@ const editor = useGridCellEditor((draft, signal) => saveCell(draft, signal))
 editor.begin({ rowId, columnId, value })
 ```
 
-### Cancel a draft with Escape
+### ![](../../assets/readme-icons/refresh.svg)Cancel a draft with Escape
 
 With an app-owned editor, use `event.preventDefault()` when Escape cancels a draft. The editable sandbox at `/data-grid-edit` focuses the input when a draft starts and returns focus to the cell when the editor closes. It keeps focus where the user moved it during an asynchronous save.
 
@@ -733,7 +733,7 @@ function Example() {
 }
 ```
 
-### Track unsaved changes
+### ![](../../assets/readme-icons/eye.svg)Track unsaved changes
 
 Use `editor.dirty` to show unsaved changes or decide whether navigation needs confirmation. A draft becomes clean again when its starting value is restored. If an edit starts with a proposed value, such as pasted text, supply the original cell value in `begin`. For structured drafts, pass `{ isEqual: (baseline, draft) => baseline.name === draft.name }` to the hook.
 
@@ -754,7 +754,7 @@ function Example() {
 }
 ```
 
-### Validate against the starting value
+### ![](../../assets/readme-icons/circle-check.svg)Validate against the starting value
 
 The save handler receives the starting value as its third argument. Send
 that value to a backend that compares it atomically with the stored value
@@ -768,7 +768,7 @@ const editor = useGridCellEditor<string>((draft, signal, baseline) =>
 )
 ```
 
-### Open an editor with F2
+### ![](../../assets/readme-icons/keyboard.svg)Open an editor with F2
 
 Use `onEditCell` with `keyboardNavigation` to open your editor directly when F2 is pressed on a data cell. Return true when the editor opens. Return false for read-only cells or when you want F2 to focus the cell’s first available control. The sandbox at `/data-grid-edit?direct-edit` demonstrates both paths.
 
@@ -794,7 +794,7 @@ function DataGridExample() {
 }
 ```
 
-### Open a headless editor from the keyboard
+### ![](../../assets/readme-icons/keyboard.svg)Open a headless editor from the keyboard
 
 In a fully headless renderer, use `useGridKeyboard({ rows, columns, editCell: (rowId, columnId) => openEditor(rowId, columnId) })` to handle the same shortcut with app-owned markup.
 
@@ -804,7 +804,7 @@ import { useGridKeyboard } from 'onyxia/data-grid'
 const keyboard = useGridKeyboard({ rows, columns, editCell: openEditor })
 ```
 
-### Abort a canceled or replaced save
+### ![](../../assets/readme-icons/refresh.svg)Abort a canceled or replaced save
 
 When an edit is canceled or replaced, its pending `commit()` resolves to `false` immediately. Pass the editor’s abort signal to your save transport so it can stop work, and use the return value to advance your workflow only after a successful save.
 
@@ -822,7 +822,7 @@ async function saveAndAdvance() {
 
 ## Configure the grid layout
 
-### Save column layout preferences
+### ![](../../assets/readme-icons/device-floppy.svg)Save column layout preferences
 
 Use `captureGridColumnLayout(table)` to save order, visibility, widths, and pinning in app-owned storage. On restore, validate the saved value against the current column definitions with `resolveGridColumnLayout`. It drops removed IDs, clamps saved widths to current limits, respects current hide and pin permissions, keeps the app’s initial width for columns such as `{ accessorKey: "name", enableResizing: false, size: 180 }`, and preserves default order positions, visibility, sizes, and pin positions for newly added columns when the snapshot includes their previous schema. For example, restoring `["team", "name", "points"]` over the new default `["name", "id", "team", "points"]` produces `["team", "id", "name", "points"]`. With a saved `start: ["name"]` and a new default of `start: ["id", "name"]`, the new ID column stays before Name on the start edge. Unknown storage versions return `undefined`. The `/data-grid-layout` sandbox keeps app defaults in `options.initialState` and loads validated preferences into controlled layout state. **Reset columns** restores the defaults in the current session. **Forget saved layout** also deletes the stored snapshot. Save via `One.Storage.setItem(key, JSON.stringify(snapshot))`.
 
@@ -887,7 +887,7 @@ function DataGridExample() {
 }
 ```
 
-### Measure variable row heights
+### ![](../../assets/readme-icons/layout.svg)Measure variable row heights
 
 For wrapping text or expanded content, pass `rowMeasurement="exact"` to let One measure loaded body rows before computing distant scroll positions. Exact mode does more layout work up front. For large lists where approximate jumps are acceptable, use `estimatedRowHeight={48}`. Pass `rowOverscan={3}` to tune how many extra rows are mounted and `onBodyRangeChange={({ first, end }) => prefetch(first, end)}` to react to One's visible range. These indices refer to the unpinned body on the current page.
 
@@ -906,7 +906,7 @@ function DataGridExample() {
 }
 ```
 
-### Localize labels and announcements
+### ![](../../assets/readme-icons/accessible.svg)Localize labels and announcements
 
 Pass a partial `messages` object to localize built-in visible labels and announcements. The grid fills omitted keys from `defaultGridMessages`. Keep column titles and row names in your app data or renderers, and pass the appropriate `direction` for the locale.
 
@@ -931,7 +931,7 @@ function DataGridExample() {
 }
 ```
 
-### Window wide tables
+### ![](../../assets/readme-icons/layout.svg)Window wide tables
 
 For wide tables, pass `columnOverscan={2}` to mount only nearby scrolling body cells. The full header and pinned columns stay mounted. Use `rowHeight={36}` for consistent vertical geometry when different columns enter the window. Keyboard navigation reveals offscreen cells by column ID, and `aria-colindex` reports each mounted cell's position in the full grid.
 Set `direction="rtl"` to start the grid at the right edge and mirror column order, pinning, and horizontal keyboard movement. TanStack pinning state keeps logical `start` and `end` keys. For custom header handles, pass the same direction to `useGridColumnHandle(table, columnId, "reorder", "rtl")`.
@@ -954,7 +954,7 @@ function DataGridExample() {
 }
 ```
 
-### Expand row details
+### ![](../../assets/readme-icons/layout.svg)Expand row details
 
 For row details, keep the expanded row IDs in the app and render the disclosure and details in a cell. The sandbox returns to the first row with `gridRef.current?.scrollToRow("1", { animated: true, viewPosition: 0 })`. With One 3.2.2, the same return with `animated: false` left the viewport at the end in iOS Stage. The `/data-grid-variable` sandbox uses `rowMeasurement="exact"` so the row grows with its contents and the details stay open when a virtual row unmounts.
 
@@ -992,7 +992,7 @@ function DataGridExample() {
 
 ## Customize rendering and controls
 
-### Subscribe a custom control to an existing table
+### ![](../../assets/readme-icons/eye.svg)Subscribe a custom control to an existing table
 
 Use `useGridTableState(table)` in a React component that receives an existing table, including components rendered from a grid slot. The table identity stays stable while its controlled or internal state changes. Render from the returned state and use the table’s shared actions to update it. The custom sort panel at `/data-grid?custom-sort-panel` uses this subscription.
 
@@ -1030,7 +1030,7 @@ function DataGridExample() {
 }
 ```
 
-### Reuse keyboard navigation in a custom renderer
+### ![](../../assets/readme-icons/keyboard.svg)Reuse keyboard navigation in a custom renderer
 
 Pass the body rows and logical column IDs to `useGridKeyboard`. Supply a new `rows` array when the displayed row order changes so navigation can rebuild its row index. Spread
 `keyboard.grid`, `keyboard.row`, and `keyboard.cell(row.id, column.id)` onto
@@ -1095,7 +1095,7 @@ function CustomPeople({ options }) {
 }
 ```
 
-### Render cells with React components
+### ![](../../assets/readme-icons/layout.svg)Render cells with React components
 
 Pass a component as `cell`, `aggregatedCell`, or `header` in a column definition.
 It receives the TanStack context and can use hooks, return multiple children, or
@@ -1121,7 +1121,7 @@ const statusColumn = {
 }
 ```
 
-#### Preserve cell state across scrolling
+#### ![](../../assets/readme-icons/arrows-sort.svg)Preserve cell state across scrolling
 
 Store state that must survive scrolling outside the cell, keyed by row and
 column ID. For example, use `useGridCellEditor(save)` above `<DataGrid />` to
@@ -1133,7 +1133,7 @@ import { useGridCellEditor } from 'onyxia/data-grid'
 const editor = useGridCellEditor(save)
 ```
 
-### Style the aligned grid
+### ![](../../assets/readme-icons/palette.svg)Style the aligned grid
 
 Pass `styles` to theme the default grid while keeping its keyboard, scroll,
 pinning, and virtualization behavior. For example, alternate body row colors
@@ -1161,7 +1161,7 @@ function DataGridExample() {
 }
 ```
 
-### Handle empty results
+### ![](../../assets/readme-icons/layout.svg)Handle empty results
 
 When a request is ready, the grid distinguishes an empty dataset, a filter
 with no matches, and an empty page. Use `renderEmpty` to supply app-specific
@@ -1189,7 +1189,7 @@ function DataGridExample() {
 }
 ```
 
-### Expand or collapse all branches
+### ![](../../assets/readme-icons/route.svg)Expand or collapse all branches
 
 Add `<DataGrid expansionControls ... />` for toolbar actions in a grouped grid. Use `renderExpansionControls={(controls, defaults) => defaults}` to wrap those actions or call `getGridExpansionControls(table).expandAll()` from your own control. Expand all sets TanStack’s global expansion state, so newly loaded branches can also appear expanded. For a lazy tree, enable the toolbar when that behavior fits the app’s loading policy.
 
@@ -1207,7 +1207,7 @@ function DataGridExample() {
 }
 ```
 
-#### Recover focus after a branch closes
+#### ![](../../assets/readme-icons/accessible.svg)Recover focus after a branch closes
 
 When a branch closes while focus is still on a child, `<DataGrid treeGrid ... />` recovers focus to the same column of its nearest visible ancestor. In a custom keyboard renderer, pass `recoverRow: (rowId) => visibleAncestorId(rowId)` to `useGridKeyboard` for this recovery behavior.
 
@@ -1223,7 +1223,7 @@ const keyboard = useGridKeyboard({
 
 ### Customize group and tree disclosure
 
-#### Navigate the hierarchy with arrow keys
+#### ![](../../assets/readme-icons/route.svg)Navigate the hierarchy with arrow keys
 
 In the hierarchy cell of a `<DataGrid treeGrid ... />`, ArrowRight opens a collapsed branch or focuses its first visible child. ArrowLeft closes an open branch or focuses its visible parent. With `direction="rtl"` the arrows reverse. When an arrow has no tree action, it still moves between columns where possible.
 
@@ -1237,7 +1237,7 @@ function DataGridExample() {
 }
 ```
 
-#### Render grouped rows or nested data
+#### ![](../../assets/readme-icons/layout.svg)Render grouped rows or nested data
 
 Set `options.initialState.grouping` to group rows, or pass `getSubRows` to show
 a tree. Customize the disclosure with `renderRowExpansion` and label groups with
@@ -1269,7 +1269,7 @@ function DataGridExample() {
 }
 ```
 
-#### Enable tree grid semantics
+#### ![](../../assets/readme-icons/accessible.svg)Enable tree grid semantics
 
 Use `treeGrid` for a hierarchical table. It enables keyboard navigation, indents
 nested rows in their hierarchy column, and exposes their level and expansion
@@ -1297,7 +1297,7 @@ function DataGridExample() {
 }
 ```
 
-#### Load children on demand
+#### ![](../../assets/readme-icons/layout.svg)Load children on demand
 
 For lazy children, use `getRowCanExpand` to make an unloaded parent expandable
 and drive loading from the controlled `expanded` state. Set
@@ -1333,7 +1333,7 @@ function DataGridExample() {
 
 ### Build a custom sort control
 
-#### Show the built-in sort panel
+#### ![](../../assets/readme-icons/arrows-sort.svg)Show the built-in sort panel
 
 Add `<DataGrid sortControls ... />` for a sort panel. Press Escape inside the open panel to close it and return to the Sort columns button while keeping the active sorts.
 
@@ -1345,7 +1345,7 @@ function DataGridExample() {
 }
 ```
 
-#### Bind a single-column sort control
+#### ![](../../assets/readme-icons/arrows-sort.svg)Bind a single-column sort control
 
 Use `getGridColumnSort(table, columnId)` in a header, toolbar, or headless
 renderer. It returns the column's direction and priority with the same actions
@@ -1378,7 +1378,7 @@ function DataGridExample() {
 }
 ```
 
-#### Announce hidden sort columns
+#### ![](../../assets/readme-icons/accessible.svg)Announce hidden sort columns
 
 When a sorted column is hidden, the default grid names it in a status message and includes that message in the grid's accessible description. Customize the notice with `renderHiddenSorts`, or read `getGridHiddenSorts(table)` in a headless grid. The reported priorities include visible sorts.
 
@@ -1398,7 +1398,7 @@ function DataGridExample() {
 }
 ```
 
-#### List every sortable column
+#### ![](../../assets/readme-icons/layout.svg)List every sortable column
 
 The Sort columns panel includes sortable groups and hidden columns. Use `getGridSortControls(table).columns` to build your own panel with one entry per logical column, even when the grid splits a group header across pin regions.
 
@@ -1418,7 +1418,7 @@ const sortButtons = getGridSortControls(table).columns.map(
 )
 ```
 
-### Replace individual toolbar controls
+### ![](../../assets/readme-icons/refresh.svg)Replace individual toolbar controls
 
 Pass `renderSearch` or `renderSortControls` to replace just that control. Providing a slot enables the control. Return its `defaults` argument to wrap the built-in presentation. The localized sandbox uses both slots.
 
@@ -1452,7 +1452,7 @@ function DataGridExample() {
 
 ### Build custom search and filter controls
 
-#### Debounce global search
+#### ![](../../assets/readme-icons/clock.svg)Debounce global search
 
 Use `<DataGrid search searchDebounceMs={200} {...props} />` to keep typing responsive while delaying each search update. Enter applies the draft immediately. Clear filters discards any pending search. Use `onSearchPendingChange={setSearchPending}` and `disabled={searchPending || request.status !== "ready"}` for app actions that should wait for the applied results. For an app-owned `DataGrid` input, bind `renderSearch={(_filters, _defaults, draft) => <SearchField draft={draft} />}` so the built-in Clear filters action cancels the same draft. Bind `value={draft.text}`, call `draft.setText(text, composing)` on change, and call `draft.flush()` to apply immediately. Use `useGridSearchDraft(appliedSearch, updateSearch, 200)` to manage the draft in a fully headless renderer.
 When replacing a query from a saved view, render `<DataGrid searchResetKey={queryRevision} {...props} />` and increment `queryRevision` alongside the controlled query update. That discards any draft even if the restored search text matches the current applied text. Pass `columnFilterResetKey={queryRevision}` alongside it to discard numeric and date range drafts that use `useGridRangeDraft` when restoring the same filter values. The built-in Clear filters action also discards these drafts without changing the page when there are no applied filters. Pass `onColumnFilterPendingChange={setColumnFilterPending}` to track unapplied range inputs that use the shared draft, for example to disable saving a view until the user applies or clears the edits. Fully headless renderers can pass the revision to `useGridSearchDraft(appliedSearch, updateSearch, 200, queryRevision)`.
@@ -1481,7 +1481,7 @@ function DataGridExample() {
 }
 ```
 
-#### Clear hidden column filters
+#### ![](../../assets/readme-icons/trash.svg)Clear hidden column filters
 
 When a filtered column is hidden, the default grid names it in a status notice and offers a clear button for that filter. Use `getGridHiddenFilters(table)` in a headless grid or supply `renderHiddenFilters` to replace the notice.
 
@@ -1505,7 +1505,7 @@ function DataGridExample() {
 }
 ```
 
-#### Clear search and filters independently
+#### ![](../../assets/readme-icons/trash.svg)Clear search and filters independently
 
 When search and a column filter are both in use, **Clear search** keeps the column filters and cancels any pending search draft. If there is an applied search, clearing returns to page one. Use `renderClearSearch={(clear) => <button onClick={clear}>Reset search</button>}` to customize the action, or call `getGridFilters(table).clearSearch()` in a headless renderer.
 Use `renderClearFilters={(clear) => <button onClick={clear}>Reset search</button>}` to replace the shared action wherever the default renderer offers it, including the filtered empty state. The localized sandbox returns focus to its search field after clearing.
@@ -1543,7 +1543,7 @@ function DataGridExample() {
 }
 ```
 
-#### Send typed filters to the server
+#### ![](../../assets/readme-icons/filter.svg)Send typed filters to the server
 
 With `manualFiltering: true`, calls such as `getGridFilters(table).setSearch(false)` can send typed values to the server. The grid treats `false` and `0` as active filters and uses `undefined`, `null`, or an empty string for no global filter.
 
@@ -1583,7 +1583,7 @@ function DataGridExample() {
 
 ### Build a custom pagination control
 
-#### Offset variable-size server pages
+#### ![](../../assets/readme-icons/layout.svg)Offset variable-size server pages
 
 For variable-size server pages, pass `rowIndexOffset={response.rowIndexOffset}` with the response rows. If three rows precede the page, set `rowIndexOffset={3}`. The grid adds its header rows when reporting accessible row indices. Keep the offset with retained rows during a new request. If the supplied offset would make any displayed row index unsafe, such as `rowIndexOffset={Number.MAX_SAFE_INTEGER}` on a populated page, the grid falls back to the page-based offset. It reports `aria-rowcount="-1"` when the total including header rows cannot be represented safely.
 Use `renderPagination={(paging, defaults) => ...}` to enable or replace just the pagination controls. The binding already accounts for `request.status` and `hasNextPage`. For example, use `disabled={paging.disabled}` for a page-size selector and `disabled={!paging.canNext}` on a Next button.
@@ -1607,7 +1607,7 @@ function DataGridExample() {
 }
 ```
 
-#### Render pagination in a custom footer
+#### ![](../../assets/readme-icons/arrows-sort.svg)Render pagination in a custom footer
 
 Use `getGridPagination(table)` in an app-owned footer. For known totals,
 `paging.goToPage(3)` requests page three if it exists. For cursor-backed data,
@@ -1656,7 +1656,7 @@ function DataGridExample() {
 
 ### Build app-owned selection controls
 
-#### Clear selected row IDs
+#### ![](../../assets/readme-icons/trash.svg)Clear selected row IDs
 
 Call `clearIds(ids)` from `renderSelectionActions` to remove specific loaded or unloaded selections. Use `{ ifUnchanged: true }` when applying a server preview tied to that selection snapshot. The guarded action skips the change if the user has since changed selection. The remote sandbox uses it to clear IDs reported as unavailable.
 
@@ -1668,7 +1668,7 @@ const missingIds = await findUnavailablePeople(selection.ids)
 selection.clearIds(missingIds, { ifUnchanged: true })
 ```
 
-#### Count selections outside the current page
+#### ![](../../assets/readme-icons/list.svg)Count selections outside the current page
 
 The default toolbar counts selected rows outside the displayed page, including unloaded server rows. Use `getGridSelection(table).getDisplayedIds()` in a headless grid, or use `displayedIds` in `renderSelectionActions` to distinguish the current view from the full selection. A virtual row still belongs to the view when it scrolls offscreen. When some selected rows are elsewhere, use **Clear selection in this view** or call `getGridSelection(table).clearDisplayed()` to clear just the current page and pinned rows.
 
@@ -1697,7 +1697,7 @@ function DataGridExample() {
 }
 ```
 
-#### Build bulk selection actions
+#### ![](../../assets/readme-icons/list.svg)Build bulk selection actions
 
 Use `getGridSelection(table)` for a selected count and bulk actions. Send
 `selected.ids` to the server to include IDs from other responses. Call
@@ -1731,7 +1731,7 @@ function DataGridExample() {
 }
 ```
 
-#### Select a range of rows
+#### ![](../../assets/readme-icons/layout.svg)Select a range of rows
 
 For an app-owned range action, use `setGridRowRangeSelected(table, anchorId, targetId)`. It follows the displayed row order, including pins, and keeps selections outside the range. Pass `false` as the last argument to clear the same range.
 
@@ -1750,7 +1750,7 @@ function Example() {
 }
 ```
 
-#### Select all server query matches
+#### ![](../../assets/readme-icons/filter.svg)Select all server query matches
 
 To select all records matching a server query, keep the query and its excluded
 IDs in app state. Use `getGridMatchingSelection` to project that selection onto
@@ -1793,7 +1793,7 @@ function DataGridExample() {
 }
 ```
 
-### Customize row pinning controls
+### ![](../../assets/readme-icons/layout.svg)Customize row pinning controls
 
 Enable `pinRows` to pin, unpin, or move rows directly between the two edges.
 With `options.keepPinnedRows: true`, moving a pinned row keeps it visible
@@ -1822,7 +1822,7 @@ function DataGridExample() {
 }
 ```
 
-### Save pinned rows
+### ![](../../assets/readme-icons/device-floppy.svg)Save pinned rows
 
 Use `captureGridRowPinning(table)` to store ordered row IDs for both edges.
 After loading the records and applying any saved grouping, use
@@ -1845,7 +1845,7 @@ if (saved !== null) {
 }
 ```
 
-#### Control row pinning from the app
+#### ![](../../assets/readme-icons/layout.svg)Control row pinning from the app
 
 Apps can control the pin state with `options.state.rowPinning` and
 `options.onRowPinningChange`. The default pin controls and calls to
@@ -1877,7 +1877,7 @@ function DataGridExample() {
 
 ### Build an app-owned column settings panel
 
-#### Edit and reset column widths
+#### ![](../../assets/readme-icons/refresh.svg)Edit and reset column widths
 
 The settings panel accepts a width in pixels and includes a reset for each resizable column. Use `getGridColumnSettings(table, columnId)?.setWidth?.(208)` to apply a clamped width from a custom control. In an app-owned panel use `<button disabled={!settings.resetWidth} onClick={settings.resetWidth}>Reset width</button>` with `getGridColumnSettings(table, columnId)`. Resetting the width keeps the other columns, pinning, and grouping in place.
 
@@ -1897,7 +1897,7 @@ function Example() {
 }
 ```
 
-#### Render column settings in the toolbar
+#### ![](../../assets/readme-icons/layout.svg)Render column settings in the toolbar
 
 Use `renderColumnSettings` to render column settings inside the toolbar.
 `getGridColumnSettings(table, 'team')` exposes the current state and the
@@ -1944,7 +1944,7 @@ function DataGridExample() {
 
 ### Let users reorder rows
 
-#### Add keyboard-accessible reorder buttons
+#### ![](../../assets/readme-icons/keyboard.svg)Add keyboard-accessible reorder buttons
 
 Pass `onRowReorder` to add Earlier and Later buttons for flat, client-owned data.
 The grid requests a new order and waits for the app to supply it. The move
@@ -1974,7 +1974,7 @@ function OrderedPeople({ people }: { people: Person[] }) {
 }
 ```
 
-#### Build custom reorder controls
+#### ![](../../assets/readme-icons/arrows-sort.svg)Build custom reorder controls
 
 For custom controls, pass the same callback to
 `getGridRowSteps(table, row.id, onReorder).later?.()`. See
@@ -1987,7 +1987,7 @@ const moveLater = getGridRowSteps(table, row.id, onReorder).later
 moveLater?.()
 ```
 
-#### Drag rows into order
+#### ![](../../assets/readme-icons/arrows-sort.svg)Drag rows into order
 
 Use `dragRows` with `rowHeight={48}` and `onRowReorder={setRows}` to add
 drag handles to the virtual body. A pointer can drag a row and scroll at the
@@ -2026,7 +2026,7 @@ function DataGridExample() {
 }
 ```
 
-#### Restrict drag handles and destinations
+#### ![](../../assets/readme-icons/filter.svg)Restrict drag handles and destinations
 
 Use `rowReorderPolicy` to disable selected handles and constrain destinations
 for pointer, keyboard, and move buttons. The policy receives full-data indices.
@@ -2055,7 +2055,7 @@ function DataGridExample() {
 }
 ```
 
-#### Announce drag progress and cancellation
+#### ![](../../assets/readme-icons/clock.svg)Announce drag progress and cancellation
 
 The grid announces pickup, moves, drop, and cancellation for drag handles.
 Read the same events with `onRowDragEvent` or replace the live region through
@@ -2086,7 +2086,7 @@ function DataGridExample() {
 
 ### Append rows as users scroll
 
-#### Load the next page on scroll
+#### ![](../../assets/readme-icons/arrows-sort.svg)Load the next page on scroll
 
 Set `loadMore={{ hasMore: nextCursor != null, load: requestNext }}` and append
 the response to the current `options.data`. The control is disabled during
@@ -2116,7 +2116,7 @@ function DataGridExample() {
 }
 ```
 
-#### Guard concurrent page requests
+#### ![](../../assets/readme-icons/arrows-sort.svg)Guard concurrent page requests
 
 Keep the existing rows in the request handler and guard concurrent requests with
 `if (pending.current || loadedCursors.current.has(after)) return` before starting a fetch. The [batch-loading sandbox](../../sandbox/routes/data-grid-infinite.web.tsx)
@@ -2141,7 +2141,7 @@ async function loadNext(after: string) {
 
 ### Filter by counted choices
 
-#### Search available choices
+#### ![](../../assets/readme-icons/search.svg)Search available choices
 
 The default picker adds a choice search when there are at least 12 options. It keeps selected values and counts while narrowing the visible list. Use `getGridColumnFacets(filter).search("design")` in a custom picker, or pass `search(text, ({ value }) => formatChoice(value))` to match the names your app displays.
 
@@ -2151,7 +2151,7 @@ import { getGridColumnFacets } from 'onyxia/data-grid'
 const choices = getGridColumnFacets(filter).search('design')
 ```
 
-#### Enable counted choices for a column
+#### ![](../../assets/readme-icons/filter.svg)Enable counted choices for a column
 
 Use `gridFacetFilter` for columns with scalar values and enable
 `columnFilters` to show a multi-select facet picker. Counts include the
@@ -2181,7 +2181,7 @@ function DataGridExample() {
 }
 ```
 
-#### Select or clear matching choices
+#### ![](../../assets/readme-icons/trash.svg)Select or clear matching choices
 
 The default picker shows **Select matching choices** and **Clear matching choices** while a search is active. Both actions preserve selections outside the search. App-owned pickers can apply the same update in one call.
 
@@ -2191,7 +2191,7 @@ const matchingValues = facets.search(text).map(({ value }) => value)
 facets.setSelectedMany(matchingValues, true)
 ```
 
-#### Share choice search with a custom picker
+#### ![](../../assets/readme-icons/search.svg)Share choice search with a custom picker
 
 Use `getGridFacetSearch(facets, text, formatChoice)` to share the match list and bulk-action state with an app-owned picker. Bulk actions apply only to the current matches and do nothing for a blank search or a search with no matches. The sandbox shows a custom picker at `/data-grid?custom-facet`.
 
@@ -2228,7 +2228,7 @@ function Example() {
 }
 ```
 
-#### Set a facet’s selected state
+#### ![](../../assets/readme-icons/filter.svg)Set a facet’s selected state
 
 In an app-owned picker, call `getGridColumnFacets(filter).setSelected('Design', true)`
 with the binding from `renderColumnFilter`. For server-provided counts, pass a
@@ -2243,7 +2243,7 @@ facets.setSelected('Design', true)
 
 ### Load server results with a headless request
 
-#### Fetch a query and retain previous rows
+#### ![](../../assets/readme-icons/device-floppy.svg)Fetch a query and retain previous rows
 
 Use `useGridRequest(query, loadPeople, 'Could not load people')` when the grid owns a simple server request. It retains the last successful data while the current query loads or fails. Keep the query identity stable until its inputs change and define the loader outside the component or memoize it. Forward its signal to your transport so it can cancel work when the query changes or the grid unmounts.
 
@@ -2268,7 +2268,7 @@ function DataGridExample() {
 }
 ```
 
-#### Seed the initial results
+#### ![](../../assets/readme-icons/layout.svg)Seed the initial results
 
 If the app already has data for the first query, pass it as `initialData`. The hook reads it once and waits for a query change or `reload()` before fetching. Set `revalidateOnMount: true` to check for newer results immediately while keeping the supplied data visible. The `/data-grid-refresh?revalidate` sandbox shows this flow through a failed refresh and retry.
 
@@ -2296,7 +2296,7 @@ function DataGridExample() {
 }
 ```
 
-#### Wait for a required query input
+#### ![](../../assets/readme-icons/clock.svg)Wait for a required query input
 
 Pass `{ enabled: accountId !== undefined }` to wait for a required input. Disabling aborts active work and retains the last successful data. The grid leaves paging, refresh, and load more inactive while idle. Use `renderRequest` to explain what the user needs to do.
 
@@ -2324,7 +2324,7 @@ function DataGridExample() {
 }
 ```
 
-#### Clear old rows when the dataset changes
+#### ![](../../assets/readme-icons/trash.svg)Clear old rows when the dataset changes
 
 When the dataset changes, pass a new `dataScope` to discard the previous rows immediately. Keep the scope stable across sorting, paging, and filtering within the same dataset. The remote sandbox demonstrates a switch at `/data-grid-remote?switch-dataset`.
 
@@ -2337,7 +2337,7 @@ const result = useGridRequest(query, loadPeople, 'Could not load people', {
 })
 ```
 
-### Build a custom sort or filter disclosure
+### ![](../../assets/readme-icons/filter.svg)Build a custom sort or filter disclosure
 
 Use `useGridDisclosure()` to share the built-in panels’ open state, accessible trigger and panel relationship, and Escape handling. Spread `trigger` on a button and `panel` on the content it reveals. Call `dismiss()` to close and return focus, or `setOpen(false)` to close without moving focus. The sandbox demonstrates a custom sort panel at `/data-grid?custom-sort-panel`.
 
@@ -2396,7 +2396,7 @@ function DataGridExample() {
 }
 ```
 
-### Build a custom column width editor
+### ![](../../assets/readme-icons/pencil.svg)Build a custom column width editor
 
 Use `useGridColumnWidthDraft(columnId, settings)` with the binding from `getGridColumnSettings(table, columnId)`. The draft accepts finite widths, and applying it uses the current column limits. The editor discards its draft when the displayed width or column changes. The layout sandbox demonstrates this at `/data-grid-layout?custom-width`.
 
@@ -2435,7 +2435,7 @@ function WidthEditor({
 }
 ```
 
-### Build a custom page jump
+### ![](../../assets/readme-icons/arrows-sort.svg)Build a custom page jump
 
 Call `useGridPageJumpDraft(paging)` inside an app-owned pagination control. The hook validates the destination, clears old text when the current page or page size changes, and reports when a known total permits a direct jump. The remote sandbox demonstrates it at `/data-grid-remote?custom-page-jump`.
 
@@ -2475,7 +2475,7 @@ const renderPagination = (paging: GridPagination) => (
 )
 ```
 
-### Build a custom range filter with shared draft behavior
+### ![](../../assets/readme-icons/filter.svg)Build a custom range filter with shared draft behavior
 
 Render a component from `renderColumnFilter` and call `useGridRangeDraft(value, setValue, 'number')` inside it. Use `'date'` for calendar-date text. The hook validates bounds before applying them and participates in Clear filters, `columnFilterResetKey`, and `onColumnFilterPendingChange`. The `/data-grid?custom-range-filter` sandbox uses its own range fields and buttons.
 
@@ -2539,7 +2539,7 @@ function DataGridExample() {
 
 ### Keep saved views after a column rename
 
-#### Map renamed column IDs
+#### ![](../../assets/readme-icons/layout.svg)Map renamed column IDs
 
 When the same column gets a new ID, pass a map from saved IDs to current IDs. The query validator receives the current ID. The map is applied once per saved ID.
 
@@ -2549,7 +2549,7 @@ const layout = resolveGridColumnLayout(table, savedLayout, columnAliases)
 const query = resolveGridQuery(table, savedQuery, { columnAliases })
 ```
 
-#### Migrate older filter values
+#### ![](../../assets/readme-icons/filter.svg)Migrate older filter values
 
 Use `migrateColumnFilter` and `migrateGlobalFilter` when saved filter values have an older shape. Conversion runs before the corresponding validator. In a column migration, the callback receives the current ID after applying aliases. Return the original value if it already uses the current format. If conversion changes an applied filter, restore starts at page one.
 
@@ -2569,7 +2569,7 @@ const query = resolveGridQuery(table, savedQuery, {
 })
 ```
 
-### Restore supported page sizes
+### ![](../../assets/readme-icons/device-floppy.svg)Restore supported page sizes
 
 Pass `pageSizes` to `resolveGridQuery` when the app limits page sizes. If the saved size is no longer offered, restore uses the first positive safe integer in the list and opens page one with the saved filters applied. If a provided list has no valid sizes, restore returns `undefined`. The remote sandbox uses this policy when opening a shared grid link.
 
@@ -2583,7 +2583,7 @@ const restored = resolveGridQuery(table, savedQuery, {
 
 ### Save query and column preferences together
 
-#### Capture and resolve a saved view
+#### ![](../../assets/readme-icons/eye.svg)Capture and resolve a saved view
 
 Use `captureGridView(table)` to save query and column preferences in one value. Resolve it with `resolveGridView` and apply the returned state in one controlled update. The same column aliases apply to both parts. If either part fails validation, resolution returns `undefined`. The `/data-grid-layout?saved-view` sandbox saves and restores search and column visibility together.
 
@@ -2601,7 +2601,7 @@ if (stored !== null) {
 }
 ```
 
-#### Restore pinned rows and open branches
+#### ![](../../assets/readme-icons/device-floppy.svg)Restore pinned rows and open branches
 
 To restore pins and open branches with a saved view, store them alongside
 the view. Resolve the row snapshots after the restored query is active and
@@ -2634,7 +2634,7 @@ function restoreRows(updatedTable: typeof table) {
 }
 ```
 
-#### Keep open branches together on a page
+#### ![](../../assets/readme-icons/route.svg)Keep open branches together on a page
 
 To keep each open branch together on a client page, set
 `options={{ ...options, paginateExpandedRows: false }}`. Page size counts
@@ -2666,7 +2666,7 @@ function DataGridExample() {
 Try `/data-grid-tree?page-by-branch` to expand Launch on the first page and
 see Archive's row number update on the next page.
 
-### Save open branches
+### ![](../../assets/readme-icons/device-floppy.svg)Save open branches
 
 Use `captureGridExpansion(table)` and `resolveGridExpansion(table, saved)` to restore open tree branches or groups. Resolve after the app loads data and applies the saved grouping and filters so branch IDs can be checked against the current results. The snapshot names existing open branches explicitly, so newly added branches start closed when the saved state is restored. The sandbox at `/data-grid-tree?save-expansion` saves and restores this state via One Storage.
 
@@ -2678,7 +2678,7 @@ const expanded = resolveGridExpansion(updatedTable, saved)
 if (expanded) setExpanded(expanded)
 ```
 
-### Reveal a loaded row inside a collapsed branch
+### ![](../../assets/readme-icons/route.svg)Reveal a loaded row inside a collapsed branch
 
 Call `expandGridRowAncestors(table, rowId)` to open the existing ancestor path in one expansion update. It returns false for an unavailable row or a collapsed ancestor that cannot expand. After controlled expansion applies, call `gridRef.current?.focusCell({ rowId, columnId })` to focus the revealed cell when it is on the current page. The sandbox demonstrates this at `/data-grid-tree?reveal-branch`.
 
@@ -2691,7 +2691,7 @@ if (accepted && expansionApplied)
   gridRef.current?.focusCell({ rowId: 'review', columnId: 'name' })
 ```
 
-### Locate a row in paginated client results
+### ![](../../assets/readme-icons/search.svg)Locate a row in paginated client results
 
 Use `getGridRowPage(table, rowId)` to find a row’s one-based page in the current results. It follows sorting, filtering, and expansion. A displayed pin resolves to the current page. The helper returns `undefined` when the row is filtered out, collapsed, or the table uses manual pagination. The sandbox at `/data-grid?locate-row` uses this lookup to change pages and then focus the target cell.
 

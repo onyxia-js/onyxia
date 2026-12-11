@@ -7,7 +7,7 @@ Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists
 
 ## Usage
 
-### Import the controls
+### ![](../../assets/readme-icons/plug.svg)Import the controls
 
 Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. The controls use UI SDK primitives through Onyxia's adapter and do not require One's skin. The module uses React 19 and the peers listed below.
 
@@ -15,7 +15,7 @@ Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and
 bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
 ```
 
-### Style individual controls
+### ![](../../assets/readme-icons/palette.svg)Style individual controls
 
 Use ordinary classes for instance styling. Editors accept `classNames` for their field, label, messages, input, and clear action; `Select` accepts classes for each of its parts. Other controls accept `className` on their visual root. In Panda apps, use the preset's [theme tokens](../pandacss/README.md#override-onyxias-token-scales) for shared defaults and generated classes for instance overrides.
 
@@ -54,7 +54,7 @@ export function Preferences() {
 }
 ```
 
-### Apply Panda utility classes
+### ![](../../assets/readme-icons/palette.svg)Apply Panda utility classes
 
 In Panda apps, pass generated utility classes through `className` to customize a control's documented visual root. For editors this is the input or textarea; for dialogs and popovers it is the popup surface. `Select` exposes per-part `classNames` instead.
 
@@ -86,7 +86,7 @@ export function BrandedFields() {
 }
 ```
 
-### Add text and date inputs
+### ![](../../assets/readme-icons/pencil.svg)Add text and date inputs
 
 `TextInput`, `SearchInput`, `NumberInput`, and `TextArea` render semantic HTML editors, so each host can provide its normal keyboard, caret, selection, autofill, and secure-entry behavior. `DateInput`, `TimeInput`, and `DateTimeInput` use custom keyboard-editable segments with Onyxia styling; they do not open a system date or time picker.
 
@@ -117,7 +117,7 @@ function TextInputExample() {
 }
 ```
 
-### Add selection and range controls
+### ![](../../assets/readme-icons/list.svg)Add selection and range controls
 
 Switches, sliders, toggles, and progress bars render with Onyxia styling and use shared UI SDK behavior through the adapter. Select keeps its single- or multiple-selection behavior and renders its own list UI: `presentation="auto"` opens an Onyxia-rendered sheet on small touch screens and an anchored listbox elsewhere. The sheet has a custom dimmed backdrop and safe-area spacing; Select does not invoke a platform picker or system actionsheet. Set `presentation="popover"` or `presentation="sheet"` to force a layout. Segmented choices use native radio inputs styled by Onyxia. Tabs use UI SDK behavior through the adapter.
 
@@ -170,7 +170,7 @@ function SwitchExample() {
 }
 ```
 
-### Filter selector options
+### ![](../../assets/readme-icons/filter.svg)Filter selector options
 
 Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
 
@@ -197,7 +197,7 @@ function SelectExample() {
 }
 ```
 
-### Customize Select’s appearance
+### ![](../../assets/readme-icons/palette.svg)Customize Select’s appearance
 
 Use `classNames` to style Select's parts, and pass `unstyled` when supplying the complete appearance. Use `icon` or `clearIcon` to replace the decorative icons, or pass `null` to omit them.
 
@@ -221,7 +221,7 @@ function LanguagePicker() {
 }
 ```
 
-### Add overlays
+### ![](../../assets/readme-icons/code.svg)Add overlays
 
 Dialogs, alert dialogs, sheets, menus, popovers, and tooltips render their visible surfaces with Onyxia HTML and CSS. UI SDK primitives provide shared focus, dismissal, keyboard, and positioning behavior through the adapter; the host does not draw native menus, alerts, or sheet chrome.
 
@@ -290,7 +290,7 @@ function PhotoActions({
 }
 ```
 
-### Show toast notifications
+### ![](../../assets/readme-icons/eye.svg)Show toast notifications
 
 Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster.
 
@@ -317,7 +317,7 @@ export function SaveNotice() {
 
 ## Search suggestions
 
-### Add a typeahead or tokenizer
+### ![](../../assets/readme-icons/palette.svg)Add a typeahead or tokenizer
 
 Use `Typeahead` for one selection and `Tokenizer` for multiple removable selections. Pass `options` for local filtering or `loadOptions` for a debounced remote search. Set `minQueryLength={0}` to offer suggestions as soon as the field receives focus. Use `renderOption` to customize a suggestion and `renderToken` and `removeLabel` to customize a selection.
 
@@ -354,7 +354,7 @@ export function CityFields() {
 }
 ```
 
-### Build a custom search surface
+### ![](../../assets/readme-icons/search.svg)Build a custom search surface
 
 Use `useTypeahead` to drive a custom search surface.
 
@@ -384,7 +384,7 @@ export function CitySearch() {
 
 ## Calendar
 
-### Pick dates and ranges
+### ![](../../assets/readme-icons/list.svg)Pick dates and ranges
 
 Use `Calendar` to choose a date or an inclusive range. Pass ISO dates for bounds and initial values. Configure the locale and week start, disable unavailable dates, and render custom day content as needed. In range mode, Escape drops an unfinished selection.
 
@@ -409,7 +409,7 @@ export function BookingCalendar() {
 }
 ```
 
-### Build a custom calendar layout
+### ![](../../assets/readme-icons/layout.svg)Build a custom calendar layout
 
 Use `useCalendar` for month data and navigation in an app-owned layout.
 
@@ -439,7 +439,7 @@ export function MonthPreview() {
 }
 ```
 
-## Date range field
+## ![](../../assets/readme-icons/adjustments.svg)Date range field
 
 Use `DateRangeInput` when the calendar should open from a field. Pass named `presets` for common ranges. Set date limits with `min` and `max`, and set inclusive length limits with `minDays` and `maxDays`. Clearing sends `null`. Use `startName` and `endName` to submit the ISO endpoints with a form.
 
@@ -473,7 +473,7 @@ export function StayField() {
 }
 ```
 
-## PIN and verification codes
+## ![](../../assets/readme-icons/keyboard.svg)PIN and verification codes
 
 Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
 
@@ -501,7 +501,7 @@ export function VerificationForm({
 }
 ```
 
-## Ratings
+## ![](../../assets/readme-icons/adjustments.svg)Ratings
 
 Use `InputRating` to collect a score. Set `step={0.5}` for half stars and `deselectable` to let users clear the score by pressing it again. Pass `readOnly` to display an average. Use `renderItem` for app-owned artwork and `getValueLabel` to name scores in your app's language.
 
@@ -534,7 +534,7 @@ export function StayRatings({ average }: { average: number }) {
 
 ## Color picker
 
-### Edit a color
+### ![](../../assets/readme-icons/palette.svg)Edit a color
 
 Use `ColorPicker` to edit a CSS color with a saturation and brightness area, a hue slider, and a text field. Add `showAlpha` for opacity and `presets` for named quick choices. Use `onValueChange` for live preview or `onValueCommit` to save after an interaction ends.
 
@@ -558,7 +558,7 @@ export function BrandColor({ save }: { save: (color: string) => void }) {
 }
 ```
 
-### Arrange the color picker parts
+### ![](../../assets/readme-icons/palette.svg)Arrange the color picker parts
 
 Arrange `ColorArea`, `ColorSlider`, `ColorField`, and `ColorSwatch` inside `ColorPicker` to build a custom layout that shares the same color state.
 
@@ -583,7 +583,7 @@ export function BackgroundColor() {
 }
 ```
 
-## Link previews
+## ![](../../assets/readme-icons/link.svg)Link previews
 
 Use `HoverCard` to preview a link on hover or keyboard focus. Give the preview a label and use `side`, `align`, and `delay` as needed. Touch users can follow the link to the full content.
 
@@ -606,7 +606,7 @@ export function PersonLink() {
 }
 ```
 
-## Bounded measurements
+## ![](../../assets/readme-icons/adjustments.svg)Bounded measurements
 
 Use `Meter` for a measurement with a known range, such as storage used. Pass `min` and `max` for its bounds, `format` for the visible reading, and `getValueLabel` for the spoken value. Use `renderIndicator` to replace the ring.
 
@@ -641,7 +641,7 @@ export function StorageMeters({ used }: { used: number }) {
 
 ## Checkbox rows
 
-### Add a single checkbox
+### ![](../../assets/readme-icons/code.svg)Add a single checkbox
 
 Use `CheckboxInput` for a single setting or confirmation. Pass `checked` and handle the native `onChange` event to own the state, and set `indeterminate` to represent a mixed selection. Pass `renderIndicator` to draw your own mark.
 
@@ -678,7 +678,7 @@ export function UpdatePreference() {
 }
 ```
 
-### Let users check several options
+### ![](../../assets/readme-icons/circle-check.svg)Let users check several options
 
 Use `CheckboxList` when several independent options can be checked. Pass a controlled `value`, or seed an uncontrolled list with `defaultValue`. Set `hasDividers` to separate vertical rows and use `renderOption` for custom label content.
 
@@ -704,7 +704,7 @@ export function NotificationChannels() {
 }
 ```
 
-### Let users pick one option
+### ![](../../assets/readme-icons/list.svg)Let users pick one option
 
 Use `RadioList` to pick one value from a labeled group. Pass `name` to submit the selected option, `description` on individual options for supporting text, and `horizontal` to arrange options across the available width.
 
@@ -728,7 +728,7 @@ export function PrimaryChannel() {
 }
 ```
 
-## Form fields
+## ![](../../assets/readme-icons/adjustments.svg)Form fields
 
 Use `Field` to connect a label, description, and validation feedback to a form control. Supply `invalid` and `error` for app-managed validation.
 
@@ -752,7 +752,7 @@ export function DisplayName({ taken }: { taken: boolean }) {
 
 ## Disclosure panels
 
-### Open and close one panel
+### ![](../../assets/readme-icons/adjustments.svg)Open and close one panel
 
 Use `Collapsible` for one panel. Set `defaultOpen` to start expanded. Use `keepMounted` when local state inside the panel should survive closing it.
 
@@ -768,7 +768,7 @@ export function DeliveryDetails() {
 }
 ```
 
-### Group related disclosure panels
+### ![](../../assets/readme-icons/list.svg)Group related disclosure panels
 
 Use `Accordion` for related sections. Supply stable section values, and set `multiple` when several may be open at once.
 
@@ -798,7 +798,7 @@ export function DeliveryFAQ() {
 }
 ```
 
-## Custom picker surfaces
+## ![](../../assets/readme-icons/layout.svg)Custom picker surfaces
 
 Use `ComplexSelector` to put an app-owned picker inside a themed popover. Render the selected value in the trigger, and call `select` from your panel. Add `changeAction` to save before committing, and use `pending` to disable panel actions until the save settles. A rejected save keeps the previous value and leaves the picker open.
 
@@ -840,7 +840,7 @@ export function ShippingSpeed({
 
 ## XY pad
 
-### Edit two coordinates
+### ![](../../assets/readme-icons/pencil.svg)Edit two coordinates
 
 Use `XYPad` for two related coordinates such as an offset or transform origin. Tap or drag on the surface, use the arrow keys, or enter either coordinate and press Enter. Larger Y values are lower on the surface. The axis bounds apply to all edits and `step` applies to dragging and arrow keys. Use `onPreview` to display the in-progress point. The callback receives `undefined` when the drag finishes or is canceled.
 
@@ -873,7 +873,7 @@ export function OffsetEditor() {
 }
 ```
 
-### Build a custom XY surface
+### ![](../../assets/readme-icons/layout.svg)Build a custom XY surface
 
 Use `useXYPad` to supply a custom surface. Spread `surfaceProps` onto a button for pointer and keyboard interaction, read `point` to position a marker, and call `commit` from other inputs.
 
@@ -906,7 +906,7 @@ export function PositionSurface() {
 
 ## Easing editor
 
-### Tune a Bézier curve
+### ![](../../assets/readme-icons/pencil.svg)Tune a Bézier curve
 
 Use `EasingEditor` to tune a CSS cubic Bézier. Drag either handle, focus it and use the arrow keys, or enter the four coordinates directly. Pick a CSS preset to replace the whole curve, or choose **Replay** to run a sample at `durationMs`. X values stay between zero and one. Y values can overshoot. Use `onPreview` for the curve during a drag and `onValueChange` for completed edits. Format the result with `formatCubicBezier` when applying it to CSS.
 
@@ -949,7 +949,7 @@ export function CardTransition() {
 }
 ```
 
-### Render a custom easing editor
+### ![](../../assets/readme-icons/player-play.svg)Render a custom easing editor
 
 Use `useEasingEditor` for caller-owned graphics and styling. Attach `graphRef` to the graph, position both handles with the current `curve` and `graphY`, and spread their bindings onto buttons. Call `commit` to set a complete curve from a custom preset.
 
@@ -1005,7 +1005,7 @@ export function CustomEasingEditor() {
 
 ## Spring editor
 
-### Tune a spring
+### ![](../../assets/readme-icons/adjustments.svg)Tune a spring
 
 Use `SpringEditor` to tune stiffness and damping with sliders or exact input. The preview starts at rest with unit mass. The plot shows progress toward the target, and the readouts show peak overshoot and when progress stays within 2% of that target. The plot and **Replay** cover up to eight seconds. Set stiffness from 1 to 1000 and damping from 0 to 100. Use `onPreview` for slider changes during a drag and `onValueChange` for the committed pair.
 
@@ -1034,7 +1034,7 @@ export function CardSpring() {
 }
 ```
 
-### Render a custom spring editor
+### ![](../../assets/readme-icons/pencil.svg)Render a custom spring editor
 
 Use `useSpringEditor` for custom rendering. Call `commit` to apply a pair, read `response` for the measurements, and call `replay` with the target travel in pixels. Attach `position` to a One motion prop. For measurements without a component, call `analyzeSpring` directly.
 

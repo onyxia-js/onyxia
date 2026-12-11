@@ -7,7 +7,7 @@ Searchable action dialog for One apps (keyboard shortcut, fuzzy matching, async 
 
 ## Usage
 
-### Add a command palette
+### ![](../../../assets/readme-icons/palette.svg)Add a command palette
 
 Import `CommandPalette` from `onyxia/commands/palette` and pass the commands the user can run. Each command has a unique value, a label, and a callback. Pass `shortcut="mod+k"` for a platform-aware opening shortcut. The button remains available on touch hosts.
 
@@ -35,7 +35,7 @@ export function ProjectCommands({
 }
 ```
 
-### Run async commands
+### ![](../../../assets/readme-icons/code.svg)Run async commands
 
 Use an async callback to run a command that takes time. The palette closes after successful execution and displays an error if the callback rejects. Provide `onCommandError` to report the cause and `closeOnSelect={false}` when users run several commands in a row.
 

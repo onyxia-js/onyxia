@@ -7,7 +7,7 @@ Headless keyboard shortcut matching for One apps (scoped bindings, sequences and
 
 ## Use One commands for ordinary actions
 
-### Declare a One command
+### ![](../../assets/readme-icons/keyboard.svg)Declare a One command
 
 One commands already provide named app actions, desktop menu entries, and simple key shortcuts. Declare those with `defineCommands` and handle them with `useCommand`; add this module when an app needs scopes, sequences, context predicates, recording, or user remapping.
 
@@ -24,7 +24,7 @@ export function ProjectCommands({ openProject }: { openProject: () => void }) {
 }
 ```
 
-### Bind an advanced shortcut to a command
+### ![](../../assets/readme-icons/keyboard.svg)Bind an advanced shortcut to a command
 
 For an advanced binding that should invoke a declared command, use One's `useCommandAction` in the binding owner. This keeps labels, menus, and command availability with One while the shortcut runtime handles only the additional matching behavior.
 
@@ -48,7 +48,7 @@ export function ProjectBindings({ shortcuts }: { shortcuts: ShortcutRuntime }) {
 
 ## Create a runtime and deliver keyboard events
 
-### Create and dispose the runtime
+### ![](../../assets/readme-icons/trash.svg)Create and dispose the runtime
 
 The engine has no UI. In a browser, pass a `Document` or element as `target` to attach listeners and clean them up with `dispose()`. On iOS, Android, macOS, Linux, and Windows One hosts, forward a focused One element's `nativeEvent` from `onKeyDown` and `onKeyUp` to `handleEvent`. One does not expose a shared app-level native key stream. `getCapabilities()` reports the active delivery mode, and `globalRegistration` is always `false`; system-wide shortcuts belong to `onyxia/global-shortcuts`.
 
@@ -69,7 +69,7 @@ export function ShortcutSurface({ runtime }: { runtime: ShortcutRuntime }) {
 }
 ```
 
-### Forward native key events and ancestry
+### ![](../../assets/readme-icons/keyboard.svg)Forward native key events and ancestry
 
 When using a native boundary with nested `within` bindings, pass the origin-first ancestry as the second `handleEvent` argument when the host provides it. `handleEvent` includes the runtime boundary automatically. Native capture and cancellation depend on One delivering a cancelable keyboard event to the focused element. Hardware keyboard events are not available from the on-screen keyboard API. iOS and Android app-level delivery must be supplied by the app and is not inferred from `One.Keyboard`.
 
@@ -89,7 +89,7 @@ editor.addEventListener('keydown', (event) => {
 })
 ```
 
-## Bind combos, chords, and sequences
+## ![](../../assets/readme-icons/keyboard.svg)Bind combos, chords, and sequences
 
 A combo is one key with optional modifiers, such as `Mod+k` or `Shift+ArrowDown`. The aliases `Mod` and `CtrlOrMeta` resolve to Command on Apple platforms and Control elsewhere. A sequence uses whitespace between steps (`g p`); each step must arrive before `sequenceTimeout` expires. Bindings may select `keydown` or `keyup`, allow repeats, prevent the host default, or stop delivery to ancestor shortcut boundaries.
 
@@ -119,7 +119,7 @@ shortcuts.bind({
 
 ## Resolve scopes, context, and conflicts
 
-### Set active scopes and dispatch priorities
+### ![](../../assets/readme-icons/keyboard.svg)Set active scopes and dispatch priorities
 
 `getActiveScopes` returns scopes from most specific to least specific; `root` is always included. `when` is a boolean expression over context values and built-in `event`, `scope`, and `runtime` values. Runtime context updates are read on the next event without rebinding. Higher priority wins, then sequences, scope order, narrower `within` boundaries, and binding registration order determine the winner. `canDispatch` can reject a candidate and allow the next eligible binding to run.
 
@@ -144,7 +144,7 @@ shortcuts.bind({
 shortcuts.batchContext({ 'editor.dirty': false, 'editor.locked': true })
 ```
 
-### Allow shortcuts in editable controls
+### ![](../../assets/readme-icons/keyboard.svg)Allow shortcuts in editable controls
 
 Editable targets are ignored by default. `allow-in-editable` permits them, and `allow-if-meta` permits them only with Ctrl or Command. Composition events never dispatch. Browser and OS reservations can be configured as a blocklist and checked with `validateShortcut`; the package exports `commonBrowserShortcuts`, browser-specific lists for Chrome, Edge, Firefox, and Safari, and OS lists for macOS, Windows, and Linux. Only browser reservations can be prevented when the browser delivers the event. OS reservations are validation information because app code cannot intercept OS shortcuts. Blocklists do not silently reject bindings.
 
@@ -168,7 +168,7 @@ const validation = shortcuts.validateShortcut('Mod+w')
 if (!validation.valid) console.warn(validation.errors)
 ```
 
-## Check availability and errors
+## ![](../../assets/readme-icons/alert-circle.svg)Check availability and errors
 
 `isAvailable` evaluates a command's `scope` and `when` contract against the same active scopes and context, so menus and action lists can use the same predicate as keyboard bindings. Invalid binding definitions throw before registration. `validateShortcut` returns structured parse or reservation errors. Handler and candidate-guard errors go to `onError`; without one they are rethrown asynchronously.
 
@@ -189,7 +189,7 @@ const result = shortcuts.validateShortcut('Ctrl+Shift+S')
 if (!result.valid) reportShortcutErrors(result.errors)
 ```
 
-## Pause, record, and remap
+## ![](../../assets/readme-icons/clock.svg)Pause, record, and remap
 
 Pause calls are reference-counted; balance each `pause` with `resume`. `record()` captures canonical key expressions, optionally suppresses existing handlers and consumes captured events, and returns a stoppable/cancelable session. A binding set validates replacement bindings first and swaps atomically; a failed replacement leaves the prior set active.
 
@@ -218,7 +218,7 @@ if (saved.expression) {
 shortcuts.resume('editor')
 ```
 
-## Explain matching and clean up
+## ![](../../assets/readme-icons/keyboard.svg)Explain matching and clean up
 
 `explain(event)` returns a non-mutating trace with matching candidates, scope and guard results, rejection reasons, blocklist matches, and the winner. `getBindings()` and `getActiveSequences()` expose read-only snapshots for diagnostics. Call `reset()` when a caller-fed app loses focus to discard partial sequences. `dispose()` removes DOM listeners, timers, bindings, and recording state; it is safe to call more than once.
 

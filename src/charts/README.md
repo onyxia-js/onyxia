@@ -7,7 +7,7 @@ Interactive charts for React and One (bars, lines, areas, scatter plots and pies
 
 ## Usage
 
-### Render a bar chart
+### ![](../../assets/readme-icons/chart-bar.svg)Render a bar chart
 
 Render a bar chart with `Chart` in React or a One app. Supply dimensions such as `width={280}` and `height={180}` in layout pixels. Positive and negative values extend from zero.
 
@@ -31,7 +31,7 @@ function ChartExample() {
 }
 ```
 
-### Handle chart selection
+### ![](../../assets/readme-icons/list.svg)Handle chart selection
 
 With `onPress={selectDatum}`, bars are named buttons and pointer, touch, and keyboard activation return the same datum. The names include both category and value, such as `Feb: -5`.
 
@@ -51,7 +51,7 @@ function ChartExample() {
 }
 ```
 
-### Render a read-only chart
+### ![](../../assets/readme-icons/layout.svg)Render a read-only chart
 
 Omit `onPress` for a read-only chart with individually named marks.
 
@@ -75,7 +75,7 @@ function ChartExample() {
 
 The chart uses positioned One-compatible HTML elements for marks and axis text. The DOM-free d3 scene supplies the geometry. Each mark carries its original input index, so `onPress={selectDatum}` reports the same value after grouping or stacking.
 
-## Group and stack series
+## ![](../../assets/readme-icons/list.svg)Group and stack series
 
 Pass `series` for named data groups. Use `stacked` to accumulate values by category and sign. The callback includes the original `series` and `index`, and `legend` shows each series name. Try the sandbox example at `/chart-series`.
 
@@ -104,7 +104,7 @@ function ChartExample() {
 
 ## Line, area, scatter, and pie
 
-### Plot lines, areas, and scatter points
+### ![](../../assets/readme-icons/chart-bar.svg)Plot lines, areas, and scatter points
 
 Use `type="line"` or `type="area"` to connect points in series order, and `type="scatter"` to show individual points. A `y: null` value breaks a line or area path. The default horizontal scale follows the first valid coordinate, or you can specify `xScale="time"`, `xScale="linear"`, or `xScale="category"`.
 
@@ -133,7 +133,7 @@ function ChartExample() {
 }
 ```
 
-### Render a pie or donut chart
+### ![](../../assets/readme-icons/chart-bar.svg)Render a pie or donut chart
 
 Use `type="pie"` for positive slice values and `innerRadiusRatio={0.5}` for a donut. With `onPress={selectDatum}`, users can select a mark directly or open **Chart data** and activate a named datum button. Without a callback, the same disclosure exposes a read-only list. Try all four plot types at the sandbox route `/chart-plots`.
 
@@ -154,7 +154,7 @@ function ChartExample() {
 }
 ```
 
-## Fit a container and inspect values
+## ![](../../assets/readme-icons/search.svg)Fit a container and inspect values
 
 Omit `width` to follow the chart container. Set `height={160}` for a fixed plot height, or use `aspectRatio={2}` to scale both dimensions. Use `style={{ maxWidth: 480 }}` to cap the region width, and `width={300}` when marks must render at a known size before client layout. With `tooltip` and `crosshair`, hovering or focusing a value previews it. During a pointer or touch press, `onScrub` reports changes and clears with `null` on release, cancel, or exit. A tap or keyboard activation calls `onPress`. Dragging suppresses activation. The crosshair applies to Cartesian plots. Try resizing and scrubbing at `/chart-interaction`.
 
@@ -180,7 +180,7 @@ function ChartExample() {
 }
 ```
 
-## Style chart parts
+## ![](../../assets/readme-icons/palette.svg)Style chart parts
 
 Use `classNames` to style grid lines, crosshairs, and tooltips separately. Data colors remain component inputs through each datum's `color`, a named series' `color`, or the chart's `color` prop.
 
@@ -221,7 +221,7 @@ export function StyledChart() {
 }
 ```
 
-## Keep a selection
+## ![](../../assets/readme-icons/list.svg)Keep a selection
 
 Pass the selected datum identity back as `selected={selection}` to highlight the mark. Use `selected={null}` for an empty selection. The selected datum button reports its pressed state, and resizing or scrubbing leaves the app's selection in place.
 
@@ -245,7 +245,7 @@ function VolumeChart() {
 }
 ```
 
-## Target coverage
+## ![](../../assets/readme-icons/chart-bar.svg)Target coverage
 
 From `sandbox/`, run `bun run build` followed by `bun run serve` to open the production example at `/charts`. The checks below used One 3.2.0, which returned a React invalid-hook error when serving `/` and `/charts` with `one dev`.
 
@@ -274,7 +274,7 @@ At `/chart-interaction`, Chromium passed container resizing, mouse and emulated 
 
 ### Run the iOS Simulator smoke suite
 
-#### Build with iOS diagnostics
+#### ![](../../assets/readme-icons/code.svg)Build with iOS diagnostics
 
 Build the sandbox with `{ native: { app: { ios: { diagnostics: true } } } }` and use a booted simulator. The sandbox includes a tap-only adapter for [upstream AXe](https://github.com/cameroncooke/AXe/releases/tag/v2.2.0), tested with AXe 2.2.0. It translates One's `locator.tap()` input into a simulator touch. Use One's AXe build directly when available.
 
@@ -283,7 +283,7 @@ Build the sandbox with `{ native: { app: { ios: { diagnostics: true } } } }` and
 export default { native: { app: { ios: { diagnostics: true } } } }
 ```
 
-#### Run the simulator checks
+#### ![](../../assets/readme-icons/code.svg)Run the simulator checks
 
 From `sandbox/`, set `SIMULATOR_UDID` to your existing simulator's UDID and `ONYXIA_AXE_BINARY` to the absolute path of the unpacked AXe executable. Keep the bundle and frameworks from the release beside that executable.
 

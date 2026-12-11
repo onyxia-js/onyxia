@@ -7,7 +7,7 @@ Vercel UI SDK primitives rendered as One elements (shared state across parts, cu
 
 ## Usage
 
-### Map a primitive to One elements
+### ![](../../assets/readme-icons/code.svg)Map a primitive to One elements
 
 Render Vercel UI SDK primitives as One elements with `createParts(primitive, { root: "button" })`. The parts share the primitive's state and take One's element props, including refs, event handlers, styles and motion.
 
@@ -21,7 +21,7 @@ function MuteButtonExample() {
 }
 ```
 
-## Install
+## ![](../../assets/readme-icons/plug.svg)Install
 
 Install the matching UI SDK beta packages in the One app. UI SDK requires React 19 and a matching React DOM version. This example uses the sandbox's React version.
 
@@ -32,7 +32,7 @@ bun add react@19.3.0 react-dom@19.3.0
 
 ## Render a primitive
 
-### Render a single-part primitive
+### ![](../../assets/readme-icons/layout.svg)Render a single-part primitive
 
 Import a built-in primitive from UI SDK Core, or define one with `definePrimitive` from `@ui-sdk/core`. Map its slots to One tags and use the generated components in your route.
 
@@ -51,7 +51,7 @@ export function AudioControls() {
 }
 ```
 
-### Render a multipart primitive
+### ![](../../assets/readme-icons/layout.svg)Render a multipart primitive
 
 For a multipart primitive, map each slot you want to render. Omit the `root` tag to use `Root` as a provider without an extra element. Slot names such as `count-label` become component names such as `CountLabel`.
 
@@ -91,7 +91,7 @@ function CounterExample() {
 
 ## Platform support
 
-### Use portable element props
+### ![](../../assets/readme-icons/code.svg)Use portable element props
 
 The adapter uses UI SDK's React primitive renderer. Native primitives need to use the DOM subset provided by One. Keep Onyxia's markup and styling in Onyxia on every host. When behavior requires a browser API such as a React DOM portal, isolate that behavior in a web platform file and provide a custom implementation for other hosts instead of switching to a One UI component or platform UI. Generic SDK primitives retain the upstream React prop types so their value parameters stay inferred.
 
@@ -105,7 +105,7 @@ export function MenuPortal({ children }: { children: ReactNode }) {
 }
 ```
 
-### Disable controls on native
+### ![](../../assets/readme-icons/settings.svg)Disable controls on native
 
 Pass `disabled` directly to form controls on native. UI SDK checks for disabled ancestor fieldsets using browser form behavior.
 

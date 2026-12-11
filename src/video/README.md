@@ -7,7 +7,7 @@ Customizable video playback for One apps (accessible seek controls, first-frame 
 
 ## Usage
 
-### Play a video
+### ![](../../assets/readme-icons/player-play.svg)Play a video
 
 `onyxia/video` provides a playback controller with time in milliseconds and a surface selected by One for the current target.
 
@@ -38,7 +38,7 @@ function Trailer({ src }: { src: string }) {
 }
 ```
 
-### Replace or clear the source
+### ![](../../assets/readme-icons/trash.svg)Replace or clear the source
 
 Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. Call `pause()` from that callback to stop after the current pass. With a controlled player, apply the pause request through the `playing` prop.
 
@@ -68,7 +68,7 @@ function RepeatPreview({
 }
 ```
 
-### Observe playback timing
+### ![](../../assets/readme-icons/clock.svg)Observe playback timing
 
 The timing callbacks report observed changes in milliseconds. For example, `onTimeUpdate={({ position }) => console.log(position)}` can fire during a paused seek, and a duration update can arrive independently of `onReady`. Callback frequency depends on the host. Read the new controller state for the zero timing values before a replacement clip has loaded.
 
@@ -86,7 +86,7 @@ function VideoExample() {
 }
 ```
 
-### Show pending seek feedback
+### ![](../../assets/readme-icons/clock.svg)Show pending seek feedback
 
 Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
 
@@ -107,7 +107,7 @@ function CuePlayer({ src }: { src: string }) {
 }
 ```
 
-### Hide a poster after the first frame
+### ![](../../assets/readme-icons/photo.svg)Hide a poster after the first frame
 
 Use `state.started` and `state.frameReady` to hide an app-owned poster after playback starts and the host signals first-frame readiness. Playback intent during buffering does not set `started`. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. For a host such as the Windows native layer fallback that does not send a frame signal, set `waitForFrame={false}` as in `<Trailer src={src} poster={poster} waitForFrame={false} />`. This uses the observed start to hide the custom poster.
 
@@ -151,7 +151,7 @@ function Trailer({
 }
 ```
 
-### Build custom playback controls
+### ![](../../assets/readme-icons/player-play.svg)Build custom playback controls
 
 The `<Video src={src} />` default transport provides **Back 5 seconds** and **Forward 5 seconds** buttons on every host, alongside a seek slider. The buttons stop at the start or end of the clip and are disabled until its duration is known. On the released macOS host, use these buttons when seeking with a screen reader. A macOS app built with One’s pending slider accessibility changes also verified the slider’s AppKit increment and decrement actions against AVPlayer.
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
@@ -195,7 +195,7 @@ function Lesson({ src }: { src: string }) {
 }
 ```
 
-### Queue controls before mounting the player
+### ![](../../assets/readme-icons/player-play.svg)Queue controls before mounting the player
 
 If your layout defers mounting the surface, the controller keeps the latest seek and playback request for that source. Changing the URL discards pending requests for the previous clip. Detaching clears observed playback state. A controlled `playing` value applies again when the surface is reattached.
 
@@ -224,7 +224,7 @@ function LessonCue({ src }: { src: string }) {
 }
 ```
 
-### Customize transport labels and layout
+### ![](../../assets/readme-icons/layout.svg)Customize transport labels and layout
 
 Reuse the default behavior with translated labels, a custom time readout, and styles scoped to the transport. The shared web and desktop seek thumb uses the formatter for its accessible value text. Updated iOS and Android hosts can also pass that text to the system slider.
 
@@ -258,7 +258,7 @@ function PreviewInSpanish({ src }: { src: string }) {
 }
 ```
 
-### Style the seek slider
+### ![](../../assets/readme-icons/palette.svg)Style the seek slider
 
 `VideoControls` accepts classes for the seek track, fill, and thumb. On web and desktop those classes style the shared slider. iOS and Android retain the host slider appearance.
 
@@ -291,7 +291,7 @@ export function LessonTransport({ player }: { player: VideoController }) {
 }
 ```
 
-### Overlay playback controls
+### ![](../../assets/readme-icons/player-play.svg)Overlay playback controls
 
 Render your controls above the surface when the host supports that layout. Chromium and a production macOS fixture verified app-owned Play/Pause controls in this layout. The macOS fixture also activated the named overlay buttons through AppKit accessibility. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. A newer Android host can use a Media3 texture in the app view hierarchy for this layout. Native interaction still needs a device run on that host. The Linux and WinUI compositor paths still need full app runs. The WinUI host falls back to a separate native layer when it cannot publish a decoded frame.
 
@@ -316,7 +316,7 @@ function OverlayPlayer({ src }: { src: string }) {
 }
 ```
 
-### Hide controls during playback
+### ![](../../assets/readme-icons/player-play.svg)Hide controls during playback
 
 Use `useVideoControlVisibility` when an app-owned overlay should hide during playback and return on pause. The timer defaults to 2.5 seconds. Pass `hideAfter: 0` for manual toggling, and pass `interacting: true` while the user is operating the transport to defer hiding. Keep the show button available when the transport is hidden.
 
@@ -358,7 +358,7 @@ function RevealingPlayer({
 }
 ```
 
-### Reveal controls manually
+### ![](../../assets/readme-icons/player-play.svg)Reveal controls manually
 
 For a manual reveal, change `hideAfter: 2500` to `hideAfter: 0` in the same player.
 
@@ -372,7 +372,7 @@ const transport = useVideoControlVisibility({
 })
 ```
 
-### Control playback from app state
+### ![](../../assets/readme-icons/player-play.svg)Control playback from app state
 
 The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
@@ -411,7 +411,7 @@ function Preview({ src }: { src: string }) {
 }
 ```
 
-### Supply a custom playback adapter
+### ![](../../assets/readme-icons/player-play.svg)Supply a custom playback adapter
 
 To replace the playback surface itself, supply an adapter with a stable component type. This example connects an app-owned surface that supports playback and mute to the shared state and transport.
 
@@ -437,7 +437,7 @@ function AppPlayer({ src, Host }: { src: string; Host: VideoAdapter['Host'] }) {
 }
 ```
 
-### Report playback state from the adapter
+### ![](../../assets/readme-icons/player-play.svg)Report playback state from the adapter
 
 Inside the adapter's `Host`, connect the engine to Onyxia. Call `report` with observed state patches, including timing in milliseconds. On the engine’s actual playback-start event, call `props.report({ started: true, playing: true, ended: false })`. Clearing `ended` lets each playback pass trigger its own completion callback.
 
@@ -465,7 +465,7 @@ function usePlaybackBridge(
 }
 ```
 
-### Stretch video to fit the frame
+### ![](../../assets/readme-icons/photo.svg)Stretch video to fit the frame
 
 For a player that stretches to its frame, use `<Video src={clipUrl} fit="fill" surfaceStyle={{ height: 220 }} />` with the same `Video` import above.
 
@@ -477,7 +477,7 @@ function VideoExample() {
 }
 ```
 
-### Handle playback failures
+### ![](../../assets/readme-icons/alert-circle.svg)Handle playback failures
 
 A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. On a host with playback, the default transport offers **Retry** after a source failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
 
@@ -508,7 +508,7 @@ function RetryableLesson({ src }: { src: string }) {
 
 ## Host support
 
-### Check native playback requirements
+### ![](../../assets/readme-icons/circle-check.svg)Check native playback requirements
 
 The Apple adapters require One 3.2 or newer for native HTML video. Linux and Windows playback require a One runtime built with the GTK or WinUI inline video backend. The released One 3.2.0 runtime used by this workspace does not provide those desktop backends. On those hosts you can ship a fallback link using the `capabilities.playback` check in the preceding example, or pass an app-owned player with `<AppPlayer src={clipUrl} Host={LessonPlayerHost} />` using the adapter example above.
 
@@ -548,7 +548,7 @@ function AppPlayerExample() {
   }
   ```
 
-### Import a bundled video
+### ![](../../assets/readme-icons/player-play.svg)Import a bundled video
 
 For bundled clips, import the media URL through One. Add an asset declaration if the app’s TypeScript configuration does not already recognize MP4 imports.
 

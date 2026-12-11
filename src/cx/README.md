@@ -7,7 +7,7 @@ Class name composition for JSX (conditional classes, CSS Module support, plain s
 
 ## Usage
 
-### Combine conditional classes
+### ![](../../assets/readme-icons/code.svg)Combine conditional classes
 
 Pass class names in the order you want them joined. Use a conditional expression to include a class only when it applies.
 

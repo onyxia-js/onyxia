@@ -7,7 +7,7 @@ Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, a
 
 ## Usage
 
-### Build a sortable list
+### ![](../../assets/readme-icons/list.svg)Build a sortable list
 
 Use `SortableList` from `onyxia/sortable-list` when you own the order and markup of a vertical list. Supply `renderViewport` and `renderItem` to choose the elements, styles, labels, and drag feedback.
 
@@ -59,7 +59,7 @@ function Example() {
 }
 ```
 
-### Bind row identity and motion
+### ![](../../assets/readme-icons/layout.svg)Bind row identity and motion
 
 Use stable, unique IDs such as `getId={(item) => item.id}`. Attach `rowRef` to the outer row and `motion` to inner content so the measured row stays in place. Rows can have different heights. By default, mount all rows so the list can measure them. If content grows or shrinks during a drag, the list remeasures the rows and updates the destination.
 Spread `style={{ ...handleProps.style, minHeight: 44 }}` to preserve the handle's touch behavior. Touches on the row body can scroll, while a drag near the supplied viewport’s edges activates auto-scroll. In the example, `zIndex: isDragging ? 1 : 0` lifts the dragged row and `opacity: isOver ? 0.8 : 1` marks its drop target.
@@ -75,7 +75,7 @@ canReorder={({ from, to }) => from > 0 && to > 0}
 
 ## Windowed lists
 
-### Provide row layouts
+### ![](../../assets/readme-icons/layout.svg)Provide row layouts
 
 Provide one `itemLayouts` entry per controlled item when the viewport renders only a window of rows. Offsets are relative to the start of the scroll content. The layouts determine pointer collisions, auto-scroll bounds, and which area keyboard sorting scrolls into view. Supply new layouts if row sizes change.
 
@@ -83,7 +83,7 @@ Provide one `itemLayouts` entry per controlled item when the viewport renders on
 const itemLayouts = items.map((_, index) => ({ top: index * 48, height: 48 }))
 ```
 
-### Render a visible range
+### ![](../../assets/readme-icons/layout.svg)Render a visible range
 
 Pass `renderRange` with the visible range and any overscan. Its start is inclusive and end is exclusive. The viewport receives the requested rows plus any active source or focused handle outside that range. Render a spacer at the full content height and position the supplied rows using their original indices and layout offsets. A semantic list can expose `aria-posinset={index + 1}` and `aria-setsize={items.length}` on each row.
 
@@ -95,7 +95,7 @@ renderRange={{
 }}
 ```
 
-### Keep the active row in a custom window
+### ![](../../assets/readme-icons/layout.svg)Keep the active row in a custom window
 
 If you manage the rendered window yourself, omit `renderRange` and keep the source mounted until the interaction ends by including its index in your render set, for example `new Set([...visibleIndices, ...(preview ? [preview.from] : [])])`.
 
@@ -110,7 +110,7 @@ const renderedIndices = new Set([
 
 See the [1,000-row sandbox example](../../sandbox/routes/sortable-windowed+spa.tsx) for fixed-height windowing.
 
-### Integrate One’s VirtualList
+### ![](../../assets/readme-icons/plug.svg)Integrate One’s VirtualList
 
 When One’s `VirtualList` owns scrolling, pass a `scrollAdapter`, fixed row layouts, and `renderRange="external"`. Attach the measurement ref to a wrapper with the same bounds as
 the list. Pass `retainedIndices` to `pinnedIndices` so an active or focused
@@ -156,7 +156,7 @@ function SortableListExample() {
 
 ## Saving the order
 
-### Persist the new order
+### ![](../../assets/readme-icons/device-floppy.svg)Persist the new order
 
 This example keeps the existing order visible during a save and prevents another sort with `disabled={saving}`. Replace `savePosition` with your app’s persistence function. Use the second argument to `onReorder` to save a move by ID. `previousId` and `nextId` are the immediate neighbors in the proposed order. A missing neighbor is `null`. The first argument contains the complete proposed order for apps that save the whole list. Once the list re-enables, keyboard focus returns to the original control if the order was applied or discarded and the user has kept focus in place.
 
@@ -176,7 +176,7 @@ onReorder={async (next, { id, previousId, nextId }) => {
 }}
 ```
 
-### Observe sorting events
+### ![](../../assets/readme-icons/eye.svg)Observe sorting events
 
 Use `onSortEvent={(event) => console.log(event.phase)}` to observe interactions. A `drop` occurs before the save resolves. Announce the outcome from the save handler, for example with `setError('Could not save the order.')` in its catch block.
 
@@ -186,7 +186,7 @@ onSortEvent={(event) => console.log(event.phase)}
 
 ## Preview and cancellation
 
-### Mark the drop destination
+### ![](../../assets/readme-icons/arrows-sort.svg)Mark the drop destination
 
 Use `dropPosition` on the destination row to display a before-or-after insertion marker. `projectedIndex` provides each row’s proposed index for custom feedback. Keep the callers’ rendered rows in the controlled `items` order until `onReorder` fires, so the measurements represent the original layout.
 
@@ -196,7 +196,7 @@ function DropIndicator() {
 }
 ```
 
-### Animate the surrounding rows
+### ![](../../assets/readme-icons/layout.svg)Animate the surrounding rows
 
 To preview surrounding rows moving into place, apply `layoutOffset` to the inner row alongside its `motion` binding. The offset supports unequal row heights and gaps. The active pointer row uses its continuous gesture motion. Keep `rowRef` on the stationary outer row so transforms do not affect collision measurements.
 
@@ -217,7 +217,7 @@ function Example() {
 }
 ```
 
-### Render and cancel a drag preview
+### ![](../../assets/readme-icons/refresh.svg)Render and cancel a drag preview
 
 The viewport renderer receives the active ID, destination ID, indices, and input in `preview`. Use `cancel` for an app-owned cancel action, such as a toolbar button. Cancel clears the preview and emits a cancel event without requesting a reorder.
 
@@ -245,7 +245,7 @@ function CancellableList<T>(props: SortableListProps<T>) {
 
 ## Accessibility
 
-### Support keyboard sorting and announcements
+### ![](../../assets/readme-icons/keyboard.svg)Support keyboard sorting and announcements
 
 Name a focusable handle with `aria-label={itemLabel}` and apply all of `handleProps`. Space or Enter picks up and drops the item, ArrowUp and ArrowDown move the destination, and Home and End jump to the first and last positions. Escape cancels a keyboard sort and scrolls the original handle into view. Leaving the handle also cancels a keyboard sort. Keep stable row keys and preserve the handle element while rendering drag feedback.
 Render a persistent live region such as `<p role="status">{announcement}</p>` and format announcements with `onSortEvent`. The event includes the input type, item, starting index, destination index, and item count. Use the optional move bindings for users whose assistive technology intercepts keyboard commands. These buttons remain focusable at a boundary and expose `aria-disabled` when moving is unavailable. A successful move requests an order change and emits a `drop` event with `input: "action"`.
@@ -283,7 +283,7 @@ onSortEvent={({ phase, item, to, count }) => {
 }}
 ```
 
-### Add move controls outside the viewport
+### ![](../../assets/readme-icons/arrows-sort.svg)Add move controls outside the viewport
 
 For a toolbar outside the scroll area, use `getMoveProps` from the viewport renderer. It takes an item ID and works even when that item is outside the rendered window. The buttons follow the same disabled rules and destination constraints as the row controls. A missing ID produces a disabled action.
 
@@ -306,7 +306,7 @@ function MoveToolbar() {
 
 In the tested One macOS build, the native accessibility tree exposed the toolbar buttons outside the CSS scroll viewport. The row controls inside the viewport were absent from that tree. Validate both paths when testing VoiceOver navigation.
 
-## Platform verification
+## ![](../../assets/readme-icons/circle-check.svg)Platform verification
 
 The sandbox has runtime coverage for desktop keyboard and mouse input in Chromium, Firefox, and WebKit, touch input in Chromium and the iPhone 18 Pro simulator, and native mouse input and toolbar accessibility actions on macOS. Android and Linux runtime verification are pending. Run `bun run test:sortable:web` from the sandbox to reproduce the browser checks.
 
@@ -317,7 +317,7 @@ bun run test:sortable:web
 
 ## Sandbox
 
-### Run the sandbox touch tests
+### ![](../../assets/readme-icons/code.svg)Run the sandbox touch tests
 
 Open `/sortable-list` in the sandbox. To run its touch tests with the iOS Stage runtime, build Onyxia from the repository root first.
 
@@ -327,7 +327,7 @@ cd sandbox
 bun run test --platform ios tests/sortable-list.ios-stage.ts
 ```
 
-### Run the web regression suite
+### ![](../../assets/readme-icons/code.svg)Run the web regression suite
 
 Run the production-web regression suite with Playwright. It checks keyboard and mouse behavior in Chromium, Firefox, and WebKit. Touch input is dispatched in Chromium. The runner starts and stops its own sandbox server.
 
