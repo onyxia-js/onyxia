@@ -163,6 +163,10 @@
     "./recorder": {
       "types": "./dist/recorder/index.d.ts",
       "default": "./dist/recorder/index.js"
+    },
+    "./media-converter": {
+      "types": "./dist/media-converter/index.d.ts",
+      "default": "./dist/media-converter/index.js"
     }
   },
   "files": [
@@ -255,6 +259,8 @@
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2",
     "typescript": "^6.0.3",
-    "zod": "^4"
+    "zod": "^4",
+    "gifuct-js": "2.1.2",
+    "mediabunny": "1.42.0"
   }
 }
