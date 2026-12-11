@@ -11,6 +11,10 @@
       "types": "./dist/cx/index.d.ts",
       "default": "./dist/cx/index.js"
     },
+    "./camera": {
+      "types": "./dist/camera/index.d.ts",
+      "default": "./dist/camera/index.js"
+    },
     "./files": {
       "types": "./dist/files/index.d.ts",
       "default": "./dist/files/index.js"

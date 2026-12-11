@@ -14,6 +14,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 
 | What you want to do                                      | Public import and usage guide                                                                  |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Preview the camera and observe photo or video capture    | [`onyxia/camera`](../../src/camera/README.md) (experimental; iOS, Android, and web)            |
 | Register an OS-wide desktop shortcut                     | [`onyxia/global-shortcuts`](../../src/global-shortcuts/README.md) (experimental; macOS only)   |
 | Combine CSS Module classes and conditional classes       | [`onyxia/cx`](../../src/cx/README.md)                                                          |
 | Render a virtualized data grid                           | [`onyxia/data-grid`](../../src/data-grid/README.md)                                            |
@@ -49,6 +50,33 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Inspect Panda CSS calls in DevTools                      | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)                                |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
+
+For inline camera capture, import `Camera` from `onyxia/camera`, request access with `requestCameraPermissions()`, and wait for `onStateChange` to report `ready` before using its `CameraHandle`. Use `createCameraSession(handle)` for observable recording state and elapsed time; One still owns the camera view and recording output. Inline camera capture is available on iOS, Android, and web. One does not currently expose cross-platform device selection, in-take camera switching, camera focus metering, interruption outcomes, or desktop inline camera capture.
+
+```tsx
+import { useRef, useState } from 'react'
+import type { CameraHandle } from 'onyxia/camera'
+import { Camera, requestCameraPermissions } from 'onyxia/camera'
+
+function CameraCapture() {
+  const camera = useRef<CameraHandle>(null)
+  const [active, setActive] = useState(false)
+  return (
+    <>
+      <Camera ref={camera} style={{ flex: 1 }} active={active} codeTypes={[]} />
+      <button
+        type="button"
+        onClick={async () => {
+          const permission = await requestCameraPermissions()
+          if (permission.granted) setActive(true)
+        }}
+      >
+        Open camera
+      </button>
+    </>
+  )
+}
+```
 
 Omit `width` for a container-sized chart. Add `tooltip`, `crosshair`, or `onScrub={setPreview}` to show the value under a pointer or touch without committing a selection. Pair `selected={selection}` with `onPress={setSelection}` to keep the active mark highlighted.
 
