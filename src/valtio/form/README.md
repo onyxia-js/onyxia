@@ -204,7 +204,7 @@ draft.dispose()
 ## API reference
 
 ```ts
-import { type Snapshot } from 'valtio/vanilla'
+import type { Snapshot } from 'valtio/vanilla'
 ```
 
 ### Functions
