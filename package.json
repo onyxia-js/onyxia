@@ -176,6 +176,10 @@
       "types": "./dist/global-shortcuts/index.d.ts",
       "default": "./dist/global-shortcuts/index.js"
     },
+    "./sounds": {
+      "types": "./dist/sounds/index.d.ts",
+      "default": "./dist/sounds/index.js"
+    },
     "./recorder": {
       "types": "./dist/recorder/index.d.ts",
       "default": "./dist/recorder/index.js"

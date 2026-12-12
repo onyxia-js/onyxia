@@ -55,6 +55,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/shortcuts`](src/shortcuts/README.md) — Headless keyboard shortcut matching for One apps (scoped bindings, sequences and chords, capture and remapping).
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)
 - [`onyxia/sortable-list`](src/sortable-list/README.md) — Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)
+- [`onyxia/sounds`](src/sounds/README.md) — Named sound effects for One apps (preloading, overlapping playback, adjustable volume, bounded voice pools)
 - [`onyxia/suspense`](src/suspense/README.md) — React Suspense components for loading visual assets (images, video posters, runtime fonts, parallel preloading)
 - [`onyxia/tray`](src/tray/README.md) — Native macOS status items for One apps (host-native menus, activation events, window visibility and explicit app residency)
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)
@@ -310,6 +311,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createPinnedProxyStore`](src/valtio/pinned-proxy.ts#L23),
 [`createProjection`](src/valtio/projection.ts#L44),
 [`createShortcuts`](src/shortcuts/index.ts#L38),
+[`createSoundBank`](src/sounds/index.ts#L14),
 [`CreateStreamAttachmentOptions`](src/files/index.ts#L571),
 [`createToaster`](src/controls/index.ts#L66),
 [`Crop`](src/image-crop/types.ts#L4),
@@ -573,6 +575,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`PinnedProxyRegistry`](src/valtio/pinned-proxy-registry.ts#L4),
 [`PinnedProxyScope`](src/valtio/pinned-proxy.ts#L35),
 [`PixelCrop`](src/image-crop/types.ts#L7),
+[`PlaySoundOptions`](src/sounds/index.ts#L6),
 [`PlotChartProps`](src/charts/types.ts#L166),
 [`PlotDatum`](src/charts/types.ts#L146),
 [`PlotSeries`](src/charts/types.ts#L156),
@@ -711,6 +714,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`SortableRowBindings`](src/sortable-list/index.tsx#L158),
 [`SortableScrollAdapter`](src/sortable-list/index.tsx#L34),
 [`SortableViewportBindings`](src/sortable-list/index.tsx#L144),
+[`SoundBank`](src/sounds/index.ts#L7),
+[`SoundBankOptions`](src/sounds/index.ts#L8),
+[`SoundCapabilities`](src/sounds/index.ts#L9),
+[`SoundSource`](src/sounds/index.ts#L10),
 [`Spinner`](src/controls/widgets.tsx#L617),
 [`SpinnerProps`](src/controls/widgets.tsx#L605),
 [`SpringEditor`](src/controls/spring-editor.tsx#L132),

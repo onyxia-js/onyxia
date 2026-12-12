@@ -25,6 +25,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Select a crop in original image pixels                   | [`onyxia/image-crop`](../../src/image-crop/README.md)                                          |
 | Extract a video poster from a local clip                 | [`onyxia/video-frame`](../../src/video-frame/README.md) (experimental; iOS, macOS, and web)    |
 | Play an embedded video with app-owned controls           | [`onyxia/video`](../../src/video/README.md)                                                    |
+| Play short overlapping sound effects                     | [`onyxia/sounds`](../../src/sounds/README.md) (experimental; web, iOS, Android, macOS, and Linux) |
 | Record microphone audio as PCM WAV                       | [`onyxia/recorder`](../../src/recorder/README.md) (experimental; web, iOS, Android, and macOS) |
 | Edit HTML with app-owned formatting controls             | [`onyxia/richtext`](../../src/richtext/README.md)                                              |
 | Play and scrub Lottie JSON animations                    | [`onyxia/lottie`](../../src/lottie/README.md)                                                  |
@@ -625,3 +626,5 @@ if (result.status === 'picked') {
   }
 }
 ```
+
+For short sound effects, import `{ createSoundBank }` from `"onyxia/sounds"` (experimental). Load named clips with `await bank.load("tap", "https://example.com/tap.wav")`, call `bank.play("tap", { volume: 0.5 })` directly from a user gesture on web, and call `bank.dispose()` when done. Check `bank.capabilities()` for host support; Windows is unsupported. See the sounds guide for source URI and lifetime details.
