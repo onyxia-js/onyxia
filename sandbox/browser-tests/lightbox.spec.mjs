@@ -545,6 +545,7 @@ test('dragging a video surface vertically dismisses the viewer', async ({ page }
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   const video = page.locator('video[aria-label="Sample video"]')
   await expect(video).toBeVisible()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   const box = await video.boundingBox()
   const x = box.x + box.width / 2
   const y = box.y + box.height / 3
@@ -636,4 +637,72 @@ test('video seek keys do not page the gallery', async ({ page }) => {
   await page.keyboard.press('ArrowLeft')
   await expect(video).toBeVisible()
   await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toHaveCount(0)
+})
+
+
+test('reports a failed image and retries without dismissing the viewer', async ({ page }) => {
+  let calls = 0
+  let release
+  const pending = new Promise((resolve) => { release = resolve })
+  await page.route('**/flaky.svg', async (route) => {
+    calls++
+    if (calls === 1) {
+      await pending
+      await route.fulfill({ status: 503, body: 'unavailable', headers: { 'Cache-Control': 'no-store' } })
+    } else {
+      await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="blue"/></svg>', headers: { 'Cache-Control': 'no-store' } })
+    }
+  })
+  await page.goto('/lightbox?broken')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('status')).toHaveText('Loading image…')
+  release()
+  await expect(page.getByRole('alert')).toHaveText('Image could not be loaded.')
+  expect(await page.evaluate(() => window.imageErrors)).toEqual([{ src: '/flaky.svg', index: 0 }])
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('img', { name: 'Color grid', exact: true })).toBeVisible()
+  await expect.poll(() => calls).toBe(2)
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
+test('a late image failure does not affect a newer selection', async ({ page }) => {
+  let release
+  const pending = new Promise((resolve) => { release = resolve })
+  await page.route('**/flaky.svg', async (route) => {
+    await pending
+    await route.fulfill({ status: 503, body: 'unavailable' }).catch(() => {})
+  })
+  await page.goto('/lightbox?broken')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('status')).toHaveText('Loading image…')
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toBeVisible()
+  release()
+  await page.waitForTimeout(100)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(await page.evaluate(() => window.imageErrors ?? [])).toEqual([])
+})
+
+test('a failed item reports a new failure after leaving and returning', async ({ page }) => {
+  await page.route('**/flaky.svg', (route) => route.fulfill({ status: 503, body: 'unavailable', headers: { 'Cache-Control': 'no-store' } }))
+  await page.goto('/lightbox?broken')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.imageErrors?.length ?? 0)).toBe(2)
+})
+
+
+test('an empty image source fails promptly instead of loading forever', async ({ page }) => {
+  await page.goto('/lightbox?empty')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Image could not be loaded.')
+  await expect.poll(() => page.evaluate(() => window.imageErrors?.length ?? 0)).toBe(1)
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.imageErrors?.length ?? 0)).toBe(2)
+  await expect(page.getByRole('status')).toHaveCount(0)
 })

@@ -327,7 +327,7 @@ export function useInteraction(options: Options) {
           taps: 2,
           enabled: options.maxZoom > 1,
           onEnd: (event, success) => {
-            if (success) {
+            if (success && latest.current.canStartGesture?.() !== false) {
               measure()
               send({ kind: 'doubleTap', at: point(event) })
             }
@@ -336,7 +336,7 @@ export function useInteraction(options: Options) {
         Gestures.tap({
           enabled: options.tapEnabled !== false,
           onEnd: (event, success) => {
-            if (success) {
+            if (success && latest.current.canStartGesture?.() !== false) {
               measure()
               send({
                 kind: 'tap',

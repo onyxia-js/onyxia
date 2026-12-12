@@ -58,6 +58,44 @@ export function PhotoGallery() {
 }
 ```
 
+### ![](../../assets/readme-icons/refresh.svg)Handle image loading failures
+
+The viewer shows a loading message while the selected image loads. If it fails, including when its source is empty, the viewer announces the error and offers a retry without closing. Use `onImageError` to observe each failed attempt, `labels` to translate the messages, and `classNames.imageStatus` to style the status container.
+
+```tsx
+import { useState } from 'react'
+import { Lightbox, type LightboxMedia } from 'onyxia/lightbox'
+import styles from './gallery.module.css'
+
+export function GalleryWithRecovery({ media }: { media: LightboxMedia[] }) {
+  const [open, setOpen] = useState(false)
+  const [index, setIndex] = useState(0)
+  return (
+    <section>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open gallery
+      </button>
+      <Lightbox
+        media={media}
+        open={open}
+        onOpenChange={setOpen}
+        index={index}
+        onIndexChange={setIndex}
+        onImageError={(item, failedIndex) =>
+          console.warn('Image failed', failedIndex, item.src)
+        }
+        labels={{
+          imageLoading: 'Cargando imagen…',
+          imageError: 'No se pudo cargar la imagen.',
+          retryImage: 'Reintentar',
+        }}
+        classNames={{ imageStatus: styles.imageStatus }}
+      />
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/adjustments.svg)Configure selection and gestures
 
 Pass `isOpen` and `index` to control the hook, or use `defaultOpen` and `defaultIndex` for initial uncontrolled state. `openAt`, `close`, `next`, `prev`, `goTo`, and `setOpen` let app controls request changes. `hasZoom={false}` disables magnification, `maxZoom` caps it, and `hasWheelZoom` enables modifier-wheel and trackpad pinch zoom on web. Set `hasBackdropDismiss={false}` to keep backdrop taps from closing; `onTap` can cancel either default tap action. Registered triggers scroll into view as selection changes; `triggerScroll` chooses smooth or instant scrolling, or disables it.
@@ -463,6 +501,7 @@ export function Lightbox({
   hasWheelZoom,
   hasBackdropDismiss,
   onTap,
+  onImageError,
   autoPlay,
   showThumbnails,
   getTrigger,
@@ -486,6 +525,7 @@ export interface LightboxClassNames {
   viewport?: string
   image?: string
   video?: string
+  imageStatus?: string
   toolbar?: string
   button?: string
   caption?: string
@@ -516,6 +556,9 @@ export interface LightboxClassNames {
 
 - `video`
   Video player.
+
+- `imageStatus`
+  Image loading and error message container.
 
 - `toolbar`
   Controls container.
@@ -780,6 +823,9 @@ export interface LightboxLabels {
   next: string
   zoomIn: string
   zoomOut: string
+  imageLoading: string
+  imageError: string
+  retryImage: string
   videoPlaceholder: string
   counter(index: number, count: number): string
   thumbnail(alt: string, index: number): string
@@ -806,6 +852,15 @@ export interface LightboxLabels {
 
 - `zoomOut`
   Decrease-zoom button.
+
+- `imageLoading`
+  Message shown while an image loads.
+
+- `imageError`
+  Message shown when an image fails to load.
+
+- `retryImage`
+  Retry button for a failed image.
 
 - `videoPlaceholder`
   Label shown for a video without a poster.
@@ -840,7 +895,7 @@ export interface LightboxMedia {
 **Properties**
 
 - `src`
-  Media URL or bundled asset.
+  Media URL or bundled asset. An empty image source reports a load failure.
 
 - `alt`
   Accessible description of the media.
@@ -917,6 +972,7 @@ export interface LightboxProps {
   hasWheelZoom?: boolean
   hasBackdropDismiss?: boolean
   onTap?: (event: LightboxTapEvent) => void
+  onImageError?(item: LightboxMedia, index: number): void
   autoPlay?: boolean
   showThumbnails?: boolean
   triggerScroll?: 'smooth' | 'instant' | false
@@ -958,6 +1014,9 @@ export interface LightboxProps {
 
 - `onTap`
   Observes or cancels an image or backdrop tap.
+
+- `onImageError`
+  Called when the selected image fails to load.
 
 - `autoPlay`
   Starts video playback when an item is shown.

@@ -5,6 +5,8 @@ test('opens, pages, and closes a lightbox', async () => {
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await expect(app.getByRole('image', { name: 'Color grid' })).toExist()
   await app.clock.settle()
+  await expect(app.getByRole('image', { name: 'Color grid' })).toExist()
+  await expect(app.getByRole('alert')).toHaveCount(0)
   await app.getByRole('button', { name: 'Next' }).tap()
   await expect(app.getByRole('image', { name: 'Second color grid' })).toExist()
   await app.getByRole('button', { name: 'Close' }).tap()

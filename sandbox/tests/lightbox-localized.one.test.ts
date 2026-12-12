@@ -7,6 +7,8 @@ test('localizes controls and exposes a rich caption', async () => {
   await expect(app.getByRole('button', { name: 'Mostrar Cuadrícula' })).toExist()
   await expect(app.getByRole('link', { name: 'Autora' })).toExist()
   await app.getByRole('button', { name: 'Siguiente' }).tap()
+  await app.clock.settle()
+  await expect(app.getByRole('alert')).toHaveCount(0)
   await expect(app.getByRole('image', { name: 'Segunda cuadrícula' })).toExist()
   await app.getByRole('button', { name: 'Cerrar' }).tap()
   await app.clock.settle()

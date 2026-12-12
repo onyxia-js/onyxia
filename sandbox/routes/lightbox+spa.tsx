@@ -1,5 +1,5 @@
 import { Lightbox, useLightbox } from 'onyxia/lightbox'
-import photo from '../assets/image-crop-fixture.png'
+const photo = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22400%22%3E%3Crect width=%22640%22 height=%22400%22 fill=%22blue%22/%3E%3C/svg%3E'
 
 const media = [
   { src: photo, alt: 'Color grid', width: 640, height: 400, caption: 'First photo' },

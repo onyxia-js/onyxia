@@ -25,7 +25,7 @@ const Dialog = createParts(dialog, {
 
 /** An image or video displayed by the lightbox. */
 export interface LightboxMedia {
-  /** Media URL or bundled asset. */
+  /** Media URL or bundled asset. An empty image source reports a load failure. */
   src: string
   /** Accessible description of the media. */
   alt: string
@@ -99,6 +99,8 @@ export interface LightboxClassNames {
   image?: string
   /** Video player. */
   video?: string
+  /** Image loading and error message container. */
+  imageStatus?: string
   /** Controls container. */
   toolbar?: string
   /** Default control buttons. */
@@ -141,6 +143,12 @@ export interface LightboxLabels {
   zoomIn: string
   /** Decrease-zoom button. */
   zoomOut: string
+  /** Message shown while an image loads. */
+  imageLoading: string
+  /** Message shown when an image fails to load. */
+  imageError: string
+  /** Retry button for a failed image. */
+  retryImage: string
   /** Label shown for a video without a poster. */
   videoPlaceholder: string
   /** Formats the selected item count; index is zero-based. */
@@ -158,6 +166,9 @@ const defaultLabels: LightboxLabels = {
   next: 'Next',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  imageLoading: 'Loading image…',
+  imageError: 'Image could not be loaded.',
+  retryImage: 'Retry',
   videoPlaceholder: 'Video',
   counter: (index, count) => `${count ? index + 1 : 0} / ${count}`,
   thumbnail: (alt) => `Show ${alt}`,
@@ -186,6 +197,8 @@ export interface LightboxProps {
   hasBackdropDismiss?: boolean
   /** Observes or cancels an image or backdrop tap. */
   onTap?: (event: LightboxTapEvent) => void
+  /** Called when the selected image fails to load. */
+  onImageError?(item: LightboxMedia, index: number): void
   /** Starts video playback when an item is shown. */
   autoPlay?: boolean
   /** Displays a selectable thumbnail strip. */
@@ -214,6 +227,7 @@ export function Lightbox({
   hasWheelZoom = false,
   hasBackdropDismiss = true,
   onTap,
+  onImageError,
   autoPlay = false,
   showThumbnails = false,
   getTrigger,
@@ -235,14 +249,51 @@ export function Lightbox({
   const zoomLimit =
     hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
 
+  const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState<{
+    index: number
     src: string
+    attempt: number
+    status: 'loaded' | 'error'
     width: number
     height: number
   } | null>(null)
 
-  const width = item?.width || (loaded?.src === item?.src ? loaded.width : 0)
-  const height = item?.height || (loaded?.src === item?.src ? loaded.height : 0)
+  const imageKey = { index, src: item?.src, attempt }
+  const activeImage = useRef({ ...imageKey, open })
+  const reportedError = useRef<typeof imageKey | null>(null)
+  const sameImage = (a: typeof imageKey | null, b: typeof imageKey) =>
+    a?.index === b.index && a?.src === b.src && a?.attempt === b.attempt
+
+  if (
+    !sameImage(activeImage.current, imageKey) ||
+    activeImage.current.open !== open
+  ) {
+    reportedError.current = null
+  }
+
+  activeImage.current = { ...imageKey, open }
+
+  const currentLoad = sameImage(loaded, imageKey) ? loaded : null
+  const imageInvalid = !!item && item.type !== 'video' && !item.src.trim()
+  const imageFailed = imageInvalid || currentLoad?.status === 'error'
+  const imageLoading =
+    item?.type !== 'video' && !!item && !currentLoad && !imageInvalid
+
+  useEffect(() => {
+    if (
+      open &&
+      item &&
+      imageInvalid &&
+      !sameImage(reportedError.current, imageKey)
+    ) {
+      reportedError.current = imageKey
+      onImageError?.(item, index)
+    }
+  }, [open, index, item, imageInvalid, attempt, onImageError])
+
+  const width = item?.width || currentLoad?.width || 0
+  const height = item?.height || currentLoad?.height || 0
   const interaction = useInteraction({
     open,
     index,
@@ -391,15 +442,13 @@ export function Lightbox({
           onPointerDown={(event) => {
             const target = event.target as HTMLElement | null
 
-            ignoreGesture.current =
-              item?.type === 'video' &&
-              Boolean(
-                target?.closest?.(
-                  'button, input, select, textarea, a, [role="slider"]',
-                ),
-              )
+            ignoreGesture.current = Boolean(
+              target?.closest?.(
+                'button, input, select, textarea, a, [role="slider"]',
+              ),
+            )
 
-            if (item?.type !== 'video') {
+            if (item?.type !== 'video' && !ignoreGesture.current) {
               event.preventDefault()
             }
           }}
@@ -483,22 +532,50 @@ export function Lightbox({
             item &&
             item.type !== 'video' && (
               <MediaImage
-                key={item.src}
-                src={item.src}
+                key={`${index}:${attempt}:${item.src}`}
+                src={imageInvalid ? undefined : item.src}
                 srcSet={item.srcSet}
                 sizes={item.sizes}
                 alt={item.alt}
+                aria-hidden={imageFailed || undefined}
                 className={partClass(styles.image, classNames?.image)}
                 onLoad={(event) => {
+                  if (!sameImage(activeImage.current, imageKey)) {
+                    return
+                  }
+
                   const image = event.currentTarget
 
                   setLoaded({
+                    ...imageKey,
                     src: item.src,
+                    status: 'loaded',
                     width: image.naturalWidth,
                     height: image.naturalHeight,
                   })
 
                   interaction.measure()
+                }}
+                onError={() => {
+                  if (!sameImage(activeImage.current, imageKey)) {
+                    return
+                  }
+
+                  setLoaded({
+                    ...imageKey,
+                    src: item.src,
+                    status: 'error',
+                    width: 0,
+                    height: 0,
+                  })
+
+                  if (
+                    activeImage.current.open &&
+                    !sameImage(reportedError.current, imageKey)
+                  ) {
+                    reportedError.current = imageKey
+                    onImageError?.(item, index)
+                  }
                 }}
                 style={{
                   left: frame?.x ?? 0,
@@ -506,7 +583,7 @@ export function Lightbox({
                   width: frame?.w ?? '100%',
                   height: frame?.h ?? '100%',
                   transformOrigin: '0 0',
-                  opacity: morph.morphing ? 0 : 1,
+                  opacity: morph.morphing || imageFailed ? 0 : 1,
                 }}
                 motion={{
                   translateX: trackMotion.image,
@@ -515,6 +592,30 @@ export function Lightbox({
                 }}
               />
             )
+          )}
+          {(imageLoading || imageFailed) && (
+            <div
+              className={partClass(styles.imageStatus, classNames?.imageStatus)}
+            >
+              {imageFailed ? (
+                <>
+                  <span role="alert" aria-label={text.imageError}>
+                    {text.imageError}
+                  </span>
+                  <button
+                    type="button"
+                    className={partClass(styles.button, classNames?.button)}
+                    onClick={() => setAttempt((value) => value + 1)}
+                  >
+                    {text.retryImage}
+                  </button>
+                </>
+              ) : (
+                <span role="status" aria-label={text.imageLoading}>
+                  {text.imageLoading}
+                </span>
+              )}
+            </div>
           )}
           {morph.morphing && item?.type !== 'video' && item && (
             <div
