@@ -473,3 +473,138 @@ test('field names inherited from Object.prototype have independent metadata', ()
   expect(form.getSnapshot().fields.toString.touched).toBe(true)
   expect(form.getSnapshot().fields.toString.error?.code).toBe('required')
 })
+
+test('expired drafts are removed and malformed drafts report an error', async () => {
+  const entries = new Map<string, string>()
+
+  entries.set(
+    'expired',
+    JSON.stringify({ version: 1, savedAt: 1, values: { name: 'old' } }),
+  )
+
+  entries.set('invalid', '{')
+
+  const storage = {
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      entries.set(key, value)
+    },
+    removeItem: (key: string) => {
+      entries.delete(key)
+    },
+  }
+
+  const errors: unknown[] = []
+  const form = createForm({ initialValues: { name: '' } })
+  const expired = persistFormDraft(form, {
+    key: 'expired',
+    fields: ['name'],
+    storage,
+    maxAgeMs: 1000,
+    decode: (value) => value as { name: string },
+  })
+
+  await expired.ready
+  expect(entries.has('expired')).toBe(false)
+  expect(form.values.name).toBe('')
+  expired.dispose()
+
+  const invalid = persistFormDraft(form, {
+    key: 'invalid',
+    fields: ['name'],
+    storage,
+    decode: (value) => value as { name: string },
+    onError: (error) => {
+      errors.push(error)
+    },
+  })
+
+  await invalid.ready
+  expect(errors).toHaveLength(1)
+  expect(form.values.name).toBe('')
+  invalid.dispose()
+})
+
+test('clear waits for an earlier storage write and dispose prevents late restore', async () => {
+  const write = deferred<void>()
+  const entries = new Map<string, string>()
+  const form = createForm({ initialValues: { name: '' } })
+  const storage = {
+    getItem: () => null,
+    async setItem(key: string, value: string) {
+      await write.promise
+      entries.set(key, value)
+    },
+    removeItem(key: string) {
+      entries.delete(key)
+    },
+  }
+
+  const draft = persistFormDraft(form, {
+    key: 'draft',
+    fields: ['name'],
+    storage,
+    decode: (value) => value as { name: string },
+  })
+
+  await draft.ready
+  form.values.name = 'Ada'
+
+  const cleared = draft.clear()
+
+  write.resolve()
+  await cleared
+  expect(entries.has('draft')).toBe(false)
+  draft.dispose()
+
+  const read = deferred<string | null>()
+  const other = createForm({ initialValues: { name: '' } })
+  const pending = persistFormDraft(other, {
+    key: 'other',
+    fields: ['name'],
+    storage: { ...storage, getItem: () => read.promise },
+    decode: (value) => value as { name: string },
+  })
+
+  pending.dispose()
+  read.resolve(
+    JSON.stringify({
+      version: 1,
+      savedAt: Date.now(),
+      values: { name: 'old' },
+    }),
+  )
+
+  await pending.ready
+  expect(other.values.name).toBe('')
+})
+
+test('storage failures are reported without interrupting form editing', async () => {
+  const errors: unknown[] = []
+  const failure = new Error('storage unavailable')
+  const form = createForm({ initialValues: { name: '' } })
+  const draft = persistFormDraft(form, {
+    key: 'draft',
+    fields: ['name'],
+    decode: (value) => value as { name: string },
+    onError: (error) => {
+      errors.push(error)
+    },
+    storage: {
+      getItem: () => null,
+      setItem: () => {
+        throw failure
+      },
+      removeItem: () => {},
+    },
+  })
+
+  await draft.ready
+  form.values.name = 'Ada'
+  await Promise.resolve()
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(form.values.name).toBe('Ada')
+  expect(errors).toContain(failure)
+  draft.dispose()
+})
