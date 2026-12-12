@@ -12,6 +12,7 @@
     "check": "panda build && one check",
     "test": "one test",
     "verify": "one verify",
+    "test:sounds:web": "bun run --cwd .. build && bun build tests/sounds-browser-entry.ts --target=browser --outdir=.one/sounds-browser --define process.env.ONE_APP=undefined && playwright test --config sounds-playwright.config.ts",
     "test:files:web": "playwright test --config files-playwright.config.ts",
     "test:crop:web": "playwright test",
     "test:grid:web": "playwright test --config data-grid-playwright.config.ts",
