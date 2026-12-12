@@ -1,4 +1,6 @@
+import { useReducedMotion } from 'one'
 import { type GestureEvent, Gestures, useGesture } from 'one/gestures'
+import * as values from 'one/values'
 import { useValue } from 'one/values'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Intent } from './gesture-machine'
@@ -27,9 +29,10 @@ type Options = {
 
 /** Wires One's pan, pinch, and tap recognizers to the shared interaction rules. */
 export function useInteraction(options: Options) {
-  const latest = useRef(options)
+  const reducedMotion = useReducedMotion()
+  const latest = useRef({ ...options, reducedMotion })
 
-  latest.current = options
+  latest.current = { ...options, reducedMotion }
 
   const x = useValue(0)
   const y = useValue(0)
@@ -67,13 +70,15 @@ export function useInteraction(options: Options) {
       maxZoom: () => latest.current.maxZoom,
       interactive: () =>
         latest.current.open && (latest.current.canInteract?.() ?? true),
-      update: (state) => {
-        x.set(state.transform.x)
-        y.set(state.transform.y)
-        scale.set(state.transform.scale)
-        presence.set(state.presence)
-        trackOffset.set(state.trackOffset)
-        const zoomed = state.transform.scale > 1.01
+      update: (state, patch) => {
+        if (patch.transform) {
+          x.set(patch.transform.x)
+          y.set(patch.transform.y)
+          scale.set(patch.transform.scale)
+        }
+        if (patch.presence !== undefined) presence.set(patch.presence)
+        if (patch.trackOffset !== undefined) trackOffset.set(patch.trackOffset)
+        const zoomed = scale.get() > 1.01
         const trackActive = state.trackOffset !== 0
         const previous = discrete.current
         if (
@@ -84,7 +89,82 @@ export function useInteraction(options: Options) {
         )
           return
         discrete.current = { dragging: state.dragging, zoomed, trackActive }
-        setSnapshot({ ...state, zoomed, trackActive })
+        setSnapshot({
+          ...state,
+          transform: { x: x.get(), y: y.get(), scale: scale.get() },
+          presence: presence.get(),
+          trackOffset: trackOffset.get(),
+          zoomed,
+          trackActive,
+        })
+      },
+      motion: {
+        read: () => ({
+          transform: { x: x.get(), y: y.get(), scale: scale.get() },
+          presence: presence.get(),
+        }),
+        stop: () => {
+          x.stopAnimation()
+          y.stopAnimation()
+          scale.stopAnimation()
+          presence.stopAnimation()
+        },
+        settle: async (target) => {
+          if (latest.current.reducedMotion) {
+            x.set(target.x)
+            y.set(target.y)
+            scale.set(target.scale)
+            return true
+          }
+          const spring = { stiffness: 280, damping: 30, mass: 1 }
+          const finished = await Promise.all([
+            x.setSource(values.Values.spring(target.x, spring)),
+            y.setSource(values.Values.spring(target.y, spring)),
+            scale.setSource(values.Values.spring(target.scale, spring)),
+          ])
+          return finished.every(Boolean)
+        },
+        inertia: async (velocity, bounds) => {
+          const run = (
+            value: typeof x,
+            speed: number,
+            min: number,
+            max: number,
+          ) => {
+            const current = value.get()
+            if (latest.current.reducedMotion) {
+              value.set(Math.max(min, Math.min(max, current)))
+              return Promise.resolve(true)
+            }
+            if (current < min || current > max) {
+              return value.setSource(
+                values.Values.spring(Math.max(min, Math.min(max, current)), {
+                  stiffness: 280,
+                  damping: 30,
+                  mass: 1,
+                  velocity: speed,
+                }),
+              )
+            }
+            return value.setSource(
+              values.Values.decay(speed, { clamp: [min, max] }),
+            )
+          }
+          const finished = await Promise.all([
+            run(x, velocity.x, bounds.minX, bounds.maxX),
+            run(y, velocity.y, bounds.minY, bounds.maxY),
+          ])
+          return finished.every(Boolean)
+        },
+        restorePresence: async () => {
+          if (latest.current.reducedMotion) {
+            presence.set(1)
+            return true
+          }
+          return presence.setSource(
+            values.Values.spring(1, { stiffness: 280, damping: 30, mass: 1 }),
+          )
+        },
       },
       navigate: (index) => latest.current.onIndexChange(index),
       close: () => latest.current.onClose(),
@@ -95,8 +175,37 @@ export function useInteraction(options: Options) {
   const interaction = controller.current
 
   useEffect(() => {
+    const sync = () => {
+      const transform = { x: x.get(), y: y.get(), scale: scale.get() }
+      const zoomed = transform.scale > 1.01
+      if (latest.current.motionOnly) {
+        if (discrete.current.zoomed !== zoomed) {
+          discrete.current = { ...discrete.current, zoomed }
+          setSnapshot((previous) => ({ ...previous, zoomed }))
+        }
+      } else {
+        setSnapshot((previous) => ({
+          ...previous,
+          transform,
+          presence: presence.get(),
+          trackOffset: trackOffset.get(),
+          zoomed,
+        }))
+      }
+    }
+    const unsubscribe = [x, y, scale, presence, trackOffset].map((value) =>
+      value.subscribe(sync),
+    )
+    return () => {
+      for (const release of unsubscribe) release()
+    }
+  }, [x, y, scale, presence, trackOffset])
+
+  useEffect(() => {
     interaction.reset()
   }, [interaction, options.index, options.open])
+
+  useEffect(() => () => interaction.dispose(), [interaction])
 
   const measure = useCallback(() => {
     const rect = host.current?.getBoundingClientRect()

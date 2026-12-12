@@ -422,3 +422,41 @@ test('headless motion values update an app-owned viewport without per-sample Rea
   expect(await page.evaluate(() => window.headlessRenders)).toBe(before)
   await page.mouse.up()
 })
+
+test('zoom springs to its target and reduced motion applies it immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox')
+  await openGestureViewer(page)
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  const early = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a)
+  expect(early).toBeLessThan(1.5)
+  await expect.poll(() => image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a)).toBeCloseTo(1.5, 2)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lightbox')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await expect(image).toHaveCSS('transform', /matrix\(1\.5/)
+})
+
+test('a zoomed image continues moving after a fast pan release', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox')
+  await openGestureViewer(page)
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await expect.poll(() => image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a)).toBeCloseTo(1.5, 2)
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 25, y, { steps: 2 })
+  await page.mouse.move(x + 100, y, { steps: 3 })
+  await page.mouse.up()
+  const released = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)
+  await page.waitForTimeout(120)
+  const later = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)
+  expect(later).toBeGreaterThan(released + 1)
+})

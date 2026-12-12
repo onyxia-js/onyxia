@@ -21,7 +21,17 @@ type InteractionOptions = {
   index(): number
   maxZoom(): number
   interactive(): boolean
-  update(state: InteractionState): void
+  update(state: InteractionState, patch: Partial<InteractionState>): void
+  motion?: {
+    read(): Pick<InteractionState, 'transform' | 'presence'>
+    stop(): void
+    settle(target: Transform): Promise<boolean>
+    inertia(
+      velocity: XY,
+      bounds: { minX: number; maxX: number; minY: number; maxY: number },
+    ): Promise<boolean>
+    restorePresence(): Promise<boolean>
+  }
   navigate(index: number): void
   close(): void
   tap(event: {
@@ -43,6 +53,9 @@ export function createInteraction(options: InteractionOptions) {
     dragging: false,
   }
 
+  let transformGeneration = 0
+  let presenceGeneration = 0
+
   const view = () => {
     const { width, height } = options.size()
 
@@ -63,7 +76,7 @@ export function createInteraction(options: InteractionOptions) {
   const machine = createGestureMachine({
     fit: fitted,
     view,
-    transform: () => state.transform,
+    transform: () => options.motion?.read().transform ?? state.transform,
     maxZoom: () => Math.max(1, options.maxZoom()),
     itemCount: options.count,
     interactive: options.interactive,
@@ -71,27 +84,51 @@ export function createInteraction(options: InteractionOptions) {
 
   function publish(patch: Partial<InteractionState>) {
     state = { ...state, ...patch }
-    options.update(state)
+    options.update(state, patch)
+  }
+
+  function stop() {
+    transformGeneration++
+    presenceGeneration++
+    options.motion?.stop()
+    if (options.motion) publish(options.motion.read())
+  }
+
+  function finishTransform(work: Promise<boolean>) {
+    const generation = ++transformGeneration
+    void work.then((finished) => {
+      if (finished && generation === transformGeneration && options.motion) {
+        publish({ transform: options.motion.read().transform })
+      }
+    })
   }
 
   function send(intent: Intent) {
     for (const command of machine.send(intent)) {
       switch (command.kind) {
         case 'set':
-        case 'settle':
           publish({ transform: command.t })
+          break
+        case 'settle':
+          if (options.motion) finishTransform(options.motion.settle(command.t))
+          else publish({ transform: command.t })
           break
         case 'inertia': {
           const { minX, maxX, minY, maxY } = command.bounds
 
-          // The host may add animation later; settling immediately keeps the image in bounds.
-          publish({
-            transform: {
-              ...state.transform,
-              x: clamp(state.transform.x, minX, maxX),
-              y: clamp(state.transform.y, minY, maxY),
-            },
-          })
+          if (options.motion) {
+            finishTransform(
+              options.motion.inertia(command.velocity, command.bounds),
+            )
+          } else {
+            publish({
+              transform: {
+                ...state.transform,
+                x: clamp(state.transform.x, minX, maxX),
+                y: clamp(state.transform.y, minY, maxY),
+              },
+            })
+          }
 
           break
         }
@@ -99,7 +136,13 @@ export function createInteraction(options: InteractionOptions) {
           publish({ presence: command.value })
           break
         case 'restorePresence':
-          publish({ presence: 1 })
+          if (options.motion) {
+            const generation = ++presenceGeneration
+            void options.motion.restorePresence().then((finished) => {
+              if (finished && generation === presenceGeneration)
+                publish({ presence: 1 })
+            })
+          } else publish({ presence: 1 })
           break
         case 'dragging':
           publish({ dragging: command.value })
@@ -136,12 +179,14 @@ export function createInteraction(options: InteractionOptions) {
           options.tap(command)
           break
         case 'stop':
+          stop()
           break
       }
     }
   }
 
   function reset() {
+    stop()
     machine.send({ kind: 'reset' })
     state = {
       transform: identity(),
@@ -150,10 +195,17 @@ export function createInteraction(options: InteractionOptions) {
       dragging: false,
     }
 
-    options.update(state)
+    options.update(state, state)
   }
 
-  return { send, reset, fitted, current: () => state }
+  function dispose() {
+    transformGeneration++
+    presenceGeneration++
+    options.motion?.stop()
+    machine.send({ kind: 'reset' })
+  }
+
+  return { send, reset, dispose, fitted, current: () => state }
 }
 
 /** Synthesizes two points around a focal point for the shared pinch machine. */

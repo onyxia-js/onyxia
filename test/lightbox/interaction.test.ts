@@ -80,3 +80,44 @@ test('a completed swipe changes page only once', () => {
 
   expect(index()).toBe(2)
 })
+
+test('an interrupted settle cannot overwrite a newer gesture or reset', async () => {
+  let live = { transform: { x: 0, y: 0, scale: 1 }, presence: 1 }
+  const completions: ((finished: boolean) => void)[] = []
+  const pending = () =>
+    new Promise<boolean>((resolve) => completions.push(resolve))
+  const viewer = createInteraction({
+    size: () => ({ width: 400, height: 300 }),
+    imageSize: () => ({ width: 800, height: 400 }),
+    count: () => 2,
+    index: () => 0,
+    maxZoom: () => 4,
+    interactive: () => true,
+    update: (_state, patch) => {
+      live = { ...live, ...patch }
+    },
+    navigate: () => {},
+    close: () => {},
+    tap: () => {},
+    motion: {
+      read: () => live,
+      stop: () => {},
+      settle: () => pending(),
+      inertia: () => pending(),
+      restorePresence: () => pending(),
+    },
+  })
+
+  viewer.send({ kind: 'zoomBy', factor: 2 })
+  live = { ...live, transform: { x: -40, y: -20, scale: 1.4 } }
+  viewer.send({ kind: 'panStart', at: { x: 200, y: 150 }, pointer: 'touch' })
+  completions[0]!(true)
+  await Promise.resolve()
+  expect(viewer.current().transform.scale).toBe(1.4)
+  viewer.send({ kind: 'zoomBy', factor: 1.5 })
+  viewer.reset()
+  live = { ...live, transform: { x: -200, y: -100, scale: 2 } }
+  completions[1]!(true)
+  await Promise.resolve()
+  expect(viewer.current().transform).toEqual({ x: 0, y: 0, scale: 1 })
+})

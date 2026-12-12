@@ -23,3 +23,17 @@ test('swiping the image pages the gallery', async () => {
   await app.clock.settle()
   await expect(app.getByRole('image', { name: 'Second color grid' })).toExist()
 }, { targets: ['headless', 'ios'] })
+
+test('a zoom animation can be interrupted by paging and closing', async () => {
+  const app = await open('/lightbox')
+  await app.getByRole('button', { name: 'Open photos' }).tap()
+  await app.clock.settle()
+  await app.getByRole('button', { name: 'Zoom in' }).tap()
+  await app.clock.advance(80)
+  await app.getByRole('button', { name: 'Next' }).tap()
+  await app.clock.settle()
+  await expect(app.getByRole('image', { name: 'Second color grid' })).toExist()
+  await app.getByRole('button', { name: 'Close' }).tap()
+  await app.clock.settle()
+  await expect(app.getByRole('dialog', { name: 'Media viewer' })).toHaveCount(0)
+}, { targets: ['headless', 'ios'] })
