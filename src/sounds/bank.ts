@@ -107,6 +107,10 @@ export function makeSoundBank(
           subscription = player.addListener('playbackStatusUpdate', check)
           check(player.getStatus())
         })
+
+        if (disposed || clips.get(name) !== clip) {
+          throw new Error(`Sound load '${name}' was cancelled`)
+        }
       } catch (error) {
         if (clips.get(name) === clip) {
           clips.delete(name)

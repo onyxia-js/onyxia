@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { AudioPlayer, AudioStatus } from 'one'
 import { makeSoundBank } from '../src/sounds/bank'
 
-function fixture() {
+function fixture(initiallyLoaded = false) {
   const players: FakePlayer[] = []
   class FakePlayer {
     volume = 1
@@ -10,7 +10,7 @@ function fixture() {
     played = false
     listeners = new Set<(status: AudioStatus) => void>()
     status = {
-      isLoaded: false,
+      isLoaded: initiallyLoaded,
       playing: false,
       didJustFinish: false,
       error: null,
@@ -97,6 +97,22 @@ describe('sound bank', () => {
     bank.dispose()
     await expect(nextLoad).rejects.toThrow('cancelled')
     expect(f.players[2]?.removed).toBe(true)
+  })
+
+  test('replacement and disposal cancel loads that became ready before settling', async () => {
+    const f = fixture(true)
+    const bank = makeSoundBank(f.create, host)
+    const first = bank.load('tap', '/old.wav')
+    const replacement = bank.load('tap', '/new.wav')
+
+    await expect(first).rejects.toThrow('cancelled')
+    await replacement
+
+    const pending = bank.load('other', '/other.wav')
+
+    bank.dispose()
+    await expect(pending).rejects.toThrow('cancelled')
+    expect(f.players.every((player) => player.removed)).toBe(true)
   })
 
   test('reports load and playback failures, releases voices, and permits retry', async () => {
