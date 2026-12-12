@@ -165,7 +165,6 @@ test('custom controls can navigate and close the viewer', async ({ page }) => {
 })
 
 test('One ignores element blur while tracking a pointer', async ({ page }) => {
-  test.skip(!process.env.ONE_SOURCE_ROOT, 'Requires a One source checkout')
   await page.goto('/lightbox?gesture=1')
   const surface = page.getByText('Gesture surface')
   await expect.poll(() => surface.evaluate((node) => node.style.touchAction)).not.toBe('')

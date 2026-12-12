@@ -2,9 +2,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
-// One 3.2.2 bundles its own React. Keep its web gesture adapter on the app's
-// React instance in this isolated fixture; the normal One server has a separate
-// duplicate-React failure before the sandbox route mounts.
+// Keep One's web gesture adapter on the app's React instance in this isolated fixture.
 const root = resolve(import.meta.dir, '../..')
 const output = await mkdtemp(resolve(tmpdir(), 'onyxia-lightbox-'))
 const oneSource = process.env.ONE_SOURCE_ROOT

@@ -1,8 +1,9 @@
 import { expect, open, test } from 'one/test'
 
 test('isolates and restores background accessibility on iOS', async () => {
-  const axe = process.env.ONYXIA_AXE_BINARY
-  if (!axe?.startsWith('/')) throw new Error('Set ONYXIA_AXE_BINARY to the upstream AXe executable')
+  const configuredAxe = process.env.ONYXIA_AXE_BINARY
+  if (!configuredAxe?.startsWith('/')) throw new Error('Set ONYXIA_AXE_BINARY to the upstream AXe executable')
+  const axe: string = configuredAxe
   const device = process.env.ONYXIA_IOS_UDID ?? '776C9DF1-2853-4636-93E4-EF125CF9B24C'
   async function accessibilityTree() {
     const process = Bun.spawn([axe, 'describe-ui', '--minimal-keys', '--udid', device], { stdout: 'pipe', stderr: 'inherit' })
