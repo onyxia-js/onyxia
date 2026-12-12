@@ -23,6 +23,11 @@
   user-select: none;
   pointer-events: none;
 }
+.videoSlide {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
 .video {
   display: flex;
   flex-direction: column;

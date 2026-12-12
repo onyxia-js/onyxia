@@ -37,3 +37,16 @@ test('a zoom animation can be interrupted by paging and closing', async () => {
   await app.clock.settle()
   await expect(app.getByRole('dialog', { name: 'Media viewer' })).toHaveCount(0)
 }, { targets: ['headless', 'ios'] })
+
+
+test('swiping the video surface returns to the preceding image', async () => {
+  const app = await open('/lightbox')
+  await app.getByRole('button', { name: 'Open photos' }).tap()
+  await app.clock.settle()
+  await app.getByRole('button', { name: 'Next' }).tap()
+  await app.getByRole('button', { name: 'Next' }).tap()
+  await app.clock.settle()
+  await app.drag({ x: 60, y: 300 }, { x: 300, y: 300 }, { durationMs: 300 })
+  await app.clock.settle()
+  await expect(app.getByRole('image', { name: 'Second color grid' })).toExist()
+}, { targets: ['headless', 'ios'] })

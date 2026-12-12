@@ -16,7 +16,9 @@ type Options = {
   maxZoom: number
   wheelZoom?: boolean
   motionOnly?: boolean
+  tapEnabled?: boolean
   canInteract?(): boolean
+  canStartGesture?(): boolean
   onIndexChange(index: number): void
   onClose(): void
   onTap(event: {
@@ -252,6 +254,7 @@ export function useInteraction(options: Options) {
       Gestures.pan({
         maxPointers: 1,
         onStart: (event) => {
+          if (latest.current.canStartGesture?.() === false) return
           measure()
           send({
             kind: 'panStart',
@@ -303,6 +306,7 @@ export function useInteraction(options: Options) {
           },
         }),
         Gestures.tap({
+          enabled: options.tapEnabled !== false,
           onEnd: (event, success) => {
             if (success) {
               measure()

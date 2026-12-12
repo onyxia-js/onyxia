@@ -4,6 +4,7 @@ import photo from '../assets/image-crop-fixture.png'
 const media = [
   { src: photo, alt: 'Color grid', width: 640, height: 400, caption: 'First photo' },
   { src: photo, alt: 'Second color grid', width: 640, height: 400, caption: 'Second photo' },
+  { src: '/video/clip.webm', alt: 'Sample video', type: 'video' as const },
 ]
 
 export default function LightboxExample() {

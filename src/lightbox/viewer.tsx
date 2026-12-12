@@ -162,6 +162,7 @@ export function Lightbox({
   const item = media[index]
   const windowSize = useWindowSize()
   const morphing = useRef(false)
+  const ignoreGesture = useRef(false)
   const latestTrigger = useRef(getTrigger)
   latestTrigger.current = getTrigger
   const [uiHidden, setUiHidden] = useState(false)
@@ -180,12 +181,14 @@ export function Lightbox({
     open,
     index,
     count: media.length,
-    width,
-    height,
+    width: item?.type === 'video' ? windowSize.width : width,
+    height: item?.type === 'video' ? windowSize.height : height,
     maxZoom: item?.type === 'video' ? 1 : zoomLimit,
+    tapEnabled: item?.type !== 'video',
     wheelZoom: hasWheelZoom,
     motionOnly: true,
     canInteract: () => !morphing.current,
+    canStartGesture: () => !ignoreGesture.current,
     onIndexChange,
     onClose: () => onOpenChange(false),
     onTap: ({ target, x, y, pointer }) => {
@@ -294,9 +297,17 @@ export function Lightbox({
       >
         <Dialog.Title className={styles.hidden}>Media viewer</Dialog.Title>
         <div
-          ref={item?.type === 'video' ? undefined : interaction.ref}
+          ref={interaction.ref}
           className={partClass(styles.viewport, classNames?.viewport)}
           onPointerDown={(event) => {
+            const target = event.target as HTMLElement | null
+            ignoreGesture.current =
+              item?.type === 'video' &&
+              Boolean(
+                target?.closest?.(
+                  'button, input, select, textarea, a, [role="slider"]',
+                ),
+              )
             if (item?.type !== 'video') {
               event.preventDefault()
             }
@@ -329,15 +340,24 @@ export function Lightbox({
               ) : null
             })}
           {item?.type === 'video' && open ? (
-            <Video
-              key={`${index}:${item.src}`}
-              src={item.src}
-              label={item.alt}
-              autoPlay={autoPlay}
-              fit="contain"
-              className={partClass(styles.video, classNames?.video)}
-              surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
-            />
+            <div
+              className={styles.videoSlide}
+              motion={{
+                translateX: trackMotion.image,
+                translateY: interaction.motion.y,
+                scale: interaction.motion.scale,
+              }}
+            >
+              <Video
+                key={`${index}:${item.src}`}
+                src={item.src}
+                label={item.alt}
+                autoPlay={autoPlay}
+                fit="contain"
+                className={partClass(styles.video, classNames?.video)}
+                surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
+              />
+            </div>
           ) : (
             item &&
             item.type !== 'video' && (
