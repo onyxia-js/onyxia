@@ -28,6 +28,33 @@ export function installPerformanceEntries() {
 
 const oneDocuments = new WeakSet<Document>()
 
+function installInertReflection(element: HTMLElement) {
+  let prototype: object | null = element
+
+  while (prototype) {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, 'inert')
+
+    if (descriptor) {
+      if (descriptor.get && !descriptor.set && descriptor.configurable) {
+        Object.defineProperty(prototype, 'inert', {
+          ...descriptor,
+          set(this: HTMLElement, value: boolean) {
+            if (value) {
+              this.setAttribute('inert', '')
+            } else {
+              this.removeAttribute('inert')
+            }
+          },
+        })
+      }
+
+      return
+    }
+
+    prototype = Object.getPrototypeOf(prototype)
+  }
+}
+
 // One exposes element and document objects for each mounted root.
 export function installRootDocumentMethods(element: HTMLElement | null) {
   if (!element || typeof document === 'undefined') {
@@ -41,9 +68,9 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
     })
   }
 
-  // Native One trees have no browser shadow slots or frames. The SDK
+  // Native One trees have no browser shadow roots, slots or frames. The SDK
   // checks both interfaces when moving focus through overlays.
-  for (const name of ['HTMLSlotElement', 'HTMLIFrameElement']) {
+  for (const name of ['ShadowRoot', 'HTMLSlotElement', 'HTMLIFrameElement']) {
     if (!(name in globalThis)) {
       Object.defineProperty(globalThis, name, {
         configurable: true,
@@ -93,6 +120,32 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
       },
     })
   }
+
+  if (typeof rootDocument.querySelectorAll !== 'function') {
+    // Capture the attached root rather than the part, which may unmount while
+    // its owner document and other modal content remain active.
+    let root: Element = element
+
+    while (root.parentElement?.ownerDocument === rootDocument) {
+      root = root.parentElement
+    }
+
+    Object.defineProperty(rootDocument, 'querySelectorAll', {
+      configurable: true,
+      value(selector: string) {
+        // The global document searches only its first mounted root.
+        const matches = Array.from(root.querySelectorAll(selector))
+
+        if (root.matches(selector)) {
+          matches.unshift(root)
+        }
+
+        return matches
+      },
+    })
+  }
+
+  installInertReflection(element)
 
   for (const candidate of [element, rootDocument]) {
     if ('getRootNode' in candidate) {
