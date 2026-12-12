@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { devtoolsPlugin } from 'onyxia/devtools'
+import { devtoolsPlugin } from '../dist/devtools/index.js'
 import { productionTweaks } from 'onyxia/tweaks/bun'
 
 test('DevTools bundles only the configured tabs and installs their instrumentation', async () => {
@@ -42,7 +42,7 @@ test('DevTools bundles only the configured tabs and installs their instrumentati
 
     expect(output).toContain('id: "styles"')
     expect(output).not.toContain('id: "tweaks"')
-    expect(output).toContain('onyxia/devtools/bridge')
+    expect(output).toContain('recordDevtoolsStyle(')
   } finally {
     await rm(root, { recursive: true, force: true })
   }

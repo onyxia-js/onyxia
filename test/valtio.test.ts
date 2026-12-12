@@ -6,7 +6,7 @@ import {
   ref,
   snapshot,
   subscribe,
-} from 'onyxia/valtio'
+} from '../dist/valtio/index.js'
 
 import { acquireProxyRoot } from '../dist/valtio/state.js'
 

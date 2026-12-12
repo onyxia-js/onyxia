@@ -191,9 +191,9 @@ export type SliderPart =
 
 /** A single value or range, with shared drag and keyboard behavior. */
 export type SliderProps<Value extends SliderValueType = number> = Omit<
-  SliderOptions<Value> & JSX.IntrinsicElements['div'],
-  'children' | 'className'
-> & {
+  JSX.IntrinsicElements['div'],
+  keyof SliderOptions<Value> | 'children' | 'className'
+> & SliderOptions<Value> & {
   /** Visible label and base accessible name for the thumbs. */
   label?: string
   /** Displays the formatted value beside the label. */

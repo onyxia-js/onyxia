@@ -4881,9 +4881,10 @@ A single value or range, with shared drag and keyboard behavior.
 
 ```ts
 export type SliderProps<Value extends SliderValueType = number> = Omit<
-  SliderOptions<Value> & JSX.IntrinsicElements['div'],
-  'children' | 'className'
-> & {
+  JSX.IntrinsicElements['div'],
+  keyof SliderOptions<Value> | 'children' | 'className'
+> &
+  SliderOptions<Value> & {
   label?: string
   showValue?: boolean
   classNames?: Partial<Record<SliderPart, string>>
@@ -4911,9 +4912,10 @@ A single value or range, with shared drag and keyboard behavior.
 
 ```ts
 export type SliderProps<Value extends SliderValueType = number> = Omit<
-  SliderOptions<Value> & JSX.IntrinsicElements['div'],
-  'children' | 'className'
-> & {
+  JSX.IntrinsicElements['div'],
+  keyof SliderOptions<Value> | 'children' | 'className'
+> &
+  SliderOptions<Value> & {
   label?: string
   showValue?: boolean
   classNames?: Partial<Record<SliderPart, string>>

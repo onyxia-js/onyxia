@@ -52,7 +52,7 @@ export default function ControlsFixture() {
         <TextInput label="Account" value="Personal" readOnly />
         <Slider label="Volume" value={amount} onValueChange={setAmount} showValue step={5} />
         <output data-testid="volume-value">{amount}% volume</output>
-        <Slider label="Price range" defaultValue={[15, 80]} minStepsBetweenValues={2} showValue />
+        <Slider label="Price range" defaultValue={[15, 80]} minStepsBetweenThumbs={2} showValue />
         <Select label="Move to" value={folder} onValueChange={setFolder} options={choices} />
         <output data-testid="folder-value">{folder ?? 'No folder'}</output>
         <Select label="Tags" multiple searchable selectAll clearable value={tags} onValueChange={setTags} options={choices} />

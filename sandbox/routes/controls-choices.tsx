@@ -10,7 +10,7 @@ const channels = [
 
 export default function ChoicesFixture() {
   const [enabled, setEnabled] = useState(['email'])
-  const [primary, setPrimary] = useState('')
+  const [primary, setPrimary] = useState<string | null>(null)
   const [accepted, setAccepted] = useState(false)
   const [selectionError, setSelectionError] = useState(false)
 

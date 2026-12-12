@@ -279,7 +279,7 @@ export default function FilesExample() {
       {capabilities?.download && <button type="button" disabled={busy || !file} aria-describedby={explainDownload ? 'attachment-download-help' : undefined} onClick={requestDownload}>Download</button>}
       {explainDownload && <p id="attachment-download-help">Your browser chooses where downloads are saved.</p>}
       <p><Link href="/files-input">Try the controlled file input</Link></p>
-      {capabilities?.attachFiles && <p><Link href="/files-drop">Try drop or file input</Link></p>}
+      {capabilities?.attachFiles && <p><a href="/files-drop">Try drop or file input</a></p>}
       {file?.media?.width && file.media.height ? <p>{file.media.width} × {file.media.height} pixels</p> : null}
       <p role="status">{status}</p>
       {recoverable.length > 0 && (
