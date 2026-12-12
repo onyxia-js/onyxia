@@ -1,6 +1,6 @@
 import { useReducedMotion } from 'one'
 import * as values from 'one/values'
-import { useDeriveFields, useValue } from 'one/values'
+import { type TimingConfig, useDeriveFields, useValue } from 'one/values'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rect } from './math'
 import { createMorphPlan } from './morph'
@@ -14,6 +14,7 @@ type Options = {
   height: number
   isImage: boolean
   triggerScroll: 'smooth' | 'instant' | false
+  transition?: TimingConfig
   getTrigger?(index: number): HTMLElement | null
   getViewportRect(): Rect | null
 }
@@ -134,7 +135,10 @@ export function useMorph(options: Options) {
       setMorphing(true)
       void progress
         .setSource(
-          values.Values.timing(1, { duration: 260, easing: [0.2, 0, 0, 1] }),
+          values.Values.timing(
+            1,
+            current.transition ?? { duration: 260, easing: [0.2, 0, 0, 1] },
+          ),
         )
         .then((finished) => {
           if (finished && generation.current === token) {
@@ -158,7 +162,10 @@ export function useMorph(options: Options) {
       setMorphing(true)
       void progress
         .setSource(
-          values.Values.timing(0, { duration: 220, easing: [0.4, 0, 1, 1] }),
+          values.Values.timing(
+            0,
+            current.transition ?? { duration: 220, easing: [0.4, 0, 1, 1] },
+          ),
         )
         .then((finished) => {
           if (finished && generation.current === token) {

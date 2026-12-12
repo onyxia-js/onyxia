@@ -98,7 +98,7 @@ export function GalleryWithRecovery({ media }: { media: LightboxMedia[] }) {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Configure selection and gestures
 
-Pass `isOpen` and `index` to control the hook, or use `defaultOpen` and `defaultIndex` for initial uncontrolled state. `openAt`, `close`, `next`, `prev`, `goTo`, and `setOpen` let app controls request changes. `hasZoom={false}` disables magnification, `maxZoom` caps it, and `hasWheelZoom` enables modifier-wheel and trackpad pinch zoom on web. Set `hasBackdropDismiss={false}` to keep backdrop taps from closing; `onTap` can cancel either default tap action. Registered triggers scroll into view as selection changes; `triggerScroll` chooses smooth or instant scrolling, or disables it.
+Pass `isOpen` and `index` to control the hook, or use `defaultOpen` and `defaultIndex` for initial uncontrolled state. `openAt`, `close`, `next`, `prev`, `goTo`, and `setOpen` let app controls request changes. `hasZoom={false}` disables magnification, `maxZoom` caps it, and `hasWheelZoom` enables modifier-wheel and trackpad pinch zoom on web. Set `hasBackdropDismiss={false}` to keep backdrop taps from closing; `onTap` can cancel either default tap action. Registered triggers scroll into view as selection changes; `triggerScroll` chooses smooth or instant scrolling, or disables it. Set `transition` to a One timing configuration to control thumbnail opening and closing; duration is in milliseconds and reduced-motion settings still apply.
 
 ```tsx
 import { useState } from 'react'
@@ -155,6 +155,7 @@ export function ControlledGallery({
         maxZoom={3}
         hasBackdropDismiss={false}
         triggerScroll={scrollSource ? 'instant' : false}
+        transition={{ duration: 300, easing: [0.2, 0, 0, 1] }}
         getTrigger={gallery.getTrigger}
         onTap={(event) => {
           console.log(event.index, event.x, event.y, event.pointerType)
@@ -490,6 +491,7 @@ import { type Value } from 'one/values'
 ```
 
 ```ts
+import { type TimingConfig } from 'one/values'
 import { type ReactNode } from 'react'
 ```
 
@@ -535,6 +537,7 @@ export function Lightbox({
   showThumbnails,
   getTrigger,
   triggerScroll,
+  transition,
   renderControls,
   classNames,
   labels,
@@ -1008,6 +1011,7 @@ export interface LightboxProps {
   autoPlay?: boolean
   showThumbnails?: boolean
   triggerScroll?: 'smooth' | 'instant' | false
+  transition?: TimingConfig
   getTrigger?: (index: number) => HTMLElement | null
   labels?: Partial<LightboxLabels>
   classNames?: LightboxClassNames
@@ -1061,6 +1065,9 @@ export interface LightboxProps {
 
 - `triggerScroll`
   Keeps the selected trigger visible behind the viewer; defaults to smooth.
+
+- `transition`
+  One timing configuration for thumbnail transitions, in milliseconds.
 
 - `getTrigger`
   Resolves an item's trigger for its opening and closing transition.

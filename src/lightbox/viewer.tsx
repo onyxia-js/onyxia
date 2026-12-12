@@ -1,6 +1,6 @@
 import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
-import { useDerive, useDeriveFields } from 'one/values'
+import { type TimingConfig, useDerive, useDeriveFields } from 'one/values'
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
   Video,
@@ -207,6 +207,8 @@ export interface LightboxProps {
   showThumbnails?: boolean
   /** Keeps the selected trigger visible behind the viewer; defaults to smooth. */
   triggerScroll?: 'smooth' | 'instant' | false
+  /** One timing configuration for thumbnail transitions, in milliseconds. */
+  transition?: TimingConfig
   /** Resolves an item's trigger for its opening and closing transition. */
   getTrigger?: (index: number) => HTMLElement | null
   /** Overrides labels and formatters for built-in controls. */
@@ -235,6 +237,7 @@ export function Lightbox({
   showThumbnails = false,
   getTrigger,
   triggerScroll = 'smooth',
+  transition,
   renderControls,
   classNames,
   labels,
@@ -355,6 +358,7 @@ export function Lightbox({
     isImage: item?.type !== 'video',
     getTrigger,
     triggerScroll,
+    transition,
     getViewportRect: interaction.getViewportRect,
   })
 

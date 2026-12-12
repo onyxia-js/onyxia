@@ -183,7 +183,7 @@ test('reopening during exit keeps the new session open', async ({ page }) => {
 
 test('reduced motion opens and closes without a thumbnail animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/lightbox?morph=1')
+  await page.goto('/lightbox?morph=1&slowtransition=1')
   await page.getByRole('button', { name: 'Open photos' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('[class*=morphClip]')).toHaveCount(0)
@@ -742,4 +742,30 @@ test('returns focus to an app-selected element after closing', async ({ page }) 
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Gallery heading' })).toBeFocused()
+})
+
+
+test('applies the configured transition to opening and closing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox?morph=1&slowtransition=1')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  const clip = page.locator('[class*=morphClip]')
+  await expect(clip).toHaveCount(1)
+  await page.waitForTimeout(350)
+  await expect(clip).toHaveCount(1)
+  await expect(clip).toHaveCount(0, { timeout: 3000 })
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(clip).toHaveCount(1)
+  await page.waitForTimeout(350)
+  await expect(clip).toHaveCount(1)
+  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 })
+})
+
+test('zero-duration transitions complete immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox?morph=1&instanttransition=1')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.locator('[class*=morphClip]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
