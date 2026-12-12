@@ -9,7 +9,10 @@
     "noEmit": false,
     "rewriteRelativeImportExtensions": true,
     "paths": {
-      "onyxia/*": ["./src/*"]
+      "onyxia/*": ["./src/*"],
+      "react": ["./node_modules/one/types/react/index.d.ts"],
+      "react/*": ["./node_modules/one/types/react/*"],
+      "csstype": ["./node_modules/one/types/csstype/index.d.ts"]
     }
   },
   "files": [

@@ -213,7 +213,7 @@
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm-table": "^2.0.1",
     "micromark-extension-gfm-table": "^2.1.2",
-    "one": "3.2.2",
+    "one": "3.3.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-test-renderer": "19.3.0",
