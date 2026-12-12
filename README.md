@@ -45,6 +45,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/pandacss`](src/pandacss/README.md) — Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned variants, custom Select sheets)
 - [`onyxia/pandacss/preset`](src/pandacss/preset/README.md) — Panda recipes for Onyxia UI controls (shared light and dark tokens, app-defined variants, custom Select sheets)
+- [`onyxia/polish`](src/polish/README.md) — Opt-in interactions for One controls (press feedback, motion preferences, reversible transitions, drag dismissal, coordinated highlights)
 - [`onyxia/power-search`](src/power-search/README.md) — Structured filter editor for One apps (field and operator selection, removable filter tokens, custom value editors)
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)
 - [`onyxia/recorder`](src/recorder/README.md) — Cross-platform microphone capture for One apps (PCM WAV output, metering, interruption-aware lifecycle)
@@ -177,7 +178,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (615)</summary>
+<summary>More APIs (643)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -189,6 +190,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`actionsKeyboardColumn`](src/data-grid/keyboard.ts#L18),
 [`AllStateKeys`](src/robot/index.d.ts#L12),
 [`analyzeSpring`](src/controls/spring-value.ts#L54),
+[`AnchoredTransition`](src/polish/transitions.tsx#L194),
 [`AppCommandAvailability`](src/app-commands/types.ts#L29),
 [`AppCommandContext`](src/app-commands/types.ts#L51),
 [`AppCommandDeclaration`](src/app-commands/types.ts#L93),
@@ -330,6 +332,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`DateTimeInput`](src/controls/dates.tsx#L262),
 [`DeepReadonly`](src/valtio/state.ts#L21),
 [`defaultGridMessages`](src/data-grid/messages.ts#L5),
+[`DelayedGroup`](src/polish/group.tsx#L22),
 [`DevtoolsBridgeOptions`](src/devtools/bridge/index.ts#L64),
 [`DevtoolsElementOptions`](src/devtools/bridge/web/index.web.ts#L6),
 [`DevtoolsInspector`](src/devtools/bridge/index.ts#L52),
@@ -344,6 +347,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`DevtoolsTabProps`](src/devtools/ui/contributions.ts#L6),
 [`DialogProps`](src/controls/presentations.tsx#L71),
 [`dragCrop`](src/image-crop/geometry.ts#L211),
+[`DragDismiss`](src/polish/drag.tsx#L158),
+[`DragOptions`](src/polish/drag.tsx#L7),
 [`EasingEditor`](src/controls/easing-editor.tsx#L173),
 [`EasingEditorOptions`](src/controls/easing-editor.tsx#L27),
 [`EasingEditorProps`](src/controls/easing-editor.tsx#L163),
@@ -371,6 +376,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FileInputStatus`](src/files/react/FileInput.tsx#L24),
 [`FileOffer`](src/iroh/index.ts#L17),
 [`firefoxBrowserShortcuts`](src/shortcuts/engine/presets/browser/firefox.ts#L115),
+[`focusRing`](src/polish/elements.tsx#L235),
+[`FocusRing`](src/polish/elements.tsx#L246),
 [`Form`](src/valtio/form/types.ts#L109),
 [`formatCubicBezier`](src/controls/easing-value.ts#L33),
 [`FormDraftPersistence`](src/valtio/form/types.ts#L178),
@@ -483,6 +490,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`GridView`](src/data-grid/query.ts#L240),
 [`Guard`](src/robot/index.d.ts#L270),
 [`GuardFunction`](src/robot/index.d.ts#L196),
+[`HitArea`](src/polish/elements.tsx#L286),
 [`HoverCard`](src/controls/hover-card.tsx#L38),
 [`HoverCardProps`](src/controls/hover-card.tsx#L13),
 [`Icon`](src/devtools/ui/Icon.tsx#L34),
@@ -523,6 +531,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`MenuProps`](src/controls/presentations.tsx#L256),
 [`Meter`](src/controls/meter.tsx#L38),
 [`MeterProps`](src/controls/meter.tsx#L8),
+[`motion`](src/polish/motion.tsx#L72),
+[`MotionOptions`](src/polish/motion.tsx#L11),
+[`MotionProvider`](src/polish/motion.tsx#L22),
 [`MountCallback`](src/valtio/state.ts#L97),
 [`MountDisposable`](src/valtio/state.ts#L84),
 [`MountResult`](src/valtio/state.ts#L94),
@@ -571,6 +582,11 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`PowerSearchValue`](src/power-search/types.ts#L7),
 [`preloadFonts`](src/suspense/blocking-fonts.tsx#L44),
 [`preloadImage`](src/suspense/image-loads.ts#L40),
+[`Presence`](src/polish/transitions.tsx#L136),
+[`PresenceOptions`](src/polish/transitions.tsx#L17),
+[`PresenceState`](src/polish/transitions.tsx#L15),
+[`Pressable`](src/polish/elements.tsx#L100),
+[`PressOptions`](src/polish/elements.tsx#L22),
 [`probeFileCapabilities`](src/files/index.ts#L2994),
 [`ProgressBar`](src/controls/widgets.tsx#L574),
 [`ProgressBarProps`](src/controls/widgets.tsx#L557),
@@ -607,6 +623,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`resetFontErrors`](src/suspense/blocking-fonts.tsx#L54),
 [`resetGridColumnSettings`](src/data-grid/column-settings.ts#L111),
 [`resetImageError`](src/suspense/image-loads.ts#L48),
+[`ResizeTransition`](src/polish/transitions.tsx#L310),
 [`resolveGridColumnLayout`](src/data-grid/column-layout.ts#L61),
 [`resolveGridExpansion`](src/data-grid/row-expansion.ts#L139),
 [`resolveGridRowPinning`](src/data-grid/row-pinning.ts#L73),
@@ -646,6 +663,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Service`](src/robot/index.d.ts#L300),
 [`setAppCommandNavigator`](src/app-commands/registry.ts#L283),
 [`setGridRowRangeSelected`](src/data-grid/selection.ts#L102),
+[`SharedIndicator`](src/polish/group.tsx#L120),
 [`ShortcutBlocklist`](src/shortcuts/engine/types/public.ts#L74),
 [`ShortcutBlocklistCategory`](src/shortcuts/engine/types/public.ts#L50),
 [`ShortcutBlocklistEntry`](src/shortcuts/engine/types/public.ts#L59),
@@ -692,6 +710,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`SpringEditorProps`](src/controls/spring-editor.tsx#L124),
 [`SpringParameters`](src/controls/spring-value.ts#L2),
 [`SpringResponse`](src/controls/spring-value.ts#L42),
+[`Stagger`](src/polish/transitions.tsx#L285),
+[`StateTransition`](src/polish/transitions.tsx#L208),
 [`StoredFile`](src/files/index.ts#L1880),
 [`StoredFileEntry`](src/files/index.ts#L1892),
 [`StoredFileLocation`](src/files/index.ts#L1872),
@@ -704,6 +724,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`SubmissionAttempt`](src/valtio/form/types.ts#L91),
 [`subscribe`](src/valtio/state.ts#L187),
 [`suggestFileName`](src/files/index.ts#L1854),
+[`surface`](src/polish/elements.tsx#L172),
+[`Surface`](src/polish/elements.tsx#L191),
 [`SwitchProps`](src/controls/widgets.tsx#L62),
 [`TabOption`](src/controls/segments.tsx#L97),
 [`TabsProps`](src/controls/segments.tsx#L103),
@@ -753,6 +775,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`UnoCSSPluginOptions`](src/unocss/index.ts#L29),
 [`useCalendar`](src/controls/calendar.tsx#L33),
 [`UseCommandPaletteOptions`](src/app-commands/palette/index.tsx#L275),
+[`useDelayedItem`](src/polish/group.tsx#L75),
+[`useDragDismiss`](src/polish/drag.tsx#L25),
 [`useEasingEditor`](src/controls/easing-editor.tsx#L43),
 [`useGridColumnHandle`](src/data-grid/column-handle.ts#L13),
 [`useGridColumnWidthDraft`](src/data-grid/column-width-draft.ts#L27),
@@ -764,6 +788,11 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useGridSearchDraft`](src/data-grid/search-draft.ts#L28),
 [`useGridTableState`](src/data-grid/model.ts#L99),
 [`UseImageCropOptions`](src/image-crop/types.ts#L61),
+[`useIndicatorTarget`](src/polish/group.tsx#L98),
+[`useKeyboardInput`](src/polish/motion.tsx#L45),
+[`useMotion`](src/polish/motion.tsx#L91),
+[`usePresence`](src/polish/transitions.tsx#L33),
+[`usePressFeedback`](src/polish/elements.tsx#L31),
 [`useSpringEditor`](src/controls/spring-editor.tsx#L44),
 [`useTypeahead`](src/controls/typeahead.tsx#L34),
 [`useVideoControlVisibility`](src/video/index.tsx#L581),

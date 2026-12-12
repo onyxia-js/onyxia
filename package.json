@@ -160,6 +160,10 @@
       "types": "./dist/pandacss/preset/index.d.ts",
       "default": "./dist/pandacss/preset/index.js"
     },
+    "./polish": {
+      "types": "./dist/polish/index.d.ts",
+      "default": "./dist/polish/index.js"
+    },
     "./pulsar": {
       "types": "./dist/pulsar/index.d.ts",
       "default": "./dist/pulsar/index.js"
