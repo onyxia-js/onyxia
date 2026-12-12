@@ -65,6 +65,7 @@ const moduleStatuses = {
   './tray': 'experimental',
   './valtio': 'preview',
   './video': 'experimental',
+  './video-frame': 'experimental',
 } as const satisfies Record<ModuleSubpath, ModuleStatus>
 
 const generatedBanner =

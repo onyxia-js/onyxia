@@ -23,6 +23,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Import individual Iconify or app-owned SVG icons         | [`onyxia/icons`](../../src/icons/README.md)                                                    |
 | Give a card smooth corners that follow its size          | [`onyxia/smooth-corners`](../../src/smooth-corners/README.md)                                  |
 | Select a crop in original image pixels                   | [`onyxia/image-crop`](../../src/image-crop/README.md)                                          |
+| Extract a video poster from a local clip                 | [`onyxia/video-frame`](../../src/video-frame/README.md) (experimental; iOS, macOS, and web)    |
 | Play an embedded video with app-owned controls           | [`onyxia/video`](../../src/video/README.md)                                                    |
 | Record microphone audio as PCM WAV                       | [`onyxia/recorder`](../../src/recorder/README.md) (experimental; web, iOS, Android, and macOS) |
 | Edit HTML with app-owned formatting controls             | [`onyxia/richtext`](../../src/richtext/README.md)                                              |

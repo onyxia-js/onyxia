@@ -303,6 +303,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`expandGridRowAncestors`](src/data-grid/row-expansion.ts#L73),
 [`ExtractNonAnyValues`](src/robot/index.d.ts#L334),
 [`ExtractTransitionOrImmediateTypes`](src/robot/index.d.ts#L344),
+[`extractVideoFrame`](src/video-frame/index.ts#L14),
 [`Field`](src/controls/field.tsx#L33),
 [`FieldProps`](src/controls/field.tsx#L16),
 [`FileCapabilities`](src/files/index.ts#L2943),
@@ -710,6 +711,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControlVisibility`](src/video/index.tsx#L573),
 [`VideoControlVisibilityOptions`](src/video/index.tsx#L563),
 [`VideoFit`](src/video/index.tsx#L37),
+[`VideoFrame`](src/video-frame/index.ts#L6),
+[`VideoFrameError`](src/video-frame/index.ts#L11),
+[`VideoFrameOptions`](src/video-frame/index.ts#L7),
+[`VideoFrameSource`](src/video-frame/index.ts#L8),
 [`VideoHandle`](src/video/index.tsx#L83),
 [`VideoOptions`](src/video/index.tsx#L40),
 [`VideoProps`](src/video/index.tsx#L711),
@@ -812,5 +817,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/unocss`](src/unocss/README.md) — Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shared web and native output)
 - [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, vanilla state projections, reusable state by ID)
 - [`onyxia/video`](src/video/README.md) — Customizable video playback for One apps (accessible seek controls, first-frame poster handoff, replaceable playback surfaces)
+- [`onyxia/video-frame`](src/video-frame/README.md) — Extract a still from a local video (timestamp selection, bounded JPEG output, app-owned storage)
 
 <!-- End generated module list. -->
