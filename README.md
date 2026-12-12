@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://avatars.githubusercontent.com/u/366709940?v=4&amp;s=256" alt="Onyxia logo" width="128" height="128">
+  <img src="assets/onyxia-logo.svg" alt="Onyxia logo" width="128" height="128">
 </p>
 
 # Onyxia
