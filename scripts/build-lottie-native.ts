@@ -8,6 +8,9 @@ await Promise.all(
     'page-script.js',
     'apple-assets.js',
     'apple-assets.d.ts',
+    'android-view.js',
+    'android-view.d.ts',
+    'android-view.tsx',
   ].map((file) => rm(`dist/lottie/${file}`, { force: true })),
 )
 
@@ -22,21 +25,7 @@ await Bun.write(
   'export { AppleView } from "./apple-view.tsx";\n',
 )
 
-// Keep the Kotlin Compose source beside its import for One's Android source build.
-await Bun.write(
-  'dist/lottie/android-view.tsx',
-  Bun.file('src/lottie/android-view.tsx'),
-)
-
-await Bun.write(
-  'dist/lottie/android-view.js',
-  'export { AndroidView } from "./android-view.tsx";\n',
-)
-
-const androidSource = 'lottie/native/android'
-
-await rm(`dist/${androidSource}`, { recursive: true, force: true })
-await cp(`src/${androidSource}`, `dist/${androidSource}`, { recursive: true })
+await rm('dist/lottie/native/android', { recursive: true, force: true })
 
 const nativePackage = 'lottie/native/OnyxiaLottie'
 

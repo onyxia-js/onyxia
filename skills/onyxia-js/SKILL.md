@@ -94,7 +94,7 @@ For a controlled crop, import `{ ImageCrop } from "onyxia/image-crop"` (preview)
 
 For Tiptap-compatible rich-text editing on web and native One hosts, import `{ RichTextEditor }` from `"onyxia/richtext"` (experimental) in a shared route. Pass `defaultHTML={draft}` and `onChange={saveDraft}`, then use `onStateChange={setToolbarState}` for app-owned controls and await commands such as `await editor.current?.apply("bold")`. Style the shared editing surface with `className` and your app's CSS Module. Native editing uses the built-in StarterKit schema and ProseMirror history, but paste is plain text and Tiptap input rules, paste rules, automatic link detection, and custom extension plugins are not run yet.
 
-For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS, macOS, and Android. Android builds need One's Android source build and `com.airbnb.android:lottie:6.7.1` in `native.androidModules.dependencies`. For app-owned surfaces and controls, call `useLottie(options, engine)`.
+For Lottie playback, import `{ Lottie }` from `"onyxia/lottie"` (experimental) and use `<Lottie source={{ url: "https://assets.example.com/intro.json" }} playing={false} progress={0.5} />`. The default uses native Airbnb Lottie on iOS and macOS; Android requires an app-owned engine. For app-owned surfaces and controls, call `useLottie(options, engine)`.
 
 For iOS and Android haptics, import `{ playHaptic }` from `"onyxia/pulsar"` (experimental) and call `await playHaptic("success")` from an interaction handler.
 

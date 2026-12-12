@@ -7,23 +7,9 @@ Lottie animation playback for React and One (native Apple rendering, custom cont
 
 <!-- markdown-lint: context -->
 
-The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS, and Airbnb Lottie Android 6.7.1 in a native Android view. Web uses lottie-web's SVG engine. The headless hook accepts app-owned engines, including on Linux and Windows.
+The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS. Web uses lottie-web's SVG engine. Android, Linux, and Windows require an app-owned engine.
 
 ## Usage
-
-### ![](../../assets/readme-icons/device-mobile.svg)Configure the Android build
-
-Android builds need One's Android source build and the Lottie Android Gradle dependency. Add the dependency to `one.config.ts` before building the native app.
-
-```ts
-export default {
-  native: {
-    androidModules: {
-      dependencies: ['com.airbnb.android:lottie:6.7.1'],
-    },
-  },
-}
-```
 
 ## Playback and lifecycle
 
@@ -154,7 +140,7 @@ export function Custom({ engine }: { engine?: LottieEngine<HTMLDivElement> }) {
 
 ### ![](../../assets/readme-icons/file.svg)Load assets with a custom engine
 
-The bundled SVG engine disables expressions by default. Use single-file JSON compositions and bake expressions into keyframes. Relative image paths in a URL composition resolve against its final URL. Use absolute or embedded image assets in inline compositions. Browser cross-origin requests need the asset server's CORS headers. Native hosts fetch URL compositions through One and embed referenced bitmap assets before playback, so failed bitmap requests reach `onError`. The SVG engine can substitute missing images. Supply an app-owned engine for Linux or Windows through `useLottie({ source: { url } }, engine)`. Readiness signals that the renderer initialized the composition.
+The bundled SVG engine disables expressions by default. Use single-file JSON compositions and bake expressions into keyframes. Relative image paths in a URL composition resolve against its final URL. Use absolute or embedded image assets in inline compositions. Browser cross-origin requests need the asset server's CORS headers. The SVG engine can substitute missing images. Supply an app-owned engine for Android, Linux, or Windows through `useLottie({ source: { url } }, engine)`. Readiness signals that the renderer initialized the composition.
 
 ```ts
 import { useLottie } from 'onyxia/lottie'

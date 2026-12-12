@@ -38,7 +38,6 @@ export function Lottie(props: LottieProps) {
     !props.engine &&
     typeof process !== 'undefined' &&
     (process.env.ONE_PLATFORM === 'ios' ||
-      process.env.ONE_PLATFORM === 'android' ||
       process.env.ONE_PLATFORM === 'macos')
   ) {
     return (
