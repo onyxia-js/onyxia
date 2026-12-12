@@ -94,11 +94,14 @@ export function createInteraction(options: InteractionOptions) {
     presenceGeneration++
     trackGeneration++
     options.motion?.stop()
-    if (options.motion) publish({ ...options.motion.read(), trackOffset: 0 })
+    if (options.motion) {
+      publish({ ...options.motion.read(), trackOffset: 0 })
+    }
   }
 
   function finishTransform(work: Promise<boolean>) {
     const generation = ++transformGeneration
+
     void work.then((finished) => {
       if (finished && generation === transformGeneration && options.motion) {
         publish({ transform: options.motion.read().transform })
@@ -113,8 +116,12 @@ export function createInteraction(options: InteractionOptions) {
           publish({ transform: command.t })
           break
         case 'settle':
-          if (options.motion) finishTransform(options.motion.settle(command.t))
-          else publish({ transform: command.t })
+          if (options.motion) {
+            finishTransform(options.motion.settle(command.t))
+          } else {
+            publish({ transform: command.t })
+          }
+
           break
         case 'inertia': {
           const { minX, maxX, minY, maxY } = command.bounds
@@ -141,11 +148,16 @@ export function createInteraction(options: InteractionOptions) {
         case 'restorePresence':
           if (options.motion) {
             const generation = ++presenceGeneration
+
             void options.motion.restorePresence().then((finished) => {
-              if (finished && generation === presenceGeneration)
+              if (finished && generation === presenceGeneration) {
                 publish({ presence: 1 })
+              }
             })
-          } else publish({ presence: 1 })
+          } else {
+            publish({ presence: 1 })
+          }
+
           break
         case 'dragging':
           publish({ dragging: command.value })
@@ -170,17 +182,24 @@ export function createInteraction(options: InteractionOptions) {
                     Math.max(0, options.count() - 1),
                   )
                 : from
+
             const target =
               destination === from
                 ? 0
                 : destination > from
                   ? -view().w
                   : view().w
+
             const track = options.motion?.track
+
             if (track) {
               const generation = ++trackGeneration
+
               void track(target).then((finished) => {
-                if (!finished || generation !== trackGeneration) return
+                if (!finished || generation !== trackGeneration) {
+                  return
+                }
+
                 if (
                   options.interactive() &&
                   options.index() === from &&
@@ -188,11 +207,14 @@ export function createInteraction(options: InteractionOptions) {
                 ) {
                   options.navigate(destination)
                 }
+
                 publish({ trackOffset: 0 })
               })
             } else {
               publish({ trackOffset: 0 })
-              if (destination !== from) options.navigate(destination)
+              if (destination !== from) {
+                options.navigate(destination)
+              }
             }
           }
 

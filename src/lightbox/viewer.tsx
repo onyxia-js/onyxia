@@ -7,6 +7,7 @@ import {
   VideoControls,
   type VideoControlLabels,
 } from 'onyxia/video/index.js'
+
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { fit } from './math'
 import { MediaImage } from './media-image'
@@ -227,7 +228,9 @@ export function Lightbox({
   const morphing = useRef(false)
   const ignoreGesture = useRef(false)
   const latestTrigger = useRef(getTrigger)
+
   latestTrigger.current = getTrigger
+
   const [uiHidden, setUiHidden] = useState(false)
   const zoomLimit =
     hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
@@ -289,6 +292,7 @@ export function Lightbox({
     }),
     [interaction.motion.x, interaction.motion.trackOffset, viewport.width],
   )
+
   const morph = useMorph({
     open,
     index,
@@ -313,7 +317,10 @@ export function Lightbox({
       : null
 
   useEffect(() => {
-    if (!open || morph.morphing || !triggerScroll) return
+    if (!open || morph.morphing || !triggerScroll) {
+      return
+    }
+
     const timeout = setTimeout(() => {
       latestTrigger.current?.(index)?.scrollIntoView?.({
         block: 'nearest',
@@ -322,6 +329,7 @@ export function Lightbox({
           triggerScroll === 'smooth' && !morph.reduced ? 'smooth' : 'auto',
       })
     }, 150)
+
     return () => clearTimeout(timeout)
   }, [open, index, morph.morphing, morph.reduced, triggerScroll])
 
@@ -352,6 +360,7 @@ export function Lightbox({
         className={partClass(styles.content, classNames?.content)}
         onKeyDown={(event) => {
           const target = event.target as HTMLElement | null
+
           if (
             event.defaultPrevented ||
             event.isComposing ||
@@ -362,8 +371,10 @@ export function Lightbox({
             target?.closest?.(
               'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
             )
-          )
+          ) {
             return
+          }
+
           if (event.key === 'ArrowLeft' && index > 0) {
             event.preventDefault()
             onIndexChange(index - 1)
@@ -379,6 +390,7 @@ export function Lightbox({
           className={partClass(styles.viewport, classNames?.viewport)}
           onPointerDown={(event) => {
             const target = event.target as HTMLElement | null
+
             ignoreGesture.current =
               item?.type === 'video' &&
               Boolean(
@@ -386,6 +398,7 @@ export function Lightbox({
                   'button, input, select, textarea, a, [role="slider"]',
                 ),
               )
+
             if (item?.type !== 'video') {
               event.preventDefault()
             }
@@ -395,13 +408,18 @@ export function Lightbox({
             [-1, 1].map((direction) => {
               const neighbor = media[index + direction]
 
-              if (!neighbor) return null
+              if (!neighbor) {
+                return null
+              }
+
               const preview =
                 neighbor.type === 'video' ? neighbor.poster : neighbor.src
+
               const motion = {
                 translateX:
                   direction < 0 ? trackMotion.previous : trackMotion.next,
               }
+
               if (!preview) {
                 return (
                   <div
@@ -417,6 +435,7 @@ export function Lightbox({
                   </div>
                 )
               }
+
               return (
                 <MediaImage
                   key={`neighbor:${index + direction}:${preview}`}

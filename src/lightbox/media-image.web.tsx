@@ -6,6 +6,6 @@ type ImageProps = JSX.IntrinsicElements['img'] & {
 }
 
 /** On web, let the browser choose an appropriately sized image. */
-export function MediaImage({ srcSet, sizes, ...props }: ImageProps) {
-  return <img {...props} {...{ srcSet, sizes }} />
+export function MediaImage({ srcSet, sizes, alt, ...props }: ImageProps) {
+  return <img {...props} {...{ srcSet, sizes }} alt={alt} />
 }

@@ -9,7 +9,8 @@ type ImageProps = JSX.IntrinsicElements['img'] & {
 export function MediaImage({
   srcSet: _srcSet,
   sizes: _sizes,
+  alt,
   ...props
 }: ImageProps) {
-  return <img {...props} />
+  return <img {...props} alt={alt} />
 }

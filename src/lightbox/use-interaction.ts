@@ -58,6 +58,7 @@ export function useInteraction(options: Options) {
     zoomed: false,
     trackActive: false,
   })
+
   const controller = useRef<ReturnType<typeof createInteraction> | null>(null)
 
   if (!controller.current) {
@@ -78,18 +79,28 @@ export function useInteraction(options: Options) {
           y.set(patch.transform.y)
           scale.set(patch.transform.scale)
         }
-        if (patch.presence !== undefined) presence.set(patch.presence)
-        if (patch.trackOffset !== undefined) trackOffset.set(patch.trackOffset)
+
+        if (patch.presence !== undefined) {
+          presence.set(patch.presence)
+        }
+
+        if (patch.trackOffset !== undefined) {
+          trackOffset.set(patch.trackOffset)
+        }
+
         const zoomed = scale.get() > 1.01
         const trackActive = state.trackOffset !== 0
         const previous = discrete.current
+
         if (
           latest.current.motionOnly &&
           previous.dragging === state.dragging &&
           previous.zoomed === zoomed &&
           previous.trackActive === trackActive
-        )
+        ) {
           return
+        }
+
         discrete.current = { dragging: state.dragging, zoomed, trackActive }
         setSnapshot({
           ...state,
@@ -119,12 +130,14 @@ export function useInteraction(options: Options) {
             scale.set(target.scale)
             return true
           }
+
           const spring = { stiffness: 280, damping: 30, mass: 1 }
           const finished = await Promise.all([
             x.setSource(values.Values.spring(target.x, spring)),
             y.setSource(values.Values.spring(target.y, spring)),
             scale.setSource(values.Values.spring(target.scale, spring)),
           ])
+
           return finished.every(Boolean)
         },
         inertia: async (velocity, bounds) => {
@@ -135,10 +148,12 @@ export function useInteraction(options: Options) {
             max: number,
           ) => {
             const current = value.get()
+
             if (latest.current.reducedMotion) {
               value.set(Math.max(min, Math.min(max, current)))
               return Promise.resolve(true)
             }
+
             if (current < min || current > max) {
               return value.setSource(
                 values.Values.spring(Math.max(min, Math.min(max, current)), {
@@ -149,14 +164,17 @@ export function useInteraction(options: Options) {
                 }),
               )
             }
+
             return value.setSource(
               values.Values.decay(speed, { clamp: [min, max] }),
             )
           }
+
           const finished = await Promise.all([
             run(x, velocity.x, bounds.minX, bounds.maxX),
             run(y, velocity.y, bounds.minY, bounds.maxY),
           ])
+
           return finished.every(Boolean)
         },
         track: async (target) => {
@@ -164,6 +182,7 @@ export function useInteraction(options: Options) {
             trackOffset.set(target)
             return true
           }
+
           return trackOffset.setSource(
             values.Values.timing(target, {
               duration: 240,
@@ -176,6 +195,7 @@ export function useInteraction(options: Options) {
             presence.set(1)
             return true
           }
+
           return presence.setSource(
             values.Values.spring(1, { stiffness: 280, damping: 30, mass: 1 }),
           )
@@ -193,6 +213,7 @@ export function useInteraction(options: Options) {
     const sync = () => {
       const transform = { x: x.get(), y: y.get(), scale: scale.get() }
       const zoomed = transform.scale > 1.01
+
       if (latest.current.motionOnly) {
         if (discrete.current.zoomed !== zoomed) {
           discrete.current = { ...discrete.current, zoomed }
@@ -208,11 +229,15 @@ export function useInteraction(options: Options) {
         }))
       }
     }
+
     const unsubscribe = [x, y, scale, presence, trackOffset].map((value) =>
       value.subscribe(sync),
     )
+
     return () => {
-      for (const release of unsubscribe) release()
+      for (const release of unsubscribe) {
+        release()
+      }
     }
   }, [x, y, scale, presence, trackOffset])
 
@@ -254,7 +279,10 @@ export function useInteraction(options: Options) {
       Gestures.pan({
         maxPointers: 1,
         onStart: (event) => {
-          if (latest.current.canStartGesture?.() === false) return
+          if (latest.current.canStartGesture?.() === false) {
+            return
+          }
+
           measure()
           send({
             kind: 'panStart',

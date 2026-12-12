@@ -86,6 +86,7 @@ test('an interrupted settle cannot overwrite a newer gesture or reset', async ()
   const completions: ((finished: boolean) => void)[] = []
   const pending = () =>
     new Promise<boolean>((resolve) => completions.push(resolve))
+
   const viewer = createInteraction({
     size: () => ({ width: 400, height: 300 }),
     imageSize: () => ({ width: 800, height: 400 }),
@@ -153,6 +154,7 @@ test('page transition commits once and discards interrupted completions', async 
       },
     },
   })
+
   const swipe = () => {
     viewer.send({ kind: 'panStart', at: { x: 200, y: 100 }, pointer: 'touch' })
     viewer.send({ kind: 'panMove', at: { x: 100, y: 100 } })

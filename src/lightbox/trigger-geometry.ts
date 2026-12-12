@@ -11,6 +11,7 @@ type TriggerGeometry = {
 
 const rectOf = (element: Element): Rect => {
   const rect = element.getBoundingClientRect()
+
   return { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
 }
 
@@ -28,6 +29,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
       }
     }
   } | null
+
   const view = owner?.defaultView
   const styleOf =
     view?.getComputedStyle?.bind(view) ??
@@ -36,12 +38,15 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
       : window.getComputedStyle?.bind(window))
 
   // Some hosts expose geometry without computed CSS.
-  if (!styleOf) return { trigger: triggerRect }
+  if (!styleOf) {
+    return { trigger: triggerRect }
+  }
 
   const image =
     trigger.tagName?.toLowerCase() === 'img'
       ? trigger
       : trigger.querySelector?.('img')
+
   const imageRect = image ? rectOf(image) : triggerRect
   const read = (
     element: Element,
@@ -55,6 +60,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     shorthand?: string,
   ) => {
     const computed = styleOf(element)[key]
+
     return (
       computed ||
       element.style?.getPropertyValue?.(css) ||
@@ -62,6 +68,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
       ''
     )
   }
+
   let visible = intersect(triggerRect, imageRect)
 
   for (
@@ -73,9 +80,11 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     const clipsX = !['visible', 'unset', ''].includes(
       read(parent, 'overflowX', 'overflow-x', 'overflow'),
     )
+
     const clipsY = !['visible', 'unset', ''].includes(
       read(parent, 'overflowY', 'overflow-y', 'overflow'),
     )
+
     if (clipsX || clipsY) {
       visible = intersect(visible, {
         x: clipsX ? box.x : visible.x,
@@ -88,7 +97,11 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
 
   function radius(value: string, box: Rect) {
     const number = Number.parseFloat(value)
-    if (!Number.isFinite(number)) return 0
+
+    if (!Number.isFinite(number)) {
+      return 0
+    }
+
     return value.split(/\s+/)[0]?.endsWith('%')
       ? (number * Math.min(box.w, box.h)) / 100
       : number

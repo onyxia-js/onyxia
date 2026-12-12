@@ -81,6 +81,7 @@ export function useMorph(options: Options) {
     }
 
     const trigger = current.getTrigger?.(current.index)
+
     if (!current.open && trigger && current.triggerScroll) {
       trigger.scrollIntoView?.({
         block: 'nearest',
@@ -88,6 +89,7 @@ export function useMorph(options: Options) {
         behavior: 'auto',
       })
     }
+
     const viewport = current.getViewportRect()
 
     if (

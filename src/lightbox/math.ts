@@ -180,15 +180,26 @@ export function objectPosition(value: string): [number, number] {
   const vertical = (part: string) => part === 'top' || part === 'bottom'
   const horizontal = (part: string) => part === 'left' || part === 'right'
   const fraction = (part: string) => {
-    if (part === 'left' || part === 'top') return 0
-    if (part === 'right' || part === 'bottom') return 1
+    if (part === 'left' || part === 'top') {
+      return 0
+    }
+
+    if (part === 'right' || part === 'bottom') {
+      return 1
+    }
+
     const number = Number.parseFloat(part)
+
     return part.endsWith('%') && Number.isFinite(number) ? number / 100 : 0.5
   }
-  if (!second)
+
+  if (!second) {
     return vertical(first) ? [0.5, fraction(first)] : [fraction(first), 0.5]
+  }
+
   if (vertical(first) && (horizontal(second) || second === 'center')) {
     return [fraction(second), fraction(first)]
   }
+
   return [fraction(first), fraction(second)]
 }

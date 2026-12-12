@@ -50,7 +50,9 @@ export function ThumbnailStrip({
   const indicator = useDeriveFields(() => {
     const progress =
       index - (viewportWidth ? trackOffset.get() / viewportWidth : 0)
+
     const box = thumbnailBox(boxes, progress)
+
     return {
       x: box?.x ?? 0,
       y: box?.y ?? 0,

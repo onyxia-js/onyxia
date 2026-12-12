@@ -77,6 +77,7 @@ test('fits a thumbnail image inside its separately measured trigger', () => {
     objectFit: 'cover',
     objectPosition: [0, 1],
   })
+
   expect(plan?.from.img).toEqual({ x: 60, y: 60, w: 160, h: 80 })
   expect(plan?.from.clip).toEqual({ x: 60, y: 60, w: 60, h: 80 })
 })

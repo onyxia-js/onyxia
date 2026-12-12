@@ -52,7 +52,10 @@ export function createMorphPlan(
   }
 
   const image = geometry.image ?? trigger
-  if (!finiteRect(image)) return null
+
+  if (!finiteRect(image)) {
+    return null
+  }
 
   const aspect = imageWidth / imageHeight
   const [positionX, positionY] = geometry.objectPosition ?? [0.5, 0.5]
