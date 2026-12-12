@@ -142,6 +142,8 @@ export interface LightboxLabels {
   dialog: string
   /** Dismiss button. */
   close: string
+  /** Accessible action for showing controls hidden by an image tap. */
+  showControls: string
   /** Previous-item button. */
   previous: string
   /** Next-item button. */
@@ -169,6 +171,7 @@ export interface LightboxLabels {
 const defaultLabels: LightboxLabels = {
   dialog: 'Media viewer',
   close: 'Close',
+  showControls: 'Show controls',
   previous: 'Previous',
   next: 'Next',
   zoomIn: 'Zoom in',
@@ -678,6 +681,18 @@ export function Lightbox({
             </div>
           )}
         </div>
+        {uiHidden && (
+          <button
+            type="button"
+            className={partClass(
+              `${styles.button} ${styles.revealControls}`,
+              classNames?.button,
+            )}
+            onClick={() => setUiHidden(false)}
+          >
+            {text.showControls}
+          </button>
+        )}
         {!uiHidden &&
           (renderControls ? (
             <div className={partClass(styles.toolbar, classNames?.toolbar)}>

@@ -88,6 +88,11 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+.revealControls {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+}
 .thumbnailScroll {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + 40px);

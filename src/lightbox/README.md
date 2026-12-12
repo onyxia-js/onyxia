@@ -320,7 +320,7 @@ export function GalleryWithVideoControls({
 
 ### ![](../../assets/readme-icons/text-size.svg)Localize controls and add rich captions
 
-Use `labels` to override the dialog name, buttons, counter, thumbnail names, video placeholder, and built-in video transport labels. Omitted labels use the defaults. Captions accept React content, including links and other interactive elements.
+Use `labels` to override the dialog name, buttons, counter, thumbnail names, video placeholder, and built-in video transport labels. Omitted labels use the defaults. Captions accept React content, including links and other interactive elements. Tapping an image hides the toolbar, thumbnails, and caption. The remaining Show controls button restores them and can be localized with `labels.showControls`.
 
 ```tsx
 import { useState } from 'react'
@@ -358,6 +358,7 @@ export function LocalizedGallery() {
         labels={{
           dialog: 'Galería',
           close: 'Cerrar',
+          showControls: 'Mostrar controles',
           previous: 'Anterior',
           next: 'Siguiente',
           zoomIn: 'Acercar',
@@ -921,6 +922,7 @@ Text and formatters for the built-in viewer and video controls.
 export interface LightboxLabels {
   dialog: string
   close: string
+  showControls: string
   previous: string
   next: string
   zoomIn: string
@@ -942,6 +944,9 @@ export interface LightboxLabels {
 
 - `close`
   Dismiss button.
+
+- `showControls`
+  Accessible action for showing controls hidden by an image tap.
 
 - `previous`
   Previous-item button.
