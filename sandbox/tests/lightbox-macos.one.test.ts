@@ -15,3 +15,22 @@ test('opens pages and closes using macOS controls', async () => {
   await expect(app.getByRole('button', { name: 'Close' })).toHaveCount(0)
   await expect(app.getByRole('button', { name: 'Open photos' })).toExist()
 }, { targets: ['macos'] })
+
+
+test('uses image zoom and video controls on macOS', async () => {
+  const app = await open('/lightbox')
+  await app.clock.advance(1000)
+  await app.getByRole('button', { name: 'Open photos' }).tap()
+  await app.clock.advance(500)
+  await app.getByRole('button', { name: 'Zoom in' }).tap()
+  await app.clock.advance(400)
+  await app.getByRole('button', { name: 'Zoom out' }).tap()
+  await app.getByRole('button', { name: 'Next' }).tap()
+  await app.clock.advance(400)
+  await app.getByRole('button', { name: 'Next' }).tap()
+  await app.clock.advance(400)
+  await expect(app.getByRole('button', { name: 'Play' })).toExist()
+  await app.getByRole('button', { name: 'Close' }).tap()
+  await app.clock.advance(400)
+  await expect(app.getByRole('button', { name: 'Close' })).toHaveCount(0)
+}, { targets: ['macos'] })
