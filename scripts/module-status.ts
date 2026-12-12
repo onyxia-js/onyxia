@@ -64,6 +64,7 @@ const moduleStatuses = {
   './unocss': 'experimental',
   './tray': 'experimental',
   './valtio': 'preview',
+  './valtio/form': 'experimental',
   './video': 'experimental',
   './video-frame': 'experimental',
 } as const satisfies Record<ModuleSubpath, ModuleStatus>

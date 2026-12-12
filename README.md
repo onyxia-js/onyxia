@@ -61,6 +61,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)
 - [`onyxia/unocss`](src/unocss/README.md) — Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shared web and native output)
 - [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, vanilla state projections, reusable state by ID)
+- [`onyxia/valtio/form`](src/valtio/form/README.md) — Headless form controllers for Valtio state (nested drafts, validation, submission state, portable draft persistence)
 - [`onyxia/video`](src/video/README.md) — Customizable video playback for One apps (accessible seek controls, first-frame poster handoff, replaceable playback surfaces)
 - [`onyxia/video-frame`](src/video-frame/README.md) — Extract a still from a local video (timestamp selection, bounded JPEG output, app-owned storage)
 
@@ -176,7 +177,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (595)</summary>
+<summary>More APIs (615)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -297,6 +298,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`CreateAttachmentOptions`](src/files/index.ts#L503),
 [`CreateAttachmentResult`](src/files/index.ts#L509),
 [`createAudioRecorder`](src/recorder/index.ts#L11),
+[`createForm`](src/valtio/form/index.ts#L404),
+[`CreateFormOptions`](src/valtio/form/index.ts#L53),
 [`createGlobalShortcuts`](src/global-shortcuts/index.ts#L23),
 [`CreateGlobalShortcutsOptions`](src/global-shortcuts/types.ts#L195),
 [`createGridTable`](src/data-grid/model.ts#L85),
@@ -355,7 +358,11 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ExtractTransitionOrImmediateTypes`](src/robot/index.d.ts#L344),
 [`extractVideoFrame`](src/video-frame/index.ts#L14),
 [`Field`](src/controls/field.tsx#L33),
+[`FieldBinding`](src/valtio/form/index.ts#L100),
+[`FieldPath`](src/valtio/form/index.ts#L15),
 [`FieldProps`](src/controls/field.tsx#L16),
+[`FieldState`](src/valtio/form/index.ts#L69),
+[`FieldValue`](src/valtio/form/index.ts#L28),
 [`FileCapabilities`](src/files/index.ts#L2943),
 [`FileError`](src/files/index.ts#L46),
 [`FileErrorCode`](src/files/index.ts#L28),
@@ -364,7 +371,15 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FileInputStatus`](src/files/react/FileInput.tsx#L24),
 [`FileOffer`](src/iroh/index.ts#L17),
 [`firefoxBrowserShortcuts`](src/shortcuts/engine/presets/browser/firefox.ts#L115),
+[`Form`](src/valtio/form/index.ts#L110),
 [`formatCubicBezier`](src/controls/easing-value.ts#L33),
+[`FormDraftPersistence`](src/valtio/form/index.ts#L817),
+[`FormDraftStorage`](src/valtio/form/index.ts#L791),
+[`FormIssue`](src/valtio/form/index.ts#L42),
+[`FormIssueInput`](src/valtio/form/index.ts#L44),
+[`FormState`](src/valtio/form/index.ts#L78),
+[`FormValidation`](src/valtio/form/index.ts#L46),
+[`FormValue`](src/valtio/form/index.ts#L5),
 [`fromNaturalCrop`](src/image-crop/geometry.ts#L93),
 [`getCameraPermissions`](src/camera/index.ts#L34),
 [`getFileCapabilities`](src/files/index.ts#L2971),
@@ -484,6 +499,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`InterpretOnChangeFunction`](src/robot/index.d.ts#L205),
 [`IsAny`](src/robot/index.d.ts#L317),
 [`isFileError`](src/files/index.ts#L52),
+[`IssueSource`](src/valtio/form/index.ts#L40),
 [`KeyEventType`](src/shortcuts/engine/types/public.ts#L47),
 [`linuxOsShortcuts`](src/shortcuts/engine/presets/os/linux.ts#L28),
 [`listAppCommands`](src/app-commands/registry.ts#L322),
@@ -529,6 +545,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`parseAccelerator`](src/global-shortcuts/accelerator.ts#L430),
 [`parseGridDateRange`](src/data-grid/date-range.ts#L19),
 [`PercentCrop`](src/image-crop/types.ts#L13),
+[`persistFormDraft`](src/valtio/form/index.ts#L827),
+[`PersistFormDraftOptions`](src/valtio/form/index.ts#L801),
 [`PickMediaOptions`](src/files/index.ts#L199),
 [`PickOptions`](src/files/index.ts#L111),
 [`PickRejection`](src/files/index.ts#L121),
@@ -683,6 +701,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`storeStream`](src/files/index.ts#L2467),
 [`StoreStreamOptions`](src/files/index.ts#L2461),
 [`StreamAcceptance`](src/iroh/index.ts#L27),
+[`SubmissionAttempt`](src/valtio/form/index.ts#L92),
 [`subscribe`](src/valtio/state.ts#L187),
 [`suggestFileName`](src/files/index.ts#L1854),
 [`SwitchProps`](src/controls/widgets.tsx#L62),
@@ -749,6 +768,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useTypeahead`](src/controls/typeahead.tsx#L34),
 [`useVideoControlVisibility`](src/video/index.tsx#L581),
 [`useXYPad`](src/controls/xy-pad.tsx#L45),
+[`ValidationStatus`](src/valtio/form/index.ts#L67),
+[`ValidationTrigger`](src/valtio/form/index.ts#L51),
 [`ValtioProjection`](src/valtio/projection.ts#L25),
 [`ValtioProjectionOptions`](src/valtio/projection.ts#L16),
 [`VideoAdapter`](src/video/index.tsx#L29),

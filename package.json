@@ -103,6 +103,10 @@
       "types": "./dist/valtio/index.d.ts",
       "default": "./dist/valtio/index.js"
     },
+    "./valtio/form": {
+      "types": "./dist/valtio/form/index.d.ts",
+      "default": "./dist/valtio/form/index.js"
+    },
     "./ui-sdk": {
       "types": "./dist/ui-sdk/index.d.ts",
       "default": "./dist/ui-sdk/index.js"
@@ -197,6 +201,8 @@
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/parse5": "6.0.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
     "@unocss/core": "^66.14.0",
@@ -210,6 +216,7 @@
     "one": "3.2.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-test-renderer": "19.3.0",
     "valtio": "^2.3.2"
   },
   "packageManager": "bun@1.4.5",

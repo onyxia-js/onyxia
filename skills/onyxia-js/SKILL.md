@@ -38,6 +38,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
 | Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
 | Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
+| Manage an editable draft and validation                  | [`onyxia/valtio/form`](../../src/valtio/form/README.md) (experimental)                         |
 | Expose a named app operation or broadcast a notification | [`onyxia/app-commands`](../../src/app-commands/README.md)                                      |
 | Strip command metadata in production bundles             | [`onyxia/app-commands/bun`](../../src/app-commands/bun/README.md)                              |
 | Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
@@ -456,6 +457,19 @@ export function Counter({
 - Use `onMount(state$, () => unsubscribe)` for a shared resource that starts when the first mounted `useSnapshot` consumer observes the container and cleans up after the last one leaves.
 - For a virtualized list, pair `usePinnedProxy(store, id, initializer)` with a `PinnedProxyScope` using the same context from `createPinnedProxyStore()`. Keep IDs in `retainIds` while their state should survive unmounting. Removing an ID prunes its stored proxy after commit. Outside a scope, each mounted hook owns its own copy.
 
+### Manage a form draft with Valtio
+
+Use experimental `onyxia/valtio/form` for app-owned draft values, validation and submission state. Create a controller per editing session. The usage guide covers fields, errors and optional storage.
+
+```ts
+import { createForm } from 'onyxia/valtio/form'
+
+const form = createForm({ initialValues: { name: '' } })
+form.values.name = 'Ada'
+await form.validate()
+```
+
+
 ## Add local app controls
 
 When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAppCommand("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
@@ -587,6 +601,7 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/sortable-windowed`](../../sandbox/routes/sortable-windowed+spa.tsx) demonstrates reordering across a 1,000-row windowed list.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
 - [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
+- [`/valtio-form`](../../sandbox/routes/valtio-form+spa.tsx) demonstrates validation and saving with a shared text control.
 
 ## Attach files
 
