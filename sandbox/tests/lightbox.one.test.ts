@@ -13,7 +13,7 @@ test('opens, pages, and closes a lightbox', async () => {
   await app.clock.settle()
   await expect(app.getByRole('dialog', { name: 'Media viewer' })).toHaveCount(0)
   await expect(app.getByRole('button', { name: 'Open photos' })).toExist()
-}, { targets: ['headless', 'ios'] })
+}, { targets: ['headless'] })
 
 test('swiping the image pages the gallery', async () => {
   const app = await open('/lightbox')

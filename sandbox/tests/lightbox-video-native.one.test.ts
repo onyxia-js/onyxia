@@ -1,6 +1,6 @@
 import { expect, open, test } from 'one/test'
 
-test('changes gallery video play and pause controls on macOS', async () => {
+test('changes gallery video play and pause controls on native hosts', async () => {
   const app = await open('/lightbox-video')
   await app.clock.advance(1000)
   await app.getByRole('button', { name: 'Open photos' }).tap()
@@ -17,4 +17,4 @@ test('changes gallery video play and pause controls on macOS', async () => {
   await app.getByRole('button', { name: 'Pause' }).tap()
   await app.clock.advance(300)
   await expect(app.getByRole('button', { name: 'Play' })).toExist()
-}, { targets: ['macos'] })
+}, { targets: ['ios', 'macos'] })
