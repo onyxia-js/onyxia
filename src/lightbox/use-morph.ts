@@ -1,10 +1,11 @@
 import { useReducedMotion } from 'one'
 import * as values from 'one/values'
-import { type TimingConfig, useDeriveFields, useValue } from 'one/values'
+import { useDeriveFields, useValue } from 'one/values'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rect } from './math'
 import { createMorphPlan } from './morph'
 import { measureTrigger } from './trigger-geometry'
+import type { LightboxTransition } from './viewer'
 
 type Plan = NonNullable<ReturnType<typeof createMorphPlan>>
 type Options = {
@@ -14,7 +15,7 @@ type Options = {
   height: number
   isImage: boolean
   triggerScroll: 'smooth' | 'instant' | false
-  transition?: TimingConfig
+  transition?: LightboxTransition
   getTrigger?(index: number): HTMLElement | null
   getViewportRect(): Rect | null
 }
@@ -133,19 +134,21 @@ export function useMorph(options: Options) {
       closing.current = false
       setPlan(nextPlan)
       setMorphing(true)
-      void progress
-        .setSource(
-          values.Values.timing(
-            1,
-            current.transition ?? { duration: 260, easing: [0.2, 0, 0, 1] },
-          ),
-        )
-        .then((finished) => {
-          if (finished && generation.current === token) {
-            setMorphing(false)
-            setPlan(null)
-          }
-        })
+
+      const source =
+        current.transition && 'type' in current.transition
+          ? values.Values.spring(1, current.transition)
+          : values.Values.timing(
+              1,
+              current.transition ?? { duration: 260, easing: [0.2, 0, 0, 1] },
+            )
+
+      void progress.setSource(source).then((finished) => {
+        if (finished && generation.current === token) {
+          setMorphing(false)
+          setPlan(null)
+        }
+      })
     } else {
       opened.current = false
       if (!nextPlan) {
@@ -160,21 +163,23 @@ export function useMorph(options: Options) {
       closing.current = true
       setPlan(nextPlan)
       setMorphing(true)
-      void progress
-        .setSource(
-          values.Values.timing(
-            0,
-            current.transition ?? { duration: 220, easing: [0.4, 0, 1, 1] },
-          ),
-        )
-        .then((finished) => {
-          if (finished && generation.current === token) {
-            closing.current = false
-            setMorphing(false)
-            setPlan(null)
-            setPresented(false)
-          }
-        })
+
+      const source =
+        current.transition && 'type' in current.transition
+          ? values.Values.spring(0, current.transition)
+          : values.Values.timing(
+              0,
+              current.transition ?? { duration: 220, easing: [0.4, 0, 1, 1] },
+            )
+
+      void progress.setSource(source).then((finished) => {
+        if (finished && generation.current === token) {
+          closing.current = false
+          setMorphing(false)
+          setPlan(null)
+          setPresented(false)
+        }
+      })
     }
   }, [
     options.open,

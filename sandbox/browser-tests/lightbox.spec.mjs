@@ -769,3 +769,16 @@ test('zero-duration transitions complete immediately', async ({ page }) => {
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+
+test('supports spring thumbnail transitions in both directions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox?morph=1&springtransition=1')
+  const clip = page.locator('[class*=morphClip]')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(clip).toHaveCount(1)
+  await expect(clip).toHaveCount(0, { timeout: 5000 })
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(clip).toHaveCount(1)
+  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 5000 })
+})

@@ -1,6 +1,12 @@
 import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
-import { type TimingConfig, useDerive, useDeriveFields } from 'one/values'
+import {
+  type SpringConfig,
+  type TimingConfig,
+  useDerive,
+  useDeriveFields,
+} from 'one/values'
+
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
   Video,
@@ -175,6 +181,11 @@ const defaultLabels: LightboxLabels = {
   video: {},
 }
 
+/** One timing or physical spring settings for thumbnail transitions. */
+export type LightboxTransition =
+  | TimingConfig
+  | ({ type: 'spring' } & SpringConfig)
+
 /** Controlled media viewer configuration. */
 export interface LightboxProps {
   /** Items to show in order. */
@@ -207,8 +218,8 @@ export interface LightboxProps {
   showThumbnails?: boolean
   /** Keeps the selected trigger visible behind the viewer; defaults to smooth. */
   triggerScroll?: 'smooth' | 'instant' | false
-  /** One timing configuration for thumbnail transitions, in milliseconds. */
-  transition?: TimingConfig
+  /** One timing or spring configuration for thumbnail transitions. */
+  transition?: LightboxTransition
   /** Resolves an item's trigger for its opening and closing transition. */
   getTrigger?: (index: number) => HTMLElement | null
   /** Overrides labels and formatters for built-in controls. */

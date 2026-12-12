@@ -167,6 +167,30 @@ export function ControlledGallery({
 }
 ```
 
+Use a physical spring for thumbnail transitions by supplying One's stiffness, damping, and mass. Geometry stays within its start and end bounds if the spring overshoots.
+
+```tsx
+import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+export function SpringGallery({ media }: { media: LightboxMedia[] }) {
+  const gallery = useLightbox({ media })
+  return (
+    <section>
+      <button {...gallery.getTriggerProps(0)}>Open gallery</button>
+      <Lightbox
+        media={media}
+        open={gallery.isOpen}
+        onOpenChange={gallery.setOpen}
+        index={gallery.index}
+        onIndexChange={gallery.goTo}
+        getTrigger={gallery.getTrigger}
+        transition={{ type: 'spring', stiffness: 180, damping: 24, mass: 1 }}
+      />
+    </section>
+  )
+}
+```
+
 For uncontrolled state, initialize the hook with `defaultOpen` and `defaultIndex` and use the same controlled viewer props:
 
 ```tsx
@@ -491,7 +515,7 @@ import { type Value } from 'one/values'
 ```
 
 ```ts
-import { type TimingConfig } from 'one/values'
+import { type SpringConfig, type TimingConfig } from 'one/values'
 import { type ReactNode } from 'react'
 ```
 
@@ -1011,7 +1035,7 @@ export interface LightboxProps {
   autoPlay?: boolean
   showThumbnails?: boolean
   triggerScroll?: 'smooth' | 'instant' | false
-  transition?: TimingConfig
+  transition?: LightboxTransition
   getTrigger?: (index: number) => HTMLElement | null
   labels?: Partial<LightboxLabels>
   classNames?: LightboxClassNames
@@ -1067,7 +1091,7 @@ export interface LightboxProps {
   Keeps the selected trigger visible behind the viewer; defaults to smooth.
 
 - `transition`
-  One timing configuration for thumbnail transitions, in milliseconds.
+  One timing or spring configuration for thumbnail transitions.
 
 - `getTrigger`
   Resolves an item's trigger for its opening and closing transition.
@@ -1201,6 +1225,18 @@ export interface LightboxTransform {
 
 - `scale`
   Scale around the fitted frame's top-left corner.
+
+#### `LightboxTransition`
+
+One timing or physical spring settings for thumbnail transitions.
+
+```ts
+export type LightboxTransition =
+  | TimingConfig
+  | ({
+      type: 'spring'
+    } & SpringConfig)
+```
 
 #### `LightboxTriggerProps`
 
