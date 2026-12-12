@@ -90,6 +90,8 @@
 }
 .thumbnailIndicator {
   position: absolute;
+  left: 0;
+  top: 0;
   box-sizing: border-box;
   border: 2px solid white;
   pointer-events: none;

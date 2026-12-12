@@ -1,4 +1,5 @@
 import { type GestureEvent, Gestures, useGesture } from 'one/gestures'
+import { useValue } from 'one/values'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Intent } from './gesture-machine'
 import { createInteraction, pinchPoints } from './interaction'
@@ -12,6 +13,7 @@ type Options = {
   height: number
   maxZoom: number
   wheelZoom?: boolean
+  motionOnly?: boolean
   canInteract?(): boolean
   onIndexChange(index: number): void
   onClose(): void
@@ -29,6 +31,11 @@ export function useInteraction(options: Options) {
 
   latest.current = options
 
+  const x = useValue(0)
+  const y = useValue(0)
+  const scale = useValue(1)
+  const presence = useValue(1)
+  const trackOffset = useValue(0)
   const host = useRef<HTMLElement | null>(null)
   const bounds = useRef({ width: 0, height: 0 })
   const [viewport, setViewport] = useState(bounds.current)
@@ -37,8 +44,15 @@ export function useInteraction(options: Options) {
     presence: 1,
     trackOffset: 0,
     dragging: false,
+    zoomed: false,
+    trackActive: false,
   })
 
+  const discrete = useRef({
+    dragging: false,
+    zoomed: false,
+    trackActive: false,
+  })
   const controller = useRef<ReturnType<typeof createInteraction> | null>(null)
 
   if (!controller.current) {
@@ -53,7 +67,25 @@ export function useInteraction(options: Options) {
       maxZoom: () => latest.current.maxZoom,
       interactive: () =>
         latest.current.open && (latest.current.canInteract?.() ?? true),
-      update: setSnapshot,
+      update: (state) => {
+        x.set(state.transform.x)
+        y.set(state.transform.y)
+        scale.set(state.transform.scale)
+        presence.set(state.presence)
+        trackOffset.set(state.trackOffset)
+        const zoomed = state.transform.scale > 1.01
+        const trackActive = state.trackOffset !== 0
+        const previous = discrete.current
+        if (
+          latest.current.motionOnly &&
+          previous.dragging === state.dragging &&
+          previous.zoomed === zoomed &&
+          previous.trackActive === trackActive
+        )
+          return
+        discrete.current = { dragging: state.dragging, zoomed, trackActive }
+        setSnapshot({ ...state, zoomed, trackActive })
+      },
       navigate: (index) => latest.current.onIndexChange(index),
       close: () => latest.current.onClose(),
       tap: (event) => latest.current.onTap(event),
@@ -184,6 +216,7 @@ export function useInteraction(options: Options) {
 
   return {
     ...snapshot,
+    motion: { x, y, scale, presence, trackOffset },
     viewport,
     ref,
     send,

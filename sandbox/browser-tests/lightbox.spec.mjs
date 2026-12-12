@@ -96,6 +96,9 @@ test('thumbnails select media and track drag progress', async ({ page }) => {
   await first.click()
   const marker = page.locator('[class*=thumbnailIndicator]')
   const before = await marker.boundingBox()
+  const firstBox = await first.boundingBox()
+  expect(Math.abs(before.x - firstBox.x)).toBeLessThan(1)
+  expect(Math.abs(before.y - firstBox.y)).toBeLessThan(1)
   const image = page.getByRole('img', { name: 'Color grid', exact: true })
   const box = await image.boundingBox()
   const x = box.x + box.width / 2
@@ -375,4 +378,47 @@ test('closing immediately after paging brings the selected trigger into view', a
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(500)
+})
+
+
+test('continuous drag updates the media without re-rendering controls on each sample', async ({ page }) => {
+  await page.goto('/lightbox?perf')
+  await openGestureViewer(page)
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 30, y, { steps: 3 })
+  await page.mouse.move(x - 60, y, { steps: 3 })
+  await page.waitForTimeout(100)
+  const before = await page.evaluate(() => window.lightboxControlRenders)
+  await page.mouse.move(x - 130, y, { steps: 20 })
+  const after = await page.evaluate(() => window.lightboxControlRenders)
+  expect(after).toBe(before)
+  await page.mouse.up()
+})
+
+
+test('headless motion values update an app-owned viewport without per-sample React renders', async ({ page }) => {
+  await page.goto('/lightbox?headless&fast')
+  const image = page.getByRole('img', { name: 'Headless image' })
+  await page.getByRole('button', { name: 'Headless zoom' }).click()
+  await expect(image).toHaveCSS('transform', /matrix\(1\.5/)
+  await expect.poll(() => image.evaluate((node) => node.parentElement.style.touchAction)).not.toBe('')
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 30, y, { steps: 3 })
+  await page.mouse.move(x + 60, y, { steps: 3 })
+  await page.waitForTimeout(100)
+  const before = await page.evaluate(() => window.headlessRenders)
+  const transform = await image.evaluate((node) => getComputedStyle(node).transform)
+  await page.mouse.move(x + 100, y, { steps: 12 })
+  await expect.poll(() => image.evaluate((node) => getComputedStyle(node).transform)).not.toBe(transform)
+  expect(await page.evaluate(() => window.headlessRenders)).toBe(before)
+  await page.mouse.up()
 })

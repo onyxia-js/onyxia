@@ -23,7 +23,7 @@ function App() {
     <button {...(location.search.includes('morph') ? gallery.getTriggerProps(0) : { onClick: () => gallery.openAt() })}>Open photos</button>
     <button onClick={() => gallery.openAt(1)}>Open second photo</button>
     <button onClick={() => gallery.openAt(galleryMedia.length - 1)}>Open last photo</button>
-    <Lightbox hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
+    <Lightbox hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('perf') ? () => { window.lightboxControlRenders = (window.lightboxControlRenders ?? 0) + 1; return <span>Controls</span> } : location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
   </>
 }
 
@@ -52,10 +52,12 @@ function GestureProbe() {
 }
 
 function HeadlessProbe() {
+  const fast = location.search.includes('fast')
+  window.headlessRenders = (window.headlessRenders ?? 0) + 1
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(true)
-  const state = useLightboxInteraction({ open, index, count: 2, imageWidth: 640, imageHeight: 400, onIndexChange: setIndex, onClose: () => setOpen(false) })
-  return <><div ref={state.ref} onPointerDown={(event) => event.preventDefault()} style={{ width: 400, height: 300, position: 'relative', overflow: 'hidden' }}><img alt="Headless image" src={src} style={{ position: 'absolute', left: state.frame?.x ?? 0, top: state.frame?.y ?? 0, width: state.frame?.width ?? '100%', height: state.frame?.height ?? '100%', objectFit: 'contain', pointerEvents: 'none', transformOrigin: '0 0', transform: `translate(${state.transform.x + state.trackOffset}px, ${state.transform.y}px) scale(${state.transform.scale})` }} /></div><button onClick={state.zoomIn}>Headless zoom</button><output>{index}</output></>
+  const state = useLightboxInteraction({ open, index, count: 2, imageWidth: 640, imageHeight: 400, trackMotionInReact: !fast, onIndexChange: setIndex, onClose: () => setOpen(false) })
+  return <><div ref={state.ref} onPointerDown={(event) => event.preventDefault()} style={{ width: 400, height: 300, position: 'relative', overflow: 'hidden' }}><img alt="Headless image" src={src} style={{ position: 'absolute', left: state.frame?.x ?? 0, top: state.frame?.y ?? 0, width: state.frame?.width ?? '100%', height: state.frame?.height ?? '100%', objectFit: 'contain', pointerEvents: 'none', transformOrigin: '0 0', transform: fast ? undefined : `translate(${state.transform.x + state.trackOffset}px, ${state.transform.y}px) scale(${state.transform.scale})` }} motion={fast ? { translateX: state.motion.imageX, translateY: state.motion.y, scale: state.motion.scale } : undefined} /></div><button onClick={state.zoomIn}>Headless zoom</button><output>{index}</output></>
 }
 
 const root = document.getElementById('root')

@@ -1,3 +1,4 @@
+import { useDeriveFields, type Value } from 'one/values'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Rect } from './math'
 import { thumbnailBox } from './thumbnail-layout'
@@ -8,7 +9,8 @@ type ThumbnailItem = { src: string; alt: string; type?: 'image' | 'video' }
 type ThumbnailStripProps = {
   items: readonly ThumbnailItem[]
   index: number
-  progress: number
+  trackOffset: Value<number>
+  viewportWidth: number
   onSelect(index: number): void
 }
 
@@ -16,13 +18,25 @@ type ThumbnailStripProps = {
 export function ThumbnailStrip({
   items,
   index,
-  progress,
+  trackOffset,
+  viewportWidth,
   onSelect,
 }: ThumbnailStripProps) {
   const scroll = useRef<HTMLDivElement | null>(null)
   const row = useRef<HTMLDivElement | null>(null)
   const buttons = useRef(new Map<number, HTMLButtonElement>())
-  const [indicator, setIndicator] = useState<Rect | null>(null)
+  const [boxes, setBoxes] = useState<Map<number, Rect>>(() => new Map())
+  const indicator = useDeriveFields(() => {
+    const progress =
+      index - (viewportWidth ? trackOffset.get() / viewportWidth : 0)
+    const box = thumbnailBox(boxes, progress)
+    return {
+      x: box?.x ?? 0,
+      y: box?.y ?? 0,
+      width: box?.w ?? 0,
+      height: box?.h ?? 0,
+    }
+  }, [boxes, index, trackOffset, viewportWidth])
 
   useLayoutEffect(() => {
     const origin = row.current?.getBoundingClientRect()
@@ -31,13 +45,13 @@ export function ThumbnailStrip({
       return
     }
 
-    const boxes = new Map<number, Rect>()
+    const next = new Map<number, Rect>()
 
     for (const [key, button] of buttons.current) {
       const box = button.getBoundingClientRect()
 
       if (box.width && box.height) {
-        boxes.set(key, {
+        next.set(key, {
           x: box.left - origin.left,
           y: box.top - origin.top,
           w: box.width,
@@ -46,17 +60,8 @@ export function ThumbnailStrip({
       }
     }
 
-    const next = thumbnailBox(boxes, progress)
-
-    setIndicator((previous) =>
-      previous?.x === next?.x &&
-      previous?.y === next?.y &&
-      previous?.w === next?.w &&
-      previous?.h === next?.h
-        ? previous
-        : next,
-    )
-  }, [items, progress])
+    setBoxes(next)
+  }, [items, viewportWidth])
 
   useLayoutEffect(() => {
     const viewport = scroll.current
@@ -102,15 +107,15 @@ export function ThumbnailStrip({
             )}
           </button>
         ))}
-        {indicator && (
+        {boxes.size > 0 && (
           <div
             aria-hidden="true"
             className={styles.thumbnailIndicator}
-            style={{
-              left: indicator.x,
-              top: indicator.y,
-              width: indicator.w,
-              height: indicator.h,
+            motion={{
+              translateX: indicator.x,
+              translateY: indicator.y,
+              width: indicator.width,
+              height: indicator.height,
             }}
           />
         )}

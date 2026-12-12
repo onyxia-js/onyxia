@@ -1,3 +1,4 @@
+import { type Value, useDerive } from 'one/values'
 import { fit } from './math'
 import { useInteraction } from './use-interaction'
 
@@ -39,6 +40,8 @@ export interface LightboxInteractionOptions {
   maxZoom?: number
   /** Enable trackpad pinch and modifier-wheel zoom on web. */
   wheelZoom?: boolean
+  /** Re-render for numeric motion snapshots; defaults to true. Set false when using motion values. */
+  trackMotionInReact?: boolean
   /** Receives requested page changes. */
   onIndexChange(index: number): void
   /** Receives a drag-to-dismiss request. */
@@ -59,6 +62,22 @@ export interface LightboxInteractionTap {
   pointer: string
 }
 
+/** Motion values for rendering without a React update on every gesture sample. */
+export interface LightboxMotion {
+  /** Image translation on the horizontal axis. */
+  x: Value<number>
+  /** Image translation on the vertical axis. */
+  y: Value<number>
+  /** Image scale. */
+  scale: Value<number>
+  /** Backdrop opacity during a dismiss drag. */
+  presence: Value<number>
+  /** Horizontal page-track displacement. */
+  trackOffset: Value<number>
+  /** Combined image and track horizontal translation. */
+  imageX: Value<number>
+}
+
 /** Live state and actions for an app-owned lightbox viewport. */
 export interface LightboxInteraction {
   /** Attach to the element receiving gestures. */
@@ -67,11 +86,13 @@ export interface LightboxInteraction {
   viewport: { width: number; height: number }
   /** Contained image frame, or null before dimensions and layout are known. */
   frame: LightboxFrame | null
-  /** Current image translation and scale. */
+  /** Motion values for direct binding to One's motion prop. */
+  motion: LightboxMotion
+  /** React snapshot of image translation and scale; continuously updated unless trackMotionInReact is false. */
   transform: LightboxTransform
-  /** Backdrop visibility during a pull, from zero to one. */
+  /** React snapshot of backdrop visibility, from zero to one. */
   presence: number
-  /** Horizontal track displacement in pixels. */
+  /** React snapshot of horizontal track displacement in pixels. */
   trackOffset: number
   /** Whether a dismiss drag is active. */
   dragging: boolean
@@ -99,10 +120,16 @@ export function useLightboxInteraction(
       ? Math.max(1, options.maxZoom ?? 4)
       : 4,
     wheelZoom: options.wheelZoom,
+    motionOnly: options.trackMotionInReact === false,
     onIndexChange: options.onIndexChange,
     onClose: options.onClose,
     onTap: (event) => options.onTap?.(event),
   })
+
+  const imageX = useDerive(
+    () => state.motion.x.get() + state.motion.trackOffset.get(),
+    [state.motion.x, state.motion.trackOffset],
+  )
 
   const frame =
     Number.isFinite(options.imageWidth) &&
@@ -123,6 +150,7 @@ export function useLightboxInteraction(
     ref: state.ref,
     viewport: state.viewport,
     frame: frame && { x: frame.x, y: frame.y, width: frame.w, height: frame.h },
+    motion: { ...state.motion, imageX },
     transform: state.transform,
     presence: state.presence,
     trackOffset: state.trackOffset,

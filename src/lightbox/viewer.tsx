@@ -1,5 +1,6 @@
 import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
+import { useDeriveFields } from 'one/values'
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import { Video } from 'onyxia/video/index.js'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -183,6 +184,7 @@ export function Lightbox({
     height,
     maxZoom: item?.type === 'video' ? 1 : zoomLimit,
     wheelZoom: hasWheelZoom,
+    motionOnly: true,
     canInteract: () => !morphing.current,
     onIndexChange,
     onClose: () => onOpenChange(false),
@@ -212,7 +214,15 @@ export function Lightbox({
     },
   })
 
-  const { viewport, transform } = interaction
+  const { viewport } = interaction
+  const trackMotion = useDeriveFields(
+    () => ({
+      image: interaction.motion.x.get() + interaction.motion.trackOffset.get(),
+      previous: -viewport.width + interaction.motion.trackOffset.get(),
+      next: viewport.width + interaction.motion.trackOffset.get(),
+    }),
+    [interaction.motion.x, interaction.motion.trackOffset, viewport.width],
+  )
   const morph = useMorph({
     open,
     index,
@@ -269,7 +279,7 @@ export function Lightbox({
     <Dialog.Root open={morph.presented} onOpenChange={onOpenChange}>
       <Dialog.Backdrop
         className={partClass(styles.backdrop, classNames?.backdrop)}
-        style={{ opacity: interaction.presence }}
+        motion={{ opacity: interaction.motion.presence }}
       />
       <Dialog.Content
         inline
@@ -292,7 +302,7 @@ export function Lightbox({
             }
           }}
         >
-          {interaction.trackOffset !== 0 &&
+          {interaction.trackActive &&
             [-1, 1].map((direction) => {
               const neighbor = media[index + direction]
 
@@ -310,7 +320,10 @@ export function Lightbox({
                     top: 0,
                     width: '100%',
                     height: '100%',
-                    transform: `translateX(${direction * interaction.viewport.width + interaction.trackOffset}px)`,
+                  }}
+                  motion={{
+                    translateX:
+                      direction < 0 ? trackMotion.previous : trackMotion.next,
                   }}
                 />
               ) : null
@@ -353,7 +366,11 @@ export function Lightbox({
                   height: frame?.h ?? '100%',
                   transformOrigin: '0 0',
                   opacity: morph.morphing ? 0 : 1,
-                  transform: `translate(${transform.x + interaction.trackOffset}px, ${transform.y}px) scale(${transform.scale})`,
+                }}
+                motion={{
+                  translateX: trackMotion.image,
+                  translateY: interaction.motion.y,
+                  scale: interaction.motion.scale,
                 }}
               />
             )
@@ -392,7 +409,7 @@ export function Lightbox({
               {renderControls({
                 index,
                 count: media.length,
-                zoomed: interaction.transform.scale > 1.01,
+                zoomed: interaction.zoomed,
                 close: () => onOpenChange(false),
                 previous: () => {
                   if (index > 0) {
@@ -462,12 +479,8 @@ export function Lightbox({
           <ThumbnailStrip
             items={media}
             index={index}
-            progress={
-              index -
-              (interaction.viewport.width
-                ? interaction.trackOffset / interaction.viewport.width
-                : 0)
-            }
+            trackOffset={interaction.motion.trackOffset}
+            viewportWidth={interaction.viewport.width}
             onSelect={onIndexChange}
           />
         )}
