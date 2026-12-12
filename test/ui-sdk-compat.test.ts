@@ -19,8 +19,6 @@ test('adapts synthetic One documents without leaking results across roots', () =
 
   try {
     const root = {
-      documentElement: {},
-      body: {},
       activeElement: null,
       getRootNode() {
         return this
@@ -69,7 +67,10 @@ test('adapts synthetic One documents without leaking results across roots', () =
 
     Object.defineProperty(globalThis, 'document', {
       configurable: true,
-      value: { querySelectorAll: () => [target, outside] },
+      value: {
+        body: { tagName: 'BODY' },
+        querySelectorAll: () => [target, outside],
+      },
     })
 
     installRootDocumentMethods(target as unknown as HTMLElement)
@@ -85,6 +86,11 @@ test('adapts synthetic One documents without leaking results across roots', () =
       querySelectorAll(selector: string): unknown[]
     }
 
+    expect((root as typeof root & { body: unknown }).body).toBe(ancestor)
+    expect(
+      (root as typeof root & { documentElement: unknown }).documentElement,
+    ).toBe(ancestor)
+
     expect(query.querySelectorAll('[role="status"]')).toEqual([
       ancestor,
       target,
@@ -95,6 +101,11 @@ test('adapts synthetic One documents without leaking results across roots', () =
     replacement.isStatus = true
     target.parentElement = null
     ancestor.descendants = [replacement]
+    expect((root as typeof root & { body: unknown }).body).toBe(ancestor)
+    expect(
+      (root as typeof root & { documentElement: unknown }).documentElement,
+    ).toBe(ancestor)
+
     expect(query.querySelectorAll('[role="status"]')).toEqual([
       ancestor,
       replacement,

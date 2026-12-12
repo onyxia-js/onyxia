@@ -4,7 +4,7 @@ hype: 15
 
 ### Keep native modal focus isolation working
 
-UI SDK modal primitives can now activate focus isolation on One's native hosts when their owner document lacks browser-style selector methods and an `inert` setter.
+UI SDK modal primitives can now activate focus isolation on One's native hosts when their owner document lacks browser-style selector methods and an `inert` setter. Dialogs can also restore focus and close when the native document body cannot query elements.
 
 ```tsx
 import { dialog } from '@ui-sdk/core/dialog'

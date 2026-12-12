@@ -80,6 +80,12 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
   }
 
   const rootDocument = element.ownerDocument
+  // Some native body objects cannot query elements; use the attached root for focus traversal.
+  let root: Element = element
+
+  while (root.parentElement?.ownerDocument === rootDocument) {
+    root = root.parentElement
+  }
 
   oneDocuments.add(rootDocument)
   if (!('Document' in globalThis)) {
@@ -98,15 +104,24 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
       documentElement: {
         configurable: true,
         get() {
-          return document.documentElement
+          return document.documentElement ?? root
         },
       },
       body: {
         configurable: true,
         get() {
-          return document.body
+          return typeof document.body?.querySelectorAll === 'function'
+            ? document.body
+            : root
         },
       },
+    })
+  }
+
+  if (typeof rootDocument.body?.querySelectorAll !== 'function') {
+    Object.defineProperty(rootDocument, 'body', {
+      configurable: true,
+      get: () => root,
     })
   }
 
@@ -124,12 +139,6 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
   if (typeof rootDocument.querySelectorAll !== 'function') {
     // Capture the attached root rather than the part, which may unmount while
     // its owner document and other modal content remain active.
-    let root: Element = element
-
-    while (root.parentElement?.ownerDocument === rootDocument) {
-      root = root.parentElement
-    }
-
     Object.defineProperty(rootDocument, 'querySelectorAll', {
       configurable: true,
       value(selector: string) {
