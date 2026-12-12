@@ -32,6 +32,30 @@ function App() {
   </>
 }
 
+function GalleryStateProbe() {
+  const [items, setItems] = useState(media)
+  const [index, setIndex] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [requests, setRequests] = useState([])
+  const controlled = location.search.includes('controlled')
+  const gallery = useLightbox({
+    media: items,
+    ...(controlled ? { index, isOpen: open } : {}),
+    onIndexChange: (value) => setRequests((previous) => [...previous, `index:${value}`]),
+    onOpenChange: (value) => setRequests((previous) => [...previous, `open:${value}`]),
+  })
+  return <>
+    <button onClick={() => gallery.openAt(2)}>Request last</button>
+    <button onClick={gallery.next}>Request next</button>
+    <button onClick={gallery.close}>Request close</button>
+    <button onClick={() => { setIndex(2); setOpen(true) }}>Accept last and open</button>
+    <button onClick={() => setItems(media.slice(0, 1))}>Remove later items</button>
+    <button onClick={() => setItems([])}>Remove all items</button>
+    <output data-testid="gallery-state">{`${gallery.isOpen}:${gallery.index}:${gallery.item?.alt ?? 'none'}:${gallery.count}`}</output>
+    <output data-testid="gallery-requests">{requests.join(',')}</output>
+  </>
+}
+
 const { Root: MotionToggle } = createParts(toggle, { root: 'button' })
 function SdkMotionProbe() {
   const opacity = useValue(1)
@@ -72,4 +96,4 @@ function HeadlessProbe() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

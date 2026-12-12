@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test'
 
+test('gallery state requests controlled changes and clamps a shrinking list', async ({ page }) => {
+  await page.goto('/lightbox?gallerystate&controlled')
+  const state = page.getByTestId('gallery-state')
+  const requests = page.getByTestId('gallery-requests')
+  await page.getByRole('button', { name: 'Request last' }).click()
+  await expect(requests).toHaveText('index:2,open:true')
+  await expect(state).toHaveText('false:0:Color grid:3')
+  await page.getByRole('button', { name: 'Accept last and open' }).click()
+  await expect(state).toHaveText('true:2:Sample video:3')
+  await page.getByRole('button', { name: 'Remove later items' }).click()
+  await expect(state).toHaveText('true:0:Color grid:1')
+  await page.getByRole('button', { name: 'Remove all items' }).click()
+  await expect(state).toHaveText('true:0:none:0')
+  await page.getByRole('button', { name: 'Request last' }).click()
+  await expect(requests).toHaveText('index:2,open:true')
+})
+
+test('uncontrolled gallery applies requests and ignores navigation past the end', async ({ page }) => {
+  await page.goto('/lightbox?gallerystate')
+  const state = page.getByTestId('gallery-state')
+  const requests = page.getByTestId('gallery-requests')
+  await page.getByRole('button', { name: 'Request last' }).click()
+  await expect(state).toHaveText('true:2:Sample video:3')
+  await expect(requests).toHaveText('index:2,open:true')
+  await page.getByRole('button', { name: 'Request next' }).click()
+  await expect(requests).toHaveText('index:2,open:true')
+  await page.getByRole('button', { name: 'Request close' }).click()
+  await expect(state).toHaveText('false:2:Sample video:3')
+  await expect(requests).toHaveText('index:2,open:true,open:false')
+})
+
 async function openGestureViewer(page) {
   const wasm = page.waitForResponse((response) => response.url().includes('gestures-') && response.url().endsWith('.wasm'))
   await page.getByRole('button', { name: 'Open photos' }).click()
