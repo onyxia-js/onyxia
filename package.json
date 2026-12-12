@@ -163,6 +163,14 @@
     "./recorder": {
       "types": "./dist/recorder/index.d.ts",
       "default": "./dist/recorder/index.js"
+    },
+    "./pretext": {
+      "types": "./dist/pretext/index.d.ts",
+      "default": "./dist/pretext/index.js"
+    },
+    "./pretext/rich-inline": {
+      "types": "./dist/pretext/rich-inline/index.d.ts",
+      "default": "./dist/pretext/rich-inline/index.js"
     }
   },
   "files": [
@@ -240,6 +248,7 @@
   },
   "dependencies": {
     "@casbin/expression-eval": "5.3.0",
+    "@chenglou/pretext": "1.0.0",
     "@iconify/utils": "^3.1.8",
     "@lisse/core": "^0.7.3",
     "@tanstack/table-core": "9.3.1",

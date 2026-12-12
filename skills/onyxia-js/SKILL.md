@@ -28,6 +28,8 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Edit HTML with app-owned formatting controls             | [`onyxia/richtext`](../../src/richtext/README.md)                                              |
 | Play and scrub Lottie JSON animations                    | [`onyxia/lottie`](../../src/lottie/README.md)                                                  |
 | Play Pulsar haptics on iOS and Android                   | [`onyxia/pulsar`](../../src/pulsar/README.md)                                                  |
+| Measure and wrap reusable text layouts                   | [`onyxia/pretext`](../../src/pretext/README.md)                                                |
+| Lay out mixed text and inline boxes                      | [`onyxia/pretext/rich-inline`](../../src/pretext/rich-inline/README.md)                        |
 | Reorder a vertical list with drag handles                | [`onyxia/sortable-list`](../../src/sortable-list/README.md)                                    |
 | Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)                                              |
 | Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
@@ -605,3 +607,5 @@ if (result.status === 'picked') {
   }
 }
 ```
+
+For reusable text measurement, `onyxia/pretext` (experimental) prepares text and returns line geometry; `onyxia/pretext/rich-inline` handles mixed runs and inline boxes. Check `getPretextCapabilities()` before preparation and see the guides for font, host, and renderer limitations.
