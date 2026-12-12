@@ -1,5 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { Gestures, useGesture } from 'one/gestures'
+import { useValue } from 'one/values'
+import { toggle } from '@ui-sdk/core/toggle'
+import { createParts } from '../../src/ui-sdk/index'
 import { StrictMode, useRef, useState } from 'react'
 import { measureTrigger } from '../../src/lightbox/trigger-geometry'
 import { useLightbox } from '../../src/lightbox/use-gallery'
@@ -25,6 +28,12 @@ function App() {
     <button onClick={() => gallery.openAt(galleryMedia.length - 1)}>Open last photo</button>
     <Lightbox onImageError={location.search.includes('broken') || location.search.includes('empty') ? (item, index) => { window.imageErrors = [...(window.imageErrors ?? []), { src: item.src, index }] } : undefined} classNames={location.search.includes('locale') ? { thumbnail: 'appThumbnail', thumbnailIndicator: 'appIndicator' } : undefined} labels={location.search.includes('locale') ? { dialog: 'Galería', close: 'Cerrar', previous: 'Anterior', next: 'Siguiente', zoomIn: 'Acercar', zoomOut: 'Alejar', videoPlaceholder: 'Vídeo', counter: (index, count) => `${index + 1} de ${count}`, thumbnail: (alt, index) => `Mostrar ${index + 1}: ${alt}`, video: { group: 'Controles de vídeo', play: 'Reproducir', pause: 'Pausar' } } : undefined} hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('perf') ? () => { window.lightboxControlRenders = (window.lightboxControlRenders ?? 0) + 1; return <span>Controls</span> } : location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails={!location.search.includes('broken') && !location.search.includes('empty')} media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
   </>
+}
+
+const { Root: MotionToggle } = createParts(toggle, { root: 'button' })
+function SdkMotionProbe() {
+  const opacity = useValue(1)
+  return <><MotionToggle aria-label="Default toggle" motion={{ opacity }}>Default</MotionToggle><MotionToggle aria-label="Custom toggle" motion={{ opacity }} render={(props) => <button {...props} />}>Custom</MotionToggle><MotionToggle aria-label="Element toggle" motion={{ opacity }} render={<button />}>Element</MotionToggle><button onClick={() => opacity.set(0.4)}>Dim</button></>
 }
 
 function ScrollGallery() {
@@ -61,4 +70,4 @@ function HeadlessProbe() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

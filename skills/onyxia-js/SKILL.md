@@ -364,7 +364,7 @@ export function AlbumCard({ cover, title }: { cover: string; title: string }) {
 
 Check the installed Onyxia version's peer dependency ranges before adding UI SDK. For the versions used here, run `bun add @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24` in the app and use React 19 with matching React DOM.
 
-`createParts` maps primitive slots to One tags. The generated components share primitive state and accept One props such as `style`, event handlers, and `motion`. For multipart primitives, a slot such as `"count-label": "output"` becomes `Parts.CountLabel`. Omit the `root` mapping to render `Parts.Root` as a provider without a host element.
+`createParts` maps primitive slots to One tags. The generated components share primitive state and accept One props such as `style`, event handlers, and `motion`. Custom render functions must spread the supplied props onto a One element to apply motion. For multipart primitives, a slot such as `"count-label": "output"` becomes `Parts.CountLabel`. Omit the `root` mapping to render `Parts.Root` as a provider without a host element.
 
 ```tsx
 import { toggle } from '@ui-sdk/core/toggle'

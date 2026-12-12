@@ -1,6 +1,6 @@
 import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
-import { useDeriveFields } from 'one/values'
+import { useDerive, useDeriveFields } from 'one/values'
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
   Video,
@@ -357,6 +357,15 @@ export function Lightbox({
 
   morphing.current = morph.morphing
 
+  const backdropOpacity = useDerive(
+    () =>
+      Math.max(
+        0,
+        Math.min(1, morph.progress.get() * interaction.motion.presence.get()),
+      ),
+    [morph.progress, interaction.motion.presence],
+  )
+
   const frame =
     width && height && viewport.width && viewport.height
       ? fit(width / height, {
@@ -404,7 +413,7 @@ export function Lightbox({
     <Dialog.Root open={morph.presented} onOpenChange={onOpenChange}>
       <Dialog.Backdrop
         className={partClass(styles.backdrop, classNames?.backdrop)}
-        motion={{ opacity: interaction.motion.presence }}
+        motion={{ opacity: backdropOpacity }}
       />
       <Dialog.Content
         inline

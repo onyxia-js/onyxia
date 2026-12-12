@@ -92,7 +92,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
 [`createControl`](src/pandacss/index.tsx#L69),
 [`createMachine`](src/robot/vendor/core/machine.js#L154),
-[`createParts`](src/ui-sdk/index.ts#L88),
+[`createParts`](src/ui-sdk/index.ts#L90),
 [`createPowerSearchConfig`](src/power-search/types.ts#L129),
 [`createSelect`](src/pandacss/index.tsx#L157),
 [`createSlotControl`](src/pandacss/index.tsx#L94),

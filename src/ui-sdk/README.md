@@ -80,6 +80,28 @@ function CounterExample() {
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Animate a part
+
+Pass One motion values to a mapped part. When using a custom render function, spread the supplied props onto its One element so it receives the motion binding.
+
+```tsx
+import { toggle } from '@ui-sdk/core/toggle'
+import { useValue } from 'one/values'
+import { createParts } from 'onyxia/ui-sdk'
+
+const { Root: MuteButton } = createParts(toggle, { root: 'button' })
+
+export function FadingMuteButton() {
+  const opacity = useValue(1)
+  return (
+    <section>
+      <MuteButton motion={{ opacity }} render={(props) => <button {...props} />}>Mute</MuteButton>
+      <button onClick={() => opacity.set(0.4)}>Dim</button>
+    </section>
+  )
+}
+```
+
 ## Platform support
 
 ### ![](../../assets/readme-icons/code.svg)Use portable element props

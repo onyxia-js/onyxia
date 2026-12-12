@@ -706,3 +706,31 @@ test('an empty image source fails promptly instead of loading forever', async ({
   await expect.poll(() => page.evaluate(() => window.imageErrors?.length ?? 0)).toBe(2)
   await expect(page.getByRole('status')).toHaveCount(0)
 })
+
+test('the backdrop follows thumbnail opening and closing progress', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox?morph=1')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  const backdrop = page.locator('[class*="backdrop"]')
+  await expect(backdrop).toHaveCount(1)
+  await expect(page.locator('[class*=morphClip]')).toHaveCount(1)
+  const early = await backdrop.evaluate((node) => Number(getComputedStyle(node).opacity))
+  expect(early).toBeLessThan(1)
+  await expect.poll(() => backdrop.evaluate((node) => Number(getComputedStyle(node).opacity))).toBeGreaterThan(0.99)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect.poll(() => backdrop.evaluate((node) => Number(getComputedStyle(node).opacity))).toBeLessThan(0.9)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+
+test('UI SDK parts forward One motion for default and custom renderers', async ({ page }) => {
+  await page.goto('/lightbox?sdkmotion')
+  const standard = page.getByRole('button', { name: 'Default toggle' })
+  const custom = page.getByRole('button', { name: 'Custom toggle' })
+  await page.getByRole('button', { name: 'Dim' }).click()
+  await expect(standard).toHaveCSS('opacity', '0.4')
+  await expect(custom).toHaveCSS('opacity', '0.4')
+  await expect(page.getByRole('button', { name: 'Element toggle' })).toHaveCSS('opacity', '0.4')
+  await standard.click()
+  await expect(standard).toHaveAttribute('aria-pressed', 'true')
+})

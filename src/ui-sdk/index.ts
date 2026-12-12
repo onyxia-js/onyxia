@@ -2,11 +2,13 @@ import type { OptionsOf, Primitive, PropsOf, SlotName, StateOf } from '@ui-sdk/c
 
 import {
   createParts as createReactParts,
+  renderElement,
   type Parts,
   type RenderProp,
 } from '@ui-sdk/react/primitive'
 
 import type { JSX } from 'one/jsx'
+import { jsx as oneJsx } from 'one/jsx-runtime'
 import {
   createElement,
   type ReactElement,
@@ -92,36 +94,84 @@ export function createParts<P extends Primitive, const Tags extends SlotTags<P>>
 
   const parts = createReactParts(primitive, tags)
 
-  if (typeof document !== 'undefined' && !('createElement' in document)) {
-    for (const [name, Part] of Object.entries(parts)) {
-      if (name === 'Root' && !tags.root) {
-        continue
-      }
+  const native =
+    typeof document !== 'undefined' && !('createElement' in document)
 
-      type RefProps = { ref?: Ref<HTMLElement> }
-      const HostPart = Part as (props: RefProps) => ReactElement | null
+  const slotTags = new Map(
+    Object.entries(tags).map(([slot, tag]) => [
+      slot
+        .split('-')
+        .map((part) => part[0]?.toUpperCase() + part.slice(1))
+        .join(''),
+      tag as Tag,
+    ]),
+  )
 
-      function OneHostPart({ ref, ...props }: RefProps) {
-        // Install the root's host methods before the SDK binds the element.
-        const hostRef = useCallback(
-          (element: HTMLElement | null) => {
-            installRootDocumentMethods(element)
-            if (typeof ref === 'function') {
-              return ref(element)
-            }
+  for (const [name, Part] of Object.entries(parts)) {
+    const tag = slotTags.get(name)
 
-            if (ref) {
-              ref.current = element
-            }
-          },
-          [ref],
-        )
-
-        return createElement(HostPart, { ...props, ref: hostRef })
-      }
-
-      Object.assign(parts, { [name]: OneHostPart })
+    if (!tag) {
+      continue
     }
+
+    const hostTag = tag
+
+    type RefProps = {
+      ref?: Ref<HTMLElement>
+      motion?: unknown
+      render?: RenderProp
+    }
+
+    const HostPart = Part as (props: RefProps) => ReactElement | null
+
+    function OneHostPart({ ref, motion, render, ...props }: RefProps) {
+      const hostRef = useCallback(
+        (element: HTMLElement | null) => {
+          installRootDocumentMethods(element)
+          if (typeof ref === 'function') {
+            return ref(element)
+          }
+
+          if (ref) {
+            ref.current = element
+          }
+        },
+        [ref],
+      )
+
+      const oneRender =
+        motion !== undefined && typeof render !== 'function'
+          ? (slotProps: Record<string, unknown>, state: unknown) => {
+              if (render === undefined) {
+                return oneJsx(hostTag, { ...slotProps, motion })
+              }
+
+              const element = renderElement(
+                hostTag,
+                { ...slotProps, motion },
+                render,
+                state,
+              )
+
+              return typeof element.type === 'string'
+                ? oneJsx(
+                    element.type as Tag,
+                    element.props,
+                    element.key ?? undefined,
+                  )
+                : element
+            }
+          : render
+
+      return createElement(HostPart, {
+        ...props,
+        motion,
+        render: oneRender,
+        ref: native ? hostRef : ref,
+      })
+    }
+
+    Object.assign(parts, { [name]: OneHostPart })
   }
 
   return parts as CreatePartsResult<P, Tags>

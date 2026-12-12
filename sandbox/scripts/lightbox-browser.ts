@@ -27,6 +27,9 @@ const result = await Bun.build({
       build.onResolve({ filter: /^one\/jsx-dev-runtime$/ }, () => ({
         path: resolve(root, 'node_modules/one/dist-lib/packages/one/src/platform/web/jsx-dev-runtime.js'),
       }))
+      build.onResolve({ filter: /^one\/values$/ }, () => ({
+        path: require.resolve('one/values', { paths: [root] }),
+      }))
       if (oneSource) {
         build.onResolve({ filter: /^one\/gestures$/ }, () => ({
           path: resolve(oneSource, 'source/packages/one-v3/src/platform/gestures.web.ts'),
