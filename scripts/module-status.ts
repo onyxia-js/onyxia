@@ -50,6 +50,8 @@ const moduleStatuses = {
   './pandacss/preset': 'experimental',
   './pulsar': 'experimental',
   './power-search': 'experimental',
+  './pretext': 'experimental',
+  './pretext/rich-inline': 'experimental',
   './recorder': 'experimental',
   './richtext': 'experimental',
   './robot': 'preview',
