@@ -11,6 +11,8 @@ await Promise.all(
     'android-view.js',
     'android-view.d.ts',
     'android-view.tsx',
+    'native-assets.js',
+    'native-assets.d.ts',
   ].map((file) => rm(`dist/lottie/${file}`, { force: true })),
 )
 
