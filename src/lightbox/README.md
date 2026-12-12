@@ -448,7 +448,7 @@ export function CustomControls({ media }: { media: LightboxMedia[] }) {
 
 ### ![](../../assets/readme-icons/code.svg)Render an app-owned viewport
 
-Use `useLightboxInteraction` to attach the gesture rules to your own viewport. Position the image at `frame` and bind `motion` values to One's `motion` prop. Set `trackMotionInReact` to false to avoid a React update for each gesture sample; leave it enabled when you need the numeric `transform`, `trackOffset`, and `presence` snapshots to update continuously. Call `measure` when the viewport changes size. The app owns the modal, accessible controls, image loading, and response to tap or close requests.
+Use `useLightboxInteraction` to attach the gesture rules to your own viewport. Position the image at `frame` and bind `motion` values to One's `motion` prop. Set `trackMotionInReact` to false to avoid a React update for each gesture sample; leave it enabled when you need the numeric `transform`, `trackOffset`, and `presence` snapshots to update continuously. Read `zoomed` to update app-owned controls, and call `measure` when the viewport changes size. The app owns the modal, accessible controls, image loading, and response to tap or close requests.
 
 ```tsx
 import { useState } from 'react'
@@ -530,7 +530,7 @@ export function CustomViewport({
       <button type="button" onClick={view.zoomOut}>
         Zoom out
       </button>
-      <button type="button" onClick={view.resetZoom}>
+      <button type="button" onClick={view.resetZoom} disabled={!view.zoomed}>
         Reset zoom
       </button>
       <button type="button" onClick={close}>
@@ -781,6 +781,7 @@ export interface LightboxInteraction {
   transform: LightboxTransform
   presence: number
   trackOffset: number
+  zoomed: boolean
   dragging: boolean
   measure(): void
   zoomIn(): void
@@ -811,6 +812,9 @@ export interface LightboxInteraction {
 
 - `trackOffset`
   React snapshot of horizontal track displacement in pixels.
+
+- `zoomed`
+  Whether the image is enlarged beyond its fitted size.
 
 - `dragging`
   Whether a dismiss drag is active.

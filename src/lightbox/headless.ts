@@ -94,6 +94,8 @@ export interface LightboxInteraction {
   presence: number
   /** React snapshot of horizontal track displacement in pixels. */
   trackOffset: number
+  /** Whether the image is enlarged beyond its fitted size. */
+  zoomed: boolean
   /** Whether a dismiss drag is active. */
   dragging: boolean
   /** Remeasure the viewport after a host layout change. */
@@ -154,6 +156,7 @@ export function useLightboxInteraction(
     transform: state.transform,
     presence: state.presence,
     trackOffset: state.trackOffset,
+    zoomed: state.zoomed,
     dragging: state.dragging,
     measure: state.measure,
     zoomIn: () => state.send({ kind: 'zoomBy', factor: 1.5 }),

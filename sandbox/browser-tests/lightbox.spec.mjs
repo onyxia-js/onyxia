@@ -833,3 +833,13 @@ test('can hide the video transport', async ({ page }) => {
   await expect(page.locator('video')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0)
 })
+
+
+test('headless zoom state updates with motion-only rendering', async ({ page }) => {
+  await page.goto('/lightbox?headless&fast')
+  await expect(page.getByTestId('headless-zoom-state')).toHaveText('Fit')
+  await page.getByRole('button', { name: 'Headless zoom' }).click()
+  await expect(page.getByTestId('headless-zoom-state')).toHaveText('Zoomed')
+  await page.getByRole('button', { name: 'Headless reset' }).click()
+  await expect(page.getByTestId('headless-zoom-state')).toHaveText('Fit')
+})

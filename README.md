@@ -829,7 +829,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useIndicatorTarget`](src/polish/group.tsx#L106),
 [`useKeyboardInput`](src/polish/motion.tsx#L71),
 [`useLightbox`](src/lightbox/use-gallery.ts#L68),
-[`useLightboxInteraction`](src/lightbox/headless.ts#L110),
+[`useLightboxInteraction`](src/lightbox/headless.ts#L112),
 [`UseLightboxOptions`](src/lightbox/use-gallery.ts#L4),
 [`useMotion`](src/polish/motion.tsx#L117),
 [`useMotionTweaks`](src/polish/tuning.ts#L5),
