@@ -7,6 +7,7 @@ import {
   type RenderProp,
 } from '@ui-sdk/react/primitive'
 
+import { platform } from 'one'
 import type { JSX } from 'one/jsx'
 import { jsx as oneJsx } from 'one/jsx-runtime'
 import {
@@ -94,8 +95,8 @@ export function createParts<P extends Primitive, const Tags extends SlotTags<P>>
 
   const parts = createReactParts(primitive, tags)
 
-  const native =
-    typeof document !== 'undefined' && !('createElement' in document)
+  // Native document globals may not exist until after modules are evaluated.
+  const native = platform !== 'web'
 
   const slotTags = new Map(
     Object.entries(tags).map(([slot, tag]) => [
