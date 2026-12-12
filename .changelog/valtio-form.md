@@ -16,4 +16,4 @@ await form.validate()
 
 #### Limitations
 
-This API is experimental. Forms require Valtio and support plain values with dot-separated field paths. Draft persistence requires an application-provided storage adapter and decoder.
+Forms require Valtio and support plain values with dot-separated field paths. Draft persistence requires an application-provided storage adapter and decoder.

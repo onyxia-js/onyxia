@@ -15,7 +15,3 @@ function Budget() {
 ```
 
 See the [controls usage guide](../src/controls/README.md) for setup and more examples.
-
-#### Limitations
-
-None known.
