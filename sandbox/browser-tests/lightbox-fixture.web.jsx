@@ -8,7 +8,7 @@ import { Lightbox } from '../../src/lightbox/viewer'
 
 const src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="640" height="400"%3E%3Crect width="640" height="400" fill="blue"/%3E%3C/svg%3E'
 const media = [
-  { src, alt: 'Color grid', width: 640, height: 400 },
+  { src, alt: 'Color grid', width: 640, height: 400, srcSet: `${src} 640w`, sizes: '100vw' },
   { src, alt: 'Second color grid', width: 640, height: 400 },
   { src: '/fixture.webm', alt: 'Sample video', type: 'video' },
 ]

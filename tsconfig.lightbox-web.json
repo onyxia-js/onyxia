@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "files": [
+    "src/css-modules.d.ts",
+    "./node_modules/one/types/packages/one/env/universal.d.ts",
+    "src/lightbox/media-image.web.tsx"
+  ],
+  "include": [],
+  "exclude": []
+}

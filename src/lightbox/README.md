@@ -9,7 +9,7 @@ A full-screen media viewer for One apps (thumbnail transitions, pinch zoom, swip
 
 ### ![](../../assets/readme-icons/photo.svg)Open a gallery from thumbnails
 
-Use `useLightbox` to own visibility and selection, spread `getTriggerProps` on each opening button, and pass `getTrigger` to `Lightbox` so it can measure the source for the opening and closing transition. Supply the image dimensions to start the transition before the image loads. `showThumbnails` adds a selectable strip that follows swipe progress and scrolls the selection into view. The viewer supports drag-to-dismiss, swipe paging, pinch and double-tap zoom, keyboard arrows, and buttons for paging and zoom. Image taps toggle the default controls. A backdrop tap closes the viewer. On web, thumbnail transitions follow cover or contain image crops, the top-left corner radius, and clipping ancestors. Reduced-motion settings skip the thumbnail transition; an unmeasured or offscreen trigger opens without that transition.
+Use `useLightbox` to own visibility and selection, spread `getTriggerProps` on each opening button, and pass `getTrigger` to `Lightbox` so it can measure the source for the opening and closing transition. Supply the image dimensions to start the transition before the image loads. On web, `srcSet` and `sizes` let the browser select a responsive image source. `showThumbnails` adds a selectable strip that follows swipe progress and scrolls the selection into view. The viewer supports drag-to-dismiss, swipe paging, pinch and double-tap zoom, keyboard arrows, and buttons for paging and zoom. Image taps toggle the default controls. A backdrop tap closes the viewer. On web, thumbnail transitions follow cover or contain image crops, the top-left corner radius, and clipping ancestors. Reduced-motion settings skip the thumbnail transition; an unmeasured or offscreen trigger opens without that transition.
 
 ```tsx
 import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
@@ -17,6 +17,8 @@ import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
 const photos: LightboxMedia[] = [
   {
     src: '/coast.jpg',
+    srcSet: '/coast-800.jpg 800w, /coast-1600.jpg 1600w',
+    sizes: '100vw',
     alt: 'Rocky coast',
     width: 1200,
     height: 800,
@@ -635,6 +637,8 @@ export interface LightboxMedia {
   alt: string
   width?: number
   height?: number
+  srcSet?: string
+  sizes?: string
   caption?: string
   type?: 'image' | 'video'
 }
@@ -653,6 +657,12 @@ export interface LightboxMedia {
 
 - `height`
   Original height in pixels, used to fit images before they load.
+
+- `srcSet`
+  Responsive image candidates used on the web.
+
+- `sizes`
+  Expected display size for responsive image selection on the web.
 
 - `caption`
   Text shown below the viewer.

@@ -4,7 +4,7 @@ hype: 70
 
 ### Open full-screen image and video galleries
 
-Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Add a thumbnail strip or supply your own controls and viewport behavior.
+Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Add a thumbnail strip or supply your own controls and viewport behavior. Image entries can include responsive sources for web.
 
 ```tsx
 import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'

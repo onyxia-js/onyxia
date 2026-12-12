@@ -4,6 +4,7 @@ import { createParts } from 'onyxia/ui-sdk/index.js'
 import { Video } from 'onyxia/video/index.js'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { fit } from './math'
+import { MediaImage } from './media-image'
 import { ThumbnailStrip } from './thumbnails'
 import { useInteraction } from './use-interaction'
 import { useMorph } from './use-morph'
@@ -26,6 +27,14 @@ export interface LightboxMedia {
   width?: number
   /** Original height in pixels, used to fit images before they load. */
   height?: number
+  /** Responsive image candidates used on the web.
+   * @platform web
+   */
+  srcSet?: string
+  /** Expected display size for responsive image selection on the web.
+   * @platform web
+   */
+  sizes?: string
   /** Text shown below the viewer. */
   caption?: string
   /** Media kind; defaults to image. */
@@ -269,9 +278,11 @@ export function Lightbox({
               const neighbor = media[index + direction]
 
               return neighbor && neighbor.type !== 'video' ? (
-                <img
+                <MediaImage
                   key={`neighbor:${index + direction}:${neighbor.src}`}
                   src={neighbor.src}
+                  srcSet={neighbor.srcSet}
+                  sizes={neighbor.sizes}
                   alt=""
                   aria-hidden="true"
                   className={partClass(styles.image, classNames?.image)}
@@ -298,9 +309,11 @@ export function Lightbox({
           ) : (
             item &&
             item.type !== 'video' && (
-              <img
+              <MediaImage
                 key={item.src}
                 src={item.src}
+                srcSet={item.srcSet}
+                sizes={item.sizes}
                 alt={item.alt}
                 className={partClass(styles.image, classNames?.image)}
                 onLoad={(event) => {
@@ -338,8 +351,10 @@ export function Lightbox({
                 borderRadius: morph.fields.radius,
               }}
             >
-              <img
+              <MediaImage
                 src={item.src}
+                srcSet={item.srcSet}
+                sizes={item.sizes}
                 alt=""
                 className={styles.morphImage}
                 motion={{

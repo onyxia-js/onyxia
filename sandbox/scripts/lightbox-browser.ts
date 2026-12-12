@@ -18,6 +18,9 @@ const result = await Bun.build({
   plugins: [{
     name: 'one-fixture',
     setup(build) {
+      build.onResolve({ filter: /^\.\/media-image$/ }, ({ resolveDir }) => ({
+        path: resolve(resolveDir, 'media-image.web.tsx'),
+      }))
       build.onResolve({ filter: /^one\/jsx-runtime$/ }, () => ({
         path: resolve(root, 'node_modules/one/dist-lib/packages/one/src/platform/web/jsx-runtime.js'),
       }))

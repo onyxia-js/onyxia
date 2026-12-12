@@ -336,3 +336,12 @@ test('measures image crop, rounded corners, and clipping ancestors', async ({ pa
   expect(geometry.objectFit).toBe('cover')
   expect(geometry.objectPosition).toEqual([0, 1])
 })
+
+
+test('passes responsive image candidates to the displayed image', async ({ page }) => {
+  await page.goto('/lightbox')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  await expect(image).toHaveAttribute('srcset', /640w$/)
+  await expect(image).toHaveAttribute('sizes', '100vw')
+})
