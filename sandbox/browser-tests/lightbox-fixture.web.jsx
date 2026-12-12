@@ -39,7 +39,7 @@ function ScrollGallery() {
 function GeometryProbe() {
   const trigger = useRef(null)
   const [geometry, setGeometry] = useState('')
-  return <><div style={{ position: 'absolute', left: 40, top: 40, width: 60, height: 100, overflowX: 'hidden', overflowY: 'visible' }}><button ref={trigger} onClick={() => setGeometry(JSON.stringify(measureTrigger(trigger.current)))} style={{ padding: 0, border: 0, width: 100, height: 100, borderRadius: 12 }}><img alt="Measured thumbnail" src={src} style={{ display: 'block', width: 100, height: 100, objectFit: 'cover', objectPosition: '0% 100%', borderRadius: 8 }} /></button></div><output>{geometry}</output></>
+  return <><div style={{ position: 'absolute', left: 40, top: 40, width: 60, height: 100, overflowX: 'hidden', overflowY: 'visible' }}><button ref={trigger} onClick={() => setGeometry(JSON.stringify(measureTrigger(trigger.current)))} style={{ padding: 0, border: 0, width: 100, height: 100, borderRadius: 12 }}><div style={{ width: 80, height: 80, overflow: 'hidden' }}><img alt="Measured thumbnail" src={src} style={{ display: 'block', width: 100, height: 100, objectFit: 'cover', objectPosition: '0% 100%', borderRadius: 8 }} /></div></button></div><output>{geometry}</output></>
 }
 
 function GestureProbe() {

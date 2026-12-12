@@ -43,7 +43,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
   let visible = intersect(triggerRect, imageRect)
 
   for (
-    let parent = trigger.parentElement;
+    let parent = image?.parentElement ?? trigger.parentElement;
     parent;
     parent = parent.parentElement
   ) {
