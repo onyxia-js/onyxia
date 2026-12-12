@@ -15,7 +15,7 @@ const media = [
 
 const galleryMedia = location.search.includes('many')
   ? Array.from({ length: 12 }, (_, index) => ({ src, alt: `Photo ${index + 1}`, width: 640, height: 400 }))
-  : location.search.includes('poster') ? media.map((item) => item.type === 'video' ? { ...item, poster: src } : item) : media
+  : location.search.includes('poster') ? media.map((item) => item.type === 'video' ? { ...item, poster: src } : item) : location.search.includes('locale') ? media.map((item, index) => index === 0 ? { ...item, caption: <span>Crédito: <a href="/creator">Autora</a></span> } : item) : media
 
 function App() {
   const gallery = useLightbox({ media: galleryMedia })
@@ -23,7 +23,7 @@ function App() {
     <button {...(location.search.includes('morph') ? gallery.getTriggerProps(0) : { onClick: () => gallery.openAt() })}>Open photos</button>
     <button onClick={() => gallery.openAt(1)}>Open second photo</button>
     <button onClick={() => gallery.openAt(galleryMedia.length - 1)}>Open last photo</button>
-    <Lightbox hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('perf') ? () => { window.lightboxControlRenders = (window.lightboxControlRenders ?? 0) + 1; return <span>Controls</span> } : location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
+    <Lightbox classNames={location.search.includes('locale') ? { thumbnail: 'appThumbnail', thumbnailIndicator: 'appIndicator' } : undefined} labels={location.search.includes('locale') ? { dialog: 'Galería', close: 'Cerrar', previous: 'Anterior', next: 'Siguiente', zoomIn: 'Acercar', zoomOut: 'Alejar', videoPlaceholder: 'Vídeo', counter: (index, count) => `${index + 1} de ${count}`, thumbnail: (alt, index) => `Mostrar ${index + 1}: ${alt}`, video: { group: 'Controles de vídeo', play: 'Reproducir', pause: 'Pausar' } } : undefined} hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('perf') ? () => { window.lightboxControlRenders = (window.lightboxControlRenders ?? 0) + 1; return <span>Controls</span> } : location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
   </>
 }
 

@@ -186,9 +186,68 @@ export function MediaViewer() {
 }
 ```
 
+### ![](../../assets/readme-icons/text-size.svg)Localize controls and add rich captions
+
+Use `labels` to override the dialog name, buttons, counter, thumbnail names, video placeholder, and built-in video transport labels. Omitted labels use the defaults. Captions accept React content, including links and other interactive elements.
+
+```tsx
+import { useState } from 'react'
+import { Lightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+export function LocalizedGallery() {
+  const [open, setOpen] = useState(false)
+  const [index, setIndex] = useState(0)
+  const media: LightboxMedia[] = [
+    {
+      src: '/coast.jpg',
+      alt: 'Costa',
+      width: 1200,
+      height: 800,
+      caption: (
+        <span>
+          Foto de <a href="/artists/ana">Ana</a>
+        </span>
+      ),
+    },
+    { src: '/tour.mp4', alt: 'Recorrido', type: 'video' },
+  ]
+  return (
+    <section>
+      <button type="button" onClick={() => setOpen(true)}>
+        Abrir galería
+      </button>
+      <Lightbox
+        media={media}
+        open={open}
+        onOpenChange={setOpen}
+        index={index}
+        onIndexChange={setIndex}
+        showThumbnails
+        labels={{
+          dialog: 'Galería',
+          close: 'Cerrar',
+          previous: 'Anterior',
+          next: 'Siguiente',
+          zoomIn: 'Acercar',
+          zoomOut: 'Alejar',
+          videoPlaceholder: 'Vídeo',
+          counter: (current, count) => `${current + 1} de ${count}`,
+          thumbnail: (alt, current) => `Mostrar ${current + 1}: ${alt}`,
+          video: {
+            group: 'Controles de vídeo',
+            play: 'Reproducir',
+            pause: 'Pausar',
+          },
+        }}
+      />
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Replace the viewer controls
 
-`renderControls` replaces the built-in toolbar with app-owned content. Its actions request navigation and dismissal through the controlled callbacks; they also expose zoom and reset actions. Use `classNames` to add your own CSS classes to viewer parts.
+`renderControls` replaces the built-in toolbar with app-owned content. Its actions request navigation and dismissal through the controlled callbacks; they also expose zoom and reset actions. Use `classNames` to add your own CSS classes to viewer parts, including the thumbnail strip and transition.
 
 ```tsx
 import { useState } from 'react'
@@ -209,7 +268,12 @@ export function CustomControls({ media }: { media: LightboxMedia[] }) {
         onOpenChange={setOpen}
         index={index}
         onIndexChange={setIndex}
-        classNames={{ backdrop: styles.backdrop, button: styles.button }}
+        showThumbnails
+        classNames={{
+          backdrop: styles.backdrop,
+          button: styles.button,
+          thumbnail: styles.thumbnail,
+        }}
         renderControls={({
           index,
           count,
@@ -405,6 +469,7 @@ export function Lightbox({
   triggerScroll,
   renderControls,
   classNames,
+  labels,
 }: LightboxProps): import('one/jsx').JSX.Element
 ```
 
@@ -424,6 +489,14 @@ export interface LightboxClassNames {
   toolbar?: string
   button?: string
   caption?: string
+  thumbnailScroll?: string
+  thumbnailRow?: string
+  thumbnail?: string
+  thumbnailImage?: string
+  thumbnailIndicator?: string
+  videoPreview?: string
+  morphClip?: string
+  morphImage?: string
 }
 ```
 
@@ -452,6 +525,30 @@ export interface LightboxClassNames {
 
 - `caption`
   Media caption.
+
+- `thumbnailScroll`
+  Scrollable thumbnail strip.
+
+- `thumbnailRow`
+  Thumbnail row.
+
+- `thumbnail`
+  Thumbnail selection buttons.
+
+- `thumbnailImage`
+  Images inside thumbnail buttons.
+
+- `thumbnailIndicator`
+  Selection indicator in the thumbnail strip.
+
+- `videoPreview`
+  Placeholder for a video without a poster during paging.
+
+- `morphClip`
+  Clipping container used during a thumbnail transition.
+
+- `morphImage`
+  Image used during a thumbnail transition.
 
 #### `LightboxControls`
 
@@ -671,6 +768,57 @@ export interface LightboxInteractionTap {
 - `pointer`
   Input source reported by One.
 
+#### `LightboxLabels`
+
+Text and formatters for the built-in viewer and video controls.
+
+```ts
+export interface LightboxLabels {
+  dialog: string
+  close: string
+  previous: string
+  next: string
+  zoomIn: string
+  zoomOut: string
+  videoPlaceholder: string
+  counter(index: number, count: number): string
+  thumbnail(alt: string, index: number): string
+  video: Partial<VideoControlLabels>
+}
+```
+
+**Properties**
+
+- `dialog`
+  Accessible name of the dialog.
+
+- `close`
+  Dismiss button.
+
+- `previous`
+  Previous-item button.
+
+- `next`
+  Next-item button.
+
+- `zoomIn`
+  Increase-zoom button.
+
+- `zoomOut`
+  Decrease-zoom button.
+
+- `videoPlaceholder`
+  Label shown for a video without a poster.
+
+- `counter`
+  Formats the selected item count; index is zero-based.
+
+- `thumbnail`
+  Formats a thumbnail's accessible name; index is zero-based.
+
+- `video`
+  Labels for the built-in video transport.
+
 #### `LightboxMedia`
 
 An image or video displayed by the lightbox.
@@ -684,7 +832,7 @@ export interface LightboxMedia {
   srcSet?: string
   sizes?: string
   poster?: string
-  caption?: string
+  caption?: ReactNode
   type?: 'image' | 'video'
 }
 ```
@@ -713,7 +861,7 @@ export interface LightboxMedia {
   Poster image for a video, also used in thumbnails and swipe previews.
 
 - `caption`
-  Text shown below the viewer.
+  App-owned caption shown below the viewer.
 
 - `type`
   Media kind; defaults to image.
@@ -773,6 +921,7 @@ export interface LightboxProps {
   showThumbnails?: boolean
   triggerScroll?: 'smooth' | 'instant' | false
   getTrigger?: (index: number) => HTMLElement | null
+  labels?: Partial<LightboxLabels>
   classNames?: LightboxClassNames
   renderControls?: (controls: LightboxControls) => ReactNode
 }
@@ -821,6 +970,9 @@ export interface LightboxProps {
 
 - `getTrigger`
   Resolves an item's trigger for its opening and closing transition.
+
+- `labels`
+  Overrides labels and formatters for built-in controls.
 
 - `classNames`
   Adds app-owned CSS classes to viewer parts.

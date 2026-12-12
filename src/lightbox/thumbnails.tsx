@@ -17,6 +17,19 @@ type ThumbnailStripProps = {
   trackOffset: Value<number>
   viewportWidth: number
   onSelect(index: number): void
+  label(alt: string, index: number): string
+  videoPlaceholder: string
+  classNames?: {
+    thumbnailScroll?: string
+    thumbnailRow?: string
+    thumbnail?: string
+    thumbnailImage?: string
+    thumbnailIndicator?: string
+  }
+}
+
+function partClass(base: string, custom?: string): string {
+  return custom ? `${base} ${custom}` : base
 }
 
 /** Thumbnail selection whose indicator follows fractional page progress. */
@@ -26,6 +39,9 @@ export function ThumbnailStrip({
   trackOffset,
   viewportWidth,
   onSelect,
+  label,
+  videoPlaceholder,
+  classNames,
 }: ThumbnailStripProps) {
   const scroll = useRef<HTMLDivElement | null>(null)
   const row = useRef<HTMLDivElement | null>(null)
@@ -87,8 +103,14 @@ export function ThumbnailStrip({
   }, [index, items])
 
   return (
-    <div ref={scroll} className={styles.thumbnailScroll}>
-      <div ref={row} className={styles.thumbnailRow}>
+    <div
+      ref={scroll}
+      className={partClass(styles.thumbnailScroll, classNames?.thumbnailScroll)}
+    >
+      <div
+        ref={row}
+        className={partClass(styles.thumbnailRow, classNames?.thumbnailRow)}
+      >
         {items.map((item, itemIndex) => (
           <button
             key={`${item.src}:${itemIndex}`}
@@ -100,18 +122,21 @@ export function ThumbnailStrip({
                 buttons.current.delete(itemIndex)
               }
             }}
-            className={styles.thumbnail}
-            aria-label={`Show ${item.alt}`}
+            className={partClass(styles.thumbnail, classNames?.thumbnail)}
+            aria-label={label(item.alt, itemIndex)}
             aria-current={itemIndex === index ? 'true' : undefined}
             onClick={() => onSelect(itemIndex)}
           >
             {item.type === 'video' && !item.poster ? (
-              'Video'
+              videoPlaceholder
             ) : (
               <img
                 src={item.type === 'video' ? item.poster : item.src}
                 alt=""
-                className={styles.thumbnailImage}
+                className={partClass(
+                  styles.thumbnailImage,
+                  classNames?.thumbnailImage,
+                )}
               />
             )}
           </button>
@@ -119,7 +144,10 @@ export function ThumbnailStrip({
         {boxes.size > 0 && (
           <div
             aria-hidden="true"
-            className={styles.thumbnailIndicator}
+            className={partClass(
+              styles.thumbnailIndicator,
+              classNames?.thumbnailIndicator,
+            )}
             motion={{
               translateX: indicator.x,
               translateY: indicator.y,

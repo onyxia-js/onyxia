@@ -2,7 +2,11 @@ import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
 import { useDeriveFields } from 'one/values'
 import { createParts } from 'onyxia/ui-sdk/index.js'
-import { Video } from 'onyxia/video/index.js'
+import {
+  Video,
+  VideoControls,
+  type VideoControlLabels,
+} from 'onyxia/video/index.js'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { fit } from './math'
 import { MediaImage } from './media-image'
@@ -38,8 +42,8 @@ export interface LightboxMedia {
   sizes?: string
   /** Poster image for a video, also used in thumbnails and swipe previews. */
   poster?: string
-  /** Text shown below the viewer. */
-  caption?: string
+  /** App-owned caption shown below the viewer. */
+  caption?: ReactNode
   /** Media kind; defaults to image. */
   type?: 'image' | 'video'
 }
@@ -100,10 +104,63 @@ export interface LightboxClassNames {
   button?: string
   /** Media caption. */
   caption?: string
+  /** Scrollable thumbnail strip. */
+  thumbnailScroll?: string
+  /** Thumbnail row. */
+  thumbnailRow?: string
+  /** Thumbnail selection buttons. */
+  thumbnail?: string
+  /** Images inside thumbnail buttons. */
+  thumbnailImage?: string
+  /** Selection indicator in the thumbnail strip. */
+  thumbnailIndicator?: string
+  /** Placeholder for a video without a poster during paging. */
+  videoPreview?: string
+  /** Clipping container used during a thumbnail transition. */
+  morphClip?: string
+  /** Image used during a thumbnail transition. */
+  morphImage?: string
 }
 
 function partClass(base: string, custom?: string): string {
   return custom ? `${base} ${custom}` : base
+}
+
+/** Text and formatters for the built-in viewer and video controls. */
+export interface LightboxLabels {
+  /** Accessible name of the dialog. */
+  dialog: string
+  /** Dismiss button. */
+  close: string
+  /** Previous-item button. */
+  previous: string
+  /** Next-item button. */
+  next: string
+  /** Increase-zoom button. */
+  zoomIn: string
+  /** Decrease-zoom button. */
+  zoomOut: string
+  /** Label shown for a video without a poster. */
+  videoPlaceholder: string
+  /** Formats the selected item count; index is zero-based. */
+  counter(index: number, count: number): string
+  /** Formats a thumbnail's accessible name; index is zero-based. */
+  thumbnail(alt: string, index: number): string
+  /** Labels for the built-in video transport. */
+  video: Partial<VideoControlLabels>
+}
+
+const defaultLabels: LightboxLabels = {
+  dialog: 'Media viewer',
+  close: 'Close',
+  previous: 'Previous',
+  next: 'Next',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  videoPlaceholder: 'Video',
+  counter: (index, count) => `${count ? index + 1 : 0} / ${count}`,
+  thumbnail: (alt) => `Show ${alt}`,
+  video: {},
 }
 
 /** Controlled media viewer configuration. */
@@ -136,6 +193,8 @@ export interface LightboxProps {
   triggerScroll?: 'smooth' | 'instant' | false
   /** Resolves an item's trigger for its opening and closing transition. */
   getTrigger?: (index: number) => HTMLElement | null
+  /** Overrides labels and formatters for built-in controls. */
+  labels?: Partial<LightboxLabels>
   /** Adds app-owned CSS classes to viewer parts. */
   classNames?: LightboxClassNames
   /** Replaces the default controls with app-owned content and actions. */
@@ -160,7 +219,9 @@ export function Lightbox({
   triggerScroll = 'smooth',
   renderControls,
   classNames,
+  labels,
 }: LightboxProps) {
+  const text = { ...defaultLabels, ...labels }
   const item = media[index]
   const windowSize = useWindowSize()
   const morphing = useRef(false)
@@ -297,7 +358,7 @@ export function Lightbox({
           }
         }}
       >
-        <Dialog.Title className={styles.hidden}>Media viewer</Dialog.Title>
+        <Dialog.Title className={styles.hidden}>{text.dialog}</Dialog.Title>
         <div
           ref={interaction.ref}
           className={partClass(styles.viewport, classNames?.viewport)}
@@ -331,10 +392,13 @@ export function Lightbox({
                   <div
                     key={`neighbor:${index + direction}`}
                     aria-hidden="true"
-                    className={styles.videoPreview}
+                    className={partClass(
+                      styles.videoPreview,
+                      classNames?.videoPreview,
+                    )}
                     motion={motion}
                   >
-                    Video
+                    {text.videoPlaceholder}
                   </div>
                 )
               }
@@ -369,6 +433,13 @@ export function Lightbox({
                 poster={item.poster}
                 label={item.alt}
                 autoPlay={autoPlay}
+                controls={
+                  labels?.video
+                    ? (player) => (
+                        <VideoControls player={player} labels={labels.video} />
+                      )
+                    : undefined
+                }
                 fit="contain"
                 className={partClass(styles.video, classNames?.video)}
                 surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
@@ -414,7 +485,7 @@ export function Lightbox({
           {morph.morphing && item?.type !== 'video' && item && (
             <div
               aria-hidden="true"
-              className={styles.morphClip}
+              className={partClass(styles.morphClip, classNames?.morphClip)}
               motion={{
                 translateX: morph.fields.x,
                 translateY: morph.fields.y,
@@ -428,7 +499,7 @@ export function Lightbox({
                 srcSet={item.srcSet}
                 sizes={item.sizes}
                 alt=""
-                className={styles.morphImage}
+                className={partClass(styles.morphImage, classNames?.morphImage)}
                 motion={{
                   translateX: morph.fields.imageX,
                   translateY: morph.fields.imageY,
@@ -468,7 +539,7 @@ export function Lightbox({
               <Dialog.Close
                 className={partClass(styles.button, classNames?.button)}
               >
-                Close
+                {text.close}
               </Dialog.Close>
               <button
                 type="button"
@@ -476,10 +547,10 @@ export function Lightbox({
                 disabled={index <= 0}
                 onClick={() => onIndexChange(index - 1)}
               >
-                Previous
+                {text.previous}
               </button>
               <span aria-live="polite">
-                {media.length ? index + 1 : 0} / {media.length}
+                {text.counter(index, media.length)}
               </span>
               <button
                 type="button"
@@ -487,7 +558,7 @@ export function Lightbox({
                 disabled={index >= media.length - 1}
                 onClick={() => onIndexChange(index + 1)}
               >
-                Next
+                {text.next}
               </button>
               <button
                 type="button"
@@ -497,7 +568,7 @@ export function Lightbox({
                   interaction.send({ kind: 'zoomBy', factor: 1.5 })
                 }
               >
-                Zoom in
+                {text.zoomIn}
               </button>
               <button
                 type="button"
@@ -507,7 +578,7 @@ export function Lightbox({
                   interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 })
                 }
               >
-                Zoom out
+                {text.zoomOut}
               </button>
             </div>
           ))}
@@ -518,12 +589,15 @@ export function Lightbox({
             trackOffset={interaction.motion.trackOffset}
             viewportWidth={interaction.viewport.width}
             onSelect={onIndexChange}
+            label={text.thumbnail}
+            videoPlaceholder={text.videoPlaceholder}
+            classNames={classNames}
           />
         )}
-        {!uiHidden && item?.caption && (
-          <p className={partClass(styles.caption, classNames?.caption)}>
+        {!uiHidden && item?.caption != null && (
+          <div className={partClass(styles.caption, classNames?.caption)}>
             {item.caption}
-          </p>
+          </div>
         )}
       </Dialog.Content>
     </Dialog.Root>
