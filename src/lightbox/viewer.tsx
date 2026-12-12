@@ -129,6 +129,8 @@ export interface LightboxProps {
   autoPlay?: boolean
   /** Displays a selectable thumbnail strip. */
   showThumbnails?: boolean
+  /** Keeps the selected trigger visible behind the viewer; defaults to smooth. */
+  triggerScroll?: 'smooth' | 'instant' | false
   /** Resolves an item's trigger for its opening and closing transition. */
   getTrigger?: (index: number) => HTMLElement | null
   /** Adds app-owned CSS classes to viewer parts. */
@@ -152,12 +154,15 @@ export function Lightbox({
   autoPlay = false,
   showThumbnails = false,
   getTrigger,
+  triggerScroll = 'smooth',
   renderControls,
   classNames,
 }: LightboxProps) {
   const item = media[index]
   const windowSize = useWindowSize()
   const morphing = useRef(false)
+  const latestTrigger = useRef(getTrigger)
+  latestTrigger.current = getTrigger
   const [uiHidden, setUiHidden] = useState(false)
   const zoomLimit =
     hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
@@ -215,6 +220,7 @@ export function Lightbox({
     height,
     isImage: item?.type !== 'video',
     getTrigger,
+    triggerScroll,
     getViewportRect: interaction.getViewportRect,
   })
 
@@ -229,6 +235,19 @@ export function Lightbox({
           h: viewport.height,
         })
       : null
+
+  useEffect(() => {
+    if (!open || morph.morphing || !triggerScroll) return
+    const timeout = setTimeout(() => {
+      latestTrigger.current?.(index)?.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior:
+          triggerScroll === 'smooth' && !morph.reduced ? 'smooth' : 'auto',
+      })
+    }, 150)
+    return () => clearTimeout(timeout)
+  }, [open, index, morph.morphing, morph.reduced, triggerScroll])
 
   useEffect(() => {
     setUiHidden(false)

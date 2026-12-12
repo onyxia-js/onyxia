@@ -345,3 +345,34 @@ test('passes responsive image candidates to the displayed image', async ({ page 
   await expect(image).toHaveAttribute('srcset', /640w$/)
   await expect(image).toHaveAttribute('sizes', '100vw')
 })
+
+
+test('keeps the selected trigger visible and can disable background scrolling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lightbox?scrollgallery')
+  const scroll = page.getByTestId('gallery-scroll')
+  await page.getByRole('button', { name: 'First trigger' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(500)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goto('/lightbox?scrollgallery&noscroll')
+  await page.getByRole('button', { name: 'First trigger' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.waitForTimeout(250)
+  expect(await scroll.evaluate((element) => element.scrollTop)).toBe(0)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  expect(await scroll.evaluate((element) => element.scrollTop)).toBe(0)
+})
+
+test('closing immediately after paging brings the selected trigger into view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lightbox?scrollgallery')
+  const scroll = page.getByTestId('gallery-scroll')
+  await page.getByRole('button', { name: 'First trigger' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(500)
+})

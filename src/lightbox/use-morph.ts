@@ -13,6 +13,7 @@ type Options = {
   width: number
   height: number
   isImage: boolean
+  triggerScroll: 'smooth' | 'instant' | false
   getTrigger?(index: number): HTMLElement | null
   getViewportRect(): Rect | null
 }
@@ -80,6 +81,13 @@ export function useMorph(options: Options) {
     }
 
     const trigger = current.getTrigger?.(current.index)
+    if (!current.open && trigger && current.triggerScroll) {
+      trigger.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: 'auto',
+      })
+    }
     const viewport = current.getViewportRect()
 
     if (
@@ -177,5 +185,5 @@ export function useMorph(options: Options) {
     [progress],
   )
 
-  return { presented, morphing, fields, progress }
+  return { presented, morphing, fields, progress, reduced }
 }

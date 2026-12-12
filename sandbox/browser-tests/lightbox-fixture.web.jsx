@@ -27,6 +27,15 @@ function App() {
   </>
 }
 
+function ScrollGallery() {
+  const gallery = useLightbox({ media: media.slice(0, 2) })
+  return <><div data-testid="gallery-scroll" style={{ height: 120, width: 180, overflow: 'auto' }}>
+    <button {...gallery.getTriggerProps(0)}>First trigger</button>
+    <div style={{ height: 800 }} />
+    <button {...gallery.getTriggerProps(1)}>Second trigger</button>
+  </div><Lightbox media={media.slice(0, 2)} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} getTrigger={gallery.getTrigger} triggerScroll={location.search.includes('noscroll') ? false : 'instant'} /></>
+}
+
 function GeometryProbe() {
   const trigger = useRef(null)
   const [geometry, setGeometry] = useState('')
@@ -50,4 +59,4 @@ function HeadlessProbe() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

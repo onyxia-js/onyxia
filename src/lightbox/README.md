@@ -60,7 +60,7 @@ export function PhotoGallery() {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Configure selection and gestures
 
-Pass `isOpen` and `index` to control the hook, or use `defaultOpen` and `defaultIndex` for initial uncontrolled state. `openAt`, `close`, `next`, `prev`, `goTo`, and `setOpen` let app controls request changes. `hasZoom={false}` disables magnification, `maxZoom` caps it, and `hasWheelZoom` enables modifier-wheel and trackpad pinch zoom on web. Set `hasBackdropDismiss={false}` to keep backdrop taps from closing; `onTap` can cancel either default tap action.
+Pass `isOpen` and `index` to control the hook, or use `defaultOpen` and `defaultIndex` for initial uncontrolled state. `openAt`, `close`, `next`, `prev`, `goTo`, and `setOpen` let app controls request changes. `hasZoom={false}` disables magnification, `maxZoom` caps it, and `hasWheelZoom` enables modifier-wheel and trackpad pinch zoom on web. Set `hasBackdropDismiss={false}` to keep backdrop taps from closing; `onTap` can cancel either default tap action. Registered triggers scroll into view as selection changes; `triggerScroll` chooses smooth or instant scrolling, or disables it.
 
 ```tsx
 import { useState } from 'react'
@@ -69,9 +69,11 @@ import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
 export function ControlledGallery({
   media,
   allowZoom,
+  scrollSource,
 }: {
   media: LightboxMedia[]
   allowZoom: boolean
+  scrollSource: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
@@ -87,6 +89,15 @@ export function ControlledGallery({
       <button type="button" onClick={() => gallery.openAt(0)}>
         Open gallery
       </button>
+      {media.map((item, itemIndex) => (
+        <button
+          key={item.src}
+          type="button"
+          {...gallery.getTriggerProps(itemIndex)}
+        >
+          {item.alt}
+        </button>
+      ))}
       <button type="button" onClick={gallery.prev}>
         Previous selection
       </button>
@@ -105,6 +116,8 @@ export function ControlledGallery({
         hasWheelZoom
         maxZoom={3}
         hasBackdropDismiss={false}
+        triggerScroll={scrollSource ? 'instant' : false}
+        getTrigger={gallery.getTrigger}
         onTap={(event) => {
           console.log(event.index, event.x, event.y, event.pointerType)
           if (event.target === 'image') event.preventDefault()
@@ -367,6 +380,7 @@ export function Lightbox({
   autoPlay,
   showThumbnails,
   getTrigger,
+  triggerScroll,
   renderControls,
   classNames,
 }: LightboxProps): import('one/jsx').JSX.Element
@@ -688,6 +702,7 @@ export interface LightboxProps {
   onTap?: (event: LightboxTapEvent) => void
   autoPlay?: boolean
   showThumbnails?: boolean
+  triggerScroll?: 'smooth' | 'instant' | false
   getTrigger?: (index: number) => HTMLElement | null
   classNames?: LightboxClassNames
   renderControls?: (controls: LightboxControls) => ReactNode
@@ -731,6 +746,9 @@ export interface LightboxProps {
 
 - `showThumbnails`
   Displays a selectable thumbnail strip.
+
+- `triggerScroll`
+  Keeps the selected trigger visible behind the viewer; defaults to smooth.
 
 - `getTrigger`
   Resolves an item's trigger for its opening and closing transition.
