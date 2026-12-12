@@ -195,6 +195,8 @@ export interface LightboxProps {
   hasWheelZoom?: boolean
   /** Allows backdrop taps to close the viewer; defaults to true. */
   hasBackdropDismiss?: boolean
+  /** Element to focus after closing; defaults to the previously focused element. */
+  finalFocusRef?: { readonly current: HTMLElement | null }
   /** Observes or cancels an image or backdrop tap. */
   onTap?: (event: LightboxTapEvent) => void
   /** Called when the selected image fails to load. */
@@ -226,6 +228,7 @@ export function Lightbox({
   hasZoom = true,
   hasWheelZoom = false,
   hasBackdropDismiss = true,
+  finalFocusRef,
   onTap,
   onImageError,
   autoPlay = false,
@@ -417,6 +420,7 @@ export function Lightbox({
       />
       <Dialog.Content
         inline
+        finalFocus={finalFocusRef ? () => finalFocusRef.current : undefined}
         className={partClass(styles.content, classNames?.content)}
         onKeyDown={(event) => {
           const target = event.target as HTMLElement | null

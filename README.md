@@ -516,7 +516,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`isFileError`](src/files/index.ts#L52),
 [`IssueSource`](src/valtio/form/types.ts#L39),
 [`KeyEventType`](src/shortcuts/engine/types/public.ts#L47),
-[`Lightbox`](src/lightbox/viewer.tsx#L219),
+[`Lightbox`](src/lightbox/viewer.tsx#L221),
 [`LightboxClassNames`](src/lightbox/viewer.tsx#L91),
 [`LightboxControls`](src/lightbox/viewer.tsx#L69),
 [`LightboxFrame`](src/lightbox/headless.ts#L16),

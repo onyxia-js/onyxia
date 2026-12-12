@@ -185,6 +185,34 @@ export function InitiallyOpen({ media }: { media: LightboxMedia[] }) {
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Choose where focus returns
+
+By default, focus returns to the element that opened the viewer. Pass `finalFocusRef` to choose another element after closing.
+
+```tsx
+import { useRef } from 'react'
+import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+export function GalleryWithFocusTarget({ media }: { media: LightboxMedia[] }) {
+  const gallery = useLightbox({ media })
+  const returnButton = useRef<HTMLButtonElement>(null)
+  return (
+    <section>
+      <button ref={returnButton}>Return to album</button>
+      <button onClick={() => gallery.openAt(0)}>Open gallery</button>
+      <Lightbox
+        media={media}
+        open={gallery.isOpen}
+        onOpenChange={gallery.setOpen}
+        index={gallery.index}
+        onIndexChange={gallery.goTo}
+        finalFocusRef={returnButton}
+      />
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/player-play.svg)Mix videos and images
 
 Set an item's `type` to `video` to use Onyxia's video player and controls. `autoPlay` requests playback when a video is displayed. Give a video a `poster` to show it in the player, thumbnail strip, and swipe preview. Swipe or drag the video surface to page or dismiss; the player controls retain their own input. Videos do not use image zoom.
@@ -500,6 +528,7 @@ export function Lightbox({
   hasZoom,
   hasWheelZoom,
   hasBackdropDismiss,
+  finalFocusRef,
   onTap,
   onImageError,
   autoPlay,
@@ -971,6 +1000,9 @@ export interface LightboxProps {
   hasZoom?: boolean
   hasWheelZoom?: boolean
   hasBackdropDismiss?: boolean
+  finalFocusRef?: {
+    readonly current: HTMLElement | null
+  }
   onTap?: (event: LightboxTapEvent) => void
   onImageError?(item: LightboxMedia, index: number): void
   autoPlay?: boolean
@@ -1011,6 +1043,9 @@ export interface LightboxProps {
 
 - `hasBackdropDismiss`
   Allows backdrop taps to close the viewer; defaults to true.
+
+- `finalFocusRef`
+  Element to focus after closing; defaults to the previously focused element.
 
 - `onTap`
   Observes or cancels an image or backdrop tap.

@@ -734,3 +734,12 @@ test('UI SDK parts forward One motion for default and custom renderers', async (
   await standard.click()
   await expect(standard).toHaveAttribute('aria-pressed', 'true')
 })
+
+
+test('returns focus to an app-selected element after closing', async ({ page }) => {
+  await page.goto('/lightbox?finalfocus')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Gallery heading' })).toBeFocused()
+})
