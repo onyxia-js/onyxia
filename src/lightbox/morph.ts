@@ -3,6 +3,8 @@ import { fit, intersect, lerpVisual, type Rect, type Visual } from './math'
 type MorphGeometry = {
   /** Bounds of the opening image or thumbnail in window coordinates. */
   trigger: Rect
+  /** Bounds of the thumbnail image when it differs from its trigger. */
+  image?: Rect
   /** Bounds of the lightbox viewport in window coordinates. */
   viewport: Rect
   imageWidth: number
@@ -49,10 +51,13 @@ export function createMorphPlan(
     return null
   }
 
+  const image = geometry.image ?? trigger
+  if (!finiteRect(image)) return null
+
   const aspect = imageWidth / imageHeight
   const [positionX, positionY] = geometry.objectPosition ?? [0.5, 0.5]
   const mode = geometry.objectFit ?? 'cover'
-  const drawn = fit(aspect, trigger, mode, positionX, positionY)
+  const drawn = fit(aspect, image, mode, positionX, positionY)
   const clip = mode === 'contain' ? intersect(visible, drawn) : visible
 
   if (clip.w <= 0 || clip.h <= 0) {

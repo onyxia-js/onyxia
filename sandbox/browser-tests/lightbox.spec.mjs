@@ -323,3 +323,16 @@ test('the headless interaction hook drives app-owned rendering', async ({ page }
   const image = page.getByRole('img', { name: 'Headless image' })
   await expect(image).toHaveCSS('transform', /matrix\(1\.5/)
 })
+
+
+test('measures image crop, rounded corners, and clipping ancestors', async ({ page }) => {
+  await page.goto('/lightbox?geometry=1')
+  await page.getByRole('button').click()
+  const geometry = JSON.parse(await page.locator('output').textContent())
+  expect(geometry.trigger).toEqual({ x: 40, y: 40, w: 100, h: 100 })
+  expect(geometry.image).toEqual({ x: 40, y: 40, w: 100, h: 100 })
+  expect(geometry.visible).toEqual({ x: 40, y: 40, w: 60, h: 100 })
+  expect(geometry.radius).toBe(12)
+  expect(geometry.objectFit).toBe('cover')
+  expect(geometry.objectPosition).toEqual([0, 1])
+})

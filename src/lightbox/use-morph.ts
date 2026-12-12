@@ -4,6 +4,7 @@ import { useDeriveFields, useValue } from 'one/values'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rect } from './math'
 import { createMorphPlan } from './morph'
+import { measureTrigger } from './trigger-geometry'
 
 type Plan = NonNullable<ReturnType<typeof createMorphPlan>>
 type Options = {
@@ -91,16 +92,11 @@ export function useMorph(options: Options) {
       return
     }
 
-    const rect = trigger?.getBoundingClientRect()
+    const geometry = trigger ? measureTrigger(trigger) : null
     const nextPlan =
-      !reduced && current.isImage && viewport && rect && ready
+      !reduced && current.isImage && viewport && geometry && ready
         ? createMorphPlan({
-            trigger: {
-              x: rect.left,
-              y: rect.top,
-              w: rect.width,
-              h: rect.height,
-            },
+            ...geometry,
             viewport,
             imageWidth: current.width,
             imageHeight: current.height,

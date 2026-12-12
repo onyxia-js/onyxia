@@ -65,3 +65,18 @@ test('does not animate missing, invalid or offscreen geometry', () => {
     }),
   ).toBeNull()
 })
+
+test('fits a thumbnail image inside its separately measured trigger', () => {
+  const plan = createMorphPlan({
+    trigger: { x: 70, y: 80, w: 120, h: 120 },
+    image: { x: 80, y: 90, w: 80, h: 80 },
+    visible: { x: 80, y: 90, w: 60, h: 80 },
+    viewport,
+    imageWidth: 400,
+    imageHeight: 200,
+    objectFit: 'cover',
+    objectPosition: [0, 1],
+  })
+  expect(plan?.from.img).toEqual({ x: 60, y: 60, w: 160, h: 80 })
+  expect(plan?.from.clip).toEqual({ x: 60, y: 60, w: 60, h: 80 })
+})

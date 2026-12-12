@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { Gestures, useGesture } from 'one/gestures'
-import { StrictMode, useState } from 'react'
+import { StrictMode, useRef, useState } from 'react'
+import { measureTrigger } from '../../src/lightbox/trigger-geometry'
 import { useLightbox } from '../../src/lightbox/use-gallery'
 import { useLightboxInteraction } from '../../src/lightbox/headless'
 import { Lightbox } from '../../src/lightbox/viewer'
@@ -26,6 +27,12 @@ function App() {
   </>
 }
 
+function GeometryProbe() {
+  const trigger = useRef(null)
+  const [geometry, setGeometry] = useState('')
+  return <><div style={{ position: 'absolute', left: 40, top: 40, width: 60, height: 100, overflowX: 'hidden', overflowY: 'visible' }}><button ref={trigger} onClick={() => setGeometry(JSON.stringify(measureTrigger(trigger.current)))} style={{ padding: 0, border: 0, width: 100, height: 100, borderRadius: 12 }}><img alt="Measured thumbnail" src={src} style={{ display: 'block', width: 100, height: 100, objectFit: 'cover', objectPosition: '0% 100%', borderRadius: 8 }} /></button></div><output>{geometry}</output></>
+}
+
 function GestureProbe() {
   const [status, setStatus] = useState('idle')
   const ref = useGesture(Gestures.pan({
@@ -43,4 +50,4 @@ function HeadlessProbe() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
