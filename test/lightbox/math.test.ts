@@ -96,6 +96,10 @@ describe('math', () => {
   it('objectPosition', () => {
     expect(objectPosition('50% 0%')).toEqual([0.5, 0])
     expect(objectPosition('10px 100%')).toEqual([0.5, 1])
+    expect(objectPosition('top left')).toEqual([0, 0])
+    expect(objectPosition('right bottom')).toEqual([1, 1])
+    expect(objectPosition('top')).toEqual([0.5, 0])
+    expect(objectPosition('left')).toEqual([0, 0.5])
   })
 })
 

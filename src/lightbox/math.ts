@@ -174,10 +174,21 @@ export function toStyle(
   }
 }
 
-/** Parse a computed `object-position` like "50% 0%" into fractions. Non-percent values fall back to centre. */
+/** Parse percentage and keyword object positions into fractions; lengths fall back to centre. */
 export function objectPosition(value: string): [number, number] {
-  const [x = '50%', y = '50%'] = value.split(' ')
-  const f = (s: string) => (s.endsWith('%') ? parseFloat(s) / 100 : 0.5)
-
-  return [f(x), f(y)]
+  const [first = 'center', second] = value.trim().toLowerCase().split(/\s+/)
+  const vertical = (part: string) => part === 'top' || part === 'bottom'
+  const horizontal = (part: string) => part === 'left' || part === 'right'
+  const fraction = (part: string) => {
+    if (part === 'left' || part === 'top') return 0
+    if (part === 'right' || part === 'bottom') return 1
+    const number = Number.parseFloat(part)
+    return part.endsWith('%') && Number.isFinite(number) ? number / 100 : 0.5
+  }
+  if (!second)
+    return vertical(first) ? [0.5, fraction(first)] : [fraction(first), 0.5]
+  if (vertical(first) && (horizontal(second) || second === 'center')) {
+    return [fraction(second), fraction(first)]
+  }
+  return [fraction(first), fraction(second)]
 }

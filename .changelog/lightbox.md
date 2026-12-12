@@ -25,4 +25,4 @@ See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src
 
 #### Limitations
 
-Transitions use one radius for all corners. On native hosts without computed thumbnail styles, transitions use rectangular trigger bounds and a centered cover crop; clipping ancestors, custom object positions, and rounded corners are not reflected. A video destination has no preview during a swipe from an adjacent image. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.
+Transitions use one radius for all corners. On native hosts without computed styles, inline thumbnail styles are measured but CSS class-based crop, clipping, or rounded corners may be missed. A video destination has no preview during a swipe from an adjacent image. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.

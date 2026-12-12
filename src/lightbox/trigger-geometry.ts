@@ -29,9 +29,13 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     }
   } | null
   const view = owner?.defaultView
-  const styleOf = view?.getComputedStyle?.bind(view)
+  const styleOf =
+    view?.getComputedStyle?.bind(view) ??
+    (typeof window === 'undefined'
+      ? undefined
+      : window.getComputedStyle?.bind(window))
 
-  // Native One hosts may expose geometry without browser-style computed CSS.
+  // Some hosts expose geometry without computed CSS.
   if (!styleOf) return { trigger: triggerRect }
 
   const image =
@@ -39,7 +43,25 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
       ? trigger
       : trigger.querySelector?.('img')
   const imageRect = image ? rectOf(image) : triggerRect
-  const imageStyle = image ? styleOf(image) : null
+  const read = (
+    element: Element,
+    key:
+      | 'overflowX'
+      | 'overflowY'
+      | 'objectFit'
+      | 'objectPosition'
+      | 'borderTopLeftRadius',
+    css: string,
+    shorthand?: string,
+  ) => {
+    const computed = styleOf(element)[key]
+    return (
+      computed ||
+      element.style?.getPropertyValue?.(css) ||
+      (shorthand ? element.style?.getPropertyValue?.(shorthand) : '') ||
+      ''
+    )
+  }
   let visible = intersect(triggerRect, imageRect)
 
   for (
@@ -47,10 +69,13 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     parent;
     parent = parent.parentElement
   ) {
-    const style = styleOf(parent)
     const box = rectOf(parent)
-    const clipsX = !['visible', 'unset', ''].includes(style.overflowX)
-    const clipsY = !['visible', 'unset', ''].includes(style.overflowY)
+    const clipsX = !['visible', 'unset', ''].includes(
+      read(parent, 'overflowX', 'overflow-x', 'overflow'),
+    )
+    const clipsY = !['visible', 'unset', ''].includes(
+      read(parent, 'overflowY', 'overflow-y', 'overflow'),
+    )
     if (clipsX || clipsY) {
       visible = intersect(visible, {
         x: clipsX ? box.x : visible.x,
@@ -64,7 +89,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
   function radius(value: string, box: Rect) {
     const number = Number.parseFloat(value)
     if (!Number.isFinite(number)) return 0
-    return value.endsWith('%')
+    return value.split(/\s+/)[0]?.endsWith('%')
       ? (number * Math.min(box.w, box.h)) / 100
       : number
   }
@@ -74,16 +99,34 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     image: imageRect,
     visible,
     radius: Math.max(
-      radius(styleOf(trigger).borderTopLeftRadius, triggerRect),
-      image ? radius(styleOf(image).borderTopLeftRadius, imageRect) : 0,
+      radius(
+        read(
+          trigger,
+          'borderTopLeftRadius',
+          'border-top-left-radius',
+          'border-radius',
+        ),
+        triggerRect,
+      ),
+      image
+        ? radius(
+            read(
+              image,
+              'borderTopLeftRadius',
+              'border-top-left-radius',
+              'border-radius',
+            ),
+            imageRect,
+          )
+        : 0,
     ),
     objectFit:
-      imageStyle?.objectFit === 'contain' ||
-      imageStyle?.objectFit === 'scale-down'
+      image &&
+      ['contain', 'scale-down'].includes(read(image, 'objectFit', 'object-fit'))
         ? 'contain'
         : 'cover',
-    objectPosition: imageStyle
-      ? objectPosition(imageStyle.objectPosition)
+    objectPosition: image
+      ? objectPosition(read(image, 'objectPosition', 'object-position'))
       : [0.5, 0.5],
   }
 }
