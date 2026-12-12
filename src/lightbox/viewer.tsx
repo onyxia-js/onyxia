@@ -351,9 +351,24 @@ export function Lightbox({
         inline
         className={partClass(styles.content, classNames?.content)}
         onKeyDown={(event) => {
+          const target = event.target as HTMLElement | null
+          if (
+            event.defaultPrevented ||
+            event.isComposing ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            target?.closest?.(
+              'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
+            )
+          )
+            return
           if (event.key === 'ArrowLeft' && index > 0) {
+            event.preventDefault()
             onIndexChange(index - 1)
           } else if (event.key === 'ArrowRight' && index < media.length - 1) {
+            event.preventDefault()
             onIndexChange(index + 1)
           }
         }}

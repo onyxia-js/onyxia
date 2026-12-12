@@ -15,7 +15,7 @@ const media = [
 
 const galleryMedia = location.search.includes('many')
   ? Array.from({ length: 12 }, (_, index) => ({ src, alt: `Photo ${index + 1}`, width: 640, height: 400 }))
-  : location.search.includes('poster') ? media.map((item) => item.type === 'video' ? { ...item, poster: src } : item) : location.search.includes('locale') ? media.map((item, index) => index === 0 ? { ...item, caption: <span>Crédito: <a href="/creator">Autora</a></span> } : item) : media
+  : location.search.includes('poster') ? media.map((item) => item.type === 'video' ? { ...item, poster: src } : item) : location.search.includes('locale') ? media.map((item, index) => index === 0 ? { ...item, caption: <span>Crédito: <a href="/creator">Autora</a><input aria-label="Nota" defaultValue="abc" /></span> } : item) : media
 
 function App() {
   const gallery = useLightbox({ media: galleryMedia })
