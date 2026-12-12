@@ -28,6 +28,7 @@ export function useMorph(options: Options) {
   const [plan, setPlan] = useState<Plan | null>(null)
   const [morphing, setMorphing] = useState(false)
   const opened = useRef(false)
+  const pendingIndex = useRef<number | null>(null)
   const closing = useRef(false)
   const generation = useRef(0)
   const latest = useRef(options)
@@ -82,6 +83,22 @@ export function useMorph(options: Options) {
       return
     }
 
+    // A late image must not start an opening animation for another selection.
+    if (
+      current.open &&
+      pendingIndex.current !== null &&
+      pendingIndex.current !== current.index
+    ) {
+      pendingIndex.current = null
+      opened.current = true
+      closing.current = false
+      generation.current++
+      progress.set(1)
+      setPlan(null)
+      setMorphing(false)
+      return
+    }
+
     const trigger = current.getTrigger?.(current.index)
 
     if (!current.open && trigger && current.triggerScroll) {
@@ -101,8 +118,11 @@ export function useMorph(options: Options) {
       !reduced &&
       (!ready || !viewport)
     ) {
+      pendingIndex.current = current.index
       return
     }
+
+    pendingIndex.current = null
 
     const geometry = trigger ? measureTrigger(trigger) : null
     const nextPlan =

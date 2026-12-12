@@ -794,3 +794,24 @@ test('does not start an opening transition after a dimensionless image fails', a
   expect(await page.locator('[class*=morphClip]').count()).toBe(0)
   await expect(page.getByRole('img', { name: 'Second color grid' })).toBeVisible()
 })
+
+test('changing selection while an image loads cancels the pending opening transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  let release
+  const pending = new Promise((resolve) => { release = resolve })
+  await page.route('**/flaky.svg', async (route) => {
+    await pending
+    await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" />' }).catch(() => {})
+  })
+  await page.goto('/lightbox?broken&nodimensions&morph=1&slowtransition=1')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('status')).toHaveText('Loading image…')
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  expect(await page.locator('[class*=morphClip]').count()).toBe(0)
+  await expect(page.getByRole('img', { name: 'Second color grid' })).toBeVisible()
+  release()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.locator('[class*=morphClip]')).toHaveCount(1)
+})
