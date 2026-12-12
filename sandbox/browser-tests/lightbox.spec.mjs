@@ -555,3 +555,41 @@ test('dragging a video surface vertically dismisses the viewer', async ({ page }
   await page.mouse.up()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+
+test('video destinations show a poster during swipes and in thumbnails', async ({ page }) => {
+  await page.goto('/lightbox?poster')
+  await openGestureViewer(page)
+  await expect(page.getByRole('button', { name: 'Show Sample video' }).locator('img')).toHaveAttribute('src', /^data:image/)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  const image = page.getByRole('img', { name: 'Second color grid', exact: true })
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 25, y, { steps: 2 })
+  await page.mouse.move(x - 160, y, { steps: 6 })
+  await expect(page.locator('img[aria-hidden="true"]')).toHaveCount(2)
+  await page.mouse.up()
+  const video = page.locator('video[aria-label="Sample video"]')
+  await expect(video).toBeVisible()
+  await expect(video).toHaveAttribute('poster', /^data:image/)
+})
+
+test('video destinations without posters show a labeled swipe placeholder', async ({ page }) => {
+  await page.goto('/lightbox')
+  await openGestureViewer(page)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  const image = page.getByRole('img', { name: 'Second color grid', exact: true })
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 25, y, { steps: 2 })
+  await page.mouse.move(x - 160, y, { steps: 6 })
+  await expect(page.locator('[class*="videoPreview"]')).toHaveText('Video')
+  await page.mouse.up()
+  await expect(page.locator('video[aria-label="Sample video"]')).toBeVisible()
+})

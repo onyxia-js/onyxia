@@ -4,7 +4,7 @@ hype: 70
 
 ### Open full-screen image and video galleries
 
-Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Images and videos support animated swipe paging and drag dismissal; image gestures settle with springs and pan momentum. Add a thumbnail strip or supply your own controls and viewport behavior with One motion values. The source gallery follows the selected item, and image entries can include responsive sources for web.
+Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Images and videos support animated swipe paging and drag dismissal; image gestures settle with springs and pan momentum. Add a thumbnail strip or supply your own controls and viewport behavior with One motion values. The source gallery follows the selected item, image entries can include responsive sources for web, and video posters appear in the player and swipe previews.
 
 ```tsx
 import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
@@ -25,4 +25,4 @@ See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src
 
 #### Limitations
 
-Transitions use one radius for all corners. On native hosts without computed styles, inline thumbnail styles are measured but CSS class-based crop, clipping, or rounded corners may be missed. A video destination has no preview during a swipe from an adjacent image. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.
+Transitions use one radius for all corners. On native hosts without computed styles, inline thumbnail styles are measured but CSS class-based crop, clipping, or rounded corners may be missed. A video without a poster shows a labeled placeholder during a swipe. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.

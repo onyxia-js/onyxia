@@ -36,6 +36,8 @@ export interface LightboxMedia {
    * @platform web
    */
   sizes?: string
+  /** Poster image for a video, also used in thumbnails and swipe previews. */
+  poster?: string
   /** Text shown below the viewer. */
   caption?: string
   /** Media kind; defaults to image. */
@@ -317,27 +319,40 @@ export function Lightbox({
             [-1, 1].map((direction) => {
               const neighbor = media[index + direction]
 
-              return neighbor && neighbor.type !== 'video' ? (
+              if (!neighbor) return null
+              const preview =
+                neighbor.type === 'video' ? neighbor.poster : neighbor.src
+              const motion = {
+                translateX:
+                  direction < 0 ? trackMotion.previous : trackMotion.next,
+              }
+              if (!preview) {
+                return (
+                  <div
+                    key={`neighbor:${index + direction}`}
+                    aria-hidden="true"
+                    className={styles.videoPreview}
+                    motion={motion}
+                  >
+                    Video
+                  </div>
+                )
+              }
+              return (
                 <MediaImage
-                  key={`neighbor:${index + direction}:${neighbor.src}`}
-                  src={neighbor.src}
-                  srcSet={neighbor.srcSet}
-                  sizes={neighbor.sizes}
+                  key={`neighbor:${index + direction}:${preview}`}
+                  src={preview}
+                  srcSet={
+                    neighbor.type === 'video' ? undefined : neighbor.srcSet
+                  }
+                  sizes={neighbor.type === 'video' ? undefined : neighbor.sizes}
                   alt=""
                   aria-hidden="true"
                   className={partClass(styles.image, classNames?.image)}
-                  style={{
-                    left: 0,
-                    top: 0,
-                    width: '100%',
-                    height: '100%',
-                  }}
-                  motion={{
-                    translateX:
-                      direction < 0 ? trackMotion.previous : trackMotion.next,
-                  }}
+                  style={{ left: 0, top: 0, width: '100%', height: '100%' }}
+                  motion={motion}
                 />
-              ) : null
+              )
             })}
           {item?.type === 'video' && open ? (
             <div
@@ -351,6 +366,7 @@ export function Lightbox({
               <Video
                 key={`${index}:${item.src}`}
                 src={item.src}
+                poster={item.poster}
                 label={item.alt}
                 autoPlay={autoPlay}
                 fit="contain"

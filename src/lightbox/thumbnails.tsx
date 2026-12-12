@@ -4,7 +4,12 @@ import type { Rect } from './math'
 import { thumbnailBox } from './thumbnail-layout'
 import styles from './viewer.module.css'
 
-type ThumbnailItem = { src: string; alt: string; type?: 'image' | 'video' }
+type ThumbnailItem = {
+  src: string
+  alt: string
+  poster?: string
+  type?: 'image' | 'video'
+}
 
 type ThumbnailStripProps = {
   items: readonly ThumbnailItem[]
@@ -100,10 +105,14 @@ export function ThumbnailStrip({
             aria-current={itemIndex === index ? 'true' : undefined}
             onClick={() => onSelect(itemIndex)}
           >
-            {item.type === 'video' ? (
+            {item.type === 'video' && !item.poster ? (
               'Video'
             ) : (
-              <img src={item.src} alt="" className={styles.thumbnailImage} />
+              <img
+                src={item.type === 'video' ? item.poster : item.src}
+                alt=""
+                className={styles.thumbnailImage}
+              />
             )}
           </button>
         ))}

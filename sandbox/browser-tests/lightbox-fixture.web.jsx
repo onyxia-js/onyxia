@@ -15,7 +15,7 @@ const media = [
 
 const galleryMedia = location.search.includes('many')
   ? Array.from({ length: 12 }, (_, index) => ({ src, alt: `Photo ${index + 1}`, width: 640, height: 400 }))
-  : media
+  : location.search.includes('poster') ? media.map((item) => item.type === 'video' ? { ...item, poster: src } : item) : media
 
 function App() {
   const gallery = useLightbox({ media: galleryMedia })
