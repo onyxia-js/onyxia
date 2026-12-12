@@ -42,6 +42,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
 - [`onyxia/iroh`](src/iroh/README.md) — One-time file transfers between Iroh peers (QR-friendly invites, receiver approval, streamed attachments)
+- [`onyxia/lightbox`](src/lightbox/README.md) — A full-screen media viewer for One apps (thumbnail transitions, pinch zoom, swipe paging, app-owned controls)
 - [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/pandacss`](src/pandacss/README.md) — Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned variants, custom Select sheets)
 - [`onyxia/pandacss/preset`](src/pandacss/preset/README.md) — Panda recipes for Onyxia UI controls (shared light and dark tokens, app-defined variants, custom Select sheets)
@@ -515,6 +516,19 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`isFileError`](src/files/index.ts#L52),
 [`IssueSource`](src/valtio/form/types.ts#L39),
 [`KeyEventType`](src/shortcuts/engine/types/public.ts#L47),
+[`Lightbox`](src/lightbox/viewer.tsx#L132),
+[`LightboxClassNames`](src/lightbox/viewer.tsx#L74),
+[`LightboxControls`](src/lightbox/viewer.tsx#L52),
+[`LightboxFrame`](src/lightbox/headless.ts#L15),
+[`LightboxInteraction`](src/lightbox/headless.ts#L63),
+[`LightboxInteractionOptions`](src/lightbox/headless.ts#L27),
+[`LightboxInteractionTap`](src/lightbox/headless.ts#L51),
+[`LightboxMedia`](src/lightbox/viewer.tsx#L20),
+[`LightboxProps`](src/lightbox/viewer.tsx#L98),
+[`LightboxState`](src/lightbox/use-gallery.ts#L30),
+[`LightboxTapEvent`](src/lightbox/viewer.tsx#L36),
+[`LightboxTransform`](src/lightbox/headless.ts#L5),
+[`LightboxTriggerProps`](src/lightbox/use-gallery.ts#L22),
 [`linuxOsShortcuts`](src/shortcuts/engine/presets/os/linux.ts#L28),
 [`listAppCommands`](src/app-commands/registry.ts#L322),
 [`listStoredFiles`](src/files/index.ts#L1906),
@@ -811,6 +825,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`UseImageCropOptions`](src/image-crop/types.ts#L61),
 [`useIndicatorTarget`](src/polish/group.tsx#L106),
 [`useKeyboardInput`](src/polish/motion.tsx#L71),
+[`useLightbox`](src/lightbox/use-gallery.ts#L68),
+[`useLightboxInteraction`](src/lightbox/headless.ts#L89),
+[`UseLightboxOptions`](src/lightbox/use-gallery.ts#L4),
 [`useMotion`](src/polish/motion.tsx#L117),
 [`useMotionTweaks`](src/polish/tuning.ts#L5),
 [`usePolish`](src/polish/preferences.tsx#L25),

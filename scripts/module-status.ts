@@ -45,6 +45,7 @@ const moduleStatuses = {
   './icons': 'experimental',
   './iroh': 'experimental',
   './image-crop': 'preview',
+  './lightbox': 'experimental',
   './lottie': 'experimental',
   './pandacss': 'experimental',
   './pandacss/preset': 'experimental',

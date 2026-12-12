@@ -1,0 +1,448 @@
+import { dialog } from '@ui-sdk/core/dialog'
+import { useWindowSize } from 'one'
+import { createParts } from 'onyxia/ui-sdk/index.js'
+import { Video } from 'onyxia/video/index.js'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { fit } from './math'
+import { ThumbnailStrip } from './thumbnails'
+import { useInteraction } from './use-interaction'
+import { useMorph } from './use-morph'
+import styles from './viewer.module.css'
+
+const Dialog = createParts(dialog, {
+  backdrop: 'div',
+  content: 'div',
+  title: 'h2',
+  close: 'button',
+})
+
+/** An image or video displayed by the lightbox. */
+export interface LightboxMedia {
+  /** Media URL or bundled asset. */
+  src: string
+  /** Accessible description of the media. */
+  alt: string
+  /** Original width in pixels, used to fit images before they load. */
+  width?: number
+  /** Original height in pixels, used to fit images before they load. */
+  height?: number
+  /** Text shown below the viewer. */
+  caption?: string
+  /** Media kind; defaults to image. */
+  type?: 'image' | 'video'
+}
+
+/** A tap on an image or its surrounding backdrop. */
+export interface LightboxTapEvent {
+  /** Index of the current media item. */
+  index: number
+  /** Whether the tap hit the fitted image or the backdrop. */
+  target: 'image' | 'backdrop'
+  /** Horizontal position relative to the fitted image, in image widths. */
+  x: number
+  /** Vertical position relative to the fitted image, in image heights. */
+  y: number
+  /** Input source reported by One. */
+  pointerType: string
+  /** Suppresses the default chrome toggle or backdrop dismissal. */
+  preventDefault(): void
+}
+
+/** State and actions provided to app-owned lightbox controls. */
+export interface LightboxControls {
+  /** Selected media index. */
+  index: number
+  /** Number of media items. */
+  count: number
+  /** Whether the image is enlarged. */
+  zoomed: boolean
+  /** Request dismissal. */
+  close(): void
+  /** Request the preceding item, if one exists. */
+  previous(): void
+  /** Request the next item, if one exists. */
+  next(): void
+  /** Increase image magnification. */
+  zoomIn(): void
+  /** Decrease image magnification. */
+  zoomOut(): void
+  /** Restore the fitted image. */
+  resetZoom(): void
+}
+
+/** Optional class names added to the default viewer parts. */
+export interface LightboxClassNames {
+  /** Full-screen backdrop. */
+  backdrop?: string
+  /** Dialog content. */
+  content?: string
+  /** Media gesture surface. */
+  viewport?: string
+  /** Displayed images. */
+  image?: string
+  /** Video player. */
+  video?: string
+  /** Controls container. */
+  toolbar?: string
+  /** Default control buttons. */
+  button?: string
+  /** Media caption. */
+  caption?: string
+}
+
+function partClass(base: string, custom?: string): string {
+  return custom ? `${base} ${custom}` : base
+}
+
+/** Controlled media viewer configuration. */
+export interface LightboxProps {
+  /** Items to show in order. */
+  media: readonly LightboxMedia[]
+  /** Whether the viewer should be open. */
+  open: boolean
+  /** Called when the viewer requests a visibility change. */
+  onOpenChange(open: boolean): void
+  /** Selected item index. */
+  index: number
+  /** Called when the viewer requests a new item. */
+  onIndexChange(index: number): void
+  /** Maximum image magnification; defaults to 4. */
+  maxZoom?: number
+  /** Enables image zoom; defaults to true. */
+  hasZoom?: boolean
+  /** Enables trackpad pinch and modifier-wheel zoom on web. */
+  hasWheelZoom?: boolean
+  /** Allows backdrop taps to close the viewer; defaults to true. */
+  hasBackdropDismiss?: boolean
+  /** Observes or cancels an image or backdrop tap. */
+  onTap?: (event: LightboxTapEvent) => void
+  /** Starts video playback when an item is shown. */
+  autoPlay?: boolean
+  /** Displays a selectable thumbnail strip. */
+  showThumbnails?: boolean
+  /** Resolves an item's trigger for its opening and closing transition. */
+  getTrigger?: (index: number) => HTMLElement | null
+  /** Adds app-owned CSS classes to viewer parts. */
+  classNames?: LightboxClassNames
+  /** Replaces the default controls with app-owned content and actions. */
+  renderControls?: (controls: LightboxControls) => ReactNode
+}
+
+/** Render a controlled image and video gallery in a full-screen modal. */
+export function Lightbox({
+  media,
+  open,
+  onOpenChange,
+  index,
+  onIndexChange,
+  maxZoom = 4,
+  hasZoom = true,
+  hasWheelZoom = false,
+  hasBackdropDismiss = true,
+  onTap,
+  autoPlay = false,
+  showThumbnails = false,
+  getTrigger,
+  renderControls,
+  classNames,
+}: LightboxProps) {
+  const item = media[index]
+  const windowSize = useWindowSize()
+  const morphing = useRef(false)
+  const [uiHidden, setUiHidden] = useState(false)
+  const zoomLimit =
+    hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
+
+  const [loaded, setLoaded] = useState<{
+    src: string
+    width: number
+    height: number
+  } | null>(null)
+
+  const width = item?.width || (loaded?.src === item?.src ? loaded.width : 0)
+  const height = item?.height || (loaded?.src === item?.src ? loaded.height : 0)
+  const interaction = useInteraction({
+    open,
+    index,
+    count: media.length,
+    width,
+    height,
+    maxZoom: item?.type === 'video' ? 1 : zoomLimit,
+    wheelZoom: hasWheelZoom,
+    canInteract: () => !morphing.current,
+    onIndexChange,
+    onClose: () => onOpenChange(false),
+    onTap: ({ target, x, y, pointer }) => {
+      let prevented = false
+
+      onTap?.({
+        index,
+        target,
+        x,
+        y,
+        pointerType: pointer,
+        preventDefault: () => {
+          prevented = true
+        },
+      })
+
+      if (prevented) {
+        return
+      }
+
+      if (target === 'backdrop' && hasBackdropDismiss) {
+        onOpenChange(false)
+      } else if (target === 'image') {
+        setUiHidden((hidden) => !hidden)
+      }
+    },
+  })
+
+  const { viewport, transform } = interaction
+  const morph = useMorph({
+    open,
+    index,
+    width,
+    height,
+    isImage: item?.type !== 'video',
+    getTrigger,
+    getViewportRect: interaction.getViewportRect,
+  })
+
+  morphing.current = morph.morphing
+
+  const frame =
+    width && height && viewport.width && viewport.height
+      ? fit(width / height, {
+          x: 0,
+          y: 0,
+          w: viewport.width,
+          h: viewport.height,
+        })
+      : null
+
+  useEffect(() => {
+    setUiHidden(false)
+  }, [index, open])
+
+  useEffect(() => {
+    if (open) {
+      interaction.measure()
+    }
+  }, [
+    open,
+    morph.presented,
+    interaction.measure,
+    windowSize.width,
+    windowSize.height,
+  ])
+
+  return (
+    <Dialog.Root open={morph.presented} onOpenChange={onOpenChange}>
+      <Dialog.Backdrop
+        className={partClass(styles.backdrop, classNames?.backdrop)}
+        style={{ opacity: interaction.presence }}
+      />
+      <Dialog.Content
+        inline
+        className={partClass(styles.content, classNames?.content)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft' && index > 0) {
+            onIndexChange(index - 1)
+          } else if (event.key === 'ArrowRight' && index < media.length - 1) {
+            onIndexChange(index + 1)
+          }
+        }}
+      >
+        <Dialog.Title className={styles.hidden}>Media viewer</Dialog.Title>
+        <div
+          ref={item?.type === 'video' ? undefined : interaction.ref}
+          className={partClass(styles.viewport, classNames?.viewport)}
+          onPointerDown={(event) => {
+            if (item?.type !== 'video') {
+              event.preventDefault()
+            }
+          }}
+        >
+          {interaction.trackOffset !== 0 &&
+            [-1, 1].map((direction) => {
+              const neighbor = media[index + direction]
+
+              return neighbor && neighbor.type !== 'video' ? (
+                <img
+                  key={`neighbor:${index + direction}:${neighbor.src}`}
+                  src={neighbor.src}
+                  alt=""
+                  aria-hidden="true"
+                  className={partClass(styles.image, classNames?.image)}
+                  style={{
+                    left: 0,
+                    top: 0,
+                    width: '100%',
+                    height: '100%',
+                    transform: `translateX(${direction * interaction.viewport.width + interaction.trackOffset}px)`,
+                  }}
+                />
+              ) : null
+            })}
+          {item?.type === 'video' && open ? (
+            <Video
+              key={`${index}:${item.src}`}
+              src={item.src}
+              label={item.alt}
+              autoPlay={autoPlay}
+              fit="contain"
+              className={partClass(styles.video, classNames?.video)}
+              surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
+            />
+          ) : (
+            item &&
+            item.type !== 'video' && (
+              <img
+                key={item.src}
+                src={item.src}
+                alt={item.alt}
+                className={partClass(styles.image, classNames?.image)}
+                onLoad={(event) => {
+                  const image = event.currentTarget
+
+                  setLoaded({
+                    src: item.src,
+                    width: image.naturalWidth,
+                    height: image.naturalHeight,
+                  })
+
+                  interaction.measure()
+                }}
+                style={{
+                  left: frame?.x ?? 0,
+                  top: frame?.y ?? 0,
+                  width: frame?.w ?? '100%',
+                  height: frame?.h ?? '100%',
+                  transformOrigin: '0 0',
+                  opacity: morph.morphing ? 0 : 1,
+                  transform: `translate(${transform.x + interaction.trackOffset}px, ${transform.y}px) scale(${transform.scale})`,
+                }}
+              />
+            )
+          )}
+          {morph.morphing && item?.type !== 'video' && item && (
+            <div
+              aria-hidden="true"
+              className={styles.morphClip}
+              motion={{
+                translateX: morph.fields.x,
+                translateY: morph.fields.y,
+                width: morph.fields.width,
+                height: morph.fields.height,
+                borderRadius: morph.fields.radius,
+              }}
+            >
+              <img
+                src={item.src}
+                alt=""
+                className={styles.morphImage}
+                motion={{
+                  translateX: morph.fields.imageX,
+                  translateY: morph.fields.imageY,
+                  width: morph.fields.imageWidth,
+                  height: morph.fields.imageHeight,
+                }}
+              />
+            </div>
+          )}
+        </div>
+        {!uiHidden &&
+          (renderControls ? (
+            <div className={partClass(styles.toolbar, classNames?.toolbar)}>
+              {renderControls({
+                index,
+                count: media.length,
+                zoomed: interaction.transform.scale > 1.01,
+                close: () => onOpenChange(false),
+                previous: () => {
+                  if (index > 0) {
+                    onIndexChange(index - 1)
+                  }
+                },
+                next: () => {
+                  if (index < media.length - 1) {
+                    onIndexChange(index + 1)
+                  }
+                },
+                zoomIn: () => interaction.send({ kind: 'zoomBy', factor: 1.5 }),
+                zoomOut: () =>
+                  interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 }),
+                resetZoom: () => interaction.send({ kind: 'resetZoom' }),
+              })}
+            </div>
+          ) : (
+            <div className={partClass(styles.toolbar, classNames?.toolbar)}>
+              <Dialog.Close
+                className={partClass(styles.button, classNames?.button)}
+              >
+                Close
+              </Dialog.Close>
+              <button
+                type="button"
+                className={partClass(styles.button, classNames?.button)}
+                disabled={index <= 0}
+                onClick={() => onIndexChange(index - 1)}
+              >
+                Previous
+              </button>
+              <span aria-live="polite">
+                {media.length ? index + 1 : 0} / {media.length}
+              </span>
+              <button
+                type="button"
+                className={partClass(styles.button, classNames?.button)}
+                disabled={index >= media.length - 1}
+                onClick={() => onIndexChange(index + 1)}
+              >
+                Next
+              </button>
+              <button
+                type="button"
+                className={partClass(styles.button, classNames?.button)}
+                disabled={item?.type === 'video' || zoomLimit <= 1}
+                onClick={() =>
+                  interaction.send({ kind: 'zoomBy', factor: 1.5 })
+                }
+              >
+                Zoom in
+              </button>
+              <button
+                type="button"
+                className={partClass(styles.button, classNames?.button)}
+                disabled={item?.type === 'video' || zoomLimit <= 1}
+                onClick={() =>
+                  interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 })
+                }
+              >
+                Zoom out
+              </button>
+            </div>
+          ))}
+        {!uiHidden && showThumbnails && media.length > 1 && (
+          <ThumbnailStrip
+            items={media}
+            index={index}
+            progress={
+              index -
+              (interaction.viewport.width
+                ? interaction.trackOffset / interaction.viewport.width
+                : 0)
+            }
+            onSelect={onIndexChange}
+          />
+        )}
+        {!uiHidden && item?.caption && (
+          <p className={partClass(styles.caption, classNames?.caption)}>
+            {item.caption}
+          </p>
+        )}
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}

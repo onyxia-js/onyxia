@@ -1,0 +1,28 @@
+---
+hype: 70
+---
+
+### Open full-screen image and video galleries
+
+Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Add a thumbnail strip or supply your own controls and viewport behavior.
+
+```tsx
+import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+export function Gallery({ media }: { media: LightboxMedia[] }) {
+  const gallery = useLightbox({ media })
+  return (
+    <section>
+      <button type="button" {...gallery.getTriggerProps(0)}>Open gallery</button>
+      <Lightbox media={media} open={gallery.isOpen} onOpenChange={gallery.setOpen}
+        index={gallery.index} onIndexChange={gallery.goTo} getTrigger={gallery.getTrigger} showThumbnails />
+    </section>
+  )
+}
+```
+
+See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/lightbox/README.md) for video, gesture options, and custom rendering.
+
+#### Limitations
+
+Thumbnail transitions use rectangular trigger bounds and a centered cover crop; clipping ancestors, custom object positions, and rounded corners are not reflected. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.

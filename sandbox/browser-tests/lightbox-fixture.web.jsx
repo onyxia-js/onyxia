@@ -1,0 +1,46 @@
+import { createRoot } from 'react-dom/client'
+import { Gestures, useGesture } from 'one/gestures'
+import { StrictMode, useState } from 'react'
+import { useLightbox } from '../../src/lightbox/use-gallery'
+import { useLightboxInteraction } from '../../src/lightbox/headless'
+import { Lightbox } from '../../src/lightbox/viewer'
+
+const src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="640" height="400"%3E%3Crect width="640" height="400" fill="blue"/%3E%3C/svg%3E'
+const media = [
+  { src, alt: 'Color grid', width: 640, height: 400 },
+  { src, alt: 'Second color grid', width: 640, height: 400 },
+  { src: '/fixture.webm', alt: 'Sample video', type: 'video' },
+]
+
+const galleryMedia = location.search.includes('many')
+  ? Array.from({ length: 12 }, (_, index) => ({ src, alt: `Photo ${index + 1}`, width: 640, height: 400 }))
+  : media
+
+function App() {
+  const gallery = useLightbox({ media: galleryMedia })
+  return <>
+    <button {...(location.search.includes('morph') ? gallery.getTriggerProps(0) : { onClick: () => gallery.openAt() })}>Open photos</button>
+    <button onClick={() => gallery.openAt(1)}>Open second photo</button>
+    <button onClick={() => gallery.openAt(galleryMedia.length - 1)}>Open last photo</button>
+    <Lightbox hasBackdropDismiss={!location.search.includes('nodismiss')} hasWheelZoom={location.search.includes('wheel')} hasZoom={!location.search.includes('nozoom')} onTap={location.search.includes('preventTap') ? (event) => event.preventDefault() : undefined} getTrigger={location.search.includes('morph') ? gallery.getTrigger : undefined} renderControls={location.search.includes('custom') ? (controls) => <div><button onClick={controls.next}>Custom next</button><button onClick={controls.close}>Custom close</button></div> : undefined} showThumbnails media={galleryMedia} open={gallery.isOpen} onOpenChange={gallery.setOpen} index={gallery.index} onIndexChange={gallery.goTo} />
+  </>
+}
+
+function GestureProbe() {
+  const [status, setStatus] = useState('idle')
+  const ref = useGesture(Gestures.pan({
+    onStart: () => setStatus('active'),
+    onFinalize: (_event, success) => setStatus(success ? 'ended' : 'cancelled'),
+  }))
+  return <><button>Focus before drag</button><div ref={ref} style={{ width: 300, height: 300 }}>Gesture surface</div><output>{status}</output></>
+}
+
+function HeadlessProbe() {
+  const [index, setIndex] = useState(0)
+  const [open, setOpen] = useState(true)
+  const state = useLightboxInteraction({ open, index, count: 2, imageWidth: 640, imageHeight: 400, onIndexChange: setIndex, onClose: () => setOpen(false) })
+  return <><div ref={state.ref} onPointerDown={(event) => event.preventDefault()} style={{ width: 400, height: 300, position: 'relative', overflow: 'hidden' }}><img alt="Headless image" src={src} style={{ position: 'absolute', left: state.frame?.x ?? 0, top: state.frame?.y ?? 0, width: state.frame?.width ?? '100%', height: state.frame?.height ?? '100%', objectFit: 'contain', pointerEvents: 'none', transformOrigin: '0 0', transform: `translate(${state.transform.x + state.trackOffset}px, ${state.transform.y}px) scale(${state.transform.scale})` }} /></div><button onClick={state.zoomIn}>Headless zoom</button><output>{index}</output></>
+}
+
+const root = document.getElementById('root')
+if (root) { const app = location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

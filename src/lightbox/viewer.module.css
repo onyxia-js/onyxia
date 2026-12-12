@@ -1,0 +1,110 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: black;
+}
+.content {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: white;
+}
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.image {
+  position: absolute;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.video {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.toolbar {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.button {
+  color: white;
+  background: #252525;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+}
+.caption {
+  position: absolute;
+  bottom: env(safe-area-inset-bottom);
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.thumbnailScroll {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 40px);
+  left: 0;
+  right: 0;
+  overflow-x: auto;
+}
+.thumbnailRow {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin: 0 auto;
+}
+.thumbnail {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #252525;
+  color: white;
+}
+.thumbnailImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumbnailIndicator {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid white;
+  pointer-events: none;
+}
+.morphClip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.morphImage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  pointer-events: none;
+}
