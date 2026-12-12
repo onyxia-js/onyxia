@@ -366,7 +366,7 @@ export function Lightbox({
     index,
     width,
     height,
-    isImage: item?.type !== 'video',
+    isImage: item?.type !== 'video' && !imageFailed,
     getTrigger,
     triggerScroll,
     transition,

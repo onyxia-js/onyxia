@@ -782,3 +782,15 @@ test('supports spring thumbnail transitions in both directions', async ({ page }
   await expect(clip).toHaveCount(1)
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 5000 })
 })
+
+
+test('does not start an opening transition after a dimensionless image fails', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.route('**/flaky.svg', (route) => route.fulfill({ status: 503, body: 'unavailable' }))
+  await page.goto('/lightbox?broken&nodimensions&morph=1&slowtransition=1')
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  expect(await page.locator('[class*=morphClip]').count()).toBe(0)
+  await expect(page.getByRole('img', { name: 'Second color grid' })).toBeVisible()
+})
