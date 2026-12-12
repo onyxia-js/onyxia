@@ -31,6 +31,7 @@ type InteractionOptions = {
       bounds: { minX: number; maxX: number; minY: number; maxY: number },
     ): Promise<boolean>
     restorePresence(): Promise<boolean>
+    track?(target: number): Promise<boolean>
   }
   navigate(index: number): void
   close(): void
@@ -55,6 +56,7 @@ export function createInteraction(options: InteractionOptions) {
 
   let transformGeneration = 0
   let presenceGeneration = 0
+  let trackGeneration = 0
 
   const view = () => {
     const { width, height } = options.size()
@@ -90,8 +92,9 @@ export function createInteraction(options: InteractionOptions) {
   function stop() {
     transformGeneration++
     presenceGeneration++
+    trackGeneration++
     options.motion?.stop()
-    if (options.motion) publish(options.motion.read())
+    if (options.motion) publish({ ...options.motion.read(), trackOffset: 0 })
   }
 
   function finishTransform(work: Promise<boolean>) {
@@ -158,15 +161,38 @@ export function createInteraction(options: InteractionOptions) {
             const projected = command.dx + command.vx * 0.2
             const threshold = Math.min(100, view().w * 0.2)
 
-            publish({ trackOffset: 0 })
-            if (!command.cancelled && Math.abs(projected) > threshold) {
-              options.navigate(
-                clamp(
-                  options.index() + (projected < 0 ? 1 : -1),
-                  0,
-                  Math.max(0, options.count() - 1),
-                ),
-              )
+            const from = options.index()
+            const destination =
+              !command.cancelled && Math.abs(projected) > threshold
+                ? clamp(
+                    from + (projected < 0 ? 1 : -1),
+                    0,
+                    Math.max(0, options.count() - 1),
+                  )
+                : from
+            const target =
+              destination === from
+                ? 0
+                : destination > from
+                  ? -view().w
+                  : view().w
+            const track = options.motion?.track
+            if (track) {
+              const generation = ++trackGeneration
+              void track(target).then((finished) => {
+                if (!finished || generation !== trackGeneration) return
+                if (
+                  options.interactive() &&
+                  options.index() === from &&
+                  destination !== from
+                ) {
+                  options.navigate(destination)
+                }
+                publish({ trackOffset: 0 })
+              })
+            } else {
+              publish({ trackOffset: 0 })
+              if (destination !== from) options.navigate(destination)
             }
           }
 
@@ -201,6 +227,7 @@ export function createInteraction(options: InteractionOptions) {
   function dispose() {
     transformGeneration++
     presenceGeneration++
+    trackGeneration++
     options.motion?.stop()
     machine.send({ kind: 'reset' })
   }

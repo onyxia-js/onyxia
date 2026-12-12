@@ -121,3 +121,68 @@ test('an interrupted settle cannot overwrite a newer gesture or reset', async ()
   await Promise.resolve()
   expect(viewer.current().transform).toEqual({ x: 0, y: 0, scale: 1 })
 })
+
+test('page transition commits once and discards interrupted completions', async () => {
+  let index = 1
+  const requests: number[] = []
+  const targets: number[] = []
+  const completions: ((finished: boolean) => void)[] = []
+  const viewer = createInteraction({
+    size: () => ({ width: 400, height: 300 }),
+    imageSize: () => ({ width: 800, height: 400 }),
+    count: () => 4,
+    index: () => index,
+    maxZoom: () => 4,
+    interactive: () => true,
+    update: () => {},
+    navigate: (next) => {
+      requests.push(next)
+      index = next
+    },
+    close: () => {},
+    tap: () => {},
+    motion: {
+      read: () => ({ transform: { x: 0, y: 0, scale: 1 }, presence: 1 }),
+      stop: () => {},
+      settle: async () => true,
+      inertia: async () => true,
+      restorePresence: async () => true,
+      track: (target) => {
+        targets.push(target)
+        return new Promise((resolve) => completions.push(resolve))
+      },
+    },
+  })
+  const swipe = () => {
+    viewer.send({ kind: 'panStart', at: { x: 200, y: 100 }, pointer: 'touch' })
+    viewer.send({ kind: 'panMove', at: { x: 100, y: 100 } })
+    viewer.send({ kind: 'panMove', at: { x: 50, y: 100 } })
+    viewer.send({
+      kind: 'panEnd',
+      at: { x: 50, y: 100 },
+      velocity: { x: 0, y: 0 },
+      cancelled: false,
+    })
+  }
+
+  swipe()
+  expect(targets).toEqual([-400])
+  expect(requests).toEqual([])
+  completions[0]!(true)
+  await Promise.resolve()
+  expect(requests).toEqual([2])
+  expect(viewer.current().trackOffset).toBe(0)
+
+  swipe()
+  viewer.send({ kind: 'panStart', at: { x: 200, y: 100 }, pointer: 'touch' })
+  completions[1]!(true)
+  await Promise.resolve()
+  expect(requests).toEqual([2])
+  expect(viewer.current().trackOffset).toBe(0)
+
+  swipe()
+  index = 0
+  completions[2]!(true)
+  await Promise.resolve()
+  expect(requests).toEqual([2])
+})

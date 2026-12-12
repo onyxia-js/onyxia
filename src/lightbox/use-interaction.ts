@@ -108,6 +108,7 @@ export function useInteraction(options: Options) {
           y.stopAnimation()
           scale.stopAnimation()
           presence.stopAnimation()
+          trackOffset.stopAnimation()
         },
         settle: async (target) => {
           if (latest.current.reducedMotion) {
@@ -155,6 +156,18 @@ export function useInteraction(options: Options) {
             run(y, velocity.y, bounds.minY, bounds.maxY),
           ])
           return finished.every(Boolean)
+        },
+        track: async (target) => {
+          if (latest.current.reducedMotion) {
+            trackOffset.set(target)
+            return true
+          }
+          return trackOffset.setSource(
+            values.Values.timing(target, {
+              duration: 240,
+              easing: [0.2, 0, 0, 1],
+            }),
+          )
         },
         restorePresence: async () => {
           if (latest.current.reducedMotion) {

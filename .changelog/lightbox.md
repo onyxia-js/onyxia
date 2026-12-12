@@ -4,7 +4,7 @@ hype: 70
 
 ### Open full-screen image and video galleries
 
-Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Image gestures settle with springs and pan momentum. Add a thumbnail strip or supply your own controls and viewport behavior with One motion values. The source gallery follows the selected item, and image entries can include responsive sources for web.
+Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Image gestures settle with springs, pan momentum, and animated swipe paging. Add a thumbnail strip or supply your own controls and viewport behavior with One motion values. The source gallery follows the selected item, and image entries can include responsive sources for web.
 
 ```tsx
 import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
@@ -25,4 +25,4 @@ See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src
 
 #### Limitations
 
-Transitions use one radius for all corners. On native hosts without computed thumbnail styles, transitions use rectangular trigger bounds and a centered cover crop; clipping ancestors, custom object positions, and rounded corners are not reflected. Video slides do not support swipe or drag gestures, and page changes occur immediately on release. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.
+Transitions use one radius for all corners. On native hosts without computed thumbnail styles, transitions use rectangular trigger bounds and a centered cover crop; clipping ancestors, custom object positions, and rounded corners are not reflected. Video slides do not support swipe or drag gestures. Video availability depends on the One host's video backend. Browser interaction and iOS headless behavior are tested; Android, macOS, Linux, and physical-device accessibility are not yet qualified.

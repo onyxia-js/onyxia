@@ -460,3 +460,44 @@ test('a zoomed image continues moving after a fast pan release', async ({ page }
   const later = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)
   expect(later).toBeGreaterThan(released + 1)
 })
+
+test('a page swipe settles before committing the next item', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox')
+  await openGestureViewer(page)
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 25, y, { steps: 2 })
+  await page.mouse.move(x - 180, y, { steps: 4 })
+  await page.mouse.up()
+  await expect(image).toBeVisible()
+  const released = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)
+  await page.waitForTimeout(70)
+  const during = await image.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)
+  expect(during).toBeLessThan(released - 1)
+  await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toBeVisible()
+})
+
+test('closing during a page transition cannot commit the old swipe after reopening', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lightbox')
+  await openGestureViewer(page)
+  const image = page.getByRole('img', { name: 'Color grid', exact: true })
+  const box = await image.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 25, y, { steps: 2 })
+  await page.mouse.move(x - 180, y, { steps: 4 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('button', { name: 'Open photos' }).click()
+  await page.waitForTimeout(400)
+  await expect(image).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toHaveCount(0)
+})
