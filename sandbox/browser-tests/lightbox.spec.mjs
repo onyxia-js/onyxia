@@ -815,3 +815,21 @@ test('changing selection while an image loads cancels the pending opening transi
   await page.getByRole('button', { name: 'Open photos' }).click()
   await expect(page.locator('[class*=morphClip]')).toHaveCount(1)
 })
+
+
+test('allows app-owned video transport controls', async ({ page }) => {
+  await page.goto('/lightbox?customvideo')
+  await page.getByRole('button', { name: 'Open last photo' }).click()
+  await expect(page.getByRole('button', { name: 'Custom play' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Custom play' }).click()
+  await expect.poll(() => page.locator('video').evaluate((node) => node.paused)).toBe(false)
+})
+
+
+test('can hide the video transport', async ({ page }) => {
+  await page.goto('/lightbox?hidevideo')
+  await page.getByRole('button', { name: 'Open last photo' }).click()
+  await expect(page.locator('video')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0)
+})

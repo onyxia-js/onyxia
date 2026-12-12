@@ -12,6 +12,8 @@ test('changes gallery video play and pause controls on macOS', async () => {
   await app.getByRole('button', { name: 'Play' }).tap()
   await app.clock.advance(1000)
   await expect(app.getByRole('button', { name: 'Pause' })).toExist()
+  const progress = Number(await app.getByTestId('video-progress').text())
+  expect(progress > 0).toBe(true)
   await app.getByRole('button', { name: 'Pause' }).tap()
   await app.clock.advance(300)
   await expect(app.getByRole('button', { name: 'Play' })).toExist()

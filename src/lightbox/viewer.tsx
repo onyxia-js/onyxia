@@ -12,6 +12,7 @@ import {
   Video,
   VideoControls,
   type VideoControlLabels,
+  type VideoController,
 } from 'onyxia/video/index.js'
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -226,6 +227,8 @@ export interface LightboxProps {
   labels?: Partial<LightboxLabels>
   /** Adds app-owned CSS classes to viewer parts. */
   classNames?: LightboxClassNames
+  /** Replaces or hides video transport controls for video items. */
+  renderVideoControls?: false | ((player: VideoController) => ReactNode)
   /** Replaces the default controls with app-owned content and actions. */
   renderControls?: (controls: LightboxControls) => ReactNode
 }
@@ -250,6 +253,7 @@ export function Lightbox({
   triggerScroll = 'smooth',
   transition,
   renderControls,
+  renderVideoControls,
   classNames,
   labels,
 }: LightboxProps) {
@@ -545,11 +549,12 @@ export function Lightbox({
                 label={item.alt}
                 autoPlay={autoPlay}
                 controls={
-                  labels?.video
+                  renderVideoControls ??
+                  (labels?.video
                     ? (player) => (
                         <VideoControls player={player} labels={labels.video} />
                       )
-                    : undefined
+                    : undefined)
                 }
                 fit="contain"
                 className={partClass(styles.video, classNames?.video)}
