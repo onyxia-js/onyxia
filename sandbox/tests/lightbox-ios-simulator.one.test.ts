@@ -14,3 +14,17 @@ test('opens pages and closes using iOS simulator controls', async () => {
   await expect(app.getByRole('button', { name: 'Close' })).toHaveCount(0)
   await expect(app.getByRole('button', { name: 'Open photos' })).toExist()
 }, { targets: ['ios'] })
+
+test('pages and dismisses by dragging on iOS simulator', async () => {
+  const app = await open('/lightbox')
+  await app.clock.advance(500)
+  await app.getByRole('button', { name: 'Open photos' }).tap()
+  await app.clock.advance(500)
+  await expect(app.getByText('First photo')).toExist()
+  await app.drag({ x: 320, y: 350 }, { x: 60, y: 350 }, { durationMs: 300 })
+  await app.clock.advance(700)
+  await expect(app.getByText('Second photo')).toExist()
+  await app.drag({ x: 190, y: 300 }, { x: 190, y: 680 }, { durationMs: 300 })
+  await app.clock.advance(700)
+  await expect(app.getByRole('button', { name: 'Close' })).toHaveCount(0)
+}, { targets: ['ios'] })

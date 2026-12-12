@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// Translate One's simulator input protocol for tests that only use locator.tap().
+// Translate One simulator taps and straight single-finger drags to AXe.
 const [command, flag, udid] = process.argv.slice(2)
 const axe = process.env.ONYXIA_AXE_BINARY
 if (command !== 'one-test-input' || flag !== '--udid' || !udid || !axe?.startsWith('/')) {
@@ -11,28 +11,41 @@ if (command !== 'one-test-input' || flag !== '--udid' || !udid || !axe?.startsWi
 console.log(JSON.stringify({ ready: true }))
 for await (const line of console) {
   try {
-    const [down, up, ...remaining] = JSON.parse(line)
+    const samples = JSON.parse(line)
+    if (!Array.isArray(samples) || samples.length < 2) {
+      throw new Error('Expected a single touch sequence.')
+    }
+    const down = samples[0]
+    const up = samples.at(-1)
     const duration = (up?.atMs - down?.atMs) / 1000
     if (
-      down?.phase !== 'down' ||
-      up?.phase !== 'up' ||
-      down.pointerId !== up.pointerId ||
-      down.x !== up.x ||
-      down.y !== up.y ||
-      !Number.isFinite(down.x) ||
-      !Number.isFinite(down.y) ||
-      !Number.isFinite(duration) ||
-      duration < 0 ||
-      duration > 10 ||
-      remaining.length
+      down?.phase !== 'down' || up?.phase !== 'up' ||
+      !Number.isFinite(duration) || duration < 0 || duration > 10 ||
+      samples.some((sample, index) =>
+        sample.pointerId !== down.pointerId ||
+        !Number.isFinite(sample.x) || !Number.isFinite(sample.y) ||
+        !Number.isFinite(sample.atMs) ||
+        (index > 0 && sample.atMs < samples[index - 1].atMs) ||
+        (index > 0 && index < samples.length - 1 && sample.phase !== 'move')
+      )
     ) {
-      throw new Error('The AXe adapter supports single stationary taps.')
+      throw new Error('Expected ordered samples for one completed touch.')
     }
-
-    const child = Bun.spawn(
-      [axe, 'touch', '-x', String(down.x), '-y', String(down.y), '--down', '--up', '--delay', String(duration), '--udid', udid],
-      { stdout: 'ignore', stderr: 'inherit' },
-    )
+    const stationary = samples.every((sample) => sample.x === down.x && sample.y === down.y)
+    let args
+    if (stationary) {
+      args = ['touch', '-x', String(down.x), '-y', String(down.y), '--down', '--up', '--delay', String(duration), '--udid', udid]
+    } else {
+      if (duration <= 0 || samples.some((sample) => {
+        const fraction = (sample.atMs - down.atMs) / (up.atMs - down.atMs)
+        return Math.abs(sample.x - (down.x + (up.x - down.x) * fraction)) > 0.5 ||
+          Math.abs(sample.y - (down.y + (up.y - down.y) * fraction)) > 0.5
+      })) {
+        throw new Error('The AXe adapter supports only straight, uniformly timed drags.')
+      }
+      args = ['swipe', '--start-x', String(down.x), '--start-y', String(down.y), '--end-x', String(up.x), '--end-y', String(up.y), '--duration', String(duration), '--udid', udid]
+    }
+    const child = Bun.spawn([axe, ...args], { stdout: 'ignore', stderr: 'inherit' })
     if (await child.exited) throw new Error('AXe could not send the simulator touch.')
     console.log(JSON.stringify({ ok: true }))
   } catch (error) {
