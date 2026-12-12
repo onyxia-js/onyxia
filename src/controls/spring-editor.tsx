@@ -1,6 +1,5 @@
 import { useReducedMotion } from 'one'
-// One 3.3.2 emits invalid JavaScript for a named Values.timeline import on Android.
-import * as values from 'one/values'
+import { useValue, Values } from 'one/values'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -59,7 +58,7 @@ export function useSpringEditor({
     [stiffness, damping],
   )
 
-  const position = values.useValue(0)
+  const position = useValue(0)
   const reducedMotion = useReducedMotion()
 
   useEffect(() => {
@@ -108,7 +107,7 @@ export function useSpringEditor({
     }
 
     void position.setSource(
-      values.Values.timeline(
+      Values.timeline(
         response.samples.map(({ at, value }) => ({
           at,
           value: value * distance,
