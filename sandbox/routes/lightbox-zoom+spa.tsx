@@ -6,7 +6,7 @@ const media = [{ src: photo, alt: 'Photo', width: 640, height: 400 }]
 export default function LightboxZoomExample() {
   const gallery = useLightbox({ media })
   return (
-    <main>
+    <main style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <button onClick={() => gallery.openAt()}>Open gallery</button>
       <Lightbox
         media={media}
