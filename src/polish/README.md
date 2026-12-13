@@ -9,8 +9,6 @@ Opt-in interactions for One controls (press feedback, motion preferences, revers
 
 Start with semantic HTML and One's built-in behavior. Add Polish for design choices your app controls, such as how a button responds visually to a press.
 
-Polish requires React 19 in a One app.
-
 ### ![](../../assets/readme-icons/adjustments.svg)Give a control press feedback
 
 Wrap one control in PressFeedback to add press compression and optional haptics. It forwards feedback directly to the child without adding a layout element. Keep the action and minimum dimensions on the button. MotionProvider scopes preferences and FocusRing highlights keyboard focus.

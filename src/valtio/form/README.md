@@ -7,8 +7,6 @@ Headless form controllers for Valtio state (nested drafts, validation, submissio
 
 ## Usage
 
-`onyxia/valtio/form` requires Valtio as an optional peer.
-
 ### ![](../../../assets/readme-icons/adjustments.svg)Create and validate a form
 
 Create a controller per editing session and keep it stable while rendering. Validators receive an immutable snapshot and return issues keyed by dot-separated field paths. Issues use codes so the app can own its messages. Validation runs on blur by default, then on changes after the field has been checked. Set `validateOn` and `revalidateOn` to `blur`, `change`, or `submit` to choose other triggers.

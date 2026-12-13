@@ -9,7 +9,7 @@ Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned var
 
 ### ![](../../assets/readme-icons/refresh.svg)Configure the Panda preset
 
-This integration requires Panda CSS 2 and the UI SDK peers used by [Select](../controls/README.md). Add the [Onyxia preset](./preset/README.md) to the app's Panda config. It defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens; the Panda presets provide the standard utilities.
+Add the [Onyxia preset](./preset/README.md) to the app's Panda config. It defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens; the Panda presets provide the standard utilities.
 
 ```ts
 // panda.config.ts

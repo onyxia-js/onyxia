@@ -23,7 +23,7 @@ function CheckExample() {
 
 ### ![](../../assets/readme-icons/plug.svg)Register the plugin
 
-The plugin requires each Iconify collection your app imports, such as `@iconify-json/heroicons`. Register the plugin in your One config.
+Register the plugin in your One config.
 
 ```ts
 // one.config.ts

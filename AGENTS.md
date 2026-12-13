@@ -20,7 +20,7 @@ Breaking changes and direct cutovers are normal for experimental modules at any 
 
 Run `bun run docs` after changing a status. It generates the banner directly below the module README title and updates the SVGs under `assets/module-status/`. Commit the regenerated files and make future banner edits in the status script.
 
-Do not include installation instructions in module READMEs. Keep relevant dependency prerequisites and configuration guidance.
+Do not include installation instructions or generic dependency prerequisite notes in module READMEs. Keep configuration guidance and requirements that affect how a feature is used.
 
 The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
 

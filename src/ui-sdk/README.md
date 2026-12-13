@@ -21,8 +21,6 @@ function MuteButtonExample() {
 }
 ```
 
-UI SDK requires matching `@ui-sdk/core` and `@ui-sdk/react` beta packages, React 19, and a matching React DOM version.
-
 ## Render a primitive
 
 ### ![](../../assets/readme-icons/layout.svg)Render a single-part primitive

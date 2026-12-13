@@ -7,8 +7,6 @@ Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shar
 
 ## Setup
 
-The plugin requires the optional `@unocss/core`, `@unocss/preset-attributify`, and `@unocss/preset-wind3` peers.
-
 Register `unoCSSPlugin()` in `one.config.ts`. The plugin ships with Wind3 and Attributify defaults and disables Wind3's preflight for native CSS compatibility.
 
 ```ts
