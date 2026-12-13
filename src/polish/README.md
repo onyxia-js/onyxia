@@ -98,54 +98,60 @@ function Card() {
 }
 ```
 
-### ![](../../assets/readme-icons/clock.svg)Animate visibility and replacement
+### ![](../../assets/readme-icons/clock.svg)Animate keyed elements with One
 
-Keep Presence mounted and change visible to reverse an in-flight transition. Use a changing value to replace content and measure an expanding region separately.
+Let One retain a departing child until its CSS exit finishes. Reuse its key to reverse the transition. Apply a recipe to the host element. These classes honor system reduced motion. Use the motion policy to skip animation for keyboard input.
 
 ```tsx
-import { Presence, ResizeTransition, StateTransition } from 'onyxia/polish'
+import { Presence } from 'one/ui'
+import { transitions, useMotion } from 'onyxia/polish'
+
+function Banner({ visible }: { visible: boolean }) {
+  const { instant } = useMotion()
+  return (
+    <Presence>
+      {visible && (
+        <aside key="saved" className={instant ? undefined : transitions.slide}>
+          Saved to device
+        </aside>
+      )}
+    </Presence>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/layout.svg)Replace content and animate intrinsic size
+
+Change the value to swap labels in a fixed space. Use AutoSize around content whose dimensions depend on its children. It clips while resizing and returns to natural layout when motion settles.
+
+```tsx
+import { AutoSize, Swap } from 'onyxia/polish'
 
 function Status({ saved, error }: { saved: boolean, error?: string }) {
   return (
     <div>
-      <Presence visible={saved} enter="slide" exit="fade" onComplete={console.log}>
-        Saved to device
-      </Presence>
-      <StateTransition value={String(saved)} preset="crossfade" size={{ width: 80, height: 28 }}>
+      <Swap value={saved} effect="crossfade" size={{ width: 80, height: 28 }}>
         {saved ? 'Saved' : 'Save'}
-      </StateTransition>
-      <ResizeTransition axis="height">{error && <p>{error}</p>}</ResizeTransition>
+      </Swap>
+      <AutoSize axis="height">{error && <p>{error}</p>}</AutoSize>
     </div>
   )
 }
 ```
 
-### ![](../../assets/readme-icons/code.svg)Own the exit markup
-
-Use the presence lifecycle to retain a custom host through its exit.
-
-```tsx
-import { useMotion, usePresence } from 'onyxia/polish'
-
-function Hint({ visible }: { visible: boolean }) {
-  const { mounted, shown, ms } = usePresence({ visible })
-  const policy = useMotion()
-  if (!mounted) return null
-  return <div aria-hidden={!visible} style={{ opacity: shown ? 1 : 0,
-    transition: policy.transition(visible ? 'enter' : 'exit', ['opacity'], ms) }}>Ready</div>
-}
-```
-
 ### ![](../../assets/readme-icons/clock.svg)Coordinate neighboring previews
 
-Place each preview in the app layout. AnchoredTransition projects its trigger onto the panel. DelayedGroup skips the initial wait for nearby previews and focus opens immediately.
+Position each preview in the app layout. Project the trigger center onto the panel to set its transform origin. DelayedGroup skips the wait for nearby previews and focus opens immediately.
 
 ```tsx
 import { useRef } from 'react'
-import { AnchoredTransition, DelayedGroup, useDelayedItem } from 'onyxia/polish'
+import { Presence } from 'one/ui'
+import { transitions, useAnchorOrigin, DelayedGroup, useDelayedItem } from 'onyxia/polish'
 
 function Preview({ name }: { name: string }) {
   const anchor = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const origin = useAnchorOrigin(anchor, panel)
   const item = useDelayedItem(name)
   return (
     <div style={{ position: 'relative' }}>
@@ -154,11 +160,15 @@ function Preview({ name }: { name: string }) {
       }} onPointerLeave={item.leave} onFocus={() => item.enter(true)} onBlur={item.leave}>
         {name}
       </button>
-      <AnchoredTransition anchor={anchor} visible={item.open}
-        enter={item.instant ? 'instant' : 'fade-scale'} exit="fade"
-        style={{ position: 'absolute', top: '100%', left: 0 }}>
-        Preview of {name}
-      </AnchoredTransition>
+      <Presence>
+        {item.open && (
+          <div key={name} ref={panel}
+            className={item.instant ? undefined : transitions.fadeScale}
+            style={{ position: 'absolute', top: '100%', left: 0, transformOrigin: origin }}>
+            Preview of {name}
+          </div>
+        )}
+      </Presence>
     </div>
   )
 }
@@ -287,6 +297,14 @@ Build a light and dark surface style for custom hosts.
 export function surface(elevation?: Depth, radius?: number): Style
 ```
 
+#### `useAnchorOrigin`
+
+Project the trigger center onto the nearest point inside a positioned panel.
+
+```ts
+export function useAnchorOrigin(anchor: Anchor, panel: Anchor): string
+```
+
 #### `useDelayedItem`
 
 Connect a unique key to the nearest delay group. Pass true to enter for keyboard focus.
@@ -373,26 +391,6 @@ export function useMotion(): {
 }
 ```
 
-#### `usePresence`
-
-Keep content mounted through exit and cancel superseded completions.
-
-```ts
-export function usePresence({
-  visible,
-  appear,
-  enterMs,
-  exitMs,
-  delay,
-  onComplete,
-}: PresenceOptions): {
-  state: 'present' | 'exiting' | 'absent' | 'entering'
-  mounted: boolean
-  shown: boolean
-  ms: number
-}
-```
-
 #### `usePressFeedback`
 
 Bind to an existing control. The host control owns activation.
@@ -413,28 +411,32 @@ export function usePressFeedback({ scale, haptic, disabled }?: PressOptions): {
 }
 ```
 
-#### `AnchoredTransition`
+#### `AutoSize`
 
-Scale from the projected trigger center after the caller positions the panel.
+Animate intrinsic dimensions and release sizing and clipping once settled.
 
 ```ts
-export function AnchoredTransition({
-  anchor,
-  visible,
-  ...props
-}: Omit<Parameters<typeof Presence>[0], 'visible'> & {
-  anchor: Anchor
-  visible?: boolean
+export function AutoSize({
+  children,
+  axis,
+  duration,
+}: {
+  children: ReactNode
+  axis?: 'height' | 'width' | 'both'
+  duration?: number
 }): import('one/jsx').JSX.Element
 ```
 
 **Properties**
 
-- `anchor`
-  Trigger to project onto the panel.
+- `children`
+  Intrinsically sized content.
 
-- `visible`
-  Keep mounted while closing.
+- `axis`
+  Dimensions to animate.
+
+- `duration`
+  Milliseconds per resize.
 
 #### `DelayedGroup`
 
@@ -538,44 +540,6 @@ export function MotionProvider({
 }): import('one/jsx').JSX.Element
 ```
 
-#### `Presence`
-
-Animate a subtree while preserving its host across reversals.
-
-```ts
-export function Presence({
-  children,
-  enter,
-  exit,
-  style,
-  anchor,
-  ...options
-}: PresenceOptions & {
-  children: ReactNode | ((state: PresenceState) => ReactNode)
-  enter?: Effect
-  exit?: Effect
-  style?: One.CSSProperties
-  anchor?: Anchor
-}): import('one/jsx').JSX.Element | null
-```
-
-**Properties**
-
-- `children`
-  Content or lifecycle renderer.
-
-- `enter`
-  Entrance treatment.
-
-- `exit`
-  Departure treatment.
-
-- `style`
-  Wrapper style overrides.
-
-- `anchor`
-  Optional origin element.
-
 #### `PressFeedback`
 
 Add pointer feedback to a single control without changing its activation or layout.
@@ -598,33 +562,6 @@ export function PressFeedback({
 
 - `children`
   One control that accepts style and pointer event props.
-
-#### `ResizeTransition`
-
-Observe intrinsic content and animate the selected wrapper dimensions.
-
-```ts
-export function ResizeTransition({
-  children,
-  axis,
-  duration,
-}: {
-  children: ReactNode
-  axis?: 'height' | 'width' | 'both'
-  duration?: number
-}): import('one/jsx').JSX.Element
-```
-
-**Properties**
-
-- `children`
-  Intrinsically sized content.
-
-- `axis`
-  Dimensions to interpolate.
-
-- `duration`
-  Milliseconds per resize.
 
 #### `SharedIndicator`
 
@@ -685,43 +622,6 @@ export function Stagger({
 - `maxDelay`
   Maximum wait per item.
 
-#### `StateTransition`
-
-Swap keyed content, keeping only the latest outgoing layer during rapid changes.
-
-```ts
-export function StateTransition({
-  value,
-  children,
-  preset,
-  duration,
-  size,
-}: {
-  size?: Pick<One.CSSProperties, 'width' | 'height'>
-  value: Key
-  children: ReactNode
-  preset?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant' | undefined
-  duration?: number
-}): import('one/jsx').JSX.Element
-```
-
-**Properties**
-
-- `size`
-  Optional fixed footprint for icon and label replacements.
-
-- `value`
-  Identity of the current content.
-
-- `children`
-  Current content.
-
-- `preset`
-  Replacement treatment.
-
-- `duration`
-  Transition milliseconds.
-
 #### `Surface`
 
 A theme-aware container with optional smooth clipping and nested radii.
@@ -756,6 +656,43 @@ export function Surface({
 
 - `smooth`
   Enable smooth corner clipping.
+
+#### `Swap`
+
+Overlap keyed replacements while One owns exit completion and reversal.
+
+```ts
+export function Swap({
+  value,
+  children,
+  effect,
+  size,
+  duration,
+}: {
+  value: Key | boolean
+  children: ReactNode
+  effect?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant'
+  size?: Pick<One.CSSProperties, 'width' | 'height'>
+  duration?: number
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `value`
+  Identity of the current content.
+
+- `children`
+  Current content.
+
+- `effect`
+  Coordinated replacement treatment.
+
+- `size`
+  Optional stable footprint.
+
+- `duration`
+  Override both timings in milliseconds.
 
 ### Constants
 
@@ -840,6 +777,33 @@ export const motion: {
 - `emphasis`
   Occasional emphasis.
 
+#### `transitions`
+
+CSS Module classes for keyed children of One's Presence.
+
+```ts
+export const transitions: {
+    readonly fade: string;
+    readonly fadeScale: string;
+    readonly slide: string;
+    readonly blur: string;
+};
+```
+
+**Properties**
+
+- `fade`
+  Fade without moving.
+
+- `fadeScale`
+  Scale gently around the element's transform origin.
+
+- `slide`
+  Fade with vertical travel.
+
+- `blur`
+  Soften the content during replacement.
+
 ### Types
 
 #### `Anchor`
@@ -912,12 +876,6 @@ export type DragOptions = {
 - `canStart`
   Decide whether the current gesture may take over from scrolling.
 
-#### `Effect`
-
-```ts
-type Effect = 'fade' | 'fade-scale' | 'slide' | 'blur' | 'instant'
-```
-
 #### `MotionOptions`
 
 Overrides inherited motion preferences for a subtree.
@@ -940,49 +898,6 @@ export type MotionOptions = {
 
 - `intensity`
   Reduce travel or disable transitions.
-
-#### `PresenceOptions`
-
-Options for mounting and retiring content.
-
-```ts
-export type PresenceOptions = {
-  visible: boolean
-  appear?: boolean
-  enterMs?: number
-  exitMs?: number
-  delay?: number
-  onComplete?: (visible: boolean) => void
-}
-```
-
-**Properties**
-
-- `visible`
-  Desired visibility.
-
-- `appear`
-  Animate an initially visible child.
-
-- `enterMs`
-  Entrance milliseconds.
-
-- `exitMs`
-  Exit milliseconds.
-
-- `delay`
-  Delay the entrance without blocking input.
-
-- `onComplete`
-  Called only for a completed transition.
-
-#### `PresenceState`
-
-Visibility lifecycle including the mounted exit period.
-
-```ts
-export type PresenceState = 'absent' | 'entering' | 'present' | 'exiting'
-```
 
 #### `PressOptions`
 

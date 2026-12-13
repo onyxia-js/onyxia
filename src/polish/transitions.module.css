@@ -1,0 +1,80 @@
+.fade,
+.fadeScale,
+.slide,
+.blur {
+  transition-property: opacity, transform, filter, display;
+  transition-duration: var(--polish-enter, 180ms);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+.fade[hidden],
+.fadeScale[hidden],
+.slide[hidden],
+.blur[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--polish-exit, 125ms);
+}
+
+.fadeScale[hidden] {
+  transform: scale(var(--polish-scale, 0.95));
+}
+.slide[hidden] {
+  transform: translateY(var(--polish-slide, 8px));
+}
+.blur[hidden] {
+  filter: blur(var(--polish-blur, 4px));
+}
+
+@starting-style {
+  .fade,
+  .fadeScale,
+  .slide,
+  .blur {
+    opacity: 0;
+  }
+  .fadeScale {
+    transform: scale(var(--polish-scale, 0.95));
+  }
+  .slide {
+    transform: translateY(var(--polish-slide, 8px));
+  }
+  .blur {
+    filter: blur(var(--polish-blur, 4px));
+  }
+}
+
+.swap {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+
+.layer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layer[hidden] {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.instant .layer,
+.instant .layer[hidden] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade,
+  .fadeScale,
+  .slide,
+  .blur {
+    transition: none;
+  }
+}

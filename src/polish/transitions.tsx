@@ -1,3 +1,6 @@
+import type { One } from 'one'
+import { Presence } from 'one/ui'
+import { useValue, Values } from 'one/values'
 import {
   Children,
   isValidElement,
@@ -7,105 +10,36 @@ import {
   type ReactNode,
   type RefObject,
   type Key,
+  type Ref,
 } from 'react'
-import type { One } from 'one'
-import { useMotion } from './motion.js'
+import { motion, useMotion } from './motion.js'
+import styles from './transitions.module.css'
 
-/** Visibility lifecycle including the mounted exit period. */
-export type PresenceState = 'absent' | 'entering' | 'present' | 'exiting'
-/** Options for mounting and retiring content. */
-export type PresenceOptions = {
-  /** Desired visibility. */
-  visible: boolean
-  /** Animate an initially visible child. */
-  appear?: boolean
-  /** Entrance milliseconds. */
-  enterMs?: number
-  /** Exit milliseconds. */
-  exitMs?: number
-  /** Delay the entrance without blocking input. */
-  delay?: number
-  /** Called only for a completed transition. */
-  onComplete?: (visible: boolean) => void
-}
+/** CSS Module classes for keyed children of One's Presence. */
+export const transitions = {
+  /** Fade without moving. */
+  fade: styles.fade,
+  /** Scale gently around the element's transform origin. */
+  fadeScale: styles.fadeScale,
+  /** Fade with vertical travel. */
+  slide: styles.slide,
+  /** Soften the content during replacement. */
+  blur: styles.blur,
+} as const
 
-/** Keep content mounted through exit and cancel superseded completions. */
-export function usePresence({
-  visible,
-  appear = true,
-  enterMs,
-  exitMs,
-  delay = 0,
-  onComplete,
-}: PresenceOptions) {
-  const { duration } = useMotion()
-  const ms = visible ? duration('enter', enterMs) : duration('exit', exitMs)
-  const wait = ms && visible ? Math.max(0, delay) : 0
-  const [state, set] = useState<PresenceState>(
-    visible ? (appear ? 'entering' : 'present') : 'absent',
-  )
-  const [shown, show] = useState(visible && !appear)
-  const complete = useRef(onComplete)
-  useLayoutEffect(() => {
-    complete.current = onComplete
-  })
-  const target = visible ? 'present' : 'absent'
-  const pending = state !== target
-  useLayoutEffect(() => {
-    if (!pending) return
-    const finish = () => {
-      set(target)
-      complete.current?.(visible)
-    }
-    if (!ms) {
-      show(visible)
-      finish()
-      return
-    }
-    set(visible ? 'entering' : 'exiting')
-    let frame = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
-    function start() {
-      show(visible)
-      timer = setTimeout(finish, ms)
-    }
-    if (visible && !shown) {
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          timer = setTimeout(start, wait)
-        })
-      })
-    } else start()
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-    }
-  }, [pending, visible, target, ms, wait])
-  return {
-    state: pending
-      ? visible
-        ? ('entering' as const)
-        : ('exiting' as const)
-      : state,
-    mounted: visible || state !== 'absent',
-    shown: visible && shown,
-    ms,
-  }
-}
-
-type Effect = 'fade' | 'fade-scale' | 'slide' | 'blur' | 'instant'
 type Anchor = RefObject<HTMLElement | null>
-function useOrigin(anchor?: Anchor) {
-  const ref = useRef<HTMLDivElement>(null)
+
+/** Project the trigger center onto the nearest point inside a positioned panel. */
+export function useAnchorOrigin(anchor: Anchor, panel: Anchor) {
   const [origin, set] = useState('center')
+  // A conditional panel can mount without either ref object changing.
   useLayoutEffect(() => {
-    const panel = ref.current
-    const trigger = anchor?.current
-    if (!panel || !trigger) return
-    let frame = 0
+    const trigger = anchor.current
+    const node = panel.current
+    if (!trigger || !node) return
     function update() {
       const a = trigger?.getBoundingClientRect()
-      const b = panel?.getBoundingClientRect()
+      const b = node?.getBoundingClientRect()
       if (!a || !b) return
       const project = (x: number, size: number) =>
         Math.min(100, Math.max(0, (100 * x) / (size || 1))) + '%'
@@ -117,167 +51,93 @@ function useOrigin(anchor?: Anchor) {
     }
     update()
     const observer = new ResizeObserver(update)
-    observer.observe(panel)
+    observer.observe(node)
     observer.observe(trigger)
-    const move = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(update)
-    }
-    document.addEventListener('scroll', move, true)
+    document.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
     return () => {
       observer.disconnect()
-      cancelAnimationFrame(frame)
-      document.removeEventListener('scroll', move, true)
+      document.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
     }
   })
-  return { ref, origin }
-}
-/** Animate a subtree while preserving its host across reversals. */
-export function Presence({
-  children,
-  enter = 'fade-scale',
-  exit = enter,
-  style,
-  anchor,
-  ...options
-}: PresenceOptions & {
-  /** Content or lifecycle renderer. */
-  children: ReactNode | ((state: PresenceState) => ReactNode)
-  /** Entrance treatment. */
-  enter?: Effect
-  /** Departure treatment. */
-  exit?: Effect
-  /** Wrapper style overrides. */
-  style?: One.CSSProperties
-  /** Optional origin element. */
-  anchor?: Anchor
-}) {
-  const { transition, amount } = useMotion()
-  const effect = options.visible ? enter : exit
-  const { state, mounted, shown, ms } = usePresence({
-    ...options,
-    ...(effect === 'instant' ? { enterMs: 0, exitMs: 0 } : {}),
-  })
-  const { ref, origin } = useOrigin(anchor)
-  if (!mounted) return null
-  const hidden = !options.visible || (!shown && ms > 0)
-  const distance = hidden ? amount : 0
-  return (
-    <div
-      ref={ref}
-      aria-hidden={!options.visible || undefined}
-      inert={!options.visible}
-      style={{
-        opacity: hidden ? 0 : 1,
-        transformOrigin: origin,
-        transform:
-          effect === 'fade-scale'
-            ? 'scale(' + (1 - 0.05 * distance) + ')'
-            : effect === 'slide'
-              ? 'translateY(' + 8 * distance + 'px)'
-              : undefined,
-        filter: effect === 'blur' ? 'blur(' + 4 * distance + 'px)' : undefined,
-        transition: transition(
-          options.visible ? 'enter' : 'exit',
-          effect === 'blur' ? ['opacity', 'filter'] : ['opacity', 'transform'],
-          ms,
-        ),
-        ...style,
-        ...(!options.visible ? { pointerEvents: 'none' } : {}),
-      }}
-    >
-      {typeof children === 'function' ? children(state) : children}
-    </div>
-  )
-}
-/** Scale from the projected trigger center after the caller positions the panel. */
-export function AnchoredTransition({
-  anchor,
-  visible = true,
-  ...props
-}: Omit<Parameters<typeof Presence>[0], 'visible'> & {
-  /** Trigger to project onto the panel. */
-  anchor: Anchor
-  /** Keep mounted while closing. */
-  visible?: boolean
-}) {
-  return <Presence {...props} visible={visible} anchor={anchor} />
+  return origin
 }
 
-/** Swap keyed content, keeping only the latest outgoing layer during rapid changes. */
-export function StateTransition({
+// Presence supplies hidden to departing children. Remove them from navigation
+// immediately, even while their pixels are still visible.
+function Layer({
+  hidden,
+  ref,
+  children,
+  className,
+}: {
+  hidden?: boolean
+  ref?: Ref<HTMLSpanElement>
+  children: ReactNode
+  className: string
+}) {
+  return (
+    <span
+      ref={ref}
+      hidden={hidden}
+      inert={hidden}
+      aria-hidden={hidden || undefined}
+      className={styles.layer + ' ' + className}
+    >
+      {children}
+    </span>
+  )
+}
+
+/** Overlap keyed replacements while One owns exit completion and reversal. */
+export function Swap({
   value,
   children,
-  preset = 'replace',
-  duration = 150,
+  effect = 'replace',
   size,
+  duration,
 }: {
-  /** Optional fixed footprint for icon and label replacements. */
-  size?: Pick<One.CSSProperties, 'width' | 'height'>
   /** Identity of the current content. */
-  value: Key
+  value: Key | boolean
   /** Current content. */
   children: ReactNode
-  /** Replacement treatment. */
-  preset?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant' | undefined
-  /** Transition milliseconds. */
+  /** Coordinated replacement treatment. */
+  effect?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant'
+  /** Optional stable footprint. */
+  size?: Pick<One.CSSProperties, 'width' | 'height'>
+  /** Override both timings in milliseconds. */
   duration?: number
 }) {
-  const [current, setCurrent] = useState(value)
-  const last = useRef(children)
-  const [previous, setPrevious] = useState<{ key: Key; node: ReactNode }>()
-  useLayoutEffect(() => {
-    if (current !== value) {
-      setPrevious({ key: current, node: last.current })
-      setCurrent(value)
-    }
-    last.current = children
-  }, [current, value, children])
-  const effect =
-    preset === 'replace'
-      ? 'fade-scale'
-      : preset === 'crossfade'
-        ? 'fade'
-        : preset
-  const layer = (key: Key, node: ReactNode, visible: boolean) => (
-    <Presence
-      key={key}
-      visible={visible}
-      enter={effect}
-      enterMs={duration}
-      exitMs={duration}
-      onComplete={(open) => {
-        if (!open) setPrevious((old) => (old?.key === key ? undefined : old))
-      }}
-      style={
-        visible
-          ? {}
-          : {
-              position: 'absolute',
-              left: 0,
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }
-      }
-    >
-      {node}
-    </Presence>
-  )
+  const { instant, amount } = useMotion()
+  const recipe =
+    effect === 'replace'
+      ? transitions.fadeScale
+      : effect === 'crossfade'
+        ? transitions.fade
+        : effect === 'instant'
+          ? ''
+          : transitions[effect]
+  const timing =
+    duration === undefined ? undefined : Math.max(0, duration) + 'ms'
   return (
-    <div
+    <span
+      className={styles.swap + (instant ? ' ' + styles.instant : '')}
       style={{
-        position: 'relative',
         ...size,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        '--polish-enter': timing,
+        '--polish-exit': timing,
+        '--polish-scale': String(1 - 0.05 * amount),
+        '--polish-slide': 8 * amount + 'px',
+        '--polish-blur': 4 * amount + 'px',
       }}
     >
-      {previous && layer(previous.key, previous.node, false)}
-      {layer(current, current === value ? children : last.current, true)}
-    </div>
+      <Presence>
+        <Layer key={typeof value + ':' + String(value)} className={recipe}>
+          {children}
+        </Layer>
+      </Presence>
+    </span>
   )
 }
 
@@ -294,67 +154,107 @@ export function Stagger({
   /** Maximum wait per item. */
   maxDelay?: number
 }) {
+  const { instant, amount } = useMotion()
   return Children.toArray(children).map((child, index) => (
-    <Presence
+    <div
       key={isValidElement(child) ? child.key : index}
-      visible
-      enter="slide"
-      delay={Math.min(index * interval, maxDelay)}
+      className={instant ? undefined : transitions.slide}
+      style={{
+        transitionDelay:
+          Math.max(0, Math.min(index * interval, maxDelay)) + 'ms',
+        '--polish-slide': 8 * amount + 'px',
+      }}
     >
       {child}
-    </Presence>
+    </div>
   ))
 }
 
-/** Observe intrinsic content and animate the selected wrapper dimensions. */
-export function ResizeTransition({
+/** Animate intrinsic dimensions and release sizing and clipping once settled. */
+export function AutoSize({
   children,
   axis = 'height',
-  duration = 200,
+  duration = motion.reposition.duration,
 }: {
   /** Intrinsically sized content. */
   children: ReactNode
-  /** Dimensions to interpolate. */
+  /** Dimensions to animate. */
   axis?: 'height' | 'width' | 'both'
   /** Milliseconds per resize. */
   duration?: number
 }) {
-  const { transition, instant } = useMotion()
+  const { instant } = useMotion()
   const ref = useRef<HTMLDivElement>(null)
-  const [size, set] = useState<{ width: number; height: number }>()
+  const width = useValue(0)
+  const height = useValue(0)
+  const [moving, setMoving] = useState(false)
+  const horizontal = axis !== 'height'
+  const vertical = axis !== 'width'
   useLayoutEffect(() => {
     const node = ref.current
-    if (!node) return
-    function measure() {
-      const rect = node?.getBoundingClientRect()
-      if (rect)
-        set((old) =>
-          old?.width === rect.width && old.height === rect.height
-            ? old
-            : { width: rect.width, height: rect.height },
+    setMoving(false)
+    if (!node || instant || duration <= 0) return
+    let generation = 0
+    let previous = node.getBoundingClientRect()
+    width.set(previous.width)
+    height.set(previous.height)
+    const observer = new ResizeObserver(() => {
+      const next = node.getBoundingClientRect()
+      if (
+        (!horizontal || next.width === previous.width) &&
+        (!vertical || next.height === previous.height)
+      )
+        return
+      previous = next
+      const token = ++generation
+      setMoving(true)
+      const animate = (value: typeof width, to: number) => {
+        // Retarget from the current sample, including during a reversal.
+        value.stopAnimation()
+        return value.setSource(
+          Values.timing(to, { duration, easing: [0.65, 0, 0.35, 1] }),
         )
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
+      }
+      const pending = []
+      if (horizontal) pending.push(animate(width, next.width))
+      if (vertical) pending.push(animate(height, next.height))
+      void Promise.all(pending).then(() => {
+        if (token === generation) setMoving(false)
+      })
+    })
     observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      generation++
+      observer.disconnect()
+      width.stopAnimation()
+      height.stopAnimation()
+    }
+  }, [instant, duration, horizontal, vertical, width, height])
   return (
     <div
       style={{
-        overflow: 'hidden',
-        width: instant || axis === 'height' ? undefined : size?.width,
-        height: instant || axis === 'width' ? undefined : size?.height,
-        transition: transition('reposition', ['width', 'height'], duration),
+        display: horizontal ? 'inline-flex' : 'flex',
+        flexDirection: 'column',
+        overflow: moving ? 'hidden' : undefined,
       }}
+      motion={
+        moving
+          ? horizontal
+            ? vertical
+              ? { width, height }
+              : { width }
+            : { height }
+          : undefined
+      }
     >
       <div
         ref={ref}
-        style={
-          axis === 'height'
-            ? { display: 'flex', flexDirection: 'column' }
-            : { width: 'max-content' }
-        }
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexShrink: 0,
+          width: horizontal ? 'max-content' : undefined,
+        }}
       >
         {children}
       </div>
