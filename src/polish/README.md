@@ -7,6 +7,8 @@ Opt-in interactions for One controls (press feedback, motion preferences, revers
 
 ## Usage
 
+Start with semantic HTML and One's built-in behavior. Add Polish for design choices your app controls, such as how a button responds visually to a press.
+
 ### ![](../../assets/readme-icons/plug.svg)Install the button peers
 
 Use React 19 in a One app. Install the UI SDK peers for the shared button adapter.
@@ -43,7 +45,25 @@ function Compact({ close }: { close: () => void }) {
 }
 ```
 
-### ![](../../assets/readme-icons/palette.svg)Keep your own button
+### ![](../../assets/readme-icons/palette.svg)Add feedback to a semantic button
+
+Let the button handle activation and its disabled state. Use One’s `--one-hit-slop` to extend the pointer target and `usePressFeedback` to add press compression.
+
+```tsx
+import { usePressFeedback } from 'onyxia/polish'
+
+function Edit({ disabled, edit }: { disabled: boolean, edit: () => void }) {
+  const { props } = usePressFeedback({ disabled, scale: 0.97 })
+  return (
+    <button {...props} disabled={disabled} onClick={edit}
+      style={{ ...props.style, '--one-hit-slop': '8px' }}>
+      Edit
+    </button>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/palette.svg)Combine focus and motion styles
 
 Spread the feedback bindings and merge styles for custom depth, keyboard focus and motion. The native button handles activation.
 
