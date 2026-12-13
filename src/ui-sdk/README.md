@@ -21,14 +21,7 @@ function MuteButtonExample() {
 }
 ```
 
-## ![](../../assets/readme-icons/plug.svg)Install
-
-Install the matching UI SDK beta packages in the One app. UI SDK requires React 19 and a matching React DOM version. This example uses the sandbox's React version.
-
-```sh
-bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
-bun add react@19.3.0 react-dom@19.3.0
-```
+UI SDK requires matching `@ui-sdk/core` and `@ui-sdk/react` beta packages, React 19, and a matching React DOM version.
 
 ## Render a primitive
 

@@ -21,9 +21,9 @@ function CheckExample() {
 
 ## Setup
 
-### ![](../../assets/readme-icons/plug.svg)Install a collection and register the plugin
+### ![](../../assets/readme-icons/plug.svg)Register the plugin
 
-Install each collection your app imports. For Heroicons, run `bun add -d @iconify-json/heroicons`. Register the plugin in your One config.
+The plugin requires each Iconify collection your app imports, such as `@iconify-json/heroicons`. Register the plugin in your One config.
 
 ```ts
 // one.config.ts

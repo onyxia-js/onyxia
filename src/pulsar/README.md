@@ -7,10 +7,9 @@ Software Mansion haptics for One on iOS and Android (system presets, custom patt
 
 ## Usage
 
-### ![](../../assets/readme-icons/device-mobile.svg)Install and build for iOS
+### ![](../../assets/readme-icons/device-mobile.svg)Build for iOS
 
 ```sh
-bun add onyxia
 bunx one build --target ios
 ```
 

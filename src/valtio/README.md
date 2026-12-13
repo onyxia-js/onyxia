@@ -7,13 +7,7 @@ Valtio helpers for app state (read-only live proxies, reactive snapshots, vanill
 
 ## Usage
 
-### ![](../../assets/readme-icons/plug.svg)Install Valtio
-
-Install Valtio in the app that imports `onyxia/valtio`. Onyxia declares Valtio as an optional peer, so apps that use other Onyxia modules can omit it.
-
-```sh
-bun add valtio@^2.3.2
-```
+`onyxia/valtio` requires Valtio as an optional peer.
 
 ## ![](../../assets/readme-icons/code.svg)Create a container
 

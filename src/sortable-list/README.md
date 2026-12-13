@@ -333,8 +333,6 @@ Run the production-web regression suite with Playwright. It checks keyboard and 
 
 ```sh
 cd sandbox
-bun install --frozen-lockfile
-bunx --no-install playwright install chromium firefox webkit
 bun run test:sortable:web
 ```
 

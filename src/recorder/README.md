@@ -18,9 +18,9 @@ const capabilities = getRecorderCapabilities()
 if (!capabilities.supported) console.log(capabilities.reason)
 ```
 
-## ![](../../assets/readme-icons/plug.svg)Install and configure
+## ![](../../assets/readme-icons/plug.svg)Configure microphone access
 
-Install Onyxia in a One app and import the recorder from its public subpath. Native apps must declare why they need microphone access before One builds the host. On iOS and Android, configure `native.app.audio.microphone` in `one.config.ts`; the iOS usage string and Android `RECORD_AUDIO` manifest permission are generated from it. macOS also needs microphone privacy access in the signed app.
+Native apps must declare why they need microphone access before One builds the host. On iOS and Android, configure `native.app.audio.microphone` in `one.config.ts`; the iOS usage string and Android `RECORD_AUDIO` manifest permission are generated from it. macOS also needs microphone privacy access in the signed app.
 
 ```ts
 // one.config.ts

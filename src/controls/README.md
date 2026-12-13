@@ -9,11 +9,7 @@ Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists
 
 ### ![](../../assets/readme-icons/plug.svg)Import the controls
 
-Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. The controls use UI SDK primitives through Onyxia's adapter and do not require One's skin. The module uses React 19 and the peers listed below.
-
-```sh
-bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
-```
+Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. The controls use UI SDK primitives through Onyxia's adapter and do not require One's skin. The module requires React 19 and matching `@ui-sdk/core` and `@ui-sdk/react` beta peers.
 
 ### ![](../../assets/readme-icons/palette.svg)Style individual controls
 

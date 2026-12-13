@@ -7,13 +7,7 @@ Headless form controllers for Valtio state (nested drafts, validation, submissio
 
 ## Usage
 
-### ![](../../../assets/readme-icons/plug.svg)Install Valtio
-
-Install Valtio in the application that uses this subpath.
-
-```sh
-bun add valtio@^2.3.2
-```
+`onyxia/valtio/form` requires Valtio as an optional peer.
 
 ### ![](../../../assets/readme-icons/adjustments.svg)Create and validate a form
 

@@ -140,8 +140,6 @@ export function receiveStream(
 Build and serve the web sandbox to open File Transfer at `/iroh-transfer` in two browser tabs. Choose **Receive a file**, **Send a file**, or **Stream sample video** to display an invite. Copy the invite to the second tab, or use **Scan invite** in the mobile app. The recipient can approve a download or select **Watch video** when the sample codec is supported. To open a browser invite from the phone's camera, serve the sandbox on an HTTPS address the phone can reach.
 
 ```sh
-bun install
-bun install --cwd sandbox
 bun run build
 bun run --cwd sandbox build
 bun run --cwd sandbox serve
