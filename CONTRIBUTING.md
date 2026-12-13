@@ -2,12 +2,10 @@
 
 ## Formatting and linting
 
-Install Bun dependencies and the pinned Rust formatter for this checkout.
+Install Bun dependencies, including the prebuilt formatter CLI.
 
 ```sh
 bun install --frozen-lockfile
-rustup toolchain install 1.99.1 --profile minimal
-bun run format:install
 ```
 
 Run `bun run format` to apply formatting and safe lint fixes, including

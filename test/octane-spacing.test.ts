@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 
 function formatSource(source: string) {
   const result = Bun.spawnSync({
-    cmd: ['./node_modules/.onyxia-fmt/bin/onyxia-fmt', '--stdin-filepath', 'example.tsx'],
+    cmd: ['./node_modules/.bin/onyxia-fmt', '--stdin-filepath', 'example.tsx'],
     cwd: root,
     stdin: Buffer.from(source),
     stdout: 'pipe',
