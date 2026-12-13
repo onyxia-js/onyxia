@@ -80,9 +80,7 @@ export const actionGroups: { title: string; actions: Action[] }[] = [
         id: 'log',
         title: 'Emit log message',
         description: 'Append a message to this session’s log.',
-        fields: [
-          { id: 'message', label: 'Message', initial: 'Hello from DevTools' },
-        ],
+        fields: [{ id: 'message', label: 'Message', initial: 'Hello from DevTools' }],
       },
       {
         id: 'ready',

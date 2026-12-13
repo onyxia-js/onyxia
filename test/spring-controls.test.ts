@@ -27,10 +27,7 @@ test('critical and overdamped springs approach the target without overshoot', ()
   for (const { samples, overshootPercent } of [critical, overdamped]) {
     expect(overshootPercent).toBe(0)
     expect(
-      samples.every(
-        ({ value }, index) =>
-          value >= (samples[index - 1]?.value ?? 0) && value <= 1,
-      ),
+      samples.every(({ value }, index) => value >= (samples[index - 1]?.value ?? 0) && value <= 1),
     ).toBe(true)
   }
 })
@@ -58,17 +55,11 @@ test('spring tweak frames require a complete pair within the editor bounds', () 
   }
 
   expect(parseCommand(command)).toEqual(command)
-  expect(
-    parseCommand({ ...command, value: { stiffness: 170 } }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: { stiffness: 170 } })).toBeUndefined()
 
-  expect(
-    parseCommand({ ...command, value: { stiffness: 0, damping: 18 } }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: { stiffness: 0, damping: 18 } })).toBeUndefined()
 
-  expect(
-    parseCommand({ ...command, value: { stiffness: 170, damping: -1 } }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: { stiffness: 170, damping: -1 } })).toBeUndefined()
 
   expect(isSnapshot({ actions: [], tweaks: [entry] })).toBe(true)
   expect(

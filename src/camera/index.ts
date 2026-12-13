@@ -7,12 +7,7 @@ import type {
   CameraSessionStartOptions,
 } from 'onyxia/camera/types.js'
 
-export type {
-  CameraCapturedPicture,
-  CameraFrame,
-  CameraHandle,
-  CameraPictureOptions,
-} from 'one'
+export type { CameraCapturedPicture, CameraFrame, CameraHandle, CameraPictureOptions } from 'one'
 
 export type {
   CameraProps,
@@ -95,9 +90,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
       }
 
       if (snapshot.state !== 'idle') {
-        throw new Error(
-          `Cannot start a camera recording while session is ${snapshot.state}`,
-        )
+        throw new Error(`Cannot start a camera recording while session is ${snapshot.state}`)
       }
 
       publish({ state: 'starting', elapsedSeconds: 0 })
@@ -141,9 +134,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
 
       if (snapshot.state !== 'recording') {
         return Promise.reject(
-          new Error(
-            `Cannot stop a camera recording while session is ${snapshot.state}`,
-          ),
+          new Error(`Cannot stop a camera recording while session is ${snapshot.state}`),
         )
       }
 
@@ -161,8 +152,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
           return recording
         },
         (cause: unknown) => {
-          const error =
-            cause instanceof Error ? cause : new Error(String(cause))
+          const error = cause instanceof Error ? cause : new Error(String(cause))
 
           if (!disposed) {
             publish({ state: 'failed', elapsedSeconds, error })
@@ -180,9 +170,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
       }
 
       if (snapshot.state !== 'completed' && snapshot.state !== 'failed') {
-        throw new Error(
-          `Cannot reset a camera session while it is ${snapshot.state}`,
-        )
+        throw new Error(`Cannot reset a camera session while it is ${snapshot.state}`)
       }
 
       stopPromise = undefined

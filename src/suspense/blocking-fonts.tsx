@@ -1,11 +1,7 @@
 import * as OneApp from 'one'
 import { Fonts } from 'one/ui'
 import type { ReactNode } from 'react'
-import {
-  createAssetCache,
-  useAssetLoads,
-  waitForAssets,
-} from 'onyxia/suspense/asset-loads.js'
+import { createAssetCache, useAssetLoads, waitForAssets } from 'onyxia/suspense/asset-loads.js'
 
 /** Runtime fonts and the content that should reveal with them. */
 export interface BlockingFontsProps {
@@ -15,9 +11,7 @@ export interface BlockingFontsProps {
   children: ReactNode
 }
 
-const fontLoads = createAssetCache((name: string, src: string) =>
-  Fonts.load({ [name]: src }),
-)
+const fontLoads = createAssetCache((name: string, src: string) => Fonts.load({ [name]: src }))
 
 function canLoadFonts() {
   if (typeof Fonts?.load !== 'function') {
@@ -41,9 +35,7 @@ function getFontLoads(fonts: BlockingFontsProps['fonts']) {
  * Start loading runtime fonts into the cache shared by BlockingFonts.
  * The promise rejects on failure and resolves immediately on the server.
  */
-export function preloadFonts(
-  fonts: BlockingFontsProps['fonts'],
-): Promise<void> {
+export function preloadFonts(fonts: BlockingFontsProps['fonts']): Promise<void> {
   return canLoadFonts() ? waitForAssets(getFontLoads(fonts)) : Promise.resolve()
 }
 

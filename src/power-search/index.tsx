@@ -34,10 +34,7 @@ export type PowerSearchProps = {
   /** Committed filters in display order. */
   filters: readonly PowerSearchFilter[]
   /** Receives the full filter list and the change that produced it. */
-  onChange: (
-    filters: readonly PowerSearchFilter[],
-    change: PowerSearchChange,
-  ) => void
+  onChange: (filters: readonly PowerSearchFilter[], change: PowerSearchChange) => void
   /** Shows and controls an optional free-text input. */
   query?: string
   /** Receives changes to the free-text search. */
@@ -65,8 +62,7 @@ type Draft = DraftData & { revision: number }
 
 function selection(field: PowerSearchField): DraftData | undefined {
   const operator =
-    field.operators.find((item) => item.key === field.defaultOperator) ??
-    field.operators[0]
+    field.operators.find((item) => item.key === field.defaultOperator) ?? field.operators[0]
 
   return operator
     ? {
@@ -77,10 +73,7 @@ function selection(field: PowerSearchField): DraftData | undefined {
     : undefined
 }
 
-function formatOperand(
-  value: PowerSearchValue,
-  operator?: PowerSearchOperator,
-): string {
+function formatOperand(value: PowerSearchValue, operator?: PowerSearchOperator): string {
   if (operator?.formatValue) {
     return operator.formatValue(value)
   }
@@ -91,8 +84,7 @@ function formatOperand(
 
   if (operator?.kind === 'choice') {
     const label = (key: PowerSearchValue) =>
-      operator.options.find((option) => option.value === key)?.label ??
-      String(key)
+      operator.options.find((option) => option.value === key)?.label ?? String(key)
 
     return Array.isArray(value) ? value.map(label).join(', ') : label(value)
   }
@@ -129,30 +121,19 @@ export function PowerSearch({
   const counter = useRef(0)
   const revision = useRef(0)
   const field = config.fields.find((entry) => entry.key === draft?.field)
-  const operator = field?.operators.find(
-    (entry) => entry.key === draft?.operator,
-  )
+  const operator = field?.operators.find((entry) => entry.key === draft?.operator)
 
   const edited =
-    draft?.id === undefined
-      ? undefined
-      : filters.find((filter) => filter.id === draft.id)
+    draft?.id === undefined ? undefined : filters.find((filter) => filter.id === draft.id)
 
-  const editable =
-    draft?.id === undefined || Boolean(edited && !edited.readOnly)
+  const editable = draft?.id === undefined || Boolean(edited && !edited.readOnly)
 
   function start(next: DraftData | undefined) {
     setDraft(next ? { ...next, revision: revision.current++ } : undefined)
   }
 
   function apply() {
-    if (
-      disabled ||
-      !draft ||
-      !operator ||
-      !editable ||
-      !validOperand(operator, draft.value)
-    ) {
+    if (disabled || !draft || !operator || !editable || !validOperand(operator, draft.value)) {
       return
     }
 
@@ -199,13 +180,9 @@ export function PowerSearch({
       {filters.length > 0 && (
         <ul className={styles.tokens}>
           {filters.map((filter) => {
-            const field = config.fields.find(
-              (entry) => entry.key === filter.field,
-            )
+            const field = config.fields.find((entry) => entry.key === filter.field)
 
-            const operator = field?.operators.find(
-              (entry) => entry.key === filter.operator,
-            )
+            const operator = field?.operators.find((entry) => entry.key === filter.operator)
 
             const text = [
               field?.label ?? filter.field,
@@ -276,10 +253,7 @@ export function PowerSearch({
         }}
       />
       {draft && field && operator && editable && (
-        <fieldset
-          aria-label={`Edit ${field.label} filter`}
-          className={styles.editor}
-        >
+        <fieldset aria-label={`Edit ${field.label} filter`} className={styles.editor}>
           <Select
             label={`${field.label} operator`}
             options={field.operators.map((entry) => ({
@@ -306,9 +280,7 @@ export function PowerSearch({
             setValue={(value) => {
               // A custom editor can finish after a different editor has opened.
               setDraft((current) =>
-                current?.revision === draft.revision
-                  ? { ...current, value }
-                  : current,
+                current?.revision === draft.revision ? { ...current, value } : current,
               )
             }}
           />
@@ -320,11 +292,7 @@ export function PowerSearch({
             >
               Apply filter
             </button>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => setDraft(undefined)}
-            >
+            <button type="button" disabled={disabled} onClick={() => setDraft(undefined)}>
               Cancel
             </button>
           </div>

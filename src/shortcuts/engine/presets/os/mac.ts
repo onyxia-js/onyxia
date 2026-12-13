@@ -32,6 +32,4 @@ const combos = [
 
 /** Reserved OS-level shortcuts on macOS (Mission Control, Spotlight, screenshots, quit/hide). */
 export const macOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
-  combos.map((combo) =>
-    blocklistEntry(combo, { category: 'os', platform: 'mac' }),
-  )
+  combos.map((combo) => blocklistEntry(combo, { category: 'os', platform: 'mac' }))

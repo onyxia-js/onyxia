@@ -43,18 +43,9 @@ const AccordionParts = createParts(accordion, {
  *
  * @featured
  */
-export function Accordion({
-  sections,
-  label,
-  className,
-  ...props
-}: AccordionProps) {
+export function Accordion({ sections, label, className, ...props }: AccordionProps) {
   return (
-    <AccordionParts.Root
-      {...props}
-      aria-label={label}
-      className={cx(styles.accordion, className)}
-    >
+    <AccordionParts.Root {...props} aria-label={label} className={cx(styles.accordion, className)}>
       {sections.map((section) => (
         <AccordionParts.Item
           key={section.value}
@@ -63,9 +54,7 @@ export function Accordion({
           className={styles.disclosure}
         >
           <AccordionParts.Header className={styles.accordionHeader}>
-            <AccordionParts.Trigger
-              className={cx(styles.box, styles.disclosureTrigger)}
-            >
+            <AccordionParts.Trigger className={cx(styles.box, styles.disclosureTrigger)}>
               {section.title}
               <DisclosureChevron />
             </AccordionParts.Trigger>

@@ -29,10 +29,7 @@ export function useGridColumnWidthDraft(
   { width, setWidth }: Pick<GridColumnSettings, 'width' | 'setWidth'>,
 ): GridColumnWidthDraft {
   const editable = setWidth !== undefined
-  const base = useMemo(
-    () => ({ columnId, width, editable }),
-    [columnId, width, editable],
-  )
+  const base = useMemo(() => ({ columnId, width, editable }), [columnId, width, editable])
 
   const [draft, setDraft] = useState<{ base: typeof base; text: string }>()
   const pending = draft?.base === base ? draft.text : undefined

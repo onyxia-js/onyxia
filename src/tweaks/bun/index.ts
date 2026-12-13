@@ -11,9 +11,7 @@ export function productionTweaks(): BunPlugin {
 }
 
 const setupTweaks: BunPlugin['setup'] = (build) => {
-  const runtime = JSON.stringify(
-    fileURLToPath(new URL('../index.js', import.meta.url)),
-  )
+  const runtime = JSON.stringify(fileURLToPath(new URL('../index.js', import.meta.url)))
 
   const namespace = 'onyxia-production-tweaks'
 

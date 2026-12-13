@@ -59,11 +59,7 @@ export interface SortableListProps<T> {
   /** Connects scrolling to an external virtual viewport. The viewport ref still measures its bounds. */
   scrollAdapter?: SortableScrollAdapter
   /** Renders a row. Attach the measurement ref to the outer row and motion to its inner content. */
-  renderItem: (
-    item: T,
-    index: number,
-    bindings: SortableRowBindings,
-  ) => ReactNode
+  renderItem: (item: T, index: number, bindings: SortableRowBindings) => ReactNode
   /** Requests a new controlled order and provides stable IDs for persistence. */
   onReorder: (items: T[], move: SortableReorder) => void
   /** Reports sorting changes for custom feedback, including live announcements. */
@@ -243,10 +239,7 @@ type ActiveSort<T> =
   | (Sort<T> & { input: 'keyboard'; allowed?: ReadonlySet<number> })
 
 function sameOrder(ids: readonly string[], expected: readonly string[]) {
-  return (
-    ids.length === expected.length &&
-    ids.every((id, index) => id === expected[index])
-  )
+  return ids.length === expected.length && ids.every((id, index) => id === expected[index])
 }
 
 /**
@@ -292,9 +285,7 @@ export function SortableList<T>({
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
   const translateY = useValue(0)
   const [preview, setPreview] = useState<SortablePreview | null>(null)
-  const [previewLayouts, setPreviewLayouts] = useState<
-    readonly SortableItemLayout[]
-  >([])
+  const [previewLayouts, setPreviewLayouts] = useState<readonly SortableItemLayout[]>([])
 
   const [focusedId, setFocusedId] = useState<string | null>(null)
 
@@ -409,8 +400,7 @@ export function SortableList<T>({
     committedScrollAdapter.current = scrollAdapter
 
     const layoutChanged = committedLayouts.current !== itemLayouts
-    const layoutModeChanged =
-      Boolean(committedLayouts.current) !== Boolean(itemLayouts)
+    const layoutModeChanged = Boolean(committedLayouts.current) !== Boolean(itemLayouts)
 
     committedLayouts.current = itemLayouts
     if (focusRequest) {
@@ -418,8 +408,7 @@ export function SortableList<T>({
       const { activeElement, body } = handle.ownerDocument
       const changed = !sameOrder(ids, before)
       const accepted = changed && sameOrder(ids, after)
-      const focusMoved =
-        activeElement && activeElement !== body && activeElement !== handle
+      const focusMoved = activeElement && activeElement !== body && activeElement !== handle
 
       const unavailable = disabled || disabledIds.has(id)
 
@@ -447,8 +436,7 @@ export function SortableList<T>({
       active &&
       (disabled ||
         disabledIds.has(active.id) ||
-        (active.input === 'pointer' &&
-          (layoutModeChanged || !hasPointerElements(active))) ||
+        (active.input === 'pointer' && (layoutModeChanged || !hasPointerElements(active))) ||
         ids.length !== active.ids.length ||
         ids.some((id, index) => id !== active.ids[index]))
     ) {
@@ -498,9 +486,7 @@ export function SortableList<T>({
         return
       }
 
-      const rect = layout
-        ? undefined
-        : rows.current.get(key)?.getBoundingClientRect()
+      const rect = layout ? undefined : rows.current.get(key)?.getBoundingClientRect()
 
       const rowTop = layout?.top ?? (rect ? rect.top - top + offset : undefined)
       const height = layout?.height ?? rect?.height
@@ -582,12 +568,7 @@ export function SortableList<T>({
     )
   }
 
-  function start(
-    id: string,
-    item: T,
-    event: GestureEvent,
-    hasHandle: () => boolean,
-  ) {
+  function start(id: string, item: T, event: GestureEvent, hasHandle: () => boolean) {
     const view = viewport.current
 
     if (
@@ -616,8 +597,7 @@ export function SortableList<T>({
       return
     }
 
-    const contentHeight =
-      committedScrollAdapter.current?.readContentHeight() ?? view.scrollHeight
+    const contentHeight = committedScrollAdapter.current?.readContentHeight() ?? view.scrollHeight
 
     const observer = new ResizeObserver(() => {
       active.needsMeasure = true
@@ -636,11 +616,8 @@ export function SortableList<T>({
       to: from,
       geometry,
       trailingSpace:
-        contentHeight > view.clientHeight
-          ? Math.max(0, contentHeight - geometry.bottom)
-          : 0,
-      grabOffset:
-        center + bounds.top - offset + event.translation.y - event.windowY,
+        contentHeight > view.clientHeight ? Math.max(0, contentHeight - geometry.bottom) : 0,
+      grabOffset: center + bounds.top - offset + event.translation.y - event.windowY,
       pointerY: event.windowY,
       needsMeasure: false,
       observer,
@@ -679,10 +656,7 @@ export function SortableList<T>({
       }
 
       // The translated preview may extend scrollHeight past the real rows.
-      const max = Math.max(
-        0,
-        active.geometry.bottom + active.trailingSpace - view.clientHeight,
-      )
+      const max = Math.max(0, active.geometry.bottom + active.trailingSpace - view.clientHeight)
 
       const options = scrollOptions.current
 
@@ -744,11 +718,7 @@ export function SortableList<T>({
     update(active, top, offset)
   }
 
-  function finish(
-    active: PointerSort<T>,
-    event: GestureEvent,
-    success: boolean,
-  ) {
+  function finish(active: PointerSort<T>, event: GestureEvent, success: boolean) {
     if (drag.current !== active) {
       return
     }
@@ -772,12 +742,7 @@ export function SortableList<T>({
     })
   }
 
-  function moveProps(
-    id: string,
-    item: T,
-    from: number,
-    direction: -1 | 1,
-  ): SortableMoveProps {
+  function moveProps(id: string, item: T, from: number, direction: -1 | 1): SortableMoveProps {
     const to =
       disabled || disabledIds.has(id)
         ? undefined
@@ -797,10 +762,7 @@ export function SortableList<T>({
 
         const sort = { id, item, ids, from, to, input: 'action' as const }
 
-        if (
-          event.currentTarget.ownerDocument.activeElement ===
-          event.currentTarget
-        ) {
+        if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) {
           preserveFocus(sort, event.currentTarget)
         } else {
           setFocusRequest(null)
@@ -812,10 +774,7 @@ export function SortableList<T>({
     }
   }
 
-  function getMoveProps(
-    id: string,
-    direction: 'up' | 'down',
-  ): SortableMoveProps {
+  function getMoveProps(id: string, direction: 'up' | 'down'): SortableMoveProps {
     const index = ids.indexOf(id)
 
     if (index < 0) {
@@ -1002,23 +961,13 @@ export function SortableList<T>({
                 rows.current.delete(id)
               }
             },
-            motion:
-              isDragging && preview?.input === 'pointer'
-                ? { translateY }
-                : undefined,
+            motion: isDragging && preview?.input === 'pointer' ? { translateY } : undefined,
             isDragging,
             isOver,
-            projectedIndex: preview
-              ? projectedIndex(index, preview.from, preview.to)
-              : index,
+            projectedIndex: preview ? projectedIndex(index, preview.from, preview.to) : index,
             layoutOffset:
               preview && !(isDragging && preview.input === 'pointer')
-                ? projectedOffset(
-                    previewLayouts,
-                    index,
-                    preview.from,
-                    preview.to,
-                  )
+                ? projectedOffset(previewLayouts, index, preview.from, preview.to)
                 : 0,
             dropPosition:
               isOver && preview && preview.from !== preview.to
@@ -1053,12 +1002,9 @@ export function SortableList<T>({
     renderRange === 'external'
       ? []
       : itemLayouts && renderRange
-        ? windowIndices(
-            ids.length,
-            renderRange.start,
-            renderRange.end,
-            ...retained,
-          ).map(renderRowAt)
+        ? windowIndices(ids.length, renderRange.start, renderRange.end, ...retained).map(
+            renderRowAt,
+          )
         : items.map(renderRow)
 
   const retainedIndices = windowIndices(ids.length, 0, 0, ...retained)
@@ -1086,10 +1032,7 @@ function SortableRow<T>({
   onKeyDown: SortableHandleProps['onKeyDown']
   onFocus: SortableHandleProps['onFocus']
   onBlur: SortableHandleProps['onBlur']
-  onStart: (
-    event: GestureEvent,
-    hasHandle: () => boolean,
-  ) => PointerSort<T> | undefined
+  onStart: (event: GestureEvent, hasHandle: () => boolean) => PointerSort<T> | undefined
   onChange: (sort: PointerSort<T>, event: GestureEvent) => void
   onEnd: (sort: PointerSort<T>, event: GestureEvent, success: boolean) => void
   render: (props: SortableHandleProps) => ReactNode
@@ -1106,10 +1049,7 @@ function SortableRow<T>({
             const mount = handleMount.current
 
             if (mount) {
-              pointer.current = onStart(
-                event,
-                () => handleMount.current === mount,
-              )
+              pointer.current = onStart(event, () => handleMount.current === mount)
             }
           },
           onChange(event) {

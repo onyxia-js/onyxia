@@ -21,17 +21,14 @@ export function productionAppCommands(): BunPlugin {
         return
       }
 
-      build.onLoad(
-        { filter: /\.(?:[cm]?[jt]s|[jt]sx)$/ },
-        ({ path, loader }) => {
-          const source = readFileSync(path, 'utf8')
-          const contents = stripMetadata(path, source)
+      build.onLoad({ filter: /\.(?:[cm]?[jt]s|[jt]sx)$/ }, ({ path, loader }) => {
+        const source = readFileSync(path, 'utf8')
+        const contents = stripMetadata(path, source)
 
-          if (contents !== undefined) {
-            return { contents, loader }
-          }
-        },
-      )
+        if (contents !== undefined) {
+          return { contents, loader }
+        }
+      })
     },
   }
 }

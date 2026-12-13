@@ -10,9 +10,7 @@ import type {
 import type { dataGridFeatures } from 'onyxia/data-grid/model.js'
 
 /** Gets selection across pages, including IDs whose rows are not loaded. */
-export function getGridSelection<T extends RowData>(
-  table: GridTable<T>,
-): GridSelection<T> {
+export function getGridSelection<T extends RowData>(table: GridTable<T>): GridSelection<T> {
   const { rowSelection } = table.store.get()
   const ids = Object.keys(rowSelection).filter((id) => rowSelection[id])
 
@@ -122,11 +120,7 @@ export function setGridRowRangeSelected<T extends RowData>(
 }
 
 function displayedRows<T extends RowData>(table: GridTable<T>) {
-  return [
-    ...table.getTopRows(),
-    ...table.getCenterRows(),
-    ...table.getBottomRows(),
-  ]
+  return [...table.getTopRows(), ...table.getCenterRows(), ...table.getBottomRows()]
 }
 
 export function setGridSelectedRows<T extends RowData>(
@@ -134,9 +128,7 @@ export function setGridSelectedRows<T extends RowData>(
   rows: readonly Row<typeof dataGridFeatures, T>[],
   checked: boolean,
 ): boolean {
-  const eligible = rows.filter(
-    (row) => row.getCanSelect() && row.getCanMultiSelect(),
-  )
+  const eligible = rows.filter((row) => row.getCanSelect() && row.getCanMultiSelect())
 
   if (eligible.length === 0) {
     return false
@@ -144,9 +136,7 @@ export function setGridSelectedRows<T extends RowData>(
 
   table.setRowSelection((current) => {
     if (checked) {
-      const selection = Object.fromEntries(
-        eligible.map((row) => [row.id, true as const]),
-      )
+      const selection = Object.fromEntries(eligible.map((row) => [row.id, true as const]))
 
       return { ...current, ...selection }
     }

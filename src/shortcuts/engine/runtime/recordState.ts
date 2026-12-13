@@ -32,9 +32,7 @@ export class RecordStateController {
     const timeout = options?.timeout ?? sequenceTimeout
 
     if (!Number.isFinite(timeout) || timeout <= 0) {
-      throw new TypeError(
-        'Recording timeout must be a positive number of milliseconds',
-      )
+      throw new TypeError('Recording timeout must be a positive number of milliseconds')
     }
 
     const suppressHandlers = options?.suppressHandlers ?? true
@@ -118,8 +116,7 @@ export class RecordStateController {
       return { intercepted: false }
     }
 
-    const maybeStep =
-      normalized.type === active.eventType ? stepFromEvent(normalized) : null
+    const maybeStep = normalized.type === active.eventType ? stepFromEvent(normalized) : null
 
     const captured = maybeStep != null
 
@@ -208,10 +205,7 @@ function stepFromEvent(event: NormalizedKeyEvent): string | null {
   return [...modifiers, key].join('+')
 }
 
-function finalizeRecording(
-  steps: readonly string[],
-  eventType: KeyEventType,
-): ShortcutRecording {
+function finalizeRecording(steps: readonly string[], eventType: KeyEventType): ShortcutRecording {
   const frozenSteps = Object.freeze([...steps]) as readonly string[]
 
   return Object.freeze({

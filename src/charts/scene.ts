@@ -24,9 +24,7 @@ type Label = {
 }
 
 function marginValue(value: number | undefined, fallback: number) {
-  return value !== undefined && Number.isFinite(value)
-    ? Math.max(0, value)
-    : fallback
+  return value !== undefined && Number.isFinite(value) ? Math.max(0, value) : fallback
 }
 
 export function computeScene(
@@ -41,24 +39,14 @@ export function computeScene(
     x: left,
     y: top,
     width: width - left - marginValue(margin?.right, 10),
-    height:
-      height -
-      top -
-      marginValue(margin?.bottom, xAxis?.labels === false ? 10 : 26),
+    height: height - top - marginValue(margin?.bottom, xAxis?.labels === false ? 10 : 26),
   }
 
-  if (
-    !Number.isFinite(width) ||
-    !Number.isFinite(height) ||
-    plot.width <= 0 ||
-    plot.height <= 0
-  ) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || plot.width <= 0 || plot.height <= 0) {
     return null
   }
 
-  const series = props.series ?? [
-    { name: '', color: props.color, values: props.data },
-  ]
+  const series = props.series ?? [{ name: '', color: props.color, values: props.data }]
 
   const stacked = props.series !== undefined && props.stacked === true
   const categories = new Map<string | number, number>()
@@ -135,37 +123,29 @@ export function computeScene(
   // Normalize the domain to keep D3 interpolation finite for large opposite signs.
   const maxAbsolute = Math.max(Math.abs(min), Math.abs(max))
   const magnitude =
-    maxAbsolute > 0 && (maxAbsolute < 1e-150 || maxAbsolute > 1e150)
-      ? maxAbsolute
-      : 1
+    maxAbsolute > 0 && (maxAbsolute < 1e-150 || maxAbsolute > 1e150) ? maxAbsolute : 1
 
   const y = scaleLinear()
     .domain([min / magnitude, min === max ? 1 : max / magnitude])
     .range([plot.y + plot.height, plot.y])
     .nice()
 
-  const bars: Bar[] = values.map(
-    ({ datum, category, from, to, color, name }) => {
-      const start = y(from / magnitude)
-      const end = y(to / magnitude)
-      const minimumHeight = Math.min(1, plot.height)
+  const bars: Bar[] = values.map(({ datum, category, from, to, color, name }) => {
+    const start = y(from / magnitude)
+    const end = y(to / magnitude)
+    const minimumHeight = Math.min(1, plot.height)
 
-      return {
-        datum,
-        valueY: end,
-        color,
-        name,
-        x:
-          (x(category) ?? plot.x) + (stacked ? 0 : (groups(datum.series) ?? 0)),
-        y: Math.max(
-          plot.y,
-          Math.min(start, end, plot.y + plot.height - minimumHeight),
-        ),
-        width: stacked ? x.bandwidth() : groups.bandwidth(),
-        height: Math.max(minimumHeight, Math.abs(start - end)),
-      }
-    },
-  )
+    return {
+      datum,
+      valueY: end,
+      color,
+      name,
+      x: (x(category) ?? plot.x) + (stacked ? 0 : (groups(datum.series) ?? 0)),
+      y: Math.max(plot.y, Math.min(start, end, plot.y + plot.height - minimumHeight)),
+      width: stacked ? x.bandwidth() : groups.bandwidth(),
+      height: Math.max(minimumHeight, Math.abs(start - end)),
+    }
+  })
 
   const labels: Label[] = []
   const rules: Box[] = []
@@ -203,18 +183,12 @@ export function computeScene(
         align: 'right',
         text:
           yAxis?.format?.(value) ??
-          (Math.abs(value) >= 1e24
-            ? value.toExponential(3)
-            : formatTick(value)),
+          (Math.abs(value) >= 1e24 ? value.toExponential(3) : formatTick(value)),
       })
     }
   }
 
-  const count = tickCount(
-    xAxis?.tickCount,
-    Math.floor(plot.width / 56),
-    categoryLabels.length,
-  )
+  const count = tickCount(xAxis?.tickCount, Math.floor(plot.width / 56), categoryLabels.length)
 
   const labelWidth = Math.min(72, x.step())
   const step = Math.max(1, Math.ceil(categoryLabels.length / count))
@@ -250,18 +224,12 @@ export function computeScene(
   return { plot, bars, labels, rules, legend }
 }
 
-function tickCount(
-  requested: number | undefined,
-  available: number,
-  fallbackMax: number,
-) {
+function tickCount(requested: number | undefined, available: number, fallbackMax: number) {
   return Math.max(
     1,
     Math.min(
       100,
-      Number.isFinite(requested)
-        ? Math.floor(requested ?? 1)
-        : Math.min(available, fallbackMax),
+      Number.isFinite(requested) ? Math.floor(requested ?? 1) : Math.min(available, fallbackMax),
     ),
   )
 }
@@ -270,11 +238,7 @@ function tickCount(
 export function hitTest(bars: readonly Bar[], x: number, y: number) {
   return (
     bars.findLast(
-      (bar) =>
-        x >= bar.x &&
-        x <= bar.x + bar.width &&
-        y >= bar.y &&
-        y <= bar.y + bar.height,
+      (bar) => x >= bar.x && x <= bar.x + bar.width && y >= bar.y && y <= bar.y + bar.height,
     ) ?? null
   )
 }

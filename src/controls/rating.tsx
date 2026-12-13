@@ -52,13 +52,7 @@ const RatingParts = createParts(rating, {
 // Heroicons 20px solid star.
 function Star() {
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      aria-hidden
-    >
+    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
       <path
         fillRule="evenodd"
         d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401l-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102l-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637l3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382z"
@@ -107,11 +101,7 @@ export function InputRating({
           const index = offset + 1
 
           return (
-            <RatingParts.Item
-              key={index}
-              index={index}
-              className={styles.ratingItem}
-            >
+            <RatingParts.Item key={index} index={index} className={styles.ratingItem}>
               {(state) => (
                 <>
                   {renderItem ? (
@@ -119,20 +109,14 @@ export function InputRating({
                   ) : (
                     <span className={styles.ratingStar} aria-hidden>
                       <Star />
-                      <span
-                        className={styles.ratingFill}
-                        style={{ width: `${state.fill * 100}%` }}
-                      >
+                      <span className={styles.ratingFill} style={{ width: `${state.fill * 100}%` }}>
                         <Star />
                       </span>
                     </span>
                   )}
                   {ratingItemValues(index, increment).map((value) => (
                     <Fragment key={value}>
-                      <RatingParts.Radio
-                        value={String(value)}
-                        className={styles.ratingRadio}
-                      />
+                      <RatingParts.Radio value={String(value)} className={styles.ratingRadio} />
                       <RatingParts.Input value={String(value)} />
                     </Fragment>
                   ))}

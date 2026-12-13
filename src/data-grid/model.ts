@@ -31,12 +31,7 @@ import {
 } from '@tanstack/table-core'
 
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
-import type {
-  RowData,
-  Table,
-  TableOptions,
-  TableState,
-} from '@tanstack/table-core'
+import type { RowData, Table, TableOptions, TableState } from '@tanstack/table-core'
 
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
@@ -82,9 +77,7 @@ export type DataGridOptions<T extends RowData> = Omit<
 >
 
 /** Creates a headless grid model with Xplat's TanStack feature set. */
-export function createGridTable<T extends RowData>(
-  options: DataGridOptions<T>,
-) {
+export function createGridTable<T extends RowData>(options: DataGridOptions<T>) {
   return constructTable({
     ...options,
     features: dataGridFeatures,

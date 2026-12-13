@@ -40,8 +40,7 @@ test('bundles only imported Iconify icons', async () => {
   const output = await result.outputs[0].text()
   const { icons: collection } = await import('@iconify-json/heroicons')
   const usedPath = collection.icons.check.body.match(/ d="([^"]+)"/)?.[1]
-  const otherPath =
-    collection.icons['academic-cap'].body.match(/ d="([^"]+)"/)?.[1]
+  const otherPath = collection.icons['academic-cap'].body.match(/ d="([^"]+)"/)?.[1]
 
   expect(usedPath).toBeDefined()
   expect(otherPath).toBeDefined()

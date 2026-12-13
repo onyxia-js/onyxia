@@ -17,7 +17,5 @@ export function Host({ poster, fit, label, style, report }: VideoSurfaceProps) {
     })
   }, [report])
 
-  return poster ? (
-    <Poster src={poster} fit={fit} label={label} style={style} />
-  ) : null
+  return poster ? <Poster src={poster} fit={fit} label={label} style={style} /> : null
 }

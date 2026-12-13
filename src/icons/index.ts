@@ -14,8 +14,7 @@ export interface IconsPluginOptions {
 }
 
 const namespace = 'onyxia-icons'
-const iconImport =
-  /^icons:([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/
+const iconImport = /^icons:([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/
 
 /**
  * Load static `icons:<collection>/<name>` imports as One SVG components.
@@ -52,9 +51,7 @@ export function iconsPlugin(options: IconsPluginOptions = {}): BunPlugin {
         const match = iconImport.exec(path)
 
         if (!match) {
-          throw new Error(
-            `Invalid icon import "${path}". Use icons:<collection>/<name>.`,
-          )
+          throw new Error(`Invalid icon import "${path}". Use icons:<collection>/<name>.`)
         }
 
         const [, collection, name] = match

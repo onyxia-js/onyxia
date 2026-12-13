@@ -11,21 +11,20 @@ const NativeEditor = lazy(() => import('onyxia/richtext/native-editor.js'))
  *
  * @featured
  */
-export const RichTextEditor = forwardRef<
-  RichTextEditorHandle,
-  RichTextEditorProps
->(function RichTextEditor(props, ref) {
-  if (
-    typeof process !== 'undefined' &&
-    process.env.ONE_PLATFORM &&
-    process.env.ONE_PLATFORM !== 'web'
-  ) {
-    return (
-      <Suspense fallback={<div className={props.className} />}>
-        <NativeEditor {...props} ref={ref} />
-      </Suspense>
-    )
-  }
+export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(
+  function RichTextEditor(props, ref) {
+    if (
+      typeof process !== 'undefined' &&
+      process.env.ONE_PLATFORM &&
+      process.env.ONE_PLATFORM !== 'web'
+    ) {
+      return (
+        <Suspense fallback={<div className={props.className} />}>
+          <NativeEditor {...props} ref={ref} />
+        </Suspense>
+      )
+    }
 
-  return <WebEditor {...props} ref={ref} />
-})
+    return <WebEditor {...props} ref={ref} />
+  },
+)

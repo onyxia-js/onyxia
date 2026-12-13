@@ -58,11 +58,7 @@ export function Meter({
   const circumference = 2 * Math.PI * radius
 
   return (
-    <MeterParts.Root
-      {...options}
-      aria-label={label}
-      className={cx(styles.meter, className)}
-    >
+    <MeterParts.Root {...options} aria-label={label} className={cx(styles.meter, className)}>
       {(state) => (
         <>
           {renderIndicator ? (
@@ -96,9 +92,7 @@ export function Meter({
             </svg>
           )}
           {showLabel && <span aria-hidden>{label}</span>}
-          {showValue && (
-            <MeterParts.Value>{(state) => state.text}</MeterParts.Value>
-          )}
+          {showValue && <MeterParts.Value>{(state) => state.text}</MeterParts.Value>}
         </>
       )}
     </MeterParts.Root>

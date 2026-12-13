@@ -50,10 +50,7 @@ afterEach(() => {
   URL.revokeObjectURL = originalRevoke
 })
 
-function chooseFiles(
-  files: File[],
-  open: (submit: () => void) => void = (submit) => submit(),
-) {
+function chooseFiles(files: File[], open: (submit: () => void) => void = (submit) => submit()) {
   const revoked: string[] = []
 
   URL.revokeObjectURL = (uri) => {
@@ -129,22 +126,19 @@ test.each([
   [{ maxFiles: 1 }, 'too-many-files'],
   [{ maxFileBytes: 3 }, 'file-too-large'],
   [{ maxTotalBytes: 6 }, 'total-too-large'],
-] as const)(
-  'releases the entire selection rejected by %j',
-  async (limits, reason) => {
-    const revoked = chooseFiles([first, second])
+] as const)('releases the entire selection rejected by %j', async (limits, reason) => {
+  const revoked = chooseFiles([first, second])
 
-    expect(await pick({ multiple: true, ...limits })).toEqual({
-      status: 'rejected',
-      reason,
-    })
+  expect(await pick({ multiple: true, ...limits })).toEqual({
+    status: 'rejected',
+    reason,
+  })
 
-    expect(new Set(revoked).size).toBe(2)
-    for (const uri of revoked) {
-      await expect(fetch(uri)).rejects.toThrow()
-    }
-  },
-)
+  expect(new Set(revoked).size).toBe(2)
+  for (const uri of revoked) {
+    await expect(fetch(uri)).rejects.toThrow()
+  }
+})
 
 test('picker returns one owner per temporary URI in first-seen order', async () => {
   const later = new File(['abc'], 'alias.txt')
@@ -217,9 +211,10 @@ test.each([-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
     try {
       expect(attachment.size).toBeUndefined()
       expect(await readText(attachment, { maxBytes: 3 })).toBe('abc')
-      await expect(
-        readBytes(attachment, { maxBytes: 2 }),
-      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+      await expect(readBytes(attachment, { maxBytes: 2 })).rejects.toHaveProperty(
+        'code',
+        'E_ONYXIA_FILE_TOO_LARGE',
+      )
     } finally {
       await release(attachment)
     }
@@ -272,15 +267,11 @@ test('chunk consumers apply backpressure and cancellation waits for pending work
   const controller = new AbortController()
   const entered = Promise.withResolvers<void>()
   const resume = Promise.withResolvers<void>()
-  const reading = readChunks(
-    file,
-    { maxBytes: 3, signal: controller.signal },
-    async (bytes) => {
-      expect(bytes).toEqual(new Uint8Array([97, 98, 99]))
-      entered.resolve()
-      await resume.promise
-    },
-  )
+  const reading = readChunks(file, { maxBytes: 3, signal: controller.signal }, async (bytes) => {
+    expect(bytes).toEqual(new Uint8Array([97, 98, 99]))
+    entered.resolve()
+    await resume.promise
+  })
 
   await entered.promise
 
@@ -323,10 +314,7 @@ test('streamed bytes are bounded even when metadata understates the size', async
 })
 
 test('file capabilities distinguish server, browser downloads, and confirmed saves', () => {
-  const savePicker = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const savePicker = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   try {
     Reflect.deleteProperty(globalThis, 'document')
@@ -413,9 +401,7 @@ test('browser intake uses shared limits and leaves the original file usable', as
   const [file] = attached.attachments
 
   expect(file.name).toBe(first.name)
-  expect(await readBytes(file, { maxBytes: 3 })).toEqual(
-    new Uint8Array([97, 98, 99]),
-  )
+  expect(await readBytes(file, { maxBytes: 3 })).toEqual(new Uint8Array([97, 98, 99]))
 
   await release(file)
   expect(revoked).toHaveLength(1)
@@ -435,9 +421,7 @@ test('browser intake revokes URLs already created if a later file fails', () => 
   }
 
   try {
-    expect(() => attachFiles([first, second])).toThrow(
-      'Failed to attach second file',
-    )
+    expect(() => attachFiles([first, second])).toThrow('Failed to attach second file')
 
     expect(revoked).toHaveLength(1)
   } finally {
@@ -533,13 +517,9 @@ test('MIME policy handles unknown types, exact matches, wildcards, and invalid c
     reason: 'unknown-mime-type',
   })
 
-  await expect(pick({ allowedMimeTypes: ['*/plain'] })).rejects.toThrow(
-    TypeError,
-  )
+  await expect(pick({ allowedMimeTypes: ['*/plain'] })).rejects.toThrow(TypeError)
 
-  expect(() => attachFiles([first], { allowedMimeTypes: [] })).toThrow(
-    TypeError,
-  )
+  expect(() => attachFiles([first], { allowedMimeTypes: [] })).toThrow(TypeError)
 
   expect(revoked).toHaveLength(0)
   for (const [file, allowedMimeTypes] of [
@@ -615,19 +595,14 @@ test('release waits for a read even if the transport calls release during startu
   const fetchBeforeRead = globalThis.fetch
   let releasing: Promise<void> | undefined
 
-  globalThis.fetch = Object.assign(
-    async (...args: Parameters<typeof fetch>) => {
-      releasing = release(file)
-      await Promise.resolve()
-      return fetchBeforeRead(...args)
-    },
-    fetchBeforeRead,
-  )
+  globalThis.fetch = Object.assign(async (...args: Parameters<typeof fetch>) => {
+    releasing = release(file)
+    await Promise.resolve()
+    return fetchBeforeRead(...args)
+  }, fetchBeforeRead)
 
   try {
-    expect(await readBytes(file, { maxBytes: 3 })).toEqual(
-      Uint8Array.of(97, 98, 99),
-    )
+    expect(await readBytes(file, { maxBytes: 3 })).toEqual(Uint8Array.of(97, 98, 99))
 
     expect(releasing).toBeDefined()
     await releasing
@@ -683,15 +658,14 @@ test('a bounded range reads from the requested offset and falls back when Range 
   const chunk = (text: string) => new TextEncoder().encode(text)
 
   try {
-    expect(await readRange(attachment, 2, { maxBytes: 3 })).toEqual(
-      chunk('cde'),
-    )
+    expect(await readRange(attachment, 2, { maxBytes: 3 })).toEqual(chunk('cde'))
 
     expect(await readRange(attachment, 7, { maxBytes: 2 })).toEqual(chunk('h'))
     expect(await readRange(attachment, 9, { maxBytes: 2 })).toHaveLength(0)
-    await expect(
-      readRange(attachment, -1, { maxBytes: 1 }),
-    ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_INVALID_LIMIT')
+    await expect(readRange(attachment, -1, { maxBytes: 1 })).rejects.toHaveProperty(
+      'code',
+      'E_ONYXIA_FILE_INVALID_LIMIT',
+    )
 
     globalThis.fetch = async (_uri, options) => {
       expect(new Headers(options?.headers).get('Range')).toBe('bytes=3-4')
@@ -759,10 +733,7 @@ test('a bounded range reads from the requested offset and falls back when Range 
           ),
           {
             status,
-            headers:
-              status === 200
-                ? { 'Content-Length': '8' }
-                : { 'Content-Range': 'bytes */8' },
+            headers: status === 200 ? { 'Content-Length': '8' } : { 'Content-Range': 'bytes */8' },
           },
         )
       }
@@ -835,9 +806,7 @@ test('text reads decode UTF-8 across chunk boundaries and retain the byte limit'
 
   try {
     expect(await readText(file, { maxBytes: bytes.length })).toBe('駅🙂')
-    await expect(
-      readText(file, { maxBytes: bytes.length - 1 }),
-    ).rejects.toThrow(RangeError)
+    await expect(readText(file, { maxBytes: bytes.length - 1 })).rejects.toThrow(RangeError)
   } finally {
     globalThis.fetch = originalFetch
     await release(file)
@@ -856,13 +825,11 @@ test('text reads accept a runtime encoding label', async () => {
   const [file] = selected.attachments
 
   try {
-    expect(
-      await readText(file, { maxBytes: 4, encoding: 'windows-1252' }),
-    ).toBe('café')
+    expect(await readText(file, { maxBytes: 4, encoding: 'windows-1252' })).toBe('café')
 
-    await expect(
-      readText(file, { maxBytes: 4, encoding: 'unknown-encoding' }),
-    ).rejects.toThrow(RangeError)
+    await expect(readText(file, { maxBytes: 4, encoding: 'unknown-encoding' })).rejects.toThrow(
+      RangeError,
+    )
   } finally {
     await release(file)
   }
@@ -881,9 +848,7 @@ test('text reads can reject malformed UTF-8', async () => {
 
   try {
     expect(await readText(file, { maxBytes: 1 })).toBe('�')
-    await expect(readText(file, { maxBytes: 1, fatal: true })).rejects.toThrow(
-      TypeError,
-    )
+    await expect(readText(file, { maxBytes: 1, fatal: true })).rejects.toThrow(TypeError)
   } finally {
     await release(file)
   }
@@ -975,9 +940,7 @@ test('progress can cancel a read without reporting more bytes', async () => {
 })
 
 test('streamed and buffered saves share the dialog slot until commit', async () => {
-  chooseFiles([
-    new File(['abc'], 'first\\part.txt', { type: 'text/plain;charset=utf-8' }),
-  ])
+  chooseFiles([new File(['abc'], 'first\\part.txt', { type: 'text/plain;charset=utf-8' })])
 
   const selected = await pick()
 
@@ -986,10 +949,7 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
   }
 
   const [file] = selected.attachments
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   const closing = Promise.withResolvers<void>()
   const committed = Promise.withResolvers<void>()
@@ -998,13 +958,7 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
 
   Object.defineProperty(globalThis, 'showSaveFilePicker', {
     configurable: true,
-    value: async ({
-      suggestedName,
-      types,
-    }: {
-      suggestedName: string
-      types: unknown
-    }) => {
+    value: async ({ suggestedName, types }: { suggestedName: string; types: unknown }) => {
       dialogs++
       expect(suggestedName).toBe('first_part.txt')
       expect(types).toEqual([{ accept: { 'text/plain': ['.txt'] } }])
@@ -1026,9 +980,7 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
   })
 
   try {
-    await expect(saveAttachmentAs(file, { maxBytes: 2 })).rejects.toThrow(
-      RangeError,
-    )
+    await expect(saveAttachmentAs(file, { maxBytes: 2 })).rejects.toThrow(RangeError)
 
     await expect(
       saveAttachmentAs(file, { maxBytes: 3, name: 'folder/file.txt' }),
@@ -1041,9 +993,7 @@ test('streamed and buffered saves share the dialog slot until commit', async () 
     try {
       await Promise.race([closing.promise, saving])
       expect(output).toEqual([97, 98, 99])
-      await expect(saveAs('other.txt', new Uint8Array())).rejects.toThrow(
-        'already active',
-      )
+      await expect(saveAs('other.txt', new Uint8Array())).rejects.toThrow('already active')
     } finally {
       committed.resolve()
       expect(await saving).toBe('saved')
@@ -1071,19 +1021,17 @@ test('files errors expose stable codes while preserving error classes', async ()
   }
 
   const [file] = result.attachments
-  const tooLarge = await readBytes(file, { maxBytes: 2 }).catch(
-    (error: unknown) => error,
-  )
+  const tooLarge = await readBytes(file, { maxBytes: 2 }).catch((error: unknown) => error)
 
   expect(tooLarge).toBeInstanceOf(RangeError)
   expect(isFileError(tooLarge)).toBe(true)
   expect(tooLarge).toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
-  await expect(
-    readBytes(file, { maxBytes: 3, signal: AbortSignal.abort() }),
-  ).rejects.toMatchObject({
-    name: 'AbortError',
-    code: 'E_ONYXIA_FILE_ABORTED',
-  })
+  await expect(readBytes(file, { maxBytes: 3, signal: AbortSignal.abort() })).rejects.toMatchObject(
+    {
+      name: 'AbortError',
+      code: 'E_ONYXIA_FILE_ABORTED',
+    },
+  )
 
   await release(file)
   await expect(readBytes(file, { maxBytes: 3 })).rejects.toHaveProperty(
@@ -1150,10 +1098,7 @@ test('stored-file inventory reports unavailable storage explicitly', async () =>
 
 test('browser capabilities require a writable handle for storing and still allow reopening', async () => {
   const navigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
-  const FileSystemFileHandle = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'FileSystemFileHandle',
-  )
+  const FileSystemFileHandle = Object.getOwnPropertyDescriptor(globalThis, 'FileSystemFileHandle')
 
   let denyStorage = false
   let writerFailure: Error | undefined
@@ -1258,10 +1203,7 @@ test('browser capabilities require a writable handle for storing and still allow
     expect(await removeStoredFile(record)).toBe('busy')
     controller.abort()
     resume.resolve(file)
-    await expect(reopening).rejects.toHaveProperty(
-      'code',
-      'E_ONYXIA_FILE_ABORTED',
-    )
+    await expect(reopening).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
 
     expect(revoked).toHaveLength(0)
 
@@ -1365,13 +1307,15 @@ test('browser capabilities require a writable handle for storing and still allow
     const allocateId = spyOn(crypto, 'randomUUID')
 
     try {
-      await expect(
-        storeAttachment(attachment, { maxBytes: -1 }),
-      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_INVALID_LIMIT')
+      await expect(storeAttachment(attachment, { maxBytes: -1 })).rejects.toHaveProperty(
+        'code',
+        'E_ONYXIA_FILE_INVALID_LIMIT',
+      )
 
-      await expect(
-        storeAttachment(attachment, { maxBytes: 2 }),
-      ).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
+      await expect(storeAttachment(attachment, { maxBytes: 2 })).rejects.toHaveProperty(
+        'code',
+        'E_ONYXIA_FILE_TOO_LARGE',
+      )
 
       const reason = new Error('The upload was cancelled')
 
@@ -1441,9 +1385,7 @@ test('browser capabilities require a writable handle for storing and still allow
     expect(source.locked).toBe(false)
 
     writerFailure = new DOMException('No space remaining', 'QuotaExceededError')
-    await expect(
-      storeFile('failed.txt', new Uint8Array([3])),
-    ).rejects.toMatchObject({
+    await expect(storeFile('failed.txt', new Uint8Array([3]))).rejects.toMatchObject({
       code: 'E_ONYXIA_FILE_STORE_FAILED',
       cause: writerFailure,
     })
@@ -1468,9 +1410,7 @@ test('browser capabilities require a writable handle for storing and still allow
     try {
       denyStorage = true
       try {
-        await expect(
-          storeFile('denied.txt', Uint8Array.of(1)),
-        ).rejects.toMatchObject({
+        await expect(storeFile('denied.txt', Uint8Array.of(1))).rejects.toMatchObject({
           code: 'E_ONYXIA_FILE_STORE_FAILED',
           cause: storageDenied,
         })
@@ -1487,14 +1427,10 @@ test('browser capabilities require a writable handle for storing and still allow
 
         const creation = new AbortController()
         const reason = new Error('The draft was closed')
-        const creating = createAttachmentFromStream(
-          'draft.txt',
-          pendingSource,
-          {
-            maxBytes: 3,
-            signal: creation.signal,
-          },
-        )
+        const creating = createAttachmentFromStream('draft.txt', pendingSource, {
+          maxBytes: 3,
+          signal: creation.signal,
+        })
 
         creation.abort(reason)
         await expect(creating).rejects.toMatchObject({
@@ -1508,9 +1444,9 @@ test('browser capabilities require a writable handle for storing and still allow
         denyStorage = false
       }
 
-      await expect(
-        storeStream('failed.txt', failedSource, { maxBytes: 3 }),
-      ).rejects.toBe(sourceFailure)
+      await expect(storeStream('failed.txt', failedSource, { maxBytes: 3 })).rejects.toBe(
+        sourceFailure,
+      )
 
       await expect(
         storeStream('cancelled.txt', interruptedSource, {
@@ -1532,11 +1468,7 @@ test('browser capabilities require a writable handle for storing and still allow
     }
 
     if (FileSystemFileHandle) {
-      Object.defineProperty(
-        globalThis,
-        'FileSystemFileHandle',
-        FileSystemFileHandle,
-      )
+      Object.defineProperty(globalThis, 'FileSystemFileHandle', FileSystemFileHandle)
     } else {
       Reflect.deleteProperty(globalThis, 'FileSystemFileHandle')
     }
@@ -1632,10 +1564,7 @@ test('media records omit unknown dimensions and preserve video duration in milli
 test('cancelled generated saves avoid committing buffered bytes', async () => {
   chooseFiles([])
 
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   const started = Promise.withResolvers<void>()
   const finishWrite = Promise.withResolvers<void>()
@@ -1701,10 +1630,7 @@ test('cancelled generated saves avoid committing buffered bytes', async () => {
 test('stream export waits for a destination and aborts on overflow', async () => {
   chooseFiles([])
 
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   const written: number[] = []
   let dismissed = true
@@ -1751,9 +1677,7 @@ test('stream export waits for a destination and aborts on overflow', async () =>
   )
 
   try {
-    expect(await saveStreamAs('generated.txt', stream, { maxBytes: 1 })).toBe(
-      'cancelled',
-    )
+    expect(await saveStreamAs('generated.txt', stream, { maxBytes: 1 })).toBe('cancelled')
 
     expect(pulls).toBe(0)
     expect(stream.locked).toBe(false)
@@ -1771,10 +1695,7 @@ test('stream export waits for a destination and aborts on overflow', async () =>
     const pending = saveStreamAs('generated.txt', stream, new Options())
 
     maxBytes = 2
-    await expect(pending).rejects.toHaveProperty(
-      'code',
-      'E_ONYXIA_FILE_TOO_LARGE',
-    )
+    await expect(pending).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_TOO_LARGE')
 
     expect(written).toEqual([1])
     expect(closed).toBe(0)
@@ -1815,10 +1736,7 @@ test('attachment streams deliver exact bytes and remain lazy until first read', 
     const unused = openAttachmentStream(file, { maxBytes: 3 })
 
     await release(file)
-    await expect(unused.getReader().read()).rejects.toHaveProperty(
-      'code',
-      'E_ONYXIA_FILE_RELEASED',
-    )
+    await expect(unused.getReader().read()).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_RELEASED')
   } finally {
     await release(file)
   }
@@ -1886,10 +1804,7 @@ test('aborting an attachment stream unblocks release while the consumer is idle'
       code: 'E_ONYXIA_FILE_ABORTED',
     })
 
-    await expect(reader.read()).rejects.toHaveProperty(
-      'code',
-      'E_ONYXIA_FILE_ABORTED',
-    )
+    await expect(reader.read()).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_ABORTED')
   } finally {
     globalThis.fetch = originalFetch
     await release(file)
@@ -1993,10 +1908,7 @@ test('an app destination exports bytes without a built-in picker and can roll ba
   const commit = Promise.withResolvers<void>()
   let destination = [0]
   let aborted = 0
-  const destinationPicker: SaveDestinationPicker = async ({
-    suggestedName,
-    signal,
-  }) => {
+  const destinationPicker: SaveDestinationPicker = async ({ suggestedName, signal }) => {
     expect(suggestedName).toBe('generated.txt')
     expect(signal).toBe(controller.signal)
 
@@ -2197,9 +2109,9 @@ test('streamed temporary attachments do not read the source when storage is unav
     { highWaterMark: 0 },
   )
 
-  expect(
-    await createAttachmentFromStream('generated.bin', stream, { maxBytes: 10 }),
-  ).toEqual({ status: 'unsupported' })
+  expect(await createAttachmentFromStream('generated.bin', stream, { maxBytes: 10 })).toEqual({
+    status: 'unsupported',
+  })
 
   expect(stream.locked).toBe(false)
   expect(pulls).toBe(0)
@@ -2448,15 +2360,11 @@ test('file exports report both write and discard failures', async () => {
 
   for (const save of [
     () => saveAs('failed.txt', bytes, { destinationPicker }),
-    () =>
-      saveStreamAs('failed.txt', source, { maxBytes: 2, destinationPicker }),
+    () => saveStreamAs('failed.txt', source, { maxBytes: 2, destinationPicker }),
   ]) {
     await expect(save()).rejects.toMatchObject({
       name: 'AggregateError',
-      errors: [
-        { code: 'E_ONYXIA_FILE_SAVE_FAILED', cause: writeError },
-        cleanupError,
-      ],
+      errors: [{ code: 'E_ONYXIA_FILE_SAVE_FAILED', cause: writeError }, cleanupError],
     })
   }
 })
@@ -2464,20 +2372,13 @@ test('file exports report both write and discard failures', async () => {
 test('filename suggestions retain ordinary names and replace path syntax', () => {
   expect(suggestFileName('résumé.pdf')).toBe('résumé.pdf')
   expect(suggestFileName('a/b\\c\0.txt')).toBe('a_b_c_.txt')
-  expect(['', '.', '..'].map(suggestFileName)).toEqual([
-    'attachment',
-    'attachment',
-    'attachment',
-  ])
+  expect(['', '.', '..'].map(suggestFileName)).toEqual(['attachment', 'attachment', 'attachment'])
 })
 
 test('browser save filters accept an explicit compound suffix', async () => {
   chooseFiles([])
 
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   const options: unknown[] = []
 
@@ -2494,13 +2395,9 @@ test('browser save filters accept an explicit compound suffix', async () => {
     const name = 'backup.tar.gz'
     const mimeType = 'application/gzip'
 
-    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.gz' })).toBe(
-      'cancelled',
-    )
+    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.gz' })).toBe('cancelled')
 
-    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.' })).toBe(
-      'cancelled',
-    )
+    expect(await saveAs(name, bytes, { mimeType, extension: '.tar.' })).toBe('cancelled')
 
     expect(options).toEqual([
       { suggestedName: name, types: [{ accept: { [mimeType]: ['.tar.gz'] } }] },
@@ -2518,14 +2415,10 @@ test('browser save filters accept an explicit compound suffix', async () => {
 test('browser save cancellation holds the picker slot and discards a late destination', async () => {
   chooseFiles([])
 
-  const select =
-    Promise.withResolvers<Awaited<ReturnType<SaveDestinationPicker>>>()
+  const select = Promise.withResolvers<Awaited<ReturnType<SaveDestinationPicker>>>()
 
   const picker = spyOn({ select: () => select.promise }, 'select')
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'showSaveFilePicker',
-  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker')
 
   const controller = new AbortController()
   const reason = new Error('The export view closed')
@@ -2543,10 +2436,7 @@ test('browser save cancellation holds the picker slot and discards a late destin
 
   try {
     controller.abort(reason)
-    await expect(saveAs('other.txt', bytes)).rejects.toHaveProperty(
-      'code',
-      'E_ONYXIA_FILE_BUSY',
-    )
+    await expect(saveAs('other.txt', bytes)).rejects.toHaveProperty('code', 'E_ONYXIA_FILE_BUSY')
 
     expect(picker).toHaveBeenCalledTimes(1)
     select.resolve({
@@ -2792,42 +2682,35 @@ test('reading a prefix stops at the bound even when the attachment is larger', a
   const requestedRanges: Array<string | null> = []
 
   try {
-    expect(await readPrefix(file, { maxBytes: 8 })).toEqual(
-      new Uint8Array([97, 98, 99]),
-    )
+    expect(await readPrefix(file, { maxBytes: 8 })).toEqual(new Uint8Array([97, 98, 99]))
 
     await expect(readBytes(file, { maxBytes: 2 })).rejects.toHaveProperty(
       'code',
       'E_ONYXIA_FILE_TOO_LARGE',
     )
 
-    globalThis.fetch = Object.assign(
-      async (_uri: string, init?: RequestInit) => {
-        requestedRanges.push(new Headers(init?.headers).get('range'))
+    globalThis.fetch = Object.assign(async (_uri: string, init?: RequestInit) => {
+      requestedRanges.push(new Headers(init?.headers).get('range'))
 
-        return new Response(
-          new ReadableStream<Uint8Array>(
-            {
-              pull(controller) {
-                pulls++
-                controller.enqueue(new Uint8Array([97, 98, 99]))
-              },
-              cancel() {
-                cancelled = true
-              },
+      return new Response(
+        new ReadableStream<Uint8Array>(
+          {
+            pull(controller) {
+              pulls++
+              controller.enqueue(new Uint8Array([97, 98, 99]))
             },
-            { highWaterMark: 0 },
-          ),
-        )
-      },
-      originalFetch,
-    )
+            cancel() {
+              cancelled = true
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+      )
+    }, originalFetch)
 
     expect(await readPrefix(file, { maxBytes: 0 })).toEqual(new Uint8Array())
     expect(pulls).toBe(0)
-    expect(await readPrefix(file, { maxBytes: 2 })).toEqual(
-      new Uint8Array([97, 98]),
-    )
+    expect(await readPrefix(file, { maxBytes: 2 })).toEqual(new Uint8Array([97, 98]))
 
     expect(pulls).toBe(1)
     expect(cancelled).toBe(true)

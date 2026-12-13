@@ -60,9 +60,7 @@ export async function playHaptic(preset: HapticPreset): Promise<boolean> {
  * @platform ios android
  * @featured
  */
-export async function playHapticPattern(
-  points: readonly HapticPoint[],
-): Promise<boolean> {
+export async function playHapticPattern(points: readonly HapticPoint[]): Promise<boolean> {
   if (points.length < 2 || points[0].at !== 0) {
     return false
   }
@@ -98,10 +96,7 @@ export async function playHapticPattern(
  * Returns false for unavailable playback or out-of-range values.
  * @platform ios android
  */
-export async function setRealtimeHaptics(
-  intensity: number,
-  sharpness = 0.5,
-): Promise<boolean> {
+export async function setRealtimeHaptics(intensity: number, sharpness = 0.5): Promise<boolean> {
   if (!unit(intensity) || !unit(sharpness)) {
     return false
   }

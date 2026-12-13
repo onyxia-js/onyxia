@@ -1,13 +1,7 @@
 // Adapted from Octane Xplat.
 
 /** One form field in an action. */
-export type AppCommandFieldType =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'object'
-  | 'array'
+export type AppCommandFieldType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array'
 
 /** One form field in an action. */
 export interface AppCommandField {
@@ -64,11 +58,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function validateField(field: unknown, path: string, problems: string[]) {
-  if (
-    !isRecord(field) ||
-    typeof field.type !== 'string' ||
-    !FIELD_TYPES.has(field.type)
-  ) {
+  if (!isRecord(field) || typeof field.type !== 'string' || !FIELD_TYPES.has(field.type)) {
     problems.push(`${path}: missing or unknown field type`)
     return
   }
@@ -96,19 +86,12 @@ function validateField(field: unknown, path: string, problems: string[]) {
   }
 }
 
-const validateFields = (
-  contract: unknown,
-  path: string,
-  problems: string[],
-) => {
+const validateFields = (contract: unknown, path: string, problems: string[]) => {
   if (contract === undefined) {
     return
   }
 
-  if (
-    !isRecord(contract) ||
-    (contract.fields !== undefined && !isRecord(contract.fields))
-  ) {
+  if (!isRecord(contract) || (contract.fields !== undefined && !isRecord(contract.fields))) {
     problems.push(`${path}: must be a { fields } contract`)
     return
   }
@@ -127,19 +110,14 @@ export function validateActionDeclaration(action: unknown): string[] {
   }
 
   if (typeof action.id !== 'string' || !ACTION_ID.test(action.id)) {
-    problems.push(
-      'id: required, 2-128 chars of [a-z0-9._-] starting alphanumeric',
-    )
+    problems.push('id: required, 2-128 chars of [a-z0-9._-] starting alphanumeric')
   }
 
   if (typeof action.title !== 'string' || !action.title.trim()) {
     problems.push('title: required')
   }
 
-  if (
-    action.group !== undefined &&
-    (typeof action.group !== 'string' || !action.group.trim())
-  ) {
+  if (action.group !== undefined && (typeof action.group !== 'string' || !action.group.trim())) {
     problems.push('group: must be a non-empty section label')
   }
 
@@ -152,10 +130,7 @@ export function validateActionDeclaration(action: unknown): string[] {
 
   const effects = action.effects
 
-  if (
-    effects !== undefined &&
-    (!isRecord(effects) || typeof effects.summary !== 'string')
-  ) {
+  if (effects !== undefined && (!isRecord(effects) || typeof effects.summary !== 'string')) {
     problems.push('effects.summary: required')
   }
 
@@ -166,9 +141,7 @@ export function validateActionDeclaration(action: unknown): string[] {
     typeof route !== 'function' &&
     (typeof route !== 'string' || !route.trim())
   ) {
-    problems.push(
-      'route: must be a non-empty URL string or an input-derived function',
-    )
+    problems.push('route: must be a non-empty URL string or an input-derived function')
   }
 
   validateFields(action.input, 'input', problems)
@@ -176,12 +149,7 @@ export function validateActionDeclaration(action: unknown): string[] {
   return problems
 }
 
-const checkValue = (
-  field: AppCommandField,
-  value: unknown,
-  path: string,
-  errors: string[],
-) => {
+const checkValue = (field: AppCommandField, value: unknown, path: string, errors: string[]) => {
   const typeOf = (v: unknown) =>
     v === null
       ? 'null'

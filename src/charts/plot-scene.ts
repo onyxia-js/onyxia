@@ -67,15 +67,10 @@ export function formatX(value: ChartX): string {
 }
 
 function finiteMargin(value: number | undefined, fallback: number) {
-  return value !== undefined && Number.isFinite(value)
-    ? Math.max(0, value)
-    : fallback
+  return value !== undefined && Number.isFinite(value) ? Math.max(0, value) : fallback
 }
 
-function extent(
-  values: Iterable<number>,
-  includeZero = false,
-): [number, number] {
+function extent(values: Iterable<number>, includeZero = false): [number, number] {
   let low = includeZero ? 0 : Infinity
   let high = includeZero ? 0 : -Infinity
 
@@ -105,25 +100,16 @@ function extent(
 function tickCount(value: number | undefined, fallback: number) {
   return Math.max(
     1,
-    Math.min(
-      50,
-      Math.floor(Number.isFinite(value) ? (value ?? fallback) : fallback),
-    ),
+    Math.min(50, Math.floor(Number.isFinite(value) ? (value ?? fallback) : fallback)),
   )
 }
 
-function formatTick<Value extends ChartX>(
-  axis: AxisSpec<Value> | undefined,
-  value: Value,
-) {
+function formatTick<Value extends ChartX>(axis: AxisSpec<Value> | undefined, value: Value) {
   return axis?.format?.(value) ?? formatX(value)
 }
 
 function isValidX(x: ChartX) {
-  return (
-    typeof x === 'string' ||
-    Number.isFinite(x instanceof Date ? x.getTime() : x)
-  )
+  return typeof x === 'string' || Number.isFinite(x instanceof Date ? x.getTime() : x)
 }
 
 export function computePlotScene(
@@ -133,28 +119,17 @@ export function computePlotScene(
 ): Scene | null {
   const isPie = props.type === 'pie'
   const { margin, xAxis, yAxis } = props
-  const left = finiteMargin(
-    margin?.left,
-    isPie || yAxis?.labels === false ? 10 : 46,
-  )
+  const left = finiteMargin(margin?.left, isPie || yAxis?.labels === false ? 10 : 46)
 
   const top = finiteMargin(margin?.top, 8)
   const plot = {
     x: left,
     y: top,
     width: width - left - finiteMargin(margin?.right, 10),
-    height:
-      height -
-      top -
-      finiteMargin(margin?.bottom, isPie || xAxis?.labels === false ? 8 : 26),
+    height: height - top - finiteMargin(margin?.bottom, isPie || xAxis?.labels === false ? 8 : 26),
   }
 
-  if (
-    !Number.isFinite(width) ||
-    !Number.isFinite(height) ||
-    plot.width <= 0 ||
-    plot.height <= 0
-  ) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || plot.width <= 0 || plot.height <= 0) {
     return null
   }
 
@@ -175,24 +150,19 @@ export function computePlotScene(
   if (isPie) {
     // Scale before summing to keep large positive values from overflowing.
     const data = series.flatMap(({ values }) =>
-      values.filter(
-        (value): value is Datum => value !== null && value.hit.y > 0,
-      ),
+      values.filter((value): value is Datum => value !== null && value.hit.y > 0),
     )
 
     const max = data.reduce((value, datum) => Math.max(value, datum.hit.y), 0)
     const radius = Math.min(plot.width, plot.height) / 2
     const ratio = props.innerRadiusRatio ?? 0
-    const inner =
-      radius * (Number.isFinite(ratio) ? Math.max(0, Math.min(0.99, ratio)) : 0)
+    const inner = radius * (Number.isFinite(ratio) ? Math.max(0, Math.min(0.99, ratio)) : 0)
 
     const arcs = pie<Datum>()
       .value((datum) => datum.hit.y / max)
       .sort(null)(data)
 
-    const shape = arc<(typeof arcs)[number]>()
-      .innerRadius(inner)
-      .outerRadius(radius)
+    const shape = arc<(typeof arcs)[number]>().innerRadius(inner).outerRadius(radius)
 
     const cx = plot.x + plot.width / 2
     const cy = plot.y + plot.height / 2
@@ -203,8 +173,7 @@ export function computePlotScene(
     arcs.forEach((slice, order) => {
       const { hit, name } = slice.data
       const color =
-        props.series[hit.series].values[hit.index].color ??
-        palette[order % palette.length]
+        props.series[hit.series].values[hit.index].color ?? palette[order % palette.length]
 
       const d = shape(slice)
 
@@ -240,30 +209,21 @@ export function computePlotScene(
     }
   }
 
-  const firstX = props.series
-    .flatMap(({ values }) => values)
-    .find(({ x }) => isValidX(x))?.x
+  const firstX = props.series.flatMap(({ values }) => values).find(({ x }) => isValidX(x))?.x
 
   const kind =
     props.xScale ??
-    (firstX instanceof Date
-      ? 'time'
-      : typeof firstX === 'number'
-        ? 'linear'
-        : 'category')
+    (firstX instanceof Date ? 'time' : typeof firstX === 'number' ? 'linear' : 'category')
 
   const matches = (value: ChartX) =>
-    kind === 'category' ||
-    (kind === 'time' ? value instanceof Date : typeof value === 'number')
+    kind === 'category' || (kind === 'time' ? value instanceof Date : typeof value === 'number')
 
   const allX = props.series
     .flatMap(({ values }) => values.map(({ x }) => x))
     .filter((value) => isValidX(value) && matches(value))
 
   const allY = series.flatMap(({ values }) =>
-    values.flatMap((datum) =>
-      datum && matches(datum.hit.x) ? [datum.hit.y] : [],
-    ),
+    values.flatMap((datum) => (datum && matches(datum.hit.x) ? [datum.hit.y] : [])),
   )
 
   const xCount = tickCount(xAxis?.tickCount, Math.floor(plot.width / 60))
@@ -274,21 +234,15 @@ export function computePlotScene(
 
   const linear = scaleLinear()
     .domain(
-      extent(
-        allX.flatMap((value) =>
-          typeof value === 'number' ? [value / xMagnitude] : [],
-        ),
-      ),
+      extent(allX.flatMap((value) => (typeof value === 'number' ? [value / xMagnitude] : []))),
     )
     .range(xRange)
 
   const time = scaleUtc()
     .domain(
-      extent(
-        allX.flatMap((value) =>
-          value instanceof Date ? [value.getTime()] : [],
-        ),
-      ).map((value) => new Date(value)),
+      extent(allX.flatMap((value) => (value instanceof Date ? [value.getTime()] : []))).map(
+        (value) => new Date(value),
+      ),
     )
     .range(xRange)
 
@@ -307,9 +261,7 @@ export function computePlotScene(
       return category(categoryKey(value))
     }
 
-    return value instanceof Date
-      ? time(value)
-      : linear(Number(value) / xMagnitude)
+    return value instanceof Date ? time(value) : linear(Number(value) / xMagnitude)
   }
 
   const xTicks: ChartX[] =
@@ -416,9 +368,7 @@ export function computePlotScene(
     }
   }
 
-  for (const tick of y.ticks(
-    tickCount(yAxis?.tickCount, Math.floor(plot.height / 24)),
-  )) {
+  for (const tick of y.ticks(tickCount(yAxis?.tickCount, Math.floor(plot.height / 24)))) {
     const py = y(tick)
     const value = tick * yMagnitude
 
@@ -457,17 +407,13 @@ export function computePlotScene(
 }
 
 function categoryKey(value: ChartX) {
-  return value instanceof Date
-    ? `date:${value.getTime()}`
-    : `${typeof value}:${value}`
+  return value instanceof Date ? `date:${value.getTime()}` : `${typeof value}:${value}`
 }
 
 function normalization([low, high]: [number, number]) {
   const magnitude = Math.max(Math.abs(low), Math.abs(high))
 
-  return magnitude > 0 && (magnitude > 1e150 || magnitude < 1e-150)
-    ? magnitude
-    : 1
+  return magnitude > 0 && (magnitude > 1e150 || magnitude < 1e-150) ? magnitude : 1
 }
 
 /** Resolve plot coordinates to a slice or the nearest point. */
@@ -496,9 +442,8 @@ export function hitTestPlot(
     const angle = (Math.atan2(dx, -dy) + turn) % turn
 
     return (
-      slices.find(
-        ({ startAngle, endAngle }) => angle >= startAngle && angle < endAngle,
-      )?.point ?? null
+      slices.find(({ startAngle, endAngle }) => angle >= startAngle && angle < endAngle)?.point ??
+      null
     )
   }
 

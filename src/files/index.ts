@@ -180,16 +180,11 @@ export async function pick({
   signal,
   ...selectionLimits
 }: PickOptions = {}): Promise<PickResult> {
-  return runPicker(
-    pickerBackend(),
-    { ...selectionLimits, multiple },
-    signal,
-    async () => {
-      const result = await One.DocumentPicker.getDocument({ type, multiple })
+  return runPicker(pickerBackend(), { ...selectionLimits, multiple }, signal, async () => {
+    const result = await One.DocumentPicker.getDocument({ type, multiple })
 
-      return result.canceled ? null : result.assets
-    },
-  )
+    return result.canceled ? null : result.assets
+  })
 }
 
 /** Media offered by a photo library or camera picker. */
@@ -228,8 +223,7 @@ export async function pickMedia({
   if (
     camera &&
     One.platform === 'macos' &&
-    (mediaTypes === 'videos' ||
-      (Array.isArray(mediaTypes) && !mediaTypes.includes('images')))
+    (mediaTypes === 'videos' || (Array.isArray(mediaTypes) && !mediaTypes.includes('images')))
   ) {
     return { status: 'unsupported' }
   }
@@ -253,8 +247,7 @@ export async function pickMedia({
         ? null
         : result.assets.map((asset) => ({
             uri: asset.uri,
-            name:
-              asset.fileName || (asset.type === 'video' ? 'Video' : 'Photo'),
+            name: asset.fileName || (asset.type === 'video' ? 'Video' : 'Photo'),
             mimeType: asset.mimeType,
             size: asset.fileSize,
             media: describeMedia(asset),
@@ -277,8 +270,7 @@ function describeMedia({
   duration?: number
 }): AttachmentMedia | undefined {
   const family = mimeType?.split('/', 1)[0]
-  const kind =
-    type ?? (family === 'image' || family === 'video' ? family : undefined)
+  const kind = type ?? (family === 'image' || family === 'video' ? family : undefined)
 
   if (!kind) {
     return
@@ -288,10 +280,7 @@ function describeMedia({
     kind,
     ...(Number.isSafeInteger(width) && width > 0 ? { width } : undefined),
     ...(Number.isSafeInteger(height) && height > 0 ? { height } : undefined),
-    ...(kind === 'video' &&
-    duration !== undefined &&
-    Number.isFinite(duration) &&
-    duration >= 0
+    ...(kind === 'video' && duration !== undefined && Number.isFinite(duration) && duration >= 0
       ? { durationMs: duration }
       : undefined),
   }
@@ -320,9 +309,7 @@ async function runPicker(
   if (picking || (usesSharedNativeFileDialogs() && saving)) {
     throw fileError(
       'E_ONYXIA_FILE_BUSY',
-      picking
-        ? 'An attachment picker is already open'
-        : 'A save dialog is already active',
+      picking ? 'An attachment picker is already open' : 'A save dialog is already active',
     )
   }
 
@@ -337,13 +324,9 @@ async function runPicker(
         throw error
       }
 
-      throw fileError(
-        'E_ONYXIA_FILE_PICK_FAILED',
-        'Could not choose an attachment',
-        {
-          cause: error,
-        },
-      )
+      throw fileError('E_ONYXIA_FILE_PICK_FAILED', 'Could not choose an attachment', {
+        cause: error,
+      })
     })
 
     if (!assets?.length) {
@@ -360,9 +343,7 @@ async function runPicker(
       }
     }
 
-    const reason = signal?.aborted
-      ? undefined
-      : rejectSelection(attachments, limits)
+    const reason = signal?.aborted ? undefined : rejectSelection(attachments, limits)
 
     if (!reason && !signal?.aborted) {
       return { status: 'picked', attachments }
@@ -370,9 +351,7 @@ async function runPicker(
 
     await releaseAll(attachments)
 
-    return reason && !signal?.aborted
-      ? { status: 'rejected', reason }
-      : { status: 'cancelled' }
+    return reason && !signal?.aborted ? { status: 'rejected', reason } : { status: 'cancelled' }
   } finally {
     picking = false
   }
@@ -543,34 +522,21 @@ export async function createAttachment(
     }
   }
 
-  const temporary = await creationStep(
-    createNativeTemporaryAttachment(name),
-    signal,
-  )
+  const temporary = await creationStep(createNativeTemporaryAttachment(name), signal)
 
-  return disposeOnFailure<CreateAttachmentResult>(
-    temporary.dispose,
-    async () => {
-      checkAbort(signal, 'Attachment creation aborted')
-      await creationStep(temporary.write(snapshot), signal)
-      checkAbort(signal, 'Attachment creation aborted')
-      return {
-        status: 'attached',
-        attachment: ownAttachment(
-          metadata,
-          temporary.uri,
-          temporary.backend,
-          temporary.dispose,
-        ),
-      }
-    },
-  )
+  return disposeOnFailure<CreateAttachmentResult>(temporary.dispose, async () => {
+    checkAbort(signal, 'Attachment creation aborted')
+    await creationStep(temporary.write(snapshot), signal)
+    checkAbort(signal, 'Attachment creation aborted')
+    return {
+      status: 'attached',
+      attachment: ownAttachment(metadata, temporary.uri, temporary.backend, temporary.dispose),
+    }
+  })
 }
 
 /** Byte limit, progress, cancellation, and metadata for a streamed attachment. */
-export interface CreateStreamAttachmentOptions
-  extends ReadOptions,
-    StoreFileOptions {}
+export interface CreateStreamAttachmentOptions extends ReadOptions, StoreFileOptions {}
 
 /**
  * Create an owned temporary attachment from a byte stream. Release it after its last consumer.
@@ -608,57 +574,40 @@ export async function createAttachmentFromStream(
       signal,
     )
 
-    return disposeOnFailure<CreateAttachmentResult>(
-      temporary.dispose,
-      async () => {
-        const size = await writeStream(source, read, temporary.createWritable)
-
-        checkAbort(signal, 'Attachment creation aborted')
-
-        const uri = await creationStep(temporary.createUri(), signal)
-
-        checkAbort(signal, 'Attachment creation aborted')
-        return {
-          status: 'attached',
-          attachment: ownAttachment(
-            { ...metadata, size },
-            uri,
-            'web',
-            temporary.dispose,
-          ),
-        }
-      },
-    )
-  }
-
-  const temporary = await creationStep(
-    createNativeTemporaryAttachment(name),
-    signal,
-  )
-
-  return disposeOnFailure<CreateAttachmentResult>(
-    temporary.dispose,
-    async () => {
+    return disposeOnFailure<CreateAttachmentResult>(temporary.dispose, async () => {
       const size = await writeStream(source, read, temporary.createWritable)
+
+      checkAbort(signal, 'Attachment creation aborted')
+
+      const uri = await creationStep(temporary.createUri(), signal)
 
       checkAbort(signal, 'Attachment creation aborted')
       return {
         status: 'attached',
-        attachment: ownAttachment(
-          { ...metadata, size },
-          temporary.uri,
-          temporary.backend,
-          temporary.dispose,
-        ),
+        attachment: ownAttachment({ ...metadata, size }, uri, 'web', temporary.dispose),
       }
-    },
-  )
+    })
+  }
+
+  const temporary = await creationStep(createNativeTemporaryAttachment(name), signal)
+
+  return disposeOnFailure<CreateAttachmentResult>(temporary.dispose, async () => {
+    const size = await writeStream(source, read, temporary.createWritable)
+
+    checkAbort(signal, 'Attachment creation aborted')
+    return {
+      status: 'attached',
+      attachment: ownAttachment(
+        { ...metadata, size },
+        temporary.uri,
+        temporary.backend,
+        temporary.dispose,
+      ),
+    }
+  })
 }
 
-async function creationStep<T>(
-  pending: Promise<T>,
-  signal?: AbortSignal,
-): Promise<T> {
+async function creationStep<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
   try {
     return await pending
   } catch (error) {
@@ -669,9 +618,7 @@ async function creationStep<T>(
 
 async function createNativeTemporaryAttachment(name: string) {
   if (process.env.ONE_PLATFORM === 'linux') {
-    const { createLinuxTemporaryFile } = await import(
-      'onyxia/files/linux-temporary-file.js'
-    )
+    const { createLinuxTemporaryFile } = await import('onyxia/files/linux-temporary-file.js')
 
     const { file, dispose } = await createLinuxTemporaryFile(name)
 
@@ -690,15 +637,9 @@ async function createNativeTemporaryAttachment(name: string) {
   }
 }
 
-async function createBrowserTemporaryAttachment(
-  storage: BrowserStorage,
-  mimeType?: string,
-) {
+async function createBrowserTemporaryAttachment(storage: BrowserStorage, mimeType?: string) {
   const root = await storage.getDirectory()
-  const directory = await root.getDirectoryHandle(
-    'onyxia-temporary-attachments',
-    { create: true },
-  )
+  const directory = await root.getDirectoryHandle('onyxia-temporary-attachments', { create: true })
 
   const id = crypto.randomUUID()
   const file = await directory.getFileHandle(id, { create: true })
@@ -739,10 +680,7 @@ async function createBrowserTemporaryAttachment(
       }
 
       if (errors.length > 1) {
-        throw new AggregateError(
-          errors,
-          'Could not release the browser attachment',
-        )
+        throw new AggregateError(errors, 'Could not release the browser attachment')
       }
 
       if (errors.length === 1) {
@@ -762,10 +700,7 @@ async function disposeOnFailure<T>(
     try {
       await dispose()
     } catch (cleanup) {
-      throw new AggregateError(
-        [error, cleanup],
-        'Could not create or clean up the attachment',
-      )
+      throw new AggregateError([error, cleanup], 'Could not create or clean up the attachment')
     }
 
     throw error
@@ -782,10 +717,7 @@ function ownAttachment(
     [attachmentBrand]: true as const,
     name,
     mimeType,
-    size:
-      size !== undefined && Number.isSafeInteger(size) && size >= 0
-        ? size
-        : undefined,
+    size: size !== undefined && Number.isSafeInteger(size) && size >= 0 ? size : undefined,
     ...(media ? { media: Object.freeze({ ...media }) } : undefined),
   })
 
@@ -831,8 +763,7 @@ async function consumeChunks(
     }
 
     if (bytes.length > 0) {
-      const chunk =
-        bytes.length > remaining ? bytes.subarray(0, remaining) : bytes
+      const chunk = bytes.length > remaining ? bytes.subarray(0, remaining) : bytes
 
       remaining -= chunk.length
       await consume(chunk)
@@ -842,11 +773,7 @@ async function consumeChunks(
   checkAbort(signal)
 }
 
-async function fetchAttachment(
-  uri: string,
-  { signal, maxBytes }: ReadOptions,
-  start?: number,
-) {
+async function fetchAttachment(uri: string, { signal, maxBytes }: ReadOptions, start?: number) {
   if (start !== undefined && uri.startsWith('blob:')) {
     const response = await fetch(uri, {
       signal,
@@ -870,9 +797,7 @@ async function fetchAttachment(
     checkAbort(signal)
 
     if (response?.status === 416) {
-      const length = /^bytes \*\/(\d+)$/i.exec(
-        response.headers.get('Content-Range') ?? '',
-      )?.[1]
+      const length = /^bytes \*\/(\d+)$/i.exec(response.headers.get('Content-Range') ?? '')?.[1]
 
       if (isPastBlobEnd(start, length)) {
         return
@@ -884,10 +809,7 @@ async function fetchAttachment(
 
   if (start !== undefined && response.status === 206) {
     void response.body?.cancel().catch(() => {})
-    throw fileError(
-      'E_ONYXIA_FILE_READ_FAILED',
-      'Unexpected partial attachment response',
-    )
+    throw fileError('E_ONYXIA_FILE_READ_FAILED', 'Unexpected partial attachment response')
   }
 
   return { response, skip: start ?? 0 }
@@ -948,16 +870,12 @@ async function readResource(
     if (resource.backend === 'linux') {
       const file = linuxFile(resource.uri)
       const stream =
-        start !== undefined
-          ? file.slice(start, start + options.maxBytes).stream()
-          : file.stream()
+        start !== undefined ? file.slice(start, start + options.maxBytes).stream() : file.stream()
 
       return await consumeStream(stream, options, deliver, partial)
     }
 
-    const handle = new One.FileSystem.File(resource.uri).open(
-      One.FileSystem.FileMode.ReadOnly,
-    )
+    const handle = new One.FileSystem.File(resource.uri).open(One.FileSystem.FileMode.ReadOnly)
 
     try {
       if (start) {
@@ -1132,9 +1050,7 @@ export function openAttachmentStream(
     })
   }
 
-  function startReading(
-    output: ReadableStreamDefaultController<Uint8Array>,
-  ): Promise<void> {
+  function startReading(output: ReadableStreamDefaultController<Uint8Array>): Promise<void> {
     const abort = () => {
       if (signal) {
         output.error(fileAbortError(signal, 'Attachment read aborted'))
@@ -1145,10 +1061,8 @@ export function openAttachmentStream(
 
     signal?.addEventListener('abort', abort, { once: true })
 
-    return readChunks(
-      attachment,
-      { maxBytes, onProgress, signal: controller.signal },
-      (chunk) => writer.write(chunk),
+    return readChunks(attachment, { maxBytes, onProgress, signal: controller.signal }, (chunk) =>
+      writer.write(chunk),
     )
       .then(() => writer.close())
       .catch((error) => writer.abort(error).catch(() => {}))
@@ -1218,10 +1132,7 @@ function validateReadOptions({ maxBytes, signal }: ReadOptions) {
   checkAbort(signal)
 }
 
-function validateStreamInput(
-  source: ReadableStream<Uint8Array>,
-  options: ReadOptions,
-) {
+function validateStreamInput(source: ReadableStream<Uint8Array>, options: ReadOptions) {
   validateReadOptions(options)
   if (source.locked) {
     throw new TypeError('The file source stream is already locked')
@@ -1290,10 +1201,7 @@ async function collectReadBytes(
  * Read a bounded attachment as a Blob for multipart uploads and other Blob consumers.
  * The result retains its bytes and reported MIME type after the attachment is released.
  */
-export async function readBlob(
-  attachment: Attachment,
-  options: ReadOptions,
-): Promise<Blob> {
+export async function readBlob(attachment: Attachment, options: ReadOptions): Promise<Blob> {
   const parts: Uint8Array<ArrayBuffer>[] = []
 
   await readChunks(attachment, options, (chunk) => {
@@ -1437,9 +1345,7 @@ export async function release(attachment: Attachment): Promise<void> {
  *
  * @featured
  */
-export async function releaseAll(
-  attachments: Iterable<Attachment>,
-): Promise<void> {
+export async function releaseAll(attachments: Iterable<Attachment>): Promise<void> {
   const unique = new Set<Attachment>()
   const failures: unknown[] = []
 
@@ -1471,8 +1377,8 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
 
   if (backend === 'linux') {
     if (process.env.ONE_PLATFORM === 'linux') {
-      return import('onyxia/files/linux-picker-cleanup.js').then(
-        ({ releaseLinuxPickerFile }) => releaseLinuxPickerFile(uri),
+      return import('onyxia/files/linux-picker-cleanup.js').then(({ releaseLinuxPickerFile }) =>
+        releaseLinuxPickerFile(uri),
       )
     }
 
@@ -1553,17 +1459,13 @@ export async function saveAs(
     if (!picker && process.env.ONE_PLATFORM === 'macos') {
       const { nativeSaveAs } = await import('onyxia/files/native-save.macos.js')
 
-      return destinationOperation(() =>
-        nativeSaveAs(name, snapshot.buffer, signal),
-      )
+      return destinationOperation(() => nativeSaveAs(name, snapshot.buffer, signal))
     }
 
     if (!picker && process.env.ONE_PLATFORM === 'ios') {
       const { nativeSaveAs } = await import('onyxia/files/native-save.ios.js')
 
-      return destinationOperation(() =>
-        nativeSaveAs(name, snapshot.buffer, signal),
-      )
+      return destinationOperation(() => nativeSaveAs(name, snapshot.buffer, signal))
     }
 
     if (!picker) {
@@ -1653,14 +1555,7 @@ export async function saveAttachmentAs(
 export async function saveStreamAs(
   name: string,
   source: ReadableStream<Uint8Array>,
-  {
-    maxBytes,
-    signal,
-    onProgress,
-    mimeType,
-    destinationPicker,
-    extension,
-  }: SaveStreamOptions,
+  { maxBytes, signal, onProgress, mimeType, destinationPicker, extension }: SaveStreamOptions,
 ): Promise<SaveResult> {
   const picker = destinationPicker ?? defaultSavePicker(extension)
 
@@ -1683,26 +1578,18 @@ async function saveFromWriter(
   write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
 ): Promise<SaveResult> {
   return withSaveDialog(name, async () => {
-    if (
-      !picker &&
-      (process.env.ONE_PLATFORM === 'macos' ||
-        process.env.ONE_PLATFORM === 'ios')
-    ) {
+    if (!picker && (process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios')) {
       const { withStagedFile } = await import('onyxia/files/staged-file.js')
 
       return withStagedFile(name, signal, async (source) => {
-        await write(() =>
-          openFileOutput(() => openNativeOutput(source), { signal }),
-        )
+        await write(() => openFileOutput(() => openNativeOutput(source), { signal }))
 
         checkAbort(signal)
         if (process.env.ONE_PLATFORM === 'macos') {
           const { saveStagedCopy } = await import('onyxia/files/native-save.macos.js')
 
           checkAbort(signal)
-          return destinationOperation(() =>
-            saveStagedCopy(name, source.uri, signal),
-          )
+          return destinationOperation(() => saveStagedCopy(name, source.uri, signal))
         }
 
         if (process.env.ONE_PLATFORM === 'ios') {
@@ -1730,33 +1617,27 @@ async function saveFromWriter(
       return destination
     }
 
-    await write(() =>
-      openFileOutput(() => destination.createWritable(), { signal }),
-    )
+    await write(() => openFileOutput(() => destination.createWritable(), { signal }))
 
     return 'saved'
   })
 }
 
-type DestinationErrorCode =
-  | 'E_ONYXIA_FILE_SAVE_FAILED'
-  | 'E_ONYXIA_FILE_STORE_FAILED'
+type DestinationErrorCode = 'E_ONYXIA_FILE_SAVE_FAILED' | 'E_ONYXIA_FILE_STORE_FAILED'
 
 async function openFileOutput(
   open: () => Promise<SaveWriter>,
   { code, signal }: { code?: DestinationErrorCode; signal?: AbortSignal } = {},
 ): Promise<SaveWriter> {
-  const writer = await destinationOperation(open, code).catch(
-    (error: unknown) => {
-      if (code === 'E_ONYXIA_FILE_STORE_FAILED') {
-        checkAbort(signal, 'File storage aborted')
-      } else {
-        checkSaveAbort(signal)
-      }
+  const writer = await destinationOperation(open, code).catch((error: unknown) => {
+    if (code === 'E_ONYXIA_FILE_STORE_FAILED') {
+      checkAbort(signal, 'File storage aborted')
+    } else {
+      checkSaveAbort(signal)
+    }
 
-      throw error
-    },
-  )
+    throw error
+  })
 
   return {
     write: (bytes) => destinationOperation(() => writer.write(bytes), code),
@@ -1777,9 +1658,7 @@ async function destinationOperation<T>(
     }
 
     const message =
-      code === 'E_ONYXIA_FILE_STORE_FAILED'
-        ? 'Could not store file'
-        : 'Could not save file'
+      code === 'E_ONYXIA_FILE_STORE_FAILED' ? 'Could not store file' : 'Could not save file'
 
     throw fileError(code, message, {
       cause: error,
@@ -1787,17 +1666,12 @@ async function destinationOperation<T>(
   }
 }
 
-async function withSaveDialog(
-  name: string,
-  save: () => Promise<SaveResult>,
-): Promise<SaveResult> {
+async function withSaveDialog(name: string, save: () => Promise<SaveResult>): Promise<SaveResult> {
   assertFileName(name)
   if (saving || (usesSharedNativeFileDialogs() && picking)) {
     throw fileError(
       'E_ONYXIA_FILE_BUSY',
-      saving
-        ? 'A save dialog is already active'
-        : 'An attachment picker is already open',
+      saving ? 'A save dialog is already active' : 'An attachment picker is already open',
     )
   }
 
@@ -1830,20 +1704,14 @@ async function chooseSaveDestination(
       throw error
     }
 
-    throw fileError(
-      'E_ONYXIA_FILE_SAVE_FAILED',
-      'Could not choose a save destination',
-      {
-        cause: error,
-      },
-    )
+    throw fileError('E_ONYXIA_FILE_SAVE_FAILED', 'Could not choose a save destination', {
+      cause: error,
+    })
   }
 }
 
 function canSaveNatively() {
-  return (
-    process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios'
-  )
+  return process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios'
 }
 
 /**
@@ -1861,10 +1729,7 @@ export function suggestFileName(name: string): string {
 
 function assertFileName(name: string) {
   if (!name || name === '.' || name === '..' || /[/\\\0]/.test(name)) {
-    throw fileError(
-      'E_ONYXIA_FILE_INVALID_NAME',
-      'Expected a file name without path separators',
-    )
+    throw fileError('E_ONYXIA_FILE_INVALID_NAME', 'Expected a file name without path separators')
   }
 }
 
@@ -1934,11 +1799,7 @@ export async function listStoredFiles(): Promise<ListStoredResult> {
 
     const { uri } = backend.file(id)
 
-    if (
-      entry.uri === uri &&
-      typeof storedAccess.get(uri) !== 'string' &&
-      !exclusive.has(uri)
-    ) {
+    if (entry.uri === uri && typeof storedAccess.get(uri) !== 'string' && !exclusive.has(uri)) {
       files.push({ id, uri })
     }
   }
@@ -1985,8 +1846,7 @@ export async function openStoredFile(
     return { status: 'unsupported' }
   }
 
-  const checkOpeningAbort = () =>
-    checkAbort(signal, 'Opening the stored file was aborted')
+  const checkOpeningAbort = () => checkAbort(signal, 'Opening the stored file was aborted')
 
   checkOpeningAbort()
 
@@ -2100,12 +1960,7 @@ async function openStoredAttachment(
     return
   }
 
-  return ownAttachment(
-    { name, size: info.size, mimeType, media },
-    file.uri,
-    backend.kind,
-    close,
-  )
+  return ownAttachment({ name, size: info.size, mimeType, media }, file.uri, backend.kind, close)
 }
 
 /** Optional display metadata and cancellation when opening an app-owned local file. */
@@ -2148,20 +2003,17 @@ export async function openLocalAttachment(
     assertFileName(name)
   }
 
-  const info = await localFileInfo(url, backend === 'linux').catch(
-    (error: unknown) => {
-      checkAbort(signal, abortMessage)
-      throw error
-    },
-  )
+  const info = await localFileInfo(url, backend === 'linux').catch((error: unknown) => {
+    checkAbort(signal, abortMessage)
+    throw error
+  })
 
   checkAbort(signal, abortMessage)
   if (!info.exists) {
     return { status: 'missing' }
   }
 
-  const displayName =
-    name ?? decodeURIComponent(url.pathname.split('/').at(-1) ?? '')
+  const displayName = name ?? decodeURIComponent(url.pathname.split('/').at(-1) ?? '')
 
   return {
     status: 'opened',
@@ -2175,8 +2027,7 @@ export async function openLocalAttachment(
 }
 
 /** A readable local file URL and metadata supplied by a native integration. */
-export interface LocalFileInput
-  extends Omit<OpenLocalAttachmentOptions, 'signal'> {
+export interface LocalFileInput extends Omit<OpenLocalAttachmentOptions, 'signal'> {
   /** Absolute file URL that the caller has permission to read. */
   uri: string
 }
@@ -2188,9 +2039,7 @@ export interface AttachLocalFilesOptions extends SelectionLimits {
 }
 
 /** Result of local intake. A missing entry includes its zero-based input index. */
-export type AttachLocalFilesResult =
-  | AttachResult
-  | { status: 'missing'; index: number }
+export type AttachLocalFilesResult = AttachResult | { status: 'missing'; index: number }
 
 /**
  * Attach local files from a native integration and validate them as one selection.
@@ -2274,17 +2123,12 @@ function parseLocalAttachmentUri(uri: string): URL {
       }
     }
   } catch (error) {
-    throw fileError(
-      'E_ONYXIA_FILE_INVALID_LOCAL_URI',
-      'Expected an absolute local file URL',
-      { cause: error },
-    )
+    throw fileError('E_ONYXIA_FILE_INVALID_LOCAL_URI', 'Expected an absolute local file URL', {
+      cause: error,
+    })
   }
 
-  throw fileError(
-    'E_ONYXIA_FILE_INVALID_LOCAL_URI',
-    'Expected an absolute local file URL',
-  )
+  throw fileError('E_ONYXIA_FILE_INVALID_LOCAL_URI', 'Expected an absolute local file URL')
 }
 
 async function localFileInfo(
@@ -2325,14 +2169,12 @@ async function localFileInfo(
         : undefined
 
   if (foundation) {
-    const target = foundation.NSURL.initFileURLWithPath(
-      decodeURIComponent(url.pathname),
-    )
+    const target = foundation.NSURL.initFileURLWithPath(decodeURIComponent(url.pathname))
 
     const resolved = target.resolvingSymlinksInPath
-    const regular = (
-      resolved ? foundation.NSURL.initString(resolved) : target
-    )?.getResourceValue('isRegularFileKey').$out.value
+    const regular = (resolved ? foundation.NSURL.initString(resolved) : target)?.getResourceValue(
+      'isRegularFileKey',
+    ).$out.value
 
     if (regular !== true && regular !== 1) {
       return { exists: false }
@@ -2353,9 +2195,7 @@ export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
  * Remove a stored copy after releasing any attachments opened from it.
  * Resolves the record inside this module's current app-private storage directory.
  */
-export async function removeStoredFile(
-  stored: StoredFileLocation,
-): Promise<RemoveStoredResult> {
+export async function removeStoredFile(stored: StoredFileLocation): Promise<RemoveStoredResult> {
   const location = { id: stored?.id, uri: stored?.uri }
   const backend = await storedFilesBackend()
 
@@ -2394,35 +2234,24 @@ export async function removeStoredFile(
   }
 }
 
-function resolveStoredFile(
-  stored: StoredFileLocation,
-  backend: StoredBackend,
-): StoredTarget {
+function resolveStoredFile(stored: StoredFileLocation, backend: StoredBackend): StoredTarget {
   const id = storedFileId(stored)
 
   if (!id) {
-    throw fileError(
-      'E_ONYXIA_FILE_INVALID_STORED_URI',
-      'Invalid stored file URI',
-    )
+    throw fileError('E_ONYXIA_FILE_INVALID_STORED_URI', 'Invalid stored file URI')
   }
 
   const file = backend.file(id)
 
   if (!matchesStoredLocation(stored, file.uri)) {
-    throw fileError(
-      'E_ONYXIA_FILE_INVALID_STORED_URI',
-      'Invalid stored file URI',
-    )
+    throw fileError('E_ONYXIA_FILE_INVALID_STORED_URI', 'Invalid stored file URI')
   }
 
   return file
 }
 
 /** Whether the current client stored the bytes in the app's private documents folder. */
-export type StoreResult =
-  | { status: 'stored'; file: StoredFile }
-  | { status: 'unsupported' }
+export type StoreResult = { status: 'stored'; file: StoredFile } | { status: 'unsupported' }
 
 /** Metadata and cancellation for storing generated bytes in app-private storage. */
 export interface StoreFileOptions {
@@ -2529,8 +2358,7 @@ function writeStream(
   openOutput: () => Promise<SaveWriter>,
 ) {
   return writeChunks(
-    (consume) =>
-      consumeStream(source, options, withReadProgress(consume, options)),
+    (consume) => consumeStream(source, options, withReadProgress(consume, options)),
     options.signal,
     openOutput,
   )
@@ -2567,17 +2395,11 @@ async function writeChunks(
   }
 }
 
-async function discardFailedOutput(
-  output: SaveWriter,
-  failure: unknown,
-): Promise<never> {
+async function discardFailedOutput(output: SaveWriter, failure: unknown): Promise<never> {
   try {
     await output.abort()
   } catch (cleanup) {
-    throw new AggregateError(
-      [failure, cleanup],
-      'Could not write or discard the file output',
-    )
+    throw new AggregateError([failure, cleanup], 'Could not write or discard the file output')
   }
 
   throw failure
@@ -2679,10 +2501,7 @@ async function writeStoredFile(
         await deleteStoredOutput(file, backend)
       }
     } catch (cleanup) {
-      throw new AggregateError(
-        [error, cleanup],
-        'Could not write or clean up the stored file',
-      )
+      throw new AggregateError([error, cleanup], 'Could not write or clean up the stored file')
     }
 
     throw error
@@ -2756,9 +2575,7 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
 
             const entries = await One.FileSystem.readDirectory(uri)
 
-            return isSymbolicLink
-              ? entries.filter((entry) => !isSymbolicLink(entry.uri))
-              : entries
+            return isSymbolicLink ? entries.filter((entry) => !isSymbolicLink(entry.uri)) : entries
           }
         : undefined,
     async delete(uri) {
@@ -2823,9 +2640,7 @@ async function browserStoredDirectory(
 ): Promise<StorageDirectoryHandle> {
   let parent = await storage.getDirectory()
 
-  for (const segment of new URL(directory.uri).pathname
-    .split('/')
-    .filter(Boolean)) {
+  for (const segment of new URL(directory.uri).pathname.split('/').filter(Boolean)) {
     parent = await parent.getDirectoryHandle(decodeURIComponent(segment))
   }
 
@@ -2880,9 +2695,7 @@ export function download(
     }),
   )
 
-  return requestBrowserDownload(document, uri, name, () =>
-    URL.revokeObjectURL(uri),
-  )
+  return requestBrowserDownload(document, uri, name, () => URL.revokeObjectURL(uri))
 }
 
 /**
@@ -3037,9 +2850,7 @@ function pickerBackend(): AttachmentBackend | undefined {
 }
 
 function mediaPickerBackend(camera: boolean): AttachmentBackend | undefined {
-  const method = camera
-    ? One.ImagePicker?.launchCamera
-    : One.ImagePicker?.launchLibrary
+  const method = camera ? One.ImagePicker?.launchCamera : One.ImagePicker?.launchLibrary
 
   if (typeof method !== 'function') {
     return
@@ -3083,9 +2894,7 @@ function localAttachmentBackend(): 'linux' | 'native' | undefined {
   }
 }
 
-function generatedAttachmentBackend(
-  streamed = false,
-): AttachmentBackend | undefined {
+function generatedAttachmentBackend(streamed = false): AttachmentBackend | undefined {
   if (canAttachBrowserFiles()) {
     return !streamed || canStoreFiles() ? 'web' : undefined
   }
@@ -3096,8 +2905,7 @@ function generatedAttachmentBackend(
 
   if (
     canCreateNativeAttachment() &&
-    (!streamed ||
-      typeof One.FileSystem.File.prototype.writableStream === 'function')
+    (!streamed || typeof One.FileSystem.File.prototype.writableStream === 'function')
   ) {
     return 'native'
   }
@@ -3131,19 +2939,13 @@ function linuxFilesNamespace(): string | undefined {
   const meta = app?.meta as { onyxiaFilesNamespace?: unknown } | undefined
   const namespace = meta?.onyxiaFilesNamespace ?? app?.applicationId
 
-  if (
-    typeof namespace === 'string' &&
-    /^[a-zA-Z][\w-]*(?:\.[a-zA-Z][\w-]*)+$/.test(namespace)
-  ) {
+  if (typeof namespace === 'string' && /^[a-zA-Z][\w-]*(?:\.[a-zA-Z][\w-]*)+$/.test(namespace)) {
     return namespace
   }
 }
 
 function canListStoredFiles() {
-  return (
-    process.env.ONE_PLATFORM === 'linux' ||
-    typeof One.FileSystem?.readDirectory === 'function'
-  )
+  return process.env.ONE_PLATFORM === 'linux' || typeof One.FileSystem?.readDirectory === 'function'
 }
 
 function canAccessStoredFiles() {
@@ -3159,10 +2961,7 @@ function canAccessStoredFiles() {
 }
 
 function canStoreFiles() {
-  if (
-    typeof globalThis.crypto?.randomUUID !== 'function' ||
-    !canAccessStoredFiles()
-  ) {
+  if (typeof globalThis.crypto?.randomUUID !== 'function' || !canAccessStoredFiles()) {
     return false
   }
 
@@ -3193,10 +2992,7 @@ function canStoreFiles() {
 
 type StorageDirectoryHandle = {
   removeEntry(name: string): Promise<void>
-  getDirectoryHandle(
-    name: string,
-    options?: { create: boolean },
-  ): Promise<StorageDirectoryHandle>
+  getDirectoryHandle(name: string, options?: { create: boolean }): Promise<StorageDirectoryHandle>
   getFileHandle(
     name: string,
     options: { create: boolean },
@@ -3226,9 +3022,7 @@ function browserStorage(): BrowserStorage | undefined {
   }
 }
 
-function defaultSavePicker(
-  extensionHint?: string,
-): SaveDestinationPicker | undefined {
+function defaultSavePicker(extensionHint?: string): SaveDestinationPicker | undefined {
   if (process.env.ONE_PLATFORM === 'linux') {
     if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
       return
@@ -3267,8 +3061,7 @@ function defaultSavePicker(
   if (typeof picker === 'function') {
     return ({ suggestedName, mimeType }) => {
       const type = mimeType?.split(';', 1)[0]?.trim().toLowerCase()
-      const extension =
-        extensionHint ?? /[^.](\.[a-z0-9+]{1,15})$/i.exec(suggestedName)?.[1]
+      const extension = extensionHint ?? /[^.](\.[a-z0-9+]{1,15})$/i.exec(suggestedName)?.[1]
 
       const types =
         type &&

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { useImagesReady } from 'onyxia/suspense/image-loads.js'
 
 /** Attributes for content with a decorative background image. */
-export interface BlockingBackgroundImageProps
-  extends Pick<JSX.IntrinsicElements['div'], 'className' | 'style'> {
+export interface BlockingBackgroundImageProps extends Pick<
+  JSX.IntrinsicElements['div'],
+  'className' | 'style'
+> {
   /** Absolute URL or root-relative path of the decorative image. */
   src: string
   /** Content displayed over the image. */

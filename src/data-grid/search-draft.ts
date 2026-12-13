@@ -34,14 +34,9 @@ export function useGridSearchDraft(
   const [draft, setDraft] = useState<Draft>()
   const apply = useRef(onApply)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const current =
-    draft?.base === value && Object.is(draft.resetKey, resetKey)
-      ? draft
-      : undefined
+  const current = draft?.base === value && Object.is(draft.resetKey, resetKey) ? draft : undefined
 
-  const delay = Number.isFinite(delayMs)
-    ? Math.min(2_147_483_647, Math.max(0, delayMs))
-    : 0
+  const delay = Number.isFinite(delayMs) ? Math.min(2_147_483_647, Math.max(0, delayMs)) : 0
 
   useLayoutEffect(() => {
     apply.current = onApply

@@ -7,11 +7,7 @@ export type StyleCall = {
 // Keep the most recently discovered call sites in a stable order across rerenders.
 const calls = new Map<string, StyleCall>()
 
-export function recordStyle(
-  className: unknown,
-  location: string,
-  source: string,
-) {
+export function recordStyle(className: unknown, location: string, source: string) {
   if (typeof className !== 'string') {
     return
   }

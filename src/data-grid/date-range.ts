@@ -10,16 +10,11 @@ function isCalendarDate(value: unknown): value is string {
 
   const date = new Date(`${value}T00:00:00.000Z`)
 
-  return (
-    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-  )
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
 /** Parses an inclusive date range. Blanks are open bounds. Invalid or reversed dates return undefined. */
-export function parseGridDateRange(
-  start: string,
-  end: string,
-): GridDateRange | undefined {
+export function parseGridDateRange(start: string, end: string): GridDateRange | undefined {
   const lower = start.trim() || null
   const upper = end.trim() || null
 
@@ -69,6 +64,5 @@ export const gridDateRangeFilter = constructFilterFn({
     )
   },
   autoRemove: (value) =>
-    value == null ||
-    (Array.isArray(value) && value[0] === null && value[1] === null),
+    value == null || (Array.isArray(value) && value[0] === null && value[1] === null),
 })

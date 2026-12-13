@@ -29,26 +29,15 @@ await Promise.all([
       targets.map(async (targetPath) => {
         const target = new URL(targetPath, root)
         const targetDirectory = posix.dirname(targetPath)
-        const assetDirectory = posix.relative(
-          targetDirectory,
-          'docs/assets/module-status',
-        )
+        const assetDirectory = posix.relative(targetDirectory, 'docs/assets/module-status')
 
         const iconPath = posix.relative(targetDirectory, publishedIcons)
-        const publishedReadme = readme.replaceAll(
-          `![](${sourceIconPath}/`,
-          `![](${iconPath}/`,
-        )
+        const publishedReadme = readme.replaceAll(`![](${sourceIconPath}/`, `![](${iconPath}/`)
 
         await mkdir(new URL('.', target), { recursive: true })
-        await writeFile(
-          target,
-          withModuleStatus(publishedReadme, subpath, assetDirectory),
-        )
+        await writeFile(target, withModuleStatus(publishedReadme, subpath, assetDirectory))
       }),
     )
   }),
-  ...moduleStatusAssets().map(({ filename, svg }) =>
-    writeFile(new URL(filename, assets), svg),
-  ),
+  ...moduleStatusAssets().map(({ filename, svg }) => writeFile(new URL(filename, assets), svg)),
 ])

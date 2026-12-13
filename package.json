@@ -192,7 +192,9 @@
     "prepack": "bun run build",
     "lint": "biome lint .",
     "lint:markdown": "bun scripts/lint-module-readmes.ts",
-    "format:check": "biome format .",
+    "format:install": "cargo +1.99.1 install --git https://github.com/onyxia-js/fmt.git --rev bcda85a711b2d6dcd17d9375cd9c8881edce0512 --locked --debug --root node_modules/.onyxia-fmt octane-fmt-core",
+    "format": "./node_modules/.onyxia-fmt/bin/onyxia-fmt && biome format --write .",
+    "format:check": "./node_modules/.onyxia-fmt/bin/onyxia-fmt --check && biome format .",
     "test": "bun run build && bun test ./test/",
     "postbuild": "bun scripts/build-tray.ts && bun scripts/rewrite-internal-imports.ts"
   },

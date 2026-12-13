@@ -72,9 +72,7 @@ const DateRangeParts = createParts(datePicker, {
   ...calendarPartTags,
 })
 
-function tuple(
-  value: CalendarRange | null | undefined,
-): [string, string] | null | undefined {
+function tuple(value: CalendarRange | null | undefined): [string, string] | null | undefined {
   return value ? [value.start, value.end] : value
 }
 
@@ -113,13 +111,7 @@ export function DateRangeInput({
   const id = givenId ?? generated
 
   return (
-    <FieldFrame
-      id={id}
-      label={label}
-      description={description}
-      error={error}
-      disabled={disabled}
-    >
+    <FieldFrame id={id} label={label} description={description} error={error} disabled={disabled}>
       <DateRangeParts.Root
         className={cx(styles.select, className)}
         mode="range"
@@ -156,32 +148,20 @@ export function DateRangeInput({
                 aria-labelledby={`${id}-label ${id}-summary`}
                 aria-describedby={describedBy(id, description, error)}
               >
-                <span
-                  id={`${id}-summary`}
-                  data-placeholder={!state.value || undefined}
-                >
+                <span id={`${id}-summary`} data-placeholder={!state.value || undefined}>
                   {Array.isArray(state.value)
                     ? formatDateRange(state.value[0], state.value[1], locale)
                     : placeholder}
                 </span>
               </DateRangeParts.Trigger>
               {clearable && state.value && !disabled && (
-                <DateRangeParts.Clear className={styles.box}>
-                  {clearLabel}
-                </DateRangeParts.Clear>
+                <DateRangeParts.Clear className={styles.box}>{clearLabel}</DateRangeParts.Clear>
               )}
             </div>
             {startName && <DateRangeParts.HiddenInput />}
             {endName && <DateRangeParts.HiddenInput end />}
-            <DateRangeParts.Content
-              className={styles.selectPanel}
-              aria-label={label}
-            >
-              <CalendarPanel
-                parts={DateRangeParts}
-                locale={locale}
-                renderDay={renderDay}
-              />
+            <DateRangeParts.Content className={styles.selectPanel} aria-label={label}>
+              <CalendarPanel parts={DateRangeParts} locale={locale} renderDay={renderDay} />
               {presets?.length ? (
                 <div className={styles.datePresets}>
                   {presets.map((preset) => (

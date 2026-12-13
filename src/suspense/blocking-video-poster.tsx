@@ -13,10 +13,7 @@ export type BlockingVideoPosterProps = JSX.IntrinsicElements['video'] & {
  *
  * @featured
  */
-export function BlockingVideoPoster({
-  poster,
-  ...props
-}: BlockingVideoPosterProps) {
+export function BlockingVideoPoster({ poster, ...props }: BlockingVideoPosterProps) {
   useImagesReady([poster])
   return <video {...props} poster={poster} />
 }

@@ -2,10 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { createShortcuts } from '../src/shortcuts/index.js'
 import type { ShortcutEvent } from '../src/shortcuts/shared.js'
 
-function keyboardEvent(
-  key: string,
-  options: Partial<ShortcutEvent> = {},
-): ShortcutEvent {
+function keyboardEvent(key: string, options: Partial<ShortcutEvent> = {}): ShortcutEvent {
   const target = options.target ?? { tagName: 'BUTTON' }
   let defaultPrevented = false
 
@@ -87,9 +84,7 @@ describe('in-app shortcuts', () => {
     expect(calls).toBe(1)
     expect(event.defaultPrevented).toBe(true)
 
-    shortcuts.handleEvent(
-      keyboardEvent('k', { metaKey: true, isComposing: true }),
-    )
+    shortcuts.handleEvent(keyboardEvent('k', { metaKey: true, isComposing: true }))
 
     expect(calls).toBe(1)
     shortcuts.dispose()
@@ -119,9 +114,7 @@ describe('in-app shortcuts', () => {
     const trace = shortcuts.explain(keyboardEvent('s', { ctrlKey: true }))
 
     expect(trace.candidates[0]?.rejectedBy).toBe('when')
-    expect(
-      shortcuts.isAvailable({ scope: 'editor', when: 'editor.dirty' }),
-    ).toBe(false)
+    expect(shortcuts.isAvailable({ scope: 'editor', when: 'editor.dirty' })).toBe(false)
 
     shortcuts.dispose()
   })
@@ -173,14 +166,11 @@ describe('in-app shortcuts', () => {
 
     const before = bindings.getBindings()
 
-    expect(() =>
-      bindings.replace([{ combo: 'Ctrl+a+b', handler: () => {} }]),
-    ).toThrow()
+    expect(() => bindings.replace([{ combo: 'Ctrl+a+b', handler: () => {} }])).toThrow()
 
     expect(bindings.getBindings()).toEqual(before)
     expect(
-      shortcuts.explain(keyboardEvent('a', { ctrlKey: true })).candidates[0]
-        ?.matcherMatched,
+      shortcuts.explain(keyboardEvent('a', { ctrlKey: true })).candidates[0]?.matcherMatched,
     ).toBe(true)
 
     bindings.dispose()

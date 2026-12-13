@@ -2,12 +2,7 @@ import { Menu } from 'onyxia/devtools/ui/menu.js'
 import { type ReactNode, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
-import {
-  EditorFooter,
-  EditorRow,
-  EditorToolbar,
-  useEdits,
-} from 'onyxia/devtools/ui/Editors.js'
+import { EditorFooter, EditorRow, EditorToolbar, useEdits } from 'onyxia/devtools/ui/Editors.js'
 
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
 import { type Session, sampleElements } from 'onyxia/devtools/workspace/demo.js'
@@ -20,17 +15,9 @@ export function PreviewStyles({ session }: { session: Session }) {
 
   return (
     <div className={styles.tabGrid}>
-      <EditorToolbar
-        label="Filter properties"
-        query={query}
-        setQuery={setQuery}
-        session={session}
-      >
+      <EditorToolbar label="Filter properties" query={query} setQuery={setQuery} session={session}>
         <Menu.Root>
-          <Menu.Trigger
-            className={cx(styles.button, styles.iconButton)}
-            aria-label="Pick element"
-          >
+          <Menu.Trigger className={cx(styles.button, styles.iconButton)} aria-label="Pick element">
             <Icon name="pick" />
           </Menu.Trigger>
           <Menu.Popup className={styles.menu} align="end">
@@ -139,9 +126,7 @@ function StyleProperties({
                   }}
                 />
               ))}
-              {!visible.length && (
-                <p className={styles.empty}>No properties match your filter.</p>
-              )}
+              {!visible.length && <p className={styles.empty}>No properties match your filter.</p>}
             </>
           }
         />
@@ -179,20 +164,12 @@ function StyleProperties({
             <button className={cx(styles.button, styles.primary)} type="submit">
               Add
             </button>
-            <button
-              className={styles.button}
-              type="button"
-              onClick={() => setAdding(false)}
-            >
+            <button className={styles.button} type="button" onClick={() => setAdding(false)}>
               Cancel
             </button>
           </form>
         ) : (
-          <button
-            className={styles.button}
-            type="button"
-            onClick={() => setAdding(true)}
-          >
+          <button className={styles.button} type="button" onClick={() => setAdding(true)}>
             <Icon name="plus" /> Add property
           </button>
         )}

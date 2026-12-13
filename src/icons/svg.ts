@@ -43,11 +43,7 @@ function parseSvg(source: string): SvgElement {
   return root
 }
 
-function scopedValue(
-  value: string,
-  ids: Set<string>,
-  attribute: string,
-): string {
+function scopedValue(value: string, ids: Set<string>, attribute: string): string {
   if (attribute === 'id' && ids.has(value)) {
     return `prefix + ${JSON.stringify(value)}`
   }
@@ -79,9 +75,7 @@ function scopedValue(
   if (attribute === 'aria-labelledby' || attribute === 'aria-describedby') {
     return value
       .split(/\s+/)
-      .map((id) =>
-        ids.has(id) ? `prefix + ${JSON.stringify(id)}` : JSON.stringify(id),
-      )
+      .map((id) => (ids.has(id) ? `prefix + ${JSON.stringify(id)}` : JSON.stringify(id)))
       .join(' + " " + ')
   }
 
@@ -118,14 +112,11 @@ export function compileSvg(source: string): string {
 
   function render(node: SvgElement): string {
     const props = Object.entries(node.attributes).map(([name, value]) => {
-      const property = name.startsWith('aria-')
-        ? name
-        : find(svg, name).property
+      const property = name.startsWith('aria-') ? name : find(svg, name).property
 
       if (name === 'style') {
         const declarations = Object.entries(parseStyle(value) ?? {}).map(
-          ([key, val]) =>
-            `${JSON.stringify(styleProperty(key))}: ${scopedValue(val, ids, '')}`,
+          ([key, val]) => `${JSON.stringify(styleProperty(key))}: ${scopedValue(val, ids, '')}`,
         )
 
         return `style: { ${declarations.join(', ')} }`

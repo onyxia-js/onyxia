@@ -17,10 +17,7 @@ const MenuParts = createParts(menu, {
   item: 'button',
 })
 
-type ItemProps = Omit<
-  MenuItemProps & ComponentProps<'button'>,
-  'value' | 'onSelect'
-> & {
+type ItemProps = Omit<MenuItemProps & ComponentProps<'button'>, 'value' | 'onSelect'> & {
   children?: ReactNode
   onClick?: () => void
 }
@@ -35,9 +32,7 @@ function Root(props: MenuOptions & { children?: ReactNode }): ReactElement {
   return <MenuParts.Root {...props} />
 }
 
-function Trigger(
-  props: MenuTriggerProps & ComponentProps<'button'>,
-): ReactElement {
+function Trigger(props: MenuTriggerProps & ComponentProps<'button'>): ReactElement {
   return <MenuParts.Trigger {...props} />
 }
 

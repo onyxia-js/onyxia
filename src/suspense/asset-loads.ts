@@ -10,9 +10,7 @@ type Settlement = 'fulfilled' | 'rejected'
 const cacheLifetime = 5 * 60 * 1000
 const settledLoads = new WeakMap<Promise<void>, Settlement>()
 
-export function createAssetCache<Args extends unknown[]>(
-  load: (...args: Args) => Promise<void>,
-) {
+export function createAssetCache<Args extends unknown[]>(load: (...args: Args) => Promise<void>) {
   const entries = new Map<string, AssetLoad>()
 
   return {
@@ -97,10 +95,7 @@ export function waitForAssets(loads: readonly Promise<void>[]): Promise<void> {
 const subscribe = () => () => {}
 const serverSnapshot = () => false
 
-export function useAssetLoads(
-  canLoad: () => boolean,
-  getLoads: () => Promise<void>[],
-) {
+export function useAssetLoads(canLoad: () => boolean, getLoads: () => Promise<void>[]) {
   const client = useSyncExternalStore(subscribe, canLoad, serverSnapshot)
 
   if (client) {

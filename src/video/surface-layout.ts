@@ -23,9 +23,6 @@ export function fitSurface(
     top: (frame.height - height) / 2,
     width,
     height,
-    transform:
-      fit === 'fill'
-        ? `scale(${scaleX / scale}, ${scaleY / scale})`
-        : undefined,
+    transform: fit === 'fill' ? `scale(${scaleX / scale}, ${scaleY / scale})` : undefined,
   }
 }

@@ -42,10 +42,7 @@ export function findBlockedEntries(
   }
 
   return entries
-    .filter(
-      ({ entry, step }) =>
-        entry.category === 'browser' && matchesStep(event, step),
-    )
+    .filter(({ entry, step }) => entry.category === 'browser' && matchesStep(event, step))
     .map(({ entry }) => entry)
 }
 
@@ -71,10 +68,7 @@ export function toShortcutValidationError(
   }
 }
 
-export function compileBlocklistCombo(
-  source: string,
-  platform: Platform,
-): CompiledStep {
+export function compileBlocklistCombo(source: string, platform: Platform): CompiledStep {
   if (typeof source !== 'string') {
     throw new TypeError('Blocked shortcut must be a string')
   }
@@ -91,9 +85,7 @@ export function compileBlocklistCombo(
 function stepsMatch(left: CompiledStep, right: CompiledStep): boolean {
   const keyMatches =
     left.key === right.key ||
-    (left.code !== undefined &&
-      right.code !== undefined &&
-      left.code === right.code)
+    (left.code !== undefined && right.code !== undefined && left.code === right.code)
 
   if (!keyMatches) {
     return false
@@ -112,8 +104,6 @@ function stepsMatch(left: CompiledStep, right: CompiledStep): boolean {
 
 function validateBlocklistEntry(entry: ShortcutBlocklistEntry): void {
   if (entry.category !== 'browser' && entry.category !== 'os') {
-    throw new TypeError(
-      `Unknown shortcut blocklist category "${String(entry.category)}"`,
-    )
+    throw new TypeError(`Unknown shortcut blocklist category "${String(entry.category)}"`)
   }
 }

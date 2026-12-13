@@ -18,9 +18,7 @@ export function LiveInspector({ session, send }: LivePanelProps) {
   const picking = inspection?.picking
   const element = inspection?.element
 
-  async function request(
-    type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear',
-  ) {
+  async function request(type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear') {
     setPending(true)
     setError('')
     try {
@@ -43,9 +41,7 @@ export function LiveInspector({ session, send }: LivePanelProps) {
           picking={inspection.picking}
           selected={Boolean(element)}
           pending={pending}
-          togglePick={() =>
-            void request(picking ? 'inspect.cancel' : 'inspect.start')
-          }
+          togglePick={() => void request(picking ? 'inspect.cancel' : 'inspect.start')}
           clear={() => void request('inspect.clear')}
         />
       )}
@@ -94,9 +90,7 @@ function PickerToolbar({
   clear(): void
 }) {
   return (
-    <div
-      className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
-    >
+    <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
       <button
         type="button"
         className={styles.button}
@@ -108,12 +102,7 @@ function PickerToolbar({
         {picking ? 'Cancel pick' : 'Pick element'}
       </button>
       {selected && (
-        <button
-          type="button"
-          className={styles.button}
-          disabled={pending}
-          onClick={clear}
-        >
+        <button type="button" className={styles.button} disabled={pending} onClick={clear}>
           Clear selection
         </button>
       )}
@@ -136,8 +125,7 @@ function ElementInspector({
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const computed = Object.entries(element.styles).filter(
-    ([key, value]) =>
-      key.includes(filter) || value.toLowerCase().includes(filter),
+    ([key, value]) => key.includes(filter) || value.toLowerCase().includes(filter),
   )
 
   const classes = new Set(element.classes)
@@ -195,9 +183,7 @@ function ElementInspector({
               </dl>
             ) : (
               <p className={styles.empty}>
-                {filter
-                  ? 'No computed styles match your filter.'
-                  : 'No computed styles available.'}
+                {filter ? 'No computed styles match your filter.' : 'No computed styles available.'}
               </p>
             )}
           </>

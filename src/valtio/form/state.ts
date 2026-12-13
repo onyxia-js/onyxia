@@ -31,10 +31,7 @@ export function meta<T extends object>(state: Internal<T>, path: string): Meta {
   return state.fields[path]
 }
 
-export function field<T extends object>(
-  state: Internal<T>,
-  path: string,
-): FieldState<unknown> {
+export function field<T extends object>(state: Internal<T>, path: string): FieldState<unknown> {
   const item = state.fields[path]
   const issues = item?.issues ?? []
 

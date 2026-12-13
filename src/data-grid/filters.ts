@@ -22,22 +22,15 @@ export interface GridFilters {
 }
 
 export function canSetGridSearch<T extends RowData>(table: GridTable<T>) {
-  return (
-    table.options.enableFilters !== false &&
-    table.options.enableGlobalFilter !== false
-  )
+  return table.options.enableFilters !== false && table.options.enableGlobalFilter !== false
 }
 
 function hasGridSearch<T extends RowData>(table: GridTable<T>, value: unknown) {
-  return table.options.manualFiltering
-    ? value != null && value !== ''
-    : Boolean(value)
+  return table.options.manualFiltering ? value != null && value !== '' : Boolean(value)
 }
 
 /** Gets the search and filter reset bindings without rendering UI. */
-export function getGridFilters<T extends RowData>(
-  table: GridTable<T>,
-): GridFilters {
+export function getGridFilters<T extends RowData>(table: GridTable<T>): GridFilters {
   const { globalFilter, columnFilters } = table.store.get()
 
   const hasSearch = hasGridSearch(table, globalFilter)
@@ -95,12 +88,8 @@ export function getGridActiveColumnFilters<T extends RowData>(
 }
 
 /** Lists active filters on hidden columns with individual clear actions. */
-export function getGridHiddenFilters<T extends RowData>(
-  table: GridTable<T>,
-): GridHiddenFilter[] {
-  return readColumnFilters(table, true).map(
-    ({ hidden: _hidden, ...filter }) => filter,
-  )
+export function getGridHiddenFilters<T extends RowData>(table: GridTable<T>): GridHiddenFilter[] {
+  return readColumnFilters(table, true).map(({ hidden: _hidden, ...filter }) => filter)
 }
 
 function readColumnFilters<T extends RowData>(
@@ -130,9 +119,7 @@ function readColumnFilters<T extends RowData>(
             (!hiddenOnly || !current.getIsVisible()) &&
             table.store.get().columnFilters.some((filter) => filter.id === id)
           ) {
-            table.setColumnFilters((filters) =>
-              filters.filter((filter) => filter.id !== id),
-            )
+            table.setColumnFilters((filters) => filters.filter((filter) => filter.id !== id))
 
             table.setPageIndex(0)
           }

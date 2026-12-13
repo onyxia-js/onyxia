@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useMemo, useState } from 'react'
 
 import { parseGridDateRange } from 'onyxia/data-grid/date-range.js'
 
@@ -63,9 +56,7 @@ export function useGridRangeDraft(
   const minText = current?.min ?? min
   const maxText = current?.max ?? max
   const range =
-    kind === 'date'
-      ? parseGridDateRange(minText, maxText)
-      : parseNumberRange(minText, maxText)
+    kind === 'date' ? parseGridDateRange(minText, maxText) : parseNumberRange(minText, maxText)
 
   const invalid = range === undefined
   const changed = minText !== min || maxText !== max

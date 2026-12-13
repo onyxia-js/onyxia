@@ -15,14 +15,10 @@ export function getGridColumnSettings<T extends RowData>(
   }
 
   const initialSizing = table.initialState.columnSizing
-  const initialWidth = Object.hasOwn(initialSizing, columnId)
-    ? initialSizing[columnId]
-    : undefined
+  const initialWidth = Object.hasOwn(initialSizing, columnId) ? initialSizing[columnId] : undefined
 
   const sizing = table.store.get().columnSizing
-  const widthOverride = Object.hasOwn(sizing, columnId)
-    ? sizing[columnId]
-    : undefined
+  const widthOverride = Object.hasOwn(sizing, columnId) ? sizing[columnId] : undefined
 
   return {
     visible: column.getIsVisible(),
@@ -34,11 +30,7 @@ export function getGridColumnSettings<T extends RowData>(
         ? (width) => {
             const current = readColumn()
 
-            if (
-              !Number.isFinite(width) ||
-              !current?.getCanResize() ||
-              current.columns.length
-            ) {
+            if (!Number.isFinite(width) || !current?.getCanResize() || current.columns.length) {
               return
             }
 
@@ -46,9 +38,7 @@ export function getGridColumnSettings<T extends RowData>(
             const next = Math.min(max, Math.max(min, width))
 
             table.setColumnSizing((sizing) =>
-              sizing[columnId] === next
-                ? sizing
-                : { ...sizing, [columnId]: next },
+              sizing[columnId] === next ? sizing : { ...sizing, [columnId]: next },
             )
           }
         : undefined,
@@ -108,9 +98,7 @@ export function getGridColumnSettings<T extends RowData>(
 }
 
 /** Restores initial order, visibility, sizing, pinning, and grouping. */
-export function resetGridColumnSettings<T extends RowData>(
-  table: GridTable<T>,
-) {
+export function resetGridColumnSettings<T extends RowData>(table: GridTable<T>) {
   table.resetColumnOrder()
   table.resetColumnVisibility()
   table.resetColumnSizing()

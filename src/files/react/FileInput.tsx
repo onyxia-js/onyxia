@@ -84,15 +84,13 @@ const statusMessages: Record<FileInputStatus, string> = {
   'file-too-large': 'A selected file exceeds the size limit.',
   'total-too-large': 'The selection exceeds the combined size limit.',
   'unknown-size': 'A selected file has no reported size.',
-  'mime-type-not-allowed':
-    'A selected file type is unavailable for this field.',
+  'mime-type-not-allowed': 'A selected file type is unavailable for this field.',
   'unknown-mime-type': 'A selected file has no reported type.',
   'extension-not-allowed': 'A selected file has an unsupported extension.',
   'picker-unavailable': 'File selection is unavailable.',
   'drop-unavailable': 'File drop is unavailable.',
   'paste-unavailable': 'Pasting files is unavailable.',
-  'directory-not-allowed':
-    'Folders cannot be attached. Choose individual files.',
+  'directory-not-allowed': 'Folders cannot be attached. Choose individual files.',
   'selection-failed': 'Could not select files.',
 }
 
@@ -139,10 +137,7 @@ export function FileInput({
   allowedExtensions,
 }: FileInputProps) {
   const { open, pending, cancel } = useAttachmentPicker(pick)
-  const selectionTarget = useRef<Pick<
-    FileInputProps,
-    'onChange' | 'onError'
-  > | null>(null)
+  const selectionTarget = useRef<Pick<FileInputProps, 'onChange' | 'onError'> | null>(null)
 
   const pickerVersion = useRef(0)
   const committedValue = useRef(value)
@@ -154,8 +149,7 @@ export function FileInput({
     index: number
   } | null>(null)
 
-  const [capabilities, setCapabilities] =
-    useState<FileCapabilities>()
+  const [capabilities, setCapabilities] = useState<FileCapabilities>()
 
   const [status, setStatus] = useState<FileInputStatus>()
 
@@ -167,8 +161,7 @@ export function FileInput({
     maxFiles,
     maxFileBytes,
     maxTotalBytes,
-    allowedMimeTypes:
-      allowedMimeTypes ?? (typeof type === 'string' ? [type] : type),
+    allowedMimeTypes: allowedMimeTypes ?? (typeof type === 'string' ? [type] : type),
     allowedExtensions,
   }
 
@@ -205,10 +198,7 @@ export function FileInput({
     const previous = committedValue.current
 
     committedValue.current = value
-    if (
-      previous.length !== value.length ||
-      previous.some((file, index) => file !== value[index])
-    ) {
+    if (previous.length !== value.length || previous.some((file, index) => file !== value[index])) {
       pickerVersion.current++
       cancel()
     }
@@ -240,11 +230,7 @@ export function FileInput({
     target?.focus()
   }, [append, blocked, value])
 
-  function removeFile(
-    file: Attachment,
-    index: number,
-    button: HTMLButtonElement,
-  ) {
+  function removeFile(file: Attachment, index: number, button: HTMLButtonElement) {
     if (button.ownerDocument?.activeElement === button) {
       pendingFocus.current = { removed: file, button, index }
     }
@@ -258,10 +244,7 @@ export function FileInput({
     selectionTarget.current?.onError?.(error)
   }
 
-  async function deliver(
-    attachments: readonly Attachment[],
-    receive: typeof onChange,
-  ) {
+  async function deliver(attachments: readonly Attachment[], receive: typeof onChange) {
     if (!append) {
       receive(attachments)
       return
@@ -320,10 +303,7 @@ export function FileInput({
 
     setStatus(undefined)
     try {
-      const result = attachDroppedFiles(
-        transfer,
-        resolvePickerLimits({ ...limits, multiple }),
-      )
+      const result = attachDroppedFiles(transfer, resolvePickerLimits({ ...limits, multiple }))
 
       if (result.status === 'attached' && result.attachments.length > 0) {
         await deliver(result.attachments, onChange)
@@ -358,9 +338,7 @@ export function FileInput({
     ? {
         onPaste: (event: {
           preventDefault(): void
-          clipboardData:
-            | (BrowserFileDrop & { files: { length: number } })
-            | null
+          clipboardData: (BrowserFileDrop & { files: { length: number } }) | null
         }) => {
           if (blocked || !event.clipboardData?.files.length) {
             return
@@ -386,9 +364,7 @@ export function FileInput({
             : (messages?.chooseFile ?? 'Choose file'))}
       </button>
       {dropAvailable && <span> {messages?.dropHint ?? 'or drop here'}</span>}
-      {pasteAvailable && (
-        <span> {messages?.pasteHint ?? 'or paste files here'}</span>
-      )}
+      {pasteAvailable && <span> {messages?.pasteHint ?? 'or paste files here'}</span>}
       {value.length > 0 && (
         <>
           {append ? (
@@ -405,9 +381,7 @@ export function FileInput({
                         removeButtons.current.delete(file)
                       }
                     }}
-                    onClick={(event) =>
-                      removeFile(file, index, event.currentTarget)
-                    }
+                    onClick={(event) => removeFile(file, index, event.currentTarget)}
                   >
                     {messages?.removeFile?.(file.name) ?? `Remove ${file.name}`}
                   </button>

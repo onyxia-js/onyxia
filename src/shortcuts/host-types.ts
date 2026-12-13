@@ -16,10 +16,7 @@ export interface ShortcutHost {
       reset(): void
     },
   ): () => void
-  boundaryDepth(
-    target: object | undefined,
-    event: ShortcutEvent,
-  ): number | undefined
+  boundaryDepth(target: object | undefined, event: ShortcutEvent): number | undefined
   isEditableTarget(target: object | null): boolean
 }
 

@@ -9,11 +9,9 @@ test('WAV encoding writes clamped interleaved 16-bit PCM and matching metadata',
   expect(String.fromCharCode(...bytes.subarray(8, 12))).toBe('WAVE')
   expect(view.getUint32(24, true)).toBe(48_000)
   expect(view.getUint32(40, true)).toBe(6)
-  expect([
-    view.getInt16(44, true),
-    view.getInt16(46, true),
-    view.getInt16(48, true),
-  ]).toEqual([-32768, 0, 32767])
+  expect([view.getInt16(44, true), view.getInt16(46, true), view.getInt16(48, true)]).toEqual([
+    -32768, 0, 32767,
+  ])
 
   expect(inspectWav(bytes)).toEqual({
     sampleRate: 48_000,
@@ -23,10 +21,7 @@ test('WAV encoding writes clamped interleaved 16-bit PCM and matching metadata',
 })
 
 test('WAV metadata accounts for interleaved stereo frames', () => {
-  const bytes = encodeWav(
-    [new Float32Array([0.25, -0.25]), new Float32Array([-0.5, 0.5])],
-    16_000,
-  )
+  const bytes = encodeWav([new Float32Array([0.25, -0.25]), new Float32Array([-0.5, 0.5])], 16_000)
 
   expect(inspectWav(bytes)).toEqual({
     sampleRate: 16_000,

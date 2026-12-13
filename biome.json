@@ -15,18 +15,9 @@
     "indentStyle": "space",
     "indentWidth": 2
   },
-  "plugins": ["./.biome/octane-statement-spacing.grit"],
-  "linter": {
-    "rules": {
-      "style": {
-        "useBlockStatements": "error"
-      }
-    }
-  },
   "javascript": {
     "formatter": {
-      "quoteStyle": "single",
-      "semicolons": "asNeeded"
+      "enabled": false
     }
   }
 }

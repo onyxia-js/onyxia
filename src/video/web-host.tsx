@@ -143,13 +143,9 @@ export function Host({
               return
             }
 
-            const message =
-              error instanceof Error ? error.message : String(error)
+            const message = error instanceof Error ? error.message : String(error)
 
-            if (
-              video.error ||
-              (error instanceof Error && error.name === 'NotSupportedError')
-            ) {
+            if (video.error || (error instanceof Error && error.name === 'NotSupportedError')) {
               reportMediaError(message)
             } else {
               report({ playing: false, loading: false, error: message })

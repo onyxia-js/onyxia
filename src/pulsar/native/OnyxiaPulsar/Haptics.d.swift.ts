@@ -2,11 +2,7 @@
 export declare const PulsarHaptics: {
   isSupported(): Promise<boolean>
   play(name: string): Promise<boolean>
-  playPattern(
-    times: number[],
-    intensities: number[],
-    sharpness: number[],
-  ): Promise<boolean>
+  playPattern(times: number[], intensities: number[], sharpness: number[]): Promise<boolean>
   setRealtime(intensity: number, sharpness: number): Promise<boolean>
   stop(): Promise<void>
 }

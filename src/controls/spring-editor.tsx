@@ -53,10 +53,7 @@ export function useSpringEditor({
   const current = value ?? inner
   const spring = preview ?? current
   const { stiffness, damping } = spring
-  const response = useMemo(
-    () => analyzeSpring({ stiffness, damping }),
-    [stiffness, damping],
-  )
+  const response = useMemo(() => analyzeSpring({ stiffness, damping }), [stiffness, damping])
 
   const position = useValue(0)
   const reducedMotion = useReducedMotion()
@@ -153,10 +150,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
         : 'Beyond 8 s'
 
   return (
-    <fieldset
-      className={cx(styles.springEditor, className)}
-      aria-label={options.label}
-    >
+    <fieldset className={cx(styles.springEditor, className)} aria-label={options.label}>
       <div className={styles.motionGraph}>
         <svg
           aria-hidden="true"
@@ -191,9 +185,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
               max={bounds.max}
               step={1}
               disabled={options.disabled}
-              onValueChange={(value) =>
-                previewValue({ ...current, [key]: value })
-              }
+              onValueChange={(value) => previewValue({ ...current, [key]: value })}
               onValueCommit={(value) => commit({ ...current, [key]: value })}
             />
             <CoordinateField
@@ -209,19 +201,9 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
         )
       })}
       <div className={styles.motionToolbar}>
-        <div
-          className={cx(styles.motionTrack, styles.springTrack)}
-          ref={track}
-          aria-hidden="true"
-        >
-          <span
-            className={styles.springTarget}
-            style={{ left: `${target}%` }}
-          />
-          <span
-            className={styles.motionSample}
-            motion={{ translateX: position }}
-          />
+        <div className={cx(styles.motionTrack, styles.springTrack)} ref={track} aria-hidden="true">
+          <span className={styles.springTarget} style={{ left: `${target}%` }} />
+          <span className={styles.motionSample} motion={{ translateX: position }} />
         </div>
         <button
           className={cx(styles.box, styles.motionReplay)}

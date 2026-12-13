@@ -4,7 +4,12 @@ import {
   stepToExpression,
 } from 'onyxia/shortcuts/engine/bindings/canonicalizeStep.js'
 
-import type { CompiledStep, ModifierName, Platform } from 'onyxia/shortcuts/engine/types/internal.js'
+import type {
+  CompiledStep,
+  ModifierName,
+  Platform,
+} from 'onyxia/shortcuts/engine/types/internal.js'
+
 import { MODIFIER_ORDER } from 'onyxia/shortcuts/engine/types/internal.js'
 
 const DIGIT_CODE_PATTERN = /^Digit([0-9])$/i
@@ -89,9 +94,7 @@ export function compileCombo(source: string, platform: Platform): CompiledStep {
   const physicalDigit = primaryKey.match(DIGIT_CODE_PATTERN)
   const physicalKey = primaryKey.match(KEY_CODE_PATTERN)
   const digitCode = physicalDigit ? `Digit${physicalDigit[1]!}` : undefined
-  const keyCode = physicalKey
-    ? `Key${physicalKey[1]!.toUpperCase()}`
-    : undefined
+  const keyCode = physicalKey ? `Key${physicalKey[1]!.toUpperCase()}` : undefined
 
   const otherCode = OTHER_CODES.get(primaryKey.toLowerCase())
   const explicitCode = digitCode ?? keyCode ?? otherCode

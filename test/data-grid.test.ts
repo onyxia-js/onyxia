@@ -1,8 +1,5 @@
 import { gridBooleanFilter } from '../src/data-grid/boolean-filter.ts'
-import {
-  gridDateRangeFilter,
-  parseGridDateRange,
-} from '../src/data-grid/date-range.ts'
+import { gridDateRangeFilter, parseGridDateRange } from '../src/data-grid/date-range.ts'
 
 import {
   captureGridQuery,
@@ -14,21 +11,12 @@ import {
 import { expect, test } from 'bun:test'
 import { columnTracks, columnWindow } from '../src/data-grid/body-columns.ts'
 import { getGridColumnSteps } from '../src/data-grid/column-handle.ts'
-import {
-  captureGridColumnLayout,
-  resolveGridColumnLayout,
-} from '../src/data-grid/column-layout.ts'
+import { captureGridColumnLayout, resolveGridColumnLayout } from '../src/data-grid/column-layout.ts'
 
 import { columnRevealOffset } from '../src/data-grid/column-reveal.ts'
-import {
-  getGridColumnSettings,
-  resetGridColumnSettings,
-} from '../src/data-grid/column-settings.ts'
+import { getGridColumnSettings, resetGridColumnSettings } from '../src/data-grid/column-settings.ts'
 
-import {
-  getGridColumnSort,
-  getGridSortControls,
-} from '../src/data-grid/column-sort.ts'
+import { getGridColumnSort, getGridSortControls } from '../src/data-grid/column-sort.ts'
 
 import { exportGridCsv, streamGridCsv } from '../src/data-grid/csv.ts'
 import { getGridEmptyState } from '../src/data-grid/empty-state.ts'
@@ -49,16 +37,10 @@ import { gridHeaderRows } from '../src/data-grid/header-rows.ts'
 import { getGridLoadMore } from '../src/data-grid/load-more.ts'
 import { getGridMatchingSelection } from '../src/data-grid/matching-selection.ts'
 
-import {
-  createGridTable,
-  type DataGridOptions,
-} from '../src/data-grid/model.ts'
+import { createGridTable, type DataGridOptions } from '../src/data-grid/model.ts'
 
 import { getGridPageSelection } from '../src/data-grid/page-selection.ts'
-import {
-  getGridPagination,
-  getGridRowPage,
-} from '../src/data-grid/pagination.ts'
+import { getGridPagination, getGridRowPage } from '../src/data-grid/pagination.ts'
 
 import { getGridRefresh } from '../src/data-grid/refresh.ts'
 import { gridResultViewChanged } from '../src/data-grid/result-view.ts'
@@ -76,10 +58,7 @@ import {
   resolveGridRowPinning,
 } from '../src/data-grid/row-pinning.ts'
 
-import {
-  getGridRowSteps,
-  requestGridRowMove,
-} from '../src/data-grid/row-reorder.ts'
+import { getGridRowSteps, requestGridRowMove } from '../src/data-grid/row-reorder.ts'
 
 import {
   getGridRowSelection,
@@ -128,12 +107,7 @@ test('controlled sorting waits for the owner and page selection preserves stable
 
 test('boolean filters preserve false and do not match blank or string values', () => {
   const table = createGridTable({
-    data: [
-      { reviewed: true },
-      { reviewed: false },
-      { reviewed: null },
-      { reviewed: 'false' },
-    ],
+    data: [{ reviewed: true }, { reviewed: false }, { reviewed: null }, { reviewed: 'false' }],
     columns: [{ accessorKey: 'reviewed', filterFn: gridBooleanFilter }],
   })
 
@@ -143,22 +117,14 @@ test('boolean filters preserve false and do not match blank or string values', (
 
   const snapshot = captureGridQuery(table)
 
-  expect(snapshot.query.columnFilters).toEqual([
-    { id: 'reviewed', value: false },
-  ])
+  expect(snapshot.query.columnFilters).toEqual([{ id: 'reviewed', value: false }])
 
-  expect(resolveGridQuery(table, snapshot)?.columnFilters).toEqual(
-    snapshot.query.columnFilters,
-  )
+  expect(resolveGridQuery(table, snapshot)?.columnFilters).toEqual(snapshot.query.columnFilters)
 
-  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([
-    false,
-  ])
+  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([false])
 
   filter?.setValue(true)
-  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([
-    true,
-  ])
+  expect(table.getRowModel().rows.map((row) => row.original.reviewed)).toEqual([true])
 
   filter?.setValue(undefined)
   expect(table.getRowModel().rows).toHaveLength(4)
@@ -181,18 +147,14 @@ test('calendar-date ranges validate leap days and include both bounds without ti
     columns: [{ accessorKey: 'date', filterFn: gridDateRangeFilter }],
   })
 
-  getGridColumnFilter(table, 'date')?.setValue(
-    parseGridDateRange('2024-02-29', '2024-03-01'),
-  )
+  getGridColumnFilter(table, 'date')?.setValue(parseGridDateRange('2024-02-29', '2024-03-01'))
 
   expect(table.getRowModel().rows.map((row) => row.original.date)).toEqual([
     '2024-02-29',
     '2024-03-01',
   ])
 
-  getGridColumnFilter(table, 'date')?.setValue(
-    parseGridDateRange('', '2024-02-29'),
-  )
+  getGridColumnFilter(table, 'date')?.setValue(parseGridDateRange('', '2024-02-29'))
 
   expect(table.getRowModel().rows.map((row) => row.original.date)).toEqual([
     '2024-02-28',
@@ -320,17 +282,17 @@ test('saved queries use a supported page size and reset the page only when it ch
     },
   }
 
-  expect(
-    resolveGridQuery(table, saved, { pageSizes: [10, 25] })?.pagination,
-  ).toEqual({ pageIndex: 4, pageSize: 25 })
+  expect(resolveGridQuery(table, saved, { pageSizes: [10, 25] })?.pagination).toEqual({
+    pageIndex: 4,
+    pageSize: 25,
+  })
 
-  expect(
-    resolveGridQuery(table, saved, { pageSizes: [0, 50, 10] })?.pagination,
-  ).toEqual({ pageIndex: 0, pageSize: 50 })
+  expect(resolveGridQuery(table, saved, { pageSizes: [0, 50, 10] })?.pagination).toEqual({
+    pageIndex: 0,
+    pageSize: 50,
+  })
 
-  expect(
-    resolveGridQuery(table, saved, { pageSizes: [0, NaN] }),
-  ).toBeUndefined()
+  expect(resolveGridQuery(table, saved, { pageSizes: [0, NaN] })).toBeUndefined()
 })
 
 test('saved global search respects filter permissions and resets the page', () => {
@@ -433,9 +395,12 @@ test('sort panel controls include sortable groups and hidden leaves without dupl
 
   table.setOptions((previous) => ({ ...previous, groupedColumnMode: 'remove' }))
   table.setGrouping(['team'])
-  expect(
-    getGridSortControls(table).columns.map(({ columnId }) => columnId),
-  ).toEqual(['person', 'name', 'points', 'team'])
+  expect(getGridSortControls(table).columns.map(({ columnId }) => columnId)).toEqual([
+    'person',
+    'name',
+    'points',
+    'team',
+  ])
 })
 
 test('controlled explicit sort actions compose before the owner renders', () => {
@@ -530,10 +495,7 @@ test('sort priority moves preserve directions and recheck the current sort order
 
   expect(getGridColumnSort(table, 'name')?.priority).toBe(1)
   getGridColumnSort(table, 'name')?.later?.()
-  expect(table.store.get().sorting.map(({ id }) => id)).toEqual([
-    'team',
-    'name',
-  ])
+  expect(table.store.get().sorting.map(({ id }) => id)).toEqual(['team', 'name'])
 })
 
 test('grouping aggregates before expansion and preserves the aligned pinned leaf order', () => {
@@ -625,10 +587,7 @@ test('column steps stop at resize bounds and preserve hidden columns in a reorde
   table.getColumn('team')?.toggleVisibility(false)
   expect(getGridColumnSteps(table, 'name', 'reorder').decrease).toBeUndefined()
   getGridColumnSteps(table, 'name', 'reorder').increase?.()
-  expect(table.getVisibleLeafColumns().map((column) => column.id)).toEqual([
-    'points',
-    'name',
-  ])
+  expect(table.getVisibleLeafColumns().map((column) => column.id)).toEqual(['points', 'name'])
 
   expect(table.store.get().columnOrder).toEqual(['team', 'points', 'name'])
   expect(getGridColumnSteps(table, 'name', 'reorder').increase).toBeUndefined()
@@ -641,8 +600,7 @@ test('controlled column resize steps accumulate within the current width limits'
     defaultColumn: { size: 150, minSize: 145, maxSize: 175 },
     state: { columnSizing },
     onColumnSizingChange(update) {
-      columnSizing =
-        typeof update === 'function' ? update(columnSizing) : update
+      columnSizing = typeof update === 'function' ? update(columnSizing) : update
     },
   })
 
@@ -690,46 +648,29 @@ test('controlled column reorder steps compose across hidden and pinned columns',
     'name',
   ])
 
-  expect(table.getStartVisibleLeafColumns().map(({ id }) => id)).toEqual([
-    'owner',
-  ])
+  expect(table.getStartVisibleLeafColumns().map(({ id }) => id)).toEqual(['owner'])
 })
 
 test('column reveal accounts for pinned gutters in both reading directions', () => {
-  const column = (
-    id: string,
-    size: number,
-    pin: false | 'start' | 'end' = false,
-  ) => ({
+  const column = (id: string, size: number, pin: false | 'start' | 'end' = false) => ({
     id,
     getSize: () => size,
     getIsPinned: () => pin,
   })
 
   const layout = {
-    columns: [
-      column('a', 75, 'start'),
-      column('b', 90),
-      column('c', 100),
-      column('d', 75, 'end'),
-    ],
+    columns: [column('a', 75, 'start'), column('b', 90), column('c', 100), column('d', 75, 'end')],
     id: 'c',
     viewport: 300,
     startGutter: 30,
     endGutter: 20,
   }
 
-  expect(columnRevealOffset({ ...layout, direction: 'ltr', offset: 0 })).toBe(
-    90,
-  )
+  expect(columnRevealOffset({ ...layout, direction: 'ltr', offset: 0 })).toBe(90)
 
-  expect(columnRevealOffset({ ...layout, direction: 'rtl', offset: 90 })).toBe(
-    0,
-  )
+  expect(columnRevealOffset({ ...layout, direction: 'rtl', offset: 90 })).toBe(0)
 
-  expect(
-    columnRevealOffset({ ...layout, id: 'a', direction: 'ltr', offset: 40 }),
-  ).toBe(40)
+  expect(columnRevealOffset({ ...layout, id: 'a', direction: 'ltr', offset: 40 })).toBe(40)
 
   expect(
     columnRevealOffset({
@@ -778,12 +719,7 @@ test('nested header spans split at pin boundaries and keep widths after hiding a
 
   const widths = () =>
     gridHeaderRows(table).map(({ headers }) =>
-      headers.map(({ header, pin }) => [
-        header.column.id,
-        pin,
-        header.getSize(),
-        header.colSpan,
-      ]),
+      headers.map(({ header, pin }) => [header.column.id, pin, header.getSize(), header.colSpan]),
     )
 
   expect(widths()).toEqual([
@@ -843,10 +779,7 @@ test('a saved layout keeps stable preferences across column schema changes', () 
     ],
   })
 
-  const layout = resolveGridColumnLayout(
-    next,
-    JSON.parse(JSON.stringify(captured)),
-  )
+  const layout = resolveGridColumnLayout(next, JSON.parse(JSON.stringify(captured)))
 
   expect(layout).toEqual({
     columnOrder: ['points', 'name', 'note'],
@@ -930,8 +863,7 @@ test('new pins retain their default positions while saved columns keep their pin
   })
 
   expect(
-    resolveGridColumnLayout(current, captureGridColumnLayout(previous))
-      ?.columnPinning,
+    resolveGridColumnLayout(current, captureGridColumnLayout(previous))?.columnPinning,
   ).toEqual({ start: ['team', 'status', 'name'], end: ['owner', 'points'] })
 })
 
@@ -965,13 +897,9 @@ test('saved widths yield to the current defaults of fixed-width columns', () => 
 test('saved layouts ignore malformed overrides and duplicate pin entries', () => {
   const table = createGridTable(options)
 
-  expect(
-    resolveGridColumnLayout(table, { version: 2, layout: {} }),
-  ).toBeUndefined()
+  expect(resolveGridColumnLayout(table, { version: 2, layout: {} })).toBeUndefined()
 
-  expect(
-    resolveGridColumnLayout(table, { version: 1, layout: [] }),
-  ).toBeUndefined()
+  expect(resolveGridColumnLayout(table, { version: 1, layout: [] })).toBeUndefined()
 
   expect(
     resolveGridColumnLayout(table, {
@@ -1008,18 +936,12 @@ test('CSV export follows visible column order and can include filtered or select
     'points,name\r\n7,Cas\r\n3,Bob\r\n2,Ada\r\n',
   )
 
-  expect(exportGridCsv(table, { rows: 'selected' })).toBe(
-    'points,name\r\n2,Ada\r\n7,Cas\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'selected' })).toBe('points,name\r\n2,Ada\r\n7,Cas\r\n')
 
   table.setGlobalFilter('Bob')
-  expect(exportGridCsv(table, { rows: 'filtered' })).toBe(
-    'points,name\r\n3,Bob\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'filtered' })).toBe('points,name\r\n3,Bob\r\n')
 
-  expect(exportGridCsv(table, { rows: 'selected' })).toBe(
-    'points,name\r\n2,Ada\r\n7,Cas\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'selected' })).toBe('points,name\r\n2,Ada\r\n7,Cas\r\n')
 })
 
 test('CSV export accepts ordered row IDs independent of the visible page and filter', async () => {
@@ -1069,27 +991,21 @@ test('filtered record CSV exports sorted records inside collapsed groups', async
   const expected = 'name\r\nBob\r\nAda\r\n'
 
   expect(exportGridCsv(table, exportOptions)).toBe(expected)
-  expect(await new Response(streamGridCsv(table, exportOptions)).text()).toBe(
-    expected,
-  )
+  expect(await new Response(streamGridCsv(table, exportOptions)).text()).toBe(expected)
 })
 
 test('filtered record CSV includes actual parent and child records in a collapsed tree', () => {
   type Item = { id: string; name: string; children?: Item[] }
 
   const table = createGridTable<Item>({
-    data: [
-      { id: 'root', name: 'Parent', children: [{ id: 'leaf', name: 'Child' }] },
-    ],
+    data: [{ id: 'root', name: 'Parent', children: [{ id: 'leaf', name: 'Child' }] }],
     columns: [{ accessorKey: 'name' }],
     getRowId: (row) => row.id,
     getSubRows: (row) => row.children,
   })
 
   expect(exportGridCsv(table)).toBe('name\r\nParent\r\n')
-  expect(exportGridCsv(table, { rows: 'filtered-records' })).toBe(
-    'name\r\nParent\r\nChild\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'filtered-records' })).toBe('name\r\nParent\r\nChild\r\n')
 })
 
 test('CSV column allowlists keep visible accessor columns in grid order', () => {
@@ -1104,18 +1020,12 @@ test('CSV column allowlists keep visible accessor columns in grid order', () => 
 
   const columnIds = ['name', 'points', 'team', 'actions', 'missing', 'name']
 
-  expect(exportGridCsv(table, { columnIds })).toBe(
-    'points,name\r\n2,Ada\r\n3,Bob\r\n7,Cas\r\n',
-  )
+  expect(exportGridCsv(table, { columnIds })).toBe('points,name\r\n2,Ada\r\n3,Bob\r\n7,Cas\r\n')
 
-  expect(exportGridCsv(table, { columnIds: ['name'] })).toBe(
-    'name\r\nAda\r\nBob\r\nCas\r\n',
-  )
+  expect(exportGridCsv(table, { columnIds: ['name'] })).toBe('name\r\nAda\r\nBob\r\nCas\r\n')
 
   expect(exportGridCsv(table, { columnIds: [] })).toBe('')
-  expect(
-    exportGridCsv(table, { columnIds: ['team', 'actions', 'missing'] }),
-  ).toBe('')
+  expect(exportGridCsv(table, { columnIds: ['team', 'actions', 'missing'] })).toBe('')
 })
 
 test('CSV can explicitly order accessor columns and include hidden fields', async () => {
@@ -1130,9 +1040,7 @@ test('CSV can explicitly order accessor columns and include hidden fields', asyn
   const expected = 'team,name\r\nDesign,Ada\r\n'
 
   expect(exportGridCsv(table, exportOptions)).toBe(expected)
-  expect(exportGridCsv(table, { ...exportOptions, columnIds: ['name'] })).toBe(
-    'name\r\nAda\r\n',
-  )
+  expect(exportGridCsv(table, { ...exportOptions, columnIds: ['name'] })).toBe('name\r\nAda\r\n')
 
   const stream = streamGridCsv(table, exportOptions)
 
@@ -1154,14 +1062,10 @@ test('displayed CSV includes retained pinned rows in display order without dupli
   table.getColumn('points')?.toggleVisibility(false)
 
   expect(exportGridCsv(table)).toBe('name\r\nAda\r\nBob\r\n')
-  expect(exportGridCsv(table, { rows: 'displayed' })).toBe(
-    'name\r\nCas\r\nBob\r\nAda\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'displayed' })).toBe('name\r\nCas\r\nBob\r\nAda\r\n')
 
   table.setGlobalFilter('Bob')
-  expect(exportGridCsv(table, { rows: 'displayed' })).toBe(
-    'name\r\nCas\r\nBob\r\nAda\r\n',
-  )
+  expect(exportGridCsv(table, { rows: 'displayed' })).toBe('name\r\nCas\r\nBob\r\nAda\r\n')
 })
 
 test('CSV export quotes fields and treats formula-like strings as text', () => {
@@ -1177,12 +1081,9 @@ test('CSV export quotes fields and treats formula-like strings as text', () => {
   expect(
     exportGridCsv(table, {
       formatHeader: (column) => (column.id === 'name' ? 'Full name' : 'Points'),
-      formatValue: (value) =>
-        typeof value === 'number' ? value : String(value),
+      formatValue: (value) => (typeof value === 'number' ? value : String(value)),
     }),
-  ).toBe(
-    'Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n',
-  )
+  ).toBe('Full name,Points\r\n"Comma, ""quote""\nnewline",-10\r\n"\'=SUM(1,2)",0\r\n\'  +123,4\r\n')
 })
 
 test('CSV streaming captures selected rows and column order and formats on demand', async () => {
@@ -1224,9 +1125,7 @@ test('CSV streaming rejects a schema replacement between records', async () => {
     columns: [{ id: 'name', accessorFn: () => 'Wrong name' }],
   }))
 
-  await expect(reader.read()).rejects.toThrow(
-    'Grid column definitions changed during CSV export',
-  )
+  await expect(reader.read()).rejects.toThrow('Grid column definitions changed during CSV export')
 })
 
 test('cancelling a CSV stream stops formatting later records', async () => {
@@ -1245,9 +1144,7 @@ test('cancelling a CSV stream stops formatting later records', async () => {
   await reader.cancel()
   expect((await reader.read()).done).toBe(true)
   expect(values).toHaveLength(3)
-  expect(
-    await new Response(streamGridCsv(table, { columnIds: [] })).text(),
-  ).toBe('')
+  expect(await new Response(streamGridCsv(table, { columnIds: [] })).text()).toBe('')
 })
 
 test('CSV progress counts generated data rows using the captured total', async () => {
@@ -1309,10 +1206,7 @@ test('a CSV formatter can abort the stream before its record is delivered', asyn
 
 test('page selection changes only expanded rows actually on that page', () => {
   type RecordRow = { id: string; children?: RecordRow[] }
-  const data: RecordRow[] = [
-    { id: 'parent', children: [{ id: 'child' }] },
-    { id: 'other' },
-  ]
+  const data: RecordRow[] = [{ id: 'parent', children: [{ id: 'child' }] }, { id: 'other' }]
 
   const table = createGridTable({
     data,
@@ -1478,9 +1372,7 @@ test('active column controls clear independently and can clear a filter after it
   hidden[0]?.clear()
   expect(table.store.get().columnFilters).toHaveLength(2)
   active[0]?.clear()
-  expect(table.store.get().columnFilters).toEqual([
-    { id: 'name', value: 'Ada' },
-  ])
+  expect(table.store.get().columnFilters).toEqual([{ id: 'name', value: 'Ada' }])
 
   expect(table.store.get().globalFilter).toBe('People')
   expect(table.store.get().pagination.pageIndex).toBe(0)
@@ -1533,9 +1425,7 @@ test('clear search preserves column filters and only resets paging when search i
   expect(filters.hasColumnFilters).toBe(true)
   filters.clearSearch()
   expect(table.store.get().globalFilter).toBeUndefined()
-  expect(table.store.get().columnFilters).toEqual([
-    { id: 'team', value: 'Design' },
-  ])
+  expect(table.store.get().columnFilters).toEqual([{ id: 'team', value: 'Design' }])
 
   expect(table.store.get().pagination.pageIndex).toBe(0)
   table.setPageIndex(2)
@@ -1693,21 +1583,13 @@ test('grid result changes compare the requested view without resetting on equiva
   }
 
   expect(gridResultViewChanged(view, same, true)).toBe(false)
-  expect(
-    gridResultViewChanged(view, { ...same, globalFilter: 'Bob' }, true),
-  ).toBe(true)
+  expect(gridResultViewChanged(view, { ...same, globalFilter: 'Bob' }, true)).toBe(true)
 
   expect(
-    gridResultViewChanged(
-      view,
-      { ...same, sorting: [{ id: 'name', desc: true }] },
-      true,
-    ),
+    gridResultViewChanged(view, { ...same, sorting: [{ id: 'name', desc: true }] }, true),
   ).toBe(true)
 
-  expect(
-    gridResultViewChanged(view, { ...same, columnFilters: [] }, false),
-  ).toBe(false)
+  expect(gridResultViewChanged(view, { ...same, columnFilters: [] }, false)).toBe(false)
 
   expect(
     gridResultViewChanged(
@@ -1804,17 +1686,12 @@ test('saved expansion restores only captured branches that still accept expansio
 
   expect(resolveGridExpansion(current, saved)).toEqual({ open: true })
   expect(current.store.get().expanded).toEqual({})
-  expect(
-    resolveGridExpansion(current, { ...saved, version: 2 }),
-  ).toBeUndefined()
+  expect(resolveGridExpansion(current, { ...saved, version: 2 })).toBeUndefined()
 })
 
 test('row page lookup counts expanded descendants according to the pagination mode', () => {
   type TreeRow = { id: string; children?: TreeRow[] }
-  const data: TreeRow[] = [
-    { id: 'a', children: [{ id: 'child' }] },
-    { id: 'b' },
-  ]
+  const data: TreeRow[] = [{ id: 'a', children: [{ id: 'child' }] }, { id: 'b' }]
 
   const table = createGridTable<TreeRow>({
     data,
@@ -1912,9 +1789,7 @@ test('retained pagination actions respect new totals and cannot reuse a cursor o
 test('row and bulk selection bindings preserve mixed and unloaded selection state', () => {
   type RecordRow = { id: string; children?: RecordRow[] }
 
-  const data: RecordRow[] = [
-    { id: 'parent', children: [{ id: 'child-a' }, { id: 'child-b' }] },
-  ]
+  const data: RecordRow[] = [{ id: 'parent', children: [{ id: 'child-a' }, { id: 'child-b' }] }]
 
   const table = createGridTable({
     data,
@@ -1940,10 +1815,7 @@ test('row and bulk selection bindings preserve mixed and unloaded selection stat
   const selection = getGridSelection(table)
 
   expect(selection.ids).toEqual(['child-a', 'remote', 'child-b'])
-  expect(selection.getLoadedRows().map((row) => row.id)).toEqual([
-    'child-a',
-    'child-b',
-  ])
+  expect(selection.getLoadedRows().map((row) => row.id)).toEqual(['child-a', 'child-b'])
 
   selection.clear()
   expect(getGridSelection(table).ids).toEqual([])
@@ -1995,24 +1867,19 @@ test('scoped selection clearing preserves newer selections and clears unloaded I
 
 test('all-matching selection projects loaded IDs and preserves unloaded exceptions', () => {
   const exclusions = new Set(['off-page', 'b'])
-  const selection = getGridMatchingSelection(
-    ['a', 'b', '__proto__'],
-    exclusions,
-  )
+  const selection = getGridMatchingSelection(['a', 'b', '__proto__'], exclusions)
 
   expect(Object.keys(selection.rowSelection)).toEqual(['a', '__proto__'])
   expect(selection.updateExclusions((current) => current)).toBe(exclusions)
-  expect(
-    selection.updateExclusions({ ...selection.rowSelection, foreign: true }),
-  ).toBe(exclusions)
+  expect(selection.updateExclusions({ ...selection.rowSelection, foreign: true })).toBe(exclusions)
 
   expect(selection.updateExclusions({ b: true, foreign: true })).toEqual(
     new Set(['off-page', 'a', '__proto__']),
   )
 
-  expect(
-    selection.updateExclusions((current) => ({ ...current, b: true })),
-  ).toEqual(new Set(['off-page']))
+  expect(selection.updateExclusions((current) => ({ ...current, b: true }))).toEqual(
+    new Set(['off-page']),
+  )
 
   expect(exclusions).toEqual(new Set(['off-page', 'b']))
 })
@@ -2125,9 +1992,7 @@ test('saved row pins preserve edge order, including loaded rows hidden by filter
   ).toEqual({ top: ['c', 'a'], bottom: [] })
 
   expect(table.store.get().rowPinning).toEqual({ top: [], bottom: [] })
-  expect(
-    resolveGridRowPinning(table, { ...saved, bottom: null }),
-  ).toBeUndefined()
+  expect(resolveGridRowPinning(table, { ...saved, bottom: null })).toBeUndefined()
 })
 
 test('controlled row pinning actions compose without reordering an unchanged pin', () => {
@@ -2204,10 +2069,7 @@ test('column settings honor permissions and restore initial layout independently
 test('explicit column width changes are bounded and use replacement column permissions', () => {
   const table = createGridTable({
     ...options,
-    columns: [
-      { accessorKey: 'name', minSize: 60, maxSize: 300 },
-      ...options.columns.slice(1),
-    ],
+    columns: [{ accessorKey: 'name', minSize: 60, maxSize: 300 }, ...options.columns.slice(1)],
   })
 
   const sizing = getGridColumnSettings(table, 'name')
@@ -2218,20 +2080,14 @@ test('explicit column width changes are bounded and use replacement column permi
   expect(getGridColumnSettings(table, 'name')?.width).toBe(300)
   table.setOptions((previous) => ({
     ...previous,
-    columns: [
-      { accessorKey: 'name', minSize: 100, maxSize: 300 },
-      ...options.columns.slice(1),
-    ],
+    columns: [{ accessorKey: 'name', minSize: 100, maxSize: 300 }, ...options.columns.slice(1)],
   }))
 
   sizing?.setWidth?.(50)
   expect(getGridColumnSettings(table, 'name')?.width).toBe(100)
   table.setOptions((previous) => ({
     ...previous,
-    columns: [
-      { accessorKey: 'name', enableResizing: false },
-      ...options.columns.slice(1),
-    ],
+    columns: [{ accessorKey: 'name', enableResizing: false }, ...options.columns.slice(1)],
   }))
 
   sizing?.setWidth?.(200)
@@ -2353,8 +2209,7 @@ test('manual row policy skips denied positions and rechecks a move at commit', (
 
   const policy = {
     isDisabled: (row: { id: string }) => row.id === 'b',
-    canMove: (_row: unknown, _from: number, to: number) =>
-      allowMoves && to !== 1,
+    canMove: (_row: unknown, _from: number, to: number) => allowMoves && to !== 1,
   }
 
   const moved: string[] = []
@@ -2374,14 +2229,7 @@ test('manual row policy skips denied positions and rechecks a move at commit', (
   allowMoves = false
   steps.later?.()
   expect(moved).toEqual(['d'])
-  requestGridRowMove(
-    table,
-    'a',
-    { id: 'd' },
-    'pointer',
-    () => moved.push('invalid'),
-    policy,
-  )
+  requestGridRowMove(table, 'a', { id: 'd' }, 'pointer', () => moved.push('invalid'), policy)
 
   expect(moved).toEqual(['d'])
 })
@@ -2399,10 +2247,7 @@ test('refresh controls block overlapping requests and allow retry after a failur
   expect(busy.refreshing).toBe(true)
   expect(busy.disabled).toBe(true)
   busy.refresh()
-  getGridRefresh(
-    { ...options, refreshing: false },
-    { status: 'loading' },
-  ).refresh()
+  getGridRefresh({ ...options, refreshing: false }, { status: 'loading' }).refresh()
 
   getGridRefresh({ ...options, refreshing: true }).refresh()
   expect(calls).toBe(0)
@@ -2456,10 +2301,7 @@ test('load more is available only when a batch remains and the request is ready'
 test('facet filters match any selected value and keep zero-count choices available', () => {
   const table = createGridTable({
     ...options,
-    columns: [
-      { accessorKey: 'name' },
-      { accessorKey: 'team', filterFn: gridFacetFilter },
-    ],
+    columns: [{ accessorKey: 'name' }, { accessorKey: 'team', filterFn: gridFacetFilter }],
   })
 
   function facets() {
@@ -2487,14 +2329,10 @@ test('facet filters match any selected value and keep zero-count choices availab
     { value: 'Ops', count: 0, selected: true },
   ])
 
-  expect(facets().search(' OPS ')).toEqual([
-    { value: 'Ops', count: 0, selected: true },
-  ])
+  expect(facets().search(' OPS ')).toEqual([{ value: 'Ops', count: 0, selected: true }])
 
   expect(
-    facets().search('creative', ({ value }) =>
-      value === 'Design' ? 'Creative' : String(value),
-    ),
+    facets().search('creative', ({ value }) => (value === 'Design' ? 'Creative' : String(value))),
   ).toEqual([{ value: 'Design', count: 1, selected: true }])
 
   expect(facets().search('missing')).toEqual([])
@@ -2513,8 +2351,7 @@ test('controlled facet updates compose before the owner renders', () => {
     columns: [{ accessorKey: 'team', filterFn: gridFacetFilter }],
     state: { columnFilters },
     onColumnFiltersChange(update) {
-      columnFilters =
-        typeof update === 'function' ? update(columnFilters) : update
+      columnFilters = typeof update === 'function' ? update(columnFilters) : update
     },
   })
 
@@ -2541,9 +2378,7 @@ test('controlled facet updates compose before the owner renders', () => {
     value === 'Design' ? 'Design' : `Group ${value}`,
   ).selectMatching()
 
-  expect(columnFilters).toEqual([
-    { id: 'team', value: ['Design', 'Ops', 'Other'] },
-  ])
+  expect(columnFilters).toEqual([{ id: 'team', value: ['Design', 'Ops', 'Other'] }])
 
   facets.setSelectedMany(['Design', 'Other'], false)
   expect(columnFilters).toEqual([{ id: 'team', value: ['Ops'] }])
@@ -2568,10 +2403,7 @@ test('saved queries and layouts preserve preferences for renamed columns', () =>
 
   const current = createGridTable({
     ...options,
-    columns: [
-      { accessorKey: 'name', id: 'fullName' },
-      ...options.columns.slice(1),
-    ],
+    columns: [{ accessorKey: 'name', id: 'fullName' }, ...options.columns.slice(1)],
   })
 
   const columnAliases = new Map([['name', 'fullName']])
@@ -2590,11 +2422,7 @@ test('saved queries and layouts preserve preferences for renamed columns', () =>
   })
 
   expect(
-    resolveGridColumnLayout(
-      current,
-      captureGridColumnLayout(previous),
-      columnAliases,
-    ),
+    resolveGridColumnLayout(current, captureGridColumnLayout(previous), columnAliases),
   ).toEqual({
     columnOrder: ['points', 'fullName', 'team'],
     columnSizing: { fullName: 180 },
@@ -2615,10 +2443,7 @@ test('saved views restore query and layout together against current column IDs',
 
   const current = createGridTable({
     ...options,
-    columns: [
-      { accessorKey: 'name', id: 'fullName' },
-      ...options.columns.slice(1),
-    ],
+    columns: [{ accessorKey: 'name', id: 'fullName' }, ...options.columns.slice(1)],
   })
 
   const saved = JSON.parse(JSON.stringify(captureGridView(previous)))
@@ -2630,11 +2455,7 @@ test('saved views restore query and layout together against current column IDs',
   expect(restored?.columnVisibility).toEqual({ team: false })
   expect(current.store.get().sorting).toEqual([])
   expect(current.store.get().columnSizing).toEqual({})
-  expect(
-    resolveGridView(current, { ...saved, layout: { version: 2 } }),
-  ).toBeUndefined()
+  expect(resolveGridView(current, { ...saved, layout: { version: 2 } })).toBeUndefined()
 
-  expect(
-    resolveGridView(current, { ...saved, query: { version: 2 } }),
-  ).toBeUndefined()
+  expect(resolveGridView(current, { ...saved, query: { version: 2 } })).toBeUndefined()
 })

@@ -36,9 +36,7 @@ export function devtoolsPlugin({
     }
 
     if (!devtoolsModule?.tabs) {
-      throw new Error(
-        `DevTools module "${id}" must export devtoolsModule with a tabs entry`,
-      )
+      throw new Error(`DevTools module "${id}" must export devtoolsModule with a tabs entry`)
     }
 
     return devtoolsModule
@@ -51,8 +49,7 @@ export function devtoolsPlugin({
   const contents =
     entries
       .map(
-        (entry, index) =>
-          `import { devtoolsTabs as tabs${index} } from ${JSON.stringify(entry)}`,
+        (entry, index) => `import { devtoolsTabs as tabs${index} } from ${JSON.stringify(entry)}`,
       )
       .join('\n') +
     `\nexport const tabs = [${entries.map((_, index) => `...tabs${index}`).join(', ')}]\n`

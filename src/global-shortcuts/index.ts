@@ -20,6 +20,5 @@ export const getGlobalShortcutSupport: () => Promise<GlobalShortcutSupport> =
 /**
  * Create an isolated registry for system-wide shortcuts. Call `dispose` when its owner ends.
  */
-export const createGlobalShortcuts: (
-  options?: CreateGlobalShortcutsOptions,
-) => GlobalShortcuts = registry.createGlobalShortcuts
+export const createGlobalShortcuts: (options?: CreateGlobalShortcutsOptions) => GlobalShortcuts =
+  registry.createGlobalShortcuts

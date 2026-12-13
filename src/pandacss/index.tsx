@@ -9,10 +9,7 @@ import {
 import { cx } from 'onyxia/cx/index.js'
 
 /** Button element props and the variant selections accepted by its Panda recipe. */
-export type PandaButtonProps<Variants> = Omit<
-  JSX.IntrinsicElements['button'],
-  'ref'
-> & {
+export type PandaButtonProps<Variants> = Omit<JSX.IntrinsicElements['button'], 'ref'> & {
   /** Options from the app's generated recipe, including app-defined variants. */
   variants?: Variants
   /** Skip the recipe and use the caller's classes. */
@@ -32,15 +29,14 @@ type ControlClassName<ControlProps> = ControlProps extends {
   : string
 
 /** Props added when binding an app's generated Panda recipe to a control. */
-export type PandaControlProps<ControlProps, Variants> =
-  ControlProps extends unknown
-    ? Omit<ControlProps, 'className' | 'variants'> & {
-        /** Options from the app's generated recipe, including app-defined variants. */
-        variants?: Variants
-        /** Adds app-generated Panda classes to the control's own class. */
-        className?: ControlClassName<ControlProps>
-      }
-    : never
+export type PandaControlProps<ControlProps, Variants> = ControlProps extends unknown
+  ? Omit<ControlProps, 'className' | 'variants'> & {
+      /** Options from the app's generated recipe, including app-defined variants. */
+      variants?: Variants
+      /** Adds app-generated Panda classes to the control's own class. */
+      className?: ControlClassName<ControlProps>
+    }
+  : never
 
 function mergeControlClass<ControlProps>(
   recipeClass: string,
@@ -66,10 +62,7 @@ function mergeControlClass<ControlProps>(
  * recipe classes, while `variants` follows the bound recipe's generated type.
  * @featured
  */
-export function createControl<
-  ControlProps extends { className?: unknown },
-  Variants,
->(
+export function createControl<ControlProps extends { className?: unknown }, Variants>(
   Control: ComponentType<ControlProps>,
   recipe: (variants?: Variants) => string,
 ) {
@@ -129,24 +122,20 @@ export function createSlotControl<
  * The button defaults to type="button" and accepts an element ref.
  * @featured
  */
-export function createButton<Variants>(
-  recipe: (variants?: Variants) => string,
-) {
-  return forwardRef<HTMLButtonElement, PandaButtonProps<Variants>>(
-    function Button(
-      { variants, className, type = 'button', unstyled, ...props },
-      ref,
-    ) {
-      return (
-        <button
-          {...props}
-          ref={ref}
-          type={type}
-          className={cx(!unstyled && recipe(variants), className)}
-        />
-      )
-    },
-  )
+export function createButton<Variants>(recipe: (variants?: Variants) => string) {
+  return forwardRef<HTMLButtonElement, PandaButtonProps<Variants>>(function Button(
+    { variants, className, type = 'button', unstyled, ...props },
+    ref,
+  ) {
+    return (
+      <button
+        {...props}
+        ref={ref}
+        type={type}
+        className={cx(!unstyled && recipe(variants), className)}
+      />
+    )
+  })
 }
 
 /**
@@ -157,12 +146,7 @@ export function createButton<Variants>(
 export function createSelect<Variants>(
   recipe: (variants?: Variants) => Partial<Record<SelectPart, string>>,
 ) {
-  return function Select({
-    variants,
-    classNames,
-    unstyled,
-    ...props
-  }: PandaSelectProps<Variants>) {
+  return function Select({ variants, classNames, unstyled, ...props }: PandaSelectProps<Variants>) {
     const defaults = unstyled ? {} : recipe(variants)
     const merged = { ...defaults }
 

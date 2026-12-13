@@ -477,10 +477,7 @@ test('field names inherited from Object.prototype have independent metadata', ()
 test('expired drafts are removed and malformed drafts report an error', async () => {
   const entries = new Map<string, string>()
 
-  entries.set(
-    'expired',
-    JSON.stringify({ version: 1, savedAt: 1, values: { name: 'old' } }),
-  )
+  entries.set('expired', JSON.stringify({ version: 1, savedAt: 1, values: { name: 'old' } }))
 
   entries.set('invalid', '{')
 

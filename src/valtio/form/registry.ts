@@ -8,9 +8,6 @@ export function registerFormState(form: object, state: object) {
 }
 
 /** Subscribe to the controller state, falling back to its values for custom controllers. */
-export function subscribeToForm(
-  form: { values: object },
-  listener: () => void,
-) {
+export function subscribeToForm(form: { values: object }, listener: () => void) {
   return subscribe(states.get(form) ?? form.values, listener, true)
 }

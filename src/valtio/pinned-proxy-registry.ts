@@ -10,9 +10,7 @@ export type PinnedProxyRegistry<T extends object> = {
   retain(ids: Iterable<string>): void
 }
 
-export function createPinnedProxyRegistry<
-  T extends object,
->(): PinnedProxyRegistry<T> {
+export function createPinnedProxyRegistry<T extends object>(): PinnedProxyRegistry<T> {
   const entries = new Map<string, MutableProxy<T>>()
 
   return {

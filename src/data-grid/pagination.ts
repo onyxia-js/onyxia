@@ -1,27 +1,17 @@
 import type { RowData } from '@tanstack/table-core'
-import type {
-  GridPagination,
-  GridPaginationOptions,
-  GridTable,
-} from 'onyxia/data-grid/index.js'
+import type { GridPagination, GridPaginationOptions, GridTable } from 'onyxia/data-grid/index.js'
 
 function readPagination<T extends RowData>(
   table: GridTable<T>,
   { disabled = false, hasNextPage }: GridPaginationOptions,
 ) {
   const { pageIndex, pageSize } = table.store.get().pagination
-  const {
-    manualPagination,
-    rowCount,
-    pageCount: configuredPageCount,
-  } = table.options
+  const { manualPagination, rowCount, pageCount: configuredPageCount } = table.options
 
   const total = table.getPageCount()
-  const knownTotal =
-    !manualPagination || rowCount != null || configuredPageCount != null
+  const knownTotal = !manualPagination || rowCount != null || configuredPageCount != null
 
-  const pageCount =
-    knownTotal && Number.isSafeInteger(total) && total >= 0 ? total : undefined
+  const pageCount = knownTotal && Number.isSafeInteger(total) && total >= 0 ? total : undefined
 
   const canPrevious = !disabled && table.getCanPreviousPage()
   const canNext =
@@ -67,9 +57,7 @@ export function getGridPagination<T extends RowData>(
 
       if (canPrevious) {
         table.setPageIndex((current) =>
-          pageCount === undefined
-            ? current - 1
-            : Math.min(current - 1, Math.max(0, pageCount - 1)),
+          pageCount === undefined ? current - 1 : Math.min(current - 1, Math.max(0, pageCount - 1)),
         )
       }
     },
@@ -80,13 +68,11 @@ export function getGridPagination<T extends RowData>(
         return
       }
 
-      const pageScoped =
-        current.pageCount === undefined || options.hasNextPage !== undefined
+      const pageScoped = current.pageCount === undefined || options.hasNextPage !== undefined
 
       if (
         pageScoped &&
-        (current.pageIndex !== pageIndex ||
-          current.pageSize !== snapshot.pageSize)
+        (current.pageIndex !== pageIndex || current.pageSize !== snapshot.pageSize)
       ) {
         return
       }
@@ -96,9 +82,7 @@ export function getGridPagination<T extends RowData>(
           return index
         }
 
-        return current.pageCount === undefined || index + 1 < current.pageCount
-          ? index + 1
-          : index
+        return current.pageCount === undefined || index + 1 < current.pageCount ? index + 1 : index
       })
     },
     goToPage(page) {
@@ -107,12 +91,7 @@ export function getGridPagination<T extends RowData>(
       }
     },
     setPageSize(size) {
-      if (
-        !options.disabled &&
-        Number.isSafeInteger(size) &&
-        size > 0 &&
-        size !== read().pageSize
-      ) {
+      if (!options.disabled && Number.isSafeInteger(size) && size > 0 && size !== read().pageSize) {
         table.setPageSize(size)
       }
     },
@@ -130,11 +109,7 @@ export function getGridRowPage<T extends RowData>(
 ): number | undefined {
   const { pageIndex, pageSize } = table.store.get().pagination
 
-  if (
-    table.options.manualPagination ||
-    !Number.isSafeInteger(pageSize) ||
-    pageSize < 1
-  ) {
+  if (table.options.manualPagination || !Number.isSafeInteger(pageSize) || pageSize < 1) {
     return
   }
 
@@ -148,10 +123,7 @@ export function getGridRowPage<T extends RowData>(
   const { rows } = table.getPrePaginatedRowModel()
 
   function containsExpandedRow(row: (typeof rows)[number]): boolean {
-    return (
-      row.id === rowId ||
-      (row.getIsExpanded() && row.subRows.some(containsExpandedRow))
-    )
+    return row.id === rowId || (row.getIsExpanded() && row.subRows.some(containsExpandedRow))
   }
 
   const index =

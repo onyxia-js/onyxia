@@ -1,17 +1,9 @@
 import * as z from 'zod/mini'
 import type { AppCommandInfo } from 'onyxia/app-commands/types.js'
 import { type CubicBezier, isCubicBezier } from 'onyxia/controls/easing-value.js'
-import {
-  isSpringParameters,
-  type SpringParameters,
-} from 'onyxia/controls/spring-value.js'
+import { isSpringParameters, type SpringParameters } from 'onyxia/controls/spring-value.js'
 
-import {
-  isXYAxis,
-  isXYPoint,
-  type XYAxis,
-  type XYPoint,
-} from 'onyxia/controls/xy-value.js'
+import { isXYAxis, isXYPoint, type XYAxis, type XYPoint } from 'onyxia/controls/xy-value.js'
 
 import type { TweakEntry } from 'onyxia/tweaks/index.js'
 import type { StyleCall } from 'onyxia/devtools/style-calls.js'
@@ -87,13 +79,9 @@ const inspectionSchema = z.object({
       selector: z.string(),
       classes: z.array(z.string()),
       tweakIds: z.array(z.string()),
-      props: z.optional(
-        recordSchema.check(z.refine((props) => isInspectValue(props, 6))),
-      ),
+      props: z.optional(recordSchema.check(z.refine((props) => isInspectValue(props, 6)))),
       styles: recordSchema.check(
-        z.refine((styles) =>
-          Object.values(styles).every((value) => typeof value === 'string'),
-        ),
+        z.refine((styles) => Object.values(styles).every((value) => typeof value === 'string')),
       ),
     }),
   ),

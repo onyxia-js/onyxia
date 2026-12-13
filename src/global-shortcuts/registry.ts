@@ -63,9 +63,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
 
   const getGlobalShortcutSupport = () => backend.support()
 
-  function createGlobalShortcuts(
-    createOptions?: CreateGlobalShortcutsOptions,
-  ): GlobalShortcuts {
+  function createGlobalShortcuts(createOptions?: CreateGlobalShortcutsOptions): GlobalShortcuts {
     const onError = createOptions?.onError
     const records = new Map<string, Registration>()
 
@@ -115,9 +113,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
 
         for (const record of records.values()) {
           records.delete(record.id)
-          if (
-            processAccelerators.get(record.accelerator.text) === record.token
-          ) {
+          if (processAccelerators.get(record.accelerator.text) === record.token) {
             processAccelerators.delete(record.accelerator.text)
           }
 
@@ -152,9 +148,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
       return result
     }
 
-    const doRegister = async (
-      options: GlobalShortcutOptions,
-    ): Promise<GlobalShortcutResult> => {
+    const doRegister = async (options: GlobalShortcutOptions): Promise<GlobalShortcutResult> => {
       if (instance.disposed) {
         return invalidResult({
           code: 'disposed',
@@ -177,9 +171,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
       }
 
       const accelerator = parsed.accelerator
-      let reserved = backend.platform
-        ? staticallyReserved(backend.platform, accelerator)
-        : null
+      let reserved = backend.platform ? staticallyReserved(backend.platform, accelerator) : null
 
       if (reserved === null && backend.reserved) {
         try {
@@ -285,9 +277,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
       return { ok: true, shortcut: record.shortcut }
     }
 
-    const register = (
-      options: GlobalShortcutOptions,
-    ): Promise<GlobalShortcutResult> => {
+    const register = (options: GlobalShortcutOptions): Promise<GlobalShortcutResult> => {
       if (typeof options !== 'object' || options === null) {
         throw new TypeError('register options must be an object')
       }
@@ -326,9 +316,7 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
 
         for (const record of records.values()) {
           records.delete(record.id)
-          if (
-            processAccelerators.get(record.accelerator.text) === record.token
-          ) {
+          if (processAccelerators.get(record.accelerator.text) === record.token) {
             processAccelerators.delete(record.accelerator.text)
           }
 

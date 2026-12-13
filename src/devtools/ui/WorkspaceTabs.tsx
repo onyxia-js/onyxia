@@ -71,13 +71,10 @@ export function WorkspaceTabs(
       >)
     | { mode: 'preview'; sessionId: string },
 ) {
-  const available = tabs.filter(
-    ({ modes }) => !modes || modes.includes(context.mode),
-  )
+  const available = tabs.filter(({ modes }) => !modes || modes.includes(context.mode))
 
   const [selection, select] = useState<string>()
-  const selected =
-    available.find(({ id }) => id === selection)?.id ?? available[0]?.id
+  const selected = available.find(({ id }) => id === selection)?.id ?? available[0]?.id
 
   if (selected === undefined) {
     return (
@@ -96,22 +93,11 @@ export function WorkspaceTabs(
     >
       <TabParts.List className={styles.rail} aria-label="DevTools panels">
         {available.map(({ id, label, icon }) => (
-          <RailTab
-            key={id}
-            id={id}
-            label={label}
-            icon={icon}
-            active={selected === id}
-          />
+          <RailTab key={id} id={id} label={label} icon={icon} active={selected === id} />
         ))}
       </TabParts.List>
       {available.map(({ id, label, Panel }) => (
-        <TabParts.Panel
-          key={id}
-          value={id}
-          className={styles.panel}
-          keepMounted
-        >
+        <TabParts.Panel key={id} value={id} className={styles.panel} keepMounted>
           <h2 className={styles.panelTitle}>{label}</h2>
           <Panel {...context} active={selected === id} />
         </TabParts.Panel>

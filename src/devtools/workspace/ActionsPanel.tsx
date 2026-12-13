@@ -29,9 +29,7 @@ export function ActionsPanel({
     }
   }, [action])
 
-  const result = results.find(
-    (item) => item.action.id === (action?.id ?? detail),
-  )
+  const result = results.find((item) => item.action.id === (action?.id ?? detail))
 
   if (action) {
     return (
@@ -55,8 +53,7 @@ export function ActionsPanel({
               aria-label="Back to actions"
               onClick={() => setAction(undefined)}
             >
-              <Icon name="left" /> Back to actions{' '}
-              <kbd className={styles.meta}>Esc</kbd>
+              <Icon name="left" /> Back to actions <kbd className={styles.meta}>Esc</kbd>
             </button>
             <h2>{action.title}</h2>
             <p className={styles.meta}>{action.description}</p>
@@ -101,9 +98,7 @@ export function ActionsPanel({
             <section key={group.title}>
               <h2 className={styles.actionGroupTitle}>{group.title}</h2>
               {group.actions.map((item) => {
-                const outcome = results.find(
-                  (result) => result.action.id === item.id,
-                )
+                const outcome = results.find((result) => result.action.id === item.id)
 
                 return (
                   <button
@@ -113,12 +108,7 @@ export function ActionsPanel({
                     onClick={() => {
                       if (item.fields) {
                         setInput(
-                          Object.fromEntries(
-                            item.fields.map((field) => [
-                              field.id,
-                              field.initial,
-                            ]),
-                          ),
+                          Object.fromEntries(item.fields.map((field) => [field.id, field.initial])),
                         )
 
                         setAction(item)
@@ -143,11 +133,7 @@ export function ActionsPanel({
             </section>
           ))}
           {result && (
-            <Result
-              key={result.action.id}
-              result={result}
-              close={() => setDetail(undefined)}
-            />
+            <Result key={result.action.id} result={result} close={() => setDetail(undefined)} />
           )}
         </div>
       </div>
@@ -175,20 +161,11 @@ export function ActionsPanel({
   )
 }
 
-function Result({
-  result,
-  close,
-}: {
-  result: ActionResult
-  close?: () => void
-}) {
+function Result({ result, close }: { result: ActionResult; close?: () => void }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <section
-      className={styles.outcome}
-      aria-label={`${result.action.title} result`}
-    >
+    <section className={styles.outcome} aria-label={`${result.action.title} result`}>
       <div className={styles.inline}>
         <strong
           className={cx(
@@ -218,9 +195,7 @@ function Result({
       </div>
       {(expanded || result.failed) && (
         <pre>
-          {typeof result.data === 'string'
-            ? result.data
-            : JSON.stringify(result.data, null, 2)}
+          {typeof result.data === 'string' ? result.data : JSON.stringify(result.data, null, 2)}
         </pre>
       )}
     </section>

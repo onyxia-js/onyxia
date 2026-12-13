@@ -22,7 +22,7 @@ const statuses = {
 } as const
 
 type ModuleStatus = keyof typeof statuses
-type ModuleSubpath = keyof typeof import('../package.json')['exports']
+type ModuleSubpath = keyof (typeof import('../package.json'))['exports']
 
 const moduleStatuses = {
   './app-commands': 'preview',
@@ -77,11 +77,7 @@ export function withoutModuleStatus(readme: string) {
   return readme.replace(generatedBanner, '')
 }
 
-export function withModuleStatus(
-  readme: string,
-  subpath: string,
-  assetDirectory: string,
-) {
+export function withModuleStatus(readme: string, subpath: string, assetDirectory: string) {
   const status = moduleStatuses[subpath as ModuleSubpath]
 
   if (!status) {
@@ -98,10 +94,9 @@ export function withModuleStatus(
 }
 
 export function moduleStatusAssets() {
-  return Object.entries(statuses).map(
-    ([status, { label, description, color }]) => ({
-      filename: `${status}.svg`,
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="32" viewBox="0 0 480 32" role="img">
+  return Object.entries(statuses).map(([status, { label, description, color }]) => ({
+    filename: `${status}.svg`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="32" viewBox="0 0 480 32" role="img">
   <title>${label}. ${description}</title>
   <rect width="480" height="32" rx="5" fill="#20232b"/>
   <rect x="8" y="7" width="105" height="18" rx="3" fill="${color}"/>
@@ -111,6 +106,5 @@ export function moduleStatusAssets() {
   </g>
 </svg>
 `,
-    }),
-  )
+  }))
 }

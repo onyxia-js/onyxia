@@ -1,9 +1,5 @@
 import { command } from '@ui-sdk/core/command'
-import {
-  createDialogController,
-  type DialogOptions,
-  dialog,
-} from '@ui-sdk/core/dialog'
+import { createDialogController, type DialogOptions, dialog } from '@ui-sdk/core/dialog'
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -31,10 +27,7 @@ export type PaletteCommand = {
 }
 
 /** Settings for a searchable dialog that runs app actions. */
-export type CommandPaletteProps = Pick<
-  DialogOptions,
-  'open' | 'defaultOpen' | 'onOpenChange'
-> & {
+export type CommandPaletteProps = Pick<DialogOptions, 'open' | 'defaultOpen' | 'onOpenChange'> & {
   /** Commands available in this palette. */
   commands: readonly PaletteCommand[]
   /** Accessible title and visible heading of the dialog. */
@@ -132,13 +125,12 @@ export function CommandPalette({
   unstyled,
   ...dialogOptions
 }: CommandPaletteProps) {
-  const { controller, input, pending, failed, byValue, run, onOpenChange } =
-    useCommandPalette({
-      commands,
-      closeOnSelect,
-      onCommandError,
-      ...dialogOptions,
-    })
+  const { controller, input, pending, failed, byValue, run, onOpenChange } = useCommandPalette({
+    commands,
+    closeOnSelect,
+    onCommandError,
+    ...dialogOptions,
+  })
 
   const part = (name: CommandPalettePart, defaultClass?: string) =>
     cx(!unstyled && defaultClass, classNames?.[name])
@@ -149,15 +141,10 @@ export function CommandPalette({
       controller={controller}
       onOpenChange={onOpenChange}
     >
-      <CommandPaletteDialog.Trigger
-        className={part('trigger', styles.trigger)}
-        shortcut={shortcut}
-      >
+      <CommandPaletteDialog.Trigger className={part('trigger', styles.trigger)} shortcut={shortcut}>
         {trigger}
       </CommandPaletteDialog.Trigger>
-      <CommandPaletteDialog.Backdrop
-        className={part('backdrop', styles.backdrop)}
-      />
+      <CommandPaletteDialog.Backdrop className={part('backdrop', styles.backdrop)} />
       <CommandPaletteDialog.Content
         initialFocus={() => input.current}
         className={cx(part('content', styles.content), className)}
@@ -171,15 +158,13 @@ export function CommandPalette({
           </CommandPaletteDialog.Close>
         </header>
         <CommandPaletteSearch.Root
-          items={commands.map(
-            ({ value, label, keywords, disabled, shortcut }) => ({
-              value,
-              label,
-              keywords,
-              disabled,
-              shortcut,
-            }),
-          )}
+          items={commands.map(({ value, label, keywords, disabled, shortcut }) => ({
+            value,
+            label,
+            keywords,
+            disabled,
+            shortcut,
+          }))}
           onAction={run}
           // The rendered status provides announcements on One hosts.
           announcement={() => null}
@@ -192,10 +177,7 @@ export function CommandPalette({
             aria-label={searchLabel}
             placeholder={searchLabel}
           />
-          <CommandPaletteSearch.List
-            className={part('list', styles.list)}
-            aria-label={title}
-          >
+          <CommandPaletteSearch.List className={part('list', styles.list)} aria-label={title}>
             {({ items }) =>
               items.map((item) => {
                 if (typeof item === 'string' || !('value' in item)) {
@@ -226,14 +208,10 @@ export function CommandPalette({
                           {entry.icon}
                           <span className={part('label', styles.label)}>
                             {entry.label}
-                            {entry.description && (
-                              <small>{entry.description}</small>
-                            )}
+                            {entry.description && <small>{entry.description}</small>}
                           </span>
                           {entry.shortcut && (
-                            <CommandPaletteSearch.Shortcut
-                              className={part('shortcut')}
-                            >
+                            <CommandPaletteSearch.Shortcut className={part('shortcut')}>
                               {({ text }) => text}
                             </CommandPaletteSearch.Shortcut>
                           )}
@@ -246,15 +224,10 @@ export function CommandPalette({
             }
           </CommandPaletteSearch.List>
           <CommandPaletteSearch.Status
-            className={part(
-              'status',
-              pending ? styles.empty : styles.announcement,
-            )}
+            className={part('status', pending ? styles.empty : styles.announcement)}
           >
             {({ count }) =>
-              pending
-                ? 'Running command…'
-                : `${count} ${count === 1 ? 'command' : 'commands'}`
+              pending ? 'Running command…' : `${count} ${count === 1 ? 'command' : 'commands'}`
             }
           </CommandPaletteSearch.Status>
           <CommandPaletteSearch.Empty className={part('empty', styles.empty)}>
@@ -274,12 +247,7 @@ export function CommandPalette({
 /** Options for headless palette execution and dialog state. */
 export type UseCommandPaletteOptions = Pick<
   CommandPaletteProps,
-  | 'commands'
-  | 'closeOnSelect'
-  | 'onCommandError'
-  | 'open'
-  | 'defaultOpen'
-  | 'onOpenChange'
+  'commands' | 'closeOnSelect' | 'onCommandError' | 'open' | 'defaultOpen' | 'onOpenChange'
 >
 
 /**
@@ -336,10 +304,7 @@ export function useCommandPalette({
     }
   }
 
-  const onOpenChange: NonNullable<DialogOptions['onOpenChange']> = (
-    open,
-    details,
-  ) => {
+  const onOpenChange: NonNullable<DialogOptions['onOpenChange']> = (open, details) => {
     dialogOptions.onOpenChange?.(open, details)
     if (!details.canceled) {
       session.current += 1

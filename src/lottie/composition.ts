@@ -1,9 +1,6 @@
 import type { LottieSource } from 'onyxia/lottie/types.js'
 
-export async function loadComposition(
-  source: LottieSource,
-  signal: AbortSignal,
-) {
+export async function loadComposition(source: LottieSource, signal: AbortSignal) {
   let json: unknown
   let base: string | undefined
 
@@ -19,10 +16,7 @@ export async function loadComposition(
     json = await response.json()
     base = response.url
   } else {
-    json =
-      typeof source.data === 'string'
-        ? JSON.parse(source.data)
-        : structuredClone(source.data)
+    json = typeof source.data === 'string' ? JSON.parse(source.data) : structuredClone(source.data)
   }
 
   if (!json || typeof json !== 'object') {
@@ -49,15 +43,11 @@ export async function loadComposition(
     h <= 0 ||
     !Array.isArray(composition.layers)
   ) {
-    throw new Error(
-      'Invalid Lottie composition dimensions, timeline, or layers.',
-    )
+    throw new Error('Invalid Lottie composition dimensions, timeline, or layers.')
   }
 
   if (Array.isArray(composition.segments) && composition.segments.length) {
-    throw new Error(
-      'Split Lottie compositions are unsupported. Export a single JSON file.',
-    )
+    throw new Error('Split Lottie compositions are unsupported. Export a single JSON file.')
   }
 
   if (base && Array.isArray(composition.assets)) {

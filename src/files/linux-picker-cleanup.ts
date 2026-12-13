@@ -9,10 +9,7 @@ export async function releaseLinuxPickerFile(uri: string) {
 
   const cache = resolve(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'))
   const parent = dirname(fileURLToPath(uri))
-  const [appId, documents, pickDirectory, ...rest] = relative(
-    cache,
-    parent,
-  ).split(sep)
+  const [appId, documents, pickDirectory, ...rest] = relative(cache, parent).split(sep)
 
   if (
     rest.length > 0 ||

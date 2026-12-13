@@ -37,13 +37,10 @@ export function getGridEmptyState<T extends RowData>(
   if (
     paging.page > 1 &&
     !table.getRowModel().rows.length &&
-    (table.getPrePaginatedRowModel().rows.length ||
-      (manualPagination && paging.pageCount !== 0))
+    (table.getPrePaginatedRowModel().rows.length || (manualPagination && paging.pageCount !== 0))
   ) {
     const hasLastPage =
-      paging.pageCount !== undefined &&
-      paging.pageCount > 1 &&
-      paging.page > paging.pageCount
+      paging.pageCount !== undefined && paging.pageCount > 1 && paging.page > paging.pageCount
 
     return {
       reason: 'page',

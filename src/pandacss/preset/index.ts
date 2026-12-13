@@ -11,15 +11,12 @@ const focusRing = {
 const solidButton = {
   backgroundColor:
     'var(--onyxia-button-background, var(--onyxia-button-action-background, transparent))',
-  color:
-    'var(--onyxia-button-color, var(--onyxia-button-action-color, inherit))',
+  color: 'var(--onyxia-button-color, var(--onyxia-button-action-color, inherit))',
   _hover: {
-    backgroundColor:
-      'var(--onyxia-button-hover, var(--onyxia-button-action-hover, transparent))',
+    backgroundColor: 'var(--onyxia-button-hover, var(--onyxia-button-action-hover, transparent))',
   },
   _active: {
-    backgroundColor:
-      'var(--onyxia-button-hover, var(--onyxia-button-action-hover, transparent))',
+    backgroundColor: 'var(--onyxia-button-hover, var(--onyxia-button-action-hover, transparent))',
   },
 }
 
@@ -508,8 +505,7 @@ const controls = {
     color: 'onyxia.foreground',
     fontFamily: 'sans',
     '--onyxia-chart-grid': '{colors.onyxia.chart.grid}',
-    '--onyxia-chart-tooltip-background':
-      '{colors.onyxia.chart.tooltipBackground}',
+    '--onyxia-chart-tooltip-background': '{colors.onyxia.chart.tooltipBackground}',
     '--onyxia-chart-tooltip-color': '{colors.onyxia.chart.tooltipColor}',
     '--onyxia-chart-series-1': '{colors.onyxia.chart.series1}',
     '--onyxia-chart-series-2': '{colors.onyxia.chart.series2}',
@@ -547,12 +543,10 @@ const controls = {
     '--onyxia-image-crop-border': '{colors.onyxia.imageCrop.border}',
     '--onyxia-image-crop-canvas': '{colors.onyxia.imageCrop.canvas}',
     '--onyxia-image-crop-selection': '{colors.onyxia.imageCrop.selection}',
-    '--onyxia-image-crop-selection-fill':
-      '{colors.onyxia.imageCrop.selectionFill}',
+    '--onyxia-image-crop-selection-fill': '{colors.onyxia.imageCrop.selectionFill}',
     '--onyxia-image-crop-grid': '{colors.onyxia.imageCrop.grid}',
     '--onyxia-image-crop-handle': '{colors.onyxia.imageCrop.handle}',
-    '--onyxia-image-crop-handle-border':
-      '{colors.onyxia.imageCrop.handleBorder}',
+    '--onyxia-image-crop-handle-border': '{colors.onyxia.imageCrop.handleBorder}',
   }),
   onyxiaXYPad: controlRecipe('onyxia-xy-pad'),
   onyxiaEasingEditor: controlRecipe('onyxia-easing-editor'),
@@ -886,10 +880,7 @@ export const pandaPreset: Preset = {
               border: color('#333333', '#333333'),
               canvas: color('#171717', '#171717'),
               selection: color('#ffffff', '#ffffff'),
-              selectionFill: color(
-                'rgb(255 255 255 / 0.12)',
-                'rgb(255 255 255 / 0.12)',
-              ),
+              selectionFill: color('rgb(255 255 255 / 0.12)', 'rgb(255 255 255 / 0.12)'),
               grid: color('#ffffff', '#ffffff'),
               handle: color('#ffffff', '#ffffff'),
               handleBorder: color('#333333', '#333333'),

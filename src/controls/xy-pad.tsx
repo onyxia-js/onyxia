@@ -47,24 +47,13 @@ export function useXYPad(options: XYPadOptions) {
 }
 
 export function useXYPadSurface(
-  {
-    label,
-    xAxis,
-    yAxis,
-    value,
-    defaultValue,
-    disabled,
-    onValueChange,
-    onPreview,
-  }: XYPadOptions,
+  { label, xAxis, yAxis, value, defaultValue, disabled, onValueChange, onPreview }: XYPadOptions,
   graph?: {
     ref: { current: HTMLDivElement | null }
     begin(): boolean
   },
 ) {
-  const [inner, setInner] = useState(
-    defaultValue ?? { x: xAxis.min, y: yAxis.min },
-  )
+  const [inner, setInner] = useState(defaultValue ?? { x: xAxis.min, y: yAxis.min })
 
   const [preview, setPreview] = useState<XYPoint>()
   const dragging = useRef(false)
@@ -90,9 +79,7 @@ export function useXYPadSurface(
   }
 
   function sample(event: GestureEvent) {
-    const rect = (
-      graph?.ref.current ?? surface.current
-    )?.getBoundingClientRect()
+    const rect = (graph?.ref.current ?? surface.current)?.getBoundingClientRect()
 
     if (!rect?.width || !rect.height) {
       return
@@ -100,13 +87,11 @@ export function useXYPadSurface(
 
     return {
       x: snapAxis(
-        xAxis.min +
-          ((event.windowX - rect.left) / rect.width) * (xAxis.max - xAxis.min),
+        xAxis.min + ((event.windowX - rect.left) / rect.width) * (xAxis.max - xAxis.min),
         xAxis,
       ),
       y: snapAxis(
-        yAxis.min +
-          ((event.windowY - rect.top) / rect.height) * (yAxis.max - yAxis.min),
+        yAxis.min + ((event.windowY - rect.top) / rect.height) * (yAxis.max - yAxis.min),
         yAxis,
       ),
     }
@@ -216,10 +201,7 @@ export function useXYPadSurface(
 
       commit({
         ...current,
-        [axis]: clampAxis(
-          Number((current[axis] + direction * step).toPrecision(15)),
-          bounds,
-        ),
+        [axis]: clampAxis(Number((current[axis] + direction * step).toPrecision(15)), bounds),
       })
     },
   }
@@ -238,18 +220,11 @@ export type XYPadProps = XYPadOptions & {
 }
 
 /** Edit two coordinates together with a pad or individually with exact inputs. */
-export function XYPad({
-  className,
-  xLabel = 'X',
-  yLabel = 'Y',
-  ...options
-}: XYPadProps) {
+export function XYPad({ className, xLabel = 'X', yLabel = 'Y', ...options }: XYPadProps) {
   const { point, current, commit, surfaceProps } = useXYPad(options)
   const { xAxis, yAxis, label } = options
   const percent = (value: number, axis: XYAxis) =>
-    isXYAxis(axis)
-      ? ((clampAxis(value, axis) - axis.min) / (axis.max - axis.min)) * 100
-      : 0
+    isXYAxis(axis) ? ((clampAxis(value, axis) - axis.min) / (axis.max - axis.min)) * 100 : 0
 
   return (
     <fieldset className={cx(styles.xyPad, className)} aria-label={label}>

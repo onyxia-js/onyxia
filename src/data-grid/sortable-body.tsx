@@ -10,17 +10,11 @@ import {
   type SortableRowBindings,
 } from 'onyxia/sortable-list/index.js'
 
-import type {
-  GridRowDragEvent,
-  GridRowReorderPolicy,
-  GridTable,
-} from 'onyxia/data-grid/index.js'
+import type { GridRowDragEvent, GridRowReorderPolicy, GridTable } from 'onyxia/data-grid/index.js'
 
 import { useGridMessages } from 'onyxia/data-grid/messages.js'
 
-type GridRow<T extends RowData> = ReturnType<
-  GridTable<T>['getRowModel']
->['rows'][number]
+type GridRow<T extends RowData> = ReturnType<GridTable<T>['getRowModel']>['rows'][number]
 
 type BodyProps<T extends RowData> = Omit<
   VirtualListProps<GridRow<T>>,
@@ -46,16 +40,9 @@ export function SortableGridBody<T extends RowData>({
   policy?: GridRowReorderPolicy<T>
   getRowLabel: (row: GridRow<T>) => string
   onDragEvent?: (event: GridRowDragEvent<T>) => void
-  renderDragStatus?: (
-    event: GridRowDragEvent<T> | null,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderDragStatus?: (event: GridRowDragEvent<T> | null, defaults: ReactNode) => ReactNode
   onReorder: (move: SortableReorder) => void
-  renderRow: (
-    row: GridRow<T>,
-    index: number,
-    bindings: SortableRowBindings,
-  ) => ReactNode
+  renderRow: (row: GridRow<T>, index: number, bindings: SortableRowBindings) => ReactNode
 }) {
   const offset = useValue(0)
   const labels = useGridMessages()
@@ -110,8 +97,7 @@ export function SortableGridBody<T extends RowData>({
               const target = body.items[to]
 
               return (
-                target !== undefined &&
-                policy.canMove?.(item, item.index, target.index) !== false
+                target !== undefined && policy.canMove?.(item, item.index, target.index) !== false
               )
             }
           : undefined
@@ -152,9 +138,7 @@ export function SortableGridBody<T extends RowData>({
               renderItem={(_row, index) => renderRowAt(index)}
             />
           </div>
-          {renderDragStatus
-            ? renderDragStatus(status?.event ?? null, announcement)
-            : announcement}
+          {renderDragStatus ? renderDragStatus(status?.event ?? null, announcement) : announcement}
         </>
       )}
       renderItem={(row, index, bindings) => (

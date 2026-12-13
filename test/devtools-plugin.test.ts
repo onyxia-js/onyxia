@@ -49,10 +49,7 @@ test('DevTools bundles only the configured tabs and installs their instrumentati
 })
 
 test.each([
-  [
-    'Workspace',
-    () => devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] }),
-  ],
+  ['Workspace', () => devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })],
   ['Standalone', productionTweaks],
 ])(
   '%s plugin uses tweak defaults in production and keeps live tweaks in development',
@@ -90,9 +87,7 @@ test.each([
       expect(bundle.defaults).toEqual([1, false, 'blue'])
       expect(bundle.count).toBe(1)
       expect(bundle.entries).toEqual([])
-      expect(await build.outputs[0].text()).not.toContain(
-        'useSyncExternalStore(',
-      )
+      expect(await build.outputs[0].text()).not.toContain('useSyncExternalStore(')
 
       const development = await Bun.build({
         entrypoints: [entry],
@@ -101,9 +96,7 @@ test.each([
         plugins: [plugin],
       })
 
-      expect(await development.outputs[0].text()).toContain(
-        'useSyncExternalStore(',
-      )
+      expect(await development.outputs[0].text()).toContain('useSyncExternalStore(')
     } finally {
       await rm(root, { recursive: true, force: true })
     }

@@ -76,11 +76,7 @@ export function createNativeRecorder({
   }
 
   const updateStatus = async () => {
-    if (
-      polling ||
-      disposed ||
-      !['recording', 'paused', 'interrupted'].includes(state)
-    ) {
+    if (polling || disposed || !['recording', 'paused', 'interrupted'].includes(state)) {
       return
     }
 
@@ -115,21 +111,13 @@ export function createNativeRecorder({
     } else if (/permission.*(?:denied|not granted)/i.test(message)) {
       permission = 'denied'
       failure = new RecorderError('permission-denied', message, { cause })
-    } else if (
-      /(?:no usable|cannot capture|microphone input|input device)/i.test(
-        message,
-      )
-    ) {
+    } else if (/(?:no usable|cannot capture|microphone input|input device)/i.test(message)) {
       permission = 'unavailable'
       failure = new RecorderError('microphone-unavailable', message, { cause })
     } else {
-      failure = new RecorderError(
-        'capture-failed',
-        'Microphone capture failed.',
-        {
-          cause,
-        },
-      )
+      failure = new RecorderError('capture-failed', 'Microphone capture failed.', {
+        cause,
+      })
     }
 
     error = failure
@@ -148,10 +136,7 @@ export function createNativeRecorder({
   const start = async (next?: RecorderOptions) => {
     active()
     if (busy || state !== 'idle') {
-      throw new RecorderError(
-        'invalid-state',
-        `Cannot start while ${busy ? 'starting' : state}.`,
-      )
+      throw new RecorderError('invalid-state', `Cannot start while ${busy ? 'starting' : state}.`)
     }
 
     if (!capabilities.supported) {
@@ -272,10 +257,7 @@ export function createNativeRecorder({
       const metadata = inspectWav(output.bytes)
 
       if (!output.bytes.length || metadata.durationSeconds <= 0) {
-        throw new RecorderError(
-          'empty-recording',
-          'The microphone produced no audio samples.',
-        )
+        throw new RecorderError('empty-recording', 'The microphone produced no audio samples.')
       }
 
       const result: RecordingResult = {
@@ -304,10 +286,7 @@ export function createNativeRecorder({
   })
 
   offInterruptions = One.Audio.watchInterruptions((event) => {
-    if (
-      event.type === 'began' &&
-      (state === 'recording' || state === 'paused')
-    ) {
+    if (event.type === 'began' && (state === 'recording' || state === 'paused')) {
       const wasRecording = state === 'recording'
       const pauseCapture = wasRecording ? bridge.pause(id) : Promise.resolve()
 

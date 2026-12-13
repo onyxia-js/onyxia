@@ -136,6 +136,5 @@ export const windowsCode: (scanCode: number, isExtended: boolean) => string = (
   isExtended: boolean,
 ): string => (isExtended ? extended : positions)[scanCode] ?? ''
 
-export const gtkCode: (xkbKeycode: number) => string = (
-  xkbKeycode: number,
-): string => positions[xkbKeycode - 8] ?? evdev[xkbKeycode - 8] ?? ''
+export const gtkCode: (xkbKeycode: number) => string = (xkbKeycode: number): string =>
+  positions[xkbKeycode - 8] ?? evdev[xkbKeycode - 8] ?? ''

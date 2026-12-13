@@ -91,9 +91,7 @@ export function RadioList({
                 required={group.required}
                 checked={value === option.value}
                 disabled={group.disabled || option.disabled}
-                aria-describedby={
-                  option.description ? descriptionId : undefined
-                }
+                aria-describedby={option.description ? descriptionId : undefined}
                 className={styles.radioBox}
                 onChange={() => select(option.value)}
                 onClick={(event) => {
@@ -103,9 +101,7 @@ export function RadioList({
                 }}
               />
               <span className={styles.choiceCopy}>
-                <span>
-                  {renderOption ? renderOption(option) : option.label}
-                </span>
+                <span>{renderOption ? renderOption(option) : option.label}</span>
                 {option.description && (
                   <span id={descriptionId} className={styles.help}>
                     {option.description}

@@ -120,9 +120,7 @@ test('validates a full tree before applying changes and can recover on the next 
 
   expect(() => source.write({ count: 1, child })).toThrow('cycles')
   expect(state$.count).toBe(0)
-  expect(() => source.write({ count: 1, child: new Date() })).toThrow(
-    'plain objects',
-  )
+  expect(() => source.write({ count: 1, child: new Date() })).toThrow('plain objects')
 
   expect(state$.count).toBe(0)
   source.write({ count: 2, child: { value: true } })

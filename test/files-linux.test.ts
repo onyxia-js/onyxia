@@ -1,14 +1,5 @@
 import { expect, test } from 'bun:test'
-import {
-  chmod,
-  mkdir,
-  mkdtemp,
-  readdir,
-  rm,
-  stat,
-  symlink,
-  writeFile,
-} from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises'
 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -71,15 +62,8 @@ test('Linux picker release removes only empty One picker cache directories', asy
     }
 
     await writeFile(join(sharedPick, 'other.txt'), 'keep')
-    for (const directory of [
-      emptyPick,
-      emptyPick,
-      sharedPick,
-      callerDirectory,
-    ]) {
-      await releaseLinuxPickerFile(
-        pathToFileURL(join(directory, 'picked.txt')).href,
-      )
+    for (const directory of [emptyPick, emptyPick, sharedPick, callerDirectory]) {
+      await releaseLinuxPickerFile(pathToFileURL(join(directory, 'picked.txt')).href)
     }
 
     expect(await readdir(cache)).toEqual(['pick-dE456f'])
@@ -118,9 +102,7 @@ test('Linux opens caller-owned files without deleting their contents on release'
     try {
       expect(attachment.name).toBe('report # draft.txt')
       expect(await readBytes(attachment, { maxBytes: 3 })).toEqual(bytes)
-      expect(await readRange(attachment, 1, { maxBytes: 4 })).toEqual(
-        Uint8Array.of(2, 3),
-      )
+      expect(await readRange(attachment, 1, { maxBytes: 4 })).toEqual(Uint8Array.of(2, 3))
     } finally {
       await release(attachment)
     }
@@ -150,9 +132,7 @@ test('Linux opens caller-owned files without deleting their contents on release'
 
     try {
       expect(escaped.attachment.name).toBe('report \\ draft.txt ')
-      expect(await readBytes(escaped.attachment, { maxBytes: 1 })).toEqual(
-        Uint8Array.of(4),
-      )
+      expect(await readBytes(escaped.attachment, { maxBytes: 1 })).toEqual(Uint8Array.of(4))
     } finally {
       await release(escaped.attachment)
     }
@@ -167,9 +147,7 @@ test('Linux opens caller-owned files without deleting their contents on release'
       reason: 'total-too-large',
     })
 
-    expect(
-      await attachLocalFiles([files[0], { uri: pathToFileURL(root).href }]),
-    ).toEqual({
+    expect(await attachLocalFiles([files[0], { uri: pathToFileURL(root).href }])).toEqual({
       status: 'missing',
       index: 1,
     })
@@ -196,9 +174,7 @@ test('Linux opens caller-owned files without deleting their contents on release'
         'second.txt',
       ])
 
-      expect(await readBytes(batch.attachments[1], { maxBytes: 3 })).toEqual(
-        bytes,
-      )
+      expect(await readBytes(batch.attachments[1], { maxBytes: 3 })).toEqual(bytes)
     } finally {
       await releaseAll(batch.attachments)
     }
@@ -248,9 +224,7 @@ test('Linux generated attachments use isolated temporary files and clean up afte
     await first.dispose()
     await first.dispose()
     expect(await Bun.file(new URL(first.file.uri)).exists()).toBe(false)
-    expect(await Bun.file(new URL(second.file.uri)).bytes()).toEqual(
-      new Uint8Array([3, 4]),
-    )
+    expect(await Bun.file(new URL(second.file.uri)).bytes()).toEqual(new Uint8Array([3, 4]))
   } finally {
     await Promise.all([first.dispose(), second.dispose()])
   }
@@ -272,9 +246,7 @@ test('Linux storage stages writes privately and keeps app namespaces separate', 
     expect((await first.getInfo(target.uri)).exists).toBe(false)
     await writer.write(new Uint8Array([3]))
     await writer.close()
-    expect(await Bun.file(new URL(target.uri)).bytes()).toEqual(
-      new Uint8Array([1, 2, 3]),
-    )
+    expect(await Bun.file(new URL(target.uri)).bytes()).toEqual(new Uint8Array([1, 2, 3]))
 
     expect((await second.getInfo(second.file(id).uri)).exists).toBe(false)
 
@@ -321,17 +293,13 @@ test('Linux app-private storage refuses a symbolic link in place of its director
     await writeFile(join(outside, id), 'outside bytes')
     await symlink(outside, new URL(backend.directory.uri))
 
-    await expect(backend.getInfo(file.uri)).rejects.toThrow(
+    await expect(backend.getInfo(file.uri)).rejects.toThrow('must be a directory')
+
+    await expect(backend.readDirectory?.(backend.directory.uri)).rejects.toThrow(
       'must be a directory',
     )
 
-    await expect(
-      backend.readDirectory?.(backend.directory.uri),
-    ).rejects.toThrow('must be a directory')
-
-    await expect(backend.delete(file.uri)).rejects.toThrow(
-      'must be a directory',
-    )
+    await expect(backend.delete(file.uri)).rejects.toThrow('must be a directory')
 
     await expect(file.createWritable()).rejects.toThrow('must be a directory')
     expect(await Bun.file(join(outside, id)).text()).toBe('outside bytes')
@@ -432,9 +400,7 @@ esac
       await expect(pending.close()).rejects.toThrow('destination changed')
 
       await pending.abort()
-      expect(await Bun.file(path).text()).toBe(
-        existing ? 'edited elsewhere' : 'created elsewhere',
-      )
+      expect(await Bun.file(path).text()).toBe(existing ? 'edited elsewhere' : 'created elsewhere')
     }
 
     const publishController = new AbortController()
@@ -470,9 +436,9 @@ esac
       mode: 0o700,
     })
 
-    await expect(
-      chooseLinuxSaveDestination(linkCommand, options),
-    ).rejects.toThrow('not a regular file')
+    await expect(chooseLinuxSaveDestination(linkCommand, options)).rejects.toThrow(
+      'not a regular file',
+    )
 
     expect(await Bun.file(link).text()).toBe('new')
     expect(await Bun.file(path).text()).toBe('new')
@@ -536,11 +502,9 @@ test('Linux Save As resolves Zenity against the current PATH', async () => {
   const bytes = Uint8Array.of(1, 2)
 
   try {
-    await writeFile(
-      join(root, 'zenity'),
-      `#!/bin/sh\nprintf '%s\\n' "${destination}"\n`,
-      { mode: 0o700 },
-    )
+    await writeFile(join(root, 'zenity'), `#!/bin/sh\nprintf '%s\\n' "${destination}"\n`, {
+      mode: 0o700,
+    })
 
     process.env.ONE_PLATFORM = 'linux'
     process.env.DISPLAY = ':90'

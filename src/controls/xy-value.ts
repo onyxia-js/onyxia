@@ -28,8 +28,7 @@ export function isXYAxis(value: unknown): value is XYAxis {
     typeof max === 'number' &&
     Number.isFinite(max - min) &&
     max > min &&
-    (step === undefined ||
-      (typeof step === 'number' && Number.isFinite(step) && step > 0))
+    (step === undefined || (typeof step === 'number' && Number.isFinite(step) && step > 0))
   )
 }
 
@@ -69,7 +68,5 @@ export function snapAxis(value: number, axis: XYAxis) {
   const tick = Math.round((value - axis.min) / axis.step)
   const snapped = axis.min + tick * axis.step
 
-  return Number.isFinite(snapped)
-    ? clampAxis(Number(snapped.toPrecision(15)), axis)
-    : value
+  return Number.isFinite(snapped) ? clampAxis(Number(snapped.toPrecision(15)), axis) : value
 }

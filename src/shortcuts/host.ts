@@ -21,11 +21,9 @@ function browserWindow(target: object): Window | undefined {
 }
 
 function detectPlatform(): ShortcutPlatform {
-  const userAgent =
-    typeof navigator === 'undefined' ? '' : navigator.userAgent.toLowerCase()
+  const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent.toLowerCase()
 
-  const platform =
-    typeof navigator === 'undefined' ? '' : navigator.platform.toLowerCase()
+  const platform = typeof navigator === 'undefined' ? '' : navigator.platform.toLowerCase()
 
   if (/iphone|ipad|ipod/.test(userAgent)) {
     return 'mac'
@@ -55,11 +53,9 @@ function detectHostPlatform(): ShortcutCapabilities['platform'] {
     return 'web'
   }
 
-  const userAgent =
-    typeof navigator === 'undefined' ? '' : navigator.userAgent.toLowerCase()
+  const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent.toLowerCase()
 
-  const platform =
-    typeof navigator === 'undefined' ? '' : navigator.platform.toLowerCase()
+  const platform = typeof navigator === 'undefined' ? '' : navigator.platform.toLowerCase()
 
   if (/iphone|ipad|ipod/.test(userAgent)) {
     return 'ios'
@@ -118,8 +114,7 @@ export const host: ShortcutHost = {
     }
 
     const key = (event: Event) => callbacks.key(event as KeyboardEvent)
-    const capture = (event: Event) =>
-      callbacks.capture?.(event as KeyboardEvent)
+    const capture = (event: Event) => callbacks.capture?.(event as KeyboardEvent)
 
     const reset = () => callbacks.reset()
     const hidden = () => {
@@ -129,9 +124,7 @@ export const host: ShortcutHost = {
       }
 
       const document =
-        targetNode.nodeType === 9
-          ? (target as { hidden?: boolean })
-          : targetNode.ownerDocument
+        targetNode.nodeType === 9 ? (target as { hidden?: boolean }) : targetNode.ownerDocument
 
       if (document?.hidden) {
         reset()

@@ -25,9 +25,7 @@ import {
 } from './values.js'
 
 /** Create an independent headless form controller for a plain object draft. */
-export function createForm<T extends object>(
-  options: CreateFormOptions<T>,
-): Form<T> {
+export function createForm<T extends object>(options: CreateFormOptions<T>): Form<T> {
   if (Array.isArray(options.initialValues)) {
     throw new Error('Form initial values must be a plain object')
   }
@@ -101,14 +99,10 @@ export function createForm<T extends object>(
           if (paths.some((p) => p !== path && path.startsWith(`${p}.`))) {
             delete state.fields[path]
           } else {
-            item.issues = item.issues.filter(
-              (issue) => issue.source === 'manual',
-            )
+            item.issues = item.issues.filter((issue) => issue.source === 'manual')
           }
         } else {
-          item.issues = item.issues.filter(
-            (issue) => issue.source !== 'validation',
-          )
+          item.issues = item.issues.filter((issue) => issue.source !== 'validation')
         }
       }
 
@@ -165,9 +159,7 @@ export function createForm<T extends object>(
       const current = useSnapshot(state) as unknown as Internal<T>
 
       return {
-        ...(field(current, path) as FieldState<
-          Snapshot<FieldValue<T, typeof path>>
-        >),
+        ...(field(current, path) as FieldState<Snapshot<FieldValue<T, typeof path>>>),
         setValue: (value) => write(values, path, value),
         touch: () => form.touch(path),
         onBlur: () => form.blur(path),
@@ -186,9 +178,8 @@ export function createForm<T extends object>(
 
       item.touched = true
       if (
-        (item.checked
-          ? (options.revalidateOn ?? 'change')
-          : (options.validateOn ?? 'blur')) === 'blur'
+        (item.checked ? (options.revalidateOn ?? 'change') : (options.validateOn ?? 'blur')) ===
+        'blur'
       ) {
         void validation.run(path).catch(() => {})
       }
@@ -198,10 +189,7 @@ export function createForm<T extends object>(
     setError(path, issue, source = 'manual') {
       const item = meta(state, path)
 
-      item.issues = [
-        ...item.issues.filter((i) => i.source !== source),
-        { ...issue, source },
-      ]
+      item.issues = [...item.issues.filter((i) => i.source !== source), { ...issue, source }]
     },
     setFormError(issue, source = 'manual') {
       state.formIssues = [

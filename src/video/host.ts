@@ -15,13 +15,9 @@ export function getHost() {
     case 'android':
       return android
     case 'linux':
-      return Reflect.get(globalThis, 'peachLinuxVideoAvailable') === true
-        ? web
-        : unavailable
+      return Reflect.get(globalThis, 'peachLinuxVideoAvailable') === true ? web : unavailable
     case 'windows':
-      return Reflect.get(globalThis, 'peachWindowsVideoAvailable') === true
-        ? web
-        : unavailable
+      return Reflect.get(globalThis, 'peachWindowsVideoAvailable') === true ? web : unavailable
     default:
       return unavailable
   }

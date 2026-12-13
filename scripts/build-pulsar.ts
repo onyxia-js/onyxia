@@ -1,14 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -64,14 +56,8 @@ try {
 
       // Octane's patch keeps Pulsar from changing the app audio session.
       source = source
-        .replace(
-          / {4}#if DEBUG\n[\s\S]*? {4}#endif\n/,
-          '    self._playSound = false\n',
-        )
-        .replace(
-          '    if (isSimulatorDevice) {\n      self._playSound = true\n    }\n',
-          '',
-        )
+        .replace(/ {4}#if DEBUG\n[\s\S]*? {4}#endif\n/, '    self._playSound = false\n')
+        .replace('    if (isSimulatorDevice) {\n      self._playSound = true\n    }\n', '')
         .replace(
           '        self.deactivateAudioSession()',
           '        if self.isEngineConfigured { self.deactivateAudioSession() }',

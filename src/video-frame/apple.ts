@@ -7,14 +7,9 @@ import type {
 import { VideoFrameError } from 'onyxia/video-frame/types.js'
 import { OnyxiaVideoFrame } from './native/OnyxiaVideoFrame/VideoFrame.swift'
 
-export async function extractAppleFrame(
-  options: VideoFrameOptions,
-): Promise<VideoFrame> {
+export async function extractAppleFrame(options: VideoFrameOptions): Promise<VideoFrame> {
   if (!('uri' in options.source) || !options.source.uri.startsWith('file:')) {
-    throw new VideoFrameError(
-      'invalid-argument',
-      'A local file URL is required',
-    )
+    throw new VideoFrameError('invalid-argument', 'A local file URL is required')
   }
 
   const result = await OnyxiaVideoFrame.extract(

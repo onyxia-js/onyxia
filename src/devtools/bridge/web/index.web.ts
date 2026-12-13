@@ -62,10 +62,8 @@ function captureProps(input: Readonly<Record<string, unknown>>) {
     }
 
     if (Array.isArray(value)) {
-      return Array.from(
-        { length: Math.min(value.length, 25, remaining) },
-        (_, index) =>
-          read(Object.getOwnPropertyDescriptor(value, index)?.value, depth - 1),
+      return Array.from({ length: Math.min(value.length, 25, remaining) }, (_, index) =>
+        read(Object.getOwnPropertyDescriptor(value, index)?.value, depth - 1),
       )
     }
 
@@ -91,9 +89,7 @@ function captureProps(input: Readonly<Record<string, unknown>>) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key)
 
       result[key.slice(0, 100)] =
-        descriptor && 'value' in descriptor
-          ? read(descriptor.value, depth)
-          : '[Accessor]'
+        descriptor && 'value' in descriptor ? read(descriptor.value, depth) : '[Accessor]'
 
       if (descriptor && !('value' in descriptor)) {
         remaining--
@@ -173,9 +169,7 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
 
       function target(event: Event) {
         // The composed path keeps open shadow roots pickable.
-        return event
-          .composedPath()
-          .find((node): node is Element => node instanceof Element)
+        return event.composedPath().find((node): node is Element => node instanceof Element)
       }
 
       function finish() {
@@ -275,18 +269,14 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
 
       const selector = element.id
         ? `${tag}#${CSS.escape(element.id.slice(0, 160))}`
-        : [tag, ...classes.slice(0, 3).map((name) => CSS.escape(name))].join(
-            '.',
-          )
+        : [tag, ...classes.slice(0, 3).map((name) => CSS.escape(name))].join('.')
 
       const picked: InspectedElement = {
         id,
         name: metadata?.name.slice(0, 160) || tag,
         selector,
         classes,
-        tweakIds:
-          metadata?.tweakIds?.slice(0, 32).filter((id) => id.length <= 4096) ??
-          [],
+        tweakIds: metadata?.tweakIds?.slice(0, 32).filter((id) => id.length <= 4096) ?? [],
         props: metadata?.props && captureProps(metadata.props),
         styles: captureStyles(element, window),
       }

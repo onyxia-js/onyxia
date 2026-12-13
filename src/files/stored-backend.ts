@@ -3,10 +3,7 @@ import type { SaveWriter } from 'onyxia/files/index.js'
 export interface StoredTarget {
   name: string
   uri: string
-  createWritable(
-    signal?: AbortSignal,
-    onOutputAttempt?: () => void,
-  ): Promise<SaveWriter>
+  createWritable(signal?: AbortSignal, onOutputAttempt?: () => void): Promise<SaveWriter>
 }
 
 export interface StoredBackend {
@@ -18,8 +15,6 @@ export interface StoredBackend {
     isDirectory: boolean
     size?: number
   }>
-  readDirectory?: (
-    uri: string,
-  ) => Promise<{ name: string; uri: string; isDirectory: boolean }[]>
+  readDirectory?: (uri: string) => Promise<{ name: string; uri: string; isDirectory: boolean }[]>
   delete(uri: string): Promise<void>
 }

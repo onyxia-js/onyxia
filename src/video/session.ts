@@ -40,9 +40,7 @@ export function milliseconds(value: number) {
 }
 
 export function seekPosition(position: number, duration: number) {
-  return duration > 0
-    ? Math.min(milliseconds(position), duration)
-    : milliseconds(position)
+  return duration > 0 ? Math.min(milliseconds(position), duration) : milliseconds(position)
 }
 
 export function nativeStatus(
@@ -64,9 +62,7 @@ export function nativeStatus(
       return {
         ...timing,
         ...(status === 'playing' ? { started: true } : {}),
-        playing:
-          status === 'playing' ||
-          (status === 'loading' && playWhenReady === true),
+        playing: status === 'playing' || (status === 'loading' && playWhenReady === true),
         loading: status === 'loading',
         ended: status === 'ended' && playWhenReady !== false,
       }

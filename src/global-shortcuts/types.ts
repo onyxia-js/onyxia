@@ -1,11 +1,5 @@
 /** Detected host platform for global shortcut support. */
-export type GlobalShortcutPlatform =
-  | 'macos'
-  | 'windows'
-  | 'linux'
-  | 'web'
-  | 'mobile'
-  | 'unknown'
+export type GlobalShortcutPlatform = 'macos' | 'windows' | 'linux' | 'web' | 'mobile' | 'unknown'
 
 /** OS mechanism used to deliver global hotkeys, or 'none' when unsupported. */
 export type GlobalShortcutMechanism = 'carbon' | 'win32' | 'xdg-portal' | 'none'

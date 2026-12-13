@@ -45,9 +45,7 @@ export function createValidation<T extends object>(
         const item = meta(state, path)
 
         item.checked = true
-        item.issues = item.issues.filter(
-          (issue) => issue.source !== 'validation',
-        )
+        item.issues = item.issues.filter((issue) => issue.source !== 'validation')
 
         const issue = (result as Record<string, FormIssueInput | null>)[path]
 
@@ -61,14 +59,10 @@ export function createValidation<T extends object>(
 
       for (const item of Object.values(state.fields)) {
         item.checked = true
-        item.issues = item.issues.filter(
-          (issue) => issue.source !== 'validation',
-        )
+        item.issues = item.issues.filter((issue) => issue.source !== 'validation')
       }
 
-      state.formIssues = state.formIssues.filter(
-        (issue) => issue.source !== 'validation',
-      )
+      state.formIssues = state.formIssues.filter((issue) => issue.source !== 'validation')
 
       for (const [key, issue] of Object.entries(
         result as Record<string, FormIssueInput | null | undefined>,

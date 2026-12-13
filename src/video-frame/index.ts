@@ -2,27 +2,13 @@ import { One } from 'one'
 import type { VideoFrame, VideoFrameOptions } from 'onyxia/video-frame/types.js'
 import { VideoFrameError } from 'onyxia/video-frame/types.js'
 
-export type {
-  VideoFrame,
-  VideoFrameOptions,
-  VideoFrameSource,
-} from 'onyxia/video-frame/types.js'
+export type { VideoFrame, VideoFrameOptions, VideoFrameSource } from 'onyxia/video-frame/types.js'
 
 export { VideoFrameError } from 'onyxia/video-frame/types.js'
 
 /** Extract a JPEG without changing or taking ownership of the source video. */
-export async function extractVideoFrame(
-  options: VideoFrameOptions,
-): Promise<VideoFrame> {
-  const {
-    timeMs,
-    maxWidth,
-    maxHeight,
-    quality = 0.85,
-    format = 'jpeg',
-    source,
-    signal,
-  } = options
+export async function extractVideoFrame(options: VideoFrameOptions): Promise<VideoFrame> {
+  const { timeMs, maxWidth, maxHeight, quality = 0.85, format = 'jpeg', source, signal } = options
 
   if (
     !source ||

@@ -41,8 +41,7 @@ export function useCalendar({
   const current = todayDate()
   const [month, setMonth] = useState(() => {
     const candidate = initialMonth ?? current
-    const bounded =
-      min && candidate < min ? min : max && candidate > max ? max : candidate
+    const bounded = min && candidate < min ? min : max && candidate > max ? max : candidate
 
     return `${bounded.slice(0, 7)}-01`
   })
@@ -123,8 +122,7 @@ type RangeCalendar = {
 }
 
 /** Calendar layout, date constraints and single or range selection. */
-export type CalendarProps = CalendarPresentation &
-  (SingleCalendar | RangeCalendar)
+export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar)
 
 export const calendarPartTags = {
   previous: 'button',
@@ -160,11 +158,7 @@ export function Calendar(props: CalendarProps) {
       defaultValue={calendarValue(props.defaultValue)}
       defaultMonth={props.initialMonth?.slice(0, 7)}
       onValueChange={(value) => {
-        if (
-          props.mode === 'range' &&
-          Array.isArray(value) &&
-          value.length === 2
-        ) {
+        if (props.mode === 'range' && Array.isArray(value) && value.length === 2) {
           props.onValueChange?.({ start: value[0], end: value[1] })
         } else if (props.mode !== 'range' && typeof value === 'string') {
           props.onValueChange?.(value)
@@ -178,11 +172,7 @@ export function Calendar(props: CalendarProps) {
       aria-label={props.label ?? 'Calendar'}
       className={cx(styles.calendar, props.className)}
     >
-      <CalendarPanel
-        parts={CalendarParts}
-        locale={props.locale}
-        renderDay={props.renderDay}
-      />
+      <CalendarPanel parts={CalendarParts} locale={props.locale} renderDay={props.renderDay} />
     </CalendarParts.Root>
   )
 }
@@ -222,11 +212,7 @@ export function CalendarPanel({
                     cell.hidden ? (
                       <td key={cell.date} />
                     ) : (
-                      <parts.Day
-                        key={cell.date}
-                        value={cell.date}
-                        className={styles.calendarDay}
-                      >
+                      <parts.Day key={cell.date} value={cell.date} className={styles.calendarDay}>
                         {(state) =>
                           renderDay
                             ? renderDay({

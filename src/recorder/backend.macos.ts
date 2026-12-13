@@ -1,17 +1,11 @@
 import { OnyxiaRecorder } from './native/OnyxiaRecorder/Recorder.swift'
 import { createNativeRecorder } from 'onyxia/recorder/native-recorder.js'
-import type {
-  NativePermissionBridge,
-  NativeRecorderBridge,
-} from 'onyxia/recorder/native-types.js'
+import type { NativePermissionBridge, NativeRecorderBridge } from 'onyxia/recorder/native-types.js'
 
 import type { RecorderCapabilities, RecorderPermissionState } from 'onyxia/recorder/types.js'
 
 const mapPermission = (state: string): RecorderPermissionState =>
-  state === 'granted' ||
-  state === 'denied' ||
-  state === 'unavailable' ||
-  state === 'unsupported'
+  state === 'granted' || state === 'denied' || state === 'unavailable' || state === 'unsupported'
     ? state
     : 'undetermined'
 
@@ -21,17 +15,10 @@ const bridge: NativeRecorderBridge = {
 
     return {
       ...status,
-      state: status.state as
-        | 'idle'
-        | 'starting'
-        | 'recording'
-        | 'paused'
-        | 'interrupted'
-        | 'error',
+      state: status.state as 'idle' | 'starting' | 'recording' | 'paused' | 'interrupted' | 'error',
     }
   },
-  start: (id, path, sampleRate, channels) =>
-    OnyxiaRecorder.start(id, path, sampleRate, channels),
+  start: (id, path, sampleRate, channels) => OnyxiaRecorder.start(id, path, sampleRate, channels),
   pause: (id) => OnyxiaRecorder.pause(id),
   resume: (id) => OnyxiaRecorder.resume(id),
   stop: (id) => OnyxiaRecorder.stop(id),

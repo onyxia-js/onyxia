@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import type {
   LottieController,
@@ -66,11 +59,9 @@ export function useLottieSession<Host>(
   } | null>(null)
 
   const { reloadKey } = options
-  const url =
-    options.source && 'url' in options.source ? options.source.url : undefined
+  const url = options.source && 'url' in options.source ? options.source.url : undefined
 
-  const data =
-    options.source && 'data' in options.source ? options.source.data : undefined
+  const data = options.source && 'data' in options.source ? options.source.data : undefined
 
   const source = useMemo(() => {
     if (data !== undefined) {
@@ -176,8 +167,7 @@ export function useLottieSession<Host>(
 
         dispose()
 
-        const failure =
-          error instanceof Error ? error : new Error(String(error))
+        const failure = error instanceof Error ? error : new Error(String(error))
 
         update({ ...idle, status: 'error', error: failure })
         latest.current.onError?.(failure)

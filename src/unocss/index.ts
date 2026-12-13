@@ -1,28 +1,17 @@
-import {
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  rm,
-  writeFile,
-} from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 
 import { dirname, join, resolve } from 'node:path'
 import { createGenerator, type UserConfig } from '@unocss/core'
-import {
-  type BasicAttributes,
-  presetAttributify,
-} from '@unocss/preset-attributify'
+import { type BasicAttributes, presetAttributify } from '@unocss/preset-attributify'
 
 import { presetWind3 } from '@unocss/preset-wind3'
 import type { BunPlugin } from 'bun'
 
 // One's React JSX pragma uses these types for files with bare Attributify props.
 declare module 'react' {
-  interface HTMLAttributes<T>
-    extends Partial<
-      Record<Exclude<BasicAttributes, 'disabled' | 'size'>, string>
-    > {}
+  interface HTMLAttributes<T> extends Partial<
+    Record<Exclude<BasicAttributes, 'disabled' | 'size'>, string>
+  > {}
 }
 
 /** Configure UnoCSS generation for a Bun or One app. */
@@ -32,20 +21,13 @@ export interface UnoCSSPluginOptions {
   /** Directories scanned for static utilities. Defaults to routes, components, app, and src. */
   sources?: readonly string[]
   /** UnoCSS presets, rules, shortcuts, theme, and safelist added to the plugin defaults. */
-  config?: Pick<
-    UserConfig,
-    'presets' | 'rules' | 'shortcuts' | 'theme' | 'safelist'
-  >
+  config?: Pick<UserConfig, 'presets' | 'rules' | 'shortcuts' | 'theme' | 'safelist'>
 }
 
 const namespace = 'onyxia-unocss'
 const stylesheet = /^onyxia:uno\.css$/
 
-async function listSources(
-  directory: string,
-  files: Set<string>,
-  directories: Set<string>,
-) {
+async function listSources(directory: string, files: Set<string>, directories: Set<string>) {
   if (directories.has(directory)) {
     return
   }
@@ -75,11 +57,7 @@ async function listSources(
 
     if (entry.isDirectory()) {
       await listSources(path, files, directories)
-    } else if (
-      entry.isFile() &&
-      /\.[jt]sx?$/.test(entry.name) &&
-      !entry.name.endsWith('.d.ts')
-    ) {
+    } else if (entry.isFile() && /\.[jt]sx?$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
       files.add(path)
     }
   }
@@ -123,9 +101,7 @@ export function unoCSSPlugin({
 }: UnoCSSPluginOptions = {}): BunPlugin {
   const projectRoot = resolve(root)
   const generatedCSS = join(projectRoot, '.one', 'onyxia', 'uno.css')
-  const sourceDirectories = sources.map((directory) =>
-    resolve(projectRoot, directory),
-  )
+  const sourceDirectories = sources.map((directory) => resolve(projectRoot, directory))
 
   return {
     name: namespace,
@@ -173,11 +149,7 @@ export function unoCSSPlugin({
           loader: 'js',
           watchFiles: [...files],
           watchDirectories: [
-            ...new Set([
-              projectRoot,
-              ...sourceDirectories.map(dirname),
-              ...directories,
-            ]),
+            ...new Set([projectRoot, ...sourceDirectories.map(dirname), ...directories]),
           ],
         }
       })

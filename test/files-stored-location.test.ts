@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test'
-import {
-  matchesStoredLocation,
-  storedFileId,
-} from '../src/files/stored-location.ts'
+import { matchesStoredLocation, storedFileId } from '../src/files/stored-location.ts'
 
 const id = '00000000-0000-0000-0000-000000000001'
 const path = `Documents/onyxia-files/${id}`
@@ -36,7 +33,5 @@ test('relocation never crosses into another storage directory, scheme, or host',
   }
 
   expect(matchesStoredLocation({ id, uri: web }, web)).toBe(true)
-  expect(
-    matchesStoredLocation({ id, uri: web.replace('documents', 'cache') }, web),
-  ).toBe(false)
+  expect(matchesStoredLocation({ id, uri: web.replace('documents', 'cache') }, web)).toBe(false)
 })

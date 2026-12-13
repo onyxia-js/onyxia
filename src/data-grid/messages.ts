@@ -18,13 +18,11 @@ export const defaultGridMessages = {
   /** Format hint for date inputs. */
   dateFilterFormat: 'YYYY-MM-DD',
   /** Describes the requirements for calendar-date bounds. */
-  invalidDateRange:
-    'Enter dates as YYYY-MM-DD with the start no later than the end.',
+  invalidDateRange: 'Enter dates as YYYY-MM-DD with the start no later than the end.',
   /** Button for applying a range filter. */
   applyFilter: (column: string): string => `Apply ${column} filter`,
   /** Describes the requirements for numeric column filter bounds. */
-  invalidNumberRange:
-    'Enter numbers with the minimum no greater than the maximum.',
+  invalidNumberRange: 'Enter numbers with the minimum no greater than the maximum.',
   /** Unfiltered option for a boolean column filter. */
   booleanFilterAny: 'Any',
   /** Labels true and false in a boolean column filter. */
@@ -38,10 +36,8 @@ export const defaultGridMessages = {
   /** Shown when the facet picker has no matching choices. */
   noFacetChoices: 'No matching choices',
   /** Counted facet choice label. */
-  facetChoice: (
-    value: string | number | boolean | null,
-    count: number,
-  ): string => `${value ?? 'Blank'} (${count})`,
+  facetChoice: (value: string | number | boolean | null, count: number): string =>
+    `${value ?? 'Blank'} (${count})`,
   /** Selection count announcement. */
   selected: (count: number): string => `${count} selected`,
   /** Counts selected rows outside the current page or view. */
@@ -86,11 +82,7 @@ export const defaultGridMessages = {
   openRow: (row: string): string => `Open ${row}`,
   /** Visible row pinning action. */
   rowPinAction: (position: 'top' | 'bottom' | 'none'): string =>
-    position === 'none'
-      ? 'Unpin'
-      : position === 'top'
-        ? 'Pin top'
-        : 'Pin bottom',
+    position === 'none' ? 'Unpin' : position === 'top' ? 'Pin top' : 'Pin bottom',
   /** Accessible row pinning action. */
   rowPinLabel: (row: string, position: 'top' | 'bottom' | 'none'): string =>
     position === 'none' ? `Unpin ${row}` : `Pin ${row} to ${position}`,
@@ -120,8 +112,7 @@ export const defaultGridMessages = {
   rowStep: (direction: 'earlier' | 'later'): string =>
     direction === 'earlier' ? 'Earlier' : 'Later',
   /** Accessible action that moves a named row. */
-  rowStepLabel: (row: string, direction: 'earlier' | 'later'): string =>
-    `Move ${row} ${direction}`,
+  rowStepLabel: (row: string, direction: 'earlier' | 'later'): string => `Move ${row} ${direction}`,
   /** Toolbar action for expanding all branches. */
   expandAll: 'Expand all',
   /** Toolbar action for collapsing all branches. */
@@ -130,11 +121,7 @@ export const defaultGridMessages = {
   expand: (expanded: boolean, children: number): string =>
     `${expanded ? 'Collapse' : 'Expand'}${children > 0 ? ` (${children})` : ''}`,
   /** Accessible group or tree disclosure label. */
-  toggleRowExpansion: (
-    row: string,
-    expanded: boolean,
-    children: number,
-  ): string =>
+  toggleRowExpansion: (row: string, expanded: boolean, children: number): string =>
     `${expanded ? 'Collapse' : 'Expand'} ${row}${children > 0 ? ` (${children})` : ''}`,
   /** Header suffix for the current sort direction, including its spacing. */
   sorted: (direction: 'asc' | 'desc'): string =>
@@ -148,10 +135,7 @@ export const defaultGridMessages = {
   /** Accessible name for the list of applied column filters. */
   activeColumnFilters: 'Active column filters',
   /** Describes an applied numeric range, including open bounds. */
-  activeFilterRange: (
-    minimum: string | undefined,
-    maximum: string | undefined,
-  ): string =>
+  activeFilterRange: (minimum: string | undefined, maximum: string | undefined): string =>
     minimum === undefined
       ? `At most ${maximum ?? ''}`
       : maximum === undefined
@@ -191,8 +175,7 @@ export const defaultGridMessages = {
   /** Column grouping button. */
   groupColumn: (column: string): string => `Group ${column}`,
   /** Column pinning button for a physical edge. */
-  pinColumn: (column: string, edge: 'left' | 'right'): string =>
-    `Pin ${column} ${edge}`,
+  pinColumn: (column: string, edge: 'left' | 'right'): string => `Pin ${column} ${edge}`,
   /** Restore default column settings. */
   resetColumns: 'Reset columns',
   /** Label for a column width entry field. */

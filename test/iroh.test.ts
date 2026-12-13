@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test'
-import {
-  createTransferSecret,
-  type TransferConnection,
-  transferFile,
-} from 'onyxia/iroh'
+import { createTransferSecret, type TransferConnection, transferFile } from 'onyxia/iroh'
 
 test('an approved stream reads past a standalone marker and acknowledges after consumption', async () => {
   const secret = createTransferSecret()
@@ -66,9 +62,7 @@ test('an approved stream reads past a standalone marker and acknowledges after c
       return {
         async consume(source) {
           expect(messages).toEqual(['receive', 'accept'])
-          expect(
-            new Uint8Array(await new Response(source).arrayBuffer()),
-          ).toEqual(bytes)
+          expect(new Uint8Array(await new Response(source).arrayBuffer())).toEqual(bytes)
 
           expect(messages).toEqual(['receive', 'accept'])
         },

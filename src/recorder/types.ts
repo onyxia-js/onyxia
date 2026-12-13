@@ -1,11 +1,5 @@
 /** The lifecycle of the current recording take. */
-export type RecorderState =
-  | 'idle'
-  | 'starting'
-  | 'recording'
-  | 'paused'
-  | 'interrupted'
-  | 'error'
+export type RecorderState = 'idle' | 'starting' | 'recording' | 'paused' | 'interrupted' | 'error'
 
 /** Microphone authorization or host availability. */
 export type RecorderPermissionState =

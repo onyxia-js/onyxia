@@ -92,9 +92,7 @@ export function expandGridRowAncestors<T extends RowData>(
         return current
       }
 
-      const pending = ancestors.filter(
-        (row) => !Object.hasOwn(current, row.id) || !current[row.id],
-      )
+      const pending = ancestors.filter((row) => !Object.hasOwn(current, row.id) || !current[row.id])
 
       if (!pending.length || pending.some((row) => !row.getCanExpand())) {
         return current
@@ -119,16 +117,12 @@ export interface SavedGridExpansion {
 }
 
 /** Captures open branches in the current results, including descendants inside a closed branch. */
-export function captureGridExpansion<T extends RowData>(
-  table: GridTable<T>,
-): SavedGridExpansion {
+export function captureGridExpansion<T extends RowData>(table: GridTable<T>): SavedGridExpansion {
   const rows = table.getPreExpandedRowModel().flatRows
 
   return {
     version: 1,
-    rowIds: rows
-      .filter((row) => row.getCanExpand() && row.getIsExpanded())
-      .map((row) => row.id),
+    rowIds: rows.filter((row) => row.getCanExpand() && row.getIsExpanded()).map((row) => row.id),
   }
 }
 
@@ -152,9 +146,7 @@ export function resolveGridExpansion<T extends RowData>(
 
   const { rowsById } = table.getPreExpandedRowModel()
   const entries = snapshot.rowIds.flatMap((id) =>
-    typeof id === 'string' &&
-    Object.hasOwn(rowsById, id) &&
-    rowsById[id].getCanExpand()
+    typeof id === 'string' && Object.hasOwn(rowsById, id) && rowsById[id].getCanExpand()
       ? [[id, true] as const]
       : [],
   )

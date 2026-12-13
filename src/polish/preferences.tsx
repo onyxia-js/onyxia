@@ -20,11 +20,14 @@ export type PolishOptions = {
     cooldown?: number
   }
 }
+
 const Preferences = createContext<Omit<PolishOptions, 'motion'>>({})
+
 /** Read the nearest merged interaction defaults. */
 export function usePolish() {
   return useContext(Preferences)
 }
+
 /** Scope interaction defaults and motion preferences to a subtree. */
 export function PolishProvider({
   children,
@@ -38,6 +41,7 @@ export function PolishProvider({
   children: ReactNode
 }) {
   const parent = usePolish()
+
   return (
     <Preferences.Provider
       value={{

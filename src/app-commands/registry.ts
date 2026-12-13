@@ -91,9 +91,7 @@ function assertDeclaration(spec: AppCommandDeclaration, kind: Kind) {
   }
 
   if (errors.length) {
-    throw new Error(
-      `Invalid dev ${kind} "${spec?.id ?? '?'}": ${errors.join('; ')}`,
-    )
+    throw new Error(`Invalid dev ${kind} "${spec?.id ?? '?'}": ${errors.join('; ')}`)
   }
 }
 
@@ -126,9 +124,7 @@ function define(spec: AppCommandDeclaration, kind: Kind): Definition {
  *
  * @featured
  */
-export function defineAppCommand(
-  declaration: AppCommandDeclaration,
-): AppCommandDefinition {
+export function defineAppCommand(declaration: AppCommandDeclaration): AppCommandDefinition {
   return define(declaration, 'action') as AppCommandDefinition
 }
 
@@ -201,10 +197,7 @@ export function attachEffectHandler(
  *
  * @featured
  */
-export function registerAppCommand({
-  run,
-  ...spec
-}: AppCommandSpec): AppCommandHandle {
+export function registerAppCommand({ run, ...spec }: AppCommandSpec): AppCommandHandle {
   if (typeof run !== 'function') {
     throw new Error(`Invalid action handler for "${spec.id}"`)
   }
@@ -285,9 +278,7 @@ export function appCommandsRevision(): number {
 }
 
 /** Install a router navigator and return a cleanup that restores the prior one. */
-export function setAppCommandNavigator(
-  navigator: AppCommandNavigator | undefined,
-): () => void {
+export function setAppCommandNavigator(navigator: AppCommandNavigator | undefined): () => void {
   const registration = { value: navigator }
 
   state.navigators.push(registration)
@@ -297,19 +288,14 @@ export function setAppCommandNavigator(
 }
 
 function attachedHandlers(entry: Entry) {
-  return (state.handlers.get(entry.spec.id) ?? []).filter(
-    (handler) => handler.kind === entry.kind,
-  )
+  return (state.handlers.get(entry.spec.id) ?? []).filter((handler) => handler.kind === entry.kind)
 }
 
 function availability(spec: AppCommandDeclaration): {
   ready: boolean
   reason?: string
 } {
-  if (
-    spec.availability?.platforms &&
-    !spec.availability.platforms.includes(One.platform)
-  ) {
+  if (spec.availability?.platforms && !spec.availability.platforms.includes(One.platform)) {
     return { ready: false, reason: `not applicable on ${One.platform}` }
   }
 
@@ -341,19 +327,13 @@ export function listAppCommands(): AppCommandInfo[] {
       description: spec.description,
       input: spec.input,
       result: spec.result,
-      effects:
-        route === undefined
-          ? spec.effects
-          : { ...spec.effects, navigation: true },
+      effects: route === undefined ? spec.effects : { ...spec.effects, navigation: true },
       availability: {
         ...live,
         ...(route === undefined
           ? {}
           : {
-              route:
-                typeof route === 'string'
-                  ? { url: route }
-                  : { fromInput: true },
+              route: typeof route === 'string' ? { url: route } : { fromInput: true },
             }),
         platforms: spec.availability?.platforms,
         readyWhen: spec.availability?.readyWhen,
@@ -364,20 +344,14 @@ export function listAppCommands(): AppCommandInfo[] {
 }
 
 type WorkResult = Pick<AppCommandOutcome, 'status' | 'error' | 'result'>
-const fail = (
-  code: string,
-  message: string,
-  failures?: AppCommandFailure[],
-): WorkResult => ({
+const fail = (code: string, message: string, failures?: AppCommandFailure[]): WorkResult => ({
   status: 'failed',
   error: { code, message, ...(failures?.length ? { failures } : {}) },
 })
 
-const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : String(error)
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms))
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 async function resolveHandlers(
   entry: Entry,
@@ -450,19 +424,13 @@ export async function runAppCommand(
     completedAt: new Date().toISOString(),
   })
 
-  if (
-    options.registryRevision !== undefined &&
-    options.registryRevision !== state.revision
-  ) {
+  if (options.registryRevision !== undefined && options.registryRevision !== state.revision) {
     return completed(fail('stale_identity', 'The action registry has changed.'))
   }
 
   const registered = state.entries.get(id)
 
-  if (
-    !registered ||
-    (typeof action !== 'string' && action.kind !== registered.kind)
-  ) {
+  if (!registered || (typeof action !== 'string' && action.kind !== registered.kind)) {
     return completed(fail('invalid_selection', `No action or effect "${id}"`))
   }
 
@@ -504,9 +472,7 @@ export async function runAppCommand(
     signal.removeEventListener('abort', onAbort)
     finish({
       ...completed(work),
-      ...(handlers.length
-        ? { handlers: handlers.map((handler) => ({ ...handler })) }
-        : {}),
+      ...(handlers.length ? { handlers: handlers.map((handler) => ({ ...handler })) } : {}),
       ...(partialEffects.length ? { partialEffects: [...partialEffects] } : {}),
     })
   }
@@ -535,9 +501,7 @@ export async function runAppCommand(
     }
 
     if (state.entries.get(id) !== entry) {
-      complete(
-        fail('unavailable', `Action "${id}" was disposed before dispatch.`),
-      )
+      complete(fail('unavailable', `Action "${id}" was disposed before dispatch.`))
 
       return
     }
@@ -546,23 +510,18 @@ export async function runAppCommand(
     const context = {
       signal,
       requestId,
-      reportPartialEffect: (effect: string) =>
-        partialEffects.push(String(effect)),
+      reportPartialEffect: (effect: string) => partialEffects.push(String(effect)),
     }
 
     try {
       const live = availability(spec)
       // A route-owned handler may report ready only after its screen mounts.
-      const otherwiseRoutable =
-        spec.route !== undefined && !attachedHandlers(entry).length
+      const otherwiseRoutable = spec.route !== undefined && !attachedHandlers(entry).length
 
-      const targetsPlatform =
-        spec.availability?.platforms?.includes(One.platform) ?? true
+      const targetsPlatform = spec.availability?.platforms?.includes(One.platform) ?? true
 
       if (!targetsPlatform || (!live.ready && !otherwiseRoutable)) {
-        complete(
-          fail('unavailable', live.reason ?? 'Action reported unavailable.'),
-        )
+        complete(fail('unavailable', live.reason ?? 'Action reported unavailable.'))
 
         return
       }
@@ -580,12 +539,7 @@ export async function runAppCommand(
       }
 
       if (state.entries.get(id) !== entry) {
-        complete(
-          fail(
-            'unavailable',
-            `Action "${id}" was disposed before its handler ran.`,
-          ),
-        )
+        complete(fail('unavailable', `Action "${id}" was disposed before its handler ran.`))
 
         return
       }
@@ -646,9 +600,7 @@ export async function runAppCommand(
             label,
             name: error instanceof Error ? error.name : 'ThrownValue',
             message: errorMessage(error),
-            ...(error instanceof Error && error.stack
-              ? { stack: error.stack }
-              : {}),
+            ...(error instanceof Error && error.stack ? { stack: error.stack } : {}),
           })
 
           if (kind === 'action') {
@@ -681,19 +633,14 @@ export async function runAppCommand(
         complete({ status: 'succeeded', result: output.value })
       } else {
         if (!partialEffects.length) {
-          partialEffects.push(
-            'action ran to completion; its result was rejected',
-          )
+          partialEffects.push('action ran to completion; its result was rejected')
         }
 
         complete(fail('execution_failure', output.errors.join('; ')))
       }
     } catch (error) {
       if (!signal.aborted) {
-        const code =
-          error instanceof AppCommandNavigationError
-            ? error.code
-            : 'execution_failure'
+        const code = error instanceof AppCommandNavigationError ? error.code : 'execution_failure'
 
         complete(fail(code, errorMessage(error), failures))
       }

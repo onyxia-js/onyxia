@@ -29,24 +29,13 @@ const available = () =>
   typeof AudioContext !== 'undefined'
 
 const mapError = (cause: unknown): RecorderPermissionState => {
-  const name =
-    typeof cause === 'object' && cause && 'name' in cause
-      ? cause.name
-      : undefined
+  const name = typeof cause === 'object' && cause && 'name' in cause ? cause.name : undefined
 
-  if (
-    name === 'NotAllowedError' ||
-    name === 'SecurityError' ||
-    name === 'PermissionDeniedError'
-  ) {
+  if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
     return 'denied'
   }
 
-  if (
-    name === 'NotFoundError' ||
-    name === 'OverconstrainedError' ||
-    name === 'NotReadableError'
-  ) {
+  if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'NotReadableError') {
     return 'unavailable'
   }
 
@@ -96,8 +85,7 @@ export const backend = {
     const snapshot = (): RecorderSnapshot => ({
       state,
       permission,
-      durationSeconds:
-        frames / (audioContext?.sampleRate ?? options.sampleRate),
+      durationSeconds: frames / (audioContext?.sampleRate ?? options.sampleRate),
       meterLevel,
       error,
     })
@@ -185,11 +173,7 @@ export const backend = {
               ? 'microphone-unavailable'
               : 'capture-failed'
 
-        throw new RecorderError(
-          code,
-          `Could not open the microphone (${status}).`,
-          { cause },
-        )
+        throw new RecorderError(code, `Could not open the microphone (${status}).`, { cause })
       }
 
       assertActive()
@@ -219,11 +203,7 @@ export const backend = {
       })
 
       track.addEventListener('ended', () => {
-        if (
-          state === 'recording' ||
-          state === 'paused' ||
-          state === 'interrupted'
-        ) {
+        if (state === 'recording' || state === 'paused' || state === 'interrupted') {
           detach(true)
           state = 'interrupted'
           emit()
@@ -249,10 +229,7 @@ export const backend = {
       const activeStream = stream
 
       if (!activeStream) {
-        throw new RecorderError(
-          'microphone-unavailable',
-          'The microphone stream is not available.',
-        )
+        throw new RecorderError('microphone-unavailable', 'The microphone stream is not available.')
       }
 
       source = audioContext.createMediaStreamSource(activeStream)
@@ -273,25 +250,16 @@ export const backend = {
 
         const node = new AudioWorkletNode(audioContext, 'onyxia-recorder-tap')
 
-        node.port.onmessage = (event: MessageEvent<Float32Array[]>) =>
-          append(event.data)
+        node.port.onmessage = (event: MessageEvent<Float32Array[]>) => append(event.data)
 
         tap = node
       } else if ('createScriptProcessor' in audioContext) {
-        const node = audioContext.createScriptProcessor(
-          4096,
-          options.channels,
-          options.channels,
-        )
+        const node = audioContext.createScriptProcessor(4096, options.channels, options.channels)
 
         node.onaudioprocess = (event) => {
           const channels: Float32Array[] = []
 
-          for (
-            let index = 0;
-            index < event.inputBuffer.numberOfChannels;
-            index++
-          ) {
+          for (let index = 0; index < event.inputBuffer.numberOfChannels; index++) {
             channels.push(event.inputBuffer.getChannelData(index).slice())
           }
 
@@ -300,10 +268,7 @@ export const backend = {
 
         tap = node
       } else {
-        throw new RecorderError(
-          'unsupported',
-          'This browser has no supported audio capture node.',
-        )
+        throw new RecorderError('unsupported', 'This browser has no supported audio capture node.')
       }
 
       sink = audioContext.createGain()
@@ -381,10 +346,7 @@ export const backend = {
 
       if (!available()) {
         throw fail(
-          new RecorderError(
-            'unsupported',
-            'This browser cannot capture microphone audio.',
-          ),
+          new RecorderError('unsupported', 'This browser cannot capture microphone audio.'),
         )
       }
 
@@ -430,10 +392,7 @@ export const backend = {
     const resume = async () => {
       assertActive()
       if (state !== 'paused' && state !== 'interrupted') {
-        throw new RecorderError(
-          'invalid-state',
-          `Cannot resume while ${state}.`,
-        )
+        throw new RecorderError('invalid-state', `Cannot resume while ${state}.`)
       }
 
       try {
@@ -463,18 +422,11 @@ export const backend = {
 
       detach(true)
       if (!frames) {
-        throw fail(
-          new RecorderError(
-            'empty-recording',
-            'No microphone samples were captured.',
-          ),
-        )
+        throw fail(new RecorderError('empty-recording', 'No microphone samples were captured.'))
       }
 
       const channels = chunks.slice(0, options.channels).map((parts) => {
-        const output = new Float32Array(
-          parts.reduce((sum, part) => sum + part.length, 0),
-        )
+        const output = new Float32Array(parts.reduce((sum, part) => sum + part.length, 0))
 
         let offset = 0
 

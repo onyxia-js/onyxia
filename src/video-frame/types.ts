@@ -47,11 +47,7 @@ export class VideoFrameError extends Error {
   /** Stable failure category. */
   readonly code: VideoFrameErrorCode
 
-  constructor(
-    code: VideoFrameErrorCode,
-    message: string,
-    options?: ErrorOptions,
-  ) {
+  constructor(code: VideoFrameErrorCode, message: string, options?: ErrorOptions) {
     super(message, options)
     this.name = 'VideoFrameError'
     this.code = code

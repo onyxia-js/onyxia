@@ -7,10 +7,7 @@ import { isRecord, type Outcome } from 'onyxia/devtools/protocol.js'
 import type { DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
-export function LiveActions({
-  session,
-  send,
-}: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [open, setOpen] = useState<string>()
   const [running, setRunning] = useState<string>()
   const [outcomes, setOutcomes] = useState(() => new Map<string, Outcome>())
@@ -19,9 +16,7 @@ export function LiveActions({
   const [error, setError] = useState(false)
   const actions = session.snapshot.actions
   const action = actions.find(({ id }) => id === open)
-  const results = actions.filter(
-    (item) => !hasFields(item) && outcomes.has(item.id),
-  )
+  const results = actions.filter((item) => !hasFields(item) && outcomes.has(item.id))
 
   const result = showResult ? outcomes.get(showResult) : undefined
   const busy = running !== undefined
@@ -113,11 +108,7 @@ export function LiveActions({
               </Menu.Trigger>
               <Menu.Popup className={styles.menu} side="top" align="end">
                 {results.map(({ id, title }) => (
-                  <Menu.Item
-                    key={id}
-                    className={styles.menuItem}
-                    onClick={() => setShowResult(id)}
-                  >
+                  <Menu.Item key={id} className={styles.menuItem} onClick={() => setShowResult(id)}>
                     {title}
                   </Menu.Item>
                 ))}
@@ -131,10 +122,7 @@ export function LiveActions({
 }
 
 function hasFields(action: AppCommandInfo) {
-  return (
-    isRecord(action.input?.fields) &&
-    Object.keys(action.input.fields).length > 0
-  )
+  return isRecord(action.input?.fields) && Object.keys(action.input.fields).length > 0
 }
 
 function ActionList({
@@ -191,9 +179,7 @@ function ActionList({
           })}
         </section>
       ))}
-      {actions.length === 0 && (
-        <p className={styles.empty}>No registered actions.</p>
-      )}
+      {actions.length === 0 && <p className={styles.empty}>No registered actions.</p>}
     </>
   )
 }
@@ -262,16 +248,11 @@ function ActionEditor({
       }}
     >
       <button type="button" className={styles.button} onClick={back}>
-        <Icon name="left" /> Back to actions{' '}
-        <kbd className={styles.meta}>Esc</kbd>
+        <Icon name="left" /> Back to actions <kbd className={styles.meta}>Esc</kbd>
       </button>
       <h2>{action.title}</h2>
-      {action.description && (
-        <p className={styles.meta}>{action.description}</p>
-      )}
-      {action.effects?.summary && (
-        <p className={styles.meta}>{action.effects.summary}</p>
-      )}
+      {action.description && <p className={styles.meta}>{action.description}</p>}
+      {action.effects?.summary && <p className={styles.meta}>{action.effects.summary}</p>}
       <label className={styles.field}>
         Arguments (JSON)
         <textarea
@@ -282,9 +263,7 @@ function ActionEditor({
           onInput={(event) => setInput(event.currentTarget.value)}
         />
       </label>
-      {!action.availability.ready && (
-        <p>{action.availability.reason ?? 'Action unavailable.'}</p>
-      )}
+      {!action.availability.ready && <p>{action.availability.reason ?? 'Action unavailable.'}</p>}
       {error && (
         <p className={styles.error} role="alert">
           Enter a JSON object.

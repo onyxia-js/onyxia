@@ -55,8 +55,7 @@ export const backend: Backend = {
         : {
             available: false,
             reason: 'unsupported-runtime',
-            message:
-              'One did not expose the AppKit tray runtime in this macOS host.',
+            message: 'One did not expose the AppKit tray runtime in this macOS host.',
           }
     } catch {
       return {
@@ -78,10 +77,7 @@ export const backend: Backend = {
     }
 
     if (!created) {
-      throw new TrayError(
-        'registration-failed',
-        `Could not register tray ${options.id}.`,
-      )
+      throw new TrayError('registration-failed', `Could not register tray ${options.id}.`)
     }
   },
   async update(id: string, options: NativeTrayOptions) {
@@ -130,10 +126,7 @@ export const backend: Backend = {
     }
 
     if (!began) {
-      throw new TrayError(
-        'unsupported-runtime',
-        'AppKit rejected the residency hold.',
-      )
+      throw new TrayError('unsupported-runtime', 'AppKit rejected the residency hold.')
     }
   },
   async endResidency(token: string) {

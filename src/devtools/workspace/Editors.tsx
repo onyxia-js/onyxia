@@ -1,12 +1,7 @@
 import { cx } from 'onyxia/cx/index.js'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
-import {
-  EditorFooter,
-  EditorRow,
-  EditorToolbar,
-  useEdits,
-} from 'onyxia/devtools/ui/Editors.js'
+import { EditorFooter, EditorRow, EditorToolbar, useEdits } from 'onyxia/devtools/ui/Editors.js'
 
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
 
@@ -24,31 +19,21 @@ const tweakGroups = [
 export function TweaksPanel({ session }: { session: Session }) {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState<string[]>([])
-  const edits =
-    useEdits<Record<keyof typeof tweakDefaults, string | boolean>>(
-      tweakDefaults,
-    )
+  const edits = useEdits<Record<keyof typeof tweakDefaults, string | boolean>>(tweakDefaults)
 
   const filter = query.trim().toLowerCase()
   const groups = tweakGroups
     .map(({ title, keys }) => ({
       title,
       keys: keys.filter(
-        (key) =>
-          title.toLowerCase().includes(filter) ||
-          key.toLowerCase().includes(filter),
+        (key) => title.toLowerCase().includes(filter) || key.toLowerCase().includes(filter),
       ),
     }))
     .filter(({ keys }) => keys.length)
 
   return (
     <div className={styles.tabGrid}>
-      <EditorToolbar
-        label="Filter tweaks"
-        query={query}
-        setQuery={setQuery}
-        session={session}
-      />
+      <EditorToolbar label="Filter tweaks" query={query} setQuery={setQuery} session={session} />
       <div className={cx(styles.bodyCell, styles.editorContent)}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)
@@ -63,9 +48,7 @@ export function TweaksPanel({ session }: { session: Session }) {
                   disabled={Boolean(filter)}
                   onClick={() =>
                     setCollapsed(
-                      open
-                        ? collapsed.concat(title)
-                        : collapsed.filter((item) => item !== title),
+                      open ? collapsed.concat(title) : collapsed.filter((item) => item !== title),
                     )
                   }
                 >
@@ -86,9 +69,7 @@ export function TweaksPanel({ session }: { session: Session }) {
             </section>
           )
         })}
-        {!groups.length && (
-          <p className={styles.empty}>No tweaks match your filter.</p>
-        )}
+        {!groups.length && <p className={styles.empty}>No tweaks match your filter.</p>}
       </div>
       <EditorFooter {...edits} />
     </div>

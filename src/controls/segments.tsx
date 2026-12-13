@@ -49,8 +49,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const id = useId()
   const radioName = name ?? id
-  const initialValue =
-    defaultValue ?? options.find((item) => !item.disabled)?.value
+  const initialValue = defaultValue ?? options.find((item) => !item.disabled)?.value
 
   const [inner, setInner] = useState(initialValue)
   const selected = value ?? inner
@@ -145,11 +144,7 @@ export function Tabs({
         }
       }}
     >
-      <TabParts.List
-        aria-label={label}
-        className={styles.segments}
-        data-fill={fill || undefined}
-      >
+      <TabParts.List aria-label={label} className={styles.segments} data-fill={fill || undefined}>
         {options.map((item) => (
           <TabParts.Tab
             key={item.value}
@@ -162,11 +157,7 @@ export function Tabs({
         ))}
       </TabParts.List>
       {options.map((item) => (
-        <TabParts.Panel
-          key={item.value}
-          value={item.value}
-          keepMounted={keepMounted}
-        >
+        <TabParts.Panel key={item.value} value={item.value} keepMounted={keepMounted}>
           {item.panel}
         </TabParts.Panel>
       ))}

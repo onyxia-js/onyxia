@@ -14,11 +14,7 @@ export function read(value: unknown, path: string): unknown {
   let current = value
 
   for (const key of parts(path)) {
-    if (
-      current === null ||
-      typeof current !== 'object' ||
-      !Object.hasOwn(current, key)
-    ) {
+    if (current === null || typeof current !== 'object' || !Object.hasOwn(current, key)) {
       return undefined
     }
 
@@ -39,11 +35,7 @@ export function write(value: object, path: string, next: unknown) {
   let current: unknown = value
 
   for (const segment of keys) {
-    if (
-      current === null ||
-      typeof current !== 'object' ||
-      !Object.hasOwn(current, segment)
-    ) {
+    if (current === null || typeof current !== 'object' || !Object.hasOwn(current, segment)) {
       throw new Error(`Missing parent for ${path}`)
     }
 
@@ -83,10 +75,7 @@ export function clone<T>(value: T): T {
     return result as T
   }
 
-  if (
-    !['string', 'number', 'boolean', 'undefined'].includes(typeof value) &&
-    value !== null
-  ) {
+  if (!['string', 'number', 'boolean', 'undefined'].includes(typeof value) && value !== null) {
     throw new Error('Unsupported form value')
   }
 
@@ -116,10 +105,7 @@ export function equal(a: unknown, b: unknown): boolean {
     ak.every(
       (key) =>
         Object.hasOwn(b, key) &&
-        equal(
-          (a as Record<string, unknown>)[key],
-          (b as Record<string, unknown>)[key],
-        ),
+        equal((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
     )
   )
 }
@@ -187,11 +173,7 @@ export function overlaps(a: string, b: string) {
   return !a || !b || a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`)
 }
 
-export function objectReferences(
-  value: unknown,
-  path = '',
-  result = new Map<string, object>(),
-) {
+export function objectReferences(value: unknown, path = '', result = new Map<string, object>()) {
   if (value && typeof value === 'object') {
     result.set(path, value)
     for (const [key, child] of Object.entries(value)) {

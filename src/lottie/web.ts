@@ -11,9 +11,7 @@ interface BrowserHost {
 interface BrowserSurface {
   style: { cssText: string }
   setAttribute(name: string, value: string): void
-  querySelector(
-    tag: 'svg',
-  ): { setAttribute(name: string, value: string): void } | null
+  querySelector(tag: 'svg'): { setAttribute(name: string, value: string): void } | null
   remove(): void
 }
 
@@ -49,8 +47,7 @@ export const lottieWeb: LottieEngine<HTMLDivElement> = async ({
   // Use a dedicated child so the caller can keep overlays or other siblings.
   const surface = browserHost.ownerDocument.createElement('div')
 
-  surface.style.cssText =
-    'width:100%;height:100%;overflow:hidden;pointer-events:none'
+  surface.style.cssText = 'width:100%;height:100%;overflow:hidden;pointer-events:none'
 
   surface.setAttribute('aria-hidden', 'true')
   browserHost.append(surface)
@@ -79,15 +76,11 @@ export const lottieWeb: LottieEngine<HTMLDivElement> = async ({
 
     animation = item
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(
-        () => finish(new Error('Lottie initialization timed out.')),
-        10000,
-      )
+      const timer = setTimeout(() => finish(new Error('Lottie initialization timed out.')), 10000)
 
       const cancel = () => finish(signal.reason)
       const ready = () => finish()
-      const fail = () =>
-        finish(new Error('Lottie could not initialize the composition.'))
+      const fail = () => finish(new Error('Lottie could not initialize the composition.'))
 
       function finish(error?: unknown) {
         clearTimeout(timer)
@@ -127,9 +120,7 @@ export const lottieWeb: LottieEngine<HTMLDivElement> = async ({
         configure({ fit, speed, loop }) {
           item.loop = loop
           item.setSpeed(speed)
-          surface
-            .querySelector('svg')
-            ?.setAttribute('preserveAspectRatio', aspectRatio[fit])
+          surface.querySelector('svg')?.setAttribute('preserveAspectRatio', aspectRatio[fit])
         },
         play: () => item.play(),
         pause: () => item.pause(),

@@ -4,10 +4,7 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 
 import { gridBooleanFilter } from 'onyxia/data-grid/boolean-filter.js'
 import { getGridColumnSteps, useGridColumnHandle } from 'onyxia/data-grid/column-handle.js'
-import {
-  getGridColumnSettings,
-  resetGridColumnSettings,
-} from 'onyxia/data-grid/column-settings.js'
+import { getGridColumnSettings, resetGridColumnSettings } from 'onyxia/data-grid/column-settings.js'
 
 import { gridDateRangeFilter } from 'onyxia/data-grid/date-range.js'
 import { useGridDisclosure, type GridDisclosure } from 'onyxia/data-grid/disclosure.js'
@@ -48,10 +45,7 @@ export function HeaderActions<T extends RowData>({
   filters?: boolean
   facetCounts?: ReadonlyMap<GridFacetValue, number>
   direction: 'ltr' | 'rtl'
-  renderFilter?: (
-    filter: DataGridColumnFilter<T>,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderFilter?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode
   resize?: boolean
   reorder?: boolean
 }) {
@@ -59,17 +53,11 @@ export function HeaderActions<T extends RowData>({
   const column = header.column
   const Template = column.columnDef.header
   const title =
-    typeof Template === 'function' ? (
-      <Template {...header.getContext()} />
-    ) : (
-      (Template ?? column.id)
-    )
+    typeof Template === 'function' ? <Template {...header.getContext()} /> : (Template ?? column.id)
 
   const leaf = column.columns.length === 0
   const filter =
-    leaf && (filters || renderFilter)
-      ? getGridColumnFilter(table, column.id)
-      : undefined
+    leaf && (filters || renderFilter) ? getGridColumnFilter(table, column.id) : undefined
 
   const sort = getGridColumnSort(table, column.id)
 
@@ -83,28 +71,12 @@ export function HeaderActions<T extends RowData>({
       ) : (
         title
       )}
-      {filter && (
-        <ColumnFilter
-          filter={filter}
-          facetCounts={facetCounts}
-          render={renderFilter}
-        />
-      )}
+      {filter && <ColumnFilter filter={filter} facetCounts={facetCounts} render={renderFilter} />}
       {leaf && resize && column.getCanResize() && (
-        <ColumnHandle
-          table={table}
-          columnId={column.id}
-          direction={direction}
-          action="resize"
-        />
+        <ColumnHandle table={table} columnId={column.id} direction={direction} action="resize" />
       )}
       {leaf && reorder && !column.getIsPinned() && !column.getIsGrouped() && (
-        <ColumnHandle
-          table={table}
-          columnId={column.id}
-          direction={direction}
-          action="reorder"
-        />
+        <ColumnHandle table={table} columnId={column.id} direction={direction} action="reorder" />
       )}
     </>
   )
@@ -125,19 +97,14 @@ export function ActiveColumnFilter<T extends RowData>({
   const column = table.getColumn(columnId)
   const filterFn = column?.getFilterFn()
   const isRange =
-    Object.is(filterFn, filterFns.inNumberRange) ||
-    Object.is(filterFn, gridDateRangeFilter)
+    Object.is(filterFn, filterFns.inNumberRange) || Object.is(filterFn, gridDateRangeFilter)
 
   function formatPrimitive(item: unknown) {
     if (item === null || item === '') {
       return labels.blankFilterValue
     }
 
-    if (
-      typeof item === 'string' ||
-      typeof item === 'number' ||
-      typeof item === 'boolean'
-    ) {
+    if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
       return String(item)
     }
 
@@ -155,9 +122,7 @@ export function ActiveColumnFilter<T extends RowData>({
       text = labels.activeFilterRange(lower, upper)
     }
   } else if (Array.isArray(value)) {
-    const values = value
-      .map(formatPrimitive)
-      .filter((item) => item !== undefined)
+    const values = value.map(formatPrimitive).filter((item) => item !== undefined)
 
     if (values.length) {
       text = labels.activeFilterValues(values)
@@ -203,12 +168,7 @@ function ColumnFilter<T extends RowData>({
     defaults = <FacetFilter filter={filter} counts={facetCounts} />
   } else if (dateRange || Object.is(filterFn, filterFns.inNumberRange)) {
     defaults = (
-      <RangeFilter
-        column={column.id}
-        value={value}
-        setValue={setValue}
-        dateRange={dateRange}
-      />
+      <RangeFilter column={column.id} value={value} setValue={setValue} dateRange={dateRange} />
     )
   } else if (Object.is(filterFn, gridBooleanFilter)) {
     defaults = (
@@ -252,11 +212,7 @@ function RangeFilter({
 }) {
   const labels = useGridMessages()
   const errorId = useId()
-  const draft = useGridRangeDraft(
-    value,
-    setValue,
-    dateRange ? 'date' : 'number',
-  )
+  const draft = useGridRangeDraft(value, setValue, dateRange ? 'date' : 'number')
 
   const { changed, invalid } = draft
 
@@ -279,11 +235,7 @@ function RangeFilter({
       style={{ margin: 0, minWidth: 0, border: 0, padding: 0 }}
     >
       <input
-        aria-label={
-          dateRange
-            ? labels.filterStartDate(column)
-            : labels.filterMinimum(column)
-        }
+        aria-label={dateRange ? labels.filterStartDate(column) : labels.filterMinimum(column)}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
         inputMode={dateRange ? undefined : 'decimal'}
@@ -294,11 +246,7 @@ function RangeFilter({
         onKeyDown={onKeyDown}
       />
       <input
-        aria-label={
-          dateRange
-            ? labels.filterEndDate(column)
-            : labels.filterMaximum(column)
-        }
+        aria-label={dateRange ? labels.filterEndDate(column) : labels.filterMaximum(column)}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
         inputMode={dateRange ? undefined : 'decimal'}
@@ -308,11 +256,7 @@ function RangeFilter({
         onChange={(event) => draft.setMax(event.currentTarget.value)}
         onKeyDown={onKeyDown}
       />
-      <button
-        type="button"
-        disabled={!changed || invalid}
-        onClick={draft.apply}
-      >
+      <button type="button" disabled={!changed || invalid} onClick={draft.apply}>
         {labels.applyFilter(column)}
       </button>
       {invalid && (
@@ -342,12 +286,7 @@ function FacetFilter<T extends RowData>({
         {label}
       </button>
       {facets && (
-        <FacetChoices
-          facets={facets}
-          panel={panel}
-          label={label}
-          column={filter.column.id}
-        />
+        <FacetChoices facets={facets} panel={panel} label={label} column={filter.column.id} />
       )}
     </>
   )
@@ -392,11 +331,7 @@ function FacetChoices({
           >
             {labels.selectMatchingFacetChoices}
           </button>
-          <button
-            type="button"
-            disabled={!search.canClearMatching}
-            onClick={search.clearMatching}
-          >
+          <button type="button" disabled={!search.canClearMatching} onClick={search.clearMatching}>
             {labels.clearMatchingFacetChoices}
           </button>
         </div>
@@ -416,17 +351,13 @@ function FacetChoices({
                 id={choiceId}
                 aria-label={choice}
                 checked={selected}
-                onCheckedChange={(checked) =>
-                  facets.setSelected(value, checked)
-                }
+                onCheckedChange={(checked) => facets.setSelected(value, checked)}
               />
               <span>{choice}</span>
             </label>
           )
         })}
-        {choices.length === 0 && (
-          <span role="status">{labels.noFacetChoices}</span>
-        )}
+        {choices.length === 0 && <span role="status">{labels.noFacetChoices}</span>}
       </div>
     </fieldset>
   )
@@ -452,11 +383,7 @@ function ColumnHandle<T extends RowData>({
   )
 }
 
-export function SortSettings<T extends RowData>({
-  table,
-}: {
-  table: GridTable<T>
-}) {
+export function SortSettings<T extends RowData>({ table }: { table: GridTable<T> }) {
   const labels = useGridMessages()
   const { open, trigger, panel } = useGridDisclosure()
   const { columns, multipleSorts } = getGridSortControls(table)
@@ -575,20 +502,12 @@ export function ColumnSettings<T extends RowData>({
           <div key={id}>
             <span>{id} </span>
             {setVisible && (
-              <button
-                type="button"
-                aria-pressed={!visible}
-                onClick={() => setVisible(!visible)}
-              >
+              <button type="button" aria-pressed={!visible} onClick={() => setVisible(!visible)}>
                 {labels.visibility(id, visible)}
               </button>
             )}
             {toggleGrouping && (
-              <button
-                type="button"
-                aria-pressed={grouped}
-                onClick={toggleGrouping}
-              >
+              <button type="button" aria-pressed={grouped} onClick={toggleGrouping}>
                 {labels.groupColumn(id)}
               </button>
             )}
@@ -596,11 +515,7 @@ export function ColumnSettings<T extends RowData>({
               <>
                 <ColumnSteps table={table} columnId={id} action="resize" />
                 <ColumnWidth columnId={id} width={width} setWidth={setWidth} />
-                <button
-                  type="button"
-                  aria-disabled={!resetWidth}
-                  onClick={resetWidth}
-                >
+                <button type="button" aria-disabled={!resetWidth} onClick={resetWidth}>
                   {labels.resetColumnWidth(id)}
                 </button>
               </>
@@ -613,9 +528,7 @@ export function ColumnSettings<T extends RowData>({
                 <button
                   type="button"
                   aria-pressed={pinned === 'start'}
-                  onClick={() =>
-                    setPinned(pinned === 'start' ? false : 'start')
-                  }
+                  onClick={() => setPinned(pinned === 'start' ? false : 'start')}
                 >
                   {labels.pinColumn(id, direction === 'rtl' ? 'right' : 'left')}
                 </button>
@@ -672,11 +585,7 @@ function ColumnWidth({
         }}
         style={{ width: 64 }}
       />
-      <button
-        type="button"
-        aria-disabled={!draft.canApply}
-        onClick={draft.apply}
-      >
+      <button type="button" aria-disabled={!draft.canApply} onClick={draft.apply}>
         {labels.applyColumnWidth(columnId)}
       </button>
     </span>
@@ -732,20 +641,14 @@ export function Pagination({
 
   const sizes = [
     ...new Set([
-      ...pageSizeOptions.filter(
-        (size) => Number.isSafeInteger(size) && size > 0,
-      ),
+      ...pageSizeOptions.filter((size) => Number.isSafeInteger(size) && size > 0),
       pageSize,
     ]),
   ].sort((a, b) => a - b)
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={paging.previous}
-        disabled={!paging.canPrevious}
-      >
+      <button type="button" onClick={paging.previous} disabled={!paging.canPrevious}>
         {labels.previousPage}
       </button>
       <span role="status" data-testid="data-grid-page">
@@ -761,9 +664,7 @@ export function Pagination({
         aria-label={labels.rowsPerPage}
         disabled={disabled}
         value={pageSize}
-        onChange={(event) =>
-          paging.setPageSize(Number(event.currentTarget.value))
-        }
+        onChange={(event) => paging.setPageSize(Number(event.currentTarget.value))}
       >
         {sizes.map((size) => (
           <option key={size} value={size}>
@@ -775,13 +676,7 @@ export function Pagination({
   )
 }
 
-function PageNavigation({
-  paging,
-  pageCount,
-}: {
-  paging: GridPagination
-  pageCount: number
-}) {
+function PageNavigation({ paging, pageCount }: { paging: GridPagination; pageCount: number }) {
   const labels = useGridMessages()
   const { canGoToPage, goToPage } = paging
   const descriptionId = useId()
@@ -789,18 +684,10 @@ function PageNavigation({
 
   return (
     <>
-      <button
-        type="button"
-        disabled={!canGoToPage(1)}
-        onClick={() => goToPage(1)}
-      >
+      <button type="button" disabled={!canGoToPage(1)} onClick={() => goToPage(1)}>
         {labels.firstPage}
       </button>
-      <button
-        type="button"
-        disabled={!canGoToPage(pageCount)}
-        onClick={() => goToPage(pageCount)}
-      >
+      <button type="button" disabled={!canGoToPage(pageCount)} onClick={() => goToPage(pageCount)}>
         {labels.lastPage}
       </button>
       <input
@@ -828,9 +715,7 @@ function PageNavigation({
         {labels.goToPage}
       </button>
       <span id={descriptionId} role="status" data-testid="data-grid-page-range">
-        {draft.invalid
-          ? labels.invalidPage(pageCount)
-          : labels.pageCount(pageCount)}
+        {draft.invalid ? labels.invalidPage(pageCount) : labels.pageCount(pageCount)}
       </span>
     </>
   )

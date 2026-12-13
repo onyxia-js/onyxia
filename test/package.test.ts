@@ -10,10 +10,7 @@ test.each(Object.keys(moduleExports))(
   'the source and packaged guides for %s link to the same status banner',
   async (subpath) => {
     const modulePath = subpath.slice(2)
-    const readmePaths = [
-      `../src/${modulePath}/README.md`,
-      `../docs/${modulePath}.md`,
-    ]
+    const readmePaths = [`../src/${modulePath}/README.md`, `../docs/${modulePath}.md`]
 
     if (subpath === './robot' || subpath === './robot/react') {
       readmePaths.push(`../dist/${modulePath}/README.md`)

@@ -1,10 +1,5 @@
 import { NativeLottie } from 'onyxia/lottie/native-player.js'
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  useImperativeHandle,
-  type Ref,
-} from 'react'
+import { type ComponentPropsWithoutRef, type ReactNode, useImperativeHandle, type Ref } from 'react'
 
 import type { LottieController, LottieEngine, LottieOptions } from 'onyxia/lottie/types.js'
 import { useLottie } from 'onyxia/lottie/use-lottie.js'
@@ -12,20 +7,15 @@ import { lottieWeb } from 'onyxia/lottie/web.js'
 
 /** Playback inputs, host styling, and optional custom presentation. */
 export interface LottieProps
-  extends LottieOptions,
-    Omit<
-      ComponentPropsWithoutRef<'div'>,
-      'onError' | 'onProgress' | 'onEnded'
-    > {
+  extends
+    LottieOptions,
+    Omit<ComponentPropsWithoutRef<'div'>, 'onError' | 'onProgress' | 'onEnded'> {
   /** Override the built-in rendering engine. */
   engine?: LottieEngine<HTMLDivElement>
   /** Access playback state and commands imperatively. */
   ref?: Ref<LottieController<HTMLDivElement>>
   /** Replace the default host and render controls or fallback content. Attach the controller to the host and render the supplied surface inside it. */
-  render?(
-    controller: LottieController<HTMLDivElement>,
-    surface: ReactNode,
-  ): ReactNode
+  render?(controller: LottieController<HTMLDivElement>, surface: ReactNode): ReactNode
 }
 
 /**
@@ -37,18 +27,13 @@ export function Lottie(props: LottieProps) {
   if (
     !props.engine &&
     typeof process !== 'undefined' &&
-    (process.env.ONE_PLATFORM === 'ios' ||
-      process.env.ONE_PLATFORM === 'macos')
+    (process.env.ONE_PLATFORM === 'ios' || process.env.ONE_PLATFORM === 'macos')
   ) {
     return (
       <NativeLottie
         props={props}
         renderHost={(controller, surface) => (
-          <Presentation
-            props={props}
-            controller={controller}
-            surface={surface}
-          />
+          <Presentation props={props} controller={controller} surface={surface} />
         )}
       />
     )

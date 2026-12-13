@@ -53,9 +53,7 @@ export function EditorToolbar({
   children?: ReactNode
 }) {
   return (
-    <div
-      className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
-    >
+    <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
       <input
         className={cx(styles.input, styles.fill)}
         aria-label={label}
@@ -138,11 +136,7 @@ export function EditorFooter({
 
   return (
     <footer className={cx(styles.footerCell, styles.footer)}>
-      <span
-        className={cx(styles.fill, styles.meta)}
-        role="status"
-        data-testid="editor-status"
-      >
+      <span className={cx(styles.fill, styles.meta)} role="status" data-testid="editor-status">
         {dirty.length
           ? `${dirty.length} unsaved ${dirty.length === 1 ? 'change' : 'changes'}`
           : status}
@@ -152,11 +146,7 @@ export function EditorFooter({
           <button className={styles.button} type="button" onClick={revert}>
             Revert
           </button>
-          <button
-            className={cx(styles.button, styles.primary)}
-            type="button"
-            onClick={save}
-          >
+          <button className={cx(styles.button, styles.primary)} type="button" onClick={save}>
             Save to source
           </button>
         </>

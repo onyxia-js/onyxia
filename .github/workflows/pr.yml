@@ -23,8 +23,14 @@ jobs:
         id: install
       - run: bun run lint
         continue-on-error: true
-      - run: bun run format:check
+      - name: Install onyxia-fmt
+        id: formatter
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          bun run format:install
+      - run: bun run format:check
+        if: ${{ !cancelled() && steps.formatter.outcome == 'success' }}
         continue-on-error: true
       - run: bun run test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !github.event.pull_request.draft }}
+        if: ${{ !cancelled() && steps.formatter.outcome == 'success' && !github.event.pull_request.draft }}

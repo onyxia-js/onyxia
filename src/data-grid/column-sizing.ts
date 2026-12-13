@@ -8,8 +8,6 @@ export function getGridColumnSizeBounds<T extends RowData>(
   return {
     min: column.columnDef.minSize ?? table.options.defaultColumn?.minSize ?? 20,
     max:
-      column.columnDef.maxSize ??
-      table.options.defaultColumn?.maxSize ??
-      Number.MAX_SAFE_INTEGER,
+      column.columnDef.maxSize ?? table.options.defaultColumn?.maxSize ?? Number.MAX_SAFE_INTEGER,
   }
 }

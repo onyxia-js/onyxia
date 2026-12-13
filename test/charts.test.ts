@@ -104,15 +104,11 @@ test('keeps extreme finite values and zero anchors inside the bar plot', () => {
   expect(scene.bars).toHaveLength(3)
   expect(scene.bars[0].valueY).toBe(scene.plot.y)
   expect(scene.bars[1].valueY).toBe(scene.plot.y + scene.plot.height)
-  expect(scene.labels.every(({ text }) => !text.includes('Infinity'))).toBe(
-    true,
-  )
+  expect(scene.labels.every(({ text }) => !text.includes('Infinity'))).toBe(true)
 
   for (const bar of scene.bars) {
     expect(bar.y).toBeGreaterThanOrEqual(scene.plot.y)
-    expect(bar.y + bar.height).toBeLessThanOrEqual(
-      scene.plot.y + scene.plot.height,
-    )
+    expect(bar.y + bar.height).toBeLessThanOrEqual(scene.plot.y + scene.plot.height)
   }
 })
 
@@ -141,7 +137,7 @@ test('chart reflects controlled selection and retains a readable empty state', (
     'role="img" aria-label="Feb: 18"',
   )
 
-  expect(
-    renderToStaticMarkup(createElement(Chart, { ...base, data: [] })),
-  ).toContain('No data to display')
+  expect(renderToStaticMarkup(createElement(Chart, { ...base, data: [] }))).toContain(
+    'No data to display',
+  )
 })

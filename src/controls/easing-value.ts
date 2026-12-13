@@ -1,10 +1,5 @@
 /** CSS cubic Bézier handles, in the order x1, y1, x2, y2. */
-export type CubicBezier = readonly [
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-]
+export type CubicBezier = readonly [x1: number, y1: number, x2: number, y2: number]
 
 export function isCubicBezier(value: unknown): value is CubicBezier {
   if (!Array.isArray(value) || value.length !== 4) {

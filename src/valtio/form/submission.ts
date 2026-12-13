@@ -15,10 +15,7 @@ export function createSubmission<T extends object>(
   let attemptId = 0
 
   function handleSubmit(
-    callback: (
-      values: Snapshot<T>,
-      attempt: SubmissionAttempt<T>,
-    ) => void | Promise<void>,
+    callback: (values: Snapshot<T>, attempt: SubmissionAttempt<T>) => void | Promise<void>,
   ) {
     return async () => {
       if (state.isSubmitting) {
@@ -32,11 +29,7 @@ export function createSubmission<T extends object>(
       state.submitCount++
       getForm().touchAll()
       try {
-        if (
-          !(await validate()) ||
-          id !== attemptId ||
-          atRevision !== getRevision()
-        ) {
+        if (!(await validate()) || id !== attemptId || atRevision !== getRevision()) {
           return
         }
 
@@ -46,8 +39,7 @@ export function createSubmission<T extends object>(
             if (
               id === attemptId &&
               ![...lastChanged].some(
-                ([changedPath, changedAt]) =>
-                  changedAt > atRevision && overlaps(path, changedPath),
+                ([changedPath, changedAt]) => changedAt > atRevision && overlaps(path, changedPath),
               ) &&
               equal(read(values, path), read(submitted, path))
             ) {

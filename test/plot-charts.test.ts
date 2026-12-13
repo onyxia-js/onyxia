@@ -21,9 +21,7 @@ test('line and area keep gaps and preserve each input index', () => {
     const scene = computePlotScene({ ...base, type, series }, 300, 180)
 
     expect(scene?.points.map(({ hit }) => hit.index)).toEqual([0, 2, 3])
-    expect(
-      scene?.paths.every(({ d }) => (d.match(/M/g) ?? []).length === 2),
-    ).toBe(true)
+    expect(scene?.paths.every(({ d }) => (d.match(/M/g) ?? []).length === 2)).toBe(true)
 
     if (!scene) {
       throw new Error('Expected plot')
@@ -66,14 +64,9 @@ test('scatter keeps numeric spacing and rejects points away from a mark', () => 
     (scene.points[2].x - scene.points[0].x) / 10,
   )
 
-  expect(
-    hitTestPlot(scene, 'scatter', scene.points[1].x, scene.points[1].y)?.hit
-      .index,
-  ).toBe(1)
+  expect(hitTestPlot(scene, 'scatter', scene.points[1].x, scene.points[1].y)?.hit.index).toBe(1)
 
-  expect(
-    hitTestPlot(scene, 'scatter', scene.points[1].x, scene.plot.y),
-  ).toBeNull()
+  expect(hitTestPlot(scene, 'scatter', scene.points[1].x, scene.plot.y)).toBeNull()
 })
 
 test('donut omits non-positive slices and rejects the hole', () => {
@@ -104,14 +97,7 @@ test('donut omits non-positive slices and rejects the hole', () => {
   const { plot } = scene
 
   expect(scene.paths).toHaveLength(2)
-  expect(
-    hitTestPlot(
-      scene,
-      'pie',
-      plot.x + plot.width / 2,
-      plot.y + plot.height / 2,
-    ),
-  ).toBeNull()
+  expect(hitTestPlot(scene, 'pie', plot.x + plot.width / 2, plot.y + plot.height / 2)).toBeNull()
 
   for (const { x, y, hit } of scene.points) {
     expect(hitTestPlot(scene, 'pie', x, y)?.hit).toEqual(hit)
@@ -169,7 +155,5 @@ test('category ticks retain the original coordinate types and numeric gaps break
 
   expect(numeric?.points.map(({ hit }) => hit.index)).toEqual([0, 2])
   expect(numeric?.paths[0].d.match(/M/g)).toHaveLength(2)
-  expect(
-    computePlotScene({ ...base, type: 'line', series: [] }, Number.NaN, 180),
-  ).toBeNull()
+  expect(computePlotScene({ ...base, type: 'line', series: [] }, Number.NaN, 180)).toBeNull()
 })

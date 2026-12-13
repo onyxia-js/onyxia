@@ -10,8 +10,7 @@ export async function createLinuxTemporaryFile(name: string) {
   return {
     file: {
       uri: pathToFileURL(path).href,
-      write: (bytes: Uint8Array) =>
-        writeFile(path, bytes, { flag: 'wx', mode: 0o600 }),
+      write: (bytes: Uint8Array) => writeFile(path, bytes, { flag: 'wx', mode: 0o600 }),
       async createWritable() {
         const handle = await open(path, 'wx', 0o600)
         const close = () => handle.close()

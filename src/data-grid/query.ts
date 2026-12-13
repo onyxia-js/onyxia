@@ -59,11 +59,8 @@ export interface GridQueryValidation {
  *
  * @featured
  */
-export function captureGridQuery<T extends RowData>(
-  table: GridTable<T>,
-): SavedGridQuery {
-  const { sorting, columnFilters, grouping, globalFilter, pagination } =
-    table.store.get()
+export function captureGridQuery<T extends RowData>(table: GridTable<T>): SavedGridQuery {
+  const { sorting, columnFilters, grouping, globalFilter, pagination } = table.store.get()
 
   return {
     version: 1,
@@ -113,9 +110,7 @@ export function resolveGridQuery<T extends RowData>(
     return
   }
 
-  const columns = new Map(
-    table.getAllFlatColumns().map((column) => [column.id, column]),
-  )
+  const columns = new Map(table.getAllFlatColumns().map((column) => [column.id, column]))
 
   const sorting: SortingState = []
   const columnFilters: ColumnFiltersState = []
@@ -129,11 +124,7 @@ export function resolveGridQuery<T extends RowData>(
   for (const entry of query.sorting) {
     const sort = record(entry)
 
-    if (
-      !sort ||
-      typeof sort.id !== 'string' ||
-      typeof sort.desc !== 'boolean'
-    ) {
+    if (!sort || typeof sort.id !== 'string' || typeof sort.desc !== 'boolean') {
       continue
     }
 
@@ -201,17 +192,14 @@ export function resolveGridQuery<T extends RowData>(
       : query.globalFilter
 
   const globalFilter =
-    canSearch && (!validation.globalFilter || validation.globalFilter(search))
-      ? search
-      : undefined
+    canSearch && (!validation.globalFilter || validation.globalFilter(search)) ? search : undefined
 
   const queryChanged =
     pageSize !== pagination.pageSize ||
     migratedColumnFilter ||
     sorting.length !== query.sorting.length ||
     columnFilters.length !== query.columnFilters.length ||
-    (Array.isArray(query.grouping) &&
-      grouping?.length !== query.grouping.length) ||
+    (Array.isArray(query.grouping) && grouping?.length !== query.grouping.length) ||
     !Object.is(globalFilter, query.globalFilter)
 
   return {
@@ -240,9 +228,7 @@ export interface SavedGridView {
 export type GridView = GridQuery & GridColumnLayout
 
 /** Captures query and layout together for app-owned saved views. */
-export function captureGridView<T extends RowData>(
-  table: GridTable<T>,
-): SavedGridView {
+export function captureGridView<T extends RowData>(table: GridTable<T>): SavedGridView {
   return {
     version: 1,
     query: captureGridQuery(table),
@@ -265,11 +251,7 @@ export function resolveGridView<T extends RowData>(
     return
   }
 
-  const layout = resolveGridColumnLayout(
-    table,
-    snapshot.layout,
-    validation.columnAliases,
-  )
+  const layout = resolveGridColumnLayout(table, snapshot.layout, validation.columnAliases)
 
   if (!layout) {
     return
@@ -287,7 +269,5 @@ function record(value: unknown): Record<string, unknown> | undefined {
 }
 
 function validInteger(value: unknown, minimum: number): value is number {
-  return (
-    typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
-  )
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
 }

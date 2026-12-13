@@ -1,11 +1,7 @@
 import { cp, mkdir, rm } from 'node:fs/promises'
 
 const native = 'global-shortcuts/native/OnyxiaGlobalShortcuts'
-const files = [
-  'Package.swift',
-  'GlobalShortcuts.swift',
-  'GlobalShortcuts.d.swift.ts',
-]
+const files = ['Package.swift', 'GlobalShortcuts.swift', 'GlobalShortcuts.d.swift.ts']
 
 const destination = `dist/${native}`
 

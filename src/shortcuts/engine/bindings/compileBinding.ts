@@ -56,10 +56,7 @@ export function compileBinding(options: CompileBindingOptions): BindingRecord {
   }
 }
 
-function normalizeBindingInput(
-  input: BindingInput,
-  handler?: ShortcutHandler,
-): BindingSpec {
+function normalizeBindingInput(input: BindingInput, handler?: ShortcutHandler): BindingSpec {
   if (typeof input === 'string') {
     if (!handler) {
       throw new TypeError('A handler is required when binding from a string')
@@ -69,9 +66,7 @@ function normalizeBindingInput(
   }
 
   if (handler) {
-    throw new TypeError(
-      'Do not pass both an inline handler and a second handler argument',
-    )
+    throw new TypeError('Do not pass both an inline handler and a second handler argument')
   }
 
   if (!input.handler) {
@@ -85,11 +80,8 @@ function normalizeBindingInput(
   return input
 }
 
-export function normalizeScopes(
-  scope: string | readonly string[] | undefined,
-): readonly string[] {
-  const scopes =
-    scope == null ? ['root'] : Array.isArray(scope) ? scope : [scope]
+export function normalizeScopes(scope: string | readonly string[] | undefined): readonly string[] {
+  const scopes = scope == null ? ['root'] : Array.isArray(scope) ? scope : [scope]
 
   const next = [...new Set(scopes.filter(Boolean))]
 

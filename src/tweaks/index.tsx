@@ -8,11 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import {
-  type CubicBezier,
-  isCubicBezier,
-  sameCubicBezier,
-} from 'onyxia/controls/easing-value.js'
+import { type CubicBezier, isCubicBezier, sameCubicBezier } from 'onyxia/controls/easing-value.js'
 
 import {
   isSpringParameters,
@@ -30,13 +26,7 @@ import {
 } from 'onyxia/controls/xy-value.js'
 
 /** Values supported by a tweak, including coordinates, easing curves, and spring parameters. */
-export type TweakValue =
-  | number
-  | string
-  | boolean
-  | XYPoint
-  | CubicBezier
-  | SpringParameters
+export type TweakValue = number | string | boolean | XYPoint | CubicBezier | SpringParameters
 
 /** The editor control and optional limits for a tweak. */
 export type TweakInput =
@@ -120,8 +110,7 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
   switch (input.type) {
     case 'select':
       return (
-        (typeof value === 'string' || typeof value === 'number') &&
-        input.options.includes(value)
+        (typeof value === 'string' || typeof value === 'number') && input.options.includes(value)
       )
     case 'number':
       return (
@@ -185,22 +174,15 @@ export function createTweakStore(): TweakStore {
     set(id, value) {
       const mounted = owners.get(id)
 
-      if (
-        !mounted ||
-        !Array.from(mounted).every((entry) => accepts(entry, value))
-      ) {
+      if (!mounted || !Array.from(mounted).every((entry) => accepts(entry, value))) {
         return false
       }
 
       const previous = overrides.get(id)
       const unchanged =
         Object.is(previous, value) ||
-        (isXYPoint(value) &&
-          isXYPoint(previous) &&
-          sameXYPoint(previous, value)) ||
-        (isCubicBezier(value) &&
-          isCubicBezier(previous) &&
-          sameCubicBezier(previous, value)) ||
+        (isXYPoint(value) && isXYPoint(previous) && sameXYPoint(previous, value)) ||
+        (isCubicBezier(value) && isCubicBezier(previous) && sameCubicBezier(previous, value)) ||
         (isSpringParameters(value) &&
           isSpringParameters(previous) &&
           sameSpringParameters(previous, value))
@@ -289,10 +271,7 @@ export function TweakProvider({ store, children }: TweakProviderProps) {
  *
  * @featured
  */
-export function useTweak<T extends TweakValue>(
-  value: T,
-  options?: TweakOptions,
-): Widen<T>
+export function useTweak<T extends TweakValue>(value: T, options?: TweakOptions): Widen<T>
 
 /** Supply a stable call-site ID when instrumenting tweak calls. */
 export function useTweak<T extends TweakValue>(
@@ -309,8 +288,7 @@ export function useTweak<T extends TweakValue>(
   const store = useContext(TweakContext)
   const instance = useId()
   const { name, group } = options ?? {}
-  const key =
-    id ?? (name === undefined ? instance : JSON.stringify([group, name]))
+  const key = id ?? (name === undefined ? instance : JSON.stringify([group, name]))
 
   const primitive = typeof value === 'object' ? undefined : value
   const structured =
@@ -328,9 +306,7 @@ export function useTweak<T extends TweakValue>(
   const baseline = useMemo(
     () =>
       primitive ??
-      Object.freeze(
-        JSON.parse(structured) as XYPoint | CubicBezier | SpringParameters,
-      ),
+      Object.freeze(JSON.parse(structured) as XYPoint | CubicBezier | SpringParameters),
     [primitive, structured],
   )
 

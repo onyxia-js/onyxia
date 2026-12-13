@@ -43,11 +43,7 @@ export function Chart(props: ChartProps | SeriesChartProps | PlotChartProps) {
   useEffect(() => {
     const section = ref.current
 
-    if (
-      !section ||
-      givenWidth !== undefined ||
-      typeof ResizeObserver === 'undefined'
-    ) {
+    if (!section || givenWidth !== undefined || typeof ResizeObserver === 'undefined') {
       return
     }
 
@@ -85,10 +81,7 @@ export function Chart(props: ChartProps | SeriesChartProps | PlotChartProps) {
       }}
     >
       {width === undefined ? (
-        <div
-          aria-hidden="true"
-          style={{ width: '100%', height: props.height, aspectRatio }}
-        />
+        <div aria-hidden="true" style={{ width: '100%', height: props.height, aspectRatio }} />
       ) : props.type === 'bar' ? (
         <BarChart props={props} width={width} height={height} />
       ) : (
@@ -107,10 +100,7 @@ function BarChart({
   width: number
   height: number
 }) {
-  const scene = useMemo(
-    () => computeScene(props, height, width),
-    [props, height, width],
-  )
+  const scene = useMemo(() => computeScene(props, height, width), [props, height, width])
 
   const { onPress, tooltip, crosshair } = props
   function labelFor(bar: NonNullable<typeof scene>['bars'][number]) {
@@ -155,9 +145,7 @@ function BarChart({
   }
 
   const active = scene.bars.find(
-    ({ datum }) =>
-      datum.index === cursor.active?.index &&
-      datum.series === cursor.active?.series,
+    ({ datum }) => datum.index === cursor.active?.index && datum.series === cursor.active?.series,
   )
 
   return (
@@ -168,8 +156,7 @@ function BarChart({
           position: 'relative',
           width,
           height,
-          touchAction:
-            props.onScrub || tooltip || crosshair ? 'pan-y' : undefined,
+          touchAction: props.onScrub || tooltip || crosshair ? 'pan-y' : undefined,
         }}
         {...cursor.handlers}
       >
@@ -278,14 +265,8 @@ function BarChart({
           }}
         >
           {scene.legend.map(({ name, color, key }) => (
-            <li
-              key={key}
-              style={{ display: 'flex', alignItems: 'center', gap: 4 }}
-            >
-              <span
-                aria-hidden="true"
-                style={{ backgroundColor: color, width: 10, height: 10 }}
-              />
+            <li key={key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span aria-hidden="true" style={{ backgroundColor: color, width: 10, height: 10 }} />
               {name}
             </li>
           ))}

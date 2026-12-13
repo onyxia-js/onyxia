@@ -125,12 +125,10 @@ async function saveToDestination(
 ): Promise<'saved' | 'cancelled'> {
   checkSaveAbort(signal)
 
-  const destination = await chooseDestination(name, signal).catch(
-    (error: unknown) => {
-      checkSaveAbort(signal)
-      throw error
-    },
-  )
+  const destination = await chooseDestination(name, signal).catch((error: unknown) => {
+    checkSaveAbort(signal)
+    throw error
+  })
 
   checkSaveAbort(signal)
 

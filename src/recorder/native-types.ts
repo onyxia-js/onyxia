@@ -17,12 +17,7 @@ export type NativeRecording = {
 
 export type NativeRecorderBridge = {
   status(id: string): Promise<NativeRecorderStatus>
-  start(
-    id: string,
-    path: string,
-    sampleRate: number,
-    channels: number,
-  ): Promise<void>
+  start(id: string, path: string, sampleRate: number, channels: number): Promise<void>
   pause(id: string): Promise<void>
   resume(id: string): Promise<void>
   stop(id: string): Promise<NativeRecording>

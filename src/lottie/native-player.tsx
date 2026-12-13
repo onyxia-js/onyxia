@@ -60,11 +60,7 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
     close?.()
   }
 
-  function configure(options: {
-    fit: LottieFit
-    speed: number
-    loop: boolean
-  }) {
+  function configure(options: { fit: LottieFit; speed: number; loop: boolean }) {
     Object.assign(playback, options)
     host.send(playback)
   }
@@ -89,10 +85,7 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
 
   return new Promise((resolve, reject) => {
     let ready = false
-    const timer = setTimeout(
-      () => fail('Lottie native renderer initialization timed out.'),
-      15000,
-    )
+    const timer = setTimeout(() => fail('Lottie native renderer initialization timed out.'), 15000)
 
     const cancel = () => {
       clearTimeout(timer)
@@ -140,12 +133,7 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
 
         const { type, value } = message
 
-        if (
-          type === 'ready' &&
-          !ready &&
-          typeof value === 'number' &&
-          Number.isFinite(value)
-        ) {
+        if (type === 'ready' && !ready && typeof value === 'number' && Number.isFinite(value)) {
           ready = true
           clearTimeout(timer)
           signal.removeEventListener('abort', cancel)
@@ -175,12 +163,7 @@ function NativeView({
   }
 
   return (
-    <page.View
-      json={page.json}
-      command={command.value}
-      message={page.message}
-      fail={page.fail}
-    />
+    <page.View json={page.json} command={command.value} message={page.message} fail={page.fail} />
   )
 }
 
@@ -213,8 +196,7 @@ export function NativeLottie({
               const id = ++nextId.current
 
               setPage({ document: page, id })
-              return () =>
-                setPage((current) => (current?.id === id ? null : current))
+              return () => setPage((current) => (current?.id === id ? null : current))
             },
             send(playback) {
               const value = JSON.stringify(playback)
@@ -232,10 +214,6 @@ export function NativeLottie({
 
   return renderHost(
     { ...controller, attach: setHost },
-    <NativeView
-      key={page?.id}
-      page={page?.document ?? null}
-      command={command}
-    />,
+    <NativeView key={page?.id} page={page?.document ?? null} command={command} />,
   )
 }

@@ -1,18 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { fileError, isAbortError } from 'onyxia/files/file-error.js'
-import {
-  type PickOptions,
-  type PickResult,
-  pick,
-  releaseAll,
-} from 'onyxia/files/index.js'
+import { type PickOptions, type PickResult, pick, releaseAll } from 'onyxia/files/index.js'
 
 import { rejectSelection, resolvePickerLimits } from 'onyxia/files/selection-limits.js'
 
 /** A custom picker that transfers ownership of its picked attachments to the hook. */
-export type AttachmentPickerBackend = (
-  options: PickOptions,
-) => Promise<PickResult>
+export type AttachmentPickerBackend = (options: PickOptions) => Promise<PickResult>
 
 /** Controls a component's outstanding system document picker. */
 export interface AttachmentPicker {
@@ -55,10 +48,7 @@ export function useAttachmentPicker(
       }
 
       if (active.current) {
-        throw fileError(
-          'E_ONYXIA_FILE_BUSY',
-          'An attachment picker is already open',
-        )
+        throw fileError('E_ONYXIA_FILE_BUSY', 'An attachment picker is already open')
       }
 
       const limits = resolvePickerLimits(options)
@@ -84,9 +74,7 @@ export function useAttachmentPicker(
           return { status: 'cancelled' }
         }
 
-        const reason = controller.signal.aborted
-          ? undefined
-          : rejectSelection(attachments, limits)
+        const reason = controller.signal.aborted ? undefined : rejectSelection(attachments, limits)
 
         if (reason || controller.signal.aborted) {
           await releaseAll(attachments)

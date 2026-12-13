@@ -125,10 +125,7 @@ function renderDateSegments(state: DateInputState) {
                 className={styles.dateSegment}
               />
             ) : (
-              <span
-                {...(rest as JSX.IntrinsicElements['span'])}
-                className={styles.dateLiteral}
-              >
+              <span {...(rest as JSX.IntrinsicElements['span'])} className={styles.dateLiteral}>
                 {segment.text}
               </span>
             )
@@ -158,10 +155,7 @@ function renderTimeSegments(state: TimeInputState) {
                 className={styles.dateSegment}
               />
             ) : (
-              <span
-                {...(rest as JSX.IntrinsicElements['span'])}
-                className={styles.dateLiteral}
-              >
+              <span {...(rest as JSX.IntrinsicElements['span'])} className={styles.dateLiteral}>
                 {segment.text}
               </span>
             )
@@ -189,12 +183,7 @@ function DateControl({
 }: SegmentedInputProps & { kind: 'date' | 'time' | 'datetime' }) {
   const generated = useId()
   const id = givenId ?? generated
-  const format =
-    kind === 'date'
-      ? toDateValue
-      : kind === 'time'
-        ? toTimeValue
-        : toDateTimeValue
+  const format = kind === 'date' ? toDateValue : kind === 'time' ? toTimeValue : toDateTimeValue
 
   const inputProps = {
     ...props,
@@ -205,12 +194,10 @@ function DateControl({
     min: format(min) ?? undefined,
     max: format(max) ?? undefined,
     'aria-label': props['aria-label'],
-    'aria-labelledby':
-      props['aria-labelledby'] ?? (label ? `${id}-label` : undefined),
+    'aria-labelledby': props['aria-labelledby'] ?? (label ? `${id}-label` : undefined),
     'aria-describedby': describedBy(id, description, error),
     'aria-invalid': error != null || undefined,
-    onValueChange: (next: string | null) =>
-      onValueChange?.(fromValue(next, kind)),
+    onValueChange: (next: string | null) => onValueChange?.(fromValue(next, kind)),
   }
 
   return (
@@ -223,10 +210,7 @@ function DateControl({
       {kind === 'time' ? (
         <TimeParts.Root {...inputProps}>{renderTimeSegments}</TimeParts.Root>
       ) : (
-        <DateParts.Root
-          {...inputProps}
-          granularity={kind === 'datetime' ? 'minute' : 'day'}
-        >
+        <DateParts.Root {...inputProps} granularity={kind === 'datetime' ? 'minute' : 'day'}>
           {renderDateSegments}
         </DateParts.Root>
       )}

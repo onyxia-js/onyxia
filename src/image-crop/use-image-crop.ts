@@ -62,13 +62,7 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
 
   const disabled = !!props.disabled || !frame.width || !frame.height
 
-  function propose(
-    start: PixelCrop,
-    handle: CropHandle,
-    dx: number,
-    dy: number,
-    done: boolean,
-  ) {
+  function propose(start: PixelCrop, handle: CropHandle, dx: number, dy: number, done: boolean) {
     if (disabled) {
       return
     }
@@ -81,13 +75,7 @@ export function useImageCrop(props: UseImageCropOptions): ImageCropEditor {
     }
   }
 
-  function adjust(
-    start: PixelCrop,
-    handle: CropHandle,
-    x: number,
-    y: number,
-    done: boolean,
-  ) {
+  function adjust(start: PixelCrop, handle: CropHandle, x: number, y: number, done: boolean) {
     propose(
       start,
       handle,
@@ -163,13 +151,7 @@ function useTarget(
   crop: PixelCrop,
   disabled: boolean,
   drag: { current: DragState },
-  adjust: (
-    start: PixelCrop,
-    handle: CropHandle,
-    x: number,
-    y: number,
-    done: boolean,
-  ) => void,
+  adjust: (start: PixelCrop, handle: CropHandle, x: number, y: number, done: boolean) => void,
   cancelDrag: () => boolean,
 ): CropTargetProps {
   const start = useRef<DragOrigin | null>(null)
@@ -198,13 +180,7 @@ function useTarget(
 
         if (origin && drag.current.origin === origin) {
           origin.changed = true
-          adjust(
-            origin.crop,
-            handle,
-            windowX - origin.x,
-            windowY - origin.y,
-            false,
-          )
+          adjust(origin.crop, handle, windowX - origin.x, windowY - origin.y, false)
         }
       },
       onFinalize: ({ windowX, windowY }, success) => {
@@ -221,13 +197,7 @@ function useTarget(
         }
 
         drag.current.origin = null
-        adjust(
-          origin.crop,
-          handle,
-          windowX - origin.x,
-          windowY - origin.y,
-          true,
-        )
+        adjust(origin.crop, handle, windowX - origin.x, windowY - origin.y, true)
       },
     }),
   )
@@ -277,15 +247,9 @@ function useTarget(
       }
 
       const step = event.shiftKey ? 10 : 1
-      const x =
-        event.key === 'ArrowLeft'
-          ? -step
-          : event.key === 'ArrowRight'
-            ? step
-            : 0
+      const x = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0
 
-      const y =
-        event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0
+      const y = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0
 
       if (x || y) {
         event.preventDefault()

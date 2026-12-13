@@ -32,16 +32,7 @@ export interface ImageFrame extends Size {
 }
 
 /** Move target or compass direction of a resize handle. */
-export type CropHandle =
-  | 'move'
-  | 'n'
-  | 'ne'
-  | 'e'
-  | 'se'
-  | 's'
-  | 'sw'
-  | 'w'
-  | 'nw'
+export type CropHandle = 'move' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw'
 
 /** Geometry limits in the same pixel space as the reference image. */
 export interface CropConstraints {
@@ -86,13 +77,7 @@ export interface UseImageCropOptions extends CropConstraints {
 /** Bindings for a One button that moves or resizes the selection. */
 export type CropTargetProps = Pick<
   JSX.IntrinsicElements['button'],
-  | 'ref'
-  | 'type'
-  | 'aria-label'
-  | 'disabled'
-  | 'onPointerDown'
-  | 'onKeyDown'
-  | 'style'
+  'ref' | 'type' | 'aria-label' | 'disabled' | 'onPointerDown' | 'onKeyDown' | 'style'
 >
 
 /** Crop state and commands for controls outside the image viewport. */
@@ -116,8 +101,5 @@ export interface ImageCropEditor extends ImageCropActions {
   /** Button bindings by handle. Spread onto whichever targets you render. */
   targets: Record<CropHandle, CropTargetProps>
   /** Place a square handle inside the image frame, using a 20-layout-unit default. */
-  getHandleFrame: (
-    handle: Exclude<CropHandle, 'move'>,
-    size?: number,
-  ) => ImageFrame
+  getHandleFrame: (handle: Exclude<CropHandle, 'move'>, size?: number) => ImageFrame
 }

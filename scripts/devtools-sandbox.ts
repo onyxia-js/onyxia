@@ -37,18 +37,14 @@ export async function startDevtoolsSandbox() {
       20_000,
     )
 
-    void sandbox.exited.then(() =>
-      reject(new Error('One exited before publishing a sandbox URL.')),
-    )
+    void sandbox.exited.then(() => reject(new Error('One exited before publishing a sandbox URL.')))
 
     void (async () => {
       let startup = ''
       let announced = false
 
       try {
-        for await (const chunk of sandbox.stdout.pipeThrough(
-          new TextDecoderStream(),
-        )) {
+        for await (const chunk of sandbox.stdout.pipeThrough(new TextDecoderStream())) {
           if (announced) {
             process.stdout.write(chunk)
             continue
@@ -75,13 +71,7 @@ export async function startDevtoolsSandbox() {
     relay = runningRelay
 
     const instanceId = crypto.randomUUID()
-    const directory = join(
-      homedir(),
-      'Library',
-      'Caches',
-      'onyxia-devtools',
-      'v1',
-    )
+    const directory = join(homedir(), 'Library', 'Caches', 'onyxia-devtools', 'v1')
 
     await mkdir(directory, { recursive: true, mode: 0o700 })
 
@@ -155,16 +145,7 @@ async function main() {
     const device = '776C9DF1-2853-4636-93E4-EF125CF9B24C'
 
     await runCommand(['xcrun', 'simctl', 'bootstatus', device, '-b'])
-    await runCommand([
-      'one',
-      'dev',
-      '--port',
-      '0',
-      '--target',
-      target,
-      '--device',
-      device,
-    ])
+    await runCommand(['one', 'dev', '--port', '0', '--target', target, '--device', device])
 
     return
   }
@@ -172,14 +153,7 @@ async function main() {
   if (target === 'android') {
     const output = '.one/native/android'
 
-    await runCommand([
-      'one',
-      'build',
-      '--target',
-      'android',
-      '--outdir',
-      output,
-    ])
+    await runCommand(['one', 'build', '--target', 'android', '--outdir', output])
 
     await runCommand(['adb', '-d', 'install', '-r', join(output, 'app.apk')])
     await runCommand([
@@ -218,9 +192,7 @@ async function main() {
       throw new Error('Could not open the sandbox in a browser.')
     }
 
-    console.log(
-      'DevTools relay is running. Open the Onyxia DevTools macOS app to connect.',
-    )
+    console.log('DevTools relay is running. Open the Onyxia DevTools macOS app to connect.')
 
     await sandbox.exited
   } finally {

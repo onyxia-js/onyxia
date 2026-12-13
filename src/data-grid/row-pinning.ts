@@ -58,9 +58,7 @@ export interface SavedGridRowPinning {
 }
 
 /** Captures pinned row IDs and edge order for app-owned persistence. */
-export function captureGridRowPinning<T extends RowData>(
-  table: GridTable<T>,
-): SavedGridRowPinning {
+export function captureGridRowPinning<T extends RowData>(table: GridTable<T>): SavedGridRowPinning {
   const { top, bottom } = table.store.get().rowPinning
 
   return { version: 1, top: [...top], bottom: [...bottom] }

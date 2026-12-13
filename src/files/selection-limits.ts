@@ -1,9 +1,7 @@
 import { fileError } from 'onyxia/files/file-error.js'
 import type { Attachment, PickRejection, SelectionLimits } from 'onyxia/files/index.js'
 
-export function resolvePickerLimits(
-  options: SelectionLimits & { multiple?: boolean },
-) {
+export function resolvePickerLimits(options: SelectionLimits & { multiple?: boolean }) {
   const limits = resolveSelectionLimits(options)
 
   if (!options.multiple) {
@@ -20,26 +18,19 @@ export function resolveSelectionLimits({
   allowedMimeTypes,
   allowedExtensions,
 }: SelectionLimits) {
-  if (
-    maxFiles !== undefined &&
-    (!Number.isSafeInteger(maxFiles) || maxFiles < 1)
-  ) {
+  if (maxFiles !== undefined && (!Number.isSafeInteger(maxFiles) || maxFiles < 1)) {
     throw fileError('E_ONYXIA_FILE_INVALID_LIMIT', 'Invalid maxFiles')
   }
 
   validateByteLimit(maxFileBytes, 'maxFileBytes')
   validateByteLimit(maxTotalBytes, 'maxTotalBytes')
 
-  const mimeTypes = allowedMimeTypes?.map((pattern) =>
-    pattern.trim().toLowerCase(),
-  )
+  const mimeTypes = allowedMimeTypes?.map((pattern) => pattern.trim().toLowerCase())
 
   if (
     mimeTypes &&
     (mimeTypes.length === 0 ||
-      mimeTypes.some(
-        (pattern) => pattern !== '*/*' && !mimePattern.test(pattern),
-      ))
+      mimeTypes.some((pattern) => pattern !== '*/*' && !mimePattern.test(pattern)))
   ) {
     throw fileError(
       'E_ONYXIA_FILE_INVALID_MIME_TYPE',
@@ -53,8 +44,7 @@ export function resolveSelectionLimits({
 
   if (
     extensions &&
-    (extensions.length === 0 ||
-      extensions.some((extension) => !extensionPattern.test(extension)))
+    (extensions.length === 0 || extensions.some((extension) => !extensionPattern.test(extension)))
   ) {
     throw fileError(
       'E_ONYXIA_FILE_INVALID_EXTENSION',
@@ -71,8 +61,7 @@ export function resolveSelectionLimits({
   }
 }
 
-export const mimePattern =
-  /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/
+export const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+|\*)$/
 
 const extensionPattern = /^[a-z0-9][a-z0-9_+-]*(?:\.[a-z0-9][a-z0-9_+-]*)*$/
 
@@ -84,13 +73,7 @@ export function validateByteLimit(value: number | undefined, name: string) {
 
 export function rejectSelection(
   attachments: readonly Pick<Attachment, 'name' | 'size' | 'mimeType'>[],
-  {
-    maxFiles,
-    maxFileBytes,
-    maxTotalBytes,
-    allowedMimeTypes,
-    allowedExtensions,
-  }: SelectionLimits,
+  { maxFiles, maxFileBytes, maxTotalBytes, allowedMimeTypes, allowedExtensions }: SelectionLimits,
 ): PickRejection | undefined {
   if (maxFiles !== undefined && attachments.length > maxFiles) {
     return 'too-many-files'
@@ -125,10 +108,7 @@ export function rejectSelection(
 
       const family = reported.slice(0, reported.indexOf('/'))
 
-      if (
-        !allowedMimeTypes.includes(reported) &&
-        !allowedMimeTypes.includes(`${family}/*`)
-      ) {
+      if (!allowedMimeTypes.includes(reported) && !allowedMimeTypes.includes(`${family}/*`)) {
         return 'mime-type-not-allowed'
       }
     }
@@ -139,8 +119,7 @@ export function rejectSelection(
       if (
         !allowedExtensions.some(
           (extension) =>
-            normalized.length > extension.length + 1 &&
-            normalized.endsWith(`.${extension}`),
+            normalized.length > extension.length + 1 && normalized.endsWith(`.${extension}`),
         )
       ) {
         return 'extension-not-allowed'

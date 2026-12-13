@@ -54,9 +54,7 @@ export function canonicalizePrimaryKey(key: string): string {
 
 export function parseBindingToken(
   token: string,
-):
-  | { type: 'modifier'; name: ParsedModifierName }
-  | { type: 'key'; key: string } {
+): { type: 'modifier'; name: ParsedModifierName } | { type: 'key'; key: string } {
   const lower = token.toLowerCase()
 
   switch (lower) {
@@ -128,9 +126,6 @@ export function buildModifierState(step: CompiledStep): {
   return flags
 }
 
-export function stepToExpression(
-  modifiers: readonly ModifierName[],
-  primary: string,
-): string {
+export function stepToExpression(modifiers: readonly ModifierName[], primary: string): string {
   return [...modifiers, primary].join('+')
 }

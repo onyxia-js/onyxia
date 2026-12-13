@@ -9,14 +9,10 @@ export function getCropHandleFrame(
   size: number,
 ): ImageFrame {
   const x =
-    selection.x +
-    selection.width *
-      (handle.includes('w') ? 0 : handle.includes('e') ? 1 : 0.5)
+    selection.x + selection.width * (handle.includes('w') ? 0 : handle.includes('e') ? 1 : 0.5)
 
   const y =
-    selection.y +
-    selection.height *
-      (handle.includes('n') ? 0 : handle.includes('s') ? 1 : 0.5)
+    selection.y + selection.height * (handle.includes('n') ? 0 : handle.includes('s') ? 1 : 0.5)
 
   const hitSize = Number.isFinite(size) ? Math.max(0, size) : 20
   const width = Math.min(hitSize, frame.width)
@@ -37,27 +33,14 @@ export function getDefaultCropTargetLayout(frame: Size, selection: ImageFrame) {
   // Keep three rows and columns of reachable targets even when the crop
   // shrinks to a line or point. The outline still shows the actual crop.
   const move = {
-    x: Math.max(
-      0,
-      Math.min(
-        selection.x - (width - selection.width) / 2,
-        frame.width - width,
-      ),
-    ),
-    y: Math.max(
-      0,
-      Math.min(
-        selection.y - (height - selection.height) / 2,
-        frame.height - height,
-      ),
-    ),
+    x: Math.max(0, Math.min(selection.x - (width - selection.width) / 2, frame.width - width)),
+    y: Math.max(0, Math.min(selection.y - (height - selection.height) / 2, frame.height - height)),
     width,
     height,
   }
 
   return {
     move,
-    resize: (handle: ResizeHandle) =>
-      getCropHandleFrame(frame, move, handle, size),
+    resize: (handle: ResizeHandle) => getCropHandleFrame(frame, move, handle, size),
   }
 }

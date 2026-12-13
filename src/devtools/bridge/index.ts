@@ -17,11 +17,7 @@ import { recordStyle, styleCalls } from 'onyxia/devtools/style-calls.js'
 import { subscribeConsole } from 'onyxia/devtools/bridge/console.js'
 
 /** Used by the DevTools Bun plugin to record a style call and return its original result. */
-export function recordDevtoolsStyle<T>(
-  result: T,
-  location: string,
-  source: string,
-): T {
+export function recordDevtoolsStyle<T>(result: T, location: string, source: string): T {
   recordStyle(result, location, source)
   return result
 }
@@ -128,9 +124,7 @@ async function execute(
  *
  * @featured
  */
-export function connectDevtoolsBridge(
-  options: DevtoolsBridgeOptions,
-): () => void {
+export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => void {
   const { endpoint, label, tweaks, openSocket, onResume, inspector } = options
   let grant = options.grant
 
@@ -210,9 +204,7 @@ export function connectDevtoolsBridge(
           }
         }
 
-        const styles = styleCalls(
-          Math.min(48 * 1024, budget - text.length - ',"styles":[]'.length),
-        )
+        const styles = styleCalls(Math.min(48 * 1024, budget - text.length - ',"styles":[]'.length))
 
         if (styles.length) {
           text = encodeFrame('snapshot', { snapshot: { ...snapshot, styles } })
@@ -227,8 +219,7 @@ export function connectDevtoolsBridge(
       }
     }
 
-    connection.onopen = () =>
-      connection.send(encodeFrame('hello', { grant, label }))
+    connection.onopen = () => connection.send(encodeFrame('hello', { grant, label }))
 
     connection.onmessage = ({ data }) => {
       if (!current()) {
@@ -243,11 +234,7 @@ export function connectDevtoolsBridge(
         onResume?.({ endpoint, grant })
         publish()
         publishTimer = setInterval(publish, 600)
-      } else if (
-        accepted &&
-        frame?.type === 'invoke' &&
-        isId(frame.requestId)
-      ) {
+      } else if (accepted && frame?.type === 'invoke' && isId(frame.requestId)) {
         const { requestId } = frame
         const command = parseCommand(frame.command)
 

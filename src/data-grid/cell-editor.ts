@@ -62,11 +62,7 @@ export interface GridCellEditor<T> {
  * @featured
  */
 export function useGridCellEditor<T>(
-  save: (
-    draft: GridCellDraft<T>,
-    signal: AbortSignal,
-    baseline: T,
-  ) => void | Promise<void>,
+  save: (draft: GridCellDraft<T>, signal: AbortSignal, baseline: T) => void | Promise<void>,
   { isEqual = Object.is }: GridCellEditorOptions<T> = {},
 ): GridCellEditor<T> {
   type ActiveEdit = { edit: GridCellEdit<T>; baseline: T }
@@ -99,8 +95,7 @@ export function useGridCellEditor<T>(
 
   return {
     edit: snapshot?.edit ?? null,
-    dirty:
-      snapshot !== null && !isEqual(snapshot.baseline, snapshot.edit.value),
+    dirty: snapshot !== null && !isEqual(snapshot.baseline, snapshot.edit.value),
     begin(draft, start) {
       stop({
         edit: { ...draft, status: 'editing' },

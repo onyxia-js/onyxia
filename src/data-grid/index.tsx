@@ -162,11 +162,7 @@ export { resolveGridQuery } from 'onyxia/data-grid/query.js'
 export type { GridView, SavedGridView } from 'onyxia/data-grid/query.js'
 export { captureGridView } from 'onyxia/data-grid/query.js'
 export { resolveGridView } from 'onyxia/data-grid/query.js'
-export type {
-  GridCsvOptions,
-  GridCsvProgress,
-  GridCsvStreamOptions,
-} from 'onyxia/data-grid/csv.js'
+export type { GridCsvOptions, GridCsvProgress, GridCsvStreamOptions } from 'onyxia/data-grid/csv.js'
 
 export { exportGridCsv } from 'onyxia/data-grid/csv.js'
 export { streamGridCsv } from 'onyxia/data-grid/csv.js'
@@ -181,10 +177,7 @@ export type {
 
 export type { GridCellEditStart, GridCellEditorOptions } from 'onyxia/data-grid/cell-editor.js'
 export { useGridCellEditor } from 'onyxia/data-grid/cell-editor.js'
-export type {
-  GridColumnLayout,
-  SavedGridColumnLayout,
-} from 'onyxia/data-grid/column-layout.js'
+export type { GridColumnLayout, SavedGridColumnLayout } from 'onyxia/data-grid/column-layout.js'
 
 export { useGridKeyboard } from 'onyxia/data-grid/keyboard.js'
 export { selectionKeyboardColumn } from 'onyxia/data-grid/keyboard.js'
@@ -349,17 +342,11 @@ export interface GridColumnFacets {
   /** Counted choices, including selected values with no matches. */
   options: readonly GridFacetOption[]
   /** Finds choices by label without changing the counts or selected values. */
-  search: (
-    query: string,
-    label?: (option: GridFacetOption) => string,
-  ) => readonly GridFacetOption[]
+  search: (query: string, label?: (option: GridFacetOption) => string) => readonly GridFacetOption[]
   /** Updates this choice and returns to the first page. */
   setSelected: (value: GridFacetValue, selected: boolean) => void
   /** Updates multiple choices together while preserving selection outside the supplied values. */
-  setSelectedMany: (
-    values: readonly GridFacetValue[],
-    selected: boolean,
-  ) => void
+  setSelectedMany: (values: readonly GridFacetValue[], selected: boolean) => void
 }
 
 /** State and actions for an app-owned column settings control. */
@@ -385,10 +372,7 @@ export interface GridColumnSettings {
 }
 
 /** Pointer or keyboard sorting feedback. Indices and count refer to the current virtual body. */
-export type GridRowDragEvent<T extends RowData> = Omit<
-  SortableEvent<T>,
-  'input'
-> & {
+export type GridRowDragEvent<T extends RowData> = Omit<SortableEvent<T>, 'input'> & {
   /** Stable ID of the row being moved. */
   id: string
   /** Input that started the move. */
@@ -448,10 +432,7 @@ export interface GridSelection<T extends RowData> {
   /** Reads selected IDs that are absent from the loaded dataset. */
   getUnloadedIds: () => readonly string[]
   /** Clears only the supplied IDs, including unloaded selections. */
-  clearIds: (
-    ids: readonly string[],
-    options?: GridClearSelectionOptions,
-  ) => void
+  clearIds: (ids: readonly string[], options?: GridClearSelectionOptions) => void
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears selection through the table's state callback. */
@@ -469,10 +450,7 @@ export interface DataGridSelection<T extends RowData> {
   /** Selected IDs that are absent from the loaded dataset. */
   unloadedIds: readonly string[]
   /** Clears only the supplied IDs, including unloaded selections. */
-  clearIds: (
-    ids: readonly string[],
-    options?: GridClearSelectionOptions,
-  ) => void
+  clearIds: (ids: readonly string[], options?: GridClearSelectionOptions) => void
   /** Clears selection in the current page and pinned regions, preserving the rest. */
   clearDisplayed: () => void
   /** Clears the current selection through TanStack's state callback. */
@@ -518,17 +496,11 @@ export interface DataGridProps<T extends RowData> {
   /** Adds a load-more control and optionally loads as the virtual body reaches its end. */
   loadMore?: DataGridLoadMore
   /** Replaces the load-more control with access to its state and action. */
-  renderLoadMore?: (
-    controls: GridLoadMoreControls,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderLoadMore?: (controls: GridLoadMoreControls, defaults: ReactNode) => ReactNode
   /** Adds a refresh button and connects pull-to-refresh on hosts that support it. */
   refresh?: DataGridRefresh
   /** Replaces the refresh button with access to the shared state and action. */
-  renderRefresh?: (
-    controls: GridRefreshControls,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderRefresh?: (controls: GridRefreshControls, defaults: ReactNode) => ReactNode
   /** Enables grid semantics and keyboard movement between data cells. */
   keyboardNavigation?: boolean
   /** Keeps keyboard focus in the nearest displayed row when the focused row disappears. */
@@ -584,11 +556,7 @@ export interface DataGridProps<T extends RowData> {
   /** Enables Slash to focus search and Escape to return. Custom search controls receive a callback for returning focus. */
   searchShortcut?: boolean | ((returnToGrid: () => boolean) => boolean)
   /** Replaces or wraps the search input. Use the draft to share debouncing and Clear filters. */
-  renderSearch?: (
-    filters: GridFilters,
-    defaults: ReactNode,
-    draft: GridSearchDraft,
-  ) => ReactNode
+  renderSearch?: (filters: GridFilters, defaults: ReactNode, draft: GridSearchDraft) => ReactNode
   /** Replaces the action that clears search while keeping the applied column filters. */
   renderClearSearch?: (clear: () => void, defaults: ReactNode) => ReactNode
   /** Replaces or wraps the shared clear action in the toolbar and filtered empty state. */
@@ -607,26 +575,17 @@ export interface DataGridProps<T extends RowData> {
     defaults: ReactNode,
   ) => ReactNode
   /** Replaces the hidden-filter notice and individual clear actions. Return null to hide them. */
-  renderHiddenFilters?: (
-    filters: readonly GridHiddenFilter[],
-    defaults: ReactNode,
-  ) => ReactNode
+  renderHiddenFilters?: (filters: readonly GridHiddenFilter[], defaults: ReactNode) => ReactNode
   /** Supplies server-provided facet counts by column ID for the default picker. */
   facetCounts?: ReadonlyMap<string, ReadonlyMap<GridFacetValue, number>>
   /** Replace a leaf column's filter input while keeping its other header controls. */
-  renderColumnFilter?: (
-    filter: DataGridColumnFilter<T>,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderColumnFilter?: (filter: DataGridColumnFilter<T>, defaults: ReactNode) => ReactNode
   /** Show column visibility, order, pinning and grouping controls. */
   columnSettings?: boolean
   /** Shows Expand all and Collapse all controls in the toolbar. */
   expansionControls?: boolean
   /** Replaces or wraps the bulk expansion toolbar controls. */
-  renderExpansionControls?: (
-    controls: GridExpansionControls,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderExpansionControls?: (controls: GridExpansionControls, defaults: ReactNode) => ReactNode
   /** Replaces or wraps the column settings panel and enables it in the toolbar. */
   renderColumnSettings?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Show a sort panel with explicit direction and removal buttons for touch and assistive input. */
@@ -634,10 +593,7 @@ export interface DataGridProps<T extends RowData> {
   /** Replaces or wraps the sort panel and enables it in the toolbar. */
   renderSortControls?: (table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Replaces the notice about active sorts on hidden columns. Return null to hide it. */
-  renderHiddenSorts?: (
-    sorts: readonly GridHiddenSort[],
-    defaults: ReactNode,
-  ) => ReactNode
+  renderHiddenSorts?: (sorts: readonly GridHiddenSort[], defaults: ReactNode) => ReactNode
   /** Show pagination controls. Set an initial page size or pass controlled pagination. */
   pagination?: boolean
   /** Number of result rows before the loaded page for accessible row indices. Useful for variable-size cursor pages. */
@@ -657,11 +613,7 @@ export interface DataGridProps<T extends RowData> {
   /** Show controls for pinning rows above or below the virtualized body. */
   pinRows?: boolean
   /** Replaces the row pinning controls and enables their action column. */
-  renderRowPinning?: (
-    row: GridRow<T>,
-    pinning: GridRowPinning,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderRowPinning?: (row: GridRow<T>, pinning: GridRowPinning, defaults: ReactNode) => ReactNode
   /** Activate a row through its own focusable control. */
   onRowActivate?: (row: GridRow<T>) => void
   /** Shows manual row move controls and requests a new data order. */
@@ -679,36 +631,19 @@ export interface DataGridProps<T extends RowData> {
   /** Reports pickup, destination changes, drop, and cancellation for row drag handles. */
   onRowDragEvent?: (event: GridRowDragEvent<T>) => void
   /** Replaces the default live announcement for a row drag. */
-  renderRowDragStatus?: (
-    event: GridRowDragEvent<T> | null,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderRowDragStatus?: (event: GridRowDragEvent<T> | null, defaults: ReactNode) => ReactNode
   /** Replace or extend the trailing row actions while retaining the action column layout. */
-  renderRowActions?: (
-    row: GridRow<T>,
-    table: GridTable<T>,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderRowActions?: (row: GridRow<T>, table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Width in pixels for the row actions column. */
   rowActionsWidth?: number
   /** Replaces the selection count and Clear button, for example for an all-matching server selection. */
-  renderSelectionSummary?: (
-    selection: GridSelection<T>,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderSelectionSummary?: (selection: GridSelection<T>, defaults: ReactNode) => ReactNode
   /** Render application actions beside the selection count and clear button. */
-  renderSelectionActions?: (
-    selection: DataGridSelection<T>,
-    table: GridTable<T>,
-  ) => ReactNode
+  renderSelectionActions?: (selection: DataGridSelection<T>, table: GridTable<T>) => ReactNode
   /** Accessible name for row controls. */
   getRowLabel?: (row: GridRow<T>) => string
   /** Override header content and actions within the aligned header cell. */
-  renderHeader?: (
-    header: GridHeader<T>,
-    table: GridTable<T>,
-    defaults: ReactNode,
-  ) => ReactNode
+  renderHeader?: (header: GridHeader<T>, table: GridTable<T>, defaults: ReactNode) => ReactNode
   /** Override cell content within the aligned body cell. */
   renderCell?: (cell: GridCell<T>, defaults: ReactNode) => ReactNode
   /** Opens an app-owned editor with F2. Return true to consume the shortcut. */
@@ -879,9 +814,7 @@ export function DataGrid<T extends RowData>({
         ? {
             ...defaultGridMessages,
             ...Object.fromEntries(
-              Object.entries(messages).filter(
-                ([, value]) => value !== undefined,
-              ),
+              Object.entries(messages).filter(([, value]) => value !== undefined),
             ),
           }
         : defaultGridMessages,
@@ -919,9 +852,7 @@ export function DataGrid<T extends RowData>({
   const bottomRows = table.getBottomRows()
   const displayedCount = topRows.length + centerRows.length + bottomRows.length
   const treeRoots =
-    treeGrid && !options.manualPagination
-      ? table.getPreExpandedRowModel().rows
-      : undefined
+    treeGrid && !options.manualPagination ? table.getPreExpandedRowModel().rows : undefined
 
   const siblingPositions = useMemo(() => {
     if (!treeRoots) {
@@ -952,9 +883,7 @@ export function DataGrid<T extends RowData>({
       : undefined
 
   const showPinning = pinRows || Boolean(renderRowPinning)
-  const showActions = Boolean(
-    onRowActivate || showPinning || onRowReorder || renderRowActions,
-  )
+  const showActions = Boolean(onRowActivate || showPinning || onRowReorder || renderRowActions)
 
   const rowActionsWidth =
     configuredActionsWidth ??
@@ -967,10 +896,7 @@ export function DataGrid<T extends RowData>({
   const sortedHeader = primarySort
     ? groups
         .flatMap(({ headers }) => headers)
-        .find(
-          ({ header }) =>
-            !header.isPlaceholder && header.column.id === primarySort.id,
-        )?.header
+        .find(({ header }) => !header.isPlaceholder && header.column.id === primarySort.id)?.header
     : undefined
 
   const { pageIndex, pageSize } = state.pagination
@@ -1042,24 +968,15 @@ export function DataGrid<T extends RowData>({
   const [viewportWidth, setViewportWidth] = useState(0)
   const startGutter = selection ? actionWidth : 0
   const endGutter = showActions ? rowActionsWidth : 0
-  const width = leaves.reduce(
-    (total, col) => total + col.getSize(),
-    startGutter + endGutter,
-  )
+  const width = leaves.reduce((total, col) => total + col.getSize(), startGutter + endGutter)
 
   const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null)
   const positionedDirection = useRef<'ltr' | 'rtl' | null>(null)
-  const horizontalOverflow = viewportWidth
-    ? Math.max(0, width - viewportWidth)
-    : 0
+  const horizontalOverflow = viewportWidth ? Math.max(0, width - viewportWidth) : 0
 
   useLayoutEffect(() => {
     overflow.set(horizontalOverflow)
-    if (
-      !horizontalRef.current ||
-      !viewportWidth ||
-      positionedDirection.current === direction
-    ) {
+    if (!horizontalRef.current || !viewportWidth || positionedDirection.current === direction) {
       return
     }
 
@@ -1072,21 +989,17 @@ export function DataGrid<T extends RowData>({
   }, [direction, horizontalOverflow, offset, overflow, viewportWidth])
 
   const [retainedColumn, retainColumn] = useState<string>()
-  const { tracks: bodyTracks, updateOffset: updateBodyColumns } =
-    useBodyColumns({
-      columns: centerColumns,
-      sizing: state.columnSizing,
-      viewport: viewportWidth,
-      width,
-      centerStart: startColumns.reduce(
-        (total, column) => total + column.getSize(),
-        startGutter,
-      ),
-      offset,
-      direction,
-      overscan: columnOverscan,
-      retained: retainedColumn,
-    })
+  const { tracks: bodyTracks, updateOffset: updateBodyColumns } = useBodyColumns({
+    columns: centerColumns,
+    sizing: state.columnSizing,
+    viewport: viewportWidth,
+    width,
+    centerStart: startColumns.reduce((total, column) => total + column.getSize(), startGutter),
+    offset,
+    direction,
+    overscan: columnOverscan,
+    retained: retainedColumn,
+  })
 
   const scrollToColumn = useCallback<DataGridHandle['scrollToColumn']>(
     (id, scrollOptions) => {
@@ -1120,15 +1033,7 @@ export function DataGrid<T extends RowData>({
 
       return true
     },
-    [
-      leaves,
-      direction,
-      viewportWidth,
-      offset,
-      startGutter,
-      endGutter,
-      updateBodyColumns,
-    ],
+    [leaves, direction, viewportWidth, offset, startGutter, endGutter, updateBodyColumns],
   )
 
   const keyboardColumns: GridKeyboardColumn[] = keyboardNavigation
@@ -1152,9 +1057,7 @@ export function DataGrid<T extends RowData>({
   }
 
   function recoverFocusRow(rowId: string) {
-    const displayed = new Set(
-      [...topRows, ...centerRows, ...bottomRows].map((row) => row.id),
-    )
+    const displayed = new Set([...topRows, ...centerRows, ...bottomRows].map((row) => row.id))
 
     const replacement = recoverFocusedRow?.(rowId, table)
 
@@ -1176,9 +1079,7 @@ export function DataGrid<T extends RowData>({
   }
 
   function getFocusedDataCell(rowId: string, columnId: string) {
-    const row =
-      table.getRowModel().rowsById[rowId] ??
-      table.getCoreRowModel().rowsById[rowId]
+    const row = table.getRowModel().rowsById[rowId] ?? table.getCoreRowModel().rowsById[rowId]
 
     return row?.getAllCellsByColumnId()[columnId]
   }
@@ -1248,9 +1149,7 @@ export function DataGrid<T extends RowData>({
         }
       : undefined,
     selectPage:
-      pageSelection && !pageSelection.disabled
-        ? () => pageSelection.setChecked(true)
-        : undefined,
+      pageSelection && !pageSelection.disabled ? () => pageSelection.setChecked(true) : undefined,
   })
 
   useImperativeHandle(
@@ -1278,9 +1177,7 @@ export function DataGrid<T extends RowData>({
       return undefined
     }
 
-    return side === (direction === 'rtl' ? 'end' : 'start')
-      ? pinMotion.left
-      : pinMotion.right
+    return side === (direction === 'rtl' ? 'end' : 'start') ? pinMotion.left : pinMotion.right
   }
 
   function validRowIndexOffset(offset: number | undefined): offset is number {
@@ -1302,8 +1199,7 @@ export function DataGrid<T extends RowData>({
   const expanded = table.store.get().expanded
   const getIsRowExpanded = table.options.getIsRowExpanded
   const expandedPageRange = useMemo(
-    () =>
-      branchPageRoots && getExpandedGridPageRange(branchPageRoots, rootOffset),
+    () => branchPageRoots && getExpandedGridPageRange(branchPageRoots, rootOffset),
     [branchPageRoots, expanded, getIsRowExpanded, rootOffset],
   )
 
@@ -1320,8 +1216,7 @@ export function DataGrid<T extends RowData>({
 
   const selected = selection ? getGridSelection(table) : undefined
   const displayedSelectedIds = selected?.getDisplayedIds() ?? []
-  const selectedOutsideView =
-    (selected?.ids.length ?? 0) - displayedSelectedIds.length
+  const selectedOutsideView = (selected?.ids.length ?? 0) - displayedSelectedIds.length
 
   const showSearch = search || Boolean(renderSearch)
   const filters =
@@ -1354,11 +1249,7 @@ export function DataGrid<T extends RowData>({
 
   const refreshControl = refresh ? getGridRefresh(refresh, request) : undefined
   const refreshButton = refreshControl && (
-    <button
-      type="button"
-      disabled={refreshControl.disabled}
-      onClick={refreshControl.refresh}
-    >
+    <button type="button" disabled={refreshControl.disabled} onClick={refreshControl.refresh}>
       {refreshControl.refreshing ? labels.refreshing : labels.refresh}
     </button>
   )
@@ -1415,17 +1306,14 @@ export function DataGrid<T extends RowData>({
   }
 
   const expansionControlsState =
-    expansionControls || renderExpansionControls
-      ? getGridExpansionControls(table)
-      : undefined
+    expansionControls || renderExpansionControls ? getGridExpansionControls(table) : undefined
 
   const toolbar = (
     <>
       {showSearch &&
         filters &&
         renderControl<GridFilters>(
-          renderSearch &&
-            ((state, defaults) => renderSearch(state, defaults, searchDraft)),
+          renderSearch && ((state, defaults) => renderSearch(state, defaults, searchDraft)),
           filters,
           <input
             ref={searchInput}
@@ -1433,10 +1321,7 @@ export function DataGrid<T extends RowData>({
             disabled={!canSearch}
             value={searchDraft.text}
             onChange={(event) =>
-              searchDraft.setText(
-                event.currentTarget.value,
-                composingSearch.current,
-              )
+              searchDraft.setText(event.currentTarget.value, composingSearch.current)
             }
             onCompositionStart={(event) => {
               composingSearch.current = true
@@ -1492,11 +1377,7 @@ export function DataGrid<T extends RowData>({
         ? renderRefresh(refreshControl, refreshButton)
         : refreshButton}
       {(sortControls || renderSortControls) &&
-        renderControl(
-          renderSortControls,
-          table,
-          <SortSettings table={table} />,
-        )}
+        renderControl(renderSortControls, table, <SortSettings table={table} />)}
       {(columnSettings || renderColumnSettings) &&
         renderControl(
           renderColumnSettings,
@@ -1542,17 +1423,11 @@ export function DataGrid<T extends RowData>({
                 {selectedOutsideView > 0 && (
                   <>
                     {', '}
-                    <span>
-                      {labels.selectedOutsideView(selectedOutsideView)}
-                    </span>
+                    <span>{labels.selectedOutsideView(selectedOutsideView)}</span>
                   </>
                 )}
               </span>{' '}
-              <button
-                type="button"
-                disabled={!selected.ids.length}
-                onClick={selected.clear}
-              >
+              <button type="button" disabled={!selected.ids.length} onClick={selected.clear}>
                 {labels.clearSelection}
               </button>
               {selectedOutsideView > 0 && (
@@ -1561,11 +1436,7 @@ export function DataGrid<T extends RowData>({
                   <button
                     type="button"
                     aria-disabled={displayedSelectedIds.length === 0}
-                    onClick={
-                      displayedSelectedIds.length
-                        ? selected.clearDisplayed
-                        : undefined
-                    }
+                    onClick={displayedSelectedIds.length ? selected.clearDisplayed : undefined}
                   >
                     {labels.clearDisplayedSelection}
                   </button>
@@ -1604,22 +1475,15 @@ export function DataGrid<T extends RowData>({
       ),
     )
 
-    hiddenSortNotice = renderHiddenSorts
-      ? renderHiddenSorts(hiddenSorts, defaults)
-      : defaults
+    hiddenSortNotice = renderHiddenSorts ? renderHiddenSorts(hiddenSorts, defaults) : defaults
   }
 
-  const hasHiddenSortNotice =
-    hiddenSortNotice != null && hiddenSortNotice !== false
+  const hasHiddenSortNotice = hiddenSortNotice != null && hiddenSortNotice !== false
 
   function clearFilterWithFocus(button: Element, clear: () => void) {
     const gridRef = keyboard.grid.ref
 
-    if (
-      button.ownerDocument.activeElement === button &&
-      gridRef &&
-      typeof gridRef === 'object'
-    ) {
+    if (button.ownerDocument.activeElement === button && gridRef && typeof gridRef === 'object') {
       gridRef.current?.focus()
     }
 
@@ -1627,9 +1491,7 @@ export function DataGrid<T extends RowData>({
   }
 
   const activeFilters =
-    activeColumnFilters || renderActiveColumnFilters
-      ? getGridActiveColumnFilters(table)
-      : []
+    activeColumnFilters || renderActiveColumnFilters ? getGridActiveColumnFilters(table) : []
 
   const activeFilterControls = activeFilters.length
     ? renderControl(
@@ -1655,19 +1517,13 @@ export function DataGrid<T extends RowData>({
   if (hiddenFilters.length) {
     const defaults = (
       <>
-        <span>
-          {labels.hiddenFilters(hiddenFilters.map(({ label }) => label))}
-        </span>
-        {(activeFilterControls == null ||
-          activeFilterControls === false ||
-          renderHiddenFilters) &&
+        <span>{labels.hiddenFilters(hiddenFilters.map(({ label }) => label))}</span>
+        {(activeFilterControls == null || activeFilterControls === false || renderHiddenFilters) &&
           hiddenFilters.map(({ columnId, label, clear }) => (
             <button
               type="button"
               key={columnId}
-              onClick={(event) =>
-                clearFilterWithFocus(event.currentTarget, clear)
-              }
+              onClick={(event) => clearFilterWithFocus(event.currentTarget, clear)}
             >
               {labels.clearHiddenFilter(label)}
             </button>
@@ -1680,8 +1536,7 @@ export function DataGrid<T extends RowData>({
       : defaults
   }
 
-  const hasHiddenFilterNotice =
-    hiddenFilterNotice != null && hiddenFilterNotice !== false
+  const hasHiddenFilterNotice = hiddenFilterNotice != null && hiddenFilterNotice !== false
 
   const descriptionIds =
     hasHiddenSortNotice || hasHiddenFilterNotice
@@ -1744,11 +1599,7 @@ export function DataGrid<T extends RowData>({
 
   function renderActions(row: GridRow<T>, handle?: SortableHandleProps) {
     const dragHandle = handle ? (
-      <button
-        {...handle}
-        type="button"
-        aria-label={labels.dragRow(getRowLabel(row))}
-      >
+      <button {...handle} type="button" aria-label={labels.dragRow(getRowLabel(row))}>
         {labels.drag}
       </button>
     ) : null
@@ -1798,9 +1649,7 @@ export function DataGrid<T extends RowData>({
             {labels.open}
           </button>
         )}
-        {handle && renderRowDragHandle
-          ? renderRowDragHandle(row, handle, dragHandle)
-          : dragHandle}
+        {handle && renderRowDragHandle ? renderRowDragHandle(row, handle, dragHandle) : dragHandle}
         {onRowReorder && (
           <RowMoveControls
             table={table}
@@ -1821,11 +1670,7 @@ export function DataGrid<T extends RowData>({
 
   const selectionAnchor = useRef<string | null>(null)
 
-  function displayRow(
-    row: GridRow<T>,
-    index: number,
-    sort?: SortableRowBindings,
-  ) {
+  function displayRow(row: GridRow<T>, index: number, sort?: SortableRowBindings) {
     const start = row.getStartVisibleCells()
     const center = row.getCenterVisibleCells()
     const end = row.getEndVisibleCells()
@@ -1839,10 +1684,7 @@ export function DataGrid<T extends RowData>({
       if (range && row.getCanMultiSelect()) {
         const anchor = selectionAnchor.current
 
-        if (
-          anchor !== null &&
-          setGridRowRangeSelected(table, anchor, row.id, checked)
-        ) {
+        if (anchor !== null && setGridRowRangeSelected(table, anchor, row.id, checked)) {
           return
         }
 
@@ -1876,9 +1718,7 @@ export function DataGrid<T extends RowData>({
         return row.subRows.some((child) => keyboard.focus(child.id, columnId))
       }
 
-      return (
-        row.parentId !== undefined && keyboard.focus(row.parentId, columnId)
-      )
+      return row.parentId !== undefined && keyboard.focus(row.parentId, columnId)
     }
 
     function renderValue(cell: GridCell<T>, index: number) {
@@ -1888,13 +1728,10 @@ export function DataGrid<T extends RowData>({
         : cell.column.columnDef.cell
 
       const placeholder = cell.getIsPlaceholder()
-      const fallback =
-        !placeholder && Template == null ? cell.renderValue() : null
+      const fallback = !placeholder && Template == null ? cell.renderValue() : null
 
       const text =
-        fallback == null ||
-        typeof fallback === 'boolean' ||
-        isValidElement(fallback)
+        fallback == null || typeof fallback === 'boolean' || isValidElement(fallback)
           ? fallback
           : String(fallback)
 
@@ -1913,11 +1750,7 @@ export function DataGrid<T extends RowData>({
         const button = (
           <button
             type="button"
-            aria-label={labels.toggleRowExpansion(
-              getRowLabel(row),
-              expanded,
-              childCount,
-            )}
+            aria-label={labels.toggleRowExpansion(getRowLabel(row), expanded, childCount)}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
@@ -1925,9 +1758,7 @@ export function DataGrid<T extends RowData>({
           </button>
         )
 
-        disclosure = renderRowExpansion
-          ? renderRowExpansion(row, expansion, button)
-          : button
+        disclosure = renderRowExpansion ? renderRowExpansion(row, expansion, button) : button
       }
 
       const defaults = (
@@ -1955,9 +1786,7 @@ export function DataGrid<T extends RowData>({
               : undefined,
           )}
           role={bodyCellRole}
-          aria-expanded={
-            treeGrid && isHierarchyCell ? expansion?.expanded : undefined
-          }
+          aria-expanded={treeGrid && isHierarchyCell ? expansion?.expanded : undefined}
           aria-colindex={index + 1 + Number(Boolean(selection))}
           data-grid-cell=""
           data-grid-column={cell.column.id}
@@ -1987,11 +1816,7 @@ export function DataGrid<T extends RowData>({
         {rowSelection && (
           // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
           <div
-            {...keyboard.cell(
-              row.id,
-              selectionKeyboardColumn,
-              selectByKeyboard,
-            )}
+            {...keyboard.cell(row.id, selectionKeyboardColumn, selectByKeyboard)}
             role={bodyCellRole}
             aria-colindex={1}
             data-grid-cell=""
@@ -2044,9 +1869,7 @@ export function DataGrid<T extends RowData>({
                 />
               ),
             )}
-            {end.map((cell, index) =>
-              renderValue(cell, start.length + center.length + index),
-            )}
+            {end.map((cell, index) => renderValue(cell, start.length + center.length + index))}
           </>
         ) : (
           cells.map(renderValue)
@@ -2077,8 +1900,7 @@ export function DataGrid<T extends RowData>({
       </>
     )
 
-    const rowStyle =
-      typeof styles?.row === 'function' ? styles.row(row) : styles?.row
+    const rowStyle = typeof styles?.row === 'function' ? styles.row(row) : styles?.row
 
     const siblings = treeGrid
       ? (getTreeRowPosition?.(row) ?? siblingPositions?.get(row.id))
@@ -2089,8 +1911,7 @@ export function DataGrid<T extends RowData>({
       Number.isSafeInteger(siblings.index) &&
       siblings.index > 0 &&
       (siblings.count === -1 ||
-        (Number.isSafeInteger(siblings.count) &&
-          siblings.count >= siblings.index))
+        (Number.isSafeInteger(siblings.count) && siblings.count >= siblings.index))
         ? siblings
         : undefined
 
@@ -2222,18 +2043,14 @@ export function DataGrid<T extends RowData>({
       >
         {hiddenFilterNotice}
       </div>
-      {keyboardNavigation && (
-        <span {...keyboard.beforeGrid} style={visuallyHiddenStyle} />
-      )}
+      {keyboardNavigation && <span {...keyboard.beforeGrid} style={visuallyHiddenStyle} />}
       <Scroll
         axis="x"
         ref={horizontalRef}
         style={{ ...styles?.viewport, height, direction: 'ltr' }}
         onViewportLayout={({ width }) => setViewportWidth(width)}
         scrollOffset={offset}
-        onScroll={
-          bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined
-        }
+        onScroll={bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined}
       >
         {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: The table, grid, and treegrid roles support accessible names. */}
         <div
@@ -2247,9 +2064,7 @@ export function DataGrid<T extends RowData>({
           aria-describedby={descriptionIds}
           aria-busy={loading}
           aria-multiselectable={
-            keyboardNavigation &&
-            selection &&
-            table.options.enableMultiRowSelection !== false
+            keyboardNavigation && selection && table.options.enableMultiRowSelection !== false
               ? true
               : undefined
           }
@@ -2263,9 +2078,7 @@ export function DataGrid<T extends RowData>({
               ? -1
               : groups.length + count
           }
-          aria-colcount={
-            leaves.length + Number(Boolean(selection)) + Number(showActions)
-          }
+          aria-colcount={leaves.length + Number(Boolean(selection)) + Number(showActions)}
           style={{
             ...styles?.table,
             display: 'flex',
@@ -2275,18 +2088,9 @@ export function DataGrid<T extends RowData>({
             height,
           }}
         >
-          <div
-            data-grid-header=""
-            role="rowgroup"
-            style={{ ...styles?.header, flexShrink: 0 }}
-          >
+          <div data-grid-header="" role="rowgroup" style={{ ...styles?.header, flexShrink: 0 }}>
             {groups.map((group, index) => (
-              <div
-                key={group.id}
-                role="row"
-                aria-rowindex={index + 1}
-                style={line}
-              >
+              <div key={group.id} role="row" aria-rowindex={index + 1} style={line}>
                 {selection && (
                   <div
                     role="columnheader"
@@ -2352,18 +2156,14 @@ export function DataGrid<T extends RowData>({
                         ...(pin && pinnedStyle),
                       }}
                     >
-                      {renderHeader
-                        ? renderHeader(header, table, defaults)
-                        : defaults}
+                      {renderHeader ? renderHeader(header, table, defaults) : defaults}
                     </div>
                   )
                 })}
                 {showActions && (
                   <div
                     role="columnheader"
-                    aria-colindex={
-                      leaves.length + Number(Boolean(selection)) + 1
-                    }
+                    aria-colindex={leaves.length + Number(Boolean(selection)) + 1}
                     style={{
                       ...cellStyle,
                       ...styles?.headerCell,
@@ -2392,9 +2192,7 @@ export function DataGrid<T extends RowData>({
             </div>
           )}
           {showEmptyBody && !refreshControl ? (
-            <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>
-              {emptyContent}
-            </div>
+            <div style={{ ...styles?.body, flex: 1, minHeight: 0 }}>{emptyContent}</div>
           ) : dragRowHeight !== undefined && onRowReorder ? (
             <SortableGridBody
               listRef={listRef}
@@ -2405,9 +2203,7 @@ export function DataGrid<T extends RowData>({
               getRowLabel={getRowLabel}
               onDragEvent={onRowDragEvent}
               renderDragStatus={renderRowDragStatus}
-              renderRow={(row, index, sort) =>
-                displayRow(row, topRows.length + index, sort)
-              }
+              renderRow={(row, index, sort) => displayRow(row, topRows.length + index, sort)}
               onReorder={(move) => {
                 const target = centerRows[move.to]
 
@@ -2432,9 +2228,7 @@ export function DataGrid<T extends RowData>({
                 : {
                     estimatedRowHeight: rowHeight ?? estimatedRowHeight ?? 44,
                   })}
-              renderItem={(row, index) =>
-                displayRow(row, topRows.length + index)
-              }
+              renderItem={(row, index) => displayRow(row, topRows.length + index)}
             />
           )}
           {bottomRows.length > 0 && (
@@ -2454,9 +2248,7 @@ export function DataGrid<T extends RowData>({
           )}
         </div>
       </Scroll>
-      {keyboardNavigation && (
-        <span {...keyboard.afterGrid} style={visuallyHiddenStyle} />
-      )}
+      {keyboardNavigation && <span {...keyboard.afterGrid} style={visuallyHiddenStyle} />}
       {renderFooter ? renderFooter(table, footer) : footer}
       {more && renderLoadMore ? renderLoadMore(more, moreButton) : moreButton}
     </div>

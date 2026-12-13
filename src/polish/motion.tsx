@@ -1,16 +1,11 @@
 import { useReducedMotion } from 'one'
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react'
 
 type Phase = Exclude<keyof typeof motion, 'settle'>
 type Curve = readonly [number, number, number, number]
 const standard: Curve = [0.16, 1, 0.3, 1]
 const reposition: Curve = [0.65, 0, 0.35, 1]
+
 /** Overrides inherited motion preferences for a subtree. */
 export type MotionOptions = {
   /** Follow the device preference by default. */
@@ -36,12 +31,14 @@ export type MotionOptions = {
 }
 
 const Preferences = createContext<MotionOptions>({})
+
 /** Optionally scope animation preferences to descendants. */
 export function MotionProvider({
   children,
   ...options
 }: MotionOptions & { /** Affected subtree. */ children: ReactNode }) {
   const parent = useContext(Preferences)
+
   return (
     <Preferences.Provider
       value={{
@@ -60,23 +57,35 @@ export function MotionProvider({
 let keyboard = false
 const listeners = new Set<() => void>()
 function change(value: boolean) {
-  if (keyboard === value) return
+  if (keyboard === value) {
+    return
+  }
+
   keyboard = value
-  for (const notify of listeners) notify()
+  for (const notify of listeners) {
+    notify()
+  }
 }
+
 const key = () => change(true)
 const pointer = () => change(false)
 
 /** Track keyboard modality independently of animation preferences. */
 export function useKeyboardInput() {
   const [active, set] = useState(keyboard)
+
   useLayoutEffect(() => {
-    if (typeof document === 'undefined') return
+    if (typeof document === 'undefined') {
+      return
+    }
+
     const update = () => set(keyboard)
+
     if (!listeners.size) {
       document.addEventListener('keydown', key, true)
       document.addEventListener('pointerdown', pointer, true)
     }
+
     listeners.add(update)
     update()
     return () => {
@@ -87,6 +96,7 @@ export function useKeyboardInput() {
       }
     }
   }, [])
+
   return active
 }
 
@@ -94,6 +104,7 @@ const out = 'cubic-bezier(0.16,1,0.3,1)'
 function preset(duration: number, easing = out) {
   return { duration, easing }
 }
+
 /** Default durations in milliseconds and easing curves for custom renderers. */
 export const motion = {
   /** Pointer compression. */
@@ -113,26 +124,24 @@ export const motion = {
   /** Occasional emphasis. */
   emphasis: preset(250),
 }
+
 /** Resolve motion preferences into distance multiplier, timing and CSS transitions. */
 export function useMotion() {
   const options = useContext(Preferences)
   const system = useReducedMotion()
   const keyboard = useKeyboardInput()
   const reduced =
-    options.reducedMotion === 'always' ||
-    (options.reducedMotion !== 'never' && system)
+    options.reducedMotion === 'always' || (options.reducedMotion !== 'never' && system)
+
   return resolveMotion(options, !!reduced, keyboard)
 }
 
-export function resolveMotion(
-  options: MotionOptions = {},
-  reduced = false,
-  keyboard = false,
-) {
+export function resolveMotion(options: MotionOptions = {}, reduced = false, keyboard = false) {
   const instant =
     (reduced && options.reducedMotionBehavior !== 'opacity') ||
     options.intensity === 'none' ||
     (keyboard && options.keyboardMotion !== 'allow')
+
   const intensity = options.intensity
   const amount =
     instant || reduced
@@ -142,47 +151,44 @@ export function resolveMotion(
         : intensity === 'subtle'
           ? 0.5
           : 1
+
   const speed =
-    options.speed && Number.isFinite(options.speed) && options.speed > 0
-      ? options.speed
-      : 1
+    options.speed && Number.isFinite(options.speed) && options.speed > 0 ? options.speed : 1
+
   const stagger =
-    amount === 0 || options.stagger === false
-      ? 0
-      : Math.max(0, options.stagger ?? Infinity)
+    amount === 0 || options.stagger === false ? 0 : Math.max(0, options.stagger ?? Infinity)
+
   const spring = { ...motion.settle, ...options.spring }
+
   // Time scaling in the spring equation squares the stiffness multiplier.
   spring.stiffness *= speed * speed
   spring.damping *= speed
-  function duration(
-    name: Phase,
-    ms = options.durations?.[name] ?? motion[name].duration,
-  ) {
+
+  function duration(name: Phase, ms = options.durations?.[name] ?? motion[name].duration) {
     return instant || (name === 'hover' && options.hoverMotion === 'none')
       ? 0
       : Math.max(0, ms) / speed
   }
+
   function curve(name: Phase): Curve {
     return (
       options.easing?.[name] ??
-      (name === 'reposition'
-        ? reposition
-        : name === 'hover'
-          ? [0.25, 0.1, 0.25, 1]
-          : standard)
+      (name === 'reposition' ? reposition : name === 'hover' ? [0.25, 0.1, 0.25, 1] : standard)
     )
   }
+
   function easing(name: Phase) {
     return 'cubic-bezier(' + curve(name).join(',') + ')'
   }
+
   function transition(name: Phase, properties: string[], ms?: number) {
     const time = duration(name, ms)
+
     return !time
       ? 'none'
-      : properties
-          .map((property) => property + ' ' + time + 'ms ' + easing(name))
-          .join(', ')
+      : properties.map((property) => property + ' ' + time + 'ms ' + easing(name)).join(', ')
   }
+
   return {
     instant,
     amount,

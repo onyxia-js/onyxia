@@ -32,20 +32,14 @@ test('actions validate input, apply defaults, and restore older handlers', async
 
   try {
     expect((await runAppCommand(action)).result).toEqual({ count: 3 })
-    expect((await runAppCommand(action, { count: -1 })).error?.code).toBe(
-      'invalid_selection',
-    )
+    expect((await runAppCommand(action, { count: -1 })).error?.code).toBe('invalid_selection')
 
-    expect((await runAppCommand(action, { extra: true })).error?.code).toBe(
-      'invalid_selection',
-    )
+    expect((await runAppCommand(action, { extra: true })).error?.code).toBe('invalid_selection')
 
     last()
     expect((await runAppCommand(action)).result).toEqual({ count: 2 })
     first()
-    expect(
-      listAppCommands().find(({ id }) => id === action.id)?.availability.ready,
-    ).toBe(false)
+    expect(listAppCommands().find(({ id }) => id === action.id)?.availability.ready).toBe(false)
   } finally {
     last()
     first()
@@ -73,10 +67,7 @@ test('effects broadcast in order, even if an earlier handler fails', async () =>
     const outcome = await runAppCommand(effect)
 
     expect(calls).toEqual(['first', 'second'])
-    expect(outcome.handlers?.map(({ status }) => status)).toEqual([
-      'failed',
-      'succeeded',
-    ])
+    expect(outcome.handlers?.map(({ status }) => status)).toEqual(['failed', 'succeeded'])
 
     expect(outcome.error?.failures?.[0]).toMatchObject({
       label: 'First screen',
@@ -171,13 +162,8 @@ test('route-owned actions navigate and validate the awaited handler result', asy
     })
 
     expect(
-      (
-        await runAppCommand(
-          action,
-          {},
-          { registryRevision: appCommandsRevision() - 1 },
-        )
-      ).error?.code,
+      (await runAppCommand(action, {}, { registryRevision: appCommandsRevision() - 1 })).error
+        ?.code,
     ).toBe('stale_identity')
   } finally {
     detach?.()

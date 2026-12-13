@@ -1,9 +1,7 @@
 import type { VideoFrame, VideoFrameOptions } from 'onyxia/video-frame/types.js'
 import { VideoFrameError } from 'onyxia/video-frame/types.js'
 
-export async function extractWebFrame(
-  options: VideoFrameOptions,
-): Promise<VideoFrame> {
+export async function extractWebFrame(options: VideoFrameOptions): Promise<VideoFrame> {
   const { source, signal } = options
 
   if (typeof document === 'undefined') {
@@ -27,17 +25,12 @@ export async function extractWebFrame(
           height: number,
         ): void
       } | null
-      toBlob(
-        callback: (blob: Blob | null) => void,
-        type: string,
-        quality?: number,
-      ): void
+      toBlob(callback: (blob: Blob | null) => void, type: string, quality?: number): void
     }
   }
 
   const video = browserDocument.createElement('video')
-  const objectUrl =
-    'blob' in source ? URL.createObjectURL(source.blob) : undefined
+  const objectUrl = 'blob' in source ? URL.createObjectURL(source.blob) : undefined
 
   const uri = objectUrl ?? ('uri' in source ? source.uri : '')
 
@@ -46,10 +39,7 @@ export async function extractWebFrame(
       URL.revokeObjectURL(objectUrl)
     }
 
-    throw new VideoFrameError(
-      'invalid-argument',
-      'A local Blob or blob URL is required',
-    )
+    throw new VideoFrameError('invalid-argument', 'A local Blob or blob URL is required')
   }
 
   const abort = () => new DOMException('Extraction aborted', 'AbortError')
@@ -92,14 +82,8 @@ export async function extractWebFrame(
 
     video.src = uri
     await loaded
-    if (
-      Number.isFinite(video.duration) &&
-      options.timeMs >= video.duration * 1000
-    ) {
-      throw new VideoFrameError(
-        'time-out-of-range',
-        'Requested time is outside the video',
-      )
+    if (Number.isFinite(video.duration) && options.timeMs >= video.duration * 1000) {
+      throw new VideoFrameError('time-out-of-range', 'Requested time is outside the video')
     }
 
     if (video.readyState < 2) {
@@ -114,10 +98,7 @@ export async function extractWebFrame(
     }
 
     if (!video.videoWidth || !video.videoHeight) {
-      throw new VideoFrameError(
-        'decode-failed',
-        'Video has no frame dimensions',
-      )
+      throw new VideoFrameError('decode-failed', 'Video has no frame dimensions')
     }
 
     const scale = Math.min(

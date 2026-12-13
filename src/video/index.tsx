@@ -128,10 +128,7 @@ function createSession(initialOptions: VideoOptions) {
   let playbackRequests = 0
   let wasAttached = false
   let readyReported = false
-  const pending = new Map<
-    'seek' | 'playback',
-    [kind: VideoCommand, position?: number]
-  >()
+  const pending = new Map<'seek' | 'playback', [kind: VideoCommand, position?: number]>()
 
   const listeners = new Set<() => void>()
   const reportsBeforeConfiguration: Partial<VideoState>[] = []
@@ -158,11 +155,7 @@ function createSession(initialOptions: VideoOptions) {
     snapshot: () => state,
     configuration: () => options,
     start() {
-      if (
-        options?.autoPlay &&
-        options.playing === undefined &&
-        playbackRequests === 0
-      ) {
+      if (options?.autoPlay && options.playing === undefined && playbackRequests === 0) {
         dispatch('play')
       }
     },
@@ -197,8 +190,7 @@ function createSession(initialOptions: VideoOptions) {
       wasAttached = true
       send = next
 
-      const restorePlaying =
-        reattach && options?.playing !== undefined && !pending.has('playback')
+      const restorePlaying = reattach && options?.playing !== undefined && !pending.has('playback')
 
       const commands = [...pending.values()]
 
@@ -254,10 +246,7 @@ function createSession(initialOptions: VideoOptions) {
 
       if (
         Object.keys(update).every((key) =>
-          Object.is(
-            next[key as keyof VideoState],
-            previous[key as keyof VideoState],
-          ),
+          Object.is(next[key as keyof VideoState], previous[key as keyof VideoState]),
         )
       ) {
         return
@@ -356,11 +345,7 @@ export function useVideo(options: VideoOptions): VideoController {
   const [load, setLoad] = useState(0)
   // A new source must never receive a late event from the previous host.
   const session = useMemo(() => createSession(options), [src, Host, load])
-  const state = useSyncExternalStore(
-    session.subscribe,
-    session.snapshot,
-    session.snapshot,
-  )
+  const state = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot)
 
   const [localMuted, setLocalMuted] = useState(false)
   // A retained handle must see mute requests before React commits the new state.
@@ -394,16 +379,8 @@ export function useVideo(options: VideoOptions): VideoController {
     play: () => requestPlaying(true),
     pause: () => requestPlaying(false),
     seekTo(position) {
-      if (
-        src &&
-        capabilities.playback &&
-        session.configuration() &&
-        Number.isFinite(position)
-      ) {
-        session.command(
-          'seek',
-          seekPosition(position, session.snapshot().duration),
-        )
+      if (src && capabilities.playback && session.configuration() && Number.isFinite(position)) {
+        session.command('seek', seekPosition(position, session.snapshot().duration))
       }
     },
     currentTime: () => session.snapshot().position,
@@ -411,11 +388,7 @@ export function useVideo(options: VideoOptions): VideoController {
     setMuted(next) {
       const current = session.configuration()
 
-      if (
-        !current ||
-        !capabilities.mute ||
-        next === (current.muted ?? requestedMute.current)
-      ) {
+      if (!current || !capabilities.mute || next === (current.muted ?? requestedMute.current)) {
         return
       }
 
@@ -540,9 +513,7 @@ function VideoSeekSlider({
       step={step}
       largeStep={5}
       value={sliderPosition / 1000}
-      format={(seconds) =>
-        formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000)
-      }
+      format={(seconds) => formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000)}
       disabled={!ready || duration <= 0}
       onValueChange={(seconds) => {
         const atEnd = max - seconds <= Number.EPSILON * max * 4
@@ -591,12 +562,7 @@ export function useVideoControlVisibility({
       return
     }
 
-    if (
-      hidden ||
-      interacting ||
-      !Number.isFinite(hideAfter) ||
-      hideAfter <= 0
-    ) {
+    if (hidden || interacting || !Number.isFinite(hideAfter) || hideAfter <= 0) {
       return
     }
 
@@ -695,11 +661,7 @@ export function VideoControls({
         </span>
       )}
       {state.error && player.capabilities.playback && (
-        <button
-          type="button"
-          data-video-control="retry"
-          onClick={player.reload}
-        >
+        <button type="button" data-video-control="retry" onClick={player.reload}>
           {text.retry}
         </button>
       )}
@@ -724,13 +686,7 @@ export interface VideoProps extends VideoOptions {
  *
  * @featured
  */
-export function Video({
-  controls,
-  className,
-  style,
-  videoRef,
-  ...options
-}: VideoProps) {
+export function Video({ controls, className, style, videoRef, ...options }: VideoProps) {
   const player = useVideo(options)
 
   useImperativeHandle(videoRef, () => player, [player])

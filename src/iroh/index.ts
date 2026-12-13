@@ -130,18 +130,12 @@ export async function transferFile(
   signal?.addEventListener('abort', abort, { once: true })
   try {
     signal?.throwIfAborted()
-    if (
-      !/^[a-f0-9]{48}$/.test(secret) ||
-      !Number.isSafeInteger(maxBytes) ||
-      maxBytes < 0
-    ) {
+    if (!/^[a-f0-9]{48}$/.test(secret) || !Number.isSafeInteger(maxBytes) || maxBytes < 0) {
       throw new Error('Invalid file transfer options.')
     }
 
     const host = options.side === 'host'
-    const control = host
-      ? await connection.acceptBi()
-      : await connection.openBi()
+    const control = host ? await connection.acceptBi() : await connection.openBi()
 
     const read = control.readable.getReader()
     const write = control.writable.getWriter()
@@ -262,8 +256,7 @@ export async function transferFile(
       await openAttachmentStream(attachment, {
         maxBytes: offer.size,
         signal,
-        onProgress: ({ bytesRead }) =>
-          options.onProgress?.(bytesRead, offer.size),
+        onProgress: ({ bytesRead }) => options.onProgress?.(bytesRead, offer.size),
       }).pipeTo(output, { signal })
 
       if ((await next()) !== 'stored') {
@@ -360,8 +353,7 @@ export async function transferFile(
     const result = await createAttachmentFromStream(offer.name, body, {
       maxBytes: offer.size,
       signal,
-      onProgress: ({ bytesRead }) =>
-        options.onProgress?.(bytesRead, offer.size),
+      onProgress: ({ bytesRead }) => options.onProgress?.(bytesRead, offer.size),
     })
 
     if (result.status !== 'attached') {
@@ -386,12 +378,7 @@ export async function transferFile(
 }
 
 function validateOffer(value: unknown, maxBytes: number): FileOffer {
-  if (
-    typeof value !== 'object' ||
-    value === null ||
-    !('name' in value) ||
-    !('size' in value)
-  ) {
+  if (typeof value !== 'object' || value === null || !('name' in value) || !('size' in value)) {
     throw new Error('Invalid file offer.')
   }
 

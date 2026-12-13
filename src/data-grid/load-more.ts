@@ -10,8 +10,7 @@ export function getGridLoadMore(
   request?: DataGridRequest,
 ): GridLoadMoreControls {
   const { hasMore } = options
-  const disabled =
-    !hasMore || (request !== undefined && request.status !== 'ready')
+  const disabled = !hasMore || (request !== undefined && request.status !== 'ready')
 
   return {
     hasMore,

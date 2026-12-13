@@ -14,16 +14,13 @@ export function getGridMatchingSelection(
   excludedIds: ReadonlySet<string>,
 ): GridMatchingSelection {
   const rowSelection = Object.fromEntries(
-    loadedIds
-      .filter((id) => !excludedIds.has(id))
-      .map((id) => [id, true as const]),
+    loadedIds.filter((id) => !excludedIds.has(id)).map((id) => [id, true as const]),
   )
 
   return {
     rowSelection,
     updateExclusions(update) {
-      const selected =
-        typeof update === 'function' ? update(rowSelection) : update
+      const selected = typeof update === 'function' ? update(rowSelection) : update
 
       let next: Set<string> | undefined
 

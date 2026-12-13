@@ -28,9 +28,7 @@ export type AttachmentUriState =
  *
  * @featured
  */
-export function useAttachmentUri(
-  attachment?: Attachment | null,
-): AttachmentUriState {
+export function useAttachmentUri(attachment?: Attachment | null): AttachmentUriState {
   const [current, setCurrent] = useState<{
     attachment: Attachment
     state: AttachmentUriState
@@ -56,7 +54,5 @@ export function useAttachmentUri(
     return { status: 'idle' }
   }
 
-  return current?.attachment === attachment
-    ? current.state
-    : { status: 'pending' }
+  return current?.attachment === attachment ? current.state : { status: 'pending' }
 }

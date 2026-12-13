@@ -22,17 +22,12 @@ type ChartPointerEvent = PositionEvent & {
   button: number
 }
 
-export function plotCoordinates(
-  event: PositionEvent,
-  width: number,
-  height: number,
-) {
+export function plotCoordinates(event: PositionEvent, width: number, height: number) {
   const rect = event.currentTarget.getBoundingClientRect()
 
   return {
     x: (event.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1),
-    y:
-      (event.clientY - rect.top) * (rect.height > 0 ? height / rect.height : 1),
+    y: (event.clientY - rect.top) * (rect.height > 0 ? height / rect.height : 1),
   }
 }
 
@@ -40,9 +35,7 @@ export function isSelected(
   selection: ChartSelection | null | undefined,
   hit: { series: number; index: number },
 ) {
-  return (
-    selection?.index === hit.index && (selection.series ?? 0) === hit.series
-  )
+  return selection?.index === hit.index && (selection.series ?? 0) === hit.series
 }
 
 function samePoint<X>(a: SeriesHit<X> | null, b: SeriesHit<X> | null) {
@@ -129,10 +122,7 @@ export function useChartCursor<X>({
             const start = press.current
 
             if (!start) {
-              if (
-                event.pointerType === 'mouse' ||
-                event.pointerType === 'pen'
-              ) {
+              if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
                 preview(locate(event))
               }
 
@@ -143,8 +133,7 @@ export function useChartCursor<X>({
               return
             }
 
-            dragged.current ||=
-              Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
+            dragged.current ||= Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
 
             emit(locate(event))
           },

@@ -2,12 +2,7 @@ import { expect, test } from 'bun:test'
 import { connectDevtoolsBridge } from 'onyxia/devtools/bridge'
 import { createTweakStore } from 'onyxia/tweaks'
 import { startDevtoolsRelay } from '../scripts/devtools-relay.ts'
-import {
-  encodeFrame,
-  isSnapshot,
-  parseCommand,
-  parseFrame,
-} from '../src/devtools/protocol.ts'
+import { encodeFrame, isSnapshot, parseCommand, parseFrame } from '../src/devtools/protocol.ts'
 
 const origin = 'http://127.0.0.1:54321'
 
@@ -19,9 +14,7 @@ test('easing tweaks accept finite curves and bound both time coordinates', () =>
   expect(parseCommand({ ...command, value: [0.25, 0, 2, 1] })).toBeUndefined()
   expect(parseCommand({ ...command, value: [-1, 0, 0.75, 1] })).toBeUndefined()
 
-  expect(
-    parseCommand({ ...command, value: [0.25, Infinity, 0.75, 1] }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: [0.25, Infinity, 0.75, 1] })).toBeUndefined()
 
   const entry = {
     id: command.id,
@@ -62,25 +55,17 @@ test('XY tweaks accept one finite point and require ordered axes in snapshots', 
 
   expect(parseCommand(command)).toEqual(command)
   expect(parseCommand({ ...command, value: { x: 4 } })).toBeUndefined()
-  expect(
-    parseCommand({ ...command, value: { x: 4, y: Infinity } }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: { x: 4, y: Infinity } })).toBeUndefined()
 
-  expect(
-    parseCommand({ ...command, value: { x: 4, y: -3, z: 0 } }),
-  ).toBeUndefined()
+  expect(parseCommand({ ...command, value: { x: 4, y: -3, z: 0 } })).toBeUndefined()
 
   expect(isSnapshot(snapshot)).toBe(true)
-  expect(isSnapshot({ ...snapshot, tweaks: [{ ...entry, override: 4 }] })).toBe(
-    false,
-  )
+  expect(isSnapshot({ ...snapshot, tweaks: [{ ...entry, override: 4 }] })).toBe(false)
 
   expect(
     isSnapshot({
       ...snapshot,
-      tweaks: [
-        { ...entry, input: { ...entry.input, yAxis: { min: 10, max: -10 } } },
-      ],
+      tweaks: [{ ...entry, input: { ...entry.input, yAxis: { min: 10, max: -10 } } }],
     }),
   ).toBe(false)
 })
@@ -134,10 +119,7 @@ test('the relay separates the browser origin, panel grant, and single-use app gr
   const relay = startDevtoolsRelay(origin)
 
   try {
-    const wrongOrigin = connect(
-      `${relay.endpoint}/app`,
-      'http://127.0.0.1:54322',
-    )
+    const wrongOrigin = connect(`${relay.endpoint}/app`, 'http://127.0.0.1:54322')
 
     expect((await wrongOrigin.closed).code).toBe(1006)
 
@@ -346,9 +328,7 @@ test('the bridge publishes one session’s inspector selection and preserves it 
   const relay = startDevtoolsRelay(origin)
   let dispose: (() => void) | undefined
   let picking = false
-  let selection:
-    | import('../src/devtools/protocol.ts').InspectedElement
-    | undefined
+  let selection: import('../src/devtools/protocol.ts').InspectedElement | undefined
 
   let completePick: (() => void) | undefined
 
@@ -387,9 +367,7 @@ test('the bridge publishes one session’s inspector selection and preserves it 
       snapshot: { inspection: { picking: false } },
     })
 
-    async function request(
-      type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear',
-    ) {
+    async function request(type: 'inspect.start' | 'inspect.cancel' | 'inspect.clear') {
       panel.send('request', {
         requestId: type,
         sessionId: session.id,

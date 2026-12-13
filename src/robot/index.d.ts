@@ -39,11 +39,7 @@ export const d: {
  *
  * @featured
  */
-export function createMachine<
-  S extends MachineStates<S, F>,
-  C = {},
-  F extends string = string,
->(
+export function createMachine<S extends MachineStates<S, F>, C = {}, F extends string = string>(
   initial: keyof S,
   states: S,
   context?: ContextFunction<C>,
@@ -56,11 +52,10 @@ export function createMachine<
  * @param states - An object of states, where each key is a state name, and the values are one of *state* or *invoke*.
  * @param context - A function that returns an object of extended state values. The function can receive an `event` argument.
  */
-export function createMachine<
-  S extends MachineStates<S, F>,
-  C = {},
-  F extends string = string,
->(states: S, context?: ContextFunction<C>): Machine<S, C, AllStateKeys<S>>
+export function createMachine<S extends MachineStates<S, F>, C = {}, F extends string = string>(
+  states: S,
+  context?: ContextFunction<C>,
+): Machine<S, C, AllStateKeys<S>>
 
 /**
  * The `state` function returns a state object. A state can take transitions, immediates, reducers and actions as arguments.
@@ -71,9 +66,7 @@ export function createMachine<
  * @featured
  */
 export function state<
-  T extends ReadonlyArray<
-    Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>
-  >,
+  T extends ReadonlyArray<Transition<any> | Immediate<any> | Reducer<any, any> | Action<any, any>>,
 >(...args: T): MachineState<ExtractTransitionOrImmediateTypes<T>[number]>
 
 /**
@@ -120,18 +113,14 @@ export function guard<C, E>(guardFunction?: GuardFunction<C, E>): Guard<C, E>
  *
  * @featured
  */
-export function reduce<C, E>(
-  reduceFunction?: ReduceFunction<C, E>,
-): Reducer<C, E>
+export function reduce<C, E>(reduceFunction?: ReduceFunction<C, E>): Reducer<C, E>
 
 /**
  * An `action` function takes a function that will be run during a transition. The primary purpose of using action is to perform side-effects.
  *
  * @param actionFunction - A function that receives context and the event. Robot discards its return value.
  */
-export function action<C, E>(
-  actionFunction?: ActionFunction<C, E>,
-): Action<C, E>
+export function action<C, E>(actionFunction?: ActionFunction<C, E>): Action<C, E>
 
 /**
  * The `interpret` function takes a machine and creates a service that can send events into the machine, changing its states.
@@ -202,14 +191,10 @@ export type ActionFunction<C, E> = (context: C, event: E) => unknown
 export type ReduceFunction<C, E> = (context: C, event: E) => C
 
 /** Receives the service after a transition. */
-export type InterpretOnChangeFunction<T extends Machine> = (
-  service: Service<T>,
-) => void
+export type InterpretOnChangeFunction<T extends Machine> = (service: Service<T>) => void
 
 /** An event name or an object containing a type and optional payload. */
-export type SendEvent<T extends string = string> =
-  | T
-  | { type: T; [key: string]: any }
+export type SendEvent<T extends string = string> = T | { type: T; [key: string]: any }
 
 /** Sends an event to a running machine. */
 export type SendFunction<T extends string> = (event: SendEvent<T> & {}) => void
@@ -342,9 +327,5 @@ export type GetMachineTransitions<M extends Machine> = ExtractNonAnyValues<
 
 /** Extracts the event types from transitions in a tuple of state arguments. */
 type ExtractTransitionOrImmediateTypes<T extends ReadonlyArray<unknown>> = {
-  [K in keyof T]: T[K] extends Transition<infer V>
-    ? V
-    : T[K] extends Immediate<infer V>
-      ? V
-      : never
+  [K in keyof T]: T[K] extends Transition<infer V> ? V : T[K] extends Immediate<infer V> ? V : never
 }

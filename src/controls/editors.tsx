@@ -10,9 +10,7 @@ type FieldFrameProps = {
   error?: ReactNode
   disabled?: boolean
   className?: string
-  classNames?: Partial<
-    Record<'field' | 'label' | 'description' | 'error', string>
-  >
+  classNames?: Partial<Record<'field' | 'label' | 'description' | 'error', string>>
   unstyled?: boolean
   children: ReactNode
 }
@@ -48,10 +46,7 @@ export function FieldFrame({
         </div>
       )}
       {error != null && (
-        <div
-          id={`${id}-error`}
-          className={cx(!unstyled && styles.error, classNames?.error)}
-        >
+        <div id={`${id}-error`} className={cx(!unstyled && styles.error, classNames?.error)}>
           {error}
         </div>
       )}
@@ -66,21 +61,14 @@ export function describedBy(
   external?: string,
 ) {
   return (
-    [
-      external,
-      description != null && `${id}-description`,
-      error != null && `${id}-error`,
-    ]
+    [external, description != null && `${id}-description`, error != null && `${id}-error`]
       .filter(Boolean)
       .join(' ') || undefined
   )
 }
 
 type EditorElement = NonNullable<
-  Extract<
-    JSX.IntrinsicElements['input']['ref'],
-    { current: unknown }
-  >['current']
+  Extract<JSX.IntrinsicElements['input']['ref'], { current: unknown }>['current']
 >
 
 export type ControlKeyEvent = Parameters<
@@ -88,25 +76,17 @@ export type ControlKeyEvent = Parameters<
 >[0]
 
 export function containsFocus(
-  container: Parameters<
-    NonNullable<JSX.IntrinsicElements['div']['onBlur']>
-  >[0]['currentTarget'],
+  container: Parameters<NonNullable<JSX.IntrinsicElements['div']['onBlur']>>[0]['currentTarget'],
   target: EventTarget | null,
 ) {
-  return (
-    target != null &&
-    'nodeType' in target &&
-    container.contains(target as typeof container)
-  )
+  return target != null && 'nodeType' in target && container.contains(target as typeof container)
 }
 
 export function partClass<State>(
   base: string,
   extra?: string | ((state: State) => string | undefined),
 ) {
-  return typeof extra === 'function'
-    ? (state: State) => cx(base, extra(state))
-    : cx(base, extra)
+  return typeof extra === 'function' ? (state: State) => cx(base, extra(state)) : cx(base, extra)
 }
 
 type EditorFrameProps = {
@@ -126,10 +106,7 @@ type EditorFrameProps = {
   className?: string
   /** Classes for the field frame, its messages, the editable element, and the clear action. */
   classNames?: Partial<
-    Record<
-      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
-      string
-    >
+    Record<'field' | 'label' | 'description' | 'error' | 'input' | 'clear', string>
   >
 }
 
@@ -216,25 +193,13 @@ export function TextInput({
               : ref
           }
           id={editorId}
-          className={cx(
-            styles.box,
-            styles.editor,
-            className,
-            classNames?.input,
-          )}
+          className={cx(styles.box, styles.editor, className, classNames?.input)}
           disabled={disabled}
           type={type}
           value={clearable || value !== undefined ? current : undefined}
-          defaultValue={
-            clearable || value !== undefined ? undefined : defaultValue
-          }
+          defaultValue={clearable || value !== undefined ? undefined : defaultValue}
           aria-invalid={error != null || props['aria-invalid']}
-          aria-describedby={describedBy(
-            editorId,
-            description,
-            error,
-            props['aria-describedby'],
-          )}
+          aria-describedby={describedBy(editorId, description, error, props['aria-describedby'])}
           onChange={(event) => change(event.currentTarget.value)}
         />
         {clearable && current && !disabled && !props.readOnly && (
@@ -308,24 +273,14 @@ export function TextArea({
       <textarea
         {...props}
         id={editorId}
-        className={cx(
-          styles.box,
-          styles.textarea,
-          className,
-          classNames?.input,
-        )}
+        className={cx(styles.box, styles.textarea, className, classNames?.input)}
         disabled={disabled}
         rows={rows}
         style={{ height: rows * 22 + 18, ...props.style }}
         value={value}
         defaultValue={value === undefined ? defaultValue : undefined}
         aria-invalid={error != null || props['aria-invalid']}
-        aria-describedby={describedBy(
-          editorId,
-          description,
-          error,
-          props['aria-describedby'],
-        )}
+        aria-describedby={describedBy(editorId, description, error, props['aria-describedby'])}
         onChange={(event) => onValueChange?.(event.currentTarget.value)}
       />
     </FieldFrame>
@@ -362,12 +317,8 @@ export function NumberInput({
       {...props}
       type="number"
       inputMode={inputMode}
-      value={
-        value === undefined ? undefined : value === null ? '' : String(value)
-      }
-      defaultValue={
-        defaultValue === undefined ? undefined : String(defaultValue)
-      }
+      value={value === undefined ? undefined : value === null ? '' : String(value)}
+      defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
       onValueChange={(text) => {
         const parsed = text.trim() === '' ? NaN : Number(text)
 

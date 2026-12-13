@@ -31,7 +31,7 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Play Pulsar haptics on iOS and Android                   | [`onyxia/pulsar`](../../src/pulsar/README.md)                                                  |
 | Reorder a vertical list with drag handles                | [`onyxia/sortable-list`](../../src/sortable-list/README.md)                                    |
 | Reveal an image and its surrounding content together     | [`onyxia/suspense`](../../src/suspense/README.md)                                              |
-| Add opt-in motion, press feedback and focus rings       | [`onyxia/polish`](../../src/polish/README.md)                                                  |
+| Add opt-in motion, press feedback and focus rings        | [`onyxia/polish`](../../src/polish/README.md)                                                  |
 | Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
 | Style Button and Select with Panda                       | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)                               |
 | Use UnoCSS utility attributes in One                     | [`onyxia/unocss`](../../src/unocss/README.md) (experimental)                                   |
@@ -471,7 +471,6 @@ const form = createForm({ initialValues: { name: '' } })
 form.values.name = 'Ada'
 await form.validate()
 ```
-
 
 ## Add local app controls
 

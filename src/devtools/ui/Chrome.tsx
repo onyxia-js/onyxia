@@ -33,9 +33,7 @@ export function ProjectBar({
               className={styles.menuItem}
               onClick={async () =>
                 setFeedback(
-                  (await One.Clipboard.setString(path))
-                    ? 'Path copied'
-                    : 'Could not copy path',
+                  (await One.Clipboard.setString(path)) ? 'Path copied' : 'Could not copy path',
                 )
               }
             >
@@ -49,11 +47,7 @@ export function ProjectBar({
       </span>
       {onKeepOnTopChange && (
         <button
-          className={cx(
-            styles.button,
-            styles.iconButton,
-            pinned && styles.projectPinned,
-          )}
+          className={cx(styles.button, styles.iconButton, pinned && styles.projectPinned)}
           type="button"
           aria-label="Keep on top"
           aria-pressed={pinned}

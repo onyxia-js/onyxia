@@ -71,17 +71,14 @@ export function analyzeSpring(parameters: SpringParameters): SpringResponse {
     const fast = -rate - Math.sqrt(discriminant)
     const slow = stiffness / fast
 
-    error = (time) =>
-      (fast * Math.exp(slow * time) - slow * Math.exp(fast * time)) /
-      (fast - slow)
+    error = (time) => (fast * Math.exp(slow * time) - slow * Math.exp(fast * time)) / (fast - slow)
   } else {
     const frequency = Math.sqrt(-discriminant)
     const halfPeriod = Math.PI / frequency
 
     error = (time) =>
       Math.exp(-rate * time) *
-      (Math.cos(frequency * time) +
-        (rate / frequency) * Math.sin(frequency * time))
+      (Math.cos(frequency * time) + (rate / frequency) * Math.sin(frequency * time))
 
     overshootPercent = Math.exp(-rate * halfPeriod) * 100
     if (rate > 0) {
@@ -97,11 +94,7 @@ export function analyzeSpring(parameters: SpringParameters): SpringResponse {
   const limit = Math.min(nextPeak, previewLimit)
   let settlingMs: number | null = null
 
-  if (
-    rate > 0 &&
-    lastPeak < limit &&
-    Math.abs(error(limit)) <= tolerance + 1e-12
-  ) {
+  if (rate > 0 && lastPeak < limit && Math.abs(error(limit)) <= tolerance + 1e-12) {
     let low = lastPeak
     let high = limit
 
@@ -119,9 +112,7 @@ export function analyzeSpring(parameters: SpringParameters): SpringResponse {
   }
 
   const durationMs =
-    settlingMs === null
-      ? previewLimit * 1000
-      : Math.min(previewLimit * 1000, settlingMs + 200)
+    settlingMs === null ? previewLimit * 1000 : Math.min(previewLimit * 1000, settlingMs + 200)
 
   const frames = Math.ceil((durationMs * sampleRate) / 1000)
   const samples = Array.from({ length: frames + 1 }, (_, index) => {

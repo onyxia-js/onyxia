@@ -67,6 +67,4 @@ const combos = [
 
 /** Reserved OS-level shortcuts on Windows (task switching, Snap, system keys). */
 export const windowsOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
-  combos.map((combo) =>
-    blocklistEntry(combo, { category: 'os', platform: 'windows' }),
-  )
+  combos.map((combo) => blocklistEntry(combo, { category: 'os', platform: 'windows' }))

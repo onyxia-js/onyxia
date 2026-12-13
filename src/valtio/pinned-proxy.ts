@@ -16,13 +16,10 @@ import {
 import { proxy, type Proxy as MutableProxy } from 'onyxia/valtio/state.js'
 
 /** Context handle created by {@link createPinnedProxyStore}. */
-export type PinnedProxyContext<T extends object> =
-  Context<PinnedProxyRegistry<T> | null>
+export type PinnedProxyContext<T extends object> = Context<PinnedProxyRegistry<T> | null>
 
 /** Create a typed context handle for a {@link PinnedProxyScope}. */
-export function createPinnedProxyStore<
-  T extends object,
->(): PinnedProxyContext<T> {
+export function createPinnedProxyStore<T extends object>(): PinnedProxyContext<T> {
   return createContext<PinnedProxyRegistry<T> | null>(null)
 }
 
@@ -50,11 +47,7 @@ export function PinnedProxyScope<T extends object>({
     pinnedProxyRegistry.retain(retainIds)
   }, [pinnedProxyRegistry, retainIds])
 
-  return createElement(
-    context.Provider,
-    { value: pinnedProxyRegistry },
-    children,
-  )
+  return createElement(context.Provider, { value: pinnedProxyRegistry }, children)
 }
 
 /**

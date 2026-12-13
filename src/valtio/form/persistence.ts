@@ -1,10 +1,6 @@
 import { snapshot } from 'valtio/vanilla'
 import { subscribeToForm } from './registry.js'
-import type {
-  Form,
-  FormDraftPersistence,
-  PersistFormDraftOptions,
-} from './types.js'
+import type { Form, FormDraftPersistence, PersistFormDraftOptions } from './types.js'
 
 import { clone, equal, overlaps } from './values.js'
 
@@ -26,8 +22,7 @@ export function persistFormDraft<T extends object>(
   for (const key of options.fields) {
     if (
       Object.entries(initialState.fields).some(
-        ([path, field]) =>
-          overlaps(key, path) && (field.dirty || field.touched),
+        ([path, field]) => overlaps(key, path) && (field.dirty || field.touched),
       )
     ) {
       changedFields.add(key)
@@ -124,10 +119,7 @@ export function persistFormDraft<T extends object>(
         throw new Error('Invalid stored form draft')
       }
 
-      if (
-        options.maxAgeMs !== undefined &&
-        Date.now() - record.savedAt > options.maxAgeMs
-      ) {
+      if (options.maxAgeMs !== undefined && Date.now() - record.savedAt > options.maxAgeMs) {
         await enqueue(() => options.storage.removeItem(options.key))
         return
       }
@@ -136,11 +128,7 @@ export function persistFormDraft<T extends object>(
 
       applyingRestore = true
       for (const key of options.fields) {
-        if (
-          !disposed &&
-          !changedFields.has(key) &&
-          Object.hasOwn(decoded, key)
-        ) {
+        if (!disposed && !changedFields.has(key) && Object.hasOwn(decoded, key)) {
           ;(form.values as Record<string, unknown>)[key] = clone(decoded[key])
         }
       }

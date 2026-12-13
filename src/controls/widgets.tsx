@@ -1,11 +1,7 @@
 import { progress, type ProgressOptions } from '@ui-sdk/core/progress'
 import { slider, type SliderOptions } from '@ui-sdk/core/slider'
 import { switchPrimitive, type SwitchOptions } from '@ui-sdk/core/switch'
-import {
-  toggle,
-  type ToggleGroupOptions,
-  type ToggleOptions,
-} from '@ui-sdk/core/toggle'
+import { toggle, type ToggleGroupOptions, type ToggleOptions } from '@ui-sdk/core/toggle'
 
 import type { ChangeDetails } from '@ui-sdk/core'
 import {
@@ -102,10 +98,7 @@ export function Switch({
   const switchId = props.id ?? generatedId
   const labelId = useId()
   const current = checked ?? inner
-  const change: NonNullable<SwitchProps['onCheckedChange']> = async (
-    next,
-    details,
-  ) => {
+  const change: NonNullable<SwitchProps['onCheckedChange']> = async (next, details) => {
     if (inFlight.current) {
       return
     }
@@ -154,12 +147,10 @@ export function Switch({
         {...props}
         id={switchId}
         aria-label={
-          props['aria-label'] ??
-          (props['aria-labelledby'] || label ? undefined : 'Switch')
+          props['aria-label'] ?? (props['aria-labelledby'] || label ? undefined : 'Switch')
         }
         aria-labelledby={
-          props['aria-labelledby'] ??
-          (props['aria-label'] || !label ? undefined : labelId)
+          props['aria-labelledby'] ?? (props['aria-label'] || !label ? undefined : labelId)
         }
         aria-busy={pending || undefined}
         checked={current}
@@ -181,28 +172,23 @@ export function Switch({
 type SliderValueType = number | number[]
 
 /** Parts that accept caller-supplied classes on a Slider. */
-export type SliderPart =
-  | 'root'
-  | 'readout'
-  | 'control'
-  | 'track'
-  | 'fill'
-  | 'thumb'
+export type SliderPart = 'root' | 'readout' | 'control' | 'track' | 'fill' | 'thumb'
 
 /** A single value or range, with shared drag and keyboard behavior. */
 export type SliderProps<Value extends SliderValueType = number> = Omit<
   JSX.IntrinsicElements['div'],
   keyof SliderOptions<Value> | 'children' | 'className'
-> & SliderOptions<Value> & {
-  /** Visible label and base accessible name for the thumbs. */
-  label?: string
-  /** Displays the formatted value beside the label. */
-  showValue?: boolean
-  /** Adds classes to the slider's named visual parts. */
-  classNames?: Partial<Record<SliderPart, string>>
-  /** Extra CSS class on the root. */
-  className?: string
-}
+> &
+  SliderOptions<Value> & {
+    /** Visible label and base accessible name for the thumbs. */
+    label?: string
+    /** Displays the formatted value beside the label. */
+    showValue?: boolean
+    /** Adds classes to the slider's named visual parts. */
+    classNames?: Partial<Record<SliderPart, string>>
+    /** Extra CSS class on the root. */
+    className?: string
+  }
 
 /**
  * A single- or multi-thumb slider with Onyxia-rendered controls.
@@ -230,20 +216,12 @@ export function Slider<Value extends SliderValueType = number>({
       {(label || showValue) && (
         <div className={cx(styles.readout, classNames?.readout)}>
           {label && <span>{label}</span>}
-          {showValue && (
-            <SliderParts.Value>{(state) => state.text}</SliderParts.Value>
-          )}
+          {showValue && <SliderParts.Value>{(state) => state.text}</SliderParts.Value>}
         </div>
       )}
-      <SliderParts.Control
-        className={cx(styles.sliderTarget, classNames?.control)}
-      >
-        <SliderParts.Track
-          className={cx(styles.sliderTrack, classNames?.track)}
-        >
-          <SliderParts.Indicator
-            className={cx(styles.sliderFill, classNames?.fill)}
-          />
+      <SliderParts.Control className={cx(styles.sliderTarget, classNames?.control)}>
+        <SliderParts.Track className={cx(styles.sliderTrack, classNames?.track)}>
+          <SliderParts.Indicator className={cx(styles.sliderFill, classNames?.fill)} />
           {Array.from({ length: count }, (_, index) => (
             <SliderParts.Thumb
               key={index}
@@ -253,9 +231,7 @@ export function Slider<Value extends SliderValueType = number>({
               <SliderParts.ThumbInput
                 index={index}
                 className={styles.visuallyHidden}
-                aria-label={
-                  count === 1 ? name : name ? `${name} ${index + 1}` : undefined
-                }
+                aria-label={count === 1 ? name : name ? `${name} ${index + 1}` : undefined}
                 aria-labelledby={props['aria-labelledby']}
               />
             </SliderParts.Thumb>
@@ -280,11 +256,7 @@ type ToggleGroupContextValue = {
   disabled: boolean
   activeValue: string | null
   focus: (value: string) => void
-  change: (
-    value: string,
-    pressed: boolean,
-    details: ChangeDetails<'press' | 'imperative'>,
-  ) => void
+  change: (value: string, pressed: boolean, details: ChangeDetails<'press' | 'imperative'>) => void
   registerButton: (value: string, button: { focus: () => void } | null) => void
 }
 
@@ -358,13 +330,7 @@ export function ToggleButton({
       defaultPressed={grouped ? undefined : defaultPressed}
       disabled={disabled || undefined}
       aria-disabled={(grouped && group.disabled) || undefined}
-      tabIndex={
-        grouped && group.activeValue
-          ? group.activeValue === value
-            ? 0
-            : -1
-          : undefined
-      }
+      tabIndex={grouped && group.activeValue ? (group.activeValue === value ? 0 : -1) : undefined}
       data-toggle-value={grouped ? value : undefined}
       onFocus={(event) => {
         onFocus?.(event)
@@ -392,10 +358,7 @@ export type ToggleButtonGroupProps<Value extends string = string> = Omit<
   ToggleGroupOptions<Value>,
   'loop'
 > &
-  Omit<
-    JSX.IntrinsicElements['fieldset'],
-    'onChange' | 'value' | 'defaultValue'
-  > & {
+  Omit<JSX.IntrinsicElements['fieldset'], 'onChange' | 'value' | 'defaultValue'> & {
     /** Whether arrow-key focus wraps from the last button to the first. */
     loopFocus?: boolean
     /** Extra CSS class on the group. */
@@ -427,29 +390,20 @@ export function ToggleButtonGroup<Value extends string = string>({
 
   const selectedValue = selected.find((item) => availableValues.includes(item))
   const rovingValue =
-    (activeValue && availableValues.includes(activeValue)
-      ? activeValue
-      : null) ??
+    (activeValue && availableValues.includes(activeValue) ? activeValue : null) ??
     selectedValue ??
     availableValues[0] ??
     null
 
-  const registerButton = useCallback(
-    (key: string, button: { focus: () => void } | null) => {
-      if (button) {
-        buttonRefs.current.set(key, button)
-      } else {
-        buttonRefs.current.delete(key)
-      }
-    },
-    [],
-  )
+  const registerButton = useCallback((key: string, button: { focus: () => void } | null) => {
+    if (button) {
+      buttonRefs.current.set(key, button)
+    } else {
+      buttonRefs.current.delete(key)
+    }
+  }, [])
 
-  function change(
-    key: string,
-    pressed: boolean,
-    detail: ChangeDetails<'press' | 'imperative'>,
-  ) {
+  function change(key: string, pressed: boolean, detail: ChangeDetails<'press' | 'imperative'>) {
     const next = multiple
       ? pressed
         ? [...selected, key as Value]
@@ -480,9 +434,7 @@ export function ToggleButtonGroup<Value extends string = string>({
   }
 
   function onKeyDown(
-    event: Parameters<
-      NonNullable<JSX.IntrinsicElements['fieldset']['onKeyDown']>
-    >[0],
+    event: Parameters<NonNullable<JSX.IntrinsicElements['fieldset']['onKeyDown']>>[0],
   ) {
     props.onKeyDown?.(event)
     if (event.defaultPrevented || event.shiftKey) {
@@ -503,18 +455,13 @@ export function ToggleButtonGroup<Value extends string = string>({
     const current = availableValues.indexOf(rovingValue ?? '')
     const direction = event.key === forward ? 1 : -1
     const next =
-      current < 0
-        ? direction > 0
-          ? 0
-          : availableValues.length - 1
-        : current + direction
+      current < 0 ? (direction > 0 ? 0 : availableValues.length - 1) : current + direction
 
     if (!loopFocus && (next < 0 || next >= availableValues.length)) {
       return
     }
 
-    const nextValue =
-      availableValues[(next + availableValues.length) % availableValues.length]
+    const nextValue = availableValues[(next + availableValues.length) % availableValues.length]
 
     const button = buttonRefs.current.get(nextValue)
 
@@ -544,9 +491,7 @@ export function ToggleButtonGroup<Value extends string = string>({
         className={cx(styles.choiceGroup, styles.toggleGroup, className)}
         onKeyDown={onKeyDown}
       >
-        {groupLabel && (
-          <legend className={styles.visuallyHidden}>{groupLabel}</legend>
-        )}
+        {groupLabel && <legend className={styles.visuallyHidden}>{groupLabel}</legend>}
         {children}
       </fieldset>
     </ToggleGroupContext.Provider>
@@ -589,9 +534,7 @@ export function ProgressBar({
       {(!hideLabel || showValue) && (
         <div className={styles.readout}>
           {!hideLabel && <ProgressParts.Label>{label}</ProgressParts.Label>}
-          {showValue && (
-            <ProgressParts.Value>{(state) => state.text}</ProgressParts.Value>
-          )}
+          {showValue && <ProgressParts.Value>{(state) => state.text}</ProgressParts.Value>}
         </div>
       )}
       <ProgressParts.Track className={styles.progressTrack}>
@@ -621,11 +564,7 @@ export function Spinner({
   className,
 }: SpinnerProps) {
   return (
-    <span
-      role="status"
-      aria-label={label}
-      className={cx(styles.spinner, className)}
-    >
+    <span role="status" aria-label={label} className={cx(styles.spinner, className)}>
       <span className={styles.spinnerRing} data-size={size} aria-hidden />
       {children}
     </span>

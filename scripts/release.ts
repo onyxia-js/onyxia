@@ -31,9 +31,7 @@ function nextVersion(): string {
       !Bun.semver.satisfies(override, override) ||
       Bun.semver.order(override, currentVersion) <= 0
     ) {
-      throw new Error(
-        `Expected a version greater than ${currentVersion} in ${overridePath}`,
-      )
+      throw new Error(`Expected a version greater than ${currentVersion} in ${overridePath}`)
     }
 
     return override
@@ -46,9 +44,7 @@ function nextVersion(): string {
   }
 
   if (currentVersion.includes('-')) {
-    throw new Error(
-      `Set ${overridePath} to choose the next version after ${currentVersion}`,
-    )
+    throw new Error(`Set ${overridePath} to choose the next version after ${currentVersion}`)
   }
 
   const [major, minor, patch] = currentVersion.split('.').map(Number)
@@ -67,9 +63,7 @@ function nextVersion(): string {
 
 function readEntry(path: string) {
   const source = readFileSync(path, 'utf8').trim()
-  const frontmatter = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(
-    source,
-  )
+  const frontmatter = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source)
 
   if (!frontmatter) {
     throw new Error(`${path} must start with hype frontmatter`)
@@ -87,12 +81,7 @@ function readEntry(path: string) {
     throw new Error(`${path} has invalid YAML frontmatter`, { cause: error })
   }
 
-  if (
-    typeof hype !== 'number' ||
-    !Number.isFinite(hype) ||
-    hype < 0 ||
-    hype > 100
-  ) {
+  if (typeof hype !== 'number' || !Number.isFinite(hype) || hype < 0 || hype > 100) {
     throw new Error(`${path} must set hype to a number from 0 to 100`)
   }
 
@@ -138,9 +127,7 @@ if (command === 'prepare') {
     console.log(version)
   }
 } else if (command === 'notes') {
-  const [, latestVersion, firstRelease] = history.split(
-    /^## (\S+) \(\d{4}-\d{2}-\d{2}\)\n/m,
-  )
+  const [, latestVersion, firstRelease] = history.split(/^## (\S+) \(\d{4}-\d{2}-\d{2}\)\n/m)
 
   if (latestVersion === currentVersion && firstRelease) {
     console.log(firstRelease.trim())

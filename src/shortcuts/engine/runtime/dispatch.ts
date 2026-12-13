@@ -8,14 +8,9 @@ import type {
 
 import type { NormalizedKeyEvent } from 'onyxia/shortcuts/engine/types/public.js'
 
-export function matchesStep(
-  event: NormalizedKeyEvent,
-  step: CompiledStep,
-): boolean {
+export function matchesStep(event: NormalizedKeyEvent, step: CompiledStep): boolean {
   if (
-    step.physical
-      ? event.code !== step.code
-      : event.key !== step.key && event.code !== step.code
+    step.physical ? event.code !== step.code : event.key !== step.key && event.code !== step.code
   ) {
     return false
   }
@@ -86,10 +81,7 @@ export function chooseWinner(
   })[0]
 }
 
-export function applyConsumption(
-  binding: BindingRecord,
-  nativeEvent: ShortcutEvent,
-): void {
+export function applyConsumption(binding: BindingRecord, nativeEvent: ShortcutEvent): void {
   if (binding.preventDefault) {
     nativeEvent.preventDefault()
   }

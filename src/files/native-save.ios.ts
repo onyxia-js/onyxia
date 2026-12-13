@@ -1,8 +1,4 @@
-import {
-  UIApplication,
-  UIDocumentPickerViewController,
-  type UIWindow,
-} from 'one/ios/UIKit'
+import { UIApplication, UIDocumentPickerViewController, type UIWindow } from 'one/ios/UIKit'
 
 import { checkSaveAbort } from 'onyxia/files/file-error.js'
 import { withStagedFile } from 'onyxia/files/staged-file.js'
@@ -80,18 +76,13 @@ async function getExportPresenter() {
     (await presenter.isBeingPresented) ||
     (await presenter.transitionCoordinator) !== null
   ) {
-    throw new Error(
-      'No active iOS view controller can present the export picker',
-    )
+    throw new Error('No active iOS view controller can present the export picker')
   }
 
   return presenter
 }
 
-export async function exportCopy(
-  uri: string,
-  signal?: AbortSignal,
-): Promise<ExportResult> {
+export async function exportCopy(uri: string, signal?: AbortSignal): Promise<ExportResult> {
   checkSaveAbort(signal)
 
   const { presenter, picker } = await (async () => {
@@ -99,10 +90,7 @@ export async function exportCopy(
 
     checkSaveAbort(signal)
 
-    const picker = await UIDocumentPickerViewController.initForExportingAsCopy(
-      [uri],
-      true,
-    )
+    const picker = await UIDocumentPickerViewController.initForExportingAsCopy([uri], true)
 
     checkSaveAbort(signal)
     return { presenter, picker }
@@ -137,11 +125,7 @@ export async function exportCopy(
           if (destinations.length === 1) {
             finish('saved')
           } else {
-            fail(
-              new Error(
-                'The iOS export picker returned no confirmed destination',
-              ),
-            )
+            fail(new Error('The iOS export picker returned no confirmed destination'))
           }
         },
         documentPickerWasCancelled: () => finish('cancelled'),

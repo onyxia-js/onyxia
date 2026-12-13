@@ -1,13 +1,7 @@
 import type { AppCommandFields } from 'onyxia/app-commands/schema.js'
 
 /** Platforms an action may target. */
-export type AppCommandPlatform =
-  | 'web'
-  | 'ios'
-  | 'android'
-  | 'macos'
-  | 'linux'
-  | 'windows'
+export type AppCommandPlatform = 'web' | 'ios' | 'android' | 'macos' | 'linux' | 'windows'
 
 /** Disclosed categories of changes an action can make. */
 export interface AppCommandEffects {
@@ -157,10 +151,7 @@ export type AppCommandNavigationResult =
 /** Router integration used by actions that declare a route. */
 export interface AppCommandNavigator {
   /** Navigate to the route and resolve when the router reports an outcome. */
-  navigate(
-    url: string,
-    signal: AbortSignal,
-  ): Promise<AppCommandNavigationResult>
+  navigate(url: string, signal: AbortSignal): Promise<AppCommandNavigationResult>
   /** Return the current route if the router has a location. */
   location(): { route: string | null; modal: boolean } | undefined
   /** Subscribe to changes in the router location. */

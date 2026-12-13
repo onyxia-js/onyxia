@@ -2,12 +2,7 @@
 export declare const OnyxiaRecorder: {
   permissionState(): Promise<string>
   requestPermission(): Promise<string>
-  start(
-    id: string,
-    path: string,
-    sampleRate: number,
-    channels: number,
-  ): Promise<void>
+  start(id: string, path: string, sampleRate: number, channels: number): Promise<void>
   status(id: string): Promise<{
     state: string
     durationSeconds: number

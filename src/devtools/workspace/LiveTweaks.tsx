@@ -22,18 +22,13 @@ const PopoverParts = createParts(popover, {
   title: 'h2',
 })
 
-export function LiveTweaksPanel({
-  session,
-  send,
-}: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
   const { feedback, pending, submit } = useTweakCommands(send)
 
   return (
     <div className={styles.tabGrid}>
-      <div
-        className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}
-      >
+      <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
         <input
           className={cx(styles.input, styles.fill)}
           aria-label="Filter tweaks"
@@ -120,18 +115,14 @@ export function LiveTweaks({
               key={tweak.id}
               tweak={tweak}
               pending={pending}
-              set={(value) =>
-                submit({ type: 'tweak.set', id: tweak.id, value })
-              }
+              set={(value) => submit({ type: 'tweak.set', id: tweak.id, value })}
               revert={() => submit({ type: 'tweak.revert', id: tweak.id })}
             />
           ))}
         </section>
       ))}
       {visibleGroups.length === 0 && (
-        <p className={styles.empty}>
-          {entries.length ? 'No tweaks match your filter.' : empty}
-        </p>
+        <p className={styles.empty}>{entries.length ? 'No tweaks match your filter.' : empty}</p>
       )}
     </div>
   )
@@ -178,12 +169,7 @@ function TweakEditor({
 
   return (
     <div>
-      <div
-        className={cx(
-          styles.editorRow,
-          tweak.override !== null && styles.dirty,
-        )}
-      >
+      <div className={cx(styles.editorRow, tweak.override !== null && styles.dirty)}>
         <span className={styles.fill}>{name}</span>
         <div className={styles.editorValue}>
           {input.type === 'boolean' ? (
@@ -209,9 +195,7 @@ function TweakEditor({
               value={JSON.stringify(current)}
               onChange={(event) => {
                 const selected = event.currentTarget.value
-                const value = input.options.find(
-                  (option) => JSON.stringify(option) === selected,
-                )
+                const value = input.options.find((option) => JSON.stringify(option) === selected)
 
                 if (value !== undefined) {
                   void set(value)
@@ -219,17 +203,12 @@ function TweakEditor({
               }}
             >
               {[...new Set(input.options)].map((option) => (
-                <option
-                  key={JSON.stringify(option)}
-                  value={JSON.stringify(option)}
-                >
+                <option key={JSON.stringify(option)} value={JSON.stringify(option)}>
                   {option}
                 </option>
               ))}
             </select>
-          ) : input.type === 'xy' ||
-            input.type === 'easing' ||
-            input.type === 'spring' ? null : (
+          ) : input.type === 'xy' || input.type === 'easing' || input.type === 'spring' ? null : (
             <>
               {input.type === 'number' && typeof current === 'number' && (
                 <NumberStep
@@ -249,11 +228,7 @@ function TweakEditor({
                 defaultValue={String(current)}
                 onInput={(event) => setDraft(event.currentTarget.value)}
                 onKeyDown={(event) => {
-                  if (
-                    event.key === 'Enter' &&
-                    !pending &&
-                    draft !== undefined
-                  ) {
+                  if (event.key === 'Enter' && !pending && draft !== undefined) {
                     saveText(draft)
                   }
                 }}
@@ -406,10 +381,7 @@ function TweakColor({
         aria-label={`Edit ${name}, ${value}`}
         disabled={disabled}
       >
-        <span
-          className={styles.tweakSwatch}
-          style={{ backgroundColor: value }}
-        />
+        <span className={styles.tweakSwatch} style={{ backgroundColor: value }} />
         <code>{value}</code>
       </PopoverParts.Trigger>
       <PopoverParts.Content
@@ -418,9 +390,7 @@ function TweakColor({
         side="bottom"
         align="end"
       >
-        <PopoverParts.Title className={styles.editorHeading}>
-          {name}
-        </PopoverParts.Title>
+        <PopoverParts.Title className={styles.editorHeading}>{name}</PopoverParts.Title>
         <ColorPicker
           label={name}
           format="hex"
@@ -463,9 +433,7 @@ function NumberStep({
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Decrease ${tweak}`}
-        disabled={
-          disabled || !Number.isFinite(down) || down < (input.min ?? -Infinity)
-        }
+        disabled={disabled || !Number.isFinite(down) || down < (input.min ?? -Infinity)}
         onClick={() => void set(down)}
       >
         <Icon name="minus" />
@@ -474,9 +442,7 @@ function NumberStep({
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Increase ${tweak}`}
-        disabled={
-          disabled || !Number.isFinite(up) || up > (input.max ?? Infinity)
-        }
+        disabled={disabled || !Number.isFinite(up) || up > (input.max ?? Infinity)}
         onClick={() => void set(up)}
       >
         <Icon name="plus" />

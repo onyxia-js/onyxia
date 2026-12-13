@@ -1,10 +1,7 @@
 // UI SDK checks ancestor fieldsets when binding form controls. One exposes
 // fieldsets as ordinary elements and may omit the browser's named interface.
 export function installFieldsetInterface() {
-  if (
-    typeof HTMLElement === 'undefined' ||
-    'HTMLFieldSetElement' in globalThis
-  ) {
+  if (typeof HTMLElement === 'undefined' || 'HTMLFieldSetElement' in globalThis) {
     return
   }
 
@@ -104,8 +101,7 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
 
     // The root document is a plain object on One. Extend the instance
     // rather than changing Object.prototype.
-    const target =
-      candidate === rootDocument ? candidate : Object.getPrototypeOf(candidate)
+    const target = candidate === rootDocument ? candidate : Object.getPrototypeOf(candidate)
 
     Object.defineProperty(target, 'getRootNode', {
       configurable: true,

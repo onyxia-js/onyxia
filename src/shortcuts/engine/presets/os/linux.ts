@@ -26,6 +26,4 @@ const combos = [
 
 /** Reserved OS-level shortcuts on Linux desktops (window/workspace management). */
 export const linuxOsShortcuts: import('onyxia/shortcuts/engine/types/public.js').ShortcutBlocklistEntry[] =
-  combos.map((combo) =>
-    blocklistEntry(combo, { category: 'os', platform: 'linux' }),
-  )
+  combos.map((combo) => blocklistEntry(combo, { category: 'os', platform: 'linux' }))

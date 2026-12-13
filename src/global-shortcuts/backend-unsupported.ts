@@ -1,5 +1,8 @@
 import type { HotkeyBackend } from 'onyxia/global-shortcuts/backend-types.js'
-import type { GlobalShortcutPlatform, GlobalShortcutSupport } from 'onyxia/global-shortcuts/types.js'
+import type {
+  GlobalShortcutPlatform,
+  GlobalShortcutSupport,
+} from 'onyxia/global-shortcuts/types.js'
 
 /** Backend for entries with no global-hotkey mechanism. */
 export function unsupportedBackend(

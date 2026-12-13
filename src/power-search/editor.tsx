@@ -15,9 +15,7 @@ import {
   rangeOf,
 } from 'onyxia/power-search/types.js'
 
-export function initialOperand(
-  operator: PowerSearchOperator,
-): PowerSearchValue {
+export function initialOperand(operator: PowerSearchOperator): PowerSearchValue {
   switch (operator.kind) {
     case 'boolean':
       return false
@@ -34,10 +32,7 @@ function validDate(value: string, min?: string, max?: string) {
   return isISODate(value) && (!min || value >= min) && (!max || value <= max)
 }
 
-export function validOperand(
-  operator: PowerSearchOperator,
-  value: PowerSearchValue,
-): boolean {
+export function validOperand(operator: PowerSearchOperator, value: PowerSearchValue): boolean {
   switch (operator.kind) {
     case 'none':
       return value === null
@@ -54,30 +49,23 @@ export function validOperand(
       return typeof value === 'boolean'
     case 'choice': {
       const enabled = new Set(
-        operator.options
-          .filter((option) => !option.disabled)
-          .map((option) => option.value),
+        operator.options.filter((option) => !option.disabled).map((option) => option.value),
       )
 
       return operator.multiple
-        ? Array.isArray(value) &&
-            value.length > 0 &&
-            value.every((entry) => enabled.has(entry))
+        ? Array.isArray(value) && value.length > 0 && value.every((entry) => enabled.has(entry))
         : typeof value === 'string' && enabled.has(value)
     }
     case 'date':
-      return (
-        typeof value === 'string' &&
-        validDate(value, operator.min, operator.max)
-      )
+      return typeof value === 'string' && validDate(value, operator.min, operator.max)
     case 'date-range': {
       const range = rangeOf(value)
 
       return Boolean(
         range &&
-          range.start <= range.end &&
-          validDate(range.start, operator.min, operator.max) &&
-          validDate(range.end, operator.min, operator.max),
+        range.start <= range.end &&
+        validDate(range.start, operator.min, operator.max) &&
+        validDate(range.end, operator.min, operator.max),
       )
     }
     case 'custom':
@@ -112,13 +100,7 @@ export function OperandEditor({
         />
       )
     case 'boolean':
-      return (
-        <Switch
-          label="Value"
-          checked={value === true}
-          onCheckedChange={setValue}
-        />
-      )
+      return <Switch label="Value" checked={value === true} onCheckedChange={setValue} />
     case 'choice':
       return operator.multiple ? (
         <Select
@@ -128,9 +110,7 @@ export function OperandEditor({
           options={operator.options}
           value={
             Array.isArray(value)
-              ? value.filter(
-                  (entry): entry is string => typeof entry === 'string',
-                )
+              ? value.filter((entry): entry is string => typeof entry === 'string')
               : []
           }
           onValueChange={setValue}

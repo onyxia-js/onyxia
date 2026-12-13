@@ -4,17 +4,15 @@ import { join } from 'node:path'
 import { productionAppCommands } from 'onyxia/app-commands/bun'
 import { isSnapshot } from '../src/devtools/protocol.ts'
 
-test.each(['production', 'development'])(
-  'app command metadata in a %s Bun build',
-  async (mode) => {
-    const root = await mkdtemp(join(import.meta.dir, '.app-commands-plugin-'))
+test.each(['production', 'development'])('app command metadata in a %s Bun build', async (mode) => {
+  const root = await mkdtemp(join(import.meta.dir, '.app-commands-plugin-'))
 
-    try {
-      const entry = join(root, 'app.ts')
+  try {
+    const entry = join(root, 'app.ts')
 
-      await writeFile(
-        entry,
-        `
+    await writeFile(
+      entry,
+      `
         import { registerAppCommand as register, listAppCommands, runAppCommand } from 'onyxia/app-commands'
         import * as commands from 'onyxia/app-commands'
 
@@ -70,53 +68,52 @@ test.each(['production', 'development'])(
         dynamic.dispose()
         spread.dispose()
         `,
-      )
+    )
 
-      const build = await Bun.build({
-        entrypoints: [entry],
-        outdir: join(root, 'out'),
-        packages: 'external',
-        define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
-        plugins: [productionAppCommands()],
-      })
+    const build = await Bun.build({
+      entrypoints: [entry],
+      outdir: join(root, 'out'),
+      packages: 'external',
+      define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
+      plugins: [productionAppCommands()],
+    })
 
-      expect(build.success).toBe(true)
+    expect(build.success).toBe(true)
 
-      const code = await build.outputs[0].text()
-      const bundle = await import(join(root, 'out', 'app.js'))
-      const command = bundle.snapshot.find(({ id }) => id === 'bundle.count')
+    const code = await build.outputs[0].text()
+    const bundle = await import(join(root, 'out', 'app.js'))
+    const command = bundle.snapshot.find(({ id }) => id === 'bundle.count')
 
-      for (const marker of [
-        'registry description marker',
-        'effect disclosure marker',
-        'array item marker',
-        'result field marker',
-        'readiness note marker',
-        'namespace import marker',
-      ]) {
-        expect(code.includes(marker)).toBe(mode === 'development')
-      }
-
-      expect(code).toContain('spread override marker')
-      expect(bundle.unrelated).toBe('shadowed function marker')
-      expect(bundle.count).toBe(1)
-      expect(command.description).toBe(
-        mode === 'development' ? 'registry description marker' : undefined,
-      )
-
-      expect(command.execution).toEqual({
-        concurrency: 'overlap',
-        timeoutMs: 1000,
-        ...(mode === 'development' ? { retryable: true } : {}),
-      })
-
-      expect(command.title).toBe('Update count')
-      expect(command.group).toBe('Counters')
-      expect(isSnapshot({ actions: bundle.snapshot, tweaks: [] })).toBe(true)
-      expect(bundle.invocation.result).toEqual({ count: 3 })
-      expect(bundle.invalid.error.code).toBe('invalid_selection')
-    } finally {
-      await rm(root, { recursive: true, force: true })
+    for (const marker of [
+      'registry description marker',
+      'effect disclosure marker',
+      'array item marker',
+      'result field marker',
+      'readiness note marker',
+      'namespace import marker',
+    ]) {
+      expect(code.includes(marker)).toBe(mode === 'development')
     }
-  },
-)
+
+    expect(code).toContain('spread override marker')
+    expect(bundle.unrelated).toBe('shadowed function marker')
+    expect(bundle.count).toBe(1)
+    expect(command.description).toBe(
+      mode === 'development' ? 'registry description marker' : undefined,
+    )
+
+    expect(command.execution).toEqual({
+      concurrency: 'overlap',
+      timeoutMs: 1000,
+      ...(mode === 'development' ? { retryable: true } : {}),
+    })
+
+    expect(command.title).toBe('Update count')
+    expect(command.group).toBe('Counters')
+    expect(isSnapshot({ actions: bundle.snapshot, tweaks: [] })).toBe(true)
+    expect(bundle.invocation.result).toEqual({ count: 3 })
+    expect(bundle.invalid.error.code).toBe('invalid_selection')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

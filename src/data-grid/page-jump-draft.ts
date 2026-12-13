@@ -26,26 +26,17 @@ export interface GridPageJumpDraft {
  * Edits and validates a one-based page destination before navigation.
  * A new page or page size discards the old draft. An unknown total disables jumping.
  */
-export function useGridPageJumpDraft(
-  paging: GridPagination,
-): GridPageJumpDraft {
+export function useGridPageJumpDraft(paging: GridPagination): GridPageJumpDraft {
   const { page, pageSize, pageCount } = paging
   const available = pageCount !== undefined && pageCount > 1
   const disabled = paging.disabled || !available
-  const base = useMemo(
-    () => ({ page, pageSize, available }),
-    [page, pageSize, available],
-  )
+  const base = useMemo(() => ({ page, pageSize, available }), [page, pageSize, available])
 
   const [draft, setDraft] = useState<{ base: typeof base; text: string }>()
   const current = draft?.base === base ? draft : undefined
   const text = current?.text ?? String(page)
   const destination = Number(text)
-  const inRange =
-    available &&
-    /^\d+$/.test(text) &&
-    destination >= 1 &&
-    destination <= pageCount
+  const inRange = available && /^\d+$/.test(text) && destination >= 1 && destination <= pageCount
 
   const canJump = !disabled && inRange && paging.canGoToPage(destination)
 

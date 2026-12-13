@@ -7,6 +7,7 @@ import {
   type Key,
   type ReactNode,
 } from 'react'
+
 import type { One } from 'one'
 import { useValue, Values } from 'one/values'
 import { usePolish } from './preferences.js'
@@ -18,6 +19,7 @@ type Group = {
   enter: (id: Key, immediate?: boolean) => void
   leave: (id: Key) => void
 }
+
 const Delay = createContext<Group | null>(null)
 
 /** Share first-open delay and a warm period across sibling previews. */
@@ -40,51 +42,62 @@ export function DelayedGroup({
     active: Key | null
     instant: boolean
   }>({ active: null, instant: false })
+
   const current = useRef<Key | null>(null)
   const pending = useRef<Key | null>(null)
   const until = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
   useLayoutEffect(() => () => clearTimeout(timer.current), [])
+
   function enter(id: Key, immediate = false) {
     clearTimeout(timer.current)
     pending.current = id
-    const instant =
-      immediate || current.current !== null || Date.now() < until.current
+
+    const instant = immediate || current.current !== null || Date.now() < until.current
     function open() {
       pending.current = null
       current.current = id
       select({ active: id, instant })
     }
-    if (instant || delay <= 0) open()
-    else timer.current = setTimeout(open, delay)
+
+    if (instant || delay <= 0) {
+      open()
+    } else {
+      timer.current = setTimeout(open, delay)
+    }
   }
+
   function leave(id: Key) {
     if (pending.current === id) {
       clearTimeout(timer.current)
       pending.current = null
     }
+
     if (current.current === id) {
       current.current = null
       until.current = Date.now() + cooldown
       select({ active: null, instant: false })
     }
   }
-  return (
-    <Delay.Provider value={{ ...selection, enter, leave }}>
-      {children}
-    </Delay.Provider>
-  )
+
+  return <Delay.Provider value={{ ...selection, enter, leave }}>{children}</Delay.Provider>
 }
 
 /** Connect a unique key to the nearest delay group. Pass true to enter for keyboard focus. */
 export function useDelayedItem(id: Key) {
   const group = useContext(Delay)
   const latest = useRef(group)
+
   useLayoutEffect(() => {
     latest.current = group
   })
+
   useLayoutEffect(() => () => latest.current?.leave(id), [id])
-  if (!group) throw new Error('useDelayedItem requires DelayedGroup')
+  if (!group) {
+    throw new Error('useDelayedItem requires DelayedGroup')
+  }
+
   return {
     open: group.active === id,
     instant: group.instant,
@@ -102,17 +115,21 @@ const Indicator = createContext<{
   hover: (value: Key | null) => void
   foreground?: string
 } | null>(null)
+
 /** Register a selectable element and expose selection for foreground styling. */
-export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
-  value: Key,
-) {
+export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(value: Key) {
   const group = useContext(Indicator)
   const ref = useRef<T | null>(null)
   const nodes = group?.nodes
   const refresh = group?.refresh
+
   useLayoutEffect(() => {
     const node = ref.current
-    if (!node || !nodes) return
+
+    if (!node || !nodes) {
+      return
+    }
+
     nodes.set(value, node)
     refresh?.()
     return () => {
@@ -122,8 +139,13 @@ export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
   }, [nodes, value, refresh])
 
   const { transition } = useMotion()
-  if (!group) throw new Error('useIndicatorTarget requires SharedIndicator')
+
+  if (!group) {
+    throw new Error('useIndicatorTarget requires SharedIndicator')
+  }
+
   const highlighted = group.highlighted === value
+
   return {
     ref,
     selected: group.value === value,
@@ -131,7 +153,9 @@ export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
     props: {
       ref,
       onPointerEnter(event: { pointerType: string }) {
-        if (event.pointerType === 'mouse') group.hover(value)
+        if (event.pointerType === 'mouse') {
+          group.hover(value)
+        }
       },
       onPointerLeave() {
         group.hover(null)
@@ -188,39 +212,50 @@ export function SharedIndicator({
     width: number
     height: number
   }>()
+
   const [hovered, hover] = useState<Key | null>(null)
   const highlighted = followHover ? (hovered ?? value) : value
   const [dx, dy] = typeof inset === 'number' ? [inset, inset] : inset
+
   useLayoutEffect(() => {
     const container = root.current
     const target = nodes.get(highlighted)
+
     if (!container || !target) {
       set(undefined)
       return
     }
+
     function measure() {
-      if (!container || !target) return
+      if (!container || !target) {
+        return
+      }
+
       const parent = container.getBoundingClientRect()
       const box = target.getBoundingClientRect()
       const x = box.left - parent.left + (container.scrollLeft || 0)
       const y = box.top - parent.top + (container.scrollTop || 0)
       const { width, height } = box
+
       set((old) =>
-        old &&
-        old.x === x &&
-        old.y === y &&
-        old.width === width &&
-        old.height === height
+        old && old.x === x && old.y === y && old.width === width && old.height === height
           ? old
           : { x, y, width, height },
       )
     }
+
     measure()
+
     const observer = new ResizeObserver(measure)
+
     observer.observe(container)
-    for (const node of nodes.values()) observer.observe(node)
+    for (const node of nodes.values()) {
+      observer.observe(node)
+    }
+
     return () => observer.disconnect()
   })
+
   return (
     <Indicator.Provider
       value={{
@@ -245,13 +280,9 @@ export function SharedIndicator({
           <Highlight
             movement={movement}
             x={rect.x + dx}
-            y={
-              rect.y + (appearance === 'underline' ? rect.height - dy - 2 : dy)
-            }
+            y={rect.y + (appearance === 'underline' ? rect.height - dy - 2 : dy)}
             width={Math.max(0, rect.width - 2 * dx)}
-            height={
-              appearance === 'underline' ? 2 : Math.max(0, rect.height - 2 * dy)
-            }
+            height={appearance === 'underline' ? 2 : Math.max(0, rect.height - 2 * dy)}
             style={{
               borderRadius: 8,
               ...(appearance === 'outline'
@@ -295,27 +326,34 @@ function Highlight({
     top = useValue(y),
     w = useValue(width),
     h = useValue(height)
+
   const policy = useMotion()
   const { stiffness, damping, mass } = policy.spring
   const duration = policy.duration('reposition')
   const easing = policy.curve('reposition')
   const immediate = !policy.amount
+
   useLayoutEffect(() => {
     function move(value: typeof left, target: number) {
-      if (immediate || !duration) value.set(target)
-      else
+      if (immediate || !duration) {
+        value.set(target)
+      } else {
         void value.setSource(
           movement === 'spring'
             ? Values.spring(target, { stiffness, damping, mass })
             : Values.timing(target, { duration, easing }),
         )
+      }
     }
+
     move(left, x)
     move(top, y)
     move(w, width)
     move(h, height)
     return () => {
-      for (const value of [left, top, w, h]) value.stopAnimation()
+      for (const value of [left, top, w, h]) {
+        value.stopAnimation()
+      }
     }
   }, [
     left,
@@ -334,6 +372,7 @@ function Highlight({
     easing,
     immediate,
   ])
+
   return (
     <div
       aria-hidden="true"

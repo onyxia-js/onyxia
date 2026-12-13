@@ -1,8 +1,5 @@
 import { cornerOptionsToBorderRadius } from '@lisse/core'
-import {
-  generatePath,
-  type SmoothCornerOptions as LisseCornerOptions,
-} from '@lisse/core/path'
+import { generatePath, type SmoothCornerOptions as LisseCornerOptions } from '@lisse/core/path'
 
 import type { JSX } from 'one/jsx'
 import { useCallback, useEffect, useState } from 'react'
@@ -86,9 +83,7 @@ export function SmoothCorners({
       const { inlineSize: width, blockSize: height } = box
 
       setMeasurement((previous) =>
-        previous?.element === element &&
-        previous.width === width &&
-        previous.height === height
+        previous?.element === element && previous.width === width && previous.height === height
           ? previous
           : { element, width, height },
       )

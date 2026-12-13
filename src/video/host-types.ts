@@ -22,7 +22,5 @@ export interface VideoSurfaceProps {
   /** Publish a patch to the observed state while mounted. Times are in milliseconds. */
   report: (update: Partial<VideoState>) => void
   /** Attach a command receiver in a layout effect and detach it with null on cleanup. */
-  connect: (
-    send: ((kind: VideoCommand, position?: number) => void) | null,
-  ) => void
+  connect: (send: ((kind: VideoCommand, position?: number) => void) | null) => void
 }

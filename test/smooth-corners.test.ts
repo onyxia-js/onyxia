@@ -46,11 +46,7 @@ test('shadow layers paint back to front and handle an outline that collapses', (
   const layers = createShadowLayers(
     {
       inner: { color: 'black', spread: 20 },
-      outer: [
-        { color: 'red' },
-        { color: 'green', spread: -20 },
-        { color: 'blue' },
-      ],
+      outer: [{ color: 'red' }, { color: 'green', spread: -20 }, { color: 'blue' }],
     },
     corners,
     path,

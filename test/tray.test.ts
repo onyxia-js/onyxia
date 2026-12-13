@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import {
-  createTray,
-  getTrayAvailability,
-  showAppWindows,
-  TrayError,
-} from '../src/tray/index.js'
+import { createTray, getTrayAvailability, showAppWindows, TrayError } from '../src/tray/index.js'
 
 describe('system tray capability', () => {
   test('reports unavailable on the non-One macOS runtime used by Bun tests', async () => {

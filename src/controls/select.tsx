@@ -142,21 +142,15 @@ export function Select(props: SelectProps) {
     option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   )
 
-  const matches = visible
-    .filter((option) => !option.disabled)
-    .map((option) => option.value)
+  const matches = visible.filter((option) => !option.disabled).map((option) => option.value)
 
-  const allSelected =
-    matches.length > 0 && matches.every((key) => values.includes(key))
+  const allSelected = matches.length > 0 && matches.every((key) => values.includes(key))
 
   // The SDK core renders ordinary options. Keep filtered bulk selection in the
   // wrapper so selected values outside the current query survive the operation.
   let bulkKey = `${id}-all`
 
-  while (
-    props.options.some((option) => option.value === bulkKey) ||
-    values.includes(bulkKey)
-  ) {
+  while (props.options.some((option) => option.value === bulkKey) || values.includes(bulkKey)) {
     bulkKey += '-'
   }
 
@@ -171,8 +165,7 @@ export function Select(props: SelectProps) {
     .map((option) => option.label)
     .join(', ')
 
-  const showClear =
-    props.multiple && props.clearable && values.length > 0 && !props.disabled
+  const showClear = props.multiple && props.clearable && values.length > 0 && !props.disabled
 
   function part(partName: SelectPart, ...defaults: string[]) {
     return cx(...(props.unstyled ? [] : defaults), props.classNames?.[partName])
@@ -258,11 +251,7 @@ export function Select(props: SelectProps) {
             aria-describedby={describedBy(id, props.description, props.error)}
             className={part('trigger', styles.box, styles.selectTrigger)}
             onKeyDown={(event) => {
-              if (
-                !open &&
-                showClear &&
-                (event.key === 'Backspace' || event.key === 'Delete')
-              ) {
+              if (!open && showClear && (event.key === 'Backspace' || event.key === 'Delete')) {
                 event.preventDefault()
                 changeMany([])
               }
@@ -332,9 +321,7 @@ export function Select(props: SelectProps) {
         </div>
         {props.name &&
           !props.disabled &&
-          values.map((key) => (
-            <input key={key} type="hidden" name={props.name} value={key} />
-          ))}
+          values.map((key) => <input key={key} type="hidden" name={props.name} value={key} />)}
         <SelectParts.Content
           alignItemWithTrigger={false}
           className={part('content', styles.selectPanel)}
@@ -357,18 +344,12 @@ export function Select(props: SelectProps) {
                 value={option.value}
                 label={option.label}
                 disabled={option.disabled}
-                aria-selected={
-                  option.value === bulkKey ? allSelected : undefined
-                }
+                aria-selected={option.value === bulkKey ? allSelected : undefined}
                 className={part('item', styles.option)}
               >
-                <span className={props.classNames?.itemLabel}>
-                  {option.label}
-                </span>
+                <span className={props.classNames?.itemLabel}>{option.label}</span>
                 {option.description && (
-                  <span className={part('itemDescription', styles.help)}>
-                    {option.description}
-                  </span>
+                  <span className={part('itemDescription', styles.help)}>{option.description}</span>
                 )}
               </SelectParts.Item>
             ))}

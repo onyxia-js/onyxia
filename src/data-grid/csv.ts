@@ -1,13 +1,9 @@
 import type { RowData } from '@tanstack/table-core'
 import type { GridTable } from 'onyxia/data-grid/index.js'
 
-type ExportColumn<T extends RowData> = ReturnType<
-  GridTable<T>['getVisibleLeafColumns']
->[number]
+type ExportColumn<T extends RowData> = ReturnType<GridTable<T>['getVisibleLeafColumns']>[number]
 
-type ExportRow<T extends RowData> = ReturnType<
-  GridTable<T>['getRowModel']
->['rows'][number]
+type ExportRow<T extends RowData> = ReturnType<GridTable<T>['getRowModel']>['rows'][number]
 
 /** Options for exporting loaded grid data to CSV. */
 export interface GridCsvOptions<T extends RowData> {
@@ -17,13 +13,7 @@ export interface GridCsvOptions<T extends RowData> {
    * Use filtered-records to include loaded records inside collapsed groups and branches.
    * Repeated IDs and IDs absent from the loaded dataset are ignored.
    */
-  rows?:
-    | 'page'
-    | 'displayed'
-    | 'filtered'
-    | 'filtered-records'
-    | 'selected'
-    | readonly string[]
+  rows?: 'page' | 'displayed' | 'filtered' | 'filtered-records' | 'selected' | readonly string[]
   /** Filters the export to these IDs. Without an explicit order, only visible columns are considered. */
   columnIds?: readonly string[]
   /** Exports these accessor columns in caller order, including hidden columns explicitly named here. */
@@ -59,8 +49,7 @@ export interface GridCsvProgress {
 }
 
 /** Options for generating a cancellable CSV stream. */
-export interface GridCsvStreamOptions<T extends RowData>
-  extends GridCsvOptions<T> {
+export interface GridCsvStreamOptions<T extends RowData> extends GridCsvOptions<T> {
   /** Aborts the stream and rejects pending and subsequent reads. */
   signal?: AbortSignal
   /** Called after each emitted record. The header reports zero data rows. */
@@ -111,9 +100,7 @@ export function streamGridCsv<T extends RowData>(
       pull(controller) {
         if (table.options.columns !== columnDefs) {
           release()
-          controller.error(
-            new Error('Grid column definitions changed during CSV export'),
-          )
+          controller.error(new Error('Grid column definitions changed during CSV export'))
 
           return
         }
@@ -144,10 +131,7 @@ export function streamGridCsv<T extends RowData>(
   )
 }
 
-function csvRecords<T extends RowData>(
-  table: GridTable<T>,
-  options: GridCsvOptions<T>,
-) {
+function csvRecords<T extends RowData>(table: GridTable<T>, options: GridCsvOptions<T>) {
   const { rows: scope, formatHeader, formatValue } = options
   const columns = getExportColumns(table, options)
   const rows = columns.length ? getExportRows(table, scope).slice() : []
@@ -163,11 +147,7 @@ function csvRecords<T extends RowData>(
       const name = column.columnDef.header
 
       return csvField(
-        formatHeader
-          ? formatHeader(column)
-          : typeof name === 'string'
-            ? name
-            : column.id,
+        formatHeader ? formatHeader(column) : typeof name === 'string' ? name : column.id,
       )
     })
 
@@ -192,9 +172,7 @@ function getExportColumns<T extends RowData>(
   const allowed = columnIds && new Set(columnIds)
 
   if (orderedColumnIds) {
-    const columns = new Map(
-      table.getAllLeafColumns().map((column) => [column.id, column]),
-    )
+    const columns = new Map(table.getAllLeafColumns().map((column) => [column.id, column]))
 
     return Array.from(new Set(orderedColumnIds)).flatMap((id) => {
       const column = columns.get(id)
@@ -207,9 +185,7 @@ function getExportColumns<T extends RowData>(
     ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
-  ].filter(
-    (column) => column.accessorFn && (!allowed || allowed.has(column.id)),
-  )
+  ].filter((column) => column.accessorFn && (!allowed || allowed.has(column.id)))
 }
 
 function csvRecord(fields: string[]): string {
@@ -230,11 +206,7 @@ function getExportRows<T extends RowData>(
 
   switch (scope) {
     case 'displayed':
-      return [
-        ...table.getTopRows(),
-        ...table.getCenterRows(),
-        ...table.getBottomRows(),
-      ]
+      return [...table.getTopRows(), ...table.getCenterRows(), ...table.getBottomRows()]
     case 'selected':
       return table.getSelectedRowModel().flatRows
     case 'filtered':
@@ -246,9 +218,7 @@ function getExportRows<T extends RowData>(
   }
 }
 
-function getFilteredRecords<T extends RowData>(
-  table: GridTable<T>,
-): ExportRow<T>[] {
+function getFilteredRecords<T extends RowData>(table: GridTable<T>): ExportRow<T>[] {
   const records: ExportRow<T>[] = []
 
   function collect(rows: readonly ExportRow<T>[]) {
@@ -271,17 +241,11 @@ function csvField(value: unknown): string {
   }
 
   const text =
-    value instanceof Date && Number.isFinite(value.getTime())
-      ? value.toISOString()
-      : String(value)
+    value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : String(value)
 
   // Prefix formula-like text before quoting so spreadsheet importers can read it as text.
   const escaped =
-    typeof value !== 'number' && /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u.test(text)
-      ? `'${text}`
-      : text
+    typeof value !== 'number' && /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u.test(text) ? `'${text}` : text
 
-  return /[",\r\n]/u.test(escaped)
-    ? `"${escaped.replaceAll('"', '""')}"`
-    : escaped
+  return /[",\r\n]/u.test(escaped) ? `"${escaped.replaceAll('"', '""')}"` : escaped
 }

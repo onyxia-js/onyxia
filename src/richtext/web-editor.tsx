@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 import type { RichTextEditorHandle, RichTextEditorProps } from 'onyxia/richtext/contract.js'
 import { mountEditor } from 'onyxia/richtext/engine.web.js'
@@ -22,10 +16,7 @@ export const WebEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(
       options.current = props
     })
 
-    useImperativeHandle<
-      RichTextEditorHandle | null,
-      RichTextEditorHandle | null
-    >(ref, () => {
+    useImperativeHandle<RichTextEditorHandle | null, RichTextEditorHandle | null>(ref, () => {
       if (!session) {
         return null
       }

@@ -17,10 +17,7 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
     kind: 'linux',
     file(id) {
       const path = join(directory, id)
-      const createWritable = async (
-        signal?: AbortSignal,
-        onOutputAttempt?: () => void,
-      ) => {
+      const createWritable = async (signal?: AbortSignal, onOutputAttempt?: () => void) => {
         const writer = await createLinuxStoredWriter(directory, path, signal)
 
         onOutputAttempt?.()
@@ -88,11 +85,7 @@ async function assertStoredDirectory(path: string) {
   }
 }
 
-async function createLinuxStoredWriter(
-  directory: string,
-  path: string,
-  signal?: AbortSignal,
-) {
+async function createLinuxStoredWriter(directory: string, path: string, signal?: AbortSignal) {
   await mkdir(directory, { recursive: true, mode: 0o700 })
   await assertStoredDirectory(directory)
 

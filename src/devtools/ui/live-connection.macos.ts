@@ -24,9 +24,8 @@ interface PanelSocket {
   close(): void
 }
 
-const NativeWebSocket = (
-  globalThis as unknown as { WebSocket: new (url: string) => PanelSocket }
-).WebSocket
+const NativeWebSocket = (globalThis as unknown as { WebSocket: new (url: string) => PanelSocket })
+  .WebSocket
 
 export type LiveSession = Session & {
   relayId: string
@@ -50,9 +49,7 @@ type Pending = {
 
 function discoveryRecords(): DiscoveryRecord[] {
   const files = FileManager.default
-  const home = decodeURIComponent(
-    new URL(files.homeDirectoryForCurrentUser).pathname,
-  )
+  const home = decodeURIComponent(new URL(files.homeDirectoryForCurrentUser).pathname)
 
   const path = `${home.replace(/\/$/, '')}/Library/Caches/onyxia-devtools/v1`
 
@@ -172,8 +169,7 @@ export function useLiveConnection() {
         }
 
         connections.set(record.instanceId, link)
-        socket.onopen = () =>
-          socket.send(encodeFrame('hello', { grant: record.panelGrant }))
+        socket.onopen = () => socket.send(encodeFrame('hello', { grant: record.panelGrant }))
 
         socket.onmessage = ({ data }) => {
           if (connections.get(record.instanceId) !== link) {
@@ -185,11 +181,7 @@ export function useLiveConnection() {
           if (frame?.type === 'ready') {
             link.ready = true
             publish()
-          } else if (
-            link.ready &&
-            frame?.type === 'session' &&
-            isSession(frame.session)
-          ) {
+          } else if (link.ready && frame?.type === 'session' && isSession(frame.session)) {
             link.sessions.set(frame.session.id, frame.session)
             publish()
           } else if (
@@ -207,11 +199,7 @@ export function useLiveConnection() {
             ])
 
             publish()
-          } else if (
-            link.ready &&
-            frame?.type === 'disconnected' &&
-            isId(frame.sessionId)
-          ) {
+          } else if (link.ready && frame?.type === 'disconnected' && isId(frame.sessionId)) {
             link.sessions.delete(frame.sessionId)
             link.logs.delete(frame.sessionId)
             publish()
@@ -266,9 +254,7 @@ export function useLiveConnection() {
     return new Promise((resolve) => {
       try {
         pending.current.set(requestId, { link, resolve })
-        link.socket.send(
-          encodeFrame('request', { requestId, sessionId: session.id, command }),
-        )
+        link.socket.send(encodeFrame('request', { requestId, sessionId: session.id, command }))
       } catch {
         pending.current.delete(requestId)
         resolve({

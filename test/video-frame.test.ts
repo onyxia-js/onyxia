@@ -103,9 +103,7 @@ test('rejects time outside duration and cancellation', async () => {
     }),
   ).rejects.toMatchObject({ name: 'AbortError' })
 
-  expect(new VideoFrameError('decode-failed', 'failed').code).toBe(
-    'decode-failed',
-  )
+  expect(new VideoFrameError('decode-failed', 'failed').code).toBe('decode-failed')
 })
 
 test('cancels while waiting for the video to load', async () => {

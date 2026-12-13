@@ -30,10 +30,7 @@ function wrapCssCalls(path: string, localPath: string, source: string) {
       bindings.set(imports, 'namespace')
     } else {
       for (const item of imports.elements) {
-        if (
-          !item.isTypeOnly &&
-          (item.propertyName ?? item.name).text === 'css'
-        ) {
+        if (!item.isTypeOnly && (item.propertyName ?? item.name).text === 'css') {
           bindings.set(item, 'named')
         }
       }
@@ -66,8 +63,7 @@ function wrapCssCalls(path: string, localPath: string, source: string) {
 
   function isImportedCss(expression: ts.Expression) {
     if (ts.isIdentifier(expression)) {
-      const declaration =
-        checker.getSymbolAtLocation(expression)?.declarations?.[0]
+      const declaration = checker.getSymbolAtLocation(expression)?.declarations?.[0]
 
       return declaration && bindings.get(declaration) === 'named'
     }
@@ -77,8 +73,7 @@ function wrapCssCalls(path: string, localPath: string, source: string) {
       expression.name.text === 'css' &&
       ts.isIdentifier(expression.expression)
     ) {
-      const declaration = checker.getSymbolAtLocation(expression.expression)
-        ?.declarations?.[0]
+      const declaration = checker.getSymbolAtLocation(expression.expression)?.declarations?.[0]
 
       return declaration && bindings.get(declaration) === 'namespace'
     }
@@ -92,8 +87,7 @@ function wrapCssCalls(path: string, localPath: string, source: string) {
       const { line, character } = file.getLineAndCharacterOfPosition(start)
       const location = `${localPath.split(sep).join('/')}:${line + 1}:${character + 1}`
       const printed = printer.printNode(ts.EmitHint.Expression, node, file)
-      const authored =
-        printed.length > 1024 ? `${printed.slice(0, 1023)}…` : printed
+      const authored = printed.length > 1024 ? `${printed.slice(0, 1023)}…` : printed
 
       inserts.push(
         { at: start, text: `${helper}(` },
@@ -115,9 +109,7 @@ function wrapCssCalls(path: string, localPath: string, source: string) {
   let code = ''
   let cursor = 0
 
-  for (const { at, text } of inserts.sort(
-    (left, right) => left.at - right.at,
-  )) {
+  for (const { at, text } of inserts.sort((left, right) => left.at - right.at)) {
     code += source.slice(cursor, at) + text
     cursor = at
   }

@@ -38,10 +38,7 @@ export interface ShortcutEvent {
  * - `"allow-in-editable"` always allows the binding.
  * - `"allow-if-meta"` allows the binding only while Ctrl or Meta is pressed.
  */
-export type EditablePolicy =
-  | 'ignore-editable'
-  | 'allow-in-editable'
-  | 'allow-if-meta'
+export type EditablePolicy = 'ignore-editable' | 'allow-in-editable' | 'allow-if-meta'
 
 /** Keyboard event phase used for bindings and recording. */
 export type KeyEventType = 'keydown' | 'keyup'
@@ -674,10 +671,7 @@ export type ShortcutRuntime = {
    * Supply the origin-first ancestry when available so `within` bindings can
    * resolve nested boundaries. DOM targets are also subscribed automatically.
    */
-  handleEvent(
-    event: ShortcutEvent,
-    composedPath?: readonly object[],
-  ): EvaluationTrace
+  handleEvent(event: ShortcutEvent, composedPath?: readonly object[]): EvaluationTrace
 
   /** Clears pending sequence progress, for example when the app loses focus. */
   reset(): void
@@ -700,11 +694,7 @@ export type ShortcutRuntime = {
    * This accepts the same binding inputs as {@link bind}. The explicit element
    * overrides `within` when object-form input already declares one.
    */
-  bindWithin(
-    within: object,
-    input: BindingInput,
-    handler?: ShortcutHandler,
-  ): BindingHandle
+  bindWithin(within: object, input: BindingInput, handler?: ShortcutHandler): BindingHandle
 
   /**
    * Checks a combo against the configured blocklist without registering it.
@@ -802,10 +792,7 @@ export type ShortcutRuntime = {
    *
    * This does not mutate runtime state or invoke handlers.
    */
-  explain(
-    event: ShortcutEvent,
-    composedPath?: readonly object[],
-  ): EvaluationTrace
+  explain(event: ShortcutEvent, composedPath?: readonly object[]): EvaluationTrace
 
   /**
    * Removes listeners, clears state, and rejects any active recording.

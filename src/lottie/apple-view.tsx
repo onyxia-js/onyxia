@@ -11,24 +11,16 @@ export function AppleView({
   message(message: string): void
   fail(message: string): void
 }) {
-  const Animation = Reflect.get(
-    swift,
-    'OnyxiaAnimation',
-  ) as typeof swift.OnyxiaAnimation
+  const Animation = Reflect.get(swift, 'OnyxiaAnimation') as typeof swift.OnyxiaAnimation
 
   return (
-    <div
-      aria-hidden
-      style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
-    >
+    <div aria-hidden style={{ width: '100%', height: '100%', pointerEvents: 'none' }}>
       <Animation
         style={{ width: '100%', height: '100%' }}
         json={json}
         command={command}
         onReady={(value) => message(JSON.stringify({ type: 'ready', value }))}
-        onProgress={(value) =>
-          message(JSON.stringify({ type: 'progress', value }))
-        }
+        onProgress={(value) => message(JSON.stringify({ type: 'progress', value }))}
         onEnded={() => message(JSON.stringify({ type: 'ended' }))}
         onFailure={fail}
       />

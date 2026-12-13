@@ -57,11 +57,7 @@ export interface GridKeyboardOptions {
   /** Receives plain text from a paste event on a focused data cell. Return true to consume it. */
   pasteText?: (rowId: string, columnId: string, text: string) => boolean
   /** Handles Control+V or Meta+V on a focused data cell. Return true to consume the shortcut. */
-  pasteCell?: (
-    rowId: string,
-    columnId: string,
-    source: HTMLDivElement,
-  ) => boolean
+  pasteCell?: (rowId: string, columnId: string, source: HTMLDivElement) => boolean
 }
 
 type GridEntryProps = Pick<
@@ -69,10 +65,7 @@ type GridEntryProps = Pick<
   'ref' | 'tabIndex' | 'onKeyDown' | 'onBlur' | 'aria-keyshortcuts'
 >
 
-type FocusBoundaryProps = Pick<
-  ComponentPropsWithRef<'span'>,
-  'ref' | 'tabIndex'
->
+type FocusBoundaryProps = Pick<ComponentPropsWithRef<'span'>, 'ref' | 'tabIndex'>
 
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
@@ -107,8 +100,7 @@ export interface GridKeyboardBindings {
 
 const noRows: readonly { id: string }[] = []
 
-const cellControls =
-  'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
+const cellControls = 'button, input, select, textarea, a[href], [tabindex], [contenteditable]'
 
 function focusControl(control: Element) {
   if (
@@ -162,9 +154,7 @@ export function useGridKeyboard({
   >(() => undefined)
 
   const nodes = useRef(new Map<string, HTMLDivElement>())
-  const pending = useRef<{ id: string; requestedFrom?: Element | null } | null>(
-    null,
-  )
+  const pending = useRef<{ id: string; requestedFrom?: Element | null } | null>(null)
 
   const lastCell = useRef<{
     row: string
@@ -193,8 +183,7 @@ export function useGridKeyboard({
     return { rows, rowIndices }
   }, [enabled, top, center, bottom])
 
-  const keyFor = (row: string, column: GridKeyboardColumn) =>
-    JSON.stringify([row, column])
+  const keyFor = (row: string, column: GridKeyboardColumn) => JSON.stringify([row, column])
 
   function focusCell(node: HTMLDivElement, columnId: GridKeyboardColumn) {
     node.focus()
@@ -218,9 +207,7 @@ export function useGridKeyboard({
     } else {
       pending.current = {
         id,
-        requestedFrom: recover
-          ? undefined
-          : gridRef.current?.ownerDocument.activeElement,
+        requestedFrom: recover ? undefined : gridRef.current?.ownerDocument.activeElement,
       }
 
       retainColumn?.(typeof column === 'string' ? column : undefined)
@@ -295,9 +282,7 @@ export function useGridKeyboard({
 
       const previous = lastCell.current
       const nextColumn =
-        columnIndex >= 0
-          ? columnIndex
-          : Math.min(previous?.columnIndex ?? 0, columns.length - 1)
+        columnIndex >= 0 ? columnIndex : Math.min(previous?.columnIndex ?? 0, columns.length - 1)
 
       focusedCell.current = null
       lastCell.current = null
@@ -305,15 +290,11 @@ export function useGridKeyboard({
 
       const replacement = rowIsDisplayed ? undefined : recoverRow?.(row)
       const nearest =
-        focusNearestRow && previous?.row === row
-          ? Math.min(previous.rowIndex, rows.length - 1)
-          : -1
+        focusNearestRow && previous?.row === row ? Math.min(previous.rowIndex, rows.length - 1) : -1
 
       const nextRow = rowIsDisplayed
         ? rowIndex
-        : ((replacement === undefined
-            ? undefined
-            : rowIndices.get(replacement)) ?? nearest)
+        : ((replacement === undefined ? undefined : rowIndices.get(replacement)) ?? nearest)
 
       if (!focusAt(nextRow, nextColumn, true)) {
         retainColumn?.(undefined)
@@ -462,10 +443,7 @@ export function useGridKeyboard({
       })
     }
 
-    if (
-      event.relatedTarget &&
-      !event.currentTarget.contains(event.relatedTarget)
-    ) {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
       pending.current = null
       retainColumn?.(undefined)
     }
@@ -476,9 +454,8 @@ export function useGridKeyboard({
       ref: enabled ? gridRef : undefined,
       tabIndex: enabled ? 0 : undefined,
       'aria-keyshortcuts': enabled
-        ? [selectPage && 'Control+A Meta+A', focusSearch && '/']
-            .filter(Boolean)
-            .join(' ') || undefined
+        ? [selectPage && 'Control+A Meta+A', focusSearch && '/'].filter(Boolean).join(' ') ||
+          undefined
         : undefined,
       onKeyDown: enabled ? enter : undefined,
       onBlur: enabled || retainColumn ? leave : undefined,
@@ -512,8 +489,7 @@ export function useGridKeyboard({
       if (!enabled) {
         return retainColumn
           ? {
-              onFocus: () =>
-                retainColumn(typeof column === 'string' ? column : undefined),
+              onFocus: () => retainColumn(typeof column === 'string' ? column : undefined),
             }
           : {}
       }
@@ -528,9 +504,7 @@ export function useGridKeyboard({
           select && 'Space Shift+Space',
           selectPage && 'Control+A Meta+A',
           copyCell && typeof column === 'string' && 'Control+C Meta+C',
-          (pasteCell || pasteText) &&
-            typeof column === 'string' &&
-            'Control+V Meta+V',
+          (pasteCell || pasteText) && typeof column === 'string' && 'Control+V Meta+V',
           activate && 'Enter',
           navigate && 'ArrowLeft ArrowRight',
         ]
@@ -584,8 +558,7 @@ export function useGridKeyboard({
               columnIndex: columns.indexOf(column),
               rowIndex: index ?? -1,
               pinned:
-                index !== undefined &&
-                (index < top.length || index >= top.length + center.length),
+                index !== undefined && (index < top.length || index >= top.length + center.length),
             }
 
             focusedCell.current = id
@@ -597,16 +570,14 @@ export function useGridKeyboard({
                 if (
                   event.defaultPrevented ||
                   event.target !== event.currentTarget ||
-                  event.currentTarget.ownerDocument.activeElement !==
-                    event.currentTarget
+                  event.currentTarget.ownerDocument.activeElement !== event.currentTarget
                 ) {
                   return
                 }
 
-                const clipboard =
-                  event.clipboardData as ClipboardEvent['clipboardData'] & {
-                    getData?: (type: string) => string
-                  }
+                const clipboard = event.clipboardData as ClipboardEvent['clipboardData'] & {
+                  getData?: (type: string) => string
+                }
 
                 const text = clipboard?.getData?.('text/plain')
 
@@ -616,16 +587,12 @@ export function useGridKeyboard({
               }
             : undefined,
         onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-          if (
-            selectPageFromKeyboard(event) ||
-            focusSearchFromKeyboard(event, { row, column })
-          ) {
+          if (selectPageFromKeyboard(event) || focusSearchFromKeyboard(event, { row, column })) {
             return
           }
 
           const key = event.key.toLowerCase()
-          const clipboardAction =
-            key === 'c' ? copyCell : key === 'v' ? pasteCell : undefined
+          const clipboardAction = key === 'c' ? copyCell : key === 'v' ? pasteCell : undefined
 
           if (
             clipboardAction &&
@@ -708,8 +675,7 @@ export function useGridKeyboard({
             !event.ctrlKey &&
             (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
           ) {
-            const towardEnd =
-              (event.key === 'ArrowRight') === (direction === 'ltr')
+            const towardEnd = (event.key === 'ArrowRight') === (direction === 'ltr')
 
             if (navigate(towardEnd ? 'end' : 'start')) {
               event.preventDefault()
@@ -739,10 +705,7 @@ export function useGridKeyboard({
               nextRow = Math.max(0, rowIndex - rowsPerPage.current)
               break
             case 'PageDown':
-              nextRow = Math.min(
-                rows.length - 1,
-                rowIndex + rowsPerPage.current,
-              )
+              nextRow = Math.min(rows.length - 1, rowIndex + rowsPerPage.current)
 
               break
             case 'Home':

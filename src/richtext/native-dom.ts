@@ -85,10 +85,7 @@ class VirtualContainer extends VirtualNode {
       return child
     }
 
-    child.parentNode?.childNodes.splice(
-      child.parentNode.childNodes.indexOf(child),
-      1,
-    )
+    child.parentNode?.childNodes.splice(child.parentNode.childNodes.indexOf(child), 1)
 
     child.parentNode = this as VirtualParent
     this.childNodes.push(child)
@@ -122,16 +119,13 @@ class VirtualElement extends VirtualContainer {
 
   get firstElementChild(): VirtualElement | null {
     return (
-      this.childNodes.find(
-        (child): child is VirtualElement => child instanceof VirtualElement,
-      ) ?? null
+      this.childNodes.find((child): child is VirtualElement => child instanceof VirtualElement) ??
+      null
     )
   }
 
   get classList() {
-    const names = (this.getAttribute('class') ?? '')
-      .split(/\s+/)
-      .filter(Boolean)
+    const names = (this.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
 
     return {
       contains: (name: string) => names.includes(name),
@@ -153,10 +147,7 @@ class VirtualElement extends VirtualContainer {
           .replace(/\s*!important\s*$/i, '')
 
         properties.set(name, value)
-        if (
-          name === 'text-decoration-line' &&
-          !properties.has('text-decoration')
-        ) {
+        if (name === 'text-decoration-line' && !properties.has('text-decoration')) {
           properties.set('text-decoration', value)
         }
       }
@@ -166,8 +157,7 @@ class VirtualElement extends VirtualContainer {
       get length() {
         return properties.size
       },
-      getPropertyValue: (name: string) =>
-        properties.get(name.toLowerCase()) ?? '',
+      getPropertyValue: (name: string) => properties.get(name.toLowerCase()) ?? '',
     }
   }
 
@@ -259,10 +249,7 @@ class VirtualDocument {
   }
 }
 
-function virtualizeHTML(
-  node: ParsedHTMLNode,
-  document: VirtualDocument,
-): VirtualNode | null {
+function virtualizeHTML(node: ParsedHTMLNode, document: VirtualDocument): VirtualNode | null {
   if (node.nodeName === '#text') {
     return document.createTextNode(node.value ?? '')
   }
@@ -271,11 +258,7 @@ function virtualizeHTML(
     return null
   }
 
-  const element = new VirtualElement(
-    document,
-    node.tagName ?? node.nodeName,
-    node.attrs,
-  )
+  const element = new VirtualElement(document, node.tagName ?? node.nodeName, node.attrs)
 
   for (const child of node.childNodes ?? []) {
     const virtualChild = virtualizeHTML(child, document)
@@ -302,9 +285,7 @@ export function parseNativeHTML(html: string, schema: Schema): ProseMirrorNode {
   }
 
   const parsed = DOMParser.fromSchema(schema).parse(fragment as never)
-  const content = parsed.childCount
-    ? parsed.content
-    : schema.nodes.paragraph.create()
+  const content = parsed.childCount ? parsed.content : schema.nodes.paragraph.create()
 
   const doc = schema.nodes.doc.create(null, content)
 
@@ -313,10 +294,7 @@ export function parseNativeHTML(html: string, schema: Schema): ProseMirrorNode {
 }
 
 function escapeHTML(value: string) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 function serializeVirtual(node: VirtualNode): string {
@@ -325,17 +303,12 @@ function serializeVirtual(node: VirtualNode): string {
   }
 
   if (!(node instanceof VirtualElement)) {
-    return node instanceof VirtualContainer
-      ? node.childNodes.map(serializeVirtual).join('')
-      : ''
+    return node instanceof VirtualContainer ? node.childNodes.map(serializeVirtual).join('') : ''
   }
 
   const tag = node.nodeName.toLowerCase()
   const attributes = [...node.attributes]
-    .map(
-      ([name, value]) =>
-        ` ${name}="${escapeHTML(value).replaceAll('"', '&quot;')}"`,
-    )
+    .map(([name, value]) => ` ${name}="${escapeHTML(value).replaceAll('"', '&quot;')}"`)
     .join('')
 
   const open = `<${tag}${attributes}>`
@@ -364,17 +337,11 @@ function serializeVirtual(node: VirtualNode): string {
   return `${open}${node.childNodes.map(serializeVirtual).join('')}</${tag}>`
 }
 
-export function serializeNativeHTML(
-  node: ProseMirrorNode,
-  schema: Schema,
-): string {
+export function serializeNativeHTML(node: ProseMirrorNode, schema: Schema): string {
   const document = new VirtualDocument()
-  const fragment = DOMSerializer.fromSchema(schema).serializeFragment(
-    node.content,
-    {
-      document: document as never,
-    },
-  )
+  const fragment = DOMSerializer.fromSchema(schema).serializeFragment(node.content, {
+    document: document as never,
+  })
 
   return serializeVirtual(fragment as unknown as VirtualNode)
 }

@@ -7,15 +7,10 @@ test('native playback can request a byte range while the video is still arriving
   const signal = new AbortController()
   let dispose: (() => void) | undefined
   const address = Promise.withResolvers<string>()
-  const transfer = serveVideo(
-    video.readable,
-    5,
-    signal.signal,
-    (url, close) => {
-      dispose = close
-      address.resolve(url)
-    },
-  )
+  const transfer = serveVideo(video.readable, 5, signal.signal, (url, close) => {
+    dispose = close
+    address.resolve(url)
+  })
 
   try {
     const url = await address.promise

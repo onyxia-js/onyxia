@@ -12,11 +12,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
       props.mode === 'live' ? (
         <LiveInspector {...props} />
       ) : (
-        <PreviewStyles
-          session={
-            sessions.find(({ id }) => id === props.sessionId) ?? sessions[0]
-          }
-        />
+        <PreviewStyles session={sessions.find(({ id }) => id === props.sessionId) ?? sessions[0]} />
       ),
   },
 ]

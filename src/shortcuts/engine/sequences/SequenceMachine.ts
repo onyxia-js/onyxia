@@ -35,10 +35,7 @@ export class SequenceMachine {
 
   cloneActive(now: number, activeScopes: readonly string[]): SequenceState[] {
     return this.states
-      .filter(
-        (state) =>
-          state.expiresAt > now && activeScopes.includes(state.matchedScope),
-      )
+      .filter((state) => state.expiresAt > now && activeScopes.includes(state.matchedScope))
       .map((state) => ({ ...state }))
   }
 
@@ -61,10 +58,7 @@ export class SequenceMachine {
     let candidate: Candidate | undefined
 
     for (const state of sourceStates) {
-      if (
-        state.bindingId !== binding.id ||
-        state.matchedScope !== matchedScope
-      ) {
+      if (state.bindingId !== binding.id || state.matchedScope !== matchedScope) {
         continue
       }
 
@@ -104,10 +98,7 @@ export class SequenceMachine {
       }
     }
 
-    if (
-      binding.keyEvent === normalized.type &&
-      (!normalized.repeat || binding.allowRepeat)
-    ) {
+    if (binding.keyEvent === normalized.type && (!normalized.repeat || binding.allowRepeat)) {
       const firstStep = binding.steps[0]!
 
       if (matchesStep(normalized, firstStep)) {

@@ -23,8 +23,7 @@ export function useGridColumnHandle<T extends RowData>(
     column.columns.length > 0 ||
     !column.getIsVisible() ||
     (action === 'resize' && !column.getCanResize()) ||
-    (action === 'reorder' &&
-      Boolean(column.getIsPinned() || column.getIsGrouped()))
+    (action === 'reorder' && Boolean(column.getIsPinned() || column.getIsGrouped()))
 
   const commit = useRef<Commit | undefined>(undefined)
   const mouse = useRef<{ id: number; x: number; commit: Commit } | null>(null)
@@ -35,8 +34,7 @@ export function useGridColumnHandle<T extends RowData>(
 
     const apply = captureColumn(table, column, action)
 
-    return (delta: number, step: boolean) =>
-      apply(direction === 'rtl' ? -delta : delta, step)
+    return (delta: number, step: boolean) => apply(direction === 'rtl' ? -delta : delta, step)
   }
 
   const ref = useGesture(
@@ -118,9 +116,7 @@ export function useGridColumnHandle<T extends RowData>(
 }
 
 function movableColumns<T extends RowData>(table: GridTable<T>) {
-  return table
-    .getCenterVisibleLeafColumns()
-    .filter((item) => !item.getIsGrouped())
+  return table.getCenterVisibleLeafColumns().filter((item) => !item.getIsGrouped())
 }
 
 /** Available actions for one column adjustment. An unavailable step is undefined. */
@@ -196,8 +192,7 @@ function captureColumn<T extends RowData>(
       }
 
       const { min, max } = getGridColumnSizeBounds(table, current)
-      const defaultWidth =
-        current.columnDef.size ?? table.options.defaultColumn?.size ?? 150
+      const defaultWidth = current.columnDef.size ?? table.options.defaultColumn?.size ?? 150
 
       const clamp = (size: number) => Math.min(max, Math.max(min, size))
 
@@ -240,17 +235,13 @@ function captureColumn<T extends RowData>(
       return
     }
 
-    const target = step
-      ? undefined
-      : ids[closestRow(centers, from, center + delta)]
+    const target = step ? undefined : ids[closestRow(centers, from, center + delta)]
 
     if (!step && (!target || target === column.id)) {
       return
     }
 
-    const columns = table
-      .getAllFlatColumns()
-      .filter((item) => !item.columns.length)
+    const columns = table.getAllFlatColumns().filter((item) => !item.columns.length)
 
     const schema = new Map(columns.map((item) => [item.id, item]))
     const movable = new Set(ids)
@@ -277,11 +268,7 @@ function captureColumn<T extends RowData>(
         return pendingOrder
       }
 
-      return arrayMove(
-        order,
-        order.indexOf(column.id),
-        order.indexOf(destination),
-      )
+      return arrayMove(order, order.indexOf(column.id), order.indexOf(destination))
     })
   }
 }

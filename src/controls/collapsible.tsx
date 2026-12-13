@@ -51,20 +51,12 @@ export function Collapsible({
   ...props
 }: CollapsibleProps) {
   return (
-    <CollapsibleParts.Root
-      {...props}
-      className={cx(styles.disclosure, className)}
-    >
-      <CollapsibleParts.Trigger
-        className={cx(styles.box, styles.disclosureTrigger)}
-      >
+    <CollapsibleParts.Root {...props} className={cx(styles.disclosure, className)}>
+      <CollapsibleParts.Trigger className={cx(styles.box, styles.disclosureTrigger)}>
         {trigger}
         <DisclosureChevron />
       </CollapsibleParts.Trigger>
-      <CollapsibleParts.Panel
-        keepMounted={keepMounted}
-        className={styles.disclosurePanel}
-      >
+      <CollapsibleParts.Panel keepMounted={keepMounted} className={styles.disclosurePanel}>
         {children}
       </CollapsibleParts.Panel>
     </CollapsibleParts.Root>

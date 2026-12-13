@@ -78,20 +78,10 @@ export function ColorArea({
 }
 
 /** Edits one channel inside a ColorPicker. */
-export function ColorSlider({
-  channel = 'hue',
-  label,
-  className,
-}: ColorSliderProps) {
+export function ColorSlider({ channel = 'hue', label, className }: ColorSliderProps) {
   return (
-    <ColorParts.Slider
-      channel={channel}
-      className={cx(styles.colorSlider, className)}
-    >
-      <ColorParts.SliderThumb
-        className={styles.colorThumb}
-        aria-label={label}
-      />
+    <ColorParts.Slider channel={channel} className={cx(styles.colorSlider, className)}>
+      <ColorParts.SliderThumb className={styles.colorThumb} aria-label={label} />
     </ColorParts.Slider>
   )
 }
@@ -123,9 +113,7 @@ export function ColorField({
       id={id}
       aria-label={label}
       className={cx(styles.box, styles.colorField, className)}
-      render={(props) => (
-        <input {...props} value={undefined} defaultValue={props.value} />
-      )}
+      render={(props) => <input {...props} value={undefined} defaultValue={props.value} />}
     />
   )
 }
@@ -144,11 +132,7 @@ export function ColorPicker({
   ...options
 }: ColorPickerProps) {
   return (
-    <ColorParts.Root
-      {...options}
-      aria-label={label}
-      className={cx(styles.colorPicker, className)}
-    >
+    <ColorParts.Root {...options} aria-label={label} className={cx(styles.colorPicker, className)}>
       {children ?? (
         <>
           <ColorArea />
@@ -161,10 +145,7 @@ export function ColorPicker({
         </>
       )}
       {presets?.length ? (
-        <ColorParts.Swatches
-          className={styles.colorPresets}
-          aria-label="Preset colors"
-        >
+        <ColorParts.Swatches className={styles.colorPresets} aria-label="Preset colors">
           {presets.map(({ label, value }) => (
             <ColorParts.SwatchItem
               key={value}

@@ -25,9 +25,7 @@ export async function deleteLinuxFile(uri: string): Promise<void> {
   try {
     await linuxFile(uri).delete()
   } catch (error) {
-    if (
-      !(error instanceof Error && 'code' in error && error.code === 'ENOENT')
-    ) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
       throw error
     }
   }

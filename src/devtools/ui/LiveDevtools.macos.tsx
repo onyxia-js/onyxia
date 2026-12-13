@@ -19,27 +19,21 @@ export default function LiveDevtools() {
     setTitle(title)
   }, [setTitle, title])
 
-  const soleSession =
-    sessions.length === 1 ? sessionKey(sessions[0]) : undefined
+  const soleSession = sessions.length === 1 ? sessionKey(sessions[0]) : undefined
 
   useEffect(() => {
     if (selected || !soleSession) {
       return
     }
 
-    const timer = setTimeout(
-      () => setSelected((choice) => choice ?? soleSession),
-      200,
-    )
+    const timer = setTimeout(() => setSelected((choice) => choice ?? soleSession), 200)
 
     return () => clearTimeout(timer)
   }, [selected, soleSession])
 
   return (
     <main className={styles.devtools}>
-      <ProjectBar
-        onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}
-      >
+      <ProjectBar onKeepOnTopChange={(pinned) => setLevel(pinned ? 'floating' : 'normal')}>
         {sessions.length > 1 || (selected && !current && soleSession) ? (
           <Menu.Root>
             <Menu.Trigger
@@ -47,15 +41,10 @@ export default function LiveDevtools() {
               aria-label="App session"
             >
               {current && <SessionIcon label={current.label} />}
-              <span className={styles.projectName}>
-                {current?.project ?? 'Choose a session'}
-              </span>
+              <span className={styles.projectName}>{current?.project ?? 'Choose a session'}</span>
               <Icon name="down" />
             </Menu.Trigger>
-            <Menu.Popup
-              className={cx(styles.menu, styles.sessionMenu)}
-              align="start"
-            >
+            <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
               {sessions.map((session) => (
                 <Menu.Item
                   className={styles.menuItem}
@@ -63,8 +52,7 @@ export default function LiveDevtools() {
                   onClick={() => setSelected(sessionKey(session))}
                 >
                   <span className={styles.fill}>
-                    {session.project} · {session.label} ·{' '}
-                    {session.id.slice(0, 6)}
+                    {session.project} · {session.label} · {session.id.slice(0, 6)}
                   </span>
                   <SessionIcon label={session.label} />
                   {current === session && <Icon name="check" />}
@@ -75,9 +63,7 @@ export default function LiveDevtools() {
         ) : (
           <div className={styles.sessionHeading}>
             {current && <SessionIcon label={current.label} />}
-            <span className={styles.projectName}>
-              {current?.project ?? 'DevTools'}
-            </span>
+            <span className={styles.projectName}>{current?.project ?? 'DevTools'}</span>
           </div>
         )}
       </ProjectBar>
@@ -117,9 +103,7 @@ export default function LiveDevtools() {
 function SessionIcon({ label }: { label: string }) {
   return (
     <span className={styles.sessionPlatformIcon}>
-      <Icon
-        name={label === 'Web' ? 'web' : label === 'iOS' ? 'phone' : 'sessions'}
-      />
+      <Icon name={label === 'Web' ? 'web' : label === 'iOS' ? 'phone' : 'sessions'} />
     </span>
   )
 }

@@ -29,10 +29,7 @@ export function columnWindow(
   }
 
   const count = boundaries.length - 1
-  const first = Math.min(
-    count,
-    Math.max(0, boundary(left, true) - 1 - overscan),
-  )
+  const first = Math.min(count, Math.max(0, boundary(left, true) - 1 - overscan))
 
   return {
     first,
@@ -46,10 +43,7 @@ export function columnTracks(
   retained: number,
 ): Track[] {
   const count = boundaries.length - 1
-  const visible = Array.from(
-    { length: end - first },
-    (_, index) => first + index,
-  )
+  const visible = Array.from({ length: end - first }, (_, index) => first + index)
 
   if (retained >= 0 && retained < first) {
     visible.unshift(retained)
@@ -99,8 +93,7 @@ export function useBodyColumns({
   overscan: number | undefined
   retained: string | undefined
 }) {
-  const enabled =
-    overscan !== undefined && Number.isSafeInteger(overscan) && overscan >= 0
+  const enabled = overscan !== undefined && Number.isSafeInteger(overscan) && overscan >= 0
 
   // Sizing is a table state slice; the column objects remain stable when their widths change.
   const boundaries = useMemo(() => {
@@ -126,21 +119,12 @@ export function useBodyColumns({
         return
       }
 
-      const logical =
-        direction === 'rtl' ? width - viewport - physical : physical
+      const logical = direction === 'rtl' ? width - viewport - physical : physical
 
       const left = logical - centerStart
-      const next = columnWindow(
-        boundaries,
-        left,
-        left + viewport,
-        overscan ?? 0,
-      )
+      const next = columnWindow(boundaries, left, left + viewport, overscan ?? 0)
 
-      if (
-        current.current?.first === next.first &&
-        current.current.end === next.end
-      ) {
+      if (current.current?.first === next.first && current.current.end === next.end) {
         return
       }
 
@@ -167,10 +151,7 @@ export function useBodyColumns({
     }
 
     const first = viewport && range ? Math.min(columns.length, range.first) : 0
-    const end = Math.min(
-      columns.length,
-      viewport && range ? range.end : 6 + (overscan ?? 0),
-    )
+    const end = Math.min(columns.length, viewport && range ? range.end : 6 + (overscan ?? 0))
 
     return columnTracks(
       boundaries,

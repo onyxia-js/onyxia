@@ -12,6 +12,7 @@ import {
   type Key,
   type Ref,
 } from 'react'
+
 import { resolveMotion, useMotion } from './motion.js'
 import styles from './transitions.module.css'
 
@@ -60,11 +61,7 @@ function milliseconds(value: number | undefined) {
 }
 
 function bindTransitions(policy = resolveMotion()) {
-  function recipe(
-    name: string,
-    options: TransitionOptions,
-    effect?: One.CSSProperties,
-  ) {
+  function recipe(name: string, options: TransitionOptions, effect?: One.CSSProperties) {
     const instant = policy.instant || options.instant
     const className = [
       instant ? styles.instant : policy.amount === 0 ? styles.fade : name,
@@ -72,6 +69,7 @@ function bindTransitions(policy = resolveMotion()) {
     ]
       .filter(Boolean)
       .join(' ')
+
     const style: One.CSSProperties = {
       ...options.style,
       ...effect,
@@ -80,11 +78,12 @@ function bindTransitions(policy = resolveMotion()) {
       '--polish-delay': milliseconds((options.delay ?? 0) / policy.speed),
       '--polish-easing': options.easing ?? policy.easing('enter'),
       '--polish-out': options.easing ?? policy.easing('exit'),
-      '--polish-reduced':
-        policy.reduced && !instant ? 'opacity, display' : 'none',
+      '--polish-reduced': policy.reduced && !instant ? 'opacity, display' : 'none',
     }
+
     return { className, style }
   }
+
   return {
     /** Fade without moving. */
     fade(options: TransitionOptions = {}) {
@@ -101,10 +100,9 @@ function bindTransitions(policy = resolveMotion()) {
     slide(options: SlideOptions = {}) {
       const direction = options.direction ?? 'down'
       const distance = Math.max(0, options.distance ?? 8) * policy.amount
-      const x =
-        direction === 'left' ? -distance : direction === 'right' ? distance : 0
-      const y =
-        direction === 'up' ? -distance : direction === 'down' ? distance : 0
+      const x = direction === 'left' ? -distance : direction === 'right' ? distance : 0
+      const y = direction === 'up' ? -distance : direction === 'down' ? distance : 0
+
       return recipe(styles.slide, options, {
         '--polish-slide-x': x + 'px',
         '--polish-slide-y': y + 'px',
@@ -113,8 +111,7 @@ function bindTransitions(policy = resolveMotion()) {
     /** Fade and soften the content. */
     blur(options: BlurOptions = {}) {
       return recipe(styles.blur, options, {
-        '--polish-blur':
-          Math.max(0, options.radius ?? 4) * policy.amount + 'px',
+        '--polish-blur': Math.max(0, options.radius ?? 4) * policy.amount + 'px',
       })
     },
   }
@@ -133,25 +130,38 @@ type Anchor = RefObject<HTMLElement | null>
 /** Project the trigger center onto the nearest point inside a positioned panel. */
 export function useAnchorOrigin(anchor: Anchor, panel: Anchor) {
   const [origin, set] = useState('center')
+
   // A conditional panel can mount without either ref object changing.
   useLayoutEffect(() => {
     const trigger = anchor.current
     const node = panel.current
-    if (!trigger || !node) return
+
+    if (!trigger || !node) {
+      return
+    }
+
     function update() {
       const a = trigger?.getBoundingClientRect()
       const b = node?.getBoundingClientRect()
-      if (!a || !b) return
+
+      if (!a || !b) {
+        return
+      }
+
       const project = (x: number, size: number) =>
         Math.min(100, Math.max(0, (100 * x) / (size || 1))) + '%'
+
       set(
         project(a.left + a.width / 2 - b.left, b.width) +
           ' ' +
           project(a.top + a.height / 2 - b.top, b.height),
       )
     }
+
     update()
+
     const observer = new ResizeObserver(update)
+
     observer.observe(node)
     observer.observe(trigger)
     document.addEventListener('scroll', update, true)
@@ -162,6 +172,7 @@ export function useAnchorOrigin(anchor: Anchor, panel: Anchor) {
       window.removeEventListener('resize', update)
     }
   })
+
   return origin
 }
 
@@ -188,11 +199,7 @@ function Layer({
       hidden={hidden}
       inert={hidden}
       aria-hidden={hidden || undefined}
-      className={
-        styles.layer +
-        ' ' +
-        (hidden && exit ? exit.className : (className ?? ''))
-      }
+      className={styles.layer + ' ' + (hidden && exit ? exit.className : (className ?? ''))}
       style={hidden && exit ? exit.style : style}
     >
       {children}
@@ -224,11 +231,7 @@ export function Swap({
   /** Coordinated replacement treatment. */
   effect?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant'
   /** Optional stable footprint. */
-  size?:
-    | 'current'
-    | 'largest'
-    | 'animate'
-    | Pick<One.CSSProperties, 'width' | 'height'>
+  size?: 'current' | 'largest' | 'animate' | Pick<One.CSSProperties, 'width' | 'height'>
   /** Override both timings in milliseconds. */
   duration?: number
 }) {
@@ -237,42 +240,44 @@ export function Swap({
   const recipe =
     effect === 'instant'
       ? recipes.fade({ ...options, instant: true })
-      : recipes[
-          effect === 'replace'
-            ? 'fadeScale'
-            : effect === 'crossfade'
-              ? 'fade'
-              : effect
-        ](options)
+      : recipes[effect === 'replace' ? 'fadeScale' : effect === 'crossfade' ? 'fade' : effect](
+          options,
+        )
+
   const host = useRef<HTMLSpanElement>(null)
   const [largest, setLargest] = useState({ minWidth: 0, minHeight: 0 })
+
   useLayoutEffect(() => {
     const node = host.current
-    if (!node || size !== 'largest') return
+
+    if (!node || size !== 'largest') {
+      return
+    }
+
     function measure() {
       const rect = node?.getBoundingClientRect()
-      if (rect)
+
+      if (rect) {
         setLargest((old) => ({
           minWidth: Math.max(old.minWidth, rect.width),
           minHeight: Math.max(old.minHeight, rect.height),
         }))
+      }
     }
+
     measure()
+
     const observer = new ResizeObserver(measure)
+
     observer.observe(node)
     return () => observer.disconnect()
   }, [size])
+
   const content = (
     <span
       ref={host}
       className={styles.swap}
-      style={
-        size === 'largest'
-          ? largest
-          : typeof size === 'object'
-            ? size
-            : undefined
-      }
+      style={size === 'largest' ? largest : typeof size === 'object' ? size : undefined}
     >
       <Presence>
         <Layer
@@ -285,11 +290,8 @@ export function Swap({
       </Presence>
     </span>
   )
-  return size === 'animate' ? (
-    <AutoSize axis="both">{content}</AutoSize>
-  ) : (
-    content
-  )
+
+  return size === 'animate' ? <AutoSize axis="both">{content}</AutoSize> : content
 }
 
 /** Reveal keyed children once each with bounded entrance delays. */
@@ -307,6 +309,7 @@ export function Stagger({
 }) {
   const recipes = useTransitions()
   const { stagger } = useMotion()
+
   return Children.toArray(children).map((child, index) => (
     <div
       key={isValidElement(child) ? child.key : index}
@@ -342,36 +345,60 @@ export function AutoSize({
   const [moving, setMoving] = useState(false)
   const horizontal = axis !== 'height'
   const vertical = axis !== 'width'
+
   useLayoutEffect(() => {
     const node = ref.current
+
     setMoving(false)
-    if (!node || instant || duration <= 0) return
+    if (!node || instant || duration <= 0) {
+      return
+    }
+
     let generation = 0
     let previous = node.getBoundingClientRect()
+
     width.set(previous.width)
     height.set(previous.height)
+
     const observer = new ResizeObserver(() => {
       const next = node.getBoundingClientRect()
+
       if (
         (!horizontal || next.width === previous.width) &&
         (!vertical || next.height === previous.height)
-      )
+      ) {
         return
+      }
+
       previous = next
+
       const token = ++generation
+
       setMoving(true)
+
       const animate = (value: typeof width, to: number) => {
         // Retarget from the current sample, including during a reversal.
         value.stopAnimation()
         return value.setSource(Values.timing(to, { duration, easing }))
       }
+
       const pending = []
-      if (horizontal) pending.push(animate(width, next.width))
-      if (vertical) pending.push(animate(height, next.height))
+
+      if (horizontal) {
+        pending.push(animate(width, next.width))
+      }
+
+      if (vertical) {
+        pending.push(animate(height, next.height))
+      }
+
       void Promise.all(pending).then(() => {
-        if (token === generation) setMoving(false)
+        if (token === generation) {
+          setMoving(false)
+        }
       })
     })
+
     observer.observe(node)
     return () => {
       generation++
@@ -380,6 +407,7 @@ export function AutoSize({
       height.stopAnimation()
     }
   }, [instant, duration, easing, horizontal, vertical, width, height])
+
   return (
     <div
       style={{
@@ -388,13 +416,7 @@ export function AutoSize({
         overflow: moving ? 'hidden' : undefined,
       }}
       motion={
-        moving
-          ? horizontal
-            ? vertical
-              ? { width, height }
-              : { width }
-            : { height }
-          : undefined
+        moving ? (horizontal ? (vertical ? { width, height } : { width }) : { height }) : undefined
       }
     >
       <div

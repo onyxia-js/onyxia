@@ -11,12 +11,7 @@ import {
 
 import { history, redo, undo } from '@tiptap/pm/history'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import {
-  liftListItem,
-  sinkListItem,
-  splitListItem,
-  wrapInList,
-} from '@tiptap/pm/schema-list'
+import { liftListItem, sinkListItem, splitListItem, wrapInList } from '@tiptap/pm/schema-list'
 
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
@@ -96,11 +91,7 @@ function textPositions(doc: ProseMirrorNode) {
   return { text: text.join(''), positions }
 }
 
-function positionAtOffset(
-  positions: readonly TextPosition[],
-  offset: number,
-  textLength: number,
-) {
+function positionAtOffset(positions: readonly TextPosition[], offset: number, textLength: number) {
   if (!positions.length) {
     return 1
   }
@@ -123,10 +114,7 @@ function positionAtOffset(
   return positions[offset]?.from ?? last.to
 }
 
-function offsetAtPosition(
-  positions: readonly TextPosition[],
-  position: number,
-) {
+function offsetAtPosition(positions: readonly TextPosition[], position: number) {
   const exact = positions.findIndex((item) => item.from >= position)
 
   if (exact >= 0) {
@@ -315,11 +303,7 @@ export class NativeRichTextModel {
     }
 
     const next = parseNativeHTML(html, schema)
-    const transaction = this.state.tr.replaceWith(
-      0,
-      this.state.doc.content.size,
-      next.content,
-    )
+    const transaction = this.state.tr.replaceWith(0, this.state.doc.content.size, next.content)
 
     transaction.setSelection(TextSelection.atStart(transaction.doc))
     this.dispatch(transaction)
@@ -343,9 +327,7 @@ export class NativeRichTextModel {
     }
 
     this.state = this.state.apply(
-      this.state.tr.setSelection(
-        TextSelection.create(doc, selection.anchor, selection.head),
-      ),
+      this.state.tr.setSelection(TextSelection.create(doc, selection.anchor, selection.head)),
     )
 
     this.publish(false)
@@ -369,18 +351,15 @@ export class NativeRichTextModel {
         case 'paragraph':
           return setBlockType(schema.nodes.paragraph)
         case 'heading1':
-          return selection.parent.type.name === 'heading' &&
-            selection.parent.attrs.level === 1
+          return selection.parent.type.name === 'heading' && selection.parent.attrs.level === 1
             ? setBlockType(schema.nodes.paragraph)
             : setBlockType(schema.nodes.heading, { level: 1 })
         case 'heading2':
-          return selection.parent.type.name === 'heading' &&
-            selection.parent.attrs.level === 2
+          return selection.parent.type.name === 'heading' && selection.parent.attrs.level === 2
             ? setBlockType(schema.nodes.paragraph)
             : setBlockType(schema.nodes.heading, { level: 2 })
         case 'heading3':
-          return selection.parent.type.name === 'heading' &&
-            selection.parent.attrs.level === 3
+          return selection.parent.type.name === 'heading' && selection.parent.attrs.level === 3
             ? setBlockType(schema.nodes.paragraph)
             : setBlockType(schema.nodes.heading, { level: 3 })
         case 'blockquote':
@@ -411,10 +390,7 @@ export class NativeRichTextModel {
     for (let depth = $from.depth; depth > 0; depth -= 1) {
       const type = $from.node(depth).type
 
-      if (
-        type === schema.nodes.bulletList ||
-        type === schema.nodes.orderedList
-      ) {
+      if (type === schema.nodes.bulletList || type === schema.nodes.orderedList) {
         currentDepth = depth
         break
       }
@@ -423,10 +399,7 @@ export class NativeRichTextModel {
     if (!currentDepth) {
       const wrapSelection = wrapInList(target)
 
-      return (
-        state: EditorState,
-        dispatch?: (tr: Parameters<EditorState['apply']>[0]) => void,
-      ) => {
+      return (state: EditorState, dispatch?: (tr: Parameters<EditorState['apply']>[0]) => void) => {
         if (wrapSelection(state, dispatch)) {
           return true
         }
@@ -488,10 +461,7 @@ export class NativeRichTextModel {
         return true
       }
 
-      const transaction = state.tr.setNodeMarkup(
-        $from.before(currentDepth),
-        target,
-      )
+      const transaction = state.tr.setNodeMarkup($from.before(currentDepth), target)
 
       dispatch(transaction)
       return true
@@ -506,9 +476,7 @@ export class NativeRichTextModel {
     }
 
     const { state } = this
-    const range = state.selection.empty
-      ? this.linkRangeAtSelection()
-      : state.selection
+    const range = state.selection.empty ? this.linkRangeAtSelection() : state.selection
 
     const mark = schema.marks.link.create({ href })
 
@@ -541,15 +509,9 @@ export class NativeRichTextModel {
       offsets.push(offset)
 
       const end = offset + node.nodeSize
-      const hasLink = node.marks.some(
-        (mark) => mark.type === schema.marks.link && mark.eq(link),
-      )
+      const hasLink = node.marks.some((mark) => mark.type === schema.marks.link && mark.eq(link))
 
-      if (
-        hasLink &&
-        offset <= $from.parentOffset &&
-        end >= $from.parentOffset
-      ) {
+      if (hasLink && offset <= $from.parentOffset && end >= $from.parentOffset) {
         first = index
         last = index
       }
@@ -562,9 +524,7 @@ export class NativeRichTextModel {
     }
 
     const hasSameLink = (index: number) =>
-      parent
-        .child(index)
-        .marks.some((mark) => mark.type === schema.marks.link && mark.eq(link))
+      parent.child(index).marks.some((mark) => mark.type === schema.marks.link && mark.eq(link))
 
     while (first > 0 && hasSameLink(first - 1)) {
       first -= 1
@@ -592,18 +552,12 @@ export class NativeRichTextModel {
       const range = this.linkRangeAtSelection()
 
       if (range.from < range.to) {
-        return (
-          this.dispatch(
-            state.tr.removeMark(range.from, range.to, schema.marks.link),
-          ) || true
-        )
+        return this.dispatch(state.tr.removeMark(range.from, range.to, schema.marks.link)) || true
       }
 
       const mark =
         state.storedMarks?.find((item) => item.type === schema.marks.link) ??
-        state.selection.$from
-          .marks()
-          .find((item) => item.type === schema.marks.link)
+        state.selection.$from.marks().find((item) => item.type === schema.marks.link)
 
       if (!mark) {
         return false
@@ -612,9 +566,7 @@ export class NativeRichTextModel {
       return this.dispatch(state.tr.removeStoredMark(mark)) || true
     }
 
-    return (
-      this.dispatch(state.tr.removeMark(from, to, schema.marks.link)) || true
-    )
+    return this.dispatch(state.tr.removeMark(from, to, schema.marks.link)) || true
   }
 
   indent() {
@@ -683,14 +635,9 @@ export class NativeRichTextModel {
 
     if (!inserted.includes('\n')) {
       const transaction = this.state.tr.insertText(inserted, from, to)
-      const cursor = Math.min(
-        from + inserted.length,
-        transaction.doc.content.size,
-      )
+      const cursor = Math.min(from + inserted.length, transaction.doc.content.size)
 
-      transaction.setSelection(
-        TextSelection.near(transaction.doc.resolve(cursor), 1),
-      )
+      transaction.setSelection(TextSelection.near(transaction.doc.resolve(cursor), 1))
 
       return this.dispatch(transaction)
     }
@@ -698,9 +645,7 @@ export class NativeRichTextModel {
     const deleteTransaction = this.state.tr.delete(from, to)
     const cursor = Math.min(from, deleteTransaction.doc.content.size)
 
-    deleteTransaction.setSelection(
-      TextSelection.near(deleteTransaction.doc.resolve(cursor), 1),
-    )
+    deleteTransaction.setSelection(TextSelection.near(deleteTransaction.doc.resolve(cursor), 1))
 
     this.dispatch(deleteTransaction)
 
@@ -726,11 +671,7 @@ export class NativeRichTextModel {
   positionAtOffset(offset: number) {
     const text = this.getText()
 
-    return positionAtOffset(
-      textPositions(this.state.doc).positions,
-      offset,
-      text.length,
-    )
+    return positionAtOffset(textPositions(this.state.doc).positions, offset, text.length)
   }
 
   focus() {
@@ -894,9 +835,7 @@ export function renderRichText(
     children.push(
       renderRichText(
         child,
-        position +
-          (node.isBlock && !node.isTextblock ? 1 : node.isTextblock ? 1 : 0) +
-          offset,
+        position + (node.isBlock && !node.isTextblock ? 1 : node.isTextblock ? 1 : 0) + offset,
         selection,
         styles,
         React,
@@ -959,8 +898,7 @@ export function renderRichText(
       key: `${node.type.name}-${position}`,
       className,
       'data-doc-start': node.isTextblock ? position + 1 : undefined,
-      'data-doc-empty':
-        node.isTextblock && node.childCount === 0 ? '' : undefined,
+      'data-doc-empty': node.isTextblock && node.childCount === 0 ? '' : undefined,
     },
     startCaret,
     children,

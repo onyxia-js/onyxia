@@ -27,10 +27,7 @@ export interface AppCommandHookOptions {
  *
  * @featured
  */
-export function useAppCommand(
-  spec: AppCommandSpec,
-  options?: AppCommandHookOptions,
-): void {
+export function useAppCommand(spec: AppCommandSpec, options?: AppCommandHookOptions): void {
   const enabled = options?.enabled !== false
   const label = options?.label
   const latest = useRef(spec)
@@ -97,11 +94,7 @@ export function useAppCommand(
 }
 
 function useHandler<T extends AppCommandDefinition | EffectDefinition>(
-  attach: (
-    definition: T,
-    run: AppCommandRun,
-    options: AppCommandHandlerOptions,
-  ) => () => void,
+  attach: (definition: T, run: AppCommandRun, options: AppCommandHandlerOptions) => () => void,
   definition: T,
   run: AppCommandRun,
   options?: AppCommandHookOptions,
@@ -119,11 +112,7 @@ function useHandler<T extends AppCommandDefinition | EffectDefinition>(
       return
     }
 
-    return attach(
-      definition,
-      (input, context) => latest.current(input, context),
-      { label },
-    )
+    return attach(definition, (input, context) => latest.current(input, context), { label })
   }, [attach, definition, enabled, label])
 }
 

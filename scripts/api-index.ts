@@ -18,10 +18,7 @@ export function renderApiIndex(
   moduleExports: Record<string, { types: string; default: string }>,
 ) {
   const entries = Object.entries(moduleExports).map(([subpath, paths]) => {
-    const sourceStem = join(
-      cwd,
-      paths.types.replace(/^\.\/dist\//, 'src/'),
-    ).replace(/\.d\.ts$/, '')
+    const sourceStem = join(cwd, paths.types.replace(/^\.\/dist\//, 'src/')).replace(/\.d\.ts$/, '')
 
     const entry = ['.ts', '.tsx', '.d.ts']
       .map((extension) => sourceStem + extension)
@@ -59,10 +56,7 @@ export function renderApiIndex(
   }
 
   function localDeclarations(symbol: ts.Symbol) {
-    const resolved =
-      symbol.flags & ts.SymbolFlags.Alias
-        ? checker.getAliasedSymbol(symbol)
-        : symbol
+    const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
 
     return (resolved.declarations ?? []).filter(isLocal)
   }
@@ -81,9 +75,7 @@ export function renderApiIndex(
 
     for (const symbol of checker.getExportsOfModule(module)) {
       const name = symbol.getName()
-      const jsExport = jsExports.find(
-        (candidate) => candidate.getName() === name,
-      )
+      const jsExport = jsExports.find((candidate) => candidate.getName() === name)
 
       const declarations = jsExport
         ? [...localDeclarations(jsExport), ...localDeclarations(symbol)]
@@ -101,13 +93,8 @@ export function renderApiIndex(
             const comment = ts.getTextOfJSDocComment(tag.comment)?.trim()
             const names = comment?.toLowerCase().split(/\s+/) ?? []
 
-            if (
-              !names.length ||
-              names.some((name) => !Object.hasOwn(platformNames, name))
-            ) {
-              throw new Error(
-                `Invalid @platform tag for ${subpath} export ${name}`,
-              )
+            if (!names.length || names.some((name) => !Object.hasOwn(platformNames, name))) {
+              throw new Error(`Invalid @platform tag for ${subpath} export ${name}`)
             }
 
             return names
@@ -118,8 +105,7 @@ export function renderApiIndex(
       const file = declaration?.getSourceFile() ?? source
       const path = relative(cwd, file.fileName).split(sep).join('/')
       const line =
-        declaration &&
-        file.getLineAndCharacterOfPosition(declaration.getStart()).line + 1
+        declaration && file.getLineAndCharacterOfPosition(declaration.getStart()).line + 1
 
       const target = line ? `${path}#L${line}` : path
 
@@ -129,9 +115,7 @@ export function renderApiIndex(
       targets.set(target, {
         subpath: existing?.subpath ?? `${packageName}${subpath.slice(1)}`,
         featured: existing?.featured || featured,
-        platforms: [
-          ...new Set([...(existing?.platforms ?? []), ...platforms]),
-        ].sort(),
+        platforms: [...new Set([...(existing?.platforms ?? []), ...platforms])].sort(),
       })
 
       links.set(name, targets)

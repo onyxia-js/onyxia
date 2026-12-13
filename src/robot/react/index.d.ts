@@ -1,9 +1,4 @@
-import type {
-  Machine,
-  SendFunction,
-  Service,
-  GetMachineTransitions,
-} from 'onyxia/robot/index.js'
+import type { Machine, SendFunction, Service, GetMachineTransitions } from 'onyxia/robot/index.js'
 
 /**
  * Runs a Robot machine in a React component and re-renders on state transitions.

@@ -3,20 +3,11 @@ import { One } from 'one'
 import { backend } from '../src/recorder/backend.web.ts'
 import { inspectWav } from '../src/recorder/wav.ts'
 
-const originalNavigator = Object.getOwnPropertyDescriptor(
-  globalThis,
-  'navigator',
-)
+const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
 
-const originalAudioContext = Object.getOwnPropertyDescriptor(
-  globalThis,
-  'AudioContext',
-)
+const originalAudioContext = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext')
 
-const appStateSubscription = spyOn(
-  One.AppState,
-  'subscribe',
-).mockImplementation(() => () => {})
+const appStateSubscription = spyOn(One.AppState, 'subscribe').mockImplementation(() => () => {})
 
 afterEach(() => {
   appStateSubscription.mockClear()
@@ -34,9 +25,7 @@ afterEach(() => {
 })
 
 test('web recorder captures, pauses, resumes, and returns a WAV take', async () => {
-  let processor:
-    | { onaudioprocess: ((event: unknown) => void) | null }
-    | undefined
+  let processor: { onaudioprocess: ((event: unknown) => void) | null } | undefined
 
   let microphoneRequests = 0
   const track = () => ({

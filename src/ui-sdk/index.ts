@@ -1,10 +1,4 @@
-import type {
-  OptionsOf,
-  Primitive,
-  PropsOf,
-  SlotName,
-  StateOf,
-} from '@ui-sdk/core'
+import type { OptionsOf, Primitive, PropsOf, SlotName, StateOf } from '@ui-sdk/core'
 
 import {
   createParts as createReactParts,
@@ -40,18 +34,11 @@ type ElementProps<T extends Tag, State> = Omit<
 > & {
   children?: ReactNode | ((state: State) => ReactNode)
   className?: string | ((state: State) => string | undefined)
-  style?:
-    | JSX.IntrinsicElements[T]['style']
-    | ((state: State) => JSX.IntrinsicElements[T]['style'])
+  style?: JSX.IntrinsicElements[T]['style'] | ((state: State) => JSX.IntrinsicElements[T]['style'])
   render?: RenderProp<State>
 }
 
-type Part<
-  P extends Primitive,
-  Slot extends SlotName<P>,
-  T extends Tag,
-  Named,
-> = (
+type Part<P extends Primitive, Slot extends SlotName<P>, T extends Tag, Named> = (
   props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
 ) => ReactElement | null
 
@@ -62,15 +49,19 @@ type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
     ? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
     : Parts<P, Tags>['Root']
 } & {
-  [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
-    ? Pascal<Slot>
-    : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
+  [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'> ? Pascal<Slot> : never]: Part<
+    P,
+    Slot,
+    Tags[Slot] & Tag,
+    PropsOf<P, Slot>
+  >
 }
 
-type CreatePartsResult<
-  P extends Primitive,
-  Tags extends SlotTags<P>,
-> = P extends { generic?: object } ? Parts<P, Tags> : OneParts<P, Tags>
+type CreatePartsResult<P extends Primitive, Tags extends SlotTags<P>> = P extends {
+  generic?: object
+}
+  ? Parts<P, Tags>
+  : OneParts<P, Tags>
 
 /**
  * Renders UI SDK slots as One elements. The returned `Root` owns the
@@ -90,10 +81,7 @@ type CreatePartsResult<
  *
  * @featured
  */
-export function createParts<
-  P extends Primitive,
-  const Tags extends SlotTags<P>,
->(
+export function createParts<P extends Primitive, const Tags extends SlotTags<P>>(
   primitive: P,
   tags: Tags,
 ): CreatePartsResult<P, Tags> {

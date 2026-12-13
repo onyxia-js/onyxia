@@ -114,12 +114,9 @@ export function useEasingEditor({
 
   function withPoint(handle: 0 | 2, point: XYPoint): CubicBezier {
     const { x, y: sampledY } = fromGraph(point)
-    const y =
-      point.y === graphY(current[handle + 1]) ? current[handle + 1] : sampledY
+    const y = point.y === graphY(current[handle + 1]) ? current[handle + 1] : sampledY
 
-    return handle === 0
-      ? [x, y, current[2], current[3]]
-      : [current[0], current[1], x, y]
+    return handle === 0 ? [x, y, current[2], current[3]] : [current[0], current[1], x, y]
   }
 
   const first = useXYPadSurface(
@@ -170,38 +167,22 @@ export type EasingEditorProps = EasingEditorOptions & {
 const coordinateLabels = ['X1', 'Y1', 'X2', 'Y2'] as const
 
 /** Edit, preset, and replay a CSS cubic Bézier curve. */
-export function EasingEditor({
-  className,
-  durationMs = 450,
-  ...options
-}: EasingEditorProps) {
-  const {
-    current,
-    curve,
-    graphRef,
-    graphY,
-    firstHandleProps,
-    secondHandleProps,
-    commit,
-  } = useEasingEditor(options)
+export function EasingEditor({ className, durationMs = 450, ...options }: EasingEditorProps) {
+  const { current, curve, graphRef, graphY, firstHandleProps, secondHandleProps, commit } =
+    useEasingEditor(options)
 
   const [playback, setPlayback] = useState<{ curve: CubicBezier; id: number }>()
   const y1 = graphY(curve[1])
   const y2 = graphY(curve[3])
   const start = graphY(0)
   const end = graphY(1)
-  const overlap =
-    Math.abs(curve[0] - curve[2]) < 0.06 && Math.abs(y1 - y2) < 0.08
+  const overlap = Math.abs(curve[0] - curve[2]) < 0.06 && Math.abs(y1 - y2) < 0.08
 
   const preset = presets.find(({ value }) => sameCubicBezier(value, current))
-  const duration =
-    Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 450
+  const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 450
 
   return (
-    <fieldset
-      className={cx(styles.easingEditor, className)}
-      aria-label={options.label}
-    >
+    <fieldset className={cx(styles.easingEditor, className)} aria-label={options.label}>
       <div className={styles.motionGraph} ref={graphRef}>
         <svg
           aria-hidden="true"
@@ -210,10 +191,7 @@ export function EasingEditor({
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
         >
-          <path
-            className={styles.motionGuide}
-            d={`M0 ${start * 100} H100 M0 ${end * 100} H100`}
-          />
+          <path className={styles.motionGuide} d={`M0 ${start * 100} H100 M0 ${end * 100} H100`} />
           <path
             className={styles.motionGuide}
             d={`M0 ${start * 100} L${curve[0] * 100} ${y1 * 100} M100 ${end * 100} L${curve[2] * 100} ${y2 * 100}`}
@@ -274,9 +252,7 @@ export function EasingEditor({
           value={preset?.name ?? ''}
           disabled={options.disabled}
           onChange={(event) => {
-            const next = presets.find(
-              ({ name }) => name === event.currentTarget.value,
-            )
+            const next = presets.find(({ name }) => name === event.currentTarget.value)
 
             if (next) {
               commit(next.value)
@@ -296,9 +272,7 @@ export function EasingEditor({
           type="button"
           className={cx(styles.box, styles.motionReplay)}
           aria-label={`Replay ${options.label}`}
-          onClick={() =>
-            setPlayback((previous) => ({ id: (previous?.id ?? 0) + 1, curve }))
-          }
+          onClick={() => setPlayback((previous) => ({ id: (previous?.id ?? 0) + 1, curve }))}
         >
           Replay
         </button>

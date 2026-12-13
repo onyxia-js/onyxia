@@ -1,0 +1,13 @@
+{
+  "useTabs": false,
+  "tabWidth": 2,
+  "singleQuote": true,
+  "semi": false,
+  "ignorePatterns": [
+    "**/dist/",
+    "/sandbox/",
+    "/devtools-app/.one/",
+    "/devtools-app/routes/routes.d.ts",
+    "/src/robot/vendor/"
+  ]
+}

@@ -32,11 +32,7 @@ function PreviewLogs(props: DevtoolsTabProps) {
   )
 }
 
-function LiveLogs({
-  active,
-  logs = [],
-  clearLogs,
-}: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+function LiveLogs({ active, logs = [], clearLogs }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   return <LogsPanel active={active} logs={logs} clear={clearLogs} />
 }
 
@@ -47,10 +43,7 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
 
   return (
     <div className={styles.tabGrid}>
-      <section
-        className={cx(styles.bodyCell, styles.content)}
-        aria-label="Connected sessions"
-      >
+      <section className={cx(styles.bodyCell, styles.content)} aria-label="Connected sessions">
         {props.sessions?.map(({ key, project, label, selected, select }) => (
           <button
             className={cx(styles.button, styles.row)}
@@ -79,11 +72,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
       props.mode === 'live' ? (
         <LiveTweaksPanel {...props} />
       ) : (
-        <TweaksPanel
-          session={
-            sessions.find(({ id }) => id === props.sessionId) ?? sessions[0]
-          }
-        />
+        <TweaksPanel session={sessions.find(({ id }) => id === props.sessionId) ?? sessions[0]} />
       ),
   },
   {
@@ -102,11 +91,7 @@ export const devtoolsTabs: readonly DevtoolsTab[] = [
     label: 'Logs',
     icon: 'logs',
     Panel: (props) =>
-      props.mode === 'live' ? (
-        <LiveLogs {...props} />
-      ) : (
-        <PreviewLogs {...props} />
-      ),
+      props.mode === 'live' ? <LiveLogs {...props} /> : <PreviewLogs {...props} />,
   },
   {
     id: 'sessions',

@@ -69,11 +69,7 @@ export function ImageCrop(props: ImageCropProps) {
     <fieldset
       id={props.id}
       aria-label={props['aria-label']}
-      className={cx(
-        styles.viewport,
-        props.classNames?.viewport,
-        props.className,
-      )}
+      className={cx(styles.viewport, props.classNames?.viewport, props.className)}
       style={{
         position: 'relative',
         width: props.width,
@@ -165,9 +161,7 @@ export function ImageCrop(props: ImageCropProps) {
               <button
                 key={handle}
                 {...targets[handle]}
-                aria-label={
-                  props.targetLabels?.[handle] ?? targets[handle]['aria-label']
-                }
+                aria-label={props.targetLabels?.[handle] ?? targets[handle]['aria-label']}
                 className={cx(styles.handle, props.classNames?.handle)}
                 style={{
                   ...targets[handle].style,

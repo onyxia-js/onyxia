@@ -31,10 +31,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function fail(
-  code: ConstructorParameters<typeof TrayError>[0],
-  message: string,
-): never {
+function fail(code: ConstructorParameters<typeof TrayError>[0], message: string): never {
   throw new TrayError(code, message)
 }
 
@@ -43,28 +40,18 @@ function resolveIcon(icon: TrayIcon | TrayOptions['icon']): TrayIcon {
     fail('invalid-icon', 'Tray icon configuration must be an object.')
   }
 
-  const resolved =
-    'type' in icon ? (icon as TrayIcon) : (icon as TrayPlatformIcons).macos
+  const resolved = 'type' in icon ? (icon as TrayIcon) : (icon as TrayPlatformIcons).macos
 
   if (!resolved) {
-    fail(
-      'invalid-icon',
-      'The macOS tray requires an icon or a macos icon override.',
-    )
+    fail('invalid-icon', 'The macOS tray requires an icon or a macos icon override.')
   }
 
-  if (
-    resolved.type === 'file' &&
-    (!resolved.path.startsWith('/') || !resolved.path.trim())
-  ) {
+  if (resolved.type === 'file' && (!resolved.path.startsWith('/') || !resolved.path.trim())) {
     fail('invalid-icon', 'Tray icon file paths must be absolute and non-empty.')
   }
 
   if (resolved.type === 'named' && !resolved.name.trim()) {
-    fail(
-      'invalid-icon',
-      'Named tray icons need a non-empty platform icon name.',
-    )
+    fail('invalid-icon', 'Named tray icons need a non-empty platform icon name.')
   }
 
   return resolved
@@ -79,23 +66,15 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
     }
 
     if (
-      ![
-        'action',
-        'checkbox',
-        'radio-group',
-        'submenu',
-        'section',
-        'separator',
-      ].includes(String(row.type))
+      !['action', 'checkbox', 'radio-group', 'submenu', 'section', 'separator'].includes(
+        String(row.type),
+      )
     ) {
       fail('invalid-menu', `${path}[${index}] has an unknown menu row type.`)
     }
 
     if (siblingKeys.has(row.key)) {
-      fail(
-        'invalid-menu',
-        `${path} contains duplicate sibling key ${JSON.stringify(row.key)}.`,
-      )
+      fail('invalid-menu', `${path} contains duplicate sibling key ${JSON.stringify(row.key)}.`)
     }
 
     siblingKeys.add(row.key)
@@ -123,27 +102,15 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
           option.label.length === 0 ||
           options.has(option.key)
         ) {
-          fail(
-            'invalid-menu',
-            `${path}[${index}] has an empty or duplicate radio option key.`,
-          )
+          fail('invalid-menu', `${path}[${index}] has an empty or duplicate radio option key.`)
         }
 
-        if (
-          option.isDisabled !== undefined &&
-          typeof option.isDisabled !== 'boolean'
-        ) {
-          fail(
-            'invalid-menu',
-            `${path}[${index}] option ${option.key} has invalid isDisabled.`,
-          )
+        if (option.isDisabled !== undefined && typeof option.isDisabled !== 'boolean') {
+          fail('invalid-menu', `${path}[${index}] option ${option.key} has invalid isDisabled.`)
         }
 
         if (option.value !== undefined && typeof option.value !== 'string') {
-          fail(
-            'invalid-menu',
-            `${path}[${index}] option ${option.key} has invalid value.`,
-          )
+          fail('invalid-menu', `${path}[${index}] option ${option.key} has invalid value.`)
         }
 
         options.add(option.key)
@@ -163,25 +130,14 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
     }
 
     if (row.type === 'checkbox' && typeof row.value !== 'boolean') {
-      fail(
-        'invalid-menu',
-        `${path}[${index}] requires a boolean checkbox value.`,
-      )
+      fail('invalid-menu', `${path}[${index}] requires a boolean checkbox value.`)
     }
 
-    if (
-      row.type === 'radio-group' &&
-      row.value !== undefined &&
-      typeof row.value !== 'string'
-    ) {
+    if (row.type === 'radio-group' && row.value !== undefined && typeof row.value !== 'string') {
       fail('invalid-menu', `${path}[${index}] has invalid radio-group value.`)
     }
 
-    if (
-      row.type === 'action' &&
-      row.onSelect !== undefined &&
-      typeof row.onSelect !== 'function'
-    ) {
+    if (row.type === 'action' && row.onSelect !== undefined && typeof row.onSelect !== 'function') {
       fail('invalid-menu', `${path}[${index}] onSelect must be a function.`)
     }
 
@@ -190,10 +146,7 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
       row.onValueChange !== undefined &&
       typeof row.onValueChange !== 'function'
     ) {
-      fail(
-        'invalid-menu',
-        `${path}[${index}] onValueChange must be a function.`,
-      )
+      fail('invalid-menu', `${path}[${index}] onValueChange must be a function.`)
     }
   }
 }
@@ -319,10 +272,7 @@ class TrayHandle implements Tray {
   update(changes: TrayUpdate) {
     if (this.destroyRequested) {
       return Promise.reject(
-        new TrayError(
-          'destroyed',
-          `Tray ${JSON.stringify(this.id)} has been destroyed.`,
-        ),
+        new TrayError('destroyed', `Tray ${JSON.stringify(this.id)} has been destroyed.`),
       )
     }
 
@@ -336,17 +286,12 @@ class TrayHandle implements Tray {
       const update = changes as TrayUpdate
 
       if (
-        (update.title !== undefined &&
-          update.title !== null &&
-          typeof update.title !== 'string') ||
+        (update.title !== undefined && update.title !== null && typeof update.title !== 'string') ||
         (update.tooltip !== undefined &&
           update.tooltip !== null &&
           typeof update.tooltip !== 'string')
       ) {
-        fail(
-          'invalid-options',
-          'Tray title and tooltip updates must be strings or null.',
-        )
+        fail('invalid-options', 'Tray title and tooltip updates must be strings or null.')
       }
 
       if (
@@ -354,10 +299,7 @@ class TrayHandle implements Tray {
         update.onActivate !== null &&
         typeof update.onActivate !== 'function'
       ) {
-        fail(
-          'invalid-options',
-          'Tray onActivate update must be a function or null.',
-        )
+        fail('invalid-options', 'Tray onActivate update must be a function or null.')
       }
 
       if (update.icon !== undefined) {
@@ -492,10 +434,7 @@ function normalizeError(
     return error
   }
 
-  return new TrayError(
-    fallback,
-    error instanceof Error ? error.message : String(error),
-  )
+  return new TrayError(fallback, error instanceof Error ? error.message : String(error))
 }
 
 let callbackToken = 0
@@ -523,18 +462,12 @@ export function createTrayRuntime(backend: Backend) {
       fail('invalid-options', 'Tray tooltip must be a string.')
     }
 
-    if (
-      options.onActivate !== undefined &&
-      typeof options.onActivate !== 'function'
-    ) {
+    if (options.onActivate !== undefined && typeof options.onActivate !== 'function') {
       fail('invalid-options', 'Tray onActivate must be a function.')
     }
 
     if (trays.has(options.id)) {
-      fail(
-        'invalid-options',
-        `Tray id ${JSON.stringify(options.id)} is already in use.`,
-      )
+      fail('invalid-options', `Tray id ${JSON.stringify(options.id)} is already in use.`)
     }
 
     if (options.menu !== undefined) {

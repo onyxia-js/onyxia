@@ -56,9 +56,7 @@ export function Tokenizer({
                 type="button"
                 disabled={field.disabled}
                 aria-label={removeLabel?.(option) ?? `Remove ${option.label}`}
-                onClick={() =>
-                  change(selected.filter((item) => item.value !== option.value))
-                }
+                onClick={() => change(selected.filter((item) => item.value !== option.value))}
               >
                 Remove
               </button>

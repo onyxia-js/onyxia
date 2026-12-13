@@ -1,10 +1,7 @@
 import { One } from 'one'
 import { RecorderAndroid } from './native/android/RecorderAndroid.kt'
 import { createNativeRecorder } from 'onyxia/recorder/native-recorder.js'
-import type {
-  NativePermissionBridge,
-  NativeRecorderBridge,
-} from 'onyxia/recorder/native-types.js'
+import type { NativePermissionBridge, NativeRecorderBridge } from 'onyxia/recorder/native-types.js'
 
 import type { RecorderCapabilities, RecorderPermissionState } from 'onyxia/recorder/types.js'
 
@@ -17,17 +14,10 @@ const bridge: NativeRecorderBridge = {
 
     return {
       ...status,
-      state: status.state as
-        | 'idle'
-        | 'starting'
-        | 'recording'
-        | 'paused'
-        | 'interrupted'
-        | 'error',
+      state: status.state as 'idle' | 'starting' | 'recording' | 'paused' | 'interrupted' | 'error',
     }
   },
-  start: (id, path, sampleRate, channels) =>
-    RecorderAndroid.start(id, path, sampleRate, channels),
+  start: (id, path, sampleRate, channels) => RecorderAndroid.start(id, path, sampleRate, channels),
   pause: (id) => RecorderAndroid.pause(id),
   resume: (id) => RecorderAndroid.resume(id),
   stop: (id) => RecorderAndroid.stop(id),
@@ -35,10 +25,8 @@ const bridge: NativeRecorderBridge = {
 }
 
 const permissions: NativePermissionBridge = {
-  get: async () =>
-    mapPermission(await One.Audio.getRecordingPermissionStatus()),
-  request: async () =>
-    mapPermission(await One.Audio.requestRecordingPermission()),
+  get: async () => mapPermission(await One.Audio.getRecordingPermissionStatus()),
+  request: async () => mapPermission(await One.Audio.requestRecordingPermission()),
 }
 
 const capabilities: RecorderCapabilities = {

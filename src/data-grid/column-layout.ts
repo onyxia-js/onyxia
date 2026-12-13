@@ -35,8 +35,7 @@ export interface SavedGridColumnLayout {
 export function captureGridColumnLayout<T extends RowData>(
   table: GridTable<T>,
 ): SavedGridColumnLayout {
-  const { columnOrder, columnVisibility, columnSizing, columnPinning } =
-    table.store.get()
+  const { columnOrder, columnVisibility, columnSizing, columnPinning } = table.store.get()
 
   return {
     version: 1,
@@ -82,15 +81,10 @@ export function resolveGridColumnLayout<T extends RowData>(
       ? new Set<string>(known.map((id) => columnAliases?.get(id) ?? id))
       : undefined
 
-  const newColumns = new Set(
-    knownIds ? [...all].filter((id) => !knownIds.has(id)) : [],
-  )
+  const newColumns = new Set(knownIds ? [...all].filter((id) => !knownIds.has(id)) : [])
 
   const defaults = table.initialState
-  const savedVisibility = migrateOverrides(
-    layout.columnVisibility,
-    columnAliases,
-  )
+  const savedVisibility = migrateOverrides(layout.columnVisibility, columnAliases)
 
   const savedSizing = migrateOverrides(layout.columnSizing, columnAliases)
   const columnVisibility: [string, boolean][] = []
@@ -98,17 +92,13 @@ export function resolveGridColumnLayout<T extends RowData>(
 
   for (const column of columns) {
     const newColumn = newColumns.has(column.id)
-    const visible = own(
-      newColumn ? defaults.columnVisibility : savedVisibility,
-      column.id,
-    )
+    const visible = own(newColumn ? defaults.columnVisibility : savedVisibility, column.id)
 
     if (typeof visible === 'boolean' && (visible || column.getCanHide())) {
       columnVisibility.push([column.id, visible])
     }
 
-    const sizing =
-      newColumn || !column.getCanResize() ? defaults.columnSizing : savedSizing
+    const sizing = newColumn || !column.getCanResize() ? defaults.columnSizing : savedSizing
 
     const size = own(sizing, column.id)
 
@@ -173,9 +163,7 @@ function restoreColumnOrder(
   }
 
   const slots = new Set([...defaults, ...columns])
-  const existing = new Set(
-    [...order, ...columns].filter((id) => !added.has(id)),
-  )
+  const existing = new Set([...order, ...columns].filter((id) => !added.has(id)))
 
   return fillOrderSlots(slots, existing, added)
 }
@@ -200,15 +188,11 @@ function fillOrderSlots(
 ) {
   const ordered = existing[Symbol.iterator]()
 
-  return Array.from(slots, (id) =>
-    added.has(id) ? id : (ordered.next().value ?? id),
-  )
+  return Array.from(slots, (id) => (added.has(id) ? id : (ordered.next().value ?? id)))
 }
 
 function schemaColumns<T extends RowData>(table: GridTable<T>) {
-  return table
-    .getAllFlatColumns()
-    .filter((column) => column.columns.length === 0)
+  return table.getAllFlatColumns().filter((column) => column.columns.length === 0)
 }
 
 function record(value: unknown): Record<string, unknown> | undefined {
@@ -226,13 +210,7 @@ function ids(value: unknown, allowed: ReadonlySet<string>) {
     return []
   }
 
-  return [
-    ...new Set(
-      value.filter(
-        (id): id is string => typeof id === 'string' && allowed.has(id),
-      ),
-    ),
-  ]
+  return [...new Set(value.filter((id): id is string => typeof id === 'string' && allowed.has(id)))]
 }
 
 function migrateIds(value: unknown, aliases?: ReadonlyMap<string, string>) {
@@ -240,15 +218,10 @@ function migrateIds(value: unknown, aliases?: ReadonlyMap<string, string>) {
     return value
   }
 
-  return value.map((id) =>
-    typeof id === 'string' ? (aliases.get(id) ?? id) : id,
-  )
+  return value.map((id) => (typeof id === 'string' ? (aliases.get(id) ?? id) : id))
 }
 
-function migrateOverrides(
-  value: unknown,
-  aliases?: ReadonlyMap<string, string>,
-) {
+function migrateOverrides(value: unknown, aliases?: ReadonlyMap<string, string>) {
   const source = record(value)
 
   if (!source || !aliases?.size) {

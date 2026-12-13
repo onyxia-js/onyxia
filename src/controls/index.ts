@@ -36,11 +36,7 @@ export type { EasingEditorOptions, EasingEditorProps } from 'onyxia/controls/eas
 export { EasingEditor, useEasingEditor } from 'onyxia/controls/easing-editor.js'
 export type { CubicBezier } from 'onyxia/controls/easing-value.js'
 export { formatCubicBezier } from 'onyxia/controls/easing-value.js'
-export type {
-  NumberInputProps,
-  TextAreaProps,
-  TextInputProps,
-} from 'onyxia/controls/editors.js'
+export type { NumberInputProps, TextAreaProps, TextInputProps } from 'onyxia/controls/editors.js'
 
 export { NumberInput, SearchInput, TextArea, TextInput } from 'onyxia/controls/editors.js'
 export type { FieldProps } from 'onyxia/controls/field.js'

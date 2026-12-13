@@ -1,12 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import * as React from 'react'
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 import type { RichTextEditorHandle, RichTextEditorProps } from 'onyxia/richtext/contract.js'
 import styles from './native-editor.module.css'
@@ -19,18 +13,12 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
     options.current = props
 
     const [model] = useState(
-      () =>
-        new NativeRichTextModel(
-          props.defaultHTML ?? '',
-          props.editable ?? true,
-        ),
+      () => new NativeRichTextModel(props.defaultHTML ?? '', props.editable ?? true),
     )
 
     const input = useRef<HTMLTextAreaElement | null>(null)
     const [revision, setRevision] = useState(0)
-    const [compositionValue, setCompositionValue] = useState<string | null>(
-      null,
-    )
+    const [compositionValue, setCompositionValue] = useState<string | null>(null)
 
     const isComposing = useRef(false)
     const previousHTML = useRef(model.getHTML())
@@ -105,18 +93,14 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
     function positionAtPointer(event: ReactPointerEvent<HTMLDivElement>) {
       const target = event.target as Element | null
       const character = target?.closest('[data-doc-from][data-doc-to]')
-      const directPosition = character
-        ? positionFromCharacter(character, event.clientX)
-        : null
+      const directPosition = character ? positionFromCharacter(character, event.clientX) : null
 
       if (directPosition !== null) {
         return directPosition
       }
 
       const emptyBlocks = Array.from(
-        event.currentTarget.querySelectorAll(
-          '[data-doc-empty][data-doc-start]',
-        ),
+        event.currentTarget.querySelectorAll('[data-doc-empty][data-doc-start]'),
       )
 
       for (const block of emptyBlocks) {
@@ -152,11 +136,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
           event.clientX - rect.right,
         )
 
-        const verticalDistance = Math.max(
-          rect.top - event.clientY,
-          0,
-          event.clientY - rect.bottom,
-        )
+        const verticalDistance = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom)
 
         const distance = horizontalDistance ** 2 + verticalDistance ** 2
 
@@ -265,9 +245,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
     }
 
     const { editable, label, placeholder, className } = props
-    const classNames = className
-      ? `${styles.editorSurface} ${className}`
-      : styles.editorSurface
+    const classNames = className ? `${styles.editorSurface} ${className}` : styles.editorSurface
 
     return (
       <div
@@ -285,13 +263,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
           onPointerUp={endPointerSelection}
           onPointerCancel={endPointerSelection}
         >
-          {renderRichText(
-            model.state.doc,
-            -1,
-            model.state.selection,
-            styles,
-            React,
-          )}
+          {renderRichText(model.state.doc, -1, model.state.selection, styles, React)}
         </div>
         <textarea
           ref={input}
@@ -332,9 +304,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
             setCompositionValue(event.currentTarget.value)
             model.setComposing(true)
           }}
-          onCompositionEnd={(event) =>
-            finishComposition(event.currentTarget.value)
-          }
+          onCompositionEnd={(event) => finishComposition(event.currentTarget.value)}
           onFocus={() => model.setFocused(true)}
           onBlur={(event) => {
             finishComposition(event.currentTarget.value)

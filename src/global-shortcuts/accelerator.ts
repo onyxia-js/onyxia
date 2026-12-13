@@ -9,10 +9,7 @@ import type {
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const LETTER_CODES = [...LETTERS].map((c) => `Key${c}` as const)
 const DIGIT_CODES = Array.from({ length: 10 }, (_, i) => `Digit${i}` as const)
-const FUNCTION_CODES = Array.from(
-  { length: 24 },
-  (_, i) => `F${i + 1}` as const,
-)
+const FUNCTION_CODES = Array.from({ length: 24 }, (_, i) => `F${i + 1}` as const)
 
 const NAV_CODES = [
   'Space',
@@ -322,9 +319,7 @@ const LINUX_KEYS: Readonly<Record<string, string>> = {
   Period: 'period',
   Slash: 'slash',
   Backquote: 'grave',
-  ...Object.fromEntries(
-    Array.from({ length: 10 }, (_, i) => [`Numpad${i}`, `KP_${i}`]),
-  ),
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`Numpad${i}`, `KP_${i}`])),
   NumpadAdd: 'KP_Add',
   NumpadSubtract: 'KP_Subtract',
   NumpadMultiply: 'KP_Multiply',
@@ -343,10 +338,7 @@ export type ParseAcceleratorResult =
   | { ok: true; accelerator: Accelerator }
   | { ok: false; error: GlobalShortcutError }
 
-const err = (
-  code: GlobalShortcutErrorCode,
-  message: string,
-): ParseAcceleratorResult => ({
+const err = (code: GlobalShortcutErrorCode, message: string): ParseAcceleratorResult => ({
   ok: false,
   error: { code, message },
 })
@@ -358,9 +350,7 @@ interface ParsedModifiers {
   meta: boolean
 }
 
-const MOD_ALIASES: ReadonlyArray<
-  readonly [readonly string[], keyof ParsedModifiers | 'mod']
-> = [
+const MOD_ALIASES: ReadonlyArray<readonly [readonly string[], keyof ParsedModifiers | 'mod']> = [
   [['ctrl', 'control'], 'ctrl'],
   [['alt', 'option'], 'alt'],
   [['shift'], 'shift'],
@@ -434,10 +424,7 @@ export function parseAccelerator(
   const platform = options?.platform ?? detectPlatform()
 
   if (typeof input !== 'string' || input.trim() === '') {
-    return err(
-      'invalid-accelerator',
-      'An accelerator must be a non-empty string.',
-    )
+    return err('invalid-accelerator', 'An accelerator must be a non-empty string.')
   }
 
   if (/^[a-z0-9]$/i.test(input.trim())) {
@@ -453,10 +440,7 @@ export function parseAccelerator(
     .filter((token) => token !== '')
 
   if (tokens.length === 0) {
-    return err(
-      'invalid-accelerator',
-      'An accelerator must be a non-empty string.',
-    )
+    return err('invalid-accelerator', 'An accelerator must be a non-empty string.')
   }
 
   const modifiers: ParsedModifiers = {
@@ -484,10 +468,7 @@ export function parseAccelerator(
       const label = MOD_CANONICAL_NAMES[canonical]
 
       if (modifiers[canonical]) {
-        return err(
-          'invalid-accelerator',
-          `The accelerator repeats the ${label} modifier.`,
-        )
+        return err('invalid-accelerator', `The accelerator repeats the ${label} modifier.`)
       }
 
       modifiers[canonical] = true
@@ -496,9 +477,7 @@ export function parseAccelerator(
 
     const codeName = ALL_CODES.has(token)
       ? token
-      : ([...ALL_CODES].find(
-          (candidate) => candidate.toLowerCase() === lower,
-        ) ?? null)
+      : ([...ALL_CODES].find((candidate) => candidate.toLowerCase() === lower) ?? null)
 
     if (codeName === null) {
       return err(
@@ -511,17 +490,11 @@ export function parseAccelerator(
   }
 
   if (keys.length === 0) {
-    return err(
-      'invalid-accelerator',
-      'An accelerator must name exactly one key.',
-    )
+    return err('invalid-accelerator', 'An accelerator must name exactly one key.')
   }
 
   if (keys.length > 1) {
-    return err(
-      'invalid-accelerator',
-      'An accelerator must name exactly one key.',
-    )
+    return err('invalid-accelerator', 'An accelerator must name exactly one key.')
   }
 
   const code = keys[0] as GlobalShortcutCode
@@ -562,9 +535,7 @@ export function macKeyCode(code: GlobalShortcutCode): number | null {
 }
 
 /** Windows mapping (scan code or fixed VK) for an accelerator code. */
-export function windowsKeyMapping(
-  code: GlobalShortcutCode,
-): WindowsKeyMapping | null {
+export function windowsKeyMapping(code: GlobalShortcutCode): WindowsKeyMapping | null {
   const value = WINDOWS_KEYS[code]
 
   return value === undefined ? null : value

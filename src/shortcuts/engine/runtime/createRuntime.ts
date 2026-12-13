@@ -86,17 +86,12 @@ type BindingSetState = {
  * });
  * ```
  */
-export function createShortcuts(
-  options: ShortcutOptions,
-  host: ShortcutHost,
-): ShortcutRuntime {
+export function createShortcuts(options: ShortcutOptions, host: ShortcutHost): ShortcutRuntime {
   const runtimeTarget = options.target ?? {}
   const sequenceTimeout = options.sequenceTimeout ?? 1000
 
   if (!Number.isFinite(sequenceTimeout) || sequenceTimeout <= 0) {
-    throw new TypeError(
-      'sequenceTimeout must be a positive number of milliseconds',
-    )
+    throw new TypeError('sequenceTimeout must be a positive number of milliseconds')
   }
 
   const defaultEditablePolicy = options.editablePolicy ?? 'ignore-editable'
@@ -105,9 +100,7 @@ export function createShortcuts(
   const onError = options.onError
   const platform = options.platform ?? host.platform()
   const compiledBlocklist = compileBlocklist(options.blocklist, platform)
-  const hasNativeBlocklist = compiledBlocklist.some(
-    ({ entry }) => entry.category === 'browser',
-  )
+  const hasNativeBlocklist = compiledBlocklist.some(({ entry }) => entry.category === 'browser')
 
   const bindings = new Map<string, BindingRecord>()
   const bindingOrder: string[] = []
@@ -189,9 +182,7 @@ export function createShortcuts(
     }
 
     if (bindingSet) {
-      bindingSet.bindingIds = bindingSet.bindingIds.filter(
-        (bindingId) => bindingId !== id,
-      )
+      bindingSet.bindingIds = bindingSet.bindingIds.filter((bindingId) => bindingId !== id)
     }
 
     return true
@@ -330,10 +321,7 @@ export function createShortcuts(
 
   function isAvailable(input: RunnableInput): boolean {
     const activeScopes = resolveActiveScopes(getActiveScopes)
-    const matchedScope = pickMatchedScope(
-      normalizeScopes(input.scope),
-      activeScopes,
-    )
+    const matchedScope = pickMatchedScope(normalizeScopes(input.scope), activeScopes)
 
     if (!matchedScope) {
       return false
@@ -394,15 +382,10 @@ export function createShortcuts(
     }
   }
 
-  function explain(
-    event: ShortcutEvent,
-    composedPath?: readonly object[],
-  ): EvaluationTrace {
+  function explain(event: ShortcutEvent, composedPath?: readonly object[]): EvaluationTrace {
     const suppliedPath = composedPath ?? event.composedPath?.() ?? []
     const path = [
-      ...(event.target && !suppliedPath.includes(event.target)
-        ? [event.target]
-        : []),
+      ...(event.target && !suppliedPath.includes(event.target) ? [event.target] : []),
       ...suppliedPath,
       runtimeTarget,
     ]
@@ -410,17 +393,12 @@ export function createShortcuts(
     return evaluateKeyboardEvent(withEventPath(event, path), false).trace
   }
 
-  function handleEvent(
-    event: ShortcutEvent,
-    composedPath?: readonly object[],
-  ): EvaluationTrace {
+  function handleEvent(event: ShortcutEvent, composedPath?: readonly object[]): EvaluationTrace {
     ensureNotDisposed()
 
     const suppliedPath = composedPath ?? event.composedPath?.() ?? []
     const path = [
-      ...(event.target && !suppliedPath.includes(event.target)
-        ? [event.target]
-        : []),
+      ...(event.target && !suppliedPath.includes(event.target) ? [event.target] : []),
       ...suppliedPath,
       runtimeTarget,
     ]
@@ -460,12 +438,8 @@ export function createShortcuts(
     userContext = {}
   }
 
-  function evaluateKeyboardEvent(
-    nativeEvent: ShortcutEvent,
-    mutate: boolean,
-  ): EvaluateResult {
-    const boundaryMatched =
-      host.boundaryDepth(runtimeTarget, nativeEvent) != null
+  function evaluateKeyboardEvent(nativeEvent: ShortcutEvent, mutate: boolean): EvaluateResult {
+    const boundaryMatched = host.boundaryDepth(runtimeTarget, nativeEvent) != null
 
     const normalized = normalizeKeyboardEvent(nativeEvent)
 
@@ -488,12 +462,7 @@ export function createShortcuts(
     }
 
     const traceCandidates = new Map<string, CandidateTrace>()
-    const recordingIntercepted = recordState.handle(
-      normalized,
-      nativeEvent,
-      mutate,
-      onError,
-    )
+    const recordingIntercepted = recordState.handle(normalized, nativeEvent, mutate, onError)
 
     if (recordingIntercepted.intercepted) {
       return { trace: { event: normalized, ...blockedTrace, candidates: [] } }
@@ -505,19 +474,13 @@ export function createShortcuts(
 
     const activeScopes = resolveActiveScopes(getActiveScopes)
     const activeScopesAfterPause = pauseState.applyToScopes(activeScopes)
-    const sourceStates = sequenceMachine.cloneActive(
-      now,
-      activeScopesAfterPause,
-    )
+    const sourceStates = sequenceMachine.cloneActive(now, activeScopesAfterPause)
 
     const nextStates = [] as SequenceState[]
     const candidates: Candidate[] = []
 
     for (const binding of getBindingRecords()) {
-      const matchedScope = pickMatchedScope(
-        binding.scopes,
-        activeScopesAfterPause,
-      )
+      const matchedScope = pickMatchedScope(binding.scopes, activeScopesAfterPause)
 
       const trace: CandidateTrace = {
         bindingId: binding.id,
@@ -623,12 +586,7 @@ export function createShortcuts(
         }
       }
 
-      const canDispatchTrace = evaluateCanDispatch(
-        candidate,
-        normalized,
-        getContext,
-        mutate,
-      )
+      const canDispatchTrace = evaluateCanDispatch(candidate, normalized, getContext, mutate)
 
       if (canDispatchTrace) {
         trace.canDispatch = canDispatchTrace
@@ -683,16 +641,9 @@ export function createShortcuts(
       candidate.binding.handler({
         bindingId: candidate.binding.id,
         combo: candidate.binding.steps[0]!.expression,
-        sequence:
-          candidate.binding.type === 'sequence'
-            ? candidate.binding.expression
-            : undefined,
+        sequence: candidate.binding.type === 'sequence' ? candidate.binding.expression : undefined,
         event: normalized,
-        context: buildRuntimeContext(
-          normalized,
-          activeScopes,
-          candidate.matchedScope,
-        ),
+        context: buildRuntimeContext(normalized, activeScopes, candidate.matchedScope),
         matchedScope: candidate.matchedScope,
       })
     } catch (error) {
@@ -738,13 +689,10 @@ export function createShortcuts(
 
     try {
       return {
-        result: canDispatch(
-          toShortcutCandidate(candidate, normalized, getContext()),
-        ),
+        result: canDispatch(toShortcutCandidate(candidate, normalized, getContext())),
       }
     } catch (error) {
-      const normalizedError =
-        error instanceof Error ? error : new Error(String(error))
+      const normalizedError = error instanceof Error ? error : new Error(String(error))
 
       if (reportErrors) {
         reportError(normalizedError, {
@@ -769,10 +717,7 @@ export function createShortcuts(
     return {
       bindingId: candidate.binding.id,
       combo: candidate.binding.steps[0]!.expression,
-      sequence:
-        candidate.binding.type === 'sequence'
-          ? candidate.binding.expression
-          : undefined,
+      sequence: candidate.binding.type === 'sequence' ? candidate.binding.expression : undefined,
       event: normalized,
       context,
       matchedScope: candidate.matchedScope,
@@ -862,9 +807,7 @@ export function createShortcuts(
   ): void {
     const previousBindingIds = bindingSet.bindingIds
     let insertIndex =
-      previousBindingIds.length > 0
-        ? bindingOrder.indexOf(previousBindingIds[0]!)
-        : -1
+      previousBindingIds.length > 0 ? bindingOrder.indexOf(previousBindingIds[0]!) : -1
 
     if (insertIndex < 0) {
       insertIndex = findBindingInsertIndex(bindingSet.slotOrder)
@@ -959,10 +902,7 @@ export function createShortcuts(
   }
 }
 
-function withEventPath(
-  event: ShortcutEvent,
-  path: readonly object[],
-): ShortcutEvent {
+function withEventPath(event: ShortcutEvent, path: readonly object[]): ShortcutEvent {
   return {
     type: event.type,
     key: event.key,
@@ -987,11 +927,7 @@ function splitPath(path: string): string[] {
     .map((segment) => segment.trim())
     .filter(Boolean)
 
-  if (
-    segments.some((segment) =>
-      ['__proto__', 'prototype', 'constructor'].includes(segment),
-    )
-  ) {
+  if (segments.some((segment) => ['__proto__', 'prototype', 'constructor'].includes(segment))) {
     throw new TypeError('Context paths cannot access object prototypes')
   }
 
@@ -1022,10 +958,7 @@ function setNestedValue(
   cursor[segments[segments.length - 1]!] = value
 }
 
-function getNestedValue(
-  root: Record<string, unknown>,
-  segments: readonly string[],
-): unknown {
+function getNestedValue(root: Record<string, unknown>, segments: readonly string[]): unknown {
   let cursor: unknown = root
 
   for (const segment of segments) {
@@ -1039,10 +972,7 @@ function getNestedValue(
   return cursor
 }
 
-function deleteNestedValue(
-  root: Record<string, unknown>,
-  segments: readonly string[],
-): boolean {
+function deleteNestedValue(root: Record<string, unknown>, segments: readonly string[]): boolean {
   let cursor: Record<string, unknown> = root
 
   for (let index = 0; index < segments.length - 1; index += 1) {
@@ -1065,9 +995,7 @@ function deleteNestedValue(
   return true
 }
 
-function cloneContextTree(
-  value: Record<string, unknown>,
-): Record<string, unknown> {
+function cloneContextTree(value: Record<string, unknown>): Record<string, unknown> {
   const next: Record<string, unknown> = {}
 
   for (const [key, child] of Object.entries(value)) {

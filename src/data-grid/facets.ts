@@ -22,9 +22,7 @@ function readSelection(value: unknown) {
 /** Filters scalar cells against any of the selected facet values. */
 export const gridFacetFilter = constructFilterFn({
   filter: (value, selected) =>
-    !Array.isArray(selected) ||
-    selected.length === 0 ||
-    selected.includes(value),
+    !Array.isArray(selected) || selected.length === 0 || selected.includes(value),
   autoRemove: (selected) => !Array.isArray(selected) || selected.length === 0,
 })
 
@@ -46,10 +44,7 @@ export function getGridColumnFacets<T extends RowData>(
     selected: selected.has(value),
   }))
 
-  function setSelectedMany(
-    values: readonly GridFacetValue[],
-    checked: boolean,
-  ) {
+  function setSelectedMany(values: readonly GridFacetValue[], checked: boolean) {
     if (values.length === 0) {
       return
     }
@@ -74,9 +69,7 @@ export function getGridColumnFacets<T extends RowData>(
     search(query, label = ({ value }) => String(value ?? 'Blank')) {
       const term = query.trim().toLowerCase()
 
-      return term
-        ? options.filter((option) => label(option).toLowerCase().includes(term))
-        : options
+      return term ? options.filter((option) => label(option).toLowerCase().includes(term)) : options
     },
     setSelected(value, checked) {
       setSelectedMany([value], checked)

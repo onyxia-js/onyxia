@@ -31,9 +31,7 @@ export function InspectorSections({
         {props && Object.keys(props).length ? (
           <InspectFields value={props} />
         ) : (
-          <p className={styles.empty}>
-            {props ? 'No props.' : 'No props registered.'}
-          </p>
+          <p className={styles.empty}>{props ? 'No props.' : 'No props registered.'}</p>
         )}
       </section>
       <section className={styles.inspectorSection}>
@@ -44,11 +42,7 @@ export function InspectorSections({
   )
 }
 
-function InspectFields({
-  value,
-}: {
-  value: Record<string, InspectValue> | InspectValue[]
-}) {
+function InspectFields({ value }: { value: Record<string, InspectValue> | InspectValue[] }) {
   return (
     <ul className={styles.inspectFields}>
       {Object.entries(value).map(([name, entry]) => (

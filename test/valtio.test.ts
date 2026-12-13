@@ -1,12 +1,5 @@
 import { expect, test } from 'bun:test'
-import {
-  onMount,
-  proxy,
-  readonly,
-  ref,
-  snapshot,
-  subscribe,
-} from '../dist/valtio/index.js'
+import { onMount, proxy, readonly, ref, snapshot, subscribe } from '../dist/valtio/index.js'
 
 import { acquireProxyRoot } from '../dist/valtio/state.js'
 
@@ -15,11 +8,7 @@ test('Valtio container actions work from a point-in-time snapshot', () => {
   const counter$ = readonly(state$)
   const counter = snapshot(counter$)
   const counts: number[] = []
-  const unsubscribe = subscribe(
-    counter$,
-    () => counts.push(counter$.count),
-    true,
-  )
+  const unsubscribe = subscribe(counter$, () => counts.push(counter$.count), true)
 
   expect(counter$).toBe(state$)
   counter.increment()
@@ -57,12 +46,7 @@ test('composed proxies mount once across roots and reconcile when child identity
     releaseParent()
   }
 
-  expect(events).toEqual([
-    'mount:first',
-    'mount:second',
-    'cleanup:first',
-    'cleanup:second',
-  ])
+  expect(events).toEqual(['mount:first', 'mount:second', 'cleanup:first', 'cleanup:second'])
 
   function createChild(name: string) {
     const state = proxy({ name })

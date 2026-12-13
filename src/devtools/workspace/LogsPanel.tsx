@@ -64,9 +64,7 @@ export function LogsPanel({
 
   async function copy() {
     const success = await One.Clipboard.setString(
-      selected
-        .map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
-        .join('\n'),
+      selected.map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`).join('\n'),
     )
 
     setCopyStatus(success ? 'Copied' : 'Could not copy logs')
@@ -98,9 +96,7 @@ export function LogsPanel({
           const first = visible[0]
           const last = visible.at(-1)
 
-          setSelection(
-            first && last ? { anchor: first.id, end: last.id } : undefined,
-          )
+          setSelection(first && last ? { anchor: first.id, end: last.id } : undefined)
 
           setCopyStatus('')
         }
@@ -139,12 +135,7 @@ export function LogsPanel({
           if (!filter && active) {
             const viewport = event.currentTarget
 
-            setFollowing(
-              viewport.scrollHeight -
-                viewport.clientHeight -
-                viewport.scrollTop <
-                2,
-            )
+            setFollowing(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop < 2)
           }
         }}
       >
@@ -167,15 +158,12 @@ export function LogsPanel({
               onClick={(event) => {
                 setCopyStatus('')
                 setSelection({
-                  anchor:
-                    event.shiftKey && selection ? selection.anchor : record.id,
+                  anchor: event.shiftKey && selection ? selection.anchor : record.id,
                   end: record.id,
                 })
               }}
             >
-              <time>
-                {record.at.length === 24 ? record.at.slice(11, 19) : record.at}
-              </time>
+              <time>{record.at.length === 24 ? record.at.slice(11, 19) : record.at}</time>
               <Icon name={record.level} />
               <span>{record.line}</span>
             </button>
@@ -228,13 +216,8 @@ function LogToolbar({
         onChange={(event) => changeQuery(event.currentTarget.value)}
       />
       {selectedCount > 0 && (
-        <button
-          className={cx(styles.button, styles.copyHint)}
-          type="button"
-          onClick={copy}
-        >
-          <Icon name="copy" /> Copy {selectedCount}{' '}
-          {selectedCount === 1 ? 'row' : 'rows'}
+        <button className={cx(styles.button, styles.copyHint)} type="button" onClick={copy}>
+          <Icon name="copy" /> Copy {selectedCount} {selectedCount === 1 ? 'row' : 'rows'}
         </button>
       )}
       {copyStatus && (

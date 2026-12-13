@@ -22,15 +22,9 @@ export function PlotChart({
 }) {
   const { onPress, onScrub, tooltip, crosshair, xAxis, yAxis } = props
   const [showData, setShowData] = useState(false)
-  const scene = useMemo(
-    () => computePlotScene(props, width, height),
-    [props, width, height],
-  )
+  const scene = useMemo(() => computePlotScene(props, width, height), [props, width, height])
 
-  function labelFor({
-    hit,
-    name,
-  }: NonNullable<typeof scene>['points'][number]) {
+  function labelFor({ hit, name }: NonNullable<typeof scene>['points'][number]) {
     const category = xAxis?.format?.(hit.x) ?? formatX(hit.x)
     const value = yAxis?.format?.(hit.y) ?? String(hit.y)
 
@@ -51,18 +45,13 @@ export function PlotChart({
   })
 
   const active = scene?.points.find(
-    ({ hit }) =>
-      hit.series === cursor.active?.series &&
-      hit.index === cursor.active?.index,
+    ({ hit }) => hit.series === cursor.active?.series && hit.index === cursor.active?.index,
   )
 
-  const selectedKey =
-    props.selected && `${props.selected.series ?? 0}-${props.selected.index}`
+  const selectedKey = props.selected && `${props.selected.series ?? 0}-${props.selected.index}`
 
   const selectedSlice =
-    scene?.radii && selectedKey
-      ? scene.paths.find(({ key }) => key === selectedKey)
-      : undefined
+    scene?.radii && selectedKey ? scene.paths.find(({ key }) => key === selectedKey) : undefined
 
   return (
     <>
@@ -75,8 +64,7 @@ export function PlotChart({
               position: 'relative',
               width,
               height,
-              touchAction:
-                onScrub || tooltip || crosshair ? 'pan-y' : undefined,
+              touchAction: onScrub || tooltip || crosshair ? 'pan-y' : undefined,
             }}
             {...cursor.handlers}
             onClick={
@@ -131,12 +119,7 @@ export function PlotChart({
                   />
                 ))}
                 {selectedSlice && (
-                  <path
-                    d={selectedSlice.d}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  />
+                  <path d={selectedSlice.d} fill="none" stroke="currentColor" strokeWidth={2} />
                 )}
               </g>
               {props.type !== 'pie' &&
@@ -200,10 +183,7 @@ export function PlotChart({
               }}
             >
               {scene.legend.map(({ key, name, color }) => (
-                <li
-                  key={key}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4 }}
-                >
+                <li key={key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: color, width: 10, height: 10 }}
@@ -213,11 +193,7 @@ export function PlotChart({
               ))}
             </ul>
           )}
-          <button
-            type="button"
-            aria-expanded={showData}
-            onClick={() => setShowData(!showData)}
-          >
+          <button type="button" aria-expanded={showData} onClick={() => setShowData(!showData)}>
             Chart data
           </button>
           {showData && (
@@ -236,9 +212,7 @@ export function PlotChart({
                       <button
                         type="button"
                         aria-label={label}
-                        aria-pressed={
-                          props.selected === undefined ? undefined : selected
-                        }
+                        aria-pressed={props.selected === undefined ? undefined : selected}
                         onFocus={() => cursor.preview(hit)}
                         onBlur={() => cursor.preview(null)}
                         onClick={() => onPress(hit)}

@@ -1,10 +1,4 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { One } from 'one'
 import type { JSX } from 'one/jsx'
 import { useValue, Values } from 'one/values'
@@ -12,6 +6,7 @@ import { useMotion } from './motion.js'
 import { Swap } from './transitions.js'
 
 type Span = JSX.IntrinsicElements['span']
+
 /** Animate changed digits by place value. Supply a formatted decimal string to preserve trailing zeros. */
 export function NumberFlow({
   value,
@@ -24,11 +19,9 @@ export function NumberFlow({
 }) {
   const text = String(value)
   const decimal = text.includes('.') ? text.indexOf('.') : text.length
+
   return (
-    <span
-      aria-label={text}
-      style={{ fontVariantNumeric: 'tabular-nums', ...style }}
-    >
+    <span aria-label={text} style={{ fontVariantNumeric: 'tabular-nums', ...style }}>
       <span aria-hidden="true">
         {Array.from(text, (char, i) => (
           <Swap key={i - decimal} value={char} effect="slide">
@@ -55,15 +48,24 @@ export function OverflowReveal({
   const [hover, over] = useState(false)
   const [focus, focused] = useState(false)
   const open = overflow && (hover || focus)
+
   useLayoutEffect(() => {
     const node = ref.current
-    if (!node || open) return
+
+    if (!node || open) {
+      return
+    }
+
     const measure = () => set(node.scrollWidth > node.clientWidth)
+
     measure()
+
     const observer = new ResizeObserver(measure)
+
     observer.observe(node)
     return () => observer.disconnect()
   }, [children, open])
+
   return (
     <span
       ref={ref}
@@ -105,13 +107,22 @@ export function Skeleton({
   placeholder?: ReactNode
 }) {
   const [ready, set] = useState(false)
+
   useLayoutEffect(() => {
     set(false)
-    if (!loading) return
+    if (!loading) {
+      return
+    }
+
     const timer = setTimeout(() => set(true), delay)
+
     return () => clearTimeout(timer)
   }, [loading, delay])
-  if (!loading) return children
+
+  if (!loading) {
+    return children
+  }
+
   return (
     <div
       aria-busy="true"
@@ -138,6 +149,7 @@ export function useHoldFeedback(duration = 600) {
     progress.set(0)
     set(false)
   }
+
   useLayoutEffect(
     () => () => {
       generation.current++
@@ -145,8 +157,10 @@ export function useHoldFeedback(duration = 600) {
     },
     [progress],
   )
+
   function start() {
     const token = ++generation.current
+
     set(true)
     progress.set(0)
     void progress
@@ -157,9 +171,12 @@ export function useHoldFeedback(duration = 600) {
         }),
       )
       .then((done) => {
-        if (done && token === generation.current) set(false)
+        if (done && token === generation.current) {
+          set(false)
+        }
       })
   }
+
   const props: Required<
     Pick<
       Span,
@@ -173,20 +190,26 @@ export function useHoldFeedback(duration = 600) {
     >
   > = {
     onPointerDown(e) {
-      if (e.button === 0 && e.isPrimary !== false && !e.defaultPrevented)
+      if (e.button === 0 && e.isPrimary !== false && !e.defaultPrevented) {
         start()
+      }
     },
     onPointerUp: clear,
     onPointerCancel: clear,
     onPointerLeave: clear,
     onBlur: clear,
     onKeyDown(e) {
-      if (e.key === ' ' && !e.repeat) start()
+      if (e.key === ' ' && !e.repeat) {
+        start()
+      }
     },
     onKeyUp(e) {
-      if (e.key === ' ') clear()
+      if (e.key === ' ') {
+        clear()
+      }
     },
   } satisfies Span
+
   return { props, progress, holding }
 }
 
@@ -219,13 +242,23 @@ export function ScrollReveal({
   const ref = useRef<HTMLDivElement>(null)
   const [visible, set] = useState(false)
   const { transition, amount, instant } = useMotion()
+
   useLayoutEffect(() => {
     const node = ref.current
-    if (!node || (once && visible)) return
+
+    if (!node || (once && visible)) {
+      return
+    }
+
     function measure() {
       const rect = node?.getBoundingClientRect()
-      if (!rect) return
+
+      if (!rect) {
+        return
+      }
+
       const viewport = root?.current?.getBoundingClientRect()
+
       set(
         rect.bottom > (viewport?.top ?? 0) &&
           rect.top < (viewport?.bottom ?? window.innerHeight) &&
@@ -233,10 +266,16 @@ export function ScrollReveal({
           rect.left < (viewport?.right ?? window.innerWidth),
       )
     }
+
     measure()
+
     const observer = new ResizeObserver(measure)
+
     observer.observe(node)
-    if (root?.current) observer.observe(root.current)
+    if (root?.current) {
+      observer.observe(root.current)
+    }
+
     document.addEventListener('scroll', measure, true)
     window.addEventListener('resize', measure)
     return () => {
@@ -245,7 +284,9 @@ export function ScrollReveal({
       window.removeEventListener('resize', measure)
     }
   }, [root, once, visible])
+
   const show = visible || instant
+
   return (
     <div ref={ref}>
       <div
@@ -274,7 +315,9 @@ export function Ripple({
   const [point, set] = useState<{ x: number; y: number; size: number }>()
   const scale = useValue(0),
     opacity = useValue(0)
+
   const policy = useMotion()
+
   useLayoutEffect(
     () => () => {
       scale.stopAnimation()
@@ -282,24 +325,32 @@ export function Ripple({
     },
     [scale, opacity],
   )
+
   return (
     <div
       style={{ position: 'relative', overflow: 'hidden' }}
       onPointerDown={(e) => {
-        if (!policy.amount || e.button > 0 || e.isPrimary === false) return
+        if (!policy.amount || e.button > 0 || e.isPrimary === false) {
+          return
+        }
+
         const rect = e.currentTarget.getBoundingClientRect()
         const size = 2 * Math.hypot(rect.width, rect.height)
+
         set({
           x: e.clientX - rect.left - size / 2,
           y: e.clientY - rect.top - size / 2,
           size,
         })
+
         scale.set(0)
         opacity.set(0.18)
+
         const timing = {
           duration: policy.duration('emphasis'),
           easing: policy.curve('emphasis'),
         }
+
         void scale.setSource(Values.timing(policy.amount, timing))
         void opacity.setSource(Values.timing(0, { duration: timing.duration }))
       }}
@@ -342,6 +393,7 @@ export function Tilt({
   function rotate(x: number, y: number) {
     const duration = policy.duration('hover')
     const timing = { duration, easing: policy.curve('hover') }
+
     if (!duration) {
       pitch.set(x)
       yaw.set(y)
@@ -350,9 +402,11 @@ export function Tilt({
       void yaw.setSource(Values.timing(y, timing))
     }
   }
+
   function reset() {
     rotate(0, 0)
   }
+
   useLayoutEffect(() => {
     pitch.set(0)
     yaw.set(0)
@@ -361,18 +415,24 @@ export function Tilt({
       yaw.stopAnimation()
     }
   }, [pitch, yaw, travel])
+
   return (
     <div
       onPointerLeave={reset}
       onPointerCancel={reset}
       onPointerMove={(e) => {
-        if (!travel || e.pointerType !== 'mouse') return
+        if (!travel || e.pointerType !== 'mouse') {
+          return
+        }
+
         const rect = e.currentTarget.getBoundingClientRect()
-        if (rect.height && rect.width)
+
+        if (rect.height && rect.width) {
           rotate(
             travel * (1 - (2 * (e.clientY - rect.top)) / rect.height),
             travel * ((2 * (e.clientX - rect.left)) / rect.width - 1),
           )
+        }
       }}
     >
       <div motion={{ rotateX: pitch, rotateY: yaw }}>{children}</div>

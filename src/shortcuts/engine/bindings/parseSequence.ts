@@ -1,10 +1,7 @@
 import { compileCombo } from 'onyxia/shortcuts/engine/bindings/parseCombo.js'
 import type { CompiledStep, Platform } from 'onyxia/shortcuts/engine/types/internal.js'
 
-export function compileSequence(
-  source: string,
-  platform: Platform,
-): readonly CompiledStep[] {
+export function compileSequence(source: string, platform: Platform): readonly CompiledStep[] {
   const segments = source.trim().split(/\s+/).filter(Boolean)
 
   if (segments.length === 0) {

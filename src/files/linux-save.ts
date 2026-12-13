@@ -21,12 +21,7 @@ export async function chooseLinuxSaveDestination(
   try {
     const { stdout } = await run(
       command,
-      [
-        '--file-selection',
-        '--save',
-        '--confirm-overwrite',
-        `--filename=${suggestedName}`,
-      ],
+      ['--file-selection', '--save', '--confirm-overwrite', `--filename=${suggestedName}`],
       {
         signal,
         env: {
@@ -87,9 +82,7 @@ export async function chooseLinuxSaveDestination(
             current?.mtimeNs !== selected?.mtimeNs ||
             current?.ctimeNs !== selected?.ctimeNs
           ) {
-            throw new Error(
-              'The selected Linux destination changed while saving',
-            )
+            throw new Error('The selected Linux destination changed while saving')
           }
         },
       }),

@@ -42,9 +42,7 @@ export interface GridHiddenSort {
 }
 
 /** Lists active sorts on hidden columns in sort priority order. */
-export function getGridHiddenSorts<T extends RowData>(
-  table: GridTable<T>,
-): GridHiddenSort[] {
+export function getGridHiddenSorts<T extends RowData>(table: GridTable<T>): GridHiddenSort[] {
   return table.store.get().sorting.flatMap(({ id, desc }, index) => {
     const column = table.getColumn(id)
 
@@ -84,9 +82,7 @@ export interface GridSortControls {
 }
 
 /** Lists each sortable column or group once, regardless of how its header is rendered. */
-export function getGridSortControls<T extends RowData>(
-  table: GridTable<T>,
-): GridSortControls {
+export function getGridSortControls<T extends RowData>(table: GridTable<T>): GridSortControls {
   const all = table.getAllFlatColumns()
   const groups = all.filter((column) => column.columns.length > 0)
   const ordered = new Set([...groups, ...table.getAllLeafColumns(), ...all])
@@ -145,9 +141,7 @@ export function getGridColumnSort<T extends RowData>(
       const from = current.findIndex(({ id }) => id === columnId)
       const to = from + offset
 
-      return from >= 0 && to >= 0 && to < current.length
-        ? arrayMove(current, from, to)
-        : current
+      return from >= 0 && to >= 0 && to < current.length ? arrayMove(current, from, to) : current
     })
   }
 
@@ -155,14 +149,10 @@ export function getGridColumnSort<T extends RowData>(
     direction,
     priority: sortIndex + 1,
     earlier: sortIndex > 0 ? () => movePriority(-1) : undefined,
-    later:
-      sortIndex >= 0 && sortIndex < sortCount - 1
-        ? () => movePriority(1)
-        : undefined,
+    later: sortIndex >= 0 && sortIndex < sortCount - 1 ? () => movePriority(1) : undefined,
     canRemove: canRemove(sortCount),
     cycle: (multi = false) => readSortable()?.toggleSorting(undefined, multi),
-    toggleFromEvent: (event) =>
-      readSortable()?.getToggleSortingHandler()?.(event),
+    toggleFromEvent: (event) => readSortable()?.getToggleSortingHandler()?.(event),
     labelSuffix({
       sorted = defaultGridMessages.sorted,
       sortPriority = defaultGridMessages.sortPriority,
@@ -171,9 +161,7 @@ export function getGridColumnSort<T extends RowData>(
         return ''
       }
 
-      return (
-        sorted(direction) + (sortCount > 1 ? sortPriority(sortIndex + 1) : '')
-      )
+      return sorted(direction) + (sortCount > 1 ? sortPriority(sortIndex + 1) : '')
     },
     setDirection(direction) {
       const currentColumn = readSortable()
@@ -197,9 +185,7 @@ export function getGridColumnSort<T extends RowData>(
         }
 
         if (index >= 0) {
-          return current.map((sort, position) =>
-            position === index ? entry : sort,
-          )
+          return current.map((sort, position) => (position === index ? entry : sort))
         }
 
         const next = [...current, entry]

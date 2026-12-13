@@ -26,12 +26,7 @@ export interface SmoothCornerBorders {
 
 function BorderGradient({ id, color }: { id: string; color: GradientConfig }) {
   const stops = color.stops.map(({ color, offset, opacity }, index) => (
-    <stop
-      key={`${offset}-${index}`}
-      offset={offset}
-      stopColor={color}
-      stopOpacity={opacity}
-    />
+    <stop key={`${offset}-${index}`} offset={offset} stopColor={color} stopOpacity={opacity} />
   ))
 
   if (color.type === 'radial') {
@@ -74,21 +69,12 @@ export function SurfaceOverlay({
   const strokes = placements.flatMap((placement) => {
     const border = borders?.[placement]
 
-    return border &&
-      Number.isFinite(border.width) &&
-      border.width > 0 &&
-      (border.opacity ?? 1) > 0
+    return border && Number.isFinite(border.width) && border.width > 0 && (border.opacity ?? 1) > 0
       ? [{ placement, border }]
       : []
   })
 
-  const { inner, outer } = createShadowLayers(
-    shadows,
-    corners,
-    path,
-    width,
-    height,
-  )
+  const { inner, outer } = createShadowLayers(shadows, corners, path, width, height)
 
   if (strokes.length === 0 && inner.length === 0 && outer.length === 0) {
     return null
@@ -140,18 +126,12 @@ export function SurfaceOverlay({
             {...region}
           >
             <rect {...region} fill="white" />
-            {shadow.path && (
-              <path d={shadow.path} transform={shadow.transform} fill="black" />
-            )}
+            {shadow.path && <path d={shadow.path} transform={shadow.transform} fill="black" />}
           </mask>
         ))}
         {strokes.map(({ placement, border: { color } }) =>
           typeof color === 'string' ? null : (
-            <BorderGradient
-              key={placement}
-              id={`${id}-${placement}-color`}
-              color={color}
-            />
+            <BorderGradient key={placement} id={`${id}-${placement}-color`} color={color} />
           ),
         )}
       </defs>
@@ -174,10 +154,7 @@ export function SurfaceOverlay({
       {inner.length > 0 && (
         <g style={{ clipPath: `url(#${innerId})` }}>
           {inner.map((shadow, index) => (
-            <g
-              key={`${index}-${shadow.color}`}
-              style={{ filter: shadow.filter }}
-            >
+            <g key={`${index}-${shadow.color}`} style={{ filter: shadow.filter }}>
               <rect
                 {...region}
                 fill={shadow.color}
@@ -199,9 +176,7 @@ export function SurfaceOverlay({
             d={path}
             fill="none"
             stroke={
-              typeof border.color === 'string'
-                ? border.color
-                : `url(#${id}-${placement}-color)`
+              typeof border.color === 'string' ? border.color : `url(#${id}-${placement}-color)`
             }
             strokeWidth={border.width * (placement === 'middle' ? 1 : 2)}
             strokeOpacity={border.opacity}

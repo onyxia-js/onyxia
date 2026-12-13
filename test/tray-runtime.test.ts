@@ -89,10 +89,7 @@ function findMenuItemOrUndefined(
   return undefined
 }
 
-function findMenuItem(
-  items: NativeMenuItem[] | null | undefined,
-  key: string,
-): NativeMenuItem {
+function findMenuItem(items: NativeMenuItem[] | null | undefined, key: string): NativeMenuItem {
   const item = findMenuItemOrUndefined(items, key)
 
   if (item) {
@@ -200,9 +197,7 @@ describe('tray runtime', () => {
     })
 
     expect(fake.updated[0]?.menu?.[0]?.value).toBe(true)
-    expect(findMenuItem(fake.updated[0]?.menu, 'sync').token).not.toBe(
-      checkbox.token,
-    )
+    expect(findMenuItem(fake.updated[0]?.menu, 'sync').token).not.toBe(checkbox.token)
 
     await tray.update({
       icon: undefined,

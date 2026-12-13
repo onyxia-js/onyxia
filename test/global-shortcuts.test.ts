@@ -102,9 +102,7 @@ describe('global shortcut registry', () => {
         assignment: 'exact',
       }),
       reserved: async (accelerator) =>
-        accelerator.text === 'Alt+Meta+KeyY'
-          ? 'The operating system owns this shortcut.'
-          : null,
+        accelerator.text === 'Alt+Meta+KeyY' ? 'The operating system owns this shortcut.' : null,
       bind: async (request, onPress) => {
         active.set(request.key, onPress)
         return {
@@ -204,9 +202,7 @@ describe('global shortcut registry', () => {
   })
 
   test('reports handler errors and releases a bind that completes after disposal', async () => {
-    let finishBind:
-      | ((outcome: Awaited<ReturnType<HotkeyBackend['bind']>>) => void)
-      | undefined
+    let finishBind: ((outcome: Awaited<ReturnType<HotkeyBackend['bind']>>) => void) | undefined
 
     let bindStarted: (() => void) | undefined
     const started = new Promise<void>((resolve) => {

@@ -23,10 +23,7 @@ function unwrap(expression: ts.Expression): ts.Expression {
 }
 
 function propertyName(name: ts.PropertyName | undefined) {
-  return name &&
-    (ts.isIdentifier(name) ||
-      ts.isStringLiteral(name) ||
-      ts.isNumericLiteral(name))
+  return name && (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
     ? name.text
     : undefined
 }
@@ -74,10 +71,7 @@ export function stripMetadata(path: string, source: string) {
       imports.set(bindings, 'namespace')
     } else if (bindings) {
       for (const binding of bindings.elements) {
-        if (
-          !binding.isTypeOnly &&
-          declarations.has((binding.propertyName ?? binding.name).text)
-        ) {
+        if (!binding.isTypeOnly && declarations.has((binding.propertyName ?? binding.name).text)) {
           imports.set(binding, 'named')
         }
       }
@@ -102,8 +96,7 @@ export function stripMetadata(path: string, source: string) {
     .getTypeChecker()
 
   function importKind(identifier: ts.Identifier) {
-    const declaration =
-      checker.getSymbolAtLocation(identifier)?.declarations?.[0]
+    const declaration = checker.getSymbolAtLocation(identifier)?.declarations?.[0]
 
     return declaration && imports.get(declaration)
   }
@@ -115,34 +108,20 @@ export function stripMetadata(path: string, source: string) {
       return importKind(callee) === 'named'
     }
 
-    if (
-      ts.isPropertyAccessExpression(callee) &&
-      ts.isIdentifier(callee.expression)
-    ) {
-      return (
-        declarations.has(callee.name.text) &&
-        importKind(callee.expression) === 'namespace'
-      )
+    if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)) {
+      return declarations.has(callee.name.text) && importKind(callee.expression) === 'namespace'
     }
 
     return false
   }
 
   const edits: { start: number; end: number }[] = []
-  const scanner = ts.createScanner(
-    ts.ScriptTarget.Latest,
-    true,
-    file.languageVariant,
-    source,
-  )
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, file.languageVariant, source)
 
   function remove(property: ts.PropertyAssignment) {
     scanner.setTextPos(property.end)
 
-    const end =
-      scanner.scan() === ts.SyntaxKind.CommaToken
-        ? scanner.getTextPos()
-        : property.end
+    const end = scanner.scan() === ts.SyntaxKind.CommaToken ? scanner.getTextPos() : property.end
 
     edits.push({ start: property.getStart(file), end })
   }
@@ -203,11 +182,7 @@ export function stripMetadata(path: string, source: string) {
   }
 
   function visit(node: ts.Node) {
-    if (
-      ts.isCallExpression(node) &&
-      node.arguments[0] &&
-      isRegistration(node.expression)
-    ) {
+    if (ts.isCallExpression(node) && node.arguments[0] && isRegistration(node.expression)) {
       visitProperties(node.arguments[0], (name, property) => {
         if (name === 'description' || name === 'effects') {
           removeStatic(property)
@@ -244,8 +219,7 @@ export function stripMetadata(path: string, source: string) {
   for (const { start, end } of edits.sort((a, b) => a.start - b.start)) {
     // Keep source positions for diagnostics and the bundler's source maps.
     contents +=
-      source.slice(cursor, start) +
-      source.slice(start, end).replace(/[^\r\n\u2028\u2029]/g, ' ')
+      source.slice(cursor, start) + source.slice(start, end).replace(/[^\r\n\u2028\u2029]/g, ' ')
 
     cursor = end
   }

@@ -15,9 +15,7 @@ export interface GridPageSelection {
 }
 
 /** Reads or changes page selection without traversing descendants outside the page. */
-export function getGridPageSelection<T extends RowData>(
-  table: GridTable<T>,
-): GridPageSelection {
+export function getGridPageSelection<T extends RowData>(table: GridTable<T>): GridPageSelection {
   const rows = table
     .getRowModel()
     .rows.filter((row) => row.getCanSelect() && row.getCanMultiSelect())

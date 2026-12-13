@@ -58,6 +58,7 @@ export function useDragDismiss({
     sign === 1 ? [0, 1] : [1, 0],
     { left: 'clamp', right: 'clamp' },
   )
+
   const [dragging, set] = useState(false)
   const session = useRef<number | null>(null)
   const generation = useRef(0)
@@ -66,21 +67,34 @@ export function useDragDismiss({
   const rest = useRef(0)
   const controlled = snap
   const latest = useRef(onDismiss)
+
   useLayoutEffect(() => {
     latest.current = onDismiss
   })
+
   useLayoutEffect(() => {
     const element = ref.current
-    if (!element || distance !== undefined) return
+
+    if (!element || distance !== undefined) {
+      return
+    }
+
     function measure() {
       const rect = element?.getBoundingClientRect()
-      if (rect) resize(vertical ? rect.height : rect.width)
+
+      if (rect) {
+        resize(vertical ? rect.height : rect.width)
+      }
     }
+
     measure()
+
     const observer = new ResizeObserver(measure)
+
     observer.observe(element)
     return () => observer.disconnect()
   }, [distance, vertical])
+
   useLayoutEffect(() => {
     session.current = null
     set(false)
@@ -90,47 +104,62 @@ export function useDragDismiss({
       offset.stopAnimation()
     }
   }, [offset, direction, disabled, gestureProgress])
+
   function settle(fraction: number, velocity = 0) {
     const token = ++generation.current
+
     session.current = null
     set(false)
     gestureProgress.set(0)
+
     const target = sign * length * fraction
     function complete() {
-      if (generation.current === token && fraction === 1) latest.current()
+      if (generation.current === token && fraction === 1) {
+        latest.current()
+      }
     }
+
     if (!amount) {
       offset.set(target)
       complete()
-    } else
-      void offset
-        .setSource(Values.spring(target, { ...spring, velocity }))
-        .then((done) => {
-          if (done) complete()
-        })
+    } else {
+      void offset.setSource(Values.spring(target, { ...spring, velocity })).then((done) => {
+        if (done) {
+          complete()
+        }
+      })
+    }
   }
+
   useLayoutEffect(() => {
     rest.current = Math.max(0, Math.min(0.999, controlled ?? rest.current))
-    if (session.current === null) settle(rest.current)
+    if (session.current === null) {
+      settle(rest.current)
+    }
   }, [controlled, length, direction, disabled])
+
   function reset() {
-    if (snap === undefined) rest.current = 0
+    if (snap === undefined) {
+      rest.current = 0
+    }
+
     onSnap?.(0)
     settle(snap ?? 0)
   }
+
   function move(event: GestureEvent) {
-    if (session.current === null) return
-    const raw =
-      sign *
-      (session.current + (vertical ? event.translation.y : event.translation.x))
+    if (session.current === null) {
+      return
+    }
+
+    const raw = sign * (session.current + (vertical ? event.translation.y : event.translation.x))
     const bound = Math.max(0, Math.min(length, raw))
     const delta = raw - bound
+
     gestureProgress.set((raw - rest.current * length) / length)
-    offset.set(
-      sign *
-        (bound + delta / (Math.max(1, resistance) + Math.abs(delta) / length)),
-    )
+    offset.set(sign * (bound + delta / (Math.max(1, resistance) + Math.abs(delta) / length)))
   }
+
   const gesture = useGesture(
     disabled
       ? undefined
@@ -147,14 +176,22 @@ export function useDragDismiss({
               }),
           onStart(event) {
             const scroll = scrollRef?.current
+
             if (scroll) {
               const position = vertical ? scroll.scrollTop : scroll.scrollLeft
               const limit = vertical
                 ? scroll.scrollHeight - scroll.clientHeight
                 : scroll.scrollWidth - scroll.clientWidth
-              if (sign === 1 ? position > 0 : position < limit - 1) return
+
+              if (sign === 1 ? position > 0 : position < limit - 1) {
+                return
+              }
             }
-            if (canStart && !canStart(event)) return
+
+            if (canStart && !canStart(event)) {
+              return
+            }
+
             generation.current++
             offset.stopAnimation()
             session.current = offset.get()
@@ -163,44 +200,52 @@ export function useDragDismiss({
           },
           onChange: move,
           onFinalize(event, success) {
-            if (session.current === null) return
-            if (success) move(event)
+            if (session.current === null) {
+              return
+            }
+
+            if (success) {
+              move(event)
+            }
+
             session.current = null
             set(false)
-            const velocity = success
-              ? vertical
-                ? event.velocity.y
-                : event.velocity.x
-              : 0
-            const projected =
-              (sign * (offset.get() + velocity * projection)) / length
+
+            const velocity = success ? (vertical ? event.velocity.y : event.velocity.x) : 0
+            const projected = (sign * (offset.get() + velocity * projection)) / length
             const dismiss = success && projected >= threshold
             const fraction = dismiss
               ? 1
               : success
                 ? snaps.reduce(
                     (best, s) =>
-                      s > 0 &&
-                      s < threshold &&
-                      Math.abs(s - projected) < Math.abs(best - projected)
+                      s > 0 && s < threshold && Math.abs(s - projected) < Math.abs(best - projected)
                         ? s
                         : best,
                     0,
                   )
                 : 0
+
             if (dismiss) {
               settle(1, velocity)
               return
             }
+
             const next = success ? fraction : rest.current
-            if (success) onSnap?.(next)
+
+            if (success) {
+              onSnap?.(next)
+            }
+
             if (snap === undefined && next !== rest.current) {
               rest.current = next
             }
+
             settle(snap ?? next, velocity)
           },
         }),
   )
+
   return {
     ref,
     gesture,
@@ -219,16 +264,13 @@ export function DragDismiss({
   ...options
 }: DragOptions & {
   /** Content or renderer receiving gesture state. */
-  children:
-    | ReactNode
-    | ((state: ReturnType<typeof useDragDismiss>) => ReactNode)
+  children: ReactNode | ((state: ReturnType<typeof useDragDismiss>) => ReactNode)
 }) {
   const state = useDragDismiss(options)
+
   return (
     <div ref={state.ref} motion={state.motion}>
-      <div ref={state.gesture}>
-        {typeof children === 'function' ? children(state) : children}
-      </div>
+      <div ref={state.gesture}>{typeof children === 'function' ? children(state) : children}</div>
     </div>
   )
 }

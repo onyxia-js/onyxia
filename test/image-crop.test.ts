@@ -20,9 +20,7 @@ const start: PixelCrop = { unit: 'px', x: 100, y: 80, width: 120, height: 80 }
 
 describe('selection geometry', () => {
   it('excludes contain letterboxing and maps natural pixels in both directions', () => {
-    expect(
-      containFrame({ width: 400, height: 400 }, { width: 800, height: 400 }),
-    ).toEqual({
+    expect(containFrame({ width: 400, height: 400 }, { width: 800, height: 400 })).toEqual({
       x: 0,
       y: 100,
       width: 400,
@@ -39,18 +37,11 @@ describe('selection geometry', () => {
       height: 160,
     })
 
-    expect(fromNaturalCrop(natural, { width: 800, height: 600 }, size)).toEqual(
-      start,
-    )
+    expect(fromNaturalCrop(natural, { width: 800, height: 600 }, size)).toEqual(start)
   })
 
   it('keeps percentage units relative to each displayed image axis', () => {
-    expect(
-      convertToPixelCrop(
-        { unit: '%', x: 25, y: 10, width: 50, height: 50 },
-        size,
-      ),
-    ).toEqual({
+    expect(convertToPixelCrop({ unit: '%', x: 25, y: 10, width: 50, height: 50 }, size)).toEqual({
       unit: 'px',
       x: 100,
       y: 30,
@@ -60,10 +51,7 @@ describe('selection geometry', () => {
 
     expect(
       convertToPercentCrop(
-        convertToPixelCrop(
-          { unit: '%', x: 25, y: 10, width: 50, height: 50 },
-          size,
-        ),
+        convertToPixelCrop({ unit: '%', x: 25, y: 10, width: 50, height: 50 }, size),
         size,
       ),
     ).toEqual({ unit: '%', x: 25, y: 10, width: 50, height: 50 })
@@ -80,11 +68,7 @@ describe('selection geometry', () => {
   it('preserves whole-pixel export edges when a resize changes no dimensions', () => {
     const image = { width: 640, height: 400 }
     const limits = { aspect: 9 / 16, maxWidth: 139 }
-    const crop = constrainCrop(
-      { unit: 'px', x: 8, y: 5, width: 139, height: 247 },
-      image,
-      limits,
-    )
+    const crop = constrainCrop({ unit: 'px', x: 8, y: 5, width: 139, height: 247 }, image, limits)
 
     const bounds = getCropPixelBounds(crop, image)
 
@@ -111,9 +95,7 @@ describe('selection geometry', () => {
   })
 
   it('anchors the opposite corner and stops at minimum sizes without flipping', () => {
-    expect(
-      dragCrop(start, 'nw', 1000, 1000, size, { minWidth: 40, minHeight: 30 }),
-    ).toEqual({
+    expect(dragCrop(start, 'nw', 1000, 1000, size, { minWidth: 40, minHeight: 30 })).toEqual({
       unit: 'px',
       x: 180,
       y: 130,
@@ -131,16 +113,7 @@ describe('selection geometry', () => {
   })
 
   it('keeps every handle bounded with aspect, min and max constraints', () => {
-    for (const handle of [
-      'n',
-      'ne',
-      'e',
-      'se',
-      's',
-      'sw',
-      'w',
-      'nw',
-    ] as CropHandle[]) {
+    for (const handle of ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as CropHandle[]) {
       for (const dx of [-1000, -20, 0, 20, 1000]) {
         for (const dy of [-1000, -20, 0, 20, 1000]) {
           const result = dragCrop(start, handle, dx, dy, size, {
@@ -217,11 +190,9 @@ describe('selection geometry', () => {
       }),
     )
 
-    expect(
-      Number.isFinite(
-        collapsed.x + collapsed.y + collapsed.width + collapsed.height,
-      ),
-    ).toBe(true)
+    expect(Number.isFinite(collapsed.x + collapsed.y + collapsed.width + collapsed.height)).toBe(
+      true,
+    )
 
     for (const handle of ['move', 'nw', 'se'] as CropHandle[]) {
       const dragged = dragCrop(start, handle, 20, 20, {
@@ -229,20 +200,12 @@ describe('selection geometry', () => {
         height: Number.NaN,
       })
 
-      expect(
-        Number.isFinite(dragged.x + dragged.y + dragged.width + dragged.height),
-      ).toBe(true)
+      expect(Number.isFinite(dragged.x + dragged.y + dragged.width + dragged.height)).toBe(true)
     }
   })
 
   it('handles zero layout and impossible minimums without NaN', () => {
-    expect(
-      constrainCrop(
-        start,
-        { width: 0, height: 0 },
-        { aspect: 2, minWidth: 100 },
-      ),
-    ).toEqual({
+    expect(constrainCrop(start, { width: 0, height: 0 }, { aspect: 2, minWidth: 100 })).toEqual({
       unit: 'px',
       x: 0,
       y: 0,
@@ -316,13 +279,9 @@ it('keeps whole-pixel percentage edges exact before export rounding', () => {
 
   expect(convertToPixelCrop(selection, dimensions)).toEqual(expected)
   expect(getCropPixelBounds(selection, dimensions)).toEqual(expected)
-  expect(
-    getCropPixelBounds(constrainCrop(selection, dimensions), dimensions),
-  ).toEqual(expected)
+  expect(getCropPixelBounds(constrainCrop(selection, dimensions), dimensions)).toEqual(expected)
 
-  expect(
-    getCropPixelBounds({ ...selection, x: -10, y: 95 }, dimensions),
-  ).toEqual({
+  expect(getCropPixelBounds({ ...selection, x: -10, y: 95 }, dimensions)).toEqual({
     unit: 'px',
     x: 0,
     y: 2052,
@@ -374,12 +333,10 @@ it('keeps default handles and the center move area reachable at small sizes and 
 
         for (const other of boxes.slice(index + 1)) {
           const overlap =
-            Math.min(box.x + box.width, other.x + other.width) -
-            Math.max(box.x, other.x)
+            Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x)
 
           const verticalOverlap =
-            Math.min(box.y + box.height, other.y + other.height) -
-            Math.max(box.y, other.y)
+            Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y)
 
           expect(Math.min(overlap, verticalOverlap)).toBeLessThanOrEqual(1e-9)
         }

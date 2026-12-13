@@ -1,18 +1,11 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  connectDevtoolsBridge,
-  type DevtoolsSocket,
-} from 'onyxia/devtools/bridge'
+import { connectDevtoolsBridge, type DevtoolsSocket } from 'onyxia/devtools/bridge'
 
 import { devtoolsPlugin } from 'onyxia/devtools'
 import { createTweakStore } from 'onyxia/tweaks'
-import {
-  encodeFrame,
-  isSnapshot,
-  parseFrame,
-} from '../src/devtools/protocol.ts'
+import { encodeFrame, isSnapshot, parseFrame } from '../src/devtools/protocol.ts'
 
 test('the Bun plugin preserves css calls and publishes executed sites through the bridge', async () => {
   const root = await mkdtemp(join(import.meta.dir, '.devtools-styles-'))
@@ -39,10 +32,7 @@ export const inactive = () => style("inactive");
     `,
     )
 
-    await writeFile(
-      join(root, 'unrelated.ts'),
-      `export { css } from "./styled-system/css";`,
-    )
+    await writeFile(join(root, 'unrelated.ts'), `export { css } from "./styled-system/css";`)
 
     const build = await Bun.build({
       entrypoints: [entrypoint],

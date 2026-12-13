@@ -1,9 +1,5 @@
 /** Create the canonical 44-byte header for 16-bit PCM WAV data. */
-export function wavHeader(
-  dataLength: number,
-  sampleRate: number,
-  channels: number,
-) {
+export function wavHeader(dataLength: number, sampleRate: number, channels: number) {
   const bytes = new Uint8Array(44)
   const view = new DataView(bytes.buffer)
   const text = (offset: number, value: string) => {
@@ -29,15 +25,9 @@ export function wavHeader(
 }
 
 /** Encode interleaved float PCM channels into a complete 16-bit WAV file. */
-export function encodeWav(
-  channels: readonly Float32Array[],
-  sampleRate: number,
-) {
+export function encodeWav(channels: readonly Float32Array[], sampleRate: number) {
   const channelCount = channels.length
-  const frames = channels.reduce(
-    (maximum, values) => Math.max(maximum, values.length),
-    0,
-  )
+  const frames = channels.reduce((maximum, values) => Math.max(maximum, values.length), 0)
 
   const dataLength = frames * channelCount * 2
   const bytes = new Uint8Array(44 + dataLength)
@@ -64,11 +54,9 @@ export function encodeWav(
 /** Read format metadata from a finalized 16-bit PCM WAV. */
 export function inspectWav(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const text = (offset: number) =>
-    String.fromCharCode(...bytes.subarray(offset, offset + 4))
+  const text = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4))
 
-  const invalid = () =>
-    new Error('The audio backend returned an invalid PCM WAV file')
+  const invalid = () => new Error('The audio backend returned an invalid PCM WAV file')
 
   if (
     bytes.length < 44 ||

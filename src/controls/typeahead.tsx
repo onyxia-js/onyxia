@@ -1,13 +1,6 @@
 import { createAsyncOptions } from '@ui-sdk/core/async-options'
 import { combobox } from '@ui-sdk/core/combobox'
-import {
-  type ReactNode,
-  useEffect,
-  useId,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { type ReactNode, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
 
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import { cx } from 'onyxia/cx/index.js'
@@ -20,10 +13,7 @@ export type TypeaheadSearchOptions = {
   /** Local options filtered by label when no loader is supplied. */
   options?: readonly ControlOption[]
   /** Loads suggestions for the current query. Pass the signal to the transport. */
-  loadOptions?: (
-    query: string,
-    signal: AbortSignal,
-  ) => Promise<readonly ControlOption[]>
+  loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>
   /** Delay before starting a remote search, in milliseconds. Defaults to 150. */
   debounceMs?: number
   /** Minimum trimmed query length. Use zero to show suggestions on focus. */
@@ -45,19 +35,13 @@ export function useTypeahead({
   const search = useMemo(
     () =>
       createAsyncOptions<ControlOption>(
-        async (query, { signal }) => [
-          ...((await loadOptions?.(query, signal)) ?? []),
-        ],
+        async (query, { signal }) => [...((await loadOptions?.(query, signal)) ?? [])],
         { debounce: debounceMs },
       ),
     [loadOptions, debounceMs],
   )
 
-  const response = useSyncExternalStore(
-    search.subscribe,
-    search.getState,
-    search.getState,
-  )
+  const response = useSyncExternalStore(search.subscribe, search.getState, search.getState)
 
   useEffect(() => () => search.cancel(), [search])
 
@@ -105,9 +89,7 @@ export function useTypeahead({
 
     const index = active ? enabled.indexOf(active) : direction === 1 ? -1 : 0
 
-    setHighlight(
-      enabled[(index + direction + enabled.length) % enabled.length].value,
-    )
+    setHighlight(enabled[(index + direction + enabled.length) % enabled.length].value)
   }
 
   return { draft, open, results, active, status, changeQuery, move }
@@ -142,10 +124,7 @@ const SuggestionParts = createParts(combobox, {
   status: 'div',
 })
 
-type SuggestionFieldProps = Omit<
-  TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange'
-> &
+type SuggestionFieldProps = Omit<TypeaheadProps, 'value' | 'defaultValue' | 'onValueChange'> &
   (
     | {
         multiple?: false
@@ -164,16 +143,10 @@ export function SuggestionField(props: SuggestionFieldProps) {
   const id = useId()
   const search = useTypeahead(props)
   const [expanded, setExpanded] = useState(false)
-  const selected = props.multiple
-    ? props.selection
-    : props.selection
-      ? [props.selection]
-      : []
+  const selected = props.multiple ? props.selection : props.selection ? [props.selection] : []
 
   const results = props.multiple
-    ? search.results.filter(
-        (option) => !selected.some((item) => item.value === option.value),
-      )
+    ? search.results.filter((option) => !selected.some((item) => item.value === option.value))
     : search.results
 
   const display = props.multiple ? '' : (props.selection?.label ?? '')
@@ -181,10 +154,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
   function changeSelection(value: string | string[] | null) {
     if (props.multiple && Array.isArray(value)) {
       const known = new Map(
-        [...props.selection, ...results].map((option) => [
-          option.value,
-          option,
-        ]),
+        [...props.selection, ...results].map((option) => [option.value, option]),
       )
 
       props.onSelection(
@@ -220,8 +190,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
           : { multiple: false as const, value: selected[0]?.value ?? null })}
         onValueChange={changeSelection}
         itemToLabel={(value) =>
-          [...selected, ...results].find((option) => option.value === value)
-            ?.label ?? value
+          [...selected, ...results].find((option) => option.value === value)?.label ?? value
         }
         query={search.draft ?? display}
         onQueryChange={(query, details) => {
@@ -266,10 +235,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
           </button>
         )}
         <SuggestionParts.Content className={styles.selectPanel}>
-          <SuggestionParts.List
-            aria-labelledby={`${id}-label`}
-            className={styles.selectList}
-          >
+          <SuggestionParts.List aria-labelledby={`${id}-label`} className={styles.selectList}>
             {results.map((option) => (
               <SuggestionParts.Item
                 key={option.value}
@@ -302,12 +268,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
  *
  * @featured
  */
-export function Typeahead({
-  value,
-  defaultValue = null,
-  onValueChange,
-  ...props
-}: TypeaheadProps) {
+export function Typeahead({ value, defaultValue = null, onValueChange, ...props }: TypeaheadProps) {
   const [selection, setSelection] = useState(defaultValue)
 
   return (

@@ -1,11 +1,7 @@
 import type { RowData } from '@tanstack/table-core'
 import { useLayoutEffect, useRef } from 'react'
 import type { SortableReorder } from 'onyxia/sortable-list/index.js'
-import type {
-  DataGridProps,
-  GridRowReorderPolicy,
-  GridTable,
-} from 'onyxia/data-grid/index.js'
+import type { DataGridProps, GridRowReorderPolicy, GridTable } from 'onyxia/data-grid/index.js'
 
 import { useGridMessages } from 'onyxia/data-grid/messages.js'
 import { getGridRowSteps } from 'onyxia/data-grid/row-reorder.js'

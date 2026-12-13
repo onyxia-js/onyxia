@@ -4,13 +4,9 @@ export function storedFileId(stored: {
   readonly id?: string
   readonly uri: string
 }): string | undefined {
-  const uriId =
-    typeof stored?.uri === 'string' ? (stored.uri.split('/').at(-1) ?? '') : ''
+  const uriId = typeof stored?.uri === 'string' ? (stored.uri.split('/').at(-1) ?? '') : ''
 
-  if (
-    !storedIdPattern.test(uriId) ||
-    (stored.id !== undefined && stored.id !== uriId)
-  ) {
+  if (!storedIdPattern.test(uriId) || (stored.id !== undefined && stored.id !== uriId)) {
     return
   }
 
@@ -25,10 +21,7 @@ export function matchesStoredLocation(
     return true
   }
 
-  if (
-    !stored.uri.startsWith('file:///') ||
-    !currentUri.startsWith('file:///')
-  ) {
+  if (!stored.uri.startsWith('file:///') || !currentUri.startsWith('file:///')) {
     return false
   }
 

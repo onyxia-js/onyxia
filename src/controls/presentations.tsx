@@ -68,10 +68,7 @@ const TooltipParts = createParts(tooltip, {
 })
 
 /** A modal presentation with shared dialog behavior and Onyxia-rendered content. */
-export type DialogProps = Omit<
-  ComponentProps<typeof DialogParts.Root>,
-  'children'
-> & {
+export type DialogProps = Omit<ComponentProps<typeof DialogParts.Root>, 'children'> & {
   /** Visible label of the button that opens the dialog. Omit for programmatic opening. */
   trigger?: string
   /** Accessible title of the dialog. */
@@ -96,13 +93,7 @@ function DialogContentFrame({
   presentation,
 }: Pick<
   DialogProps,
-  | 'trigger'
-  | 'title'
-  | 'description'
-  | 'children'
-  | 'closeLabel'
-  | 'className'
-  | 'presentation'
+  'trigger' | 'title' | 'description' | 'children' | 'closeLabel' | 'className' | 'presentation'
 >) {
   const content = (
     <DialogParts.Content
@@ -114,30 +105,20 @@ function DialogContentFrame({
         className,
       )}
     >
-      <DialogParts.Title className={styles.surfaceTitle}>
-        {title}
-      </DialogParts.Title>
+      <DialogParts.Title className={styles.surfaceTitle}>{title}</DialogParts.Title>
       {description && (
-        <DialogParts.Description className={styles.help}>
-          {description}
-        </DialogParts.Description>
+        <DialogParts.Description className={styles.help}>{description}</DialogParts.Description>
       )}
       {children}
       {closeLabel != null && (
-        <DialogParts.Close className={styles.box}>
-          {closeLabel}
-        </DialogParts.Close>
+        <DialogParts.Close className={styles.box}>{closeLabel}</DialogParts.Close>
       )}
     </DialogParts.Content>
   )
 
   return (
     <>
-      {trigger && (
-        <DialogParts.Trigger className={styles.box}>
-          {trigger}
-        </DialogParts.Trigger>
-      )}
+      {trigger && <DialogParts.Trigger className={styles.box}>{trigger}</DialogParts.Trigger>}
       <DialogParts.Backdrop className={styles.backdrop} />
       {presentation === 'sheet' ? (
         <PlacedDialogViewport placed className={styles.dialogViewport}>
@@ -225,27 +206,12 @@ export type PopoverProps = Pick<
 }
 
 /** A themed anchored panel using shared popover positioning and focus behavior. */
-export function Popover({
-  trigger,
-  title,
-  side,
-  className,
-  children,
-  ...props
-}: PopoverProps) {
+export function Popover({ trigger, title, side, className, children, ...props }: PopoverProps) {
   return (
     <PopoverParts.Root {...props}>
-      <PopoverParts.Trigger className={styles.box}>
-        {trigger}
-      </PopoverParts.Trigger>
-      <PopoverParts.Content
-        inline
-        side={side}
-        className={cx(styles.surface, className)}
-      >
-        <PopoverParts.Title className={styles.surfaceTitle}>
-          {title}
-        </PopoverParts.Title>
+      <PopoverParts.Trigger className={styles.box}>{trigger}</PopoverParts.Trigger>
+      <PopoverParts.Content inline side={side} className={cx(styles.surface, className)}>
+        <PopoverParts.Title className={styles.surfaceTitle}>{title}</PopoverParts.Title>
         {children}
       </PopoverParts.Content>
     </PopoverParts.Root>
@@ -347,9 +313,7 @@ export function Tooltip({
   return (
     <TooltipParts.Root>
       <TooltipParts.Trigger render={children} />
-      <TooltipParts.Content
-        className={cx(styles.surface, styles.tooltip, className)}
-      >
+      <TooltipParts.Content className={cx(styles.surface, styles.tooltip, className)}>
         {text}
       </TooltipParts.Content>
     </TooltipParts.Root>
@@ -394,10 +358,7 @@ function ToastItem<Content>({
 
     clearTimeout(timer.current)
     timer.current = undefined
-    remaining.current = Math.max(
-      0,
-      remaining.current - (Date.now() - started.current),
-    )
+    remaining.current = Math.max(0, remaining.current - (Date.now() - started.current))
   }
 
   function startTimer() {
@@ -411,10 +372,7 @@ function ToastItem<Content>({
     }
 
     started.current = Date.now()
-    timer.current = setTimeout(
-      () => toaster.dismiss(toast.id),
-      remaining.current,
-    )
+    timer.current = setTimeout(() => toaster.dismiss(toast.id), remaining.current)
   }
 
   function pause(reason: string) {
@@ -448,10 +406,7 @@ function ToastItem<Content>({
         source: event.detail === 0 ? 'keyboard' : 'mouse',
       } satisfies ToastActionDetails)
 
-      if (
-        result &&
-        typeof (result as PromiseLike<unknown>).then === 'function'
-      ) {
+      if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
         await result
       }
 
@@ -492,12 +447,7 @@ function ToastItem<Content>({
         )}
       </div>
       {toast.action && (
-        <button
-          type="button"
-          className={styles.box}
-          disabled={pending}
-          onClick={runAction}
-        >
+        <button type="button" className={styles.box} disabled={pending} onClick={runAction}>
           {toast.action.label as ReactNode}
         </button>
       )}
@@ -538,11 +488,7 @@ export function ToastViewport<Content = ReactNode>({
   maxVisible = 3,
   className,
 }: ToastViewportProps<Content>) {
-  const toasts = useSyncExternalStore(
-    toaster.subscribe,
-    toaster.toasts,
-    toaster.toasts,
-  )
+  const toasts = useSyncExternalStore(toaster.subscribe, toaster.toasts, toaster.toasts)
 
   const visibleToasts = toasts.slice(0, Math.max(0, Math.floor(maxVisible)))
 
@@ -603,27 +549,21 @@ export function AlertDialog({
   return (
     <AlertDialogParts.Root open={open} onOpenChange={onOpenChange}>
       {trigger && (
-        <AlertDialogParts.Trigger className={styles.box}>
-          {trigger}
-        </AlertDialogParts.Trigger>
+        <AlertDialogParts.Trigger className={styles.box}>{trigger}</AlertDialogParts.Trigger>
       )}
       <AlertDialogParts.Backdrop className={styles.backdrop} />
       <AlertDialogParts.Content
         inline
         className={cx(styles.surface, styles.dialogSurface, className)}
       >
-        <AlertDialogParts.Title className={styles.surfaceTitle}>
-          {title}
-        </AlertDialogParts.Title>
+        <AlertDialogParts.Title className={styles.surfaceTitle}>{title}</AlertDialogParts.Title>
         {description && (
           <AlertDialogParts.Description className={styles.help}>
             {description}
           </AlertDialogParts.Description>
         )}
         <div className={styles.actions}>
-          <AlertDialogParts.Close className={styles.box}>
-            {cancelLabel}
-          </AlertDialogParts.Close>
+          <AlertDialogParts.Close className={styles.box}>{cancelLabel}</AlertDialogParts.Close>
           <AlertDialogParts.Close
             className={styles.box}
             data-destructive={destructive || undefined}

@@ -84,11 +84,7 @@ export function PinInput({
       >
         <PinParts.Group className={styles.pinSlots}>
           {Array.from({ length: maxLength }, (_, index) => (
-            <PinParts.Slot
-              key={index}
-              index={index}
-              className={cx(styles.box, styles.pinSlot)}
-            >
+            <PinParts.Slot key={index} index={index} className={cx(styles.box, styles.pinSlot)}>
               {({ char }) => {
                 const display = secure && char ? '•' : char
 

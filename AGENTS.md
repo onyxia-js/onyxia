@@ -2,6 +2,8 @@
 
 Onyxia is an optional package that builds on One's standard library. Onyxia itself is not a One app. Use `bun run lint`, `bun run format:check`, and `bun run test` to check changes in this repository.
 
+Run `rustup toolchain install 1.99.1 --profile minimal` and `bun run format:install` when setting up a checkout. Run `bun run format` to apply Onyxia's source formatting and safe lint fixes. See [formatting and linting](CONTRIBUTING.md#formatting-and-linting).
+
 Bun plugins are a normal part of Onyxia. Use them where they simplify the implementation or improve the developer experience.
 
 One's documentation is available at `sandbox/.one/docs/`. Start with `sandbox/.one/docs/README.md`.

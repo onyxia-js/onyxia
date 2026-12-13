@@ -50,15 +50,14 @@ export function Host({
   report,
   connect,
 }: VideoSurfaceProps) {
-  const Player = android.Android
-    .VideoPlayer as ComponentType<AndroidPlayerProps>
+  const Player = android.Android.VideoPlayer as ComponentType<AndroidPlayerProps>
 
   const nativeFill = Reflect.get(Player, 'supportsFill') === true
   const legacyFill = fit === 'fill' && !nativeFill
   const { viewport, frame, video, onVideoSize } = useSurfaceLayout(!nativeFill)
-  const [queue, setQueue] = useState<
-    { kind: VideoCommand; revision: number; position: number }[]
-  >([])
+  const [queue, setQueue] = useState<{ kind: VideoCommand; revision: number; position: number }[]>(
+    [],
+  )
 
   const [ready, setReady] = useState(false)
   const nativeReady = useRef(false)
@@ -84,8 +83,7 @@ export function Host({
     attached.current = true
     connect((kind, position = 0) => {
       const next = { kind, position, revision: ++revision.current }
-      const preparing =
-        !nativeReady.current || preparingIntent.current !== undefined
+      const preparing = !nativeReady.current || preparingIntent.current !== undefined
 
       if (preparing && kind !== 'seek') {
         preparingIntent.current = kind === 'play'
@@ -97,9 +95,7 @@ export function Host({
       setQueue((previous) => {
         if (preparing) {
           return [
-            ...previous.filter(
-              (queued) => (queued.kind === 'seek') !== (kind === 'seek'),
-            ),
+            ...previous.filter((queued) => (queued.kind === 'seek') !== (kind === 'seek')),
             next,
           ]
         }
@@ -144,16 +140,13 @@ export function Host({
       }
 
       setCommand(pending)
-      setQueue((previous) =>
-        previous[0] === pending ? previous.slice(1) : previous,
-      )
+      setQueue((previous) => (previous[0] === pending ? previous.slice(1) : previous))
     }, 40)
 
     return () => clearTimeout(timer)
   }, [ready, hasPending, command, report])
 
-  const fillStyle =
-    legacyFill && frame && video ? fitSurface(frame, video, fit) : undefined
+  const fillStyle = legacyFill && frame && video ? fitSurface(frame, video, fit) : undefined
 
   return (
     <div
@@ -196,8 +189,7 @@ export function Host({
             setReady(true)
 
             const duration =
-              durationMs ??
-              (latestDuration.current > 0 ? latestDuration.current : undefined)
+              durationMs ?? (latestDuration.current > 0 ? latestDuration.current : undefined)
 
             if (duration === undefined) {
               // Legacy Media3 hosts publish timing in the next status event.
@@ -221,13 +213,7 @@ export function Host({
             buffering.current = false
             report({ error, playing: false, loading: false, seeking: false })
           }}
-          onPlaybackStatus={(
-            status,
-            position,
-            duration,
-            playWhenReady,
-            seeking,
-          ) => {
+          onPlaybackStatus={(status, position, duration, playWhenReady, seeking) => {
             if (!attached.current) {
               return
             }
@@ -270,11 +256,7 @@ export function Host({
             }
 
             latestDuration.current = milliseconds(duration)
-            if (
-              metadataPending.current &&
-              status !== 'loading' &&
-              status !== 'failed'
-            ) {
+            if (metadataPending.current && status !== 'loading' && status !== 'failed') {
               metadataPending.current = false
               update.ready = true
             }

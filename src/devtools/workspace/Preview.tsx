@@ -66,8 +66,7 @@ export function DevtoolsPreview({
 
     updateWorkspace((current) => {
       const failed = action.id === 'navigate' && !input.path?.startsWith('/')
-      const route =
-        action.id === 'navigate' && !failed ? input.path : current.route
+      const route = action.id === 'navigate' && !failed ? input.path : current.route
 
       const data = failed
         ? 'Enter a route starting with /.'
@@ -79,8 +78,7 @@ export function DevtoolsPreview({
             ...(action.id === 'reload' && { reloaded: true }),
           }
 
-      const line =
-        action.id === 'log' ? input.message : `[actions] ${action.title}`
+      const line = action.id === 'log' ? input.message : `[actions] ${action.title}`
 
       return {
         route,
@@ -115,16 +113,9 @@ export function DevtoolsPreview({
             <span className={styles.projectName}>{session.name}</span>
             <Icon name="down" />
           </Menu.Trigger>
-          <Menu.Popup
-            className={cx(styles.menu, styles.sessionMenu)}
-            align="start"
-          >
+          <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
             {sessions.map((item) => (
-              <Menu.Item
-                className={styles.menuItem}
-                key={item.id}
-                onClick={() => setSession(item)}
-              >
+              <Menu.Item className={styles.menuItem} key={item.id} onClick={() => setSession(item)}>
                 <Icon name={item.icon} />
                 {item.name} <span className={styles.meta}>{item.platform}</span>
                 {item.id === session.id && <Icon name="check" />}
@@ -138,8 +129,7 @@ export function DevtoolsPreview({
         value={{
           workspace,
           run,
-          clearLogs: () =>
-            updateWorkspace((current) => ({ ...current, logs: [] })),
+          clearLogs: () => updateWorkspace((current) => ({ ...current, logs: [] })),
         }}
       >
         <WorkspaceTabs mode="preview" sessionId={session.id} />
@@ -154,9 +144,7 @@ export function SessionsPanel() {
   return (
     <div className={styles.tabGrid}>
       <div className={cx(styles.bodyCell, styles.content)}>
-        <h2 className={cx(styles.heading, styles.headingFirst)}>
-          Sessions ({sessions.length})
-        </h2>
+        <h2 className={cx(styles.heading, styles.headingFirst)}>Sessions ({sessions.length})</h2>
         {sessions.map((session) => (
           <div className={styles.row} key={session.id}>
             <div className={styles.fill}>{session.name}</div>
@@ -178,8 +166,7 @@ export function SessionsPanel() {
         </button>
         {diagnostics && (
           <div className={styles.row}>
-            <code>one:dev-server</code>{' '}
-            <span className={styles.meta}>Sample backend</span>
+            <code>one:dev-server</code> <span className={styles.meta}>Sample backend</span>
           </div>
         )}
       </div>

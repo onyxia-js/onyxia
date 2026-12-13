@@ -89,11 +89,7 @@ export function startDevtoolsRelay(appOrigin: string) {
       return
     }
 
-    if (
-      typeof frame.label !== 'string' ||
-      !frame.label.trim() ||
-      frame.label.length > 120
-    ) {
+    if (typeof frame.label !== 'string' || !frame.label.trim() || frame.label.length > 120) {
       socket.close(1008, 'Invalid session label')
       return
     }
@@ -107,10 +103,7 @@ export function startDevtoolsRelay(appOrigin: string) {
     }
 
     for (const [token, app] of apps) {
-      if (
-        app.disconnectedAt !== undefined &&
-        now - app.disconnectedAt > 60 * 60_000
-      ) {
+      if (app.disconnectedAt !== undefined && now - app.disconnectedAt > 60 * 60_000) {
         apps.delete(token)
       }
     }
@@ -127,9 +120,7 @@ export function startDevtoolsRelay(appOrigin: string) {
     // A duplicated browser tab can inherit session storage. Give it its own
     // credential and identity while the original socket is still active.
     const resumeGrant = needsSession ? grant() : frame.grant
-    const app = needsSession
-      ? { id: crypto.randomUUID(), label: frame.label }
-      : resume
+    const app = needsSession ? { id: crypto.randomUUID(), label: frame.label } : resume
 
     app.socket = socket
     app.disconnectedAt = undefined
@@ -155,10 +146,7 @@ export function startDevtoolsRelay(appOrigin: string) {
               ? 'panel'
               : undefined
 
-        if (
-          role &&
-          host.upgrade(request, { data: { role, authenticated: false } })
-        ) {
+        if (role && host.upgrade(request, { data: { role, authenticated: false } })) {
           return
         }
       }
@@ -172,10 +160,7 @@ export function startDevtoolsRelay(appOrigin: string) {
       sendPings: true,
       idleTimeout: 30,
       open(socket) {
-        socket.data.authTimer = setTimeout(
-          () => socket.close(1008, 'Authentication expired'),
-          3000,
-        )
+        socket.data.authTimer = setTimeout(() => socket.close(1008, 'Authentication expired'), 3000)
       },
       message(socket, payload) {
         const frame = parseFrame(payload)
@@ -203,11 +188,7 @@ export function startDevtoolsRelay(appOrigin: string) {
             for (const panel of panels) {
               send(panel, 'session', { session: app.session })
             }
-          } else if (
-            frame.type === 'log' &&
-            app.session &&
-            isLogEntry(frame.entry)
-          ) {
+          } else if (frame.type === 'log' && app.session && isLogEntry(frame.entry)) {
             for (const panel of panels) {
               send(panel, 'log', { sessionId: app.id, entry: frame.entry })
             }
@@ -226,11 +207,7 @@ export function startDevtoolsRelay(appOrigin: string) {
           return
         }
 
-        if (
-          frame.type !== 'request' ||
-          !isId(frame.requestId) ||
-          !isId(frame.sessionId)
-        ) {
+        if (frame.type !== 'request' || !isId(frame.requestId) || !isId(frame.sessionId)) {
           return
         }
 
@@ -242,8 +219,7 @@ export function startDevtoolsRelay(appOrigin: string) {
 
         if (
           Array.from(pending.values()).some(
-            (operation) =>
-              operation.panel === socket && operation.requestId === requestId,
+            (operation) => operation.panel === socket && operation.requestId === requestId,
           )
         ) {
           return
@@ -254,9 +230,7 @@ export function startDevtoolsRelay(appOrigin: string) {
             requestId,
             outcome: {
               ok: false,
-              message: target
-                ? 'DevTools could not accept the request.'
-                : 'The app disconnected.',
+              message: target ? 'DevTools could not accept the request.' : 'The app disconnected.',
             },
           })
 

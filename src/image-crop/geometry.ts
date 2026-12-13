@@ -17,10 +17,7 @@ const clamp = (n: number, low: number, high: number) =>
 export function containFrame(view: Size, natural: Size): ImageFrame {
   const scale =
     natural.width > 0 && natural.height > 0
-      ? Math.min(
-          positive(view.width) / natural.width,
-          positive(view.height) / natural.height,
-        )
+      ? Math.min(positive(view.width) / natural.width, positive(view.height) / natural.height)
       : 0
 
   const width = positive(natural.width * scale),
@@ -78,11 +75,7 @@ export function convertToPercentCrop(crop: Crop, size: Size): PercentCrop {
 }
 
 /** Convert displayed-image coordinates to natural pixels for a separate pixel exporter. */
-export function toNaturalCrop(
-  crop: Crop,
-  displayed: Size,
-  natural: Size,
-): PixelCrop {
+export function toNaturalCrop(crop: Crop, displayed: Size, natural: Size): PixelCrop {
   const p = convertToPercentCrop(crop, displayed)
 
   return convertToPixelCrop(p, natural)
@@ -90,20 +83,12 @@ export function toNaturalCrop(
 
 /** Convert natural-image pixels back to a displayed-pixel crop — the
  *  inverse of toNaturalCrop. */
-export function fromNaturalCrop(
-  crop: PixelCrop,
-  natural: Size,
-  displayed: Size,
-): PixelCrop {
+export function fromNaturalCrop(crop: PixelCrop, natural: Size, displayed: Size): PixelCrop {
   return convertToPixelCrop(convertToPercentCrop(crop, natural), displayed)
 }
 
 /** Clamp external controlled input. Impossible minimums yield to bounds/maxima. */
-export function constrainCrop(
-  crop: Crop,
-  size: Size,
-  limits: CropConstraints = {},
-): PixelCrop {
+export function constrainCrop(crop: Crop, size: Size, limits: CropConstraints = {}): PixelCrop {
   const p = convertToPixelCrop(crop, size)
   const maxW = Math.min(
     positive(size.width),
@@ -122,10 +107,7 @@ export function constrainCrop(
   if (aspect) {
     width = clamp(
       width,
-      Math.max(
-        positive(limits.minWidth ?? 0),
-        positive(limits.minHeight ?? 0) * aspect,
-      ),
+      Math.max(positive(limits.minWidth ?? 0), positive(limits.minHeight ?? 0) * aspect),
       Math.min(maxW, maxH * aspect),
     )
 
@@ -146,10 +128,7 @@ export function constrainCrop(
  *
  * @featured
  */
-export function createCenteredCrop(
-  size: Size,
-  limits: CropConstraints = {},
-): PixelCrop {
+export function createCenteredCrop(size: Size, limits: CropConstraints = {}): PixelCrop {
   const crop = constrainCrop({ unit: 'px', x: 0, y: 0, ...size }, size, limits)
 
   return {
@@ -241,11 +220,7 @@ export function dragCrop(
   const ax = west ? p.x + p.width : east ? p.x : p.x + p.width / 2
   const ay = north ? p.y + p.height : south ? p.y : p.y + p.height / 2
   const boundW = west ? ax : east ? frameW - ax : 2 * Math.min(ax, frameW - ax)
-  const boundH = north
-    ? ay
-    : south
-      ? frameH - ay
-      : 2 * Math.min(ay, frameH - ay)
+  const boundH = north ? ay : south ? frameH - ay : 2 * Math.min(ay, frameH - ay)
 
   const maxW = Math.min(
     boundW,
@@ -276,10 +251,7 @@ export function dragCrop(
 
     width = clamp(
       width,
-      Math.max(
-        positive(limits.minWidth ?? 0),
-        positive(limits.minHeight ?? 0) * aspect,
-      ),
+      Math.max(positive(limits.minWidth ?? 0), positive(limits.minHeight ?? 0) * aspect),
       Math.max(0, Math.min(maxW, maxH * aspect)),
     )
 
@@ -297,11 +269,7 @@ export function dragCrop(
   return {
     unit: 'px',
     x: clamp(p.x + (west ? shiftX : east ? 0 : shiftX / 2), 0, frameW - width),
-    y: clamp(
-      p.y + (north ? shiftY : south ? 0 : shiftY / 2),
-      0,
-      frameH - height,
-    ),
+    y: clamp(p.y + (north ? shiftY : south ? 0 : shiftY / 2), 0, frameH - height),
     width,
     height,
   }

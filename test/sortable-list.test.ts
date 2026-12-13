@@ -16,16 +16,7 @@ test('edge scrolling travels the same distance at different refresh rates', () =
     let remainder = 0
 
     for (let frame = 0; frame < fps; frame++) {
-      const step = edgeScrollStep(
-        365,
-        400,
-        offset,
-        1200,
-        1000 / fps,
-        remainder,
-        40,
-        720,
-      )
+      const step = edgeScrollStep(365, 400, offset, 1200, 1000 / fps, remainder, 40, 720)
 
       offset = step.next
       remainder = step.remainder
@@ -112,9 +103,7 @@ test('ordered collision lookup matches the scan for ties and uneven rows', () =>
   for (const centers of [[15], [2, 6, 11], [0, 5, 38, 50, 134, 135]]) {
     for (const source of centers.keys()) {
       for (let y = -5; y <= 150; y += 0.5) {
-        expect(closestOrderedRow(centers, source, y)).toBe(
-          closestRow(centers, source, y),
-        )
+        expect(closestOrderedRow(centers, source, y)).toBe(closestRow(centers, source, y))
       }
     }
   }
@@ -155,9 +144,7 @@ test('projected offsets preserve slot gaps for uneven row heights', () => {
       let top = 10
 
       for (const [index, row] of rearranged.entries()) {
-        expect(
-          row.top + projectedOffset(rows, rows.indexOf(row), from, to),
-        ).toBe(top)
+        expect(row.top + projectedOffset(rows, rows.indexOf(row), from, to)).toBe(top)
 
         top += row.height + (gaps[index] ?? 0)
       }

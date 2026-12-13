@@ -51,10 +51,7 @@ export function CheckboxInput({
   }, [indeterminate])
 
   return (
-    <label
-      className={cx(styles.choiceRow, className)}
-      data-disabled={props.disabled || undefined}
-    >
+    <label className={cx(styles.choiceRow, className)} data-disabled={props.disabled || undefined}>
       <input
         {...props}
         ref={input}
@@ -62,14 +59,10 @@ export function CheckboxInput({
         type="checkbox"
         className={styles.visuallyHidden}
         aria-labelledby={
-          props['aria-labelledby'] ??
-          (props['aria-label'] ? undefined : `${id}-label`)
+          props['aria-labelledby'] ?? (props['aria-label'] ? undefined : `${id}-label`)
         }
         aria-describedby={
-          [
-            props['aria-describedby'],
-            description != null && `${id}-description`,
-          ]
+          [props['aria-describedby'], description != null && `${id}-description`]
             .filter(Boolean)
             .join(' ') || undefined
         }

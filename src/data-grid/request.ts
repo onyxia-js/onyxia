@@ -35,12 +35,7 @@ export function useGridRequest<Query, Data>(
   query: Query,
   load: (query: Query, signal: AbortSignal) => Promise<Data>,
   errorMessage: string,
-  {
-    enabled = true,
-    dataScope,
-    initialData,
-    revalidateOnMount,
-  }: GridRequestOptions<Data> = {},
+  { enabled = true, dataScope, initialData, revalidateOnMount }: GridRequestOptions<Data> = {},
 ): GridRequestResult<Data> {
   const [attempt, setAttempt] = useState(0)
   const scope = useMemo(() => ({ dataScope }), [dataScope])
@@ -52,8 +47,7 @@ export function useGridRequest<Query, Data>(
   const [seed] = useState(() => ({
     data: initialData,
     scope,
-    freshInputs:
-      initialData !== undefined && !revalidateOnMount ? runInputs : undefined,
+    freshInputs: initialData !== undefined && !revalidateOnMount ? runInputs : undefined,
   }))
 
   const [settled, setSettled] = useState<{
@@ -108,19 +102,11 @@ export function useGridRequest<Query, Data>(
 
   const outcome = settled?.inputs === runInputs ? settled.outcome : undefined
 
-  const pendingStatus = !enabled
-    ? 'idle'
-    : seed.freshInputs === runInputs
-      ? 'ready'
-      : 'loading'
+  const pendingStatus = !enabled ? 'idle' : seed.freshInputs === runInputs ? 'ready' : 'loading'
 
   return {
     data:
-      settled?.inputs.scope === scope
-        ? settled.data
-        : seed.scope === scope
-          ? seed.data
-          : undefined,
+      settled?.inputs.scope === scope ? settled.data : seed.scope === scope ? seed.data : undefined,
     request:
       outcome?.status === 'error'
         ? { status: 'error', message: errorMessage, retry: reload }

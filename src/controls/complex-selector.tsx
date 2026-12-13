@@ -27,10 +27,7 @@ export type ComplexSelectorContext<Value> = {
 }
 
 /** A field backed by a caller-rendered popover. */
-export type ComplexSelectorProps<Value> = Pick<
-  PopoverOptions,
-  'open' | 'onOpenChange'
-> &
+export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenChange'> &
   Pick<PopoverContentProps, 'side' | 'align'> & {
     /** Visible label for the picker. */
     label: string
@@ -102,11 +99,7 @@ export function ComplexSelector<Value>({
   const [candidate, setCandidate] = useState<{ value: Value | null }>()
   const inFlight = useRef(false)
   const [controller] = useState(() => createPopoverController())
-  const selected = candidate
-    ? candidate.value
-    : value === undefined
-      ? inner
-      : value
+  const selected = candidate ? candidate.value : value === undefined ? inner : value
 
   const actualOpen = !disabled && (open ?? expanded)
 
@@ -173,10 +166,7 @@ export function ComplexSelector<Value>({
           aria-busy={candidate != null || undefined}
           className={cx(styles.box, styles.selectTrigger)}
         >
-          <span
-            id={`${id}-summary`}
-            data-placeholder={selected === null || undefined}
-          >
+          <span id={`${id}-summary`} data-placeholder={selected === null || undefined}>
             {selected === null ? placeholder : renderValue(selected)}
           </span>
         </SelectorParts.Trigger>
@@ -185,9 +175,7 @@ export function ComplexSelector<Value>({
           align={align}
           className={cx(styles.surface, contentClassName)}
         >
-          <SelectorParts.Title className={styles.surfaceTitle}>
-            {label}
-          </SelectorParts.Title>
+          <SelectorParts.Title className={styles.surfaceTitle}>{label}</SelectorParts.Title>
           {children({
             value: selected,
             open: actualOpen,

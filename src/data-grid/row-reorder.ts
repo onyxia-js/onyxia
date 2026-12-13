@@ -1,9 +1,5 @@
 import type { RowData } from '@tanstack/table-core'
-import {
-  arrayMove,
-  findDestination,
-  reorderNeighbors,
-} from 'onyxia/sortable-list/geometry.js'
+import { arrayMove, findDestination, reorderNeighbors } from 'onyxia/sortable-list/geometry.js'
 
 import type { SortableReorder } from 'onyxia/sortable-list/index.js'
 import type {
@@ -37,9 +33,7 @@ export function getGridRowOrder<T extends RowData>(table: GridTable<T>) {
   }
 }
 
-type OnReorder<T extends RowData> = NonNullable<
-  DataGridProps<T>['onRowReorder']
->
+type OnReorder<T extends RowData> = NonNullable<DataGridProps<T>['onRowReorder']>
 
 function getMoveSource<T extends RowData>(
   table: GridTable<T>,
@@ -54,9 +48,7 @@ function getMoveSource<T extends RowData>(
   }
 }
 
-type GridMoveSource<T extends RowData> = NonNullable<
-  ReturnType<typeof getMoveSource<T>>
->
+type GridMoveSource<T extends RowData> = NonNullable<ReturnType<typeof getMoveSource<T>>>
 
 function stepDestination<T extends RowData>(
   source: GridMoveSource<T>,
@@ -132,27 +124,11 @@ export function getGridRowSteps<T extends RowData>(
   return {
     earlier:
       stepDestination(source, -1, policy) !== undefined
-        ? () =>
-            requestGridRowMove(
-              table,
-              rowId,
-              { offset: -1 },
-              'action',
-              onReorder,
-              policy,
-            )
+        ? () => requestGridRowMove(table, rowId, { offset: -1 }, 'action', onReorder, policy)
         : undefined,
     later:
       stepDestination(source, 1, policy) !== undefined
-        ? () =>
-            requestGridRowMove(
-              table,
-              rowId,
-              { offset: 1 },
-              'action',
-              onReorder,
-              policy,
-            )
+        ? () => requestGridRowMove(table, rowId, { offset: 1 }, 'action', onReorder, policy)
         : undefined,
   }
 }

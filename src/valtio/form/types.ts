@@ -17,18 +17,13 @@ export type FieldPath<T> = T extends readonly (infer U)[]
     ? {
         [K in Extract<keyof T, string>]:
           | K
-          | (FieldPath<T[K]> extends infer P extends string
-              ? `${K}.${P}`
-              : never)
+          | (FieldPath<T[K]> extends infer P extends string ? `${K}.${P}` : never)
       }[Extract<keyof T, string>]
     : never
 
 /** The value at a field path. */
 export type FieldValue<T, P extends string> = P extends `${infer H}.${infer R}`
-  ? FieldValue<
-      H extends keyof T ? T[H] : T extends readonly (infer U)[] ? U : never,
-      R
-    >
+  ? FieldValue<H extends keyof T ? T[H] : T extends readonly (infer U)[] ? U : never, R>
   : P extends keyof T
     ? T[P]
     : T extends readonly (infer U)[]
@@ -42,9 +37,9 @@ export type FormIssue = { code: string; message?: string; source: IssueSource }
 /** Input for an issue. */
 export type FormIssueInput = { code: string; message?: string }
 /** Issues returned by a validator, keyed by field path. */
-export type FormValidation<T> = Partial<
-  Record<FieldPath<T>, FormIssueInput | null>
-> & { $form?: FormIssueInput | null }
+export type FormValidation<T> = Partial<Record<FieldPath<T>, FormIssueInput | null>> & {
+  $form?: FormIssueInput | null
+}
 
 /** Validation scheduling. */
 export type ValidationTrigger = 'blur' | 'change' | 'submit'
@@ -57,9 +52,7 @@ export type CreateFormOptions<T extends object> = {
   /** Validate after this event once a field has been checked. Defaults to change. */
   revalidateOn?: ValidationTrigger
   /** Validate an immutable snapshot. */
-  validate?: (
-    values: Snapshot<T>,
-  ) => FormValidation<T> | Promise<FormValidation<T>>
+  validate?: (values: Snapshot<T>) => FormValidation<T> | Promise<FormValidation<T>>
 }
 
 /** Validation state for the current draft. */
@@ -141,10 +134,7 @@ export type Form<T extends object> = {
   commitBaseline(): void
   /** Create a submission action. Duplicate calls while pending are ignored. */
   handleSubmit(
-    callback: (
-      values: Snapshot<T>,
-      attempt: SubmissionAttempt<T>,
-    ) => void | Promise<void>,
+    callback: (values: Snapshot<T>, attempt: SubmissionAttempt<T>) => void | Promise<void>,
   ): () => Promise<void>
 }
 

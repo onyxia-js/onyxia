@@ -34,10 +34,7 @@ export function StyleCalls({
         />
       )}
       {visible.map(({ location, source, className }) => (
-        <section
-          className={cx(styles.editorGroup, styles.styleCall)}
-          key={location}
-        >
+        <section className={cx(styles.editorGroup, styles.styleCall)} key={location}>
           <Heading className={styles.heading}>{location}</Heading>
           <pre>{source}</pre>
           <div>

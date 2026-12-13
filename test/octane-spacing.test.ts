@@ -3,18 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-function fixSpacing(source: string, filename = 'example.tsx') {
+function formatSource(source: string) {
   const result = Bun.spawnSync({
-    cmd: [
-      'bun',
-      'x',
-      '--no-install',
-      'biome',
-      'lint',
-      '--only=plugin',
-      `--stdin-file-path=${filename}`,
-      '--write',
-    ],
+    cmd: ['./node_modules/.onyxia-fmt/bin/onyxia-fmt', '--stdin-filepath', 'example.tsx'],
     cwd: root,
     stdin: Buffer.from(source),
     stdout: 'pipe',
@@ -62,26 +53,31 @@ class Example {
     .replace("'🎉'\nrender", "'🎉'\n\nrender")
     .replace('render(café)\nfunction', 'render(café)\n\nfunction')
     .replace("  'use strict'\n", "  'use strict'\n\n")
-    .replace('  )\n  // attached', '  )\n\n  // attached')
+    .replace('  const item = (\n    <p>{value}</p>\n  )\n', '  const item = <p>{value}</p>\n\n')
     .replace('}\nclass', '}\n\nclass')
     .replace('this exact */\n', 'this exact */\n\n')
 
-  expect(fixSpacing(source)).toBe(expected)
-  expect(fixSpacing(expected)).toBe(expected)
+  expect(formatSource(source)).toBe(expected)
+  expect(formatSource(expected)).toBe(expected)
 })
 
-test('Octane spacing preserves CRLF at empty and nonempty gaps', () => {
+test('Onyxia formatter normalizes CRLF and separates statements', () => {
   const source = 'const a = 1;show()\r\nconst b = 2\r\nshow()\r\n'
-  const expected =
-    'const a = 1;\r\n\r\nshow()\r\n\r\nconst b = 2\r\n\r\nshow()\r\n'
+  const expected = 'const a = 1\n\nshow()\n\nconst b = 2\n\nshow()\n'
 
-  expect(fixSpacing(source)).toBe(expected)
-  expect(fixSpacing(expected)).toBe(expected)
+  expect(formatSource(source)).toBe(expected)
+  expect(formatSource(expected)).toBe(expected)
 })
 
-test('Octane spacing handles long statements past the Grit regex size limit', () => {
-  const declaration = `const value = '${'x'.repeat(60_000)}'`
-  const source = `${declaration}\nshow(value)\n`
+test('Onyxia formatter spaces long declarations', () => {
+  const literal = `'${'x'.repeat(60_000)}'`
+  const source = `const value = ${literal}\nshow(value)\n`
+  const expected = `const value =\n  ${literal}\n\nshow(value)\n`
 
-  expect(fixSpacing(source)).toBe(`${declaration}\n\nshow(value)\n`)
+  expect(formatSource(source)).toBe(expected)
+  expect(formatSource(expected)).toBe(expected)
+})
+
+test('Onyxia formatter applies safe brace fixes before formatting', () => {
+  expect(formatSource('if (ready) show()\n')).toBe('if (ready) {\n  show()\n}\n')
 })

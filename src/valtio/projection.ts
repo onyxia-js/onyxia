@@ -99,10 +99,7 @@ export function createProjection<State extends object, Write, Result>(
 
         const next = source.getSnapshot()
 
-        if (
-          !isContainer(next) ||
-          Array.isArray(next) !== Array.isArray(state$)
-        ) {
+        if (!isContainer(next) || Array.isArray(next) !== Array.isArray(state$)) {
           throw new TypeError(
             'A Valtio projection requires a consistent plain object or array root.',
           )
@@ -145,27 +142,19 @@ export function createProjection<State extends object, Write, Result>(
 
     for (const [property, value] of Object.entries(next)) {
       if (property === '__proto__') {
-        throw new TypeError(
-          'A Valtio projection cannot contain a __proto__ property.',
-        )
+        throw new TypeError('A Valtio projection cannot contain a __proto__ property.')
       }
 
-      const current = Object.hasOwn(target, property)
-        ? Reflect.get(target, property)
-        : undefined
+      const current = Object.hasOwn(target, property) ? Reflect.get(target, property) : undefined
 
       let projected: unknown = value
 
       if (isContainer(value)) {
-        const key = Array.isArray(next)
-          ? options.getArrayItemKey?.(value)
-          : undefined
+        const key = Array.isArray(next) ? options.getArrayItemKey?.(value) : undefined
 
         if (key !== undefined) {
           if (seenKeys.has(key)) {
-            throw new TypeError(
-              'A Valtio projection array contains a duplicate item key.',
-            )
+            throw new TypeError('A Valtio projection array contains a duplicate item key.')
           }
 
           seenKeys.add(key)
@@ -180,17 +169,13 @@ export function createProjection<State extends object, Write, Result>(
             : previousItems.get(key)
 
         const child =
-          isContainer(previous) &&
-          Array.isArray(previous) === Array.isArray(value)
+          isContainer(previous) && Array.isArray(previous) === Array.isArray(value)
             ? previous
             : proxy(Array.isArray(value) ? [] : {})
 
         prepare(child, value, ancestors, apply)
         projected = child
-      } else if (
-        (typeof value === 'object' && value !== null) ||
-        typeof value === 'function'
-      ) {
+      } else if ((typeof value === 'object' && value !== null) || typeof value === 'function') {
         throw new TypeError(
           'A Valtio projection snapshot requires plain objects, arrays, and primitives.',
         )
@@ -238,7 +223,5 @@ function isContainer(value: unknown): value is Container {
 
   const prototype = Object.getPrototypeOf(value)
 
-  return (
-    Array.isArray(value) || prototype === Object.prototype || prototype === null
-  )
+  return Array.isArray(value) || prototype === Object.prototype || prototype === null
 }

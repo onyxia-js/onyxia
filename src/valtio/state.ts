@@ -34,12 +34,7 @@ export type DeepReadonly<T> = T extends {
             : DeepReadonlyValue<T>
         : DeepReadonlyValue<T>
 
-type DeepReadonlyValue<T> = T extends
-  | Primitive
-  | AnyFunction
-  | Date
-  | Error
-  | RegExp
+type DeepReadonlyValue<T> = T extends Primitive | AnyFunction | Date | Error | RegExp
   ? T
   : T extends Promise<infer V>
     ? Promise<DeepReadonly<V>>
@@ -56,9 +51,7 @@ type ProxyValue<T extends object> = {
 }
 
 type ReadonlyProxyValue<T extends object> = {
-  readonly [K in keyof T as K extends '$$valtioSnapshot'
-    ? never
-    : K]: DeepReadonly<T[K]>
+  readonly [K in keyof T as K extends '$$valtioSnapshot' ? never : K]: DeepReadonly<T[K]>
 }
 
 /** Mutable proxy identity returned by {@link proxy}. */
@@ -135,10 +128,7 @@ export function proxy<T extends object>(baseObject: T = {} as T): Proxy<T> {
  * Register callbacks during proxy initialization, before exposing the proxy with {@link readonly}.
  * Multiple callbacks run in registration order and clean up in reverse order.
  */
-export function onMount<T extends object>(
-  proxyObject: Proxy<T>,
-  callback: MountCallback,
-): void {
+export function onMount<T extends object>(proxyObject: Proxy<T>, callback: MountCallback): void {
   const metadata = proxyMetadata.get(proxyObject)
 
   if (!metadata) {
@@ -157,11 +147,8 @@ export function onMount<T extends object>(
  *
  * @featured
  */
-export function readonly<T extends object>(
-  proxyObject: Proxy<T>,
-): ReadonlyProxy<T> {
-  const production =
-    (import.meta.env as { readonly PROD?: boolean } | undefined)?.PROD === true
+export function readonly<T extends object>(proxyObject: Proxy<T>): ReadonlyProxy<T> {
+  const production = (import.meta.env as { readonly PROD?: boolean } | undefined)?.PROD === true
 
   if (!production && !proxyMetadata.has(proxyObject)) {
     throw new Error('readonly() requires a proxy created by onyxia/valtio.')
@@ -171,9 +158,7 @@ export function readonly<T extends object>(
 }
 
 /** Create an immutable, branded point-in-time snapshot of a live proxy. */
-export function snapshot<T extends object>(
-  proxyObject: Proxy<T> | ReadonlyProxy<T>,
-): Snapshot<T> {
+export function snapshot<T extends object>(proxyObject: Proxy<T> | ReadonlyProxy<T>): Snapshot<T> {
   return valtio.snapshot(proxyObject) as Snapshot<T>
 }
 
@@ -405,8 +390,5 @@ function throwCollectedErrors(errors: readonly unknown[]) {
     throw errors[0]
   }
 
-  throw new AggregateError(
-    errors,
-    'Multiple state lifecycle operations failed.',
-  )
+  throw new AggregateError(errors, 'Multiple state lifecycle operations failed.')
 }

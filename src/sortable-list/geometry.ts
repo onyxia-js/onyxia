@@ -1,9 +1,5 @@
 /** Return a new order. Invalid indices leave the order unchanged. */
-export function arrayMove<T>(
-  items: readonly T[],
-  from: number,
-  to: number,
-): T[] {
+export function arrayMove<T>(items: readonly T[], from: number, to: number): T[] {
   const result = [...items]
 
   if (
@@ -31,21 +27,14 @@ export function windowIndices(
   end: number,
   ...retained: (number | undefined)[]
 ) {
-  const first = Number.isFinite(start)
-    ? Math.max(0, Math.min(count, Math.trunc(start)))
-    : 0
+  const first = Number.isFinite(start) ? Math.max(0, Math.min(count, Math.trunc(start))) : 0
 
-  const last = Number.isFinite(end)
-    ? Math.max(first, Math.min(count, Math.trunc(end)))
-    : count
+  const last = Number.isFinite(end) ? Math.max(first, Math.min(count, Math.trunc(end))) : count
 
   const outside = [...new Set(retained)]
     .filter(
       (index): index is number =>
-        index !== undefined &&
-        index >= 0 &&
-        index < count &&
-        (index < first || index >= last),
+        index !== undefined && index >= 0 && index < count && (index < first || index >= last),
     )
     .sort((a, b) => a - b)
 
@@ -57,11 +46,7 @@ export function windowIndices(
 }
 
 /** Read the neighbors of a moved ID from the original order. */
-export function reorderNeighbors(
-  ids: readonly string[],
-  from: number,
-  to: number,
-) {
+export function reorderNeighbors(ids: readonly string[], from: number, to: number) {
   return {
     previousId: ids[from < to ? to : to - 1] ?? null,
     nextId: ids[from > to ? to : to + 1] ?? null,
@@ -101,17 +86,13 @@ export function projectedOffset(
   }
 
   if (index === from) {
-    return (
-      target.top - source.top + (from < to ? target.height - source.height : 0)
-    )
+    return target.top - source.top + (from < to ? target.height - source.height : 0)
   }
 
   if (from < index && index <= to) {
     const previous = rows[index - 1]
 
-    return previous
-      ? previous.top + previous.height - source.height - row.top
-      : 0
+    return previous ? previous.top + previous.height - source.height - row.top : 0
   }
 
   if (to <= index && index < from) {
@@ -146,11 +127,7 @@ export function closestRow(
 }
 
 /** Find the closest row in strictly ascending centers without scanning the list. */
-export function closestOrderedRow(
-  centers: readonly number[],
-  source: number,
-  y: number,
-) {
+export function closestOrderedRow(centers: readonly number[], source: number, y: number) {
   const sourceCenter = centers[source]
 
   if (sourceCenter === undefined) {
@@ -214,20 +191,16 @@ export function edgeScrollStep(
     return { next: offset, remainder: 0 }
   }
 
-  const strength =
-    (Math.max(0, y - height + threshold) - Math.max(0, threshold - y)) /
-    threshold
+  const strength = (Math.max(0, y - height + threshold) - Math.max(0, threshold - y)) / threshold
 
   if (strength === 0 || (strength < 0 ? offset <= 0 : offset >= max)) {
     return { next: offset, remainder: 0 }
   }
 
   const elapsed = Math.max(0, Math.min(elapsedMs, 50))
-  const distance =
-    (maxSpeed * Math.max(-1, Math.min(1, strength)) * elapsed) / 1000
+  const distance = (maxSpeed * Math.max(-1, Math.min(1, strength)) * elapsed) / 1000
 
-  const travel =
-    distance + (Math.sign(remainder) === Math.sign(strength) ? remainder : 0)
+  const travel = distance + (Math.sign(remainder) === Math.sign(strength) ? remainder : 0)
 
   const step = Math.trunc(travel)
   const next = Math.max(0, Math.min(max, offset + step))

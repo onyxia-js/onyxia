@@ -7,10 +7,7 @@ import type {
   RichTextFormat,
 } from 'onyxia/richtext/contract.js'
 
-export type EditorOptions = Pick<
-  RichTextEditorProps,
-  'label' | 'placeholder' | 'editable'
->
+export type EditorOptions = Pick<RichTextEditorProps, 'label' | 'placeholder' | 'editable'>
 
 type EditorCommands = {
   [Key in keyof RichTextEditorHandle]: (
@@ -40,8 +37,7 @@ const formats = {
 } satisfies Record<RichTextFormat, [string, Record<string, unknown>?]>
 
 function bind(editor: Editor): EditorCommands {
-  const canEdit = () =>
-    !editor.isDestroyed && editor.isEditable && !editor.view.composing
+  const canEdit = () => !editor.isDestroyed && editor.isEditable && !editor.view.composing
 
   const format = (command: () => boolean) => {
     if (!canEdit() || !command()) {
@@ -57,13 +53,11 @@ function bind(editor: Editor): EditorCommands {
     setHTML: (html) => canEdit() && editor.commands.setContent(html),
     getState: () => {
       const { anchor, head } = editor.state.selection
-      const active = (Object.keys(formats) as RichTextFormat[]).filter(
-        (name) => {
-          const [node, attrs] = formats[name]
+      const active = (Object.keys(formats) as RichTextFormat[]).filter((name) => {
+        const [node, attrs] = formats[name]
 
-          return editor.isActive(node, attrs)
-        },
-      )
+        return editor.isActive(node, attrs)
+      })
 
       return {
         selection: { anchor, head },
@@ -92,9 +86,7 @@ function bind(editor: Editor): EditorCommands {
         return false
       }
 
-      editor.view.dispatch(
-        tr.setSelection(TextSelection.create(doc, anchor, head)),
-      )
+      editor.view.dispatch(tr.setSelection(TextSelection.create(doc, anchor, head)))
 
       return true
     },
@@ -135,14 +127,9 @@ function bind(editor: Editor): EditorCommands {
       format(
         () =>
           Boolean(url.trim()) &&
-          editor
-            .chain()
-            .extendMarkRange('link')
-            .setLink({ href: url.trim() })
-            .run(),
+          editor.chain().extendMarkRange('link').setLink({ href: url.trim() }).run(),
       ),
-    removeLink: () =>
-      format(() => editor.chain().extendMarkRange('link').unsetLink().run()),
+    removeLink: () => format(() => editor.chain().extendMarkRange('link').unsetLink().run()),
     indent: () => format(() => editor.commands.sinkListItem('listItem')),
     outdent: () => format(() => editor.commands.liftListItem('listItem')),
     undo: () => canEdit() && editor.commands.undo(),
