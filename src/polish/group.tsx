@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from 'react'
 import type { One } from 'one'
+import { useValue, Values } from 'one/values'
+import { usePolish } from './preferences.js'
 import { useMotion } from './motion.js'
 
 type Group = {
@@ -20,8 +22,8 @@ const Delay = createContext<Group | null>(null)
 
 /** Share first-open delay and a warm period across sibling previews. */
 export function DelayedGroup({
-  delay = 500,
-  cooldown = 300,
+  delay: initial,
+  cooldown: grace,
   children,
 }: {
   /** Initial wait in milliseconds. */
@@ -31,6 +33,9 @@ export function DelayedGroup({
   /** Consumers sharing a single active key. */
   children: ReactNode
 }) {
+  const defaults = usePolish().delayedGroup
+  const delay = initial ?? defaults?.delay ?? 500
+  const cooldown = grace ?? defaults?.cooldown ?? 300
   const [selection, select] = useState<{
     active: Key | null
     instant: boolean
@@ -93,6 +98,9 @@ const Indicator = createContext<{
   nodes: Targets
   value: Key
   refresh: () => void
+  highlighted: Key
+  hover: (value: Key | null) => void
+  foreground?: string
 } | null>(null)
 /** Register a selectable element and expose selection for foreground styling. */
 export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
@@ -112,8 +120,28 @@ export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
       refresh?.()
     }
   }, [nodes, value, refresh])
+
+  const { transition } = useMotion()
   if (!group) throw new Error('useIndicatorTarget requires SharedIndicator')
-  return { ref, selected: group.value === value }
+  const highlighted = group.highlighted === value
+  return {
+    ref,
+    selected: group.value === value,
+    highlighted,
+    props: {
+      ref,
+      onPointerEnter(event: { pointerType: string }) {
+        if (event.pointerType === 'mouse') group.hover(value)
+      },
+      onPointerLeave() {
+        group.hover(null)
+      },
+      style: {
+        color: highlighted ? group.foreground : undefined,
+        transition: transition('reposition', ['color']),
+      },
+    },
+  }
 }
 
 /** Move a single decorative layer between registered selection targets. */
@@ -122,7 +150,25 @@ export function SharedIndicator({
   children,
   style,
   indicatorStyle,
+  appearance = 'background',
+  inset = 0,
+  movement = 'timing',
+  followHover,
+  foreground,
+  renderIndicator,
 }: {
+  /** Highlight shape. */
+  appearance?: 'underline' | 'background' | 'outline'
+  /** Horizontal and vertical padding inside the selected target. */
+  inset?: number | readonly [number, number]
+  /** Movement driver. */
+  movement?: 'spring' | 'timing'
+  /** Follow registered mouse targets until the pointer leaves. */
+  followHover?: boolean
+  /** Active text color when targets spread their returned props. */
+  foreground?: string
+  /** Custom decorative content. */
+  renderIndicator?: (key: Key) => ReactNode
   /** Currently selected target. */
   value: Key
   /** Elements registered with useIndicatorTarget. */
@@ -142,10 +188,12 @@ export function SharedIndicator({
     width: number
     height: number
   }>()
-  const { transition } = useMotion()
+  const [hovered, hover] = useState<Key | null>(null)
+  const highlighted = followHover ? (hovered ?? value) : value
+  const [dx, dy] = typeof inset === 'number' ? [inset, inset] : inset
   useLayoutEffect(() => {
     const container = root.current
-    const target = nodes.get(value)
+    const target = nodes.get(highlighted)
     if (!container || !target) {
       set(undefined)
       return
@@ -174,7 +222,16 @@ export function SharedIndicator({
     return () => observer.disconnect()
   })
   return (
-    <Indicator.Provider value={{ nodes, value, refresh: invalidate }}>
+    <Indicator.Provider
+      value={{
+        nodes,
+        value,
+        refresh: invalidate,
+        highlighted,
+        hover,
+        foreground,
+      }}
+    >
       <div
         ref={root}
         style={{
@@ -185,29 +242,111 @@ export function SharedIndicator({
         }}
       >
         {rect && (
-          <div
-            aria-hidden="true"
+          <Highlight
+            movement={movement}
+            x={rect.x + dx}
+            y={
+              rect.y + (appearance === 'underline' ? rect.height - dy - 2 : dy)
+            }
+            width={Math.max(0, rect.width - 2 * dx)}
+            height={
+              appearance === 'underline' ? 2 : Math.max(0, rect.height - 2 * dy)
+            }
             style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              pointerEvents: 'none',
               borderRadius: 8,
-              backgroundColor: 'light-dark(#00000010, #ffffff20)',
+              ...(appearance === 'outline'
+                ? { border: '2px solid currentColor' }
+                : {
+                    backgroundColor:
+                      appearance === 'underline'
+                        ? 'currentColor'
+                        : 'light-dark(#00000010, #ffffff20)',
+                  }),
               ...indicatorStyle,
-              width: rect.width,
-              height: rect.height,
-              transform: 'translate(' + rect.x + 'px, ' + rect.y + 'px)',
-              transition: transition('reposition', [
-                'transform',
-                'width',
-                'height',
-              ]),
             }}
-          />
+          >
+            {renderIndicator?.(highlighted)}
+          </Highlight>
         )}
         {children}
       </div>
     </Indicator.Provider>
+  )
+}
+
+function Highlight({
+  movement,
+  x,
+  y,
+  width,
+  height,
+  children,
+  style,
+}: {
+  movement: 'timing' | 'spring'
+  x: number
+  y: number
+  width: number
+  height: number
+  children: ReactNode
+  style: One.CSSProperties
+}) {
+  const left = useValue(x),
+    top = useValue(y),
+    w = useValue(width),
+    h = useValue(height)
+  const policy = useMotion()
+  const { stiffness, damping, mass } = policy.spring
+  const duration = policy.duration('reposition')
+  const easing = policy.curve('reposition')
+  const immediate = !policy.amount
+  useLayoutEffect(() => {
+    function move(value: typeof left, target: number) {
+      if (immediate || !duration) value.set(target)
+      else
+        void value.setSource(
+          movement === 'spring'
+            ? Values.spring(target, { stiffness, damping, mass })
+            : Values.timing(target, { duration, easing }),
+        )
+    }
+    move(left, x)
+    move(top, y)
+    move(w, width)
+    move(h, height)
+    return () => {
+      for (const value of [left, top, w, h]) value.stopAnimation()
+    }
+  }, [
+    left,
+    top,
+    w,
+    h,
+    x,
+    y,
+    width,
+    height,
+    movement,
+    stiffness,
+    damping,
+    mass,
+    duration,
+    easing,
+    immediate,
+  ])
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        pointerEvents: 'none',
+        ...style,
+      }}
+      motion={{ translateX: left, translateY: top, width: w, height: h }}
+    >
+      {children}
+    </div>
   )
 }

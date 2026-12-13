@@ -12,7 +12,7 @@ import {
   type Key,
   type Ref,
 } from 'react'
-import { motion, useMotion } from './motion.js'
+import { resolveMotion, useMotion } from './motion.js'
 import styles from './transitions.module.css'
 
 /** Timing and host props shared by the transition recipes. */
@@ -59,23 +59,29 @@ function milliseconds(value: number | undefined) {
   return value === undefined ? undefined : Math.max(0, value) + 'ms'
 }
 
-function bindTransitions(policy = { instant: false, amount: 1 }) {
+function bindTransitions(policy = resolveMotion()) {
   function recipe(
     name: string,
     options: TransitionOptions,
     effect?: One.CSSProperties,
   ) {
     const instant = policy.instant || options.instant
-    const className = [instant ? styles.instant : name, options.className]
+    const className = [
+      instant ? styles.instant : policy.amount === 0 ? styles.fade : name,
+      options.className,
+    ]
       .filter(Boolean)
       .join(' ')
     const style: One.CSSProperties = {
       ...options.style,
       ...effect,
-      '--polish-enter': milliseconds(options.enter),
-      '--polish-exit': milliseconds(options.exit),
-      '--polish-delay': milliseconds(options.delay),
-      '--polish-easing': options.easing,
+      '--polish-enter': milliseconds(policy.duration('enter', options.enter)),
+      '--polish-exit': milliseconds(policy.duration('exit', options.exit)),
+      '--polish-delay': milliseconds((options.delay ?? 0) / policy.speed),
+      '--polish-easing': options.easing ?? policy.easing('enter'),
+      '--polish-out': options.easing ?? policy.easing('exit'),
+      '--polish-reduced':
+        policy.reduced && !instant ? 'opacity, display' : 'none',
     }
     return { className, style }
   }
@@ -167,7 +173,9 @@ function Layer({
   children,
   className,
   style,
+  exit,
 }: {
+  exit?: ReturnType<typeof transitions.fade>
   hidden?: boolean
   ref?: Ref<HTMLSpanElement>
   children: ReactNode
@@ -180,8 +188,12 @@ function Layer({
       hidden={hidden}
       inert={hidden}
       aria-hidden={hidden || undefined}
-      className={className ?? styles.layer}
-      style={style}
+      className={
+        styles.layer +
+        ' ' +
+        (hidden && exit ? exit.className : (className ?? ''))
+      }
+      style={hidden && exit ? exit.style : style}
     >
       {children}
     </span>
@@ -195,7 +207,16 @@ export function Swap({
   effect = 'replace',
   size,
   duration,
+  enter,
+  exit,
+  direction,
 }: {
+  /** Explicit entrance recipe. */
+  enter?: ReturnType<typeof transitions.fade>
+  /** Explicit exit recipe. */
+  exit?: ReturnType<typeof transitions.fade>
+  /** Slide origin. */
+  direction?: SlideOptions['direction']
   /** Identity of the current content. */
   value: Key | boolean
   /** Current content. */
@@ -203,12 +224,16 @@ export function Swap({
   /** Coordinated replacement treatment. */
   effect?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant'
   /** Optional stable footprint. */
-  size?: Pick<One.CSSProperties, 'width' | 'height'>
+  size?:
+    | 'current'
+    | 'largest'
+    | 'animate'
+    | Pick<One.CSSProperties, 'width' | 'height'>
   /** Override both timings in milliseconds. */
   duration?: number
 }) {
   const recipes = useTransitions()
-  const options = { enter: duration, exit: duration, className: styles.layer }
+  const options = { enter: duration, exit: duration, direction }
   const recipe =
     effect === 'instant'
       ? recipes.fade({ ...options, instant: true })
@@ -219,14 +244,51 @@ export function Swap({
               ? 'fade'
               : effect
         ](options)
-  return (
-    <span className={styles.swap} style={size}>
+  const host = useRef<HTMLSpanElement>(null)
+  const [largest, setLargest] = useState({ minWidth: 0, minHeight: 0 })
+  useLayoutEffect(() => {
+    const node = host.current
+    if (!node || size !== 'largest') return
+    function measure() {
+      const rect = node?.getBoundingClientRect()
+      if (rect)
+        setLargest((old) => ({
+          minWidth: Math.max(old.minWidth, rect.width),
+          minHeight: Math.max(old.minHeight, rect.height),
+        }))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [size])
+  const content = (
+    <span
+      ref={host}
+      className={styles.swap}
+      style={
+        size === 'largest'
+          ? largest
+          : typeof size === 'object'
+            ? size
+            : undefined
+      }
+    >
       <Presence>
-        <Layer key={typeof value + ':' + String(value)} {...recipe}>
+        <Layer
+          key={typeof value + ':' + String(value)}
+          {...(enter ?? recipe)}
+          exit={exit ?? enter ?? recipe}
+        >
           {children}
         </Layer>
       </Presence>
     </span>
+  )
+  return size === 'animate' ? (
+    <AutoSize axis="both">{content}</AutoSize>
+  ) : (
+    content
   )
 }
 
@@ -244,10 +306,13 @@ export function Stagger({
   maxDelay?: number
 }) {
   const recipes = useTransitions()
+  const { stagger } = useMotion()
   return Children.toArray(children).map((child, index) => (
     <div
       key={isValidElement(child) ? child.key : index}
-      {...recipes.slide({ delay: Math.min(index * interval, maxDelay) })}
+      {...recipes.slide({
+        delay: Math.min(index * interval, maxDelay, stagger),
+      })}
     >
       {child}
     </div>
@@ -258,7 +323,7 @@ export function Stagger({
 export function AutoSize({
   children,
   axis = 'height',
-  duration = motion.reposition.duration,
+  duration: requested,
 }: {
   /** Intrinsically sized content. */
   children: ReactNode
@@ -267,7 +332,10 @@ export function AutoSize({
   /** Milliseconds per resize. */
   duration?: number
 }) {
-  const { instant } = useMotion()
+  const policy = useMotion()
+  const duration = policy.duration('reposition', requested)
+  const instant = policy.amount === 0
+  const easing = policy.curve('reposition')
   const ref = useRef<HTMLDivElement>(null)
   const width = useValue(0)
   const height = useValue(0)
@@ -295,9 +363,7 @@ export function AutoSize({
       const animate = (value: typeof width, to: number) => {
         // Retarget from the current sample, including during a reversal.
         value.stopAnimation()
-        return value.setSource(
-          Values.timing(to, { duration, easing: [0.65, 0, 0.35, 1] }),
-        )
+        return value.setSource(Values.timing(to, { duration, easing }))
       }
       const pending = []
       if (horizontal) pending.push(animate(width, next.width))
@@ -313,7 +379,7 @@ export function AutoSize({
       width.stopAnimation()
       height.stopAnimation()
     }
-  }, [instant, duration, horizontal, vertical, width, height])
+  }, [instant, duration, easing, horizontal, vertical, width, height])
   return (
     <div
       style={{

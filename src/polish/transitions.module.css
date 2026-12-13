@@ -19,6 +19,7 @@
   display: none;
   opacity: 0;
   pointer-events: none;
+  transition-timing-function: var(--polish-out, ease-out);
   transition-duration: var(--polish-exit, 125ms);
   transition-delay: 0ms;
 }
@@ -83,6 +84,22 @@
   .fadeScale,
   .slide,
   .blur {
-    transition: none;
+    transition-property: var(--polish-reduced, none);
+  }
+}
+.focus:focus-visible,
+.within:focus-within,
+.visible {
+  outline: var(--ring-width) solid var(--ring-color);
+  outline-offset: var(--ring-offset);
+}
+.suppressed {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .focus:focus-visible,
+  .within:focus-within,
+  .visible {
+    outline-color: Highlight;
   }
 }

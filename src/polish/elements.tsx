@@ -12,10 +12,14 @@ import {
   type ReactNode,
 } from 'react'
 import { SmoothCorners } from 'onyxia/smooth-corners/index.js'
-import { useKeyboardInput, useMotion } from './motion.js'
+import { composeProps } from './compose.js'
+import { usePolish } from './preferences.js'
+import styles from './transitions.module.css'
+import { useMotion } from './motion.js'
 
 type ControlProps = Pick<
   JSX.IntrinsicElements['span'],
+  | 'className'
   | 'style'
   | 'onPointerDown'
   | 'onPointerEnter'
@@ -34,21 +38,33 @@ export type PressOptions = {
   /** Fixed pressed scale instead of size-aware compression. */
   scale?: number
   /** Request light system feedback on press. */
-  haptic?: boolean
+  haptic?: boolean | 'light' | 'medium' | 'heavy'
+  /** Disable compression or supply an explicit scale. */
+  press?: false | { /** Pressed scale. */ scale?: number }
+  /** Disable hover or supply an opacity multiplier. */
+  hover?: false | { /** Hover opacity. */ opacity?: number }
   /** Suppress interaction feedback. */
   disabled?: boolean
 }
 /** Bind to an existing control. The host control owns activation. */
-export function usePressFeedback({
-  scale,
-  haptic,
-  disabled,
-}: PressOptions = {}) {
+export function usePressFeedback(options: PressOptions = {}) {
+  const defaults = usePolish().press
+  const {
+    haptic,
+    disabled,
+    press,
+    hover: highlight,
+  } = { ...defaults, ...options }
+  const scale =
+    options.scale ??
+    (press === false ? undefined : press?.scale) ??
+    defaults?.scale
+  const [pointerType, pointer] = useState<string>()
   const [active, set] = useState<number | null>(null)
   const [over, hover] = useState(false)
   const { amount, transition } = useMotion()
   const pressed = !disabled && active !== null
-  const hovered = !disabled && over
+  const hovered = !disabled && highlight !== false && over
   const reset = () => set(null)
   useLayoutEffect(() => {
     if (disabled) {
@@ -56,6 +72,10 @@ export function usePressFeedback({
       hover(false)
     }
   }, [disabled])
+  const transitions = [
+    press !== false && amount ? transition('press', ['transform']) : 'none',
+    highlight === false && amount ? 'none' : transition('hover', ['opacity']),
+  ].filter((t) => t !== 'none')
   const props: Required<
     Pick<ControlProps, 'onPointerDown' | 'onPointerEnter' | 'style'>
   > & {
@@ -66,12 +86,24 @@ export function usePressFeedback({
     onBlur: () => void
   } = {
     onPointerDown(event) {
-      if (disabled || event.isPrimary === false || event.button > 0) return
+      if (
+        event.defaultPrevented ||
+        disabled ||
+        event.isPrimary === false ||
+        event.button > 0
+      )
+        return
+      pointer(event.pointerType)
       const { width, height } = event.currentTarget.getBoundingClientRect()
-      set(scale ?? 1 - Math.min(0.05, 3 / Math.max(width, height, 1)))
-      if (haptic) One.Haptics.impact('light')
+      set(
+        press === false
+          ? 1
+          : (scale ?? 1 - Math.min(0.05, 3 / Math.max(width, height, 1))),
+      )
+      if (haptic) One.Haptics.impact(haptic === true ? 'light' : haptic)
     },
     onPointerEnter(event) {
+      pointer(event.pointerType)
       hover(
         !disabled &&
           (event.pointerType === 'mouse' || event.pointerType === 'pen'),
@@ -96,91 +128,48 @@ export function usePressFeedback({
     onPointerCancel: reset,
     onBlur: reset,
     style: {
-      transform:
-        'scale(' + (pressed ? 1 - amount * (1 - (active ?? 1)) : 1) + ')',
-      opacity: hovered ? 0.9 : 1,
-      transition:
-        amount === 0
-          ? 'none'
-          : transition('press', ['transform']) +
-            ', ' +
-            transition('hover', ['opacity']),
+      ...(pressed && amount && press !== false
+        ? { transform: 'scale(' + (1 - amount * (1 - (active ?? 1))) + ')' }
+        : {}),
+      ...(hovered
+        ? { opacity: highlight?.opacity ?? 0.9 }
+        : pressed && !amount && press !== false
+          ? { opacity: 0.85 }
+          : {}),
+      ...(transitions.length ? { transition: transitions.join(', ') } : {}),
     },
   }
-  return { pressed, hovered, props }
+  return { pressed, hovered, pointerType, props }
 }
 
-/** Add pointer feedback to a single control without changing its activation or layout. */
+/** Add pointer feedback to one control while preserving its activation and layout. */
 export function PressFeedback({
   children,
-  scale,
-  haptic,
-  disabled,
+  className,
+  style,
+  ...options
 }: PressOptions & {
-  /** One control that accepts style and pointer event props. */
+  /** Additional classes forwarded to the child. */
+  className?: string
+  /** Additional host styles. */
+  style?: Style
+  /** One control that forwards style and pointer handlers. */
   children: ReactElement<ControlProps>
 }) {
+  const child = children.props
+  const aria = child?.['aria-disabled']
+  const { props } = usePressFeedback({
+    ...options,
+    disabled:
+      options.disabled || child?.disabled || aria === true || aria === 'true',
+  })
   if (!isValidElement(children) || children.type === Fragment)
     throw new Error('PressFeedback requires one control element')
-  const child = children.props
-  const ariaDisabled = child['aria-disabled']
-  const { props, pressed, hovered } = usePressFeedback({
-    scale,
-    haptic,
-    disabled:
-      disabled ||
-      child.disabled ||
-      ariaDisabled === true ||
-      ariaDisabled === 'true',
-  })
-  const style = child.style
-  const transform = style?.transform
-  const transition = style?.transition
-  const opacity = Number(style?.opacity ?? 1)
-  return cloneElement(children, {
-    style: {
-      ...style,
-      transform: pressed
-        ? [transform === 'none' ? undefined : transform, props.style.transform]
-            .filter(Boolean)
-            .join(' ')
-        : transform,
-      opacity:
-        hovered && Number.isFinite(opacity) ? opacity * 0.9 : style?.opacity,
-      transition:
-        transition && transition !== 'none' && props.style.transition !== 'none'
-          ? transition + ', ' + props.style.transition
-          : props.style.transition,
-    },
-    onPointerDown(e) {
-      child.onPointerDown?.(e)
-      if (!e.defaultPrevented) props.onPointerDown(e)
-    },
-    onPointerMove(e) {
-      props.onPointerMove(e)
-      child.onPointerMove?.(e)
-    },
-    onPointerUp(e) {
-      props.onPointerUp()
-      child.onPointerUp?.(e)
-    },
-    onPointerCancel(e) {
-      props.onPointerCancel()
-      child.onPointerCancel?.(e)
-    },
-    onPointerEnter(e) {
-      props.onPointerEnter(e)
-      child.onPointerEnter?.(e)
-    },
-    onPointerLeave(e) {
-      props.onPointerLeave()
-      child.onPointerLeave?.(e)
-    },
-    onBlur(e) {
-      props.onBlur()
-      child.onBlur?.(e)
-    },
-  })
+  const merged = composeProps(child, { className, style }, props)
+  const opacity = Number(style?.opacity ?? child.style?.opacity ?? 1)
+  if (props.style.opacity !== undefined && Number.isFinite(opacity))
+    merged.style.opacity = opacity * Number(props.style.opacity)
+  return cloneElement(children, merged)
 }
 
 const depths = {
@@ -210,44 +199,101 @@ export function surface(elevation: Depth = 'flat', radius = 12): Style {
           : 'none',
   }
 }
-const InnerRadius = createContext(12)
+/** Visual defaults for a surface. */
+export type SurfaceOptions = {
+  /** Default radius in pixels. */
+  radius?: number
+  /** Corner smoothing from zero to one. */
+  smoothing?: number
+  /** Preserve the surface fill or allow the parent to show through. */
+  material?: 'solid' | 'transparent'
+  /** Border treatment. */
+  border?: 'subtle' | 'none'
+  /** Clip descendants independently of the outer shadow. */
+  clip?: boolean
+  /** Theme overrides by elevation. */
+  elevations?: Partial<Record<Depth, Style>>
+}
+const InnerRadius = createContext<number | undefined>(undefined)
 /** A theme-aware container with optional smooth clipping and nested radii. */
 export function Surface({
   children,
   elevation,
-  radius = 12,
+  radius,
+  border,
+  material,
+  clip,
+  smoothing,
+  elevations,
   padding = 0,
   smooth,
   style,
   ...rest
-}: JSX.IntrinsicElements['div'] & {
-  /** Depth treatment. */
-  elevation?: Depth
-  /** Radius in pixels or the available inner radius of the parent. */
-  radius?: number | 'concentric'
-  /** Uniform inset used to calculate child radii. */
-  padding?: number
-  /** Enable smooth corner clipping. */
-  smooth?: boolean
-}) {
+}: JSX.IntrinsicElements['div'] &
+  Omit<SurfaceOptions, 'radius'> & {
+    /** Depth treatment. */
+    elevation?: Depth
+    /** Radius in pixels or the available inner radius of the parent. */
+    radius?: number | 'concentric'
+    /** Uniform inset used to calculate child radii. */
+    padding?: number
+    /** Enable smooth corner clipping. */
+    smooth?: boolean
+  }) {
   const inner = useContext(InnerRadius)
-  const r = radius === 'concentric' ? inner : radius
+  const defaults = usePolish().surface
+  const fallback = defaults?.radius ?? 12
+  const r = radius === 'concentric' ? (inner ?? fallback) : (radius ?? fallback)
+  const depth = elevation ?? 'flat'
+  const stroke = border ?? defaults?.border
+  const curve = smoothing ?? defaults?.smoothing ?? 0.6
+  const clipped = clip ?? defaults?.clip
+  const useSmooth =
+    clipped !== false && (smooth ?? (smoothing ?? defaults?.smoothing ?? 0) > 0)
+  const appearance: Style = {
+    ...surface(depth, r),
+    ...defaults?.elevations?.[depth],
+    ...elevations?.[depth],
+  }
+  if ((material ?? defaults?.material) === 'transparent')
+    appearance.backgroundColor = 'transparent'
+  if (stroke)
+    appearance.border =
+      stroke === 'none' ? 'none' : '1px solid light-dark(#00000017, #ffffff24)'
   const shared = {
     ...rest,
-    style: { ...surface(elevation, r), padding, ...style },
+    style: {
+      ...appearance,
+      padding,
+      ...(clipped ? { overflow: 'hidden' as const } : {}),
+      ...style,
+    },
   }
+  const inset = shared.style.border === 'none' ? 0 : 1
   const content = (
-    <InnerRadius.Provider
-      value={Math.max(
-        0,
-        r - padding - (elevation && elevation !== 'flat' ? 1 : 0),
-      )}
-    >
+    <InnerRadius.Provider value={Math.max(0, r - padding - inset)}>
       {children}
     </InnerRadius.Provider>
   )
-  return smooth ? (
-    <SmoothCorners {...shared} corners={{ radius: r, smoothing: 0.6 }}>
+  // A clip path cuts off CSS shadows. Cast preset shadows from the smooth outline.
+  const y = depths[depth]
+  const cast = y > 0 && shared.style.boxShadow === surface(depth, r).boxShadow
+  return useSmooth ? (
+    <SmoothCorners
+      {...shared}
+      corners={{ radius: r, smoothing: curve }}
+      style={cast ? { ...shared.style, boxShadow: 'none' } : shared.style}
+      shadows={
+        cast
+          ? {
+              outer: [
+                { color: '#00000012', offsetY: 1, blur: 2 },
+                { color: '#0000001f', offsetY: y, blur: y * 3 },
+              ],
+            }
+          : undefined
+      }
+    >
       {content}
     </SmoothCorners>
   ) : (
@@ -266,42 +312,54 @@ export function focusRing(
     outlineOffset: offset,
   }
 }
-/** Highlight a control or composite when keyboard focus enters it. */
+/** Focus outline preferences. */
+export type FocusOptions = {
+  /** Signed outline offset. */
+  offset?: number
+  /** Ring color. */
+  color?: string
+  /** Stroke width in pixels. */
+  width?: number
+  /** Override the child's corner radius. */
+  radius?: number
+  /** Highlight a container when descendants have focus. */
+  within?: boolean
+}
+/** Apply One focus selectors directly to one host or prop-forwarding control. */
 export function FocusRing({
   children,
-  offset,
-  color,
-  radius = 8,
   visible,
   style,
-}: {
-  /** Focusable descendants. */
-  children: ReactNode
-  /** Negative values inset the ring. */
-  offset?: number
-  /** Ring stroke. */
-  color?: string
-  /** Corner radius. */
-  radius?: number
-  /** Override automatic keyboard visibility. */
+  ...options
+}: FocusOptions & {
+  /** Single element forwarding className and style. */
+  children: ReactElement<{ className?: string; style?: Style }>
+  /** Override automatic visibility. */
   visible?: boolean
-  /** Wrapper overrides. */
+  /** Additional host styles. */
   style?: Style
 }) {
-  const [focused, set] = useState(false)
-  const keyboard = useKeyboardInput()
-  return (
-    <div
-      onFocus={() => set(true)}
-      onBlur={() => set(false)}
-      style={{
-        display: 'inline-flex',
-        borderRadius: radius,
-        ...focusRing(visible ?? (focused && keyboard), offset, color),
-        ...style,
-      }}
-    >
-      {children}
-    </div>
+  const { color, width, offset, radius, within } = {
+    ...usePolish().focusRing,
+    ...options,
+  }
+  const ring: Style = {
+    '--ring-width': (width ?? 2) + 'px',
+    '--ring-offset': (offset ?? 3) + 'px',
+    '--ring-color': color ?? 'light-dark(#235fde, #92baff)',
+    ...(radius === undefined ? {} : { borderRadius: radius }),
+    ...style,
+  }
+  const className =
+    visible === undefined
+      ? within
+        ? styles.within
+        : styles.focus
+      : visible
+        ? styles.visible
+        : styles.suppressed
+  return cloneElement(
+    children,
+    composeProps(children.props, { className, style: ring }),
   )
 }

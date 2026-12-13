@@ -9,6 +9,154 @@ Opt-in interactions for One controls (press feedback, motion preferences, revers
 
 Start with semantic HTML and One's built-in behavior. Add Polish for design choices your app controls, such as how a button responds visually to a press.
 
+### ![](../../assets/readme-icons/adjustments.svg)Set interaction defaults
+
+Scope defaults with PolishProvider. A nested MotionProvider inherits unspecified phases and spring fields. A speed of two halves durations. Intensity scales spatial travel from zero to one. Choose zero to keep fades or `'none'` to skip transitions. The opacity treatment keeps fades under reduced motion and skips spatial settling. Keyboard activation skips motion by default.
+
+```tsx
+import { MotionProvider, PolishProvider, PressFeedback, FocusRing, Surface } from 'onyxia/polish'
+
+function Settings({ save }: { save: () => void }) {
+  return (
+    <PolishProvider
+      press={{ scale: 0.98, hover: { opacity: 0.88 }, haptic: 'light' }}
+      focusRing={{ width: 3, offset: 2, color: '#4676ef' }}
+      surface={{ radius: 14, smoothing: 0.6, elevations: { raised: { backgroundColor: '#eee' } } }}
+      delayedGroup={{ delay: 400, cooldown: 250 }}
+      motion={{
+        speed: 2, intensity: 0.8, reducedMotion: 'system', reducedMotionBehavior: 'opacity',
+        durations: { enter: 180, exit: 110 }, easing: { enter: [0.16, 1, 0.3, 1] },
+        spring: { stiffness: 360, damping: 36, mass: 1 }, hoverMotion: 'none', stagger: 120,
+      }}
+    >
+      <MotionProvider durations={{ enter: 100 }}>
+        <Surface elevation="raised" clip border="subtle" material="solid">
+          <FocusRing>
+            <PressFeedback hover={false} press={{ scale: 0.97 }}>
+              <button onClick={save}>Save</button>
+            </PressFeedback>
+          </FocusRing>
+        </Surface>
+      </MotionProvider>
+    </PolishProvider>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/code.svg)Combine host props
+
+Compose bindings in call order. Handlers run in sequence, refs share the host, classes and inline transforms and transitions concatenate, and later scalar styles win. FocusRing applies its outline directly to a child that forwards className and style. Use within for composite focus.
+
+```tsx
+import { useRef } from 'react'
+import { composeProps, FocusRing, usePressFeedback } from 'onyxia/polish'
+
+function Search({ submit }: { submit: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const press = usePressFeedback({ haptic: 'light' })
+  return (
+    <FocusRing within offset={-2}>
+      <div>
+        <input aria-label="Search" />
+        <button {...composeProps(press.props, {
+          ref, onClick: submit, style: { transform: 'translateY(1px)' },
+        })}>Search</button>
+      </div>
+    </FocusRing>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/adjustments.svg)Tune motion in development
+
+Pass the same store to TweakProvider and the [DevTools bridge](../devtools/bridge/README.md). In the Tweaks panel, adjust speed, intensity, entrance easing and spring parameters, or simulate reduced motion and keyboard activation. Read the effective timing inside the provider and copy the settings as JSON.
+
+```tsx
+import { One } from 'one'
+import { TweakProvider, createTweakStore } from 'onyxia/tweaks'
+import { MotionProvider, useMotion, useMotionTweaks } from 'onyxia/polish'
+
+export const tweaks = createTweakStore()
+
+function Timing() {
+  const policy = useMotion()
+  return <span>Entrance {policy.duration('enter')} ms</span>
+}
+
+function Preview() {
+  const options = useMotionTweaks({ speed: 1 })
+  return <MotionProvider {...options}>
+    <Timing />
+    <button onClick={() => One.Clipboard.setString(JSON.stringify(options, null, 2))}>
+      Copy settings
+    </button>
+  </MotionProvider>
+}
+
+export function Development() {
+  return <TweakProvider store={tweaks}><Preview /></TweakProvider>
+}
+```
+
+### ![](../../assets/readme-icons/layout.svg)Coordinate replacements
+
+Choose largest to retain the biggest measured footprint, animate to resize between values, or current for the active content. Supply separate entrance and exit recipes for directional replacements. NumberFlow aligns digits by place value around a decimal point.
+
+```tsx
+import { NumberFlow, Swap, useTransitions } from 'onyxia/polish'
+
+function Summary({ count, label }: { count: number, label: string }) {
+  const recipes = useTransitions()
+  return <div>
+    <Swap value={label} size="largest" enter={recipes.slide({ direction: 'down' })}
+      exit={recipes.slide({ direction: 'up' })}>{label}</Swap>
+    <Swap value={count} size="animate" effect="crossfade">{String(count)}</Swap>
+    <NumberFlow value={count.toFixed(2)} />
+  </div>
+}
+```
+
+### ![](../../assets/readme-icons/clock.svg)Show loading and reveal content
+
+Reserve space during short loads, reveal a clipped label on hover or focus, and fade a section into view as it enters a scroll container. Use One's EdgeFade for scroll edges.
+
+```tsx
+import { useRef } from 'react'
+import { EdgeFade } from 'one/ui'
+import { Skeleton, OverflowReveal, ScrollReveal } from 'onyxia/polish'
+
+function Results({ loading, names }: { loading: boolean, names: string[] }) {
+  const root = useRef<HTMLDivElement>(null)
+  return <EdgeFade bottom={24}>
+    <div ref={root} style={{ height: 200, overflow: 'auto' }}>
+      <Skeleton loading={loading} delay={180}>
+        {names.map(name => <ScrollReveal root={root} key={name}>
+          <OverflowReveal style={{ width: 160 }}>{name}</OverflowReveal>
+        </ScrollReveal>)}
+      </Skeleton>
+    </div>
+  </EdgeFade>
+}
+```
+
+### ![](../../assets/readme-icons/clock.svg)Show pointer and hold feedback
+
+Tilt rotates with mouse movement. Ripple draws a wave from the press location. HoldFeedback exposes elapsed progress for a real-time hold. Keep activation on the button and apply any confirmation rules in the app.
+
+```tsx
+import { HoldFeedback, Tilt, Ripple } from 'onyxia/polish'
+
+function PreviewButton({ preview }: { preview: () => void }) {
+  return <Tilt degrees={3}><Ripple color="#4676ef">
+    <HoldFeedback duration={600}>
+      {({ props, progress }) => <button {...props} onClick={preview}>
+        Preview <span aria-hidden="true" motion={{ opacity: progress }}>Holding</span>
+      </button>}
+    </HoldFeedback>
+  </Ripple></Tilt>
+}
+```
+
 ### ![](../../assets/readme-icons/adjustments.svg)Give a control press feedback
 
 Wrap one control in PressFeedback to add press compression and optional haptics. It forwards feedback directly to the child without adding a layout element. Keep the action and minimum dimensions on the button. MotionProvider scopes preferences and FocusRing highlights keyboard focus.
@@ -178,22 +326,22 @@ function Previews() {
 
 ### ![](../../assets/readme-icons/layout.svg)Move one selection highlight
 
-Register each target by key. The app supplies selection, button semantics and foreground styling.
+Spread the target props to follow the mouse and transition foreground colors. The app owns selection and button semantics.
 
 ```tsx
 import { useState } from 'react'
 import { SharedIndicator, useIndicatorTarget } from 'onyxia/polish'
 
 function Choice({ name, pick }: { name: string, pick: (name: string) => void }) {
-  const { ref, selected } = useIndicatorTarget(name)
-  return <button ref={ref} aria-pressed={selected} onClick={() => pick(name)}
-    style={{ position: 'relative', backgroundColor: 'transparent',
-      color: selected ? '#4676ef' : 'inherit' }}>{name}</button>
+  const { props, selected } = useIndicatorTarget(name)
+  return <button {...props} aria-pressed={selected} onClick={() => pick(name)}
+    style={{ ...props.style, position: 'relative', backgroundColor: 'transparent' }}>{name}</button>
 }
 
 function Filter() {
   const [value, pick] = useState('All')
-  return <SharedIndicator value={value}>
+  return <SharedIndicator value={value} movement="spring" inset={[4, 1]}
+    appearance="underline" foreground="#4676ef" followHover>
     <Choice name="All" pick={pick} /><Choice name="Unread" pick={pick} />
   </SharedIndicator>
 }
@@ -215,18 +363,23 @@ function Panel({ close }: { close: () => void }) {
 
 ### ![](../../assets/readme-icons/layout.svg)Separate the drag handle from scrollable content
 
-Attach the gesture to a handle and bind progress to a One motion property. The scroll region remains outside the handle.
+Attach the gesture to a handle and bind progress to a One motion property. The scroll ref gates downward dismissal until the content reaches its top edge. Keep snap state in the app and use reset or dismiss for keyboard actions.
 
 ```tsx
+import { useState, useRef } from 'react'
 import { useDragDismiss } from 'onyxia/polish'
 
 function Drawer({ close }: { close: () => void }) {
-  const drag = useDragDismiss({ direction: 'right', onDismiss: close })
+  const [snap, onSnap] = useState(0)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const drag = useDragDismiss({ direction: 'down', onDismiss: close,
+    snap, onSnap, snaps: [0.25], scrollRef, projection: 0.16, resistance: 3 })
   return <div ref={drag.ref} motion={drag.motion}>
-    <div ref={drag.gesture}>Drag right to close</div>
+    <div ref={drag.gesture}>Drag down to close</div>
     <div motion={{ opacity: drag.progress }}>Closing</div>
-    <div style={{ overflow: 'auto', height: 160 }}>Details</div>
-    <button onClick={close}>Close</button>
+    <div ref={scrollRef} style={{ overflow: 'auto', height: 160 }}>Details</div>
+    <button onClick={drag.reset}>Reset</button>
+    <button onClick={drag.dismiss}>Close</button>
   </div>
 }
 ```
@@ -255,7 +408,7 @@ import { type ReactNode } from 'react'
 
 ```ts
 import type { JSX } from 'one/jsx'
-import { type ReactElement, type ReactNode } from 'react'
+import { type ReactElement } from 'react'
 ```
 
 ```ts
@@ -271,7 +424,26 @@ import { type GestureEvent } from 'one/gestures'
 import { type ReactNode } from 'react'
 ```
 
+```ts
+import { type ReactNode } from 'react'
+```
+
+```ts
+import { type ReactNode, type RefObject } from 'react'
+import type { JSX } from 'one/jsx'
+```
+
 ### Functions
+
+#### `composeProps`
+
+Combine host props in order. Chain handlers and refs, join classes, transforms and transitions, and let later scalar values win.
+
+```ts
+export function composeProps<T extends readonly object[]>(
+  ...sources: T
+): Combined<T>
+```
 
 #### `focusRing`
 
@@ -321,6 +493,11 @@ Bind gesture and motion to separate hosts for a dedicated drag handle.
 ```ts
 export function useDragDismiss({
   direction,
+  resistance,
+  projection,
+  snap,
+  onSnap,
+  scrollRef,
   distance,
   threshold,
   snaps,
@@ -331,6 +508,9 @@ export function useDragDismiss({
   ref: import('react').RefObject<HTMLDivElement | null>
   gesture: (target: unknown) => (() => void) | undefined
   progress: import('one').Value<number>
+  gestureProgress: import('one').Value<number>
+  reset: () => void
+  dismiss: () => void
   dragging: boolean
   motion:
     | {
@@ -344,6 +524,29 @@ export function useDragDismiss({
 }
 ```
 
+#### `useHoldFeedback`
+
+Report elapsed hold progress to a control. The caller owns activation.
+
+```ts
+export function useHoldFeedback(duration?: number): {
+  props: Required<
+    Pick<
+      import('one/jsx').HostProps<'span'>,
+      | 'onBlur'
+      | 'onKeyDown'
+      | 'onKeyUp'
+      | 'onPointerCancel'
+      | 'onPointerDown'
+      | 'onPointerLeave'
+      | 'onPointerUp'
+    >
+  >
+  progress: import('one').Value<number>
+  holding: boolean
+}
+```
+
 #### `useIndicatorTarget`
 
 Register a selectable element and expose selection for foreground styling.
@@ -354,6 +557,16 @@ export function useIndicatorTarget<T extends HTMLElement = HTMLButtonElement>(
 ): {
   ref: import('react').RefObject<T | null>
   selected: boolean
+  highlighted: boolean
+  props: {
+    ref: import('react').RefObject<T | null>
+    onPointerEnter(event: { pointerType: string }): void
+    onPointerLeave(): void
+    style: {
+      color: string | undefined
+      transition: string
+    }
+  }
 }
 ```
 
@@ -373,18 +586,38 @@ Resolve motion preferences into distance multiplier, timing and CSS transitions.
 export function useMotion(): {
   instant: boolean
   amount: number
-  duration: (
-    name: Exclude<keyof typeof motion, 'settle'>,
-    ms?: number,
-  ) => number
-  transition: (
-    name: Parameters<
-      (name: Exclude<keyof typeof motion, 'settle'>, ms?: number) => number
-    >[0],
-    properties: string[],
-    ms?: number,
-  ) => string
+  speed: number
+  spring: {
+    stiffness: number
+    damping: number
+    mass: number
+  }
+  stagger: number
+  duration: (name: Phase, ms?: number) => number
+  curve: (name: Phase) => Curve
+  easing: (name: Phase) => string
+  transition: (name: Phase, properties: string[], ms?: number) => string
+  reduced: boolean
 }
+```
+
+#### `useMotionTweaks`
+
+Register motion controls with the surrounding development TweakProvider.
+
+```ts
+export function useMotionTweaks(
+  base?: MotionOptions,
+  group?: string,
+): MotionOptions
+```
+
+#### `usePolish`
+
+Read the nearest merged interaction defaults.
+
+```ts
+export function usePolish(): Omit<PolishOptions, 'motion'>
 ```
 
 #### `usePressFeedback`
@@ -392,9 +625,10 @@ export function useMotion(): {
 Bind to an existing control. The host control owns activation.
 
 ```ts
-export function usePressFeedback({ scale, haptic, disabled }?: PressOptions): {
+export function usePressFeedback(options?: PressOptions): {
   pressed: boolean
   hovered: boolean
+  pointerType: string | undefined
   props: Required<
     Pick<ControlProps, 'style' | 'onPointerDown' | 'onPointerEnter'>
   > & {
@@ -423,7 +657,7 @@ Animate intrinsic dimensions and release sizing and clipping once settled.
 export function AutoSize({
   children,
   axis,
-  duration,
+  duration: requested,
 }: {
   children: ReactNode
   axis?: 'height' | 'width' | 'both'
@@ -448,8 +682,8 @@ Share first-open delay and a warm period across sibling previews.
 
 ```ts
 export function DelayedGroup({
-  delay,
-  cooldown,
+  delay: initial,
+  cooldown: grace,
   children,
 }: {
   delay?: number
@@ -491,45 +725,62 @@ export function DragDismiss({
 
 #### `FocusRing`
 
-Highlight a control or composite when keyboard focus enters it.
+Apply One focus selectors directly to one host or prop-forwarding control.
 
 ```ts
 export function FocusRing({
   children,
-  offset,
-  color,
-  radius,
   visible,
   style,
-}: {
-  children: ReactNode
-  offset?: number
-  color?: string
-  radius?: number
+  ...options
+}: FocusOptions & {
+  children: ReactElement<{
+    className?: string
+    style?: Style
+  }>
   visible?: boolean
   style?: Style
-}): JSX.Element
+}): ReactElement<
+  {
+    className?: string
+    style?: Style
+  },
+  string | import('react').JSXElementConstructor<any>
+>
 ```
 
 **Properties**
 
 - `children`
-  Focusable descendants.
-
-- `offset`
-  Negative values inset the ring.
-
-- `color`
-  Ring stroke.
-
-- `radius`
-  Corner radius.
+  Single element forwarding className and style.
 
 - `visible`
-  Override automatic keyboard visibility.
+  Override automatic visibility.
 
 - `style`
-  Wrapper overrides.
+  Additional host styles.
+
+#### `HoldFeedback`
+
+Render a hold progress value without changing the child's activation semantics.
+
+```ts
+export function HoldFeedback({
+  duration,
+  children,
+}: {
+  duration?: number
+  children: (state: ReturnType<typeof useHoldFeedback>) => ReactNode
+}): ReactNode
+```
+
+**Properties**
+
+- `duration`
+  Real hold time in milliseconds independent of animation speed.
+
+- `children`
+  Receive bindings, holding state and a zero-to-one One value.
 
 #### `MotionProvider`
 
@@ -544,17 +795,85 @@ export function MotionProvider({
 }): import('one/jsx').JSX.Element
 ```
 
+#### `NumberFlow`
+
+Animate changed digits by place value. Supply a formatted decimal string to preserve trailing zeros.
+
+```ts
+export function NumberFlow({
+  value,
+  style,
+}: {
+  value: number | string
+  style?: One.CSSProperties
+}): JSX.Element
+```
+
+**Properties**
+
+- `value`
+  Number or formatted value using a decimal point.
+
+- `style`
+  Host typography and color.
+
+#### `OverflowReveal`
+
+Reveal a clipped single line on hover or keyboard focus.
+
+```ts
+export function OverflowReveal({
+  children,
+  style,
+}: {
+  children: string
+  style?: One.CSSProperties
+}): JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Full text.
+
+- `style`
+  Width and typography.
+
+#### `PolishProvider`
+
+Scope interaction defaults and motion preferences to a subtree.
+
+```ts
+export function PolishProvider({
+  children,
+  motion,
+  press,
+  focusRing,
+  surface,
+  delayedGroup,
+}: PolishOptions & {
+  children: ReactNode
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Affected subtree.
+
 #### `PressFeedback`
 
-Add pointer feedback to a single control without changing its activation or layout.
+Add pointer feedback to one control while preserving its activation and layout.
 
 ```ts
 export function PressFeedback({
   children,
-  scale,
-  haptic,
-  disabled,
+  className,
+  style,
+  ...options
 }: PressOptions & {
+  className?: string
+  style?: Style
   children: ReactElement<ControlProps>
 }): ReactElement<
   ControlProps,
@@ -564,8 +883,63 @@ export function PressFeedback({
 
 **Properties**
 
+- `className`
+  Additional classes forwarded to the child.
+
+- `style`
+  Additional host styles.
+
 - `children`
-  One control that accepts style and pointer event props.
+  One control that forwards style and pointer handlers.
+
+#### `Ripple`
+
+Clip a pointer-origin ripple inside a decorative container.
+
+```ts
+export function Ripple({
+  children,
+  color,
+}: {
+  children: ReactNode
+  color?: string
+}): JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Interactive content.
+
+- `color`
+  Ripple fill.
+
+#### `ScrollReveal`
+
+Reveal content when its bounds enter a scroll viewport.
+
+```ts
+export function ScrollReveal({
+  children,
+  root,
+  once,
+}: {
+  children: ReactNode
+  root?: RefObject<HTMLElement | null>
+  once?: boolean
+}): JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Content to reveal.
+
+- `root`
+  Optional scrolling ancestor. Defaults to the window.
+
+- `once`
+  Keep visible after the first intersection.
 
 #### `SharedIndicator`
 
@@ -577,7 +951,19 @@ export function SharedIndicator({
   children,
   style,
   indicatorStyle,
+  appearance,
+  inset,
+  movement,
+  followHover,
+  foreground,
+  renderIndicator,
 }: {
+  appearance?: 'underline' | 'background' | 'outline'
+  inset?: number | readonly [number, number]
+  movement?: 'spring' | 'timing'
+  followHover?: boolean
+  foreground?: string
+  renderIndicator?: (key: Key) => ReactNode
   value: Key
   children: ReactNode
   style?: One.CSSProperties
@@ -586,6 +972,24 @@ export function SharedIndicator({
 ```
 
 **Properties**
+
+- `appearance`
+  Highlight shape.
+
+- `inset`
+  Horizontal and vertical padding inside the selected target.
+
+- `movement`
+  Movement driver.
+
+- `followHover`
+  Follow registered mouse targets until the pointer leaves.
+
+- `foreground`
+  Active text color when targets spread their returned props.
+
+- `renderIndicator`
+  Custom decorative content.
 
 - `value`
   Currently selected target.
@@ -598,6 +1002,65 @@ export function SharedIndicator({
 
 - `indicatorStyle`
   Highlight overrides.
+
+#### `Skeleton`
+
+Delay placeholder display to avoid flashing during short loads.
+
+```ts
+export function Skeleton({
+  loading,
+  delay,
+  children,
+  style,
+  placeholder,
+}: {
+  loading: boolean
+  delay?: number
+  children: ReactNode
+  style?: One.CSSProperties
+  placeholder?: ReactNode
+}):
+  | string
+  | number
+  | bigint
+  | boolean
+  | Iterable<ReactNode>
+  | Promise<
+      | string
+      | number
+      | bigint
+      | boolean
+      | import('react').ReactPortal
+      | import('react').ReactElement<
+          unknown,
+          string | import('react').JSXElementConstructor<any>
+        >
+      | Iterable<ReactNode>
+      | null
+      | undefined
+    >
+  | JSX.Element
+  | null
+  | undefined
+```
+
+**Properties**
+
+- `loading`
+  Show content when false.
+
+- `delay`
+  Milliseconds before showing the placeholder.
+
+- `children`
+  Loaded content.
+
+- `style`
+  Placeholder dimensions and colors.
+
+- `placeholder`
+  Custom decorative placeholder.
 
 #### `Stagger`
 
@@ -635,16 +1098,22 @@ export function Surface({
   children,
   elevation,
   radius,
+  border,
+  material,
+  clip,
+  smoothing,
+  elevations,
   padding,
   smooth,
   style,
   ...rest
-}: JSX.IntrinsicElements['div'] & {
-  elevation?: Depth
-  radius?: number | 'concentric'
-  padding?: number
-  smooth?: boolean
-}): JSX.Element
+}: JSX.IntrinsicElements['div'] &
+  Omit<SurfaceOptions, 'radius'> & {
+    elevation?: Depth
+    radius?: number | 'concentric'
+    padding?: number
+    smooth?: boolean
+  }): JSX.Element
 ```
 
 **Properties**
@@ -672,16 +1141,35 @@ export function Swap({
   effect,
   size,
   duration,
+  enter,
+  exit,
+  direction,
 }: {
+  enter?: ReturnType<typeof transitions.fade>
+  exit?: ReturnType<typeof transitions.fade>
+  direction?: SlideOptions['direction']
   value: Key | boolean
   children: ReactNode
   effect?: 'replace' | 'crossfade' | 'slide' | 'blur' | 'instant'
-  size?: Pick<One.CSSProperties, 'width' | 'height'>
+  size?:
+    | 'current'
+    | 'largest'
+    | 'animate'
+    | Pick<One.CSSProperties, 'width' | 'height'>
   duration?: number
 }): import('one/jsx').JSX.Element
 ```
 
 **Properties**
+
+- `enter`
+  Explicit entrance recipe.
+
+- `exit`
+  Explicit exit recipe.
+
+- `direction`
+  Slide origin.
 
 - `value`
   Identity of the current content.
@@ -697,6 +1185,28 @@ export function Swap({
 
 - `duration`
   Override both timings in milliseconds.
+
+#### `Tilt`
+
+Apply pointer-relative rotation to a child while hovering with a mouse.
+
+```ts
+export function Tilt({
+  children,
+  degrees,
+}: {
+  children: ReactNode
+  degrees?: number
+}): JSX.Element
+```
+
+**Properties**
+
+- `children`
+  Content inside the stable measurement frame.
+
+- `degrees`
+  Maximum rotation about each axis.
 
 ### Constants
 
@@ -843,11 +1353,23 @@ export type BlurOptions = TransitionOptions & {
 - `radius`
   Blur radius in pixels.
 
+#### `Combined`
+
+```ts
+type Combined<T extends readonly object[]> = T extends readonly [
+  infer A,
+  ...infer B extends object[],
+]
+  ? A & Combined<B>
+  : unknown
+```
+
 #### `ControlProps`
 
 ```ts
 type ControlProps = Pick<
   JSX.IntrinsicElements['span'],
+  | 'className'
   | 'style'
   | 'onPointerDown'
   | 'onPointerEnter'
@@ -862,6 +1384,12 @@ type ControlProps = Pick<
 }
 ```
 
+#### `Curve`
+
+```ts
+type Curve = readonly [number, number, number, number]
+```
+
 #### `Depth`
 
 ```ts
@@ -874,6 +1402,11 @@ Configure one-axis dismissal and optional intermediate stops.
 
 ```ts
 export type DragOptions = {
+  resistance?: number
+  projection?: number
+  snap?: number
+  onSnap?: (fraction: number) => void
+  scrollRef?: import('react').RefObject<HTMLElement | null>
   direction?: 'up' | 'down' | 'left' | 'right'
   distance?: number
   threshold?: number
@@ -885,6 +1418,21 @@ export type DragOptions = {
 ```
 
 **Properties**
+
+- `resistance`
+  Resistance outside travel bounds. Defaults to three.
+
+- `projection`
+  Seconds of release velocity used to project the destination.
+
+- `snap`
+  Controlled resting fraction.
+
+- `onSnap`
+  Request a new resting fraction.
+
+- `scrollRef`
+  Defer to a nested scroller until it reaches the dismissal edge.
 
 - `direction`
   Direction away from the resting position.
@@ -926,6 +1474,37 @@ export type FadeScaleOptions = TransitionOptions & {
 - `origin`
   CSS transform origin.
 
+#### `FocusOptions`
+
+Focus outline preferences.
+
+```ts
+export type FocusOptions = {
+  offset?: number
+  color?: string
+  width?: number
+  radius?: number
+  within?: boolean
+}
+```
+
+**Properties**
+
+- `offset`
+  Signed outline offset.
+
+- `color`
+  Ring color.
+
+- `width`
+  Stroke width in pixels.
+
+- `radius`
+  Override the child's corner radius.
+
+- `within`
+  Highlight a container when descendants have focus.
+
 #### `MotionOptions`
 
 Overrides inherited motion preferences for a subtree.
@@ -934,7 +1513,14 @@ Overrides inherited motion preferences for a subtree.
 export type MotionOptions = {
   reducedMotion?: 'system' | 'always' | 'never'
   keyboardMotion?: 'none' | 'allow'
-  intensity?: 'normal' | 'subtle' | 'none'
+  intensity?: 'normal' | 'subtle' | 'none' | number
+  speed?: number
+  durations?: Partial<Record<Phase, number>>
+  easing?: Partial<Record<Phase, Curve>>
+  spring?: Partial<typeof motion.settle>
+  reducedMotionBehavior?: 'instant' | 'opacity'
+  hoverMotion?: 'allow' | 'none'
+  stagger?: false | number
 }
 ```
 
@@ -947,7 +1533,74 @@ export type MotionOptions = {
   Skip keyboard transitions by default.
 
 - `intensity`
-  Reduce travel or disable transitions.
+  Spatial multiplier from 0 to 1. Zero keeps fades. Use none to skip all transitions.
+
+- `speed`
+  Positive playback multiplier.
+
+- `durations`
+  Per-phase milliseconds before playback scaling.
+
+- `easing`
+  Per-phase cubic Bézier control points.
+
+- `spring`
+  Physical parameters before playback scaling.
+
+- `reducedMotionBehavior`
+  Retain only fades when reduced motion is active.
+
+- `hoverMotion`
+  Allow animated pointer hover.
+
+- `stagger`
+  Cap sequential delays in milliseconds or disable them.
+
+#### `Phase`
+
+```ts
+type Phase = Exclude<keyof typeof motion, 'settle'>
+```
+
+#### `PolishOptions`
+
+Application defaults for opt-in enhancements.
+
+```ts
+export type PolishOptions = {
+  motion?: MotionOptions
+  press?: Omit<PressOptions, 'disabled'>
+  focusRing?: FocusOptions
+  surface?: SurfaceOptions
+  delayedGroup?: {
+    delay?: number
+    cooldown?: number
+  }
+}
+```
+
+**Properties**
+
+- `motion`
+  Motion overrides passed to MotionProvider.
+
+- `press`
+  Pointer feedback.
+
+- `focusRing`
+  Keyboard focus treatment.
+
+- `surface`
+  Container treatment.
+
+- `delayedGroup`
+  Initial and subsequent preview timing.
+
+- `delay`
+  Initial wait in milliseconds.
+
+- `cooldown`
+  Grace period in milliseconds.
 
 #### `PressOptions`
 
@@ -956,7 +1609,17 @@ Feedback options for a pointer-operated control.
 ```ts
 export type PressOptions = {
   scale?: number
-  haptic?: boolean
+  haptic?: boolean | 'light' | 'medium' | 'heavy'
+  press?:
+    | false
+    | {
+        scale?: number
+      }
+  hover?:
+    | false
+    | {
+        opacity?: number
+      }
   disabled?: boolean
 }
 ```
@@ -968,6 +1631,12 @@ export type PressOptions = {
 
 - `haptic`
   Request light system feedback on press.
+
+- `press`
+  Disable compression or supply an explicit scale.
+
+- `hover`
+  Disable hover or supply an opacity multiplier.
 
 - `disabled`
   Suppress interaction feedback.
@@ -996,6 +1665,41 @@ export type SlideOptions = TransitionOptions & {
 ```ts
 type Style = NonNullable<ControlProps['style']>
 ```
+
+#### `SurfaceOptions`
+
+Visual defaults for a surface.
+
+```ts
+export type SurfaceOptions = {
+  radius?: number
+  smoothing?: number
+  material?: 'solid' | 'transparent'
+  border?: 'subtle' | 'none'
+  clip?: boolean
+  elevations?: Partial<Record<Depth, Style>>
+}
+```
+
+**Properties**
+
+- `radius`
+  Default radius in pixels.
+
+- `smoothing`
+  Corner smoothing from zero to one.
+
+- `material`
+  Preserve the surface fill or allow the parent to show through.
+
+- `border`
+  Border treatment.
+
+- `clip`
+  Clip descendants independently of the outer shadow.
+
+- `elevations`
+  Theme overrides by elevation.
 
 #### `TransitionOptions`
 
