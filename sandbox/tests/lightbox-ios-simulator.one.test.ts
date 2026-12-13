@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
 test('opens pages and closes using iOS simulator controls', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(500)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(500)
@@ -16,7 +16,7 @@ test('opens pages and closes using iOS simulator controls', async () => {
 }, { targets: ['ios'] })
 
 test('pages and dismisses by dragging on iOS simulator', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(500)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(500)

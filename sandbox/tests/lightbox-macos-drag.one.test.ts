@@ -12,7 +12,7 @@ test('pages and dismisses a gallery by dragging on macOS', async () => {
     const source = existsSync(localSource) ? localSource : resolve('sandbox/scripts/lightbox-macos-drag.swift')
     const compile = Bun.spawn(['xcrun', 'swiftc', source, '-o', executable], { stderr: 'inherit' })
     expect(await compile.exited).toBe(0)
-    const app = await open('/lightbox')
+    const app = await open('/lightbox-probe')
     await app.clock.advance(1000)
     await app.getByRole('button', { name: 'Open photos' }).tap()
     await app.clock.advance(500)

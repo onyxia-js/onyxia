@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
 test('opens, zooms, pages, and closes on Android', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(500)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(800)
@@ -33,7 +33,7 @@ test('pages and dismisses by dragging on Android', async () => {
     const gesture = Bun.spawn(['adb', '-s', serial, 'shell', 'input', 'swipe', ...coordinates, '300'])
     expect(await gesture.exited).toBe(0)
   }
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(500)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(800)

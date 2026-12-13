@@ -1,0 +1,108 @@
+.page {
+  min-height: 100vh;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+  background: light-dark(#f6f4ef, #20211e);
+  color: light-dark(#252620, #f2efe7);
+}
+.gallery {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid light-dark(#d0cdc3, #565851);
+  font-size: 13px;
+}
+.title {
+  margin: 24px 0;
+  font-family: Georgia, serif;
+  font-size: 52px;
+  font-weight: 400;
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lead, .tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+}
+.lead { flex: 1 0 100%; }
+.tile { flex: 1 1 40%; }
+.preview {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: light-dark(#d8d8cd, #373932);
+}
+.lead .preview { height: 300px; }
+.tileLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.backdrop.backdrop { background: #141615; }
+.toolbar.toolbar { padding: 8px 12px; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  width: 100%;
+  max-width: 960px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #20221f;
+}
+.selection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.selection span { color: #bcbdb6; }
+.actions { display: flex; }
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f6f4ef;
+}
+.action:disabled { opacity: 0.4; }
+.action:focus-visible, .tile:focus-visible, .lead:focus-visible {
+  outline: 2px solid #a47b37;
+  outline-offset: 2px;
+}
+.indicator.indicator { border-color: #e2c99d; }
+
+@media (min-width: 700px) {
+  .tiles { display: grid; grid-template-columns: 2fr 1fr; }
+  .lead { grid-row: span 2; }
+  .lead .preview { height: 376px; }
+}
+@media (max-width: 480px) {
+  .page { padding-left: 16px; padding-right: 16px; }
+  .title { font-size: 40px; }
+  .preview { height: 104px; }
+  .lead .preview { height: 190px; }
+}

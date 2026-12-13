@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
 test('opens pages and closes using macOS controls', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(1000)
   await expect(app.getByRole('button', { name: 'Open photos' })).toExist()
   await app.getByRole('button', { name: 'Open photos' }).tap()
@@ -18,7 +18,7 @@ test('opens pages and closes using macOS controls', async () => {
 
 
 test('uses image zoom and video controls on macOS', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(1000)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(500)

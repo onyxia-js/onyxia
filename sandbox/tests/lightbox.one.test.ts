@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
 test('opens, pages, and closes a lightbox', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await expect(app.getByRole('image', { name: 'Color grid' })).toExist()
   await app.clock.settle()
@@ -16,7 +16,7 @@ test('opens, pages, and closes a lightbox', async () => {
 }, { targets: ['headless'] })
 
 test('swiping the image pages the gallery', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.settle()
   const image = app.getByRole('image', { name: 'Color grid' })
@@ -27,7 +27,7 @@ test('swiping the image pages the gallery', async () => {
 }, { targets: ['headless', 'ios'] })
 
 test('a zoom animation can be interrupted by paging and closing', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.settle()
   await app.getByRole('button', { name: 'Zoom in' }).tap()
@@ -42,7 +42,7 @@ test('a zoom animation can be interrupted by paging and closing', async () => {
 
 
 test('swiping the video surface returns to the preceding image', async () => {
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.settle()
   await app.getByRole('button', { name: 'Next' }).tap()

@@ -11,7 +11,7 @@ test('isolates and restores background accessibility on iOS', async () => {
     expect(await process.exited).toBe(0)
     return tree
   }
-  const app = await open('/lightbox')
+  const app = await open('/lightbox-probe')
   await app.clock.advance(500)
   await app.getByRole('button', { name: 'Open photos' }).tap()
   await app.clock.advance(800)
