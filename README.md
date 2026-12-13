@@ -178,7 +178,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoControls`](src/video/index.tsx#L619)
 
 <details>
-<summary>More APIs (643)</summary>
+<summary>More APIs (642)</summary>
 
 [`Accelerator`](src/global-shortcuts/types.ts#L32),
 [`AcceleratorPlatform`](src/global-shortcuts/types.ts#L48),
@@ -376,8 +376,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FileInputStatus`](src/files/react/FileInput.tsx#L24),
 [`FileOffer`](src/iroh/index.ts#L17),
 [`firefoxBrowserShortcuts`](src/shortcuts/engine/presets/browser/firefox.ts#L115),
-[`focusRing`](src/polish/elements.tsx#L235),
-[`FocusRing`](src/polish/elements.tsx#L246),
+[`focusRing`](src/polish/elements.tsx#L259),
+[`FocusRing`](src/polish/elements.tsx#L270),
 [`Form`](src/valtio/form/types.ts#L109),
 [`formatCubicBezier`](src/controls/easing-value.ts#L33),
 [`FormDraftPersistence`](src/valtio/form/types.ts#L178),
@@ -490,7 +490,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`GridView`](src/data-grid/query.ts#L240),
 [`Guard`](src/robot/index.d.ts#L270),
 [`GuardFunction`](src/robot/index.d.ts#L196),
-[`HitArea`](src/polish/elements.tsx#L286),
 [`HoverCard`](src/controls/hover-card.tsx#L38),
 [`HoverCardProps`](src/controls/hover-card.tsx#L13),
 [`Icon`](src/devtools/ui/Icon.tsx#L34),
@@ -585,8 +584,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Presence`](src/polish/transitions.tsx#L136),
 [`PresenceOptions`](src/polish/transitions.tsx#L17),
 [`PresenceState`](src/polish/transitions.tsx#L15),
-[`Pressable`](src/polish/elements.tsx#L100),
-[`PressOptions`](src/polish/elements.tsx#L22),
+[`PressFeedback`](src/polish/elements.tsx#L114),
+[`PressOptions`](src/polish/elements.tsx#L33),
 [`probeFileCapabilities`](src/files/index.ts#L2994),
 [`ProgressBar`](src/controls/widgets.tsx#L574),
 [`ProgressBarProps`](src/controls/widgets.tsx#L557),
@@ -724,8 +723,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`SubmissionAttempt`](src/valtio/form/types.ts#L91),
 [`subscribe`](src/valtio/state.ts#L187),
 [`suggestFileName`](src/files/index.ts#L1854),
-[`surface`](src/polish/elements.tsx#L172),
-[`Surface`](src/polish/elements.tsx#L191),
+[`surface`](src/polish/elements.tsx#L196),
+[`Surface`](src/polish/elements.tsx#L215),
 [`SwitchProps`](src/controls/widgets.tsx#L62),
 [`TabOption`](src/controls/segments.tsx#L97),
 [`TabsProps`](src/controls/segments.tsx#L103),
@@ -792,7 +791,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useKeyboardInput`](src/polish/motion.tsx#L45),
 [`useMotion`](src/polish/motion.tsx#L91),
 [`usePresence`](src/polish/transitions.tsx#L33),
-[`usePressFeedback`](src/polish/elements.tsx#L31),
+[`usePressFeedback`](src/polish/elements.tsx#L42),
 [`useSpringEditor`](src/controls/spring-editor.tsx#L44),
 [`useTypeahead`](src/controls/typeahead.tsx#L34),
 [`useVideoControlVisibility`](src/video/index.tsx#L581),

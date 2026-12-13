@@ -1,9 +1,9 @@
-import { button } from '@ui-sdk/core/button'
 import { One } from 'one'
 import type { JSX } from 'one/jsx'
 import {
   cloneElement,
   isValidElement,
+  Fragment,
   createContext,
   useContext,
   useLayoutEffect,
@@ -11,13 +11,24 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import { SmoothCorners } from 'onyxia/smooth-corners/index.js'
 import { useKeyboardInput, useMotion } from './motion.js'
 
-const Button = createParts(button, { root: 'button' })
-type ButtonProps = JSX.IntrinsicElements['button']
-type Style = NonNullable<ButtonProps['style']>
+type ControlProps = Pick<
+  JSX.IntrinsicElements['span'],
+  | 'style'
+  | 'onPointerDown'
+  | 'onPointerEnter'
+  | 'onPointerLeave'
+  | 'onPointerMove'
+  | 'onPointerCancel'
+  | 'onPointerUp'
+  | 'onBlur'
+> & {
+  disabled?: boolean
+  'aria-disabled'?: boolean | 'true' | 'false'
+}
+type Style = NonNullable<ControlProps['style']>
 /** Feedback options for a pointer-operated control. */
 export type PressOptions = {
   /** Fixed pressed scale instead of size-aware compression. */
@@ -46,9 +57,9 @@ export function usePressFeedback({
     }
   }, [disabled])
   const props: Required<
-    Pick<ButtonProps, 'onPointerDown' | 'onPointerEnter' | 'style'>
+    Pick<ControlProps, 'onPointerDown' | 'onPointerEnter' | 'style'>
   > & {
-    onPointerMove: NonNullable<ButtonProps['onPointerMove']>
+    onPointerMove: NonNullable<ControlProps['onPointerMove']>
     onPointerLeave: () => void
     onPointerUp: () => void
     onPointerCancel: () => void
@@ -61,7 +72,10 @@ export function usePressFeedback({
       if (haptic) One.Haptics.impact('light')
     },
     onPointerEnter(event) {
-      hover(event.pointerType === 'mouse' || event.pointerType === 'pen')
+      hover(
+        !disabled &&
+          (event.pointerType === 'mouse' || event.pointerType === 'pen'),
+      )
     },
     onPointerMove(event) {
       if (active === null) return
@@ -96,67 +110,77 @@ export function usePressFeedback({
   return { pressed, hovered, props }
 }
 
-/** A UI SDK button with pointer feedback and native keyboard activation. */
-export function Pressable({
-  asChild,
+/** Add pointer feedback to a single control without changing its activation or layout. */
+export function PressFeedback({
   children,
   scale,
   haptic,
   disabled,
-  style,
-  onPointerDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
-  onPointerEnter,
-  onPointerLeave,
-  onBlur,
-  ...rest
-}: PressOptions &
-  ButtonProps & {
-    /** Compose onto one existing button that forwards its props and ref. */
-    asChild?: boolean
-  }) {
-  const { props } = usePressFeedback({ scale, haptic, disabled })
-  if (asChild && !isValidElement(children))
-    throw new Error('Pressable asChild requires one button element')
-  return (
-    <Button.Root
-      {...rest}
-      render={asChild && isValidElement(children) ? children : undefined}
-      {...(asChild ? {} : { children })}
-      disabled={disabled}
-      style={{ ...props.style, ...style }}
-      onPointerDown={(e) => {
-        onPointerDown?.(e)
-        if (!e.defaultPrevented) props.onPointerDown(e)
-      }}
-      onPointerMove={(e) => {
-        props.onPointerMove(e)
-        onPointerMove?.(e)
-      }}
-      onPointerUp={(e) => {
-        props.onPointerUp()
-        onPointerUp?.(e)
-      }}
-      onPointerCancel={(e) => {
-        props.onPointerCancel()
-        onPointerCancel?.(e)
-      }}
-      onPointerEnter={(e) => {
-        props.onPointerEnter(e)
-        onPointerEnter?.(e)
-      }}
-      onPointerLeave={(e) => {
-        props.onPointerLeave()
-        onPointerLeave?.(e)
-      }}
-      onBlur={(e) => {
-        props.onBlur()
-        onBlur?.(e)
-      }}
-    />
-  )
+}: PressOptions & {
+  /** One control that accepts style and pointer event props. */
+  children: ReactElement<ControlProps>
+}) {
+  if (!isValidElement(children) || children.type === Fragment)
+    throw new Error('PressFeedback requires one control element')
+  const child = children.props
+  const ariaDisabled = child['aria-disabled']
+  const { props, pressed, hovered } = usePressFeedback({
+    scale,
+    haptic,
+    disabled:
+      disabled ||
+      child.disabled ||
+      ariaDisabled === true ||
+      ariaDisabled === 'true',
+  })
+  const style = child.style
+  const transform = style?.transform
+  const transition = style?.transition
+  const opacity = Number(style?.opacity ?? 1)
+  return cloneElement(children, {
+    style: {
+      ...style,
+      transform: pressed
+        ? [transform === 'none' ? undefined : transform, props.style.transform]
+            .filter(Boolean)
+            .join(' ')
+        : transform,
+      opacity:
+        hovered && Number.isFinite(opacity) ? opacity * 0.9 : style?.opacity,
+      transition:
+        transition && transition !== 'none' && props.style.transition !== 'none'
+          ? transition + ', ' + props.style.transition
+          : props.style.transition,
+    },
+    onPointerDown(e) {
+      child.onPointerDown?.(e)
+      if (!e.defaultPrevented) props.onPointerDown(e)
+    },
+    onPointerMove(e) {
+      props.onPointerMove(e)
+      child.onPointerMove?.(e)
+    },
+    onPointerUp(e) {
+      props.onPointerUp()
+      child.onPointerUp?.(e)
+    },
+    onPointerCancel(e) {
+      props.onPointerCancel()
+      child.onPointerCancel?.(e)
+    },
+    onPointerEnter(e) {
+      props.onPointerEnter(e)
+      child.onPointerEnter?.(e)
+    },
+    onPointerLeave(e) {
+      props.onPointerLeave()
+      child.onPointerLeave?.(e)
+    },
+    onBlur(e) {
+      props.onBlur()
+      child.onBlur?.(e)
+    },
+  })
 }
 
 const depths = {
@@ -280,44 +304,4 @@ export function FocusRing({
       {children}
     </div>
   )
-}
-
-/** Size the actual control. Expansion uses negative margins based on its visual size. */
-export function HitArea({
-  children,
-  minSize = 44,
-  strategy = 'reserve',
-  size = 24,
-  insets,
-}: {
-  /** Single control forwarding style to its interactive root. */
-  children: ReactElement<{ style?: Style }>
-  /** Minimum target width and height. */
-  minSize?: number
-  /** Reserve layout space or compensate for extra padding with negative margins. */
-  strategy?: 'reserve' | 'expand'
-  /** Original square content size in pixels. */
-  size?: number
-  /** Override individual padding amounts in top, right, bottom, left order. */
-  insets?: readonly [number, number, number, number]
-}) {
-  const gap = Math.max(0, (minSize - size) / 2)
-  const [top, right, bottom, left] = insets ?? [gap, gap, gap, gap]
-  const factor = strategy === 'expand' ? -1 : 0
-  return cloneElement(children, {
-    style: {
-      ...children.props.style,
-      boxSizing: 'border-box',
-      minWidth: minSize,
-      minHeight: minSize,
-      paddingTop: top,
-      paddingRight: right,
-      paddingBottom: bottom,
-      paddingLeft: left,
-      marginTop: factor * top,
-      marginRight: factor * right,
-      marginBottom: factor * bottom,
-      marginLeft: factor * left,
-    },
-  })
 }

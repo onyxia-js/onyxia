@@ -6,14 +6,22 @@ hype: 78
 
 The experimental [Polish primitives](../src/polish/README.md) let you opt into tactile buttons, keyboard focus rings, coordinated transitions and drag dismissal in One apps.
 
+If you tried the earlier experimental API, replace `Pressable` with `PressFeedback` around your control. Replace `HitArea` with minimum dimensions for reserved space or One’s `--one-hit-slop` for a larger pointer target.
+
 ```tsx
-import { FocusRing, Pressable } from 'onyxia/polish'
+import { FocusRing, PressFeedback } from 'onyxia/polish'
 
 function Save({ save }: { save: () => void }) {
-  return <FocusRing><Pressable onClick={save}>Save</Pressable></FocusRing>
+  return (
+    <FocusRing>
+      <PressFeedback>
+        <button onClick={save} style={{ minHeight: 44 }}>Save</button>
+      </PressFeedback>
+    </FocusRing>
+  )
 }
 ```
 
 #### Limitations
 
-Requires the UI SDK peers in the guide. Apps own overlay placement, selection and removal after dismissal. Expanded hit areas need space between controls. Haptics depend on device support.
+Apps own overlay placement, selection and removal after dismissal. Expanded hit areas need space between controls. Haptics depend on device support.

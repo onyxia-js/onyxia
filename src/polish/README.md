@@ -9,38 +9,32 @@ Opt-in interactions for One controls (press feedback, motion preferences, revers
 
 Start with semantic HTML and One's built-in behavior. Add Polish for design choices your app controls, such as how a button responds visually to a press.
 
-### ![](../../assets/readme-icons/plug.svg)Install the button peers
+### ![](../../assets/readme-icons/plug.svg)Install Polish
 
-Use React 19 in a One app. Install the UI SDK peers for the shared button adapter.
+Use React 19 in a One app.
 
 ```sh
-bun add onyxia@beta @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
+bun add onyxia@beta
 ```
 
 ### ![](../../assets/readme-icons/adjustments.svg)Give a control press feedback
 
-Use Pressable as the button itself. The optional provider scopes motion preferences. A focus ring follows keyboard focus within its wrapper. HitArea reserves space on the actual control. Only use expansion where neighboring controls leave enough room for the negative margins.
+Wrap one control in PressFeedback to add press compression and optional haptics. It forwards feedback directly to the child without adding a layout element. Keep the action and minimum dimensions on the button. MotionProvider scopes preferences and FocusRing highlights keyboard focus.
 
 ```tsx
-import { FocusRing, HitArea, MotionProvider, Pressable } from 'onyxia/polish'
+import { FocusRing, MotionProvider, PressFeedback } from 'onyxia/polish'
 
 function Save({ save }: { save: () => void }) {
   return (
     <MotionProvider intensity="subtle" reducedMotion="system" keyboardMotion="none">
       <FocusRing offset={3}>
-        <HitArea minSize={44} size={24} strategy="reserve">
-          <Pressable haptic onClick={save}>Save</Pressable>
-        </HitArea>
+        <PressFeedback haptic>
+          <button type="button" onClick={save} style={{ minWidth: 44, minHeight: 44 }}>
+            Save
+          </button>
+        </PressFeedback>
       </FocusRing>
     </MotionProvider>
-  )
-}
-
-function Compact({ close }: { close: () => void }) {
-  return (
-    <HitArea strategy="expand" size={24}>
-      <Pressable asChild><button onClick={close}>Close</button></Pressable>
-    </HitArea>
   )
 }
 ```
@@ -408,12 +402,9 @@ export function usePressFeedback({ scale, haptic, disabled }?: PressOptions): {
   pressed: boolean
   hovered: boolean
   props: Required<
-    Pick<
-      import('one/jsx').HostProps<'button'>,
-      'style' | 'onPointerDown' | 'onPointerEnter'
-    >
+    Pick<ControlProps, 'style' | 'onPointerDown' | 'onPointerEnter'>
   > & {
-    onPointerMove: NonNullable<ButtonProps['onPointerMove']>
+    onPointerMove: NonNullable<ControlProps['onPointerMove']>
     onPointerLeave: () => void
     onPointerUp: () => void
     onPointerCancel: () => void
@@ -534,50 +525,6 @@ export function FocusRing({
 - `style`
   Wrapper overrides.
 
-#### `HitArea`
-
-Size the actual control. Expansion uses negative margins based on its visual size.
-
-```ts
-export function HitArea({
-  children,
-  minSize,
-  strategy,
-  size,
-  insets,
-}: {
-  children: ReactElement<{
-    style?: Style
-  }>
-  minSize?: number
-  strategy?: 'reserve' | 'expand'
-  size?: number
-  insets?: readonly [number, number, number, number]
-}): ReactElement<
-  {
-    style?: Style
-  },
-  string | import('react').JSXElementConstructor<any>
->
-```
-
-**Properties**
-
-- `children`
-  Single control forwarding style to its interactive root.
-
-- `minSize`
-  Minimum target width and height.
-
-- `strategy`
-  Reserve layout space or compensate for extra padding with negative margins.
-
-- `size`
-  Original square content size in pixels.
-
-- `insets`
-  Override individual padding amounts in top, right, bottom, left order.
-
 #### `MotionProvider`
 
 Optionally scope animation preferences to descendants.
@@ -629,36 +576,28 @@ export function Presence({
 - `anchor`
   Optional origin element.
 
-#### `Pressable`
+#### `PressFeedback`
 
-A UI SDK button with pointer feedback and native keyboard activation.
+Add pointer feedback to a single control without changing its activation or layout.
 
 ```ts
-export function Pressable({
-  asChild,
+export function PressFeedback({
   children,
   scale,
   haptic,
   disabled,
-  style,
-  onPointerDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
-  onPointerEnter,
-  onPointerLeave,
-  onBlur,
-  ...rest
-}: PressOptions &
-  ButtonProps & {
-    asChild?: boolean
-  }): JSX.Element
+}: PressOptions & {
+  children: ReactElement<ControlProps>
+}): ReactElement<
+  ControlProps,
+  string | import('react').JSXElementConstructor<any>
+>
 ```
 
 **Properties**
 
-- `asChild`
-  Compose onto one existing button that forwards its props and ref.
+- `children`
+  One control that accepts style and pointer event props.
 
 #### `ResizeTransition`
 
@@ -909,10 +848,23 @@ export const motion: {
 type Anchor = RefObject<HTMLElement | null>
 ```
 
-#### `ButtonProps`
+#### `ControlProps`
 
 ```ts
-type ButtonProps = JSX.IntrinsicElements['button']
+type ControlProps = Pick<
+  JSX.IntrinsicElements['span'],
+  | 'style'
+  | 'onPointerDown'
+  | 'onPointerEnter'
+  | 'onPointerLeave'
+  | 'onPointerMove'
+  | 'onPointerCancel'
+  | 'onPointerUp'
+  | 'onBlur'
+> & {
+  disabled?: boolean
+  'aria-disabled'?: boolean | 'true' | 'false'
+}
 ```
 
 #### `Depth`
@@ -1058,5 +1010,5 @@ export type PressOptions = {
 #### `Style`
 
 ```ts
-type Style = NonNullable<ButtonProps['style']>
+type Style = NonNullable<ControlProps['style']>
 ```
