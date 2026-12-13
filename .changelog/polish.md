@@ -22,7 +22,9 @@ function Save({ save }: { save: () => void }) {
 }
 ```
 
-For keyed transitions, replace Polish’s `Presence` and `usePresence` with `Presence` from `one/ui` and the `transitions` classes. Replace `StateTransition` with `Swap` and its `effect` prop, `ResizeTransition` with `AutoSize`, and `AnchoredTransition` with `useAnchorOrigin` on your positioned panel.
+For keyed transitions, replace Polish’s `Presence` and `usePresence` with `Presence` from `one/ui` and the `transitions` recipes. Replace `StateTransition` with `Swap` and its `effect` prop, `ResizeTransition` with `AutoSize`, and `AnchoredTransition` with `useAnchorOrigin` on your positioned panel.
+
+Transition recipes now return element props. Replace `className={transitions.fade}` with `{...transitions.fade()}`. Use `useTransitions()` to apply scoped motion preferences.
 
 #### Limitations
 

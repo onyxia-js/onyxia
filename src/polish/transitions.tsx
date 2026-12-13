@@ -15,17 +15,112 @@ import {
 import { motion, useMotion } from './motion.js'
 import styles from './transitions.module.css'
 
-/** CSS Module classes for keyed children of One's Presence. */
-export const transitions = {
-  /** Fade without moving. */
-  fade: styles.fade,
-  /** Scale gently around the element's transform origin. */
-  fadeScale: styles.fadeScale,
-  /** Fade with vertical travel. */
-  slide: styles.slide,
-  /** Soften the content during replacement. */
-  blur: styles.blur,
-} as const
+/** Timing and host props shared by the transition recipes. */
+export type TransitionOptions = {
+  /** Entrance duration in milliseconds. */
+  enter?: number
+  /** Exit duration in milliseconds. */
+  exit?: number
+  /** Entrance delay in milliseconds. */
+  delay?: number
+  /** CSS timing function for both phases. */
+  easing?: string
+  /** Skip motion for this interaction. */
+  instant?: boolean
+  /** Additional host class. */
+  className?: string
+  /** Additional host styles. */
+  style?: One.CSSProperties
+}
+
+/** Configure a scaled entrance and exit. */
+export type FadeScaleOptions = TransitionOptions & {
+  /** Scale at the hidden endpoint. */
+  scale?: number
+  /** CSS transform origin. */
+  origin?: string
+}
+
+/** Configure a translated entrance and exit. */
+export type SlideOptions = TransitionOptions & {
+  /** Side of the visible position from which the element enters. */
+  direction?: 'up' | 'down' | 'left' | 'right'
+  /** Travel in pixels. */
+  distance?: number
+}
+
+/** Configure a softened entrance and exit. */
+export type BlurOptions = TransitionOptions & {
+  /** Blur radius in pixels. */
+  radius?: number
+}
+
+function milliseconds(value: number | undefined) {
+  return value === undefined ? undefined : Math.max(0, value) + 'ms'
+}
+
+function bindTransitions(policy = { instant: false, amount: 1 }) {
+  function recipe(
+    name: string,
+    options: TransitionOptions,
+    effect?: One.CSSProperties,
+  ) {
+    const instant = policy.instant || options.instant
+    const className = [instant ? styles.instant : name, options.className]
+      .filter(Boolean)
+      .join(' ')
+    const style: One.CSSProperties = {
+      ...options.style,
+      ...effect,
+      '--polish-enter': milliseconds(options.enter),
+      '--polish-exit': milliseconds(options.exit),
+      '--polish-delay': milliseconds(options.delay),
+      '--polish-easing': options.easing,
+    }
+    return { className, style }
+  }
+  return {
+    /** Fade without moving. */
+    fade(options: TransitionOptions = {}) {
+      return recipe(styles.fade, options)
+    },
+    /** Fade and scale around a configurable origin. */
+    fadeScale(options: FadeScaleOptions = {}) {
+      return recipe(styles.fadeScale, options, {
+        '--polish-scale': 1 + ((options.scale ?? 0.95) - 1) * policy.amount,
+        transformOrigin: options.origin ?? options.style?.transformOrigin,
+      })
+    },
+    /** Fade and slide from a configurable direction. */
+    slide(options: SlideOptions = {}) {
+      const direction = options.direction ?? 'down'
+      const distance = Math.max(0, options.distance ?? 8) * policy.amount
+      const x =
+        direction === 'left' ? -distance : direction === 'right' ? distance : 0
+      const y =
+        direction === 'up' ? -distance : direction === 'down' ? distance : 0
+      return recipe(styles.slide, options, {
+        '--polish-slide-x': x + 'px',
+        '--polish-slide-y': y + 'px',
+      })
+    },
+    /** Fade and soften the content. */
+    blur(options: BlurOptions = {}) {
+      return recipe(styles.blur, options, {
+        '--polish-blur':
+          Math.max(0, options.radius ?? 4) * policy.amount + 'px',
+      })
+    },
+  }
+}
+
+/** Pure transition recipes that return props for a keyed One Presence child. */
+export const transitions = bindTransitions()
+
+/** Bind the transition recipes to the current motion preferences. */
+export function useTransitions(): typeof transitions {
+  return bindTransitions(useMotion())
+}
 
 type Anchor = RefObject<HTMLElement | null>
 
@@ -71,11 +166,13 @@ function Layer({
   ref,
   children,
   className,
+  style,
 }: {
   hidden?: boolean
   ref?: Ref<HTMLSpanElement>
   children: ReactNode
-  className: string
+  className?: string
+  style?: One.CSSProperties
 }) {
   return (
     <span
@@ -83,7 +180,8 @@ function Layer({
       hidden={hidden}
       inert={hidden}
       aria-hidden={hidden || undefined}
-      className={styles.layer + ' ' + className}
+      className={className ?? styles.layer}
+      style={style}
     >
       {children}
     </span>
@@ -109,31 +207,22 @@ export function Swap({
   /** Override both timings in milliseconds. */
   duration?: number
 }) {
-  const { instant, amount } = useMotion()
+  const recipes = useTransitions()
+  const options = { enter: duration, exit: duration, className: styles.layer }
   const recipe =
-    effect === 'replace'
-      ? transitions.fadeScale
-      : effect === 'crossfade'
-        ? transitions.fade
-        : effect === 'instant'
-          ? ''
-          : transitions[effect]
-  const timing =
-    duration === undefined ? undefined : Math.max(0, duration) + 'ms'
+    effect === 'instant'
+      ? recipes.fade({ ...options, instant: true })
+      : recipes[
+          effect === 'replace'
+            ? 'fadeScale'
+            : effect === 'crossfade'
+              ? 'fade'
+              : effect
+        ](options)
   return (
-    <span
-      className={styles.swap + (instant ? ' ' + styles.instant : '')}
-      style={{
-        ...size,
-        '--polish-enter': timing,
-        '--polish-exit': timing,
-        '--polish-scale': String(1 - 0.05 * amount),
-        '--polish-slide': 8 * amount + 'px',
-        '--polish-blur': 4 * amount + 'px',
-      }}
-    >
+    <span className={styles.swap} style={size}>
       <Presence>
-        <Layer key={typeof value + ':' + String(value)} className={recipe}>
+        <Layer key={typeof value + ':' + String(value)} {...recipe}>
           {children}
         </Layer>
       </Presence>
@@ -154,16 +243,11 @@ export function Stagger({
   /** Maximum wait per item. */
   maxDelay?: number
 }) {
-  const { instant, amount } = useMotion()
+  const recipes = useTransitions()
   return Children.toArray(children).map((child, index) => (
     <div
       key={isValidElement(child) ? child.key : index}
-      className={instant ? undefined : transitions.slide}
-      style={{
-        transitionDelay:
-          Math.max(0, Math.min(index * interval, maxDelay)) + 'ms',
-        '--polish-slide': 8 * amount + 'px',
-      }}
+      {...recipes.slide({ delay: Math.min(index * interval, maxDelay) })}
     >
       {child}
     </div>

@@ -100,18 +100,17 @@ function Card() {
 
 ### ![](../../assets/readme-icons/clock.svg)Animate keyed elements with One
 
-Let One retain a departing child until its CSS exit finishes. Reuse its key to reverse the transition. Apply a recipe to the host element. These classes honor system reduced motion. Use the motion policy to skip animation for keyboard input.
+Let One retain a departing child until its CSS exit finishes. Reuse its key to reverse the transition. Spread the recipe props onto the host element. Standalone recipes honor system reduced motion through CSS. Use the hook to also honor keyboard input and scoped motion preferences.
 
 ```tsx
 import { Presence } from 'one/ui'
-import { transitions, useMotion } from 'onyxia/polish'
+import { transitions } from 'onyxia/polish'
 
 function Banner({ visible }: { visible: boolean }) {
-  const { instant } = useMotion()
   return (
     <Presence>
       {visible && (
-        <aside key="saved" className={instant ? undefined : transitions.slide}>
+        <aside key="saved" {...transitions.slide({ direction: 'up', distance: 6, enter: 160, exit: 100 })}>
           Saved to device
         </aside>
       )}
@@ -146,13 +145,14 @@ Position each preview in the app layout. Project the trigger center onto the pan
 ```tsx
 import { useRef } from 'react'
 import { Presence } from 'one/ui'
-import { transitions, useAnchorOrigin, DelayedGroup, useDelayedItem } from 'onyxia/polish'
+import { useTransitions, useAnchorOrigin, DelayedGroup, useDelayedItem } from 'onyxia/polish'
 
 function Preview({ name }: { name: string }) {
   const anchor = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const origin = useAnchorOrigin(anchor, panel)
   const item = useDelayedItem(name)
+  const recipes = useTransitions()
   return (
     <div style={{ position: 'relative' }}>
       <button ref={anchor} onPointerEnter={e => {
@@ -163,8 +163,12 @@ function Preview({ name }: { name: string }) {
       <Presence>
         {item.open && (
           <div key={name} ref={panel}
-            className={item.instant ? undefined : transitions.fadeScale}
-            style={{ position: 'absolute', top: '100%', left: 0, transformOrigin: origin }}>
+            {...recipes.fadeScale({
+              instant: item.instant,
+              origin,
+              scale: 0.96,
+              style: { position: 'absolute', top: '100%', left: 0 },
+            })}>
             Preview of {name}
           </div>
         )}
@@ -409,6 +413,14 @@ export function usePressFeedback({ scale, haptic, disabled }?: PressOptions): {
     onBlur: () => void
   }
 }
+```
+
+#### `useTransitions`
+
+Bind the transition recipes to the current motion preferences.
+
+```ts
+export function useTransitions(): typeof transitions
 ```
 
 #### `AutoSize`
@@ -779,14 +791,26 @@ export const motion: {
 
 #### `transitions`
 
-CSS Module classes for keyed children of One's Presence.
+Pure transition recipes that return props for a keyed One Presence child.
 
 ```ts
 export const transitions: {
-    readonly fade: string;
-    readonly fadeScale: string;
-    readonly slide: string;
-    readonly blur: string;
+    fade(options?: TransitionOptions): {
+        className: string;
+        style: import("one/jsx").CSSProperties;
+    };
+    fadeScale(options?: FadeScaleOptions): {
+        className: string;
+        style: import("one/jsx").CSSProperties;
+    };
+    slide(options?: SlideOptions): {
+        className: string;
+        style: import("one/jsx").CSSProperties;
+    };
+    blur(options?: BlurOptions): {
+        className: string;
+        style: import("one/jsx").CSSProperties;
+    };
 };
 ```
 
@@ -796,13 +820,13 @@ export const transitions: {
   Fade without moving.
 
 - `fadeScale`
-  Scale gently around the element's transform origin.
+  Fade and scale around a configurable origin.
 
 - `slide`
-  Fade with vertical travel.
+  Fade and slide from a configurable direction.
 
 - `blur`
-  Soften the content during replacement.
+  Fade and soften the content.
 
 ### Types
 
@@ -811,6 +835,21 @@ export const transitions: {
 ```ts
 type Anchor = RefObject<HTMLElement | null>
 ```
+
+#### `BlurOptions`
+
+Configure a softened entrance and exit.
+
+```ts
+export type BlurOptions = TransitionOptions & {
+  radius?: number
+}
+```
+
+**Properties**
+
+- `radius`
+  Blur radius in pixels.
 
 #### `ControlProps`
 
@@ -876,6 +915,25 @@ export type DragOptions = {
 - `canStart`
   Decide whether the current gesture may take over from scrolling.
 
+#### `FadeScaleOptions`
+
+Configure a scaled entrance and exit.
+
+```ts
+export type FadeScaleOptions = TransitionOptions & {
+  scale?: number
+  origin?: string
+}
+```
+
+**Properties**
+
+- `scale`
+  Scale at the hidden endpoint.
+
+- `origin`
+  CSS transform origin.
+
 #### `MotionOptions`
 
 Overrides inherited motion preferences for a subtree.
@@ -922,8 +980,66 @@ export type PressOptions = {
 - `disabled`
   Suppress interaction feedback.
 
+#### `SlideOptions`
+
+Configure a translated entrance and exit.
+
+```ts
+export type SlideOptions = TransitionOptions & {
+  direction?: 'up' | 'down' | 'left' | 'right'
+  distance?: number
+}
+```
+
+**Properties**
+
+- `direction`
+  Side of the visible position from which the element enters.
+
+- `distance`
+  Travel in pixels.
+
 #### `Style`
 
 ```ts
 type Style = NonNullable<ControlProps['style']>
 ```
+
+#### `TransitionOptions`
+
+Timing and host props shared by the transition recipes.
+
+```ts
+export type TransitionOptions = {
+  enter?: number
+  exit?: number
+  delay?: number
+  easing?: string
+  instant?: boolean
+  className?: string
+  style?: One.CSSProperties
+}
+```
+
+**Properties**
+
+- `enter`
+  Entrance duration in milliseconds.
+
+- `exit`
+  Exit duration in milliseconds.
+
+- `delay`
+  Entrance delay in milliseconds.
+
+- `easing`
+  CSS timing function for both phases.
+
+- `instant`
+  Skip motion for this interaction.
+
+- `className`
+  Additional host class.
+
+- `style`
+  Additional host styles.
