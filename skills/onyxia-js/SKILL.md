@@ -630,4 +630,4 @@ if (result.status === 'picked') {
 }
 ```
 
-For short sound effects, import `{ createSoundBank }` from `"onyxia/sounds"` (experimental). Load named clips with `await bank.load("tap", "https://example.com/tap.wav")`, call `bank.play("tap", { volume: 0.5 })` directly from a user gesture on web, and call `bank.dispose()` when done. Check `bank.capabilities()` for host support; Windows is unsupported. See the sounds guide for source URI and lifetime details.
+For short sound effects, import `{ createSoundBank }` from `"onyxia/sounds"` (experimental). Load named clips with `await bank.load("tap", "https://example.com/tap.wav")`, call `bank.play("tap", { volume: 0.5 })` directly from a user gesture on web, and call `bank.dispose()` when done. For bundled audio, import the asset on native and use its `public/` URL on web; see the sounds guide for an example. Check `bank.capabilities()` for host support; Windows is unsupported.

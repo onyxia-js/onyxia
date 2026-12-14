@@ -58,6 +58,21 @@ await bank.load('notice', 'https://example.com/notice.wav')
 bank.dispose()
 ```
 
+### ![](../../assets/readme-icons/volume.svg)Load a bundled sound
+
+Place a sound in your app's `public/sounds/` directory. Use its public path on web and import the file for native hosts, then pass the selected URI to the bank.
+
+```ts
+import { One } from 'one'
+import { createSoundBank } from 'onyxia/sounds'
+import tapClip from './public/sounds/tap.wav'
+
+const bank = createSoundBank()
+await bank.load('tap', One.platform === 'web' ? '/sounds/tap.wav' : tapClip)
+// Keep the bank while sounds are needed, then release it.
+bank.dispose()
+```
+
 ### ![](../../assets/readme-icons/player-play.svg)Play and stop voices
 
 Call `play` directly from a user gesture on web, where autoplay policies may block it. It resolves `true` when One reports that playback started or finished, and `false` for an unknown name, a rejected start, or a voice stopped before it starts. Playback starts without waiting for this promise, which can remain pending while the host buffers or cannot report a start. `stop(name)` stops every voice for a clip; `stop()` stops all voices. When the bank reaches its limit, the next play stops the oldest voice. Volume is clamped to 0–1.
