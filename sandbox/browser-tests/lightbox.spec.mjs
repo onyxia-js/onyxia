@@ -878,3 +878,27 @@ test('headless zoom state updates with motion-only rendering', async ({ page }) 
   await page.getByRole('button', { name: 'Headless reset' }).click()
   await expect(page.getByTestId('headless-zoom-state')).toHaveText('Fit')
 })
+
+test('composed sidebar shares thumbnail transition, paging and focus restoration', async ({ page }) => {
+  await page.goto('/lightbox?composed')
+  await page.addStyleTag({ content: '.composedViewport.composedViewport { right: 140px; }' })
+  const trigger = page.getByRole('button', { name: 'Open composed gallery' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Composed gallery' })
+  await expect(dialog).toBeVisible()
+  const image = dialog.getByRole('img', { name: 'Color grid' })
+  await expect(image).toHaveCSS('opacity', '1')
+  const box = await image.boundingBox()
+  if (!box) throw new Error('Expected the fitted image to have bounds')
+
+  const x = box.x + box.width * 0.75
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 300, y, { steps: 10 })
+  await page.mouse.up()
+  await expect(dialog.getByRole('button', { name: 'Show Second color grid' })).toHaveAttribute('aria-current', 'true')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+})

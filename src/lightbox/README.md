@@ -447,6 +447,66 @@ export function CustomControls({ media }: { media: LightboxMedia[] }) {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Arrange the viewer parts
+
+Use `Lightbox.Root` to share selection and viewer behavior across triggers and modal parts. Put `Lightbox.Media` inside one `Lightbox.Viewport` for gestures, animated transitions, and retry. `Lightbox.Content` supplies dialog focus and keyboard handling. Use `unstyled` to replace the default colors and decoration while keeping interaction layout. Put controls in `Lightbox.Toolbar` to share the viewer's hide and reveal behavior. Use a vertical thumbnail strip in a sidebar. Replace a thumbnail button with `renderButton` and forward its props to preserve selection and measurement.
+
+```tsx
+import { Lightbox, type LightboxMedia } from 'onyxia/lightbox'
+import styles from './gallery.module.css'
+
+export function SidebarGallery({ photos }: { photos: LightboxMedia[] }) {
+  return (
+    <Lightbox.Root media={photos} unstyled>
+      <Lightbox.Trigger index={0} render={(props) => <button {...props} />}>
+        Open gallery
+      </Lightbox.Trigger>
+      <Lightbox.Backdrop className={styles.backdrop} />
+      <Lightbox.Content aria-label="Photo gallery">
+        <div className={styles.layout}>
+          <Lightbox.Viewport className={styles.viewport}>
+            <Lightbox.Media />
+          </Lightbox.Viewport>
+          <aside>
+            <Lightbox.Close>Close</Lightbox.Close>
+            <Lightbox.Toolbar className={styles.toolbar}>
+              {({ index, count }) => (
+                <span>
+                  {index + 1} / {count}
+                </span>
+              )}
+            </Lightbox.Toolbar>
+            <Lightbox.Thumbnails
+              orientation="vertical"
+              renderButton={(props) => <button {...props} type="button" />}
+            />
+            <Lightbox.Caption />
+          </aside>
+        </div>
+      </Lightbox.Content>
+    </Lightbox.Root>
+  )
+}
+```
+
+```css
+.backdrop.backdrop {
+  background: #171815;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem;
+  height: 100%;
+}
+.viewport.viewport {
+  position: relative;
+  inset: auto;
+}
+.toolbar.toolbar {
+  position: static;
+}
+```
+
 ### ![](../../assets/readme-icons/code.svg)Render an app-owned viewport
 
 Use `useLightboxInteraction` to attach the gesture rules to your own viewport. Position the image at `frame` and bind `motion` values to One's `motion` prop. Set `trackMotionInReact` to false to avoid a React update for each gesture sample; leave it enabled when you need the numeric `transform`, `trackOffset`, and `presence` snapshots to update continuously. Read `zoomed` to update app-owned controls, and call `measure` when the viewport changes size. The app owns the modal, accessible controls, image loading, and response to tap or close requests.
@@ -558,6 +618,10 @@ import { type Value } from 'one/values'
 
 ```ts
 import { type SpringConfig, type TimingConfig } from 'one/values'
+import { type ComponentProps, type ReactNode } from 'react'
+```
+
+```ts
 import { type ReactNode } from 'react'
 ```
 
@@ -571,6 +635,14 @@ Own controlled or uncontrolled gallery visibility, selection, and triggers.
 export function useLightbox<T>(options: UseLightboxOptions<T>): LightboxState<T>
 ```
 
+#### `useLightboxControls`
+
+Read the active viewer controls without rendering a toolbar.
+
+```ts
+export function useLightboxControls(): LightboxControls
+```
+
 #### `useLightboxInteraction`
 
 Use the lightbox gesture rules with app-owned rendering and controls.
@@ -581,34 +653,188 @@ export function useLightboxInteraction(
 ): LightboxInteraction
 ```
 
-#### `Lightbox`
-
-Render a controlled image and video gallery in a full-screen modal.
+#### `DefaultLightbox`
 
 ```ts
-export function Lightbox({
-  media,
-  open,
-  onOpenChange,
-  index,
-  onIndexChange,
-  maxZoom,
-  hasZoom,
-  hasWheelZoom,
-  hasBackdropDismiss,
-  finalFocusRef,
-  onTap,
-  onImageError,
-  autoPlay,
+function DefaultLightbox({
   showThumbnails,
-  getTrigger,
-  triggerScroll,
-  transition,
   renderControls,
-  renderVideoControls,
-  classNames,
-  labels,
+  ...props
 }: LightboxProps): import('one/jsx').JSX.Element
+```
+
+#### `LightboxBackdrop`
+
+Render the modal backdrop, including its animated opacity.
+
+```ts
+export function LightboxBackdrop({
+  className,
+}: {
+  className?: string
+}): import('one/jsx').JSX.Element
+```
+
+#### `LightboxCaption`
+
+Render the selected item's caption in the app's layout.
+
+```ts
+export function LightboxCaption(): import('one/jsx').JSX.Element
+```
+
+#### `LightboxClose`
+
+Render a dismiss button that preserves dialog behavior.
+
+```ts
+export function LightboxClose({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof Dialog.Close>): import('one/jsx').JSX.Element
+```
+
+#### `LightboxContent`
+
+Render the dialog shell and preserve focus, dismissal, and keyboard paging.
+
+```ts
+export function LightboxContent({
+  children,
+  className,
+  'aria-label': label,
+  render,
+}: {
+  children: ReactNode
+  className?: string
+  'aria-label'?: string
+  render?: ComponentProps<typeof Dialog.Content>['render']
+}): import('one/jsx').JSX.Element
+```
+
+#### `LightboxMediaView`
+
+Render the current image or video, swipe previews, transitions, and image retry.
+
+```ts
+export function LightboxMediaView(): import('one/jsx').JSX.Element
+```
+
+#### `LightboxRoot`
+
+Own gallery state and share viewer behavior with the composed parts.
+
+```ts
+export function LightboxRoot({
+  open,
+  defaultOpen,
+  index,
+  defaultIndex,
+  onOpenChange,
+  onIndexChange,
+  ...props
+}: LightboxRootProps): import('one/jsx').JSX.Element
+```
+
+#### `LightboxThumbnails`
+
+Place a selectable thumbnail strip whose indicator follows swipes.
+
+```ts
+export function LightboxThumbnails({
+  className,
+  orientation,
+  renderThumbnail,
+  renderButton,
+}?: {
+  className?: string
+  orientation?: 'horizontal' | 'vertical'
+  renderThumbnail?: ComponentProps<typeof ThumbnailStrip>['renderThumbnail']
+  renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton']
+}): import('one/jsx').JSX.Element
+```
+
+**Properties**
+
+- `renderThumbnail`
+  Replaces the contents of each thumbnail button.
+
+- `renderButton`
+  Replaces the thumbnail button. Forward its props to the rendered button.
+
+#### `LightboxToolbar`
+
+Place the viewer controls in an app-owned layout.
+
+```ts
+export function LightboxToolbar({
+  children,
+  className,
+}: {
+  children: ReactNode | ((controls: LightboxControls) => ReactNode)
+  className?: string
+}): import('one/jsx').JSX.Element | null
+```
+
+#### `LightboxTrigger`
+
+Render an opening button registered for thumbnail transitions.
+
+```ts
+export function LightboxTrigger({
+  index,
+  children,
+  className,
+  render,
+}: {
+  index: number
+  children: ReactNode
+  className?: string
+  render?: (
+    props: LightboxTriggerProps & {
+      type: 'button'
+      children: ReactNode
+      className?: string
+    },
+  ) => ReactNode
+}):
+  | string
+  | number
+  | bigint
+  | boolean
+  | Iterable<ReactNode>
+  | Promise<
+      | string
+      | number
+      | bigint
+      | boolean
+      | import('react').ReactPortal
+      | import('react').ReactElement<
+          unknown,
+          string | import('react').JSXElementConstructor<any>
+        >
+      | Iterable<ReactNode>
+      | null
+      | undefined
+    >
+  | import('one/jsx').JSX.Element
+  | null
+  | undefined
+```
+
+#### `LightboxViewport`
+
+Attach the shared gestures to an app-positioned viewport.
+
+```ts
+export function LightboxViewport({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -1089,6 +1315,7 @@ export interface LightboxProps {
   transition?: LightboxTransition
   getTrigger?: (index: number) => HTMLElement | null
   labels?: Partial<LightboxLabels>
+  unstyled?: boolean
   classNames?: LightboxClassNames
   renderVideoControls?: false | ((player: VideoController) => ReactNode)
   renderControls?: (controls: LightboxControls) => ReactNode
@@ -1151,6 +1378,9 @@ export interface LightboxProps {
 - `labels`
   Overrides labels and formatters for built-in controls.
 
+- `unstyled`
+  Removes the default colors and decoration while keeping interaction layout.
+
 - `classNames`
   Adds app-owned CSS classes to viewer parts.
 
@@ -1159,6 +1389,55 @@ export interface LightboxProps {
 
 - `renderControls`
   Replaces the default controls with app-owned content and actions.
+
+#### `LightboxRootProps`
+
+Configuration for a gallery assembled from Lightbox parts.
+
+```ts
+export interface LightboxRootProps
+  extends Omit<
+    LightboxProps,
+    | 'open'
+    | 'index'
+    | 'onOpenChange'
+    | 'onIndexChange'
+    | 'getTrigger'
+    | 'showThumbnails'
+    | 'renderControls'
+  > {
+  open?: boolean
+  defaultOpen?: boolean
+  index?: number
+  defaultIndex?: number
+  onOpenChange?(open: boolean): void
+  onIndexChange?(index: number): void
+  children: ReactNode
+}
+```
+
+**Properties**
+
+- `open`
+  Controlled visibility.
+
+- `defaultOpen`
+  Initial uncontrolled visibility.
+
+- `index`
+  Controlled selected item.
+
+- `defaultIndex`
+  Initial uncontrolled selected item.
+
+- `onOpenChange`
+  Observes requests to open or close.
+
+- `onIndexChange`
+  Observes requests to select another item.
+
+- `children`
+  Gallery triggers and viewer parts.
 
 #### `LightboxState`
 
@@ -1258,6 +1537,45 @@ export interface LightboxTapEvent {
 - `preventDefault`
   Suppresses the default chrome toggle or backdrop dismissal.
 
+#### `LightboxThumbnailButtonProps`
+
+Attributes to forward to a replacement thumbnail button.
+
+```ts
+export interface LightboxThumbnailButtonProps {
+  type: 'button'
+  ref(node: HTMLButtonElement | null): void
+  className: string
+  'aria-label': string
+  'aria-current'?: 'true'
+  onClick(): void
+  children: ReactNode
+}
+```
+
+**Properties**
+
+- `type`
+  Prevents a thumbnail from submitting an enclosing form.
+
+- `ref`
+  Registers the button for selection scrolling and indicator measurement.
+
+- `className`
+  Viewer and app classes for the thumbnail.
+
+- `aria-label`
+  Accessible name of the media item.
+
+- `aria-current`
+  Identifies the current item.
+
+- `onClick`
+  Selects the item.
+
+- `children`
+  Item preview or app-provided contents.
+
 #### `LightboxTransform`
 
 Position and scale of an image relative to its fitted frame.
@@ -1350,3 +1668,70 @@ export interface UseLightboxOptions<T> {
 
 - `onIndexChange`
   Reports a request to change the selected index.
+
+### Constants
+
+#### `Dialog`
+
+```ts
+const Dialog: {
+    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/dialog").DialogPrimitive> & {
+        children?: React.ReactNode;
+    }) => React.ReactElement | null;
+} & {
+    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "style" | "className" | "children"> & {
+        children?: ReactNode | ((state: {}) => ReactNode);
+        className?: string | ((state: {}) => string | undefined) | undefined;
+        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
+        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
+    }, "id">) => import("react").ReactElement | null;
+    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
+        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
+        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
+        keepMounted?: boolean;
+        inline?: boolean;
+    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
+        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
+        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
+        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
+        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
+    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
+    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
+        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
+        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
+        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
+        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
+    }, "id">) => import("react").ReactElement | null;
+    Close: (props: NoInfer<{
+        value?: string;
+        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
+    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "style" | "className" | "children"> & {
+        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
+        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
+        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
+        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
+    }, "id" | keyof {
+        value?: string;
+        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
+    }>) => import("react").ReactElement | null;
+};
+```
+
+#### `Lightbox`
+
+Render the default controlled viewer, or use its parts to compose your own layout.
+
+```ts
+export const Lightbox: typeof DefaultLightbox & {
+    Root: typeof LightboxRoot;
+    Trigger: typeof LightboxTrigger;
+    Backdrop: typeof LightboxBackdrop;
+    Content: typeof LightboxContent;
+    Viewport: typeof LightboxViewport;
+    Media: typeof LightboxMediaView;
+    Toolbar: typeof LightboxToolbar;
+    Close: typeof LightboxClose;
+    Thumbnails: typeof LightboxThumbnails;
+    Caption: typeof LightboxCaption;
+};
+```

@@ -95,5 +95,28 @@ function HeadlessProbe() {
   return <><div ref={state.ref} onPointerDown={(event) => event.preventDefault()} style={{ width: 400, height: 300, position: 'relative', overflow: 'hidden' }}><img alt="Headless image" src={src} style={{ position: 'absolute', left: state.frame?.x ?? 0, top: state.frame?.y ?? 0, width: state.frame?.width ?? '100%', height: state.frame?.height ?? '100%', objectFit: 'contain', pointerEvents: 'none', transformOrigin: '0 0', transform: fast ? undefined : `translate(${state.transform.x + state.trackOffset}px, ${state.transform.y}px) scale(${state.transform.scale})` }} motion={fast ? { translateX: state.motion.imageX, translateY: state.motion.y, scale: state.motion.scale } : undefined} /></div><button onClick={state.zoomIn}>Headless zoom</button><button onClick={state.resetZoom}>Headless reset</button><output data-testid="headless-zoom-state">{state.zoomed ? "Zoomed" : "Fit"}</output><output>{index}</output></>
 }
 
+function ComposedGallery() {
+  return (
+    <Lightbox.Root media={media} unstyled>
+      <Lightbox.Trigger index={0}>
+        <img src={src} alt="" style={{ width: 100, height: 80 }} />
+        Open composed gallery
+      </Lightbox.Trigger>
+      <Lightbox.Backdrop />
+      <Lightbox.Content aria-label="Composed gallery">
+        <Lightbox.Viewport className="composedViewport">
+          <Lightbox.Media />
+        </Lightbox.Viewport>
+        <aside style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 140 }}>
+          <Lightbox.Close />
+          <Lightbox.Thumbnails orientation="vertical"
+            renderButton={(props) => <button {...props} type="button" />}
+          />
+        </aside>
+      </Lightbox.Content>
+    </Lightbox.Root>
+  )
+}
+
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

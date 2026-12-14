@@ -15,10 +15,20 @@ import {
   type VideoController,
 } from 'onyxia/video/index.js'
 
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  createContext,
+  type ComponentProps,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+
 import { fit } from './math'
 import { MediaImage } from './media-image'
 import { ThumbnailStrip } from './thumbnails'
+import { useLightbox, type LightboxTriggerProps } from './use-gallery'
 import { useInteraction } from './use-interaction'
 import { useMorph } from './use-morph'
 import styles from './viewer.module.css'
@@ -132,8 +142,8 @@ export interface LightboxClassNames {
   morphImage?: string
 }
 
-function partClass(base: string, custom?: string): string {
-  return custom ? `${base} ${custom}` : base
+function partClass(...classes: (string | false | undefined)[]): string {
+  return classes.filter(Boolean).join(' ')
 }
 
 /** Text and formatters for the built-in viewer and video controls. */
@@ -228,6 +238,8 @@ export interface LightboxProps {
   getTrigger?: (index: number) => HTMLElement | null
   /** Overrides labels and formatters for built-in controls. */
   labels?: Partial<LightboxLabels>
+  /** Removes the default colors and decoration while keeping interaction layout. */
+  unstyled?: boolean
   /** Adds app-owned CSS classes to viewer parts. */
   classNames?: LightboxClassNames
   /** Replaces or hides video transport controls for video items. */
@@ -236,8 +248,7 @@ export interface LightboxProps {
   renderControls?: (controls: LightboxControls) => ReactNode
 }
 
-/** Render a controlled image and video gallery in a full-screen modal. */
-export function Lightbox({
+function useViewer({
   media,
   open,
   onOpenChange,
@@ -251,13 +262,12 @@ export function Lightbox({
   onTap,
   onImageError,
   autoPlay = false,
-  showThumbnails = false,
   getTrigger,
   triggerScroll = 'smooth',
   transition,
-  renderControls,
   renderVideoControls,
   classNames,
+  unstyled,
   labels,
 }: LightboxProps) {
   const text = { ...defaultLabels, ...labels }
@@ -434,355 +444,776 @@ export function Lightbox({
     windowSize.height,
   ])
 
+  const controls: LightboxControls = {
+    index,
+    count: media.length,
+    zoomed: interaction.zoomed,
+    close: () => onOpenChange(false),
+    previous: () => {
+      if (index > 0) {
+        onIndexChange(index - 1)
+      }
+    },
+    next: () => {
+      if (index < media.length - 1) {
+        onIndexChange(index + 1)
+      }
+    },
+    zoomIn: () => interaction.send({ kind: 'zoomBy', factor: 1.5 }),
+    zoomOut: () => interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 }),
+    resetZoom: () => interaction.send({ kind: 'resetZoom' }),
+  }
+
+  return {
+    media,
+    item,
+    index,
+    open,
+    onOpenChange,
+    onIndexChange,
+    finalFocusRef,
+    text,
+    labels,
+    classNames,
+    unstyled,
+    morph,
+    backdropOpacity,
+    interaction,
+    ignoreGesture,
+    trackMotion,
+    frame,
+    zoomLimit,
+    renderVideoControls,
+    autoPlay,
+    imageLoading,
+    imageFailed,
+    imageInvalid,
+    imageKey,
+    activeImage,
+    reportedError,
+    sameImage,
+    setLoaded,
+    onImageError,
+    attempt,
+    setAttempt,
+    uiHidden,
+    setUiHidden,
+    controls,
+  }
+}
+
+const ViewerContext = createContext<
+  | (ReturnType<typeof useViewer> & {
+      triggerProps?: (index: number) => LightboxTriggerProps
+    })
+  | null
+>(null)
+
+function useViewerContext() {
+  const viewer = useContext(ViewerContext)
+
+  if (!viewer) {
+    throw new Error('Lightbox parts must be placed inside Lightbox.Root')
+  }
+
+  return viewer
+}
+
+function ViewerRoot({
+  children,
+  triggerProps,
+  ...props
+}: LightboxProps & {
+  children: ReactNode
+  triggerProps?: (index: number) => LightboxTriggerProps
+}) {
+  const viewer = useViewer(props)
+
   return (
-    <Dialog.Root open={morph.presented} onOpenChange={onOpenChange}>
-      <Dialog.Backdrop
-        className={partClass(styles.backdrop, classNames?.backdrop)}
-        motion={{ opacity: backdropOpacity }}
-      />
-      <Dialog.Content
-        inline
-        finalFocus={finalFocusRef ? () => finalFocusRef.current : undefined}
-        className={partClass(styles.content, classNames?.content)}
-        onKeyDown={(event) => {
-          const target = event.target as HTMLElement | null
-
-          if (
-            event.defaultPrevented ||
-            event.isComposing ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            target?.closest?.(
-              'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
-            )
-          ) {
-            return
-          }
-
-          if (event.key === 'ArrowLeft' && index > 0) {
-            event.preventDefault()
-            onIndexChange(index - 1)
-          } else if (event.key === 'ArrowRight' && index < media.length - 1) {
-            event.preventDefault()
-            onIndexChange(index + 1)
-          }
-        }}
+    <ViewerContext.Provider value={{ ...viewer, triggerProps }}>
+      <Dialog.Root
+        open={viewer.morph.presented}
+        onOpenChange={props.onOpenChange}
       >
-        <Dialog.Title className={styles.hidden}>{text.dialog}</Dialog.Title>
-        <div
-          ref={interaction.ref}
-          className={partClass(styles.viewport, classNames?.viewport)}
-          onPointerDown={(event) => {
-            const target = event.target as HTMLElement | null
+        {children}
+      </Dialog.Root>
+    </ViewerContext.Provider>
+  )
+}
 
-            ignoreGesture.current = Boolean(
-              target?.closest?.(
-                'button, input, select, textarea, a, [role="slider"]',
-              ),
+/** Configuration for a gallery assembled from Lightbox parts. */
+export interface LightboxRootProps
+  extends Omit<
+    LightboxProps,
+    | 'open'
+    | 'index'
+    | 'onOpenChange'
+    | 'onIndexChange'
+    | 'getTrigger'
+    | 'showThumbnails'
+    | 'renderControls'
+  > {
+  /** Controlled visibility. */
+  open?: boolean
+  /** Initial uncontrolled visibility. */
+  defaultOpen?: boolean
+  /** Controlled selected item. */
+  index?: number
+  /** Initial uncontrolled selected item. */
+  defaultIndex?: number
+  /** Observes requests to open or close. */
+  onOpenChange?(open: boolean): void
+  /** Observes requests to select another item. */
+  onIndexChange?(index: number): void
+  /** Gallery triggers and viewer parts. */
+  children: ReactNode
+}
+
+/** Own gallery state and share viewer behavior with the composed parts. */
+export function LightboxRoot({
+  open,
+  defaultOpen,
+  index,
+  defaultIndex,
+  onOpenChange,
+  onIndexChange,
+  ...props
+}: LightboxRootProps) {
+  const gallery = useLightbox({
+    media: props.media,
+    isOpen: open,
+    defaultOpen,
+    index,
+    defaultIndex,
+    onOpenChange,
+    onIndexChange,
+  })
+
+  return (
+    <ViewerRoot
+      {...props}
+      open={gallery.isOpen}
+      index={gallery.index}
+      onOpenChange={gallery.setOpen}
+      onIndexChange={gallery.goTo}
+      getTrigger={gallery.getTrigger}
+      triggerProps={gallery.getTriggerProps}
+    />
+  )
+}
+
+/** Render an opening button registered for thumbnail transitions. */
+export function LightboxTrigger({
+  index,
+  children,
+  className,
+  render,
+}: {
+  index: number
+  children: ReactNode
+  className?: string
+  render?: (
+    props: LightboxTriggerProps & {
+      type: 'button'
+      children: ReactNode
+      className?: string
+    },
+  ) => ReactNode
+}) {
+  const trigger = useViewerContext().triggerProps
+
+  if (!trigger) {
+    throw new Error('Lightbox.Trigger requires Lightbox.Root')
+  }
+
+  const props = {
+    ...trigger(index),
+    type: 'button' as const,
+    children,
+    className,
+  }
+
+  return render ? render(props) : <button {...props} type="button" />
+}
+
+/** Render the modal backdrop, including its animated opacity. */
+export function LightboxBackdrop({ className }: { className?: string }) {
+  const { classNames, unstyled, backdropOpacity } = useViewerContext()
+
+  return (
+    <Dialog.Backdrop
+      className={partClass(
+        styles.backdrop,
+        !unstyled && styles.backdropTheme,
+        classNames?.backdrop,
+        className,
+      )}
+      motion={{ opacity: backdropOpacity }}
+    />
+  )
+}
+
+/** Render the dialog shell and preserve focus, dismissal, and keyboard paging. */
+export function LightboxContent({
+  children,
+  className,
+  'aria-label': label,
+  render,
+}: {
+  children: ReactNode
+  className?: string
+  'aria-label'?: string
+  render?: ComponentProps<typeof Dialog.Content>['render']
+}) {
+  const {
+    media,
+    index,
+    onIndexChange,
+    finalFocusRef,
+    classNames,
+    unstyled,
+    text,
+  } = useViewerContext()
+
+  return (
+    <Dialog.Content
+      render={render}
+      inline
+      finalFocus={finalFocusRef ? () => finalFocusRef.current : undefined}
+      className={partClass(
+        styles.content,
+        !unstyled && styles.contentTheme,
+        classNames?.content,
+        className,
+      )}
+      onKeyDown={(event) => {
+        const target = event.target as HTMLElement | null
+
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          target?.closest?.(
+            'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
+          )
+        ) {
+          return
+        }
+
+        if (event.key === 'ArrowLeft' && index > 0) {
+          event.preventDefault()
+          onIndexChange(index - 1)
+        } else if (event.key === 'ArrowRight' && index < media.length - 1) {
+          event.preventDefault()
+          onIndexChange(index + 1)
+        }
+      }}
+    >
+      <Dialog.Title className={styles.hidden}>
+        {label ?? text.dialog}
+      </Dialog.Title>
+      {children}
+      <LightboxShowControls />
+    </Dialog.Content>
+  )
+}
+
+/** Attach the shared gestures to an app-positioned viewport. */
+export function LightboxViewport({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  const { interaction, ignoreGesture, item, classNames } = useViewerContext()
+
+  return (
+    <div
+      ref={interaction.ref}
+      className={partClass(styles.viewport, classNames?.viewport, className)}
+      onPointerDown={(event) => {
+        const target = event.target as HTMLElement | null
+
+        ignoreGesture.current = Boolean(
+          target?.closest?.(
+            'button, input, select, textarea, a, [role="slider"]',
+          ),
+        )
+
+        if (item?.type !== 'video' && !ignoreGesture.current) {
+          event.preventDefault()
+        }
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Render the current image or video, swipe previews, transitions, and image retry. */
+export function LightboxMediaView() {
+  const {
+    interaction,
+    media,
+    index,
+    trackMotion,
+    text,
+    classNames,
+    unstyled,
+    item,
+    open,
+    autoPlay,
+    renderVideoControls,
+    labels,
+    attempt,
+    imageInvalid,
+    imageFailed,
+    imageLoading,
+    activeImage,
+    reportedError,
+    imageKey,
+    sameImage,
+    setLoaded,
+    onImageError,
+    frame,
+    morph,
+    setAttempt,
+  } = useViewerContext()
+
+  return (
+    <>
+      {interaction.trackActive &&
+        [-1, 1].map((direction) => {
+          const neighbor = media[index + direction]
+
+          if (!neighbor) {
+            return null
+          }
+
+          const preview =
+            neighbor.type === 'video' ? neighbor.poster : neighbor.src
+
+          const motion = {
+            translateX: direction < 0 ? trackMotion.previous : trackMotion.next,
+          }
+
+          if (!preview) {
+            return (
+              <div
+                key={`neighbor:${index + direction}`}
+                aria-hidden="true"
+                className={partClass(
+                  styles.videoPreview,
+                  !unstyled && styles.videoPreviewTheme,
+                  classNames?.videoPreview,
+                )}
+                motion={motion}
+              >
+                {text.videoPlaceholder}
+              </div>
             )
+          }
 
-            if (item?.type !== 'video' && !ignoreGesture.current) {
-              event.preventDefault()
-            }
+          return (
+            <MediaImage
+              key={`neighbor:${index + direction}:${preview}`}
+              src={preview}
+              srcSet={neighbor.type === 'video' ? undefined : neighbor.srcSet}
+              sizes={neighbor.type === 'video' ? undefined : neighbor.sizes}
+              alt=""
+              aria-hidden="true"
+              className={partClass(styles.image, classNames?.image)}
+              style={{ left: 0, top: 0, width: '100%', height: '100%' }}
+              motion={motion}
+            />
+          )
+        })}
+      {item?.type === 'video' && open ? (
+        <div
+          className={styles.videoSlide}
+          motion={{
+            translateX: trackMotion.image,
+            translateY: interaction.motion.y,
+            scale: interaction.motion.scale,
           }}
         >
-          {interaction.trackActive &&
-            [-1, 1].map((direction) => {
-              const neighbor = media[index + direction]
-
-              if (!neighbor) {
-                return null
-              }
-
-              const preview =
-                neighbor.type === 'video' ? neighbor.poster : neighbor.src
-
-              const motion = {
-                translateX:
-                  direction < 0 ? trackMotion.previous : trackMotion.next,
-              }
-
-              if (!preview) {
-                return (
-                  <div
-                    key={`neighbor:${index + direction}`}
-                    aria-hidden="true"
-                    className={partClass(
-                      styles.videoPreview,
-                      classNames?.videoPreview,
-                    )}
-                    motion={motion}
-                  >
-                    {text.videoPlaceholder}
-                  </div>
-                )
-              }
-
-              return (
-                <MediaImage
-                  key={`neighbor:${index + direction}:${preview}`}
-                  src={preview}
-                  srcSet={
-                    neighbor.type === 'video' ? undefined : neighbor.srcSet
-                  }
-                  sizes={neighbor.type === 'video' ? undefined : neighbor.sizes}
-                  alt=""
-                  aria-hidden="true"
-                  className={partClass(styles.image, classNames?.image)}
-                  style={{ left: 0, top: 0, width: '100%', height: '100%' }}
-                  motion={motion}
-                />
-              )
-            })}
-          {item?.type === 'video' && open ? (
-            <div
-              className={styles.videoSlide}
-              motion={{
-                translateX: trackMotion.image,
-                translateY: interaction.motion.y,
-                scale: interaction.motion.scale,
-              }}
-            >
-              <Video
-                key={`${index}:${item.src}`}
-                src={item.src}
-                poster={item.poster}
-                label={item.alt}
-                autoPlay={autoPlay}
-                controls={
-                  renderVideoControls ??
-                  (labels?.video
-                    ? (player) => (
-                        <VideoControls player={player} labels={labels.video} />
-                      )
-                    : undefined)
-                }
-                fit="contain"
-                className={partClass(styles.video, classNames?.video)}
-                surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
-              />
-            </div>
-          ) : (
-            item &&
-            item.type !== 'video' && (
-              <MediaImage
-                key={`${index}:${attempt}:${item.src}`}
-                src={imageInvalid ? undefined : item.src}
-                srcSet={item.srcSet}
-                sizes={item.sizes}
-                alt={item.alt}
-                aria-hidden={imageFailed || undefined}
-                className={partClass(styles.image, classNames?.image)}
-                onLoad={(event) => {
-                  if (!sameImage(activeImage.current, imageKey)) {
-                    return
-                  }
-
-                  const image = event.currentTarget
-
-                  setLoaded({
-                    ...imageKey,
-                    src: item.src,
-                    status: 'loaded',
-                    width: image.naturalWidth,
-                    height: image.naturalHeight,
-                  })
-
-                  interaction.measure()
-                }}
-                onError={() => {
-                  if (!sameImage(activeImage.current, imageKey)) {
-                    return
-                  }
-
-                  setLoaded({
-                    ...imageKey,
-                    src: item.src,
-                    status: 'error',
-                    width: 0,
-                    height: 0,
-                  })
-
-                  if (
-                    activeImage.current.open &&
-                    !sameImage(reportedError.current, imageKey)
-                  ) {
-                    reportedError.current = imageKey
-                    onImageError?.(item, index)
-                  }
-                }}
-                style={{
-                  left: frame?.x ?? 0,
-                  top: frame?.y ?? 0,
-                  width: frame?.w ?? '100%',
-                  height: frame?.h ?? '100%',
-                  transformOrigin: '0 0',
-                  opacity: morph.morphing || imageFailed ? 0 : 1,
-                }}
-                motion={{
-                  translateX: trackMotion.image,
-                  translateY: interaction.motion.y,
-                  scale: interaction.motion.scale,
-                }}
-              />
-            )
-          )}
-          {(imageLoading || imageFailed) && (
-            <div
-              className={partClass(styles.imageStatus, classNames?.imageStatus)}
-            >
-              {imageFailed ? (
-                <>
-                  <span role="alert" aria-label={text.imageError}>
-                    {text.imageError}
-                  </span>
-                  <button
-                    type="button"
-                    className={partClass(styles.button, classNames?.button)}
-                    onClick={() => setAttempt((value) => value + 1)}
-                  >
-                    {text.retryImage}
-                  </button>
-                </>
-              ) : (
-                <span role="status" aria-label={text.imageLoading}>
-                  {text.imageLoading}
-                </span>
-              )}
-            </div>
-          )}
-          {morph.morphing && item?.type !== 'video' && item && (
-            <div
-              aria-hidden="true"
-              className={partClass(styles.morphClip, classNames?.morphClip)}
-              motion={{
-                translateX: morph.fields.x,
-                translateY: morph.fields.y,
-                width: morph.fields.width,
-                height: morph.fields.height,
-                borderRadius: morph.fields.radius,
-              }}
-            >
-              <MediaImage
-                src={item.src}
-                srcSet={item.srcSet}
-                sizes={item.sizes}
-                alt=""
-                className={partClass(styles.morphImage, classNames?.morphImage)}
-                motion={{
-                  translateX: morph.fields.imageX,
-                  translateY: morph.fields.imageY,
-                  width: morph.fields.imageWidth,
-                  height: morph.fields.imageHeight,
-                }}
-              />
-            </div>
-          )}
+          <Video
+            key={`${index}:${item.src}`}
+            src={item.src}
+            poster={item.poster}
+            label={item.alt}
+            autoPlay={autoPlay}
+            controls={
+              renderVideoControls ??
+              (labels?.video
+                ? (player) => (
+                    <VideoControls player={player} labels={labels.video} />
+                  )
+                : undefined)
+            }
+            fit="contain"
+            className={partClass(styles.video, classNames?.video)}
+            surfaceStyle={{ width: '100%', flexGrow: 1, minHeight: 0 }}
+          />
         </div>
-        {uiHidden && (
-          <button
-            type="button"
-            className={partClass(
-              `${styles.button} ${styles.revealControls}`,
-              classNames?.button,
-            )}
-            onClick={() => setUiHidden(false)}
-          >
-            {text.showControls}
-          </button>
-        )}
-        {!uiHidden &&
-          (renderControls ? (
-            <div className={partClass(styles.toolbar, classNames?.toolbar)}>
-              {renderControls({
-                index,
-                count: media.length,
-                zoomed: interaction.zoomed,
-                close: () => onOpenChange(false),
-                previous: () => {
-                  if (index > 0) {
-                    onIndexChange(index - 1)
-                  }
-                },
-                next: () => {
-                  if (index < media.length - 1) {
-                    onIndexChange(index + 1)
-                  }
-                },
-                zoomIn: () => interaction.send({ kind: 'zoomBy', factor: 1.5 }),
-                zoomOut: () =>
-                  interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 }),
-                resetZoom: () => interaction.send({ kind: 'resetZoom' }),
-              })}
-            </div>
-          ) : (
-            <div className={partClass(styles.toolbar, classNames?.toolbar)}>
-              <Dialog.Close
-                className={partClass(styles.button, classNames?.button)}
-              >
-                {text.close}
-              </Dialog.Close>
-              <button
-                type="button"
-                className={partClass(styles.button, classNames?.button)}
-                disabled={index <= 0}
-                onClick={() => onIndexChange(index - 1)}
-              >
-                {text.previous}
-              </button>
-              <span aria-live="polite">
-                {text.counter(index, media.length)}
+      ) : (
+        item &&
+        item.type !== 'video' && (
+          <MediaImage
+            key={`${index}:${attempt}:${item.src}`}
+            src={imageInvalid ? undefined : item.src}
+            srcSet={item.srcSet}
+            sizes={item.sizes}
+            alt={item.alt}
+            aria-hidden={imageFailed || undefined}
+            className={partClass(styles.image, classNames?.image)}
+            onLoad={(event) => {
+              if (!sameImage(activeImage.current, imageKey)) {
+                return
+              }
+
+              const image = event.currentTarget
+
+              setLoaded({
+                ...imageKey,
+                src: item.src,
+                status: 'loaded',
+                width: image.naturalWidth,
+                height: image.naturalHeight,
+              })
+
+              interaction.measure()
+            }}
+            onError={() => {
+              if (!sameImage(activeImage.current, imageKey)) {
+                return
+              }
+
+              setLoaded({
+                ...imageKey,
+                src: item.src,
+                status: 'error',
+                width: 0,
+                height: 0,
+              })
+
+              if (
+                activeImage.current.open &&
+                !sameImage(reportedError.current, imageKey)
+              ) {
+                reportedError.current = imageKey
+                onImageError?.(item, index)
+              }
+            }}
+            style={{
+              left: frame?.x ?? 0,
+              top: frame?.y ?? 0,
+              width: frame?.w ?? '100%',
+              height: frame?.h ?? '100%',
+              transformOrigin: '0 0',
+              opacity: morph.morphing || imageFailed ? 0 : 1,
+            }}
+            motion={{
+              translateX: trackMotion.image,
+              translateY: interaction.motion.y,
+              scale: interaction.motion.scale,
+            }}
+          />
+        )
+      )}
+      {(imageLoading || imageFailed) && (
+        <div className={partClass(styles.imageStatus, classNames?.imageStatus)}>
+          {imageFailed ? (
+            <>
+              <span role="alert" aria-label={text.imageError}>
+                {text.imageError}
               </span>
               <button
                 type="button"
-                className={partClass(styles.button, classNames?.button)}
-                disabled={index >= media.length - 1}
-                onClick={() => onIndexChange(index + 1)}
+                className={partClass(
+                  !unstyled && styles.button,
+                  classNames?.button,
+                )}
+                onClick={() => setAttempt((value) => value + 1)}
               >
-                {text.next}
+                {text.retryImage}
               </button>
-              <button
-                type="button"
-                className={partClass(styles.button, classNames?.button)}
-                disabled={item?.type === 'video' || zoomLimit <= 1}
-                onClick={() =>
-                  interaction.send({ kind: 'zoomBy', factor: 1.5 })
-                }
-              >
-                {text.zoomIn}
-              </button>
-              <button
-                type="button"
-                className={partClass(styles.button, classNames?.button)}
-                disabled={item?.type === 'video' || zoomLimit <= 1}
-                onClick={() =>
-                  interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 })
-                }
-              >
-                {text.zoomOut}
-              </button>
-            </div>
-          ))}
-        {!uiHidden && showThumbnails && media.length > 1 && (
-          <ThumbnailStrip
-            items={media}
-            index={index}
-            trackOffset={interaction.motion.trackOffset}
-            viewportWidth={interaction.viewport.width}
-            onSelect={onIndexChange}
-            label={text.thumbnail}
-            videoPlaceholder={text.videoPlaceholder}
-            classNames={classNames}
+            </>
+          ) : (
+            <span role="status" aria-label={text.imageLoading}>
+              {text.imageLoading}
+            </span>
+          )}
+        </div>
+      )}
+      {morph.morphing && item?.type !== 'video' && item && (
+        <div
+          aria-hidden="true"
+          className={partClass(styles.morphClip, classNames?.morphClip)}
+          motion={{
+            translateX: morph.fields.x,
+            translateY: morph.fields.y,
+            width: morph.fields.width,
+            height: morph.fields.height,
+            borderRadius: morph.fields.radius,
+          }}
+        >
+          <MediaImage
+            src={item.src}
+            srcSet={item.srcSet}
+            sizes={item.sizes}
+            alt=""
+            className={partClass(styles.morphImage, classNames?.morphImage)}
+            motion={{
+              translateX: morph.fields.imageX,
+              translateY: morph.fields.imageY,
+              width: morph.fields.imageWidth,
+              height: morph.fields.imageHeight,
+            }}
           />
-        )}
-        {!uiHidden && item?.caption != null && (
-          <div className={partClass(styles.caption, classNames?.caption)}>
-            {item.caption}
-          </div>
-        )}
-      </Dialog.Content>
-    </Dialog.Root>
+        </div>
+      )}
+    </>
   )
 }
+
+function LightboxShowControls() {
+  const { uiHidden, setUiHidden, classNames, text, unstyled } =
+    useViewerContext()
+
+  return (
+    <>
+      {uiHidden && (
+        <button
+          type="button"
+          className={partClass(
+            styles.revealControls,
+            !unstyled && styles.button,
+            classNames?.button,
+          )}
+          onClick={() => setUiHidden(false)}
+        >
+          {text.showControls}
+        </button>
+      )}
+    </>
+  )
+}
+
+/** Read the active viewer controls without rendering a toolbar. */
+export function useLightboxControls(): LightboxControls {
+  return useViewerContext().controls
+}
+
+/** Place the viewer controls in an app-owned layout. */
+export function LightboxToolbar({
+  children,
+  className,
+}: {
+  children: ReactNode | ((controls: LightboxControls) => ReactNode)
+  className?: string
+}) {
+  const { controls, uiHidden, classNames } = useViewerContext()
+
+  if (uiHidden) {
+    return null
+  }
+
+  return (
+    <div className={partClass(styles.toolbar, classNames?.toolbar, className)}>
+      {typeof children === 'function' ? children(controls) : children}
+    </div>
+  )
+}
+
+/** Render a dismiss button that preserves dialog behavior. */
+export function LightboxClose({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof Dialog.Close>) {
+  const { classNames, unstyled, text } = useViewerContext()
+
+  return (
+    <Dialog.Close
+      {...props}
+      className={
+        typeof className === 'function'
+          ? (state) =>
+              partClass(
+                !unstyled && styles.button,
+                classNames?.button,
+                className(state),
+              )
+          : partClass(!unstyled && styles.button, classNames?.button, className)
+      }
+    >
+      {children ?? text.close}
+    </Dialog.Close>
+  )
+}
+
+/** Place a selectable thumbnail strip whose indicator follows swipes. */
+export function LightboxThumbnails({
+  className,
+  orientation,
+  renderThumbnail,
+  renderButton,
+}: {
+  className?: string
+  orientation?: 'horizontal' | 'vertical'
+  /** Replaces the contents of each thumbnail button. */
+  renderThumbnail?: ComponentProps<typeof ThumbnailStrip>['renderThumbnail']
+  /** Replaces the thumbnail button. Forward its props to the rendered button. */
+  renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton']
+} = {}) {
+  const {
+    uiHidden,
+    media,
+    index,
+    interaction,
+    onIndexChange,
+    text,
+    classNames,
+    unstyled,
+  } = useViewerContext()
+
+  return (
+    <>
+      {!uiHidden && media.length > 1 && (
+        <ThumbnailStrip
+          items={media}
+          index={index}
+          trackOffset={interaction.motion.trackOffset}
+          viewportWidth={interaction.viewport.width}
+          onSelect={onIndexChange}
+          label={text.thumbnail}
+          videoPlaceholder={text.videoPlaceholder}
+          classNames={classNames}
+          className={className}
+          orientation={orientation}
+          unstyled={unstyled}
+          renderThumbnail={renderThumbnail}
+          renderButton={renderButton}
+        />
+      )}
+    </>
+  )
+}
+
+/** Render the selected item's caption in the app's layout. */
+export function LightboxCaption() {
+  const { uiHidden, item, classNames } = useViewerContext()
+
+  return (
+    <>
+      {!uiHidden && item?.caption != null && (
+        <div className={partClass(styles.caption, classNames?.caption)}>
+          {item.caption}
+        </div>
+      )}
+    </>
+  )
+}
+
+function DefaultControls({
+  renderControls,
+}: Pick<LightboxProps, 'renderControls'>) {
+  const {
+    controls,
+    index,
+    media,
+    item,
+    zoomLimit,
+    text,
+    classNames,
+    unstyled,
+  } = useViewerContext()
+
+  const buttonClass = partClass(!unstyled && styles.button, classNames?.button)
+
+  return (
+    <LightboxToolbar>
+      {() =>
+        renderControls ? (
+          renderControls(controls)
+        ) : (
+          <>
+            <LightboxClose />
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={index <= 0}
+              onClick={controls.previous}
+            >
+              {text.previous}
+            </button>
+            <span aria-live="polite">{text.counter(index, media.length)}</span>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={index >= media.length - 1}
+              onClick={controls.next}
+            >
+              {text.next}
+            </button>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={item?.type === 'video' || zoomLimit <= 1}
+              onClick={controls.zoomIn}
+            >
+              {text.zoomIn}
+            </button>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={item?.type === 'video' || zoomLimit <= 1}
+              onClick={controls.zoomOut}
+            >
+              {text.zoomOut}
+            </button>
+          </>
+        )
+      }
+    </LightboxToolbar>
+  )
+}
+
+function DefaultLightbox({
+  showThumbnails,
+  renderControls,
+  ...props
+}: LightboxProps) {
+  return (
+    <ViewerRoot {...props}>
+      <LightboxBackdrop />
+      <LightboxContent>
+        <LightboxViewport>
+          <LightboxMediaView />
+        </LightboxViewport>
+        <DefaultControls renderControls={renderControls} />
+        {showThumbnails && <LightboxThumbnails />}
+        <LightboxCaption />
+      </LightboxContent>
+    </ViewerRoot>
+  )
+}
+
+/** Render the default controlled viewer, or use its parts to compose your own layout. */
+export const Lightbox = Object.assign(DefaultLightbox, {
+  Root: LightboxRoot,
+  Trigger: LightboxTrigger,
+  Backdrop: LightboxBackdrop,
+  Content: LightboxContent,
+  Viewport: LightboxViewport,
+  Media: LightboxMediaView,
+  Toolbar: LightboxToolbar,
+  Close: LightboxClose,
+  Thumbnails: LightboxThumbnails,
+  Caption: LightboxCaption,
+})

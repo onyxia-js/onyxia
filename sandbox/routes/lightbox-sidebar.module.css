@@ -1,0 +1,25 @@
+.backdrop.backdrop { background: #171815; }
+.content.content { color: #f6f4ef; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 23%);
+  width: 100%;
+  height: 100%;
+}
+.viewport.viewport {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 12px 12px;
+  min-height: 0;
+  background: #232520;
+}
+.toolbar.toolbar {
+  position: static;
+  justify-content: flex-start;
+}

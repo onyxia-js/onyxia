@@ -216,6 +216,38 @@ export function ProjectPalette() {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Theme a lightbox
+
+Bind `onyxiaLightbox` with `createSlotControl` and pass `unstyled` so the recipe supplies the viewer's appearance. The same `classNames` slots work on `Lightbox.Root` when you compose the viewer's layout.
+
+```tsx
+import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+import { createSlotControl } from 'onyxia/pandacss'
+import { onyxiaLightbox } from '../styled-system/recipes/index.mjs'
+
+const ThemedLightbox = createSlotControl(Lightbox, onyxiaLightbox)
+
+export function Gallery({ media }: { media: LightboxMedia[] }) {
+  const gallery = useLightbox({ media })
+  return (
+    <section>
+      <button type="button" {...gallery.getTriggerProps(0)}>
+        Open gallery
+      </button>
+      <ThemedLightbox
+        unstyled
+        media={media}
+        open={gallery.isOpen}
+        onOpenChange={gallery.setOpen}
+        index={gallery.index}
+        onIndexChange={gallery.goTo}
+        getTrigger={gallery.getTrigger}
+      />
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Choose recipes for other controls
 
 The preset provides recipes for fields and editors; choice, toggle, and range controls; progress and status indicators; calendar and disclosure controls; selectors and compound fields; overlays and menus; and the command palette, Power Search, DataGrid, Chart, RichTextEditor, and ImageCrop. Bind single-root recipes with `createControl`, the Slider and command palette named parts with `createSlotControl`, and use `createButton` and `createSelect` for their element and slot-specific APIs. `SortableList` is headless and lets the app own its viewport and row rendering, so style those rendered elements in the app. DataGrid, Chart, and ImageCrop use semantic color tokens under `colors.onyxia`; Chart also accepts per-series and per-datum colors, while Chart and ImageCrop expose named classes for instance styling. RichTextEditor styles its mount and `.onyxia-richtext-content` selector.

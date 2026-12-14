@@ -762,6 +762,33 @@ const commandPalette = {
   base: { content: controlTokens },
 } satisfies SlotRecipeConfig
 
+const lightbox = {
+  className: 'onyxia-lightbox',
+  slots: [
+    'backdrop',
+    'content',
+    'button',
+    'thumbnail',
+    'thumbnailIndicator',
+    'videoPreview',
+  ],
+  base: {
+    backdrop: { bg: 'black' },
+    content: { color: 'white' },
+    button: {
+      bg: '#252525',
+      color: 'white',
+      px: '3',
+      py: '2',
+      border: '0',
+      borderRadius: 'md',
+    },
+    thumbnail: { bg: '#252525', color: 'white' },
+    thumbnailIndicator: { border: '2px solid white' },
+    videoPreview: { bg: 'black', color: 'white' },
+  },
+} satisfies SlotRecipeConfig
+
 function color(light: string, dark: string) {
   return { value: { base: light, _dark: dark } }
 }
@@ -893,6 +920,7 @@ export const pandaPreset: Preset = {
         onyxiaSelect: select,
         onyxiaSlider: slider,
         onyxiaCommandPalette: commandPalette,
+        onyxiaLightbox: lightbox,
       },
     },
   },
@@ -944,6 +972,7 @@ export const pandaPreset: Preset = {
         onyxiaTooltip: ['*'],
         onyxiaToastViewport: ['*'],
         onyxiaCommandPalette: ['*'],
+        onyxiaLightbox: ['*'],
         onyxiaPowerSearch: ['*'],
         onyxiaDataGrid: ['*'],
         onyxiaChart: ['*'],
