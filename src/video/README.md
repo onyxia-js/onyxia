@@ -510,7 +510,7 @@ function RetryableLesson({ src }: { src: string }) {
 
 ### ![](../../assets/readme-icons/circle-check.svg)Check native playback requirements
 
-The Apple adapters require One 3.2 or newer for native HTML video. Linux and Windows playback require a One runtime built with the GTK or WinUI inline video backend. The released One 3.2.0 runtime used by this workspace does not provide those desktop backends. On those hosts you can ship a fallback link using the `capabilities.playback` check in the preceding example, or pass an app-owned player with `<AppPlayer src={clipUrl} Host={LessonPlayerHost} />` using the adapter example above.
+The Apple adapters require native HTML video support. Linux and Windows playback require a One runtime built with the GTK or WinUI inline video backend. On those hosts you can ship a fallback link using the `capabilities.playback` check in the preceding example, or pass an app-owned player with `<AppPlayer src={clipUrl} Host={LessonPlayerHost} />` using the adapter example above.
 
 ```tsx
 function AppPlayerExample() {
@@ -528,7 +528,7 @@ function AppPlayerExample() {
   }
   ```
 
-- Android uses One's Media3 surface. Request fill with `<Video src={clipUrl} fit="fill" />`. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support. The released One 3.2 hosts lack it.
+- Android uses One's Media3 surface. Request fill with `<Video src={clipUrl} fit="fill" />`. Onyxia uses Media3 fill when the host supports it and stretches the measured video surface on older hosts. The poster stays visible through paused preparation and clears after playback starts and Media3 has decoded a frame. Mute is exposed only if the installed Media3 host advertises support.
 
   ```tsx
   import { Video } from 'onyxia/video'

@@ -34,5 +34,4 @@ See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src
 
 - Thumbnail transitions use one corner radius and may miss class-based crop or clipping on native hosts without computed styles.
 - Video requires a One host with playback support. Clips without posters show a placeholder during swipes.
-- Starting a web drag can cancel it if a focused element blurs on One 3.2.2. The interaction passes on One 3.3.5.
-- On tested Android builds, the modal can expose background content to accessibility, and short containers can clip accessible video controls. On tested macOS builds, images lack the expected accessibility role. Android pinch zoom and Linux runtime behavior remain unverified.
+- On Android, short containers can clip video controls from the accessibility tree. On macOS, gallery images can be named in the accessibility tree without an image role.
