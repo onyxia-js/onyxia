@@ -109,18 +109,14 @@ export interface LightboxInteraction {
 }
 
 /** Use the lightbox gesture rules with app-owned rendering and controls. */
-export function useLightboxInteraction(
-  options: LightboxInteractionOptions,
-): LightboxInteraction {
+export function useLightboxInteraction(options: LightboxInteractionOptions): LightboxInteraction {
   const state = useInteraction({
     open: options.open,
     index: options.index,
     count: options.count,
     width: options.imageWidth,
     height: options.imageHeight,
-    maxZoom: Number.isFinite(options.maxZoom)
-      ? Math.max(1, options.maxZoom ?? 4)
-      : 4,
+    maxZoom: Number.isFinite(options.maxZoom) ? Math.max(1, options.maxZoom ?? 4) : 4,
     wheelZoom: options.wheelZoom,
     motionOnly: options.trackMotionInReact === false,
     onIndexChange: options.onIndexChange,

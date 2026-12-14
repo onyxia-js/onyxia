@@ -1,8 +1,5 @@
 import { expect, it, mock } from 'bun:test'
-import {
-  createThumbnailLayout,
-  thumbnailBox,
-} from '../../src/lightbox/thumbnail-layout'
+import { createThumbnailLayout, thumbnailBox } from '../../src/lightbox/thumbnail-layout'
 
 it('interpolates position and unequal dimensions at fractional paging progress', () => {
   const boxes = new Map([

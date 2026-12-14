@@ -17,9 +17,7 @@ type MorphGeometry = {
 }
 
 const finiteRect = (rect: Rect) =>
-  [rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) &&
-  rect.w > 0 &&
-  rect.h > 0
+  [rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) && rect.w > 0 && rect.h > 0
 
 /** Calculates a window-relative thumbnail transition without owning a host or animation. */
 export function createMorphPlan(
@@ -42,10 +40,7 @@ export function createMorphPlan(
     return null
   }
 
-  const visible = intersect(
-    intersect(trigger, viewport),
-    geometry.visible ?? trigger,
-  )
+  const visible = intersect(intersect(trigger, viewport), geometry.visible ?? trigger)
 
   if (visible.w <= 0 || visible.h <= 0) {
     return null
@@ -73,9 +68,7 @@ export function createMorphPlan(
     y: rect.y - viewport.y,
   })
 
-  const radius = Number.isFinite(geometry.radius)
-    ? Math.max(0, geometry.radius ?? 0)
-    : 0
+  const radius = Number.isFinite(geometry.radius) ? Math.max(0, geometry.radius ?? 0) : 0
 
   const from: Visual = {
     img: local(drawn),
@@ -90,7 +83,6 @@ export function createMorphPlan(
   return {
     from,
     to,
-    sample: (progress) =>
-      lerpVisual(from, to, Math.max(0, Math.min(1, progress))),
+    sample: (progress) => lerpVisual(from, to, Math.max(0, Math.min(1, progress))),
   }
 }

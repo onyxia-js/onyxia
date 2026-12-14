@@ -11,10 +11,7 @@ import {
 const F = { x: 0, y: 50, w: 400, h: 200 }
 const VIEW = { w: 400, h: 300 }
 
-function make(
-  over: Partial<MachineEnv> = {},
-  t: Transform = { x: 0, y: 0, scale: 1 },
-) {
+function make(over: Partial<MachineEnv> = {}, t: Transform = { x: 0, y: 0, scale: 1 }) {
   const env: MachineEnv = {
     fit: () => F,
     view: () => VIEW,
@@ -43,9 +40,9 @@ describe('gesture machine', () => {
   it('emits stop on panStart and ignores moves under the 6px slop', () => {
     const { run } = make()
 
-    expect(
-      run(pan('panStart', { x: 100, y: 100 }, { pointer: 'touch' })),
-    ).toEqual([{ kind: 'stop' }])
+    expect(run(pan('panStart', { x: 100, y: 100 }, { pointer: 'touch' }))).toEqual([
+      { kind: 'stop' },
+    ])
 
     expect(run(pan('panMove', { x: 104, y: 101 }))).toEqual([])
   })
@@ -65,9 +62,7 @@ describe('gesture machine', () => {
 
     expect(t.t.scale).toBeCloseTo(0.8)
 
-    const presence = set.find(
-      (c): c is Command & { kind: 'presence' } => c.kind === 'presence',
-    )!
+    const presence = set.find((c): c is Command & { kind: 'presence' } => c.kind === 'presence')!
 
     expect(presence.value).toBeCloseTo(1 - 100 / 105)
   })
@@ -78,13 +73,7 @@ describe('gesture machine', () => {
     run(pan('panStart', { x: 100, y: 100 }, { pointer: 'touch' }))
     run(pan('panMove', { x: 140, y: 100 }))
     expect(
-      run(
-        pan(
-          'panEnd',
-          { x: 160, y: 100 },
-          { velocity: { x: 900, y: 0 }, cancelled: true },
-        ),
-      ),
+      run(pan('panEnd', { x: 160, y: 100 }, { velocity: { x: 900, y: 0 }, cancelled: true })),
     ).toEqual([{ kind: 'track', phase: 'end', dx: 60, vx: 0, cancelled: true }])
 
     const zoomed = make({}, { x: 0, y: 0, scale: 2 })
@@ -93,11 +82,7 @@ describe('gesture machine', () => {
     zoomed.run(pan('panMove', { x: 140, y: 130 }))
 
     const out = zoomed.run(
-      pan(
-        'panEnd',
-        { x: 140, y: 130 },
-        { velocity: { x: 500, y: 300 }, cancelled: true },
-      ),
+      pan('panEnd', { x: 140, y: 130 }, { velocity: { x: 500, y: 300 }, cancelled: true }),
     )
 
     const inertia = out[0]!
@@ -118,16 +103,10 @@ describe('gesture machine', () => {
     ])
 
     const end = run(
-      pan(
-        'panEnd',
-        { x: 170, y: 102 },
-        { velocity: { x: -900, y: 0 }, cancelled: false },
-      ),
+      pan('panEnd', { x: 170, y: 102 }, { velocity: { x: -900, y: 0 }, cancelled: false }),
     )
 
-    expect(end).toEqual([
-      { kind: 'track', phase: 'end', dx: 70, vx: -900, cancelled: false },
-    ])
+    expect(end).toEqual([{ kind: 'track', phase: 'end', dx: 70, vx: -900, cancelled: false }])
   })
 
   it('mouse multi-item: slightly diagonal still counts as horizontal', () => {
@@ -161,20 +140,14 @@ describe('gesture machine', () => {
     run(pan('panStart', { x: 100, y: 100 }, { pointer: 'touch' }))
 
     const out = run(pan('panMove', { x: 200, y: 180 }))
-    const set = out.find(
-      (c): c is Command & { kind: 'set' } => c.kind === 'set',
-    )!
+    const set = out.find((c): c is Command & { kind: 'set' } => c.kind === 'set')!
 
     // rubber banded: less than raw +100 translate
     expect(set.t.x).toBeLessThan(100)
     expect(set.t.x).toBeGreaterThan(-1)
 
     const end = run(
-      pan(
-        'panEnd',
-        { x: 200, y: 180 },
-        { velocity: { x: 300, y: 50 }, cancelled: false },
-      ),
+      pan('panEnd', { x: 200, y: 180 }, { velocity: { x: 300, y: 50 }, cancelled: false }),
     )
 
     const inertia = end[0]!
@@ -198,11 +171,7 @@ describe('gesture machine', () => {
 
     // dy=30, vy=400 → projected 110 > 45 (0.15·300), same sign → close
     const close = run(
-      pan(
-        'panEnd',
-        { x: 200, y: 180 },
-        { velocity: { x: 0, y: 400 }, cancelled: false },
-      ),
+      pan('panEnd', { x: 200, y: 180 }, { velocity: { x: 0, y: 400 }, cancelled: false }),
     )
 
     expect(close).toEqual([
@@ -215,11 +184,7 @@ describe('gesture machine', () => {
 
     // dy=20, vy=0 → settle identity + restorePresence
     const back = run(
-      pan(
-        'panEnd',
-        { x: 200, y: 170 },
-        { velocity: { x: 0, y: 0 }, cancelled: false },
-      ),
+      pan('panEnd', { x: 200, y: 170 }, { velocity: { x: 0, y: 0 }, cancelled: false }),
     )
 
     expect(back).toEqual([
@@ -241,16 +206,12 @@ describe('gesture machine', () => {
     })
 
     // d0=200 → d=320 → raw s=1.6 within max → set scale 1.6, presence (1.6−0.5)/0.5=2.2→1
-    const set = out.find(
-      (c): c is Command & { kind: 'set' } => c.kind === 'set',
-    )!
+    const set = out.find((c): c is Command & { kind: 'set' } => c.kind === 'set')!
 
     expect(set.t.scale).toBeCloseTo(1.6)
 
     // (1.6−0.5)/0.5 = 2.2 → presence is emitted, clamped to 1
-    const presence = out.find(
-      (c): c is Command & { kind: 'presence' } => c.kind === 'presence',
-    )!
+    const presence = out.find((c): c is Command & { kind: 'presence' } => c.kind === 'presence')!
 
     expect(presence.value).toBe(1)
   })
@@ -267,9 +228,7 @@ describe('gesture machine', () => {
     })
 
     // raw s = 5 > max 4 → 4·(5/4)^0.3 ≈ 4.276
-    const set = out.find(
-      (c): c is Command & { kind: 'set' } => c.kind === 'set',
-    )!
+    const set = out.find((c): c is Command & { kind: 'set' } => c.kind === 'set')!
 
     expect(set.t.scale).toBeCloseTo(4 * (5 / 4) ** 0.3)
   })
@@ -286,9 +245,7 @@ describe('gesture machine', () => {
     })
 
     // d0=200, d=120 → raw s=0.6 → s^0.75
-    const set = out.find(
-      (c): c is Command & { kind: 'set' } => c.kind === 'set',
-    )!
+    const set = out.find((c): c is Command & { kind: 'set' } => c.kind === 'set')!
 
     expect(set.t.scale).toBeCloseTo(0.6 ** 0.75)
   })
@@ -298,17 +255,13 @@ describe('gesture machine', () => {
     const { run } = make({}, t)
     const out = run({ kind: 'doubleTap', at: { x: 200, y: 150 } })
     // max(2, 400/400, 300/200) = 2 → settle to scale 2 at the point
-    const settle = out.find(
-      (c): c is Command & { kind: 'settle' } => c.kind === 'settle',
-    )!
+    const settle = out.find((c): c is Command & { kind: 'settle' } => c.kind === 'settle')!
 
     expect(settle.t.scale).toBe(2)
 
     const zoomed = make({}, { x: 10, y: 10, scale: 2 })
     const out2 = zoomed.run({ kind: 'doubleTap', at: { x: 200, y: 150 } })
-    const settle2 = out2.find(
-      (c): c is Command & { kind: 'settle' } => c.kind === 'settle',
-    )!
+    const settle2 = out2.find((c): c is Command & { kind: 'settle' } => c.kind === 'settle')!
 
     expect(settle2.t).toEqual({ x: 0, y: 0, scale: 1 })
   })
@@ -317,9 +270,7 @@ describe('gesture machine', () => {
     const { run } = make()
     const img = run({ kind: 'tap', at: { x: 200, y: 150 }, pointer: 'touch' })
 
-    expect(img).toEqual([
-      { kind: 'tap', target: 'image', x: 0.5, y: 0.5, pointer: 'touch' },
-    ])
+    expect(img).toEqual([{ kind: 'tap', target: 'image', x: 0.5, y: 0.5, pointer: 'touch' }])
 
     const back = run({ kind: 'tap', at: { x: 200, y: 10 }, pointer: 'touch' })
 
@@ -329,9 +280,7 @@ describe('gesture machine', () => {
   it('interactive() === false ignores input; reset drops an in-flight gesture', () => {
     const { run, env } = make({ interactive: () => false })
 
-    expect(run(pan('panStart', { x: 0, y: 0 }, { pointer: 'touch' }))).toEqual(
-      [],
-    )
+    expect(run(pan('panStart', { x: 0, y: 0 }, { pointer: 'touch' }))).toEqual([])
 
     expect(run(pan('panMove', { x: 50, y: 50 }))).toEqual([])
 
@@ -349,9 +298,7 @@ describe('gesture machine', () => {
     const { run } = make({}, t)
 
     run({ kind: 'pinchStart', a: { x: 100, y: 150 }, b: { x: 300, y: 150 } })
-    expect(run({ kind: 'pinchEnd', cancelled: false })).toEqual([
-      { kind: 'close' },
-    ])
+    expect(run({ kind: 'pinchEnd', cancelled: false })).toEqual([{ kind: 'close' }])
 
     // cancelled → settle clamped instead
     const m2 = make({}, { x: 0, y: 0, scale: 0.7 })
@@ -370,10 +317,7 @@ it('disabled zoom ignores pinch and clamps double tap, wheel and button zoom wit
     b = { x: 200, y: 100 }
 
   expect(
-    run(
-      { kind: 'pinchStart', a, b },
-      { kind: 'pinchMove', a, b: { x: 350, y: 100 } },
-    ),
+    run({ kind: 'pinchStart', a, b }, { kind: 'pinchMove', a, b: { x: 350, y: 100 } }),
   ).toEqual([])
 
   for (const intent of [
@@ -391,10 +335,9 @@ it('disabled zoom ignores pinch and clamps double tap, wheel and button zoom wit
   }
 
   expect(
-    run(
-      pan('panStart', a, { pointer: 'touch' }),
-      pan('panMove', { x: 180, y: 100 }),
-    ).map((c) => c.kind),
+    run(pan('panStart', a, { pointer: 'touch' }), pan('panMove', { x: 180, y: 100 })).map(
+      (c) => c.kind,
+    ),
   ).toContain('track')
 })
 

@@ -84,11 +84,7 @@ export function useMorph(options: Options) {
     }
 
     // A late image must not start an opening animation for another selection.
-    if (
-      current.open &&
-      pendingIndex.current !== null &&
-      pendingIndex.current !== current.index
-    ) {
+    if (current.open && pendingIndex.current !== null && pendingIndex.current !== current.index) {
       pendingIndex.current = null
       opened.current = true
       closing.current = false
@@ -111,13 +107,7 @@ export function useMorph(options: Options) {
 
     const viewport = current.getViewportRect()
 
-    if (
-      current.open &&
-      trigger &&
-      current.isImage &&
-      !reduced &&
-      (!ready || !viewport)
-    ) {
+    if (current.open && trigger && current.isImage && !reduced && (!ready || !viewport)) {
       pendingIndex.current = current.index
       return
     }
@@ -158,10 +148,7 @@ export function useMorph(options: Options) {
       const source =
         current.transition && 'type' in current.transition
           ? values.Values.spring(1, current.transition)
-          : values.Values.timing(
-              1,
-              current.transition ?? { duration: 260, easing: [0.2, 0, 0, 1] },
-            )
+          : values.Values.timing(1, current.transition ?? { duration: 260, easing: [0.2, 0, 0, 1] })
 
       void progress.setSource(source).then((finished) => {
         if (finished && generation.current === token) {
@@ -187,10 +174,7 @@ export function useMorph(options: Options) {
       const source =
         current.transition && 'type' in current.transition
           ? values.Values.spring(0, current.transition)
-          : values.Values.timing(
-              0,
-              current.transition ?? { duration: 220, easing: [0.4, 0, 1, 1] },
-            )
+          : values.Values.timing(0, current.transition ?? { duration: 220, easing: [0.4, 0, 1, 1] })
 
       void progress.setSource(source).then((finished) => {
         if (finished && generation.current === token) {
@@ -201,15 +185,7 @@ export function useMorph(options: Options) {
         }
       })
     }
-  }, [
-    options.open,
-    presented,
-    ready,
-    options.index,
-    options.isImage,
-    reduced,
-    progress,
-  ])
+  }, [options.open, presented, ready, options.index, options.isImage, reduced, progress])
 
   useEffect(
     () => () => {

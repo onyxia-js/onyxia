@@ -11,10 +11,7 @@ test('adapts synthetic One documents without leaking results across roots', () =
   ] as const
 
   const original = new Map(
-    globals.map((name) => [
-      name,
-      Object.getOwnPropertyDescriptor(globalThis, name),
-    ]),
+    globals.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
   )
 
   try {
@@ -87,14 +84,9 @@ test('adapts synthetic One documents without leaking results across roots', () =
     }
 
     expect((root as typeof root & { body: unknown }).body).toBe(ancestor)
-    expect(
-      (root as typeof root & { documentElement: unknown }).documentElement,
-    ).toBe(ancestor)
+    expect((root as typeof root & { documentElement: unknown }).documentElement).toBe(ancestor)
 
-    expect(query.querySelectorAll('[role="status"]')).toEqual([
-      ancestor,
-      target,
-    ])
+    expect(query.querySelectorAll('[role="status"]')).toEqual([ancestor, target])
 
     const replacement = new NativeElement()
 
@@ -102,14 +94,9 @@ test('adapts synthetic One documents without leaking results across roots', () =
     target.parentElement = null
     ancestor.descendants = [replacement]
     expect((root as typeof root & { body: unknown }).body).toBe(ancestor)
-    expect(
-      (root as typeof root & { documentElement: unknown }).documentElement,
-    ).toBe(ancestor)
+    expect((root as typeof root & { documentElement: unknown }).documentElement).toBe(ancestor)
 
-    expect(query.querySelectorAll('[role="status"]')).toEqual([
-      ancestor,
-      replacement,
-    ])
+    expect(query.querySelectorAll('[role="status"]')).toEqual([ancestor, replacement])
   } finally {
     for (const name of globals) {
       const descriptor = original.get(name)

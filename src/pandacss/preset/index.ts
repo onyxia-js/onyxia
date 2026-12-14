@@ -764,14 +764,7 @@ const commandPalette = {
 
 const lightbox = {
   className: 'onyxia-lightbox',
-  slots: [
-    'backdrop',
-    'content',
-    'button',
-    'thumbnail',
-    'thumbnailIndicator',
-    'videoPreview',
-  ],
+  slots: ['backdrop', 'content', 'button', 'thumbnail', 'thumbnailIndicator', 'videoPreview'],
   base: {
     backdrop: { bg: 'black' },
     content: { color: 'white' },

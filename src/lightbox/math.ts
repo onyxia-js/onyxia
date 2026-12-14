@@ -53,12 +53,7 @@ export function intersect(a: Rect, b: Rect): Rect {
  *  into slide-local coordinates, with cover-fit image and radius clamp —
  *  the same shape web's thumbVisual produces (native object-position is
  *  centered, a documented limitation, so no px/py focal). */
-export function thumbVisualFrom(
-  trigger: Rect,
-  slide: Rect,
-  aspect: number,
-  radius = 0,
-): Visual {
+export function thumbVisualFrom(trigger: Rect, slide: Rect, aspect: number, radius = 0): Visual {
   const local = {
     x: trigger.x - slide.x,
     y: trigger.y - slide.y,
@@ -85,34 +80,18 @@ export const scaleRect = (r: Rect, s: number): Rect => ({
 
 /** iOS-style rubber band: how far content travels when pulled `overflow` px past an edge. */
 export const rubber = (overflow: number, dimension: number, c = 0.55): number =>
-  Math.sign(overflow) *
-  (1 - 1 / ((Math.abs(overflow) * c) / dimension + 1)) *
-  dimension
+  Math.sign(overflow) * (1 - 1 / ((Math.abs(overflow) * c) / dimension + 1)) * dimension
 
 /** Apply rubber banding to `v` outside [min, max]. */
-export const band = (
-  v: number,
-  min: number,
-  max: number,
-  dimension: number,
-): number =>
-  v < min
-    ? min + rubber(v - min, dimension)
-    : v > max
-      ? max + rubber(v - max, dimension)
-      : v
+export const band = (v: number, min: number, max: number, dimension: number): number =>
+  v < min ? min + rubber(v - min, dimension) : v > max ? max + rubber(v - max, dimension) : v
 
 /**
  * Allowed translate range for an element laid out at `pos` with `size`, scaled by `s`
  * (transform-origin 0 0) inside a viewport of `view`. When it fits, it stays centred on its
  * resting position (so scale 1 → translate 0), nudged only as far as needed to stay in view.
  */
-export function panRange(
-  pos: number,
-  size: number,
-  s: number,
-  view: number,
-): [number, number] {
+export function panRange(pos: number, size: number, s: number, view: number): [number, number] {
   const scaled = size * s
   const lo = view - scaled - pos
   const hi = -pos
@@ -127,13 +106,8 @@ export function panRange(
 }
 
 /** New translate so the point under `focus` stays put when scale goes s0 → s1. */
-export const zoomAt = (
-  pos: number,
-  t: number,
-  s0: number,
-  s1: number,
-  focus: number,
-): number => focus - (focus - (pos + t)) * (s1 / s0) - pos
+export const zoomAt = (pos: number, t: number, s0: number, s1: number, focus: number): number =>
+  focus - (focus - (pos + t)) * (s1 / s0) - pos
 
 /** Rounded inset clip in the image's local (unscaled) space. */
 export type Inset = { top: number; right: number; bottom: number; left: number }

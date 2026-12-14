@@ -133,16 +133,10 @@ function MuteButtonExample() {
 ## API reference
 
 ```ts
-import type {
-  OptionsOf,
-  Primitive,
-  PropsOf,
-  SlotName,
-  StateOf,
-} from '@ui-sdk/core'
-import { type Parts, type RenderProp } from '@ui-sdk/react/primitive'
-import type { JSX } from 'one/jsx'
-import { type ReactElement, type JSX as ReactJSX, type ReactNode } from 'react'
+import type { OptionsOf, Primitive, PropsOf, SlotName, StateOf } from '@ui-sdk/core';
+import { type Parts, type RenderProp } from '@ui-sdk/react/primitive';
+import type { JSX } from 'one/jsx';
+import { type ReactElement, type JSX as ReactJSX, type ReactNode } from 'react';
 ```
 
 ### Functions
@@ -153,17 +147,7 @@ Renders UI SDK slots as One elements. The returned `Root` owns the
 primitive instance and shares it with the other parts.
 
 ```ts
-export function createParts<
-  P extends Primitive,
-  const Tags extends SlotTags<P>,
->(
-  primitive: P,
-  tags: Tags,
-): P extends {
-  generic?: object
-}
-  ? Parts<P, Tags>
-  : OneParts<P, Tags>
+export function createParts<P extends Primitive, const Tags extends SlotTags<P>>(primitive: P, tags: Tags): CreatePartsResult<P, Tags>;
 ```
 
 **Examples**
@@ -173,81 +157,71 @@ import { toggle } from '@ui-sdk/core/toggle'
 import { createParts } from 'onyxia/ui-sdk'
 const { Root: ToggleButton } = createParts(toggle, { root: 'button' })
 function MuteControl() {
-  return <ToggleButton aria-label="Mute" />
+ return <ToggleButton aria-label="Mute" />
 }
 ```
 
 ### Types
 
+#### `CreatePartsResult`
+
+```ts
+type CreatePartsResult<P extends Primitive, Tags extends SlotTags<P>> = P extends {
+    generic?: object;
+} ? Parts<P, Tags> : OneParts<P, Tags>;
+```
+
 #### `ElementProps`
 
 ```ts
-type ElementProps<T extends Tag, State> = Omit<
-  JSX.IntrinsicElements[T],
-  'children' | 'className' | 'style'
-> & {
-  children?: ReactNode | ((state: State) => ReactNode)
-  className?: string | ((state: State) => string | undefined)
-  style?:
-    | JSX.IntrinsicElements[T]['style']
-    | ((state: State) => JSX.IntrinsicElements[T]['style'])
-  render?: RenderProp<State>
-}
+type ElementProps<T extends Tag, State> = Omit<JSX.IntrinsicElements[T], 'children' | 'className' | 'style'> & {
+    children?: ReactNode | ((state: State) => ReactNode);
+    className?: string | ((state: State) => string | undefined);
+    style?: JSX.IntrinsicElements[T]['style'] | ((state: State) => JSX.IntrinsicElements[T]['style']);
+    render?: RenderProp<State>;
+};
 ```
 
 #### `OneParts`
 
 ```ts
 type OneParts<P extends Primitive, Tags extends SlotTags<P>> = {
-  Root: Tags extends {
-    root: infer T extends Tag
-  }
-    ? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>>
-    : Parts<P, Tags>['Root']
+    Root: Tags extends {
+        root: infer T extends Tag;
+    } ? Part<P, RootSlot<P>, T, OptionsOf<P> & PropsOf<P, RootSlot<P>>> : Parts<P, Tags>['Root'];
 } & {
-  [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'>
-    ? Pascal<Slot>
-    : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>
-}
+    [Slot in SlotName<P> as Slot extends Exclude<keyof Tags, 'root'> ? Pascal<Slot> : never]: Part<P, Slot, Tags[Slot] & Tag, PropsOf<P, Slot>>;
+};
 ```
 
 #### `Part`
 
 ```ts
-type Part<
-  P extends Primitive,
-  Slot extends SlotName<P>,
-  T extends Tag,
-  Named,
-> = (
-  props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>,
-) => ReactElement | null
+type Part<P extends Primitive, Slot extends SlotName<P>, T extends Tag, Named> = (props: Named & Omit<ElementProps<T, StateOf<P, Slot>>, keyof Named>) => ReactElement | null;
 ```
 
 #### `Pascal`
 
 ```ts
-type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}`
-  ? `${Capitalize<Head>}${Pascal<Tail>}`
-  : Capitalize<Name>
+type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}` ? `${Capitalize<Head>}${Pascal<Tail>}` : Capitalize<Name>;
 ```
 
 #### `RootSlot`
 
 ```ts
-type RootSlot<P extends Primitive> = 'root' & SlotName<P>
+type RootSlot<P extends Primitive> = 'root' & SlotName<P>;
 ```
 
 #### `SlotTags`
 
 ```ts
 type SlotTags<P extends Primitive> = {
-  [Slot in SlotName<P>]?: Tag
-}
+    [Slot in SlotName<P>]?: Tag;
+};
 ```
 
 #### `Tag`
 
 ```ts
-type Tag = keyof JSX.IntrinsicElements & keyof ReactJSX.IntrinsicElements
+type Tag = keyof JSX.IntrinsicElements & keyof ReactJSX.IntrinsicElements;
 ```

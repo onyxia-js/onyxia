@@ -1,11 +1,6 @@
 import { dialog } from '@ui-sdk/core/dialog'
 import { useWindowSize } from 'one'
-import {
-  type SpringConfig,
-  type TimingConfig,
-  useDerive,
-  useDeriveFields,
-} from 'one/values'
+import { type SpringConfig, type TimingConfig, useDerive, useDeriveFields } from 'one/values'
 
 import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
@@ -196,9 +191,7 @@ const defaultLabels: LightboxLabels = {
 }
 
 /** One timing or physical spring settings for thumbnail transitions. */
-export type LightboxTransition =
-  | TimingConfig
-  | ({ type: 'spring' } & SpringConfig)
+export type LightboxTransition = TimingConfig | ({ type: 'spring' } & SpringConfig)
 
 /** Controlled media viewer configuration. */
 export interface LightboxProps {
@@ -280,8 +273,7 @@ function useViewer({
   latestTrigger.current = getTrigger
 
   const [uiHidden, setUiHidden] = useState(false)
-  const zoomLimit =
-    hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
+  const zoomLimit = hasZoom && Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 1
 
   const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState<{
@@ -299,10 +291,7 @@ function useViewer({
   const sameImage = (a: typeof imageKey | null, b: typeof imageKey) =>
     a?.index === b.index && a?.src === b.src && a?.attempt === b.attempt
 
-  if (
-    !sameImage(activeImage.current, imageKey) ||
-    activeImage.current.open !== open
-  ) {
+  if (!sameImage(activeImage.current, imageKey) || activeImage.current.open !== open) {
     reportedError.current = null
   }
 
@@ -311,16 +300,10 @@ function useViewer({
   const currentLoad = sameImage(loaded, imageKey) ? loaded : null
   const imageInvalid = !!item && item.type !== 'video' && !item.src.trim()
   const imageFailed = imageInvalid || currentLoad?.status === 'error'
-  const imageLoading =
-    item?.type !== 'video' && !!item && !currentLoad && !imageInvalid
+  const imageLoading = item?.type !== 'video' && !!item && !currentLoad && !imageInvalid
 
   useEffect(() => {
-    if (
-      open &&
-      item &&
-      imageInvalid &&
-      !sameImage(reportedError.current, imageKey)
-    ) {
+    if (open && item && imageInvalid && !sameImage(reportedError.current, imageKey)) {
       reportedError.current = imageKey
       onImageError?.(item, index)
     }
@@ -393,11 +376,7 @@ function useViewer({
   morphing.current = morph.morphing
 
   const backdropOpacity = useDerive(
-    () =>
-      Math.max(
-        0,
-        Math.min(1, morph.progress.get() * interaction.motion.presence.get()),
-      ),
+    () => Math.max(0, Math.min(1, morph.progress.get() * interaction.motion.presence.get())),
     [morph.progress, interaction.motion.presence],
   )
 
@@ -420,8 +399,7 @@ function useViewer({
       latestTrigger.current?.(index)?.scrollIntoView?.({
         block: 'nearest',
         inline: 'nearest',
-        behavior:
-          triggerScroll === 'smooth' && !morph.reduced ? 'smooth' : 'auto',
+        behavior: triggerScroll === 'smooth' && !morph.reduced ? 'smooth' : 'auto',
       })
     }, 150)
 
@@ -436,13 +414,7 @@ function useViewer({
     if (open) {
       interaction.measure()
     }
-  }, [
-    open,
-    morph.presented,
-    interaction.measure,
-    windowSize.width,
-    windowSize.height,
-  ])
+  }, [open, morph.presented, interaction.measure, windowSize.width, windowSize.height])
 
   const controls: LightboxControls = {
     index,
@@ -531,10 +503,7 @@ function ViewerRoot({
 
   return (
     <ViewerContext.Provider value={{ ...viewer, triggerProps }}>
-      <Dialog.Root
-        open={viewer.morph.presented}
-        onOpenChange={props.onOpenChange}
-      >
+      <Dialog.Root open={viewer.morph.presented} onOpenChange={props.onOpenChange}>
         {children}
       </Dialog.Root>
     </ViewerContext.Provider>
@@ -542,17 +511,16 @@ function ViewerRoot({
 }
 
 /** Configuration for a gallery assembled from Lightbox parts. */
-export interface LightboxRootProps
-  extends Omit<
-    LightboxProps,
-    | 'open'
-    | 'index'
-    | 'onOpenChange'
-    | 'onIndexChange'
-    | 'getTrigger'
-    | 'showThumbnails'
-    | 'renderControls'
-  > {
+export interface LightboxRootProps extends Omit<
+  LightboxProps,
+  | 'open'
+  | 'index'
+  | 'onOpenChange'
+  | 'onIndexChange'
+  | 'getTrigger'
+  | 'showThumbnails'
+  | 'renderControls'
+> {
   /** Controlled visibility. */
   open?: boolean
   /** Initial uncontrolled visibility. */
@@ -665,15 +633,8 @@ export function LightboxContent({
   'aria-label'?: string
   render?: ComponentProps<typeof Dialog.Content>['render']
 }) {
-  const {
-    media,
-    index,
-    onIndexChange,
-    finalFocusRef,
-    classNames,
-    unstyled,
-    text,
-  } = useViewerContext()
+  const { media, index, onIndexChange, finalFocusRef, classNames, unstyled, text } =
+    useViewerContext()
 
   return (
     <Dialog.Content
@@ -712,9 +673,7 @@ export function LightboxContent({
         }
       }}
     >
-      <Dialog.Title className={styles.hidden}>
-        {label ?? text.dialog}
-      </Dialog.Title>
+      <Dialog.Title className={styles.hidden}>{label ?? text.dialog}</Dialog.Title>
       {children}
       <LightboxShowControls />
     </Dialog.Content>
@@ -739,9 +698,7 @@ export function LightboxViewport({
         const target = event.target as HTMLElement | null
 
         ignoreGesture.current = Boolean(
-          target?.closest?.(
-            'button, input, select, textarea, a, [role="slider"]',
-          ),
+          target?.closest?.('button, input, select, textarea, a, [role="slider"]'),
         )
 
         if (item?.type !== 'video' && !ignoreGesture.current) {
@@ -794,8 +751,7 @@ export function LightboxMediaView() {
             return null
           }
 
-          const preview =
-            neighbor.type === 'video' ? neighbor.poster : neighbor.src
+          const preview = neighbor.type === 'video' ? neighbor.poster : neighbor.src
 
           const motion = {
             translateX: direction < 0 ? trackMotion.previous : trackMotion.next,
@@ -850,9 +806,7 @@ export function LightboxMediaView() {
             controls={
               renderVideoControls ??
               (labels?.video
-                ? (player) => (
-                    <VideoControls player={player} labels={labels.video} />
-                  )
+                ? (player) => <VideoControls player={player} labels={labels.video} />
                 : undefined)
             }
             fit="contain"
@@ -901,10 +855,7 @@ export function LightboxMediaView() {
                 height: 0,
               })
 
-              if (
-                activeImage.current.open &&
-                !sameImage(reportedError.current, imageKey)
-              ) {
+              if (activeImage.current.open && !sameImage(reportedError.current, imageKey)) {
                 reportedError.current = imageKey
                 onImageError?.(item, index)
               }
@@ -934,10 +885,7 @@ export function LightboxMediaView() {
               </span>
               <button
                 type="button"
-                className={partClass(
-                  !unstyled && styles.button,
-                  classNames?.button,
-                )}
+                className={partClass(!unstyled && styles.button, classNames?.button)}
                 onClick={() => setAttempt((value) => value + 1)}
               >
                 {text.retryImage}
@@ -982,8 +930,7 @@ export function LightboxMediaView() {
 }
 
 function LightboxShowControls() {
-  const { uiHidden, setUiHidden, classNames, text, unstyled } =
-    useViewerContext()
+  const { uiHidden, setUiHidden, classNames, text, unstyled } = useViewerContext()
 
   return (
     <>
@@ -1043,12 +990,7 @@ export function LightboxClose({
       {...props}
       className={
         typeof className === 'function'
-          ? (state) =>
-              partClass(
-                !unstyled && styles.button,
-                classNames?.button,
-                className(state),
-              )
+          ? (state) => partClass(!unstyled && styles.button, classNames?.button, className(state))
           : partClass(!unstyled && styles.button, classNames?.button, className)
       }
     >
@@ -1071,16 +1013,8 @@ export function LightboxThumbnails({
   /** Replaces the thumbnail button. Forward its props to the rendered button. */
   renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton']
 } = {}) {
-  const {
-    uiHidden,
-    media,
-    index,
-    interaction,
-    onIndexChange,
-    text,
-    classNames,
-    unstyled,
-  } = useViewerContext()
+  const { uiHidden, media, index, interaction, onIndexChange, text, classNames, unstyled } =
+    useViewerContext()
 
   return (
     <>
@@ -1112,27 +1046,14 @@ export function LightboxCaption() {
   return (
     <>
       {!uiHidden && item?.caption != null && (
-        <div className={partClass(styles.caption, classNames?.caption)}>
-          {item.caption}
-        </div>
+        <div className={partClass(styles.caption, classNames?.caption)}>{item.caption}</div>
       )}
     </>
   )
 }
 
-function DefaultControls({
-  renderControls,
-}: Pick<LightboxProps, 'renderControls'>) {
-  const {
-    controls,
-    index,
-    media,
-    item,
-    zoomLimit,
-    text,
-    classNames,
-    unstyled,
-  } = useViewerContext()
+function DefaultControls({ renderControls }: Pick<LightboxProps, 'renderControls'>) {
+  const { controls, index, media, item, zoomLimit, text, classNames, unstyled } = useViewerContext()
 
   const buttonClass = partClass(!unstyled && styles.button, classNames?.button)
 
@@ -1184,11 +1105,7 @@ function DefaultControls({
   )
 }
 
-function DefaultLightbox({
-  showThumbnails,
-  renderControls,
-  ...props
-}: LightboxProps) {
+function DefaultLightbox({ showThumbnails, renderControls, ...props }: LightboxProps) {
   return (
     <ViewerRoot {...props}>
       <LightboxBackdrop />

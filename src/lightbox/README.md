@@ -621,16 +621,16 @@ On Android, placing the viewer inside a short container can leave the video cont
 ## API reference
 
 ```ts
-import { type Value } from 'one/values'
+import { type Value } from 'one/values';
 ```
 
 ```ts
-import { type SpringConfig, type TimingConfig } from 'one/values'
-import { type ComponentProps, type ReactNode } from 'react'
+import { type SpringConfig, type TimingConfig } from 'one/values';
+import { type ComponentProps, type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ### Functions
@@ -640,7 +640,7 @@ import { type ReactNode } from 'react'
 Own controlled or uncontrolled gallery visibility, selection, and triggers.
 
 ```ts
-export function useLightbox<T>(options: UseLightboxOptions<T>): LightboxState<T>
+export function useLightbox<T>(options: UseLightboxOptions<T>): LightboxState<T>;
 ```
 
 #### `useLightboxControls`
@@ -648,7 +648,7 @@ export function useLightbox<T>(options: UseLightboxOptions<T>): LightboxState<T>
 Read the active viewer controls without rendering a toolbar.
 
 ```ts
-export function useLightboxControls(): LightboxControls
+export function useLightboxControls(): LightboxControls;
 ```
 
 #### `useLightboxInteraction`
@@ -656,19 +656,13 @@ export function useLightboxControls(): LightboxControls
 Use the lightbox gesture rules with app-owned rendering and controls.
 
 ```ts
-export function useLightboxInteraction(
-  options: LightboxInteractionOptions,
-): LightboxInteraction
+export function useLightboxInteraction(options: LightboxInteractionOptions): LightboxInteraction;
 ```
 
 #### `DefaultLightbox`
 
 ```ts
-function DefaultLightbox({
-  showThumbnails,
-  renderControls,
-  ...props
-}: LightboxProps): import('one/jsx').JSX.Element
+function DefaultLightbox({ showThumbnails, renderControls, ...props }: LightboxProps): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxBackdrop`
@@ -676,11 +670,9 @@ function DefaultLightbox({
 Render the modal backdrop, including its animated opacity.
 
 ```ts
-export function LightboxBackdrop({
-  className,
-}: {
-  className?: string
-}): import('one/jsx').JSX.Element
+export function LightboxBackdrop({ className }: {
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxCaption`
@@ -688,7 +680,7 @@ export function LightboxBackdrop({
 Render the selected item's caption in the app's layout.
 
 ```ts
-export function LightboxCaption(): import('one/jsx').JSX.Element
+export function LightboxCaption(): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxClose`
@@ -696,11 +688,7 @@ export function LightboxCaption(): import('one/jsx').JSX.Element
 Render a dismiss button that preserves dialog behavior.
 
 ```ts
-export function LightboxClose({
-  children,
-  className,
-  ...props
-}: ComponentProps<typeof Dialog.Close>): import('one/jsx').JSX.Element
+export function LightboxClose({ children, className, ...props }: ComponentProps<typeof Dialog.Close>): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxContent`
@@ -708,17 +696,12 @@ export function LightboxClose({
 Render the dialog shell and preserve focus, dismissal, and keyboard paging.
 
 ```ts
-export function LightboxContent({
-  children,
-  className,
-  'aria-label': label,
-  render,
-}: {
-  children: ReactNode
-  className?: string
-  'aria-label'?: string
-  render?: ComponentProps<typeof Dialog.Content>['render']
-}): import('one/jsx').JSX.Element
+export function LightboxContent({ children, className, 'aria-label': label, render, }: {
+    children: ReactNode;
+    className?: string;
+    'aria-label'?: string;
+    render?: ComponentProps<typeof Dialog.Content>['render'];
+}): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxMediaView`
@@ -726,7 +709,7 @@ export function LightboxContent({
 Render the current image or video, swipe previews, transitions, and image retry.
 
 ```ts
-export function LightboxMediaView(): import('one/jsx').JSX.Element
+export function LightboxMediaView(): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxRoot`
@@ -734,15 +717,7 @@ export function LightboxMediaView(): import('one/jsx').JSX.Element
 Own gallery state and share viewer behavior with the composed parts.
 
 ```ts
-export function LightboxRoot({
-  open,
-  defaultOpen,
-  index,
-  defaultIndex,
-  onOpenChange,
-  onIndexChange,
-  ...props
-}: LightboxRootProps): import('one/jsx').JSX.Element
+export function LightboxRoot({ open, defaultOpen, index, defaultIndex, onOpenChange, onIndexChange, ...props }: LightboxRootProps): import("one/jsx").JSX.Element;
 ```
 
 #### `LightboxThumbnails`
@@ -750,17 +725,12 @@ export function LightboxRoot({
 Place a selectable thumbnail strip whose indicator follows swipes.
 
 ```ts
-export function LightboxThumbnails({
-  className,
-  orientation,
-  renderThumbnail,
-  renderButton,
-}?: {
-  className?: string
-  orientation?: 'horizontal' | 'vertical'
-  renderThumbnail?: ComponentProps<typeof ThumbnailStrip>['renderThumbnail']
-  renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton']
-}): import('one/jsx').JSX.Element
+export function LightboxThumbnails({ className, orientation, renderThumbnail, renderButton, }?: {
+    className?: string;
+    orientation?: 'horizontal' | 'vertical';
+    renderThumbnail?: ComponentProps<typeof ThumbnailStrip>['renderThumbnail'];
+    renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton'];
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -776,13 +746,10 @@ export function LightboxThumbnails({
 Place the viewer controls in an app-owned layout.
 
 ```ts
-export function LightboxToolbar({
-  children,
-  className,
-}: {
-  children: ReactNode | ((controls: LightboxControls) => ReactNode)
-  className?: string
-}): import('one/jsx').JSX.Element | null
+export function LightboxToolbar({ children, className, }: {
+    children: ReactNode | ((controls: LightboxControls) => ReactNode);
+    className?: string;
+}): import("one/jsx").JSX.Element | null;
 ```
 
 #### `LightboxTrigger`
@@ -790,45 +757,16 @@ export function LightboxToolbar({
 Render an opening button registered for thumbnail transitions.
 
 ```ts
-export function LightboxTrigger({
-  index,
-  children,
-  className,
-  render,
-}: {
-  index: number
-  children: ReactNode
-  className?: string
-  render?: (
-    props: LightboxTriggerProps & {
-      type: 'button'
-      children: ReactNode
-      className?: string
-    },
-  ) => ReactNode
-}):
-  | string
-  | number
-  | bigint
-  | boolean
-  | Iterable<ReactNode>
-  | Promise<
-      | string
-      | number
-      | bigint
-      | boolean
-      | import('react').ReactPortal
-      | import('react').ReactElement<
-          unknown,
-          string | import('react').JSXElementConstructor<any>
-        >
-      | Iterable<ReactNode>
-      | null
-      | undefined
-    >
-  | import('one/jsx').JSX.Element
-  | null
-  | undefined
+export function LightboxTrigger({ index, children, className, render, }: {
+    index: number;
+    children: ReactNode;
+    className?: string;
+    render?: (props: LightboxTriggerProps & {
+        type: 'button';
+        children: ReactNode;
+        className?: string;
+    }) => ReactNode;
+}): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("one/jsx").JSX.Element | null | undefined;
 ```
 
 #### `LightboxViewport`
@@ -836,13 +774,10 @@ export function LightboxTrigger({
 Attach the shared gestures to an app-positioned viewport.
 
 ```ts
-export function LightboxViewport({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}): import('one/jsx').JSX.Element
+export function LightboxViewport({ children, className, }: {
+    children: ReactNode;
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 ### Types
@@ -853,23 +788,23 @@ Optional class names added to the default viewer parts.
 
 ```ts
 export interface LightboxClassNames {
-  backdrop?: string
-  content?: string
-  viewport?: string
-  image?: string
-  video?: string
-  imageStatus?: string
-  toolbar?: string
-  button?: string
-  caption?: string
-  thumbnailScroll?: string
-  thumbnailRow?: string
-  thumbnail?: string
-  thumbnailImage?: string
-  thumbnailIndicator?: string
-  videoPreview?: string
-  morphClip?: string
-  morphImage?: string
+    backdrop?: string;
+    content?: string;
+    viewport?: string;
+    image?: string;
+    video?: string;
+    imageStatus?: string;
+    toolbar?: string;
+    button?: string;
+    caption?: string;
+    thumbnailScroll?: string;
+    thumbnailRow?: string;
+    thumbnail?: string;
+    thumbnailImage?: string;
+    thumbnailIndicator?: string;
+    videoPreview?: string;
+    morphClip?: string;
+    morphImage?: string;
 }
 ```
 
@@ -932,15 +867,15 @@ State and actions provided to app-owned lightbox controls.
 
 ```ts
 export interface LightboxControls {
-  index: number
-  count: number
-  zoomed: boolean
-  close(): void
-  previous(): void
-  next(): void
-  zoomIn(): void
-  zoomOut(): void
-  resetZoom(): void
+    index: number;
+    count: number;
+    zoomed: boolean;
+    close(): void;
+    previous(): void;
+    next(): void;
+    zoomIn(): void;
+    zoomOut(): void;
+    resetZoom(): void;
 }
 ```
 
@@ -979,10 +914,10 @@ The image's contained frame in viewport pixels.
 
 ```ts
 export interface LightboxFrame {
-  x: number
-  y: number
-  width: number
-  height: number
+    x: number;
+    y: number;
+    width: number;
+    height: number;
 }
 ```
 
@@ -1006,22 +941,22 @@ Live state and actions for an app-owned lightbox viewport.
 
 ```ts
 export interface LightboxInteraction {
-  ref(node: HTMLElement | null): undefined | (() => void)
-  viewport: {
-    width: number
-    height: number
-  }
-  frame: LightboxFrame | null
-  motion: LightboxMotion
-  transform: LightboxTransform
-  presence: number
-  trackOffset: number
-  zoomed: boolean
-  dragging: boolean
-  measure(): void
-  zoomIn(): void
-  zoomOut(): void
-  resetZoom(): void
+    ref(node: HTMLElement | null): undefined | (() => void);
+    viewport: {
+        width: number;
+        height: number;
+    };
+    frame: LightboxFrame | null;
+    motion: LightboxMotion;
+    transform: LightboxTransform;
+    presence: number;
+    trackOffset: number;
+    zoomed: boolean;
+    dragging: boolean;
+    measure(): void;
+    zoomIn(): void;
+    zoomOut(): void;
+    resetZoom(): void;
 }
 ```
 
@@ -1072,17 +1007,17 @@ Options for an app-owned lightbox viewport.
 
 ```ts
 export interface LightboxInteractionOptions {
-  open: boolean
-  index: number
-  count: number
-  imageWidth: number
-  imageHeight: number
-  maxZoom?: number
-  wheelZoom?: boolean
-  trackMotionInReact?: boolean
-  onIndexChange(index: number): void
-  onClose(): void
-  onTap?(event: LightboxInteractionTap): void
+    open: boolean;
+    index: number;
+    count: number;
+    imageWidth: number;
+    imageHeight: number;
+    maxZoom?: number;
+    wheelZoom?: boolean;
+    trackMotionInReact?: boolean;
+    onIndexChange(index: number): void;
+    onClose(): void;
+    onTap?(event: LightboxInteractionTap): void;
 }
 ```
 
@@ -1127,10 +1062,10 @@ A tap reported by an app-owned viewport.
 
 ```ts
 export interface LightboxInteractionTap {
-  target: 'image' | 'backdrop'
-  x: number
-  y: number
-  pointer: string
+    target: 'image' | 'backdrop';
+    x: number;
+    y: number;
+    pointer: string;
 }
 ```
 
@@ -1154,20 +1089,20 @@ Text and formatters for the built-in viewer and video controls.
 
 ```ts
 export interface LightboxLabels {
-  dialog: string
-  close: string
-  showControls: string
-  previous: string
-  next: string
-  zoomIn: string
-  zoomOut: string
-  imageLoading: string
-  imageError: string
-  retryImage: string
-  videoPlaceholder: string
-  counter(index: number, count: number): string
-  thumbnail(alt: string, index: number): string
-  video: Partial<VideoControlLabels>
+    dialog: string;
+    close: string;
+    showControls: string;
+    previous: string;
+    next: string;
+    zoomIn: string;
+    zoomOut: string;
+    imageLoading: string;
+    imageError: string;
+    retryImage: string;
+    videoPlaceholder: string;
+    counter(index: number, count: number): string;
+    thumbnail(alt: string, index: number): string;
+    video: Partial<VideoControlLabels>;
 }
 ```
 
@@ -1221,15 +1156,15 @@ An image or video displayed by the lightbox.
 
 ```ts
 export interface LightboxMedia {
-  src: string
-  alt: string
-  width?: number
-  height?: number
-  srcSet?: string
-  sizes?: string
-  poster?: string
-  caption?: ReactNode
-  type?: 'image' | 'video'
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    srcSet?: string;
+    sizes?: string;
+    poster?: string;
+    caption?: ReactNode;
+    type?: 'image' | 'video';
 }
 ```
 
@@ -1268,12 +1203,12 @@ Motion values for rendering without a React update on every gesture sample.
 
 ```ts
 export interface LightboxMotion {
-  x: Value<number>
-  y: Value<number>
-  scale: Value<number>
-  presence: Value<number>
-  trackOffset: Value<number>
-  imageX: Value<number>
+    x: Value<number>;
+    y: Value<number>;
+    scale: Value<number>;
+    presence: Value<number>;
+    trackOffset: Value<number>;
+    imageX: Value<number>;
 }
 ```
 
@@ -1303,30 +1238,30 @@ Controlled media viewer configuration.
 
 ```ts
 export interface LightboxProps {
-  media: readonly LightboxMedia[]
-  open: boolean
-  onOpenChange(open: boolean): void
-  index: number
-  onIndexChange(index: number): void
-  maxZoom?: number
-  hasZoom?: boolean
-  hasWheelZoom?: boolean
-  hasBackdropDismiss?: boolean
-  finalFocusRef?: {
-    readonly current: HTMLElement | null
-  }
-  onTap?: (event: LightboxTapEvent) => void
-  onImageError?(item: LightboxMedia, index: number): void
-  autoPlay?: boolean
-  showThumbnails?: boolean
-  triggerScroll?: 'smooth' | 'instant' | false
-  transition?: LightboxTransition
-  getTrigger?: (index: number) => HTMLElement | null
-  labels?: Partial<LightboxLabels>
-  unstyled?: boolean
-  classNames?: LightboxClassNames
-  renderVideoControls?: false | ((player: VideoController) => ReactNode)
-  renderControls?: (controls: LightboxControls) => ReactNode
+    media: readonly LightboxMedia[];
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    index: number;
+    onIndexChange(index: number): void;
+    maxZoom?: number;
+    hasZoom?: boolean;
+    hasWheelZoom?: boolean;
+    hasBackdropDismiss?: boolean;
+    finalFocusRef?: {
+        readonly current: HTMLElement | null;
+    };
+    onTap?: (event: LightboxTapEvent) => void;
+    onImageError?(item: LightboxMedia, index: number): void;
+    autoPlay?: boolean;
+    showThumbnails?: boolean;
+    triggerScroll?: 'smooth' | 'instant' | false;
+    transition?: LightboxTransition;
+    getTrigger?: (index: number) => HTMLElement | null;
+    labels?: Partial<LightboxLabels>;
+    unstyled?: boolean;
+    classNames?: LightboxClassNames;
+    renderVideoControls?: false | ((player: VideoController) => ReactNode);
+    renderControls?: (controls: LightboxControls) => ReactNode;
 }
 ```
 
@@ -1403,24 +1338,14 @@ export interface LightboxProps {
 Configuration for a gallery assembled from Lightbox parts.
 
 ```ts
-export interface LightboxRootProps
-  extends Omit<
-    LightboxProps,
-    | 'open'
-    | 'index'
-    | 'onOpenChange'
-    | 'onIndexChange'
-    | 'getTrigger'
-    | 'showThumbnails'
-    | 'renderControls'
-  > {
-  open?: boolean
-  defaultOpen?: boolean
-  index?: number
-  defaultIndex?: number
-  onOpenChange?(open: boolean): void
-  onIndexChange?(index: number): void
-  children: ReactNode
+export interface LightboxRootProps extends Omit<LightboxProps, 'open' | 'index' | 'onOpenChange' | 'onIndexChange' | 'getTrigger' | 'showThumbnails' | 'renderControls'> {
+    open?: boolean;
+    defaultOpen?: boolean;
+    index?: number;
+    defaultIndex?: number;
+    onOpenChange?(open: boolean): void;
+    onIndexChange?(index: number): void;
+    children: ReactNode;
 }
 ```
 
@@ -1453,19 +1378,19 @@ Gallery state and selection actions.
 
 ```ts
 export interface LightboxState<T> {
-  items: readonly T[]
-  item: T | undefined
-  count: number
-  isOpen: boolean
-  index: number
-  openAt(index?: number): void
-  close(): void
-  goTo(index: number): void
-  next(): void
-  prev(): void
-  setOpen(open: boolean): void
-  getTriggerProps(index: number): LightboxTriggerProps
-  getTrigger(index: number): HTMLElement | null
+    items: readonly T[];
+    item: T | undefined;
+    count: number;
+    isOpen: boolean;
+    index: number;
+    openAt(index?: number): void;
+    close(): void;
+    goTo(index: number): void;
+    next(): void;
+    prev(): void;
+    setOpen(open: boolean): void;
+    getTriggerProps(index: number): LightboxTriggerProps;
+    getTrigger(index: number): HTMLElement | null;
 }
 ```
 
@@ -1516,12 +1441,12 @@ A tap on an image or its surrounding backdrop.
 
 ```ts
 export interface LightboxTapEvent {
-  index: number
-  target: 'image' | 'backdrop'
-  x: number
-  y: number
-  pointerType: string
-  preventDefault(): void
+    index: number;
+    target: 'image' | 'backdrop';
+    x: number;
+    y: number;
+    pointerType: string;
+    preventDefault(): void;
 }
 ```
 
@@ -1551,13 +1476,13 @@ Attributes to forward to a replacement thumbnail button.
 
 ```ts
 export interface LightboxThumbnailButtonProps {
-  type: 'button'
-  ref(node: HTMLButtonElement | null): void
-  className: string
-  'aria-label': string
-  'aria-current'?: 'true'
-  onClick(): void
-  children: ReactNode
+    type: 'button';
+    ref(node: HTMLButtonElement | null): void;
+    className: string;
+    'aria-label': string;
+    'aria-current'?: 'true';
+    onClick(): void;
+    children: ReactNode;
 }
 ```
 
@@ -1590,9 +1515,9 @@ Position and scale of an image relative to its fitted frame.
 
 ```ts
 export interface LightboxTransform {
-  x: number
-  y: number
-  scale: number
+    x: number;
+    y: number;
+    scale: number;
 }
 ```
 
@@ -1612,11 +1537,9 @@ export interface LightboxTransform {
 One timing or physical spring settings for thumbnail transitions.
 
 ```ts
-export type LightboxTransition =
-  | TimingConfig
-  | ({
-      type: 'spring'
-    } & SpringConfig)
+export type LightboxTransition = TimingConfig | ({
+    type: 'spring';
+} & SpringConfig);
 ```
 
 #### `LightboxTriggerProps`
@@ -1625,8 +1548,8 @@ Props for a button that opens a registered thumbnail.
 
 ```ts
 export interface LightboxTriggerProps {
-  ref(node: HTMLElement | null): void
-  onClick(): void
+    ref(node: HTMLElement | null): void;
+    onClick(): void;
 }
 ```
 
@@ -1644,13 +1567,13 @@ Controlled or uncontrolled state for a gallery.
 
 ```ts
 export interface UseLightboxOptions<T> {
-  media: readonly T[]
-  isOpen?: boolean
-  defaultOpen?: boolean
-  onOpenChange?(open: boolean): void
-  index?: number
-  defaultIndex?: number
-  onIndexChange?(index: number): void
+    media: readonly T[];
+    isOpen?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    index?: number;
+    defaultIndex?: number;
+    onIndexChange?(index: number): void;
 }
 ```
 

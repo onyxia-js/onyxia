@@ -1,9 +1,4 @@
-import {
-  createGestureMachine,
-  type Intent,
-  type Transform,
-  type XY,
-} from './gesture-machine'
+import { createGestureMachine, type Intent, type Transform, type XY } from './gesture-machine'
 
 import { clamp, fit, type Rect } from './math'
 
@@ -35,12 +30,7 @@ type InteractionOptions = {
   }
   navigate(index: number): void
   close(): void
-  tap(event: {
-    target: 'image' | 'backdrop'
-    x: number
-    y: number
-    pointer: string
-  }): void
+  tap(event: { target: 'image' | 'backdrop'; x: number; y: number; pointer: string }): void
 }
 
 const identity = (): Transform => ({ x: 0, y: 0, scale: 1 })
@@ -127,9 +117,7 @@ export function createInteraction(options: InteractionOptions) {
           const { minX, maxX, minY, maxY } = command.bounds
 
           if (options.motion) {
-            finishTransform(
-              options.motion.inertia(command.velocity, command.bounds),
-            )
+            finishTransform(options.motion.inertia(command.velocity, command.bounds))
           } else {
             publish({
               transform: {
@@ -176,19 +164,10 @@ export function createInteraction(options: InteractionOptions) {
             const from = options.index()
             const destination =
               !command.cancelled && Math.abs(projected) > threshold
-                ? clamp(
-                    from + (projected < 0 ? 1 : -1),
-                    0,
-                    Math.max(0, options.count() - 1),
-                  )
+                ? clamp(from + (projected < 0 ? 1 : -1), 0, Math.max(0, options.count() - 1))
                 : from
 
-            const target =
-              destination === from
-                ? 0
-                : destination > from
-                  ? -view().w
-                  : view().w
+            const target = destination === from ? 0 : destination > from ? -view().w : view().w
 
             const track = options.motion?.track
 
@@ -200,11 +179,7 @@ export function createInteraction(options: InteractionOptions) {
                   return
                 }
 
-                if (
-                  options.interactive() &&
-                  options.index() === from &&
-                  destination !== from
-                ) {
+                if (options.interactive() && options.index() === from && destination !== from) {
                   options.navigate(destination)
                 }
 

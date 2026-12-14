@@ -84,8 +84,7 @@ test('a completed swipe changes page only once', () => {
 test('an interrupted settle cannot overwrite a newer gesture or reset', async () => {
   let live = { transform: { x: 0, y: 0, scale: 1 }, presence: 1 }
   const completions: ((finished: boolean) => void)[] = []
-  const pending = () =>
-    new Promise<boolean>((resolve) => completions.push(resolve))
+  const pending = () => new Promise<boolean>((resolve) => completions.push(resolve))
 
   const viewer = createInteraction({
     size: () => ({ width: 400, height: 300 }),

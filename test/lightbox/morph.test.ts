@@ -49,13 +49,9 @@ test('respects visible ancestor clipping and contain-fitted thumbnail geometry',
 test('does not animate missing, invalid or offscreen geometry', () => {
   const base = { viewport, imageWidth: 400, imageHeight: 200 }
 
-  expect(
-    createMorphPlan({ ...base, trigger: { x: 500, y: 500, w: 40, h: 40 } }),
-  ).toBeNull()
+  expect(createMorphPlan({ ...base, trigger: { x: 500, y: 500, w: 40, h: 40 } })).toBeNull()
 
-  expect(
-    createMorphPlan({ ...base, trigger: { x: 30, y: 40, w: 0, h: 40 } }),
-  ).toBeNull()
+  expect(createMorphPlan({ ...base, trigger: { x: 30, y: 40, w: 0, h: 40 } })).toBeNull()
 
   expect(
     createMorphPlan({

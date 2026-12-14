@@ -65,9 +65,7 @@ function boundedIndex(value: number, count: number) {
 }
 
 /** Own controlled or uncontrolled gallery visibility, selection, and triggers. */
-export function useLightbox<T>(
-  options: UseLightboxOptions<T>,
-): LightboxState<T> {
+export function useLightbox<T>(options: UseLightboxOptions<T>): LightboxState<T> {
   const triggers = useRef(new Map<number, HTMLElement>())
   const [ownOpen, setOwnOpen] = useState(options.defaultOpen ?? false)
   const [ownIndex, setOwnIndex] = useState(() =>
@@ -146,7 +144,6 @@ export function useLightbox<T>(
     prev: () => goTo(index - 1),
     setOpen,
     getTriggerProps,
-    getTrigger: (triggerIndex: number) =>
-      triggers.current.get(triggerIndex) ?? null,
+    getTrigger: (triggerIndex: number) => triggers.current.get(triggerIndex) ?? null,
   }
 }

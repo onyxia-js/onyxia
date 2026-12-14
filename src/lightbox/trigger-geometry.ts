@@ -33,29 +33,19 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
   const view = owner?.defaultView
   const styleOf =
     view?.getComputedStyle?.bind(view) ??
-    (typeof window === 'undefined'
-      ? undefined
-      : window.getComputedStyle?.bind(window))
+    (typeof window === 'undefined' ? undefined : window.getComputedStyle?.bind(window))
 
   // Some hosts expose geometry without computed CSS.
   if (!styleOf) {
     return { trigger: triggerRect }
   }
 
-  const image =
-    trigger.tagName?.toLowerCase() === 'img'
-      ? trigger
-      : trigger.querySelector?.('img')
+  const image = trigger.tagName?.toLowerCase() === 'img' ? trigger : trigger.querySelector?.('img')
 
   const imageRect = image ? rectOf(image) : triggerRect
   const read = (
     element: Element,
-    key:
-      | 'overflowX'
-      | 'overflowY'
-      | 'objectFit'
-      | 'objectPosition'
-      | 'borderTopLeftRadius',
+    key: 'overflowX' | 'overflowY' | 'objectFit' | 'objectPosition' | 'borderTopLeftRadius',
     css: string,
     shorthand?: string,
   ) => {
@@ -102,9 +92,7 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
       return 0
     }
 
-    return value.split(/\s+/)[0]?.endsWith('%')
-      ? (number * Math.min(box.w, box.h)) / 100
-      : number
+    return value.split(/\s+/)[0]?.endsWith('%') ? (number * Math.min(box.w, box.h)) / 100 : number
   }
 
   return {
@@ -113,29 +101,18 @@ export function measureTrigger(trigger: HTMLElement): TriggerGeometry {
     visible,
     radius: Math.max(
       radius(
-        read(
-          trigger,
-          'borderTopLeftRadius',
-          'border-top-left-radius',
-          'border-radius',
-        ),
+        read(trigger, 'borderTopLeftRadius', 'border-top-left-radius', 'border-radius'),
         triggerRect,
       ),
       image
         ? radius(
-            read(
-              image,
-              'borderTopLeftRadius',
-              'border-top-left-radius',
-              'border-radius',
-            ),
+            read(image, 'borderTopLeftRadius', 'border-top-left-radius', 'border-radius'),
             imageRect,
           )
         : 0,
     ),
     objectFit:
-      image &&
-      ['contain', 'scale-down'].includes(read(image, 'objectFit', 'object-fit'))
+      image && ['contain', 'scale-down'].includes(read(image, 'objectFit', 'object-fit'))
         ? 'contain'
         : 'cover',
     objectPosition: image

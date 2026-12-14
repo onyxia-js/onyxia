@@ -1,11 +1,5 @@
 import { useDeriveFields, type Value } from 'one/values'
-import {
-  Fragment,
-  type ReactNode,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 import type { Rect } from './math'
 import { thumbnailBox } from './thumbnail-layout'
@@ -51,11 +45,7 @@ type ThumbnailStripProps = {
     props: LightboxThumbnailButtonProps,
     state: { index: number; selected: boolean },
   ) => ReactNode
-  renderThumbnail?: (
-    item: ThumbnailItem,
-    index: number,
-    selected: boolean,
-  ) => ReactNode
+  renderThumbnail?: (item: ThumbnailItem, index: number, selected: boolean) => ReactNode
   classNames?: {
     thumbnailScroll?: string
     thumbnailRow?: string
@@ -90,8 +80,7 @@ export function ThumbnailStrip({
   const buttons = useRef(new Map<number, HTMLButtonElement>())
   const [boxes, setBoxes] = useState<Map<number, Rect>>(() => new Map())
   const indicator = useDeriveFields(() => {
-    const progress =
-      index - (viewportWidth ? trackOffset.get() / viewportWidth : 0)
+    const progress = index - (viewportWidth ? trackOffset.get() / viewportWidth : 0)
 
     const box = thumbnailBox(boxes, progress)
 
@@ -156,9 +145,7 @@ export function ThumbnailStrip({
     <div
       ref={scroll}
       className={partClass(
-        orientation === 'vertical'
-          ? styles.verticalThumbnailScroll
-          : styles.thumbnailScroll,
+        orientation === 'vertical' ? styles.verticalThumbnailScroll : styles.thumbnailScroll,
         classNames?.thumbnailScroll,
         className,
       )}
@@ -181,10 +168,7 @@ export function ThumbnailStrip({
             <img
               src={item.type === 'video' ? item.poster : item.src || undefined}
               alt=""
-              className={partClass(
-                styles.thumbnailImage,
-                classNames?.thumbnailImage,
-              )}
+              className={partClass(styles.thumbnailImage, classNames?.thumbnailImage)}
             />
           )
 
@@ -211,9 +195,7 @@ export function ThumbnailStrip({
           const key = `${item.src}:${itemIndex}`
 
           return renderButton ? (
-            <Fragment key={key}>
-              {renderButton(props, { index: itemIndex, selected })}
-            </Fragment>
+            <Fragment key={key}>{renderButton(props, { index: itemIndex, selected })}</Fragment>
           ) : (
             <button key={key} {...props} type="button" />
           )

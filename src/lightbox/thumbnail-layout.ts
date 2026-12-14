@@ -2,10 +2,7 @@ import type { Rect } from './math'
 import { clamp, lerp } from './math'
 
 /** Interpolate the mounted thumbnails, including sparse strips and overscroll. */
-export function thumbnailBox(
-  boxes: ReadonlyMap<number, Rect>,
-  progress: number,
-): Rect | null {
+export function thumbnailBox(boxes: ReadonlyMap<number, Rect>, progress: number): Rect | null {
   const indices = [...boxes.keys()].sort((a, b) => a - b)
 
   if (!indices.length) {

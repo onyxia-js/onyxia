@@ -146,10 +146,7 @@ export function createGestureMachine(env: MachineEnv): {
     ) {
       out.push({ kind: 'close', velocity: v })
     } else {
-      out.push(
-        { kind: 'settle', t: { x: 0, y: 0, scale: 1 } },
-        { kind: 'restorePresence' },
-      )
+      out.push({ kind: 'settle', t: { x: 0, y: 0, scale: 1 } }, { kind: 'restorePresence' })
     }
 
     return out
@@ -241,9 +238,7 @@ export function createGestureMachine(env: MachineEnv): {
           } else {
             // A mouse swiping slightly diagonally is still swiping; only a clearly vertical drag dismisses.
             const horizontal =
-              g.pointer === 'mouse' && env.itemCount() > 1
-                ? ady <= adx * 1.5
-                : adx > ady
+              g.pointer === 'mouse' && env.itemCount() > 1 ? ady <= adx * 1.5 : adx > ady
 
             if (!horizontal) {
               g = { ...g, kind: 'dismiss' }
@@ -307,11 +302,7 @@ export function createGestureMachine(env: MachineEnv): {
         }
 
         if (gesture.kind === 'dismiss') {
-          return letGo(
-            intent.at.y - gesture.start.y,
-            intent.velocity,
-            intent.cancelled,
-          )
+          return letGo(intent.at.y - gesture.start.y, intent.velocity, intent.cancelled)
         }
 
         const t = env.transform()
@@ -375,14 +366,8 @@ export function createGestureMachine(env: MachineEnv): {
           {
             kind: 'set',
             t: {
-              x:
-                pinch.m.x -
-                (pinch.m0.x - (f.x + pinch.x0)) * (s / pinch.s0) -
-                f.x,
-              y:
-                pinch.m.y -
-                (pinch.m0.y - (f.y + pinch.y0)) * (s / pinch.s0) -
-                f.y,
+              x: pinch.m.x - (pinch.m0.x - (f.x + pinch.x0)) * (s / pinch.s0) - f.x,
+              y: pinch.m.y - (pinch.m0.y - (f.y + pinch.y0)) * (s / pinch.s0) - f.y,
               scale: s,
             },
           },
@@ -487,16 +472,8 @@ export function createGestureMachine(env: MachineEnv): {
           {
             kind: 'set',
             t: {
-              x: clamp(
-                zoomAt(f.x, t.x, t.scale, s1, intent.focal.x),
-                b.minX,
-                b.maxX,
-              ),
-              y: clamp(
-                zoomAt(f.y, t.y, t.scale, s1, intent.focal.y),
-                b.minY,
-                b.maxY,
-              ),
+              x: clamp(zoomAt(f.x, t.x, t.scale, s1, intent.focal.x), b.minX, b.maxX),
+              y: clamp(zoomAt(f.y, t.y, t.scale, s1, intent.focal.y), b.minY, b.maxY),
               scale: s1,
             },
           },

@@ -6,11 +6,6 @@ type ImageProps = JSX.IntrinsicElements['img'] & {
 }
 
 /** On native, a single source is used for each image. */
-export function MediaImage({
-  srcSet: _srcSet,
-  sizes: _sizes,
-  alt,
-  ...props
-}: ImageProps) {
+export function MediaImage({ srcSet: _srcSet, sizes: _sizes, alt, ...props }: ImageProps) {
   return <img {...props} alt={alt} />
 }

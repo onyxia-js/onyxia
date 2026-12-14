@@ -48,16 +48,11 @@ test('translates taps and straight drags while rejecting unsupported paths', asy
     ]
 
     const curved = [straight[0], { ...straight[1], y: 40 }, straight[2]]
-    const multiPointer = [
-      straight[0],
-      { ...straight[1], pointerId: 2 },
-      straight[2],
-    ]
+    const multiPointer = [straight[0], { ...straight[1], pointerId: 2 }, straight[2]]
 
     child.stdin.write(
-      [tap, straight, curved, multiPointer]
-        .map((samples) => JSON.stringify(samples))
-        .join('\n') + '\n',
+      [tap, straight, curved, multiPointer].map((samples) => JSON.stringify(samples)).join('\n') +
+        '\n',
     )
 
     await child.stdin.end()
@@ -68,11 +63,7 @@ test('translates taps and straight drags while rejecting unsupported paths', asy
       .map((line) => JSON.parse(line))
 
     expect(await child.exited).toBe(0)
-    expect(output.slice(0, 3)).toEqual([
-      { ready: true },
-      { ok: true },
-      { ok: true },
-    ])
+    expect(output.slice(0, 3)).toEqual([{ ready: true }, { ok: true }, { ok: true }])
 
     expect(output[3].error).toContain('straight, uniformly timed drags')
     expect(output[4].error).toContain('one completed touch')

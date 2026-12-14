@@ -147,19 +147,10 @@ export function createParts<P extends Primitive, const Tags extends SlotTags<P>>
                 return oneJsx(hostTag, { ...slotProps, motion })
               }
 
-              const element = renderElement(
-                hostTag,
-                { ...slotProps, motion },
-                render,
-                state,
-              )
+              const element = renderElement(hostTag, { ...slotProps, motion }, render, state)
 
               return typeof element.type === 'string'
-                ? oneJsx(
-                    element.type as Tag,
-                    element.props,
-                    element.key ?? undefined,
-                  )
+                ? oneJsx(element.type as Tag, element.props, element.key ?? undefined)
                 : element
             }
           : render

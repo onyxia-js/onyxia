@@ -21,12 +21,7 @@ type Options = {
   canStartGesture?(): boolean
   onIndexChange(index: number): void
   onClose(): void
-  onTap(event: {
-    target: 'image' | 'backdrop'
-    x: number
-    y: number
-    pointer: string
-  }): void
+  onTap(event: { target: 'image' | 'backdrop'; x: number; y: number; pointer: string }): void
 }
 
 /** Wires One's pan, pinch, and tap recognizers to the shared interaction rules. */
@@ -71,8 +66,7 @@ export function useInteraction(options: Options) {
       count: () => latest.current.count,
       index: () => latest.current.index,
       maxZoom: () => latest.current.maxZoom,
-      interactive: () =>
-        latest.current.open && (latest.current.canInteract?.() ?? true),
+      interactive: () => latest.current.open && (latest.current.canInteract?.() ?? true),
       update: (state, patch) => {
         if (patch.transform) {
           x.set(patch.transform.x)
@@ -141,12 +135,7 @@ export function useInteraction(options: Options) {
           return finished.every(Boolean)
         },
         inertia: async (velocity, bounds) => {
-          const run = (
-            value: typeof x,
-            speed: number,
-            min: number,
-            max: number,
-          ) => {
+          const run = (value: typeof x, speed: number, min: number, max: number) => {
             const current = value.get()
 
             if (latest.current.reducedMotion) {
@@ -165,9 +154,7 @@ export function useInteraction(options: Options) {
               )
             }
 
-            return value.setSource(
-              values.Values.decay(speed, { clamp: [min, max] }),
-            )
+            return value.setSource(values.Values.decay(speed, { clamp: [min, max] }))
           }
 
           const finished = await Promise.all([
@@ -230,9 +217,7 @@ export function useInteraction(options: Options) {
       }
     }
 
-    const unsubscribe = [x, y, scale, presence, trackOffset].map((value) =>
-      value.subscribe(sync),
-    )
+    const unsubscribe = [x, y, scale, presence, trackOffset].map((value) => value.subscribe(sync))
 
     return () => {
       for (const release of unsubscribe) {
@@ -250,11 +235,7 @@ export function useInteraction(options: Options) {
   const measure = useCallback(() => {
     const rect = host.current?.getBoundingClientRect()
 
-    if (
-      rect &&
-      (rect.width !== bounds.current.width ||
-        rect.height !== bounds.current.height)
-    ) {
+    if (rect && (rect.width !== bounds.current.width || rect.height !== bounds.current.height)) {
       bounds.current = { width: rect.width, height: rect.height }
       setViewport(bounds.current)
     }
@@ -288,11 +269,7 @@ export function useInteraction(options: Options) {
             kind: 'panStart',
             at: point(event),
             pointer:
-              event.source === 'touch'
-                ? 'touch'
-                : event.source === 'wheel'
-                  ? 'wheel'
-                  : 'mouse',
+              event.source === 'touch' ? 'touch' : event.source === 'wheel' ? 'wheel' : 'mouse',
           })
         },
         onChange: (event) => send({ kind: 'panMove', at: point(event) }),
@@ -319,8 +296,7 @@ export function useInteraction(options: Options) {
 
           send({ kind: 'pinchMove', a, b })
         },
-        onFinalize: (_event, success) =>
-          send({ kind: 'pinchEnd', cancelled: !success }),
+        onFinalize: (_event, success) => send({ kind: 'pinchEnd', cancelled: !success }),
       }),
       Gestures.exclusive(
         Gestures.tap({
@@ -378,9 +354,7 @@ export function useInteraction(options: Options) {
     getViewportRect: (): Rect | null => {
       const rect = host.current?.getBoundingClientRect()
 
-      return rect
-        ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
-        : null
+      return rect ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height } : null
     },
   }
 }

@@ -163,12 +163,7 @@ describe('thumbVisualFrom', () => {
   })
 
   it('clamps radius to half the clip shorter side', () => {
-    const v = thumbVisualFrom(
-      { x: 0, y: 0, w: 120, h: 80 },
-      { x: 0, y: 0, w: 402, h: 874 },
-      1,
-      60,
-    )
+    const v = thumbVisualFrom({ x: 0, y: 0, w: 120, h: 80 }, { x: 0, y: 0, w: 402, h: 874 }, 1, 60)
 
     expect(v.radius).toBe(40)
   })

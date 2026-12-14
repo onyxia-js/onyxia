@@ -110,9 +110,7 @@ export function installRootDocumentMethods(element: HTMLElement | null) {
       body: {
         configurable: true,
         get() {
-          return typeof document.body?.querySelectorAll === 'function'
-            ? document.body
-            : root
+          return typeof document.body?.querySelectorAll === 'function' ? document.body : root
         },
       },
     })
