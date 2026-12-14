@@ -4,25 +4,35 @@ hype: 70
 
 ### Open full-screen image and video galleries
 
-Use the experimental `onyxia/lightbox` module to page through media, pinch to zoom, dismiss by dragging, and open from registered thumbnails. Images and videos support animated swipe paging and drag dismissal; image gestures settle with springs and pan momentum. Add a thumbnail strip or supply your own gallery controls, video transport, and viewport behavior with One motion values and zoom state. The source gallery follows the selected item, image entries can include responsive sources for web, video posters appear in the player and swipe previews, and built-in labels and rich captions can be customized. Configure thumbnail transitions with One timing or physical spring values. Choose a focus target for when the viewer closes with `finalFocusRef`. On iOS, the modal hides background controls from accessibility while it is open. When an image tap hides the toolbar, a Show controls button restores it. The backdrop fades with thumbnail transitions and drag dismissal. Thumbnail openings fall back safely if the selected image fails or changes while dimensions load. Failed images show a retry action and can be observed through `onImageError`. Arrow keys stay with editable fields and video seeking controls. Compose a custom viewer with `Lightbox.Root` and reusable dialog, viewport, media, and thumbnail parts. Use `unstyled` and the Panda slot recipe to apply your app’s theme.
+Open images and videos from thumbnails with the experimental `onyxia/lightbox` module. Swipe between items, pinch to zoom photos, and drag to dismiss. Use the built-in viewer or compose your own layout and style it with CSS or Panda.
 
 ```tsx
-import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+import { Lightbox, type LightboxMedia } from 'onyxia/lightbox'
 
 export function Gallery({ media }: { media: LightboxMedia[] }) {
-  const gallery = useLightbox({ media })
   return (
-    <section>
-      <button type="button" {...gallery.getTriggerProps(0)}>Open gallery</button>
-      <Lightbox media={media} open={gallery.isOpen} onOpenChange={gallery.setOpen}
-        index={gallery.index} onIndexChange={gallery.goTo} getTrigger={gallery.getTrigger} showThumbnails />
-    </section>
+    <Lightbox.Root media={media}>
+      <Lightbox.Trigger index={0}>Open gallery</Lightbox.Trigger>
+      <Lightbox.Backdrop />
+      <Lightbox.Content>
+        <Lightbox.Viewport>
+          <Lightbox.Media />
+        </Lightbox.Viewport>
+        <Lightbox.Toolbar>
+          <Lightbox.Close />
+        </Lightbox.Toolbar>
+        <Lightbox.Thumbnails />
+      </Lightbox.Content>
+    </Lightbox.Root>
   )
 }
 ```
 
-See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/lightbox/README.md) for video, gesture options, and custom rendering.
+See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/lightbox/README.md) for setup and customization.
 
 #### Limitations
 
-Transitions use one radius for all corners. On native hosts without computed styles, inline thumbnail styles are measured but CSS class-based crop, clipping, or rounded corners may be missed. A video without a poster shows a labeled placeholder during a swipe. Video availability depends on the One host's video backend. One 3.2.2 can cancel web drags that blur a focused element; the One 3.3.5 web gesture adapter passes the regression check. Browser interaction, iOS headless behavior, and iOS simulator button navigation, pinch zoom, drag paging and dismissal, and video playback progress are tested; Opening, button and drag paging, drag dismissal, closing, and bundled video playback progress were exercised on macOS, where the tested host exposes gallery images with an unknown accessibility role. On the tested Android host, short ancestor containers can clip video controls from accessibility, and background content remains exposed while the modal is open. Opening, button and swipe paging, zoom controls, and drag dismissal were exercised on a physical Android device; bundled MP4 playback advanced in a full-height fixture. Android pinch zoom, screen-reader interaction, Linux, and other physical-device accessibility are not yet qualified.
+- Thumbnail transitions use one corner radius and may miss class-based crop or clipping on native hosts without computed styles.
+- Video requires a One host with playback support. Clips without posters show a placeholder during swipes.
+- Starting a web drag can cancel it if a focused element blurs on One 3.2.2. The interaction passes on One 3.3.5.
+- On tested Android builds, the modal can expose background content to accessibility, and short containers can clip accessible video controls. On tested macOS builds, images lack the expected accessibility role. Android pinch zoom and Linux runtime behavior remain unverified.
