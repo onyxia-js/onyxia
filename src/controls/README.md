@@ -11,6 +11,14 @@ Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists
 
 Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. The controls use UI SDK primitives through Onyxia's adapter and do not require One's skin.
 
+```tsx
+import { Switch } from 'onyxia/controls'
+
+function Notifications() {
+  return <Switch label="Send reminders" defaultChecked />
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Style individual controls
 
 Use ordinary classes for instance styling. Editors accept `classNames` for their field, label, messages, input, and clear action; `Select` accepts classes for each of its parts. Other controls accept `className` on their visual root. In Panda apps, use the preset's [theme tokens](../pandacss/README.md#override-onyxias-token-scales) for shared defaults and generated classes for instance overrides.

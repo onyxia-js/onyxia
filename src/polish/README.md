@@ -9,6 +9,14 @@ Opt-in interactions for One controls (press feedback, motion preferences, revers
 
 Start with semantic HTML and One's built-in behavior. Add Polish for design choices your app controls, such as how a button responds visually to a press.
 
+```tsx
+import { PressFeedback } from 'onyxia/polish'
+
+function SaveButton({ save }: { save: () => void }) {
+  return <PressFeedback><button onClick={save}>Save</button></PressFeedback>
+}
+```
+
 ### ![](../../assets/readme-icons/adjustments.svg)Set interaction defaults
 
 Scope defaults with PolishProvider. A nested MotionProvider inherits unspecified phases and spring fields. A speed of two halves durations. Intensity scales spatial travel from zero to one. Choose zero to keep fades or `'none'` to skip transitions. The opacity treatment keeps fades under reduced motion and skips spatial settling. Keyboard activation skips motion by default.
