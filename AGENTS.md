@@ -1,6 +1,6 @@
 # Onyxia
 
-Onyxia is an optional package that builds on One's standard library. Onyxia itself is not a One app. Use `bun run lint`, `bun run format:check`, and `bun run test` to check changes in this repository.
+Onyxia is an optional package that builds on One's standard library. Onyxia itself is not a One app. Use `bun run format:check` and `bun run test` to check changes in this repository.
 
 Run `bun run format` to apply Onyxia's source formatting and safe lint fixes. See [formatting and linting](CONTRIBUTING.md#formatting-and-linting).
 

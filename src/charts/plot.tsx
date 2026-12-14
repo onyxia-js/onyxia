@@ -57,7 +57,7 @@ export function PlotChart({
     <>
       {scene && scene.points.length > 0 ? (
         <>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: The chart data buttons provide keyboard and assistive activation. */}
+          {/* The chart data buttons provide keyboard and assistive activation. */}
           <div
             role="presentation"
             style={{

@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { $ } from 'bun'
 import { generateMarkdownForModule } from 'exports-md'
 import { exports as moduleExports, name as packageName } from '../package.json'
 import { renderApiIndex } from './api-index'
@@ -38,11 +37,6 @@ const updates = await Promise.all(
       const guide = withModuleStatus(prefix, subpath, assetDirectory)
       const api = markdown.replace(/^#{2,3} /gm, '#$&').replace(/^# .+/, '## API reference')
 
-      const formatted =
-        await $`${process.execPath} run biome format --stdin-file-path=README.md < ${new Response(api)}`
-          .cwd(cwd)
-          .text()
-
       const [paragraph] = withoutModuleStatus(intro)
         .replace(/^# .+\r?\n/, '')
         .split(/^ {0,3}##(?:[ \t]|$)/m, 1)[0]
@@ -55,7 +49,7 @@ const updates = await Promise.all(
       return {
         readme,
         existing,
-        updated: `${guide}${boundary}\n${formatted}`,
+        updated: `${guide}${boundary}\n${api.trimEnd()}\n`,
         entry: description ? `${link} — ${description}` : link,
       }
     }),

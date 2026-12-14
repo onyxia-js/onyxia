@@ -8,10 +8,8 @@ Install Bun dependencies, including the prebuilt formatter CLI.
 bun install --frozen-lockfile
 ```
 
-Run `bun run format` to apply formatting and safe lint fixes, including
-adding braces to control statements. Use `bun run format:check` to check
-without writing. `bun run lint` runs Biome's lint rules.
-
-`onyxia-fmt` formats JavaScript and TypeScript source using
-[`.oxfmtrc.json`](.oxfmtrc.json). Biome formats the other supported files
-and continues to format generated documentation snippets.
+Run `bun run format` to format JavaScript and TypeScript and apply safe lint
+fixes, including adding braces to control statements. Run
+`bun run format:check` to check without writing. Both commands use
+[`.oxfmtrc.json`](.oxfmtrc.json). Use `bun run lint:markdown` to check module
+README conventions.

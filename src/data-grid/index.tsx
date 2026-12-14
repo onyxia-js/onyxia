@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/a11y/useSemanticElements: VirtualList inserts scroll and measurement wrappers that require ARIA table roles. */
-/** biome-ignore-all lint/a11y/useFocusableInteractive: Table rows and headers delegate focus to their controls. */
+/** VirtualList inserts scroll and measurement wrappers that require ARIA table roles. */
+/** Table rows and headers delegate focus to their controls. */
 import type { Cell, Header, Row, RowData } from '@tanstack/table-core'
 import type { VirtualListHandle, VirtualListProps } from 'one'
 import { Checkbox, Scroll, VirtualList } from 'one/ui'
@@ -1769,7 +1769,7 @@ export function DataGrid<T extends RowData>({
       )
 
       return (
-        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
+        // Both cell and gridcell support aria-colindex.
         <div
           key={cell.id}
           {...keyboard.cell(
@@ -1814,7 +1814,7 @@ export function DataGrid<T extends RowData>({
     const content = (
       <>
         {rowSelection && (
-          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
+          // Both cell and gridcell support aria-colindex.
           <div
             {...keyboard.cell(row.id, selectionKeyboardColumn, selectByKeyboard)}
             role={bodyCellRole}
@@ -1875,7 +1875,7 @@ export function DataGrid<T extends RowData>({
           cells.map(renderValue)
         )}
         {showActions && (
-          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both cell and gridcell support aria-colindex.
+          // Both cell and gridcell support aria-colindex.
           <div
             {...keyboard.cell(
               row.id,
@@ -2052,7 +2052,7 @@ export function DataGrid<T extends RowData>({
         scrollOffset={offset}
         onScroll={bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined}
       >
-        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: The table, grid, and treegrid roles support accessible names. */}
+        {/* The table, grid, and treegrid roles support accessible names. */}
         <div
           {...keyboard.grid}
           id={id}

@@ -190,15 +190,13 @@
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:sandbox": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun scripts/devtools-sandbox.ts",
     "prepack": "bun run build",
-    "lint": "biome lint .",
     "lint:markdown": "bun scripts/lint-module-readmes.ts",
-    "format": "onyxia-fmt && biome format --write .",
-    "format:check": "onyxia-fmt --check && biome format .",
+    "format": "onyxia-fmt",
+    "format:check": "onyxia-fmt --check",
     "test": "bun run build && bun test ./test/",
     "postbuild": "bun scripts/build-tray.ts && bun scripts/rewrite-internal-imports.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@iconify-json/heroicons": "^1.2.3",
     "@onyxia-js/fmt": "0.5.0",
     "@pandacss/dev": "2.7.0",

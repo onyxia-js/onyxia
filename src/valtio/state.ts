@@ -83,7 +83,7 @@ export type MountDisposable =
   | Disposable
 
 /** Result accepted from an {@link onMount} callback. */
-// biome-ignore lint/suspicious/noConfusingVoidType: Setup callbacks can return nothing and infer void.
+// Setup callbacks can return nothing and infer void.
 export type MountResult = void | MountDisposable | readonly MountDisposable[]
 
 /** Setup callback activated while its proxy is reachable from a mounted proxy root. */

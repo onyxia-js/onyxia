@@ -1,5 +1,5 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: Preserve upstream Robot's public type signatures.
-// biome-ignore-all lint/complexity/noBannedTypes: Preserve upstream Robot's generic defaults and constraints.
+// Preserve upstream Robot's public type signatures.
+// Preserve upstream Robot's generic defaults and constraints.
 
 /** Collects the property keys of an object's string-keyed values. */
 type NestedKeys<T> = T extends object
