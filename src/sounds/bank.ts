@@ -22,9 +22,7 @@ export function makeSoundBank(
   host: Pick<SoundCapabilities, 'supported' | 'userGestureRequired' | 'reason'>,
   { maxVoices = 6 }: SoundBankOptions = {},
 ): SoundBank {
-  const limit = Number.isFinite(maxVoices)
-    ? Math.max(1, Math.floor(maxVoices))
-    : 6
+  const limit = Number.isFinite(maxVoices) ? Math.max(1, Math.floor(maxVoices)) : 6
 
   const clips = new Map<string, Clip>()
   const voices: Voice[] = []
@@ -95,9 +93,7 @@ export function makeSoundBank(
 
           const check = (status: AudioStatus) => {
             if (status.error) {
-              finish(
-                new Error(`Failed to load sound '${name}': ${status.error}`),
-              )
+              finish(new Error(`Failed to load sound '${name}': ${status.error}`))
             } else if (status.isLoaded) {
               clip.ready = true
               finish()
@@ -182,27 +178,22 @@ export function makeSoundBank(
 
         voices.push(voice)
         try {
-          player.volume = Number.isFinite(volume)
-            ? Math.max(0, Math.min(1, volume))
-            : 1
+          player.volume = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1
 
-          subscription = player.addListener(
-            'playbackStatusUpdate',
-            (status) => {
-              if (status.error) {
-                finish(false)
-                remove()
-              } else {
-                if (status.playing || status.didJustFinish) {
-                  finish(true)
-                }
-
-                if (status.didJustFinish) {
-                  remove()
-                }
+          subscription = player.addListener('playbackStatusUpdate', (status) => {
+            if (status.error) {
+              finish(false)
+              remove()
+            } else {
+              if (status.playing || status.didJustFinish) {
+                finish(true)
               }
-            },
-          )
+
+              if (status.didJustFinish) {
+                remove()
+              }
+            }
+          })
 
           // Do not await loading here: web playback must start in the gesture handler.
           player.play()

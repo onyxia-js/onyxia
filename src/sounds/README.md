@@ -107,7 +107,7 @@ bank.dispose()
 Create an owned bank of named, overlapping sound effects.
 
 ```ts
-export function createSoundBank(options?: SoundBankOptions): SoundBank
+export function createSoundBank(options?: SoundBankOptions): SoundBank;
 ```
 
 ### Types
@@ -118,8 +118,8 @@ Options for one playback.
 
 ```ts
 export type PlaySoundOptions = {
-  volume?: number
-}
+    volume?: number;
+};
 ```
 
 **Properties**
@@ -133,11 +133,11 @@ An owned collection of named sound clips.
 
 ```ts
 export interface SoundBank {
-  capabilities(): SoundCapabilities
-  load(name: string, source: SoundSource): Promise<void>
-  play(name: string, options?: PlaySoundOptions): Promise<boolean>
-  stop(name?: string): void
-  dispose(): void
+    capabilities(): SoundCapabilities;
+    load(name: string, source: SoundSource): Promise<void>;
+    play(name: string, options?: PlaySoundOptions): Promise<boolean>;
+    stop(name?: string): void;
+    dispose(): void;
 }
 ```
 
@@ -164,8 +164,8 @@ Options for creating a sound bank.
 
 ```ts
 export type SoundBankOptions = {
-  maxVoices?: number
-}
+    maxVoices?: number;
+};
 ```
 
 **Properties**
@@ -179,11 +179,11 @@ Playback support and limits for a sound bank.
 
 ```ts
 export type SoundCapabilities = {
-  supported: boolean
-  userGestureRequired: boolean
-  maxVoices: number
-  reason?: string
-}
+    supported: boolean;
+    userGestureRequired: boolean;
+    maxVoices: number;
+    reason?: string;
+};
 ```
 
 **Properties**
@@ -205,9 +205,7 @@ export type SoundCapabilities = {
 A URI string or an object containing the URI of an audio clip.
 
 ```ts
-export type SoundSource =
-  | string
-  | {
-      uri: string
-    }
+export type SoundSource = string | {
+    uri: string;
+};
 ```

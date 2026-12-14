@@ -39,8 +39,7 @@ function fixture(initiallyLoaded = false) {
     }
   }
 
-  const create = (source: string) =>
-    new FakePlayer(source) as unknown as AudioPlayer
+  const create = (source: string) => new FakePlayer(source) as unknown as AudioPlayer
 
   return { players, create }
 }
@@ -160,13 +159,8 @@ describe('sound bank', () => {
 
     await expect(unsupported.load('tap', '/tap')).rejects.toThrow('No audio')
     expect(await unsupported.play('tap')).toBe(false)
-    expect(
-      makeSoundBank(f.create, host, { maxVoices: NaN }).capabilities()
-        .maxVoices,
-    ).toBe(6)
+    expect(makeSoundBank(f.create, host, { maxVoices: NaN }).capabilities().maxVoices).toBe(6)
 
-    expect(
-      makeSoundBank(f.create, host, { maxVoices: 0 }).capabilities().maxVoices,
-    ).toBe(1)
+    expect(makeSoundBank(f.create, host, { maxVoices: 0 }).capabilities().maxVoices).toBe(1)
   })
 })

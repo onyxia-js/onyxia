@@ -14,8 +14,7 @@ export type {
 export function createSoundBank(options?: SoundBankOptions): SoundBank {
   let supported =
     One.platform !== 'windows' &&
-    (One.platform !== 'web' ||
-      typeof Reflect.get(globalThis, 'Audio') === 'function')
+    (One.platform !== 'web' || typeof Reflect.get(globalThis, 'Audio') === 'function')
 
   if (supported && One.platform !== 'web') {
     try {
@@ -30,9 +29,7 @@ export function createSoundBank(options?: SoundBankOptions): SoundBank {
     {
       supported,
       userGestureRequired: One.platform === 'web',
-      ...(!supported
-        ? { reason: `Audio playback is unavailable on ${One.platform}.` }
-        : {}),
+      ...(!supported ? { reason: `Audio playback is unavailable on ${One.platform}.` } : {}),
     },
     options,
   )
