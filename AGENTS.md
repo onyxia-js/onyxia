@@ -97,6 +97,8 @@ On macOS Golden Gate, open Device Hub to view and interact with the iOS simulato
 
 ## Release notes
 
+Never mention specific One versions in changelog entries or documentation. One v3 is still in alpha and moving quickly. Describe the affected behavior, host, or required capability instead.
+
 Add a short Markdown file under `.changelog/` for each user-facing change worth calling out. Start with YAML frontmatter containing a numeric `hype` score from 0 to 100, inclusive. Follow it with a level-three heading and describe what users can do or what behavior changed. The release PR collects the notes into `CHANGELOG.md` from highest to lowest hype, orders ties by filename, and consumes the entries on merge.
 
 ```text
