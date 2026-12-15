@@ -37,7 +37,7 @@ export type {
 
 export { ComplexSelector } from 'onyxia/controls/complex-selector.js'
 export type { DateRangeInputProps, DateRangePreset } from 'onyxia/controls/date-range.js'
-export { DateRangeInput } from 'onyxia/controls/date-range.js'
+export { DateRangeInput, useDateRangeInput } from 'onyxia/controls/date-range.js'
 export type { DateInputProps } from 'onyxia/controls/dates.js'
 export { DateInput, DateTimeInput, TimeInput } from 'onyxia/controls/dates.js'
 export type { EasingEditorOptions, EasingEditorProps } from 'onyxia/controls/easing-editor.js'
@@ -54,7 +54,7 @@ export { HoverCard } from 'onyxia/controls/hover-card.js'
 export type { MeterProps } from 'onyxia/controls/meter.js'
 export { Meter } from 'onyxia/controls/meter.js'
 export type { PinInputProps } from 'onyxia/controls/pin-input.js'
-export { PinInput } from 'onyxia/controls/pin-input.js'
+export { PinInput, usePinInput } from 'onyxia/controls/pin-input.js'
 export type {
   DialogProps,
   MenuProps,

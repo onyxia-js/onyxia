@@ -1,7 +1,15 @@
 import { expect, test } from 'bun:test'
 import { useState, type ReactNode } from 'react'
 import { act, create } from 'react-test-renderer'
-import { ColorPicker, useColorPicker, useColorPickerContext, useTokenizer } from 'onyxia/controls'
+import {
+  useDateRangeInput,
+  usePinInput,
+  ColorPicker,
+  useColorPicker,
+  useColorPickerContext,
+  useTokenizer,
+} from 'onyxia/controls'
+
 import { usePowerSearch, type PowerSearchFilter } from 'onyxia/power-search'
 
 async function withHook<T>(
@@ -192,4 +200,111 @@ test('opacity changes preserve the original RGB bytes', async () => {
       expect(read().hex).toBe('#12345680')
     },
   )
+})
+
+test('range fields share inclusive limits and disabled endpoints across presets and calendar selections', async () => {
+  const range = { start: '2028-02-28', end: '2028-03-01' }
+  const short = { ...range, end: '2028-02-29' }
+  const changes: unknown[] = []
+
+  await withHook(
+    () =>
+      useDateRangeInput({
+        min: '2028-02-01',
+        max: '2028-03-31',
+        minDays: 3,
+        maxDays: 4,
+        isDateDisabled: (date) => date === '2028-03-02',
+        presets: [
+          { label: 'Leap day', value: range },
+          { label: 'Short', value: short },
+        ],
+        onValueChange: (value) => changes.push(value),
+      }),
+    async (read) => {
+      expect(read().presets.map((item) => item.disabled)).toEqual([false, true])
+      expect(read().allowed({ ...range, start: '2028-02-30' })).toBe(false)
+      expect(read().allowed({ ...range, end: '2028-03-02' })).toBe(false)
+      expect(read().allowed({ ...range, end: '2028-03-03' })).toBe(false)
+      await act(async () => read().toggle())
+      await act(async () => read().select(short))
+      expect(read().open).toBe(true)
+      expect(changes).toEqual([])
+      await act(async () => read().calendarProps.onValueChange(range))
+      expect(read().open).toBe(false)
+      expect(read().range).toEqual(range)
+      expect(read().summary).toBeTruthy()
+      await act(async () => read().clear())
+      expect(read().range).toBeNull()
+      expect(changes).toEqual([range, null])
+    },
+  )
+})
+
+test('controlled range selections wait for the owner and respect clearable', async () => {
+  const original = { start: '2026-04-01', end: '2026-04-02' }
+  const next = { start: '2026-05-01', end: '2026-05-02' }
+  const changes: unknown[] = []
+
+  await withHook(
+    () =>
+      useDateRangeInput({
+        value: original,
+        clearable: false,
+        onValueChange: (value) => changes.push(value),
+      }),
+    async (read) => {
+      await act(async () => {
+        read().clear()
+        read().select(next)
+      })
+
+      expect(read().range).toEqual(original)
+      expect(changes).toEqual([next])
+    },
+  )
+})
+
+test('PIN slots mask accepted input and report a completed paste once', async () => {
+  const complete: string[] = []
+
+  await withHook(
+    () =>
+      usePinInput({
+        length: 4,
+        pattern: /^[0-9]+$/,
+        secure: true,
+        onComplete: (value) => complete.push(value),
+      }),
+    async (read) => {
+      const enter = (value: string) =>
+        act(async () => read().inputProps.onChange({ currentTarget: { value } }))
+
+      await act(async () => read().inputProps.onFocus())
+      await enter('12')
+      expect(read().slots.map((slot) => slot.char)).toEqual(['•', '•', null, null])
+      expect(read().slots[2].active).toBe(true)
+      await enter('12xx')
+      expect(read().inputProps.value).toBe('12')
+      await enter('12345')
+      await enter('1234')
+      expect(complete).toEqual(['1234'])
+      expect(read().inputProps.type).toBe('password')
+      await act(async () => read().inputProps.onBlur())
+      expect(read().focused).toBe(false)
+    },
+  )
+})
+
+test('read-only and disabled PIN fields reject changes', async () => {
+  for (const options of [{ readOnly: true }, { disabled: true }]) {
+    await withHook(
+      () => usePinInput({ ...options, length: 1 }),
+      async (read) => {
+        await act(async () => read().inputProps.onChange({ currentTarget: { value: '1' } }))
+
+        expect(read().slots[0].char).toBeNull()
+      },
+    )
+  }
 })

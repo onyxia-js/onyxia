@@ -290,9 +290,9 @@ export function Preferences() {
 
 For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For custom tokens, call `useTokenizer({ options })` from the same module and render `tokens.selected` and `tokens.suggestions.results` with your own controls. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
 
-For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints. For a range field with an anchored calendar, import `DateRangeInput` and render `<DateRangeInput label="Stay" onValueChange={saveStay} />`.
+For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints. For a range field with an anchored calendar, import `DateRangeInput` and render `<DateRangeInput label="Stay" onValueChange={saveStay} />`. For a custom trigger and presets, call `const field = useDateRangeInput({ minDays: 2 })` from the same module and render `<Calendar {...field.calendarProps} />`.
 
-For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `<PinInput label="Code" length={4} onComplete={verify} />`. Add `secure` to mask the code.
+For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `<PinInput label="Code" length={4} onComplete={verify} />`. Add `secure` to mask the code. For custom slots, call `const pin = usePinInput({ length: 4, secure: true })` from the same module, render `pin.slots`, and spread `pin.inputProps` on one labeled input.
 
 For a half-star rating, import `InputRating` from `"onyxia/controls"` and render `<InputRating label="Experience" step={0.5} onValueChange={saveRating} />`. Pass `readOnly` and a numeric `value` to display an average.
 

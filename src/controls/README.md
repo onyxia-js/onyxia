@@ -607,6 +607,44 @@ export function StayField() {
 }
 ```
 
+### ![](../../assets/readme-icons/layout.svg)Arrange your own range field
+
+Use `useDateRangeInput` for a custom trigger, summary and presets. Spread `calendarProps` onto `Calendar` to share the hook's `isRangeAllowed` check with the grid. `select` checks both endpoints and the inclusive day count. Attach `trigger` to restore focus on selection, clear or close. Use `dismiss` when focus should stay elsewhere.
+
+```tsx
+import { Calendar, useDateRangeInput } from 'onyxia/controls'
+
+export function TripDates() {
+  const field = useDateRangeInput({
+    minDays: 2,
+    maxDays: 7,
+    presets: [{ label: 'Weekend', value: { start: '2027-01-02', end: '2027-01-03' } }],
+  })
+  return (
+    <section onKeyDown={event => {
+      if (field.open && event.key === 'Escape') field.close()
+    }}>
+      <button type="button" ref={field.trigger} aria-expanded={field.open} onClick={field.toggle}>
+        {field.summary || 'Choose dates'}
+      </button>
+      <button type="button" disabled={!field.canClear} onClick={field.clear}>Clear</button>
+      {field.open && (
+        <aside>
+          <Calendar {...field.calendarProps} />
+          {field.presets.map(preset => (
+            <button type="button" key={preset.label} disabled={preset.disabled}
+              onClick={() => field.select(preset.value)}>
+              {preset.label}
+            </button>
+          ))}
+          <button type="button" onClick={field.dismiss}>Dismiss</button>
+        </aside>
+      )}
+    </section>
+  )
+}
+```
+
 ## ![](../../assets/readme-icons/keyboard.svg)PIN and verification codes
 
 Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
@@ -631,6 +669,31 @@ export function VerificationForm({
         renderSlot={(char) => <span>{char}</span>}
       />
     </form>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/layout.svg)Render custom code slots
+
+Use `usePinInput` to render slot characters and highlight the active slot. Spread `inputProps` on one labeled input so paste and autofill reach the same field. In secure mode the slots contain masked characters. The input value and completion callback still contain the actual code.
+
+```tsx
+import { usePinInput } from 'onyxia/controls'
+
+export function AccessCode({ verify }: { verify: (code: string) => void }) {
+  const pin = usePinInput({ length: 4, secure: true, pattern: /^[0-9]+$/, onComplete: verify })
+  return (
+    <section>
+      <input {...pin.inputProps} aria-label="Access code" />
+      <div aria-hidden>
+        {pin.slots.map((slot, index) => (
+          <span key={index} style={{ opacity: slot.active ? 1 : 0.6 }}>
+            {slot.char ?? '_'}
+          </span>
+        ))}
+      </div>
+      <button type="button" onClick={pin.focus}>Focus code field</button>
+    </section>
   )
 }
 ```
@@ -3887,24 +3950,6 @@ type Options<T> = {
 };
 ```
 
-#### `OTPInputOptions`
-
-```ts
-type OTPInputOptions = JSX.IntrinsicElements['input'] & {
-    pattern?: RegExp | string;
-    onValueChange?: (value: string) => void;
-};
-```
-
-#### `OTPInputOptions`
-
-```ts
-type OTPInputOptions = JSX.IntrinsicElements['input'] & {
-    pattern?: RegExp | string;
-    onValueChange?: (value: string) => void;
-};
-```
-
 #### `PartMotion`
 
 One motion bindings for an individual visual part.
@@ -3939,7 +3984,9 @@ type Parts = {
 Configuration for a fixed-length code field backed by one native input.
 
 ```ts
-export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'onValueChange' | 'pattern' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+export type PinInputProps = Pick<JSX.IntrinsicElements['input'], 'value' | 'defaultValue' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+    pattern?: RegExp | string;
+    onValueChange?: (value: string) => void;
     label: string;
     id?: string;
     description?: ReactNode;
@@ -3953,6 +4000,12 @@ export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'on
 ```
 
 **Properties**
+
+- `pattern`
+  Accept changes that match this expression, or an empty input.
+
+- `onValueChange`
+  Receives each accepted code change.
 
 - `label`
   Visible name associated with the input.
@@ -3986,7 +4039,9 @@ export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'on
 Configuration for a fixed-length code field backed by one native input.
 
 ```ts
-export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'onValueChange' | 'pattern' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+export type PinInputProps = Pick<JSX.IntrinsicElements['input'], 'value' | 'defaultValue' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+    pattern?: RegExp | string;
+    onValueChange?: (value: string) => void;
     label: string;
     id?: string;
     description?: ReactNode;
@@ -4000,6 +4055,12 @@ export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'on
 ```
 
 **Properties**
+
+- `pattern`
+  Accept changes that match this expression, or an empty input.
+
+- `onValueChange`
+  Receives each accepted code change.
 
 - `label`
   Visible name associated with the input.
@@ -4366,6 +4427,7 @@ export type RadioListProps = {
 ```ts
 type RangeCalendar = {
     mode: 'range';
+    isRangeAllowed?: (range: CalendarRange) => boolean;
     value?: CalendarRange | null;
     defaultValue?: CalendarRange | null;
     onValueChange?: (range: CalendarRange) => void;
@@ -4376,6 +4438,9 @@ type RangeCalendar = {
 
 - `mode`
   Selects an inclusive range in two steps.
+
+- `isRangeAllowed`
+  Return false to prevent selection of a completed range.
 
 - `value`
   Controlled completed range.
@@ -4391,6 +4456,7 @@ type RangeCalendar = {
 ```ts
 type RangeCalendar = {
     mode: 'range';
+    isRangeAllowed?: (range: CalendarRange) => boolean;
     value?: CalendarRange | null;
     defaultValue?: CalendarRange | null;
     onValueChange?: (range: CalendarRange) => void;
@@ -4401,6 +4467,9 @@ type RangeCalendar = {
 
 - `mode`
   Selects an inclusive range in two steps.
+
+- `isRangeAllowed`
+  Return false to prevent selection of a completed range.
 
 - `value`
   Controlled completed range.
@@ -6245,6 +6314,51 @@ export function useColorPickerContext(): {
 };
 ```
 
+#### `useDateRangeInput`
+
+Manage a range field and share selection constraints between presets and Calendar.
+
+```ts
+export function useDateRangeInput({ value, defaultValue, onValueChange, presets, minDays, maxDays, disabled, clearable, initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions & Pick<DateRangeInputProps, 'value' | 'defaultValue' | 'onValueChange' | 'presets' | 'minDays' | 'maxDays' | 'disabled' | 'clearable'>): {
+    range: CalendarRange | null;
+    summary: string;
+    open: boolean;
+    toggle: () => void;
+    close: () => void;
+    trigger: import("react").RefObject<HTMLButtonElement | null>;
+    select: (next: CalendarRange) => void;
+    allowed: ({ start, end }: CalendarRange) => boolean;
+    canClear: boolean;
+    clear: () => void;
+    dismiss: () => void;
+    calendarProps: {
+        mode: "range";
+        value: CalendarRange | null;
+        onValueChange: (next: CalendarRange) => void;
+        isRangeAllowed: ({ start, end }: CalendarRange) => boolean;
+        min: string | undefined;
+        max: string | undefined;
+        locale: string | undefined;
+        weekStartsOn: 0 | 2 | 1 | 4 | 3 | 6 | 5 | undefined;
+        initialMonth: string | undefined;
+        isDateDisabled: ((date: string) => boolean) | undefined;
+    };
+    presets: {
+        disabled: boolean;
+        label: string;
+        value: CalendarRange;
+    }[];
+};
+```
+
+**Properties**
+
+- `label`
+  Visible preset name.
+
+- `value`
+  Inclusive bounds selected by the preset.
+
 #### `useEasingEditor`
 
 Provides a curve, graph bindings, and a commit function for caller-owned easing editors.
@@ -6258,6 +6372,44 @@ export function useEasingEditor({ label, value, defaultValue, disabled, onValueC
     firstHandleProps: import("one/jsx").HostProps<"button">;
     secondHandleProps: import("one/jsx").HostProps<"button">;
     commit: (next: CubicBezier) => void;
+};
+```
+
+#### `usePinInput`
+
+Drive a custom code layout with masked slots and one native input for typing, paste and autofill.
+
+```ts
+export function usePinInput({ length, secure, onComplete, ...options }?: Omit<PinInputProps, 'label' | 'description' | 'error' | 'renderSlot' | 'className'>): {
+    slots: {
+        char: string | null;
+        active: boolean;
+    }[];
+    focused: boolean;
+    focus: () => void;
+    inputProps: {
+        ref: import("react").RefObject<HTMLInputElement | null>;
+        type: "text" | "password";
+        maxLength: number;
+        value: string;
+        onFocus: () => void;
+        onBlur: () => void;
+        onChange: (event: {
+            currentTarget: {
+                value: string;
+            };
+        }) => void;
+        name?: string | undefined | undefined;
+        id?: string
+        /** Instructions associated with the input. */
+         | undefined;
+        form?: string | undefined | undefined;
+        autoComplete: import("react").HTMLInputAutoCompleteAttribute;
+        disabled?: boolean | undefined | undefined;
+        inputMode: "url" | "text" | "search" | "none" | "tel" | "email" | "numeric" | "decimal";
+        readOnly?: boolean | undefined | undefined;
+        required?: boolean | undefined | undefined;
+    };
 };
 ```
 
@@ -6548,7 +6700,7 @@ export function DateInput(props: DateInputProps): import("one/jsx").JSX.Element;
 A themed date range field with a calendar, preset shortcuts, and clearing.
 
 ```ts
-export function DateRangeInput({ id: givenId, label, description, error, value, defaultValue, onValueChange, presets, minDays, maxDays, disabled, clearable, clearLabel, placeholder, startName, endName, className, renderDay, initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }: DateRangeInputProps): import("one/jsx").JSX.Element;
+export function DateRangeInput(props: DateRangeInputProps): import("one/jsx").JSX.Element;
 ```
 
 #### `DateTimeInput`
@@ -6655,7 +6807,7 @@ export function NumberInput({ value, defaultValue, inputMode, onValueChange, ...
 Enters a short verification code or PIN with paste and autofill support.
 
 ```ts
-export function PinInput({ label, id: givenId, description, error, length, secure, onComplete, className, renderSlot, ...options }: PinInputProps): JSX.Element;
+export function PinInput({ label, id: givenId, description, error, className, renderSlot, ...options }: PinInputProps): JSX.Element;
 ```
 
 #### `Popover`

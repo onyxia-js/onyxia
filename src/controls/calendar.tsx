@@ -159,6 +159,8 @@ type SingleCalendar = {
 type RangeCalendar = {
   /** Selects an inclusive range in two steps. */
   mode: 'range'
+  /** Return false to prevent selection of a completed range. */
+  isRangeAllowed?: (range: CalendarRange) => boolean
   /** Controlled completed range. */
   value?: CalendarRange | null
   /** Initial uncontrolled range. */
@@ -172,12 +174,6 @@ export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalend
 
 /** An inline month calendar for picking dates and inclusive ranges. */
 export function Calendar(props: CalendarProps) {
-  return <CalendarPanel {...props} />
-}
-
-export function CalendarPanel(
-  props: CalendarProps & { allowed?: (range: CalendarRange) => boolean },
-) {
   const [cursor, setCursor] = useState<string>()
   const pending = useRef(false)
   const focus = useRef<HTMLButtonElement>(null)
@@ -274,7 +270,7 @@ export function CalendarPanel(
 
     const [start, end] = [anchor, date].sort()
 
-    if (props.allowed && !props.allowed({ start, end })) {
+    if (props.isRangeAllowed && !props.isRangeAllowed({ start, end })) {
       return
     }
 
@@ -322,8 +318,9 @@ export function CalendarPanel(
                   day.disabled ||
                   Boolean(
                     anchor &&
-                    props.allowed &&
-                    !props.allowed({
+                    props.mode === 'range' &&
+                    props.isRangeAllowed &&
+                    !props.isRangeAllowed({
                       start: anchor < day.value ? anchor : day.value,
                       end: anchor < day.value ? day.value : anchor,
                     }),

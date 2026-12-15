@@ -1,23 +1,15 @@
 import type { JSX } from 'one/jsx'
-import { useState } from 'react'
+import { useState, useRef, type ReactNode, useId } from 'react'
 
-type OTPInputOptions = JSX.IntrinsicElements['input'] & {
-  pattern?: RegExp | string
-  onValueChange?: (value: string) => void
-}
-
-import { type ReactNode, useId } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** Configuration for a fixed-length code field backed by one native input. */
 export type PinInputProps = Pick<
-  OTPInputOptions,
+  JSX.IntrinsicElements['input'],
   | 'value'
   | 'defaultValue'
-  | 'onValueChange'
-  | 'pattern'
   | 'inputMode'
   | 'autoComplete'
   | 'disabled'
@@ -26,6 +18,10 @@ export type PinInputProps = Pick<
   | 'name'
   | 'form'
 > & {
+  /** Accept changes that match this expression, or an empty input. */
+  pattern?: RegExp | string
+  /** Receives each accepted code change. */
+  onValueChange?: (value: string) => void
   /** Visible name associated with the input. */
   label: string
   /** Stable ID of the native input. */
@@ -46,6 +42,68 @@ export type PinInputProps = Pick<
   renderSlot?: (char: string | null, index: number) => ReactNode
 }
 
+/** Drive a custom code layout with masked slots and one native input for typing, paste and autofill. */
+export function usePinInput({
+  length = 6,
+  secure,
+  onComplete,
+  ...options
+}: Omit<PinInputProps, 'label' | 'description' | 'error' | 'renderSlot' | 'className'> = {}) {
+  const maxLength = Number.isInteger(length) && length > 0 ? length : 6
+
+  const { value, defaultValue, onValueChange, pattern, ...input } = options
+  const [inner, setInner] = useState(String(defaultValue ?? ''))
+  const [focused, setFocused] = useState(false)
+  const current = String(value ?? inner)
+
+  const ref = useRef<HTMLInputElement>(null)
+  const activeIndex = focused && !input.disabled ? Math.min(current.length, maxLength - 1) : null
+  const slots = Array.from({ length: maxLength }, (_, index) => ({
+    char: current[index] ? (secure ? '•' : current[index]) : null,
+    active: index === activeIndex,
+  }))
+
+  function focus() {
+    if (!input.disabled) {
+      ref.current?.focus()
+    }
+  }
+
+  const inputProps = {
+    inputMode: 'numeric',
+    autoComplete: 'one-time-code',
+    ...input,
+    ref,
+    type: secure ? 'password' : 'text',
+    maxLength,
+    value: current,
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+    onChange: (event: { currentTarget: { value: string } }) => {
+      if (input.disabled || input.readOnly) {
+        return
+      }
+
+      const next = event.currentTarget.value.slice(0, maxLength)
+
+      if (next === current || (next && pattern && !new RegExp(pattern).test(next))) {
+        return
+      }
+
+      if (value === undefined) {
+        setInner(next)
+      }
+
+      onValueChange?.(next)
+      if (next.length === maxLength) {
+        onComplete?.(next)
+      }
+    },
+  } satisfies JSX.IntrinsicElements['input']
+
+  return { slots, focused: focused && !input.disabled, focus, inputProps }
+}
+
 /**
  * Enters a short verification code or PIN with paste and autofill support.
  *
@@ -56,21 +114,13 @@ export function PinInput({
   id: givenId,
   description,
   error,
-  length = 6,
-  secure,
-  onComplete,
   className,
   renderSlot,
   ...options
 }: PinInputProps) {
   const generated = useId()
   const id = givenId ?? generated
-  const maxLength = Number.isInteger(length) && length > 0 ? length : 6
-
-  const { value, defaultValue, onValueChange, pattern, ...input } = options
-  const [inner, setInner] = useState(String(defaultValue ?? ''))
-  const [focused, setFocused] = useState(false)
-  const current = String(value ?? inner)
+  const pin = usePinInput({ ...options, id })
 
   return (
     <FieldFrame
@@ -82,52 +132,22 @@ export function PinInput({
     >
       <div className={cx(styles.pin, className)}>
         <div aria-hidden className={styles.pinSlots}>
-          {Array.from({ length: maxLength }, (_, index) => {
-            const char = current[index] ? (secure ? '•' : current[index]) : null
-
-            return (
-              <span
-                key={index}
-                data-active={
-                  (focused && index === Math.min(current.length, maxLength - 1)) || undefined
-                }
-                data-disabled={options.disabled || undefined}
-                className={cx(styles.box, styles.pinSlot)}
-              >
-                {renderSlot ? renderSlot(char, index) : char}
-              </span>
-            )
-          })}
+          {pin.slots.map(({ char, active }, index) => (
+            <span
+              key={index}
+              data-active={active || undefined}
+              data-disabled={options.disabled || undefined}
+              className={cx(styles.box, styles.pinSlot)}
+            >
+              {renderSlot ? renderSlot(char, index) : char}
+            </span>
+          ))}
         </div>
         <input
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          {...input}
-          id={id}
+          {...pin.inputProps}
           aria-invalid={error != null || undefined}
           aria-describedby={describedBy(id, description, error)}
           className={styles.pinEditor}
-          type={secure ? 'password' : 'text'}
-          maxLength={maxLength}
-          value={current}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onChange={(event) => {
-            const next = event.currentTarget.value.slice(0, maxLength)
-
-            if (next === current || (next && pattern && !new RegExp(pattern).test(next))) {
-              return
-            }
-
-            if (value === undefined) {
-              setInner(next)
-            }
-
-            onValueChange?.(next)
-            if (next.length === maxLength) {
-              onComplete?.(next)
-            }
-          }}
         />
       </div>
     </FieldFrame>

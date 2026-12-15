@@ -1,8 +1,8 @@
-import { type ReactNode, useId, useState, useRef } from 'react'
+import { type ReactNode, useId, useState, useRef, useEffect } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import {
   type CalendarOptions,
-  CalendarPanel,
+  Calendar,
   type CalendarProps,
   type CalendarRange,
 } from 'onyxia/controls/calendar.js'
@@ -58,55 +58,72 @@ export type DateRangeInputProps = CalendarOptions & {
   renderDay?: CalendarProps['renderDay']
 }
 
-/**
- * A themed date range field with a calendar, preset shortcuts, and clearing.
- *
- * @featured
- */
-export function DateRangeInput({
-  id: givenId,
-  label,
-  description,
-  error,
+function validDay(value: string) {
+  const day = new Date(value)
+
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(day.getTime()) &&
+    day.toISOString().slice(0, 10) === value
+  )
+}
+
+/** Manage a range field and share selection constraints between presets and Calendar. */
+export function useDateRangeInput({
   value,
-  defaultValue,
+  defaultValue = null,
   onValueChange,
-  presets,
+  presets = [],
   minDays,
   maxDays,
-  disabled,
+  disabled = false,
   clearable = true,
-  clearLabel = `Clear ${label}`,
-  placeholder = 'Choose dates',
-  startName,
-  endName,
-  className,
-  renderDay,
   initialMonth,
   min,
   max,
   locale,
-  weekStartsOn = 0,
+  weekStartsOn,
   isDateDisabled,
-}: DateRangeInputProps) {
-  const generated = useId()
-  const id = givenId ?? generated
-
+}: CalendarOptions &
+  Pick<
+    DateRangeInputProps,
+    | 'value'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'presets'
+    | 'minDays'
+    | 'maxDays'
+    | 'disabled'
+    | 'clearable'
+  > = {}) {
   const [inner, setInner] = useState(defaultValue)
   const range = value === undefined ? inner : value
-  const [open, setOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const open = expanded && !disabled
   const trigger = useRef<HTMLButtonElement>(null)
-  function commit(next: CalendarRange | null) {
-    if (value === undefined) {
-      setInner(next)
-    }
 
-    setOpen(false)
+  useEffect(() => {
+    if (disabled) {
+      setExpanded(false)
+    }
+  }, [disabled])
+
+  function toggle() {
+    if (!disabled) {
+      setExpanded(!open)
+    }
+  }
+
+  function close() {
+    setExpanded(false)
     trigger.current?.focus()
-    onValueChange?.(next)
   }
 
   function allowed({ start, end }: CalendarRange) {
+    if (disabled || !validDay(start) || !validDay(end) || end < start) {
+      return false
+    }
+
     const days = (Date.parse(end) - Date.parse(start)) / 86400000 + 1
 
     return (
@@ -119,7 +136,88 @@ export function DateRangeInput({
     )
   }
 
+  const canClear = !!range && clearable && !disabled
+  function commit(next: CalendarRange | null) {
+    if (value === undefined) {
+      setInner(next)
+    }
+
+    close()
+    onValueChange?.(next)
+  }
+
+  function select(next: CalendarRange) {
+    if (allowed(next)) {
+      commit(next)
+    }
+  }
+
+  function clear() {
+    if (canClear) {
+      commit(null)
+    }
+  }
+
   const format = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'medium' })
+  const summary =
+    range && validDay(range.start) && validDay(range.end)
+      ? [range.start, range.end].map((date) => format.format(new Date(date))).join(' – ')
+      : ''
+
+  const calendarProps = {
+    mode: 'range' as const,
+    value: range,
+    onValueChange: select,
+    isRangeAllowed: allowed,
+    min,
+    max,
+    locale,
+    weekStartsOn,
+    initialMonth,
+    isDateDisabled,
+  }
+
+  return {
+    range,
+    summary,
+    open,
+    toggle,
+    close,
+    trigger,
+    select,
+    allowed,
+    canClear,
+    clear,
+    dismiss: () => setExpanded(false),
+    calendarProps,
+    presets: presets.map((preset) => ({ ...preset, disabled: !allowed(preset.value) })),
+  }
+}
+
+/**
+ * A themed date range field with a calendar, preset shortcuts, and clearing.
+ *
+ * @featured
+ */
+export function DateRangeInput(props: DateRangeInputProps) {
+  const {
+    id: givenId,
+    label,
+    description,
+    error,
+    disabled,
+    clearLabel = `Clear ${label}`,
+    placeholder = 'Choose dates',
+    startName,
+    endName,
+    className,
+    renderDay,
+  } = props
+
+  const generated = useId()
+  const id = givenId ?? generated
+  const field = useDateRangeInput(props)
+  const { range, open } = field
 
   return (
     <FieldFrame id={id} label={label} description={description} error={error} disabled={disabled}>
@@ -128,13 +226,12 @@ export function DateRangeInput({
         className={cx(styles.select, className)}
         onBlur={(event) => {
           if (!containsFocus(event.currentTarget, event.relatedTarget)) {
-            setOpen(false)
+            field.dismiss()
           }
         }}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
-            setOpen(false)
-            trigger.current?.focus()
+            field.close()
           }
         }}
       >
@@ -142,23 +239,21 @@ export function DateRangeInput({
           <button
             type="button"
             id={id}
-            ref={trigger}
+            ref={field.trigger}
             aria-expanded={open}
             disabled={disabled}
-            onClick={() => setOpen(!open)}
+            onClick={field.toggle}
             className={cx(styles.box, styles.selectTrigger)}
             aria-invalid={error != null || undefined}
             aria-labelledby={id + '-label ' + id + '-summary'}
             aria-describedby={describedBy(id, description, error)}
           >
             <span id={id + '-summary'} data-placeholder={!range || undefined}>
-              {range
-                ? [range.start, range.end].map((date) => format.format(new Date(date))).join(' – ')
-                : placeholder}
+              {field.summary || placeholder}
             </span>
           </button>
-          {clearable && range && !disabled && (
-            <button type="button" className={styles.box} onClick={() => commit(null)}>
+          {field.canClear && (
+            <button type="button" className={styles.box} onClick={field.clear}>
               {clearLabel}
             </button>
           )}
@@ -169,31 +264,17 @@ export function DateRangeInput({
         {endName && (
           <input type="hidden" disabled={disabled} name={endName} value={range?.end ?? ''} />
         )}
-        {open && !disabled && (
+        {open && (
           <div className={styles.selectPanel} aria-label={label}>
-            <CalendarPanel
-              mode="range"
-              value={range ?? null}
-              onValueChange={commit}
-              {...{
-                min,
-                max,
-                locale,
-                weekStartsOn,
-                initialMonth,
-                isDateDisabled,
-                renderDay,
-                allowed,
-              }}
-            />
-            {presets?.length ? (
+            <Calendar {...field.calendarProps} renderDay={renderDay} />
+            {field.presets.length ? (
               <div className={styles.datePresets}>
-                {presets.map((preset) => (
+                {field.presets.map((preset) => (
                   <button
                     type="button"
                     key={preset.label}
-                    disabled={!allowed(preset.value)}
-                    onClick={() => commit(preset.value)}
+                    disabled={preset.disabled}
+                    onClick={() => field.select(preset.value)}
                     className={cx(styles.box, styles.toggle)}
                   >
                     {preset.label}
