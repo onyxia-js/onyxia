@@ -25,7 +25,7 @@ export function AppPalette() {
 }
 ```
 
-Use `CommandPalette.Root` and its parts for custom layouts, previews and actions. Pass `shortcuts` and `onShortcutsChange` to let users record, clear and reset bindings.
+Use `CommandPalette.Root` and its parts for custom layouts, previews and actions. Pass `shortcuts` and `onShortcutsChange` to let users record, clear and reset bindings. Use `useShortcutEditor()` inside the root to connect your own buttons and display validation feedback.
 
 **Breaking change** for custom palettes. Replace `CommandPaletteDialog` and `CommandPaletteSearch` with a single `CommandPalette.Root`. Move the opening shortcut to the root. The list now renders one command per callback.
 

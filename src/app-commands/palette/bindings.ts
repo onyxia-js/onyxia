@@ -7,13 +7,13 @@ import {
   type RecordingSession,
 } from 'onyxia/shortcuts/index.js'
 
-import type { CommandPaletteRootProps, useCommandPalette } from './index'
+import type { CommandPaletteRootProps, ShortcutEditor, useCommandPalette } from './index'
 
 type Options = Omit<CommandPaletteRootProps, 'children'> & {
   palette: ReturnType<typeof useCommandPalette>
 }
 
-type Edit = { value: string; draft?: string }
+type Edit = { value: string; recording: boolean; draft?: string }
 
 function check(expression: string, options: Options, value: string, reset = false) {
   const validator = createShortcuts({ blocklist: commonBrowserShortcuts })
@@ -22,11 +22,11 @@ function check(expression: string, options: Options, value: string, reset = fals
     const result = validator.validateShortcut(expression)
 
     if (!reset && !result.valid) {
-      return 'Invalid or reserved shortcut.'
+      return { message: 'Invalid or reserved shortcut.' }
     }
 
     if (!reset && !/(^|\+)(Ctrl|Meta)\+/i.test(expression)) {
-      return 'Include Control or Command so the shortcut works while searching.'
+      return { message: 'Include Control or Command so the shortcut works while searching.' }
     }
 
     if (!result.canonicalCombo) {
@@ -39,7 +39,7 @@ function check(expression: string, options: Options, value: string, reset = fals
         result.canonicalCombo
 
     if (matches(options.shortcut)) {
-      return 'Already used to open the palette.'
+      return { message: 'Already used to open the palette.' }
     }
 
     const conflict = options.commands.find(
@@ -47,7 +47,7 @@ function check(expression: string, options: Options, value: string, reset = fals
     )
 
     if (conflict) {
-      return 'Already used by ' + conflict.label + '.'
+      return { message: 'Already used by ' + conflict.label + '.', command: conflict }
     }
   } finally {
     validator.dispose()
@@ -133,16 +133,17 @@ export function usePaletteShortcuts(options: Options) {
     cancelEdit()
   }, [shortcut])
 
+  const canRecord = !!onShortcutsChange && !!open && !palette.pending
   function record(value: string) {
     const keys = runtime.current
 
-    if (!keys || !onShortcutsChange || palette.pending || !open) {
+    if (!keys || !canRecord || !palette.byValue.has(value)) {
       return
     }
 
     cancelEdit()
     palette.input.current?.focus()
-    setEdit({ value })
+    setEdit({ value, recording: true })
 
     const recording = keys.record({
       consumeEvents: true,
@@ -158,7 +159,7 @@ export function usePaletteShortcuts(options: Options) {
         }
 
         session.current = null
-        setEdit(expression ? { value, draft: expression } : undefined)
+        setEdit(expression ? { value, recording: false, draft: expression } : undefined)
       },
       () => {},
     )
@@ -171,32 +172,49 @@ export function usePaletteShortcuts(options: Options) {
       ? check(original.trim().split(/\s+/)[0], options, editing.value, true)
       : undefined
 
-  function change(action: 'save' | 'clear' | 'reset') {
-    if (!editing || !onShortcutsChange) {
-      return
-    }
+  const canSave = !!editing && !!edit?.draft && !issue
+  const canClear = !!editing?.shortcut
+  const canReset =
+    !!editing && !!shortcuts && Object.hasOwn(shortcuts, editing.value) && !resetIssue
 
-    let next = { ...shortcuts }
+  function commit(next: Record<string, string | null>) {
+    cancelEdit()
+    onShortcutsChange?.(next)
+    palette.input.current?.focus()
+  }
 
-    if (action === 'reset') {
-      if (resetIssue) {
+  const editor: ShortcutEditor = {
+    command: editing,
+    recording: !!edit?.recording,
+    draft: edit?.draft,
+    conflict: issue,
+    resetConflict: resetIssue,
+    canRecord,
+    canSave,
+    canReset,
+    canClear,
+    record,
+    save() {
+      if (canSave && editing && edit?.draft) {
+        commit({ ...shortcuts, [editing.value]: edit.draft })
+      }
+    },
+    clear() {
+      if (canClear && editing) {
+        commit({ ...shortcuts, [editing.value]: null })
+      }
+    },
+    reset() {
+      if (!canReset || !editing) {
         return
       }
+
+      const next = { ...shortcuts }
 
       delete next[editing.value]
-    } else if (action === 'clear') {
-      next = { ...next, [editing.value]: null }
-    } else {
-      if (!edit?.draft || issue) {
-        return
-      }
-
-      next = { ...next, [editing.value]: edit.draft }
-    }
-
-    cancelEdit()
-    onShortcutsChange(next)
-    palette.input.current?.focus()
+      commit(next)
+    },
+    cancel: cancelEdit,
   }
 
   function handleKey(event: ShortcutEvent) {
@@ -206,23 +224,15 @@ export function usePaletteShortcuts(options: Options) {
       return
     }
 
-    if (session.current && event.key === 'Tab') {
-      cancelEdit()
+    if (session.current && edit && event.key === 'Tab') {
+      session.current.cancel()
+      session.current = null
+      setEdit({ ...edit, recording: false })
       return
     }
 
     runtime.current?.handleEvent(event)
   }
 
-  return {
-    editing,
-    record,
-    cancelEdit,
-    change,
-    issue,
-    resetIssue,
-    draft: edit?.draft,
-    handleKey,
-    editable: !!onShortcutsChange,
-  }
+  return { editor, handleKey }
 }

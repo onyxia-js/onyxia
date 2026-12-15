@@ -5,10 +5,14 @@ import { act, create } from 'react-test-renderer'
 import {
   CommandPalette as Palette,
   useCommandPaletteContext,
+  useShortcutEditor,
   type PaletteCommand,
 } from 'onyxia/app-commands/palette'
 
-type State = ReturnType<typeof useCommandPaletteContext>
+type State = ReturnType<typeof useCommandPaletteContext> & {
+  editor: ReturnType<typeof useShortcutEditor>
+}
+
 function key(key: string, ctrlKey = false) {
   return {
     key,
@@ -41,7 +45,7 @@ async function withPalette(
   let state: State
   let root: ReturnType<typeof create>
   function Probe() {
-    state = useCommandPaletteContext()
+    state = { ...useCommandPaletteContext(), editor: useShortcutEditor() }
     return null
   }
 
@@ -69,7 +73,6 @@ async function withPalette(
         </Palette.List>
         <Palette.Preview />
         <Palette.Empty>No results</Palette.Empty>
-        <Palette.EditShortcut />
         <Palette.Error />
       </Palette.Root>
     )
@@ -150,46 +153,50 @@ test('recording suppresses dispatch and checks conflicts before saving, clearing
       }
 
       async function record(letter: string) {
-        await act(async () => state().record('one'))
+        await act(async () => state().editor.record('one'))
         await press(letter)
       }
 
       await record('b')
-      expect(state().issue).toContain('Two')
+      expect(state().editor.conflict?.message).toContain('Two')
+      expect(state().editor.canSave).toBe(false)
+      expect(state().editor.conflict?.command?.value).toBe('two')
+      await act(async () => state().editor.save())
+      expect(state().editor.command?.value).toBe('one')
       expect(calls).toBe(0)
       await record('k')
-      expect(state().issue).toContain('open')
+      expect(state().editor.conflict?.message).toContain('open')
 
       const runtime = createShortcuts({})
       const metaKey = runtime.validateShortcut('Mod+w').canonicalCombo === 'Meta+w'
 
       runtime.dispose()
-      await act(async () => state().record('one'))
+      await act(async () => state().editor.record('one'))
       await act(async () => state().handleKey({ ...key('w', !metaKey), metaKey }))
-      expect(state().issue).toContain('reserved')
+      expect(state().editor.conflict?.message).toContain('reserved')
       await record('y')
-      expect(state().issue).toBeUndefined()
-      await act(async () => state().change('save'))
+      expect(state().editor.conflict?.message).toBeUndefined()
+      await act(async () => state().editor.save())
       expect(state().activeCommand?.shortcut?.toLowerCase()).toBe('ctrl+y')
       await press('y')
       expect(calls).toBe(1)
-      await act(async () => state().record('one'))
-      await act(async () => state().change('clear'))
+      await act(async () => state().editor.record('one'))
+      await act(async () => state().editor.clear())
       expect(state().activeCommand?.shortcut).toBeUndefined()
-      await act(async () => state().record('one'))
-      await act(async () => state().record('two'))
+      await act(async () => state().editor.record('one'))
+      await act(async () => state().editor.record('two'))
       await press('j')
-      await act(async () => state().change('save'))
-      await act(async () => state().record('one'))
-      expect(state().resetIssue).toContain('Two')
-      await act(async () => state().change('reset'))
+      await act(async () => state().editor.save())
+      await act(async () => state().editor.record('one'))
+      expect(state().editor.resetConflict?.message).toContain('Two')
+      await act(async () => state().editor.reset())
       expect(state().activeCommand?.shortcut).toBeUndefined()
-      await act(async () => state().record('two'))
-      await act(async () => state().change('reset'))
-      await act(async () => state().record('one'))
-      await act(async () => state().change('reset'))
+      await act(async () => state().editor.record('two'))
+      await act(async () => state().editor.reset())
+      await act(async () => state().editor.record('one'))
+      await act(async () => state().editor.reset())
       expect(state().activeCommand?.shortcut).toBe('Ctrl+j')
-      await act(async () => state().record('one'))
+      await act(async () => state().editor.record('one'))
       await act(async () => state().handleKey(key('Escape')))
       expect(state().editing).toBeUndefined()
       expect(state().open).toBe(true)
@@ -219,4 +226,23 @@ test('an old rejection cannot set an error in a reopened palette', async () => {
     expect(state().pending).toBe(false)
     expect(state().open).toBe(true)
   })
+})
+
+test('Tab leaves recording for custom controls and cancel discards the edit', async () => {
+  await withPalette(
+    [{ value: 'first', label: 'First', shortcut: 'Ctrl+j', run() {} }],
+    async (state) => {
+      await act(async () => state().editor.record('first'))
+      expect(state().editor.recording).toBe(true)
+      await act(async () => state().handleKey(key('Tab')))
+      expect(state().editor.recording).toBe(false)
+      expect(state().editor.command?.value).toBe('first')
+      expect(state().editor.canClear).toBe(true)
+      expect(state().editor.canReset).toBe(false)
+      expect(state().editor.canSave).toBe(false)
+      await act(async () => state().editor.cancel())
+      expect(state().editor.command).toBeUndefined()
+      expect(state().activeCommand?.shortcut).toBe('Ctrl+j')
+    },
+  )
 })

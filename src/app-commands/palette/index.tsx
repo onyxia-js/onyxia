@@ -262,20 +262,24 @@ function useStateForPalette({
   })
 
   return {
-    open,
-    query,
-    setQuery,
-    results,
-    enabled,
-    activeCommand,
-    highlight,
-    listId,
-    ...palette,
-    ...bindings,
-    run: async (value: string) => {
-      if (!bindings.editing) {
-        await palette.run(value)
-      }
+    editor: bindings.editor,
+    palette: {
+      open,
+      query,
+      setQuery,
+      results,
+      enabled,
+      activeCommand,
+      highlight,
+      listId,
+      ...palette,
+      handleKey: bindings.handleKey,
+      editing: bindings.editor.command,
+      run: async (value: string) => {
+        if (!bindings.editor.command) {
+          await palette.run(value)
+        }
+      },
     },
   }
 }
@@ -285,8 +289,7 @@ function Provider(props: CommandPaletteRootProps & { palette: Execution }) {
   return <Context.Provider value={useStateForPalette(props)}>{props.children}</Context.Provider>
 }
 
-/** Read the active command, filtered results, query, execution and shortcut controls inside Root. */
-export function useCommandPaletteContext() {
+function usePaletteState() {
   const state = useContext(Context)
 
   if (!state) {
@@ -294,6 +297,48 @@ export function useCommandPaletteContext() {
   }
 
   return state
+}
+
+/** Read selection, search and command execution inside CommandPalette.Root. */
+export function useCommandPaletteContext() {
+  return usePaletteState().palette
+}
+
+/** Shortcut editing shared by all controls under one CommandPalette.Root. */
+export interface ShortcutEditor {
+  /** Command selected for editing, independent of later search highlights. */
+  command: PaletteCommand | undefined
+  /** Whether the next key combination will be captured. */
+  recording: boolean
+  /** Captured shortcut awaiting confirmation. */
+  draft: string | undefined
+  /** Why the draft cannot be saved, including the conflicting command when known. */
+  conflict: { message: string; command?: PaletteCommand } | undefined
+  /** Why restoring the default would conflict with another binding. */
+  resetConflict: ShortcutEditor['conflict']
+  /** Whether the open palette accepts recording requests. */
+  canRecord: boolean
+  /** Whether the draft can be applied. */
+  canSave: boolean
+  /** Whether an override can be removed safely. */
+  canReset: boolean
+  /** Whether the command has a shortcut to remove. */
+  canClear: boolean
+  /** Begin recording for a command value, discarding any previous draft. */
+  record(value: string): void
+  /** Apply the validated draft through onShortcutsChange. */
+  save(): void
+  /** Restore the command's default shortcut. */
+  reset(): void
+  /** Explicitly disable this command's shortcut. */
+  clear(): void
+  /** Discard the draft without changing bindings. */
+  cancel(): void
+}
+
+/** Build custom shortcut controls inside CommandPalette.Root. Content forwards hardware key events. */
+export function useShortcutEditor(): ShortcutEditor {
+  return usePaletteState().editor
 }
 
 function Content(props: ComponentProps<typeof dialogParts.Content>) {
@@ -527,60 +572,54 @@ function Failure(props: JSX.IntrinsicElements['div']) {
   ) : null
 }
 
-function EditShortcut({ children, ...props }: JSX.IntrinsicElements['div']) {
-  const {
-    editing,
-    activeCommand,
-    editable,
-    pending,
-    record,
-    change,
-    issue,
-    resetIssue,
-    draft,
-    cancelEdit,
-  } = useCommandPaletteContext()
-
-  if (!editable) {
-    return null
-  }
+function DefaultShortcutEditor({ className }: { className?: string }) {
+  const { activeCommand } = useCommandPaletteContext()
+  const editor = useShortcutEditor()
+  const { command, conflict, resetConflict, draft } = editor
 
   return (
-    <div {...props}>
-      {editing ? (
+    <div className={className}>
+      {command ? (
         <>
           <span role="status">
-            {editing.label} · {draft ?? 'Press a shortcut with Control or Command'}
+            {command.label} ·{' '}
+            {editor.recording
+              ? 'Press a shortcut with Control or Command'
+              : (draft ?? 'Choose an action')}
           </span>
-          {issue && <span role="alert">{issue}</span>}
+          {conflict && <span role="alert">{conflict.message}</span>}
           {draft && (
-            <button type="button" disabled={!!issue} onClick={() => change('save')}>
+            <button type="button" disabled={!editor.canSave} onClick={editor.save}>
               Save
             </button>
           )}
-          {draft && (
-            <button type="button" onClick={() => record(editing.value)}>
+          {!editor.recording && (
+            <button
+              type="button"
+              disabled={!editor.canRecord}
+              onClick={() => editor.record(command.value)}
+            >
               Record again
             </button>
           )}
-          <button type="button" onClick={() => change('clear')}>
+          <button type="button" disabled={!editor.canClear} onClick={editor.clear}>
             Clear
           </button>
-          {resetIssue && <span role="status">Cannot reset. {resetIssue}</span>}
-          <button type="button" disabled={!!resetIssue} onClick={() => change('reset')}>
+          {resetConflict && <span role="status">Cannot reset. {resetConflict.message}</span>}
+          <button type="button" disabled={!editor.canReset} onClick={editor.reset}>
             Reset
           </button>
-          <button type="button" onClick={cancelEdit}>
+          <button type="button" onClick={editor.cancel}>
             Cancel
           </button>
         </>
       ) : (
         <button
           type="button"
-          disabled={pending || !activeCommand}
-          onClick={() => activeCommand && record(activeCommand.value)}
+          disabled={!editor.canRecord || !activeCommand}
+          onClick={() => activeCommand && editor.record(activeCommand.value)}
         >
-          {children ?? 'Edit shortcut'}
+          Edit shortcut
         </button>
       )}
     </div>
@@ -642,7 +681,7 @@ function DefaultPalette({
         <Failure className={part('error')} />
         {options.onShortcutsChange && (
           <Footer className={part('footer')}>
-            <EditShortcut className={part('editor', styles.editor)} />
+            <DefaultShortcutEditor className={part('editor', styles.editor)} />
           </Footer>
         )}
       </Content>
@@ -701,6 +740,4 @@ export const CommandPalette = Object.assign(DefaultPalette, {
   Error: Failure,
   /** Group secondary actions outside the listbox. */
   Footer,
-  /** Record or change the active command shortcut when editing is enabled. */
-  EditShortcut,
 })

@@ -102,12 +102,13 @@ The editor records one combination at a time. It checks common browser reservati
 
 ### ![](../../../assets/readme-icons/code.svg)Compose a custom palette
 
-Wrap your layout in `CommandPalette.Root`. It connects the dialog, input, result list and command execution. The list supplies each matching command. Put the shortcut editor outside the listbox. Use `useCommandPaletteContext()` inside the root to build controls that follow selection and execution.
+Wrap your layout in `CommandPalette.Root`. It connects the dialog, input, result list and command execution. The list supplies each matching command. Put the shortcut editor outside the listbox. Use `useCommandPaletteContext()` to follow selection and execution. Call `useShortcutEditor()` inside the same root to connect your own controls. `Palette.Content` handles key capture. Tab stops recording and keeps the editor open.
 
 ```tsx
 import {
   CommandPalette as Palette,
   useCommandPaletteContext,
+  useShortcutEditor,
   type PaletteCommand,
 } from 'onyxia/app-commands/palette'
 import { useState } from 'react'
@@ -119,6 +120,32 @@ function RunSelected() {
     <button disabled={pending || !!editing} onClick={() => void run(activeCommand.value)}>
       Run {activeCommand.label}
     </button>
+  )
+}
+
+function ShortcutControls() {
+  const { activeCommand } = useCommandPaletteContext()
+  const editor = useShortcutEditor()
+  const command = editor.command ?? activeCommand
+  if (!command) return null
+  return (
+    <section>
+      <button type="button" disabled={!editor.canRecord || editor.recording}
+        onClick={() => editor.record(command.value)}>
+        Record shortcut for {command.label}
+      </button>
+      {editor.command && (
+        <>
+          <span role="status">{editor.recording ? 'Press a shortcut' : editor.draft}</span>
+          {editor.conflict && <p role="alert">{editor.conflict.message}</p>}
+          {editor.resetConflict && <p role="alert">{editor.resetConflict.message}</p>}
+          <button type="button" disabled={!editor.canSave} onClick={editor.save}>Save</button>
+          <button type="button" disabled={!editor.canReset} onClick={editor.reset}>Reset</button>
+          <button type="button" disabled={!editor.canClear} onClick={editor.clear}>Clear</button>
+          <button type="button" onClick={editor.cancel}>Cancel</button>
+        </>
+      )}
+    </section>
   )
 }
 
@@ -149,7 +176,7 @@ export function CustomPalette({ commands }: { commands: PaletteCommand[] }) {
         <Palette.Error />
         <Palette.Footer>
           <RunSelected />
-          <Palette.EditShortcut />
+          <ShortcutControls />
         </Palette.Footer>
       </Palette.Content>
     </Palette.Root>
@@ -224,20 +251,13 @@ export function useCommandPalette({ commands, closeOnSelect, onCommandError, ...
 
 #### `useCommandPaletteContext`
 
-Read the active command, filtered results, query, execution and shortcut controls inside Root.
+Read selection, search and command execution inside CommandPalette.Root.
 
 ```ts
 export function useCommandPaletteContext(): {
-    run: (value: string) => Promise<void>;
-    editing: PaletteCommand | undefined;
-    record: (value: string) => void;
-    cancelEdit: () => void;
-    change: (action: "save" | "clear" | "reset") => void;
-    issue: string | undefined;
-    resetIssue: string | undefined;
-    draft: string | undefined;
     handleKey: (event: import("../../shortcuts").ShortcutEvent) => void;
-    editable: boolean;
+    editing: PaletteCommand | undefined;
+    run: (value: string) => Promise<void>;
     controller: {
         open(): void;
         close(): void;
@@ -259,6 +279,14 @@ export function useCommandPaletteContext(): {
 };
 ```
 
+#### `useShortcutEditor`
+
+Build custom shortcut controls inside CommandPalette.Root. Content forwards hardware key events.
+
+```ts
+export function useShortcutEditor(): ShortcutEditor;
+```
+
 #### `Content`
 
 ```ts
@@ -275,12 +303,6 @@ function DefaultPalette({ title, trigger, searchLabel, emptyText, renderCommand,
 
 ```ts
 function Description(props: JSX.IntrinsicElements['small']): JSX.Element | null;
-```
-
-#### `EditShortcut`
-
-```ts
-function EditShortcut({ children, ...props }: JSX.IntrinsicElements['div']): JSX.Element | null;
 ```
 
 #### `Empty`
@@ -393,7 +415,6 @@ export const CommandPalette: typeof DefaultPalette & {
     Status: typeof Status;
     Error: typeof Failure;
     Footer: typeof Footer;
-    EditShortcut: typeof EditShortcut;
 };
 ```
 
@@ -452,9 +473,6 @@ export const CommandPalette: typeof DefaultPalette & {
 
 - `Footer`
   Group secondary actions outside the listbox.
-
-- `EditShortcut`
-  Record or change the active command shortcut when editing is enabled.
 
 ### Types
 
@@ -606,6 +624,76 @@ type Row = {
     pending: boolean;
 };
 ```
+
+#### `ShortcutEditor`
+
+Shortcut editing shared by all controls under one CommandPalette.Root.
+
+```ts
+export interface ShortcutEditor {
+    command: PaletteCommand | undefined;
+    recording: boolean;
+    draft: string | undefined;
+    conflict: {
+        message: string;
+        command?: PaletteCommand;
+    } | undefined;
+    resetConflict: ShortcutEditor['conflict'];
+    canRecord: boolean;
+    canSave: boolean;
+    canReset: boolean;
+    canClear: boolean;
+    record(value: string): void;
+    save(): void;
+    reset(): void;
+    clear(): void;
+    cancel(): void;
+}
+```
+
+**Properties**
+
+- `command`
+  Command selected for editing, independent of later search highlights.
+
+- `recording`
+  Whether the next key combination will be captured.
+
+- `draft`
+  Captured shortcut awaiting confirmation.
+
+- `conflict`
+  Why the draft cannot be saved, including the conflicting command when known.
+
+- `resetConflict`
+  Why restoring the default would conflict with another binding.
+
+- `canRecord`
+  Whether the open palette accepts recording requests.
+
+- `canSave`
+  Whether the draft can be applied.
+
+- `canReset`
+  Whether an override can be removed safely.
+
+- `canClear`
+  Whether the command has a shortcut to remove.
+
+- `record`
+  Begin recording for a command value, discarding any previous draft.
+
+- `save`
+  Apply the validated draft through onShortcutsChange.
+
+- `reset`
+  Restore the command's default shortcut.
+
+- `clear`
+  Explicitly disable this command's shortcut.
+
+- `cancel`
+  Discard the draft without changing bindings.
 
 #### `UseCommandPaletteOptions`
 
