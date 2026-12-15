@@ -57,6 +57,8 @@ export interface AppCommandSpec {
   id: string
   /** Display title. */
   title: string
+  /** Include in useAppCommandPalette when callable without input. Defaults to false. */
+  palette?: boolean
   /** Optional section in DevTools. */
   group?: string
   /** When to use the action and what success means. May be stripped in production. */

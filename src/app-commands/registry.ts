@@ -48,6 +48,8 @@ function createRegistry() {
     handlers: new Map<string, Handler[]>(),
     navigators: [] as { value: AppCommandNavigator | undefined }[],
     revision: 0,
+    paletteRevision: 0,
+    listeners: new Set<() => void>(),
     queue: Promise.resolve(),
     sequence: 0,
   }
@@ -109,12 +111,14 @@ function define(spec: AppCommandDeclaration, kind: Kind): Definition {
 
   state.entries.set(id, entry)
   state.revision++
+  notifyPalette()
   return {
     id,
     kind,
     dispose: once(() => {
       state.entries.delete(id)
       state.revision++
+      notifyPalette()
     }),
   } as Definition
 }
@@ -162,6 +166,7 @@ function attach(
 
   state.handlers.set(id, handlers)
   handlers.push(handler)
+  notifyPalette()
   return once(() => {
     handlers.splice(handlers.indexOf(handler), 1)
     if (!handlers.length) {
@@ -171,6 +176,8 @@ function attach(
     for (const controller of handler.active) {
       controller.abort('cancelled')
     }
+
+    notifyPalette()
   })
 }
 
@@ -253,6 +260,7 @@ export function retainAction(spec: AppCommandDeclaration, key: string) {
   owners.push(owner)
   retained.spec = spec
   state.entries.set(spec.id, retained)
+  notifyPalette()
   return once(() => {
     const previous = owners.at(-1)
 
@@ -269,6 +277,8 @@ export function retainAction(spec: AppCommandDeclaration, key: string) {
     if (next?.key !== previous?.key) {
       state.revision++
     }
+
+    notifyPalette()
   })
 }
 
@@ -282,8 +292,10 @@ export function setAppCommandNavigator(navigator: AppCommandNavigator | undefine
   const registration = { value: navigator }
 
   state.navigators.push(registration)
+  notifyPalette()
   return once(() => {
     state.navigators.splice(state.navigators.indexOf(registration), 1)
+    notifyPalette()
   })
 }
 
@@ -307,6 +319,60 @@ function availability(spec: AppCommandDeclaration): {
   } catch {
     return { ready: false, reason: 'availability probe failed' }
   }
+}
+
+function notifyPalette() {
+  state.paletteRevision++
+  for (const listener of state.listeners) {
+    listener()
+  }
+}
+
+export function subscribePalette(listener: () => void) {
+  state.listeners.add(listener)
+  return () => {
+    state.listeners.delete(listener)
+  }
+}
+
+export function paletteRevision() {
+  return state.paletteRevision
+}
+
+export function paletteEntries() {
+  return [...state.entries.values()].flatMap((entry) => {
+    const { spec, kind } = entry
+
+    if (spec.palette !== true || !validateActionInput(spec.input, {}).ok) {
+      return []
+    }
+
+    const needsHandler = kind === 'action' && !attachedHandlers(entry).length
+    const ready = needsHandler
+      ? spec.route !== undefined &&
+        !!state.navigators.at(-1)?.value &&
+        (spec.availability?.platforms?.includes(One.platform) ?? true)
+      : availability(spec).ready
+
+    return [
+      {
+        value: spec.id,
+        label: spec.title,
+        disabled: !ready,
+        async run() {
+          if (state.entries.get(spec.id) !== entry || entry.spec !== spec) {
+            throw new Error('This command has changed.')
+          }
+
+          const outcome = await runAppCommand(spec.id)
+
+          if (outcome.status !== 'succeeded') {
+            throw new Error(outcome.error?.message ?? outcome.status)
+          }
+        },
+      },
+    ]
+  })
 }
 
 /** List declared actions and effects with their live availability. */

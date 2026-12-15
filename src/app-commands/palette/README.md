@@ -35,6 +35,31 @@ export function ProjectCommands({
 }
 ```
 
+### ![](../../../assets/readme-icons/palette.svg)Choose which registered commands appear in the palette
+
+Set `palette: true` on commands you want to show and pass `useAppCommandPalette()` to the palette. Commands stay discoverable and callable by ID regardless of this setting.
+
+```tsx
+import { registerAppCommand } from 'onyxia/app-commands'
+import { CommandPalette, useAppCommandPalette } from 'onyxia/app-commands/palette'
+
+registerAppCommand({
+  id: 'clock.show',
+  title: 'Log current time',
+  palette: true,
+  run() {
+    console.log(new Date())
+  },
+})
+
+export function AppPalette() {
+  const commands = useAppCommandPalette()
+  return <CommandPalette commands={commands} />
+}
+```
+
+The hook skips commands that require input without defaults. It updates when registrations or handlers change and checks readiness on each render. Unavailable commands appear disabled unless the app can navigate to their handler.
+
 ### ![](../../../assets/readme-icons/code.svg)Run async commands
 
 Use an async callback to run a command that takes time. The palette closes after successful execution and displays an error if the callback rejects. Provide `onCommandError` to report the cause and `closeOnSelect={false}` when users run several commands in a row.
@@ -140,6 +165,15 @@ import { type ReactNode } from 'react';
 ```
 
 ### Functions
+
+#### `useAppCommandPalette`
+
+List registered commands with palette enabled that accept empty input.
+Refresh on registry changes and check availability on each render.
+
+```ts
+export function useAppCommandPalette(): PaletteCommand[];
+```
 
 #### `useCommandPalette`
 

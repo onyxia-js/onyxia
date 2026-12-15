@@ -33,6 +33,31 @@ await runAppCommand('fixtures.set-count', { count: 3 })
 registration.dispose()
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Choose which registered commands appear in the palette
+
+Set `palette: true` on commands you want to show and pass `useAppCommandPalette()` to the palette. Commands stay discoverable and callable by ID regardless of this setting.
+
+```tsx
+import { registerAppCommand } from 'onyxia/app-commands'
+import { CommandPalette, useAppCommandPalette } from 'onyxia/app-commands/palette'
+
+registerAppCommand({
+  id: 'clock.show',
+  title: 'Log current time',
+  palette: true,
+  run() {
+    console.log(new Date())
+  },
+})
+
+export function AppPalette() {
+  const commands = useAppCommandPalette()
+  return <CommandPalette commands={commands} />
+}
+```
+
+The hook skips commands that require input without defaults. It updates when registrations or handlers change and checks readiness on each render. Unavailable commands appear disabled unless the app can navigate to their handler.
+
 ### ![](../../assets/readme-icons/code.svg)Attach a screen-owned action handler
 
 Use `defineAppCommand` with `useAppCommandHandler` when a screen owns the handler but callers need to discover the contract before the screen mounts. The most recently attached action handler runs. A handler can await work and pass its abort signal to that work so the default serialized queue can advance after cancellation or a timeout.
@@ -860,6 +885,7 @@ Contract and implementation of an action.
 export interface AppCommandSpec {
   id: string
   title: string
+  palette?: boolean
   group?: string
   description?: string
   input?: AppCommandFields
@@ -879,6 +905,9 @@ export interface AppCommandSpec {
 
 - `title`
   Display title.
+
+- `palette`
+  Include in useAppCommandPalette when callable without input. Defaults to false.
 
 - `group`
   Optional section in DevTools.

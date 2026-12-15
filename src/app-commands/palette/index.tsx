@@ -1,7 +1,8 @@
 import { createDialogController, type DialogOptions, dialogParts, searchParts } from './parts'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 
+import { paletteEntries, paletteRevision, subscribePalette } from 'onyxia/app-commands/registry.js'
 import styles from './palette.module.css'
 
 /** A searchable action in the command palette. */
@@ -22,6 +23,15 @@ export type PaletteCommand = {
   icon?: ReactNode
   /** Runs the command. A rejected promise leaves the palette open. */
   run: () => void | Promise<void>
+}
+
+/**
+ * List registered commands with palette enabled that accept empty input.
+ * Refresh on registry changes and check availability on each render.
+ */
+export function useAppCommandPalette(): PaletteCommand[] {
+  useSyncExternalStore(subscribePalette, paletteRevision, paletteRevision)
+  return paletteEntries()
 }
 
 /** Settings for a searchable dialog that runs app actions. */
