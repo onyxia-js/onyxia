@@ -4,7 +4,19 @@ hype: 57
 
 ### UnoCSS Attributify for One
 
-Register the experimental `onyxia/unocss` Bun plugin and import its stylesheet to use utility attributes like `p="x-4 y-2"` on web and native. The plugin generates CSS from your app sources during the build.
+Register the experimental UnoCSS plugin in `one.config.ts` to generate CSS at build time.
+
+```ts
+import { unoCSSPlugin } from 'onyxia/unocss'
+
+export default {
+  bun: {
+    plugins: [unoCSSPlugin()],
+  },
+}
+```
+
+Import the generated stylesheet and use utility attributes on web and native.
 
 ```tsx
 /** @jsxImportSource react */

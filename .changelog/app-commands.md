@@ -16,9 +16,9 @@ export default { bun: { plugins: [productionAppCommands()] } }
 
 See the [app commands usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/README.md) and [Bun plugin setup](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/bun/README.md).
 
-### Compose and style a command palette
+### Style a command palette
 
-Build a custom command palette with headless dialog and search parts, or style its named parts with the Panda slot recipe.
+Target individual parts with CSS classes. Here the search field gets the app’s `search` class.
 
 ```tsx
 import { CommandPalette } from 'onyxia/app-commands/palette'
@@ -28,7 +28,21 @@ export function ProjectCommands() {
 }
 ```
 
-See the [palette guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/palette/README.md). The Panda `onyxiaCommandPalette` recipe is now a slot recipe. Bind it with `createSlotControl`.
+**Panda migration:** The `onyxiaCommandPalette` recipe is now a slot recipe. Bind it with `createSlotControl` and use `unstyled` to let Panda supply the styles.
+
+```tsx
+import { CommandPalette, type PaletteCommand } from 'onyxia/app-commands/palette'
+import { createSlotControl } from 'onyxia/pandacss'
+import { onyxiaCommandPalette } from '../styled-system/recipes/index.mjs'
+
+const ThemedPalette = createSlotControl(CommandPalette, onyxiaCommandPalette)
+
+function ProjectPalette({ commands }: { commands: PaletteCommand[] }) {
+  return <ThemedPalette unstyled commands={commands} />
+}
+```
+
+See the [palette guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/palette/README.md) for custom dialog and search layouts.
 
 #### Limitations
 

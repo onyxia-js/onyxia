@@ -8,11 +8,43 @@ Controls, the command palette, lightbox, power search, and DevTools now use Reac
 
 This changes the experimental APIs that previously inherited SDK props. Check custom render callbacks, change details, and toast queues against the [controls guide](../src/controls/README.md) and [palette guide](../src/app-commands/palette/README.md).
 
-[Animate individual parts](../src/controls/README.md#animate-surfaces-and-individual-parts) with One values. Pull down anywhere on a bottom sheet to dismiss it. Scrollable content moves first until it reaches the top. Overlays follow Polish preferences and can reverse during exit. Use `motion={false}` for immediate dismissal.
+Style a sheet with your app’s CSS and enable haptic feedback at snap points. Pull down to dismiss once the content has scrolled to the top.
 
-- Dialogs, sheets, and command palettes follow the software keyboard. Escape closes the top dialog first.
-- Choose a motion preset, animate changing content height with `animateSize`, or enable sheet feedback with `snapHaptics`.
-- Swipe away a notification or pull down a compact palette to dismiss it.
+```tsx
+import { BottomSheet } from 'onyxia/controls'
+
+function Details({ className }: { className: string }) {
+  return (
+    <BottomSheet trigger="Details" title="Photo details" className={className}
+      snapPoints={[0.4, 0.8]} defaultSnapPoint={0.4} snapHaptics>
+      <p>Image size: 640 × 400</p>
+    </BottomSheet>
+  )
+}
+```
+
+[Animate the backdrop and surface](../src/controls/README.md#animate-surfaces-and-individual-parts) from the same progress value. Enable `animateSize` to smooth out height changes as options appear.
+
+```tsx
+import { Dialog } from 'onyxia/controls'
+import { useState } from 'react'
+
+function Options() {
+  const [more, setMore] = useState(false)
+  return (
+    <Dialog trigger="Options" title="Options" animateSize
+      motion={({ openProgress }) => ({
+        backdrop: { opacity: openProgress },
+        surface: { scale: openProgress },
+      })}>
+      <button onClick={() => setMore(!more)}>Toggle advanced options</button>
+      {more && <input aria-label="Custom name" />}
+    </Dialog>
+  )
+}
+```
+
+Slide notifications up and let people swipe right to dismiss them.
 
 ```tsx
 import { createToaster, ToastViewport } from 'onyxia/controls'
