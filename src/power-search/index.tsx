@@ -98,24 +98,13 @@ function formatOperand(value: PowerSearchValue, operator?: PowerSearchOperator):
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
-/**
- * Composes, edits, and removes structured search filters.
- *
- * @featured
- */
-export function PowerSearch({
-  label = 'Search filters',
+/** Manage structured filter drafts, validation, and changes in an app-owned search surface. */
+export function usePowerSearch({
   config,
   filters,
   onChange,
-  query,
-  onQueryChange,
-  queryLabel = 'Search text',
-  resultCount,
   disabled,
-  className,
-  renderFilter,
-}: PowerSearchProps) {
+}: Pick<PowerSearchProps, 'config' | 'filters' | 'onChange' | 'disabled'>) {
   const [draft, setDraft] = useState<Draft>()
   const prefix = useId()
   const counter = useRef(0)
@@ -132,8 +121,16 @@ export function PowerSearch({
     setDraft(next ? { ...next, revision: revision.current++ } : undefined)
   }
 
+  const canApply = !!(
+    !disabled &&
+    draft &&
+    operator &&
+    editable &&
+    validOperand(operator, draft.value)
+  )
+
   function apply() {
-    if (disabled || !draft || !operator || !editable || !validOperand(operator, draft.value)) {
+    if (!canApply || !draft) {
       return
     }
 
@@ -165,6 +162,133 @@ export function PowerSearch({
     setDraft(undefined)
   }
 
+  function add(key: string) {
+    const next = config.fields.find((entry) => entry.key === key)
+
+    if (!disabled && next?.operators.length) {
+      start(selection(next))
+    }
+  }
+
+  function setOperator(key: string) {
+    const next = field?.operators.find((entry) => entry.key === key)
+
+    if (!disabled && editable && draft && next && next.key !== draft.operator) {
+      start({ ...draft, operator: next.key, value: initialOperand(next) })
+    }
+  }
+
+  function setValue(value: PowerSearchValue) {
+    if (disabled || !editable || !draft) {
+      return
+    }
+
+    // A custom editor can finish after another draft has replaced it.
+    setDraft((current) => (current?.revision === draft.revision ? { ...current, value } : current))
+  }
+
+  function cancel() {
+    if (!disabled) {
+      setDraft(undefined)
+    }
+  }
+
+  function describe(filter: PowerSearchFilter) {
+    const field = config.fields.find((entry) => entry.key === filter.field)
+
+    const operator = field?.operators.find((entry) => entry.key === filter.operator)
+
+    const text = [
+      field?.label ?? filter.field,
+      operator?.label ?? filter.operator,
+      formatOperand(filter.value, operator),
+    ]
+      .filter(Boolean)
+      .join(' ')
+
+    return { text, editable: !filter.readOnly && !!operator }
+  }
+
+  function edit(filter: PowerSearchFilter) {
+    const current = filters.find((entry) => entry.id === filter.id)
+
+    if (!disabled && current && describe(current).editable) {
+      start(current)
+    }
+  }
+
+  function remove(filter: PowerSearchFilter) {
+    const current = filters.find((entry) => entry.id === filter.id)
+
+    if (disabled || !current || current.readOnly) {
+      return
+    }
+
+    onChange(
+      filters.filter((entry) => entry.id !== current.id),
+      { type: 'remove', filter: current },
+    )
+
+    if (draft?.id === current.id) {
+      cancel()
+    }
+  }
+
+  const canClear = !disabled && filters.some((filter) => !filter.readOnly)
+  function clear() {
+    if (!canClear) {
+      return
+    }
+
+    onChange(
+      filters.filter((filter) => filter.readOnly),
+      { type: 'clear' },
+    )
+
+    cancel()
+  }
+
+  return {
+    filters,
+    fields: config.fields,
+    draft: editable ? draft : undefined,
+    field,
+    operator,
+    canApply,
+    canClear,
+    describe,
+    add,
+    edit,
+    setOperator,
+    setValue,
+    apply,
+    cancel,
+    remove,
+    clear,
+  }
+}
+
+/**
+ * Composes, edits, and removes structured search filters.
+ *
+ * @featured
+ */
+export function PowerSearch({
+  label = 'Search filters',
+  config,
+  filters,
+  onChange,
+  query,
+  onQueryChange,
+  queryLabel = 'Search text',
+  resultCount,
+  disabled,
+  className,
+  renderFilter,
+}: PowerSearchProps) {
+  const search = usePowerSearch({ config, filters, onChange, disabled })
+  const { draft, field, operator } = search
+
   return (
     <fieldset disabled={disabled} className={cx(styles.search, className)}>
       <legend>{label}</legend>
@@ -180,30 +304,19 @@ export function PowerSearch({
       {filters.length > 0 && (
         <ul className={styles.tokens}>
           {filters.map((filter) => {
-            const field = config.fields.find((entry) => entry.key === filter.field)
-
-            const operator = field?.operators.find((entry) => entry.key === filter.operator)
-
-            const text = [
-              field?.label ?? filter.field,
-              operator?.label ?? filter.operator,
-              formatOperand(filter.value, operator),
-            ]
-              .filter(Boolean)
-              .join(' ')
-
+            const { text, editable } = search.describe(filter)
             const content = renderFilter ? renderFilter(filter, text) : text
 
             return (
               <li className={styles.token} key={filter.id}>
-                {filter.readOnly || !operator ? (
+                {!editable ? (
                   <span>{content}</span>
                 ) : (
                   <button
                     type="button"
                     aria-label={`Edit ${text}`}
                     disabled={disabled}
-                    onClick={() => start(filter)}
+                    onClick={() => search.edit(filter)}
                   >
                     {content}
                   </button>
@@ -213,16 +326,7 @@ export function PowerSearch({
                     type="button"
                     aria-label={`Remove ${text}`}
                     disabled={disabled}
-                    onClick={() => {
-                      onChange(
-                        filters.filter((entry) => entry.id !== filter.id),
-                        { type: 'remove', filter },
-                      )
-
-                      if (draft?.id === filter.id) {
-                        setDraft(undefined)
-                      }
-                    }}
+                    onClick={() => search.remove(filter)}
                   >
                     Remove
                   </button>
@@ -244,15 +348,9 @@ export function PowerSearch({
           description: entry.description,
           disabled: entry.operators.length === 0,
         }))}
-        onValueChange={(key) => {
-          const next = config.fields.find((entry) => entry.key === key)
-
-          if (next) {
-            start(selection(next))
-          }
-        }}
+        onValueChange={search.add}
       />
-      {draft && field && operator && editable && (
+      {draft && field && operator && (
         <fieldset aria-label={`Edit ${field.label} filter`} className={styles.editor}>
           <Select
             label={`${field.label} operator`}
@@ -261,38 +359,19 @@ export function PowerSearch({
               label: entry.label,
             }))}
             value={operator.key}
-            onValueChange={(key) => {
-              const next = field.operators.find((entry) => entry.key === key)
-
-              if (next && next.key !== operator.key) {
-                start({
-                  ...draft,
-                  operator: key,
-                  value: initialOperand(next),
-                })
-              }
-            }}
+            onValueChange={search.setOperator}
           />
           <OperandEditor
             key={draft.revision}
             operator={operator}
             value={draft.value}
-            setValue={(value) => {
-              // A custom editor can finish after a different editor has opened.
-              setDraft((current) =>
-                current?.revision === draft.revision ? { ...current, value } : current,
-              )
-            }}
+            setValue={search.setValue}
           />
           <div className={styles.actions}>
-            <button
-              type="button"
-              onClick={apply}
-              disabled={disabled || !validOperand(operator, draft.value)}
-            >
+            <button type="button" onClick={search.apply} disabled={!search.canApply}>
               Apply filter
             </button>
-            <button type="button" disabled={disabled} onClick={() => setDraft(undefined)}>
+            <button type="button" disabled={disabled} onClick={search.cancel}>
               Cancel
             </button>
           </div>
@@ -300,18 +379,7 @@ export function PowerSearch({
       )}
       <div className={styles.actions}>
         {filters.some((filter) => !filter.readOnly) && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              onChange(
-                filters.filter((filter) => filter.readOnly),
-                { type: 'clear' },
-              )
-
-              setDraft(undefined)
-            }}
-          >
+          <button type="button" disabled={disabled} onClick={search.clear}>
             Clear filters
           </button>
         )}

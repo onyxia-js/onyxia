@@ -288,7 +288,7 @@ export function Preferences() {
 }
 ```
 
-For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
+For search-as-you-type suggestions, import `{ Typeahead }` from `"onyxia/controls"` and render `<Typeahead label="City" options={[{ value: "nyc", label: "New York" }]} />`. Pass `loadOptions(query, signal)` to fetch suggestions remotely. For custom tokens, call `useTokenizer({ options })` from the same module and render `tokens.selected` and `tokens.suggestions.results` with your own controls. For multiple removable selections, import `Tokenizer` from the same module and render `<Tokenizer label="Cities" options={[{ value: "nyc", label: "New York" }]} />`.
 
 For inline date selection, import `Calendar` from `"onyxia/controls"` and render `<Calendar label="Departure" defaultValue="2026-12-15" />`. Use `mode="range"` to select two endpoints. For a range field with an anchored calendar, import `DateRangeInput` and render `<DateRangeInput label="Stay" onValueChange={saveStay} />`.
 
@@ -296,7 +296,7 @@ For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `
 
 For a half-star rating, import `InputRating` from `"onyxia/controls"` and render `<InputRating label="Experience" step={0.5} onValueChange={saveRating} />`. Pass `readOnly` and a numeric `value` to display an average.
 
-For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<ColorPicker label="Brand color" defaultValue="#0088cc" onValueCommit={saveColor} />`. Use its color subparts as children to customize the layout.
+For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<ColorPicker label="Brand color" defaultValue="#0088cc" onValueCommit={saveColor} />`. Use `useColorPicker({ defaultValue: "#0088cc" })` for a standalone editor or `useColorPickerContext()` inside the picker to share state with its color subparts.
 
 For a link preview, render `<HoverCard href="/people/ada" content="Verification workflow maintainer">Ada</HoverCard>` from `"onyxia/controls"`. Hovering or keyboard focus reveals the preview.
 
@@ -314,7 +314,7 @@ For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `r
 
 For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. To build the list from registered commands, set `palette: true` on each intended command and pass `commands={useAppCommandPalette()}` using the hook from `onyxia/app-commands/palette`. Commands requiring input without defaults are omitted. Compact palettes support pull-down dismissal. Compose `CommandPalette.Root`, `.Content`, `.Input`, `.List`, and `.Item` for custom layouts. Read selection through `useCommandPaletteContext()`. Pass `shortcuts` and `onShortcutsChange` for the default editor or call `useShortcutEditor()` under the root to wire your own controls, such as `<button type="button" disabled={!editor.canSave} onClick={editor.save}>Save</button>`. Style parts directly, or bind `onyxiaCommandPalette` with `createSlotControl` for Panda slot styles. See the [command palette guide](../../src/app-commands/palette/README.md).
 
-For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
+For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. For app-owned markup, call `usePowerSearch({ config: catalog, filters, onChange: setFilters })` from the same module. See the [power search guide](../../src/power-search/README.md).
 
 ### Shape a surface with SmoothCorners
 

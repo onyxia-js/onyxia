@@ -485,6 +485,39 @@ export function CitySearch() {
 
 ## Calendar
 
+### ![](../../assets/readme-icons/code.svg)Render your own tokens
+
+Use `useTokenizer` for app-owned selection and suggestion layouts. Its `suggestions` object shares the typeahead search behavior and excludes selected values. Pass `value` and `onValueChange` to control selection.
+
+```tsx
+import { useTokenizer, type ControlOption } from 'onyxia/controls'
+import { useState } from 'react'
+
+export function Mailboxes({ options }: { options: readonly ControlOption[] }) {
+  const [value, onValueChange] = useState<readonly ControlOption[]>([])
+  const tokens = useTokenizer({ options, value, onValueChange })
+  const search = tokens.suggestions
+  return (
+    <section>
+      {tokens.selected.map(item => (
+        <button type="button" key={item.value} onClick={() => tokens.remove(item)}>
+          Remove {item.label}
+        </button>
+      ))}
+      <button type="button" onClick={tokens.clear}>Clear all</button>
+      <input aria-label="Find mailbox" value={search.draft ?? ''}
+        onChange={event => search.changeQuery(event.currentTarget.value)} />
+      {search.results.map(item => (
+        <button type="button" key={item.value} disabled={item.disabled}
+          onClick={() => tokens.select(item)}>
+          {item.label}
+        </button>
+      ))}
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/list.svg)Pick dates and ranges
 
 Use `Calendar` to choose a date or an inclusive range. Pass ISO dates for bounds and initial values. Configure the locale and week start, disable unavailable dates, and render custom day content as needed. In range mode, Escape drops an unfinished selection.
@@ -741,6 +774,47 @@ export function StorageMeters({ used }: { used: number }) {
 ```
 
 ## Checkbox rows
+
+### ![](../../assets/readme-icons/palette.svg)Build custom color controls
+
+Use `useColorPicker` to preview a CSS color and opacity, then commit the result. Alpha ranges from zero to one. Passing `true` as the second argument to a setter commits immediately. Invalid strings are ignored.
+
+```tsx
+import { useColorPicker } from 'onyxia/controls'
+
+export function ThemeColor({ save }: { save: (color: string) => void }) {
+  const color = useColorPicker({ defaultValue: '#123456', onValueCommit: save })
+  return (
+    <section>
+      <output>{color.hex} {color.rgb} {color.hsl}</output>
+      <button type="button" onClick={() => color.setValue('#0088cc')}>Preview blue</button>
+      <button type="button" onClick={() => color.setAlpha(color.alpha / 2)}>Fade</button>
+      <button type="button" onClick={color.commit}>Save</button>
+      <button type="button" onClick={() => color.setAlpha(1, true)}>Save opaque</button>
+    </section>
+  )
+}
+```
+
+Inside a `ColorPicker`, use `useColorPickerContext()` to share the picker's current value and callbacks.
+
+```tsx
+import { ColorPicker, ColorArea, useColorPickerContext } from 'onyxia/controls'
+
+function BluePreset() {
+  const color = useColorPickerContext()
+  return (
+    <button type="button" disabled={color.disabled || color.readOnly}
+      onClick={() => color.setValue('#0088cc', true)}>
+      Replace {color.text} with blue
+    </button>
+  )
+}
+
+export function BrandColor() {
+  return <ColorPicker label="Brand"><ColorArea /><BluePreset /></ColorPicker>
+}
+```
 
 ### ![](../../assets/readme-icons/code.svg)Add a single checkbox
 
@@ -1227,6 +1301,7 @@ import { type ReactNode } from 'react';
 ```
 
 ```ts
+import { type HsvaColor } from 'colord';
 import { type ReactNode } from 'react';
 ```
 
@@ -6128,6 +6203,48 @@ export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDa
 };
 ```
 
+#### `useColorPicker`
+
+Edit a color independently of the picker layout. Changes preview the value until commit.
+
+```ts
+export function useColorPicker(options?: Pick<ColorPickerProps, 'value' | 'defaultValue' | 'format' | 'disabled' | 'readOnly' | 'onValueChange' | 'onValueCommit'>): {
+    color: HsvaColor;
+    text: string;
+    hex: string;
+    rgb: string;
+    hsl: string;
+    alpha: number;
+    disabled: boolean | undefined;
+    readOnly: boolean | undefined;
+    change: (next: HsvaColor, commit?: boolean) => void;
+    setValue: (next: string, commit?: boolean) => void;
+    setAlpha: (alpha: number, commit?: boolean) => void;
+    commit: () => void;
+};
+```
+
+#### `useColorPickerContext`
+
+Access the enclosing ColorPicker from custom controls in its children.
+
+```ts
+export function useColorPickerContext(): {
+    color: HsvaColor;
+    text: string;
+    hex: string;
+    rgb: string;
+    hsl: string;
+    alpha: number;
+    disabled: boolean | undefined;
+    readOnly: boolean | undefined;
+    change: (next: HsvaColor, commit?: boolean) => void;
+    setValue: (next: string, commit?: boolean) => void;
+    setAlpha: (alpha: number, commit?: boolean) => void;
+    commit: () => void;
+};
+```
+
 #### `useEasingEditor`
 
 Provides a curve, graph bindings, and a commit function for caller-owned easing editors.
@@ -6163,6 +6280,28 @@ export function useSpringEditor({ value, defaultValue, disabled, onValueChange, 
     previewValue: (next: SpringParameters | undefined) => void;
     commit: (next: SpringParameters) => void;
     replay: (distance?: number) => void;
+};
+```
+
+#### `useTokenizer`
+
+Search and manage multiple selections without prescribing token or suggestion markup.
+
+```ts
+export function useTokenizer({ value, defaultValue, onValueChange, disabled, ...options }?: Omit<TokenizerProps, 'label' | 'renderOption' | 'placeholder' | 'className' | 'renderToken' | 'removeLabel'>): {
+    selected: readonly ControlOption[];
+    suggestions: {
+        draft: string | undefined;
+        open: boolean;
+        results: ControlOption[];
+        active: ControlOption | undefined;
+        status: "error" | "ready" | "loading";
+        changeQuery: (next: string | undefined, isComposing?: boolean) => void;
+        move: (direction: -1 | 1) => void;
+    };
+    select: (option: ControlOption) => void;
+    remove: (option: ControlOption) => void;
+    clear: () => void;
 };
 ```
 
@@ -6660,7 +6799,7 @@ export function ToggleButtonGroup({ className, children, orientation, loopFocus,
 Select multiple suggestions and remove them individually.
 
 ```ts
-export function Tokenizer({ value, defaultValue, onValueChange, options, loadOptions, renderToken, removeLabel, className, ...field }: TokenizerProps): import("one/jsx").JSX.Element;
+export function Tokenizer({ label, placeholder, renderOption, renderToken, removeLabel, className, ...field }: TokenizerProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Tooltip`

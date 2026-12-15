@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import type { ControlOption } from 'onyxia/controls/select.js'
-import { SuggestionField, type TypeaheadProps } from 'onyxia/controls/typeahead.js'
+import { SuggestionField, useSuggestions, type TypeaheadProps } from 'onyxia/controls/typeahead.js'
 
 /** Props for a searchable field with removable selections. */
 export type TokenizerProps = Omit<
@@ -23,18 +23,17 @@ export type TokenizerProps = Omit<
   removeLabel?: (option: ControlOption) => string
 }
 
-/** Select multiple suggestions and remove them individually. */
-export function Tokenizer({
+/** Search and manage multiple selections without prescribing token or suggestion markup. */
+export function useTokenizer({
   value,
   defaultValue = [],
   onValueChange,
-  options,
-  loadOptions,
-  renderToken,
-  removeLabel,
-  className,
-  ...field
-}: TokenizerProps) {
+  disabled,
+  ...options
+}: Omit<
+  TokenizerProps,
+  'label' | 'renderOption' | 'placeholder' | 'className' | 'renderToken' | 'removeLabel'
+> = {}) {
   const [selection, setSelection] = useState(defaultValue)
   const selected = value ?? selection
   function change(next: readonly ControlOption[]) {
@@ -45,10 +44,53 @@ export function Tokenizer({
     onValueChange?.(next)
   }
 
+  const suggestions = useSuggestions(options, selected, true, disabled)
+  function select(option: ControlOption) {
+    if (disabled || option.disabled || selected.some((item) => item.value === option.value)) {
+      return
+    }
+
+    change([...selected, option])
+    suggestions.changeQuery(undefined)
+  }
+
+  function remove(option: ControlOption) {
+    if (disabled) {
+      return
+    }
+
+    const next = selected.filter((item) => item.value !== option.value)
+
+    if (next.length !== selected.length) {
+      change(next)
+    }
+  }
+
+  function clear() {
+    if (!disabled && selected.length) {
+      change([])
+    }
+  }
+
+  return { selected, suggestions, select, remove, clear }
+}
+
+/** Select multiple suggestions and remove them individually. */
+export function Tokenizer({
+  label,
+  placeholder,
+  renderOption,
+  renderToken,
+  removeLabel,
+  className,
+  ...field
+}: TokenizerProps) {
+  const { selected, suggestions, select, remove } = useTokenizer(field)
+
   return (
     <div className={cx(styles.tokenizer, className)}>
       {selected.length > 0 && (
-        <ul aria-label={field.label} className={styles.tokens}>
+        <ul aria-label={label} className={styles.tokens}>
           {selected.map((option) => (
             <li key={option.value} className={styles.token}>
               {renderToken ? renderToken(option) : option.label}
@@ -56,7 +98,7 @@ export function Tokenizer({
                 type="button"
                 disabled={field.disabled}
                 aria-label={removeLabel?.(option) ?? `Remove ${option.label}`}
-                onClick={() => change(selected.filter((item) => item.value !== option.value))}
+                onClick={() => remove(option)}
               >
                 Remove
               </button>
@@ -65,12 +107,12 @@ export function Tokenizer({
         </ul>
       )}
       <SuggestionField
-        {...field}
-        multiple
-        selection={selected}
-        options={options}
-        loadOptions={loadOptions}
-        onSelection={change}
+        label={label}
+        disabled={field.disabled}
+        placeholder={placeholder}
+        renderOption={renderOption}
+        search={suggestions}
+        onSelect={select}
       />
     </div>
   )

@@ -1,5 +1,5 @@
 import { colord, type HsvaColor } from 'colord'
-import { useState, createContext, useContext, useRef } from 'react'
+import { useState, createContext, useContext, useRef, useLayoutEffect } from 'react'
 import { Slider } from 'onyxia/controls/widgets.js'
 
 import { type ReactNode, useId } from 'react'
@@ -58,17 +58,10 @@ export type ColorSliderProps = {
   className?: string
 }
 
-const ColorContext = createContext<{
-  color: HsvaColor
-  text: string
-  /** Prevents user interaction. */
-  disabled?: boolean
-  /** Prevents changes while displaying the value. */
-  readOnly?: boolean
-  change: (next: HsvaColor, commit: boolean) => void
-} | null>(null)
+const ColorContext = createContext<ReturnType<typeof useColorPicker> | null>(null)
 
-function useColor() {
+/** Access the enclosing ColorPicker from custom controls in its children. */
+export function useColorPickerContext() {
   const context = useContext(ColorContext)
 
   if (!context) {
@@ -88,7 +81,7 @@ export function ColorArea({
   /** Accessible name for the area thumb. */
   label?: string
 } = {}) {
-  const { color, disabled, readOnly, change, text } = useColor()
+  const { color, disabled, readOnly, change, text } = useColorPickerContext()
   const dragging = useRef(false)
   function sample(
     event: { currentTarget: HTMLButtonElement; clientX: number; clientY: number },
@@ -181,7 +174,7 @@ export function ColorArea({
 
 /** Edits one channel inside a ColorPicker. */
 export function ColorSlider({ channel = 'hue', label, className }: ColorSliderProps) {
-  const { color, change, disabled, readOnly } = useColor()
+  const { color, change, disabled, readOnly } = useColorPickerContext()
   const key = ({ hue: 'h', saturation: 's', brightness: 'v', alpha: 'a' } as const)[channel]
   const scale = channel === 'alpha' ? 100 : 1
 
@@ -207,7 +200,7 @@ export function ColorSwatch({
   /** Extra CSS class on the swatch. */
   className?: string
 } = {}) {
-  const { text } = useColor()
+  const { text } = useColorPickerContext()
 
   return <div style={{ backgroundColor: text }} className={cx(styles.colorSwatch, className)} />
 }
@@ -223,11 +216,11 @@ export function ColorField({
   className?: string
 } = {}) {
   const id = useId()
-  const { text, change, readOnly, disabled } = useColor()
+  const { text, setValue, readOnly, disabled } = useColorPickerContext()
   const [draft, setDraft] = useState<string>()
   function finish() {
-    if (draft !== undefined && colord(draft).isValid()) {
-      change(colord(draft).toHsv(), true)
+    if (draft !== undefined) {
+      setValue(draft, true)
     }
 
     setDraft(undefined)
@@ -259,6 +252,114 @@ export function ColorField({
   )
 }
 
+/** Edit a color independently of the picker layout. Changes preview the value until commit. */
+export function useColorPicker(
+  options: Pick<
+    ColorPickerProps,
+    | 'value'
+    | 'defaultValue'
+    | 'format'
+    | 'disabled'
+    | 'readOnly'
+    | 'onValueChange'
+    | 'onValueCommit'
+  > = {},
+) {
+  const { value, defaultValue = '#000000', format, disabled, readOnly } = options
+  // HSV controls round channel values. Preserve the parsed color for exact CSS output.
+  function parse(input: string) {
+    const result = colord(input)
+
+    return { color: result.toHsv(), result }
+  }
+
+  const [inner, setInner] = useState(() => parse(value ?? defaultValue))
+  const current =
+    value === undefined || inner.result.toHex() === colord(value).toHex() ? inner : parse(value)
+
+  const { color, result } = current
+  function serialize({ result }: typeof current) {
+    return format === 'rgb'
+      ? result.toRgbString()
+      : format === 'hsl'
+        ? result.toHslString()
+        : result.toHex()
+  }
+
+  // Keep consecutive edits and commit() in one event in sync before React renders.
+  const latest = useRef(current)
+
+  useLayoutEffect(() => {
+    latest.current = current
+  })
+
+  const text = serialize(current)
+  function update(next: typeof current, commit: boolean) {
+    if (disabled || readOnly) {
+      return
+    }
+
+    const previous = latest.current
+
+    latest.current = next
+    setInner(next)
+
+    const output = serialize(next)
+
+    if (output !== serialize(previous)) {
+      options.onValueChange?.(output)
+    }
+
+    if (commit) {
+      options.onValueCommit?.(output)
+    }
+  }
+
+  function change(next: HsvaColor, commit = false) {
+    const previous = latest.current
+    const { h, s, v } = previous.color
+    const result =
+      next.h === h && next.s === s && next.v === v ? previous.result.alpha(next.a) : colord(next)
+
+    update({ color: next, result }, commit)
+  }
+
+  function setValue(next: string, commit = false) {
+    const parsed = parse(next)
+
+    if (parsed.result.isValid()) {
+      update(parsed, commit)
+    }
+  }
+
+  function setAlpha(alpha: number, commit = false) {
+    if (Number.isFinite(alpha)) {
+      change({ ...latest.current.color, a: Math.max(0, Math.min(1, alpha)) }, commit)
+    }
+  }
+
+  function commit() {
+    if (!disabled && !readOnly) {
+      options.onValueCommit?.(serialize(latest.current))
+    }
+  }
+
+  return {
+    color,
+    text,
+    hex: result.toHex(),
+    rgb: result.toRgbString(),
+    hsl: result.toHslString(),
+    alpha: color.a,
+    disabled,
+    readOnly,
+    change,
+    setValue,
+    setAlpha,
+    commit,
+  }
+}
+
 /**
  * A themed color editor with a preview, presets, and app-owned composition.
  *
@@ -272,44 +373,11 @@ export function ColorPicker({
   className,
   ...options
 }: ColorPickerProps) {
-  const { value, defaultValue = '#000000', format, disabled, readOnly } = options
-  const [inner, setInner] = useState(() => colord(value ?? defaultValue).toHsv())
-  const color =
-    value === undefined || colord(inner).toHex() === colord(value).toHex()
-      ? inner
-      : colord(value).toHsv()
-
-  function serialize(next: HsvaColor) {
-    const result = colord(next)
-
-    return format === 'rgb'
-      ? result.toRgbString()
-      : format === 'hsl'
-        ? result.toHslString()
-        : result.toHex()
-  }
-
-  const text = serialize(color)
-  function change(next: HsvaColor, commit: boolean) {
-    if (disabled || readOnly) {
-      return
-    }
-
-    setInner(next)
-
-    const output = serialize(next)
-
-    if (output !== text) {
-      options.onValueChange?.(output)
-    }
-
-    if (commit) {
-      options.onValueCommit?.(output)
-    }
-  }
+  const picker = useColorPicker(options)
+  const { disabled, readOnly, text } = picker
 
   return (
-    <ColorContext.Provider value={{ color, text, change, disabled, readOnly }}>
+    <ColorContext.Provider value={picker}>
       <div role="group" aria-label={label} className={cx(styles.colorPicker, className)}>
         {children ?? (
           <>
@@ -331,7 +399,7 @@ export function ColorPicker({
                 style={{ backgroundColor: value }}
                 role="option"
                 aria-selected={colord(value).toHex() === colord(text).toHex()}
-                onClick={() => change(colord(value).toHsv(), true)}
+                onClick={() => picker.setValue(value, true)}
                 key={value}
                 value={value}
                 aria-label={label}

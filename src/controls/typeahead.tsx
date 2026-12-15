@@ -26,16 +26,17 @@ export function useTypeahead({
   return useSuggestions({ options, loadOptions, debounceMs, minQueryLength })
 }
 
-function useSuggestions(
+export function useSuggestions(
   { options, loadOptions, debounceMs = 150, minQueryLength = 1 }: TypeaheadSearchOptions,
   excluded?: readonly ControlOption[],
   autoHighlight = false,
+  disabled = false,
 ) {
   const [draft, setDraft] = useState<string>()
   const [composing, setComposing] = useState(false)
   const [highlight, setHighlight] = useState<string>()
   const query = draft?.trim()
-  const open = query !== undefined && Array.from(query).length >= minQueryLength
+  const open = !disabled && query !== undefined && Array.from(query).length >= minQueryLength
   // Inline loaders can change identity on each render of a custom search surface.
   const loader = useRef(loadOptions)
 
@@ -106,10 +107,20 @@ function useSuggestions(
     enabled.find((option) => option.value === highlight) ?? (autoHighlight ? enabled[0] : undefined)
 
   function changeQuery(next: string | undefined, isComposing = false) {
+    if (disabled && next !== undefined) {
+      return
+    }
+
     setDraft(next)
     setComposing(isComposing)
     setHighlight(undefined)
   }
+
+  useEffect(() => {
+    if (disabled) {
+      changeQuery(undefined)
+    }
+  }, [disabled])
 
   function move(direction: -1 | 1) {
     if (!enabled.length) {
@@ -144,36 +155,26 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
   renderOption?: (option: ControlOption) => ReactNode
 }
 
-type SuggestionFieldProps = Omit<TypeaheadProps, 'value' | 'defaultValue' | 'onValueChange'> &
-  (
-    | {
-        multiple?: false
-        selection: ControlOption | null
-        onSelection: (next: ControlOption | null) => void
-      }
-    | {
-        multiple: true
-        selection: readonly ControlOption[]
-        onSelection: (next: ControlOption[]) => void
-      }
-  )
+type SuggestionFieldProps = Pick<
+  TypeaheadProps,
+  'label' | 'placeholder' | 'disabled' | 'renderOption' | 'className'
+> & {
+  search: ReturnType<typeof useSuggestions>
+  selection?: ControlOption | null
+  onClear?: () => void
+  onSelect: (option: ControlOption) => void
+}
 
 export function SuggestionField(props: SuggestionFieldProps) {
   const { label, placeholder, disabled, renderOption } = props
   const id = useId()
-  const search = useSuggestions(props, props.multiple ? props.selection : undefined, true)
+  const search = props.search
   const { results, active, status, changeQuery } = search
   const open = search.open && !disabled
-  const display = props.multiple ? '' : (props.selection?.label ?? '')
+  const display = props.selection?.label ?? ''
   const composing = useRef(false)
   const activeElement = useRef<HTMLDivElement>(null)
   const listId = id + '-list'
-
-  useEffect(() => {
-    if (disabled) {
-      changeQuery(undefined)
-    }
-  }, [disabled])
 
   useEffect(() => {
     activeElement.current?.scrollIntoView?.({ block: 'nearest' })
@@ -184,13 +185,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
       return
     }
 
-    if (props.multiple) {
-      props.onSelection([...props.selection, option])
-    } else {
-      props.onSelection(option)
-    }
-
-    changeQuery(undefined)
+    props.onSelect(option)
   }
 
   return (
@@ -255,12 +250,11 @@ export function SuggestionField(props: SuggestionFieldProps) {
             }
           }}
         />
-        {!props.multiple && props.selection && !disabled && (
+        {props.selection && !disabled && (
           <button
             type="button"
             onClick={() => {
-              props.onSelection(null)
-              changeQuery(undefined)
+              props.onClear?.()
             }}
           >
             Clear {label}
@@ -280,7 +274,7 @@ export function SuggestionField(props: SuggestionFieldProps) {
                   id={listId + '-' + index}
                   ref={active === option ? activeElement : undefined}
                   role="option"
-                  aria-selected={!props.multiple && props.selection?.value === option.value}
+                  aria-selected={props.selection?.value === option.value}
                   aria-disabled={option.disabled}
                   data-highlighted={active === option || undefined}
                   className={styles.option}
@@ -315,17 +309,23 @@ export function SuggestionField(props: SuggestionFieldProps) {
 export function Typeahead({ value, defaultValue = null, onValueChange, ...props }: TypeaheadProps) {
   const [selection, setSelection] = useState(defaultValue)
 
+  const search = useSuggestions(props, undefined, true, props.disabled)
+  function choose(option: ControlOption | null) {
+    if (value === undefined) {
+      setSelection(option)
+    }
+
+    onValueChange?.(option)
+    search.changeQuery(undefined)
+  }
+
   return (
     <SuggestionField
       {...props}
+      search={search}
       selection={value === undefined ? selection : value}
-      onSelection={(option) => {
-        if (value === undefined) {
-          setSelection(option)
-        }
-
-        onValueChange?.(option)
-      }}
+      onSelect={choose}
+      onClear={() => choose(null)}
     />
   )
 }

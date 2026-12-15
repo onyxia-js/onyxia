@@ -24,6 +24,8 @@ export {
   ColorArea,
   ColorField,
   ColorPicker,
+  useColorPicker,
+  useColorPickerContext,
   ColorSlider,
   ColorSwatch,
 } from 'onyxia/controls/color-picker.js'
@@ -93,7 +95,7 @@ export { SpringEditor, useSpringEditor } from 'onyxia/controls/spring-editor.js'
 export type { SpringParameters, SpringResponse } from 'onyxia/controls/spring-value.js'
 export { analyzeSpring } from 'onyxia/controls/spring-value.js'
 export type { TokenizerProps } from 'onyxia/controls/tokenizer.js'
-export { Tokenizer } from 'onyxia/controls/tokenizer.js'
+export { Tokenizer, useTokenizer } from 'onyxia/controls/tokenizer.js'
 export type { TypeaheadProps, TypeaheadSearchOptions } from 'onyxia/controls/typeahead.js'
 export { Typeahead, useTypeahead } from 'onyxia/controls/typeahead.js'
 export type {
