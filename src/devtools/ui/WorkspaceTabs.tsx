@@ -1,4 +1,5 @@
-import { Tabs as TabParts, Tooltip as TooltipParts } from 'one/ui'
+import { Tabs as TabParts } from 'one/ui'
+import { Preview as TooltipParts } from 'onyxia/controls/popup.js'
 import { useEffect, useRef, useState } from 'react'
 import type { DevtoolsTab, DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import styles from './devtools.module.css'

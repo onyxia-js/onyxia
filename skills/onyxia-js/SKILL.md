@@ -261,7 +261,7 @@ export function ProjectSettings() {
 
 ### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. One can present native menus, dialogs, sheets, and popovers.
+The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'

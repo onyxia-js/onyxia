@@ -34,3 +34,9 @@
   font-size: 1.5rem;
   overflow-wrap: anywhere;
 }
+
+.customSurface {
+  border-radius: 17px;
+  background-color: rgb(245 248 252);
+  color: #17212b;
+}

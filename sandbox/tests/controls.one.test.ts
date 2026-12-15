@@ -49,7 +49,15 @@ test('controls preserve dialog dismissal and menu actions', async () => {
   await app.getByRole('button', { name: 'Actions' }).tap()
   await app.getByRole('menuitem', { name: 'Rename' }).tap()
   await expect(app.getByTestId('last-action')).toHaveText('Renamed')
-}, { targets: ['web'] })
+  await app.getByRole('button', { name: 'Open inspector' }).tap()
+  await expect(app.getByText('Inspect the active selection.')).toExist()
+  await app.getByRole('button', { name: 'Close' }).tap()
+  await app.getByRole('button', { name: 'Delete draft' }).tap()
+  await app.getByRole('button', { name: 'Delete' }).tap()
+  await expect(app.getByTestId('last-action')).toHaveText('Deleted')
+  await app.getByRole('button', { name: 'More details' }).tap()
+  await expect(app.getByText('Delivery details')).toExist()
+})
 
 test('controls choose suggestions', async () => {
   const app = await open('/controls-suggestions')

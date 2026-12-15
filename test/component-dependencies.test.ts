@@ -37,3 +37,16 @@ test('toast subscribers receive stable snapshots and can update and dismiss noti
   expect(queue.toasts()).toHaveLength(0)
   expect(changes).toBe(4)
 })
+
+test('controls and DevTools keep presentation styling in the app', async () => {
+  const systemSurfaces =
+    /\b(?:AlertDialog|Dialog|Sheet|Popover|Menu|ContextMenu|Tooltip|Toast|Select)\b/
+
+  for await (const file of new Bun.Glob('{controls,devtools}/**/*.js').scan('dist')) {
+    const source = await Bun.file('dist/' + file).text()
+
+    for (const match of source.matchAll(/import\s*\{([^}]+)\}\s*from ['"]one\/ui['"]/g)) {
+      expect(match[1], file).not.toMatch(systemSurfaces)
+    }
+  }
+})

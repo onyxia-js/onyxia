@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useId,
 } from 'react'
 
 import {
@@ -13,20 +14,22 @@ import {
   type ToastActionDetails,
 } from 'onyxia/controls/toaster.js'
 
+import { useWindowSize } from 'one'
+import { Focus, type Dialog as OneDialog, type Popover as PopoverType } from 'one/ui'
+import { useModalSurface } from 'onyxia/controls/modal.js'
 import {
-  AlertDialog as OneAlertDialog,
-  ContextMenu as OneContextMenu,
-  Dialog as OneDialog,
-  Menu as OneMenu,
-  Popover as OnePopover,
-  Tooltip as OneTooltip,
-} from 'one/ui'
+  changeDetails,
+  ContextMenu as ContextParts,
+  Menu as MenuParts,
+  PopoverParts,
+  Preview,
+} from 'onyxia/controls/popup.js'
 
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 
-/** A modal presentation with shared content chrome and One's native presentation behavior. */
+/** A modal presentation with app-controlled styling on every host. */
 export type DialogProps = Omit<
   ComponentProps<typeof OneDialog.Root>,
   'children' | 'open' | 'onOpenChange' | 'presentation'
@@ -53,84 +56,201 @@ export type DialogProps = Omit<
   className?: string
 }
 
-function DialogContent({
+function DialogPanel({
   trigger,
   title,
   description,
   children,
   closeLabel = 'Close',
   className,
-}: Pick<
-  DialogProps,
-  'trigger' | 'title' | 'description' | 'children' | 'closeLabel' | 'className'
->) {
+  open: controlled,
+  defaultOpen = false,
+  onOpenChange,
+  onOpenChangeComplete,
+  presentation,
+  modal = true,
+  initialFocus,
+  snapPoints = [],
+  defaultSnapPoint,
+  inset,
+  alert = false,
+}: DialogProps & { alert?: boolean }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const open = controlled ?? inner
+  const { width, height } = useWindowSize()
+  const sheet = presentation === 'sheet' || (presentation === 'adaptive' && width < 600)
+  const surface = useModalSurface(open && modal)
+  const id = useId()
+  const previous = useRef(open)
+  const drag = useRef<number | null>(null)
+  const points = snapPoints.map((n) => (n <= 1 ? n * height : n)).sort((a, b) => a - b)
+  const [snap, setSnap] = useState<number>()
+  const initial =
+    defaultSnapPoint == null
+      ? points.at(-1)
+      : defaultSnapPoint <= 1
+        ? height * defaultSnapPoint
+        : defaultSnapPoint
+
+  const current = snap ?? initial
+
+  useEffect(() => {
+    if (!open) {
+      setSnap(undefined)
+    }
+
+    if (previous.current !== open) {
+      previous.current = open
+      onOpenChangeComplete?.(open)
+    }
+
+    if (open && initialFocus === 'popup') {
+      surface.current?.focus()
+    }
+  }, [open, initialFocus])
+
+  function request(
+    next: boolean,
+    reason: Parameters<NonNullable<DialogProps['onOpenChange']>>[1]['reason'],
+    event: Event,
+  ) {
+    const details = changeDetails(reason, event)
+
+    onOpenChange?.(next, details)
+    if (!details.canceled) {
+      setInner(next)
+    }
+  }
+
+  const edges = typeof inset === 'object' ? inset : { bottom: inset, right: inset, left: inset }
+
   return (
     <>
-      {trigger && <OneDialog.Trigger className={styles.box}>{trigger}</OneDialog.Trigger>}
-      <OneDialog.Viewport>
-        <OneDialog.Backdrop />
-        <OneDialog.Popup className={cx(styles.surface, className)}>
-          <OneDialog.Title className={styles.surfaceTitle}>{title}</OneDialog.Title>
-          {description && (
-            <OneDialog.Description className={styles.help}>{description}</OneDialog.Description>
+      {trigger && (
+        <button
+          type="button"
+          className={styles.box}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={(e) => request(true, 'trigger-press', e.nativeEvent)}
+        >
+          {trigger}
+        </button>
+      )}
+      {open && (
+        <>
+          {modal && (
+            <div
+              aria-hidden
+              data-modal-backdrop
+              className={styles.backdrop}
+              onClick={(e) => {
+                if (!alert) {
+                  request(false, 'outside-press', e.nativeEvent)
+                }
+              }}
+            />
           )}
-          {children}
-          {closeLabel != null && (
-            <OneDialog.Close className={styles.box}>{closeLabel}</OneDialog.Close>
-          )}
-        </OneDialog.Popup>
-      </OneDialog.Viewport>
+          <div className={styles.dialogViewport}>
+            <Focus.Scope
+              ref={surface}
+              contain={modal}
+              restore
+              autoFocus={initialFocus !== 'popup'}
+              role={alert ? 'alertdialog' : 'dialog'}
+              aria-modal={modal}
+              aria-labelledby={id}
+              aria-describedby={description ? id + '-description' : undefined}
+              tabIndex={-1}
+              className={cx(
+                styles.surface,
+                sheet ? styles.sheetSurface : styles.dialogSurface,
+                className,
+              )}
+              style={
+                sheet
+                  ? { height: current, left: edges.left, right: edges.right, bottom: edges.bottom }
+                  : undefined
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && !e.defaultPrevented) {
+                  e.preventDefault()
+                  request(false, 'escape-key', e.nativeEvent)
+                }
+              }}
+            >
+              <div
+                className={styles.surfaceTitle}
+                id={id}
+                onPointerDown={(e) => {
+                  if (sheet) {
+                    drag.current = e.clientY
+                    e.currentTarget.setPointerCapture?.(e.pointerId)
+                  }
+                }}
+                onPointerCancel={() => {
+                  drag.current = null
+                }}
+                onPointerUp={(e) => {
+                  if (drag.current == null) {
+                    return
+                  }
+
+                  const delta = e.clientY - drag.current
+
+                  drag.current = null
+                  if (Math.abs(delta) < 32) {
+                    return
+                  }
+
+                  const next =
+                    delta > 0
+                      ? points.filter((n) => n < (current ?? 0)).at(-1)
+                      : points.find((n) => n > (current ?? 0))
+
+                  if (next != null) {
+                    setSnap(next)
+                  } else if (delta > 0) {
+                    request(false, 'swipe', e.nativeEvent)
+                  }
+                }}
+              >
+                {title}
+              </div>
+              {description && (
+                <div id={id + '-description'} className={styles.help}>
+                  {description}
+                </div>
+              )}
+              {children}
+              {closeLabel != null && (
+                <button
+                  type="button"
+                  className={styles.box}
+                  onClick={(e) => request(false, 'close-press', e.nativeEvent)}
+                >
+                  {closeLabel}
+                </button>
+              )}
+            </Focus.Scope>
+          </div>
+        </>
+      )}
     </>
   )
 }
 
 /**
- * A themed dialog panel with One's modality, focus handling and dismissal.
+ * A CSS-styled dialog with focus containment and dismissal.
  *
  * @featured
  */
-export function Dialog({
-  trigger,
-  title,
-  description,
-  children,
-  closeLabel,
-  className,
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  presentation,
-  ...props
-}: DialogProps) {
-  const [inner, setInner] = useState(defaultOpen)
-
-  return (
-    <OneDialog.Root
-      {...props}
-      presentation={presentation === 'dialog' ? 'card' : presentation}
-      open={open ?? inner}
-      onOpenChange={(next, details) => {
-        onOpenChange?.(next, details)
-        if (!details.canceled) {
-          setInner(next)
-        }
-      }}
-    >
-      <DialogContent
-        trigger={trigger}
-        title={title}
-        description={description}
-        closeLabel={closeLabel}
-        className={className}
-      >
-        {children}
-      </DialogContent>
-    </OneDialog.Root>
-  )
+export function Dialog(props: DialogProps) {
+  return <DialogPanel {...props} />
 }
 
 /**
- * A bottom sheet with the dialog panel's theme and One's snap point props.
+ * A bottom sheet with the dialog panel's theme and draggable snap points.
  *
  * @featured
  */
@@ -140,7 +260,7 @@ export function BottomSheet(props: Omit<DialogProps, 'presentation'>) {
 
 /** Content and positioning for a themed popover. */
 export type PopoverProps = Pick<
-  ComponentProps<typeof OnePopover.Root>,
+  ComponentProps<typeof PopoverType.Root>,
   'open' | 'onOpenChange' | 'presentation'
 > & {
   /** Initial visibility when uncontrolled. */
@@ -151,13 +271,13 @@ export type PopoverProps = Pick<
   title: string
   /** Content displayed in the popover. */
   children?: ReactNode
-  /** Preferred side of the trigger, where the platform exposes positioning. */
-  side?: ComponentProps<typeof OnePopover.Popup>['side']
+  /** Preferred side of the trigger, relative to its bounds. */
+  side?: ComponentProps<typeof PopoverType.Popup>['side']
   /** Extra CSS class on the popup surface. */
   className?: string
 }
 
-/** A themed anchored panel using One's platform popover presentation. */
+/** A themed anchored panel rendered in the app. */
 export function Popover({
   trigger,
   title,
@@ -170,7 +290,7 @@ export function Popover({
   const [inner, setInner] = useState(defaultOpen)
 
   return (
-    <OnePopover.Root
+    <PopoverParts.Root
       {...props}
       open={props.open ?? inner}
       onOpenChange={(next, details) => {
@@ -180,14 +300,14 @@ export function Popover({
         }
       }}
     >
-      <OnePopover.Trigger className={styles.box}>{trigger}</OnePopover.Trigger>
-      <OnePopover.Viewport>
-        <OnePopover.Popup side={side} className={cx(styles.surface, className)}>
-          <OnePopover.Title className={styles.surfaceTitle}>{title}</OnePopover.Title>
+      <PopoverParts.Trigger className={styles.box}>{trigger}</PopoverParts.Trigger>
+      <PopoverParts.Viewport>
+        <PopoverParts.Popup side={side} className={cx(styles.surface, className)}>
+          <PopoverParts.Title className={styles.surfaceTitle}>{title}</PopoverParts.Title>
           {children}
-        </OnePopover.Popup>
-      </OnePopover.Viewport>
-    </OnePopover.Root>
+        </PopoverParts.Popup>
+      </PopoverParts.Viewport>
+    </PopoverParts.Root>
   )
 }
 
@@ -195,7 +315,7 @@ export function Popover({
 export type MenuProps = {
   /** Label of the dropdown trigger. */
   trigger: string
-  /** Supply One Menu parts or Onyxia MenuItem children. */
+  /** Supply Onyxia MenuItem children. */
   children: ReactNode
   /** Extra CSS class on the menu surface. */
   className?: string
@@ -208,16 +328,16 @@ export type MenuProps = {
  */
 export function DropdownMenu({ trigger, children, className }: MenuProps) {
   return (
-    <OneMenu.Root>
-      <OneMenu.Trigger className={styles.box}>{trigger}</OneMenu.Trigger>
-      <OneMenu.Popup
+    <MenuParts.Root>
+      <MenuParts.Trigger className={styles.box}>{trigger}</MenuParts.Trigger>
+      <MenuParts.Popup
         side="bottom"
         align="start"
         className={cx(styles.surface, styles.menu, className)}
       >
         {children}
-      </OneMenu.Popup>
-    </OneMenu.Root>
+      </MenuParts.Popup>
+    </MenuParts.Root>
   )
 }
 
@@ -235,16 +355,16 @@ export function ContextMenu({
   trigger: ReactNode
 }) {
   return (
-    <OneContextMenu.Root>
-      <OneContextMenu.Trigger>{trigger}</OneContextMenu.Trigger>
-      <OneContextMenu.Popup className={cx(styles.surface, styles.menu, className)}>
+    <ContextParts.Root>
+      <ContextParts.Trigger>{trigger}</ContextParts.Trigger>
+      <ContextParts.Popup className={cx(styles.surface, styles.menu, className)}>
         {children}
-      </OneContextMenu.Popup>
-    </OneContextMenu.Root>
+      </ContextParts.Popup>
+    </ContextParts.Root>
   )
 }
 
-/** A menu action. On system menus, One registers its label and handler with the OS. */
+/** A menu action. */
 export function MenuItem({
   children,
   disabled,
@@ -261,14 +381,18 @@ export function MenuItem({
   className?: string
 }) {
   return (
-    <OneMenu.Item className={cx(styles.menuItem, className)} disabled={disabled} onClick={onClick}>
+    <MenuParts.Item
+      className={cx(styles.menuItem, className)}
+      disabled={disabled}
+      onClick={onClick}
+    >
       {children}
-    </OneMenu.Item>
+    </MenuParts.Item>
   )
 }
 
 /**
- * Tooltip text, styled where One renders the tooltip bubble.
+ * A CSS-styled tooltip shown on hover or focus.
  *
  * @featured
  */
@@ -277,22 +401,22 @@ export function Tooltip({
   children,
   className,
 }: {
-  /** Plain text used by the rendered bubble and native hints. */
+  /** Plain text used by the rendered bubble. */
   text: string
-  /** A trigger element accepted by One's render prop. */
-  children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>
+  /** A focusable trigger element. */
+  children: ReactNode
   /** Extra CSS class on the tooltip popup. */
   className?: string
 }) {
   return (
-    <OneTooltip.Root>
-      <OneTooltip.Trigger render={children} />
-      <OneTooltip.Viewport>
-        <OneTooltip.Popup className={cx(styles.surface, styles.tooltip, className)}>
+    <Preview.Root>
+      <Preview.Trigger render={children} />
+      <Preview.Viewport>
+        <Preview.Popup className={cx(styles.surface, styles.tooltip, className)}>
           {text}
-        </OneTooltip.Popup>
-      </OneTooltip.Viewport>
-    </OneTooltip.Root>
+        </Preview.Popup>
+      </Preview.Viewport>
+    </Preview.Root>
   )
 }
 
@@ -485,7 +609,7 @@ export function ToastViewport<Content = ReactNode>({
 }
 
 /**
- * An explicit confirmation with a themed shared card and native system alert where provided.
+ * An explicit confirmation with an app-styled card.
  *
  * @featured
  */
@@ -517,38 +641,38 @@ export function AlertDialog({
   onConfirm: () => void
   /** Label of the cancellation action. */
   cancelLabel?: string
-  /** Marks the confirmation as destructive on native and in the shared style. */
+  /** Marks the confirmation as destructive in the shared style. */
   destructive?: boolean
   /** Extra CSS class on the confirmation surface. */
   className?: string
 }) {
   return (
-    <OneAlertDialog.Root open={open} onOpenChange={onOpenChange}>
-      {trigger && <OneAlertDialog.Trigger className={styles.box}>{trigger}</OneAlertDialog.Trigger>}
-      <OneAlertDialog.Viewport>
-        <OneAlertDialog.Backdrop />
-        <OneAlertDialog.Popup className={cx(styles.surface, className)}>
-          <OneAlertDialog.Title className={styles.surfaceTitle}>{title}</OneAlertDialog.Title>
-          {description && (
-            <OneAlertDialog.Description className={styles.help}>
-              {description}
-            </OneAlertDialog.Description>
-          )}
-          <div className={styles.actions}>
-            <OneAlertDialog.Close className={styles.box} cancel>
-              {cancelLabel}
-            </OneAlertDialog.Close>
-            <OneAlertDialog.Close
-              className={styles.box}
-              destructive={destructive}
-              data-destructive={destructive || undefined}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </OneAlertDialog.Close>
-          </div>
-        </OneAlertDialog.Popup>
-      </OneAlertDialog.Viewport>
-    </OneAlertDialog.Root>
+    <DialogPanel
+      alert
+      open={open}
+      onOpenChange={onOpenChange}
+      trigger={trigger}
+      title={title}
+      description={description}
+      className={className}
+      closeLabel={null}
+    >
+      <div className={styles.actions}>
+        <button type="button" className={styles.box} onClick={() => onOpenChange(false)}>
+          {cancelLabel}
+        </button>
+        <button
+          type="button"
+          className={styles.box}
+          data-destructive={destructive || undefined}
+          onClick={() => {
+            onConfirm()
+            onOpenChange(false)
+          }}
+        >
+          {confirmLabel}
+        </button>
+      </div>
+    </DialogPanel>
   )
 }

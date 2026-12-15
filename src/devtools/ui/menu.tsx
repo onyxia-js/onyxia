@@ -1,1 +1,1 @@
-export { Menu } from 'one/ui'
+export { Menu } from 'onyxia/controls/popup.js'

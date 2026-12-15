@@ -32,19 +32,19 @@ export default function ControlsPresentationsFixture() {
       <main className={styles.controlsFixture}>
         <div className={styles.controlsFixtureStack}>
           <h1>Presentations</h1>
-          <Dialog open={dialog} onOpenChange={setDialog} trigger="Open preferences" title="Preferences">
+          <Dialog className={styles.customSurface} open={dialog} onOpenChange={setDialog} trigger="Open preferences" title="Preferences">
             <TextInput label="Project name" />
           </Dialog>
-          <AlertDialog open={alert} onOpenChange={setAlert} trigger="Delete draft" title="Delete this draft?"
+          <AlertDialog className={styles.customSurface} open={alert} onOpenChange={setAlert} trigger="Delete draft" title="Delete this draft?"
             description="This removes the draft from your inbox." confirmLabel="Delete"
             destructive onConfirm={() => setLastAction('Deleted')} />
-          <BottomSheet open={sheet} onOpenChange={setSheet} trigger="Open inspector" title="Inspector">
+          <BottomSheet className={styles.customSurface} open={sheet} onOpenChange={setSheet} trigger="Open inspector" title="Inspector">
             <p>Inspect the active selection.</p>
           </BottomSheet>
-          <Popover trigger="More details" title="Delivery details">
+          <Popover className={styles.customSurface} trigger="More details" title="Delivery details">
             <p>Reminders arrive during the delivery window.</p>
           </Popover>
-          <DropdownMenu trigger="Actions"><MenuItem onClick={() => setLastAction('Renamed')}>Rename</MenuItem></DropdownMenu>
+          <DropdownMenu className={styles.customSurface} trigger="Actions"><MenuItem onClick={() => setLastAction('Renamed')}>Rename</MenuItem></DropdownMenu>
           <ContextMenu trigger={<button type="button">Draft context actions</button>}>
             <MenuItem onClick={() => setLastAction('Archived')}>Archive draft</MenuItem>
           </ContextMenu>

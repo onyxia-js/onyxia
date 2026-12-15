@@ -890,3 +890,36 @@ test('composed sidebar shares thumbnail transition, paging and focus restoration
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
 })
+
+test('presentations keep app CSS, keyboard dismissal and focus restoration', async ({ page }) => {
+  await page.goto('/lightbox?presentations')
+  for (const [label, role] of [
+    ['Open preferences', 'dialog'],
+    ['Open inspector', 'dialog'],
+    ['Delete draft', 'alertdialog'],
+    ['Actions', 'menu'],
+    ['More details', 'dialog'],
+  ]) {
+    const trigger = page.getByRole('button', { name: label, exact: true })
+    await trigger.click()
+    const surface = page.getByRole(role)
+    await expect(surface).toHaveCSS('background-color', 'rgb(245, 248, 252)')
+    await expect(surface).toHaveCSS('border-top-left-radius', '17px')
+    await page.keyboard.press('Escape')
+    await expect(surface).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  }
+})
+
+test('context actions and previews render in the app', async ({ page }) => {
+  await page.goto('/lightbox?presentations')
+  await page.getByRole('button', { name: 'Draft context actions' }).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Archive draft' }).click()
+  await expect(page.getByTestId('last-action')).toHaveText('Archived')
+  await page.getByRole('button', { name: 'About sync' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('Saved changes')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Browse controls' }).hover()
+  await expect(page.getByText('Inputs, selections, and shared controls.')).toBeVisible()
+})

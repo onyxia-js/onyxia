@@ -1,3 +1,4 @@
+import Presentations from '../routes/controls-presentations'
 import { createRoot } from 'react-dom/client'
 import { Gestures, useGesture } from 'one/gestures'
 import { StrictMode, useRef, useState } from 'react'
@@ -111,4 +112,4 @@ function ComposedGallery() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('presentations') ? <Presentations /> : location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

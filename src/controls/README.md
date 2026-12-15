@@ -227,7 +227,7 @@ function LanguagePicker() {
 
 ### ![](../../assets/readme-icons/code.svg)Add overlays
 
-Dialogs, alerts, sheets, menus, popovers, and tooltips use One’s presentation and dismissal behavior. Where One presents a system surface, the host controls its appearance. Shared surfaces use Onyxia styles.
+Dialogs, alerts, sheets, menus, popovers, and tooltips render inside the app on every host. Pass a CSS class through `className` to style the surface.
 
 ```tsx
 import {
@@ -243,9 +243,11 @@ import {
 import { useState } from 'react'
 
 function PhotoActions({
+  surfaceClassName,
   rename,
   remove,
 }: {
+  surfaceClassName: string
   rename: () => void
   remove: () => void
 }) {
@@ -256,6 +258,7 @@ function PhotoActions({
   return (
     <>
       <Dialog
+        className={surfaceClassName}
         trigger="Preferences"
         title="Preferences"
         presentation="dialog"
@@ -265,6 +268,7 @@ function PhotoActions({
         <Switch label="Send reminders" />
       </Dialog>
       <BottomSheet
+        className={surfaceClassName}
         trigger="Details"
         title="Photo details"
         open={detailsOpen}
@@ -272,7 +276,7 @@ function PhotoActions({
       >
         <p>Image size: 640 × 400</p>
       </BottomSheet>
-      <DropdownMenu trigger="Actions">
+      <DropdownMenu className={surfaceClassName} trigger="Actions">
         <MenuItem onClick={rename}>Rename</MenuItem>
       </DropdownMenu>
       <ContextMenu trigger={<span>Photo</span>}>
@@ -1175,13 +1179,13 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react';
 ```
 
 ```ts
-import { Popover } from 'one/ui';
+import type { Popover } from 'one/ui';
 import { type ComponentProps } from 'react';
 import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { Popover } from 'one/ui';
+import type { Popover } from 'one/ui';
 import { type ComponentProps } from 'react';
 import type { ReactNode } from 'react';
 ```
@@ -1205,7 +1209,7 @@ import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { Dialog as OneDialog, Popover as OnePopover, Tooltip as OneTooltip } from 'one/ui';
+import { type Dialog as OneDialog, type Popover as PopoverType } from 'one/ui';
 import type { ComponentProps, ReactNode } from 'react';
 ```
 
@@ -1214,7 +1218,7 @@ import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { Dialog as OneDialog, Popover as OnePopover, Tooltip as OneTooltip } from 'one/ui';
+import { type Dialog as OneDialog, type Popover as PopoverType } from 'one/ui';
 import type { ComponentProps, ReactNode } from 'react';
 ```
 
@@ -2614,7 +2618,7 @@ export type DateRangePreset = {
 
 #### `DialogProps`
 
-A modal presentation with shared content chrome and One's native presentation behavior.
+A modal presentation with app-controlled styling on every host.
 
 ```ts
 export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children' | 'open' | 'onOpenChange' | 'presentation'> & {
@@ -2665,7 +2669,7 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
 
 #### `DialogProps`
 
-A modal presentation with shared content chrome and One's native presentation behavior.
+A modal presentation with app-controlled styling on every host.
 
 ```ts
 export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children' | 'open' | 'onOpenChange' | 'presentation'> & {
@@ -3280,7 +3284,7 @@ export type MenuProps = {
   Label of the dropdown trigger.
 
 - `children`
-  Supply One Menu parts or Onyxia MenuItem children.
+  Supply Onyxia MenuItem children.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3303,7 +3307,7 @@ export type MenuProps = {
   Label of the dropdown trigger.
 
 - `children`
-  Supply One Menu parts or Onyxia MenuItem children.
+  Supply Onyxia MenuItem children.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3797,12 +3801,12 @@ type PopoverOptions = ComponentProps<typeof SelectorParts.Root>;
 Content and positioning for a themed popover.
 
 ```ts
-export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
+export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
     defaultOpen?: boolean;
     trigger: string;
     title: string;
     children?: ReactNode;
-    side?: ComponentProps<typeof OnePopover.Popup>['side'];
+    side?: ComponentProps<typeof PopoverType.Popup>['side'];
     className?: string;
 };
 ```
@@ -3822,7 +3826,7 @@ export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' |
   Content displayed in the popover.
 
 - `side`
-  Preferred side of the trigger, where the platform exposes positioning.
+  Preferred side of the trigger, relative to its bounds.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -3832,12 +3836,12 @@ export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' |
 Content and positioning for a themed popover.
 
 ```ts
-export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
+export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
     defaultOpen?: boolean;
     trigger: string;
     title: string;
     children?: ReactNode;
-    side?: ComponentProps<typeof OnePopover.Popup>['side'];
+    side?: ComponentProps<typeof PopoverType.Popup>['side'];
     className?: string;
 };
 ```
@@ -3857,7 +3861,7 @@ export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' |
   Content displayed in the popover.
 
 - `side`
-  Preferred side of the trigger, where the platform exposes positioning.
+  Preferred side of the trigger, relative to its bounds.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -5929,7 +5933,7 @@ export function Accordion({ sections, label, className, ...props }: AccordionPro
 
 #### `AlertDialog`
 
-An explicit confirmation with a themed shared card and native system alert where provided.
+An explicit confirmation with an app-styled card.
 
 ```ts
 export function AlertDialog({ open, onOpenChange, trigger, title, description, confirmLabel, onConfirm, cancelLabel, destructive, className, }: {
@@ -5973,14 +5977,14 @@ export function AlertDialog({ open, onOpenChange, trigger, title, description, c
   Label of the cancellation action.
 
 - `destructive`
-  Marks the confirmation as destructive on native and in the shared style.
+  Marks the confirmation as destructive in the shared style.
 
 - `className`
   Extra CSS class on the confirmation surface.
 
 #### `BottomSheet`
 
-A bottom sheet with the dialog panel's theme and One's snap point props.
+A bottom sheet with the dialog panel's theme and draggable snap points.
 
 ```ts
 export function BottomSheet(props: Omit<DialogProps, 'presentation'>): import("one/jsx").JSX.Element;
@@ -6136,10 +6140,10 @@ export function DateTimeInput(props: DateInputProps): import("one/jsx").JSX.Elem
 
 #### `Dialog`
 
-A themed dialog panel with One's modality, focus handling and dismissal.
+A CSS-styled dialog with focus containment and dismissal.
 
 ```ts
-export function Dialog({ trigger, title, description, children, closeLabel, className, open, defaultOpen, onOpenChange, presentation, ...props }: DialogProps): import("one/jsx").JSX.Element;
+export function Dialog(props: DialogProps): import("one/jsx").JSX.Element;
 ```
 
 #### `DropdownMenu`
@@ -6184,7 +6188,7 @@ export function InputRating({ label, id: givenId, description, error, className,
 
 #### `MenuItem`
 
-A menu action. On system menus, One registers its label and handler with the OS.
+A menu action.
 
 ```ts
 export function MenuItem({ children, disabled, onClick, className, }: {
@@ -6235,7 +6239,7 @@ export function PinInput({ label, id: givenId, description, error, length, secur
 
 #### `Popover`
 
-A themed anchored panel using One's platform popover presentation.
+A themed anchored panel rendered in the app.
 
 ```ts
 export function Popover({ trigger, title, side, className, children, defaultOpen, ...props }: PopoverProps): import("one/jsx").JSX.Element;
@@ -6379,12 +6383,12 @@ export function Tokenizer({ value, defaultValue, onValueChange, options, loadOpt
 
 #### `Tooltip`
 
-Tooltip text, styled where One renders the tooltip bubble.
+A CSS-styled tooltip shown on hover or focus.
 
 ```ts
 export function Tooltip({ text, children, className, }: {
     text: string;
-    children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>;
+    children: ReactNode;
     className?: string;
 }): import("one/jsx").JSX.Element;
 ```
@@ -6392,10 +6396,10 @@ export function Tooltip({ text, children, className, }: {
 **Properties**
 
 - `text`
-  Plain text used by the rendered bubble and native hints.
+  Plain text used by the rendered bubble.
 
 - `children`
-  A trigger element accepted by One's render prop.
+  A focusable trigger element.
 
 - `className`
   Extra CSS class on the tooltip popup.

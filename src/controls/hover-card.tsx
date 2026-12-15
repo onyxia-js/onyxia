@@ -1,4 +1,5 @@
-import { Popover } from 'one/ui'
+import type { Popover } from 'one/ui'
+import { Preview } from 'onyxia/controls/popup.js'
 import { type ComponentProps, useState } from 'react'
 
 type HoverCardOptions = ComponentProps<typeof Popover.Root> &
@@ -51,7 +52,7 @@ export function HoverCard({
   const [inner, setInner] = useState(defaultOpen)
 
   return (
-    <Popover.Root
+    <Preview.Root
       disableFocus
       open={!disabled && (open ?? inner)}
       onOpenChange={(next, details) => {
@@ -65,23 +66,25 @@ export function HoverCard({
         }
       }}
     >
-      <Popover.Trigger
+      <Preview.Trigger
         openOnHover={!disabled}
         delay={delay}
         closeDelay={closeDelay}
-        render={<a href={href} className={triggerClassName} />}
-      >
-        {children}
-      </Popover.Trigger>
-      <Popover.Viewport>
-        <Popover.Popup
+        render={
+          <a href={href} className={triggerClassName}>
+            {children}
+          </a>
+        }
+      />
+      <Preview.Viewport>
+        <Preview.Popup
           {...{ side, align, sideOffset }}
           aria-label={label}
           className={cx(styles.surface, styles.hoverCard, className)}
         >
           {content}
-        </Popover.Popup>
-      </Popover.Viewport>
-    </Popover.Root>
+        </Preview.Popup>
+      </Preview.Viewport>
+    </Preview.Root>
   )
 }

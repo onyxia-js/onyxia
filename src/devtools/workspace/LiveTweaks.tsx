@@ -1,4 +1,4 @@
-import { Popover as PopoverParts } from 'one/ui'
+import { PopoverParts } from 'onyxia/controls/popup.js'
 import { useState } from 'react'
 import { ColorPicker } from 'onyxia/controls/color-picker.js'
 import { EasingEditor } from 'onyxia/controls/easing-editor.js'
