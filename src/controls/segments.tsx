@@ -1,3 +1,8 @@
+import type { Value as MotionValue } from 'one/values'
+import { useControlProgress } from 'onyxia/controls/motion.js'
+
+import { useLayoutEffect } from 'react'
+import { useWindowSize } from 'one'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
@@ -99,6 +104,13 @@ export type TabOption = Omit<ControlOption, 'description'> & {
 
 /** A tab list and its selection policy. */
 export type TabsProps = Choices & {
+  /** Render an indicator with animated offset and width in pixels. */
+  renderIndicator?: (state: {
+    /** Horizontal distance from the tab list start in pixels. */
+    indicatorOffset: MotionValue<number>
+    /** Selected tab width in pixels. */
+    indicatorSize: MotionValue<number>
+  }) => ReactNode
   /** Tabs and their panels in display order. */
   options: readonly TabOption[]
   /** Activates a tab when arrow-key navigation focuses it. Defaults to true. */
@@ -121,6 +133,7 @@ export function Tabs({
   fill,
   disabled,
   className,
+  renderIndicator,
   activateOnFocus = true,
   keepMounted,
 }: TabsProps) {
@@ -129,6 +142,37 @@ export function Tabs({
   const refs = useRef(new Map<string, HTMLButtonElement>())
   const enabled = options.filter((item) => !item.disabled)
   const selected = value ?? inner ?? enabled[0]?.value
+  const list = useRef<HTMLDivElement>(null)
+  const { width } = useWindowSize()
+  const [bounds, setBounds] = useState({ offset: 0, size: 0 })
+
+  useLayoutEffect(() => {
+    if (!renderIndicator) {
+      return
+    }
+
+    const measure = () => {
+      const rect = refs.current.get(selected)?.getBoundingClientRect()
+      const container = list.current?.getBoundingClientRect()
+
+      if (rect && container) {
+        setBounds((old) =>
+          old.offset === rect.left - container.left && old.size === rect.width
+            ? old
+            : { offset: rect.left - container.left, size: rect.width },
+        )
+      }
+    }
+
+    measure()
+
+    const frame = requestAnimationFrame(measure)
+
+    return () => cancelAnimationFrame(frame)
+  }, [selected, width, options, fill, renderIndicator])
+
+  const indicatorOffset = useControlProgress(bounds.offset, 'reposition')
+  const indicatorSize = useControlProgress(bounds.size, 'reposition')
   function select(next: string) {
     if (disabled || selected === next) {
       return
@@ -144,6 +188,8 @@ export function Tabs({
   return (
     <div className={cx(styles.tabs, className)}>
       <div
+        ref={list}
+        style={renderIndicator ? { position: 'relative' } : undefined}
         role="tablist"
         aria-label={label}
         className={styles.segments}
@@ -198,6 +244,7 @@ export function Tabs({
             {item.label}
           </button>
         ))}
+        {renderIndicator?.({ indicatorOffset, indicatorSize })}
       </div>
       {options.map((item, index) =>
         keepMounted || selected === item.value ? (

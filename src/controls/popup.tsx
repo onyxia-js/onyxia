@@ -1,3 +1,4 @@
+import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
 import { useWindowSize } from 'one'
 import { Focus, type Popover } from 'one/ui'
 import type { JSX } from 'one/jsx'
@@ -233,14 +234,21 @@ function PreviewTrigger({
 
 type Placement = Pick<ComponentProps<typeof Popover.Popup>, 'side' | 'align' | 'sideOffset'>
 function Popup({
+  motion,
   side = 'bottom',
   align = 'center',
   sideOffset = 6,
   className,
   children,
   'aria-label': label,
-}: Placement & { children: ReactNode; className?: string; 'aria-label'?: string }) {
+}: Placement & {
+  motion?: PresentationMotion
+  children: ReactNode
+  className?: string
+  'aria-label'?: string
+}) {
   const p = useParts()
+  const presence = usePresentation(p.open, motion)
   const ref = useModalSurface(p.open && p.sheet)
   const [position, setPosition] = useState({ left: 0, top: 0 })
 
@@ -299,7 +307,7 @@ function Popup({
     }
   }, [p.open, p.width, p.height, p.sheet, side, align, sideOffset])
 
-  if (!p.open) {
+  if (!presence.mounted) {
     return null
   }
 
@@ -308,6 +316,8 @@ function Popup({
       {!p.preview && (
         <div
           aria-hidden
+          motion={presence.backdrop}
+          style={!p.open ? { pointerEvents: 'none' } : undefined}
           data-modal-backdrop
           className={cx(styles.backdrop, !p.sheet && styles.clearBackdrop)}
           onClick={(e) => p.change(false, 'outside-press', e.nativeEvent)}
@@ -315,6 +325,9 @@ function Popup({
       )}
       <Focus.Scope
         ref={ref}
+        render={(part) => <div {...part} motion={presence.surface} />}
+        inert={!p.open || undefined}
+        aria-hidden={!p.open || undefined}
         id={p.preview ? p.id + '-preview' : undefined}
         role={p.menu ? 'menu' : p.kind === 'tooltip' ? 'tooltip' : 'dialog'}
         aria-label={label}
@@ -327,8 +340,8 @@ function Popup({
                 ? p.id
                 : undefined
         }
-        aria-modal={p.sheet || undefined}
-        contain={p.sheet}
+        aria-modal={(p.sheet && p.open) || undefined}
+        contain={p.open && p.sheet}
         restore={!p.preview}
         autoFocus={!p.preview}
         className={cx(styles.popup, p.sheet && styles.sheetSurface, className)}

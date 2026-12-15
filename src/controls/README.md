@@ -298,6 +298,68 @@ function PhotoActions({
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Animate surfaces and individual parts
+
+Dialogs, alerts, sheets, menus, popovers, previews and notifications fade in and out using the enter and exit timings from Polish. A closing surface stays mounted until the animation finishes. Reopening reverses from its current progress. Use `motion` to bind One values directly or return bindings from a callback. Visibility runs from zero to one, dismissal runs in reverse, and the sheet title follows the pointer while dragging. Use `motion={false}` for immediate changes. Polish skips transitions for reduced motion and keyboard input by default.
+
+```tsx
+import { BottomSheet, Dialog, Popover, ToastViewport, createToaster } from 'onyxia/controls'
+import { MotionProvider } from 'onyxia/polish'
+import { useValue } from 'one/values'
+import { useState } from 'react'
+
+function AnimatedPanels() {
+  const [toaster] = useState(() => createToaster())
+  const opacity = useValue(1)
+  return (
+    <MotionProvider durations={{ enter: 240, exit: 160 }}>
+      <Dialog trigger="Details" title="Details"
+        motion={({ openProgress }) => ({
+          backdrop: { opacity: openProgress },
+          surface: { scale: openProgress },
+        })} />
+      <BottomSheet trigger="Inspect" title="Inspector"
+        motion={({ dragOffset }) => ({ surface: { translateY: dragOffset } })} />
+      <Popover trigger="Help" title="Help" motion={{ surface: { opacity } }}>
+        <button onClick={() => opacity.set(0.8)}>Dim help</button>
+      </Popover>
+      <Dialog trigger="Quick view" title="Quick view" motion={false} />
+      <button onClick={() => toaster.success('Saved')}>Save</button>
+      <ToastViewport toaster={toaster}
+        motion={({ dismissProgress }) => ({ surface: { translateY: dismissProgress } })} />
+    </MotionProvider>
+  )
+}
+```
+
+Switches, sliders and accordion triggers expose normalized progress. Tabs supply the selected tab's horizontal offset and width in pixels. Bind these values to a motion property on the part you want to animate. The slider callback receives the thumb index as its second argument.
+
+```tsx
+import { Accordion, Slider, Switch, Tabs } from 'onyxia/controls'
+
+function AnimatedControls() {
+  return (
+    <>
+      <Switch label="Notify" thumbMotion={checked => ({ rotate: checked })} />
+      <Slider label="Range" defaultValue={[25, 75]}
+        thumbMotion={(position, index) => index === 1 ? { rotate: position } : {}} />
+      <Accordion sections={[{
+        value: 'about', title: 'About', children: 'Details',
+        triggerMotion: expanded => ({ translateX: expanded }),
+      }]} />
+      <Tabs label="View" options={[
+        { value: 'list', label: 'List', panel: 'List view' },
+        { value: 'grid', label: 'Grid', panel: 'Grid view' },
+      ]} renderIndicator={({ indicatorOffset, indicatorSize }) => (
+        <span aria-hidden style={{ position: 'absolute', bottom: 0, left: 0,
+          height: 2, backgroundColor: 'currentColor', pointerEvents: 'none' }}
+          motion={{ translateX: indicatorOffset, width: indicatorSize }} />
+      )} />
+    </>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/eye.svg)Show toast notifications
 
 Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster.
@@ -1077,11 +1139,18 @@ export function SpringSample() {
 ## API reference
 
 ```ts
+import { type Value } from 'one/values';
+import type { JSX } from 'one/jsx';
+```
+
+```ts
+import type { Value as MotionValue } from 'one/values';
 import { Accordion as AccordionParts } from 'one/ui';
 import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
+import type { Value as MotionValue } from 'one/values';
 import { Accordion as AccordionParts } from 'one/ui';
 import type { ComponentProps, ReactNode } from 'react';
 ```
@@ -1243,10 +1312,12 @@ import { type ReactNode } from 'react';
 ```
 
 ```ts
+import type { Value as MotionValue } from 'one/values';
 import type { ReactNode } from 'react';
 ```
 
 ```ts
+import type { Value as MotionValue } from 'one/values';
 import type { ReactNode } from 'react';
 ```
 
@@ -1275,11 +1346,13 @@ import { type ReactNode } from 'react';
 ```
 
 ```ts
+import type { Value as MotionValue } from 'one/values';
 import { Slider as OneSlider, Switch as OneSwitch, Progress, Toggle, ToggleGroup } from 'one/ui';
 import { type ComponentProps, type ReactNode } from 'react';
 ```
 
 ```ts
+import type { Value as MotionValue } from 'one/values';
 import { Slider as OneSlider, Switch as OneSwitch, Progress, Toggle, ToggleGroup } from 'one/ui';
 import { type ComponentProps, type ReactNode } from 'react';
 ```
@@ -1342,6 +1415,7 @@ A named section inside a disclosure group.
 
 ```ts
 export type AccordionSection = {
+    triggerMotion?: (expandProgress: MotionValue<number>) => PartMotion;
     value: string;
     title: ReactNode;
     children: ReactNode;
@@ -1350,6 +1424,9 @@ export type AccordionSection = {
 ```
 
 **Properties**
+
+- `triggerMotion`
+  Bind the section trigger to animated expansion progress.
 
 - `value`
   Unique identifier used in the list of open sections.
@@ -1369,6 +1446,7 @@ A named section inside a disclosure group.
 
 ```ts
 export type AccordionSection = {
+    triggerMotion?: (expandProgress: MotionValue<number>) => PartMotion;
     value: string;
     title: ReactNode;
     children: ReactNode;
@@ -1377,6 +1455,9 @@ export type AccordionSection = {
 ```
 
 **Properties**
+
+- `triggerMotion`
+  Bind the section trigger to animated expansion progress.
 
 - `value`
   Unique identifier used in the list of open sections.
@@ -2631,6 +2712,7 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
     description?: string;
     children?: ReactNode;
     closeLabel?: string | null;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -2663,6 +2745,9 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
 
 - `closeLabel`
   Label of the default close button. Pass null to supply your own close action.
+
+- `motion`
+  Bind One values to the surface and backdrop.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -2682,6 +2767,7 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
     description?: string;
     children?: ReactNode;
     closeLabel?: string | null;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -2715,6 +2801,9 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
 - `closeLabel`
   Label of the default close button. Pass null to supply your own close action.
 
+- `motion`
+  Bind One values to the surface and backdrop.
+
 - `className`
   Extra CSS class on the popup surface.
 
@@ -3016,6 +3105,7 @@ A link and its optional hover or keyboard-focus preview.
 
 ```ts
 export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'> & Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
+    motion?: PresentationMotion;
     href: string;
     children: ReactNode;
     content: ReactNode;
@@ -3026,6 +3116,9 @@ export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'on
 ```
 
 **Properties**
+
+- `motion`
+  Bind live values to the preview surface.
 
 - `href`
   Destination reached by activating the trigger link.
@@ -3051,6 +3144,7 @@ A link and its optional hover or keyboard-focus preview.
 
 ```ts
 export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'> & Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
+    motion?: PresentationMotion;
     href: string;
     children: ReactNode;
     content: ReactNode;
@@ -3061,6 +3155,9 @@ export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'on
 ```
 
 **Properties**
+
+- `motion`
+  Bind live values to the preview surface.
 
 - `href`
   Destination reached by activating the trigger link.
@@ -3274,6 +3371,7 @@ Props for the themed parts of a dropdown command menu.
 export type MenuProps = {
     trigger: string;
     children: ReactNode;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -3285,6 +3383,9 @@ export type MenuProps = {
 
 - `children`
   Supply Onyxia MenuItem children.
+
+- `motion`
+  Bind One values to the menu.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3297,6 +3398,7 @@ Props for the themed parts of a dropdown command menu.
 export type MenuProps = {
     trigger: string;
     children: ReactNode;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -3308,6 +3410,9 @@ export type MenuProps = {
 
 - `children`
   Supply Onyxia MenuItem children.
+
+- `motion`
+  Bind One values to the menu.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3678,6 +3783,31 @@ type OTPInputOptions = JSX.IntrinsicElements['input'] & {
 };
 ```
 
+#### `PartMotion`
+
+One motion bindings for an individual visual part.
+
+```ts
+export type PartMotion = NonNullable<JSX.IntrinsicElements['div']['motion']>;
+```
+
+#### `Parts`
+
+```ts
+type Parts = {
+    surface?: PartMotion;
+    backdrop?: PartMotion;
+};
+```
+
+**Properties**
+
+- `surface`
+  Bind values to the panel or notification.
+
+- `backdrop`
+  Bind values to the overlay behind the panel.
+
 #### `PinInputProps`
 
 Configuration for a fixed-length code field backed by one native input.
@@ -3807,6 +3937,7 @@ export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' 
     title: string;
     children?: ReactNode;
     side?: ComponentProps<typeof PopoverType.Popup>['side'];
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -3827,6 +3958,9 @@ export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' 
 
 - `side`
   Preferred side of the trigger, relative to its bounds.
+
+- `motion`
+  Bind One values to the surface and backdrop.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -3842,6 +3976,7 @@ export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' 
     title: string;
     children?: ReactNode;
     side?: ComponentProps<typeof PopoverType.Popup>['side'];
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -3863,8 +3998,42 @@ export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' 
 - `side`
   Preferred side of the trigger, relative to its bounds.
 
+- `motion`
+  Bind One values to the surface and backdrop.
+
 - `className`
   Extra CSS class on the popup surface.
+
+#### `PresentationMotion`
+
+Override individual motion properties or derive bindings from live progress. Pass false for instant changes.
+
+```ts
+export type PresentationMotion = false | Parts | ((state: PresentationProgress) => Parts);
+```
+
+#### `PresentationProgress`
+
+Live values for custom presentation bindings.
+
+```ts
+export type PresentationProgress = {
+    openProgress: Value<number>;
+    dismissProgress: Value<number>;
+    dragOffset: Value<number>;
+};
+```
+
+**Properties**
+
+- `openProgress`
+  Visibility from zero to one, including interrupted transitions.
+
+- `dismissProgress`
+  Inverse visibility, from zero when visible to one when dismissed.
+
+- `dragOffset`
+  Sheet handle displacement in pixels.
 
 #### `ProgressBarProps`
 
@@ -4677,6 +4846,7 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
     onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
     label?: string;
     showValue?: boolean;
+    thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion;
     classNames?: Partial<Record<SliderPart, string>>;
 };
 ```
@@ -4697,6 +4867,9 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
 
 - `showValue`
   Displays the formatted value beside the label.
+
+- `thumbMotion`
+  Bind each thumb using its normalized position from zero to one.
 
 - `classNames`
   Adds classes to the slider's named visual parts.
@@ -4712,6 +4885,7 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
     onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
     label?: string;
     showValue?: boolean;
+    thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion;
     classNames?: Partial<Record<SliderPart, string>>;
 };
 ```
@@ -4732,6 +4906,9 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
 
 - `showValue`
   Displays the formatted value beside the label.
+
+- `thumbMotion`
+  Bind each thumb using its normalized position from zero to one.
 
 - `classNames`
   Adds classes to the slider's named visual parts.
@@ -5009,6 +5186,7 @@ export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children'
     label?: string;
     labelPosition?: 'start' | 'end';
     size?: 'small' | 'regular';
+    thumbMotion?: (checkedProgress: MotionValue<number>) => PartMotion;
     changeAction?: (checked: boolean) => void | Promise<void>;
     onChangeError?: (error: unknown) => void;
 };
@@ -5024,6 +5202,9 @@ export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children'
 
 - `size`
   Smaller track and thumb.
+
+- `thumbMotion`
+  Bind values to the thumb using animated checked progress.
 
 - `changeAction`
   Persists the new value. A rejection restores the previous check state.
@@ -5040,6 +5221,7 @@ export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children'
     label?: string;
     labelPosition?: 'start' | 'end';
     size?: 'small' | 'regular';
+    thumbMotion?: (checkedProgress: MotionValue<number>) => PartMotion;
     changeAction?: (checked: boolean) => void | Promise<void>;
     onChangeError?: (error: unknown) => void;
 };
@@ -5055,6 +5237,9 @@ export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children'
 
 - `size`
   Smaller track and thumb.
+
+- `thumbMotion`
+  Bind values to the thumb using animated checked progress.
 
 - `changeAction`
   Persists the new value. A rejection restores the previous check state.
@@ -5098,6 +5283,10 @@ A tab list and its selection policy.
 
 ```ts
 export type TabsProps = Choices & {
+    renderIndicator?: (state: {
+        indicatorOffset: MotionValue<number>;
+        indicatorSize: MotionValue<number>;
+    }) => ReactNode;
     options: readonly TabOption[];
     activateOnFocus?: boolean;
     keepMounted?: boolean;
@@ -5105,6 +5294,9 @@ export type TabsProps = Choices & {
 ```
 
 **Properties**
+
+- `renderIndicator`
+  Render an indicator with animated offset and width in pixels.
 
 - `options`
   Tabs and their panels in display order.
@@ -5114,6 +5306,12 @@ export type TabsProps = Choices & {
 
 - `keepMounted`
   Keeps inactive panels mounted for local component state.
+
+- `indicatorOffset`
+  Horizontal distance from the tab list start in pixels.
+
+- `indicatorSize`
+  Selected tab width in pixels.
 
 #### `TabsProps`
 
@@ -5121,6 +5319,10 @@ A tab list and its selection policy.
 
 ```ts
 export type TabsProps = Choices & {
+    renderIndicator?: (state: {
+        indicatorOffset: MotionValue<number>;
+        indicatorSize: MotionValue<number>;
+    }) => ReactNode;
     options: readonly TabOption[];
     activateOnFocus?: boolean;
     keepMounted?: boolean;
@@ -5128,6 +5330,9 @@ export type TabsProps = Choices & {
 ```
 
 **Properties**
+
+- `renderIndicator`
+  Render an indicator with animated offset and width in pixels.
 
 - `options`
   Tabs and their panels in display order.
@@ -5137,6 +5342,12 @@ export type TabsProps = Choices & {
 
 - `keepMounted`
   Keeps inactive panels mounted for local component state.
+
+- `indicatorOffset`
+  Horizontal distance from the tab list start in pixels.
+
+- `indicatorSize`
+  Selected tab width in pixels.
 
 #### `TextAreaProps`
 
@@ -5308,6 +5519,7 @@ export type ToastViewportProps<Content = ReactNode> = {
     side?: 'top' | 'bottom';
     align?: 'start' | 'center' | 'end';
     maxVisible?: number;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -5325,6 +5537,9 @@ export type ToastViewportProps<Content = ReactNode> = {
 
 - `maxVisible`
   Maximum number of visible notifications.
+
+- `motion`
+  Bind One values separately for each visible notification.
 
 - `className`
   Extra CSS class on the viewport.
@@ -5339,6 +5554,7 @@ export type ToastViewportProps<Content = ReactNode> = {
     side?: 'top' | 'bottom';
     align?: 'start' | 'center' | 'end';
     maxVisible?: number;
+    motion?: PresentationMotion;
     className?: string;
 };
 ```
@@ -5356,6 +5572,9 @@ export type ToastViewportProps<Content = ReactNode> = {
 
 - `maxVisible`
   Maximum number of visible notifications.
+
+- `motion`
+  Bind One values separately for each visible notification.
 
 - `className`
   Extra CSS class on the viewport.
@@ -5936,7 +6155,7 @@ export function Accordion({ sections, label, className, ...props }: AccordionPro
 An explicit confirmation with an app-styled card.
 
 ```ts
-export function AlertDialog({ open, onOpenChange, trigger, title, description, confirmLabel, onConfirm, cancelLabel, destructive, className, }: {
+export function AlertDialog({ motion, open, onOpenChange, trigger, title, description, confirmLabel, onConfirm, cancelLabel, destructive, className, }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     trigger?: string;
@@ -5946,6 +6165,7 @@ export function AlertDialog({ open, onOpenChange, trigger, title, description, c
     onConfirm: () => void;
     cancelLabel?: string;
     destructive?: boolean;
+    motion?: PresentationMotion;
     className?: string;
 }): import("one/jsx").JSX.Element;
 ```
@@ -5978,6 +6198,9 @@ export function AlertDialog({ open, onOpenChange, trigger, title, description, c
 
 - `destructive`
   Marks the confirmation as destructive in the shared style.
+
+- `motion`
+  Bind One values to the confirmation and backdrop.
 
 - `className`
   Extra CSS class on the confirmation surface.
@@ -6104,7 +6327,7 @@ export function ComplexSelector<Value>({ label, id: givenId, description, error,
 Right-click or long-press command menu with themed shared menu parts.
 
 ```ts
-export function ContextMenu({ trigger, children, className, }: Omit<MenuProps, 'trigger'> & {
+export function ContextMenu({ motion, trigger, children, className, }: Omit<MenuProps, 'trigger'> & {
     trigger: ReactNode;
 }): import("one/jsx").JSX.Element;
 ```
@@ -6151,7 +6374,7 @@ export function Dialog(props: DialogProps): import("one/jsx").JSX.Element;
 A command menu whose trigger and shared popup take the controls theme.
 
 ```ts
-export function DropdownMenu({ trigger, children, className }: MenuProps): import("one/jsx").JSX.Element;
+export function DropdownMenu({ motion, trigger, children, className }: MenuProps): import("one/jsx").JSX.Element;
 ```
 
 #### `EasingEditor`
@@ -6175,7 +6398,7 @@ export function Field({ label, description, error, children, className, ...props
 Previews a link while leaving its normal navigation available.
 
 ```ts
-export function HoverCard({ href, children, content, label, className, triggerClassName, side, align, sideOffset, open, defaultOpen, onOpenChange, disabled, delay, closeDelay, }: HoverCardProps): import("one/jsx").JSX.Element;
+export function HoverCard({ motion, href, children, content, label, className, triggerClassName, side, align, sideOffset, open, defaultOpen, onOpenChange, disabled, delay, closeDelay, }: HoverCardProps): import("one/jsx").JSX.Element;
 ```
 
 #### `InputRating`
@@ -6242,7 +6465,7 @@ export function PinInput({ label, id: givenId, description, error, length, secur
 A themed anchored panel rendered in the app.
 
 ```ts
-export function Popover({ trigger, title, side, className, children, defaultOpen, ...props }: PopoverProps): import("one/jsx").JSX.Element;
+export function Popover({ motion, trigger, title, side, className, children, defaultOpen, ...props }: PopoverProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ProgressBar`
@@ -6290,7 +6513,7 @@ export function Select(props: SelectProps): import("one/jsx").JSX.Element;
 A single- or multi-thumb slider drawn with One's shared slider parts.
 
 ```ts
-export function Slider<Value extends SliderValue = number>({ label, showValue, className, classNames, minStepsBetweenThumbs, onValueCommit, format, ...props }: SliderProps<Value>): import("one/jsx").JSX.Element;
+export function Slider<Value extends SliderValue = number>({ label, showValue, className, classNames, thumbMotion, minStepsBetweenThumbs, onValueCommit, format, ...props }: SliderProps<Value>): import("one/jsx").JSX.Element;
 ```
 
 #### `Spinner`
@@ -6314,7 +6537,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps): impo
 A toggle switch drawn with shared One parts and switch semantics.
 
 ```ts
-export function Switch({ label, labelPosition, size, className, checked, defaultChecked, disabled, onCheckedChange, changeAction, onChangeError, ...props }: SwitchProps): import("one/jsx").JSX.Element;
+export function Switch({ label, thumbMotion, labelPosition, size, className, checked, defaultChecked, disabled, onCheckedChange, changeAction, onChangeError, ...props }: SwitchProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Tabs`
@@ -6322,7 +6545,7 @@ export function Switch({ label, labelPosition, size, className, checked, default
 A shared tab strip with roving focus and panel semantics.
 
 ```ts
-export function Tabs({ label, options, value, defaultValue, onValueChange, fill, disabled, className, activateOnFocus, keepMounted, }: TabsProps): import("one/jsx").JSX.Element;
+export function Tabs({ label, options, value, defaultValue, onValueChange, fill, disabled, className, renderIndicator, activateOnFocus, keepMounted, }: TabsProps): import("one/jsx").JSX.Element;
 ```
 
 #### `TextArea`
@@ -6354,7 +6577,7 @@ export function TimeInput(props: DateInputProps): import("one/jsx").JSX.Element;
 A toast viewport that renders Onyxia-styled custom notifications.
 
 ```ts
-export function ToastViewport<Content = ReactNode>({ toaster, side, align, maxVisible, className, }: ToastViewportProps<Content>): import("one/jsx").JSX.Element;
+export function ToastViewport<Content = ReactNode>({ motion, toaster, side, align, maxVisible, className, }: ToastViewportProps<Content>): import("one/jsx").JSX.Element;
 ```
 
 #### `ToggleButton`
@@ -6386,9 +6609,10 @@ export function Tokenizer({ value, defaultValue, onValueChange, options, loadOpt
 A CSS-styled tooltip shown on hover or focus.
 
 ```ts
-export function Tooltip({ text, children, className, }: {
+export function Tooltip({ motion, text, children, className, }: {
     text: string;
     children: ReactNode;
+    motion?: PresentationMotion;
     className?: string;
 }): import("one/jsx").JSX.Element;
 ```
@@ -6400,6 +6624,9 @@ export function Tooltip({ text, children, className, }: {
 
 - `children`
   A focusable trigger element.
+
+- `motion`
+  Bind One values to the tooltip.
 
 - `className`
   Extra CSS class on the tooltip popup.

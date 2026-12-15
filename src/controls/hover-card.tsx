@@ -1,3 +1,4 @@
+import type { PresentationMotion } from 'onyxia/controls/motion.js'
 import type { Popover } from 'one/ui'
 import { Preview } from 'onyxia/controls/popup.js'
 import { type ComponentProps, useState } from 'react'
@@ -17,6 +18,8 @@ export type HoverCardProps = Pick<
   'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'
 > &
   Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
+    /** Bind live values to the preview surface. */
+    motion?: PresentationMotion
     /** Destination reached by activating the trigger link. */
     href: string
     /** Content of the trigger link. */
@@ -33,6 +36,7 @@ export type HoverCardProps = Pick<
 
 /** Previews a link while leaving its normal navigation available. */
 export function HoverCard({
+  motion,
   href,
   children,
   content,
@@ -78,6 +82,7 @@ export function HoverCard({
       />
       <Preview.Viewport>
         <Preview.Popup
+          motion={motion}
           {...{ side, align, sideOffset }}
           aria-label={label}
           className={cx(styles.surface, styles.hoverCard, className)}

@@ -1,3 +1,6 @@
+import type { Value as MotionValue } from 'one/values'
+import { type PartMotion, useControlProgress } from 'onyxia/controls/motion.js'
+
 import { Accordion as AccordionParts } from 'one/ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -6,6 +9,8 @@ import styles from './controls.module.css'
 
 /** A named section inside a disclosure group. */
 export type AccordionSection = {
+  /** Bind the section trigger to animated expansion progress. */
+  triggerMotion?: (expandProgress: MotionValue<number>) => PartMotion
   /** Unique identifier used in the list of open sections. */
   value: string
   /** Visible content of the section's trigger. */
@@ -45,7 +50,20 @@ export function Accordion({ sections, label, className, ...props }: AccordionPro
           className={styles.disclosure}
         >
           <AccordionParts.Header className={styles.accordionHeader}>
-            <AccordionParts.Trigger className={cx(styles.box, styles.disclosureTrigger)}>
+            <AccordionParts.Trigger
+              render={
+                section.triggerMotion
+                  ? (part, state) => (
+                      <SectionTrigger
+                        part={part as import('one/jsx').JSX.IntrinsicElements['button']}
+                        binding={section.triggerMotion!}
+                        open={state.open}
+                      />
+                    )
+                  : undefined
+              }
+              className={cx(styles.box, styles.disclosureTrigger)}
+            >
               {section.title}
               <DisclosureChevron />
             </AccordionParts.Trigger>
@@ -57,4 +75,18 @@ export function Accordion({ sections, label, className, ...props }: AccordionPro
       ))}
     </AccordionParts.Root>
   )
+}
+
+function SectionTrigger({
+  binding,
+  open,
+  part,
+}: {
+  binding: NonNullable<AccordionSection['triggerMotion']>
+  open: boolean
+  part: import('one/jsx').JSX.IntrinsicElements['button']
+}) {
+  const progress = useControlProgress(open ? 1 : 0)
+
+  return <button {...part} motion={binding(progress)} />
 }

@@ -261,7 +261,7 @@ export function ProjectSettings() {
 
 ### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host.
+The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host. Bind One values with `motion={({ openProgress }) => ({ surface: { scale: openProgress } })}` or disable transitions with `motion={false}`. See [animated parts](../../src/controls/README.md#animate-surfaces-and-individual-parts) for thumb, accordion and tab bindings.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'

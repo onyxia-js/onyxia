@@ -1,3 +1,5 @@
+import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
+import { Values } from 'one/values'
 import {
   type MouseEvent as ReactMouseEvent,
   useSyncExternalStore,
@@ -52,11 +54,14 @@ export type DialogProps = Omit<
   children?: ReactNode
   /** Label of the default close button. Pass null to supply your own close action. */
   closeLabel?: string | null
+  /** Bind One values to the surface and backdrop. */
+  motion?: PresentationMotion
   /** Extra CSS class on the popup surface. */
   className?: string
 }
 
 function DialogPanel({
+  motion,
   trigger,
   title,
   description,
@@ -81,7 +86,8 @@ function DialogPanel({
   const sheet = presentation === 'sheet' || (presentation === 'adaptive' && width < 600)
   const surface = useModalSurface(open && modal)
   const id = useId()
-  const previous = useRef(open)
+  const presence = usePresentation(open, motion, onOpenChangeComplete)
+  const { dragOffset, policy } = presence
   const drag = useRef<number | null>(null)
   const points = snapPoints.map((n) => (n <= 1 ? n * height : n)).sort((a, b) => a - b)
   const [snap, setSnap] = useState<number>()
@@ -97,11 +103,6 @@ function DialogPanel({
   useEffect(() => {
     if (!open) {
       setSnap(undefined)
-    }
-
-    if (previous.current !== open) {
-      previous.current = open
-      onOpenChangeComplete?.(open)
     }
 
     if (open && initialFocus === 'popup') {
@@ -137,11 +138,13 @@ function DialogPanel({
           {trigger}
         </button>
       )}
-      {open && (
+      {presence.mounted && (
         <>
           {modal && (
             <div
               aria-hidden
+              motion={presence.backdrop}
+              style={!open ? { pointerEvents: 'none' } : undefined}
               data-modal-backdrop
               className={styles.backdrop}
               onClick={(e) => {
@@ -151,14 +154,26 @@ function DialogPanel({
               }}
             />
           )}
-          <div className={styles.dialogViewport}>
+          <div
+            className={styles.dialogViewport}
+            aria-hidden={!open || undefined}
+            inert={!open || undefined}
+          >
             <Focus.Scope
               ref={surface}
-              contain={modal}
+              contain={modal && open}
+              render={(part) => (
+                <div
+                  {...part}
+                  motion={
+                    sheet ? { translateY: dragOffset, ...presence.surface } : presence.surface
+                  }
+                />
+              )}
               restore
               autoFocus={initialFocus !== 'popup'}
               role={alert ? 'alertdialog' : 'dialog'}
-              aria-modal={modal}
+              aria-modal={open && modal}
               aria-labelledby={id}
               aria-describedby={description ? id + '-description' : undefined}
               tabIndex={-1}
@@ -184,11 +199,18 @@ function DialogPanel({
                 id={id}
                 onPointerDown={(e) => {
                   if (sheet) {
-                    drag.current = e.clientY
+                    dragOffset.stopAnimation()
+                    drag.current = e.clientY - dragOffset.get()
                     e.currentTarget.setPointerCapture?.(e.pointerId)
                   }
                 }}
+                onPointerMove={(e) => {
+                  if (drag.current != null) {
+                    dragOffset.set(Math.max(points.length ? -height : 0, e.clientY - drag.current))
+                  }
+                }}
                 onPointerCancel={() => {
+                  dragOffset.set(0)
                   drag.current = null
                 }}
                 onPointerUp={(e) => {
@@ -197,6 +219,12 @@ function DialogPanel({
                   }
 
                   const delta = e.clientY - drag.current
+
+                  if (!policy.amount) {
+                    dragOffset.set(0)
+                  } else {
+                    void dragOffset.setSource(Values.spring(0, policy.spring))
+                  }
 
                   drag.current = null
                   if (Math.abs(delta) < 32) {
@@ -273,12 +301,15 @@ export type PopoverProps = Pick<
   children?: ReactNode
   /** Preferred side of the trigger, relative to its bounds. */
   side?: ComponentProps<typeof PopoverType.Popup>['side']
+  /** Bind One values to the surface and backdrop. */
+  motion?: PresentationMotion
   /** Extra CSS class on the popup surface. */
   className?: string
 }
 
 /** A themed anchored panel rendered in the app. */
 export function Popover({
+  motion,
   trigger,
   title,
   side,
@@ -302,7 +333,7 @@ export function Popover({
     >
       <PopoverParts.Trigger className={styles.box}>{trigger}</PopoverParts.Trigger>
       <PopoverParts.Viewport>
-        <PopoverParts.Popup side={side} className={cx(styles.surface, className)}>
+        <PopoverParts.Popup motion={motion} side={side} className={cx(styles.surface, className)}>
           <PopoverParts.Title className={styles.surfaceTitle}>{title}</PopoverParts.Title>
           {children}
         </PopoverParts.Popup>
@@ -317,6 +348,8 @@ export type MenuProps = {
   trigger: string
   /** Supply Onyxia MenuItem children. */
   children: ReactNode
+  /** Bind One values to the menu. */
+  motion?: PresentationMotion
   /** Extra CSS class on the menu surface. */
   className?: string
 }
@@ -326,11 +359,12 @@ export type MenuProps = {
  *
  * @featured
  */
-export function DropdownMenu({ trigger, children, className }: MenuProps) {
+export function DropdownMenu({ motion, trigger, children, className }: MenuProps) {
   return (
     <MenuParts.Root>
       <MenuParts.Trigger className={styles.box}>{trigger}</MenuParts.Trigger>
       <MenuParts.Popup
+        motion={motion}
         side="bottom"
         align="start"
         className={cx(styles.surface, styles.menu, className)}
@@ -347,6 +381,7 @@ export function DropdownMenu({ trigger, children, className }: MenuProps) {
  * @featured
  */
 export function ContextMenu({
+  motion,
   trigger,
   children,
   className,
@@ -357,7 +392,7 @@ export function ContextMenu({
   return (
     <ContextParts.Root>
       <ContextParts.Trigger>{trigger}</ContextParts.Trigger>
-      <ContextParts.Popup className={cx(styles.surface, styles.menu, className)}>
+      <ContextParts.Popup motion={motion} className={cx(styles.surface, styles.menu, className)}>
         {children}
       </ContextParts.Popup>
     </ContextParts.Root>
@@ -397,6 +432,7 @@ export function MenuItem({
  * @featured
  */
 export function Tooltip({
+  motion,
   text,
   children,
   className,
@@ -405,6 +441,8 @@ export function Tooltip({
   text: string
   /** A focusable trigger element. */
   children: ReactNode
+  /** Bind One values to the tooltip. */
+  motion?: PresentationMotion
   /** Extra CSS class on the tooltip popup. */
   className?: string
 }) {
@@ -412,7 +450,7 @@ export function Tooltip({
     <Preview.Root>
       <Preview.Trigger render={children} />
       <Preview.Viewport>
-        <Preview.Popup className={cx(styles.surface, styles.tooltip, className)}>
+        <Preview.Popup motion={motion} className={cx(styles.surface, styles.tooltip, className)}>
           {text}
         </Preview.Popup>
       </Preview.Viewport>
@@ -433,17 +471,31 @@ export type ToastViewportProps<Content = ReactNode> = {
   align?: 'start' | 'center' | 'end'
   /** Maximum number of visible notifications. */
   maxVisible?: number
+  /** Bind One values separately for each visible notification. */
+  motion?: PresentationMotion
   /** Extra CSS class on the viewport. */
   className?: string
 }
 
 function ToastItem<Content>({
+  motion,
+  visible,
+  remove,
   toaster,
   toast,
 }: {
   toaster: Toaster<Content>
+  visible: boolean
+  remove: () => void
+  motion?: PresentationMotion
   toast: Toast<Content>
 }) {
+  const presence = usePresentation(visible, motion, (open) => {
+    if (!open) {
+      remove()
+    }
+  })
+
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const started = useRef(0)
   const remaining = useRef(toast.duration)
@@ -486,10 +538,14 @@ function ToastItem<Content>({
   }
 
   useEffect(() => {
+    if (!visible) {
+      return
+    }
+
     remaining.current = toast.duration
     startTimer()
     return stopTimer
-  }, [toast.duration, toast.id, toast.version, toaster])
+  }, [visible, toast.duration, toast.id, toast.version, toaster])
 
   async function runAction(event: ReactMouseEvent<HTMLElement>) {
     const action = toast.action
@@ -524,6 +580,9 @@ function ToastItem<Content>({
 
   return (
     <li
+      motion={presence.surface}
+      inert={!visible || undefined}
+      aria-hidden={!visible || undefined}
       className={cx(styles.surface, styles.toastItem)}
       role={toast.type === 'error' ? 'alert' : 'status'}
       aria-live={toast.priority}
@@ -582,6 +641,7 @@ function ToastItem<Content>({
 
 /** A toast viewport that renders Onyxia-styled custom notifications. */
 export function ToastViewport<Content = ReactNode>({
+  motion,
   toaster,
   side = 'bottom',
   align = 'end',
@@ -592,6 +652,14 @@ export function ToastViewport<Content = ReactNode>({
 
   const visibleToasts = toasts.slice(0, Math.max(0, Math.floor(maxVisible)))
 
+  const [kept, setKept] = useState(visibleToasts)
+  const exiting = kept.filter((t) => !visibleToasts.some((next) => next.id === t.id))
+  const rendered = [...visibleToasts, ...exiting]
+
+  if (visibleToasts.some((t, i) => kept[i] !== t)) {
+    setKept(rendered)
+  }
+
   return (
     <section
       className={cx(styles.toastViewport, className)}
@@ -600,8 +668,15 @@ export function ToastViewport<Content = ReactNode>({
       aria-label={visibleToasts.length > 0 ? 'Notifications' : undefined}
     >
       <ol>
-        {visibleToasts.map((toast) => (
-          <ToastItem key={toast.id} toaster={toaster} toast={toast} />
+        {rendered.map((toast) => (
+          <ToastItem
+            visible={!exiting.includes(toast)}
+            remove={() => setKept((old) => old.filter((t) => t.id !== toast.id))}
+            motion={motion}
+            key={toast.id}
+            toaster={toaster}
+            toast={toast}
+          />
         ))}
       </ol>
     </section>
@@ -614,6 +689,7 @@ export function ToastViewport<Content = ReactNode>({
  * @featured
  */
 export function AlertDialog({
+  motion,
   open,
   onOpenChange,
   trigger,
@@ -643,11 +719,14 @@ export function AlertDialog({
   cancelLabel?: string
   /** Marks the confirmation as destructive in the shared style. */
   destructive?: boolean
+  /** Bind One values to the confirmation and backdrop. */
+  motion?: PresentationMotion
   /** Extra CSS class on the confirmation surface. */
   className?: string
 }) {
   return (
     <DialogPanel
+      motion={motion}
       alert
       open={open}
       onOpenChange={onOpenChange}

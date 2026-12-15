@@ -1,3 +1,6 @@
+import type { Value as MotionValue } from 'one/values'
+import { type PartMotion, useControlProgress } from 'onyxia/controls/motion.js'
+
 import { platform } from 'one'
 import { defineSkin, SkinProvider } from 'one/skin'
 import {
@@ -48,6 +51,8 @@ export type SwitchProps = Omit<
   labelPosition?: 'start' | 'end'
   /** Smaller track and thumb. */
   size?: 'small' | 'regular'
+  /** Bind values to the thumb using animated checked progress. */
+  thumbMotion?: (checkedProgress: MotionValue<number>) => PartMotion
   /** Persists the new value. A rejection restores the previous check state. */
   changeAction?: (checked: boolean) => void | Promise<void>
   /** Receives an error after a rejected change. */
@@ -61,6 +66,7 @@ export type SwitchProps = Omit<
  */
 export function Switch({
   label,
+  thumbMotion,
   labelPosition = 'end',
   size = 'regular',
   className,
@@ -76,6 +82,7 @@ export function Switch({
   const [pending, setPending] = useState(false)
   const inFlight = useRef(false)
   const current = checked ?? inner
+  const checkedProgress = useControlProgress(current ? 1 : 0)
   const generated = useId()
   const id = props.id ?? generated
   const change: NonNullable<SwitchProps['onCheckedChange']> = async (next, details) => {
@@ -130,7 +137,10 @@ export function Switch({
           className={partClass(styles.switch, className)}
           data-size={size}
         >
-          <OneSwitch.Thumb className={styles.switchThumb} />
+          <OneSwitch.Thumb
+            render={(part) => <span {...part} motion={thumbMotion?.(checkedProgress)} />}
+            className={styles.switchThumb}
+          />
         </OneSwitch.Root>
       </SkinProvider>
       {labelPosition === 'end' && caption}
@@ -158,6 +168,8 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   label?: string
   /** Displays the formatted value beside the label. */
   showValue?: boolean
+  /** Bind each thumb using its normalized position from zero to one. */
+  thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion
   /** Adds classes to the slider's named visual parts. */
   classNames?: Partial<Record<SliderPart, string>>
 }
@@ -172,6 +184,7 @@ export function Slider<Value extends SliderValue = number>({
   showValue,
   className,
   classNames,
+  thumbMotion,
   minStepsBetweenThumbs,
   onValueCommit,
   format,
@@ -208,6 +221,21 @@ export function Slider<Value extends SliderValue = number>({
             <OneSlider.Indicator className={cx(styles.sliderFill, classNames?.fill)} />
             {Array.from({ length: count }, (_, index) => (
               <OneSlider.Thumb
+                render={
+                  thumbMotion
+                    ? (part, state) => (
+                        <SliderThumb
+                          part={part}
+                          binding={thumbMotion}
+                          index={index}
+                          position={Math.max(
+                            0,
+                            Math.min(1, (state.value - state.min) / (state.max - state.min || 1)),
+                          )}
+                        />
+                      )
+                    : undefined
+                }
                 // One identifies each ordered thumb by index.
                 key={index}
                 index={index}
@@ -359,4 +387,20 @@ export function Spinner({
       {children}
     </span>
   )
+}
+
+function SliderThumb({
+  position,
+  binding,
+  part,
+  index,
+}: {
+  position: number
+  index: number
+  part: import('one/jsx').JSX.IntrinsicElements['span']
+  binding: NonNullable<SliderProps['thumbMotion']>
+}) {
+  const progress = useControlProgress(position, 'reposition', true)
+
+  return <span {...part} motion={binding(progress, index)} />
 }

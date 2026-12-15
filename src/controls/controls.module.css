@@ -528,13 +528,11 @@
   }
 
   .dialogSurface {
-    position: fixed;
-    inset: 50% auto auto 50%;
+    position: relative;
     z-index: 1001;
     width: min(32rem, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     overflow: auto;
-    transform: translate(-50%, -50%);
   }
 
   .dialogViewport {
@@ -542,7 +540,7 @@
     inset: 0;
     z-index: 1001;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     overflow: hidden;
     pointer-events: none;
@@ -1411,4 +1409,8 @@
   .menuItem:hover {
     background: var(--onyxia-control-selected, light-dark(#e1ebff, #333f5c));
   }
+}
+
+.sheetSurface > .surfaceTitle {
+  touch-action: none;
 }

@@ -1,3 +1,9 @@
+export type {
+  PartMotion,
+  PresentationMotion,
+  PresentationProgress,
+} from 'onyxia/controls/motion.js'
+
 export type { AccordionProps, AccordionSection } from 'onyxia/controls/accordion.js'
 export { Accordion } from 'onyxia/controls/accordion.js'
 export type { CalendarOptions, CalendarProps, CalendarRange } from 'onyxia/controls/calendar.js'
