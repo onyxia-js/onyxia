@@ -758,6 +758,8 @@ const commandPalette = {
     'status',
     'empty',
     'error',
+    'footer',
+    'editor',
   ],
   base: { content: controlTokens },
 } satisfies SlotRecipeConfig

@@ -1,5 +1,22 @@
-import { createDialogController, type DialogOptions, dialogParts, searchParts } from './parts'
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { JSX } from 'one/jsx'
+import { usePaletteShortcuts } from './bindings'
+
+import { createDialogController, type DialogOptions, dialogParts, OpenContext } from './parts'
+import {
+  Fragment,
+  type ComponentProps,
+  type ReactNode,
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+
 import { cx } from 'onyxia/cx/index.js'
 
 import { paletteEntries, paletteRevision, subscribePalette } from 'onyxia/app-commands/registry.js'
@@ -38,6 +55,10 @@ export function useAppCommandPalette(): PaletteCommand[] {
 export type CommandPaletteProps = Pick<DialogOptions, 'open' | 'defaultOpen' | 'onOpenChange'> & {
   /** Commands available in this palette. */
   commands: readonly PaletteCommand[]
+  /** Shortcut overrides by command value. Null clears a default. */
+  shortcuts?: Record<string, string | null>
+  /** Enable editing and receive the next complete set of overrides. */
+  onShortcutsChange?: (shortcuts: Record<string, string | null>) => void
   /** Accessible title and visible heading of the dialog. */
   title?: string
   /** Text on the button that opens the palette. */
@@ -79,148 +100,8 @@ export type CommandPalettePart =
   | 'status'
   | 'empty'
   | 'error'
-
-/** Headless dialog primitives for composing a palette. */
-export const CommandPaletteDialog: typeof dialogParts = dialogParts
-
-/** Headless search and selection primitives for composing a palette. */
-export const CommandPaletteSearch: typeof searchParts = searchParts
-
-/**
- * Searches and runs app commands in a keyboard-accessible dialog.
- *
- * @featured
- */
-export function CommandPalette({
-  commands,
-  title = 'Command palette',
-  trigger = 'Open command palette',
-  shortcut,
-  searchLabel = 'Search commands',
-  emptyText = 'No commands found',
-  closeOnSelect = true,
-  onCommandError,
-  renderCommand,
-  className,
-  classNames,
-  unstyled,
-  ...dialogOptions
-}: CommandPaletteProps) {
-  const { controller, input, pending, failed, byValue, run, onOpenChange } = useCommandPalette({
-    commands,
-    closeOnSelect,
-    onCommandError,
-    ...dialogOptions,
-  })
-
-  const part = (name: CommandPalettePart, defaultClass?: string) =>
-    cx(!unstyled && defaultClass, classNames?.[name])
-
-  return (
-    <CommandPaletteDialog.Root
-      {...dialogOptions}
-      controller={controller}
-      onOpenChange={onOpenChange}
-    >
-      <CommandPaletteDialog.Trigger className={part('trigger', styles.trigger)} shortcut={shortcut}>
-        {trigger}
-      </CommandPaletteDialog.Trigger>
-      <CommandPaletteDialog.Backdrop className={part('backdrop', styles.backdrop)} />
-      <CommandPaletteDialog.Content
-        initialFocus={() => input.current}
-        className={cx(part('content', styles.content), className)}
-      >
-        <header className={part('header', styles.header)}>
-          <CommandPaletteDialog.Title className={part('title', styles.title)}>
-            {title}
-          </CommandPaletteDialog.Title>
-          <CommandPaletteDialog.Close className={part('close', styles.trigger)}>
-            Close
-          </CommandPaletteDialog.Close>
-        </header>
-        <CommandPaletteSearch.Root
-          items={commands.map(({ value, label, keywords, disabled, shortcut }) => ({
-            value,
-            label,
-            keywords,
-            disabled,
-            shortcut,
-          }))}
-          onAction={run}
-          className={part('commands', styles.commands)}
-        >
-          <CommandPaletteSearch.Input
-            ref={input}
-            className={part('input', styles.input)}
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-          />
-          <CommandPaletteSearch.List className={part('list', styles.list)} aria-label={title}>
-            {({ items }) =>
-              items.map((item) => {
-                if (typeof item === 'string' || !('value' in item)) {
-                  return null
-                }
-
-                const entry = byValue.get(item.value)
-
-                if (!entry) {
-                  return null
-                }
-
-                return (
-                  <CommandPaletteSearch.Item
-                    key={entry.value}
-                    value={entry.value}
-                    label={entry.label}
-                    aria-label={entry.label}
-                    disabled={entry.disabled}
-                    shortcut={entry.shortcut}
-                    className={part('item', styles.item)}
-                  >
-                    {({ pending }) =>
-                      renderCommand ? (
-                        renderCommand(entry, pending)
-                      ) : (
-                        <>
-                          {entry.icon}
-                          <span className={part('label', styles.label)}>
-                            {entry.label}
-                            {entry.description && <small>{entry.description}</small>}
-                          </span>
-                          {entry.shortcut && (
-                            <CommandPaletteSearch.Shortcut className={part('shortcut')}>
-                              {({ text }) => text}
-                            </CommandPaletteSearch.Shortcut>
-                          )}
-                        </>
-                      )
-                    }
-                  </CommandPaletteSearch.Item>
-                )
-              })
-            }
-          </CommandPaletteSearch.List>
-          <CommandPaletteSearch.Status
-            className={part('status', pending ? styles.empty : styles.announcement)}
-          >
-            {({ count }) =>
-              pending ? 'Running command…' : `${count} ${count === 1 ? 'command' : 'commands'}`
-            }
-          </CommandPaletteSearch.Status>
-          <CommandPaletteSearch.Empty className={part('empty', styles.empty)}>
-            {emptyText}
-          </CommandPaletteSearch.Empty>
-        </CommandPaletteSearch.Root>
-        {failed && (
-          <div role="alert" className={part('error')}>
-            The command could not be completed.
-          </div>
-        )}
-      </CommandPaletteDialog.Content>
-    </CommandPaletteDialog.Root>
-  )
-}
+  | 'footer'
+  | 'editor'
 
 /** Options for headless palette execution and dialog state. */
 export type UseCommandPaletteOptions = Pick<
@@ -230,9 +111,6 @@ export type UseCommandPaletteOptions = Pick<
 
 /**
  * Manage palette execution, errors, and dialog state for custom rendering.
- * Pass the returned controller and onOpenChange to CommandPaletteDialog.Root,
- * run to CommandPaletteSearch.Root, and input to the search input ref.
- * @featured
  */
 export function useCommandPalette({
   commands,
@@ -243,7 +121,7 @@ export function useCommandPalette({
   const [controller] = useState(() => createDialogController())
   const input = useRef<HTMLInputElement>(null)
   const [failed, setFailed] = useState(false)
-  const [pending, setPending] = useState(false)
+  const [pendingValue, setPending] = useState<string>()
   const running = useRef(false)
   const session = useRef(0)
 
@@ -263,7 +141,7 @@ export function useCommandPalette({
     const startedIn = session.current
 
     running.current = true
-    setPending(true)
+    setPending(value)
     setFailed(false)
     try {
       await entry.run()
@@ -278,7 +156,7 @@ export function useCommandPalette({
       onCommandError?.(error, entry)
     } finally {
       running.current = false
-      setPending(false)
+      setPending(undefined)
     }
   }
 
@@ -295,10 +173,534 @@ export function useCommandPalette({
   return {
     controller,
     input,
-    pending,
+    pending: pendingValue !== undefined,
+    pendingValue,
     failed,
     byValue,
     run,
     onOpenChange: onOpenChange as NonNullable<DialogOptions['onOpenChange']>,
   }
 }
+
+/** Shared behavior for a custom palette layout. */
+export type CommandPaletteRootProps = UseCommandPaletteOptions &
+  Pick<CommandPaletteProps, 'shortcut' | 'shortcuts' | 'onShortcutsChange'> & {
+    /** Trigger, dialog and custom parts. */
+    children: ReactNode
+  }
+
+function Root({ children, ...options }: CommandPaletteRootProps) {
+  const palette = useCommandPalette(options)
+
+  return (
+    <dialogParts.Root
+      open={options.open}
+      defaultOpen={options.defaultOpen}
+      controller={palette.controller}
+      onOpenChange={palette.onOpenChange}
+    >
+      <Provider {...options} palette={palette}>
+        {children}
+      </Provider>
+    </dialogParts.Root>
+  )
+}
+
+type Execution = ReturnType<typeof useCommandPalette>
+function useStateForPalette({
+  commands,
+  palette,
+  shortcut,
+  shortcuts,
+  onShortcutsChange,
+}: CommandPaletteRootProps & { palette: Execution }) {
+  const { open } = useContext(OpenContext)
+  const [query, update] = useState('')
+  const [selected, highlight] = useState<string>()
+  const listId = useId()
+  function setQuery(next: string) {
+    update(next)
+    highlight(undefined)
+  }
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setQuery('')
+    }
+  }, [open])
+
+  const resolved = useMemo(
+    () =>
+      commands.map((command) =>
+        shortcuts && Object.hasOwn(shortcuts, command.value)
+          ? { ...command, shortcut: shortcuts[command.value] ?? undefined }
+          : command,
+      ),
+    [commands, shortcuts],
+  )
+
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/)
+  const results = resolved.filter((command) => {
+    const text = [command.label, command.value, ...(command.keywords ?? [])]
+      .join(' ')
+      .toLocaleLowerCase()
+
+    return terms.every((term) => text.includes(term))
+  })
+
+  const enabled = results.filter((command) => !command.disabled)
+  const activeCommand: PaletteCommand | undefined =
+    enabled.find((command) => command.value === selected) ?? enabled.at(0)
+
+  const bindings = usePaletteShortcuts({
+    open,
+    commands: resolved,
+    shortcut,
+    shortcuts,
+    onShortcutsChange,
+    palette,
+  })
+
+  return {
+    open,
+    query,
+    setQuery,
+    results,
+    enabled,
+    activeCommand,
+    highlight,
+    listId,
+    ...palette,
+    ...bindings,
+    run: async (value: string) => {
+      if (!bindings.editing) {
+        await palette.run(value)
+      }
+    },
+  }
+}
+
+const Context = createContext<ReturnType<typeof useStateForPalette> | null>(null)
+function Provider(props: CommandPaletteRootProps & { palette: Execution }) {
+  return <Context.Provider value={useStateForPalette(props)}>{props.children}</Context.Provider>
+}
+
+/** Read the active command, filtered results, query, execution and shortcut controls inside Root. */
+export function useCommandPaletteContext() {
+  const state = useContext(Context)
+
+  if (!state) {
+    throw new Error('Command palette parts require CommandPalette.Root')
+  }
+
+  return state
+}
+
+function Content(props: ComponentProps<typeof dialogParts.Content>) {
+  const { input, handleKey } = useCommandPaletteContext()
+
+  return (
+    <dialogParts.Content
+      initialFocus={() => input.current}
+      {...props}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event)
+        if (!event.defaultPrevented) {
+          handleKey(event.nativeEvent)
+          if (event.nativeEvent.defaultPrevented) {
+            event.preventDefault()
+          }
+        }
+      }}
+    />
+  )
+}
+
+function Input(props: JSX.IntrinsicElements['input']) {
+  const {
+    input,
+    activeCommand,
+    query,
+    setQuery,
+    listId,
+    results,
+    enabled,
+    highlight,
+    run,
+    editing,
+  } = useCommandPaletteContext()
+
+  return (
+    <input
+      ref={input}
+      aria-label="Search commands"
+      {...props}
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded
+      aria-controls={listId}
+      aria-activedescendant={
+        activeCommand ? listId + '-' + results.indexOf(activeCommand) : undefined
+      }
+      readOnly={!!editing || props.readOnly}
+      value={query}
+      onChange={(event) => {
+        props.onChange?.(event)
+        if (!event.defaultPrevented) {
+          setQuery(event.currentTarget.value)
+        }
+      }}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event)
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          !activeCommand ||
+          editing ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey
+        ) {
+          return
+        }
+
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          void run(activeCommand.value)
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+
+          const index = enabled.indexOf(activeCommand)
+
+          highlight(
+            enabled[
+              (index + enabled.length + (event.key === 'ArrowDown' ? 1 : -1)) % enabled.length
+            ].value,
+          )
+        }
+      }}
+    />
+  )
+}
+
+type Container = Omit<JSX.IntrinsicElements['div'], 'children'>
+type Row = { command: PaletteCommand; active: boolean; pending: boolean }
+function List({ children, ...props }: Container & { children: (row: Row) => ReactNode }) {
+  const { results, listId, activeCommand, pendingValue } = useCommandPaletteContext()
+
+  return (
+    <div {...props} id={listId} role="listbox">
+      {results.map((command) => (
+        <Fragment key={command.value}>
+          {children({
+            command,
+            active: activeCommand === command,
+            pending: pendingValue === command.value,
+          })}
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+const Current = createContext<PaletteCommand | null>(null)
+function Item({
+  command,
+  children,
+  ...props
+}: Container & { command: PaletteCommand; children: ReactNode }) {
+  const { activeCommand, highlight, run, listId, results } = useCommandPaletteContext()
+  const ref = useRef<HTMLDivElement>(null)
+  const active = activeCommand?.value === command.value
+
+  useEffect(() => {
+    if (active) {
+      ref.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [active])
+
+  return (
+    <div
+      ref={ref}
+      aria-label={command.label}
+      {...props}
+      role="option"
+      id={listId + '-' + results.findIndex((entry) => entry.value === command.value)}
+      aria-selected={active}
+      aria-disabled={command.disabled}
+      data-disabled={command.disabled || undefined}
+      data-highlighted={active || undefined}
+      onMouseMove={(event) => {
+        props.onMouseMove?.(event)
+        if (!event.defaultPrevented && !command.disabled) {
+          highlight(command.value)
+        }
+      }}
+      onMouseDown={(event) => {
+        props.onMouseDown?.(event)
+        event.preventDefault()
+      }}
+      onClick={(event) => {
+        props.onClick?.(event)
+        if (!event.defaultPrevented && !command.disabled) {
+          void run(command.value)
+        }
+      }}
+    >
+      <Current.Provider value={command}>{children}</Current.Provider>
+    </div>
+  )
+}
+
+function useCurrent() {
+  const command = useContext(Current)
+
+  if (!command) {
+    throw new Error('Command details require CommandPalette.Item')
+  }
+
+  return command
+}
+
+function Icon() {
+  return <>{useCurrent().icon}</>
+}
+
+function Label(props: JSX.IntrinsicElements['span']) {
+  return <span {...props}>{useCurrent().label}</span>
+}
+
+function Description(props: JSX.IntrinsicElements['small']) {
+  const text = useCurrent().description
+
+  return text ? <small {...props}>{text}</small> : null
+}
+
+function Shortcut(props: JSX.IntrinsicElements['kbd']) {
+  const text = useCurrent().shortcut
+
+  return text ? <kbd {...props}>{text}</kbd> : null
+}
+
+function Empty(props: JSX.IntrinsicElements['div']) {
+  return useCommandPaletteContext().results.length ? null : <div {...props} />
+}
+
+function Preview({
+  children,
+  ...props
+}: Container & { children?: (command: PaletteCommand) => ReactNode }) {
+  const { activeCommand } = useCommandPaletteContext()
+
+  return activeCommand ? (
+    <div {...props}>{children ? children(activeCommand) : activeCommand.description}</div>
+  ) : null
+}
+
+function Footer(props: JSX.IntrinsicElements['footer']) {
+  return <footer {...props} />
+}
+
+function Status({
+  children,
+  ...props
+}: Container & { children?: (state: { count: number; pending: boolean }) => ReactNode }) {
+  const { results, pending } = useCommandPaletteContext()
+  const count = results.length
+
+  return (
+    <div {...props} role="status">
+      {children
+        ? children({ count, pending })
+        : pending
+          ? 'Running command…'
+          : count + (count === 1 ? ' command' : ' commands')}
+    </div>
+  )
+}
+
+function Failure(props: JSX.IntrinsicElements['div']) {
+  return useCommandPaletteContext().failed ? (
+    <div role="alert" {...props}>
+      {props.children ?? 'The command could not be completed.'}
+    </div>
+  ) : null
+}
+
+function EditShortcut({ children, ...props }: JSX.IntrinsicElements['div']) {
+  const {
+    editing,
+    activeCommand,
+    editable,
+    pending,
+    record,
+    change,
+    issue,
+    resetIssue,
+    draft,
+    cancelEdit,
+  } = useCommandPaletteContext()
+
+  if (!editable) {
+    return null
+  }
+
+  return (
+    <div {...props}>
+      {editing ? (
+        <>
+          <span role="status">
+            {editing.label} · {draft ?? 'Press a shortcut with Control or Command'}
+          </span>
+          {issue && <span role="alert">{issue}</span>}
+          {draft && (
+            <button type="button" disabled={!!issue} onClick={() => change('save')}>
+              Save
+            </button>
+          )}
+          {draft && (
+            <button type="button" onClick={() => record(editing.value)}>
+              Record again
+            </button>
+          )}
+          <button type="button" onClick={() => change('clear')}>
+            Clear
+          </button>
+          {resetIssue && <span role="status">Cannot reset. {resetIssue}</span>}
+          <button type="button" disabled={!!resetIssue} onClick={() => change('reset')}>
+            Reset
+          </button>
+          <button type="button" onClick={cancelEdit}>
+            Cancel
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          disabled={pending || !activeCommand}
+          onClick={() => activeCommand && record(activeCommand.value)}
+        >
+          {children ?? 'Edit shortcut'}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function DefaultPalette({
+  title = 'Command palette',
+  trigger = 'Open command palette',
+  searchLabel = 'Search commands',
+  emptyText = 'No commands found',
+  renderCommand,
+  className,
+  classNames,
+  unstyled,
+  ...options
+}: CommandPaletteProps) {
+  const part = (name: CommandPalettePart, defaultClass?: string) =>
+    cx(!unstyled && defaultClass, classNames?.[name])
+
+  return (
+    <Root {...options}>
+      <dialogParts.Trigger className={part('trigger', styles.trigger)}>
+        {trigger}
+      </dialogParts.Trigger>
+      <dialogParts.Backdrop className={part('backdrop', styles.backdrop)} />
+      <Content className={cx(part('content', styles.content), className)}>
+        <header className={part('header', styles.header)}>
+          <dialogParts.Title className={part('title', styles.title)}>{title}</dialogParts.Title>
+          <dialogParts.Close className={part('close', styles.trigger)}>Close</dialogParts.Close>
+        </header>
+        <div className={part('commands', styles.commands)}>
+          <Input
+            className={part('input', styles.input)}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+          />
+          <List className={part('list', styles.list)} aria-label={title}>
+            {({ command, pending }) => (
+              <Item command={command} className={part('item', styles.item)}>
+                {renderCommand ? (
+                  renderCommand(command, pending)
+                ) : (
+                  <>
+                    <Icon />
+                    <span className={part('label', styles.label)}>
+                      <Label />
+                      <Description />
+                    </span>
+                    <Shortcut className={part('shortcut', styles.shortcut)} />
+                  </>
+                )}
+              </Item>
+            )}
+          </List>
+          <DefaultStatus part={part} />
+          <Empty className={part('empty', styles.empty)}>{emptyText}</Empty>
+        </div>
+        <Failure className={part('error')} />
+        {options.onShortcutsChange && (
+          <Footer className={part('footer')}>
+            <EditShortcut className={part('editor', styles.editor)} />
+          </Footer>
+        )}
+      </Content>
+    </Root>
+  )
+}
+
+function DefaultStatus({
+  part,
+}: {
+  part: (name: CommandPalettePart, defaultClass?: string) => string
+}) {
+  const { pending } = useCommandPaletteContext()
+
+  return <Status className={part('status', pending ? styles.empty : styles.announcement)} />
+}
+
+/**
+ * Search and run commands with the default dialog or compose a layout inside Root.
+ * @featured
+ */
+export const CommandPalette = Object.assign(DefaultPalette, {
+  /** Share dialog, search, keyboard and execution state. */
+  Root,
+  /** Open the palette. */
+  Trigger: dialogParts.Trigger,
+  /** Dismiss on an outside press. */
+  Backdrop: dialogParts.Backdrop,
+  /** Contain focus and handle dialog keys. */
+  Content,
+  /** Name the dialog. */
+  Title: dialogParts.Title,
+  /** Request dismissal. */
+  Close: dialogParts.Close,
+  /** Filter commands and navigate results. */
+  Input,
+  /** Render one row per matching command. */
+  List,
+  /** Select and execute a result. */
+  Item,
+  /** Display the command icon. */
+  Icon,
+  /** Display the command label. */
+  Label,
+  /** Display the command description when present. */
+  Description,
+  /** Display the effective shortcut. */
+  Shortcut,
+  /** Render when there are no matches. */
+  Empty,
+  /** Show details of the active command. */
+  Preview,
+  /** Announce result counts and progress. */
+  Status,
+  /** Render when execution fails. */
+  Error: Failure,
+  /** Group secondary actions outside the listbox. */
+  Footer,
+  /** Record or change the active command shortcut when editing is enabled. */
+  EditShortcut,
+})

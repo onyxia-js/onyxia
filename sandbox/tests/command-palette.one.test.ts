@@ -21,3 +21,17 @@ test('compact command palette dismisses on a pull without running a command', as
   await expect(panel).toHaveCount(0)
   await expect(app.getByTestId('command-result')).toHaveText('No command')
 }, {targets:['headless']})
+
+test('command palette clears and restores the selected shortcut without running it', async () => {
+  const app = await open('/command-palette')
+  await app.getByRole('button', { name: 'Open command palette' }).tap()
+  await app.getByRole('combobox', { name: 'Search commands' }).fill('settings')
+  const edit = app.getByRole('button', { name: 'Edit shortcut' })
+  await edit.tap()
+  await app.getByRole('button', { name: 'Clear' }).tap()
+  await expect(app.getByText('mod+,')).toHaveCount(0)
+  await edit.tap()
+  await app.getByRole('button', { name: 'Reset' }).tap()
+  await expect(app.getByText('mod+,')).toHaveCount(1)
+  await expect(app.getByTestId('command-result')).toHaveText('No command')
+}, { targets: ['headless', 'web'] })

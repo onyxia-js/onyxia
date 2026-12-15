@@ -24,7 +24,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 
 - [`onyxia/app-commands`](src/app-commands/README.md) — Named app commands and events (typed inputs and results, discoverable actions, shared effect listeners)
 - [`onyxia/app-commands/bun`](src/app-commands/bun/README.md) — Static metadata stripping for app commands and effects (smaller production bundles, full development descriptions, preserved command validation)
-- [`onyxia/app-commands/palette`](src/app-commands/palette/README.md) — Searchable action dialog for One apps (keyboard shortcut, fuzzy matching, async command handling)
+- [`onyxia/app-commands/palette`](src/app-commands/palette/README.md) — Searchable action dialog for One apps (composable parts, editable shortcuts, async command handling)
 - [`onyxia/camera`](src/camera/README.md) — Inline camera capture for One apps (One's live preview, still photos and scanning, observable recording sessions)
 - [`onyxia/charts`](src/charts/README.md) — Interactive charts for React and One (bars, lines, areas, scatter plots and pies, stacked series, tap selection)
 - [`onyxia/controls`](src/controls/README.md) — Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists, menus, dialogs, and sheets)
@@ -85,7 +85,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Chart`](src/charts/index.tsx#L38),
 [`CheckboxInput`](src/controls/checkbox-input.tsx#L33),
 [`ColorPicker`](src/controls/color-picker.tsx#L267),
-[`CommandPalette`](src/app-commands/palette/index.tsx#L94),
+[`CommandPalette`](src/app-commands/palette/index.tsx#L667),
 [`connectDevtoolsBridge`](src/devtools/bridge/index.ts#L131),
 [`createButton`](src/pandacss/index.tsx#L132),
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
@@ -162,7 +162,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useAppCommandHandler`](src/app-commands/hooks.ts#L132),
 [`useAttachmentPicker`](src/files/react/useAttachmentPicker.ts#L34),
 [`useAttachmentUri`](src/files/react/index.ts#L31),
-[`useCommandPalette`](src/app-commands/palette/index.tsx#L237),
+[`useCommandPalette`](src/app-commands/palette/index.tsx#L115),
 [`useDevtoolsElement`](src/devtools/bridge/web/index.web.ts#L22),
 [`useEffectHandler`](src/app-commands/hooks.ts#L145),
 [`useGridCellEditor`](src/data-grid/cell-editor.ts#L64),
@@ -281,10 +281,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ColorSlider`](src/controls/color-picker.tsx#L183),
 [`ColorSliderProps`](src/controls/color-picker.tsx#L52),
 [`ColorSwatch`](src/controls/color-picker.tsx#L204),
-[`CommandPaletteDialog`](src/app-commands/palette/index.tsx#L84),
-[`CommandPalettePart`](src/app-commands/palette/index.tsx#L66),
-[`CommandPaletteProps`](src/app-commands/palette/index.tsx#L38),
-[`CommandPaletteSearch`](src/app-commands/palette/index.tsx#L87),
+[`CommandPalettePart`](src/app-commands/palette/index.tsx#L87),
+[`CommandPaletteProps`](src/app-commands/palette/index.tsx#L55),
+[`CommandPaletteRootProps`](src/app-commands/palette/index.tsx#L186),
 [`commonBrowserShortcuts`](src/shortcuts/engine/presets/browser/common.ts#L29),
 [`ComplexSelector`](src/controls/complex-selector.tsx#L65),
 [`ComplexSelectorContext`](src/controls/complex-selector.tsx#L14),
@@ -584,7 +583,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`OpenStoredOptions`](src/files/index.ts#L1958),
 [`OpenStoredResult`](src/files/index.ts#L1950),
 [`OverflowReveal`](src/polish/feedback.tsx#L44),
-[`PaletteCommand`](src/app-commands/palette/index.tsx#L9),
+[`PaletteCommand`](src/app-commands/palette/index.tsx#L26),
 [`PandaButtonProps`](src/pandacss/index.tsx#L12),
 [`PandaControlProps`](src/pandacss/index.tsx#L35),
 [`PandaSelectProps`](src/pandacss/index.tsx#L23),
@@ -823,9 +822,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`TypeaheadSearchOptions`](src/controls/typeahead.tsx#L8),
 [`UnoCSSPluginOptions`](src/unocss/index.ts#L29),
 [`useAnchorOrigin`](src/polish/transitions.tsx#L134),
-[`useAppCommandPalette`](src/app-commands/palette/index.tsx#L32),
+[`useAppCommandPalette`](src/app-commands/palette/index.tsx#L49),
+[`useCommandPaletteContext`](src/app-commands/palette/index.tsx#L289),
 [`useCalendar`](src/controls/calendar.tsx#L57),
-[`UseCommandPaletteOptions`](src/app-commands/palette/index.tsx#L226),
+[`UseCommandPaletteOptions`](src/app-commands/palette/index.tsx#L107),
 [`useDelayedItem`](src/polish/group.tsx#L80),
 [`useDragDismiss`](src/polish/drag.tsx#L36),
 [`useEasingEditor`](src/controls/easing-editor.tsx#L43),

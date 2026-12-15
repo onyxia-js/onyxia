@@ -17,7 +17,6 @@ import {
 } from 'react'
 
 import type { JSX } from 'one/jsx'
-import { createShortcuts } from 'onyxia/shortcuts/index.js'
 
 export type DialogOptions = {
   open?: boolean
@@ -82,29 +81,9 @@ function Root({
   )
 }
 
-function useShortcut(sequence: string | undefined, handler: () => void) {
-  const latest = useRef(handler)
-
-  useLayoutEffect(() => {
-    latest.current = handler
-  })
-
-  useEffect(() => {
-    if (!sequence || typeof document === 'undefined') {
-      return
-    }
-
-    const shortcuts = createShortcuts({ target: document })
-
-    shortcuts.bind({ sequence, handler: () => latest.current() })
-    return () => shortcuts.dispose()
-  }, [sequence])
-}
-
-function Trigger({ shortcut, ...props }: JSX.IntrinsicElements['button'] & { shortcut?: string }) {
+function Trigger(props: JSX.IntrinsicElements['button']) {
   const dialog = useContext(DialogContext)
 
-  useShortcut(shortcut, () => dialog?.open())
   return (
     <button
       type="button"
@@ -155,7 +134,7 @@ function FocusedPopup({
         autoFocus
         role="dialog"
         aria-modal={top}
-        aria-labelledby={title}
+        aria-labelledby={props['aria-label'] ? undefined : title}
         {...props}
         onKeyDown={(event) => {
           props.onKeyDown?.(event)
@@ -212,240 +191,6 @@ function Close(props: JSX.IntrinsicElements['button']) {
   )
 }
 
-const OpenContext = createContext({ open: false, title: '', swipe() {} })
+export const OpenContext = createContext({ open: false, title: '', swipe() {} })
 
 export const dialogParts = { Root, Trigger, Content, Backdrop, Title, Close }
-
-type Entry = {
-  value: string
-  label: string
-  keywords?: readonly string[]
-  disabled?: boolean
-  shortcut?: string
-}
-
-type SearchState = {
-  items: readonly Entry[]
-  query: string
-  setQuery: (next: string) => void
-  active?: string
-  highlight: (value: string) => void
-  listId: string
-  pending?: string
-  run: (value: string) => void
-}
-
-const Search = createContext<SearchState | null>(null)
-function useSearch() {
-  const state = useContext(Search)
-
-  if (!state) {
-    throw new Error('Palette search parts require Search.Root')
-  }
-
-  return state
-}
-
-function SearchRoot({
-  items,
-  onAction,
-  children,
-  className,
-}: {
-  items: readonly Entry[]
-  onAction: (value: string) => void | Promise<void>
-  children: ReactNode
-  className?: string
-}) {
-  const [query, setQuery] = useState('')
-  const [highlighted, highlight] = useState<string>()
-  const [pending, setPending] = useState<string>()
-  const listId = useId()
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/)
-  const results = items.filter((item) => {
-    const haystack = [item.label, item.value, ...(item.keywords ?? [])]
-      .join(' ')
-      .toLocaleLowerCase()
-
-    return terms.every((term) => haystack.includes(term))
-  })
-
-  const enabled = results.filter((item) => !item.disabled)
-  const active = enabled.find((item) => item.value === highlighted)?.value ?? enabled[0]?.value
-  async function run(value: string) {
-    if (pending || !items.some((item) => item.value === value && !item.disabled)) {
-      return
-    }
-
-    setPending(value)
-    try {
-      await onAction(value)
-    } finally {
-      setPending(undefined)
-    }
-  }
-
-  return (
-    <Search.Provider
-      value={{
-        query,
-        setQuery(next) {
-          setQuery(next)
-          highlight(undefined)
-        },
-        items: results,
-        active,
-        highlight,
-        listId,
-        run,
-        pending,
-      }}
-    >
-      <div
-        className={className}
-        onKeyDown={(event) => {
-          if (event.isComposing || !enabled.length) {
-            return
-          }
-
-          const index = enabled.findIndex((item) => item.value === active)
-
-          if (event.key === 'Enter' && active !== undefined) {
-            event.preventDefault()
-            void run(active)
-            return
-          }
-
-          const next =
-            event.key === 'ArrowDown' ? index + 1 : event.key === 'ArrowUp' ? index - 1 : undefined
-
-          if (next !== undefined) {
-            event.preventDefault()
-            highlight(enabled[(next + enabled.length) % enabled.length].value)
-          }
-        }}
-      >
-        {children}
-      </div>
-    </Search.Provider>
-  )
-}
-
-function Input(props: JSX.IntrinsicElements['input']) {
-  const { active, query, setQuery, listId, items } = useSearch()
-
-  return (
-    <input
-      {...props}
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded
-      aria-controls={listId}
-      aria-activedescendant={
-        active === undefined
-          ? undefined
-          : listId + '-' + items.findIndex((item) => item.value === active)
-      }
-      value={query}
-      onChange={(event) => setQuery(event.currentTarget.value)}
-    />
-  )
-}
-
-type Container = Omit<JSX.IntrinsicElements['div'], 'children'>
-function List({
-  children,
-  ...props
-}: Container & { children: ReactNode | ((state: { items: readonly Entry[] }) => ReactNode) }) {
-  const { items, listId } = useSearch()
-
-  return (
-    <div {...props} id={listId} role="listbox">
-      {typeof children === 'function' ? children({ items }) : children}
-    </div>
-  )
-}
-
-const Key = createContext('')
-function Item({
-  value,
-  children,
-  disabled,
-  label,
-  shortcut,
-  ...props
-}: Container & Entry & { children: ReactNode | ((state: { pending: boolean }) => ReactNode) }) {
-  const { active, highlight, run, listId, items, pending } = useSearch()
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (active === value) {
-      ref.current?.scrollIntoView?.({ block: 'nearest' })
-    }
-  }, [active, value])
-
-  useShortcut(disabled ? undefined : shortcut, () => run(value))
-  return (
-    <div
-      {...props}
-      ref={ref}
-      role="option"
-      id={listId + '-' + items.findIndex((item) => item.value === value)}
-      aria-label={label}
-      aria-selected={active === value}
-      aria-disabled={disabled}
-      data-disabled={disabled || undefined}
-      data-highlighted={active === value || undefined}
-      onMouseMove={() => {
-        if (!disabled) {
-          highlight(value)
-        }
-      }}
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => {
-        if (!disabled) {
-          run(value)
-        }
-      }}
-    >
-      <Key.Provider value={shortcut ?? ''}>
-        {typeof children === 'function' ? children({ pending: pending === value }) : children}
-      </Key.Provider>
-    </div>
-  )
-}
-
-function Empty(props: JSX.IntrinsicElements['div']) {
-  return useSearch().items.length ? null : <div {...props} />
-}
-
-function Status({
-  children,
-  ...props
-}: Container & { children: ReactNode | ((state: { count: number }) => ReactNode) }) {
-  const { items } = useSearch()
-
-  return (
-    <div {...props} role="status">
-      {typeof children === 'function' ? children({ count: items.length }) : children}
-    </div>
-  )
-}
-
-function Shortcut({
-  children,
-  className,
-}: {
-  className?: string
-  children: ReactNode | ((state: { text: string }) => ReactNode)
-}) {
-  const text = useContext(Key)
-
-  return (
-    <kbd className={className}>
-      {typeof children === 'function' ? children({ text }) : children}
-    </kbd>
-  )
-}
-
-export const searchParts = { Root: SearchRoot, Input, List, Item, Empty, Status, Shortcut }

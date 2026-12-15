@@ -97,3 +97,10 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
