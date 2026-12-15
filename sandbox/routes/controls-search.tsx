@@ -1,15 +1,8 @@
-import { Calendar, CheckboxInput, ColorPicker, DateRangeInput, InputRating, Meter, PinInput, Tokenizer, Typeahead } from 'onyxia/controls'
+import { Calendar, CheckboxInput, ColorPicker, DateRangeInput, InputRating, Meter, PinInput } from 'onyxia/controls'
 import { useState } from 'react'
 import styles from '../components/ControlsFixture.module.css'
 
-const choices = [
-  { value: 'inbox', label: 'Inbox' },
-  { value: 'archive', label: 'Archive', disabled: true },
-  { value: 'later', label: 'Later' },
-]
-
 export default function SearchControlsFixture() {
-  const [suggestion, setSuggestion] = useState('')
   const [calendar, setCalendar] = useState('')
   const [stay, setStay] = useState('')
   const [code, setCode] = useState('')
@@ -20,13 +13,6 @@ export default function SearchControlsFixture() {
   return (
     <main className={styles.fixture}>
       <div className={styles.stack}>
-        <Typeahead
-          label="Find mailbox"
-          options={choices}
-          onValueChange={(option) => setSuggestion(option?.value ?? '')}
-        />
-        <output data-testid="suggestion-value">{suggestion}</output>
-        <Tokenizer label="Pinned mailboxes" options={choices} minQueryLength={0} />
         <Calendar
           label="Schedule"
           mode="range"

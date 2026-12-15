@@ -11,6 +11,7 @@ const fixtureGroups = [
       { label: 'Controls', href: '/controls' },
       { label: 'Choices', href: '/controls-choices' },
       { label: 'Presentation controls', href: '/controls-presentations' },
+      { label: 'Search suggestions', href: '/controls-suggestions' },
       { label: 'Search controls', href: '/controls-search' },
       { label: 'Panda CSS controls', href: '/pandacss' },
       { label: 'Command palette', href: '/command-palette' },

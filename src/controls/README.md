@@ -9,7 +9,7 @@ Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists
 
 ### ![](../../assets/readme-icons/plug.svg)Import the controls
 
-Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. The controls use UI SDK primitives through Onyxia's adapter and do not require One's skin.
+Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. Some controls use UI SDK primitives through Onyxia's adapter. Typeahead and Tokenizer share React state and One elements. All controls work without One's skin.
 
 ```tsx
 import { Switch } from 'onyxia/controls'
