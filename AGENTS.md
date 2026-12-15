@@ -109,7 +109,11 @@ hype: 75
 ### Release note heading
 ```
 
-Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly. Include a short, representative code snippet in each feature entry to give readers a taste of its public API. Put JSX inside a component and define the state, data, and callbacks it uses or pass them as typed props. Link to the module usage guide for full setup, additional examples, and API details.
+Release notes give readers a quick overview of what is new across the release. Summarize what users can do in a short paragraph or a few bullets. Consolidate related changes to an unreleased feature into its existing entry so it gets one overview. Call out compatibility changes explicitly.
+
+Show every feature you highlight with a short, nearby code example. One snippet can cover several features if it demonstrates each one. Add more examples as needed. If a feature does not warrant an example, leave it for the module usage guide.
+
+Put JSX inside a component and define the state, data, and callbacks it uses or pass them as typed props. Link to the module usage guide for full setup, additional examples, and API details.
 
 When a changelog entry has known limitations, end it with a separate level-four `Limitations` heading (`#### Limitations`) that lists relevant restrictions, unsupported platforms, prerequisites, or behavior boundaries. Omit the section when none are known. Experimental status is not a limitation.
 
