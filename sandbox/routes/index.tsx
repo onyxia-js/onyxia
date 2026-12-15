@@ -66,7 +66,6 @@ const fixtureGroups = [
       { label: 'Blocking images', href: '/blocking-image' },
       { label: 'Lottie', href: '/lottie' },
       { label: 'Smooth corners', href: '/smooth-corners' },
-      { label: 'UI SDK', href: '/ui-sdk' },
       { label: 'Video', href: '/video' },
       { label: 'Video adapter', href: '/video-adapter' },
       { label: 'DevTools preview', href: '/devtools-preview' },

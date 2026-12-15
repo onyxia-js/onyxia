@@ -1,8 +1,5 @@
 import { createRoot } from 'react-dom/client'
 import { Gestures, useGesture } from 'one/gestures'
-import { useValue } from 'one/values'
-import { toggle } from '@ui-sdk/core/toggle'
-import { createParts } from '../../src/ui-sdk/index'
 import { StrictMode, useRef, useState } from 'react'
 import { measureTrigger } from '../../src/lightbox/trigger-geometry'
 import { useLightbox } from '../../src/lightbox/use-gallery'
@@ -56,11 +53,6 @@ function GalleryStateProbe() {
   </>
 }
 
-const { Root: MotionToggle } = createParts(toggle, { root: 'button' })
-function SdkMotionProbe() {
-  const opacity = useValue(1)
-  return <><MotionToggle aria-label="Default toggle" motion={{ opacity }}>Default</MotionToggle><MotionToggle aria-label="Custom toggle" motion={{ opacity }} render={(props) => <button {...props} />}>Custom</MotionToggle><MotionToggle aria-label="Element toggle" motion={{ opacity }} render={<button />}>Element</MotionToggle><button onClick={() => opacity.set(0.4)}>Dim</button></>
-}
 
 function ScrollGallery() {
   const gallery = useLightbox({ media: media.slice(0, 2) })
@@ -119,4 +111,4 @@ function ComposedGallery() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('sdkmotion') ? <SdkMotionProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }

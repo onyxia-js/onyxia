@@ -63,7 +63,6 @@ const moduleStatuses = {
   './suspense': 'preview',
   './tweaks': 'preview',
   './tweaks/bun': 'experimental',
-  './ui-sdk': 'preview',
   './unocss': 'experimental',
   './tray': 'experimental',
   './valtio': 'preview',

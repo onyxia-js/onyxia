@@ -758,18 +758,6 @@ test('the backdrop follows thumbnail opening and closing progress', async ({ pag
 })
 
 
-test('UI SDK parts forward One motion for default and custom renderers', async ({ page }) => {
-  await page.goto('/lightbox?sdkmotion')
-  const standard = page.getByRole('button', { name: 'Default toggle' })
-  const custom = page.getByRole('button', { name: 'Custom toggle' })
-  await page.getByRole('button', { name: 'Dim' }).click()
-  await expect(standard).toHaveCSS('opacity', '0.4')
-  await expect(custom).toHaveCSS('opacity', '0.4')
-  await expect(page.getByRole('button', { name: 'Element toggle' })).toHaveCSS('opacity', '0.4')
-  await standard.click()
-  await expect(standard).toHaveAttribute('aria-pressed', 'true')
-})
-
 
 test('returns focus to an app-selected element after closing', async ({ page }) => {
   await page.goto('/lightbox?finalfocus')

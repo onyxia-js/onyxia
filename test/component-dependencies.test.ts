@@ -1,13 +1,11 @@
 import { expect, test } from 'bun:test'
 import { createToaster } from '../src/controls/toaster'
 
-test('only the optional adapter imports UI SDK in published code and types', async () => {
+test('published code and types are independent of UI SDK', async () => {
   const dependencies: string[] = []
 
   for await (const file of new Bun.Glob('**/*.{js,d.ts}').scan('dist')) {
-    if (file.startsWith('ui-sdk/')) {
-      continue
-    }
+    expect(file.startsWith('ui-sdk/')).toBe(false)
 
     const text = await Bun.file('dist/' + file).text()
 

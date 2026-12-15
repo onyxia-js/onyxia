@@ -111,10 +111,6 @@
       "types": "./dist/valtio/form/index.d.ts",
       "default": "./dist/valtio/form/index.js"
     },
-    "./ui-sdk": {
-      "types": "./dist/ui-sdk/index.d.ts",
-      "default": "./dist/ui-sdk/index.js"
-    },
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "default": "./dist/charts/index.js"
@@ -215,8 +211,6 @@
     "@types/parse5": "6.0.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/react": "0.1.0-beta.24",
     "@unocss/core": "^66.14.0",
     "@unocss/preset-attributify": "^66.14.0",
     "@unocss/preset-wind3": "^66.14.0",
@@ -233,8 +227,6 @@
   },
   "packageManager": "bun@1.4.5",
   "peerDependencies": {
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/react": "0.1.0-beta.24",
     "@unocss/core": "^66.14.0",
     "@unocss/preset-attributify": "^66.14.0",
     "@unocss/preset-wind3": "^66.14.0",
@@ -243,12 +235,6 @@
     "valtio": "^2.3.2"
   },
   "peerDependenciesMeta": {
-    "@ui-sdk/core": {
-      "optional": true
-    },
-    "@ui-sdk/react": {
-      "optional": true
-    },
     "@unocss/core": {
       "optional": true
     },

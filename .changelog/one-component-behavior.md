@@ -4,7 +4,7 @@ hype: 52
 
 ### Use Onyxia components without UI SDK
 
-Controls, the command palette, lightbox, power search, and DevTools now use React and One directly. Apps that only use these components can remove the UI SDK peers. The optional `onyxia/ui-sdk` adapter still requires them.
+Controls, the command palette, lightbox, power search, and DevTools now use React and One directly. The `onyxia/ui-sdk` export and its `createParts` helper have been removed. Replace mapped parts with controls from `onyxia/controls` or compose One elements with React state. You can remove `@ui-sdk/core` and `@ui-sdk/react` if your app has no other uses for them.
 
 This changes the experimental APIs that previously inherited SDK props. Check custom render callbacks, change details, and toast queues against the [controls guide](../src/controls/README.md) and [palette guide](../src/app-commands/palette/README.md). Create notification queues through Onyxia.
 

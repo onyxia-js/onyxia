@@ -61,7 +61,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/tray`](src/tray/README.md) — Native macOS status items for One apps (host-native menus, activation events, window visibility and explicit app residency)
 - [`onyxia/tweaks`](src/tweaks/README.md) — Live editing of app values during development (grouped controls, shared overrides, instant reset)
 - [`onyxia/tweaks/bun`](src/tweaks/bun/README.md) — Default-only tweaks for Bun production bundles (standalone build plugin, live edits in development)
-- [`onyxia/ui-sdk`](src/ui-sdk/README.md) — Vercel UI SDK primitives rendered as One elements (shared state across parts, custom markup, One styles and motion)
 - [`onyxia/unocss`](src/unocss/README.md) — Build-time utility CSS for One (bare Attributify props, virtual stylesheet, shared web and native output)
 - [`onyxia/valtio`](src/valtio/README.md) — Valtio helpers for app state (read-only live proxies, reactive snapshots, vanilla state projections, reusable state by ID)
 - [`onyxia/valtio/form`](src/valtio/form/README.md) — Headless form controllers for Valtio state (nested drafts, validation, submission state, portable draft persistence)
@@ -92,7 +91,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
 [`createControl`](src/pandacss/index.tsx#L69),
 [`createMachine`](src/robot/vendor/core/machine.js#L154),
-[`createParts`](src/ui-sdk/index.ts#L87),
 [`createPowerSearchConfig`](src/power-search/types.ts#L129),
 [`createSelect`](src/pandacss/index.tsx#L157),
 [`createSlotControl`](src/pandacss/index.tsx#L94),

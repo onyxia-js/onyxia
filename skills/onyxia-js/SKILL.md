@@ -37,7 +37,6 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
 | Style Button and Select with Panda                       | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)                               |
 | Use UnoCSS utility attributes in One                     | [`onyxia/unocss`](../../src/unocss/README.md) (experimental)                                   |
-| Render a headless UI SDK primitive with One elements     | [`onyxia/ui-sdk`](../../src/ui-sdk/README.md)                                                  |
 | Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
 | Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
 | Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
@@ -262,7 +261,7 @@ export function ProjectSettings() {
 
 ### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. One can present native menus, dialogs, sheets, and popovers. Only the optional `onyxia/ui-sdk` adapter needs UI SDK peers.
+The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. One can present native menus, dialogs, sheets, and popovers.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'
@@ -359,29 +358,6 @@ export function AlbumCard({ cover, title }: { cover: string; title: string }) {
   )
 }
 ```
-
-### Render a UI SDK primitive with One elements
-
-Check the installed Onyxia version's peer dependency ranges before adding UI SDK. For the versions used here, run `bun add @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24` in the app and use React 19 with matching React DOM.
-
-`createParts` maps primitive slots to One tags. The generated components share primitive state and accept One props such as `style`, event handlers, and `motion`. Custom render functions must spread the supplied props onto a One element to apply motion. For multipart primitives, a slot such as `"count-label": "output"` becomes `Parts.CountLabel`. Omit the `root` mapping to render `Parts.Root` as a provider without a host element.
-
-```tsx
-import { toggle } from '@ui-sdk/core/toggle'
-import { createParts } from 'onyxia/ui-sdk'
-
-const { Root: MuteButton } = createParts(toggle, { root: 'button' })
-
-export function AudioControls({ locked }: { locked: boolean }) {
-  return (
-    <MuteButton aria-label="Mute audio" disabled={locked}>
-      {({ pressed }) => (pressed ? 'Muted' : 'Mute')}
-    </MuteButton>
-  )
-}
-```
-
-On native, pass `disabled` directly to the control. For a popup that must keep the same appearance across hosts, prefer an inline custom surface such as `DropdownMenu` from `onyxia/controls`. If a new control depends on browser-only behavior such as portals, keep that implementation in a `.web.tsx` file and provide a shared or host-specific implementation for the other platforms.
 
 ## Organize state and workflows
 
@@ -606,7 +582,6 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/sortable-list`](../../sandbox/routes/sortable-list+spa.tsx) demonstrates touch reordering, edge auto-scroll, and move buttons.
 - [`/sortable-windowed`](../../sandbox/routes/sortable-windowed+spa.tsx) demonstrates reordering across a 1,000-row windowed list.
 - [`/blocking-image`](../../sandbox/routes/blocking-image.tsx) demonstrates an image reveal and a failure state.
-- [`/ui-sdk`](../../sandbox/routes/ui-sdk.tsx) demonstrates primitives rendered with One elements.
 - [`/valtio-form`](../../sandbox/routes/valtio-form+spa.tsx) demonstrates validation and saving with a shared text control.
 
 ## Attach files
