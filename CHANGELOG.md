@@ -1,5 +1,437 @@
 # Changelog
 
+## 1.0.0-beta.7 (2026-12-15)
+
+### Add interaction feedback to One controls
+
+Set shared press and keyboard focus styles with the experimental [Polish primitives](../src/polish/README.md). The button keeps its usual click handler.
+
+```tsx
+import { FocusRing, PolishProvider, PressFeedback } from 'onyxia/polish'
+
+function Save({ save }: { save: () => void }) {
+  return (
+    <PolishProvider
+      press={{ scale: 0.98, haptic: 'light' }}
+      focusRing={{ width: 3, offset: 2, color: '#4676ef' }}
+    >
+      <FocusRing>
+        <PressFeedback>
+          <button onClick={save}>Save</button>
+        </PressFeedback>
+      </FocusRing>
+    </PolishProvider>
+  )
+}
+```
+
+Slide a confirmation into view and let One’s `Presence` keep it mounted until the exit finishes.
+
+```tsx
+import { Presence } from 'one/ui'
+import { transitions } from 'onyxia/polish'
+
+function Banner({ visible }: { visible: boolean }) {
+  return (
+    <Presence>
+      {visible && (
+        <aside key="saved" {...transitions.slide({ direction: 'up', distance: 6, enter: 160, exit: 100 })}>
+          Saved to device
+        </aside>
+      )}
+    </Presence>
+  )
+}
+```
+
+Let people drag a panel down or close it with a button. Both paths call the same app handler.
+
+```tsx
+import { DragDismiss } from 'onyxia/polish'
+
+function Panel({ close }: { close: () => void }) {
+  return <DragDismiss direction="down" threshold={0.6} snaps={[0.25]} onDismiss={close}>
+    <button onClick={close}>Close panel</button>
+  </DragDismiss>
+}
+```
+
+#### Limitations
+
+The app removes the panel after dismissal. Haptics depend on device support.
+
+### Open full-screen image and video galleries
+
+Open images and videos from thumbnails with the experimental `onyxia/lightbox` module. Swipe between items, pinch to zoom photos, and drag to dismiss. Pass the opening buttons to the viewer so it can animate back to the selected thumbnail.
+
+```tsx
+import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+const media: LightboxMedia[] = [
+  { src: '/coast.jpg', alt: 'Coast', width: 1200, height: 800 },
+  { type: 'video', src: '/tour.mp4', alt: 'Coastal tour', poster: '/tour.jpg' },
+]
+
+function CoastalTour() {
+  const gallery = useLightbox({ media })
+  return (
+    <section>
+      {media.map((item, index) => (
+        <button key={item.src} {...gallery.getTriggerProps(index)}>
+          <img src={item.type === 'video' ? item.poster : item.src} alt={item.alt} />
+        </button>
+      ))}
+      <Lightbox media={media} open={gallery.isOpen} onOpenChange={gallery.setOpen}
+        index={gallery.index} onIndexChange={gallery.goTo} getTrigger={gallery.getTrigger} />
+    </section>
+  )
+}
+```
+
+For a custom layout, place the close button in a toolbar and the thumbnail strip below the viewport.
+
+```tsx
+import { Lightbox, type LightboxMedia } from 'onyxia/lightbox'
+
+export function Gallery({ media }: { media: LightboxMedia[] }) {
+  return (
+    <Lightbox.Root media={media}>
+      <Lightbox.Trigger index={0}>Open gallery</Lightbox.Trigger>
+      <Lightbox.Backdrop />
+      <Lightbox.Content>
+        <Lightbox.Viewport>
+          <Lightbox.Media />
+        </Lightbox.Viewport>
+        <Lightbox.Toolbar>
+          <Lightbox.Close />
+        </Lightbox.Toolbar>
+        <Lightbox.Thumbnails />
+      </Lightbox.Content>
+    </Lightbox.Root>
+  )
+}
+```
+
+See the [lightbox usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/lightbox/README.md) for setup and customization.
+
+#### Limitations
+
+- Thumbnail transitions use one corner radius and may miss class-based crop or clipping on native hosts without computed styles.
+- Video requires a One host with playback support. Clips without posters show a placeholder during swipes.
+- On Android, short containers can clip video controls from the accessibility tree. On macOS, gallery images can be named in the accessibility tree without an image role.
+
+### UnoCSS Attributify for One
+
+Register the experimental UnoCSS plugin in `one.config.ts` to generate CSS at build time.
+
+```ts
+import { unoCSSPlugin } from 'onyxia/unocss'
+
+export default {
+  bun: {
+    plugins: [unoCSSPlugin()],
+  },
+}
+```
+
+Import the generated stylesheet and use utility attributes on web and native.
+
+```tsx
+/** @jsxImportSource react */
+import 'onyxia:uno.css'
+
+export function Notice() {
+  return <div p="x-4 y-2">Ready</div>
+}
+```
+
+See the [UnoCSS guide](../src/unocss/README.md) for peer installation, the stylesheet import, and JSX setup.
+
+#### Limitations
+
+Bare utility props require the React JSX pragma in each file that uses them. Use explicit string values and CSS utilities supported by the target host.
+
+### Play short sound effects
+
+Create a bank of named sounds, overlap voices with per-play volume, and bound simultaneous playback. The bank stops and releases its players when disposed.
+
+```ts
+import { createSoundBank } from 'onyxia/sounds'
+
+const sounds = createSoundBank({ maxVoices: 4 })
+await sounds.load('tap', 'https://example.com/tap.wav')
+function onTap() {
+  void sounds.play('tap', { volume: 0.5 })
+}
+```
+
+See the [sounds guide](https://github.com/onyxia-js/onyxia/blob/main/src/sounds/README.md) for lifetime management and platform behavior.
+
+#### Limitations
+
+Windows is unsupported. Browsers may require a user gesture. Supported formats, source URIs, and latency depend on the One host and its audio backend.
+
+### Use Onyxia components without UI SDK
+
+Controls, the command palette, lightbox, power search, and DevTools now use React and One directly. Dialogs, alerts, sheets, menus, popovers, and tooltips keep your app’s CSS across hosts. The `onyxia/ui-sdk` export and its `createParts` helper have been removed. Replace mapped parts with controls from `onyxia/controls` or compose One elements with React state. You can remove `@ui-sdk/core` and `@ui-sdk/react` if your app has no other uses for them.
+
+This changes the experimental APIs that previously inherited SDK props. Check custom render callbacks, change details, and toast queues against the [controls guide](../src/controls/README.md) and [palette guide](../src/app-commands/palette/README.md).
+
+Style a sheet with your app’s CSS and enable haptic feedback at snap points. Pull down to dismiss once the content has scrolled to the top.
+
+```tsx
+import { BottomSheet } from 'onyxia/controls'
+
+function Details({ className }: { className: string }) {
+  return (
+    <BottomSheet trigger="Details" title="Photo details" className={className}
+      snapPoints={[0.4, 0.8]} defaultSnapPoint={0.4} snapHaptics>
+      <p>Image size: 640 × 400</p>
+    </BottomSheet>
+  )
+}
+```
+
+[Animate the backdrop and surface](../src/controls/README.md#animate-surfaces-and-individual-parts) from the same progress value. Enable `animateSize` to smooth out height changes as options appear.
+
+```tsx
+import { Dialog } from 'onyxia/controls'
+import { useState } from 'react'
+
+function Options() {
+  const [more, setMore] = useState(false)
+  return (
+    <Dialog trigger="Options" title="Options" animateSize
+      motion={({ openProgress }) => ({
+        backdrop: { opacity: openProgress },
+        surface: { scale: openProgress },
+      })}>
+      <button onClick={() => setMore(!more)}>Toggle advanced options</button>
+      {more && <input aria-label="Custom name" />}
+    </Dialog>
+  )
+}
+```
+
+Slide notifications up and let people swipe right to dismiss them.
+
+```tsx
+import { createToaster, ToastViewport } from 'onyxia/controls'
+import { useState } from 'react'
+
+function SaveNotice() {
+  const [toaster] = useState(() => createToaster())
+  return (
+    <>
+      <button onClick={() => toaster.success('Saved')}>Show confirmation</button>
+      <ToastViewport toaster={toaster} swipe="right" motion={{ preset: 'slideUp' }} />
+    </>
+  )
+}
+```
+
+#### Limitations
+
+On the web, a drag that begins before One finishes loading its gesture runtime can be missed. The close button remains available.
+
+### Use vanilla stores with Valtio projections
+
+Use `createProjection()` to read an existing vanilla store through Valtio snapshots and subscriptions. The source owns writes and publishes changes, and the projection updates nested proxies in place.
+
+```ts
+import {
+  type ProjectionSource,
+  createProjection,
+  snapshot,
+} from 'onyxia/valtio'
+
+function readUpdatedCount(source: ProjectionSource<{ count: number }, number>) {
+  const projection = createProjection(source)
+  try {
+    projection.write(1)
+    return snapshot(projection.state$).count
+  } finally {
+    projection.dispose()
+  }
+}
+```
+
+Use stable IDs to keep watching the original first row when the source reorders the list. Call the returned function to stop watching.
+
+```ts
+import {
+  type ProjectionSource,
+  createProjection,
+  subscribe,
+} from 'onyxia/valtio'
+
+type Row = { id: string; label: string }
+
+function watchFirstRow(source: ProjectionSource<{ rows: Row[] }, Row[]>) {
+  const projection = createProjection(source, {
+    getArrayItemKey: (item) =>
+      'id' in item && typeof item.id === 'string' ? item.id : undefined,
+  })
+  const firstRow$ = projection.state$.rows[0]
+  const unsubscribe = firstRow$
+    ? subscribe(firstRow$, () => console.log(firstRow$.label))
+    : () => {}
+
+  // The subscription follows the row's ID if the source moves it.
+  return () => {
+    unsubscribe()
+    projection.dispose()
+  }
+}
+```
+
+[Valtio projection usage guide](../src/valtio/README.md#project-vanilla-state)
+
+#### Limitations
+
+The source must expose an acyclic state tree of plain objects, arrays, and primitives. Writes use the source’s explicit write interface. Synchronous Valtio subscribers can observe intermediate property changes.
+
+### Manage editable Valtio forms
+
+Validate a name before saving and disable the submit button while the request runs.
+
+```tsx
+import { createForm } from 'onyxia/valtio/form'
+import { useState } from 'react'
+
+function Profile({ save }: { save: (name: string) => Promise<void> }) {
+  const [form] = useState(() => createForm({
+    initialValues: { name: '' },
+    validate: ({ name }) => ({ name: name.trim() ? null : { code: 'required' } }),
+  }))
+  const name = form.useField('name')
+  const { isSubmitting } = form.useSnapshot()
+  const submit = form.handleSubmit(({ name }) => save(name))
+  return (
+    <>
+      <input aria-label="Name" value={name.value} onBlur={name.onBlur}
+        onChange={(event) => name.setValue(event.currentTarget.value)} />
+      {name.touched && name.error && <p>Enter a name.</p>}
+      <button disabled={isSubmitting} onClick={() => void submit()}>Save</button>
+    </>
+  )
+}
+```
+
+On the web, restore only the name from local storage. Clear the draft after a successful save and dispose the subscription when editing ends.
+
+```ts
+import { createForm, persistFormDraft } from 'onyxia/valtio/form'
+
+const form = createForm({ initialValues: { name: '', password: '' } })
+const draft = persistFormDraft(form, {
+  key: 'profile-user-123',
+  fields: ['name'],
+  storage: localStorage,
+  decode(value) {
+    return value && typeof value === 'object' && 'name' in value &&
+      typeof value.name === 'string' ? { name: value.name } : {}
+  },
+})
+await draft.ready
+
+async function finishEditing(saved: boolean) {
+  try {
+    if (saved) await draft.clear()
+  } finally {
+    draft.dispose()
+  }
+}
+```
+
+See the [form guide](../src/valtio/form/README.md) for field bindings and draft storage.
+
+#### Limitations
+
+Forms require Valtio and support plain values with dot-separated field paths. Draft persistence requires an application-provided storage adapter and decoder.
+
+### Extract a video poster
+
+Extract a bounded JPEG from a local video at a chosen time, and store its bytes wherever your app owns media files.
+
+```ts
+import { extractVideoFrame } from 'onyxia/video-frame'
+
+declare const videoUri: string
+const poster = await extractVideoFrame({
+  source: { uri: videoUri },
+  timeMs: 500,
+  maxWidth: 640,
+  maxHeight: 640,
+})
+```
+
+See the [video frame guide](../src/video-frame/README.md) for storage and failure handling.
+
+#### Limitations
+
+Available on iOS, macOS and web; Android, Linux and Windows are unsupported. Browser inputs must be a Blob or live blob URL. The selected frame can be near the requested time. Pixel limits do not bound encoded byte size or peak decoder memory.
+
+### Strip descriptive app command metadata from production bundles
+
+Add the opt-in Bun plugin to drop static descriptions, effect disclosures, readiness notes, retry hints, and field help from production bundles. Command handlers, dispatch rules, and validation still run.
+
+```ts
+import { productionAppCommands } from 'onyxia/app-commands/bun'
+
+export default { bun: { plugins: [productionAppCommands()] } }
+```
+
+**Breaking change:** Migrate `onyxia/commands` and `onyxia/commands/palette` imports to `onyxia/app-commands` and `onyxia/app-commands/palette`. Rename the action APIs and types to use `AppCommand`, for example `registerAction` becomes `registerAppCommand` and `runAction` becomes `runAppCommand`. Effect API names are unchanged.
+
+See the [app commands usage guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/README.md) and [Bun plugin setup](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/bun/README.md).
+
+### Style a command palette
+
+Target individual parts with CSS classes. Here the search field gets the app’s `search` class.
+
+```tsx
+import { CommandPalette } from 'onyxia/app-commands/palette'
+
+export function ProjectCommands() {
+  return <CommandPalette classNames={{ input: 'search' }} commands={[{ value: 'refresh', label: 'Refresh', run: () => console.log('refresh') }]} />
+}
+```
+
+**Panda migration:** The `onyxiaCommandPalette` recipe is now a slot recipe. Bind it with `createSlotControl` and use `unstyled` to let Panda supply the styles.
+
+```tsx
+import { CommandPalette, type PaletteCommand } from 'onyxia/app-commands/palette'
+import { createSlotControl } from 'onyxia/pandacss'
+import { onyxiaCommandPalette } from '../styled-system/recipes/index.mjs'
+
+const ThemedPalette = createSlotControl(CommandPalette, onyxiaCommandPalette)
+
+function ProjectPalette({ commands }: { commands: PaletteCommand[] }) {
+  return <ThemedPalette unstyled commands={commands} />
+}
+```
+
+See the [palette guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/palette/README.md) for custom dialog and search layouts.
+
+#### Limitations
+
+The plugin transforms direct calls with inline object declarations and static metadata. Code that relies on descriptive metadata at runtime should omit the plugin.
+
+### Range slider types
+
+Numeric range values now type-check for `Slider`, including uncontrolled defaults.
+
+```tsx
+import { Slider } from 'onyxia/controls'
+
+function Budget() {
+  return <Slider label="Budget" defaultValue={[20, 80]} />
+}
+```
+
+See the [controls usage guide](../src/controls/README.md) for setup and more examples.
+
 ## 1.0.0-beta.6 (2026-12-11)
 
 ### Render controls with Onyxia-owned surfaces
