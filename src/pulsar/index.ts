@@ -34,6 +34,12 @@ function unit(value: number) {
 }
 
 /**
+ * A system preset or a custom pattern for one playback request.
+ * @platform ios android
+ */
+export type HapticEffect = HapticPreset | readonly HapticPoint[]
+
+/**
  * Check whether the current device supports Pulsar playback.
  *
  * @platform ios android
@@ -44,13 +50,13 @@ export async function isHapticsSupported(): Promise<boolean> {
 }
 
 /**
- * Play a system preset. Returns false when playback is unavailable.
+ * Play a preset or pattern. Returns false for unavailable playback or invalid patterns.
  *
  * @platform ios android
  * @featured
  */
-export async function playHaptic(preset: HapticPreset): Promise<boolean> {
-  return backend.play(presets[preset])
+export async function playHaptic(effect: HapticEffect): Promise<boolean> {
+  return typeof effect === 'string' ? backend.play(presets[effect]) : playHapticPattern(effect)
 }
 
 /**

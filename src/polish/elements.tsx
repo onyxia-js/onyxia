@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { playHaptic, type HapticEffect } from 'onyxia/pulsar/index.js'
 import { SmoothCorners } from 'onyxia/smooth-corners/index.js'
 import { composeProps } from './compose.js'
 import { usePolish } from './preferences.js'
@@ -40,8 +41,8 @@ type Style = NonNullable<ControlProps['style']>
 export type PressOptions = {
   /** Fixed pressed scale instead of size-aware compression. */
   scale?: number
-  /** Request light system feedback on press. */
-  haptic?: boolean | 'light' | 'medium' | 'heavy'
+  /** Play a system impact (true means light) or a Pulsar effect on pointer down. */
+  haptic?: boolean | 'light' | 'medium' | 'heavy' | HapticEffect
   /** Disable compression or supply an explicit scale. */
   press?: false | { /** Pressed scale. */ scale?: number }
   /** Disable hover or supply an opacity multiplier. */
@@ -93,7 +94,12 @@ export function usePressFeedback(options: PressOptions = {}) {
 
       set(press === false ? 1 : (scale ?? 1 - Math.min(0.05, 3 / Math.max(width, height, 1))))
       if (haptic) {
-        One.Haptics.impact(haptic === true ? 'light' : haptic)
+        if (haptic === true || haptic === 'light' || haptic === 'medium' || haptic === 'heavy') {
+          One.Haptics.impact(haptic === true ? 'light' : haptic)
+        } else {
+          // Optional feedback must not interrupt activation if the native bridge rejects.
+          void playHaptic(haptic).catch(() => false)
+        }
       }
     },
     onPointerEnter(event) {

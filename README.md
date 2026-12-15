@@ -380,9 +380,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FileInputStatus`](src/files/react/FileInput.tsx#L24),
 [`FileOffer`](src/iroh/index.ts#L17),
 [`firefoxBrowserShortcuts`](src/shortcuts/engine/presets/browser/firefox.ts#L115),
-[`FocusOptions`](src/polish/elements.tsx#L316),
-[`focusRing`](src/polish/elements.tsx#L305),
-[`FocusRing`](src/polish/elements.tsx#L329),
+[`FocusOptions`](src/polish/elements.tsx#L332),
+[`focusRing`](src/polish/elements.tsx#L320),
+[`FocusRing`](src/polish/elements.tsx#L346),
 [`Form`](src/valtio/form/types.ts#L109),
 [`formatCubicBezier`](src/controls/easing-value.ts#L28),
 [`FormDraftPersistence`](src/valtio/form/types.ts#L178),
@@ -621,8 +621,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`PowerSearchValue`](src/power-search/types.ts#L7),
 [`preloadFonts`](src/suspense/blocking-fonts.tsx#L44),
 [`preloadImage`](src/suspense/image-loads.ts#L40),
-[`PressFeedback`](src/polish/elements.tsx#L146),
-[`PressOptions`](src/polish/elements.tsx#L37),
+[`PressFeedback`](src/polish/elements.tsx#L149),
+[`PressOptions`](src/polish/elements.tsx#L41),
 [`probeFileCapabilities`](src/files/index.ts#L2994),
 [`ProgressBar`](src/controls/widgets.tsx#L334),
 [`PresentationMotion`](src/controls/motion.ts#L29),
@@ -768,9 +768,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`SubmissionAttempt`](src/valtio/form/types.ts#L91),
 [`subscribe`](src/valtio/state.ts#L187),
 [`suggestFileName`](src/files/index.ts#L1854),
-[`surface`](src/polish/elements.tsx#L185),
-[`Surface`](src/polish/elements.tsx#L219),
-[`SurfaceOptions`](src/polish/elements.tsx#L203),
+[`surface`](src/polish/elements.tsx#L195),
+[`Surface`](src/polish/elements.tsx#L230),
+[`SurfaceOptions`](src/polish/elements.tsx#L212),
 [`Swap`](src/polish/transitions.tsx#L204),
 [`SwitchProps`](src/controls/widgets.tsx#L44),
 [`TabOption`](src/controls/segments.tsx#L100),
@@ -849,7 +849,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useMotion`](src/polish/motion.tsx#L117),
 [`useMotionTweaks`](src/polish/tuning.ts#L5),
 [`usePolish`](src/polish/preferences.tsx#L25),
-[`usePressFeedback`](src/polish/elements.tsx#L50),
+[`usePressFeedback`](src/polish/elements.tsx#L55),
 [`useSpringEditor`](src/controls/spring-editor.tsx#L44),
 [`useTransitions`](src/polish/transitions.tsx#L127),
 [`useTypeahead`](src/controls/typeahead.tsx#L20),
@@ -901,13 +901,14 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 
 ### Android / iOS only
 
+[`HapticEffect`](src/pulsar/index.ts#L40),
 [`HapticPoint`](src/pulsar/index.ts#L23),
 [`HapticPreset`](src/pulsar/index.ts#L17),
-[`isHapticsSupported`](src/pulsar/index.ts#L42),
-[`playHaptic`](src/pulsar/index.ts#L52),
-[`playHapticPattern`](src/pulsar/index.ts#L63),
-[`setRealtimeHaptics`](src/pulsar/index.ts#L101),
-[`stopHaptics`](src/pulsar/index.ts#L116)
+[`isHapticsSupported`](src/pulsar/index.ts#L48),
+[`playHaptic`](src/pulsar/index.ts#L58),
+[`playHapticPattern`](src/pulsar/index.ts#L69),
+[`setRealtimeHaptics`](src/pulsar/index.ts#L105),
+[`stopHaptics`](src/pulsar/index.ts#L117)
 
 ### macOS only
 

@@ -46,17 +46,18 @@ export default {
 
 ### ![](../../assets/readme-icons/volume.svg)Play a custom pattern
 
-Play a custom pattern with at least two points in increasing whole milliseconds, starting at zero. Intensity and sharpness range from 0 to 1. The last point sets the duration.
+Pass a preset or pattern to `playHaptic`. Define a pattern with at least two points in increasing whole milliseconds, starting at zero. Intensity and sharpness range from 0 to 1. The last point sets the duration.
 
 ```ts
-import { playHapticPattern } from 'onyxia/pulsar'
+import { playHaptic, type HapticEffect } from 'onyxia/pulsar'
 
 export function playPulse() {
-  return playHapticPattern([
+  const pulse: HapticEffect = [
     { at: 0, intensity: 0, sharpness: 0.2 },
     { at: 70, intensity: 1, sharpness: 0.7 },
     { at: 150, intensity: 0 },
-  ])
+  ]
+  return playHaptic(pulse)
 }
 ```
 
@@ -90,10 +91,10 @@ export function isHapticsSupported(): Promise<boolean>
 
 #### `playHaptic`
 
-Play a system preset. Returns false when playback is unavailable.
+Play a preset or pattern. Returns false for unavailable playback or invalid patterns.
 
 ```ts
-export function playHaptic(preset: HapticPreset): Promise<boolean>
+export function playHaptic(effect: HapticEffect): Promise<boolean>
 ```
 
 #### `playHapticPattern`
@@ -144,6 +145,14 @@ const presets: {
 ```
 
 ### Types
+
+#### `HapticEffect`
+
+A system preset or a custom pattern for one playback request.
+
+```ts
+export type HapticEffect = HapticPreset | readonly HapticPoint[]
+```
 
 #### `HapticPoint`
 

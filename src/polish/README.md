@@ -187,6 +187,26 @@ function Save({ save }: { save: () => void }) {
 }
 ```
 
+### ![](../../assets/readme-icons/volume.svg)Choose a press haptic
+
+Feedback plays on pointer down, before the action completes. Use `true` for a light impact or choose `light`, `medium`, or `heavy`. On iOS and Android you can also pass a [Pulsar preset or pattern](../pulsar/README.md) after configuring Pulsar for your host. Unsupported Pulsar effects are silent. Set `haptic={false}` to mute a shared default.
+
+```tsx
+import { PolishProvider, PressFeedback } from 'onyxia/polish'
+import type { HapticEffect } from 'onyxia/pulsar'
+
+function Choices({ choose }: { choose: (id: string) => void }) {
+  const pulse: HapticEffect = [{ at: 0, intensity: 0.8 }, { at: 60, intensity: 0 }]
+  return (
+    <PolishProvider press={{ haptic: 'selection' }}>
+      <PressFeedback><button onClick={() => choose('a')}>A</button></PressFeedback>
+      <PressFeedback haptic={pulse}><button onClick={() => choose('b')}>B</button></PressFeedback>
+      <PressFeedback haptic={false}><button onClick={() => choose('c')}>C</button></PressFeedback>
+    </PolishProvider>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Add feedback to a semantic button
 
 Let the button handle activation and its disabled state. Use One’s `--one-hit-slop` to extend the pointer target and `usePressFeedback` to add press compression.
@@ -1617,7 +1637,7 @@ Feedback options for a pointer-operated control.
 ```ts
 export type PressOptions = {
   scale?: number
-  haptic?: boolean | 'light' | 'medium' | 'heavy'
+  haptic?: boolean | 'light' | 'medium' | 'heavy' | HapticEffect
   press?:
     | false
     | {
