@@ -227,7 +227,7 @@ function LanguagePicker() {
 
 ### ![](../../assets/readme-icons/code.svg)Add overlays
 
-Dialogs, alerts, sheets, menus, popovers, and tooltips render inside the app on every host. Pass a CSS class through `className` to style the surface.
+Dialogs, alerts, sheets, menus, popovers, and tooltips render inside the app on every host. Pass a CSS class through `className` to style the surface. Dialogs and sheets follow the software keyboard. In a nested dialog, Escape closes the top surface first. Enable `snapHaptics` for feedback at sheet thresholds.
 
 ```tsx
 import {
@@ -269,6 +269,7 @@ function PhotoActions({
       </Dialog>
       <BottomSheet
         className={surfaceClassName}
+        snapHaptics
         snapPoints={[0.4, 0.8]}
         defaultSnapPoint={0.4}
         trigger="Details"
@@ -277,6 +278,9 @@ function PhotoActions({
         onOpenChange={setDetailsOpen}
       >
         <p>Image size: 640 × 400</p>
+        <Dialog trigger="Edit caption" title="Caption">
+          <input aria-label="Caption" />
+        </Dialog>
       </BottomSheet>
       <DropdownMenu className={surfaceClassName} trigger="Actions">
         <MenuItem onClick={rename}>Rename</MenuItem>
@@ -295,6 +299,31 @@ function PhotoActions({
       <Tooltip text="Change the photo name">
         <button onClick={rename}>Rename</button>
       </Tooltip>
+    </>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/adjustments.svg)Choose a motion preset
+
+Set `motion.preset` to `fadeScale`, `slideUp`, or `slideDown` to add movement to the default fade. A scaled popover grows from its trigger. Use `animateSize` to animate content height changes inside dialogs or sheets. These effects follow Polish motion preferences.
+
+```tsx
+import { BottomSheet, Dialog, Popover } from 'onyxia/controls'
+import { useState } from 'react'
+
+function PanelEffects() {
+  const [more, setMore] = useState(false)
+  return (
+    <>
+      <Popover trigger="Help" title="Help" motion={{ preset: 'fadeScale' }}>
+        Changes save automatically.
+      </Popover>
+      <BottomSheet trigger="Inspect" title="Inspector" motion={{ preset: 'slideUp' }} />
+      <Dialog trigger="Options" title="Options" animateSize motion={{ preset: 'slideDown' }}>
+        <button onClick={() => setMore(!more)}>Toggle advanced options</button>
+        {more && <input aria-label="Custom name" />}
+      </Dialog>
     </>
   )
 }
@@ -364,7 +393,7 @@ function AnimatedControls() {
 
 ### ![](../../assets/readme-icons/eye.svg)Show toast notifications
 
-Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster.
+Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster. Dismissible notifications swipe toward the aligned edge by default. Use `swipe` to choose the direction or pass `false` to disable the gesture.
 
 ```tsx
 import { createToaster, ToastViewport } from 'onyxia/controls'
@@ -381,7 +410,7 @@ export function SaveNotice() {
       >
         Save settings
       </button>
-      <ToastViewport toaster={toaster} />
+      <ToastViewport toaster={toaster} swipe="right" />
     </>
   )
 }
@@ -2708,6 +2737,8 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange'];
+    animateSize?: boolean;
+    snapHaptics?: boolean;
     presentation?: 'dialog' | 'sheet' | 'adaptive';
     trigger?: string;
     title: string;
@@ -2729,6 +2760,12 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
 
 - `onOpenChange`
   Receives a visibility change request.
+
+- `animateSize`
+  Animate changes to the intrinsic height of the content.
+
+- `snapHaptics`
+  Request selection feedback when a drag crosses a snap or dismissal threshold.
 
 - `presentation`
   Preferred way to present the surface.
@@ -2763,6 +2800,8 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange'];
+    animateSize?: boolean;
+    snapHaptics?: boolean;
     presentation?: 'dialog' | 'sheet' | 'adaptive';
     trigger?: string;
     title: string;
@@ -2784,6 +2823,12 @@ export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children'
 
 - `onOpenChange`
   Receives a visibility change request.
+
+- `animateSize`
+  Animate changes to the intrinsic height of the content.
+
+- `snapHaptics`
+  Request selection feedback when a drag crosses a snap or dismissal threshold.
 
 - `presentation`
   Preferred way to present the surface.
@@ -3797,12 +3842,16 @@ export type PartMotion = NonNullable<JSX.IntrinsicElements['div']['motion']>;
 
 ```ts
 type Parts = {
+    preset?: 'fade' | 'fadeScale' | 'slideUp' | 'slideDown';
     surface?: PartMotion;
     backdrop?: PartMotion;
 };
 ```
 
 **Properties**
+
+- `preset`
+  Fade by default, or add scale or vertical travel. Popups scale from the trigger.
 
 - `surface`
   Bind values to the panel or notification.
@@ -5520,6 +5569,7 @@ export type ToastViewportProps<Content = ReactNode> = {
     toaster: Toaster<Content>;
     side?: 'top' | 'bottom';
     align?: 'start' | 'center' | 'end';
+    swipe?: 'left' | 'right' | false;
     maxVisible?: number;
     motion?: PresentationMotion;
     className?: string;
@@ -5536,6 +5586,9 @@ export type ToastViewportProps<Content = ReactNode> = {
 
 - `align`
   Alignment along the selected edge.
+
+- `swipe`
+  Swipe direction for dismissible notifications. Defaults to the nearest side, or right when centered.
 
 - `maxVisible`
   Maximum number of visible notifications.
@@ -5555,6 +5608,7 @@ export type ToastViewportProps<Content = ReactNode> = {
     toaster: Toaster<Content>;
     side?: 'top' | 'bottom';
     align?: 'start' | 'center' | 'end';
+    swipe?: 'left' | 'right' | false;
     maxVisible?: number;
     motion?: PresentationMotion;
     className?: string;
@@ -5571,6 +5625,9 @@ export type ToastViewportProps<Content = ReactNode> = {
 
 - `align`
   Alignment along the selected edge.
+
+- `swipe`
+  Swipe direction for dismissible notifications. Defaults to the nearest side, or right when centered.
 
 - `maxVisible`
   Maximum number of visible notifications.
@@ -6579,7 +6636,7 @@ export function TimeInput(props: DateInputProps): import("one/jsx").JSX.Element;
 A toast viewport that renders Onyxia-styled custom notifications.
 
 ```ts
-export function ToastViewport<Content = ReactNode>({ motion, toaster, side, align, maxVisible, className, }: ToastViewportProps<Content>): import("one/jsx").JSX.Element;
+export function ToastViewport<Content = ReactNode>({ motion, toaster, side, align, swipe, maxVisible, className, }: ToastViewportProps<Content>): import("one/jsx").JSX.Element;
 ```
 
 #### `ToggleButton`

@@ -1,9 +1,13 @@
+import { AutoSize } from 'onyxia/polish/transitions.js'
+import { useDragDismiss } from 'onyxia/polish/drag.js'
+import { useValue, Values } from 'one/values'
 import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
 import { useSheetDrag } from 'onyxia/controls/sheet-drag.js'
 import {
   type MouseEvent as ReactMouseEvent,
   useSyncExternalStore,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useId,
@@ -18,7 +22,7 @@ import {
 
 import { useWindowSize } from 'one'
 import { Focus, type Dialog as OneDialog, type Popover as PopoverType } from 'one/ui'
-import { useModalSurface } from 'onyxia/controls/modal.js'
+import { useModalSurface, useTopModal, useKeyboardInset } from 'onyxia/controls/modal.js'
 import {
   changeDetails,
   ContextMenu as ContextParts,
@@ -42,6 +46,10 @@ export type DialogProps = Omit<
   defaultOpen?: boolean
   /** Receives a visibility change request. */
   onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange']
+  /** Animate changes to the intrinsic height of the content. */
+  animateSize?: boolean
+  /** Request selection feedback when a drag crosses a snap or dismissal threshold. */
+  snapHaptics?: boolean
   /** Preferred way to present the surface. */
   presentation?: 'dialog' | 'sheet' | 'adaptive'
   /** Visible label of the button that opens the dialog. Omit for programmatic opening. */
@@ -61,6 +69,8 @@ export type DialogProps = Omit<
 }
 
 function DialogPanel({
+  animateSize,
+  snapHaptics,
   motion,
   trigger,
   title,
@@ -85,6 +95,8 @@ function DialogPanel({
   const { width, height } = useWindowSize()
   const sheet = presentation === 'sheet' || (presentation === 'adaptive' && width < 600)
   const surface = useModalSurface(open && modal)
+  const top = useTopModal(surface)
+  const keyboard = useKeyboardInset(open && top, surface)
   const id = useId()
   const presence = usePresentation(open, motion, onOpenChangeComplete)
   const pixels = (n: number) => Math.min(height * 0.9, n <= 1 ? n * height : n)
@@ -121,7 +133,8 @@ function DialogPanel({
   }
 
   const sheetDrag = useSheetDrag({
-    enabled: sheet && open,
+    enabled: sheet && open && top,
+    haptics: snapHaptics,
     surface,
     presence,
     current,
@@ -159,7 +172,7 @@ function DialogPanel({
               data-modal-backdrop
               className={styles.backdrop}
               onClick={(e) => {
-                if (!alert) {
+                if (top && !alert) {
                   request(false, 'outside-press', e.nativeEvent)
                 }
               }}
@@ -167,22 +180,23 @@ function DialogPanel({
           )}
           <div
             className={styles.dialogViewport}
+            motion={{ bottom: keyboard }}
             aria-hidden={!open || undefined}
             inert={!open || undefined}
           >
             <Focus.Scope
               ref={sheet ? sheetDrag.ref : surface}
-              contain={modal && open}
+              contain={top && modal && open}
               render={(part) => (
                 <div
                   {...part}
-                  motion={sheet ? { ...sheetDrag.travel, ...presence.surface } : presence.surface}
+                  motion={!top ? undefined : sheet ? sheetDrag.motion : presence.surface}
                 />
               )}
               restore
               autoFocus={initialFocus !== 'popup'}
               role={alert ? 'alertdialog' : 'dialog'}
-              aria-modal={open && modal}
+              aria-modal={top && open && modal}
               aria-labelledby={id}
               aria-describedby={description ? id + '-description' : undefined}
               tabIndex={-1}
@@ -197,7 +211,7 @@ function DialogPanel({
                   : undefined
               }
               onKeyDown={(e) => {
-                if (e.key === 'Escape' && !e.defaultPrevented) {
+                if (top && e.key === 'Escape' && !e.defaultPrevented) {
                   e.preventDefault()
                   request(false, 'escape-key', e.nativeEvent)
                 }
@@ -211,7 +225,11 @@ function DialogPanel({
                   {description}
                 </div>
               )}
-              {children}
+              {animateSize ? (
+                <AutoSize duration={motion === false ? 0 : undefined}>{children}</AutoSize>
+              ) : (
+                children
+              )}
               {closeLabel != null && (
                 <button
                   type="button"
@@ -430,6 +448,8 @@ export type ToastViewportProps<Content = ReactNode> = {
   side?: 'top' | 'bottom'
   /** Alignment along the selected edge. */
   align?: 'start' | 'center' | 'end'
+  /** Swipe direction for dismissible notifications. Defaults to the nearest side, or right when centered. */
+  swipe?: 'left' | 'right' | false
   /** Maximum number of visible notifications. */
   maxVisible?: number
   /** Bind One values separately for each visible notification. */
@@ -439,6 +459,7 @@ export type ToastViewportProps<Content = ReactNode> = {
 }
 
 function ToastItem<Content>({
+  swipe,
   motion,
   visible,
   remove,
@@ -449,6 +470,7 @@ function ToastItem<Content>({
   visible: boolean
   remove: () => void
   motion?: PresentationMotion
+  swipe: NonNullable<ToastViewportProps['swipe']>
   toast: Toast<Content>
 }) {
   const presence = usePresentation(visible, motion, (open) => {
@@ -463,6 +485,49 @@ function ToastItem<Content>({
   const pauseReasons = useRef(new Set<string>())
   const pendingRef = useRef(false)
   const [pending, setPending] = useState(false)
+
+  const drag = useDragDismiss({
+    direction: swipe || 'right',
+    disabled: !swipe || toast.dismissible === false || pending,
+    onDismiss: () => toaster.dismiss(toast.id),
+  })
+
+  useEffect(() => {
+    if (drag.dragging) {
+      pause('drag')
+    } else if (visible && pauseReasons.current.has('drag')) {
+      resume('drag')
+    }
+  }, [drag.dragging, visible])
+
+  // Measure the stationary list item, then animate its child from the previous
+  // screen position. Retarget in-flight movement when the queue changes again.
+  const row = useRef<HTMLLIElement>(null)
+  const previous = useRef<number | undefined>(undefined)
+  const shift = useValue(0)
+
+  useLayoutEffect(() => {
+    const top = row.current?.getBoundingClientRect().top
+
+    if (top == null) {
+      return
+    }
+
+    const delta = (previous.current ?? top) - top
+
+    previous.current = top
+    if (motion === false || !presence.policy.amount) {
+      shift.set(0)
+      return
+    }
+
+    if (delta) {
+      shift.set(shift.get() + delta)
+      void shift.setSource(Values.spring(0, presence.policy.spring))
+    }
+  })
+
+  useEffect(() => () => shift.stopAnimation(), [shift])
 
   function stopTimer() {
     if (!timer.current) {
@@ -541,10 +606,11 @@ function ToastItem<Content>({
 
   return (
     <li
+      ref={row}
       motion={presence.surface}
       inert={!visible || undefined}
       aria-hidden={!visible || undefined}
-      className={cx(styles.surface, styles.toastItem)}
+      className={styles.toastItem}
       role={toast.type === 'error' ? 'alert' : 'status'}
       aria-live={toast.priority}
       aria-busy={pending || undefined}
@@ -558,44 +624,48 @@ function ToastItem<Content>({
         }
       }}
     >
-      <div>
-        {toast.title != null && (
-          <div className={styles.surfaceTitle}>{toast.title as ReactNode}</div>
-        )}
-        {toast.description != null && (
-          <div className={styles.help}>{toast.description as ReactNode}</div>
-        )}
-      </div>
-      {toast.action && (
-        <button type="button" className={styles.box} disabled={pending} onClick={runAction}>
-          {toast.action.label as ReactNode}
-        </button>
-      )}
-      {toast.cancel && (
-        <button
-          type="button"
-          className={styles.box}
-          onClick={(event) => {
-            toast.cancel?.onCancel?.(event.nativeEvent, {
-              source: event.detail === 0 ? 'keyboard' : 'mouse',
-            })
+      <div ref={drag.ref} motion={{ ...drag.motion, translateY: shift }}>
+        <div className={styles.surface} ref={drag.gesture}>
+          <div>
+            {toast.title != null && (
+              <div className={styles.surfaceTitle}>{toast.title as ReactNode}</div>
+            )}
+            {toast.description != null && (
+              <div className={styles.help}>{toast.description as ReactNode}</div>
+            )}
+          </div>
+          {toast.action && (
+            <button type="button" className={styles.box} disabled={pending} onClick={runAction}>
+              {toast.action.label as ReactNode}
+            </button>
+          )}
+          {toast.cancel && (
+            <button
+              type="button"
+              className={styles.box}
+              onClick={(event) => {
+                toast.cancel?.onCancel?.(event.nativeEvent, {
+                  source: event.detail === 0 ? 'keyboard' : 'mouse',
+                })
 
-            toaster.dismiss(toast.id)
-          }}
-        >
-          {toast.cancel.label as ReactNode}
-        </button>
-      )}
-      {toast.dismissible !== false && (
-        <button
-          type="button"
-          className={styles.box}
-          aria-label="Dismiss notification"
-          onClick={() => toaster.dismiss(toast.id)}
-        >
-          Dismiss
-        </button>
-      )}
+                toaster.dismiss(toast.id)
+              }}
+            >
+              {toast.cancel.label as ReactNode}
+            </button>
+          )}
+          {toast.dismissible !== false && (
+            <button
+              type="button"
+              className={styles.box}
+              aria-label="Dismiss notification"
+              onClick={() => toaster.dismiss(toast.id)}
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+      </div>
     </li>
   )
 }
@@ -606,6 +676,7 @@ export function ToastViewport<Content = ReactNode>({
   toaster,
   side = 'bottom',
   align = 'end',
+  swipe = align === 'start' ? 'left' : 'right',
   maxVisible = 3,
   className,
 }: ToastViewportProps<Content>) {
@@ -631,6 +702,7 @@ export function ToastViewport<Content = ReactNode>({
       <ol>
         {rendered.map((toast) => (
           <ToastItem
+            swipe={swipe}
             visible={!exiting.includes(toast)}
             remove={() => setKept((old) => old.filter((t) => t.id !== toast.id))}
             motion={motion}

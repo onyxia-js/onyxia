@@ -261,7 +261,7 @@ export function ProjectSettings() {
 
 ### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host. Bottom sheets accept a downward pull from their content once scrolling reaches the top. Bind One values with `motion={({ openProgress }) => ({ surface: { scale: openProgress } })}` or disable transitions with `motion={false}`. See [animated parts](../../src/controls/README.md#animate-surfaces-and-individual-parts) for thumb, accordion and tab bindings.
+The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host. Bottom sheets accept a downward pull from their content once scrolling reaches the top. Use `snapHaptics` for sheet feedback, `animateSize` for changing content, and `motion={{ preset: 'fadeScale' }}` for a scaled entrance. Toasts swipe away by default. Bind One values with `motion={({ openProgress }) => ({ surface: { scale: openProgress } })}` or disable transitions with `motion={false}`. See [animated parts](../../src/controls/README.md#animate-surfaces-and-individual-parts) for thumb, accordion and tab bindings.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'
@@ -312,7 +312,7 @@ Use `<Accordion sections={sections} />` for related disclosure panels.
 
 For an app-owned picker, use `ComplexSelector` from `"onyxia/controls"`. Pass `renderValue` and render your options as children, calling the supplied `select(value)` when the user chooses a value.
 
-For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. Use `useCommandPalette`, `CommandPaletteDialog`, and `CommandPaletteSearch` for app-owned rendering, or bind `onyxiaCommandPalette` with `createSlotControl` for Panda slot styles. See the [command palette guide](../../src/app-commands/palette/README.md).
+For a searchable action dialog, import `CommandPalette` from `"onyxia/app-commands/palette"` (experimental). Render `<CommandPalette shortcut="mod+k" commands={[{ value: "settings", label: "Open settings", run: openSettings }]} />`. Compact palettes support pull-down dismissal. Use `useCommandPalette`, `CommandPaletteDialog`, and `CommandPaletteSearch` for app-owned rendering, or bind `onyxiaCommandPalette` with `createSlotControl` for Panda slot styles. See the [command palette guide](../../src/app-commands/palette/README.md).
 
 For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. See the [power search guide](../../src/power-search/README.md).
 

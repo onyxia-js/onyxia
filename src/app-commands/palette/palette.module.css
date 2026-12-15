@@ -14,18 +14,30 @@
   background: #0006;
 }
 
-.content {
+.viewport {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+.viewport > * {
+  pointer-events: auto;
+}
+
+.content {
+  position: relative;
+  box-sizing: border-box;
   z-index: 1001;
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 28rem;
   max-width: 92vw;
-  max-height: 80vh;
+  max-height: min(80vh, 96%);
   padding: 12px;
   border: 1px solid var(--onyxia-control-border, light-dark(#9aa6b2, #65717e));
   border-radius: var(--onyxia-control-radius, 6px);

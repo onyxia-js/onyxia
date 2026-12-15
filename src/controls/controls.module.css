@@ -531,7 +531,7 @@
     position: relative;
     z-index: 1001;
     width: min(32rem, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100% - 32px);
     overflow: auto;
   }
 
@@ -548,6 +548,10 @@
 
   .dialogViewport > * {
     pointer-events: auto;
+  }
+
+  .dialogViewport > .sheetSurface {
+    max-height: min(90dvh, 100%);
   }
 
   .sheetSurface {
@@ -599,7 +603,7 @@
     pointer-events: auto;
   }
 
-  .surface > * + * {
+  .surface > * + :not(.backdrop, .dialogViewport, .popup) {
     margin-top: 8px;
   }
 

@@ -17,6 +17,8 @@ export type PresentationProgress = {
 }
 
 type Parts = {
+  /** Fade by default, or add scale or vertical travel. Popups scale from the trigger. */
+  preset?: 'fade' | 'fadeScale' | 'slideUp' | 'slideDown'
   /** Bind values to the panel or notification. */
   surface?: PartMotion
   /** Bind values to the overlay behind the panel. */
@@ -96,6 +98,20 @@ export function usePresentation(
 
   const state = { openProgress, dismissProgress, dragOffset }
   const custom = typeof motion === 'function' ? motion(state) : motion || {}
+  const amount = policy.amount
+  const preset = custom.preset
+  const travel = preset === 'slideUp' ? 16 : preset === 'slideDown' ? -16 : 0
+  const scale = useDerive(
+    () => 1 - 0.05 * amount * dismissProgress.get(),
+    [amount, dismissProgress],
+  )
+
+  const slide = useDerive(
+    () => travel * amount * dismissProgress.get(),
+    [travel, amount, dismissProgress],
+  )
+
+  const recipe = preset === 'fadeScale' ? { scale } : travel ? { translateY: slide } : {}
   function bind(part?: PartMotion): PartMotion | undefined {
     if (!duration) {
       return undefined
@@ -112,7 +128,9 @@ export function usePresentation(
     openProgress,
     mounted: open || retained,
     dragOffset,
-    surface: bind(custom.surface),
+    scaleFromAnchor: preset === 'fadeScale' && !!duration && !!amount,
+    slide: travel && duration && amount && !custom.surface?.translateY ? slide : undefined,
+    surface: bind({ ...recipe, ...custom.surface }),
     backdrop: bind(custom.backdrop),
     policy,
   }

@@ -9,7 +9,7 @@ Searchable action dialog for One apps (keyboard shortcut, fuzzy matching, async 
 
 ### ![](../../../assets/readme-icons/palette.svg)Add a command palette
 
-Import `CommandPalette` from `onyxia/app-commands/palette` and pass the commands the user can run. Each command has a unique value, a label, and a callback. Pass `shortcut="mod+k"` for a platform-aware opening shortcut. The button remains available on touch hosts.
+Import `CommandPalette` from `onyxia/app-commands/palette` and pass the commands the user can run. Each command has a unique value, a label, and a callback. Pass `shortcut="mod+k"` for a platform-aware opening shortcut. The button remains available on touch hosts. The palette stays above the software keyboard. Below 600 pixels wide, users can pull down to dismiss it once results have scrolled to the top.
 
 ```tsx
 import { CommandPalette } from 'onyxia/app-commands/palette'

@@ -112,10 +112,10 @@ function ComposedGallery() {
 }
 
 const root = document.getElementById('root')
-if (root) { const app = location.search.includes('partsprobe') ? <PartsProbe /> : location.search.includes('motionprobe') ? <MotionProbe /> : location.search.includes('presentations') ? <Presentations /> : location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
+if (root) { const app = location.search.includes('stackprobe') ? <StackProbe /> : location.search.includes('partsprobe') ? <PartsProbe /> : location.search.includes('motionprobe') ? <MotionProbe /> : location.search.includes('presentations') ? <Presentations /> : location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
 
 import { MotionProvider } from 'onyxia/polish'
-import { BottomSheet, Dialog, ToastViewport, createToaster } from 'onyxia/controls'
+import { BottomSheet, Dialog, Popover, ToastViewport, createToaster } from 'onyxia/controls'
 
 function MotionProbe() {
   const [open, setOpen] = useState(false)
@@ -141,5 +141,20 @@ function PartsProbe() {
     <Accordion sections={[{value:'one',title:'Expand',children:'Content',triggerMotion:value=>({translateX:value})}]}/>
     <Tabs label="Panels" options={[{value:'a',label:'First',panel:'A'},{value:'b',label:'Second',panel:'B'}]}
       renderIndicator={({indicatorOffset,indicatorSize})=><span data-testid="indicator" style={{position:'absolute',left:0,bottom:0,height:2}} motion={{translateX:indicatorOffset,width:indicatorSize}}/>}/>
+  </>
+}
+
+function StackProbe() {
+  const [expanded,setExpanded]=useState(false)
+  return <>
+  <Popover trigger="Show preview" title="Preview" motion={{preset:'fadeScale'}}>Popover content</Popover>
+  <Dialog animateSize trigger="Resize" title="Sizing">
+    <button onClick={()=>setExpanded(!expanded)}>Toggle extra</button>
+    {expanded && <div style={{height:180}}>Extra</div>}
+  </Dialog>
+  <BottomSheet motion={{ preset: "slideUp" }} trigger="Show sheet" title="Editor">
+    <Dialog motion={{ preset: "fadeScale" }} trigger="Open confirmation" title="Confirmation"><input aria-label="Reason"/></Dialog>
+    <input aria-label="Note"/>
+  </BottomSheet>
   </>
 }

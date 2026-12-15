@@ -1,3 +1,4 @@
+import { useAnchorOrigin } from 'onyxia/polish/transitions.js'
 import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
 import { useWindowSize } from 'one'
 import { Focus, type Popover } from 'one/ui'
@@ -250,6 +251,8 @@ function Popup({
   const p = useParts()
   const presence = usePresentation(p.open, motion)
   const ref = useModalSurface(p.open && p.sheet)
+  const emptyAnchor = useRef<HTMLElement>(null)
+  const origin = useAnchorOrigin(presence.scaleFromAnchor && !p.sheet ? p.anchor : emptyAnchor, ref)
   const [position, setPosition] = useState({ left: 0, top: 0 })
 
   useLayoutEffect(() => {
@@ -345,7 +348,13 @@ function Popup({
         restore={!p.preview}
         autoFocus={!p.preview}
         className={cx(styles.popup, p.sheet && styles.sheetSurface, className)}
-        style={p.sheet ? undefined : position}
+        style={
+          p.sheet
+            ? undefined
+            : presence.scaleFromAnchor
+              ? { ...position, transformOrigin: origin }
+              : position
+        }
         onPointerEnter={() => {
           if (p.preview) {
             p.clear()

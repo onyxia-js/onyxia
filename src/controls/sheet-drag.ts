@@ -1,3 +1,4 @@
+import { One } from 'one'
 import { Gestures, useGesture, type GestureEvent, type GestureScroll } from 'one/gestures'
 import { Values, useValue, useDerive } from 'one/values'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
@@ -8,12 +9,14 @@ type Drag = {
   scroll: GestureScroll | null
   startY: number
   origin: number
+  lastStop: number
   started: boolean
   height: number
 }
 
 export function useSheetDrag({
   enabled,
+  haptics,
   surface,
   presence,
   points,
@@ -22,6 +25,7 @@ export function useSheetDrag({
   dismiss,
 }: {
   enabled: boolean
+  haptics?: boolean
   surface: RefObject<HTMLElement | null>
   presence: ReturnType<typeof usePresentation>
   points: number[]
@@ -64,6 +68,18 @@ export function useSheetDrag({
     }
   }, [enabled, dragOffset])
 
+  function stopFor(remaining: number, height: number) {
+    if (remaining < (points[0] ?? height) / 2) {
+      return 0
+    }
+
+    return points.length
+      ? points.reduce((best, n) =>
+          Math.abs(n - remaining) < Math.abs(best - remaining) ? n : best,
+        )
+      : -1
+  }
+
   function move(event: GestureEvent) {
     const drag = session.current
 
@@ -100,7 +116,17 @@ export function useSheetDrag({
 
     const min = Math.min(0, drag.height - (points.at(-1) ?? drag.height))
 
-    dragOffset.set(resistTravel(y - drag.origin, min, drag.height, drag.height))
+    const offset = resistTravel(y - drag.origin, min, drag.height, drag.height)
+
+    dragOffset.set(offset)
+    if (haptics) {
+      const next = stopFor(drag.height - offset, drag.height)
+
+      if (next !== drag.lastStop) {
+        drag.lastStop = next
+        One.Haptics.selection()
+      }
+    }
   }
 
   const gesture = useGesture(
@@ -127,6 +153,7 @@ export function useSheetDrag({
                 startY: batch.pointers[0].windowY,
                 scroll,
                 origin: 0,
+                lastStop: current ?? -1,
                 started: false,
                 height: Math.max(
                   1,
@@ -150,23 +177,15 @@ export function useSheetDrag({
             const velocity = success ? event.velocity.y : 0
             const offset = dragOffset.get()
             const projected = projectRelease(offset, velocity)
-            const smallest = points[0] ?? drag.height
-            const remaining = drag.height - projected
-            const close = success && offset > 0 && remaining < smallest / 2
+            const next = stopFor(drag.height - projected, drag.height)
 
-            if (close) {
+            if (success && offset > 0 && next === 0) {
               dismiss()
             }
 
-            if (success && !close && points.length) {
-              const next = points.reduce((best, n) =>
-                Math.abs(n - remaining) < Math.abs(best - remaining) ? n : best,
-              )
-
-              if (next !== current) {
-                dragOffset.set(offset + next - drag.height)
-                onSnap(next)
-              }
+            if (success && next > 0 && next !== current) {
+              dragOffset.set(offset + next - drag.height)
+              onSnap(next)
             }
 
             if (!policy.amount) {
@@ -198,5 +217,13 @@ export function useSheetDrag({
       ? { translateY: dragOffset }
       : { translateY: downwardOffset, height: expandedHeight }
 
-  return { ref, backdropOpacity, travel }
+  const slide = presence.slide
+  const combined = useDerive(
+    () => travel.translateY.get() + (slide?.get() ?? 0),
+    [travel.translateY, slide],
+  )
+
+  const motion = { ...travel, ...presence.surface, ...(slide ? { translateY: combined } : {}) }
+
+  return { ref, backdropOpacity, motion }
 }

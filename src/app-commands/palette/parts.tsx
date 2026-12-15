@@ -1,4 +1,8 @@
-import { useModalSurface } from 'onyxia/controls/modal.js'
+import { useWindowSize } from 'one'
+import { usePresentation } from 'onyxia/controls/motion.js'
+import { useSheetDrag } from 'onyxia/controls/sheet-drag.js'
+import styles from './palette.module.css'
+import { useModalSurface, useTopModal, useKeyboardInset } from 'onyxia/controls/modal.js'
 import { Focus, type Dialog } from 'one/ui'
 import {
   createContext,
@@ -44,22 +48,22 @@ function Root({
     }
   }
 
+  function request(next: boolean, reason?: 'swipe') {
+    let canceled = false
+
+    change(next, {
+      reason: next ? 'trigger-press' : (reason ?? 'close-press'),
+      event: undefined,
+      cancel() {
+        canceled = true
+      },
+      get canceled() {
+        return canceled
+      },
+    })
+  }
+
   useLayoutEffect(() => {
-    function request(next: boolean) {
-      let canceled = false
-
-      change(next, {
-        reason: next ? 'trigger-press' : 'close-press',
-        event: undefined,
-        cancel() {
-          canceled = true
-        },
-        get canceled() {
-          return canceled
-        },
-      })
-    }
-
     actions.open = () => request(true)
     actions.close = () => request(false)
     return () => {
@@ -69,7 +73,9 @@ function Root({
 
   return (
     <DialogContext.Provider value={actions}>
-      <OpenContext.Provider value={{ open: open ?? inner, title: useId() }}>
+      <OpenContext.Provider
+        value={{ open: open ?? inner, title: useId(), swipe: () => request(false, 'swipe') }}
+      >
         {children}
       </OpenContext.Provider>
     </DialogContext.Provider>
@@ -124,27 +130,42 @@ function FocusedPopup({
   }, [])
 
   const dialog = useContext(DialogContext)
-  const { title } = useContext(OpenContext)
+  const { title, swipe } = useContext(OpenContext)
   const surface = useModalSurface(true)
+  const top = useTopModal(surface)
+  const keyboard = useKeyboardInset(top, surface)
+  const compact = useWindowSize().width < 600
+  const presence = usePresentation(true, false)
+  const drag = useSheetDrag({
+    surface,
+    enabled: compact && top,
+    presence,
+    points: [],
+    onSnap: () => {},
+    dismiss: swipe,
+  })
 
   return (
-    <Focus.Scope
-      ref={surface}
-      contain
-      restore
-      autoFocus
-      role="dialog"
-      aria-modal
-      aria-labelledby={title}
-      {...props}
-      onKeyDown={(event) => {
-        props.onKeyDown?.(event)
-        if (event.key === 'Escape' && !event.defaultPrevented) {
-          event.preventDefault()
-          dialog?.close()
-        }
-      }}
-    />
+    <div className={styles.viewport} motion={{ bottom: keyboard }}>
+      <Focus.Scope
+        ref={compact ? drag.ref : surface}
+        render={(part) => <div {...part} motion={compact && top ? drag.motion : undefined} />}
+        contain={top}
+        restore
+        autoFocus
+        role="dialog"
+        aria-modal={top}
+        aria-labelledby={title}
+        {...props}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event)
+          if (top && event.key === 'Escape' && !event.defaultPrevented) {
+            event.preventDefault()
+            dialog?.close()
+          }
+        }}
+      />
+    </div>
   )
 }
 
@@ -191,7 +212,7 @@ function Close(props: JSX.IntrinsicElements['button']) {
   )
 }
 
-const OpenContext = createContext({ open: false, title: '' })
+const OpenContext = createContext({ open: false, title: '', swipe() {} })
 
 export const dialogParts = { Root, Trigger, Content, Backdrop, Title, Close }
 
