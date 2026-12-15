@@ -183,6 +183,18 @@
     "./recorder": {
       "types": "./dist/recorder/index.d.ts",
       "default": "./dist/recorder/index.js"
+    },
+    "./app-commands/ai-sdk": {
+      "types": "./dist/app-commands/ai-sdk/index.d.ts",
+      "default": "./dist/app-commands/ai-sdk/index.js"
+    },
+    "./json-render": {
+      "types": "./dist/json-render/index.d.ts",
+      "default": "./dist/json-render/index.js"
+    },
+    "./json-render/catalog": {
+      "types": "./dist/json-render/catalog/index.d.ts",
+      "default": "./dist/json-render/catalog/index.js"
     }
   },
   "files": [
@@ -202,6 +214,8 @@
   },
   "devDependencies": {
     "@iconify-json/heroicons": "^1.2.3",
+    "@json-render/core": "^0.24.0",
+    "@json-render/react": "^0.24.0",
     "@onyxia-js/fmt": "0.5.0",
     "@pandacss/dev": "2.7.0",
     "@types/bun": "^1.4.5",
@@ -214,6 +228,7 @@
     "@unocss/core": "^66.14.0",
     "@unocss/preset-attributify": "^66.14.0",
     "@unocss/preset-wind3": "^66.14.0",
+    "ai": "^7.1.7",
     "exports-md": "^0.2.20",
     "lottie-ios": "4.6.1",
     "mdast-util-from-markdown": "^2.1.0",
@@ -232,7 +247,10 @@
     "@unocss/preset-wind3": "^66.14.0",
     "one": "^3.2.0",
     "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
-    "valtio": "^2.3.2"
+    "valtio": "^2.3.2",
+    "ai": "^7.1.7",
+    "@json-render/core": "^0.24.0",
+    "@json-render/react": "^0.24.0"
   },
   "peerDependenciesMeta": {
     "@unocss/core": {
@@ -248,6 +266,15 @@
       "optional": true
     },
     "valtio": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    },
+    "@json-render/core": {
+      "optional": true
+    },
+    "@json-render/react": {
       "optional": true
     }
   },

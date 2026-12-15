@@ -42,6 +42,9 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
 | Manage an editable draft and validation                  | [`onyxia/valtio/form`](../../src/valtio/form/README.md) (experimental)                         |
 | Expose a named app operation or broadcast a notification | [`onyxia/app-commands`](../../src/app-commands/README.md)                                      |
+| Expose selected commands as AI SDK tools | [`onyxia/app-commands/ai-sdk`](../../src/app-commands/ai-sdk/README.md) |
+| Prompt and validate generated layouts | [`onyxia/json-render/catalog`](../../src/json-render/catalog/README.md) |
+| Render generated layouts with One views | [`onyxia/json-render`](../../src/json-render/README.md) |
 | Strip command metadata in production bundles             | [`onyxia/app-commands/bun`](../../src/app-commands/bun/README.md)                              |
 | Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
 | Add scoped in-app keyboard shortcuts and sequences       | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                                            |
@@ -558,6 +561,12 @@ export default {
   },
 }
 ```
+
+### Generative UI (experimental)
+
+Import `commandTool` from `onyxia/app-commands/ai-sdk` and pass `tools: { readClock: commandTool('clock.read') }` to the AI SDK after registering that command in the same process. SDK approval defaults to on. Rebuild tools when registrations change.
+
+Import `onyxiaCatalog` from `onyxia/json-render/catalog` for `onyxiaCatalog.prompt()` and `onyxiaCatalog.validate(spec)`. In the One app, import `onyxiaRegistry` from `onyxia/json-render` and pass it to both JSONUIProvider and Renderer from `@json-render/react`. The registry includes Stack, Chart, Switch and DataGrid.
 
 ## Launch macOS apps in the background
 
