@@ -1,18 +1,14 @@
-import { formatDateRange } from '@ui-sdk/core/date'
-import { datePicker } from '@ui-sdk/core/date-picker'
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useId, useState, useRef } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
   type CalendarOptions,
   CalendarPanel,
   type CalendarProps,
   type CalendarRange,
-  calendarPartTags,
 } from 'onyxia/controls/calendar.js'
 
 import styles from './controls.module.css'
-import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
+import { containsFocus, describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** A named shortcut to a complete inclusive date range. */
 export type DateRangePreset = {
@@ -62,20 +58,6 @@ export type DateRangeInputProps = CalendarOptions & {
   renderDay?: CalendarProps['renderDay']
 }
 
-const DateRangeParts = createParts(datePicker, {
-  root: 'fieldset',
-  trigger: 'button',
-  content: 'div',
-  clear: 'button',
-  preset: 'button',
-  'hidden-input': 'input',
-  ...calendarPartTags,
-})
-
-function tuple(value: CalendarRange | null | undefined): [string, string] | null | undefined {
-  return value ? [value.start, value.end] : value
-}
-
 /**
  * A themed date range field with a calendar, preset shortcuts, and clearing.
  *
@@ -110,75 +92,118 @@ export function DateRangeInput({
   const generated = useId()
   const id = givenId ?? generated
 
+  const [inner, setInner] = useState(defaultValue)
+  const range = value === undefined ? inner : value
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  function commit(next: CalendarRange | null) {
+    if (value === undefined) {
+      setInner(next)
+    }
+
+    setOpen(false)
+    trigger.current?.focus()
+    onValueChange?.(next)
+  }
+
+  function allowed({ start, end }: CalendarRange) {
+    const days = (Date.parse(end) - Date.parse(start)) / 86400000 + 1
+
+    return (
+      days >= (minDays ?? 1) &&
+      days <= (maxDays ?? Infinity) &&
+      (!min || start >= min) &&
+      (!max || end <= max) &&
+      !isDateDisabled?.(start) &&
+      !isDateDisabled?.(end)
+    )
+  }
+
+  const format = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'medium' })
+
   return (
     <FieldFrame id={id} label={label} description={description} error={error} disabled={disabled}>
-      <DateRangeParts.Root
+      <fieldset
+        disabled={disabled}
         className={cx(styles.select, className)}
-        mode="range"
-        fixedWeeks
-        showOutsideDays={false}
-        value={tuple(value)}
-        defaultValue={tuple(defaultValue)}
-        onValueChange={(next) => {
-          if (Array.isArray(next)) {
-            onValueChange?.({ start: next[0], end: next[1] })
-          } else if (next === null) {
-            onValueChange?.(null)
+        onBlur={(event) => {
+          if (!containsFocus(event.currentTarget, event.relatedTarget)) {
+            setOpen(false)
           }
         }}
-        defaultMonth={initialMonth?.slice(0, 7)}
-        min={min}
-        max={max}
-        minDays={minDays}
-        maxDays={maxDays}
-        unavailable={isDateDisabled}
-        disabled={disabled}
-        startName={startName}
-        endName={endName}
-        locale={locale}
-        weekStartsOn={weekStartsOn}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            setOpen(false)
+            trigger.current?.focus()
+          }
+        }}
       >
-        {(state) => (
-          <>
-            <div className={styles.selectActions}>
-              <DateRangeParts.Trigger
-                id={id}
-                className={cx(styles.box, styles.selectTrigger)}
-                aria-invalid={error != null || undefined}
-                aria-labelledby={`${id}-label ${id}-summary`}
-                aria-describedby={describedBy(id, description, error)}
-              >
-                <span id={`${id}-summary`} data-placeholder={!state.value || undefined}>
-                  {Array.isArray(state.value)
-                    ? formatDateRange(state.value[0], state.value[1], locale)
-                    : placeholder}
-                </span>
-              </DateRangeParts.Trigger>
-              {clearable && state.value && !disabled && (
-                <DateRangeParts.Clear className={styles.box}>{clearLabel}</DateRangeParts.Clear>
-              )}
-            </div>
-            {startName && <DateRangeParts.HiddenInput />}
-            {endName && <DateRangeParts.HiddenInput end />}
-            <DateRangeParts.Content className={styles.selectPanel} aria-label={label}>
-              <CalendarPanel parts={DateRangeParts} locale={locale} renderDay={renderDay} />
-              {presets?.length ? (
-                <div className={styles.datePresets}>
-                  {presets.map((preset) => (
-                    <DateRangeParts.Preset
-                      key={preset.label}
-                      value={[preset.value.start, preset.value.end]}
-                      className={cx(styles.box, styles.toggle)}
-                    >
-                      {preset.label}
-                    </DateRangeParts.Preset>
-                  ))}
-                </div>
-              ) : null}
-            </DateRangeParts.Content>
-          </>
+        <div className={styles.selectActions}>
+          <button
+            type="button"
+            id={id}
+            ref={trigger}
+            aria-expanded={open}
+            disabled={disabled}
+            onClick={() => setOpen(!open)}
+            className={cx(styles.box, styles.selectTrigger)}
+            aria-invalid={error != null || undefined}
+            aria-labelledby={id + '-label ' + id + '-summary'}
+            aria-describedby={describedBy(id, description, error)}
+          >
+            <span id={id + '-summary'} data-placeholder={!range || undefined}>
+              {range
+                ? [range.start, range.end].map((date) => format.format(new Date(date))).join(' – ')
+                : placeholder}
+            </span>
+          </button>
+          {clearable && range && !disabled && (
+            <button type="button" className={styles.box} onClick={() => commit(null)}>
+              {clearLabel}
+            </button>
+          )}
+        </div>
+        {startName && (
+          <input type="hidden" disabled={disabled} name={startName} value={range?.start ?? ''} />
         )}
-      </DateRangeParts.Root>
+        {endName && (
+          <input type="hidden" disabled={disabled} name={endName} value={range?.end ?? ''} />
+        )}
+        {open && !disabled && (
+          <div className={styles.selectPanel} aria-label={label}>
+            <CalendarPanel
+              mode="range"
+              value={range ?? null}
+              onValueChange={commit}
+              {...{
+                min,
+                max,
+                locale,
+                weekStartsOn,
+                initialMonth,
+                isDateDisabled,
+                renderDay,
+                allowed,
+              }}
+            />
+            {presets?.length ? (
+              <div className={styles.datePresets}>
+                {presets.map((preset) => (
+                  <button
+                    type="button"
+                    key={preset.label}
+                    disabled={!allowed(preset.value)}
+                    onClick={() => commit(preset.value)}
+                    className={cx(styles.box, styles.toggle)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </fieldset>
     </FieldFrame>
   )
 }

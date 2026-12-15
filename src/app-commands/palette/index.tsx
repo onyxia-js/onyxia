@@ -1,9 +1,7 @@
-import { command } from '@ui-sdk/core/command'
-import { createDialogController, type DialogOptions, dialog } from '@ui-sdk/core/dialog'
-
+import { createDialogController, type DialogOptions, dialogParts, searchParts } from './parts'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
+
 import styles from './palette.module.css'
 
 /** A searchable action in the command palette. */
@@ -73,37 +71,10 @@ export type CommandPalettePart =
   | 'error'
 
 /** Headless dialog primitives for composing a palette. */
-export const CommandPaletteDialog = createParts(dialog, {
-  trigger: 'button',
-  backdrop: 'div',
-  content: 'div',
-  title: 'h2',
-  close: 'button',
-})
+export const CommandPaletteDialog: typeof dialogParts = dialogParts
 
 /** Headless search and selection primitives for composing a palette. */
-export const CommandPaletteSearch: ReturnType<
-  typeof createParts<
-    typeof command,
-    {
-      root: 'div'
-      input: 'input'
-      list: 'div'
-      item: 'div'
-      empty: 'div'
-      status: 'div'
-      shortcut: 'kbd'
-    }
-  >
-> = createParts(command, {
-  root: 'div',
-  input: 'input',
-  list: 'div',
-  item: 'div',
-  empty: 'div',
-  status: 'div',
-  shortcut: 'kbd',
-})
+export const CommandPaletteSearch: typeof searchParts = searchParts
 
 /**
  * Searches and runs app commands in a keyboard-accessible dialog.
@@ -166,9 +137,6 @@ export function CommandPalette({
             shortcut,
           }))}
           onAction={run}
-          // The rendered status provides announcements on One hosts.
-          announcement={() => null}
-          pendingAnnouncement=""
           className={part('commands', styles.commands)}
         >
           <CommandPaletteSearch.Input
@@ -314,5 +282,13 @@ export function useCommandPalette({
     }
   }
 
-  return { controller, input, pending, failed, byValue, run, onOpenChange }
+  return {
+    controller,
+    input,
+    pending,
+    failed,
+    byValue,
+    run,
+    onOpenChange: onOpenChange as NonNullable<DialogOptions['onOpenChange']>,
+  }
 }

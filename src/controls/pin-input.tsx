@@ -1,7 +1,13 @@
-import { type OTPInputOptions, otpInput } from '@ui-sdk/core/otp-input'
+import type { JSX } from 'one/jsx'
+import { useState } from 'react'
+
+type OTPInputOptions = JSX.IntrinsicElements['input'] & {
+  pattern?: RegExp | string
+  onValueChange?: (value: string) => void
+}
+
 import { type ReactNode, useId } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
@@ -40,13 +46,6 @@ export type PinInputProps = Pick<
   renderSlot?: (char: string | null, index: number) => ReactNode
 }
 
-const PinParts = createParts(otpInput, {
-  root: 'div',
-  control: 'input',
-  group: 'div',
-  slot: 'span',
-})
-
 /**
  * Enters a short verification code or PIN with paste and autofill support.
  *
@@ -68,6 +67,11 @@ export function PinInput({
   const id = givenId ?? generated
   const maxLength = Number.isInteger(length) && length > 0 ? length : 6
 
+  const { value, defaultValue, onValueChange, pattern, ...input } = options
+  const [inner, setInner] = useState(String(defaultValue ?? ''))
+  const [focused, setFocused] = useState(false)
+  const current = String(value ?? inner)
+
   return (
     <FieldFrame
       id={id}
@@ -76,37 +80,56 @@ export function PinInput({
       error={error}
       disabled={options.disabled}
     >
-      <PinParts.Root
-        {...options}
-        maxLength={maxLength}
-        onValueCommit={onComplete}
-        className={cx(styles.pin, className)}
-      >
-        <PinParts.Group className={styles.pinSlots}>
-          {Array.from({ length: maxLength }, (_, index) => (
-            <PinParts.Slot key={index} index={index} className={cx(styles.box, styles.pinSlot)}>
-              {({ char }) => {
-                const display = secure && char ? '•' : char
+      <div className={cx(styles.pin, className)}>
+        <div aria-hidden className={styles.pinSlots}>
+          {Array.from({ length: maxLength }, (_, index) => {
+            const char = current[index] ? (secure ? '•' : current[index]) : null
 
-                return renderSlot ? renderSlot(display, index) : display
-              }}
-            </PinParts.Slot>
-          ))}
-        </PinParts.Group>
-        <PinParts.Control
+            return (
+              <span
+                key={index}
+                data-active={
+                  (focused && index === Math.min(current.length, maxLength - 1)) || undefined
+                }
+                data-disabled={options.disabled || undefined}
+                className={cx(styles.box, styles.pinSlot)}
+              >
+                {renderSlot ? renderSlot(char, index) : char}
+              </span>
+            )
+          })}
+        </div>
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          {...input}
           id={id}
           aria-invalid={error != null || undefined}
           aria-describedby={describedBy(id, description, error)}
-          render={(props, state) => (
-            <input
-              {...props}
-              value={undefined}
-              defaultValue={state.value}
-              type={secure ? 'password' : 'text'}
-            />
-          )}
+          className={styles.pinEditor}
+          type={secure ? 'password' : 'text'}
+          maxLength={maxLength}
+          value={current}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(event) => {
+            const next = event.currentTarget.value.slice(0, maxLength)
+
+            if (next === current || (next && pattern && !new RegExp(pattern).test(next))) {
+              return
+            }
+
+            if (value === undefined) {
+              setInner(next)
+            }
+
+            onValueChange?.(next)
+            if (next.length === maxLength) {
+              onComplete?.(next)
+            }
+          }}
         />
-      </PinParts.Root>
+      </div>
     </FieldFrame>
   )
 }

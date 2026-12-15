@@ -1,14 +1,7 @@
-import { collapsible } from '@ui-sdk/core/collapsible'
+import { Collapsible as CollapsibleParts } from 'one/ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-
-const CollapsibleParts = createParts(collapsible, {
-  root: 'div',
-  trigger: 'button',
-  panel: 'div',
-})
 
 /** A single section that can be opened or closed. */
 export type CollapsibleProps = Omit<

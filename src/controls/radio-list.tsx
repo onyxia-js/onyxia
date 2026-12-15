@@ -85,6 +85,8 @@ export function RadioList({
             >
               <input
                 type="radio"
+                role="radio"
+                aria-label={option.label}
                 name={name}
                 value={option.value}
                 form={group.form}

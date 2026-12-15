@@ -1,15 +1,8 @@
-import { collapsible } from '@ui-sdk/core/collapsible'
+import { Collapsible as CollapsibleParts } from 'one/ui'
 import type { ReactNode } from 'react'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import type { InspectValue } from 'onyxia/devtools/protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
-
-const CollapsibleParts = createParts(collapsible, {
-  root: 'div',
-  trigger: 'button',
-  panel: 'div',
-})
 
 export function InspectorSections({
   tweaks,

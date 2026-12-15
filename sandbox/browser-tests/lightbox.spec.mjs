@@ -668,7 +668,7 @@ test('video seek keys do not page the gallery', async ({ page }) => {
   const slider = page.getByRole('slider', { name: 'Seek in seconds' })
   await slider.focus()
   await page.keyboard.press('ArrowRight')
-  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0)
+  await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).toBeGreaterThan(0)
   await page.keyboard.press('ArrowLeft')
   await expect(video).toBeVisible()
   await expect(page.getByRole('img', { name: 'Second color grid', exact: true })).toHaveCount(0)

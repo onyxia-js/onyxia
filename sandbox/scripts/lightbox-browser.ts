@@ -11,7 +11,12 @@ const result = await Bun.build({
   outdir: output,
   target: 'browser',
   jsx: { runtime: 'automatic', importSource: 'one' },
-  define: { 'process.env.ONE_APP': 'undefined' },
+  define: {
+    'process.env.ONE_APP': 'undefined',
+    'process.env.ONE_PLATFORM': '"web"',
+    'process.env.ONE_STYLE_MEDIA': 'undefined',
+    'process.env.VITE_NATIVE': 'undefined',
+  },
   loader: { '.wasm': 'file' },
   plugins: [{
     name: 'one-fixture',

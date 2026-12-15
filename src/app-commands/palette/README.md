@@ -136,9 +136,7 @@ export function StyledPalette() {
 ## API reference
 
 ```ts
-import { command } from '@ui-sdk/core/command'
-import { type DialogOptions } from '@ui-sdk/core/dialog'
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ### Functions
@@ -150,29 +148,18 @@ Pass the returned controller and onOpenChange to CommandPaletteDialog.Root,
 run to CommandPaletteSearch.Root, and input to the search input ref.
 
 ```ts
-export function useCommandPalette({
-  commands,
-  closeOnSelect,
-  onCommandError,
-  ...dialogOptions
-}: UseCommandPaletteOptions): {
-  controller: import('@ui-sdk/core').PopupController<
-    unknown,
-    import('@ui-sdk/core/dialog').DialogOpenChangeReason,
-    {},
-    string,
-    import('@ui-sdk/core/dialog').DialogPayloadChangeReason
-  >
-  input: import('react').RefObject<HTMLInputElement | null>
-  pending: boolean
-  failed: boolean
-  byValue: Map<string, PaletteCommand>
-  run: (value: string) => Promise<void>
-  onOpenChange: (
-    open: boolean,
-    details: import('@ui-sdk/core/dialog').DialogOpenChangeDetails,
-  ) => void
-}
+export function useCommandPalette({ commands, closeOnSelect, onCommandError, ...dialogOptions }: UseCommandPaletteOptions): {
+    controller: {
+        open(): void;
+        close(): void;
+    };
+    input: import("react").RefObject<HTMLInputElement | null>;
+    pending: boolean;
+    failed: boolean;
+    byValue: Map<string, PaletteCommand>;
+    run: (value: string) => Promise<void>;
+    onOpenChange: NonNullable<DialogOptions["onOpenChange"]>;
+};
 ```
 
 #### `CommandPalette`
@@ -180,21 +167,7 @@ export function useCommandPalette({
 Searches and runs app commands in a keyboard-accessible dialog.
 
 ```ts
-export function CommandPalette({
-  commands,
-  title,
-  trigger,
-  shortcut,
-  searchLabel,
-  emptyText,
-  closeOnSelect,
-  onCommandError,
-  renderCommand,
-  className,
-  classNames,
-  unstyled,
-  ...dialogOptions
-}: CommandPaletteProps): import('one/jsx').JSX.Element
+export function CommandPalette({ commands, title, trigger, shortcut, searchLabel, emptyText, closeOnSelect, onCommandError, renderCommand, className, classNames, unstyled, ...dialogOptions }: CommandPaletteProps): import("one/jsx").JSX.Element;
 ```
 
 ### Constants
@@ -204,58 +177,7 @@ export function CommandPalette({
 Headless dialog primitives for composing a palette.
 
 ```ts
-export const CommandPaletteDialog: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/dialog").DialogPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
-        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
-        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
-    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        shortcut?: string | undefined;
-        disabled?: boolean | undefined;
-        payload?: unknown;
-        focusableWhenDisabled?: boolean | undefined;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>> | undefined;
-    }, "id" | "disabled" | "shortcut" | "payload" | "focusableWhenDisabled">) => import("react").ReactElement | null;
-    Close: (props: NoInfer<{
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
-    }, "id" | keyof {
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }>) => import("react").ReactElement | null;
-};
+export const CommandPaletteDialog: typeof dialogParts;
 ```
 
 #### `CommandPaletteSearch`
@@ -263,15 +185,7 @@ export const CommandPaletteDialog: {
 Headless search and selection primitives for composing a palette.
 
 ```ts
-export const CommandPaletteSearch: ReturnType<typeof createParts<typeof command, {
-    root: 'div';
-    input: 'input';
-    list: 'div';
-    item: 'div';
-    empty: 'div';
-    status: 'div';
-    shortcut: 'kbd';
-}>>;
+export const CommandPaletteSearch: typeof searchParts;
 ```
 
 ### Types
@@ -281,22 +195,7 @@ export const CommandPaletteSearch: ReturnType<typeof createParts<typeof command,
 Parts that accept caller-provided palette classes.
 
 ```ts
-export type CommandPalettePart =
-  | 'trigger'
-  | 'backdrop'
-  | 'content'
-  | 'header'
-  | 'title'
-  | 'close'
-  | 'commands'
-  | 'input'
-  | 'list'
-  | 'item'
-  | 'label'
-  | 'shortcut'
-  | 'status'
-  | 'empty'
-  | 'error'
+export type CommandPalettePart = 'trigger' | 'backdrop' | 'content' | 'header' | 'title' | 'close' | 'commands' | 'input' | 'list' | 'item' | 'label' | 'shortcut' | 'status' | 'empty' | 'error';
 ```
 
 #### `CommandPaletteProps`
@@ -304,23 +203,20 @@ export type CommandPalettePart =
 Settings for a searchable dialog that runs app actions.
 
 ```ts
-export type CommandPaletteProps = Pick<
-  DialogOptions,
-  'open' | 'defaultOpen' | 'onOpenChange'
-> & {
-  commands: readonly PaletteCommand[]
-  title?: string
-  trigger?: string
-  shortcut?: string
-  searchLabel?: string
-  emptyText?: string
-  closeOnSelect?: boolean
-  onCommandError?: (error: unknown, command: PaletteCommand) => void
-  unstyled?: boolean
-  classNames?: Partial<Record<CommandPalettePart, string>>
-  className?: string
-  renderCommand?: (command: PaletteCommand, pending: boolean) => ReactNode
-}
+export type CommandPaletteProps = Pick<DialogOptions, 'open' | 'defaultOpen' | 'onOpenChange'> & {
+    commands: readonly PaletteCommand[];
+    title?: string;
+    trigger?: string;
+    shortcut?: string;
+    searchLabel?: string;
+    emptyText?: string;
+    closeOnSelect?: boolean;
+    onCommandError?: (error: unknown, command: PaletteCommand) => void;
+    unstyled?: boolean;
+    classNames?: Partial<Record<CommandPalettePart, string>>;
+    className?: string;
+    renderCommand?: (command: PaletteCommand, pending: boolean) => ReactNode;
+};
 ```
 
 **Properties**
@@ -367,15 +263,15 @@ A searchable action in the command palette.
 
 ```ts
 export type PaletteCommand = {
-  value: string
-  label: string
-  description?: string
-  keywords?: string[]
-  disabled?: boolean
-  shortcut?: string
-  icon?: ReactNode
-  run: () => void | Promise<void>
-}
+    value: string;
+    label: string;
+    description?: string;
+    keywords?: string[];
+    disabled?: boolean;
+    shortcut?: string;
+    icon?: ReactNode;
+    run: () => void | Promise<void>;
+};
 ```
 
 **Properties**
@@ -409,13 +305,5 @@ export type PaletteCommand = {
 Options for headless palette execution and dialog state.
 
 ```ts
-export type UseCommandPaletteOptions = Pick<
-  CommandPaletteProps,
-  | 'commands'
-  | 'closeOnSelect'
-  | 'onCommandError'
-  | 'open'
-  | 'defaultOpen'
-  | 'onOpenChange'
->
+export type UseCommandPaletteOptions = Pick<CommandPaletteProps, 'commands' | 'closeOnSelect' | 'onCommandError' | 'open' | 'defaultOpen' | 'onOpenChange'>;
 ```

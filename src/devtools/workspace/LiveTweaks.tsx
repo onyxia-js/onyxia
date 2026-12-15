@@ -1,4 +1,4 @@
-import { popover } from '@ui-sdk/core/popover'
+import { Popover as PopoverParts } from 'one/ui'
 import { useState } from 'react'
 import { ColorPicker } from 'onyxia/controls/color-picker.js'
 import { EasingEditor } from 'onyxia/controls/easing-editor.js'
@@ -9,18 +9,11 @@ import { Slider, Switch } from 'onyxia/controls/widgets.js'
 import { XYPad } from 'onyxia/controls/xy-pad.js'
 import { isXYPoint } from 'onyxia/controls/xy-value.js'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import type { TweakEntry, TweakValue } from 'onyxia/tweaks/index.js'
 import type { Command, Outcome } from 'onyxia/devtools/protocol.js'
 import type { DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
-
-const PopoverParts = createParts(popover, {
-  trigger: 'button',
-  content: 'div',
-  title: 'h2',
-})
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
@@ -384,28 +377,29 @@ function TweakColor({
         <span className={styles.tweakSwatch} style={{ backgroundColor: value }} />
         <code>{value}</code>
       </PopoverParts.Trigger>
-      <PopoverParts.Content
-        inline
-        className={cx(styles.menu, styles.tweakColorPopup)}
-        side="bottom"
-        align="end"
-      >
-        <PopoverParts.Title className={styles.editorHeading}>{name}</PopoverParts.Title>
-        <ColorPicker
-          label={name}
-          format="hex"
-          value={preview ?? value}
-          showAlpha
-          disabled={disabled}
-          onValueChange={setPreview}
-          onValueCommit={(next) => {
-            setPreview(undefined)
-            if (next !== value) {
-              commit(next)
-            }
-          }}
-        />
-      </PopoverParts.Content>
+      <PopoverParts.Viewport>
+        <PopoverParts.Popup
+          className={cx(styles.menu, styles.tweakColorPopup)}
+          side="bottom"
+          align="end"
+        >
+          <PopoverParts.Title className={styles.editorHeading}>{name}</PopoverParts.Title>
+          <ColorPicker
+            label={name}
+            format="hex"
+            value={preview ?? value}
+            showAlpha
+            disabled={disabled}
+            onValueChange={setPreview}
+            onValueCommit={(next) => {
+              setPreview(undefined)
+              if (next !== value) {
+                commit(next)
+              }
+            }}
+          />
+        </PopoverParts.Popup>
+      </PopoverParts.Viewport>
     </PopoverParts.Root>
   )
 }

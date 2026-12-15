@@ -27,6 +27,8 @@ test('controls filter multiple selections and switch panels', async () => {
   await expect(app.getByTestId('tag-value')).toHaveText('later, inbox')
   await app.getByRole('option', { name: 'Later' }).tap()
   await expect(app.getByTestId('tag-value')).toHaveText('inbox')
+  const done = app.getByRole('button', { name: 'Done' })
+  if (await done.count()) await done.tap()
   await app.getByRole('tab', { name: 'History' }).tap()
   await expect(app.getByRole('tabpanel', { name: 'History' })).toHaveText('History panel')
 }, { targets: ['headless', 'web'] })

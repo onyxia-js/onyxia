@@ -625,6 +625,8 @@ import { type Value } from 'one/values';
 ```
 
 ```ts
+import type { JSX } from 'one/jsx';
+import { Focus } from 'one/ui';
 import { type SpringConfig, type TimingConfig } from 'one/values';
 import { type ComponentProps, type ReactNode } from 'react';
 ```
@@ -662,7 +664,7 @@ export function useLightboxInteraction(options: LightboxInteractionOptions): Lig
 #### `DefaultLightbox`
 
 ```ts
-function DefaultLightbox({ showThumbnails, renderControls, ...props }: LightboxProps): import("one/jsx").JSX.Element;
+function DefaultLightbox({ showThumbnails, renderControls, ...props }: LightboxProps): JSX.Element;
 ```
 
 #### `LightboxBackdrop`
@@ -672,7 +674,7 @@ Render the modal backdrop, including its animated opacity.
 ```ts
 export function LightboxBackdrop({ className }: {
     className?: string;
-}): import("one/jsx").JSX.Element;
+}): JSX.Element | null;
 ```
 
 #### `LightboxCaption`
@@ -680,7 +682,7 @@ export function LightboxBackdrop({ className }: {
 Render the selected item's caption in the app's layout.
 
 ```ts
-export function LightboxCaption(): import("one/jsx").JSX.Element;
+export function LightboxCaption(): JSX.Element;
 ```
 
 #### `LightboxClose`
@@ -688,7 +690,7 @@ export function LightboxCaption(): import("one/jsx").JSX.Element;
 Render a dismiss button that preserves dialog behavior.
 
 ```ts
-export function LightboxClose({ children, className, ...props }: ComponentProps<typeof Dialog.Close>): import("one/jsx").JSX.Element;
+export function LightboxClose({ children, className, ...props }: JSX.IntrinsicElements['button']): JSX.Element;
 ```
 
 #### `LightboxContent`
@@ -700,8 +702,8 @@ export function LightboxContent({ children, className, 'aria-label': label, rend
     children: ReactNode;
     className?: string;
     'aria-label'?: string;
-    render?: ComponentProps<typeof Dialog.Content>['render'];
-}): import("one/jsx").JSX.Element;
+    render?: ComponentProps<typeof Focus.Scope>['render'];
+}): JSX.Element | null;
 ```
 
 #### `LightboxMediaView`
@@ -709,7 +711,7 @@ export function LightboxContent({ children, className, 'aria-label': label, rend
 Render the current image or video, swipe previews, transitions, and image retry.
 
 ```ts
-export function LightboxMediaView(): import("one/jsx").JSX.Element;
+export function LightboxMediaView(): JSX.Element;
 ```
 
 #### `LightboxRoot`
@@ -717,7 +719,7 @@ export function LightboxMediaView(): import("one/jsx").JSX.Element;
 Own gallery state and share viewer behavior with the composed parts.
 
 ```ts
-export function LightboxRoot({ open, defaultOpen, index, defaultIndex, onOpenChange, onIndexChange, ...props }: LightboxRootProps): import("one/jsx").JSX.Element;
+export function LightboxRoot({ open, defaultOpen, index, defaultIndex, onOpenChange, onIndexChange, ...props }: LightboxRootProps): JSX.Element;
 ```
 
 #### `LightboxThumbnails`
@@ -730,7 +732,7 @@ export function LightboxThumbnails({ className, orientation, renderThumbnail, re
     orientation?: 'horizontal' | 'vertical';
     renderThumbnail?: ComponentProps<typeof ThumbnailStrip>['renderThumbnail'];
     renderButton?: ComponentProps<typeof ThumbnailStrip>['renderButton'];
-}): import("one/jsx").JSX.Element;
+}): JSX.Element;
 ```
 
 **Properties**
@@ -749,7 +751,7 @@ Place the viewer controls in an app-owned layout.
 export function LightboxToolbar({ children, className, }: {
     children: ReactNode | ((controls: LightboxControls) => ReactNode);
     className?: string;
-}): import("one/jsx").JSX.Element | null;
+}): JSX.Element | null;
 ```
 
 #### `LightboxTrigger`
@@ -766,7 +768,7 @@ export function LightboxTrigger({ index, children, className, render, }: {
         children: ReactNode;
         className?: string;
     }) => ReactNode;
-}): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("one/jsx").JSX.Element | null | undefined;
+}): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | JSX.Element | null | undefined;
 ```
 
 #### `LightboxViewport`
@@ -777,7 +779,7 @@ Attach the shared gestures to an app-positioned viewport.
 export function LightboxViewport({ children, className, }: {
     children: ReactNode;
     className?: string;
-}): import("one/jsx").JSX.Element;
+}): JSX.Element;
 ```
 
 ### Types
@@ -1601,52 +1603,6 @@ export interface UseLightboxOptions<T> {
   Reports a request to change the selected index.
 
 ### Constants
-
-#### `Dialog`
-
-```ts
-const Dialog: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/dialog").DialogPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
-        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
-        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
-    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Close: (props: NoInfer<{
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "style" | "className" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
-    }, "id" | keyof {
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }>) => import("react").ReactElement | null;
-};
-```
 
 #### `Lightbox`
 

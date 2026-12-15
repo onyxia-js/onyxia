@@ -6,7 +6,7 @@ test('command palette filters commands and runs the chosen action', async () => 
   await app.getByRole('combobox', { name: 'Search commands' }).fill('preferences')
   await expect(app.getByRole('option', { name: 'Create draft' })).toHaveCount(0)
   await app.getByRole('option', { name: 'Open settings' }).tap()
-  await expect(app.getByTestId('command-result')).toHaveText('Settings opened')
   await app.clock.settle()
+  await expect(app.getByTestId('command-result')).toHaveText('Settings opened')
   await expect(app.getByRole('combobox', { name: 'Search commands' })).toHaveCount(0)
 }, { targets: ['headless', 'web'] })

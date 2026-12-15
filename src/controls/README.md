@@ -9,7 +9,7 @@ Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists
 
 ### ![](../../assets/readme-icons/plug.svg)Import the controls
 
-Import `onyxia/controls` in a One app for controls with Onyxia-owned styling and shared behavior across hosts. Some controls use UI SDK primitives through Onyxia's adapter. Typeahead and Tokenizer share React state and One elements. All controls work without One's skin.
+Import `onyxia/controls` in a One app. The components combine React state, One elements, and shared primitives from `one/ui`. Onyxia supplies default styles.
 
 ```tsx
 import { Switch } from 'onyxia/controls'
@@ -123,7 +123,7 @@ function TextInputExample() {
 
 ### ![](../../assets/readme-icons/list.svg)Add selection and range controls
 
-Switches, sliders, toggles, and progress bars render with Onyxia styling and use shared UI SDK behavior through the adapter. Select keeps its single- or multiple-selection behavior and renders its own list UI: `presentation="auto"` opens an Onyxia-rendered sheet on small touch screens and an anchored listbox elsewhere. The sheet has a custom dimmed backdrop and safe-area spacing; Select does not invoke a platform picker or system actionsheet. Set `presentation="popover"` or `presentation="sheet"` to force a layout. Segmented choices use native radio inputs styled by Onyxia. Tabs use UI SDK behavior through the adapter.
+Switches, sliders, toggles, and progress bars use One’s shared parts with Onyxia styling. Segmented choices use radio inputs. Tabs support arrow-key navigation.
 
 ```tsx
 import {
@@ -176,7 +176,7 @@ function SwitchExample() {
 
 ### ![](../../assets/readme-icons/filter.svg)Filter selector options
 
-Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
+Select opens a bottom sheet on small touch screens and an anchored list elsewhere. Set `presentation` to `sheet` or `popover` to force a layout. Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
 
 ```tsx
 import { Select } from 'onyxia/controls'
@@ -189,7 +189,7 @@ function SelectExample() {
       searchable
       selectAll
       clearable
-      presentation="auto"
+      presentation="sheet"
       options={[
         { value: 'home', label: 'Home' },
         { value: 'work', label: 'Work' },
@@ -227,7 +227,7 @@ function LanguagePicker() {
 
 ### ![](../../assets/readme-icons/code.svg)Add overlays
 
-Dialogs, alert dialogs, sheets, menus, popovers, and tooltips render their visible surfaces with Onyxia HTML and CSS. UI SDK primitives provide shared focus, dismissal, keyboard, and positioning behavior through the adapter; the host does not draw native menus, alerts, or sheet chrome.
+Dialogs, alerts, sheets, menus, popovers, and tooltips use One’s presentation and dismissal behavior. Where One presents a system surface, the host controls its appearance. Shared surfaces use Onyxia styles.
 
 ```tsx
 import {
@@ -1073,774 +1073,215 @@ export function SpringSample() {
 ## API reference
 
 ```ts
-import type { ComponentProps, ReactNode } from 'react'
+import { Accordion as AccordionParts } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import type { ComponentProps, ReactNode } from 'react'
+import { Accordion as AccordionParts } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { JSX } from 'one/jsx'
-import type { ReactNode } from 'react'
+import type { JSX } from 'one/jsx';
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import type { JSX } from 'one/jsx'
-import type { ReactNode } from 'react'
+import type { JSX } from 'one/jsx';
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { ComponentProps, ReactNode } from 'react'
+import { Collapsible as CollapsibleParts } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import type { ComponentProps, ReactNode } from 'react'
+import { Collapsible as CollapsibleParts } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import { type ColorPickerOptions } from '@ui-sdk/core/color-picker'
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ColorPickerOptions } from '@ui-sdk/core/color-picker'
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import {
-  type PopoverContentProps,
-  type PopoverOptions,
-} from '@ui-sdk/core/popover'
-import { type ReactNode } from 'react'
+import type { Popover as SelectorParts } from 'one/ui';
+import type { ComponentProps } from 'react';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import {
-  type PopoverContentProps,
-  type PopoverOptions,
-} from '@ui-sdk/core/popover'
-import { type ReactNode } from 'react'
+import type { Popover as SelectorParts } from 'one/ui';
+import type { ComponentProps } from 'react';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type DateInputState } from '@ui-sdk/core/date-input'
-import type { ComponentProps, ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type DateInputState } from '@ui-sdk/core/date-input'
-import type { ComponentProps, ReactNode } from 'react'
-import type { JSX } from 'one/jsx'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { JSX } from 'one/jsx-runtime'
-import { type ReactNode } from 'react'
+import type { JSX } from 'one/jsx-runtime';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { JSX } from 'one/jsx-runtime'
-import { type ReactNode } from 'react'
+import type { JSX } from 'one/jsx-runtime';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { Field as FieldParts } from 'one/ui';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 ```
 
 ```ts
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { Field as FieldParts } from 'one/ui';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 ```
 
 ```ts
-import {
-  type HoverCardContentProps,
-  type HoverCardOptions,
-} from '@ui-sdk/core/hover-card'
-import type { ReactNode } from 'react'
+import { Popover } from 'one/ui';
+import { type ComponentProps } from 'react';
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import {
-  type HoverCardContentProps,
-  type HoverCardOptions,
-} from '@ui-sdk/core/hover-card'
-import type { ReactNode } from 'react'
+import { Popover } from 'one/ui';
+import { type ComponentProps } from 'react';
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type MeterOptions, type MeterState } from '@ui-sdk/core/meter'
-import type { ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type MeterOptions, type MeterState } from '@ui-sdk/core/meter'
-import type { ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type OTPInputOptions } from '@ui-sdk/core/otp-input'
-import { type ReactNode } from 'react'
+import type { JSX } from 'one/jsx';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type OTPInputOptions } from '@ui-sdk/core/otp-input'
-import { type ReactNode } from 'react'
+import type { JSX } from 'one/jsx';
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { createToaster, type Toaster } from '@ui-sdk/core/toast'
-import { type ComponentProps, type ReactNode } from 'react'
+import { Dialog as OneDialog, Popover as OnePopover, Tooltip as OneTooltip } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import { createToaster, type Toaster } from '@ui-sdk/core/toast'
-import { type ComponentProps, type ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { Dialog as OneDialog, Popover as OnePopover, Tooltip as OneTooltip } from 'one/ui';
+import type { ComponentProps, ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type RatingItemState, type RatingOptions } from '@ui-sdk/core/rating'
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type RatingItemState, type RatingOptions } from '@ui-sdk/core/rating'
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ReactNode } from 'react'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ProgressOptions } from '@ui-sdk/core/progress'
-import { type SliderOptions } from '@ui-sdk/core/slider'
-import { type SwitchOptions } from '@ui-sdk/core/switch'
-import {
-  type ToggleGroupOptions,
-  type ToggleOptions,
-} from '@ui-sdk/core/toggle'
-import { type ReactNode } from 'react'
-import type { JSX } from 'one/jsx'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import { type ProgressOptions } from '@ui-sdk/core/progress'
-import { type SliderOptions } from '@ui-sdk/core/slider'
-import { type SwitchOptions } from '@ui-sdk/core/switch'
-import {
-  type ToggleGroupOptions,
-  type ToggleOptions,
-} from '@ui-sdk/core/toggle'
-import { type ReactNode } from 'react'
-import type { JSX } from 'one/jsx'
+import { type ReactNode } from 'react';
 ```
 
 ```ts
-import type { JSX } from 'one/jsx'
+import { Slider as OneSlider, Switch as OneSwitch, Progress, Toggle, ToggleGroup } from 'one/ui';
+import { type ComponentProps, type ReactNode } from 'react';
 ```
 
-### Constants
-
-#### `AccordionParts`
-
 ```ts
-const AccordionParts: import("@ui-sdk/react/primitive").Parts<import("@ui-sdk/core/accordion").AccordionPrimitive, {
-    readonly root: "div";
-    readonly item: "div";
-    readonly header: "div";
-    readonly trigger: "button";
-    readonly panel: "div";
-}>;
+import { Slider as OneSlider, Switch as OneSwitch, Progress, Toggle, ToggleGroup } from 'one/ui';
+import { type ComponentProps, type ReactNode } from 'react';
 ```
 
-#### `AccordionParts`
-
 ```ts
-const AccordionParts: import("@ui-sdk/react/primitive").Parts<import("@ui-sdk/core/accordion").AccordionPrimitive, {
-    readonly root: "div";
-    readonly item: "div";
-    readonly header: "div";
-    readonly trigger: "button";
-    readonly panel: "div";
-}>;
-```
-
-#### `AlertDialogParts`
-
-```ts
-const AlertDialogParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/alert-dialog").AlertDialogPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
-        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
-        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
-    Description: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"p">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        shortcut?: string | undefined;
-        disabled?: boolean | undefined;
-        payload?: unknown;
-        focusableWhenDisabled?: boolean | undefined;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>> | undefined;
-    }, "id" | "disabled" | "shortcut" | "payload" | "focusableWhenDisabled">) => import("react").ReactElement | null;
-    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Close: (props: NoInfer<{
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
-    }, "id" | "value" | "action">) => import("react").ReactElement | null;
-};
-```
-
-#### `CollapsibleParts`
-
-```ts
-const CollapsibleParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/collapsible").CollapsiblePrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id" | "disabled" | "open" | "defaultOpen" | "onOpenChange" | "onOpenChangeComplete" | "debug" | "controller">) => import("react").ReactElement | null;
-} & {
-    Trigger: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Panel: (props: NoInfer<import("@ui-sdk/core/collapsible").CollapsiblePanelProps> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id" | keyof import("@ui-sdk/core/collapsible").CollapsiblePanelProps>) => import("react").ReactElement | null;
-};
-```
-
-#### `CollapsibleParts`
-
-```ts
-const CollapsibleParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/collapsible").CollapsiblePrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id" | "disabled" | "open" | "defaultOpen" | "onOpenChange" | "onOpenChangeComplete" | "debug" | "controller">) => import("react").ReactElement | null;
-} & {
-    Trigger: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Panel: (props: NoInfer<import("@ui-sdk/core/collapsible").CollapsiblePanelProps> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/collapsible").CollapsibleState>> | undefined;
-    }, "id" | keyof import("@ui-sdk/core/collapsible").CollapsiblePanelProps>) => import("react").ReactElement | null;
-};
-```
-
-#### `DateParts`
-
-```ts
-const DateParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/date-input").DateInputPrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<DateInputState>) => ReactNode);
-        className?: string | ((state: NoInfer<DateInputState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<DateInputState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<DateInputState>> | undefined;
-    }, "id" | "form" | "defaultValue" | "disabled" | "max" | "min" | "name" | "readOnly" | "required" | "value" | "unavailable" | "debug" | "controller" | "onValueChange" | "locale" | "granularity" | "hourCycle">) => import("react").ReactElement | null;
-} & {
-    HiddenInput: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Segment: (props: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentProps> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>> | undefined;
-    }, "id" | "segment">) => import("react").ReactElement | null;
-};
-```
-
-#### `DateParts`
-
-```ts
-const DateParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/date-input").DateInputPrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<DateInputState>) => ReactNode);
-        className?: string | ((state: NoInfer<DateInputState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<DateInputState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<DateInputState>> | undefined;
-    }, "id" | "form" | "defaultValue" | "disabled" | "max" | "min" | "name" | "readOnly" | "required" | "value" | "unavailable" | "debug" | "controller" | "onValueChange" | "locale" | "granularity" | "hourCycle">) => import("react").ReactElement | null;
-} & {
-    HiddenInput: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Segment: (props: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentProps> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/date-input").DateInputSegmentState>> | undefined;
-    }, "id" | "segment">) => import("react").ReactElement | null;
-};
-```
-
-#### `DialogParts`
-
-```ts
-const DialogParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/dialog").DialogPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
-        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
-        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
-    Description: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"p">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        shortcut?: string | undefined;
-        disabled?: boolean | undefined;
-        payload?: unknown;
-        focusableWhenDisabled?: boolean | undefined;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>> | undefined;
-    }, "id" | "disabled" | "shortcut" | "payload" | "focusableWhenDisabled">) => import("react").ReactElement | null;
-    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Close: (props: NoInfer<{
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
-    }, "id" | keyof {
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }>) => import("react").ReactElement | null;
-    Viewport: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-};
-```
-
-#### `DialogParts`
-
-```ts
-const DialogParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/dialog").DialogPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PortalProps & {
-        initialFocus?: import("@ui-sdk/core/dialog").DialogInitialFocus;
-        finalFocus?: import("@ui-sdk/core/dialog").DialogFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted">) => import("react").ReactElement | null;
-    Description: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"p">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        shortcut?: string | undefined;
-        disabled?: boolean | undefined;
-        payload?: unknown;
-        focusableWhenDisabled?: boolean | undefined;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogTriggerState>> | undefined;
-    }, "id" | "disabled" | "shortcut" | "payload" | "focusableWhenDisabled">) => import("react").ReactElement | null;
-    Backdrop: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogBackdropState>> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Close: (props: NoInfer<{
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/dialog").DialogCloseState>> | undefined;
-    }, "id" | keyof {
-        value?: string;
-        action?: (event: Event | undefined, details: import("@ui-sdk/core").ActionDetails) => unknown;
-    }>) => import("react").ReactElement | null;
-    Viewport: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-};
-```
-
-#### `FieldParts`
-
-```ts
-const FieldParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/field").FieldPrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "disabled" | "name" | "debug" | "invalid">) => ReactElement | null;
-} & {
-    Label: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"label">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id">) => ReactElement | null;
-    Description: (props: NoInfer<{
-        value?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"p">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "value">) => ReactElement | null;
-    Error: (props: NoInfer<import("@ui-sdk/core/field").FieldErrorProps & {
-        value?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldErrorState>> | undefined;
-    }, "id" | "value" | "match">) => ReactElement | null;
-    Control: (props: NoInfer<{
-        describedBy?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "describedBy">) => ReactElement | null;
-};
-```
-
-#### `FieldParts`
-
-```ts
-const FieldParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/field").FieldPrimitive> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "disabled" | "name" | "debug" | "invalid">) => ReactElement | null;
-} & {
-    Label: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"label">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id">) => ReactElement | null;
-    Description: (props: NoInfer<{
-        value?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"p">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "value">) => ReactElement | null;
-    Error: (props: NoInfer<import("@ui-sdk/core/field").FieldErrorProps & {
-        value?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldErrorState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldErrorState>> | undefined;
-    }, "id" | "value" | "match">) => ReactElement | null;
-    Control: (props: NoInfer<{
-        describedBy?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"input">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/field").FieldState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/field").FieldState>> | undefined;
-    }, "id" | "describedBy">) => ReactElement | null;
-};
-```
-
-#### `PopoverParts`
-
-```ts
-const PopoverParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/popover").PopoverPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PositionProps & import("@ui-sdk/core").PortalProps & {
-        side?: import("@ui-sdk/core").PositionProps["side"];
-        align?: import("@ui-sdk/core").PositionProps["align"];
-        sideOffset?: number;
-        alignOffset?: number;
-        initialFocus?: import("@ui-sdk/core/popover").PopoverInitialFocus;
-        finalFocus?: import("@ui-sdk/core/popover").PopoverFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted" | keyof import("@ui-sdk/core").PositionProps>) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        disabled?: boolean;
-        focusableWhenDisabled?: boolean;
-        payload?: unknown;
-        shortcut?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>> | undefined;
-    }, "id" | keyof {
-        disabled?: boolean;
-        focusableWhenDisabled?: boolean;
-        payload?: unknown;
-        shortcut?: string;
-    }>) => import("react").ReactElement | null;
-};
-```
-
-#### `PopoverParts`
-
-```ts
-const PopoverParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/popover").PopoverPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Title: (props: import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"h2">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: {}) => ReactNode);
-        className?: string | ((state: {}) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: {}) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<{}> | undefined;
-    }, "id">) => import("react").ReactElement | null;
-    Content: (props: NoInfer<import("@ui-sdk/core").PositionProps & import("@ui-sdk/core").PortalProps & {
-        side?: import("@ui-sdk/core").PositionProps["side"];
-        align?: import("@ui-sdk/core").PositionProps["align"];
-        sideOffset?: number;
-        alignOffset?: number;
-        initialFocus?: import("@ui-sdk/core/popover").PopoverInitialFocus;
-        finalFocus?: import("@ui-sdk/core/popover").PopoverFinalFocus;
-        keepMounted?: boolean;
-        inline?: boolean;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/popover").PopoverContentState<unknown>>> | undefined;
-    }, "id" | "container" | "inline" | "initialFocus" | "finalFocus" | "keepMounted" | keyof import("@ui-sdk/core").PositionProps>) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        disabled?: boolean;
-        focusableWhenDisabled?: boolean;
-        payload?: unknown;
-        shortcut?: string;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/popover").PopoverTriggerState>> | undefined;
-    }, "id" | keyof {
-        disabled?: boolean;
-        focusableWhenDisabled?: boolean;
-        payload?: unknown;
-        shortcut?: string;
-    }>) => import("react").ReactElement | null;
-};
-```
-
-#### `TooltipParts`
-
-```ts
-const TooltipParts: {
-    Root: (props: import("@ui-sdk/core").OptionsOf<import("@ui-sdk/core/tooltip").TooltipPrimitive> & {
-        children?: React.ReactNode;
-    }) => React.ReactElement | null;
-} & {
-    Content: (props: NoInfer<import("@ui-sdk/core").PositionProps & import("@ui-sdk/core").PortalProps & {
-        side?: import("@ui-sdk/core").PositionProps["side"];
-        align?: import("@ui-sdk/core").PositionProps["align"];
-        sideOffset?: number;
-        alignOffset?: number;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"div">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipContentState<unknown>>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipContentState<unknown>>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipContentState<unknown>>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/tooltip").TooltipContentState<unknown>>> | undefined;
-    }, "id" | "container" | keyof import("@ui-sdk/core").PositionProps>) => import("react").ReactElement | null;
-    Trigger: (props: NoInfer<{
-        payload?: unknown;
-    }> & import("@ui-sdk/core").BaseSlotProps & Omit<Omit<import("one/jsx").HostProps<"button">, "className" | "style" | "children"> & {
-        children?: ReactNode | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipTriggerState>) => ReactNode);
-        className?: string | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipTriggerState>) => string | undefined) | undefined;
-        style?: import("one/jsx").CSSProperties | ((state: NoInfer<import("@ui-sdk/core/tooltip").TooltipTriggerState>) => import("one/jsx").CSSProperties | undefined) | undefined;
-        render?: import("@ui-sdk/react/primitive").RenderProp<NoInfer<import("@ui-sdk/core/tooltip").TooltipTriggerState>> | undefined;
-    }, "id" | "payload">) => import("react").ReactElement | null;
-};
+import type { JSX } from 'one/jsx';
 ```
 
 ### Types
@@ -1850,14 +1291,11 @@ const TooltipParts: {
 Open state and sections of a themed accordion.
 
 ```ts
-export type AccordionProps = Omit<
-  ComponentProps<typeof AccordionParts.Root>,
-  'children' | 'className' | 'aria-label'
-> & {
-  sections: readonly AccordionSection[]
-  label?: string
-  className?: string
-}
+export type AccordionProps = Omit<ComponentProps<typeof AccordionParts.Root>, 'children' | 'className' | 'aria-label'> & {
+    sections: readonly AccordionSection[];
+    label?: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -1876,14 +1314,11 @@ export type AccordionProps = Omit<
 Open state and sections of a themed accordion.
 
 ```ts
-export type AccordionProps = Omit<
-  ComponentProps<typeof AccordionParts.Root>,
-  'children' | 'className' | 'aria-label'
-> & {
-  sections: readonly AccordionSection[]
-  label?: string
-  className?: string
-}
+export type AccordionProps = Omit<ComponentProps<typeof AccordionParts.Root>, 'children' | 'className' | 'aria-label'> & {
+    sections: readonly AccordionSection[];
+    label?: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -1903,11 +1338,11 @@ A named section inside a disclosure group.
 
 ```ts
 export type AccordionSection = {
-  value: string
-  title: ReactNode
-  children: ReactNode
-  disabled?: boolean
-}
+    value: string;
+    title: ReactNode;
+    children: ReactNode;
+    disabled?: boolean;
+};
 ```
 
 **Properties**
@@ -1930,11 +1365,11 @@ A named section inside a disclosure group.
 
 ```ts
 export type AccordionSection = {
-  value: string
-  title: ReactNode
-  children: ReactNode
-  disabled?: boolean
-}
+    value: string;
+    title: ReactNode;
+    children: ReactNode;
+    disabled?: boolean;
+};
 ```
 
 **Properties**
@@ -1951,19 +1386,31 @@ export type AccordionSection = {
 - `disabled`
   Disables this section's trigger.
 
+#### `CalendarDay`
+
+```ts
+type CalendarDay = ReturnType<typeof useCalendar>['days'][number];
+```
+
+#### `CalendarDay`
+
+```ts
+type CalendarDay = ReturnType<typeof useCalendar>['days'][number];
+```
+
 #### `CalendarOptions`
 
 Options for generating and navigating a calendar month.
 
 ```ts
 export type CalendarOptions = {
-  min?: string
-  max?: string
-  initialMonth?: string
-  locale?: string
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
-  isDateDisabled?: (date: string) => boolean
-}
+    min?: string;
+    max?: string;
+    initialMonth?: string;
+    locale?: string;
+    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+    isDateDisabled?: (date: string) => boolean;
+};
 ```
 
 **Properties**
@@ -1992,13 +1439,13 @@ Options for generating and navigating a calendar month.
 
 ```ts
 export type CalendarOptions = {
-  min?: string
-  max?: string
-  initialMonth?: string
-  locale?: string
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
-  isDateDisabled?: (date: string) => boolean
-}
+    min?: string;
+    max?: string;
+    initialMonth?: string;
+    locale?: string;
+    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+    isDateDisabled?: (date: string) => boolean;
+};
 ```
 
 **Properties**
@@ -2025,10 +1472,10 @@ export type CalendarOptions = {
 
 ```ts
 type CalendarPresentation = CalendarOptions & {
-  className?: string
-  label?: string
-  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
-}
+    className?: string;
+    label?: string;
+    renderDay?: (day: CalendarDay) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2046,10 +1493,10 @@ type CalendarPresentation = CalendarOptions & {
 
 ```ts
 type CalendarPresentation = CalendarOptions & {
-  className?: string
-  label?: string
-  renderDay?: (day: ReturnType<typeof useCalendar>['days'][number]) => ReactNode
-}
+    className?: string;
+    label?: string;
+    renderDay?: (day: CalendarDay) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2068,8 +1515,7 @@ type CalendarPresentation = CalendarOptions & {
 Calendar layout, date constraints and single or range selection.
 
 ```ts
-export type CalendarProps = CalendarPresentation &
-  (SingleCalendar | RangeCalendar)
+export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar);
 ```
 
 #### `CalendarProps`
@@ -2077,8 +1523,7 @@ export type CalendarProps = CalendarPresentation &
 Calendar layout, date constraints and single or range selection.
 
 ```ts
-export type CalendarProps = CalendarPresentation &
-  (SingleCalendar | RangeCalendar)
+export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar);
 ```
 
 #### `CalendarRange`
@@ -2087,9 +1532,9 @@ ISO date strings bounding a selected period, inclusive.
 
 ```ts
 export type CalendarRange = {
-  start: string
-  end: string
-}
+    start: string;
+    end: string;
+};
 ```
 
 **Properties**
@@ -2106,9 +1551,9 @@ ISO date strings bounding a selected period, inclusive.
 
 ```ts
 export type CalendarRange = {
-  start: string
-  end: string
-}
+    start: string;
+    end: string;
+};
 ```
 
 **Properties**
@@ -2124,18 +1569,17 @@ export type CalendarRange = {
 A themed checkbox with a label and optional supporting text.
 
 ```ts
-export type CheckboxInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  'type' | 'className' | 'children' | 'onChange' | 'readOnly'
-> & {
-  label: ReactNode
-  description?: ReactNode
-  className?: string
-  readOnly?: boolean
-  indeterminate?: boolean
-  onChange?: JSX.IntrinsicElements['input']['onChange']
-  renderIndicator?: (state: { indeterminate: boolean }) => ReactNode
-}
+export type CheckboxInputProps = Omit<JSX.IntrinsicElements['input'], 'type' | 'className' | 'children' | 'onChange' | 'readOnly'> & {
+    label: ReactNode;
+    description?: ReactNode;
+    className?: string;
+    readOnly?: boolean;
+    indeterminate?: boolean;
+    onChange?: JSX.IntrinsicElements['input']['onChange'];
+    renderIndicator?: (state: {
+        indeterminate: boolean;
+    }) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2166,18 +1610,17 @@ export type CheckboxInputProps = Omit<
 A themed checkbox with a label and optional supporting text.
 
 ```ts
-export type CheckboxInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  'type' | 'className' | 'children' | 'onChange' | 'readOnly'
-> & {
-  label: ReactNode
-  description?: ReactNode
-  className?: string
-  readOnly?: boolean
-  indeterminate?: boolean
-  onChange?: JSX.IntrinsicElements['input']['onChange']
-  renderIndicator?: (state: { indeterminate: boolean }) => ReactNode
-}
+export type CheckboxInputProps = Omit<JSX.IntrinsicElements['input'], 'type' | 'className' | 'children' | 'onChange' | 'readOnly'> & {
+    label: ReactNode;
+    description?: ReactNode;
+    className?: string;
+    readOnly?: boolean;
+    indeterminate?: boolean;
+    onChange?: JSX.IntrinsicElements['input']['onChange'];
+    renderIndicator?: (state: {
+        indeterminate: boolean;
+    }) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2209,19 +1652,19 @@ A themed group for choosing any number of supplied options.
 
 ```ts
 export type CheckboxListProps = {
-  label: string
-  options: readonly ControlOption[]
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  onValueChange?: (values: string[]) => void
-  disabled?: boolean
-  readOnly?: boolean
-  horizontal?: boolean
-  hasDividers?: boolean
-  name?: string
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    label: string;
+    options: readonly ControlOption[];
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    onValueChange?: (values: string[]) => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    horizontal?: boolean;
+    hasDividers?: boolean;
+    name?: string;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2268,19 +1711,19 @@ A themed group for choosing any number of supplied options.
 
 ```ts
 export type CheckboxListProps = {
-  label: string
-  options: readonly ControlOption[]
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  onValueChange?: (values: string[]) => void
-  disabled?: boolean
-  readOnly?: boolean
-  horizontal?: boolean
-  hasDividers?: boolean
-  name?: string
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    label: string;
+    options: readonly ControlOption[];
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    onValueChange?: (values: string[]) => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    horizontal?: boolean;
+    hasDividers?: boolean;
+    name?: string;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -2325,14 +1768,14 @@ export type CheckboxListProps = {
 
 ```ts
 type Choices = {
-  label: string
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  disabled?: boolean
-  fill?: boolean
-  className?: string
-}
+    label: string;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    disabled?: boolean;
+    fill?: boolean;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2362,14 +1805,14 @@ type Choices = {
 
 ```ts
 type Choices = {
-  label: string
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  disabled?: boolean
-  fill?: boolean
-  className?: string
-}
+    label: string;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    disabled?: boolean;
+    fill?: boolean;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2400,15 +1843,12 @@ type Choices = {
 A single section that can be opened or closed.
 
 ```ts
-export type CollapsibleProps = Omit<
-  ComponentProps<typeof CollapsibleParts.Root>,
-  'children' | 'className'
-> & {
-  trigger: ReactNode
-  children: ReactNode
-  keepMounted?: boolean
-  className?: string
-}
+export type CollapsibleProps = Omit<ComponentProps<typeof CollapsibleParts.Root>, 'children' | 'className'> & {
+    trigger: ReactNode;
+    children: ReactNode;
+    keepMounted?: boolean;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2430,15 +1870,12 @@ export type CollapsibleProps = Omit<
 A single section that can be opened or closed.
 
 ```ts
-export type CollapsibleProps = Omit<
-  ComponentProps<typeof CollapsibleParts.Root>,
-  'children' | 'className'
-> & {
-  trigger: ReactNode
-  children: ReactNode
-  keepMounted?: boolean
-  className?: string
-}
+export type CollapsibleProps = Omit<ComponentProps<typeof CollapsibleParts.Root>, 'children' | 'className'> & {
+    trigger: ReactNode;
+    children: ReactNode;
+    keepMounted?: boolean;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2460,27 +1897,52 @@ export type CollapsibleProps = Omit<
 Settings for a flexible color picker with a hue, saturation, and brightness surface.
 
 ```ts
-export type ColorPickerProps = Pick<
-  ColorPickerOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'onValueCommit'
-  | 'format'
-  | 'disabled'
-  | 'readOnly'
-  | 'name'
-  | 'form'
-> & {
-  label: string
-  children?: ReactNode
-  showAlpha?: boolean
-  presets?: readonly ColorPreset[]
-  className?: string
-}
+export type ColorPickerProps = {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onValueCommit?: (value: string) => void;
+    format?: 'hex' | 'rgb' | 'hsl';
+    disabled?: boolean;
+    readOnly?: boolean;
+    name?: string;
+    form?: string;
+    label: string;
+    children?: ReactNode;
+    showAlpha?: boolean;
+    presets?: readonly ColorPreset[];
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `onValueChange`
+  Receives the next value.
+
+- `onValueCommit`
+  Receives the value when an edit finishes.
+
+- `format`
+  Output format for the color.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
 
 - `label`
   Accessible name of the picker.
@@ -2502,27 +1964,52 @@ export type ColorPickerProps = Pick<
 Settings for a flexible color picker with a hue, saturation, and brightness surface.
 
 ```ts
-export type ColorPickerProps = Pick<
-  ColorPickerOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'onValueCommit'
-  | 'format'
-  | 'disabled'
-  | 'readOnly'
-  | 'name'
-  | 'form'
-> & {
-  label: string
-  children?: ReactNode
-  showAlpha?: boolean
-  presets?: readonly ColorPreset[]
-  className?: string
-}
+export type ColorPickerProps = {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onValueCommit?: (value: string) => void;
+    format?: 'hex' | 'rgb' | 'hsl';
+    disabled?: boolean;
+    readOnly?: boolean;
+    name?: string;
+    form?: string;
+    label: string;
+    children?: ReactNode;
+    showAlpha?: boolean;
+    presets?: readonly ColorPreset[];
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `onValueChange`
+  Receives the next value.
+
+- `onValueCommit`
+  Receives the value when an edit finishes.
+
+- `format`
+  Output format for the color.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
 
 - `label`
   Accessible name of the picker.
@@ -2545,9 +2032,9 @@ A named color offered as a quick selection.
 
 ```ts
 export type ColorPreset = {
-  label: string
-  value: string
-}
+    label: string;
+    value: string;
+};
 ```
 
 **Properties**
@@ -2564,9 +2051,9 @@ A named color offered as a quick selection.
 
 ```ts
 export type ColorPreset = {
-  label: string
-  value: string
-}
+    label: string;
+    value: string;
+};
 ```
 
 **Properties**
@@ -2583,10 +2070,10 @@ Options for a slider in a color picker.
 
 ```ts
 export type ColorSliderProps = {
-  channel?: 'hue' | 'saturation' | 'brightness' | 'alpha'
-  label?: string
-  className?: string
-}
+    channel?: 'hue' | 'saturation' | 'brightness' | 'alpha';
+    label?: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2606,10 +2093,10 @@ Options for a slider in a color picker.
 
 ```ts
 export type ColorSliderProps = {
-  channel?: 'hue' | 'saturation' | 'brightness' | 'alpha'
-  label?: string
-  className?: string
-}
+    channel?: 'hue' | 'saturation' | 'brightness' | 'alpha';
+    label?: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -2629,12 +2116,12 @@ State and actions passed to an app-owned picker surface.
 
 ```ts
 export type ComplexSelectorContext<Value> = {
-  value: Value | null
-  open: boolean
-  pending: boolean
-  select: (value: Value | null) => Promise<boolean>
-  close: () => void
-}
+    value: Value | null;
+    open: boolean;
+    pending: boolean;
+    select: (value: Value | null) => Promise<boolean>;
+    close: () => void;
+};
 ```
 
 **Properties**
@@ -2660,12 +2147,12 @@ State and actions passed to an app-owned picker surface.
 
 ```ts
 export type ComplexSelectorContext<Value> = {
-  value: Value | null
-  open: boolean
-  pending: boolean
-  select: (value: Value | null) => Promise<boolean>
-  close: () => void
-}
+    value: Value | null;
+    open: boolean;
+    pending: boolean;
+    select: (value: Value | null) => Promise<boolean>;
+    close: () => void;
+};
 ```
 
 **Properties**
@@ -2690,28 +2177,24 @@ export type ComplexSelectorContext<Value> = {
 A field backed by a caller-rendered popover.
 
 ```ts
-export type ComplexSelectorProps<Value> = Pick<
-  PopoverOptions,
-  'open' | 'onOpenChange'
-> &
-  Pick<PopoverContentProps, 'side' | 'align'> & {
-    label: string
-    id?: string
-    description?: ReactNode
-    error?: ReactNode
-    value?: Value | null
-    defaultValue?: Value | null
-    onValueChange?: (value: Value | null) => void
-    changeAction?: (value: Value | null) => void | Promise<void>
-    onChangeError?: (error: unknown) => void
-    disabled?: boolean
-    closeOnSelect?: boolean
-    placeholder?: ReactNode
-    renderValue: (value: Value) => ReactNode
-    children: (context: ComplexSelectorContext<Value>) => ReactNode
-    className?: string
-    contentClassName?: string
-  }
+export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenChange'> & Pick<PopoverContentProps, 'side' | 'align'> & {
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: Value | null;
+    defaultValue?: Value | null;
+    onValueChange?: (value: Value | null) => void;
+    changeAction?: (value: Value | null) => void | Promise<void>;
+    onChangeError?: (error: unknown) => void;
+    disabled?: boolean;
+    closeOnSelect?: boolean;
+    placeholder?: ReactNode;
+    renderValue: (value: Value) => ReactNode;
+    children: (context: ComplexSelectorContext<Value>) => ReactNode;
+    className?: string;
+    contentClassName?: string;
+};
 ```
 
 **Properties**
@@ -2769,28 +2252,24 @@ export type ComplexSelectorProps<Value> = Pick<
 A field backed by a caller-rendered popover.
 
 ```ts
-export type ComplexSelectorProps<Value> = Pick<
-  PopoverOptions,
-  'open' | 'onOpenChange'
-> &
-  Pick<PopoverContentProps, 'side' | 'align'> & {
-    label: string
-    id?: string
-    description?: ReactNode
-    error?: ReactNode
-    value?: Value | null
-    defaultValue?: Value | null
-    onValueChange?: (value: Value | null) => void
-    changeAction?: (value: Value | null) => void | Promise<void>
-    onChangeError?: (error: unknown) => void
-    disabled?: boolean
-    closeOnSelect?: boolean
-    placeholder?: ReactNode
-    renderValue: (value: Value) => ReactNode
-    children: (context: ComplexSelectorContext<Value>) => ReactNode
-    className?: string
-    contentClassName?: string
-  }
+export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenChange'> & Pick<PopoverContentProps, 'side' | 'align'> & {
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: Value | null;
+    defaultValue?: Value | null;
+    onValueChange?: (value: Value | null) => void;
+    changeAction?: (value: Value | null) => void | Promise<void>;
+    onChangeError?: (error: unknown) => void;
+    disabled?: boolean;
+    closeOnSelect?: boolean;
+    placeholder?: ReactNode;
+    renderValue: (value: Value) => ReactNode;
+    children: (context: ComplexSelectorContext<Value>) => ReactNode;
+    className?: string;
+    contentClassName?: string;
+};
 ```
 
 **Properties**
@@ -2849,11 +2328,11 @@ An option for a selection or segmented control.
 
 ```ts
 export type ControlOption = {
-  value: string
-  label: string
-  description?: string
-  disabled?: boolean
-}
+    value: string;
+    label: string;
+    description?: string;
+    disabled?: boolean;
+};
 ```
 
 **Properties**
@@ -2876,11 +2355,11 @@ An option for a selection or segmented control.
 
 ```ts
 export type ControlOption = {
-  value: string
-  label: string
-  description?: string
-  disabled?: boolean
-}
+    value: string;
+    label: string;
+    description?: string;
+    disabled?: boolean;
+};
 ```
 
 **Properties**
@@ -2902,12 +2381,7 @@ export type ControlOption = {
 CSS cubic Bézier handles, in the order x1, y1, x2, y2.
 
 ```ts
-export type CubicBezier = readonly [
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-]
+export type CubicBezier = readonly [x1: number, y1: number, x2: number, y2: number];
 ```
 
 #### `CubicBezier`
@@ -2915,12 +2389,7 @@ export type CubicBezier = readonly [
 CSS cubic Bézier handles, in the order x1, y1, x2, y2.
 
 ```ts
-export type CubicBezier = readonly [
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-]
+export type CubicBezier = readonly [x1: number, y1: number, x2: number, y2: number];
 ```
 
 #### `DateInputProps`
@@ -2928,7 +2397,7 @@ export type CubicBezier = readonly [
 A local date or time value, bounds, and form integration.
 
 ```ts
-export type DateInputProps = SegmentedInputProps
+export type DateInputProps = SegmentedInputProps;
 ```
 
 #### `DateInputProps`
@@ -2936,7 +2405,7 @@ export type DateInputProps = SegmentedInputProps
 A local date or time value, bounds, and form integration.
 
 ```ts
-export type DateInputProps = SegmentedInputProps
+export type DateInputProps = SegmentedInputProps;
 ```
 
 #### `DateRangeInputProps`
@@ -2945,25 +2414,25 @@ Configuration for a date range field with an anchored calendar.
 
 ```ts
 export type DateRangeInputProps = CalendarOptions & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  value?: CalendarRange | null
-  defaultValue?: CalendarRange | null
-  onValueChange?: (range: CalendarRange | null) => void
-  presets?: readonly DateRangePreset[]
-  minDays?: number
-  maxDays?: number
-  disabled?: boolean
-  clearable?: boolean
-  clearLabel?: string
-  placeholder?: string
-  startName?: string
-  endName?: string
-  className?: string
-  renderDay?: CalendarProps['renderDay']
-}
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: CalendarRange | null;
+    defaultValue?: CalendarRange | null;
+    onValueChange?: (range: CalendarRange | null) => void;
+    presets?: readonly DateRangePreset[];
+    minDays?: number;
+    maxDays?: number;
+    disabled?: boolean;
+    clearable?: boolean;
+    clearLabel?: string;
+    placeholder?: string;
+    startName?: string;
+    endName?: string;
+    className?: string;
+    renderDay?: CalendarProps['renderDay'];
+};
 ```
 
 **Properties**
@@ -3028,25 +2497,25 @@ Configuration for a date range field with an anchored calendar.
 
 ```ts
 export type DateRangeInputProps = CalendarOptions & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  value?: CalendarRange | null
-  defaultValue?: CalendarRange | null
-  onValueChange?: (range: CalendarRange | null) => void
-  presets?: readonly DateRangePreset[]
-  minDays?: number
-  maxDays?: number
-  disabled?: boolean
-  clearable?: boolean
-  clearLabel?: string
-  placeholder?: string
-  startName?: string
-  endName?: string
-  className?: string
-  renderDay?: CalendarProps['renderDay']
-}
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: CalendarRange | null;
+    defaultValue?: CalendarRange | null;
+    onValueChange?: (range: CalendarRange | null) => void;
+    presets?: readonly DateRangePreset[];
+    minDays?: number;
+    maxDays?: number;
+    disabled?: boolean;
+    clearable?: boolean;
+    clearLabel?: string;
+    placeholder?: string;
+    startName?: string;
+    endName?: string;
+    className?: string;
+    renderDay?: CalendarProps['renderDay'];
+};
 ```
 
 **Properties**
@@ -3111,9 +2580,9 @@ A named shortcut to a complete inclusive date range.
 
 ```ts
 export type DateRangePreset = {
-  label: string
-  value: CalendarRange
-}
+    label: string;
+    value: CalendarRange;
+};
 ```
 
 **Properties**
@@ -3130,9 +2599,9 @@ A named shortcut to a complete inclusive date range.
 
 ```ts
 export type DateRangePreset = {
-  label: string
-  value: CalendarRange
-}
+    label: string;
+    value: CalendarRange;
+};
 ```
 
 **Properties**
@@ -3145,23 +2614,36 @@ export type DateRangePreset = {
 
 #### `DialogProps`
 
-A modal presentation with shared dialog behavior and Onyxia-rendered content.
+A modal presentation with shared content chrome and One's native presentation behavior.
 
 ```ts
-export type DialogProps = Omit<
-  ComponentProps<typeof DialogParts.Root>,
-  'children'
-> & {
-  trigger?: string
-  title: string
-  description?: string
-  children?: ReactNode
-  closeLabel?: string | null
-  className?: string
-}
+export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children' | 'open' | 'onOpenChange' | 'presentation'> & {
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange'];
+    presentation?: 'dialog' | 'sheet' | 'adaptive';
+    trigger?: string;
+    title: string;
+    description?: string;
+    children?: ReactNode;
+    closeLabel?: string | null;
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `open`
+  Controlled visibility.
+
+- `defaultOpen`
+  Initial visibility when uncontrolled.
+
+- `onOpenChange`
+  Receives a visibility change request.
+
+- `presentation`
+  Preferred way to present the surface.
 
 - `trigger`
   Visible label of the button that opens the dialog. Omit for programmatic opening.
@@ -3183,23 +2665,36 @@ export type DialogProps = Omit<
 
 #### `DialogProps`
 
-A modal presentation with shared dialog behavior and Onyxia-rendered content.
+A modal presentation with shared content chrome and One's native presentation behavior.
 
 ```ts
-export type DialogProps = Omit<
-  ComponentProps<typeof DialogParts.Root>,
-  'children'
-> & {
-  trigger?: string
-  title: string
-  description?: string
-  children?: ReactNode
-  closeLabel?: string | null
-  className?: string
-}
+export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children' | 'open' | 'onOpenChange' | 'presentation'> & {
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange'];
+    presentation?: 'dialog' | 'sheet' | 'adaptive';
+    trigger?: string;
+    title: string;
+    description?: string;
+    children?: ReactNode;
+    closeLabel?: string | null;
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `open`
+  Controlled visibility.
+
+- `defaultOpen`
+  Initial visibility when uncontrolled.
+
+- `onOpenChange`
+  Receives a visibility change request.
+
+- `presentation`
+  Preferred way to present the surface.
 
 - `trigger`
   Visible label of the button that opens the dialog. Omit for programmatic opening.
@@ -3225,13 +2720,13 @@ Controlled or uncontrolled cubic Bézier editing and drag preview.
 
 ```ts
 export type EasingEditorOptions = {
-  label: string
-  value?: CubicBezier
-  defaultValue?: CubicBezier
-  disabled?: boolean
-  onValueChange?: (curve: CubicBezier) => void
-  onPreview?: (curve: CubicBezier | undefined) => void
-}
+    label: string;
+    value?: CubicBezier;
+    defaultValue?: CubicBezier;
+    disabled?: boolean;
+    onValueChange?: (curve: CubicBezier) => void;
+    onPreview?: (curve: CubicBezier | undefined) => void;
+};
 ```
 
 **Properties**
@@ -3260,13 +2755,13 @@ Controlled or uncontrolled cubic Bézier editing and drag preview.
 
 ```ts
 export type EasingEditorOptions = {
-  label: string
-  value?: CubicBezier
-  defaultValue?: CubicBezier
-  disabled?: boolean
-  onValueChange?: (curve: CubicBezier) => void
-  onPreview?: (curve: CubicBezier | undefined) => void
-}
+    label: string;
+    value?: CubicBezier;
+    defaultValue?: CubicBezier;
+    disabled?: boolean;
+    onValueChange?: (curve: CubicBezier) => void;
+    onPreview?: (curve: CubicBezier | undefined) => void;
+};
 ```
 
 **Properties**
@@ -3295,9 +2790,9 @@ Display options for the curve editor and its motion preview.
 
 ```ts
 export type EasingEditorProps = EasingEditorOptions & {
-  className?: string
-  durationMs?: number
-}
+    className?: string;
+    durationMs?: number;
+};
 ```
 
 **Properties**
@@ -3314,9 +2809,9 @@ Display options for the curve editor and its motion preview.
 
 ```ts
 export type EasingEditorProps = EasingEditorOptions & {
-  className?: string
-  durationMs?: number
-}
+    className?: string;
+    durationMs?: number;
+};
 ```
 
 **Properties**
@@ -3331,20 +2826,15 @@ export type EasingEditorProps = EasingEditorOptions & {
 
 ```ts
 type EditorFrameProps = {
-  label?: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  className?: string
-  classNames?: Partial<
-    Record<
-      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
-      string
-    >
-  >
-}
+    label?: ReactNode;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    className?: string;
+    classNames?: Partial<Record<'field' | 'label' | 'description' | 'error' | 'input' | 'clear', string>>;
+};
 ```
 
 **Properties**
@@ -3377,20 +2867,15 @@ type EditorFrameProps = {
 
 ```ts
 type EditorFrameProps = {
-  label?: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  className?: string
-  classNames?: Partial<
-    Record<
-      'field' | 'label' | 'description' | 'error' | 'input' | 'clear',
-      string
-    >
-  >
-}
+    label?: ReactNode;
+    description?: ReactNode;
+    error?: ReactNode;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    className?: string;
+    classNames?: Partial<Record<'field' | 'label' | 'description' | 'error' | 'input' | 'clear', string>>;
+};
 ```
 
 **Properties**
@@ -3424,16 +2909,13 @@ type EditorFrameProps = {
 A form field with a label, optional description, and validation feedback.
 
 ```ts
-export type FieldProps = Omit<
-  ComponentProps<typeof FieldParts.Root>,
-  'children' | 'className'
-> & {
-  label: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  children: ReactElement
-  className?: string
-}
+export type FieldProps = Omit<ComponentProps<typeof FieldParts.Root>, 'children' | 'className'> & {
+    label: ReactNode;
+    description?: ReactNode;
+    error?: ReactNode;
+    children: ReactElement;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -3458,16 +2940,13 @@ export type FieldProps = Omit<
 A form field with a label, optional description, and validation feedback.
 
 ```ts
-export type FieldProps = Omit<
-  ComponentProps<typeof FieldParts.Root>,
-  'children' | 'className'
-> & {
-  label: ReactNode
-  description?: ReactNode
-  error?: ReactNode
-  children: ReactElement
-  className?: string
-}
+export type FieldProps = Omit<ComponentProps<typeof FieldParts.Root>, 'children' | 'className'> & {
+    label: ReactNode;
+    description?: ReactNode;
+    error?: ReactNode;
+    children: ReactElement;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -3487,23 +2966,59 @@ export type FieldProps = Omit<
 - `className`
   Additional class on the field.
 
+#### `Handler`
+
+```ts
+type Handler = (event: Event, details: ToastActionDetails) => unknown;
+```
+
+#### `Handler`
+
+```ts
+type Handler = (event: Event, details: ToastActionDetails) => unknown;
+```
+
+#### `HoverCardContentProps`
+
+```ts
+type HoverCardContentProps = ComponentProps<typeof Popover.Popup>;
+```
+
+#### `HoverCardContentProps`
+
+```ts
+type HoverCardContentProps = ComponentProps<typeof Popover.Popup>;
+```
+
+#### `HoverCardOptions`
+
+```ts
+type HoverCardOptions = ComponentProps<typeof Popover.Root> & ComponentProps<typeof Popover.Trigger> & {
+    defaultOpen?: boolean;
+};
+```
+
+#### `HoverCardOptions`
+
+```ts
+type HoverCardOptions = ComponentProps<typeof Popover.Root> & ComponentProps<typeof Popover.Trigger> & {
+    defaultOpen?: boolean;
+};
+```
+
 #### `HoverCardProps`
 
 A link and its optional hover or keyboard-focus preview.
 
 ```ts
-export type HoverCardProps = Pick<
-  HoverCardOptions,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'
-> &
-  Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
-    href: string
-    children: ReactNode
-    content: ReactNode
-    label?: string
-    className?: string
-    triggerClassName?: string
-  }
+export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'> & Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
+    href: string;
+    children: ReactNode;
+    content: ReactNode;
+    label?: string;
+    className?: string;
+    triggerClassName?: string;
+};
 ```
 
 **Properties**
@@ -3531,18 +3046,14 @@ export type HoverCardProps = Pick<
 A link and its optional hover or keyboard-focus preview.
 
 ```ts
-export type HoverCardProps = Pick<
-  HoverCardOptions,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'
-> &
-  Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
-    href: string
-    children: ReactNode
-    content: ReactNode
-    label?: string
-    className?: string
-    triggerClassName?: string
-  }
+export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'> & Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
+    href: string;
+    children: ReactNode;
+    content: ReactNode;
+    label?: string;
+    className?: string;
+    triggerClassName?: string;
+};
 ```
 
 **Properties**
@@ -3570,32 +3081,69 @@ export type HoverCardProps = Pick<
 Configuration for an editable or read-only rating.
 
 ```ts
-export type InputRatingProps = Pick<
-  RatingOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'max'
-  | 'step'
-  | 'deselectable'
-  | 'disabled'
-  | 'readOnly'
-  | 'required'
-  | 'name'
-  | 'form'
-  | 'loop'
-  | 'getValueLabel'
-> & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  className?: string
-  renderItem?: (state: RatingItemState) => ReactNode
-}
+export type InputRatingProps = {
+    value?: number | null;
+    defaultValue?: number | null;
+    onValueChange?: (value: number | null) => void;
+    max?: number;
+    step?: number;
+    deselectable?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    form?: string;
+    loop?: boolean;
+    getValueLabel?: (score: number, max: number) => string;
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    className?: string;
+    renderItem?: (state: RatingItemState) => ReactNode;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `onValueChange`
+  Receives the next value.
+
+- `max`
+  Upper bound.
+
+- `step`
+  Increment between selectable scores.
+
+- `deselectable`
+  Allows selecting the current score again to clear it.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `required`
+  Marks the control as required.
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
+
+- `loop`
+  Wraps keyboard navigation at the ends.
+
+- `getValueLabel`
+  Formats the accessible value.
 
 - `label`
   Visible label associated with the rating.
@@ -3620,32 +3168,69 @@ export type InputRatingProps = Pick<
 Configuration for an editable or read-only rating.
 
 ```ts
-export type InputRatingProps = Pick<
-  RatingOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'max'
-  | 'step'
-  | 'deselectable'
-  | 'disabled'
-  | 'readOnly'
-  | 'required'
-  | 'name'
-  | 'form'
-  | 'loop'
-  | 'getValueLabel'
-> & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  className?: string
-  renderItem?: (state: RatingItemState) => ReactNode
-}
+export type InputRatingProps = {
+    value?: number | null;
+    defaultValue?: number | null;
+    onValueChange?: (value: number | null) => void;
+    max?: number;
+    step?: number;
+    deselectable?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    form?: string;
+    loop?: boolean;
+    getValueLabel?: (score: number, max: number) => string;
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    className?: string;
+    renderItem?: (state: RatingItemState) => ReactNode;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `onValueChange`
+  Receives the next value.
+
+- `max`
+  Upper bound.
+
+- `step`
+  Increment between selectable scores.
+
+- `deselectable`
+  Allows selecting the current score again to clear it.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `required`
+  Marks the control as required.
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
+
+- `loop`
+  Wraps keyboard navigation at the ends.
+
+- `getValueLabel`
+  Formats the accessible value.
 
 - `label`
   Visible label associated with the rating.
@@ -3664,6 +3249,18 @@ export type InputRatingProps = Pick<
 
 - `renderItem`
   Replaces the star artwork while retaining the rating controls.
+
+#### `Kind`
+
+```ts
+type Kind = 'success' | 'error' | 'info' | 'warning' | 'loading';
+```
+
+#### `Kind`
+
+```ts
+type Kind = 'success' | 'error' | 'info' | 'warning' | 'loading';
+```
 
 #### `MenuProps`
 
@@ -3671,10 +3268,10 @@ Props for the themed parts of a dropdown command menu.
 
 ```ts
 export type MenuProps = {
-  trigger: string
-  children: ReactNode
-  className?: string
-}
+    trigger: string;
+    children: ReactNode;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -3683,7 +3280,7 @@ export type MenuProps = {
   Label of the dropdown trigger.
 
 - `children`
-  Supply Onyxia MenuItem children.
+  Supply One Menu parts or Onyxia MenuItem children.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3694,10 +3291,10 @@ Props for the themed parts of a dropdown command menu.
 
 ```ts
 export type MenuProps = {
-  trigger: string
-  children: ReactNode
-  className?: string
-}
+    trigger: string;
+    children: ReactNode;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -3706,7 +3303,7 @@ export type MenuProps = {
   Label of the dropdown trigger.
 
 - `children`
-  Supply Onyxia MenuItem children.
+  Supply One Menu parts or Onyxia MenuItem children.
 
 - `className`
   Extra CSS class on the menu surface.
@@ -3716,23 +3313,44 @@ export type MenuProps = {
 A bounded numeric reading and its circular presentation.
 
 ```ts
-export type MeterProps = Pick<
-  MeterOptions,
-  'value' | 'min' | 'max' | 'format' | 'locale' | 'getValueLabel'
-> & {
-  label: string
-  showLabel?: boolean
-  showValue?: boolean
-  size?: number
-  strokeWidth?: number
-  color?: string
-  trackColor?: string
-  className?: string
-  renderIndicator?: (state: MeterState) => ReactNode
-}
+export type MeterProps = {
+    value: number;
+    min?: number;
+    max?: number;
+    format?: Intl.NumberFormatOptions;
+    locale?: string;
+    getValueLabel?: (value: number, state: MeterState) => string;
+    label: string;
+    showLabel?: boolean;
+    showValue?: boolean;
+    size?: number;
+    strokeWidth?: number;
+    color?: string;
+    trackColor?: string;
+    className?: string;
+    renderIndicator?: (state: MeterState) => ReactNode;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `min`
+  Lower bound.
+
+- `max`
+  Upper bound.
+
+- `format`
+  Number formatting options.
+
+- `locale`
+  Locale for display formatting.
+
+- `getValueLabel`
+  Formats the accessible value.
 
 - `label`
   Accessible name of the measured quantity.
@@ -3766,23 +3384,44 @@ export type MeterProps = Pick<
 A bounded numeric reading and its circular presentation.
 
 ```ts
-export type MeterProps = Pick<
-  MeterOptions,
-  'value' | 'min' | 'max' | 'format' | 'locale' | 'getValueLabel'
-> & {
-  label: string
-  showLabel?: boolean
-  showValue?: boolean
-  size?: number
-  strokeWidth?: number
-  color?: string
-  trackColor?: string
-  className?: string
-  renderIndicator?: (state: MeterState) => ReactNode
-}
+export type MeterProps = {
+    value: number;
+    min?: number;
+    max?: number;
+    format?: Intl.NumberFormatOptions;
+    locale?: string;
+    getValueLabel?: (value: number, state: MeterState) => string;
+    label: string;
+    showLabel?: boolean;
+    showValue?: boolean;
+    size?: number;
+    strokeWidth?: number;
+    color?: string;
+    trackColor?: string;
+    className?: string;
+    renderIndicator?: (state: MeterState) => ReactNode;
+};
 ```
 
 **Properties**
+
+- `value`
+  Controlled value.
+
+- `min`
+  Lower bound.
+
+- `max`
+  Upper bound.
+
+- `format`
+  Number formatting options.
+
+- `locale`
+  Locale for display formatting.
+
+- `getValueLabel`
+  Formats the accessible value.
 
 - `label`
   Accessible name of the measured quantity.
@@ -3810,21 +3449,45 @@ export type MeterProps = Pick<
 
 - `renderIndicator`
   Replaces the ring with presentation based on the reading and percentage.
+
+#### `MeterState`
+
+```ts
+type MeterState = {
+    min: number;
+    max: number;
+    value: number;
+    percent: number;
+    text: string;
+};
+```
+
+#### `MeterState`
+
+```ts
+type MeterState = {
+    min: number;
+    max: number;
+    value: number;
+    percent: number;
+    text: string;
+};
+```
 
 #### `MultipleSelectProps`
 
 ```ts
 type MultipleSelectProps = SelectBaseProps & {
-  multiple: true
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  selectAll?: boolean
-  selectAllLabel?: string
-  clearable?: boolean
-  clearLabel?: string
-  clearIcon?: ReactNode
-  onValueChange?: (value: string[]) => void
-}
+    multiple: true;
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    selectAll?: boolean;
+    selectAllLabel?: string;
+    clearable?: boolean;
+    clearLabel?: string;
+    clearIcon?: ReactNode;
+    onValueChange?: (value: string[]) => void;
+};
 ```
 
 **Properties**
@@ -3860,16 +3523,16 @@ type MultipleSelectProps = SelectBaseProps & {
 
 ```ts
 type MultipleSelectProps = SelectBaseProps & {
-  multiple: true
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  selectAll?: boolean
-  selectAllLabel?: string
-  clearable?: boolean
-  clearLabel?: string
-  clearIcon?: ReactNode
-  onValueChange?: (value: string[]) => void
-}
+    multiple: true;
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    selectAll?: boolean;
+    selectAllLabel?: string;
+    clearable?: boolean;
+    clearLabel?: string;
+    clearIcon?: ReactNode;
+    onValueChange?: (value: string[]) => void;
+};
 ```
 
 **Properties**
@@ -3906,14 +3569,11 @@ type MultipleSelectProps = SelectBaseProps & {
 An editable number with the editor's native keyboard, bounds and step attributes.
 
 ```ts
-export type NumberInputProps = Omit<
-  TextInputProps,
-  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
-> & {
-  value?: number | null
-  defaultValue?: number
-  onValueChange?: (value: number | null) => void
-}
+export type NumberInputProps = Omit<TextInputProps, 'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'> & {
+    value?: number | null;
+    defaultValue?: number;
+    onValueChange?: (value: number | null) => void;
+};
 ```
 
 **Properties**
@@ -3932,14 +3592,11 @@ export type NumberInputProps = Omit<
 An editable number with the editor's native keyboard, bounds and step attributes.
 
 ```ts
-export type NumberInputProps = Omit<
-  TextInputProps,
-  'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'
-> & {
-  value?: number | null
-  defaultValue?: number
-  onValueChange?: (value: number | null) => void
-}
+export type NumberInputProps = Omit<TextInputProps, 'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'> & {
+    value?: number | null;
+    defaultValue?: number;
+    onValueChange?: (value: number | null) => void;
+};
 ```
 
 **Properties**
@@ -3953,35 +3610,86 @@ export type NumberInputProps = Omit<
 - `onValueChange`
   Receives a finite number or null when the editor is empty or incomplete.
 
+#### `Options`
+
+```ts
+type Options<T> = {
+    id?: string;
+    title?: T;
+    description?: T;
+    type?: Kind;
+    duration?: number;
+    priority?: 'polite' | 'assertive';
+    dismissible?: boolean;
+    action?: {
+        label: T;
+        onAction?: Handler;
+        dismiss?: boolean;
+    };
+    cancel?: {
+        label: T;
+        onCancel?: Handler;
+    };
+};
+```
+
+#### `Options`
+
+```ts
+type Options<T> = {
+    id?: string;
+    title?: T;
+    description?: T;
+    type?: Kind;
+    duration?: number;
+    priority?: 'polite' | 'assertive';
+    dismissible?: boolean;
+    action?: {
+        label: T;
+        onAction?: Handler;
+        dismiss?: boolean;
+    };
+    cancel?: {
+        label: T;
+        onCancel?: Handler;
+    };
+};
+```
+
+#### `OTPInputOptions`
+
+```ts
+type OTPInputOptions = JSX.IntrinsicElements['input'] & {
+    pattern?: RegExp | string;
+    onValueChange?: (value: string) => void;
+};
+```
+
+#### `OTPInputOptions`
+
+```ts
+type OTPInputOptions = JSX.IntrinsicElements['input'] & {
+    pattern?: RegExp | string;
+    onValueChange?: (value: string) => void;
+};
+```
+
 #### `PinInputProps`
 
 Configuration for a fixed-length code field backed by one native input.
 
 ```ts
-export type PinInputProps = Pick<
-  OTPInputOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'pattern'
-  | 'inputMode'
-  | 'autoComplete'
-  | 'disabled'
-  | 'readOnly'
-  | 'required'
-  | 'name'
-  | 'form'
-> & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  length?: number
-  secure?: boolean
-  onComplete?: (value: string) => void
-  className?: string
-  renderSlot?: (char: string | null, index: number) => ReactNode
-}
+export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'onValueChange' | 'pattern' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    length?: number;
+    secure?: boolean;
+    onComplete?: (value: string) => void;
+    className?: string;
+    renderSlot?: (char: string | null, index: number) => ReactNode;
+};
 ```
 
 **Properties**
@@ -4018,30 +3726,17 @@ export type PinInputProps = Pick<
 Configuration for a fixed-length code field backed by one native input.
 
 ```ts
-export type PinInputProps = Pick<
-  OTPInputOptions,
-  | 'value'
-  | 'defaultValue'
-  | 'onValueChange'
-  | 'pattern'
-  | 'inputMode'
-  | 'autoComplete'
-  | 'disabled'
-  | 'readOnly'
-  | 'required'
-  | 'name'
-  | 'form'
-> & {
-  label: string
-  id?: string
-  description?: ReactNode
-  error?: ReactNode
-  length?: number
-  secure?: boolean
-  onComplete?: (value: string) => void
-  className?: string
-  renderSlot?: (char: string | null, index: number) => ReactNode
-}
+export type PinInputProps = Pick<OTPInputOptions, 'value' | 'defaultValue' | 'onValueChange' | 'pattern' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
+    label: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    length?: number;
+    secure?: boolean;
+    onComplete?: (value: string) => void;
+    className?: string;
+    renderSlot?: (char: string | null, index: number) => ReactNode;
+};
 ```
 
 **Properties**
@@ -4073,24 +3768,49 @@ export type PinInputProps = Pick<
 - `renderSlot`
   Replaces the visible contents of a slot. The character is masked in secure mode.
 
+#### `PopoverContentProps`
+
+```ts
+type PopoverContentProps = ComponentProps<typeof SelectorParts.Popup>;
+```
+
+#### `PopoverContentProps`
+
+```ts
+type PopoverContentProps = ComponentProps<typeof SelectorParts.Popup>;
+```
+
+#### `PopoverOptions`
+
+```ts
+type PopoverOptions = ComponentProps<typeof SelectorParts.Root>;
+```
+
+#### `PopoverOptions`
+
+```ts
+type PopoverOptions = ComponentProps<typeof SelectorParts.Root>;
+```
+
 #### `PopoverProps`
 
 Content and positioning for a themed popover.
 
 ```ts
-export type PopoverProps = Pick<
-  ComponentProps<typeof PopoverParts.Root>,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'modal'
-> & {
-  trigger: string
-  title: string
-  children?: ReactNode
-  side?: ComponentProps<typeof PopoverParts.Content>['side']
-  className?: string
-}
+export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
+    defaultOpen?: boolean;
+    trigger: string;
+    title: string;
+    children?: ReactNode;
+    side?: ComponentProps<typeof OnePopover.Popup>['side'];
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `defaultOpen`
+  Initial visibility when uncontrolled.
 
 - `trigger`
   Visible label of the opening button.
@@ -4102,7 +3822,7 @@ export type PopoverProps = Pick<
   Content displayed in the popover.
 
 - `side`
-  Preferred side of the trigger.
+  Preferred side of the trigger, where the platform exposes positioning.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -4112,19 +3832,20 @@ export type PopoverProps = Pick<
 Content and positioning for a themed popover.
 
 ```ts
-export type PopoverProps = Pick<
-  ComponentProps<typeof PopoverParts.Root>,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'modal'
-> & {
-  trigger: string
-  title: string
-  children?: ReactNode
-  side?: ComponentProps<typeof PopoverParts.Content>['side']
-  className?: string
-}
+export type PopoverProps = Pick<ComponentProps<typeof OnePopover.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
+    defaultOpen?: boolean;
+    trigger: string;
+    title: string;
+    children?: ReactNode;
+    side?: ComponentProps<typeof OnePopover.Popup>['side'];
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `defaultOpen`
+  Initial visibility when uncontrolled.
 
 - `trigger`
   Visible label of the opening button.
@@ -4136,7 +3857,7 @@ export type PopoverProps = Pick<
   Content displayed in the popover.
 
 - `side`
-  Preferred side of the trigger.
+  Preferred side of the trigger, where the platform exposes positioning.
 
 - `className`
   Extra CSS class on the popup surface.
@@ -4146,16 +3867,12 @@ export type PopoverProps = Pick<
 Progress props, with a null value for indeterminate progress.
 
 ```ts
-export type ProgressBarProps = Omit<
-  ProgressOptions & JSX.IntrinsicElements['div'],
-  'children' | 'className'
-> & {
-  label: string
-  hideLabel?: boolean
-  showValue?: boolean
-  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
-  className?: string
-}
+export type ProgressBarProps = Omit<ComponentProps<typeof Progress.Root>, 'children' | 'skin' | 'render'> & {
+    label: string;
+    hideLabel?: boolean;
+    showValue?: boolean;
+    variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral';
+};
 ```
 
 **Properties**
@@ -4172,24 +3889,17 @@ export type ProgressBarProps = Omit<
 - `variant`
   The track fill's semantic color.
 
-- `className`
-  Extra CSS class on the progress indicator.
-
 #### `ProgressBarProps`
 
 Progress props, with a null value for indeterminate progress.
 
 ```ts
-export type ProgressBarProps = Omit<
-  ProgressOptions & JSX.IntrinsicElements['div'],
-  'children' | 'className'
-> & {
-  label: string
-  hideLabel?: boolean
-  showValue?: boolean
-  variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral'
-  className?: string
-}
+export type ProgressBarProps = Omit<ComponentProps<typeof Progress.Root>, 'children' | 'skin' | 'render'> & {
+    label: string;
+    hideLabel?: boolean;
+    showValue?: boolean;
+    variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral';
+};
 ```
 
 **Properties**
@@ -4206,8 +3916,17 @@ export type ProgressBarProps = Omit<
 - `variant`
   The track fill's semantic color.
 
-- `className`
-  Extra CSS class on the progress indicator.
+#### `Publish`
+
+```ts
+type Publish<T> = (title: T, options?: Options<T>) => string;
+```
+
+#### `Publish`
+
+```ts
+type Publish<T> = (title: T, options?: Options<T>) => string;
+```
 
 #### `RadioListProps`
 
@@ -4215,21 +3934,21 @@ Settings for a labeled list that allows one selected option.
 
 ```ts
 export type RadioListProps = {
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string | null) => void
-  disabled?: boolean
-  readOnly?: boolean
-  required?: boolean
-  name?: string
-  form?: string
-  label: string
-  options: readonly ControlOption[]
-  horizontal?: boolean
-  hasDividers?: boolean
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    form?: string;
+    label: string;
+    options: readonly ControlOption[];
+    horizontal?: boolean;
+    hasDividers?: boolean;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -4282,21 +4001,21 @@ Settings for a labeled list that allows one selected option.
 
 ```ts
 export type RadioListProps = {
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string | null) => void
-  disabled?: boolean
-  readOnly?: boolean
-  required?: boolean
-  name?: string
-  form?: string
-  label: string
-  options: readonly ControlOption[]
-  horizontal?: boolean
-  hasDividers?: boolean
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    form?: string;
+    label: string;
+    options: readonly ControlOption[];
+    horizontal?: boolean;
+    hasDividers?: boolean;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -4347,11 +4066,11 @@ export type RadioListProps = {
 
 ```ts
 type RangeCalendar = {
-  mode: 'range'
-  value?: CalendarRange | null
-  defaultValue?: CalendarRange | null
-  onValueChange?: (range: CalendarRange) => void
-}
+    mode: 'range';
+    value?: CalendarRange | null;
+    defaultValue?: CalendarRange | null;
+    onValueChange?: (range: CalendarRange) => void;
+};
 ```
 
 **Properties**
@@ -4372,11 +4091,11 @@ type RangeCalendar = {
 
 ```ts
 type RangeCalendar = {
-  mode: 'range'
-  value?: CalendarRange | null
-  defaultValue?: CalendarRange | null
-  onValueChange?: (range: CalendarRange) => void
-}
+    mode: 'range';
+    value?: CalendarRange | null;
+    defaultValue?: CalendarRange | null;
+    onValueChange?: (range: CalendarRange) => void;
+};
 ```
 
 **Properties**
@@ -4392,6 +4111,54 @@ type RangeCalendar = {
 
 - `onValueChange`
   Receives a range when the end is chosen.
+
+#### `RatingItemState`
+
+```ts
+type RatingItemState = {
+    index: number;
+    value: number;
+    fill: number;
+    active: boolean;
+    disabled: boolean;
+    readOnly: boolean;
+};
+```
+
+**Properties**
+
+- `value`
+  Controlled value.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+#### `RatingItemState`
+
+```ts
+type RatingItemState = {
+    index: number;
+    value: number;
+    fill: number;
+    active: boolean;
+    disabled: boolean;
+    readOnly: boolean;
+};
+```
+
+**Properties**
+
+- `value`
+  Controlled value.
+
+- `disabled`
+  Prevents user interaction.
+
+- `readOnly`
+  Prevents changes while displaying the value.
 
 #### `SegmentedControlProps`
 
@@ -4399,9 +4166,9 @@ A single choice from a group of segments.
 
 ```ts
 export type SegmentedControlProps = Choices & {
-  options: readonly ControlOption[]
-  name?: string
-}
+    options: readonly ControlOption[];
+    name?: string;
+};
 ```
 
 **Properties**
@@ -4418,9 +4185,9 @@ A single choice from a group of segments.
 
 ```ts
 export type SegmentedControlProps = Choices & {
-  options: readonly ControlOption[]
-  name?: string
-}
+    options: readonly ControlOption[];
+    name?: string;
+};
 ```
 
 **Properties**
@@ -4434,34 +4201,66 @@ export type SegmentedControlProps = Choices & {
 #### `SegmentedInputProps`
 
 ```ts
-type SegmentedInputProps = Omit<
-  ComponentProps<typeof DateParts.Root>,
-  | 'value'
-  | 'defaultValue'
-  | 'min'
-  | 'max'
-  | 'onValueChange'
-  | 'granularity'
-  | 'children'
-  | 'className'
-> & {
-  id?: string
-  value?: Date | null
-  defaultValue?: Date | null
-  min?: Date
-  max?: Date
-  onValueChange?: (value: Date | null) => void
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  'aria-describedby'?: string
-  label?: string
-  description?: ReactNode
-  error?: ReactNode
-  className?: string
-}
+type SegmentedInputProps = {
+    name?: string;
+    form?: string;
+    locale?: string;
+    disabled?: boolean;
+    required?: boolean;
+    readOnly?: boolean;
+    id?: string;
+    value?: Date | null;
+    defaultValue?: Date | null;
+    min?: Date;
+    max?: Date;
+    onValueChange?: (value: Date | null) => void;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
+    label?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
+
+- `locale`
+  Locale for display formatting.
+
+- `disabled`
+  Prevents user interaction.
+
+- `required`
+  Marks the control as required.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `id`
+  Stable element identifier.
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `min`
+  Lower bound.
+
+- `max`
+  Upper bound.
+
+- `onValueChange`
+  Receives the next value.
 
 - `label`
   Visible field label.
@@ -4478,34 +4277,66 @@ type SegmentedInputProps = Omit<
 #### `SegmentedInputProps`
 
 ```ts
-type SegmentedInputProps = Omit<
-  ComponentProps<typeof DateParts.Root>,
-  | 'value'
-  | 'defaultValue'
-  | 'min'
-  | 'max'
-  | 'onValueChange'
-  | 'granularity'
-  | 'children'
-  | 'className'
-> & {
-  id?: string
-  value?: Date | null
-  defaultValue?: Date | null
-  min?: Date
-  max?: Date
-  onValueChange?: (value: Date | null) => void
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  'aria-describedby'?: string
-  label?: string
-  description?: ReactNode
-  error?: ReactNode
-  className?: string
-}
+type SegmentedInputProps = {
+    name?: string;
+    form?: string;
+    locale?: string;
+    disabled?: boolean;
+    required?: boolean;
+    readOnly?: boolean;
+    id?: string;
+    value?: Date | null;
+    defaultValue?: Date | null;
+    min?: Date;
+    max?: Date;
+    onValueChange?: (value: Date | null) => void;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
+    label?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    className?: string;
+};
 ```
 
 **Properties**
+
+- `name`
+  Field name used in form submission.
+
+- `form`
+  ID of the associated form.
+
+- `locale`
+  Locale for display formatting.
+
+- `disabled`
+  Prevents user interaction.
+
+- `required`
+  Marks the control as required.
+
+- `readOnly`
+  Prevents changes while displaying the value.
+
+- `id`
+  Stable element identifier.
+
+- `value`
+  Controlled value.
+
+- `defaultValue`
+  Initial value when uncontrolled.
+
+- `min`
+  Lower bound.
+
+- `max`
+  Upper bound.
+
+- `onValueChange`
+  Receives the next value.
 
 - `label`
   Visible field label.
@@ -4523,23 +4354,23 @@ type SegmentedInputProps = Omit<
 
 ```ts
 type SelectBaseProps = {
-  id?: string
-  className?: string
-  classNames?: Partial<Record<SelectPart, string>>
-  unstyled?: boolean
-  icon?: ReactNode
-  label: string
-  description?: ReactNode
-  error?: ReactNode
-  options: readonly ControlOption[]
-  placeholder?: string
-  disabled?: boolean
-  searchable?: boolean
-  searchLabel?: string
-  emptyText?: string
-  name?: string
-  presentation?: SelectPresentation
-}
+    id?: string;
+    className?: string;
+    classNames?: Partial<Record<SelectPart, string>>;
+    unstyled?: boolean;
+    icon?: ReactNode;
+    label: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    options: readonly ControlOption[];
+    placeholder?: string;
+    disabled?: boolean;
+    searchable?: boolean;
+    searchLabel?: string;
+    emptyText?: string;
+    name?: string;
+    presentation?: SelectPresentation;
+};
 ```
 
 **Properties**
@@ -4597,23 +4428,23 @@ type SelectBaseProps = {
 
 ```ts
 type SelectBaseProps = {
-  id?: string
-  className?: string
-  classNames?: Partial<Record<SelectPart, string>>
-  unstyled?: boolean
-  icon?: ReactNode
-  label: string
-  description?: ReactNode
-  error?: ReactNode
-  options: readonly ControlOption[]
-  placeholder?: string
-  disabled?: boolean
-  searchable?: boolean
-  searchLabel?: string
-  emptyText?: string
-  name?: string
-  presentation?: SelectPresentation
-}
+    id?: string;
+    className?: string;
+    classNames?: Partial<Record<SelectPart, string>>;
+    unstyled?: boolean;
+    icon?: ReactNode;
+    label: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    options: readonly ControlOption[];
+    placeholder?: string;
+    disabled?: boolean;
+    searchable?: boolean;
+    searchLabel?: string;
+    emptyText?: string;
+    name?: string;
+    presentation?: SelectPresentation;
+};
 ```
 
 **Properties**
@@ -4672,25 +4503,7 @@ type SelectBaseProps = {
 Visible parts of the Select that accept caller-supplied CSS classes.
 
 ```ts
-export type SelectPart =
-  | 'field'
-  | 'label'
-  | 'description'
-  | 'error'
-  | 'root'
-  | 'actions'
-  | 'trigger'
-  | 'value'
-  | 'icon'
-  | 'clear'
-  | 'clearIcon'
-  | 'content'
-  | 'input'
-  | 'list'
-  | 'item'
-  | 'itemLabel'
-  | 'itemDescription'
-  | 'status'
+export type SelectPart = 'field' | 'label' | 'description' | 'error' | 'root' | 'actions' | 'trigger' | 'value' | 'icon' | 'clear' | 'clearIcon' | 'content' | 'input' | 'list' | 'item' | 'itemLabel' | 'itemDescription' | 'status';
 ```
 
 #### `SelectPart`
@@ -4698,25 +4511,7 @@ export type SelectPart =
 Visible parts of the Select that accept caller-supplied CSS classes.
 
 ```ts
-export type SelectPart =
-  | 'field'
-  | 'label'
-  | 'description'
-  | 'error'
-  | 'root'
-  | 'actions'
-  | 'trigger'
-  | 'value'
-  | 'icon'
-  | 'clear'
-  | 'clearIcon'
-  | 'content'
-  | 'input'
-  | 'list'
-  | 'item'
-  | 'itemLabel'
-  | 'itemDescription'
-  | 'status'
+export type SelectPart = 'field' | 'label' | 'description' | 'error' | 'root' | 'actions' | 'trigger' | 'value' | 'icon' | 'clear' | 'clearIcon' | 'content' | 'input' | 'list' | 'item' | 'itemLabel' | 'itemDescription' | 'status';
 ```
 
 #### `SelectPresentation`
@@ -4724,7 +4519,7 @@ export type SelectPart =
 Popup presentation used by the Select.
 
 ```ts
-export type SelectPresentation = 'popover' | 'sheet' | 'auto'
+export type SelectPresentation = 'popover' | 'sheet' | 'auto';
 ```
 
 #### `SelectPresentation`
@@ -4732,7 +4527,7 @@ export type SelectPresentation = 'popover' | 'sheet' | 'auto'
 Popup presentation used by the Select.
 
 ```ts
-export type SelectPresentation = 'popover' | 'sheet' | 'auto'
+export type SelectPresentation = 'popover' | 'sheet' | 'auto';
 ```
 
 #### `SelectProps`
@@ -4740,7 +4535,7 @@ export type SelectPresentation = 'popover' | 'sheet' | 'auto'
 Controlled or uncontrolled single- and multiple-selection props.
 
 ```ts
-export type SelectProps = SingleSelectProps | MultipleSelectProps
+export type SelectProps = SingleSelectProps | MultipleSelectProps;
 ```
 
 #### `SelectProps`
@@ -4748,18 +4543,18 @@ export type SelectProps = SingleSelectProps | MultipleSelectProps
 Controlled or uncontrolled single- and multiple-selection props.
 
 ```ts
-export type SelectProps = SingleSelectProps | MultipleSelectProps
+export type SelectProps = SingleSelectProps | MultipleSelectProps;
 ```
 
 #### `SingleCalendar`
 
 ```ts
 type SingleCalendar = {
-  mode?: 'single'
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (date: string) => void
-}
+    mode?: 'single';
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (date: string) => void;
+};
 ```
 
 **Properties**
@@ -4780,11 +4575,11 @@ type SingleCalendar = {
 
 ```ts
 type SingleCalendar = {
-  mode?: 'single'
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (date: string) => void
-}
+    mode?: 'single';
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (date: string) => void;
+};
 ```
 
 **Properties**
@@ -4805,11 +4600,11 @@ type SingleCalendar = {
 
 ```ts
 type SingleSelectProps = SelectBaseProps & {
-  multiple?: false
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string) => void
-}
+    multiple?: false;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string) => void;
+};
 ```
 
 **Properties**
@@ -4830,11 +4625,11 @@ type SingleSelectProps = SelectBaseProps & {
 
 ```ts
 type SingleSelectProps = SelectBaseProps & {
-  multiple?: false
-  value?: string | null
-  defaultValue?: string | null
-  onValueChange?: (value: string) => void
-}
+    multiple?: false;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string) => void;
+};
 ```
 
 **Properties**
@@ -4856,13 +4651,7 @@ type SingleSelectProps = SelectBaseProps & {
 Parts that accept caller-supplied classes on a Slider.
 
 ```ts
-export type SliderPart =
-  | 'root'
-  | 'readout'
-  | 'control'
-  | 'track'
-  | 'fill'
-  | 'thumb'
+export type SliderPart = 'root' | 'readout' | 'control' | 'track' | 'fill' | 'thumb';
 ```
 
 #### `SliderPart`
@@ -4870,33 +4659,34 @@ export type SliderPart =
 Parts that accept caller-supplied classes on a Slider.
 
 ```ts
-export type SliderPart =
-  | 'root'
-  | 'readout'
-  | 'control'
-  | 'track'
-  | 'fill'
-  | 'thumb'
+export type SliderPart = 'root' | 'readout' | 'control' | 'track' | 'fill' | 'thumb';
 ```
 
 #### `SliderProps`
 
-A single value or range, with shared drag and keyboard behavior.
+A single value or range, with One's dragging and keyboard APIs.
 
 ```ts
-export type SliderProps<Value extends SliderValueType = number> = Omit<
-  JSX.IntrinsicElements['div'],
-  keyof SliderOptions<Value> | 'children' | 'className'
-> &
-  SliderOptions<Value> & {
-  label?: string
-  showValue?: boolean
-  classNames?: Partial<Record<SliderPart, string>>
-  className?: string
-}
+export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProps<typeof OneSlider.Root<Value>>, 'children' | 'skin' | 'render' | 'minStepsBetweenValues' | 'onValueCommitted' | 'format'> & {
+    format?: Intl.NumberFormatOptions | ((value: number) => string);
+    minStepsBetweenThumbs?: number;
+    onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
+    label?: string;
+    showValue?: boolean;
+    classNames?: Partial<Record<SliderPart, string>>;
+};
 ```
 
 **Properties**
+
+- `format`
+  Number formatting options or a custom formatter.
+
+- `minStepsBetweenThumbs`
+  Minimum gap in steps between adjacent thumbs.
+
+- `onValueCommit`
+  Receives the final value after an interaction.
 
 - `label`
   Visible label and base accessible name for the thumbs.
@@ -4907,27 +4697,31 @@ export type SliderProps<Value extends SliderValueType = number> = Omit<
 - `classNames`
   Adds classes to the slider's named visual parts.
 
-- `className`
-  Extra CSS class on the root.
-
 #### `SliderProps`
 
-A single value or range, with shared drag and keyboard behavior.
+A single value or range, with One's dragging and keyboard APIs.
 
 ```ts
-export type SliderProps<Value extends SliderValueType = number> = Omit<
-  JSX.IntrinsicElements['div'],
-  keyof SliderOptions<Value> | 'children' | 'className'
-> &
-  SliderOptions<Value> & {
-  label?: string
-  showValue?: boolean
-  classNames?: Partial<Record<SliderPart, string>>
-  className?: string
-}
+export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProps<typeof OneSlider.Root<Value>>, 'children' | 'skin' | 'render' | 'minStepsBetweenValues' | 'onValueCommitted' | 'format'> & {
+    format?: Intl.NumberFormatOptions | ((value: number) => string);
+    minStepsBetweenThumbs?: number;
+    onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
+    label?: string;
+    showValue?: boolean;
+    classNames?: Partial<Record<SliderPart, string>>;
+};
 ```
 
 **Properties**
+
+- `format`
+  Number formatting options or a custom formatter.
+
+- `minStepsBetweenThumbs`
+  Minimum gap in steps between adjacent thumbs.
+
+- `onValueCommit`
+  Receives the final value after an interaction.
 
 - `label`
   Visible label and base accessible name for the thumbs.
@@ -4938,19 +4732,16 @@ export type SliderProps<Value extends SliderValueType = number> = Omit<
 - `classNames`
   Adds classes to the slider's named visual parts.
 
-- `className`
-  Extra CSS class on the root.
-
-#### `SliderValueType`
+#### `SliderValue`
 
 ```ts
-type SliderValueType = number | number[]
+type SliderValue = number | readonly number[];
 ```
 
-#### `SliderValueType`
+#### `SliderValue`
 
 ```ts
-type SliderValueType = number | number[]
+type SliderValue = number | readonly number[];
 ```
 
 #### `SpinnerProps`
@@ -4959,11 +4750,11 @@ Spinner appearance and accessible status.
 
 ```ts
 export type SpinnerProps = {
-  label?: string
-  children?: ReactNode
-  size?: 'small' | 'regular' | 'large'
-  className?: string
-}
+    label?: string;
+    children?: ReactNode;
+    size?: 'small' | 'regular' | 'large';
+    className?: string;
+};
 ```
 
 **Properties**
@@ -4986,11 +4777,11 @@ Spinner appearance and accessible status.
 
 ```ts
 export type SpinnerProps = {
-  label?: string
-  children?: ReactNode
-  size?: 'small' | 'regular' | 'large'
-  className?: string
-}
+    label?: string;
+    children?: ReactNode;
+    size?: 'small' | 'regular' | 'large';
+    className?: string;
+};
 ```
 
 **Properties**
@@ -5013,12 +4804,12 @@ Controlled or uncontrolled spring parameters and edit callbacks.
 
 ```ts
 export type SpringEditorOptions = {
-  value?: SpringParameters
-  defaultValue?: SpringParameters
-  disabled?: boolean
-  onValueChange?: (spring: SpringParameters) => void
-  onPreview?: (spring: SpringParameters | undefined) => void
-}
+    value?: SpringParameters;
+    defaultValue?: SpringParameters;
+    disabled?: boolean;
+    onValueChange?: (spring: SpringParameters) => void;
+    onPreview?: (spring: SpringParameters | undefined) => void;
+};
 ```
 
 **Properties**
@@ -5044,12 +4835,12 @@ Controlled or uncontrolled spring parameters and edit callbacks.
 
 ```ts
 export type SpringEditorOptions = {
-  value?: SpringParameters
-  defaultValue?: SpringParameters
-  disabled?: boolean
-  onValueChange?: (spring: SpringParameters) => void
-  onPreview?: (spring: SpringParameters | undefined) => void
-}
+    value?: SpringParameters;
+    defaultValue?: SpringParameters;
+    disabled?: boolean;
+    onValueChange?: (spring: SpringParameters) => void;
+    onPreview?: (spring: SpringParameters | undefined) => void;
+};
 ```
 
 **Properties**
@@ -5075,9 +4866,9 @@ Display options for a spring controls panel.
 
 ```ts
 export type SpringEditorProps = SpringEditorOptions & {
-  label: string
-  className?: string
-}
+    label: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -5094,9 +4885,9 @@ Display options for a spring controls panel.
 
 ```ts
 export type SpringEditorProps = SpringEditorOptions & {
-  label: string
-  className?: string
-}
+    label: string;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -5113,9 +4904,9 @@ Physical parameters for a spring with unit mass and zero initial velocity.
 
 ```ts
 export type SpringParameters = Readonly<{
-  stiffness: number
-  damping: number
-}>
+    stiffness: number;
+    damping: number;
+}>;
 ```
 
 **Properties**
@@ -5132,9 +4923,9 @@ Physical parameters for a spring with unit mass and zero initial velocity.
 
 ```ts
 export type SpringParameters = Readonly<{
-  stiffness: number
-  damping: number
-}>
+    stiffness: number;
+    damping: number;
+}>;
 ```
 
 **Properties**
@@ -5151,14 +4942,14 @@ Samples and measurements of a unit step from rest to the target.
 
 ```ts
 export type SpringResponse = {
-  overshootPercent: number
-  settlingMs: number | null
-  durationMs: number
-  samples: readonly Readonly<{
-    at: number
-    value: number
-  }>[]
-}
+    overshootPercent: number;
+    settlingMs: number | null;
+    durationMs: number;
+    samples: readonly Readonly<{
+        at: number;
+        value: number;
+    }>[];
+};
 ```
 
 **Properties**
@@ -5181,14 +4972,14 @@ Samples and measurements of a unit step from rest to the target.
 
 ```ts
 export type SpringResponse = {
-  overshootPercent: number
-  settlingMs: number | null
-  durationMs: number
-  samples: readonly Readonly<{
-    at: number
-    value: number
-  }>[]
-}
+    overshootPercent: number;
+    settlingMs: number | null;
+    durationMs: number;
+    samples: readonly Readonly<{
+        at: number;
+        value: number;
+    }>[];
+};
 ```
 
 **Properties**
@@ -5207,20 +4998,16 @@ export type SpringResponse = {
 
 #### `SwitchProps`
 
-Switch state and labeling props, with an optional asynchronous commit.
+Switch state and labeling props from One's switch, with optional commit.
 
 ```ts
-export type SwitchProps = Omit<
-  SwitchOptions & JSX.IntrinsicElements['button'],
-  'children' | 'className'
-> & {
-  label?: string
-  labelPosition?: 'start' | 'end'
-  size?: 'small' | 'regular'
-  changeAction?: (checked: boolean) => void | Promise<void>
-  onChangeError?: (error: unknown) => void
-  className?: string
-}
+export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children' | 'skin' | 'render' | 'size'> & {
+    label?: string;
+    labelPosition?: 'start' | 'end';
+    size?: 'small' | 'regular';
+    changeAction?: (checked: boolean) => void | Promise<void>;
+    onChangeError?: (error: unknown) => void;
+};
 ```
 
 **Properties**
@@ -5239,26 +5026,19 @@ export type SwitchProps = Omit<
 
 - `onChangeError`
   Receives an error after a rejected change.
-
-- `className`
-  Extra CSS class on the switch track.
 
 #### `SwitchProps`
 
-Switch state and labeling props, with an optional asynchronous commit.
+Switch state and labeling props from One's switch, with optional commit.
 
 ```ts
-export type SwitchProps = Omit<
-  SwitchOptions & JSX.IntrinsicElements['button'],
-  'children' | 'className'
-> & {
-  label?: string
-  labelPosition?: 'start' | 'end'
-  size?: 'small' | 'regular'
-  changeAction?: (checked: boolean) => void | Promise<void>
-  onChangeError?: (error: unknown) => void
-  className?: string
-}
+export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children' | 'skin' | 'render' | 'size'> & {
+    label?: string;
+    labelPosition?: 'start' | 'end';
+    size?: 'small' | 'regular';
+    changeAction?: (checked: boolean) => void | Promise<void>;
+    onChangeError?: (error: unknown) => void;
+};
 ```
 
 **Properties**
@@ -5278,17 +5058,14 @@ export type SwitchProps = Omit<
 - `onChangeError`
   Receives an error after a rejected change.
 
-- `className`
-  Extra CSS class on the switch track.
-
 #### `TabOption`
 
 A tab and its associated panel.
 
 ```ts
 export type TabOption = Omit<ControlOption, 'description'> & {
-  panel: ReactNode
-}
+    panel: ReactNode;
+};
 ```
 
 **Properties**
@@ -5302,8 +5079,8 @@ A tab and its associated panel.
 
 ```ts
 export type TabOption = Omit<ControlOption, 'description'> & {
-  panel: ReactNode
-}
+    panel: ReactNode;
+};
 ```
 
 **Properties**
@@ -5317,10 +5094,10 @@ A tab list and its selection policy.
 
 ```ts
 export type TabsProps = Choices & {
-  options: readonly TabOption[]
-  activateOnFocus?: boolean
-  keepMounted?: boolean
-}
+    options: readonly TabOption[];
+    activateOnFocus?: boolean;
+    keepMounted?: boolean;
+};
 ```
 
 **Properties**
@@ -5340,10 +5117,10 @@ A tab list and its selection policy.
 
 ```ts
 export type TabsProps = Choices & {
-  options: readonly TabOption[]
-  activateOnFocus?: boolean
-  keepMounted?: boolean
-}
+    options: readonly TabOption[];
+    activateOnFocus?: boolean;
+    keepMounted?: boolean;
+};
 ```
 
 **Properties**
@@ -5362,11 +5139,7 @@ export type TabsProps = Choices & {
 Multiline editor props, including native rows and length limits.
 
 ```ts
-export type TextAreaProps = Omit<
-  JSX.IntrinsicElements['textarea'],
-  keyof EditorFrameProps | 'onChange' | 'children'
-> &
-  EditorFrameProps
+export type TextAreaProps = Omit<JSX.IntrinsicElements['textarea'], keyof EditorFrameProps | 'onChange' | 'children'> & EditorFrameProps;
 ```
 
 #### `TextAreaProps`
@@ -5374,11 +5147,7 @@ export type TextAreaProps = Omit<
 Multiline editor props, including native rows and length limits.
 
 ```ts
-export type TextAreaProps = Omit<
-  JSX.IntrinsicElements['textarea'],
-  keyof EditorFrameProps | 'onChange' | 'children'
-> &
-  EditorFrameProps
+export type TextAreaProps = Omit<JSX.IntrinsicElements['textarea'], keyof EditorFrameProps | 'onChange' | 'children'> & EditorFrameProps;
 ```
 
 #### `TextInputProps`
@@ -5386,15 +5155,11 @@ export type TextAreaProps = Omit<
 Single-line editor props, including native autocomplete and keyboard hints.
 
 ```ts
-export type TextInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
-> &
-  EditorFrameProps & {
-    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
-    clearable?: boolean
-    clearLabel?: string
-  }
+export type TextInputProps = Omit<JSX.IntrinsicElements['input'], keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'> & EditorFrameProps & {
+    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number';
+    clearable?: boolean;
+    clearLabel?: string;
+};
 ```
 
 **Properties**
@@ -5413,15 +5178,11 @@ export type TextInputProps = Omit<
 Single-line editor props, including native autocomplete and keyboard hints.
 
 ```ts
-export type TextInputProps = Omit<
-  JSX.IntrinsicElements['input'],
-  keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'
-> &
-  EditorFrameProps & {
-    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number'
-    clearable?: boolean
-    clearLabel?: string
-  }
+export type TextInputProps = Omit<JSX.IntrinsicElements['input'], keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'> & EditorFrameProps & {
+    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number';
+    clearable?: boolean;
+    clearLabel?: string;
+};
 ```
 
 **Properties**
@@ -5434,6 +5195,104 @@ export type TextInputProps = Omit<
 
 - `clearLabel`
   Accessible name of the clear action.
+
+#### `Toast`
+
+```ts
+export type Toast<T> = Options<T> & {
+    id: string;
+    version: number;
+    duration: number;
+};
+```
+
+#### `Toast`
+
+```ts
+export type Toast<T> = Options<T> & {
+    id: string;
+    version: number;
+    duration: number;
+};
+```
+
+#### `ToastActionDetails`
+
+```ts
+export type ToastActionDetails = {
+    source: 'keyboard' | 'mouse';
+};
+```
+
+#### `ToastActionDetails`
+
+```ts
+export type ToastActionDetails = {
+    source: 'keyboard' | 'mouse';
+};
+```
+
+#### `Toaster`
+
+Notification queue shared by publishers and a toast viewport.
+
+```ts
+export type Toaster<T = ReactNode> = Record<Kind, Publish<T>> & {
+    subscribe: (listener: () => void) => () => void;
+    toasts: () => readonly Toast<T>[];
+    add: (options: Options<T>) => string;
+    update: (id: string, options: Options<T>) => void;
+    dismiss: (id?: string) => void;
+};
+```
+
+**Properties**
+
+- `subscribe`
+  Subscribe to queue changes.
+
+- `toasts`
+  Current notifications, newest first.
+
+- `add`
+  Add a notification.
+
+- `update`
+  Update a notification by ID.
+
+- `dismiss`
+  Remove one or all notifications.
+
+#### `Toaster`
+
+Notification queue shared by publishers and a toast viewport.
+
+```ts
+export type Toaster<T = ReactNode> = Record<Kind, Publish<T>> & {
+    subscribe: (listener: () => void) => () => void;
+    toasts: () => readonly Toast<T>[];
+    add: (options: Options<T>) => string;
+    update: (id: string, options: Options<T>) => void;
+    dismiss: (id?: string) => void;
+};
+```
+
+**Properties**
+
+- `subscribe`
+  Subscribe to queue changes.
+
+- `toasts`
+  Current notifications, newest first.
+
+- `add`
+  Add a notification.
+
+- `update`
+  Update a notification by ID.
+
+- `dismiss`
+  Remove one or all notifications.
 
 #### `ToastViewportProps`
 
@@ -5441,12 +5300,12 @@ Props for an Onyxia-styled toast region.
 
 ```ts
 export type ToastViewportProps<Content = ReactNode> = {
-  toaster: Toaster<Content>
-  side?: 'top' | 'bottom'
-  align?: 'start' | 'center' | 'end'
-  maxVisible?: number
-  className?: string
-}
+    toaster: Toaster<Content>;
+    side?: 'top' | 'bottom';
+    align?: 'start' | 'center' | 'end';
+    maxVisible?: number;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -5472,12 +5331,12 @@ Props for an Onyxia-styled toast region.
 
 ```ts
 export type ToastViewportProps<Content = ReactNode> = {
-  toaster: Toaster<Content>
-  side?: 'top' | 'bottom'
-  align?: 'start' | 'center' | 'end'
-  maxVisible?: number
-  className?: string
-}
+    toaster: Toaster<Content>;
+    side?: 'top' | 'bottom';
+    align?: 'start' | 'center' | 'end';
+    maxVisible?: number;
+    className?: string;
+};
 ```
 
 **Properties**
@@ -5499,108 +5358,49 @@ export type ToastViewportProps<Content = ReactNode> = {
 
 #### `ToggleButtonGroupProps`
 
-Single- or multiple-press group props with roving keyboard navigation.
+Single- or multiple-press group props with One's roving keyboard navigation.
 
 ```ts
-export type ToggleButtonGroupProps<Value extends string = string> = Omit<
-  ToggleGroupOptions<Value>,
-  'loop'
-> &
-  Omit<
-    JSX.IntrinsicElements['fieldset'],
-    'onChange' | 'value' | 'defaultValue'
-  > & {
-    loopFocus?: boolean
-    className?: string
-  }
+export type ToggleButtonGroupProps = Omit<ComponentProps<typeof ToggleGroup>, 'skin' | 'render'>;
 ```
-
-**Properties**
-
-- `loopFocus`
-  Whether arrow-key focus wraps from the last button to the first.
-
-- `className`
-  Extra CSS class on the group.
 
 #### `ToggleButtonGroupProps`
 
-Single- or multiple-press group props with roving keyboard navigation.
+Single- or multiple-press group props with One's roving keyboard navigation.
 
 ```ts
-export type ToggleButtonGroupProps<Value extends string = string> = Omit<
-  ToggleGroupOptions<Value>,
-  'loop'
-> &
-  Omit<
-    JSX.IntrinsicElements['fieldset'],
-    'onChange' | 'value' | 'defaultValue'
-  > & {
-    loopFocus?: boolean
-    className?: string
-  }
+export type ToggleButtonGroupProps = Omit<ComponentProps<typeof ToggleGroup>, 'skin' | 'render'>;
 ```
-
-**Properties**
-
-- `loopFocus`
-  Whether arrow-key focus wraps from the last button to the first.
-
-- `className`
-  Extra CSS class on the group.
 
 #### `ToggleButtonProps`
 
 Toggle button props, including controlled or uncontrolled pressed state.
 
 ```ts
-export type ToggleButtonProps = Omit<
-  ToggleOptions & JSX.IntrinsicElements['button'],
-  'className' | 'group'
-> & {
-  className?: string
-}
+export type ToggleButtonProps = Omit<ComponentProps<typeof Toggle>, 'skin' | 'render'>;
 ```
-
-**Properties**
-
-- `className`
-  Extra CSS class on the button.
 
 #### `ToggleButtonProps`
 
 Toggle button props, including controlled or uncontrolled pressed state.
 
 ```ts
-export type ToggleButtonProps = Omit<
-  ToggleOptions & JSX.IntrinsicElements['button'],
-  'className' | 'group'
-> & {
-  className?: string
-}
+export type ToggleButtonProps = Omit<ComponentProps<typeof Toggle>, 'skin' | 'render'>;
 ```
-
-**Properties**
-
-- `className`
-  Extra CSS class on the button.
 
 #### `TokenizerProps`
 
 Props for a searchable field with removable selections.
 
 ```ts
-export type TokenizerProps = Omit<
-  TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange' | 'className'
-> & {
-  className?: string
-  value?: readonly ControlOption[]
-  defaultValue?: readonly ControlOption[]
-  onValueChange?: (value: readonly ControlOption[]) => void
-  renderToken?: (option: ControlOption) => ReactNode
-  removeLabel?: (option: ControlOption) => string
-}
+export type TokenizerProps = Omit<TypeaheadProps, 'value' | 'defaultValue' | 'onValueChange' | 'className'> & {
+    className?: string;
+    value?: readonly ControlOption[];
+    defaultValue?: readonly ControlOption[];
+    onValueChange?: (value: readonly ControlOption[]) => void;
+    renderToken?: (option: ControlOption) => ReactNode;
+    removeLabel?: (option: ControlOption) => string;
+};
 ```
 
 **Properties**
@@ -5628,17 +5428,14 @@ export type TokenizerProps = Omit<
 Props for a searchable field with removable selections.
 
 ```ts
-export type TokenizerProps = Omit<
-  TypeaheadProps,
-  'value' | 'defaultValue' | 'onValueChange' | 'className'
-> & {
-  className?: string
-  value?: readonly ControlOption[]
-  defaultValue?: readonly ControlOption[]
-  onValueChange?: (value: readonly ControlOption[]) => void
-  renderToken?: (option: ControlOption) => ReactNode
-  removeLabel?: (option: ControlOption) => string
-}
+export type TokenizerProps = Omit<TypeaheadProps, 'value' | 'defaultValue' | 'onValueChange' | 'className'> & {
+    className?: string;
+    value?: readonly ControlOption[];
+    defaultValue?: readonly ControlOption[];
+    onValueChange?: (value: readonly ControlOption[]) => void;
+    renderToken?: (option: ControlOption) => ReactNode;
+    removeLabel?: (option: ControlOption) => string;
+};
 ```
 
 **Properties**
@@ -5667,15 +5464,15 @@ Props for a single-selection field with local or remote suggestions.
 
 ```ts
 export type TypeaheadProps = TypeaheadSearchOptions & {
-  label: string
-  value?: ControlOption | null
-  defaultValue?: ControlOption | null
-  onValueChange?: (value: ControlOption | null) => void
-  placeholder?: string
-  disabled?: boolean
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    label: string;
+    value?: ControlOption | null;
+    defaultValue?: ControlOption | null;
+    onValueChange?: (value: ControlOption | null) => void;
+    placeholder?: string;
+    disabled?: boolean;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -5710,15 +5507,15 @@ Props for a single-selection field with local or remote suggestions.
 
 ```ts
 export type TypeaheadProps = TypeaheadSearchOptions & {
-  label: string
-  value?: ControlOption | null
-  defaultValue?: ControlOption | null
-  onValueChange?: (value: ControlOption | null) => void
-  placeholder?: string
-  disabled?: boolean
-  className?: string
-  renderOption?: (option: ControlOption) => ReactNode
-}
+    label: string;
+    value?: ControlOption | null;
+    defaultValue?: ControlOption | null;
+    onValueChange?: (value: ControlOption | null) => void;
+    placeholder?: string;
+    disabled?: boolean;
+    className?: string;
+    renderOption?: (option: ControlOption) => ReactNode;
+};
 ```
 
 **Properties**
@@ -5753,14 +5550,11 @@ Configuration for searching and navigating a list of suggestions.
 
 ```ts
 export type TypeaheadSearchOptions = {
-  options?: readonly ControlOption[]
-  loadOptions?: (
-    query: string,
-    signal: AbortSignal,
-  ) => Promise<readonly ControlOption[]>
-  debounceMs?: number
-  minQueryLength?: number
-}
+    options?: readonly ControlOption[];
+    loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>;
+    debounceMs?: number;
+    minQueryLength?: number;
+};
 ```
 
 **Properties**
@@ -5783,14 +5577,11 @@ Configuration for searching and navigating a list of suggestions.
 
 ```ts
 export type TypeaheadSearchOptions = {
-  options?: readonly ControlOption[]
-  loadOptions?: (
-    query: string,
-    signal: AbortSignal,
-  ) => Promise<readonly ControlOption[]>
-  debounceMs?: number
-  minQueryLength?: number
-}
+    options?: readonly ControlOption[];
+    loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>;
+    debounceMs?: number;
+    minQueryLength?: number;
+};
 ```
 
 **Properties**
@@ -5813,10 +5604,10 @@ Bounds and optional gesture increment for one coordinate.
 
 ```ts
 export type XYAxis = {
-  min: number
-  max: number
-  step?: number
-}
+    min: number;
+    max: number;
+    step?: number;
+};
 ```
 
 **Properties**
@@ -5836,15 +5627,15 @@ State and change callbacks for a bounded two-axis control.
 
 ```ts
 export type XYPadOptions = {
-  label: string
-  xAxis: XYAxis
-  yAxis: XYAxis
-  value?: XYPoint
-  defaultValue?: XYPoint
-  disabled?: boolean
-  onValueChange?: (point: XYPoint) => void
-  onPreview?: (point: XYPoint | undefined) => void
-}
+    label: string;
+    xAxis: XYAxis;
+    yAxis: XYAxis;
+    value?: XYPoint;
+    defaultValue?: XYPoint;
+    disabled?: boolean;
+    onValueChange?: (point: XYPoint) => void;
+    onPreview?: (point: XYPoint | undefined) => void;
+};
 ```
 
 **Properties**
@@ -5879,15 +5670,15 @@ State and change callbacks for a bounded two-axis control.
 
 ```ts
 export type XYPadOptions = {
-  label: string
-  xAxis: XYAxis
-  yAxis: XYAxis
-  value?: XYPoint
-  defaultValue?: XYPoint
-  disabled?: boolean
-  onValueChange?: (point: XYPoint) => void
-  onPreview?: (point: XYPoint | undefined) => void
-}
+    label: string;
+    xAxis: XYAxis;
+    yAxis: XYAxis;
+    value?: XYPoint;
+    defaultValue?: XYPoint;
+    disabled?: boolean;
+    onValueChange?: (point: XYPoint) => void;
+    onPreview?: (point: XYPoint | undefined) => void;
+};
 ```
 
 **Properties**
@@ -5922,10 +5713,10 @@ Appearance options for a pad and its two coordinate editors.
 
 ```ts
 export type XYPadProps = XYPadOptions & {
-  className?: string
-  xLabel?: string
-  yLabel?: string
-}
+    className?: string;
+    xLabel?: string;
+    yLabel?: string;
+};
 ```
 
 **Properties**
@@ -5945,10 +5736,10 @@ Appearance options for a pad and its two coordinate editors.
 
 ```ts
 export type XYPadProps = XYPadOptions & {
-  className?: string
-  xLabel?: string
-  yLabel?: string
-}
+    className?: string;
+    xLabel?: string;
+    yLabel?: string;
+};
 ```
 
 **Properties**
@@ -5968,9 +5759,9 @@ A pair of finite coordinates.
 
 ```ts
 export type XYPoint = Readonly<{
-  x: number
-  y: number
-}>
+    x: number;
+    y: number;
+}>;
 ```
 
 **Properties**
@@ -5988,7 +5779,17 @@ export type XYPoint = Readonly<{
 Analyze a spring and sample its progress for plotting or replay.
 
 ```ts
-export function analyzeSpring(parameters: SpringParameters): SpringResponse
+export function analyzeSpring(parameters: SpringParameters): SpringResponse;
+```
+
+#### `createToaster`
+
+Creates a notification queue with a default timeout in milliseconds.
+
+```ts
+export function createToaster<T = ReactNode>({ duration, }?: {
+    duration?: number;
+}): Toaster<T>;
 ```
 
 #### `formatCubicBezier`
@@ -5996,7 +5797,7 @@ export function analyzeSpring(parameters: SpringParameters): SpringResponse
 Format a cubic Bézier as a CSS timing function for animations and transitions.
 
 ```ts
-export function formatCubicBezier(curve: CubicBezier): string
+export function formatCubicBezier(curve: CubicBezier): string;
 ```
 
 #### `useCalendar`
@@ -6004,29 +5805,22 @@ export function formatCubicBezier(curve: CubicBezier): string
 Builds a local-date month grid and exposes navigation for a custom calendar.
 
 ```ts
-export function useCalendar({
-  initialMonth,
-  min,
-  max,
-  locale,
-  weekStartsOn,
-  isDateDisabled,
-}?: CalendarOptions): {
-  month: string
-  title: string
-  days: {
-    value: string
-    number: number
-    label: string
-    weekday: string
-    today: boolean
-    outside: boolean
-    disabled: boolean
-  }[]
-  move: (offset: -1 | 1) => void
-  canPrevious: boolean
-  canNext: boolean
-}
+export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions): {
+    month: string;
+    title: string;
+    days: {
+        value: string;
+        number: number;
+        label: string;
+        weekday: string;
+        today: boolean;
+        outside: boolean;
+        disabled: boolean;
+    }[];
+    move: (offset: -1 | 1) => void;
+    canPrevious: boolean;
+    canNext: boolean;
+};
 ```
 
 #### `useCalendar`
@@ -6034,29 +5828,22 @@ export function useCalendar({
 Builds a local-date month grid and exposes navigation for a custom calendar.
 
 ```ts
-export function useCalendar({
-  initialMonth,
-  min,
-  max,
-  locale,
-  weekStartsOn,
-  isDateDisabled,
-}?: CalendarOptions): {
-  month: string
-  title: string
-  days: {
-    value: string
-    number: number
-    label: string
-    weekday: string
-    today: boolean
-    outside: boolean
-    disabled: boolean
-  }[]
-  move: (offset: -1 | 1) => void
-  canPrevious: boolean
-  canNext: boolean
-}
+export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions): {
+    month: string;
+    title: string;
+    days: {
+        value: string;
+        number: number;
+        label: string;
+        weekday: string;
+        today: boolean;
+        outside: boolean;
+        disabled: boolean;
+    }[];
+    move: (offset: -1 | 1) => void;
+    canPrevious: boolean;
+    canNext: boolean;
+};
 ```
 
 #### `useEasingEditor`
@@ -6064,22 +5851,15 @@ export function useCalendar({
 Provides a curve, graph bindings, and a commit function for caller-owned easing editors.
 
 ```ts
-export function useEasingEditor({
-  label,
-  value,
-  defaultValue,
-  disabled,
-  onValueChange,
-  onPreview,
-}: EasingEditorOptions): {
-  current: CubicBezier
-  curve: CubicBezier
-  graphRef: import('react').RefObject<HTMLDivElement | null>
-  graphY: (y: number) => number
-  firstHandleProps: import('one/jsx').HostProps<'button'>
-  secondHandleProps: import('one/jsx').HostProps<'button'>
-  commit: (next: CubicBezier) => void
-}
+export function useEasingEditor({ label, value, defaultValue, disabled, onValueChange, onPreview, }: EasingEditorOptions): {
+    current: CubicBezier;
+    curve: CubicBezier;
+    graphRef: import("react").RefObject<HTMLDivElement | null>;
+    graphY: (y: number) => number;
+    firstHandleProps: import("one/jsx").HostProps<"button">;
+    secondHandleProps: import("one/jsx").HostProps<"button">;
+    commit: (next: CubicBezier) => void;
+};
 ```
 
 #### `useSpringEditor`
@@ -6087,27 +5867,21 @@ export function useEasingEditor({
 Provides parameters, measurements, and a replay value for custom spring editors.
 
 ```ts
-export function useSpringEditor({
-  value,
-  defaultValue,
-  disabled,
-  onValueChange,
-  onPreview,
-}: SpringEditorOptions): {
-  current: Readonly<{
-    stiffness: number
-    damping: number
-  }>
-  spring: Readonly<{
-    stiffness: number
-    damping: number
-  }>
-  response: import('./spring-value').SpringResponse
-  position: import('one').Value<number>
-  previewValue: (next: SpringParameters | undefined) => void
-  commit: (next: SpringParameters) => void
-  replay: (distance?: number) => void
-}
+export function useSpringEditor({ value, defaultValue, disabled, onValueChange, onPreview, }: SpringEditorOptions): {
+    current: Readonly<{
+        stiffness: number;
+        damping: number;
+    }>;
+    spring: Readonly<{
+        stiffness: number;
+        damping: number;
+    }>;
+    response: import("./spring-value.js").SpringResponse;
+    position: import("one").Value<number>;
+    previewValue: (next: SpringParameters | undefined) => void;
+    commit: (next: SpringParameters) => void;
+    replay: (distance?: number) => void;
+};
 ```
 
 #### `useTypeahead`
@@ -6115,20 +5889,15 @@ export function useSpringEditor({
 State and actions shared by the styled control and custom renderers.
 
 ```ts
-export function useTypeahead({
-  options,
-  loadOptions,
-  debounceMs,
-  minQueryLength,
-}: TypeaheadSearchOptions): {
-  draft: string | undefined
-  open: boolean
-  results: ControlOption[]
-  active: ControlOption | undefined
-  status: 'error' | 'ready' | 'loading'
-  changeQuery: (next: string | undefined, isComposing?: boolean) => void
-  move: (direction: -1 | 1) => void
-}
+export function useTypeahead({ options, loadOptions, debounceMs, minQueryLength, }: TypeaheadSearchOptions): {
+    draft: string | undefined;
+    open: boolean;
+    results: ControlOption[];
+    active: ControlOption | undefined;
+    status: "error" | "ready" | "loading";
+    changeQuery: (next: string | undefined, isComposing?: boolean) => void;
+    move: (direction: -1 | 1) => void;
+};
 ```
 
 #### `useXYPad`
@@ -6137,17 +5906,17 @@ Provides the effective point, surface bindings, and setter for custom XY pad ren
 
 ```ts
 export function useXYPad(options: XYPadOptions): {
-  point: Readonly<{
-    x: number
-    y: number
-  }>
-  current: Readonly<{
-    x: number
-    y: number
-  }>
-  commit: (point: XYPoint) => void
-  surfaceProps: import('one/jsx').HostProps<'button'>
-}
+    point: Readonly<{
+        x: number;
+        y: number;
+    }>;
+    current: Readonly<{
+        x: number;
+        y: number;
+    }>;
+    commit: (point: XYPoint) => void;
+    surfaceProps: import("one/jsx").HostProps<"button">;
+};
 ```
 
 #### `Accordion`
@@ -6155,42 +5924,26 @@ export function useXYPad(options: XYPadOptions): {
 A group of expandable sections with shared state and keyboard behavior.
 
 ```ts
-export function Accordion({
-  sections,
-  label,
-  className,
-  ...props
-}: AccordionProps): import('one/jsx').JSX.Element
+export function Accordion({ sections, label, className, ...props }: AccordionProps): import("one/jsx").JSX.Element;
 ```
 
 #### `AlertDialog`
 
-An explicit confirmation with a custom dialog and shared focus behavior.
+An explicit confirmation with a themed shared card and native system alert where provided.
 
 ```ts
-export function AlertDialog({
-  open,
-  onOpenChange,
-  trigger,
-  title,
-  description,
-  confirmLabel,
-  onConfirm,
-  cancelLabel,
-  destructive,
-  className,
-}: {
-  open: boolean
-  onOpenChange: ComponentProps<typeof AlertDialogParts.Root>['onOpenChange']
-  trigger?: string
-  title: string
-  description?: string
-  confirmLabel: string
-  onConfirm: () => void
-  cancelLabel?: string
-  destructive?: boolean
-  className?: string
-}): import('one/jsx').JSX.Element
+export function AlertDialog({ open, onOpenChange, trigger, title, description, confirmLabel, onConfirm, cancelLabel, destructive, className, }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    trigger?: string;
+    title: string;
+    description?: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+    cancelLabel?: string;
+    destructive?: boolean;
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6220,25 +5973,17 @@ export function AlertDialog({
   Label of the cancellation action.
 
 - `destructive`
-  Marks the confirmation as destructive in the shared style.
+  Marks the confirmation as destructive on native and in the shared style.
 
 - `className`
   Extra CSS class on the confirmation surface.
 
 #### `BottomSheet`
 
-A custom bottom sheet with Onyxia styling and shared dialog behavior.
+A bottom sheet with the dialog panel's theme and One's snap point props.
 
 ```ts
-export function BottomSheet({
-  trigger,
-  title,
-  description,
-  children,
-  closeLabel,
-  className,
-  ...props
-}: Omit<DialogProps, 'presentation'>): import('one/jsx').JSX.Element
+export function BottomSheet(props: Omit<DialogProps, 'presentation'>): import("one/jsx").JSX.Element;
 ```
 
 #### `Calendar`
@@ -6246,7 +5991,7 @@ export function BottomSheet({
 An inline month calendar for picking dates and inclusive ranges.
 
 ```ts
-export function Calendar(props: CalendarProps): import('one/jsx').JSX.Element
+export function Calendar(props: CalendarProps): import("one/jsx").JSX.Element;
 ```
 
 #### `CheckboxInput`
@@ -6254,17 +5999,7 @@ export function Calendar(props: CalendarProps): import('one/jsx').JSX.Element
 A pressable option row with an Onyxia drawn mark and native form behavior.
 
 ```ts
-export function CheckboxInput({
-  label,
-  description,
-  className,
-  renderIndicator,
-  indeterminate,
-  readOnly,
-  onChange,
-  onClick,
-  ...props
-}: CheckboxInputProps): JSX.Element
+export function CheckboxInput({ label, description, className, renderIndicator, indeterminate, readOnly, onChange, onClick, ...props }: CheckboxInputProps): JSX.Element;
 ```
 
 #### `CheckboxList`
@@ -6272,20 +6007,7 @@ export function CheckboxInput({
 A labeled checkbox group with app-owned options and shared row styling.
 
 ```ts
-export function CheckboxList({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  disabled,
-  readOnly,
-  horizontal,
-  hasDividers,
-  name,
-  className,
-  renderOption,
-}: CheckboxListProps): import('one/jsx').JSX.Element
+export function CheckboxList({ label, options, value, defaultValue, onValueChange, disabled, readOnly, horizontal, hasDividers, name, className, renderOption, }: CheckboxListProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Collapsible`
@@ -6293,13 +6015,7 @@ export function CheckboxList({
 An Onyxia-styled disclosure using shared keyboard and panel behavior.
 
 ```ts
-export function Collapsible({
-  trigger,
-  children,
-  keepMounted,
-  className,
-  ...props
-}: CollapsibleProps): import('one/jsx').JSX.Element
+export function Collapsible({ trigger, children, keepMounted, className, ...props }: CollapsibleProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ColorArea`
@@ -6307,13 +6023,10 @@ export function Collapsible({
 Edits saturation and brightness inside a ColorPicker.
 
 ```ts
-export function ColorArea({
-  className,
-  label,
-}?: {
-  className?: string
-  label?: string
-}): import('one/jsx').JSX.Element
+export function ColorArea({ className, label, }?: {
+    className?: string;
+    label?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6329,13 +6042,10 @@ export function ColorArea({
 Edits the current color as a CSS string inside a ColorPicker.
 
 ```ts
-export function ColorField({
-  label,
-  className,
-}?: {
-  label?: string
-  className?: string
-}): import('one/jsx').JSX.Element
+export function ColorField({ label, className, }?: {
+    label?: string;
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6351,14 +6061,7 @@ export function ColorField({
 A themed color editor with a preview, presets, and app-owned composition.
 
 ```ts
-export function ColorPicker({
-  label,
-  children,
-  showAlpha,
-  presets,
-  className,
-  ...options
-}: ColorPickerProps): import('one/jsx').JSX.Element
+export function ColorPicker({ label, children, showAlpha, presets, className, ...options }: ColorPickerProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ColorSlider`
@@ -6366,11 +6069,7 @@ export function ColorPicker({
 Edits one channel inside a ColorPicker.
 
 ```ts
-export function ColorSlider({
-  channel,
-  label,
-  className,
-}: ColorSliderProps): import('one/jsx').JSX.Element
+export function ColorSlider({ channel, label, className }: ColorSliderProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ColorSwatch`
@@ -6378,11 +6077,9 @@ export function ColorSlider({
 Displays the current color inside a ColorPicker.
 
 ```ts
-export function ColorSwatch({
-  className,
-}?: {
-  className?: string
-}): import('one/jsx').JSX.Element
+export function ColorSwatch({ className, }?: {
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6395,42 +6092,17 @@ export function ColorSwatch({
 Opens a themed field with app-owned selection controls.
 
 ```ts
-export function ComplexSelector<Value>({
-  label,
-  id: givenId,
-  description,
-  error,
-  value,
-  defaultValue,
-  onValueChange,
-  changeAction,
-  onChangeError,
-  disabled,
-  closeOnSelect,
-  placeholder,
-  renderValue,
-  children,
-  className,
-  contentClassName,
-  open,
-  onOpenChange,
-  side,
-  align,
-}: ComplexSelectorProps<Value>): import('one/jsx').JSX.Element
+export function ComplexSelector<Value>({ label, id: givenId, description, error, value, defaultValue, onValueChange, changeAction, onChangeError, disabled, closeOnSelect, placeholder, renderValue, children, className, contentClassName, open, onOpenChange, side, align, }: ComplexSelectorProps<Value>): import("one/jsx").JSX.Element;
 ```
 
 #### `ContextMenu`
 
-Right-click or long-press command menu with shared keyboard behavior.
+Right-click or long-press command menu with themed shared menu parts.
 
 ```ts
-export function ContextMenu({
-  trigger,
-  children,
-  className,
-}: Omit<MenuProps, 'trigger'> & {
-  trigger: ReactNode
-}): import('one/jsx').JSX.Element
+export function ContextMenu({ trigger, children, className, }: Omit<MenuProps, 'trigger'> & {
+    trigger: ReactNode;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6443,7 +6115,7 @@ export function ContextMenu({
 A locally formatted date field with custom, keyboard-editable segments.
 
 ```ts
-export function DateInput(props: DateInputProps): JSX.Element
+export function DateInput(props: DateInputProps): import("one/jsx").JSX.Element;
 ```
 
 #### `DateRangeInput`
@@ -6451,32 +6123,7 @@ export function DateInput(props: DateInputProps): JSX.Element
 A themed date range field with a calendar, preset shortcuts, and clearing.
 
 ```ts
-export function DateRangeInput({
-  id: givenId,
-  label,
-  description,
-  error,
-  value,
-  defaultValue,
-  onValueChange,
-  presets,
-  minDays,
-  maxDays,
-  disabled,
-  clearable,
-  clearLabel,
-  placeholder,
-  startName,
-  endName,
-  className,
-  renderDay,
-  initialMonth,
-  min,
-  max,
-  locale,
-  weekStartsOn,
-  isDateDisabled,
-}: DateRangeInputProps): import('one/jsx').JSX.Element
+export function DateRangeInput({ id: givenId, label, description, error, value, defaultValue, onValueChange, presets, minDays, maxDays, disabled, clearable, clearLabel, placeholder, startName, endName, className, renderDay, initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }: DateRangeInputProps): import("one/jsx").JSX.Element;
 ```
 
 #### `DateTimeInput`
@@ -6484,36 +6131,23 @@ export function DateRangeInput({
 A local date-and-time field with custom, keyboard-editable segments.
 
 ```ts
-export function DateTimeInput(props: DateInputProps): JSX.Element
+export function DateTimeInput(props: DateInputProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Dialog`
 
-A themed dialog panel with shared focus management and dismissal.
+A themed dialog panel with One's modality, focus handling and dismissal.
 
 ```ts
-export function Dialog({
-  trigger,
-  title,
-  description,
-  children,
-  closeLabel,
-  className,
-  presentation,
-  ...props
-}: DialogProps): import('one/jsx').JSX.Element
+export function Dialog({ trigger, title, description, children, closeLabel, className, open, defaultOpen, onOpenChange, presentation, ...props }: DialogProps): import("one/jsx").JSX.Element;
 ```
 
 #### `DropdownMenu`
 
-A command menu whose trigger and popup use Onyxia's shared styles.
+A command menu whose trigger and shared popup take the controls theme.
 
 ```ts
-export function DropdownMenu({
-  trigger,
-  children,
-  className,
-}: MenuProps): import('one/jsx').JSX.Element
+export function DropdownMenu({ trigger, children, className }: MenuProps): import("one/jsx").JSX.Element;
 ```
 
 #### `EasingEditor`
@@ -6521,11 +6155,7 @@ export function DropdownMenu({
 Edit, preset, and replay a CSS cubic Bézier curve.
 
 ```ts
-export function EasingEditor({
-  className,
-  durationMs,
-  ...options
-}: EasingEditorProps): import('one/jsx').JSX.Element
+export function EasingEditor({ className, durationMs, ...options }: EasingEditorProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Field`
@@ -6533,14 +6163,7 @@ export function EasingEditor({
 Adds a label, description, and validation feedback to a form control.
 
 ```ts
-export function Field({
-  label,
-  description,
-  error,
-  children,
-  className,
-  ...props
-}: FieldProps): import('one/jsx').JSX.Element
+export function Field({ label, description, error, children, className, ...props }: FieldProps): import("one/jsx").JSX.Element;
 ```
 
 #### `HoverCard`
@@ -6548,18 +6171,7 @@ export function Field({
 Previews a link while leaving its normal navigation available.
 
 ```ts
-export function HoverCard({
-  href,
-  children,
-  content,
-  label,
-  className,
-  triggerClassName,
-  side,
-  align,
-  sideOffset,
-  ...options
-}: HoverCardProps): import('one/jsx').JSX.Element
+export function HoverCard({ href, children, content, label, className, triggerClassName, side, align, sideOffset, open, defaultOpen, onOpenChange, disabled, delay, closeDelay, }: HoverCardProps): import("one/jsx").JSX.Element;
 ```
 
 #### `InputRating`
@@ -6567,35 +6179,20 @@ export function HoverCard({
 A row of stars with keyboard selection and fractional values.
 
 ```ts
-export function InputRating({
-  label,
-  id: givenId,
-  description,
-  error,
-  className,
-  renderItem,
-  max,
-  step,
-  ...options
-}: InputRatingProps): import('one/jsx').JSX.Element
+export function InputRating({ label, id: givenId, description, error, className, renderItem, max, step, ...options }: InputRatingProps): import("one/jsx").JSX.Element;
 ```
 
 #### `MenuItem`
 
-A menu action.
+A menu action. On system menus, One registers its label and handler with the OS.
 
 ```ts
-export function MenuItem({
-  children,
-  disabled,
-  onClick,
-  className,
-}: {
-  children: string
-  disabled?: boolean
-  onClick: () => void
-  className?: string
-}): import('one/jsx').JSX.Element
+export function MenuItem({ children, disabled, onClick, className, }: {
+    children: string;
+    disabled?: boolean;
+    onClick: () => void;
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
@@ -6617,18 +6214,7 @@ export function MenuItem({
 A circular gauge for a measured value within a known range.
 
 ```ts
-export function Meter({
-  label,
-  showLabel,
-  showValue,
-  size,
-  strokeWidth,
-  color,
-  trackColor,
-  className,
-  renderIndicator,
-  ...options
-}: MeterProps): import('one/jsx').JSX.Element
+export function Meter({ label, showLabel, showValue, size, strokeWidth, color, trackColor, className, renderIndicator, ...options }: MeterProps): import("one/jsx").JSX.Element;
 ```
 
 #### `NumberInput`
@@ -6636,13 +6222,7 @@ export function Meter({
 A numeric input with shared chrome and a native editing surface.
 
 ```ts
-export function NumberInput({
-  value,
-  defaultValue,
-  inputMode,
-  onValueChange,
-  ...props
-}: NumberInputProps): JSX.Element
+export function NumberInput({ value, defaultValue, inputMode, onValueChange, ...props }: NumberInputProps): JSX.Element;
 ```
 
 #### `PinInput`
@@ -6650,33 +6230,15 @@ export function NumberInput({
 Enters a short verification code or PIN with paste and autofill support.
 
 ```ts
-export function PinInput({
-  label,
-  id: givenId,
-  description,
-  error,
-  length,
-  secure,
-  onComplete,
-  className,
-  renderSlot,
-  ...options
-}: PinInputProps): import('one/jsx').JSX.Element
+export function PinInput({ label, id: givenId, description, error, length, secure, onComplete, className, renderSlot, ...options }: PinInputProps): JSX.Element;
 ```
 
 #### `Popover`
 
-A themed anchored panel using shared popover positioning and focus behavior.
+A themed anchored panel using One's platform popover presentation.
 
 ```ts
-export function Popover({
-  trigger,
-  title,
-  side,
-  className,
-  children,
-  ...props
-}: PopoverProps): import('one/jsx').JSX.Element
+export function Popover({ trigger, title, side, className, children, defaultOpen, ...props }: PopoverProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ProgressBar`
@@ -6684,14 +6246,7 @@ export function Popover({
 A themed determinate or indeterminate task indicator.
 
 ```ts
-export function ProgressBar({
-  label,
-  hideLabel,
-  showValue,
-  variant,
-  className,
-  ...props
-}: ProgressBarProps): JSX.Element
+export function ProgressBar({ label, hideLabel, showValue, variant, className, ...props }: ProgressBarProps): import("one/jsx").JSX.Element;
 ```
 
 #### `RadioList`
@@ -6699,15 +6254,7 @@ export function ProgressBar({
 An Onyxia-styled choice list with native radio keyboard and form behavior.
 
 ```ts
-export function RadioList({
-  label,
-  options,
-  horizontal,
-  hasDividers,
-  className,
-  renderOption,
-  ...group
-}: RadioListProps): import('one/jsx').JSX.Element
+export function RadioList({ label, options, horizontal, hasDividers, className, renderOption, ...group }: RadioListProps): import("one/jsx").JSX.Element;
 ```
 
 #### `SearchInput`
@@ -6715,7 +6262,7 @@ export function RadioList({
 A search editor with the same frame, labeling and clearing behavior.
 
 ```ts
-export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element
+export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element;
 ```
 
 #### `SegmentedControl`
@@ -6723,17 +6270,7 @@ export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element
 A segmented choice styled by Onyxia and backed by native radio inputs.
 
 ```ts
-export function SegmentedControl({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  disabled,
-  fill,
-  name,
-  className,
-}: SegmentedControlProps): import('one/jsx').JSX.Element
+export function SegmentedControl({ label, options, value, defaultValue, onValueChange, disabled, fill, name, className, }: SegmentedControlProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Select`
@@ -6741,21 +6278,15 @@ export function SegmentedControl({
 A themed single- or multiple-choice picker with optional search.
 
 ```ts
-export function Select(props: SelectProps): import('one/jsx').JSX.Element
+export function Select(props: SelectProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Slider`
 
-A single- or multi-thumb slider with Onyxia-rendered controls.
+A single- or multi-thumb slider drawn with One's shared slider parts.
 
 ```ts
-export function Slider<Value extends SliderValueType = number>({
-  label,
-  showValue,
-  className,
-  classNames,
-  ...props
-}: SliderProps<Value>): JSX.Element
+export function Slider<Value extends SliderValue = number>({ label, showValue, className, classNames, minStepsBetweenThumbs, onValueCommit, format, ...props }: SliderProps<Value>): import("one/jsx").JSX.Element;
 ```
 
 #### `Spinner`
@@ -6763,12 +6294,7 @@ export function Slider<Value extends SliderValueType = number>({
 A shared activity indicator with a reduced-motion treatment.
 
 ```ts
-export function Spinner({
-  label,
-  children,
-  size,
-  className,
-}: SpinnerProps): JSX.Element
+export function Spinner({ label, children, size, className, }: SpinnerProps): import("one/jsx").JSX.Element;
 ```
 
 #### `SpringEditor`
@@ -6776,49 +6302,23 @@ export function Spinner({
 Tune stiffness and damping, inspect the response, and replay the motion.
 
 ```ts
-export function SpringEditor({
-  className,
-  ...options
-}: SpringEditorProps): import('one/jsx').JSX.Element
+export function SpringEditor({ className, ...options }: SpringEditorProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Switch`
 
-A toggle switch with shared state and custom HTML rendering.
+A toggle switch drawn with shared One parts and switch semantics.
 
 ```ts
-export function Switch({
-  label,
-  labelPosition,
-  size,
-  className,
-  checked,
-  defaultChecked,
-  disabled,
-  onCheckedChange,
-  changeAction,
-  onChangeError,
-  ...props
-}: SwitchProps): JSX.Element
+export function Switch({ label, labelPosition, size, className, checked, defaultChecked, disabled, onCheckedChange, changeAction, onChangeError, ...props }: SwitchProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Tabs`
 
-A shared tab strip with UI SDK's roving focus and panel semantics.
+A shared tab strip with roving focus and panel semantics.
 
 ```ts
-export function Tabs({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  fill,
-  disabled,
-  className,
-  activateOnFocus,
-  keepMounted,
-}: TabsProps): import('one/jsx').JSX.Element
+export function Tabs({ label, options, value, defaultValue, onValueChange, fill, disabled, className, activateOnFocus, keepMounted, }: TabsProps): import("one/jsx").JSX.Element;
 ```
 
 #### `TextArea`
@@ -6826,20 +6326,7 @@ export function Tabs({
 A themed multiline editor with native input methods and selection.
 
 ```ts
-export function TextArea({
-  id,
-  label,
-  description,
-  error,
-  disabled,
-  className,
-  value,
-  defaultValue,
-  onValueChange,
-  classNames,
-  rows,
-  ...props
-}: TextAreaProps): JSX.Element
+export function TextArea({ id, label, description, error, disabled, className, value, defaultValue, onValueChange, classNames, rows, ...props }: TextAreaProps): JSX.Element;
 ```
 
 #### `TextInput`
@@ -6847,23 +6334,7 @@ export function TextArea({
 A themed single-line editor with native editing and secure entry.
 
 ```ts
-export function TextInput({
-  id,
-  label,
-  description,
-  error,
-  disabled,
-  className,
-  value,
-  defaultValue,
-  onValueChange,
-  clearable,
-  clearLabel,
-  classNames,
-  type,
-  ref,
-  ...props
-}: TextInputProps): JSX.Element
+export function TextInput({ id, label, description, error, disabled, className, value, defaultValue, onValueChange, clearable, clearLabel, classNames, type, ref, ...props }: TextInputProps): JSX.Element;
 ```
 
 #### `TimeInput`
@@ -6871,7 +6342,7 @@ export function TextInput({
 A locally formatted time field with custom, keyboard-editable segments.
 
 ```ts
-export function TimeInput(props: DateInputProps): JSX.Element
+export function TimeInput(props: DateInputProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ToastViewport`
@@ -6879,31 +6350,15 @@ export function TimeInput(props: DateInputProps): JSX.Element
 A toast viewport that renders Onyxia-styled custom notifications.
 
 ```ts
-export function ToastViewport<Content = ReactNode>({
-  toaster,
-  side,
-  align,
-  maxVisible,
-  className,
-}: ToastViewportProps<Content>): import('one/jsx').JSX.Element
+export function ToastViewport<Content = ReactNode>({ toaster, side, align, maxVisible, className, }: ToastViewportProps<Content>): import("one/jsx").JSX.Element;
 ```
 
 #### `ToggleButton`
 
-A pressed or unpressed button with shared toggle behavior.
+A pressed/unpressed button with shared visuals and One toggle semantics.
 
 ```ts
-export function ToggleButton({
-  className,
-  ref,
-  value,
-  pressed,
-  defaultPressed,
-  disabled,
-  onPressedChange,
-  onFocus,
-  ...props
-}: ToggleButtonProps): JSX.Element
+export function ToggleButton({ className, ...props }: ToggleButtonProps): import("one/jsx").JSX.Element;
 ```
 
 #### `ToggleButtonGroup`
@@ -6911,19 +6366,7 @@ export function ToggleButton({
 Groups toggle buttons into one keyboard stop.
 
 ```ts
-export function ToggleButtonGroup<Value extends string = string>({
-  className,
-  children,
-  orientation,
-  loopFocus,
-  value,
-  defaultValue,
-  onValueChange,
-  multiple,
-  deselectable,
-  disabled,
-  ...props
-}: ToggleButtonGroupProps<Value>): JSX.Element
+export function ToggleButtonGroup({ className, children, orientation, loopFocus, ...props }: ToggleButtonGroupProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Tokenizer`
@@ -6931,42 +6374,28 @@ export function ToggleButtonGroup<Value extends string = string>({
 Select multiple suggestions and remove them individually.
 
 ```ts
-export function Tokenizer({
-  value,
-  defaultValue,
-  onValueChange,
-  options,
-  loadOptions,
-  renderToken,
-  removeLabel,
-  className,
-  ...field
-}: TokenizerProps): import('one/jsx').JSX.Element
+export function Tokenizer({ value, defaultValue, onValueChange, options, loadOptions, renderToken, removeLabel, className, ...field }: TokenizerProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Tooltip`
 
-Tooltip text displayed beside its trigger on hover and keyboard focus.
+Tooltip text, styled where One renders the tooltip bubble.
 
 ```ts
-export function Tooltip({
-  text,
-  children,
-  className,
-}: {
-  text: string
-  children: ComponentProps<typeof TooltipParts.Trigger>['render']
-  className?: string
-}): import('one/jsx').JSX.Element
+export function Tooltip({ text, children, className, }: {
+    text: string;
+    children: NonNullable<ComponentProps<typeof OneTooltip.Trigger>['render']>;
+    className?: string;
+}): import("one/jsx").JSX.Element;
 ```
 
 **Properties**
 
 - `text`
-  Plain text shown in the tooltip.
+  Plain text used by the rendered bubble and native hints.
 
 - `children`
-  The control that shows the tooltip.
+  A trigger element accepted by One's render prop.
 
 - `className`
   Extra CSS class on the tooltip popup.
@@ -6976,12 +6405,7 @@ export function Tooltip({
 Search-as-you-type field that commits one suggestion.
 
 ```ts
-export function Typeahead({
-  value,
-  defaultValue,
-  onValueChange,
-  ...props
-}: TypeaheadProps): import('one/jsx').JSX.Element
+export function Typeahead({ value, defaultValue, onValueChange, ...props }: TypeaheadProps): import("one/jsx").JSX.Element;
 ```
 
 #### `XYPad`
@@ -6989,10 +6413,5 @@ export function Typeahead({
 Edit two coordinates together with a pad or individually with exact inputs.
 
 ```ts
-export function XYPad({
-  className,
-  xLabel,
-  yLabel,
-  ...options
-}: XYPadProps): JSX.Element
+export function XYPad({ className, xLabel, yLabel, ...options }: XYPadProps): JSX.Element;
 ```

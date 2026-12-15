@@ -1,12 +1,13 @@
-import {
-  type HoverCardContentProps,
-  type HoverCardOptions,
-  hoverCard,
-} from '@ui-sdk/core/hover-card'
+import { Popover } from 'one/ui'
+import { type ComponentProps, useState } from 'react'
+
+type HoverCardOptions = ComponentProps<typeof Popover.Root> &
+  ComponentProps<typeof Popover.Trigger> & { defaultOpen?: boolean }
+
+type HoverCardContentProps = ComponentProps<typeof Popover.Popup>
 
 import type { ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
 /** A link and its optional hover or keyboard-focus preview. */
@@ -29,11 +30,6 @@ export type HoverCardProps = Pick<
     triggerClassName?: string
   }
 
-const HoverParts = createParts(hoverCard, {
-  trigger: 'a',
-  content: 'div',
-})
-
 /** Previews a link while leaving its normal navigation available. */
 export function HoverCard({
   href,
@@ -45,22 +41,47 @@ export function HoverCard({
   side = 'top',
   align = 'center',
   sideOffset = 6,
-  ...options
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  disabled,
+  delay,
+  closeDelay,
 }: HoverCardProps) {
+  const [inner, setInner] = useState(defaultOpen)
+
   return (
-    <HoverParts.Root {...options}>
-      <HoverParts.Trigger href={href} className={triggerClassName}>
-        {children}
-      </HoverParts.Trigger>
-      <HoverParts.Content
-        side={side}
-        align={align}
-        sideOffset={sideOffset}
-        aria-label={label}
-        className={cx(styles.surface, styles.hoverCard, className)}
+    <Popover.Root
+      disableFocus
+      open={!disabled && (open ?? inner)}
+      onOpenChange={(next, details) => {
+        if (details.reason === 'trigger-press') {
+          return
+        }
+
+        onOpenChange?.(next, details)
+        if (!details.canceled) {
+          setInner(next)
+        }
+      }}
+    >
+      <Popover.Trigger
+        openOnHover={!disabled}
+        delay={delay}
+        closeDelay={closeDelay}
+        render={<a href={href} className={triggerClassName} />}
       >
-        {content}
-      </HoverParts.Content>
-    </HoverParts.Root>
+        {children}
+      </Popover.Trigger>
+      <Popover.Viewport>
+        <Popover.Popup
+          {...{ side, align, sideOffset }}
+          aria-label={label}
+          className={cx(styles.surface, styles.hoverCard, className)}
+        >
+          {content}
+        </Popover.Popup>
+      </Popover.Viewport>
+    </Popover.Root>
   )
 }

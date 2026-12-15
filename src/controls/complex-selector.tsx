@@ -1,16 +1,14 @@
-import {
-  createPopoverController,
-  type PopoverContentProps,
-  type PopoverOptions,
-  popover,
-} from '@ui-sdk/core/popover'
+import type { Popover as SelectorParts } from 'one/ui'
+import type { ComponentProps } from 'react'
+
+type PopoverOptions = ComponentProps<typeof SelectorParts.Root>
+type PopoverContentProps = ComponentProps<typeof SelectorParts.Popup>
 
 import { type ReactNode, useId, useRef, useState } from 'react'
 
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
-import { describedBy, FieldFrame } from 'onyxia/controls/editors.js'
+import { containsFocus, describedBy, FieldFrame } from 'onyxia/controls/editors.js'
 
 /** State and actions passed to an app-owned picker surface. */
 export type ComplexSelectorContext<Value> = {
@@ -63,12 +61,6 @@ export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenC
     contentClassName?: string
   }
 
-const SelectorParts = createParts(popover, {
-  trigger: 'button',
-  content: 'div',
-  title: 'div',
-})
-
 /** Opens a themed field with app-owned selection controls. */
 export function ComplexSelector<Value>({
   label,
@@ -98,13 +90,33 @@ export function ComplexSelector<Value>({
   const [expanded, setExpanded] = useState(false)
   const [candidate, setCandidate] = useState<{ value: Value | null }>()
   const inFlight = useRef(false)
-  const [controller] = useState(() => createPopoverController())
+  const trigger = useRef<HTMLButtonElement>(null)
   const selected = candidate ? candidate.value : value === undefined ? inner : value
 
   const actualOpen = !disabled && (open ?? expanded)
 
   function close() {
-    controller.close()
+    toggle(false)
+    trigger.current?.focus()
+  }
+
+  function toggle(next: boolean) {
+    let canceled = false
+
+    onOpenChange?.(next, {
+      reason: next ? 'trigger-press' : 'close-press',
+      event: undefined,
+      cancel() {
+        canceled = true
+      },
+      get canceled() {
+        return canceled
+      },
+    })
+
+    if (!canceled) {
+      setExpanded(next)
+    }
   }
 
   async function select(next: Value | null) {
@@ -147,17 +159,26 @@ export function ComplexSelector<Value>({
       disabled={disabled}
       className={className}
     >
-      <SelectorParts.Root
-        controller={controller}
-        open={actualOpen}
-        onOpenChange={(next, details) => {
-          onOpenChange?.(next, details)
-          if (!details.canceled) {
-            setExpanded(next)
+      <div
+        className={styles.select}
+        onBlur={(event) => {
+          if (actualOpen && !containsFocus(event.currentTarget, event.relatedTarget)) {
+            toggle(false)
+          }
+        }}
+        onKeyDown={(event) => {
+          if (actualOpen && event.key === 'Escape') {
+            event.preventDefault()
+            close()
           }
         }}
       >
-        <SelectorParts.Trigger
+        <button
+          type="button"
+          ref={trigger}
+          aria-haspopup="dialog"
+          aria-expanded={actualOpen}
+          onClick={() => toggle(!actualOpen)}
           id={id}
           disabled={disabled}
           aria-labelledby={`${id}-label ${id}-summary`}
@@ -169,22 +190,26 @@ export function ComplexSelector<Value>({
           <span id={`${id}-summary`} data-placeholder={selected === null || undefined}>
             {selected === null ? placeholder : renderValue(selected)}
           </span>
-        </SelectorParts.Trigger>
-        <SelectorParts.Content
-          side={side}
-          align={align}
-          className={cx(styles.surface, contentClassName)}
-        >
-          <SelectorParts.Title className={styles.surfaceTitle}>{label}</SelectorParts.Title>
-          {children({
-            value: selected,
-            open: actualOpen,
-            pending: candidate != null,
-            select,
-            close,
-          })}
-        </SelectorParts.Content>
-      </SelectorParts.Root>
+        </button>
+        {actualOpen && (
+          <div
+            role="dialog"
+            aria-label={label}
+            data-side={side}
+            data-align={align}
+            className={cx(styles.surface, styles.selectPanel, contentClassName)}
+          >
+            <h2 className={styles.surfaceTitle}>{label}</h2>
+            {children({
+              value: selected,
+              open: actualOpen,
+              pending: candidate != null,
+              select,
+              close,
+            })}
+          </div>
+        )}
+      </div>
     </FieldFrame>
   )
 }

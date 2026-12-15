@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
 test('editing a tweak can be reverted or saved for the preview', async () => {
-  const app = await open({ path: '/', width: 600 })
+  const app = await open({ path: '/devtools-preview', width: 600 })
   await app.getByRole('switch', { name: 'Slow animations' }).tap()
   await expect(app.getByTestId('editor-status')).toHaveText('1 unsaved change')
   await app.getByRole('button', { name: 'Revert Slow animations' }).tap()
@@ -17,7 +17,7 @@ test('editing a tweak can be reverted or saved for the preview', async () => {
 test(
   'configured actions report results and write to the selected session log',
   async () => {
-    const app = await open({ path: '/', width: 600 })
+    const app = await open({ path: '/devtools-preview', width: 600 })
     await app.getByRole('tab', { name: 'Actions' }).tap()
     await app.getByText('Emit log message').tap()
     await app
@@ -48,7 +48,7 @@ test(
 test(
   'styles can inspect a different element and add a property',
   async () => {
-    const app = await open({ path: '/', width: 600 })
+    const app = await open({ path: '/devtools-preview', width: 600 })
     await app.getByRole('tab', { name: 'Styles' }).tap()
     await app.getByRole('button', { name: 'Pick element' }).tap()
     await app
@@ -67,7 +67,7 @@ test(
 test(
   'narrow windows can switch panels directly from the rail',
   async () => {
-    const app = await open({ path: '/', width: 380, height: 360 })
+    const app = await open({ path: '/devtools-preview', width: 380, height: 360 })
     await app.getByRole('tab', { name: 'Logs' }).tap()
     await app.getByRole('textbox', { name: 'Find in logs' }).fill('retained filter')
     await app.getByRole('tab', { name: 'Styles' }).tap()

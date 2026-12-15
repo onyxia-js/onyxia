@@ -1,4 +1,3 @@
-import { isISODate } from '@ui-sdk/core/date'
 import {
   Calendar,
   DateRangeInput,
@@ -148,4 +147,14 @@ export function OperandEditor({
     case 'custom':
       return operator.render({ value, setValue })
   }
+}
+
+function isISODate(value: string) {
+  const date = new Date(value)
+
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  )
 }

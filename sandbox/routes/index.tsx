@@ -69,6 +69,7 @@ const fixtureGroups = [
       { label: 'UI SDK', href: '/ui-sdk' },
       { label: 'Video', href: '/video' },
       { label: 'Video adapter', href: '/video-adapter' },
+      { label: 'DevTools preview', href: '/devtools-preview' },
       { label: 'Live tweak API', href: '/devtools-api' },
     ],
   },

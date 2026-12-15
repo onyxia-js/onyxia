@@ -1,8 +1,9 @@
-import { dialog } from '@ui-sdk/core/dialog'
+import { useModalSurface } from 'onyxia/controls/modal.js'
+import type { JSX } from 'one/jsx'
+import { Focus } from 'one/ui'
 import { useWindowSize } from 'one'
 import { type SpringConfig, type TimingConfig, useDerive, useDeriveFields } from 'one/values'
 
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import {
   Video,
   VideoControls,
@@ -27,13 +28,6 @@ import { useLightbox, type LightboxTriggerProps } from './use-gallery'
 import { useInteraction } from './use-interaction'
 import { useMorph } from './use-morph'
 import styles from './viewer.module.css'
-
-const Dialog = createParts(dialog, {
-  backdrop: 'div',
-  content: 'div',
-  title: 'h2',
-  close: 'button',
-})
 
 /** An image or video displayed by the lightbox. */
 export interface LightboxMedia {
@@ -444,6 +438,8 @@ function useViewer({
     onOpenChange,
     onIndexChange,
     finalFocusRef,
+    triggerScroll,
+    latestTrigger,
     text,
     labels,
     classNames,
@@ -502,11 +498,7 @@ function ViewerRoot({
   const viewer = useViewer(props)
 
   return (
-    <ViewerContext.Provider value={{ ...viewer, triggerProps }}>
-      <Dialog.Root open={viewer.morph.presented} onOpenChange={props.onOpenChange}>
-        {children}
-      </Dialog.Root>
-    </ViewerContext.Provider>
+    <ViewerContext.Provider value={{ ...viewer, triggerProps }}>{children}</ViewerContext.Provider>
   )
 }
 
@@ -608,8 +600,16 @@ export function LightboxTrigger({
 export function LightboxBackdrop({ className }: { className?: string }) {
   const { classNames, unstyled, backdropOpacity } = useViewerContext()
 
+  const { morph } = useViewerContext()
+
+  if (!morph.presented) {
+    return null
+  }
+
   return (
-    <Dialog.Backdrop
+    <div
+      aria-hidden
+      data-modal-backdrop
       className={partClass(
         styles.backdrop,
         !unstyled && styles.backdropTheme,
@@ -631,16 +631,49 @@ export function LightboxContent({
   children: ReactNode
   className?: string
   'aria-label'?: string
-  render?: ComponentProps<typeof Dialog.Content>['render']
+  render?: ComponentProps<typeof Focus.Scope>['render']
 }) {
   const { media, index, onIndexChange, finalFocusRef, classNames, unstyled, text } =
     useViewerContext()
 
+  const { morph, onOpenChange, triggerScroll, latestTrigger } = useViewerContext()
+  const wasPresented = useRef(false)
+
+  useEffect(() => {
+    if (wasPresented.current && !morph.presented) {
+      // Restoring focus to the opener can otherwise scroll away from the newly selected tile.
+      const frame = requestAnimationFrame(() => {
+        if (finalFocusRef) {
+          finalFocusRef.current?.focus()
+        } else if (triggerScroll) {
+          latestTrigger.current?.(index)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+        }
+      })
+
+      wasPresented.current = false
+      return () => cancelAnimationFrame(frame)
+    }
+
+    wasPresented.current = morph.presented
+  }, [morph.presented, finalFocusRef, index, triggerScroll, latestTrigger])
+
+  const surface = useModalSurface(morph.presented)
+
+  if (!morph.presented) {
+    return null
+  }
+
   return (
-    <Dialog.Content
+    <Focus.Scope
+      ref={surface}
+      contain
+      autoFocus
+      restore={!finalFocusRef}
+      role="dialog"
+      aria-modal
+      aria-label={label ?? text.dialog}
       render={render}
-      inline
-      finalFocus={finalFocusRef ? () => finalFocusRef.current : undefined}
+
       className={partClass(
         styles.content,
         !unstyled && styles.contentTheme,
@@ -652,7 +685,7 @@ export function LightboxContent({
 
         if (
           event.defaultPrevented ||
-          event.isComposing ||
+          event.nativeEvent.isComposing ||
           event.altKey ||
           event.ctrlKey ||
           event.metaKey ||
@@ -664,7 +697,10 @@ export function LightboxContent({
           return
         }
 
-        if (event.key === 'ArrowLeft' && index > 0) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          onOpenChange(false)
+        } else if (event.key === 'ArrowLeft' && index > 0) {
           event.preventDefault()
           onIndexChange(index - 1)
         } else if (event.key === 'ArrowRight' && index < media.length - 1) {
@@ -673,10 +709,10 @@ export function LightboxContent({
         }
       }}
     >
-      <Dialog.Title className={styles.hidden}>{label ?? text.dialog}</Dialog.Title>
+      <h2 className={styles.hidden}>{label ?? text.dialog}</h2>
       {children}
       <LightboxShowControls />
-    </Dialog.Content>
+    </Focus.Scope>
   )
 }
 
@@ -978,24 +1014,23 @@ export function LightboxToolbar({
 }
 
 /** Render a dismiss button that preserves dialog behavior. */
-export function LightboxClose({
-  children,
-  className,
-  ...props
-}: ComponentProps<typeof Dialog.Close>) {
-  const { classNames, unstyled, text } = useViewerContext()
+export function LightboxClose({ children, className, ...props }: JSX.IntrinsicElements['button']) {
+  const { classNames, unstyled, text, onOpenChange } = useViewerContext()
 
   return (
-    <Dialog.Close
+    <button
+      type="button"
       {...props}
-      className={
-        typeof className === 'function'
-          ? (state) => partClass(!unstyled && styles.button, classNames?.button, className(state))
-          : partClass(!unstyled && styles.button, classNames?.button, className)
-      }
+      onClick={(event) => {
+        props.onClick?.(event)
+        if (!event.defaultPrevented) {
+          onOpenChange(false)
+        }
+      }}
+      className={partClass(!unstyled && styles.button, classNames?.button, className)}
     >
       {children ?? text.close}
-    </Dialog.Close>
+    </button>
   )
 }
 

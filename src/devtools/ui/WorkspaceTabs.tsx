@@ -1,23 +1,9 @@
-import { tabs as tabsPrimitive } from '@ui-sdk/core/tabs'
-import { tooltip } from '@ui-sdk/core/tooltip'
+import { Tabs as TabParts, Tooltip as TooltipParts } from 'one/ui'
 import { useEffect, useRef, useState } from 'react'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import type { DevtoolsTab, DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
 import styles from './devtools.module.css'
 import { Icon } from 'onyxia/devtools/ui/Icon.js'
 import { tabs } from 'onyxia/devtools/ui/registry.js'
-
-const TabParts = createParts(tabsPrimitive, {
-  root: 'div',
-  list: 'div',
-  tab: 'button',
-  panel: 'div',
-})
-
-const TooltipParts = createParts(tooltip, {
-  trigger: 'button',
-  content: 'div',
-})
 
 function RailTab({
   id,
@@ -55,9 +41,11 @@ function RailTab({
           </TabParts.Tab>
         }
       />
-      <TooltipParts.Content className={styles.tabTooltip} side="inline-end">
-        {label}
-      </TooltipParts.Content>
+      <TooltipParts.Viewport>
+        <TooltipParts.Popup className={styles.tabTooltip} side="inline-end">
+          {label}
+        </TooltipParts.Popup>
+      </TooltipParts.Viewport>
     </TooltipParts.Root>
   )
 }

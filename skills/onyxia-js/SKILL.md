@@ -262,7 +262,7 @@ export function ProjectSettings() {
 
 ### Use custom Onyxia controls
 
-The experimental `onyxia/controls` module provides Onyxia-owned styling without requiring One's skin. Typeahead and Tokenizer share React state and One elements. Other controls still use the UI SDK adapter, so keep the UI SDK peers installed. Its date and time fields use custom keyboard-editable segments, and its dialogs, menus, sheets, and popovers render custom surfaces. Use `onyxia/ui-sdk` directly when your app supplies the complete appearance.
+The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. One can present native menus, dialogs, sheets, and popovers. Only the optional `onyxia/ui-sdk` adapter needs UI SDK peers.
 
 ```tsx
 import { Select, Switch, TextInput } from 'onyxia/controls'

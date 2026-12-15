@@ -1,8 +1,6 @@
-import { calendar } from '@ui-sdk/core/calendar'
-import { addMonths, formatDate, monthGrid, todayDate } from '@ui-sdk/core/date'
-import { type ReactNode, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
+import { useRef, useLayoutEffect } from 'react'
+import { type ReactNode, useState } from 'react'
 import styles from './controls.module.css'
 
 /** ISO date strings bounding a selected period, inclusive. */
@@ -29,6 +27,32 @@ export type CalendarOptions = {
   isDateDisabled?: (date: string) => boolean
 }
 
+function today() {
+  const date = new Date()
+
+  return [
+    String(date.getFullYear()).padStart(4, '0'),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+function dayDate(date: string) {
+  return new Date(`${date}T00:00:00Z`)
+}
+
+function isoDay(date: Date) {
+  return date.toISOString().slice(0, 10)
+}
+
+function changeMonth(month: string, offset: number) {
+  const date = dayDate(month)
+
+  date.setUTCMonth(date.getUTCMonth() + offset)
+
+  return isoDay(date)
+}
+
 /** Builds a local-date month grid and exposes navigation for a custom calendar. */
 export function useCalendar({
   initialMonth,
@@ -38,7 +62,7 @@ export function useCalendar({
   weekStartsOn = 0,
   isDateDisabled,
 }: CalendarOptions = {}) {
-  const current = todayDate()
+  const current = today()
   const [month, setMonth] = useState(() => {
     const candidate = initialMonth ?? current
     const bounded = min && candidate < min ? min : max && candidate > max ? max : candidate
@@ -46,41 +70,63 @@ export function useCalendar({
     return `${bounded.slice(0, 7)}-01`
   })
 
-  const monthEnd = addMonths(month, 1)
-  const title = formatDate(month, locale, { month: 'long', year: 'numeric' })
+  const monthDate = dayDate(month)
+  const monthEnd = changeMonth(month, 1)
+  const firstDay = dayDate(month)
 
-  const days = monthGrid(month, { weekStartsOn })
-    .flat()
-    .map((value) => {
-      const outside = value < month || value >= monthEnd
+  firstDay.setUTCDate(1 - ((monthDate.getUTCDay() + 7 - weekStartsOn) % 7))
 
-      return {
-        value,
-        number: Number(value.slice(-2)),
-        label: formatDate(value, locale),
-        weekday: formatDate(value, locale, { weekday: 'short' }),
-        today: value === current,
-        outside,
-        disabled:
-          outside ||
-          (min != null && value < min) ||
-          (max != null && value > max) ||
-          Boolean(isDateDisabled?.(value)),
-      }
-    })
+  const weekdayFormat = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  })
+
+  const dayFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  })
+
+  const monthFormat = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(firstDay)
+
+    date.setUTCDate(date.getUTCDate() + index)
+
+    const value = isoDay(date)
+    const outside = value < month || value >= monthEnd
+
+    return {
+      value,
+      number: date.getUTCDate(),
+      label: dayFormat.format(date),
+      weekday: weekdayFormat.format(date),
+      today: value === current,
+      outside,
+      disabled:
+        outside ||
+        (min != null && value < min) ||
+        (max != null && value > max) ||
+        Boolean(isDateDisabled?.(value)),
+    }
+  })
 
   const canPrevious = !min || min < month
   const canNext = !max || max >= monthEnd
 
   function move(offset: -1 | 1) {
     if (offset === -1 ? canPrevious : canNext) {
-      setMonth(addMonths(month, offset))
+      setMonth(changeMonth(month, offset))
     }
   }
 
   return {
     month,
-    title,
+    title: monthFormat.format(monthDate),
     days,
     move,
     canPrevious,
@@ -124,119 +170,203 @@ type RangeCalendar = {
 /** Calendar layout, date constraints and single or range selection. */
 export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar)
 
-export const calendarPartTags = {
-  previous: 'button',
-  heading: 'span',
-  next: 'button',
-  grid: 'table',
-  weekday: 'th',
-  day: 'td',
-} as const
-
-const CalendarParts = createParts(calendar, {
-  root: 'fieldset',
-  ...calendarPartTags,
-})
-
-function calendarValue(value: CalendarRange | string | null | undefined) {
-  return value && typeof value === 'object' ? [value.start, value.end] : value
+/** An inline month calendar for picking dates and inclusive ranges. */
+export function Calendar(props: CalendarProps) {
+  return <CalendarPanel {...props} />
 }
 
-/**
- * An inline month calendar for picking dates and inclusive ranges.
- *
- * @featured
- */
-export function Calendar(props: CalendarProps) {
+export function CalendarPanel(
+  props: CalendarProps & { allowed?: (range: CalendarRange) => boolean },
+) {
+  const [cursor, setCursor] = useState<string>()
+  const pending = useRef(false)
+  const focus = useRef<HTMLButtonElement>(null)
+  const [selection, setSelection] = useState(props.defaultValue ?? null)
+  const [anchor, setAnchor] = useState<string>()
+  const selected = props.value === undefined ? selection : props.value
+  const calendar = useCalendar({
+    ...props,
+    initialMonth: props.initialMonth ?? (typeof selected === 'string' ? selected : selected?.start),
+  })
+
+  const enabled = calendar.days.filter((d) => !d.disabled)
+  const current =
+    enabled.find((d) => d.value === cursor) ??
+    enabled.find(
+      (d) => d.value === (anchor ?? (typeof selected === 'string' ? selected : selected?.start)),
+    ) ??
+    enabled.find((d) => d.today) ??
+    enabled[0]
+
+  useLayoutEffect(() => {
+    if (pending.current) {
+      pending.current = false
+      focus.current?.focus()
+    }
+  }, [current?.value])
+
+  function navigate(key: string, date: string) {
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -7,
+      ArrowDown: 7,
+    }
+
+    if (key === 'Escape' && anchor) {
+      setAnchor(undefined)
+      return true
+    }
+
+    const index = calendar.days.findIndex((d) => d.value === date)
+    const offset = key === 'Home' ? -(index % 7) : key === 'End' ? 6 - (index % 7) : offsets[key]
+
+    if (offset === undefined && key !== 'PageUp' && key !== 'PageDown') {
+      return false
+    }
+
+    const target = dayDate(date)
+
+    if (offset !== undefined) {
+      target.setUTCDate(target.getUTCDate() + offset)
+    } else {
+      target.setUTCMonth(target.getUTCMonth() + (key === 'PageUp' ? -1 : 1), 1)
+    }
+
+    const next = isoDay(target)
+
+    if (next < calendar.month) {
+      if (!calendar.canPrevious) {
+        return true
+      }
+
+      calendar.move(-1)
+    } else if (next >= changeMonth(calendar.month, 1)) {
+      if (!calendar.canNext) {
+        return true
+      }
+
+      calendar.move(1)
+    } else if (!enabled.some((d) => d.value === next)) {
+      return true
+    }
+
+    pending.current = next !== date
+    setCursor(next)
+    return true
+  }
+
+  function choose(date: string) {
+    setCursor(date)
+    if (props.mode !== 'range') {
+      if (props.value === undefined) {
+        setSelection(date)
+      }
+
+      props.onValueChange?.(date)
+      return
+    }
+
+    if (!anchor) {
+      setAnchor(date)
+      return
+    }
+
+    const [start, end] = [anchor, date].sort()
+
+    if (props.allowed && !props.allowed({ start, end })) {
+      return
+    }
+
+    if (props.value === undefined) {
+      setSelection({ start, end })
+    }
+
+    setAnchor(undefined)
+    props.onValueChange?.({ start, end })
+  }
+
   return (
-    <CalendarParts.Root
-      mode={props.mode}
-      fixedWeeks
-      showOutsideDays={false}
-      allowUnavailable
-      value={calendarValue(props.value)}
-      defaultValue={calendarValue(props.defaultValue)}
-      defaultMonth={props.initialMonth?.slice(0, 7)}
-      onValueChange={(value) => {
-        if (props.mode === 'range' && Array.isArray(value) && value.length === 2) {
-          props.onValueChange?.({ start: value[0], end: value[1] })
-        } else if (props.mode !== 'range' && typeof value === 'string') {
-          props.onValueChange?.(value)
-        }
-      }}
-      min={props.min}
-      max={props.max}
-      unavailable={props.isDateDisabled}
-      locale={props.locale}
-      weekStartsOn={props.weekStartsOn ?? 0}
+    <fieldset
       aria-label={props.label ?? 'Calendar'}
       className={cx(styles.calendar, props.className)}
     >
-      <CalendarPanel parts={CalendarParts} locale={props.locale} renderDay={props.renderDay} />
-    </CalendarParts.Root>
-  )
-}
-
-export function CalendarPanel({
-  parts,
-  locale,
-  renderDay,
-}: {
-  parts: Omit<typeof CalendarParts, 'Root'>
-  locale?: string
-  renderDay?: CalendarPresentation['renderDay']
-}) {
-  return (
-    <>
       <div className={styles.calendarHeader}>
-        <parts.Previous>Previous month</parts.Previous>
-        <parts.Heading>{(state) => state.label}</parts.Heading>
-        <parts.Next>Next month</parts.Next>
+        <button type="button" disabled={!calendar.canPrevious} onClick={() => calendar.move(-1)}>
+          Previous month
+        </button>
+        <span aria-live="polite">{calendar.title}</span>
+        <button type="button" disabled={!calendar.canNext} onClick={() => calendar.move(1)}>
+          Next month
+        </button>
       </div>
-      <parts.Grid className={styles.calendarGrid}>
-        {(grid) => (
-          <>
-            <thead>
-              <tr>
-                {grid.weekdays.map((weekday, index) => (
-                  <parts.Weekday key={weekday} index={index}>
-                    {(state) => state.label}
-                  </parts.Weekday>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {grid.weeks.map((week) => (
-                <tr key={week[0].date}>
-                  {week.map((cell) =>
-                    cell.hidden ? (
-                      <td key={cell.date} />
-                    ) : (
-                      <parts.Day key={cell.date} value={cell.date} className={styles.calendarDay}>
-                        {(state) =>
-                          renderDay
-                            ? renderDay({
-                                value: state.date,
-                                number: Number(state.date.slice(-2)),
-                                label: formatDate(state.date, locale),
-                                weekday: formatDate(state.date, locale, {
-                                  weekday: 'short',
-                                }),
-                                today: state.today,
-                                outside: state.outside,
-                                disabled: state.disabled,
-                              })
-                            : state.label
-                        }
-                      </parts.Day>
-                    ),
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </>
-        )}
-      </parts.Grid>
-    </>
+      <table role="grid" aria-label={calendar.title} className={styles.calendarGrid}>
+        <thead>
+          <tr>
+            {calendar.days.slice(0, 7).map((day) => (
+              <th key={day.value}>{day.weekday}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 6 }, (_, week) => (
+            <tr key={week}>
+              {calendar.days.slice(week * 7, week * 7 + 7).map((day) => {
+                const marked = anchor
+                  ? day.value === anchor
+                  : typeof selected === 'string'
+                    ? day.value === selected
+                    : Boolean(selected && day.value >= selected.start && day.value <= selected.end)
+
+                const disabled =
+                  day.disabled ||
+                  Boolean(
+                    anchor &&
+                    props.allowed &&
+                    !props.allowed({
+                      start: anchor < day.value ? anchor : day.value,
+                      end: anchor < day.value ? day.value : anchor,
+                    }),
+                  )
+
+                return (
+                  <td role="presentation" key={day.value}>
+                    {!day.outside && (
+                      <button
+                        type="button"
+                        role="gridcell"
+                        aria-label={day.label}
+                        aria-selected={marked}
+                        data-selected={marked || undefined}
+                        data-disabled={disabled || undefined}
+                        aria-current={day.today ? 'date' : undefined}
+                        aria-disabled={disabled}
+                        ref={current === day ? focus : undefined}
+                        tabIndex={current === day ? 0 : -1}
+                        className={styles.calendarDay}
+                        onKeyDown={(event) => {
+                          if (navigate(event.key, day.value)) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                          }
+                        }}
+                        onClick={() => {
+                          if (!disabled) {
+                            choose(day.value)
+                          }
+                        }}
+                      >
+                        {props.renderDay ? props.renderDay({ ...day, disabled }) : day.number}
+                      </button>
+                    )}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {anchor && <div role="status">Choose the other date in the range.</div>}
+    </fieldset>
   )
 }

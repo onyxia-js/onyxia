@@ -1,7 +1,6 @@
-import { accordion } from '@ui-sdk/core/accordion'
+import { Accordion as AccordionParts } from 'one/ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import { DisclosureChevron } from 'onyxia/controls/collapsible.js'
 import styles from './controls.module.css'
 
@@ -29,14 +28,6 @@ export type AccordionProps = Omit<
   /** Extra CSS class on the group. */
   className?: string
 }
-
-const AccordionParts = createParts(accordion, {
-  root: 'div',
-  item: 'div',
-  header: 'div',
-  trigger: 'button',
-  panel: 'div',
-})
 
 /**
  * A group of expandable sections with shared state and keyboard behavior.

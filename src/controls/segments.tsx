@@ -1,8 +1,7 @@
-import { tabs } from '@ui-sdk/core/tabs'
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 import type { ControlOption } from 'onyxia/controls/select.js'
 
@@ -108,15 +107,8 @@ export type TabsProps = Choices & {
   keepMounted?: boolean
 }
 
-const TabParts = createParts(tabs, {
-  root: 'div',
-  list: 'div',
-  tab: 'button',
-  panel: 'div',
-})
-
 /**
- * A shared tab strip with UI SDK's roving focus and panel semantics.
+ * A shared tab strip with roving focus and panel semantics.
  *
  * @featured
  */
@@ -132,35 +124,94 @@ export function Tabs({
   activateOnFocus = true,
   keepMounted,
 }: TabsProps) {
+  const id = useId()
+  const [inner, setInner] = useState(defaultValue)
+  const refs = useRef(new Map<string, HTMLButtonElement>())
+  const enabled = options.filter((item) => !item.disabled)
+  const selected = value ?? inner ?? enabled[0]?.value
+  function select(next: string) {
+    if (disabled || selected === next) {
+      return
+    }
+
+    if (value === undefined) {
+      setInner(next)
+    }
+
+    onValueChange?.(next)
+  }
+
   return (
-    <TabParts.Root
-      className={cx(styles.tabs, className)}
-      value={value}
-      defaultValue={defaultValue}
-      activation={activateOnFocus ? 'automatic' : 'manual'}
-      onValueChange={(next) => {
-        if (next != null) {
-          onValueChange?.(next)
-        }
-      }}
-    >
-      <TabParts.List aria-label={label} className={styles.segments} data-fill={fill || undefined}>
-        {options.map((item) => (
-          <TabParts.Tab
+    <div className={cx(styles.tabs, className)}>
+      <div
+        role="tablist"
+        aria-label={label}
+        className={styles.segments}
+        data-fill={fill || undefined}
+      >
+        {options.map((item, index) => (
+          <button
+            type="button"
+            role="tab"
             key={item.value}
-            value={item.value}
+            id={id + '-tab-' + index}
+            aria-selected={selected === item.value}
+            aria-controls={id + '-panel-' + index}
+            tabIndex={selected === item.value ? 0 : -1}
             disabled={disabled || item.disabled}
             className={styles.segment}
+            ref={(el) => {
+              if (el) {
+                refs.current.set(item.value, el)
+              } else {
+                refs.current.delete(item.value)
+              }
+            }}
+            onClick={() => select(item.value)}
+            onKeyDown={(event) => {
+              const at = enabled.indexOf(item)
+              const pos =
+                event.key === 'ArrowRight'
+                  ? at + 1
+                  : event.key === 'ArrowLeft'
+                    ? at - 1
+                    : event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? enabled.length - 1
+                        : undefined
+
+              if (pos === undefined) {
+                return
+              }
+
+              event.preventDefault()
+
+              const next = enabled[(pos + enabled.length) % enabled.length]
+
+              refs.current.get(next.value)?.focus()
+              if (activateOnFocus) {
+                select(next.value)
+              }
+            }}
           >
             {item.label}
-          </TabParts.Tab>
+          </button>
         ))}
-      </TabParts.List>
-      {options.map((item) => (
-        <TabParts.Panel key={item.value} value={item.value} keepMounted={keepMounted}>
-          {item.panel}
-        </TabParts.Panel>
-      ))}
-    </TabParts.Root>
+      </div>
+      {options.map((item, index) =>
+        keepMounted || selected === item.value ? (
+          <div
+            role="tabpanel"
+            key={item.value}
+            hidden={selected !== item.value}
+            id={id + '-panel-' + index}
+            aria-labelledby={id + '-tab-' + index}
+          >
+            {item.panel}
+          </div>
+        ) : null,
+      )}
+    </div>
   )
 }

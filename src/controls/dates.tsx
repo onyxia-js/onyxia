@@ -1,40 +1,31 @@
-import { dateInput, type DateInputState } from '@ui-sdk/core/date-input'
-import { timeInput, type TimeInputState } from '@ui-sdk/core/time-input'
-import type { ComponentProps, ReactNode } from 'react'
-import { useId } from 'react'
-import type { JSX } from 'one/jsx'
+import { type ReactNode, useId, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
-import { createParts } from 'onyxia/ui-sdk/index.js'
 import styles from './controls.module.css'
 
-const DateParts = createParts(dateInput, {
-  root: 'div',
-  segment: 'input',
-  'hidden-input': 'input',
-})
-
-const TimeParts = createParts(timeInput, {
-  root: 'div',
-  segment: 'input',
-  'hidden-input': 'input',
-})
-
-type SegmentedInputProps = Omit<
-  ComponentProps<typeof DateParts.Root>,
-  | 'value'
-  | 'defaultValue'
-  | 'min'
-  | 'max'
-  | 'onValueChange'
-  | 'granularity'
-  | 'children'
-  | 'className'
-> & {
+type SegmentedInputProps = {
+  /** Field name used in form submission. */
+  name?: string
+  /** ID of the associated form. */
+  form?: string
+  /** Locale for display formatting. */
+  locale?: string
+  /** Prevents user interaction. */
+  disabled?: boolean
+  /** Marks the control as required. */
+  required?: boolean
+  /** Prevents changes while displaying the value. */
+  readOnly?: boolean
+  /** Stable element identifier. */
   id?: string
+  /** Controlled value. */
   value?: Date | null
+  /** Initial value when uncontrolled. */
   defaultValue?: Date | null
+  /** Lower bound. */
   min?: Date
+  /** Upper bound. */
   max?: Date
+  /** Receives the next value. */
   onValueChange?: (value: Date | null) => void
   'aria-label'?: string
   'aria-labelledby'?: string
@@ -107,66 +98,6 @@ function describedBy(id: string, description: ReactNode, error: ReactNode) {
   )
 }
 
-function renderDateSegments(state: DateInputState) {
-  return (
-    <>
-      {state.segments.map((segment) => (
-        <DateParts.Segment
-          key={segment.key}
-          segment={segment}
-          className={styles.dateSegment}
-          render={(attributes) => {
-            const { value, ...rest } = attributes as Record<string, unknown>
-
-            return segment.editable ? (
-              <input
-                {...(rest as JSX.IntrinsicElements['input'])}
-                defaultValue={String(value ?? '')}
-                className={styles.dateSegment}
-              />
-            ) : (
-              <span {...(rest as JSX.IntrinsicElements['span'])} className={styles.dateLiteral}>
-                {segment.text}
-              </span>
-            )
-          }}
-        />
-      ))}
-      <DateParts.HiddenInput className={styles.visuallyHidden} />
-    </>
-  )
-}
-
-function renderTimeSegments(state: TimeInputState) {
-  return (
-    <>
-      {state.segments.map((segment) => (
-        <TimeParts.Segment
-          key={segment.key}
-          segment={segment}
-          className={styles.dateSegment}
-          render={(attributes) => {
-            const { value, ...rest } = attributes as Record<string, unknown>
-
-            return segment.editable ? (
-              <input
-                {...(rest as JSX.IntrinsicElements['input'])}
-                defaultValue={String(value ?? '')}
-                className={styles.dateSegment}
-              />
-            ) : (
-              <span {...(rest as JSX.IntrinsicElements['span'])} className={styles.dateLiteral}>
-                {segment.text}
-              </span>
-            )
-          }}
-        />
-      ))}
-      <TimeParts.HiddenInput className={styles.visuallyHidden} />
-    </>
-  )
-}
-
 function DateControl({
   kind,
   label,
@@ -185,19 +116,59 @@ function DateControl({
   const id = givenId ?? generated
   const format = kind === 'date' ? toDateValue : kind === 'time' ? toTimeValue : toDateTimeValue
 
-  const inputProps = {
-    ...props,
-    id,
-    className: cx(styles.box, styles.date, className),
-    value: value === undefined ? undefined : format(value),
-    defaultValue: defaultValue === undefined ? undefined : format(defaultValue),
-    min: format(min) ?? undefined,
-    max: format(max) ?? undefined,
-    'aria-label': props['aria-label'],
-    'aria-labelledby': props['aria-labelledby'] ?? (label ? `${id}-label` : undefined),
-    'aria-describedby': describedBy(id, description, error),
-    'aria-invalid': error != null || undefined,
-    onValueChange: (next: string | null) => onValueChange?.(fromValue(next, kind)),
+  const [inner, setInner] = useState(defaultValue)
+  const current = value === undefined ? inner : value
+  const [draft, setDraft] = useState<Record<string, string>>({})
+  const [invalid, setInvalid] = useState(false)
+  const formatter = new Intl.DateTimeFormat(props.locale, {
+    ...(kind !== 'time'
+      ? { year: 'numeric' as const, month: '2-digit' as const, day: '2-digit' as const }
+      : {}),
+    ...(kind !== 'date'
+      ? { hour: '2-digit' as const, minute: '2-digit' as const, hourCycle: 'h23' as const }
+      : {}),
+    numberingSystem: 'latn',
+    calendar: 'gregory',
+  })
+
+  const formatted = format(current)
+  const parts = formatter.formatToParts(formatted && current ? current : new Date())
+  const fields = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, draft[part.type] ?? (formatted ? part.value : '')]),
+  )
+
+  function edit(key: string, text: string) {
+    const next = { ...fields, [key]: text }
+
+    setDraft(next)
+
+    const empty = Object.values(next).every((v) => !v)
+
+    if (!empty && Object.entries(next).some(([k, v]) => !v || (k === 'year' && v.length !== 4))) {
+      return
+    }
+
+    const date = next.year + '-' + pad(Number(next.month)) + '-' + pad(Number(next.day))
+    const time = pad(Number(next.hour)) + ':' + pad(Number(next.minute))
+    const raw = kind === 'date' ? date : kind === 'time' ? time : date + 'T' + time
+    const candidate = empty ? null : fromValue(raw, kind)
+
+    if (
+      candidate &&
+      (format(candidate) !== raw || (min && raw < format(min)!) || (max && raw > format(max)!))
+    ) {
+      setInvalid(true)
+      return
+    }
+
+    setInvalid(false)
+    if (value === undefined) {
+      setInner(candidate)
+    }
+
+    onValueChange?.(candidate)
   }
 
   return (
@@ -207,13 +178,89 @@ function DateControl({
           {label}
         </span>
       )}
-      {kind === 'time' ? (
-        <TimeParts.Root {...inputProps}>{renderTimeSegments}</TimeParts.Root>
-      ) : (
-        <DateParts.Root {...inputProps} granularity={kind === 'datetime' ? 'minute' : 'day'}>
-          {renderDateSegments}
-        </DateParts.Root>
-      )}
+      <div
+        role="group"
+        id={id}
+        className={cx(styles.box, styles.date, className)}
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby'] ?? (label ? id + '-label' : undefined)}
+        aria-describedby={describedBy(id, description, error) ?? props['aria-describedby']}
+        aria-invalid={invalid || error != null || undefined}
+        onBlur={(event) => {
+          if (
+            !event.relatedTarget ||
+            !event.currentTarget.contains(event.relatedTarget as HTMLElement)
+          ) {
+            setDraft({})
+            setInvalid(false)
+          }
+        }}
+      >
+        {parts.map(({ type, value: part }, i) => {
+          if (type === 'literal') {
+            return (
+              <span key={i} className={styles.dateLiteral}>
+                {part}
+              </span>
+            )
+          }
+
+          const length = type === 'year' ? 4 : 2
+
+          return (
+            <input
+              key={type}
+              className={styles.dateSegment}
+              aria-label={type}
+              inputMode="numeric"
+              maxLength={length}
+              style={{ width: length + 'ch' }}
+              value={fields[type]}
+              placeholder={type.slice(0, 1).repeat(length)}
+              disabled={props.disabled}
+              required={props.required}
+              readOnly={props.readOnly}
+              onChange={(event) => edit(type, event.currentTarget.value.replace(/[^0-9]/g, ''))}
+              onKeyDown={(event) => {
+                if (props.readOnly || !['ArrowUp', 'ArrowDown'].includes(event.key)) {
+                  return
+                }
+
+                event.preventDefault()
+
+                const low = type === 'hour' || type === 'minute' ? 0 : 1
+                const high =
+                  type === 'year'
+                    ? 9999
+                    : type === 'month'
+                      ? 12
+                      : type === 'day'
+                        ? new Date(
+                            Number(fields.year) || 2000,
+                            Number(fields.month) || 1,
+                            0,
+                          ).getDate()
+                        : type === 'hour'
+                          ? 23
+                          : 59
+
+                const n = Number(fields[type] || part) + (event.key === 'ArrowUp' ? 1 : -1)
+
+                edit(type, String(n < low ? high : n > high ? low : n).padStart(length, '0'))
+              }}
+            />
+          )
+        })}
+        {props.name && (
+          <input
+            type="hidden"
+            name={props.name}
+            form={props.form}
+            value={formatted ?? ''}
+            disabled={props.disabled}
+          />
+        )}
+      </div>
       {description != null && (
         <span id={`${id}-description`} className={styles.help}>
           {description}
