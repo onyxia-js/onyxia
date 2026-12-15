@@ -953,13 +953,17 @@ test('presentation motion respects reduced motion and tracks sheet displacement'
   await page.getByText('Close').click()
   expect(await page.locator('[role="dialog"]').count()).toBe(0)
   await page.goto('/lightbox?presentations')
+  // One loads the gesture runtime asynchronously on the first binding.
+  const ready = page.waitForResponse(response => response.url().endsWith('.wasm'))
   await page.getByText('Open inspector').click()
+  await (await ready).finished()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   const sheet = page.getByRole('dialog')
   const handle = await page.getByText('Inspector',{exact:true}).boundingBox()
   const before = await sheet.boundingBox()
   await page.mouse.move(handle.x+5,handle.y+5)
   await page.mouse.down()
-  await page.mouse.move(handle.x+5,handle.y+50)
+  await page.mouse.move(handle.x+5,handle.y+90,{steps: 8})
   await expect.poll(async () => (await sheet.boundingBox()).y-before.y).toBeGreaterThan(40)
   await page.mouse.up()
   await expect(sheet).toHaveCount(0)
@@ -982,4 +986,120 @@ test('part bindings follow checked, slider, expansion and tab state', async ({pa
   await second.click()
   const tab = await second.boundingBox()
   await expect.poll(async () => Math.round((await page.getByTestId('indicator').boundingBox()).x)).toBe(Math.round(tab.x))
+})
+
+test('sheet scroll hands off to a content drag at the top without a jump', async ({ page }) => {
+  await page.goto('/lightbox?presentations')
+  await page.getByText('Open inspector').click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toHaveCSS('opacity', '1')
+  const content = page.getByText('Inspect the active selection.')
+  await content.evaluate(node => { node.style.height = '1200px' })
+  await sheet.evaluate(node => { node.scrollTop = 100 })
+  const start = await sheet.boundingBox()
+  await page.mouse.move(start.x+50, start.y+90)
+  await page.mouse.down()
+  await page.mouse.move(start.x+50, start.y+180, {steps: 6})
+  expect((await sheet.boundingBox()).y).toBe(start.y)
+  await sheet.evaluate(node => { node.scrollTop = 0 })
+  await page.mouse.move(start.x+50, start.y+230, {steps: 5})
+  await expect.poll(async () => (await sheet.boundingBox()).y-start.y).toBeCloseTo(50,0)
+  await page.mouse.move(start.x+50, start.y+540, {steps: 10})
+  await page.mouse.up()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('sheet content accepts a mobile pull and leaves horizontal touches alone', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: {width:390,height:844} })
+  try {
+    await page.goto('/lightbox?presentations')
+    await page.getByText('Open inspector').tap()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toHaveCSS('opacity','1')
+    const body = await page.getByText('Inspect the active selection.').boundingBox()
+    const client = await page.context().newCDPSession(page)
+    const touch = (type,dx=0,dy=0) => client.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{x:body.x+30+dx,y:body.y+4+dy}]
+    })
+    await touch('touchStart')
+    await touch('touchMove',80,4)
+    await touch('touchEnd')
+    await expect(sheet).toBeVisible()
+    await touch('touchStart')
+    for (let y=10;y<=100;y+=10) await touch('touchMove',0,y)
+    await touch('touchEnd')
+    await expect(sheet).toHaveCount(0)
+  } finally {
+    await page.close()
+  }
+})
+
+test('a continuous touch scrolls a nested region before pulling the sheet', async ({browser}) => {
+  const page = await browser.newPage({ hasTouch:true,isMobile:true,viewport:{width:390,height:844} })
+  try {
+    await page.goto('/lightbox?presentations')
+    await page.getByText('Open inspector').tap()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toHaveCSS('opacity','1')
+    const content = page.getByText('Inspect the active selection.')
+    await content.evaluate(node => {
+      node.style.height='360px'
+      node.style.overflowY='auto'
+      const spacer=document.createElement('span')
+      spacer.style.display='block'
+      spacer.style.height='900px'
+      node.append(spacer)
+      node.scrollTop=120
+    })
+    const body = await content.boundingBox()
+    const start = await sheet.boundingBox()
+    const client = await page.context().newCDPSession(page)
+    const touch = (type,y) => client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:body.x+60,y:body.y+10+y}]})
+    await touch('touchStart',0)
+    for(let y=10;y<=80;y+=10) await touch('touchMove',y)
+    expect(await content.evaluate(node=>node.scrollTop)).toBeGreaterThan(0)
+    expect((await sheet.boundingBox()).y).toBe(start.y)
+    for(let y=90;y<=260;y+=10) await touch('touchMove',y)
+    await expect.poll(()=>content.evaluate(node=>node.scrollTop)).toBe(0)
+    await expect.poll(async()=>(await sheet.boundingBox()).y-start.y).toBeGreaterThan(60)
+    await touch('touchEnd')
+  } finally {
+    await page.close()
+  }
+})
+
+test('sheet grows from its lower stop and stays anchored while expanding', async ({page}) => {
+  await page.goto('/lightbox?motionprobe')
+  await page.getByText('Open stops').click()
+  const sheet=page.getByRole('dialog')
+  await expect(sheet).toHaveCSS('opacity','1')
+  const start=await sheet.boundingBox()
+  expect(start.height).toBe(220)
+  await page.mouse.move(start.x+70,start.y+75)
+  await page.mouse.down()
+  await page.mouse.move(start.x+70,start.y-85,{steps:10})
+  await expect.poll(async()=>(await sheet.boundingBox()).height).toBeGreaterThan(360)
+  const moved=await sheet.boundingBox()
+  expect(moved.y+moved.height).toBeCloseTo(start.y+start.height,0)
+  await page.mouse.up()
+  await expect.poll(async()=>(await sheet.boundingBox()).height).toBeCloseTo(440,0)
+})
+
+test('a short sheet pull fades the backdrop and springs back', async ({ page }) => {
+  await page.goto('/lightbox?motionprobe')
+  await page.getByText('Open stops').click()
+  const sheet = page.getByRole('dialog')
+  const backdrop = page.locator('[data-modal-backdrop]')
+  await expect(backdrop).toHaveCSS('opacity', '1')
+  const start = await sheet.boundingBox()
+  await page.mouse.move(start.x + 70, start.y + 80)
+  await page.mouse.down()
+  for (let delta = 5; delta <= 40; delta += 5) {
+    await page.mouse.move(start.x + 70, start.y + 80 + delta)
+    await page.waitForTimeout(35)
+  }
+  await expect.poll(() => backdrop.evaluate(node => Number(getComputedStyle(node).opacity))).toBeLessThan(0.9)
+  await page.mouse.up()
+  await expect(backdrop).toHaveCSS('opacity', '1')
+  await expect.poll(async () => (await sheet.boundingBox()).y).toBeCloseTo(start.y, 0)
 })

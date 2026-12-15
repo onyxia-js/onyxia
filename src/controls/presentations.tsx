@@ -1,5 +1,5 @@
 import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
-import { Values } from 'one/values'
+import { useSheetDrag } from 'onyxia/controls/sheet-drag.js'
 import {
   type MouseEvent as ReactMouseEvent,
   useSyncExternalStore,
@@ -87,17 +87,14 @@ function DialogPanel({
   const surface = useModalSurface(open && modal)
   const id = useId()
   const presence = usePresentation(open, motion, onOpenChangeComplete)
-  const { dragOffset, policy } = presence
-  const drag = useRef<number | null>(null)
-  const points = snapPoints.map((n) => (n <= 1 ? n * height : n)).sort((a, b) => a - b)
-  const [snap, setSnap] = useState<number>()
-  const initial =
-    defaultSnapPoint == null
-      ? points.at(-1)
-      : defaultSnapPoint <= 1
-        ? height * defaultSnapPoint
-        : defaultSnapPoint
+  const pixels = (n: number) => Math.min(height * 0.9, n <= 1 ? n * height : n)
+  const points = snapPoints
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .map(pixels)
+    .sort((a, b) => a - b)
 
+  const [snap, setSnap] = useState<number>()
+  const initial = defaultSnapPoint == null ? points.at(-1) : pixels(defaultSnapPoint)
   const current = snap ?? initial
 
   useEffect(() => {
@@ -113,7 +110,7 @@ function DialogPanel({
   function request(
     next: boolean,
     reason: Parameters<NonNullable<DialogProps['onOpenChange']>>[1]['reason'],
-    event: Event,
+    event?: Event,
   ) {
     const details = changeDetails(reason, event)
 
@@ -122,6 +119,16 @@ function DialogPanel({
       setInner(next)
     }
   }
+
+  const sheetDrag = useSheetDrag({
+    enabled: sheet && open,
+    surface,
+    presence,
+    current,
+    points,
+    onSnap: setSnap,
+    dismiss: () => request(false, 'swipe'),
+  })
 
   const edges = typeof inset === 'object' ? inset : { bottom: inset, right: inset, left: inset }
 
@@ -143,7 +150,11 @@ function DialogPanel({
           {modal && (
             <div
               aria-hidden
-              motion={presence.backdrop}
+              motion={
+                sheet && presence.backdrop?.opacity === presence.openProgress
+                  ? { ...presence.backdrop, opacity: sheetDrag.backdropOpacity }
+                  : presence.backdrop
+              }
               style={!open ? { pointerEvents: 'none' } : undefined}
               data-modal-backdrop
               className={styles.backdrop}
@@ -160,14 +171,12 @@ function DialogPanel({
             inert={!open || undefined}
           >
             <Focus.Scope
-              ref={surface}
+              ref={sheet ? sheetDrag.ref : surface}
               contain={modal && open}
               render={(part) => (
                 <div
                   {...part}
-                  motion={
-                    sheet ? { translateY: dragOffset, ...presence.surface } : presence.surface
-                  }
+                  motion={sheet ? { ...sheetDrag.travel, ...presence.surface } : presence.surface}
                 />
               )}
               restore
@@ -194,55 +203,7 @@ function DialogPanel({
                 }
               }}
             >
-              <div
-                className={styles.surfaceTitle}
-                id={id}
-                onPointerDown={(e) => {
-                  if (sheet) {
-                    dragOffset.stopAnimation()
-                    drag.current = e.clientY - dragOffset.get()
-                    e.currentTarget.setPointerCapture?.(e.pointerId)
-                  }
-                }}
-                onPointerMove={(e) => {
-                  if (drag.current != null) {
-                    dragOffset.set(Math.max(points.length ? -height : 0, e.clientY - drag.current))
-                  }
-                }}
-                onPointerCancel={() => {
-                  dragOffset.set(0)
-                  drag.current = null
-                }}
-                onPointerUp={(e) => {
-                  if (drag.current == null) {
-                    return
-                  }
-
-                  const delta = e.clientY - drag.current
-
-                  if (!policy.amount) {
-                    dragOffset.set(0)
-                  } else {
-                    void dragOffset.setSource(Values.spring(0, policy.spring))
-                  }
-
-                  drag.current = null
-                  if (Math.abs(delta) < 32) {
-                    return
-                  }
-
-                  const next =
-                    delta > 0
-                      ? points.filter((n) => n < (current ?? 0)).at(-1)
-                      : points.find((n) => n > (current ?? 0))
-
-                  if (next != null) {
-                    setSnap(next)
-                  } else if (delta > 0) {
-                    request(false, 'swipe', e.nativeEvent)
-                  }
-                }}
-              >
+              <div className={styles.surfaceTitle} id={id}>
                 {title}
               </div>
               {description && (

@@ -1,3 +1,4 @@
+import { projectRelease, resistTravel } from 'onyxia/polish/drag-physics.js'
 import { Gestures, useGesture, type GestureEvent } from 'one/gestures'
 import { useValue, useInterpolate, Values } from 'one/values'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -153,11 +154,9 @@ export function useDragDismiss({
     }
 
     const raw = sign * (session.current + (vertical ? event.translation.y : event.translation.x))
-    const bound = Math.max(0, Math.min(length, raw))
-    const delta = raw - bound
 
     gestureProgress.set((raw - rest.current * length) / length)
-    offset.set(sign * (bound + delta / (Math.max(1, resistance) + Math.abs(delta) / length)))
+    offset.set(sign * resistTravel(raw, 0, length, length, resistance))
   }
 
   const gesture = useGesture(
@@ -212,7 +211,7 @@ export function useDragDismiss({
             set(false)
 
             const velocity = success ? (vertical ? event.velocity.y : event.velocity.x) : 0
-            const projected = (sign * (offset.get() + velocity * projection)) / length
+            const projected = (sign * projectRelease(offset.get(), velocity, projection)) / length
             const dismiss = success && projected >= threshold
             const fraction = dismiss
               ? 1

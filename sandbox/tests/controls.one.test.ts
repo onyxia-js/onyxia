@@ -191,3 +191,13 @@ test('custom selector retains its selection after a rejected save', async () => 
   await app.getByRole('button', { name: 'Choose express' }).tap()
   await expect(app.getByRole('button', { name: 'Shipping speed Express' })).toExist()
 }, { targets: ['headless', 'web'] })
+
+test('a downward pull on sheet content dismisses the sheet', async () => {
+  const app = await open('/controls-presentations')
+  await app.getByRole('button', { name: 'Open inspector' }).tap()
+  await app.clock.settle()
+  const body = app.getByText('Inspect the active selection.')
+  await app.drag({ locator: body, x: 20, y: 5 }, { locator: body, x: 20, y: 135 }, { durationMs: 250 })
+  await app.clock.settle()
+  await expect(app.getByRole('dialog', {name:'Inspector'})).toHaveCount(0)
+}, {targets:['headless']})

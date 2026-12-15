@@ -12,7 +12,7 @@ export type PresentationProgress = {
   openProgress: Value<number>
   /** Inverse visibility, from zero when visible to one when dismissed. */
   dismissProgress: Value<number>
-  /** Sheet handle displacement in pixels. */
+  /** Sheet drag displacement in pixels. */
   dragOffset: Value<number>
 }
 
@@ -109,6 +109,7 @@ export function usePresentation(
   }
 
   return {
+    openProgress,
     mounted: open || retained,
     dragOffset,
     surface: bind(custom.surface),

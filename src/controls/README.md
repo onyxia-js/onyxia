@@ -269,6 +269,8 @@ function PhotoActions({
       </Dialog>
       <BottomSheet
         className={surfaceClassName}
+        snapPoints={[0.4, 0.8]}
+        defaultSnapPoint={0.4}
         trigger="Details"
         title="Photo details"
         open={detailsOpen}
@@ -300,7 +302,7 @@ function PhotoActions({
 
 ### ![](../../assets/readme-icons/adjustments.svg)Animate surfaces and individual parts
 
-Dialogs, alerts, sheets, menus, popovers, previews and notifications fade in and out using the enter and exit timings from Polish. A closing surface stays mounted until the animation finishes. Reopening reverses from its current progress. Use `motion` to bind One values directly or return bindings from a callback. Visibility runs from zero to one, dismissal runs in reverse, and the sheet title follows the pointer while dragging. Use `motion={false}` for immediate changes. Polish skips transitions for reduced motion and keyboard input by default.
+Dialogs, alerts, sheets, menus, popovers, previews and notifications fade in and out using the enter and exit timings from Polish. A closing surface stays mounted until the animation finishes. Reopening reverses from its current progress. Use `motion` to bind One values directly or return bindings from a callback. Visibility runs from zero to one, dismissal runs in reverse, and the sheet follows a downward pull anywhere on its surface once the touched content reaches the top. Release distance and speed determine whether the sheet settles at a snap point or closes. Use `motion={false}` for immediate changes. Polish skips transitions for reduced motion and keyboard input by default.
 
 ```tsx
 import { BottomSheet, Dialog, Popover, ToastViewport, createToaster } from 'onyxia/controls'
@@ -4033,7 +4035,7 @@ export type PresentationProgress = {
   Inverse visibility, from zero when visible to one when dismissed.
 
 - `dragOffset`
-  Sheet handle displacement in pixels.
+  Sheet drag displacement in pixels.
 
 #### `ProgressBarProps`
 

@@ -115,7 +115,7 @@ const root = document.getElementById('root')
 if (root) { const app = location.search.includes('partsprobe') ? <PartsProbe /> : location.search.includes('motionprobe') ? <MotionProbe /> : location.search.includes('presentations') ? <Presentations /> : location.search.includes('composed') ? <ComposedGallery /> : location.search.includes('gallerystate') ? <GalleryStateProbe /> : location.search.includes('scrollgallery') ? <ScrollGallery /> : location.search.includes('geometry') ? <GeometryProbe /> : location.search.includes('gesture') ? <GestureProbe /> : location.search.includes('headless') ? <HeadlessProbe /> : <App />; createRoot(root).render(location.search.includes('strict') ? <StrictMode>{app}</StrictMode> : app) }
 
 import { MotionProvider } from 'onyxia/polish'
-import { Dialog, ToastViewport, createToaster } from 'onyxia/controls'
+import { BottomSheet, Dialog, ToastViewport, createToaster } from 'onyxia/controls'
 
 function MotionProbe() {
   const [open, setOpen] = useState(false)
@@ -125,6 +125,7 @@ function MotionProbe() {
       motion={({openProgress}) => ({ surface: { scale: openProgress }, backdrop: { opacity: openProgress } })}>
       <button onClick={() => { setOpen(false); setTimeout(() => setOpen(true), 90) }}>Reverse</button>
     </Dialog>
+    <BottomSheet title="Stops" trigger="Open stops" snapPoints={[220,440]} defaultSnapPoint={220}><p>Drag here</p></BottomSheet>
     <button onClick={() => queue.success('Saved')}>Notify</button>
     <button onClick={() => queue.dismiss()}>Dismiss all</button>
     <ToastViewport toaster={queue}/>
