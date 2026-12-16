@@ -23,6 +23,21 @@ export function checkLayout(spec: unknown) {
 }
 ```
 
+### ![](../../../assets/readme-icons/palette.svg)Constrain visual variants
+
+Pass the variant map from your [styled registry](../README.md#style-the-built-in-views) to the catalog. Only the names enter the prompt. A server without stylesheets can supply empty strings for the same keys.
+
+```ts
+import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+
+const catalog = createOnyxiaCatalog({ Stack: { card: '', inset: '' } })
+export const system = catalog.prompt()
+export const panel = catalog.validate({
+  root: 'panel',
+  elements: { panel: { type: 'Stack', props: { gap: 12, variant: 'card' }, children: [] } },
+})
+```
+
 ### ![](../../../assets/readme-icons/adjustments.svg)Limit the available views
 
 Pick the component definitions that belong in your prompt. Use the matching subset of [One views](../README.md) in your app.
@@ -44,6 +59,186 @@ const chartCatalog = defineCatalog(schema, {
 
 ```ts
 import { z } from 'zod';
+```
+
+### Functions
+
+#### `createOnyxiaCatalog`
+
+Build a catalog using the same variant map as the application's registry.
+
+```ts
+export function createOnyxiaCatalog(variants?: OnyxiaVariants): import("@json-render/core").Catalog<Omit<{
+    spec: import("@json-render/core").SchemaType<"object", {
+        root: import("@json-render/core").SchemaType<"string", unknown>;
+        elements: import("@json-render/core").SchemaType<"record", import("@json-render/core").SchemaType<"object", {
+            type: import("@json-render/core").SchemaType<"ref", string>;
+            props: import("@json-render/core").SchemaType<"propsOf", string>;
+            children: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>>;
+            slots: {
+                optional: true;
+                kind: "record";
+                inner?: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>> | undefined;
+            };
+            on: {
+                optional: true;
+                kind: "eventsOf";
+                inner?: string | undefined;
+            };
+            visible: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+            repeat: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+            watch: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+        }>>;
+    }>;
+    catalog: import("@json-render/core").SchemaType<"object", {
+        components: import("@json-render/core").SchemaType<"map", {
+            props: import("@json-render/core").SchemaType<"zod", unknown>;
+            slots: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>>;
+            events: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>>;
+            description: import("@json-render/core").SchemaType<"string", unknown>;
+            example: import("@json-render/core").SchemaType<"any", unknown>;
+        }>;
+        actions: import("@json-render/core").SchemaType<"map", {
+            params: import("@json-render/core").SchemaType<"zod", unknown>;
+            description: import("@json-render/core").SchemaType<"string", unknown>;
+        }>;
+    }>;
+}, "spec"> & {
+    spec: import("@json-render/core").SchemaType<"object", {
+        root: import("@json-render/core").SchemaType<"string", unknown>;
+        elements: import("@json-render/core").SchemaType<"record", import("@json-render/core").SchemaType<"object", {
+            type: import("@json-render/core").SchemaType<"ref", string>;
+            props: import("@json-render/core").SchemaType<"propsOf", string>;
+            children: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>>;
+            slots: {
+                optional: true;
+                kind: "record";
+                inner?: import("@json-render/core").SchemaType<"array", import("@json-render/core").SchemaType<"string", unknown>> | undefined;
+            };
+            on: {
+                optional: true;
+                kind: "eventsOf";
+                inner?: string | undefined;
+            };
+            visible: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+            repeat: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+            watch: {
+                optional: true;
+                kind: "any";
+                inner?: unknown;
+            };
+        }>>;
+    } & {
+        state: {
+            kind: "record";
+            inner: {
+                kind: "runtimeState";
+            };
+            optional: true;
+        };
+    }>;
+}, {
+    components: {
+        Stack: {
+            props: z.ZodObject<{
+                gap: z.ZodNumber;
+                variant: z.ZodOptional<z.ZodEnum<{
+                    [x: string]: string;
+                }>>;
+            } | {
+                gap: z.ZodNumber;
+                variant?: undefined;
+            }, z.core.$strip>;
+            description: string;
+            slots: string[];
+        };
+        Chart: {
+            props: z.ZodObject<{
+                accessibilityLabel: z.ZodString;
+                type: z.ZodEnum<{
+                    line: "line";
+                    bar: "bar";
+                }>;
+                width: z.ZodNumber;
+                height: z.ZodNumber;
+                data: z.ZodArray<z.ZodObject<{
+                    x: z.ZodString;
+                    y: z.ZodNumber;
+                }, z.core.$strip>>;
+                variant: z.ZodOptional<z.ZodEnum<{
+                    [x: string]: string;
+                }>>;
+            } | {
+                accessibilityLabel: z.ZodString;
+                type: z.ZodEnum<{
+                    line: "line";
+                    bar: "bar";
+                }>;
+                width: z.ZodNumber;
+                height: z.ZodNumber;
+                data: z.ZodArray<z.ZodObject<{
+                    x: z.ZodString;
+                    y: z.ZodNumber;
+                }, z.core.$strip>>;
+                variant?: undefined;
+            }, z.core.$strip>;
+            description: string;
+        };
+        Switch: {
+            props: z.ZodObject<{
+                label: z.ZodString;
+                checked: z.ZodBoolean;
+                variant: z.ZodOptional<z.ZodEnum<{
+                    [x: string]: string;
+                }>>;
+            } | {
+                label: z.ZodString;
+                checked: z.ZodBoolean;
+                variant?: undefined;
+            }, z.core.$strip>;
+            description: string;
+        };
+        DataGrid: {
+            props: z.ZodObject<{
+                label: z.ZodString;
+                height: z.ZodNumber;
+                headers: z.ZodArray<z.ZodString>;
+                rows: z.ZodArray<z.ZodArray<z.ZodString>>;
+                variant: z.ZodOptional<z.ZodEnum<{
+                    [x: string]: string;
+                }>>;
+            } | {
+                label: z.ZodString;
+                height: z.ZodNumber;
+                headers: z.ZodArray<z.ZodString>;
+                rows: z.ZodArray<z.ZodArray<z.ZodString>>;
+                variant?: undefined;
+            }, z.core.$strip>;
+            description: string;
+        };
+    };
+    actions: {};
+}>;
 ```
 
 ### Constants
@@ -234,4 +429,14 @@ export const onyxiaComponents: {
         }, z.core.$strip>;
     };
 };
+```
+
+### Types
+
+#### `OnyxiaVariants`
+
+Variant names per component. Only the keys are included in generated prompts.
+
+```ts
+export type OnyxiaVariants = Partial<Record<keyof typeof onyxiaComponents, Record<string, string>>>;
 ```

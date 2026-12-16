@@ -568,6 +568,8 @@ Import `commandTool` from `onyxia/app-commands/ai-sdk` and pass `tools: { readCl
 
 Import `onyxiaCatalog` from `onyxia/json-render/catalog` for `onyxiaCatalog.prompt()` and `onyxiaCatalog.validate(spec)`. In the One app, import `onyxiaRegistry` from `onyxia/json-render` and pass it to both JSONUIProvider and Renderer from `@json-render/react`. The registry includes Stack, Chart, Switch and DataGrid.
 
+For [styled views](../../src/json-render/README.md#style-the-built-in-views), use `createOnyxiaRegistry({ classNames: { Stack: styles.stack }, variants })` from `onyxia/json-render` and `createOnyxiaCatalog(variants)` from `onyxia/json-render/catalog`. Set `variants = { Stack: { card: styles.card } }` to let the model select `card`. CSS Modules and Panda recipes both supply class strings.
+
 ## Launch macOS apps in the background
 
 When launching a macOS app, keep it in the background by default. For a built `.app` bundle, use its absolute path.

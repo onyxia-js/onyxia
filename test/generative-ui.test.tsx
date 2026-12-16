@@ -5,8 +5,8 @@ import { defineRegistry, JSONUIProvider, Renderer } from '@json-render/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { registerAppCommand } from 'onyxia/app-commands'
 import { commandTool } from 'onyxia/app-commands/ai-sdk'
-import { onyxiaCatalog } from 'onyxia/json-render/catalog'
-import { onyxiaRegistry, onyxiaViews } from 'onyxia/json-render'
+import { createOnyxiaCatalog, onyxiaCatalog } from 'onyxia/json-render/catalog'
+import { createOnyxiaRegistry, onyxiaRegistry, onyxiaViews } from 'onyxia/json-render'
 
 test('tools expose only the selected command and retain validation and defaults', async () => {
   expect(() => commandTool('unknown.command')).toThrow()
@@ -139,4 +139,36 @@ test('renders generated children through the json-render registry', () => {
   expect(html).toContain('Revenue')
   expect(html).toContain('Alerts')
   expect(html).toContain('Orders')
+})
+
+test('variant names constrain prompts and rendering while classes stay app-owned', () => {
+  const variants = {
+    Stack: { card: 'app-card', inset: 'app-inset' },
+    Chart: { compact: 'app-chart' },
+  }
+
+  const catalog = createOnyxiaCatalog(variants)
+  const registry = createOnyxiaRegistry({ classNames: { Stack: 'app-base' }, variants })
+  const spec = (variant?: string) => ({
+    root: 'stack',
+    elements: {
+      stack: { type: 'Stack', props: { gap: 12, variant, className: 'injected' }, children: [] },
+    },
+  })
+
+  const render = (variant?: string) =>
+    renderToStaticMarkup(
+      <JSONUIProvider registry={registry}>
+        <Renderer registry={registry} spec={spec(variant)} />
+      </JSONUIProvider>,
+    )
+
+  expect(catalog.prompt()).toContain('inset')
+  expect(catalog.prompt()).not.toContain('app-inset')
+  expect(catalog.validate(spec('card')).success).toBe(true)
+  expect(catalog.validate(spec('compact')).success).toBe(false)
+  expect(render('card')).toContain('class="app-base app-card"')
+  expect(render()).toContain('class="app-base"')
+  expect(render('inset')).not.toContain('injected')
+  expect(render('toString')).toBe('')
 })

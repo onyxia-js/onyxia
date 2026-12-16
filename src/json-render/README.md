@@ -45,6 +45,75 @@ export function Dashboard() {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Style the built-in views
+
+Pass root classes and optional named variants to `createOnyxiaRegistry`. Use the same variant names in the [catalog](./catalog/README.md). The model can choose a name such as `card`. Your app supplies the classes. Omitting the variant keeps the base class. An unknown variant on a configured view fails validation and the renderer skips that view.
+
+```tsx
+import { JSONUIProvider, Renderer } from '@json-render/react'
+import { createOnyxiaRegistry } from 'onyxia/json-render'
+import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+import styles from './dashboard.module.css'
+
+const variants = { Stack: { card: styles.card, inset: styles.inset } }
+const catalog = createOnyxiaCatalog(variants)
+const registry = createOnyxiaRegistry({
+  classNames: {
+    Stack: styles.stack,
+    Chart: styles.chart,
+    Switch: styles.toggle,
+    DataGrid: styles.grid,
+  },
+  variants,
+})
+
+export function Panel() {
+  const spec = {
+    root: 'panel',
+    elements: {
+      panel: { type: 'Stack', props: { gap: 12, variant: 'card' }, children: ['alerts'] },
+      alerts: {
+        type: 'Switch', props: { label: 'Alerts', checked: { $bindState: '/alerts' } }, children: [],
+      },
+    },
+  }
+  if (!catalog.validate(spec).success) return null
+  return (
+    <JSONUIProvider registry={registry} initialState={{ alerts: false }}>
+      <Renderer registry={registry} spec={spec} />
+    </JSONUIProvider>
+  )
+}
+```
+
+```css
+.stack { padding: 16px; }
+.card { border-radius: 12px; background: var(--surface); }
+.inset { padding-inline: 24px; }
+.chart { margin-block: 8px; }
+.toggle { align-self: flex-start; }
+.grid { border: 1px solid var(--border); }
+```
+
+### ![](../../assets/readme-icons/palette.svg)Use Panda recipes
+
+Call a Panda recipe for each allowed style and pass its resulting class string through the same variant map.
+
+```ts
+import { createOnyxiaRegistry } from 'onyxia/json-render'
+import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+import { cva } from '../styled-system/css/index.mjs'
+
+const panel = cva({
+  variants: { tone: { quiet: { bg: 'gray.50' }, bright: { bg: 'blue.100' } } },
+})
+const variants = {
+  Stack: { quiet: panel({ tone: 'quiet' }), bright: panel({ tone: 'bright' }) },
+}
+export const catalog = createOnyxiaCatalog(variants)
+export const registry = createOnyxiaRegistry({ variants })
+```
+
 ### ![](../../assets/readme-icons/adjustments.svg)Replace a view
 
 Spread the starter views into your registry and replace individual renderers. Check generated specs with the [catalog](./catalog/README.md). Starter views skip malformed or incomplete resolved props.
@@ -72,6 +141,16 @@ export const { registry } = defineRegistry(onyxiaCatalog, {
 import { type Components } from '@json-render/react';
 ```
 
+### Functions
+
+#### `createOnyxiaRegistry`
+
+Build a styled json-render registry without replacing input validation or state bindings.
+
+```ts
+export function createOnyxiaRegistry(styles?: OnyxiaStyles): import("@json-render/react").ComponentRegistry;
+```
+
 ### Constants
 
 #### `onyxiaRegistry`
@@ -89,3 +168,24 @@ One renderers for the starter catalog. Spread these into defineRegistry to overr
 ```ts
 export const onyxiaViews: Components<typeof onyxiaCatalog>;
 ```
+
+### Types
+
+#### `OnyxiaStyles`
+
+App-owned styling for the built-in One views.
+
+```ts
+export interface OnyxiaStyles {
+    classNames?: Partial<Record<keyof OnyxiaVariants, string>>;
+    variants?: OnyxiaVariants;
+}
+```
+
+**Properties**
+
+- `classNames`
+  Root classes applied regardless of variant.
+
+- `variants`
+  Additional classes selected by a generated variant name.

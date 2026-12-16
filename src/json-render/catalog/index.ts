@@ -42,3 +42,27 @@ export const onyxiaComponents = {
 
 /** Starter catalog for prompting and validating generated layouts. */
 export const onyxiaCatalog = defineCatalog(schema, { components: onyxiaComponents, actions: {} })
+
+/** Variant names per component. Only the keys are included in generated prompts. */
+export type OnyxiaVariants = Partial<Record<keyof typeof onyxiaComponents, Record<string, string>>>
+
+function variantProps(variants?: Record<string, string>) {
+  const names = Object.keys(variants ?? {})
+
+  return names.length ? { variant: z.enum(names).optional() } : {}
+}
+
+/** Build a catalog using the same variant map as the application's registry. */
+export function createOnyxiaCatalog(variants: OnyxiaVariants = {}) {
+  const { Stack, Chart, Switch, DataGrid } = onyxiaComponents
+
+  return defineCatalog(schema, {
+    components: {
+      Stack: { ...Stack, props: Stack.props.extend(variantProps(variants.Stack)) },
+      Chart: { ...Chart, props: Chart.props.extend(variantProps(variants.Chart)) },
+      Switch: { ...Switch, props: Switch.props.extend(variantProps(variants.Switch)) },
+      DataGrid: { ...DataGrid, props: DataGrid.props.extend(variantProps(variants.DataGrid)) },
+    },
+    actions: {},
+  })
+}

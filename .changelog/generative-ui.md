@@ -19,12 +19,16 @@ registerAppCommand({
 export const tools = { readClock: commandTool('clock.read') }
 ```
 
-Check generated layouts with the [catalog](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/catalog/README.md) and render them with the [One registry](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/README.md).
+Check generated layouts with the [catalog](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/catalog/README.md) and render them with app-owned classes and named variants in the [One registry](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/README.md).
 
 ```tsx
 import { JSONUIProvider, Renderer, type Spec } from '@json-render/react'
-import { onyxiaRegistry } from 'onyxia/json-render'
-import { onyxiaCatalog } from 'onyxia/json-render/catalog'
+import { createOnyxiaRegistry } from 'onyxia/json-render'
+import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+
+const variants = { Stack: { card: 'reportCard', inset: 'reportInset' } }
+const onyxiaCatalog = createOnyxiaCatalog(variants)
+const onyxiaRegistry = createOnyxiaRegistry({ classNames: { Stack: 'report' }, variants })
 
 function Report({ spec }: { spec: Spec }) {
   if (!onyxiaCatalog.validate(spec).success) return null
