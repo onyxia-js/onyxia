@@ -13,7 +13,6 @@ const result = await Bun.build({
   jsx: { runtime: 'automatic', importSource: 'one' },
   define: {
     'process.env.ONE_APP': 'undefined',
-    'process.env.ONE_PLATFORM': '"web"',
     'process.env.ONE_STYLE_MEDIA': 'undefined',
     'process.env.VITE_NATIVE': 'undefined',
   },

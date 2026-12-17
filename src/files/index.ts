@@ -1,4 +1,14 @@
 import { One } from 'one'
+import { localFileInfo } from './local-file'
+import {
+  createLinuxTemporaryFile,
+  releaseLinuxPickerFile,
+  linuxStoredFiles,
+  chooseLinuxSaveDestination,
+} from './linux-operations'
+
+import { nativeSaveAs, saveStagedCopy } from './platform-save'
+import { appleStorageLinkChecker } from './storage-link'
 import {
   checkSaveAbort,
   fileAbortError,
@@ -617,9 +627,7 @@ async function creationStep<T>(pending: Promise<T>, signal?: AbortSignal): Promi
 }
 
 async function createNativeTemporaryAttachment(name: string) {
-  if (process.env.ONE_PLATFORM === 'linux') {
-    const { createLinuxTemporaryFile } = await import('onyxia/files/linux-temporary-file.js')
-
+  if (One.platform === 'linux') {
     const { file, dispose } = await createLinuxTemporaryFile(name)
 
     return { ...file, dispose, backend: 'linux' as const }
@@ -1376,10 +1384,8 @@ function disposeTemporaryFile(uri: string, backend: AttachmentBackend) {
   }
 
   if (backend === 'linux') {
-    if (process.env.ONE_PLATFORM === 'linux') {
-      return import('onyxia/files/linux-picker-cleanup.js').then(({ releaseLinuxPickerFile }) =>
-        releaseLinuxPickerFile(uri),
-      )
+    if (One.platform === 'linux') {
+      return releaseLinuxPickerFile(uri)
     }
 
     return deleteLinuxFile(uri)
@@ -1456,15 +1462,7 @@ export async function saveAs(
 
     const snapshot = new Uint8Array(bytes)
 
-    if (!picker && process.env.ONE_PLATFORM === 'macos') {
-      const { nativeSaveAs } = await import('onyxia/files/native-save.macos.js')
-
-      return destinationOperation(() => nativeSaveAs(name, snapshot.buffer, signal))
-    }
-
-    if (!picker && process.env.ONE_PLATFORM === 'ios') {
-      const { nativeSaveAs } = await import('onyxia/files/native-save.ios.js')
-
+    if (!picker && canSaveNatively()) {
       return destinationOperation(() => nativeSaveAs(name, snapshot.buffer, signal))
     }
 
@@ -1578,28 +1576,14 @@ async function saveFromWriter(
   write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
 ): Promise<SaveResult> {
   return withSaveDialog(name, async () => {
-    if (!picker && (process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios')) {
+    if (!picker && (One.platform === 'macos' || One.platform === 'ios')) {
       const { withStagedFile } = await import('onyxia/files/staged-file.js')
 
       return withStagedFile(name, signal, async (source) => {
         await write(() => openFileOutput(() => openNativeOutput(source), { signal }))
 
         checkAbort(signal)
-        if (process.env.ONE_PLATFORM === 'macos') {
-          const { saveStagedCopy } = await import('onyxia/files/native-save.macos.js')
-
-          checkAbort(signal)
-          return destinationOperation(() => saveStagedCopy(name, source.uri, signal))
-        }
-
-        if (process.env.ONE_PLATFORM === 'ios') {
-          const { exportCopy } = await import('onyxia/files/native-save.ios.js')
-
-          checkAbort(signal)
-          return destinationOperation(() => exportCopy(source.uri, signal))
-        }
-
-        return 'unsupported'
+        return destinationOperation(() => saveStagedCopy(name, source.uri, signal))
       })
     }
 
@@ -1711,7 +1695,7 @@ async function chooseSaveDestination(
 }
 
 function canSaveNatively() {
-  return process.env.ONE_PLATFORM === 'macos' || process.env.ONE_PLATFORM === 'ios'
+  return One.platform === 'macos' || One.platform === 'ios'
 }
 
 /**
@@ -2131,63 +2115,6 @@ function parseLocalAttachmentUri(uri: string): URL {
   throw fileError('E_ONYXIA_FILE_INVALID_LOCAL_URI', 'Expected an absolute local file URL')
 }
 
-async function localFileInfo(
-  url: URL,
-  linux: boolean,
-): Promise<{ exists: boolean; size?: number }> {
-  if (process.env.ONE_PLATFORM === 'linux' && linux) {
-    const { stat } = await import('node:fs/promises')
-
-    try {
-      const info = await stat(url)
-
-      return { exists: info.isFile(), size: info.size }
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        'code' in error &&
-        (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-      ) {
-        return { exists: false }
-      }
-
-      throw error
-    }
-  }
-
-  let info = await One.FileSystem.getInfo(url.href)
-
-  if (!info.exists || info.isDirectory) {
-    return { exists: false }
-  }
-
-  const foundation =
-    process.env.ONE_PLATFORM === 'macos'
-      ? await import('one/macos/Foundation')
-      : process.env.ONE_PLATFORM === 'ios'
-        ? await import('one/ios/Foundation')
-        : undefined
-
-  if (foundation) {
-    const target = foundation.NSURL.initFileURLWithPath(decodeURIComponent(url.pathname))
-
-    const resolved = target.resolvingSymlinksInPath
-    const regular = (resolved ? foundation.NSURL.initString(resolved) : target)?.getResourceValue(
-      'isRegularFileKey',
-    ).$out.value
-
-    if (regular !== true && regular !== 1) {
-      return { exists: false }
-    }
-
-    if (resolved && resolved !== url.href) {
-      info = await One.FileSystem.getInfo(resolved)
-    }
-  }
-
-  return { exists: info.exists && !info.isDirectory, size: info.size }
-}
-
 /** Result of removing a stored copy. Busy means the file has an open reference or a write or removal in progress. */
 export type RemoveStoredResult = 'removed' | 'missing' | 'busy' | 'unsupported'
 
@@ -2512,12 +2439,10 @@ async function writeStoredFile(
 }
 
 async function storedFilesBackend(): Promise<StoredBackend | undefined> {
-  if (process.env.ONE_PLATFORM === 'linux') {
+  if (One.platform === 'linux') {
     const namespace = linuxFilesNamespace()
 
     if (namespace) {
-      const { linuxStoredFiles } = await import('onyxia/files/linux-store.js')
-
       return linuxStoredFiles(namespace)
     }
 
@@ -2582,33 +2507,6 @@ async function storedFilesBackend(): Promise<StoredBackend | undefined> {
       assertFile(uri)
       await One.FileSystem.delete(uri)
     },
-  }
-}
-
-async function appleStorageLinkChecker() {
-  let manager: { destinationOfSymbolicLink(path: string): string }
-
-  if (process.env.ONE_PLATFORM === 'macos') {
-    const { FileManager } = await import('one/macos/Foundation')
-
-    manager = FileManager.default
-  } else if (process.env.ONE_PLATFORM === 'ios') {
-    const { FileManager } = await import('one/ios/Foundation')
-
-    manager = FileManager.default
-  } else {
-    return
-  }
-
-  return (uri: string) => {
-    const path = decodeURIComponent(new URL(uri).pathname)
-
-    try {
-      return manager.destinationOfSymbolicLink(path) !== undefined
-    } catch {
-      // Foundation throws for regular paths and paths that do not exist.
-      return false
-    }
   }
 }
 
@@ -2885,7 +2783,7 @@ function hasOneFileSystem() {
 }
 
 function localAttachmentBackend(): 'linux' | 'native' | undefined {
-  if (process.env.ONE_PLATFORM === 'linux' && hasLinuxFiles()) {
+  if (One.platform === 'linux' && hasLinuxFiles()) {
     return 'linux'
   }
 
@@ -2899,7 +2797,7 @@ function generatedAttachmentBackend(streamed = false): AttachmentBackend | undef
     return !streamed || canStoreFiles() ? 'web' : undefined
   }
 
-  if (process.env.ONE_PLATFORM === 'linux' && hasLinuxFiles()) {
+  if (One.platform === 'linux' && hasLinuxFiles()) {
     return 'linux'
   }
 
@@ -2931,7 +2829,7 @@ function canAttachBrowserFiles() {
 }
 
 function linuxFilesNamespace(): string | undefined {
-  if (process.env.ONE_PLATFORM !== 'linux' || !hasLinuxFiles()) {
+  if (One.platform !== 'linux' || !hasLinuxFiles()) {
     return
   }
 
@@ -2945,11 +2843,11 @@ function linuxFilesNamespace(): string | undefined {
 }
 
 function canListStoredFiles() {
-  return process.env.ONE_PLATFORM === 'linux' || typeof One.FileSystem?.readDirectory === 'function'
+  return One.platform === 'linux' || typeof One.FileSystem?.readDirectory === 'function'
 }
 
 function canAccessStoredFiles() {
-  if (process.env.ONE_PLATFORM === 'linux') {
+  if (One.platform === 'linux') {
     return linuxFilesNamespace() !== undefined
   }
 
@@ -2965,7 +2863,7 @@ function canStoreFiles() {
     return false
   }
 
-  if (process.env.ONE_PLATFORM === 'linux') {
+  if (One.platform === 'linux') {
     return true
   }
 
@@ -3023,7 +2921,7 @@ function browserStorage(): BrowserStorage | undefined {
 }
 
 function defaultSavePicker(extensionHint?: string): SaveDestinationPicker | undefined {
-  if (process.env.ONE_PLATFORM === 'linux') {
+  if (One.platform === 'linux') {
     if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
       return
     }
@@ -3036,8 +2934,6 @@ function defaultSavePicker(extensionHint?: string): SaveDestinationPicker | unde
 
     if (command) {
       return async (options) => {
-        const { chooseLinuxSaveDestination } = await import('onyxia/files/linux-save.js')
-
         return chooseLinuxSaveDestination(command, options)
       }
     }
