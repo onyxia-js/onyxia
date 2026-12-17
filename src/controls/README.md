@@ -225,6 +225,83 @@ function LanguagePicker() {
 }
 ```
 
+### ![](../../assets/readme-icons/code.svg)Build a searchable picker
+
+Use `useSelect` to bind a trigger, search input and option buttons. Keep the label and summary IDs for the trigger's accessible name. The select-all row acts on enabled matches. Render the hidden inputs to submit the selection with a form.
+
+```tsx
+import { useSelect, type ControlOption } from 'onyxia/controls'
+
+function Tags({ options }: { options: ControlOption[] }) {
+  const field = useSelect({
+    label: 'Tags', name: 'tags', options, multiple: true, searchable: true, selectAll: true,
+  })
+  return (
+    <fieldset {...field.rootProps}>
+      <label {...field.labelProps}>Tags</label>
+      <button {...field.triggerProps}>
+        <span {...field.summaryProps}>{field.summary || 'Choose tags'}</span>
+      </button>
+      {field.hiddenInputs.map(input => <input key={input.value} {...input} />)}
+      {field.open && (
+        <div {...field.overlayProps}>
+          <div data-presentation={field.presentation}>
+            <input {...field.inputProps} />
+            <div {...field.listProps}>
+              {field.rows.map(row => (
+                <button key={row.key} {...row.props}>
+                  {row.selected ? 'Selected ' : ''}{row.label}
+                </button>
+              ))}
+            </div>
+            <button {...field.doneProps}>Done</button>
+          </div>
+        </div>
+      )}
+    </fieldset>
+  )
+}
+```
+
+### ![](../../assets/readme-icons/code.svg)Render custom segments and tabs
+
+Use `useSegmentedControl` for native radios and `useTabs` for linked buttons and panels. With manual activation, arrow keys move focus and Enter or Space selects a tab.
+
+```tsx
+import { useSegmentedControl, useTabs } from 'onyxia/controls'
+
+const options = [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]
+
+function Period() {
+  const group = useSegmentedControl({ label: 'Period', name: 'period', options })
+  return (
+    <fieldset {...group.groupProps}>
+      {options.map(item => (
+        <label key={item.value}><input {...group.getInputProps(item)} />{item.label}</label>
+      ))}
+    </fieldset>
+  )
+}
+
+function Schedule({ day, week }: { day: string, week: string }) {
+  const tabs = useTabs({ label: 'Schedule', options, activateOnFocus: false })
+  return (
+    <section>
+      <div {...tabs.listProps}>
+        {options.map(item => (
+          <button key={item.value} {...tabs.getTabProps(item)}>{item.label}</button>
+        ))}
+      </div>
+      {options.map(item => tabs.shouldRenderPanel(item) && (
+        <div key={item.value} {...tabs.getPanelProps(item)}>
+          {item.value === 'day' ? day : week}
+        </div>
+      ))}
+    </section>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/code.svg)Add overlays
 
 Dialogs, alerts, sheets, menus, popovers, and tooltips render inside the app on every host. Pass a CSS class through `className` to style the surface. Dialogs and sheets follow the software keyboard. In a nested dialog, Escape closes the top surface first. Enable `snapHaptics` for feedback at sheet thresholds.
@@ -6591,6 +6668,147 @@ export function usePinInput({ length, secure, onComplete, ...options }?: Omit<Pi
 };
 ```
 
+#### `useSegmentedControl`
+
+Bind a single selection to native radios with a shared form name.
+
+```ts
+export function useSegmentedControl(props: Omit<SegmentedControlProps, 'className' | 'fill'>): {
+    selected: string | undefined;
+    select: (next: string) => void;
+    getInputProps: (item: ControlOption) => {
+        type: "radio";
+        name: string;
+        value: string;
+        disabled: boolean | undefined;
+        checked: boolean;
+        onChange(event: import("react").ChangeEvent<HTMLInputElement, HTMLInputElement>): void;
+    };
+    groupProps: {
+        'aria-label': string;
+        disabled: boolean | undefined;
+    };
+};
+```
+
+#### `useSelect`
+
+Manage single or multiple selection, search, focus, keyboard input and adaptive presentation.
+
+```ts
+export function useSelect(props: SelectProps): {
+    id: string;
+    open: boolean;
+    show: () => void;
+    close: (restore?: boolean) => void;
+    query: string;
+    changeQuery: (next: string) => void;
+    values: readonly string[];
+    summary: string;
+    presentation: "popover" | "sheet";
+    rows: {
+        key: string;
+        value: string | null;
+        label: string;
+        description: string | undefined;
+        selected: boolean;
+        highlighted: boolean;
+        disabled: boolean;
+        props: {
+            id: string;
+            ref: import("react").RefObject<HTMLButtonElement | null> | undefined;
+            type: "button";
+            role: "option";
+            'aria-selected': boolean;
+            disabled: boolean;
+            tabIndex: number;
+            'data-active': true | undefined;
+            onMouseDown: (event: import("react").MouseEvent<HTMLButtonElement>) => void;
+            onClick: () => void;
+        };
+    }[];
+    select: (value: string) => void;
+    toggleAll: () => void;
+    allSelected: boolean;
+    canClear: boolean;
+    clear: () => void;
+    labelProps: {
+        id: string;
+        htmlFor: string;
+    };
+    summaryProps: {
+        id: string;
+    };
+    descriptionProps: {
+        id: string;
+    };
+    errorProps: {
+        id: string;
+    };
+    rootProps: {
+        ref: import("react").RefObject<HTMLFieldSetElement | null>;
+        'aria-labelledby': string;
+        onBlur: (event: import("react").FocusEvent<HTMLFieldSetElement, Element>) => void;
+    };
+    triggerProps: {
+        'aria-haspopup': "listbox";
+        'aria-expanded': boolean;
+        'aria-controls': string | undefined;
+        'aria-labelledby': string;
+        'aria-describedby': string | undefined;
+        'aria-invalid': true | undefined;
+        tabIndex: number | undefined;
+        disabled: boolean | undefined;
+        onClick: () => void;
+        onKeyDown: (event: ControlKeyEvent) => void;
+        role?: "combobox" | undefined;
+        'aria-activedescendant'?: string | undefined;
+        id: string;
+        ref: import("react").RefObject<HTMLButtonElement | null>;
+        type: "button";
+    };
+    clearProps: {
+        type: "button";
+        disabled: boolean;
+        'aria-label': string;
+        onClick: () => void;
+    };
+    doneProps: {
+        type: "button";
+        onClick: () => void;
+    };
+    overlayProps: {
+        onClick: (event: import("react").MouseEvent<HTMLDivElement, MouseEvent>) => void;
+    };
+    inputProps: {
+        ref: import("react").RefObject<HTMLInputElement | null>;
+        type: "search";
+        role: "combobox";
+        'aria-label': string;
+        'aria-autocomplete': "list";
+        'aria-expanded': boolean;
+        'aria-controls': string;
+        'aria-activedescendant': string | undefined;
+        placeholder: string;
+        value: string;
+        onChange: (event: import("react").ChangeEvent<HTMLInputElement>) => void;
+        onKeyDown: (event: ControlKeyEvent) => void;
+    };
+    listProps: {
+        id: string;
+        role: "listbox";
+        'aria-labelledby': string;
+        'aria-multiselectable': true | undefined;
+    };
+    hiddenInputs: {
+        type: "hidden";
+        name: string | undefined;
+        value: string;
+        disabled: boolean | undefined;
+    }[];
+};
+```
+
 #### `useSpringEditor`
 
 Provides parameters, measurements, and a replay value for custom spring editors.
@@ -6612,6 +6830,54 @@ export function useSpringEditor({ value, defaultValue, disabled, onValueChange, 
     replay: (distance?: number) => void;
 };
 ```
+
+#### `useTabs`
+
+Bind a tab list, roving keyboard focus, panels and an optional measured indicator.
+
+```ts
+export function useTabs(props: Omit<TabsProps, 'options' | 'className' | 'renderIndicator'> & {
+    options: readonly ControlOption[];
+    measureIndicator?: boolean;
+}): {
+    selected: string | undefined;
+    select: (next: string) => void;
+    indicatorOffset: MotionValue<number>;
+    indicatorSize: MotionValue<number>;
+    listProps: {
+        ref: import("react").RefObject<HTMLDivElement | null>;
+        role: "tablist";
+        'aria-label': string;
+    };
+    getTabProps: (item: ControlOption) => {
+        type: "button";
+        role: "tab";
+        id: string;
+        'aria-selected': boolean;
+        'aria-controls': string;
+        tabIndex: number;
+        disabled: boolean | undefined;
+        ref: (el: HTMLButtonElement | null) => void;
+        onClick: () => void;
+        onKeyDown(event: import("react").KeyboardEvent<HTMLButtonElement>): void;
+    };
+    getPanelProps: (item: ControlOption) => {
+        role: "tabpanel";
+        hidden: boolean;
+        id: string;
+        'aria-labelledby': string;
+    };
+    shouldRenderPanel: (item: ControlOption) => boolean;
+};
+```
+
+**Properties**
+
+- `options`
+  Ordered choices. Panel content belongs to the renderer.
+
+- `measureIndicator`
+  Measure the active tab for a custom indicator.
 
 #### `useTokenizer`
 
@@ -7121,7 +7387,7 @@ export function SearchInput(props: Omit<TextInputProps, 'type'>): JSX.Element;
 A segmented choice styled by Onyxia and backed by native radio inputs.
 
 ```ts
-export function SegmentedControl({ label, options, value, defaultValue, onValueChange, disabled, fill, name, className, }: SegmentedControlProps): import("one/jsx").JSX.Element;
+export function SegmentedControl(props: SegmentedControlProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Select`
@@ -7169,7 +7435,7 @@ export function Switch({ label, thumbMotion, labelPosition, size, className, che
 A shared tab strip with roving focus and panel semantics.
 
 ```ts
-export function Tabs({ label, options, value, defaultValue, onValueChange, fill, disabled, className, renderIndicator, activateOnFocus, keepMounted, }: TabsProps): import("one/jsx").JSX.Element;
+export function Tabs(props: TabsProps): import("one/jsx").JSX.Element;
 ```
 
 #### `TextArea`

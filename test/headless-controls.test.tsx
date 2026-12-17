@@ -18,6 +18,9 @@ import { act, create } from 'react-test-renderer'
 import {
   useDateRangeInput,
   useCalendar,
+  useSelect,
+  useTabs,
+  useSegmentedControl,
   useTypeahead,
   useColorArea,
   useColorField,
@@ -30,6 +33,7 @@ import {
   useTokenizer,
 } from 'onyxia/controls'
 
+import { useSortableList, useSortableRow } from 'onyxia/sortable-list'
 import { usePowerSearch, type PowerSearchFilter } from 'onyxia/power-search'
 
 async function withHook<T>(
@@ -713,24 +717,7 @@ test('optional custom Lottie engines retain their host type and cleanup', async 
 
 test('the viewer shares fitted geometry, motion and zoom actions with the public interaction hook', async () => {
   const mocks = [
-    spyOn(OneHost, 'useWindowSize').mockReturnValue({ width: 300, height: 300 }),
-    spyOn(OneHost, 'useReducedMotion').mockReturnValue(true),
-    spyOn(gestures, 'useGesture').mockImplementation(() => () => {}),
-    spyOn(values, 'useValue').mockImplementation(
-      (initial) =>
-        useState(() => {
-          let value = initial
-
-          return {
-            get: () => value,
-            set: (next: number) => {
-              value = next
-            },
-            stopAnimation() {},
-            subscribe: () => () => {},
-          }
-        })[0] as any,
-    ),
+    ...mockControlHost(),
     spyOn(values, 'useDerive').mockImplementation((get) => ({ get }) as any),
     spyOn(values, 'useDeriveFields').mockImplementation(
       (get) =>
@@ -772,6 +759,187 @@ test('the viewer shares fitted geometry, motion and zoom actions with the public
       },
     )
   } finally {
+    for (const mock of mocks) {
+      mock.mockRestore()
+    }
+  }
+})
+
+function mockControlHost() {
+  return [
+    spyOn(OneHost, 'useWindowSize').mockReturnValue({ width: 300, height: 300 }),
+    spyOn(OneHost, 'useReducedMotion').mockReturnValue(true),
+    spyOn(gestures, 'useGesture').mockImplementation(() => () => {}),
+    spyOn(values, 'useValue').mockImplementation(
+      (initial) =>
+        useState(() => {
+          let value = initial
+
+          return {
+            get: () => value,
+            set: (next: number) => {
+              value = next
+            },
+            stopAnimation() {},
+            subscribe: () => () => {},
+          }
+        })[0] as any,
+    ),
+  ]
+}
+
+const options = [
+  { value: 'a', label: 'Apple' },
+  { value: 'b', label: 'Apricot', disabled: true },
+  { value: 'c', label: 'Cherry' },
+]
+
+test('custom select filters bulk changes, retains hidden choices and links keyboard focus', async () => {
+  const mocks = mockControlHost()
+
+  try {
+    await withHook(
+      () =>
+        useSelect({
+          label: 'Fruit',
+          options,
+          multiple: true,
+          searchable: true,
+          name: 'fruit',
+          defaultValue: ['c'],
+          selectAll: true,
+          clearable: true,
+        }),
+      async (read) => {
+        await act(() => read().triggerProps.onClick())
+        await act(() => read().inputProps.onChange({ currentTarget: { value: 'ap' } } as any))
+        expect(read().rows.map((row) => row.value)).toEqual([null, 'a', 'b'])
+        await act(() => read().rows[0].props.onClick())
+        expect(read().hiddenInputs.map((input) => input.value)).toEqual(['c', 'a'])
+        expect(read().allSelected).toBe(true)
+        await act(() => read().inputProps.onKeyDown(press('ArrowDown')))
+        expect(read().inputProps['aria-activedescendant']).toBe(read().rows[1].props.id)
+        await act(() => read().toggleAll())
+        expect(read().values).toEqual(['c'])
+        await act(() => read().doneProps.onClick())
+        expect(read().query).toBe('')
+        await act(() => read().clearProps.onClick())
+        expect(read().values).toEqual([])
+      },
+    )
+  } finally {
+    for (const mock of mocks) {
+      mock.mockRestore()
+    }
+  }
+})
+
+test('custom controlled radios request changes only for enabled choices', async () => {
+  const changes: string[] = []
+
+  await withHook(
+    () =>
+      useSegmentedControl({
+        label: 'Fruit',
+        options,
+        name: 'fruit',
+        value: 'a',
+        onValueChange: (value) => changes.push(value),
+      }),
+    async (read) => {
+      read().select('b')
+      read()
+        .getInputProps(options[2])
+        .onChange({ currentTarget: { checked: true } } as any)
+
+      expect(changes).toEqual(['c'])
+      expect(read().getInputProps(options[0])).toMatchObject({ name: 'fruit', checked: true })
+    },
+  )
+})
+
+test('manual tabs skip disabled choices and link the activated panel', async () => {
+  const mocks = mockControlHost()
+
+  try {
+    await withHook(
+      () => useTabs({ label: 'Fruit', options, activateOnFocus: false }),
+      async (read) => {
+        let focused = false
+        const last = read().getTabProps(options[2])
+
+        last.ref({
+          focus() {
+            focused = true
+          },
+        } as any)
+
+        read().getTabProps(options[0]).onKeyDown(press('ArrowRight'))
+        expect(focused).toBe(true)
+        expect(read().selected).toBe('a')
+        await act(() => last.onClick())
+        expect(read().getPanelProps(options[2])).toMatchObject({
+          hidden: false,
+          id: last['aria-controls'],
+          'aria-labelledby': last.id,
+        })
+
+        expect(read().shouldRenderPanel(options[0])).toBe(false)
+      },
+    )
+  } finally {
+    for (const mock of mocks) {
+      mock.mockRestore()
+    }
+  }
+})
+
+test('custom sortable rows preview, cancel and commit keyboard moves', async () => {
+  const mocks = mockControlHost()
+  const previous = globalThis.cancelAnimationFrame
+
+  globalThis.cancelAnimationFrame = () => {}
+  try {
+    const moves: string[][] = []
+
+    await withHook(
+      () => {
+        const list = useSortableList({
+          items: ['a', 'b', 'c'],
+          getId: (item) => item,
+          onReorder: (items) => moves.push(items),
+        })
+
+        return { list, row: useSortableRow(list, 0) }
+      },
+      async (read) => {
+        const key = (name: string) =>
+          act(() =>
+            read().row.handleProps.onKeyDown({
+              ...press(name),
+              currentTarget: { ownerDocument: { activeElement: null } },
+            }),
+          )
+
+        await key(' ')
+        await key('End')
+        expect(read().row.projectedIndex).toBe(2)
+        expect(read().list.retainedIndices).toContain(0)
+        await key('Escape')
+        expect(moves).toEqual([])
+        await key('Enter')
+        await key('ArrowDown')
+        await key('Enter')
+        expect(moves).toEqual([['b', 'a', 'c']])
+      },
+    )
+  } finally {
+    if (previous) {
+      globalThis.cancelAnimationFrame = previous
+    } else {
+      Reflect.deleteProperty(globalThis, 'cancelAnimationFrame')
+    }
+
     for (const mock of mocks) {
       mock.mockRestore()
     }

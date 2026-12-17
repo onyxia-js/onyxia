@@ -7,6 +7,38 @@ Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, a
 
 ## Usage
 
+### ![](../../assets/readme-icons/list.svg)Bind a custom viewport and rows
+
+Call `useSortableList` in the parent and `useSortableRow` in each keyed child. Pass the original item index, even when the list mounts only a window of rows. Keep the measurement ref on the outer row and apply motion to its contents.
+
+```tsx
+import { useState } from 'react'
+import { useSortableList, useSortableRow, type SortableListState } from 'onyxia/sortable-list'
+
+function Queue() {
+  const [items, setItems] = useState(['Apple', 'Pear', 'Plum'])
+  const list = useSortableList({ items, getId: item => item, onReorder: setItems })
+  return (
+    <ol ref={list.viewportRef} style={{ height: 240, overflowY: 'auto' }}>
+      {list.indices.map(index => <Row key={list.ids[index]} list={list} index={index} />)}
+    </ol>
+  )
+}
+
+function Row({ list, index }: { list: SortableListState<string>, index: number }) {
+  const row = useSortableRow(list, index)
+  return (
+    <li ref={row.rowRef} style={{ position: 'relative', top: row.layoutOffset }}>
+      <div motion={row.motion}>
+        <button type="button" {...row.handleProps}>Move {list.items[index]}</button>
+        <button type="button" {...row.moveUpProps}>Up</button>
+        <button type="button" {...row.moveDownProps}>Down</button>
+      </div>
+    </li>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/list.svg)Build a sortable list
 
 Use `SortableList` from `onyxia/sortable-list` when you own the order and markup of a vertical list. Supply `renderViewport` and `renderItem` to choose the elements, styles, labels, and drag feedback.
@@ -341,36 +373,102 @@ bun run test:sortable:web
 ## API reference
 
 ```ts
-import { useGesture } from 'one/gestures'
-import { useValue } from 'one/values'
-import { type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { type GestureEvent, useGesture } from 'one/gestures';
+import { useValue } from 'one/values';
+import { type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 ```
 
 ### Functions
+
+#### `useSortableList`
+
+Manage controlled reordering, previews, windowing and focus for an app-owned list.
+
+```ts
+export function useSortableList<T>({ items, getId, itemLayouts, renderRange, scrollAdapter, onReorder, onSortEvent, autoScroll, disabled, isItemDisabled, canReorder, }: Omit<SortableListProps<T>, 'renderItem' | 'renderViewport'>): SortableListState<T>;
+```
+
+#### `useSortableRow`
+
+Bind one mounted row by its original index. Call inside a component keyed by stable item ID.
+
+```ts
+export function useSortableRow<T>(list: SortableListState<T>, index: number): SortableRowBindings;
+```
 
 #### `SortableList`
 
 Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks.
 
 ```ts
-export function SortableList<T>({
-  items,
-  getId,
-  renderItem,
-  renderViewport,
-  itemLayouts,
-  renderRange,
-  scrollAdapter,
-  onReorder,
-  onSortEvent,
-  autoScroll,
-  disabled,
-  isItemDisabled,
-  canReorder,
-}: SortableListProps<T>): ReactNode
+export function SortableList<T>(props: SortableListProps<T>): ReactNode;
+```
+
+### Constants
+
+#### `rowAt`
+
+```ts
+const rowAt: unique symbol;
 ```
 
 ### Types
+
+#### `PointerSort`
+
+```ts
+type PointerSort<T> = Sort<T> & {
+    allowed?: ReadonlySet<number>;
+    input: 'pointer';
+    viewport: HTMLElement;
+    sourceRow: HTMLElement;
+    hasHandle: () => boolean;
+    geometry: RowGeometry;
+    trailingSpace: number;
+    grabOffset: number;
+    pointerY: number;
+    needsMeasure: boolean;
+    observer: ResizeObserver;
+};
+```
+
+#### `RowGeometry`
+
+```ts
+type RowGeometry = {
+    layouts: SortableItemLayout[];
+    centers: number[];
+    ordered: boolean;
+    bottom: number;
+};
+```
+
+#### `RowState`
+
+```ts
+type RowState<T> = {
+    bindings: Omit<SortableRowBindings, 'handleProps'>;
+    disabled: boolean;
+    onKeyDown: SortableHandleProps['onKeyDown'];
+    onFocus: SortableHandleProps['onFocus'];
+    onBlur: SortableHandleProps['onBlur'];
+    onStart: (event: GestureEvent, hasHandle: () => boolean) => PointerSort<T> | undefined;
+    onChange: (sort: PointerSort<T>, event: GestureEvent) => void;
+    onEnd: (sort: PointerSort<T>, event: GestureEvent, success: boolean) => void;
+};
+```
+
+#### `Sort`
+
+```ts
+type Sort<T> = {
+    ids: string[];
+    id: string;
+    item: T;
+    from: number;
+    to: number;
+};
+```
 
 #### `SortableAutoScrollOptions`
 
@@ -378,8 +476,8 @@ Settings for pointer edge scrolling in a sortable viewport.
 
 ```ts
 export interface SortableAutoScrollOptions {
-  edgeSize?: number
-  maxSpeed?: number
+    edgeSize?: number;
+    maxSpeed?: number;
 }
 ```
 
@@ -397,12 +495,12 @@ A lifecycle event for a pointer sort, keyboard sort, or move action. Indices are
 
 ```ts
 export interface SortableEvent<T> {
-  phase: 'start' | 'move' | 'drop' | 'cancel'
-  input: 'pointer' | 'keyboard' | 'action'
-  item: T
-  from: number
-  to: number
-  count: number
+    phase: 'start' | 'move' | 'drop' | 'cancel';
+    input: 'pointer' | 'keyboard' | 'action';
+    item: T;
+    from: number;
+    to: number;
+    count: number;
 }
 ```
 
@@ -432,14 +530,14 @@ Gesture and cancellation bindings for a caller-owned handle.
 
 ```ts
 export interface SortableHandleProps {
-  ref: ReturnType<typeof useGesture>
-  disabled: boolean
-  style: {
-    touchAction: 'auto' | 'none'
-  }
-  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
-  onFocus: () => void
-  onBlur: () => void
+    ref: ReturnType<typeof useGesture>;
+    disabled: boolean;
+    style: {
+        touchAction: 'auto' | 'none';
+    };
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    onFocus: () => void;
+    onBlur: () => void;
 }
 ```
 
@@ -469,8 +567,8 @@ Height and vertical offset of a row in the controlled order.
 
 ```ts
 export interface SortableItemLayout {
-  top: number
-  height: number
+    top: number;
+    height: number;
 }
 ```
 
@@ -488,27 +586,19 @@ Configuration for a controlled vertical list.
 
 ```ts
 export interface SortableListProps<T> {
-  items: readonly T[]
-  getId: (item: T) => string
-  renderViewport: (
-    ref: (node: HTMLElement | null) => void,
-    rows: readonly ReactNode[],
-    bindings: SortableViewportBindings,
-  ) => ReactNode
-  itemLayouts?: readonly SortableItemLayout[]
-  renderRange?: SortableRenderRange | 'external'
-  scrollAdapter?: SortableScrollAdapter
-  renderItem: (
-    item: T,
-    index: number,
-    bindings: SortableRowBindings,
-  ) => ReactNode
-  onReorder: (items: T[], move: SortableReorder) => void
-  onSortEvent?: (event: SortableEvent<T>) => void
-  autoScroll?: false | SortableAutoScrollOptions
-  disabled?: boolean
-  isItemDisabled?: (item: T, index: number) => boolean
-  canReorder?: (move: Pick<SortableEvent<T>, 'item' | 'from' | 'to'>) => boolean
+    items: readonly T[];
+    getId: (item: T) => string;
+    renderViewport: (ref: (node: HTMLElement | null) => void, rows: readonly ReactNode[], bindings: SortableViewportBindings) => ReactNode;
+    itemLayouts?: readonly SortableItemLayout[];
+    renderRange?: SortableRenderRange | 'external';
+    scrollAdapter?: SortableScrollAdapter;
+    renderItem: (item: T, index: number, bindings: SortableRowBindings) => ReactNode;
+    onReorder: (items: T[], move: SortableReorder) => void;
+    onSortEvent?: (event: SortableEvent<T>) => void;
+    autoScroll?: false | SortableAutoScrollOptions;
+    disabled?: boolean;
+    isItemDisabled?: (item: T, index: number) => boolean;
+    canReorder?: (move: Pick<SortableEvent<T>, 'item' | 'from' | 'to'>) => boolean;
 }
 ```
 
@@ -553,14 +643,42 @@ export interface SortableListProps<T> {
 - `canReorder`
   Determines which final indices an item may move to. Must be pure.
 
+#### `SortableListState`
+
+Shared sorting state for a caller-owned viewport and its mounted rows.
+
+```ts
+export interface SortableListState<T> extends Omit<SortableViewportBindings, 'renderRowAt'> {
+    viewportRef: (node: HTMLElement | null) => void;
+    items: readonly T[];
+    ids: readonly string[];
+    indices: readonly number[];
+    [rowAt]: (index: number) => RowState<T>;
+}
+```
+
+**Properties**
+
+- `viewportRef`
+  Attach to the scroll viewport used for measurement.
+
+- `items`
+  Current items in controlled order.
+
+- `ids`
+  Stable row keys in controlled order.
+
+- `indices`
+  Original indices to mount, including retained rows. Empty for external virtualization.
+
 #### `SortableMoveProps`
 
 Props for a caller-owned move button that remains focusable at a boundary.
 
 ```ts
 export interface SortableMoveProps {
-  'aria-disabled': boolean
-  onClick: (event: MouseEvent<HTMLElement>) => void
+    'aria-disabled': boolean;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
 }
 ```
 
@@ -578,11 +696,11 @@ Active order preview before a reorder is committed.
 
 ```ts
 export interface SortablePreview {
-  activeId: string
-  overId: string
-  from: number
-  to: number
-  input: 'pointer' | 'keyboard'
+    activeId: string;
+    overId: string;
+    from: number;
+    to: number;
+    input: 'pointer' | 'keyboard';
 }
 ```
 
@@ -609,8 +727,8 @@ A window of rows in the current controlled order.
 
 ```ts
 export interface SortableRenderRange {
-  start: number
-  end: number
+    start: number;
+    end: number;
 }
 ```
 
@@ -628,12 +746,12 @@ Details of a requested reorder in the controlled list.
 
 ```ts
 export interface SortableReorder {
-  id: string
-  from: number
-  to: number
-  input: SortableEvent<unknown>['input']
-  previousId: string | null
-  nextId: string | null
+    id: string;
+    from: number;
+    to: number;
+    input: SortableEvent<unknown>['input'];
+    previousId: string | null;
+    nextId: string | null;
 }
 ```
 
@@ -663,18 +781,18 @@ Behavior and state to bind to caller-owned row and handle elements.
 
 ```ts
 export interface SortableRowBindings {
-  rowRef: (node: HTMLElement | null) => void
-  motion?: {
-    translateY: ReturnType<typeof useValue<number>>
-  }
-  isDragging: boolean
-  isOver: boolean
-  projectedIndex: number
-  layoutOffset: number
-  dropPosition?: 'before' | 'after'
-  handleProps: SortableHandleProps
-  moveUpProps: SortableMoveProps
-  moveDownProps: SortableMoveProps
+    rowRef: (node: HTMLElement | null) => void;
+    motion?: {
+        translateY: ReturnType<typeof useValue<number>>;
+    };
+    isDragging: boolean;
+    isOver: boolean;
+    projectedIndex: number;
+    layoutOffset: number;
+    dropPosition?: 'before' | 'after';
+    handleProps: SortableHandleProps;
+    moveUpProps: SortableMoveProps;
+    moveDownProps: SortableMoveProps;
 }
 ```
 
@@ -716,9 +834,9 @@ Connects sorting to a viewport whose scrolling is controlled by another componen
 
 ```ts
 export interface SortableScrollAdapter {
-  readOffset: () => number
-  scrollTo: (offset: number) => void
-  readContentHeight: () => number
+    readOffset: () => number;
+    scrollTo: (offset: number) => void;
+    readContentHeight: () => number;
 }
 ```
 
@@ -739,11 +857,11 @@ State and controls passed to the caller-owned viewport renderer.
 
 ```ts
 export interface SortableViewportBindings {
-  preview: SortablePreview | null
-  retainedIndices: readonly number[]
-  renderRowAt: (index: number) => ReactNode
-  cancel: () => void
-  getMoveProps: (id: string, direction: 'up' | 'down') => SortableMoveProps
+    preview: SortablePreview | null;
+    retainedIndices: readonly number[];
+    renderRowAt: (index: number) => ReactNode;
+    cancel: () => void;
+    getMoveProps: (id: string, direction: 'up' | 'down') => SortableMoveProps;
 }
 ```
 

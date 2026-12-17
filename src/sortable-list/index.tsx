@@ -242,16 +242,38 @@ function sameOrder(ids: readonly string[], expected: readonly string[]) {
   return ids.length === expected.length && ids.every((id, index) => id === expected[index])
 }
 
-/**
- * Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks.
- *
- * @featured
- */
-export function SortableList<T>({
+type RowState<T> = {
+  bindings: Omit<SortableRowBindings, 'handleProps'>
+  disabled: boolean
+  onKeyDown: SortableHandleProps['onKeyDown']
+  onFocus: SortableHandleProps['onFocus']
+  onBlur: SortableHandleProps['onBlur']
+  onStart: (event: GestureEvent, hasHandle: () => boolean) => PointerSort<T> | undefined
+  onChange: (sort: PointerSort<T>, event: GestureEvent) => void
+  onEnd: (sort: PointerSort<T>, event: GestureEvent, success: boolean) => void
+}
+
+// Keep pointer sessions private to the list and its mounted row hooks.
+const rowAt = Symbol('sortable row')
+
+/** Shared sorting state for a caller-owned viewport and its mounted rows. */
+export interface SortableListState<T> extends Omit<SortableViewportBindings, 'renderRowAt'> {
+  /** Attach to the scroll viewport used for measurement. */
+  viewportRef: (node: HTMLElement | null) => void
+  /** Current items in controlled order. */
+  items: readonly T[]
+  /** Stable row keys in controlled order. */
+  ids: readonly string[]
+  /** Original indices to mount, including retained rows. Empty for external virtualization. */
+  indices: readonly number[]
+  /** @internal */
+  [rowAt]: (index: number) => RowState<T>
+}
+
+/** Manage controlled reordering, previews, windowing and focus for an app-owned list. */
+export function useSortableList<T>({
   items,
   getId,
-  renderItem,
-  renderViewport,
   itemLayouts,
   renderRange,
   scrollAdapter,
@@ -261,7 +283,7 @@ export function SortableList<T>({
   disabled = false,
   isItemDisabled,
   canReorder,
-}: SortableListProps<T>) {
+}: Omit<SortableListProps<T>, 'renderItem' | 'renderViewport'>): SortableListState<T> {
   const ids = items.map(getId)
   const disabledIds = new Set<string>()
 
@@ -925,71 +947,62 @@ export function SortableList<T>({
     revealRow(to)
   }
 
-  function renderRow(item: T, index: number) {
+  function getRow(index: number): RowState<T> {
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) {
+      throw new RangeError('Sortable row index is outside the list')
+    }
+
+    const item = items[index] as T
     const id = ids[index] as string
     const isDragging = preview?.activeId === id
     const isOver = preview?.overId === id
 
-    return (
-      <SortableRow
-        key={id}
-        disabled={disabled || disabledIds.has(id)}
-        onStart={(event, hasHandle) => start(id, item, event, hasHandle)}
-        onChange={move}
-        onEnd={finish}
-        onKeyDown={(event) => keyDown(id, item, event)}
-        onFocus={() => {
-          if ((renderRange || scrollAdapter) && itemLayouts) {
-            setFocusedId(id)
-          }
-        }}
-        onBlur={() => {
-          if ((renderRange || scrollAdapter) && itemLayouts) {
-            setFocusedId((current) => (current === id ? null : current))
-          }
-
-          if (drag.current?.input === 'keyboard' && drag.current.id === id) {
-            cancel()
-          }
-        }}
-        render={(handleProps) =>
-          renderItem(item, index, {
-            rowRef: (node) => {
-              if (node) {
-                rows.current.set(id, node)
-              } else {
-                rows.current.delete(id)
-              }
-            },
-            motion: isDragging && preview?.input === 'pointer' ? { translateY } : undefined,
-            isDragging,
-            isOver,
-            projectedIndex: preview ? projectedIndex(index, preview.from, preview.to) : index,
-            layoutOffset:
-              preview && !(isDragging && preview.input === 'pointer')
-                ? projectedOffset(previewLayouts, index, preview.from, preview.to)
-                : 0,
-            dropPosition:
-              isOver && preview && preview.from !== preview.to
-                ? preview.from < preview.to
-                  ? 'after'
-                  : 'before'
-                : undefined,
-            handleProps,
-            moveUpProps: moveProps(id, item, index, -1),
-            moveDownProps: moveProps(id, item, index, 1),
-          })
+    return {
+      disabled: disabled || disabledIds.has(id),
+      onStart: (event, hasHandle) => start(id, item, event, hasHandle),
+      onChange: move,
+      onEnd: finish,
+      onKeyDown: (event) => keyDown(id, item, event),
+      onFocus: () => {
+        if ((renderRange || scrollAdapter) && itemLayouts) {
+          setFocusedId(id)
         }
-      />
-    )
-  }
+      },
+      onBlur: () => {
+        if ((renderRange || scrollAdapter) && itemLayouts) {
+          setFocusedId((current) => (current === id ? null : current))
+        }
 
-  function renderRowAt(index: number) {
-    if (Number.isInteger(index) && index >= 0 && index < items.length) {
-      return renderRow(items[index] as T, index)
+        if (drag.current?.input === 'keyboard' && drag.current.id === id) {
+          cancel()
+        }
+      },
+      bindings: {
+        rowRef: (node) => {
+          if (node) {
+            rows.current.set(id, node)
+          } else {
+            rows.current.delete(id)
+          }
+        },
+        motion: isDragging && preview?.input === 'pointer' ? { translateY } : undefined,
+        isDragging,
+        isOver,
+        projectedIndex: preview ? projectedIndex(index, preview.from, preview.to) : index,
+        layoutOffset:
+          preview && !(isDragging && preview.input === 'pointer')
+            ? projectedOffset(previewLayouts, index, preview.from, preview.to)
+            : 0,
+        dropPosition:
+          isOver && preview && preview.from !== preview.to
+            ? preview.from < preview.to
+              ? 'after'
+              : 'before'
+            : undefined,
+        moveUpProps: moveProps(id, item, index, -1),
+        moveDownProps: moveProps(id, item, index, 1),
+      },
     }
-
-    return null
   }
 
   const retained = [
@@ -998,45 +1011,36 @@ export function SortableList<T>({
     focusRequest ? ids.indexOf(focusRequest.id) : undefined,
   ]
 
-  const renderedRows =
+  const indices =
     renderRange === 'external'
       ? []
       : itemLayouts && renderRange
-        ? windowIndices(ids.length, renderRange.start, renderRange.end, ...retained).map(
-            renderRowAt,
-          )
-        : items.map(renderRow)
+        ? windowIndices(ids.length, renderRange.start, renderRange.end, ...retained)
+        : items.map((_, index) => index)
 
   const retainedIndices = windowIndices(ids.length, 0, 0, ...retained)
+  const viewportRef = useCallback((node: HTMLElement | null) => {
+    viewport.current = node
+  }, [])
 
-  return renderViewport(
-    (node) => {
-      viewport.current = node
-    },
-    renderedRows,
-    { preview, retainedIndices, renderRowAt, cancel, getMoveProps },
-  )
+  return {
+    items,
+    ids,
+    indices,
+    viewportRef,
+    preview,
+    retainedIndices,
+    cancel,
+    getMoveProps,
+    [rowAt]: getRow,
+  }
 }
 
-function SortableRow<T>({
-  disabled,
-  onKeyDown,
-  onFocus,
-  onBlur,
-  onStart,
-  onChange,
-  onEnd,
-  render,
-}: {
-  disabled: boolean
-  onKeyDown: SortableHandleProps['onKeyDown']
-  onFocus: SortableHandleProps['onFocus']
-  onBlur: SortableHandleProps['onBlur']
-  onStart: (event: GestureEvent, hasHandle: () => boolean) => PointerSort<T> | undefined
-  onChange: (sort: PointerSort<T>, event: GestureEvent) => void
-  onEnd: (sort: PointerSort<T>, event: GestureEvent, success: boolean) => void
-  render: (props: SortableHandleProps) => ReactNode
-}) {
+/** Bind one mounted row by its original index. Call inside a component keyed by stable item ID. */
+export function useSortableRow<T>(list: SortableListState<T>, index: number): SortableRowBindings {
+  const { bindings, disabled, onKeyDown, onFocus, onBlur, onStart, onChange, onEnd } =
+    list[rowAt](index)
+
   const handleMount = useRef<symbol | null>(null)
   const pointer = useRef<PointerSort<T> | undefined>(undefined)
   const gestureRef = useGesture(
@@ -1093,12 +1097,56 @@ function SortableRow<T>({
     [gestureRef],
   )
 
-  return render({
-    ref,
-    disabled,
-    style: { touchAction: disabled ? 'auto' : 'none' },
-    onKeyDown,
-    onFocus,
-    onBlur,
+  return {
+    ...bindings,
+    handleProps: {
+      ref,
+      disabled,
+      style: { touchAction: disabled ? 'auto' : 'none' },
+      onKeyDown,
+      onFocus,
+      onBlur,
+    },
+  }
+}
+
+function SortableRow<T>({
+  list,
+  index,
+  renderItem,
+}: {
+  list: SortableListState<T>
+  index: number
+  renderItem: SortableListProps<T>['renderItem']
+}) {
+  const bindings = useSortableRow(list, index)
+
+  return renderItem(list.items[index] as T, index, bindings)
+}
+
+/**
+ * Provides controlled vertical sorting, drag handles, and edge auto-scroll through render callbacks.
+ *
+ * @featured
+ */
+export function SortableList<T>(props: SortableListProps<T>) {
+  const list = useSortableList(props)
+  const { preview, retainedIndices, cancel, getMoveProps } = list
+  function renderRowAt(index: number) {
+    if (!Number.isInteger(index) || index < 0 || index >= list.items.length) {
+      return null
+    }
+
+    return (
+      <SortableRow key={list.ids[index]} list={list} index={index} renderItem={props.renderItem} />
+    )
+  }
+
+  return props.renderViewport(list.viewportRef, list.indices.map(renderRowAt), {
+    preview,
+    retainedIndices,
+    renderRowAt,
+    cancel,
+    getMoveProps,
   })
 }

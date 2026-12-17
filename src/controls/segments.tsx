@@ -35,63 +35,97 @@ export type SegmentedControlProps = Choices & {
   name?: string
 }
 
+function useChoice({
+  options,
+  value,
+  defaultValue,
+  disabled,
+  onValueChange,
+}: Pick<
+  SegmentedControlProps,
+  'options' | 'value' | 'defaultValue' | 'disabled' | 'onValueChange'
+>) {
+  const [inner, setInner] = useState(defaultValue)
+  const enabled = options.filter((item) => !item.disabled)
+  const selected = value ?? inner ?? enabled.at(0)?.value
+
+  function select(next: string) {
+    if (disabled || next === selected || !enabled.some((item) => item.value === next)) {
+      return
+    }
+
+    if (value === undefined) {
+      setInner(next)
+    }
+
+    onValueChange?.(next)
+  }
+
+  return { selected, select, enabled }
+}
+
+/** Bind a single selection to native radios with a shared form name. */
+export function useSegmentedControl(props: Omit<SegmentedControlProps, 'className' | 'fill'>) {
+  const id = useId()
+  const { selected, select } = useChoice({
+    ...props,
+    defaultValue: props.defaultValue ?? props.options.find((item) => !item.disabled)?.value,
+  })
+
+  function getInputProps(item: ControlOption) {
+    return {
+      type: 'radio',
+      name: props.name ?? id,
+      value: item.value,
+      disabled: props.disabled || item.disabled,
+      checked: selected === item.value,
+      onChange(event) {
+        if (event.currentTarget.checked) {
+          select(item.value)
+        }
+      },
+    } satisfies import('react').JSX.IntrinsicElements['input']
+  }
+
+  return {
+    selected,
+    select,
+    getInputProps,
+    groupProps: { 'aria-label': props.label, disabled: props.disabled },
+  }
+}
+
 /**
  * A segmented choice styled by Onyxia and backed by native radio inputs.
  *
  * @featured
  */
-export function SegmentedControl({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  disabled,
-  fill,
-  name,
-  className,
-}: SegmentedControlProps) {
-  const id = useId()
-  const radioName = name ?? id
-  const initialValue = defaultValue ?? options.find((item) => !item.disabled)?.value
-
-  const [inner, setInner] = useState(initialValue)
-  const selected = value ?? inner
+export function SegmentedControl(props: SegmentedControlProps) {
+  const { options, label, fill, className } = props
+  const group = useSegmentedControl(props)
 
   return (
     <fieldset
+      {...group.groupProps}
       className={cx(styles.segments, className)}
       data-fill={fill || undefined}
-      disabled={disabled}
     >
       <legend className={styles.visuallyHidden}>{label}</legend>
-      {options.map((item) => (
-        <label
-          key={item.value}
-          className={styles.segment}
-          data-disabled={item.disabled || disabled || undefined}
-          data-selected={selected === item.value || undefined}
-        >
-          <input
-            type="radio"
-            name={radioName}
-            value={item.value}
-            className={styles.visuallyHidden}
-            disabled={item.disabled}
-            checked={selected === item.value}
-            onChange={(event) => {
-              if (event.currentTarget.checked) {
-                if (value === undefined) {
-                  setInner(item.value)
-                }
+      {options.map((item) => {
+        const input = group.getInputProps(item)
 
-                onValueChange?.(item.value)
-              }
-            }}
-          />
-          <span>{item.label}</span>
-        </label>
-      ))}
+        return (
+          <label
+            key={item.value}
+            className={styles.segment}
+            data-disabled={input.disabled || undefined}
+            data-selected={input.checked || undefined}
+          >
+            <input {...input} className={styles.visuallyHidden} />
+            <span>{item.label}</span>
+          </label>
+        )
+      })}
     </fieldset>
   )
 }
@@ -119,35 +153,39 @@ export type TabsProps = Choices & {
   keepMounted?: boolean
 }
 
-/**
- * A shared tab strip with roving focus and panel semantics.
- *
- * @featured
- */
-export function Tabs({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  fill,
-  disabled,
-  className,
-  renderIndicator,
-  activateOnFocus = true,
-  keepMounted,
-}: TabsProps) {
+/** Bind a tab list, roving keyboard focus, panels and an optional measured indicator. */
+export function useTabs(
+  props: Omit<TabsProps, 'options' | 'className' | 'renderIndicator'> & {
+    /** Ordered choices. Panel content belongs to the renderer. */
+    options: readonly ControlOption[]
+    /** Measure the active tab for a custom indicator. */
+    measureIndicator?: boolean
+  },
+) {
+  const {
+    label,
+    options,
+    fill,
+    disabled,
+    activateOnFocus = true,
+    keepMounted,
+    measureIndicator,
+  } = props
+
   const id = useId()
-  const [inner, setInner] = useState(defaultValue)
+  const { selected, select, enabled } = useChoice(props)
+  const positions = new Map(options.map((option, index) => [option.value, index]))
+  const focusable = enabled.some((item) => item.value === selected)
+    ? selected
+    : enabled.at(0)?.value
+
   const refs = useRef(new Map<string, HTMLButtonElement>())
-  const enabled = options.filter((item) => !item.disabled)
-  const selected = value ?? inner ?? enabled[0]?.value
   const list = useRef<HTMLDivElement>(null)
   const { width } = useWindowSize()
   const [bounds, setBounds] = useState({ offset: 0, size: 0 })
 
   useLayoutEffect(() => {
-    if (!renderIndicator) {
+    if (!measureIndicator || selected === undefined) {
       return
     }
 
@@ -169,92 +207,116 @@ export function Tabs({
     const frame = requestAnimationFrame(measure)
 
     return () => cancelAnimationFrame(frame)
-  }, [selected, width, options, fill, renderIndicator])
+  }, [selected, width, options, fill, measureIndicator])
 
   const indicatorOffset = useControlProgress(bounds.offset, 'reposition')
   const indicatorSize = useControlProgress(bounds.size, 'reposition')
-  function select(next: string) {
-    if (disabled || selected === next) {
-      return
-    }
+  function getTabProps(item: ControlOption) {
+    const index = positions.get(item.value)
 
-    if (value === undefined) {
-      setInner(next)
-    }
+    return {
+      type: 'button',
+      role: 'tab',
+      id: id + '-tab-' + index,
+      'aria-selected': selected === item.value,
+      'aria-controls': id + '-panel-' + index,
+      tabIndex: focusable === item.value ? 0 : -1,
+      disabled: disabled || item.disabled,
+      ref: (el: HTMLButtonElement | null) => {
+        if (el) {
+          refs.current.set(item.value, el)
+        } else {
+          refs.current.delete(item.value)
+        }
+      },
+      onClick: () => select(item.value),
+      onKeyDown(event) {
+        const at = enabled.findIndex((option) => option.value === item.value)
 
-    onValueChange?.(next)
+        if (disabled || at < 0 || event.defaultPrevented) {
+          return
+        }
+
+        const pos =
+          event.key === 'ArrowRight'
+            ? at + 1
+            : event.key === 'ArrowLeft'
+              ? at - 1
+              : event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? enabled.length - 1
+                  : undefined
+
+        if (pos === undefined) {
+          return
+        }
+
+        event.preventDefault()
+
+        const next = enabled[(pos + enabled.length) % enabled.length]
+
+        refs.current.get(next.value)?.focus()
+        if (activateOnFocus) {
+          select(next.value)
+        }
+      },
+    } satisfies import('react').JSX.IntrinsicElements['button']
   }
+
+  function getPanelProps(item: ControlOption) {
+    const index = positions.get(item.value)
+
+    return {
+      role: 'tabpanel' as const,
+      hidden: selected !== item.value,
+      id: id + '-panel-' + index,
+      'aria-labelledby': id + '-tab-' + index,
+    }
+  }
+
+  return {
+    selected,
+    select,
+    indicatorOffset,
+    indicatorSize,
+    listProps: { ref: list, role: 'tablist' as const, 'aria-label': label },
+    getTabProps,
+    getPanelProps,
+    shouldRenderPanel: (item: ControlOption) => !!keepMounted || selected === item.value,
+  }
+}
+
+/**
+ * A shared tab strip with roving focus and panel semantics.
+ *
+ * @featured
+ */
+export function Tabs(props: TabsProps) {
+  const { options, fill, className, renderIndicator } = props
+  const tabs = useTabs({ ...props, measureIndicator: !!renderIndicator })
 
   return (
     <div className={cx(styles.tabs, className)}>
       <div
-        ref={list}
+        {...tabs.listProps}
         style={renderIndicator ? { position: 'relative' } : undefined}
-        role="tablist"
-        aria-label={label}
         className={styles.segments}
         data-fill={fill || undefined}
       >
-        {options.map((item, index) => (
-          <button
-            type="button"
-            role="tab"
-            key={item.value}
-            id={id + '-tab-' + index}
-            aria-selected={selected === item.value}
-            aria-controls={id + '-panel-' + index}
-            tabIndex={selected === item.value ? 0 : -1}
-            disabled={disabled || item.disabled}
-            className={styles.segment}
-            ref={(el) => {
-              if (el) {
-                refs.current.set(item.value, el)
-              } else {
-                refs.current.delete(item.value)
-              }
-            }}
-            onClick={() => select(item.value)}
-            onKeyDown={(event) => {
-              const at = enabled.indexOf(item)
-              const pos =
-                event.key === 'ArrowRight'
-                  ? at + 1
-                  : event.key === 'ArrowLeft'
-                    ? at - 1
-                    : event.key === 'Home'
-                      ? 0
-                      : event.key === 'End'
-                        ? enabled.length - 1
-                        : undefined
-
-              if (pos === undefined) {
-                return
-              }
-
-              event.preventDefault()
-
-              const next = enabled[(pos + enabled.length) % enabled.length]
-
-              refs.current.get(next.value)?.focus()
-              if (activateOnFocus) {
-                select(next.value)
-              }
-            }}
-          >
+        {options.map((item) => (
+          <button key={item.value} {...tabs.getTabProps(item)} className={styles.segment}>
             {item.label}
           </button>
         ))}
-        {renderIndicator?.({ indicatorOffset, indicatorSize })}
+        {renderIndicator?.({
+          indicatorOffset: tabs.indicatorOffset,
+          indicatorSize: tabs.indicatorSize,
+        })}
       </div>
-      {options.map((item, index) =>
-        keepMounted || selected === item.value ? (
-          <div
-            role="tabpanel"
-            key={item.value}
-            hidden={selected !== item.value}
-            id={id + '-panel-' + index}
-            aria-labelledby={id + '-tab-' + index}
-          >
+      {options.map((item) =>
+        tabs.shouldRenderPanel(item) ? (
+          <div key={item.value} {...tabs.getPanelProps(item)}>
             {item.panel}
           </div>
         ) : null,

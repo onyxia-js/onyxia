@@ -83,7 +83,7 @@ export { RadioList } from 'onyxia/controls/radio-list.js'
 export type { InputRatingProps } from 'onyxia/controls/rating.js'
 export { InputRating } from 'onyxia/controls/rating.js'
 export type { SegmentedControlProps, TabOption, TabsProps } from 'onyxia/controls/segments.js'
-export { SegmentedControl, Tabs } from 'onyxia/controls/segments.js'
+export { SegmentedControl, Tabs, useSegmentedControl, useTabs } from 'onyxia/controls/segments.js'
 export type {
   ControlOption,
   SelectPart,
@@ -91,7 +91,7 @@ export type {
   SelectProps,
 } from 'onyxia/controls/select.js'
 
-export { Select } from 'onyxia/controls/select.js'
+export { Select, useSelect } from 'onyxia/controls/select.js'
 export type { SpringEditorOptions, SpringEditorProps } from 'onyxia/controls/spring-editor.js'
 export { SpringEditor, useSpringEditor } from 'onyxia/controls/spring-editor.js'
 export type { SpringParameters, SpringResponse } from 'onyxia/controls/spring-value.js'

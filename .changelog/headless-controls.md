@@ -82,4 +82,54 @@ function Graph({ busy }: { busy: boolean }) {
 }
 ```
 
+Build your own tab strip with the same keyboard navigation and panel bindings as Tabs. The [controls guide](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#build-a-searchable-picker) also covers custom pickers and radio groups.
+
+```tsx
+import { useTabs } from 'onyxia/controls'
+
+function Notes({ entries }: { entries: { value: string, label: string, text: string }[] }) {
+  const tabs = useTabs({ label: 'Notes', options: entries })
+  return (
+    <section>
+      <div {...tabs.listProps}>
+        {entries.map(item => <button key={item.value} {...tabs.getTabProps(item)}>{item.label}</button>)}
+      </div>
+      {entries.map(item => tabs.shouldRenderPanel(item) && (
+        <div key={item.value} {...tabs.getPanelProps(item)}>{item.text}</div>
+      ))}
+    </section>
+  )
+}
+```
+
+Compose a [sortable list](https://github.com/onyxia-js/onyxia/blob/main/src/sortable-list/README.md#bind-a-custom-viewport-and-rows) from your own viewport and row components.
+
+```tsx
+import { useState } from 'react'
+import { useSortableList, useSortableRow, type SortableListState } from 'onyxia/sortable-list'
+
+function Queue() {
+  const [items, setItems] = useState(['Apple', 'Pear', 'Plum'])
+  const list = useSortableList({ items, getId: item => item, onReorder: setItems })
+  return (
+    <ol ref={list.viewportRef} style={{ height: 240, overflowY: 'auto' }}>
+      {list.indices.map(index => <Row key={list.ids[index]} list={list} index={index} />)}
+    </ol>
+  )
+}
+
+function Row({ list, index }: { list: SortableListState<string>, index: number }) {
+  const row = useSortableRow(list, index)
+  return (
+    <li ref={row.rowRef} style={{ position: 'relative', top: row.layoutOffset }}>
+      <div motion={row.motion}>
+        <button type="button" {...row.handleProps}>Move {list.items[index]}</button>
+        <button type="button" {...row.moveUpProps}>Up</button>
+        <button type="button" {...row.moveDownProps}>Down</button>
+      </div>
+    </li>
+  )
+}
+```
+
 See the [controls guide](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md) and [power search guide](https://github.com/onyxia-js/onyxia/blob/main/src/power-search/README.md).

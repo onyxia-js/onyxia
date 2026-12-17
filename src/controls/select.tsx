@@ -130,24 +130,16 @@ export type SelectProps = SingleSelectProps | MultipleSelectProps
 const allChoices = Symbol('select all')
 type ChoiceKey = string | typeof allChoices
 
-/**
- * A themed single- or multiple-choice picker with optional search.
- *
- * @featured
- */
-export function Select(props: SelectProps) {
+/** Manage single or multiple selection, search, focus, keyboard input and adaptive presentation. */
+export function useSelect(props: SelectProps) {
   const {
-    className,
     disabled,
     label,
     description,
     error,
-    name,
     options,
-    placeholder = 'Select an option',
     searchable,
     searchLabel = 'Filter options',
-    emptyText = 'No options',
   } = props
 
   const { width } = useWindowSize()
@@ -167,6 +159,7 @@ export function Select(props: SelectProps) {
   const [inner, setInner] = useState(props.defaultValue)
   const value = props.value === undefined ? inner : props.value
   const values = typeof value === 'string' ? [value] : (value ?? [])
+  const selectedValues = new Set(values)
   const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState<ChoiceKey>()
@@ -226,7 +219,7 @@ export function Select(props: SelectProps) {
   }, [activeId])
 
   useEffect(() => {
-    if (!open) {
+    if (!open || typeof document === 'undefined') {
       return
     }
 
@@ -259,12 +252,17 @@ export function Select(props: SelectProps) {
   }
 
   const clear = () => {
+    if (!showClear) {
+      return
+    }
+
     trigger.current?.focus()
     changeMultiple([])
     close()
   }
 
-  const allSelected = enabled.length > 0 && enabled.every((option) => values.includes(option.value))
+  const allSelected =
+    enabled.length > 0 && enabled.every((option) => selectedValues.has(option.value))
 
   const choose = (key: ChoiceKey) => {
     if (disabled || !available.some((row) => row.key === key)) {
@@ -273,16 +271,16 @@ export function Select(props: SelectProps) {
 
     if (props.multiple) {
       if (key === allChoices) {
-        const matches = enabled.map((option) => option.value)
+        const matches = new Set(enabled.map((option) => option.value))
 
         changeMultiple(
           allSelected
-            ? values.filter((item) => !matches.includes(item))
+            ? values.filter((item) => !matches.has(item))
             : [...new Set([...values, ...matches])],
         )
       } else {
         changeMultiple(
-          values.includes(key) ? values.filter((item) => item !== key) : [...values, key],
+          selectedValues.has(key) ? values.filter((item) => item !== key) : [...values, key],
         )
       }
 
@@ -306,15 +304,20 @@ export function Select(props: SelectProps) {
   }
 
   const openWith = (key?: ChoiceKey) => {
+    if (disabled) {
+      return
+    }
+
     setHighlight(key)
     setExpanded(true)
   }
 
   const selectedRow = () =>
-    available.find((row) => typeof row.key === 'string' && values.includes(row.key))?.key
+    available.find((row) => typeof row.key === 'string' && selectedValues.has(row.key))?.key
 
   const navigate = (event: ControlKeyEvent, editing: boolean) => {
     if (
+      disabled ||
       event.defaultPrevented ||
       event.isComposing ||
       event.altKey ||
@@ -379,7 +382,7 @@ export function Select(props: SelectProps) {
             choose(active.key)
           }
         } else {
-          openWith(searchable ? undefined : (selectedRow() ?? available[0]?.key))
+          show()
         }
 
         break
@@ -420,12 +423,177 @@ export function Select(props: SelectProps) {
   }
 
   const summary = options
-    .filter((item) => values.includes(item.value))
+    .filter((item) => selectedValues.has(item.value))
     .map((item) => item.label)
     .join(', ')
 
   const showClear = props.multiple && props.clearable && values.length > 0 && !disabled
 
+  function show() {
+    openWith(searchable ? undefined : (selectedRow() ?? available[0]?.key))
+  }
+
+  function changeQuery(next: string) {
+    if (disabled) {
+      return
+    }
+
+    setQuery(next)
+    setHighlight(undefined)
+  }
+
+  const presentation = sheet ? ('sheet' as const) : ('popover' as const)
+  const closeAndFocus = () => close(true)
+  const choices = rows.map((row, index) => {
+    const highlighted = row === active
+    const selected = row.key === allChoices ? allSelected : selectedValues.has(row.key)
+
+    return {
+      key: row.key === allChoices ? 'all' : `option:${row.key}`,
+      value: row.key === allChoices ? null : row.key,
+      label: row.label,
+      description: 'description' in row ? row.description : undefined,
+      selected,
+      highlighted,
+      disabled: !!disabled || row.disabled,
+      props: {
+        id: rowId(index),
+        ref: highlighted ? activeRow : undefined,
+        type: 'button' as const,
+        role: 'option' as const,
+        'aria-selected': selected,
+        disabled: disabled || row.disabled,
+        tabIndex: -1,
+        'data-active': highlighted || undefined,
+        onMouseDown: (event: import('react').MouseEvent<HTMLButtonElement>) =>
+          event.preventDefault(),
+        onClick: () => choose(row.key),
+      },
+    }
+  })
+
+  return {
+    id,
+    open,
+    show,
+    close,
+    query,
+    changeQuery,
+    values,
+    summary,
+    presentation,
+    rows: choices,
+    select: (value: string) => choose(value),
+    toggleAll: () => choose(allChoices),
+    allSelected,
+    canClear: !!showClear,
+    clear,
+    labelProps: { id: id + '-label', htmlFor: id },
+    summaryProps: { id: id + '-summary' },
+    descriptionProps: { id: id + '-description' },
+    errorProps: { id: id + '-error' },
+    rootProps: {
+      ref: wrapper,
+      'aria-labelledby': id + '-label',
+      onBlur: (event) => {
+        if (!open) {
+          return
+        }
+
+        if (event.relatedTarget) {
+          if (!containsFocus(event.currentTarget, event.relatedTarget)) {
+            close()
+          }
+
+          return
+        }
+
+        // Some hosts report no related target. Let focus settle before deciding.
+        queueMicrotask(() => {
+          if (wrapper.current && !containsFocus(wrapper.current, document.activeElement)) {
+            close()
+          }
+        })
+      },
+    } satisfies import('react').JSX.IntrinsicElements['fieldset'],
+    triggerProps: {
+      id,
+      ref: trigger,
+      type: 'button' as const,
+      ...(!searchable && { role: 'combobox' as const, 'aria-activedescendant': activeId }),
+      'aria-haspopup': 'listbox' as const,
+      'aria-expanded': open,
+      'aria-controls': open ? listId : undefined,
+      'aria-labelledby': id + '-label ' + id + '-summary',
+      'aria-describedby': describedBy(id, description, error),
+      'aria-invalid': error != null || undefined,
+      tabIndex: open && searchable ? -1 : undefined,
+      disabled,
+      onClick: () => (open ? closeAndFocus() : show()),
+      onKeyDown: (event: ControlKeyEvent) => navigate(event, false),
+    },
+    clearProps: {
+      type: 'button' as const,
+      disabled: !showClear,
+      'aria-label': (props.multiple ? props.clearLabel : undefined) ?? 'Clear ' + label,
+      onClick: clear,
+    },
+    doneProps: { type: 'button' as const, onClick: closeAndFocus },
+    overlayProps: {
+      onClick: (event) => {
+        if (sheet && event.target === event.currentTarget) {
+          close(true)
+        }
+      },
+    } satisfies import('react').JSX.IntrinsicElements['div'],
+    inputProps: {
+      ref: filter,
+      type: 'search' as const,
+      role: 'combobox' as const,
+      'aria-label': label + ': ' + searchLabel,
+      'aria-autocomplete': 'list' as const,
+      'aria-expanded': open,
+      'aria-controls': listId,
+      'aria-activedescendant': activeId,
+      placeholder: searchLabel,
+      value: query,
+      onChange: (event: import('react').ChangeEvent<HTMLInputElement>) =>
+        changeQuery(event.currentTarget.value),
+      onKeyDown: (event: ControlKeyEvent) => navigate(event, true),
+    },
+    listProps: {
+      id: listId,
+      role: 'listbox' as const,
+      'aria-labelledby': id + '-label',
+      'aria-multiselectable': props.multiple || undefined,
+    },
+    hiddenInputs: props.name
+      ? values.map((value) => ({ type: 'hidden' as const, name: props.name, value, disabled }))
+      : [],
+  }
+}
+
+/**
+ * A themed single- or multiple-choice picker with optional search.
+ *
+ * @featured
+ */
+export function Select(props: SelectProps) {
+  const {
+    className,
+    disabled,
+    label,
+    description,
+    error,
+    name,
+    placeholder = 'Select an option',
+    searchable,
+    emptyText = 'No options',
+  } = props
+
+  const field = useSelect(props)
+  const { id, open, summary } = field
+  const sheet = field.presentation === 'sheet'
   function part(partName: SelectPart, ...defaults: string[]) {
     return cx(...(props.unstyled ? [] : defaults), props.classNames?.[partName])
   }
@@ -440,58 +608,14 @@ export function Select(props: SelectProps) {
       unstyled={props.unstyled}
       classNames={props.classNames}
     >
-      <fieldset
-        ref={wrapper}
-        aria-labelledby={`${id}-label`}
-        className={cx(part('root', styles.select), className)}
-        onBlur={(event) => {
-          if (!open) {
-            return
-          }
-
-          if (event.relatedTarget) {
-            if (!containsFocus(event.currentTarget, event.relatedTarget)) {
-              close()
-            }
-
-            return
-          }
-
-          // Some hosts report no related target. Let focus settle before deciding.
-          queueMicrotask(() => {
-            if (wrapper.current && !containsFocus(wrapper.current, document.activeElement)) {
-              close()
-            }
-          })
-        }}
-      >
+      <fieldset {...field.rootProps} className={cx(part('root', styles.select), className)}>
         <div className={part('actions', styles.selectActions)}>
           <button
-            id={id}
-            ref={trigger}
-            type="button"
-            {...(!searchable && {
-              role: 'combobox',
-              'aria-activedescendant': activeId,
-            })}
+            {...field.triggerProps}
             className={part('trigger', styles.box, styles.selectTrigger)}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            aria-controls={open ? listId : undefined}
-            aria-labelledby={`${id}-label ${id}-summary`}
-            aria-describedby={describedBy(id, description, error)}
-            aria-invalid={error != null || undefined}
-            tabIndex={open && searchable ? -1 : undefined}
-            disabled={disabled}
-            onClick={() =>
-              open
-                ? close(true)
-                : openWith(searchable ? undefined : (selectedRow() ?? available[0]?.key))
-            }
-            onKeyDown={(event) => navigate(event, false)}
           >
             <span
-              id={`${id}-summary`}
+              {...field.summaryProps}
               data-placeholder={!summary || undefined}
               className={props.classNames?.value}
             >
@@ -518,13 +642,8 @@ export function Select(props: SelectProps) {
               )
             )}
           </button>
-          {showClear && !open && (
-            <button
-              type="button"
-              className={part('clear', styles.clear)}
-              aria-label={props.clearLabel ?? `Clear ${props.label}`}
-              onClick={clear}
-            >
+          {field.canClear && !open && props.multiple && (
+            <button {...field.clearProps} className={part('clear', styles.clear)}>
               {props.clearIcon === undefined ? (
                 <svg
                   className={props.classNames?.clearIcon}
@@ -549,96 +668,38 @@ export function Select(props: SelectProps) {
           )}
         </div>
         {open && (
-          <div
-            className={sheet ? styles.selectOverlay : undefined}
-            onClick={(event) => {
-              if (sheet && event.target === event.currentTarget) {
-                close(true)
-              }
-            }}
-          >
+          <div className={sheet ? styles.selectOverlay : undefined} {...field.overlayProps}>
             <div
-              data-presentation={sheet ? 'sheet' : 'popover'}
+              data-presentation={field.presentation}
               className={part('content', styles.selectPanel)}
             >
-              {searchable && (
-                <input
-                  className={part('input', styles.box)}
-                  ref={filter}
-                  type="search"
-                  role="combobox"
-                  aria-label={`${label}: ${searchLabel}`}
-                  aria-autocomplete="list"
-                  aria-expanded
-                  aria-controls={listId}
-                  aria-activedescendant={activeId}
-                  placeholder={searchLabel}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.currentTarget.value)
-                    setHighlight(undefined)
-                  }}
-                  onKeyDown={(event) => navigate(event, true)}
-                />
-              )}
-              <div
-                id={listId}
-                role="listbox"
-                aria-labelledby={`${id}-label`}
-                aria-multiselectable={props.multiple || undefined}
-                className={part('list', styles.selectList)}
-              >
-                {rows.map((row, index) => {
-                  const highlighted = row === active
-
-                  return (
-                    <button
-                      key={row.key === allChoices ? 'all' : `option:${row.key}`}
-                      id={rowId(index)}
-                      ref={highlighted ? activeRow : undefined}
-                      type="button"
-                      role="option"
-                      aria-selected={
-                        row.key === allChoices ? allSelected : values.includes(row.key)
-                      }
-                      disabled={row.disabled}
-                      tabIndex={-1}
-                      data-active={highlighted || undefined}
-                      className={part('item', styles.option)}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => choose(row.key)}
-                    >
-                      <span className={props.classNames?.itemLabel}>{row.label}</span>
-                      {'description' in row && row.description && (
-                        <span className={part('itemDescription', styles.help)}>
-                          {row.description}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
+              {searchable && <input className={part('input', styles.box)} {...field.inputProps} />}
+              <div {...field.listProps} className={part('list', styles.selectList)}>
+                {field.rows.map((row) => (
+                  <button key={row.key} {...row.props} className={part('item', styles.option)}>
+                    <span className={props.classNames?.itemLabel}>{row.label}</span>
+                    {row.description && (
+                      <span className={part('itemDescription', styles.help)}>
+                        {row.description}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
-              {!visible.length && (
+              {!field.rows.length && (
                 <div role="status" className={part('status', styles.help)}>
                   {emptyText}
                 </div>
               )}
               {sheet && props.multiple && (
-                <button
-                  type="button"
-                  className={part('trigger', styles.box)}
-                  onClick={() => close(true)}
-                >
+                <button {...field.doneProps} className={part('trigger', styles.box)}>
                   Done
                 </button>
               )}
             </div>
           </div>
         )}
-        {name &&
-          values.map((key) => (
-            <input key={key} type="hidden" name={name} value={key} disabled={disabled} />
-          ))}
+        {name && field.hiddenInputs.map((input) => <input key={input.value} {...input} />)}
       </fieldset>
     </FieldFrame>
   )
