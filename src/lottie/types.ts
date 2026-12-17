@@ -88,6 +88,8 @@ export interface LottieOptions {
 
 /** Headless state and commands for a Lottie surface. */
 export interface LottieController<Host> {
+  /** Render inside the attached host. Empty for engines that draw directly into their host. */
+  surface: import('react').ReactNode
   /** Callback ref or setter for the engine host. */
   attach(host: Host | null): void
   /** Current playback state. */

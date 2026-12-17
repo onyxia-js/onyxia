@@ -7,7 +7,7 @@ Lottie animation playback for React and One (native Apple rendering, custom cont
 
 <!-- markdown-lint: context -->
 
-The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS. Web uses lottie-web's SVG engine. Android, Linux, and Windows require an app-owned engine.
+The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS. Web uses lottie-web's SVG engine. Android, Linux, and Windows have no built-in renderer. On those hosts an attached player with a source reports an error through its state and `onError` unless an app supplies an override.
 
 ## Usage
 
@@ -86,21 +86,22 @@ export function LoadingAnimation({ url }: { url: string }) {
 
 ### ![](../../assets/readme-icons/player-play.svg)Play inline JSON with custom controls
 
+`useLottie` picks the same renderer as `Lottie`. Attach the host ref and render `player.surface` inside it. On Apple hosts the surface contains the native view. On the web the renderer draws directly into the host.
+
 ```tsx
-import { lottieWeb, useLottie } from 'onyxia/lottie'
+import { useLottie } from 'onyxia/lottie'
 
 export function Preview({ json }: { json: object | string }) {
-  const player = useLottie(
-    { source: { data: json }, autoPlay: false, fit: 'cover' },
-    lottieWeb,
-  )
+  const player = useLottie({ source: { data: json }, autoPlay: false, fit: 'cover' })
   return (
     <section>
       <div
         ref={player.attach}
         style={{ width: 220, height: 180 }}
         aria-hidden
-      />
+      >
+        {player.surface}
+      </div>
       <button onClick={player.play}>Play</button>
       <button onClick={player.pause}>Pause</button>
       <button onClick={player.stop}>Stop</button>
@@ -140,17 +141,20 @@ export function Custom({ engine }: { engine?: LottieEngine<HTMLDivElement> }) {
 
 ### ![](../../assets/readme-icons/file.svg)Load assets with a custom engine
 
-The bundled SVG engine disables expressions by default. Use single-file JSON compositions and bake expressions into keyframes. Relative image paths in a URL composition resolve against its final URL. Use absolute or embedded image assets in inline compositions. Browser cross-origin requests need the asset server's CORS headers. The SVG engine can substitute missing images. Supply an app-owned engine for Android, Linux, or Windows through `useLottie({ source: { url } }, engine)`. Readiness signals that the renderer initialized the composition.
+The bundled SVG engine disables expressions by default. Use single-file JSON compositions and bake expressions into keyframes. Relative image paths in a URL composition resolve against its final URL. Use absolute or embedded image assets in inline compositions. Browser cross-origin requests need the asset server's CORS headers. The SVG engine can substitute missing images. You can optionally override the renderer for a custom host. Readiness signals that the renderer initialized the composition.
 
-```ts
-import { useLottie } from 'onyxia/lottie'
+```tsx
+import { useLottie, type LottieEngine } from 'onyxia/lottie'
 
-const player = useLottie({ source: { url }, onError: reportError }, engine)
+function Preview({ url, engine }: { url: string, engine?: LottieEngine<HTMLDivElement> }) {
+  const player = useLottie({ source: { url }, onError: console.error }, engine)
+  return <div ref={player.attach} style={{ width: 200, height: 200 }}>{player.surface}</div>
+}
 ```
 
 ### ![](../../assets/readme-icons/code.svg)Build for iOS or macOS
 
-One compiles the vendored Swift view and engine into the Apple app. Build with a One Apple runtime that matches the installed Xcode toolchain. For example, run `bunx one build --target ios-simulator` or `bunx one build --target macos` in a One 3.2.2 consumer with Xcode 27.2. The package ships [upstream notices and the Apple privacy manifest](native/OnyxiaLottie/Vendor/UPSTREAM.md) with the native sources.
+One compiles the vendored Swift view and engine into the Apple app. Build with a One Apple runtime that matches the installed Xcode toolchain. For example, run `bunx one build --target ios-simulator` or `bunx one build --target macos` in a One app with Xcode 27.2. The package ships [upstream notices and the Apple privacy manifest](native/OnyxiaLottie/Vendor/UPSTREAM.md) with the native sources.
 
 ```sh
 bunx one build --target ios-simulator
@@ -162,20 +166,17 @@ bunx one build --target macos
 ## API reference
 
 ```ts
-import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react'
+import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
 ```
 
 ### Functions
 
 #### `useLottie`
 
-Run Lottie playback independently of presentation with a supplied rendering engine.
+Use the platform renderer for playback. Attach the host and render the returned surface inside it. A custom engine may use a different host type.
 
 ```ts
-export function useLottie<Host>(
-  options: LottieOptions,
-  engine: LottieEngine<Host>,
-): LottieController<Host>
+export function useLottie(options: LottieOptions, engine?: LottieEngine<HTMLDivElement>): LottieController<HTMLDivElement>;
 ```
 
 #### `Lottie`
@@ -183,7 +184,7 @@ export function useLottie<Host>(
 Render Lottie with a styleable host and no built-in controls.
 
 ```ts
-export function Lottie(props: LottieProps): import('one/jsx').JSX.Element
+export function Lottie(props: LottieProps): import("one/jsx").JSX.Element;
 ```
 
 ### Types
@@ -194,16 +195,20 @@ Headless state and commands for a Lottie surface.
 
 ```ts
 export interface LottieController<Host> {
-  attach(host: Host | null): void
-  state: LottieState
-  play(): void
-  pause(): void
-  stop(): void
-  seek(progress: number): void
+    surface: import('react').ReactNode;
+    attach(host: Host | null): void;
+    state: LottieState;
+    play(): void;
+    pause(): void;
+    stop(): void;
+    seek(progress: number): void;
 }
 ```
 
 **Properties**
+
+- `surface`
+  Render inside the attached host. Empty for engines that draw directly into their host.
 
 - `attach`
   Callback ref or setter for the engine host.
@@ -229,16 +234,16 @@ Connect a rendering surface and source to a player. Honor abort during setup and
 
 ```ts
 export type LottieEngine<Host> = (options: {
-  host: Host
-  source: LottieSource
-  signal: AbortSignal
-  onProgress(progress: number): void
-  onEnded(): void
-  onError(error: Error): void
+    host: Host;
+    source: LottieSource;
+    signal: AbortSignal;
+    onProgress(progress: number): void;
+    onEnded(): void;
+    onError(error: Error): void;
 }) => Promise<{
-  player: LottiePlayer
-  duration: number
-}>
+    player: LottiePlayer;
+    duration: number;
+}>;
 ```
 
 **Properties**
@@ -272,7 +277,7 @@ export type LottieEngine<Host> = (options: {
 How the composition fits the rendering surface.
 
 ```ts
-export type LottieFit = 'contain' | 'cover' | 'fill'
+export type LottieFit = 'contain' | 'cover' | 'fill';
 ```
 
 #### `LottieOptions`
@@ -281,18 +286,18 @@ Inputs for the headless playback hook.
 
 ```ts
 export interface LottieOptions {
-  source?: LottieSource
-  reloadKey?: string | number
-  autoPlay?: boolean
-  playing?: boolean
-  progress?: number
-  speed?: number
-  loop?: boolean
-  fit?: LottieFit
-  onLoaded?(duration: number): void
-  onProgress?(progress: number): void
-  onEnded?(): void
-  onError?(error: Error): void
+    source?: LottieSource;
+    reloadKey?: string | number;
+    autoPlay?: boolean;
+    playing?: boolean;
+    progress?: number;
+    speed?: number;
+    loop?: boolean;
+    fit?: LottieFit;
+    onLoaded?(duration: number): void;
+    onProgress?(progress: number): void;
+    onEnded?(): void;
+    onError?(error: Error): void;
 }
 ```
 
@@ -340,11 +345,15 @@ Commands an engine implements for a loaded composition.
 
 ```ts
 export interface LottiePlayer {
-  configure(options: { fit: LottieFit; speed: number; loop: boolean }): void
-  play(): void
-  pause(): void
-  seek(progress: number): void
-  destroy(): void
+    configure(options: {
+        fit: LottieFit;
+        speed: number;
+        loop: boolean;
+    }): void;
+    play(): void;
+    pause(): void;
+    seek(progress: number): void;
+    destroy(): void;
 }
 ```
 
@@ -370,18 +379,10 @@ export interface LottiePlayer {
 Playback inputs, host styling, and optional custom presentation.
 
 ```ts
-export interface LottieProps
-  extends LottieOptions,
-    Omit<
-      ComponentPropsWithoutRef<'div'>,
-      'onError' | 'onProgress' | 'onEnded'
-    > {
-  engine?: LottieEngine<HTMLDivElement>
-  ref?: Ref<LottieController<HTMLDivElement>>
-  render?(
-    controller: LottieController<HTMLDivElement>,
-    surface: ReactNode,
-  ): ReactNode
+export interface LottieProps extends LottieOptions, Omit<ComponentPropsWithoutRef<'div'>, 'onError' | 'onProgress' | 'onEnded'> {
+    engine?: LottieEngine<HTMLDivElement>;
+    ref?: Ref<LottieController<HTMLDivElement>>;
+    render?(controller: LottieController<HTMLDivElement>, surface: ReactNode): ReactNode;
 }
 ```
 
@@ -401,13 +402,11 @@ export interface LottieProps
 Source for a Lottie JSON composition.
 
 ```ts
-export type LottieSource =
-  | {
-      url: string
-    }
-  | {
-      data: object | string
-    }
+export type LottieSource = {
+    url: string;
+} | {
+    data: object | string;
+};
 ```
 
 **Properties**
@@ -421,11 +420,11 @@ Lifecycle and playback state.
 
 ```ts
 export interface LottieState {
-  status: 'idle' | 'loading' | 'ready' | 'ended' | 'error'
-  duration: number
-  progress: number
-  playing: boolean
-  error?: Error
+    status: 'idle' | 'loading' | 'ready' | 'ended' | 'error';
+    duration: number;
+    progress: number;
+    playing: boolean;
+    error?: Error;
 }
 ```
 

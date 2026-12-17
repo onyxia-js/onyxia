@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { useRenderer } from './renderer'
 import type {
   LottieController,
   LottieEngine,
@@ -29,16 +30,27 @@ function configure(player: LottiePlayer, options: LottieOptions) {
   })
 }
 
-/**
- * Run Lottie playback independently of presentation with a supplied rendering engine.
- *
- * @featured
- */
+/** Override playback with a custom engine and its matching host type. */
 export function useLottie<Host>(
   options: LottieOptions,
   engine: LottieEngine<Host>,
-): LottieController<Host> {
-  const [host, attach] = useState<Host | null>(null)
+): LottieController<Host>
+
+/**
+ * Use the platform renderer for playback. Attach the host and render the returned surface inside it. A custom engine may use a different host type.
+ *
+ * @featured
+ */
+export function useLottie(
+  options: LottieOptions,
+  engine?: LottieEngine<HTMLDivElement>,
+): LottieController<HTMLDivElement>
+
+export function useLottie<Host>(options: LottieOptions, override?: LottieEngine<Host>) {
+  const renderer = useRenderer()
+  const engine = override ?? renderer.engine
+  // The overloads pair each renderer with its own host. Only that renderer receives the ref.
+  const [host, attach] = useState<(Host & HTMLDivElement) | null>(null)
   const [state, setState] = useState(idle)
   const current = useRef(idle)
   const latest = useRef(options)
@@ -285,5 +297,5 @@ export function useLottie<Host>(
     [playback, seek],
   )
 
-  return { attach, state, ...commands }
+  return { attach, state, ...commands, surface: override ? null : renderer.surface }
 }

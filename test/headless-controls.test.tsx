@@ -1,7 +1,11 @@
 import * as OneHost from 'one'
 import * as values from 'one/values'
-import { NativeLottie } from '../src/lottie/native-player'
-import type { LottieController } from 'onyxia/lottie'
+import * as renderer from '../src/lottie/renderer'
+import { useRenderer as useAppleRenderer } from '../src/lottie/renderer.ios'
+import { useRenderer as useMacRenderer } from '../src/lottie/renderer.macos'
+import { useRenderer as useUnavailableRenderer } from '../src/lottie/renderer.android'
+import { useLottie as useSourceLottie } from '../src/lottie/use-lottie'
+import { useLottie, type LottieEngine } from 'onyxia/lottie'
 import { useLightboxContent, useLightboxViewer } from 'onyxia/lightbox'
 import * as gestures from 'one/gestures'
 import { useGridFilterDrafts, useGridRangeDraft } from 'onyxia/data-grid'
@@ -616,33 +620,95 @@ test('native Lottie starts loading on attachment and cancels when detached', asy
       }),
   )
 
-  let player!: LottieController<HTMLDivElement>
+  expect(useMacRenderer).toBe(useAppleRenderer)
+
+  const platform = spyOn(renderer, 'useRenderer').mockImplementation(useAppleRenderer)
 
   try {
     await withHook(
-      () => null,
-      async () => {
+      () => useSourceLottie({ source: { url: 'https://example.invalid/test.json' } }),
+      async (read) => {
+        expect(read().surface).toBeTruthy()
         expect(signals).toHaveLength(0)
-        await act(() => player.attach({} as HTMLDivElement))
-        expect(player.state.status).toBe('loading')
+        await act(() => read().attach({} as HTMLDivElement))
+        expect(read().state.status).toBe('loading')
         expect(signals).toHaveLength(1)
-        await act(() => player.attach(null))
+        await act(() => read().attach(null))
         expect(signals[0].aborted).toBe(true)
-        expect(player.state.status).toBe('idle')
+        expect(read().state.status).toBe('idle')
       },
-      (child) => (
-        <NativeLottie
-          props={{ source: { url: 'https://example.invalid/test.json' } }}
-          renderHost={(controller) => {
-            player = controller
-            return child
-          }}
-        />
-      ),
     )
   } finally {
+    platform.mockRestore()
     fetcher.mockRestore()
   }
+})
+
+test('Lottie defaults to the browser renderer without an engine argument', async () => {
+  await withHook(
+    () => useLottie({ source: { data: '{}' } }),
+    async (read) => {
+      expect(read().surface).toBeNull()
+      await act(async () => {
+        read().attach({} as HTMLDivElement)
+      })
+
+      expect(read().state.error?.message).toContain('browser DOM')
+    },
+  )
+})
+
+test('a host without a built-in Lottie renderer reports the failure through playback state', async () => {
+  const platform = spyOn(renderer, 'useRenderer').mockImplementation(useUnavailableRenderer)
+
+  try {
+    await withHook(
+      () => useSourceLottie({ source: { data: '{}' } }),
+      async (read) => {
+        await act(async () => {
+          read().attach({} as HTMLDivElement)
+        })
+
+        expect(read().state.status).toBe('error')
+        expect(read().state.error?.message).toContain('unavailable')
+      },
+    )
+  } finally {
+    platform.mockRestore()
+  }
+})
+
+test('optional custom Lottie engines retain their host type and cleanup', async () => {
+  const events: string[] = []
+  const engine: LottieEngine<{ name: string }> = async ({ host }) => {
+    events.push(host.name)
+    return {
+      duration: 1000,
+      player: {
+        configure() {},
+        play() {},
+        pause() {},
+        seek() {},
+        destroy() {
+          events.push('destroy')
+        },
+      },
+    }
+  }
+
+  await withHook(
+    () => useLottie({ source: { data: '{}' } }, engine),
+    async (read) => {
+      await act(async () => {
+        read().attach({ name: 'custom' })
+      })
+
+      expect(read().state.status).toBe('ready')
+      expect(read().surface).toBeNull()
+    },
+  )
+
+  expect(events).toEqual(['custom', 'destroy'])
 })
 
 test('the viewer shares fitted geometry, motion and zoom actions with the public interaction hook', async () => {

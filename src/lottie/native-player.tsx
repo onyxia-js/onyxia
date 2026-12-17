@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { AppleView } from 'onyxia/lottie/apple-view.js'
 import { loadComposition } from 'onyxia/lottie/composition.js'
-import type { LottieProps } from 'onyxia/lottie/index.js'
-import type { LottieController, LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
-import { useLottie } from 'onyxia/lottie/use-lottie.js'
+import type { LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
 
 interface Playback {
   fit: LottieFit
@@ -167,16 +165,7 @@ function NativeView({
   )
 }
 
-export function NativeLottie({
-  props,
-  renderHost,
-}: {
-  props: LottieProps
-  renderHost(
-    controller: LottieController<HTMLDivElement>,
-    surface: React.ReactNode,
-  ): React.ReactNode
-}) {
+export function useRenderer() {
   const [page, setPage] = useState<{
     document: NativeSession
     id: number
@@ -208,10 +197,8 @@ export function NativeLottie({
     return (options) => nativeEngine({ ...options, host: bridge })
   }, [])
 
-  const controller = useLottie(props, engine)
-
-  return renderHost(
-    controller,
-    <NativeView key={page?.id} page={page?.document ?? null} command={command} />,
-  )
+  return {
+    engine,
+    surface: <NativeView key={page?.id} page={page?.document ?? null} command={command} />,
+  }
 }
