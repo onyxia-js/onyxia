@@ -1,4 +1,8 @@
-import { useLightboxContent } from 'onyxia/lightbox'
+import * as OneHost from 'one'
+import * as values from 'one/values'
+import { NativeLottie } from '../src/lottie/native-player'
+import type { LottieController } from 'onyxia/lottie'
+import { useLightboxContent, useLightboxViewer } from 'onyxia/lightbox'
 import * as gestures from 'one/gestures'
 import { useGridFilterDrafts, useGridRangeDraft } from 'onyxia/data-grid'
 import { useCommandPalette } from 'onyxia/app-commands/palette'
@@ -14,6 +18,7 @@ import {
   useColorArea,
   useColorField,
   useEasingEditor,
+  useXYPad,
   usePinInput,
   ColorPicker,
   useColorPicker,
@@ -560,4 +565,149 @@ test('custom lightbox scope respects child keys and handles paging and dismissal
       expect(events).toEqual([1, false])
     },
   )
+})
+
+test('a graph handle only commits accepted drags in graph coordinates', async () => {
+  const gesture = spyOn(gestures, 'useGesture').mockImplementation(() => () => {})
+  const pan = spyOn(gestures.Gestures, 'pan')
+  const ref = {
+    current: {
+      getBoundingClientRect: () => ({ left: 10, top: 20, width: 200, height: 100 }),
+    } as HTMLDivElement,
+  }
+
+  const axis = { min: 0, max: 100, step: 1 }
+  let accept = false
+
+  try {
+    await withHook(
+      () => useXYPad({ label: 'Handle', xAxis: axis, yAxis: axis }, { ref, begin: () => accept }),
+      async (read) => {
+        const point = { windowX: 60, windowY: 95 } as gestures.GestureEvent
+        function drag() {
+          const options = pan.mock.calls.at(-1)![0]!
+
+          options.onStart?.(point)
+          options.onFinalize?.(point, true)
+        }
+
+        await act(drag)
+        expect(read().current).toEqual({ x: 0, y: 0 })
+        accept = true
+        await act(drag)
+        expect(read().current).toEqual({ x: 25, y: 75 })
+      },
+    )
+  } finally {
+    pan.mockRestore()
+    gesture.mockRestore()
+  }
+})
+
+test('native Lottie starts loading on attachment and cancels when detached', async () => {
+  const signals: AbortSignal[] = []
+  const fetcher = spyOn(globalThis, 'fetch').mockImplementation(
+    (_input, init) =>
+      new Promise<Response>((_, reject) => {
+        const signal = init!.signal!
+
+        signals.push(signal)
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+      }),
+  )
+
+  let player!: LottieController<HTMLDivElement>
+
+  try {
+    await withHook(
+      () => null,
+      async () => {
+        expect(signals).toHaveLength(0)
+        await act(() => player.attach({} as HTMLDivElement))
+        expect(player.state.status).toBe('loading')
+        expect(signals).toHaveLength(1)
+        await act(() => player.attach(null))
+        expect(signals[0].aborted).toBe(true)
+        expect(player.state.status).toBe('idle')
+      },
+      (child) => (
+        <NativeLottie
+          props={{ source: { url: 'https://example.invalid/test.json' } }}
+          renderHost={(controller) => {
+            player = controller
+            return child
+          }}
+        />
+      ),
+    )
+  } finally {
+    fetcher.mockRestore()
+  }
+})
+
+test('the viewer shares fitted geometry, motion and zoom actions with the public interaction hook', async () => {
+  const mocks = [
+    spyOn(OneHost, 'useWindowSize').mockReturnValue({ width: 300, height: 300 }),
+    spyOn(OneHost, 'useReducedMotion').mockReturnValue(true),
+    spyOn(gestures, 'useGesture').mockImplementation(() => () => {}),
+    spyOn(values, 'useValue').mockImplementation(
+      (initial) =>
+        useState(() => {
+          let value = initial
+
+          return {
+            get: () => value,
+            set: (next: number) => {
+              value = next
+            },
+            stopAnimation() {},
+            subscribe: () => () => {},
+          }
+        })[0] as any,
+    ),
+    spyOn(values, 'useDerive').mockImplementation((get) => ({ get }) as any),
+    spyOn(values, 'useDeriveFields').mockImplementation(
+      (get) =>
+        Object.fromEntries(
+          Object.keys(get()).map((key) => [key, { get: () => get()[key] }]),
+        ) as any,
+    ),
+  ]
+
+  try {
+    await withHook(
+      () =>
+        useLightboxViewer({
+          media: [{ src: 'a.jpg', alt: 'a', width: 400, height: 200 }],
+          index: 0,
+          open: true,
+          onOpenChange() {},
+          onIndexChange() {},
+          triggerScroll: false,
+        }),
+      async (read) => {
+        const node = {
+          getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 300 }),
+        } as HTMLElement
+
+        await act(() => {
+          read().viewportProps.ref(node)
+          read().interaction.measure()
+        })
+
+        expect(read().frame).toEqual({ x: 0, y: 75, w: 300, h: 150 })
+        expect(read().trackMotion.image).toBe(read().interaction.motion.imageX)
+        expect(read().controls.zoomIn).toBe(read().interaction.zoomIn)
+        await act(async () => {
+          read().controls.zoomIn()
+        })
+
+        expect(read().interaction.motion.scale.get()).toBe(1.5)
+      },
+    )
+  } finally {
+    for (const mock of mocks) {
+      mock.mockRestore()
+    }
+  }
 })

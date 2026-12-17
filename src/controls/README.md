@@ -1164,6 +1164,32 @@ export function PositionSurface() {
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Drag a handle across a larger graph
+
+Pass the graph ref and a callback that decides whether a drag can start as the second argument to `useXYPad`. The button moves in graph coordinates and keeps arrow key support. Taps outside the handle do not reposition it.
+
+```tsx
+import { useRef } from 'react'
+import { useXYPad } from 'onyxia/controls'
+
+function Handle({ locked }: { locked: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const axis = { min: 0, max: 100, step: 1 }
+  const pad = useXYPad(
+    { label: 'Position', xAxis: axis, yAxis: axis },
+    { ref, begin: () => !locked },
+  )
+  return (
+    <div ref={ref} style={{ position: 'relative', width: 240, height: 160 }}>
+      <button {...pad.surfaceProps} style={{
+        ...pad.surfaceProps.style, position: 'absolute',
+        left: pad.point.x + '%', top: pad.point.y + '%',
+      }}>Move</button>
+    </div>
+  )
+}
+```
+
 ## Easing editor
 
 ### ![](../../assets/readme-icons/pencil.svg)Tune a Bézier curve
@@ -6713,7 +6739,12 @@ export function useTypeahead({ value, defaultValue, onValueChange, ...props }?: 
 Provides the effective point, surface bindings, and setter for custom XY pad rendering.
 
 ```ts
-export function useXYPad(options: XYPadOptions): {
+export function useXYPad(options: XYPadOptions, graph?: {
+    ref: {
+        current: HTMLDivElement | null;
+    };
+    begin(): boolean;
+}): {
     point: Readonly<{
         x: number;
         y: number;
@@ -6726,6 +6757,14 @@ export function useXYPad(options: XYPadOptions): {
     surfaceProps: import("one/jsx").HostProps<"button">;
 };
 ```
+
+**Properties**
+
+- `ref`
+  Measure this shared graph instead of the handle. Handles only respond to drags and keys.
+
+- `begin`
+  Return false to reject a drag, for example while a different handle is active.
 
 #### `Accordion`
 

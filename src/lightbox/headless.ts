@@ -40,6 +40,12 @@ export interface LightboxInteractionOptions {
   maxZoom?: number
   /** Enable trackpad pinch and modifier-wheel zoom on web. */
   wheelZoom?: boolean
+  /** Enable single taps. Set false for media with its own playback controls. */
+  tapEnabled?: boolean
+  /** Check whether interaction is allowed, including during transitions. */
+  canInteract?(): boolean
+  /** Check whether a gesture can start on the current pointer target. */
+  canStartGesture?(): boolean
   /** Re-render for numeric motion snapshots; defaults to true. Set false when using motion values. */
   trackMotionInReact?: boolean
   /** Receives requested page changes. */
@@ -94,6 +100,12 @@ export interface LightboxInteraction {
   presence: number
   /** React snapshot of horizontal track displacement in pixels. */
   trackOffset: number
+  /** Whether adjacent slides should be mounted for a page gesture. */
+  trackActive: boolean
+  /** Read viewport bounds in window coordinates for thumbnail transitions. */
+  getViewportRect(): import('./math').Rect | null
+  /** Dispatch a gesture intent from a custom input device. */
+  send(intent: import('./gesture-machine').Intent): void
   /** Whether the image is enlarged beyond its fitted size. */
   zoomed: boolean
   /** Whether a dismiss drag is active. */
@@ -118,6 +130,9 @@ export function useLightboxInteraction(options: LightboxInteractionOptions): Lig
     height: options.imageHeight,
     maxZoom: Number.isFinite(options.maxZoom) ? Math.max(1, options.maxZoom ?? 4) : 4,
     wheelZoom: options.wheelZoom,
+    tapEnabled: options.tapEnabled,
+    canInteract: options.canInteract,
+    canStartGesture: options.canStartGesture,
     motionOnly: options.trackMotionInReact === false,
     onIndexChange: options.onIndexChange,
     onClose: options.onClose,
@@ -152,6 +167,9 @@ export function useLightboxInteraction(options: LightboxInteractionOptions): Lig
     transform: state.transform,
     presence: state.presence,
     trackOffset: state.trackOffset,
+    trackActive: state.trackActive,
+    getViewportRect: state.getViewportRect,
+    send: state.send,
     zoomed: state.zoomed,
     dragging: state.dragging,
     measure: state.measure,

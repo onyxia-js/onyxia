@@ -42,17 +42,16 @@ const arrows = {
 } as const
 
 /** Provides the effective point, surface bindings, and setter for custom XY pad rendering. */
-export function useXYPad(options: XYPadOptions) {
-  return useXYPadSurface(options)
-}
-
-export function useXYPadSurface(
-  { label, xAxis, yAxis, value, defaultValue, disabled, onValueChange, onPreview }: XYPadOptions,
+export function useXYPad(
+  options: XYPadOptions,
   graph?: {
+    /** Measure this shared graph instead of the handle. Handles only respond to drags and keys. */
     ref: { current: HTMLDivElement | null }
+    /** Return false to reject a drag, for example while a different handle is active. */
     begin(): boolean
   },
 ) {
+  const { label, xAxis, yAxis, value, defaultValue, disabled, onValueChange, onPreview } = options
   const [inner, setInner] = useState(defaultValue ?? { x: xAxis.min, y: yAxis.min })
 
   const [preview, setPreview] = useState<XYPoint>()

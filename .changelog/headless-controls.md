@@ -60,4 +60,26 @@ function Cities() {
 }
 ```
 
+Use the same graph coordinates as the easing editor when dragging a custom XY handle. The second argument to `useXYPad` supplies the graph and decides when a drag may start.
+
+```tsx
+import { useRef } from 'react'
+import { useXYPad } from 'onyxia/controls'
+
+function Graph({ busy }: { busy: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const axis = { min: 0, max: 100, step: 1 }
+  const pad = useXYPad({ label: 'Position', xAxis: axis, yAxis: axis },
+    { ref, begin: () => !busy })
+  return (
+    <div ref={ref} style={{ position: 'relative', width: 240, height: 160 }}>
+      <button {...pad.surfaceProps} style={{
+        ...pad.surfaceProps.style, position: 'absolute',
+        left: pad.point.x + '%', top: pad.point.y + '%',
+      }}>Move</button>
+    </div>
+  )
+}
+```
+
 See the [controls guide](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md) and [power search guide](https://github.com/onyxia-js/onyxia/blob/main/src/power-search/README.md).

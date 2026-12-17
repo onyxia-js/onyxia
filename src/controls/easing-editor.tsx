@@ -9,7 +9,7 @@ import {
   sameCubicBezier,
 } from 'onyxia/controls/easing-value.js'
 
-import { useXYPadSurface } from 'onyxia/controls/xy-pad.js'
+import { useXYPad } from 'onyxia/controls/xy-pad.js'
 import type { XYPoint } from 'onyxia/controls/xy-value.js'
 
 const presets = [
@@ -119,7 +119,7 @@ export function useEasingEditor({
     return handle === 0 ? [x, y, current[2], current[3]] : [current[0], current[1], x, y]
   }
 
-  const first = useXYPadSurface(
+  const first = useXYPad(
     {
       label: `${label}, first handle`,
       value: { x: current[0], y: graphY(current[1]) },
@@ -132,7 +132,7 @@ export function useEasingEditor({
     { ref: graphRef, begin: () => begin(0) },
   )
 
-  const second = useXYPadSurface(
+  const second = useXYPad(
     {
       label: `${label}, second handle`,
       value: { x: current[2], y: graphY(current[3]) },

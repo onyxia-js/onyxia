@@ -38,16 +38,7 @@ export function useLottie<Host>(
   options: LottieOptions,
   engine: LottieEngine<Host>,
 ): LottieController<Host> {
-  return useLottieSession(options, engine)
-}
-
-export function useLottieSession<Host>(
-  options: LottieOptions,
-  engine: LottieEngine<Host>,
-  externalHost?: Host | null,
-): LottieController<Host> {
-  const [attached, attach] = useState<Host | null>(null)
-  const host = externalHost === undefined ? attached : externalHost
+  const [host, attach] = useState<Host | null>(null)
   const [state, setState] = useState(idle)
   const current = useRef(idle)
   const latest = useRef(options)

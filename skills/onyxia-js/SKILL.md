@@ -264,6 +264,8 @@ export function ProjectSettings() {
 
 ### Replace the default component markup
 
+For handles on a shared graph, call `useXYPad(options, { ref: graphRef, begin: () => !dragging })` from [controls](../../src/controls/README.md#drag-a-handle-across-a-larger-graph). For an app-owned [lightbox viewport](../../src/lightbox/README.md#render-an-app-owned-viewport), use `canInteract` to pause input during transitions and `canStartGesture` to exclude interactive children.
+
 - In [controls](../../src/controls/README.md), spread `useCalendar({ mode: 'range' }).getDayProps(day)` on day buttons and use the previous and next button props for paging. Spread `rootProps` and `triggerProps` from `useDateRangeInput` for dismissal and focus return.
 - For `useTypeahead` and `useTokenizer`, bind `rootProps`, `labelProps`, `inputProps`, `listProps` and `getOptionProps(option)` together. Both highlight the first enabled match. Pass a picker to `useColorArea(picker)` and `useColorField(picker)` for custom color controls. Call `replay()` from `useEasingEditor` to capture a preview curve.
 - Use [useFileInput](../../src/files/react/README.md#render-a-custom-attachment-field) for controlled transfers, removal and focus. For [command palettes](../../src/app-commands/palette/README.md#build-an-inline-command-list), `useCommandPalette({ commands })` provides input, list and item bindings without a provider.

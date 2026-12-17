@@ -3,7 +3,7 @@ import type { AppleView } from 'onyxia/lottie/apple-view.js'
 import { loadComposition } from 'onyxia/lottie/composition.js'
 import type { LottieProps } from 'onyxia/lottie/index.js'
 import type { LottieController, LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
-import { useLottieSession } from 'onyxia/lottie/use-lottie.js'
+import { useLottie } from 'onyxia/lottie/use-lottie.js'
 
 interface Playback {
   fit: LottieFit
@@ -177,7 +177,6 @@ export function NativeLottie({
     surface: React.ReactNode,
   ): React.ReactNode
 }) {
-  const [host, setHost] = useState<HTMLDivElement | null>(null)
   const [page, setPage] = useState<{
     document: NativeSession
     id: number
@@ -185,35 +184,34 @@ export function NativeLottie({
 
   const nextId = useRef(0)
   const [command, setCommand] = useState({ revision: 0, value: '' })
-  const bridge = useMemo<NativeHost | null>(
-    () =>
-      host === null
-        ? null
-        : {
-            open(page) {
-              setCommand({ revision: 0, value: '' })
+  // Keep the engine stable when playback commands update the native view.
+  const engine = useMemo<LottieEngine<HTMLDivElement>>(() => {
+    const bridge: NativeHost = {
+      open(page) {
+        setCommand({ revision: 0, value: '' })
 
-              const id = ++nextId.current
+        const id = ++nextId.current
 
-              setPage({ document: page, id })
-              return () => setPage((current) => (current?.id === id ? null : current))
-            },
-            send(playback) {
-              const value = JSON.stringify(playback)
+        setPage({ document: page, id })
+        return () => setPage((current) => (current?.id === id ? null : current))
+      },
+      send(playback) {
+        const value = JSON.stringify(playback)
 
-              setCommand((previous) => ({
-                revision: previous.revision + 1,
-                value,
-              }))
-            },
-          },
-    [host],
-  )
+        setCommand((previous) => ({
+          revision: previous.revision + 1,
+          value,
+        }))
+      },
+    }
 
-  const controller = useLottieSession(props, nativeEngine, bridge)
+    return (options) => nativeEngine({ ...options, host: bridge })
+  }, [])
+
+  const controller = useLottie(props, engine)
 
   return renderHost(
-    { ...controller, attach: setHost },
+    controller,
     <NativeView key={page?.id} page={page?.document ?? null} command={command} />,
   )
 }

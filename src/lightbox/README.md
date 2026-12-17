@@ -509,21 +509,27 @@ export function SidebarGallery({ photos }: { photos: LightboxMedia[] }) {
 
 ### ![](../../assets/readme-icons/code.svg)Render an app-owned viewport
 
-Use `useLightboxInteraction` to attach the gesture rules to your own viewport. Position the image at `frame` and bind `motion` values to One's `motion` prop. Set `trackMotionInReact` to false to avoid a React update for each gesture sample; leave it enabled when you need the numeric `transform`, `trackOffset`, and `presence` snapshots to update continuously. Read `zoomed` to update app-owned controls, and call `measure` when the viewport changes size. The app owns the modal, accessible controls, image loading, and response to tap or close requests.
+Use `useLightboxInteraction` to attach the gesture rules to your own viewport. Position the image at `frame` and bind `motion` values to One's `motion` prop. Set `trackMotionInReact` to false to avoid a React update for each gesture sample; leave it enabled when you need the numeric `transform`, `trackOffset`, and `presence` snapshots to update continuously. Read `zoomed` to update app-owned controls, and call `measure` when the viewport changes size. The app owns the modal, accessible controls, image loading, and response to tap or close requests. Use `canInteract` to pause input during transitions, `canStartGesture` to exclude controls and `tapEnabled` to turn off single taps.
 
 ```tsx
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLightboxInteraction } from 'onyxia/lightbox'
 
 export function CustomViewport({
+  transitioning,
   src,
   close,
 }: {
+  transitioning: boolean
   src: string
   close: () => void
 }) {
   const [index, setIndex] = useState(0)
+  const overControl = useRef(false)
   const view = useLightboxInteraction({
+    canInteract: () => !transitioning,
+    canStartGesture: () => !overControl.current,
+    tapEnabled: !transitioning,
     open: true,
     index,
     count: 1,
@@ -543,7 +549,10 @@ export function CustomViewport({
     <section>
       <div
         ref={view.ref}
-        onPointerDown={(event) => event.preventDefault()}
+        onPointerDown={(event) => {
+          overControl.current = !!(event.target as HTMLElement).closest?.('button')
+          if (!overControl.current) event.preventDefault()
+        }}
         style={{
           position: 'relative',
           width: 320,
@@ -580,14 +589,12 @@ export function CustomViewport({
             }}
           />
         )}
+        <button type="button" onClick={view.zoomIn}>Zoom in</button>
       </div>
       <button type="button" onClick={view.measure}>
         Remeasure
       </button>
       <span>{view.dragging ? 'Dragging' : 'Ready'}</span>
-      <button type="button" onClick={view.zoomIn}>
-        Zoom in
-      </button>
       <button type="button" onClick={view.zoomOut}>
         Zoom out
       </button>
@@ -757,43 +764,22 @@ export function useLightboxViewer({ media, open, onOpenChange, index, onIndexCha
         reduced: boolean;
     };
     backdropOpacity: import("one").Value<number>;
-    interaction: {
-        motion: {
-            x: import("one").Value<number>;
-            y: import("one").Value<number>;
-            scale: import("one").Value<number>;
-            presence: import("one").Value<number>;
-            trackOffset: import("one").Value<number>;
-        };
-        viewport: {
-            width: number;
-            height: number;
-        };
-        ref: (node: HTMLElement | null) => (() => void) | undefined;
-        send: (intent: import("./gesture-machine").Intent) => void;
-        measure: () => void;
-        getViewportRect: () => import("./math").Rect | null;
-        transform: {
-            x: number;
-            y: number;
-            scale: number;
-        };
-        presence: number;
-        trackOffset: number;
-        dragging: boolean;
-        zoomed: boolean;
-        trackActive: boolean;
-    };
+    interaction: import("./headless").LightboxInteraction;
     viewportProps: {
-        ref: (node: HTMLElement | null) => (() => void) | undefined;
+        ref: (node: HTMLElement | null) => undefined | (() => void);
         onPointerDown: (event: import("react").PointerEvent<HTMLDivElement>) => void;
     };
     trackMotion: {
-        readonly image: import("one").Value<number>;
-        readonly previous: import("one").Value<number>;
-        readonly next: import("one").Value<number>;
+        image: import("one").Value<number>;
+        previous: import("one").Value<number>;
+        next: import("one").Value<number>;
     };
-    frame: import("./math").Rect | null;
+    frame: {
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+    } | null;
     zoomLimit: number;
     renderVideoControls: false | ((player: VideoController) => ReactNode) | undefined;
     autoPlay: boolean;
@@ -1107,6 +1093,9 @@ export interface LightboxInteraction {
     transform: LightboxTransform;
     presence: number;
     trackOffset: number;
+    trackActive: boolean;
+    getViewportRect(): import('./math').Rect | null;
+    send(intent: import('./gesture-machine').Intent): void;
     zoomed: boolean;
     dragging: boolean;
     measure(): void;
@@ -1139,6 +1128,15 @@ export interface LightboxInteraction {
 - `trackOffset`
   React snapshot of horizontal track displacement in pixels.
 
+- `trackActive`
+  Whether adjacent slides should be mounted for a page gesture.
+
+- `getViewportRect`
+  Read viewport bounds in window coordinates for thumbnail transitions.
+
+- `send`
+  Dispatch a gesture intent from a custom input device.
+
 - `zoomed`
   Whether the image is enlarged beyond its fitted size.
 
@@ -1170,6 +1168,9 @@ export interface LightboxInteractionOptions {
     imageHeight: number;
     maxZoom?: number;
     wheelZoom?: boolean;
+    tapEnabled?: boolean;
+    canInteract?(): boolean;
+    canStartGesture?(): boolean;
     trackMotionInReact?: boolean;
     onIndexChange(index: number): void;
     onClose(): void;
@@ -1199,6 +1200,15 @@ export interface LightboxInteractionOptions {
 
 - `wheelZoom`
   Enable trackpad pinch and modifier-wheel zoom on web.
+
+- `tapEnabled`
+  Enable single taps. Set false for media with its own playback controls.
+
+- `canInteract`
+  Check whether interaction is allowed, including during transitions.
+
+- `canStartGesture`
+  Check whether a gesture can start on the current pointer target.
 
 - `trackMotionInReact`
   Re-render for numeric motion snapshots; defaults to true. Set false when using motion values.

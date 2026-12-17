@@ -21,11 +21,10 @@ import {
   useState,
 } from 'react'
 
-import { fit } from './math'
 import { MediaImage } from './media-image'
 import { ThumbnailStrip } from './thumbnails'
 import { useLightbox, type LightboxTriggerProps } from './use-gallery'
-import { useInteraction } from './use-interaction'
+import { useLightboxInteraction } from './headless'
 import { useMorph } from './use-morph'
 import styles from './viewer.module.css'
 
@@ -306,16 +305,16 @@ export function useLightboxViewer({
 
   const width = item?.width || currentLoad?.width || 0
   const height = item?.height || currentLoad?.height || 0
-  const interaction = useInteraction({
+  const interaction = useLightboxInteraction({
     open,
     index,
     count: media.length,
-    width: item?.type === 'video' ? windowSize.width : width,
-    height: item?.type === 'video' ? windowSize.height : height,
+    imageWidth: item?.type === 'video' ? windowSize.width : width,
+    imageHeight: item?.type === 'video' ? windowSize.height : height,
     maxZoom: item?.type === 'video' ? 1 : zoomLimit,
     tapEnabled: item?.type !== 'video',
     wheelZoom: hasWheelZoom,
-    motionOnly: true,
+    trackMotionInReact: false,
     canInteract: () => !morphing.current,
     canStartGesture: () => !ignoreGesture.current,
     onIndexChange,
@@ -347,14 +346,15 @@ export function useLightboxViewer({
   })
 
   const { viewport } = interaction
-  const trackMotion = useDeriveFields(
+  const neighbors = useDeriveFields(
     () => ({
-      image: interaction.motion.x.get() + interaction.motion.trackOffset.get(),
       previous: -viewport.width + interaction.motion.trackOffset.get(),
       next: viewport.width + interaction.motion.trackOffset.get(),
     }),
-    [interaction.motion.x, interaction.motion.trackOffset, viewport.width],
+    [interaction.motion.trackOffset, viewport.width],
   )
+
+  const trackMotion = { ...neighbors, image: interaction.motion.imageX }
 
   const morph = useMorph({
     open,
@@ -375,14 +375,10 @@ export function useLightboxViewer({
     [morph.progress, interaction.motion.presence],
   )
 
+  const fitted = interaction.frame
   const frame =
-    width && height && viewport.width && viewport.height
-      ? fit(width / height, {
-          x: 0,
-          y: 0,
-          w: viewport.width,
-          h: viewport.height,
-        })
+    fitted && item?.type !== 'video'
+      ? { x: fitted.x, y: fitted.y, w: fitted.width, h: fitted.height }
       : null
 
   useEffect(() => {
@@ -426,9 +422,9 @@ export function useLightboxViewer({
         onIndexChange(index + 1)
       }
     },
-    zoomIn: () => interaction.send({ kind: 'zoomBy', factor: 1.5 }),
-    zoomOut: () => interaction.send({ kind: 'zoomBy', factor: 1 / 1.5 }),
-    resetZoom: () => interaction.send({ kind: 'resetZoom' }),
+    zoomIn: interaction.zoomIn,
+    zoomOut: interaction.zoomOut,
+    resetZoom: interaction.resetZoom,
   }
 
   return {
@@ -937,7 +933,8 @@ export function LightboxToolbar({
   children: ReactNode | ((controls: LightboxControls) => ReactNode)
   className?: string
 }) {
-  const { controls, uiHidden, classNames } = useViewerContext()
+  const controls = useLightboxControls()
+  const { uiHidden, classNames } = useViewerContext()
 
   if (uiHidden) {
     return null
@@ -952,7 +949,8 @@ export function LightboxToolbar({
 
 /** Render a dismiss button that preserves dialog behavior. */
 export function LightboxClose({ children, className, ...props }: JSX.IntrinsicElements['button']) {
-  const { classNames, unstyled, text, onOpenChange } = useViewerContext()
+  const { close } = useLightboxControls()
+  const { classNames, unstyled, text } = useViewerContext()
 
   return (
     <button
@@ -961,7 +959,7 @@ export function LightboxClose({ children, className, ...props }: JSX.IntrinsicEl
       onClick={(event) => {
         props.onClick?.(event)
         if (!event.defaultPrevented) {
-          onOpenChange(false)
+          close()
         }
       }}
       className={partClass(!unstyled && styles.button, classNames?.button, className)}
@@ -1025,13 +1023,13 @@ export function LightboxCaption() {
 }
 
 function DefaultControls({ renderControls }: Pick<LightboxProps, 'renderControls'>) {
-  const { controls, index, media, item, zoomLimit, text, classNames, unstyled } = useViewerContext()
+  const { index, media, item, zoomLimit, text, classNames, unstyled } = useViewerContext()
 
   const buttonClass = partClass(!unstyled && styles.button, classNames?.button)
 
   return (
     <LightboxToolbar>
-      {() =>
+      {(controls) =>
         renderControls ? (
           renderControls(controls)
         ) : (
