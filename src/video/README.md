@@ -38,6 +38,41 @@ function Trailer({ src }: { src: string }) {
 }
 ```
 
+### ![](../../assets/readme-icons/player-play.svg)Subscribe inside each control
+
+`useVideo` returns a controller with a live, read-only `state` proxy. Call `useSnapshot(player.state)` in the component that renders each value. This transport reads only playback and mute, so a position update alone skips both the transport and its parent. Direct reads of the proxy in JSX do not subscribe to changes.
+
+```tsx
+import { useSnapshot } from 'onyxia/valtio'
+import { useVideo, type VideoController } from 'onyxia/video'
+
+function Clip({ src }: { src: string }) {
+  const player = useVideo({ src })
+  return (
+    <section>
+      {player.surface}
+      <Transport player={player} />
+    </section>
+  )
+}
+
+function Transport({ player }: { player: VideoController }) {
+  const { playing, muted } = useSnapshot(player.state)
+  return (
+    <>
+      <button type="button" onClick={playing ? player.pause : player.play}>
+        {playing ? 'Pause' : 'Play'}
+      </button>
+      {player.capabilities.mute && (
+        <button type="button" aria-pressed={muted} onClick={() => player.setMuted(!muted)}>
+          Mute
+        </button>
+      )}
+    </>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/trash.svg)Replace or clear the source
 
 Pass a different `src` to replace the player and reset its timing, readiness, and error. Pass an empty URL to clear it. Use `<Video src="" poster="/trailer-poster.jpg" fit="cover" />` to display the fitted poster without a source. Uncontrolled mute persists across source changes. Browser autoplay can be rejected, which reports an error and leaves playback available for a user gesture. Metadata may arrive before a finite duration, especially on native or live media. The controller uses zero for unknown duration. The end callback fires before a loop restart. Call `pause()` from that callback to stop after the current pass. With a controlled player, apply the pause request through the `playing` prop.
@@ -88,20 +123,22 @@ function VideoExample() {
 
 ### ![](../../assets/readme-icons/clock.svg)Show pending seek feedback
 
-Read `player.state.seeking` while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
+Read `state.seeking` from the snapshot while a host reports a pending seek to give custom controls progress feedback. It clears when the seek settles and resets when the source or surface changes. Older Android hosts omit this signal, and a seek that settles immediately may leave the flag false.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { useVideo } from 'onyxia/video'
 
 function CuePlayer({ src }: { src: string }) {
   const player = useVideo({ src })
+  const state = useSnapshot(player.state)
   return (
     <>
       {player.surface}
       <button type="button" onClick={() => player.seekTo(30_000)}>
         Jump to 0:30
       </button>
-      {player.state.seeking && <span role="status">Seeking…</span>}
+      {state.seeking && <span role="status">Seeking…</span>}
     </>
   )
 }
@@ -112,6 +149,7 @@ function CuePlayer({ src }: { src: string }) {
 Use `state.started` and `state.frameReady` to hide an app-owned poster after playback starts and the host signals first-frame readiness. Playback intent during buffering does not set `started`. `onFirstFrame` runs once per load on hosts that report it, as shown in the opening example. The frame state resets on replacement, retry, or surface detach. On older Apple runtimes the signal can come from player preparation. For a host such as the Windows native layer fallback that does not send a frame signal, set `waitForFrame={false}` as in `<Trailer src={src} poster={poster} waitForFrame={false} />`. This uses the observed start to hide the custom poster.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { useVideo, VideoControls } from 'onyxia/video'
 
 function Trailer({
@@ -124,8 +162,9 @@ function Trailer({
   waitForFrame?: boolean
 }) {
   const player = useVideo({ src, fit: 'cover' })
+  const state = useSnapshot(player.state)
   const showPoster =
-    !player.state.started || (waitForFrame && !player.state.frameReady)
+    !state.started || (waitForFrame && !state.frameReady)
   return (
     <>
       <div style={{ position: 'relative', height: 220 }}>
@@ -157,6 +196,7 @@ The `<Video src={src} />` default transport provides **Back 5 seconds** and **Fo
 Use the hook to compose your own layout and transport. The example controls playback and mute through React, seeks in milliseconds, displays observed time, and renders a fallback link when the host has no player.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { useState } from 'react'
 import { useVideo, VideoControls } from 'onyxia/video'
 
@@ -170,6 +210,7 @@ function Lesson({ src }: { src: string }) {
     onPlayingChange: setPlaying,
     onMutedChange: setMuted,
   })
+  const state = useSnapshot(player.state)
 
   if (!player.capabilities.playback) return <a href={src}>Open lesson video</a>
 
@@ -179,15 +220,15 @@ function Lesson({ src }: { src: string }) {
       <VideoControls player={player} className="lesson-controls" />
       <button
         type="button"
-        onClick={() => player.seekTo(player.state.position + 10_000)}
+        onClick={() => player.seekTo(player.currentTime() + 10_000)}
       >
         Skip 10 seconds
       </button>
       <button type="button" onClick={() => player.pause()}>
         Stop for discussion
       </button>
-      <span>{Math.floor(player.state.position / 1000)} seconds elapsed</span>
-      {player.state.loading && player.state.playing && (
+      <span>{Math.floor(state.position / 1000)} seconds elapsed</span>
+      {state.loading && state.playing && (
         <span role="status">Waiting for video</span>
       )}
     </section>
@@ -296,20 +337,22 @@ export function LessonTransport({ player }: { player: VideoController }) {
 Render your controls above the surface when the host supports that layout. Chromium and a production macOS fixture verified app-owned Play/Pause controls in this layout. The macOS fixture also activated the named overlay buttons through AppKit accessibility. On desktop hosts that place video on a separate native overlay, place the controls outside the video as in the lesson example. A newer Android host can use a Media3 texture in the app view hierarchy for this layout. Native interaction still needs a device run on that host. The Linux and WinUI compositor paths still need full app runs. The WinUI host falls back to a separate native layer when it cannot publish a decoded frame.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { useVideo } from 'onyxia/video'
 
 function OverlayPlayer({ src }: { src: string }) {
   const player = useVideo({ src })
+  const state = useSnapshot(player.state)
   return (
     <div style={{ position: 'relative', height: 220 }}>
       {player.surface}
       <button
         type="button"
         style={{ position: 'absolute', bottom: 12, left: 12, zIndex: 1 }}
-        disabled={!player.state.ready}
-        onClick={player.state.playing ? player.pause : player.play}
+        disabled={!state.ready}
+        onClick={state.playing ? player.pause : player.play}
       >
-        {player.state.playing ? 'Pause' : 'Play'}
+        {state.playing ? 'Pause' : 'Play'}
       </button>
     </div>
   )
@@ -321,6 +364,7 @@ function OverlayPlayer({ src }: { src: string }) {
 Use `useVideoControlVisibility` when an app-owned overlay should hide during playback and return on pause. The timer defaults to 2.5 seconds. Pass `hideAfter: 0` for manual toggling, and pass `interacting: true` while the user is operating the transport to defer hiding. Keep the show button available when the transport is hidden.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import {
   useVideo,
   useVideoControlVisibility,
@@ -335,8 +379,9 @@ function RevealingPlayer({
   interacting: boolean
 }) {
   const player = useVideo({ src })
+  const state = useSnapshot(player.state)
   const transport = useVideoControlVisibility({
-    playing: player.state.playing,
+    playing: state.playing,
     hideAfter: 2500,
     interacting,
   })
@@ -347,7 +392,7 @@ function RevealingPlayer({
       <button
         type="button"
         aria-expanded={transport.visible}
-        disabled={!player.state.playing}
+        disabled={!state.playing}
         onClick={transport.toggle}
       >
         {transport.visible ? 'Hide controls' : 'Show controls'}
@@ -363,22 +408,28 @@ function RevealingPlayer({
 For a manual reveal, change `hideAfter: 2500` to `hideAfter: 0` in the same player.
 
 ```ts
-import { useVideoControlVisibility } from 'onyxia/video'
+import { useSnapshot } from 'onyxia/valtio'
+import { useVideoControlVisibility, type VideoController } from 'onyxia/video'
 
-const transport = useVideoControlVisibility({
-  playing: player.state.playing,
-  hideAfter: 0,
-  interacting,
-})
+function useManualTransport(player: VideoController, interacting: boolean) {
+  const { playing } = useSnapshot(player.state)
+  return useVideoControlVisibility({ playing, hideAfter: 0, interacting })
+}
 ```
 
 ### ![](../../assets/readme-icons/player-play.svg)Control playback from app state
 
-The change callbacks receive intent from Onyxia actions. Read `player.state.playing` to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
+The change callbacks receive intent from Onyxia actions. Read `playing` from the snapshot to see whether playback is active, including when the host is waiting for data. Set `controls={false}` on `Video` to omit the shared transport, or supply replacement markup and take an imperative ref to seek and read the current time and duration in milliseconds.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { useRef } from 'react'
-import { Video, type VideoHandle } from 'onyxia/video'
+import { Video, type VideoController, type VideoHandle } from 'onyxia/video'
+
+function Watch({ player }: { player: VideoController }) {
+  const { ready } = useSnapshot(player.state)
+  return <button type="button" onClick={player.play} disabled={!ready}>Watch preview</button>
+}
 
 function Preview({ src }: { src: string }) {
   const ref = useRef<VideoHandle>(null)
@@ -388,11 +439,7 @@ function Preview({ src }: { src: string }) {
         src={src}
         videoRef={ref}
         surfaceStyle={{ height: 220 }}
-        controls={({ play, state }) => (
-          <button type="button" onClick={play} disabled={!state.ready}>
-            Watch preview
-          </button>
-        )}
+        controls={player => <Watch player={player} />}
       />
       <button type="button" onClick={() => ref.current?.seekTo(0)}>
         Rewind
@@ -482,27 +529,25 @@ function VideoExample() {
 A source failure reaches `onError` once even if a pending play request also fails. When the host supplies a diagnostic message, the controller exposes it as `state.error`. On a host with playback, the default transport offers **Retry** after a source failure. App-owned controls can call `reload()` to reset timing, readiness, and errors and load the same URL again. Playback options and mute carry over. Remote loads follow the platform's HTTP cache rules.
 
 ```tsx
-import { Video } from 'onyxia/video'
+import { useSnapshot } from 'onyxia/valtio'
+import { Video, type VideoController } from 'onyxia/video'
 
 function RetryableLesson({ src }: { src: string }) {
   return (
     <Video
       src={src}
-      controls={({ state, play, reload, capabilities }) =>
-        !capabilities.playback ? (
-          <a href={src}>Open video</a>
-        ) : state.error ? (
-          <button type="button" onClick={reload}>
-            Try again
-          </button>
-        ) : (
-          <button type="button" onClick={play} disabled={!state.ready}>
-            Play
-          </button>
-        )
-      }
+      controls={player => player.capabilities.playback
+        ? <RetryControls player={player} />
+        : <a href={src}>Open video</a>}
     />
   )
+}
+
+function RetryControls({ player }: { player: VideoController }) {
+  const { error, ready } = useSnapshot(player.state)
+  return error
+    ? <button type="button" onClick={player.reload}>Try again</button>
+    : <button type="button" onClick={player.play} disabled={!ready}>Play</button>
 }
 ```
 
@@ -578,11 +623,13 @@ Remote codecs, streaming formats and URL schemes are subject to the underlying p
 Use `getVideoSeekProps` for slider values in seconds and accurate seeking to the last millisecond.
 
 ```tsx
+import { useSnapshot } from 'onyxia/valtio'
 import { Slider } from 'onyxia/controls'
 import { getVideoSeekProps, type VideoController } from 'onyxia/video'
 
 function Seek({ player }: { player: VideoController }) {
-  return <Slider aria-label="Seek" {...getVideoSeekProps(player)} />
+  const state = useSnapshot(player.state)
+  return <Slider aria-label="Seek" {...getVideoSeekProps({ state, seekTo: player.seekTo })} />
 }
 ```
 
@@ -605,7 +652,10 @@ import type { VideoFit } from './index.ts'
 Bind a seconds-based slider to the player, including the exact end of fractional clips.
 
 ```ts
-export function getVideoSeekProps(player: VideoController, formatTime?: (milliseconds: number) => string): {
+export function getVideoSeekProps(player: {
+    state: Pick<VideoState, 'duration' | 'position' | 'ready'>;
+    seekTo: VideoHandle['seekTo'];
+}, formatTime?: (milliseconds: number) => string): {
     min: number;
     max: number;
     step: number;
@@ -619,10 +669,10 @@ export function getVideoSeekProps(player: VideoController, formatTime?: (millise
 
 #### `useVideo`
 
-Create a source-scoped playback controller and render its surface in your layout.
+Create a source-scoped playback controller. Render its surface once and subscribe to player.state with useSnapshot in each control.
 
 ```ts
-export function useVideo(options: VideoOptions): VideoController
+export function useVideo(options: VideoOptions): VideoController;
 ```
 
 #### `useVideoControlVisibility`
@@ -787,20 +837,18 @@ Playback state, behavior, and the optional built-in surface.
 
 ```ts
 export interface VideoController extends VideoHandle {
-  state: VideoState
-  muted: boolean
-  capabilities: VideoCapabilities
-  surface: ReactNode
+    readonly state: ReadonlyProxy<VideoState & {
+        readonly muted: boolean;
+    }>;
+    capabilities: VideoCapabilities;
+    surface: ReactNode;
 }
 ```
 
 **Properties**
 
 - `state`
-  Observed playback state for the current source.
-
-- `muted`
-  Effective mute setting.
+  Live playback state and effective mute setting. Read with useSnapshot in React.
 
 - `capabilities`
   Features implemented by the current host.
@@ -1030,17 +1078,17 @@ Convenience player props with optional replacement transport.
 
 ```ts
 export interface VideoProps extends VideoOptions {
-  controls?: false | ((player: VideoController) => ReactNode)
-  className?: string
-  style?: CSSProperties
-  videoRef?: Ref<VideoHandle>
+    controls?: false | ((player: VideoController) => ReactNode);
+    className?: string;
+    style?: CSSProperties;
+    videoRef?: Ref<VideoHandle>;
 }
 ```
 
 **Properties**
 
 - `controls`
-  Custom transport, or false to omit the shared controls.
+  Render a custom transport that subscribes with useSnapshot, or pass false to omit controls.
 
 - `className`
   Container class.

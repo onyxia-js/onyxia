@@ -237,8 +237,7 @@
     "one": "3.3.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-test-renderer": "19.3.0",
-    "valtio": "^2.3.2"
+    "react-test-renderer": "19.3.0"
   },
   "packageManager": "bun@1.4.5",
   "peerDependencies": {
@@ -247,7 +246,6 @@
     "@unocss/preset-wind3": "^66.14.0",
     "one": "^3.2.0",
     "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
-    "valtio": "^2.3.2",
     "ai": "^7.1.7",
     "@json-render/core": "^0.24.0",
     "@json-render/react": "^0.24.0"
@@ -263,9 +261,6 @@
       "optional": true
     },
     "react": {
-      "optional": true
-    },
-    "valtio": {
       "optional": true
     },
     "ai": {
@@ -296,6 +291,7 @@
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2",
     "typescript": "^6.0.3",
+    "valtio": "^2.3.2",
     "zod": "^4"
   }
 }

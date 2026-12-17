@@ -284,6 +284,18 @@ Pass `renderVideoControls` to replace a video's transport with app-owned control
 ```tsx
 import { Lightbox, useLightbox, type LightboxMedia } from 'onyxia/lightbox'
 
+import { useSnapshot } from 'onyxia/valtio'
+import type { VideoController } from 'onyxia/video'
+
+function Playback({ player }: { player: VideoController }) {
+  const { playing } = useSnapshot(player.state)
+  return (
+    <button type="button" onClick={playing ? player.pause : player.play}>
+      {playing ? 'Pause' : 'Play'}
+    </button>
+  )
+}
+
 export function GalleryWithVideoControls({
   media,
   showTransport,
@@ -303,13 +315,7 @@ export function GalleryWithVideoControls({
         onIndexChange={gallery.goTo}
         renderVideoControls={
           showTransport
-            ? (player) => (
-                <button
-                  onClick={player.state.playing ? player.pause : player.play}
-                >
-                  {player.state.playing ? 'Pause' : 'Play'}
-                </button>
-              )
+            ? player => <Playback player={player} />
             : false
         }
       />

@@ -1,3 +1,4 @@
+import { useSnapshot } from 'onyxia/valtio'
 import { One } from 'one'
 import { useRef, useState } from 'react'
 import { useVideo, useVideoControlVisibility, VideoControls, type VideoFit, type VideoHandle } from 'onyxia/video'
@@ -56,7 +57,7 @@ export default function VideoDemo() {
     onError: () => setErrors((count) => count + 1),
   })
   const oldPlayer = useRef<VideoHandle>(null)
-  const { state } = player
+  const state = useSnapshot(player.state)
   const overlay = useVideoControlVisibility({ playing: state.playing, hideAfter: autoHideOverlay ? 500 : 0 })
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
@@ -126,7 +127,7 @@ export default function VideoDemo() {
             Jump to first cue
           </button>
           {player.capabilities.mute && (
-            <button type="button" aria-pressed={player.muted} onClick={() => player.setMuted(!player.muted)}>
+            <button type="button" aria-pressed={state.muted} onClick={() => player.setMuted(!state.muted)}>
               Toggle clip audio
             </button>
           )}
@@ -184,7 +185,7 @@ export default function VideoDemo() {
       <p>{`Ends ${ends}`}</p>
       <p>{`Errors ${errors}`}</p>
       {lastRequest !== null && <p>{lastRequest ? 'Play requested' : 'Pause requested'}</p>}
-      {player.muted && <p>Audio muted</p>}
+      {state.muted && <p>Audio muted</p>}
       <p>{`Mute requests ${muteRequests}`}</p>
       {state.error && <p>Playback failed</p>}
     </main>
