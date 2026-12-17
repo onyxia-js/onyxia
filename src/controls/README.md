@@ -457,28 +457,26 @@ export function CityFields() {
 
 ### ![](../../assets/readme-icons/search.svg)Build a custom search surface
 
-Use `useTypeahead` to drive a custom search surface.
+Use `useTypeahead` for keyboard navigation, automatic highlighting and single selection. Spread the bindings on the field, label, input, list and options to keep focus and accessible names connected.
 
 ```tsx
 import { useTypeahead } from 'onyxia/controls'
 
 export function CitySearch() {
-  const search = useTypeahead({
-    options: [{ value: 'nyc', label: 'New York' }],
-  })
+  const search = useTypeahead({ options: [{ value: 'nyc', label: 'New York' }] })
   return (
-    <>
-      <input
-        aria-label="City"
-        value={search.draft ?? ''}
-        onChange={(event) => search.changeQuery(event.currentTarget.value)}
-      />
-      <ul>
-        {search.results.map((city) => (
-          <li key={city.value}>{city.label}</li>
-        ))}
-      </ul>
-    </>
+    <div {...search.rootProps}>
+      <label {...search.labelProps}>City</label>
+      <input {...search.inputProps} />
+      {search.selected && <button onClick={search.clear}>Clear</button>}
+      {search.open && (
+        <div {...search.listProps}>
+          {search.results.map(city => (
+            <div key={city.value} {...search.getOptionProps(city)}>{city.label}</div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 ```
@@ -505,14 +503,17 @@ export function Mailboxes({ options }: { options: readonly ControlOption[] }) {
         </button>
       ))}
       <button type="button" onClick={tokens.clear}>Clear all</button>
-      <input aria-label="Find mailbox" value={search.draft ?? ''}
-        onChange={event => search.changeQuery(event.currentTarget.value)} />
-      {search.results.map(item => (
-        <button type="button" key={item.value} disabled={item.disabled}
-          onClick={() => tokens.select(item)}>
-          {item.label}
-        </button>
-      ))}
+      <div {...tokens.rootProps}>
+        <label {...tokens.labelProps}>Find mailbox</label>
+        <input {...tokens.inputProps} />
+        {search.open && (
+          <div {...tokens.listProps}>
+            {search.results.map(item => (
+              <div key={item.value} {...tokens.getOptionProps(item)}>{item.label}</div>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   )
 }
@@ -545,29 +546,30 @@ export function BookingCalendar() {
 
 ### ![](../../assets/readme-icons/layout.svg)Build a custom calendar layout
 
-Use `useCalendar` for month data and navigation in an app-owned layout.
+Use `useCalendar` for selection, month navigation and keyboard focus. Bind the days to buttons in grid rows. The first click sets the range anchor and the second completes the range.
 
 ```tsx
 import { useCalendar } from 'onyxia/controls'
 
 export function MonthPreview() {
-  const month = useCalendar({ initialMonth: '2026-12-01' })
+  const month = useCalendar({ mode: 'range', initialMonth: '2026-12-01' })
   return (
     <section>
-      <button disabled={!month.canPrevious} onClick={() => month.move(-1)}>
-        Previous
-      </button>
-      <span>{month.title}</span>
-      <button disabled={!month.canNext} onClick={() => month.move(1)}>
-        Next
-      </button>
-      <ul>
-        {month.days
-          .filter((day) => !day.outside)
-          .map((day) => (
-            <li key={day.value}>{day.label}</li>
-          ))}
-      </ul>
+      <button {...month.getPreviousButtonProps()}>Previous</button>
+      <span aria-live="polite">{month.title}</span>
+      <button {...month.getNextButtonProps()}>Next</button>
+      <div role="grid" aria-label={month.title}>
+        {Array.from({ length: 6 }, (_, week) => (
+          <div role="row" key={week}>
+            {month.days.slice(7 * week, 7 * week + 7).map(day =>
+              day.outside ? null : (
+                <button key={day.value} {...month.getDayProps(day)}>{day.number}</button>
+              )
+            )}
+          </div>
+        ))}
+      </div>
+      {month.anchor && <span role="status">Choose the other date</span>}
     </section>
   )
 }
@@ -609,7 +611,7 @@ export function StayField() {
 
 ### ![](../../assets/readme-icons/layout.svg)Arrange your own range field
 
-Use `useDateRangeInput` for a custom trigger, summary and presets. Spread `calendarProps` onto `Calendar` to share the hook's `isRangeAllowed` check with the grid. `select` checks both endpoints and the inclusive day count. Attach `trigger` to restore focus on selection, clear or close. Use `dismiss` when focus should stay elsewhere.
+Use `useDateRangeInput` for a custom trigger, summary and presets. Spread `calendarProps` onto `Calendar` to share the hook's `isRangeAllowed` check with the grid. `select` checks both endpoints and the inclusive day count. Use `rootProps` for Escape and blur handling and `triggerProps` to restore focus on selection, clear or close. Use `dismiss` when focus should stay elsewhere.
 
 ```tsx
 import { Calendar, useDateRangeInput } from 'onyxia/controls'
@@ -621,10 +623,8 @@ export function TripDates() {
     presets: [{ label: 'Weekend', value: { start: '2027-01-02', end: '2027-01-03' } }],
   })
   return (
-    <section onKeyDown={event => {
-      if (field.open && event.key === 'Escape') field.close()
-    }}>
-      <button type="button" ref={field.trigger} aria-expanded={field.open} onClick={field.toggle}>
+    <fieldset {...field.rootProps}>
+      <button {...field.triggerProps}>
         {field.summary || 'Choose dates'}
       </button>
       <button type="button" disabled={!field.canClear} onClick={field.clear}>Clear</button>
@@ -640,7 +640,7 @@ export function TripDates() {
           <button type="button" onClick={field.dismiss}>Dismiss</button>
         </aside>
       )}
-    </section>
+    </fieldset>
   )
 }
 ```
@@ -837,6 +837,28 @@ export function StorageMeters({ used }: { used: number }) {
 ```
 
 ## Checkbox rows
+
+### ![](../../assets/readme-icons/palette.svg)Bind a custom color area and field
+
+Pass the picker to `useColorArea` for pointer and arrow-key edits and `useColorField` for a text draft that commits on Enter or blur and cancels on Escape.
+
+```tsx
+import { useColorPicker, useColorArea, useColorField } from 'onyxia/controls'
+
+function Accent() {
+  const picker = useColorPicker()
+  const area = useColorArea(picker)
+  const field = useColorField(picker)
+  return (
+    <div>
+      <button {...area} style={{ ...area.style, width: 160, height: 100, background: picker.text }}>
+        {picker.hex}
+      </button>
+      <input {...field} />
+    </div>
+  )
+}
+```
 
 ### ![](../../assets/readme-icons/palette.svg)Build custom color controls
 
@@ -1189,10 +1211,10 @@ export function CardTransition() {
 
 ### ![](../../assets/readme-icons/player-play.svg)Render a custom easing editor
 
-Use `useEasingEditor` for caller-owned graphics and styling. Attach `graphRef` to the graph, position both handles with the current `curve` and `graphY`, and spread their bindings onto buttons. Call `commit` to set a complete curve from a custom preset.
+Use `useEasingEditor` for caller-owned graphics and styling. Attach `graphRef` to the graph, position both handles with the current `curve` and `graphY`, and spread their bindings onto buttons. Call `commit` to set a complete curve from a custom preset. Call `replay` to capture the current curve and start a new preview.
 
 ```tsx
-import { useEasingEditor } from 'onyxia/controls'
+import { formatCubicBezier, useEasingEditor } from 'onyxia/controls'
 
 export function CustomEasingEditor() {
   const {
@@ -1201,7 +1223,7 @@ export function CustomEasingEditor() {
     graphY,
     firstHandleProps,
     secondHandleProps,
-    commit,
+    playback, replay, commit,
   } = useEasingEditor({ label: 'Easing' })
 
   return (
@@ -1236,6 +1258,8 @@ export function CustomEasingEditor() {
       <button type="button" onClick={() => commit([0, 0, 1, 1])}>
         Use linear
       </button>
+      <button type="button" onClick={replay}>Replay</button>
+      {playback && <output key={playback.id}>{formatCubicBezier(playback.curve)}</output>}
     </>
   )
 }
@@ -6228,21 +6252,58 @@ export function formatCubicBezier(curve: CubicBezier): string;
 
 #### `useCalendar`
 
-Builds a local-date month grid and exposes navigation for a custom calendar.
+Manage month navigation, range selection and keyboard focus for a custom calendar.
 
 ```ts
-export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions): {
-    month: string;
-    title: string;
+export function useCalendar(props?: CalendarOptions & (SingleCalendar | RangeCalendar)): {
     days: {
+        disabled: boolean;
+        selected: boolean;
         value: string;
         number: number;
         label: string;
         weekday: string;
         today: boolean;
         outside: boolean;
-        disabled: boolean;
     }[];
+    selected: string | CalendarRange | null;
+    anchor: string | undefined;
+    select: (date: string) => void;
+    getDayProps: (day: {
+        disabled: boolean;
+        selected: boolean;
+        value: string;
+        number: number;
+        label: string;
+        weekday: string;
+        today: boolean;
+        outside: boolean;
+    }) => {
+        type: "button";
+        role: "gridcell";
+        'aria-label': string;
+        'aria-selected': boolean;
+        'data-selected': true | undefined;
+        'data-disabled': true | undefined;
+        'aria-current': "date" | undefined;
+        'aria-disabled': boolean;
+        ref: import("react").RefObject<HTMLButtonElement | null> | undefined;
+        tabIndex: number;
+        onKeyDown: (event: import("react").KeyboardEvent<HTMLButtonElement>) => void;
+        onClick: () => void;
+    };
+    getPreviousButtonProps: () => {
+        type: "button";
+        disabled: boolean;
+        onClick: () => void;
+    };
+    getNextButtonProps: () => {
+        type: "button";
+        disabled: boolean;
+        onClick: () => void;
+    };
+    month: string;
+    title: string;
     move: (offset: -1 | 1) => void;
     canPrevious: boolean;
     canNext: boolean;
@@ -6251,24 +6312,99 @@ export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDa
 
 #### `useCalendar`
 
-Builds a local-date month grid and exposes navigation for a custom calendar.
+Manage month navigation, range selection and keyboard focus for a custom calendar.
 
 ```ts
-export function useCalendar({ initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions): {
-    month: string;
-    title: string;
+export function useCalendar(props?: CalendarOptions & (SingleCalendar | RangeCalendar)): {
     days: {
+        disabled: boolean;
+        selected: boolean;
         value: string;
         number: number;
         label: string;
         weekday: string;
         today: boolean;
         outside: boolean;
-        disabled: boolean;
     }[];
+    selected: string | CalendarRange | null;
+    anchor: string | undefined;
+    select: (date: string) => void;
+    getDayProps: (day: {
+        disabled: boolean;
+        selected: boolean;
+        value: string;
+        number: number;
+        label: string;
+        weekday: string;
+        today: boolean;
+        outside: boolean;
+    }) => {
+        type: "button";
+        role: "gridcell";
+        'aria-label': string;
+        'aria-selected': boolean;
+        'data-selected': true | undefined;
+        'data-disabled': true | undefined;
+        'aria-current': "date" | undefined;
+        'aria-disabled': boolean;
+        ref: import("react").RefObject<HTMLButtonElement | null> | undefined;
+        tabIndex: number;
+        onKeyDown: (event: import("react").KeyboardEvent<HTMLButtonElement>) => void;
+        onClick: () => void;
+    };
+    getPreviousButtonProps: () => {
+        type: "button";
+        disabled: boolean;
+        onClick: () => void;
+    };
+    getNextButtonProps: () => {
+        type: "button";
+        disabled: boolean;
+        onClick: () => void;
+    };
+    month: string;
+    title: string;
     move: (offset: -1 | 1) => void;
     canPrevious: boolean;
     canNext: boolean;
+};
+```
+
+#### `useColorArea`
+
+Bind a custom color area to a picker or its context.
+
+```ts
+export function useColorArea({ color, disabled, readOnly, change, }: ReturnType<typeof useColorPicker>): {
+    type: "button";
+    disabled: boolean | undefined;
+    style: {
+        touchAction: "none";
+    };
+    'aria-label': string;
+    'aria-description': string;
+    onPointerDown: (event: import("react").PointerEvent<HTMLButtonElement>) => void;
+    onPointerMove: (event: import("react").PointerEvent<HTMLButtonElement>) => void;
+    onPointerUp: (event: import("react").PointerEvent<HTMLButtonElement>) => void;
+    onPointerCancel: () => void;
+    onKeyDown: (event: import("react").KeyboardEvent<HTMLButtonElement>) => void;
+};
+```
+
+#### `useColorField`
+
+Bind a custom color field to a picker or its context.
+
+```ts
+export function useColorField({ text, setValue, readOnly, disabled, }: ReturnType<typeof useColorPicker>): {
+    id: string;
+    disabled: boolean | undefined;
+    readOnly: boolean | undefined;
+    'aria-label': string;
+    value: string;
+    onChange: (event: import("react").ChangeEvent<HTMLInputElement, HTMLInputElement>) => void;
+    onBlur: () => void;
+    onKeyDown: (event: import("react").KeyboardEvent<HTMLInputElement>) => void;
 };
 ```
 
@@ -6320,6 +6456,17 @@ Manage a range field and share selection constraints between presets and Calenda
 
 ```ts
 export function useDateRangeInput({ value, defaultValue, onValueChange, presets, minDays, maxDays, disabled, clearable, initialMonth, min, max, locale, weekStartsOn, isDateDisabled, }?: CalendarOptions & Pick<DateRangeInputProps, 'value' | 'defaultValue' | 'onValueChange' | 'presets' | 'minDays' | 'maxDays' | 'disabled' | 'clearable'>): {
+    rootProps: {
+        onBlur: (event: import("react").FocusEvent<HTMLFieldSetElement, Element>) => void;
+        onKeyDown: (event: import("react").KeyboardEvent<HTMLFieldSetElement>) => void;
+    };
+    triggerProps: {
+        type: "button";
+        ref: import("react").RefObject<HTMLButtonElement | null>;
+        'aria-expanded': boolean;
+        disabled: boolean;
+        onClick: () => void;
+    };
     range: CalendarRange | null;
     summary: string;
     open: boolean;
@@ -6365,6 +6512,11 @@ Provides a curve, graph bindings, and a commit function for caller-owned easing 
 
 ```ts
 export function useEasingEditor({ label, value, defaultValue, disabled, onValueChange, onPreview, }: EasingEditorOptions): {
+    playback: {
+        curve: CubicBezier;
+        id: number;
+    } | undefined;
+    replay: () => void;
     current: CubicBezier;
     curve: CubicBezier;
     graphRef: import("react").RefObject<HTMLDivElement | null>;
@@ -6403,12 +6555,12 @@ export function usePinInput({ length, secure, onComplete, ...options }?: Omit<Pi
         id?: string
         /** Instructions associated with the input. */
          | undefined;
+        required?: boolean | undefined | undefined;
         form?: string | undefined | undefined;
         autoComplete: import("react").HTMLInputAutoCompleteAttribute;
         disabled?: boolean | undefined | undefined;
         inputMode: "url" | "text" | "search" | "none" | "tel" | "email" | "numeric" | "decimal";
         readOnly?: boolean | undefined | undefined;
-        required?: boolean | undefined | undefined;
     };
 };
 ```
@@ -6454,15 +6606,98 @@ export function useTokenizer({ value, defaultValue, onValueChange, disabled, ...
     select: (option: ControlOption) => void;
     remove: (option: ControlOption) => void;
     clear: () => void;
+    id: string;
+    labelProps: {
+        id: string;
+        htmlFor: string;
+    };
+    rootProps: {
+        onBlur: (event: import("react").FocusEvent<HTMLDivElement, Element>) => void;
+    };
+    inputProps: {
+        id: string;
+        role: "combobox";
+        autoComplete: "off";
+        'aria-autocomplete': "list";
+        'aria-expanded': boolean;
+        'aria-controls': string | undefined;
+        'aria-activedescendant': string | undefined;
+        disabled: boolean | undefined;
+        value: string;
+        onFocus: () => void;
+        onClick: () => void;
+        onCompositionStart: (event: import("react").CompositionEvent<HTMLInputElement>) => void;
+        onCompositionEnd: (event: import("react").CompositionEvent<HTMLInputElement>) => void;
+        onChange: (event: import("react").ChangeEvent<HTMLInputElement, HTMLInputElement>) => void;
+        onKeyDown: (event: import("react").KeyboardEvent<HTMLInputElement>) => void;
+    };
+    listProps: {
+        id: string;
+        role: "listbox";
+        'aria-labelledby': string;
+    };
+    getOptionProps: (option: ControlOption, index?: number) => {
+        id: string;
+        ref: import("react").RefObject<HTMLDivElement | null> | undefined;
+        role: "option";
+        'aria-selected': boolean;
+        'aria-disabled': boolean | undefined;
+        'data-highlighted': true | undefined;
+        onMouseDown: (event: import("react").MouseEvent<HTMLDivElement, MouseEvent>) => void;
+        onClick: () => void;
+    };
 };
 ```
 
 #### `useTypeahead`
 
-State and actions shared by the styled control and custom renderers.
+Bind a single-selection combobox with automatic highlighting and keyboard navigation.
 
 ```ts
-export function useTypeahead({ options, loadOptions, debounceMs, minQueryLength, }: TypeaheadSearchOptions): {
+export function useTypeahead({ value, defaultValue, onValueChange, ...props }?: Omit<TypeaheadProps, 'label' | 'renderOption' | 'className' | 'placeholder'>): {
+    selected: ControlOption | null;
+    select: (option: ControlOption | null) => void;
+    clear: () => void;
+    id: string;
+    labelProps: {
+        id: string;
+        htmlFor: string;
+    };
+    rootProps: {
+        onBlur: (event: import("react").FocusEvent<HTMLDivElement, Element>) => void;
+    };
+    inputProps: {
+        id: string;
+        role: "combobox";
+        autoComplete: "off";
+        'aria-autocomplete': "list";
+        'aria-expanded': boolean;
+        'aria-controls': string | undefined;
+        'aria-activedescendant': string | undefined;
+        disabled: boolean | undefined;
+        value: string;
+        onFocus: () => void;
+        onClick: () => void;
+        onCompositionStart: (event: import("react").CompositionEvent<HTMLInputElement>) => void;
+        onCompositionEnd: (event: import("react").CompositionEvent<HTMLInputElement>) => void;
+        onChange: (event: import("react").ChangeEvent<HTMLInputElement, HTMLInputElement>) => void;
+        onKeyDown: (event: import("react").KeyboardEvent<HTMLInputElement>) => void;
+    };
+    listProps: {
+        id: string;
+        role: "listbox";
+        'aria-labelledby': string;
+    };
+    getOptionProps: (option: ControlOption, index?: number) => {
+        id: string;
+        ref: import("react").RefObject<HTMLDivElement | null> | undefined;
+        role: "option";
+        'aria-selected': boolean;
+        'aria-disabled': boolean | undefined;
+        'data-highlighted': true | undefined;
+        onMouseDown: (event: import("react").MouseEvent<HTMLDivElement, MouseEvent>) => void;
+        onClick: () => void;
+    };
     draft: string | undefined;
     open: boolean;
     results: ControlOption[];
@@ -6986,7 +7221,7 @@ export function Tooltip({ motion, text, children, className, }: {
 Search-as-you-type field that commits one suggestion.
 
 ```ts
-export function Typeahead({ value, defaultValue, onValueChange, ...props }: TypeaheadProps): import("one/jsx").JSX.Element;
+export function Typeahead(props: TypeaheadProps): import("one/jsx").JSX.Element;
 ```
 
 #### `XYPad`

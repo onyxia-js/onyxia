@@ -262,6 +262,14 @@ export function ProjectSettings() {
 }
 ```
 
+### Replace the default component markup
+
+- In [controls](../../src/controls/README.md), spread `useCalendar({ mode: 'range' }).getDayProps(day)` on day buttons and use the previous and next button props for paging. Spread `rootProps` and `triggerProps` from `useDateRangeInput` for dismissal and focus return.
+- For `useTypeahead` and `useTokenizer`, bind `rootProps`, `labelProps`, `inputProps`, `listProps` and `getOptionProps(option)` together. Both highlight the first enabled match. Pass a picker to `useColorArea(picker)` and `useColorField(picker)` for custom color controls. Call `replay()` from `useEasingEditor` to capture a preview curve.
+- Use [useFileInput](../../src/files/react/README.md#render-a-custom-attachment-field) for controlled transfers, removal and focus. For [command palettes](../../src/app-commands/palette/README.md#build-an-inline-command-list), `useCommandPalette({ commands })` provides input, list and item bindings without a provider.
+- For [grids](../../src/data-grid/README.md#window-custom-columns-and-reset-range-drafts), spread `useGridColumnWindow(table, { columnOverscan: 2 }).scrollProps` onto a horizontal Scroll and pass its `keyboardProps` to `useGridKeyboard`. Pass `useGridFilterDrafts().columnFilterDrafts` as the fourth argument to `useGridRangeDraft` outside DataGrid.
+- For [lightboxes](../../src/lightbox/README.md#build-a-custom-image-viewer), pair `useLightboxViewer(props)` with `useLightboxContent(viewer)` on One’s focus scope. Use [getVideoSeekProps](../../src/video/README.md#bind-an-app-owned-seek-slider) on a custom slider for seconds-based seeking.
+
 ### Use custom Onyxia controls
 
 The experimental `onyxia/controls` module combines React state, One elements, and `one/ui` primitives. Date and time fields have keyboard-editable segments. Menus, dialogs, sheets, popovers, and tooltips render inside the app. Use `className` to style the surface on every host. Bottom sheets accept a downward pull from their content once scrolling reaches the top. Use `snapHaptics` for sheet feedback, `animateSize` for changing content, and `motion={{ preset: 'fadeScale' }}` for a scaled entrance. Toasts swipe away by default. Bind One values with `motion={({ openProgress }) => ({ surface: { scale: openProgress } })}` or disable transitions with `motion={false}`. See [animated parts](../../src/controls/README.md#animate-surfaces-and-individual-parts) for thumb, accordion and tab bindings.

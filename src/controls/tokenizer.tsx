@@ -2,7 +2,12 @@ import { type ReactNode, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import type { ControlOption } from 'onyxia/controls/select.js'
-import { SuggestionField, useSuggestions, type TypeaheadProps } from 'onyxia/controls/typeahead.js'
+import {
+  SuggestionField,
+  useSuggestionBindings,
+  useSuggestions,
+  type TypeaheadProps,
+} from 'onyxia/controls/typeahead.js'
 
 /** Props for a searchable field with removable selections. */
 export type TokenizerProps = Omit<
@@ -44,7 +49,7 @@ export function useTokenizer({
     onValueChange?.(next)
   }
 
-  const suggestions = useSuggestions(options, selected, true, disabled)
+  const suggestions = useSuggestions(options, selected, disabled)
   function select(option: ControlOption) {
     if (disabled || option.disabled || selected.some((item) => item.value === option.value)) {
       return
@@ -72,7 +77,9 @@ export function useTokenizer({
     }
   }
 
-  return { selected, suggestions, select, remove, clear }
+  const bindings = useSuggestionBindings({ search: suggestions, disabled, onSelect: select })
+
+  return { ...bindings, selected, suggestions, select, remove, clear }
 }
 
 /** Select multiple suggestions and remove them individually. */
@@ -85,7 +92,8 @@ export function Tokenizer({
   className,
   ...field
 }: TokenizerProps) {
-  const { selected, suggestions, select, remove } = useTokenizer(field)
+  const tokens = useTokenizer(field)
+  const { selected, suggestions, remove } = tokens
 
   return (
     <div className={cx(styles.tokenizer, className)}>
@@ -107,12 +115,12 @@ export function Tokenizer({
         </ul>
       )}
       <SuggestionField
+        bindings={tokens}
         label={label}
         disabled={field.disabled}
         placeholder={placeholder}
         renderOption={renderOption}
         search={suggestions}
-        onSelect={select}
       />
     </div>
   )

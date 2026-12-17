@@ -54,7 +54,7 @@ function changeMonth(month: string, offset: number) {
 }
 
 /** Builds a local-date month grid and exposes navigation for a custom calendar. */
-export function useCalendar({
+function useMonth({
   initialMonth,
   min,
   max,
@@ -172,15 +172,15 @@ type RangeCalendar = {
 /** Calendar layout, date constraints and single or range selection. */
 export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar)
 
-/** An inline month calendar for picking dates and inclusive ranges. */
-export function Calendar(props: CalendarProps) {
+/** Manage month navigation, range selection and keyboard focus for a custom calendar. */
+export function useCalendar(props: CalendarOptions & (SingleCalendar | RangeCalendar) = {}) {
   const [cursor, setCursor] = useState<string>()
   const pending = useRef(false)
   const focus = useRef<HTMLButtonElement>(null)
   const [selection, setSelection] = useState(props.defaultValue ?? null)
   const [anchor, setAnchor] = useState<string>()
   const selected = props.value === undefined ? selection : props.value
-  const calendar = useCalendar({
+  const calendar = useMonth({
     ...props,
     initialMonth: props.initialMonth ?? (typeof selected === 'string' ? selected : selected?.start),
   })
@@ -229,6 +229,15 @@ export function Calendar(props: CalendarProps) {
       target.setUTCMonth(target.getUTCMonth() + (key === 'PageUp' ? -1 : 1), 1)
     }
 
+    // Move past unavailable days so a disabled date cannot trap keyboard focus.
+    if (key.startsWith('Arrow') && offset) {
+      while (
+        calendar.days.some((day) => !day.outside && day.disabled && day.value === isoDay(target))
+      ) {
+        target.setUTCDate(target.getUTCDate() + offset)
+      }
+    }
+
     const next = isoDay(target)
 
     if (next < calendar.month) {
@@ -252,7 +261,11 @@ export function Calendar(props: CalendarProps) {
     return true
   }
 
-  function choose(date: string) {
+  function select(date: string) {
+    if (!days.some((d) => d.value === date && !d.disabled)) {
+      return
+    }
+
     setCursor(date)
     if (props.mode !== 'range') {
       if (props.value === undefined) {
@@ -270,10 +283,6 @@ export function Calendar(props: CalendarProps) {
 
     const [start, end] = [anchor, date].sort()
 
-    if (props.isRangeAllowed && !props.isRangeAllowed({ start, end })) {
-      return
-    }
-
     if (props.value === undefined) {
       setSelection({ start, end })
     }
@@ -282,19 +291,86 @@ export function Calendar(props: CalendarProps) {
     props.onValueChange?.({ start, end })
   }
 
+  const days = calendar.days.map((day) => {
+    const marked = anchor
+      ? day.value === anchor
+      : typeof selected === 'string'
+        ? day.value === selected
+        : Boolean(selected && day.value >= selected.start && day.value <= selected.end)
+
+    const disabled =
+      day.disabled ||
+      Boolean(
+        anchor &&
+        props.mode === 'range' &&
+        props.isRangeAllowed &&
+        !props.isRangeAllowed({
+          start: anchor < day.value ? anchor : day.value,
+          end: anchor < day.value ? day.value : anchor,
+        }),
+      )
+
+    return { ...day, disabled, selected: marked }
+  })
+
+  function getDayProps(day: (typeof days)[number]) {
+    const { disabled, selected: marked } = day
+
+    return {
+      type: 'button',
+      role: 'gridcell',
+      'aria-label': day.label,
+      'aria-selected': marked,
+      'data-selected': marked || undefined,
+      'data-disabled': disabled || undefined,
+      'aria-current': day.today ? 'date' : undefined,
+      'aria-disabled': disabled,
+      ref: current?.value === day.value ? focus : undefined,
+      tabIndex: current?.value === day.value ? 0 : -1,
+      onKeyDown: (event) => {
+        if (navigate(event.key, day.value)) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      },
+      onClick: () => select(day.value),
+    } satisfies import('react').JSX.IntrinsicElements['button'] & Record<`data-${string}`, unknown>
+  }
+
+  return {
+    ...calendar,
+    days,
+    selected,
+    anchor,
+    select,
+    getDayProps,
+    getPreviousButtonProps: () => ({
+      type: 'button' as const,
+      disabled: !calendar.canPrevious,
+      onClick: () => calendar.move(-1),
+    }),
+    getNextButtonProps: () => ({
+      type: 'button' as const,
+      disabled: !calendar.canNext,
+      onClick: () => calendar.move(1),
+    }),
+  }
+}
+
+/** An inline month calendar for picking dates and inclusive ranges. */
+export function Calendar(props: CalendarProps) {
+  const calendar = useCalendar(props)
+  const { anchor } = calendar
+
   return (
     <fieldset
       aria-label={props.label ?? 'Calendar'}
       className={cx(styles.calendar, props.className)}
     >
       <div className={styles.calendarHeader}>
-        <button type="button" disabled={!calendar.canPrevious} onClick={() => calendar.move(-1)}>
-          Previous month
-        </button>
+        <button {...calendar.getPreviousButtonProps()}>Previous month</button>
         <span aria-live="polite">{calendar.title}</span>
-        <button type="button" disabled={!calendar.canNext} onClick={() => calendar.move(1)}>
-          Next month
-        </button>
+        <button {...calendar.getNextButtonProps()}>Next month</button>
       </div>
       <table role="grid" aria-label={calendar.title} className={styles.calendarGrid}>
         <thead>
@@ -308,52 +384,11 @@ export function Calendar(props: CalendarProps) {
           {Array.from({ length: 6 }, (_, week) => (
             <tr key={week}>
               {calendar.days.slice(week * 7, week * 7 + 7).map((day) => {
-                const marked = anchor
-                  ? day.value === anchor
-                  : typeof selected === 'string'
-                    ? day.value === selected
-                    : Boolean(selected && day.value >= selected.start && day.value <= selected.end)
-
-                const disabled =
-                  day.disabled ||
-                  Boolean(
-                    anchor &&
-                    props.mode === 'range' &&
-                    props.isRangeAllowed &&
-                    !props.isRangeAllowed({
-                      start: anchor < day.value ? anchor : day.value,
-                      end: anchor < day.value ? day.value : anchor,
-                    }),
-                  )
-
                 return (
                   <td role="presentation" key={day.value}>
                     {!day.outside && (
-                      <button
-                        type="button"
-                        role="gridcell"
-                        aria-label={day.label}
-                        aria-selected={marked}
-                        data-selected={marked || undefined}
-                        data-disabled={disabled || undefined}
-                        aria-current={day.today ? 'date' : undefined}
-                        aria-disabled={disabled}
-                        ref={current === day ? focus : undefined}
-                        tabIndex={current === day ? 0 : -1}
-                        className={styles.calendarDay}
-                        onKeyDown={(event) => {
-                          if (navigate(event.key, day.value)) {
-                            event.preventDefault()
-                            event.stopPropagation()
-                          }
-                        }}
-                        onClick={() => {
-                          if (!disabled) {
-                            choose(day.value)
-                          }
-                        }}
-                      >
-                        {props.renderDay ? props.renderDay({ ...day, disabled }) : day.number}
+                      <button {...calendar.getDayProps(day)} className={styles.calendarDay}>
+                        {props.renderDay ? props.renderDay(day) : day.number}
                       </button>
                     )}
                   </td>

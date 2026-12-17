@@ -178,6 +178,25 @@ export function useDateRangeInput({
   }
 
   return {
+    rootProps: {
+      onBlur: (event) => {
+        if (!containsFocus(event.currentTarget, event.relatedTarget)) {
+          setExpanded(false)
+        }
+      },
+      onKeyDown: (event) => {
+        if (event.key === 'Escape') {
+          close()
+        }
+      },
+    } satisfies import('react').JSX.IntrinsicElements['fieldset'],
+    triggerProps: {
+      type: 'button',
+      ref: trigger,
+      'aria-expanded': open,
+      disabled,
+      onClick: toggle,
+    } satisfies import('react').JSX.IntrinsicElements['button'],
     range,
     summary,
     open,
@@ -221,28 +240,11 @@ export function DateRangeInput(props: DateRangeInputProps) {
 
   return (
     <FieldFrame id={id} label={label} description={description} error={error} disabled={disabled}>
-      <fieldset
-        disabled={disabled}
-        className={cx(styles.select, className)}
-        onBlur={(event) => {
-          if (!containsFocus(event.currentTarget, event.relatedTarget)) {
-            field.dismiss()
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            field.close()
-          }
-        }}
-      >
+      <fieldset disabled={disabled} className={cx(styles.select, className)} {...field.rootProps}>
         <div className={styles.selectActions}>
           <button
-            type="button"
             id={id}
-            ref={field.trigger}
-            aria-expanded={open}
-            disabled={disabled}
-            onClick={field.toggle}
+            {...field.triggerProps}
             className={cx(styles.box, styles.selectTrigger)}
             aria-invalid={error != null || undefined}
             aria-labelledby={id + '-label ' + id + '-summary'}

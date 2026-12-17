@@ -487,6 +487,33 @@ function timeLabel(ms: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
+/** Bind a seconds-based slider to the player, including the exact end of fractional clips. */
+export function getVideoSeekProps(
+  player: VideoController,
+  formatTime?: (milliseconds: number) => string,
+) {
+  const { duration, position, ready } = player.state
+  const sliderPosition = Math.min(position, duration)
+  const max = duration > 0 ? duration / 1000 : 1
+  // Make the last step land on the exact end even for fractional durations.
+  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
+
+  return {
+    min: 0,
+    max,
+    step,
+    largeStep: 5,
+    value: sliderPosition / 1000,
+    format: (seconds: number) => formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000),
+    disabled: !ready || duration <= 0,
+    onValueChange: (seconds: number) => {
+      const atEnd = max - seconds <= Number.EPSILON * max * 4
+
+      player.seekTo(atEnd ? duration : seconds * 1000)
+    },
+  }
+}
+
 function VideoSeekSlider({
   player,
   label,
@@ -498,28 +525,13 @@ function VideoSeekSlider({
   formatTime?: (milliseconds: number) => string
   classNames?: VideoControlsProps['classNames']
 }) {
-  const { duration, position, ready } = player.state
-  const sliderPosition = Math.min(position, duration)
-  const max = duration > 0 ? duration / 1000 : 1
-  // Make the last step land on the exact end even for fractional durations.
-  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
+  const seek = getVideoSeekProps(player, formatTime)
 
   return (
     <OnyxiaSlider
       aria-label={label}
       data-video-control="seek"
-      min={0}
-      max={max}
-      step={step}
-      largeStep={5}
-      value={sliderPosition / 1000}
-      format={(seconds) => formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000)}
-      disabled={!ready || duration <= 0}
-      onValueChange={(seconds) => {
-        const atEnd = max - seconds <= Number.EPSILON * max * 4
-
-        player.seekTo(atEnd ? duration : seconds * 1000)
-      }}
+      {...seek}
       style={{ width: 148 }}
       classNames={{
         track: cx(styles.seekTrack, classNames?.seekTrack),

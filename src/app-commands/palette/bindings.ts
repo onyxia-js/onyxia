@@ -7,10 +7,16 @@ import {
   type RecordingSession,
 } from 'onyxia/shortcuts/index.js'
 
-import type { CommandPaletteRootProps, ShortcutEditor, useCommandPalette } from './index'
+import type { CommandPaletteRootProps, ShortcutEditor, PaletteCommand } from './index'
 
 type Options = Omit<CommandPaletteRootProps, 'children'> & {
-  palette: ReturnType<typeof useCommandPalette>
+  palette: {
+    controller: { open(): void }
+    run(value: string): Promise<void>
+    pending: boolean
+    byValue: Map<string, PaletteCommand>
+    input: { current: HTMLInputElement | null }
+  }
 }
 
 type Edit = { value: string; recording: boolean; draft?: string }

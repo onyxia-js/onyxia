@@ -1,7 +1,7 @@
 import type { JSX } from 'one/jsx'
 import { usePaletteShortcuts } from './bindings'
 
-import { createDialogController, type DialogOptions, dialogParts, OpenContext } from './parts'
+import { createDialogController, type DialogOptions, dialogParts, usePaletteDialog } from './parts'
 import {
   Fragment,
   type ComponentProps,
@@ -106,13 +106,21 @@ export type CommandPalettePart =
 /** Options for headless palette execution and dialog state. */
 export type UseCommandPaletteOptions = Pick<
   CommandPaletteProps,
-  'commands' | 'closeOnSelect' | 'onCommandError' | 'open' | 'defaultOpen' | 'onOpenChange'
+  | 'shortcut'
+  | 'shortcuts'
+  | 'onShortcutsChange'
+  | 'commands'
+  | 'closeOnSelect'
+  | 'onCommandError'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
 >
 
 /**
  * Manage palette execution, errors, and dialog state for custom rendering.
  */
-export function useCommandPalette({
+function useExecution({
   commands,
   closeOnSelect = true,
   onCommandError,
@@ -183,38 +191,32 @@ export function useCommandPalette({
 }
 
 /** Shared behavior for a custom palette layout. */
-export type CommandPaletteRootProps = UseCommandPaletteOptions &
-  Pick<CommandPaletteProps, 'shortcut' | 'shortcuts' | 'onShortcutsChange'> & {
-    /** Trigger, dialog and custom parts. */
-    children: ReactNode
-  }
+export type CommandPaletteRootProps = UseCommandPaletteOptions & {
+  /** Trigger, dialog and custom parts. */
+  children: ReactNode
+}
 
 function Root({ children, ...options }: CommandPaletteRootProps) {
   const palette = useCommandPalette(options)
 
   return (
-    <dialogParts.Root
-      open={options.open}
-      defaultOpen={options.defaultOpen}
-      controller={palette.controller}
-      onOpenChange={palette.onOpenChange}
-    >
-      <Provider {...options} palette={palette}>
-        {children}
-      </Provider>
+    <dialogParts.Root dialog={palette.dialog}>
+      <Context.Provider value={palette}>{children}</Context.Provider>
     </dialogParts.Root>
   )
 }
 
-type Execution = ReturnType<typeof useCommandPalette>
-function useStateForPalette({
-  commands,
-  palette,
-  shortcut,
-  shortcuts,
-  onShortcutsChange,
-}: CommandPaletteRootProps & { palette: Execution }) {
-  const { open } = useContext(OpenContext)
+/** Manage dialog state, filtering, keyboard navigation, shortcuts and command execution. */
+export function useCommandPalette(options: UseCommandPaletteOptions) {
+  const { commands, shortcut, shortcuts, onShortcutsChange } = options
+  const palette = useExecution(options)
+  const dialog = usePaletteDialog({
+    ...options,
+    controller: palette.controller,
+    onOpenChange: palette.onOpenChange,
+  })
+
+  const { open } = dialog
   const [query, update] = useState('')
   const [selected, highlight] = useState<string>()
   const listId = useId()
@@ -261,34 +263,132 @@ function useStateForPalette({
     palette,
   })
 
-  return {
-    editor: bindings.editor,
-    palette: {
-      open,
-      query,
-      setQuery,
-      results,
-      enabled,
-      activeCommand,
-      highlight,
-      listId,
-      ...palette,
-      handleKey: bindings.handleKey,
-      editing: bindings.editor.command,
-      run: async (value: string) => {
-        if (!bindings.editor.command) {
-          await palette.run(value)
+  const editing = bindings.editor.command
+  async function run(value: string) {
+    if (!editing) {
+      await palette.run(value)
+    }
+  }
+
+  const activeElement = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (open) {
+      activeElement.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [open, activeCommand?.value])
+
+  function getInputProps(
+    props: JSX.IntrinsicElements['input'] = {},
+  ): JSX.IntrinsicElements['input'] & Record<`aria-${string}`, unknown> {
+    return {
+      ref: palette.input,
+      'aria-label': 'Search commands',
+      ...props,
+      'aria-expanded': true,
+      role: 'combobox',
+      'aria-autocomplete': 'list',
+      'aria-controls': listId,
+      'aria-activedescendant': activeCommand
+        ? listId + '-' + results.indexOf(activeCommand)
+        : undefined,
+      readOnly: !!editing || props.readOnly,
+      value: query,
+      onChange: (event) => {
+        props.onChange?.(event)
+        if (!event.defaultPrevented) {
+          setQuery(event.currentTarget.value)
         }
       },
-    },
+      onKeyDown: (event) => {
+        props.onKeyDown?.(event)
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          !activeCommand ||
+          editing ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey
+        ) {
+          return
+        }
+
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          void run(activeCommand.value)
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+
+          const index = enabled.indexOf(activeCommand)
+
+          highlight(
+            enabled[
+              (index + enabled.length + (event.key === 'ArrowDown' ? 1 : -1)) % enabled.length
+            ].value,
+          )
+        }
+      },
+    }
+  }
+
+  function getItemProps(
+    command: PaletteCommand,
+    props: Container = {},
+  ): JSX.IntrinsicElements['div'] & Record<`data-${string}`, unknown> {
+    const active = activeCommand?.value === command.value
+
+    return {
+      ref: active ? activeElement : undefined,
+      'aria-label': command.label,
+      ...props,
+      role: 'option',
+      id: listId + '-' + results.findIndex((entry) => entry.value === command.value),
+      'aria-selected': active,
+      'aria-disabled': command.disabled,
+      'data-disabled': command.disabled || undefined,
+      'data-highlighted': active || undefined,
+      onMouseMove: (event) => {
+        props.onMouseMove?.(event)
+        if (!event.defaultPrevented && !command.disabled) {
+          highlight(command.value)
+        }
+      },
+      onMouseDown: (event) => {
+        props.onMouseDown?.(event)
+        event.preventDefault()
+      },
+      onClick: (event) => {
+        props.onClick?.(event)
+        if (!event.defaultPrevented && !command.disabled) {
+          void run(command.value)
+        }
+      },
+    }
+  }
+
+  return {
+    ...palette,
+    open,
+    query,
+    setQuery,
+    results,
+    enabled,
+    activeCommand,
+    highlight,
+    listId,
+    handleKey: bindings.handleKey,
+    editing,
+    run,
+    editor: bindings.editor,
+    dialog,
+    getInputProps,
+    getItemProps,
+    listProps: { id: listId, role: 'listbox' as const },
   }
 }
 
-const Context = createContext<ReturnType<typeof useStateForPalette> | null>(null)
-function Provider(props: CommandPaletteRootProps & { palette: Execution }) {
-  return <Context.Provider value={useStateForPalette(props)}>{props.children}</Context.Provider>
-}
-
+const Context = createContext<ReturnType<typeof useCommandPalette> | null>(null)
 function usePaletteState() {
   const state = useContext(Context)
 
@@ -301,7 +401,7 @@ function usePaletteState() {
 
 /** Read selection, search and command execution inside CommandPalette.Root. */
 export function useCommandPaletteContext() {
-  return usePaletteState().palette
+  return usePaletteState()
 }
 
 /** Shortcut editing shared by all controls under one CommandPalette.Root. */
@@ -362,79 +462,18 @@ function Content(props: ComponentProps<typeof dialogParts.Content>) {
 }
 
 function Input(props: JSX.IntrinsicElements['input']) {
-  const {
-    input,
-    activeCommand,
-    query,
-    setQuery,
-    listId,
-    results,
-    enabled,
-    highlight,
-    run,
-    editing,
-  } = useCommandPaletteContext()
+  const { getInputProps } = useCommandPaletteContext()
 
-  return (
-    <input
-      ref={input}
-      aria-label="Search commands"
-      {...props}
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded
-      aria-controls={listId}
-      aria-activedescendant={
-        activeCommand ? listId + '-' + results.indexOf(activeCommand) : undefined
-      }
-      readOnly={!!editing || props.readOnly}
-      value={query}
-      onChange={(event) => {
-        props.onChange?.(event)
-        if (!event.defaultPrevented) {
-          setQuery(event.currentTarget.value)
-        }
-      }}
-      onKeyDown={(event) => {
-        props.onKeyDown?.(event)
-        if (
-          event.defaultPrevented ||
-          event.isComposing ||
-          !activeCommand ||
-          editing ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.altKey
-        ) {
-          return
-        }
-
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          void run(activeCommand.value)
-        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          event.preventDefault()
-
-          const index = enabled.indexOf(activeCommand)
-
-          highlight(
-            enabled[
-              (index + enabled.length + (event.key === 'ArrowDown' ? 1 : -1)) % enabled.length
-            ].value,
-          )
-        }
-      }}
-    />
-  )
+  return <input {...getInputProps(props)} />
 }
 
 type Container = Omit<JSX.IntrinsicElements['div'], 'children'>
 type Row = { command: PaletteCommand; active: boolean; pending: boolean }
 function List({ children, ...props }: Container & { children: (row: Row) => ReactNode }) {
-  const { results, listId, activeCommand, pendingValue } = useCommandPaletteContext()
+  const { results, listProps, activeCommand, pendingValue } = useCommandPaletteContext()
 
   return (
-    <div {...props} id={listId} role="listbox">
+    <div {...props} {...listProps}>
       {results.map((command) => (
         <Fragment key={command.value}>
           {children({
@@ -454,44 +493,10 @@ function Item({
   children,
   ...props
 }: Container & { command: PaletteCommand; children: ReactNode }) {
-  const { activeCommand, highlight, run, listId, results } = useCommandPaletteContext()
-  const ref = useRef<HTMLDivElement>(null)
-  const active = activeCommand?.value === command.value
-
-  useEffect(() => {
-    if (active) {
-      ref.current?.scrollIntoView?.({ block: 'nearest' })
-    }
-  }, [active])
+  const { getItemProps } = useCommandPaletteContext()
 
   return (
-    <div
-      ref={ref}
-      aria-label={command.label}
-      {...props}
-      role="option"
-      id={listId + '-' + results.findIndex((entry) => entry.value === command.value)}
-      aria-selected={active}
-      aria-disabled={command.disabled}
-      data-disabled={command.disabled || undefined}
-      data-highlighted={active || undefined}
-      onMouseMove={(event) => {
-        props.onMouseMove?.(event)
-        if (!event.defaultPrevented && !command.disabled) {
-          highlight(command.value)
-        }
-      }}
-      onMouseDown={(event) => {
-        props.onMouseDown?.(event)
-        event.preventDefault()
-      }}
-      onClick={(event) => {
-        props.onClick?.(event)
-        if (!event.defaultPrevented && !command.disabled) {
-          void run(command.value)
-        }
-      }}
-    >
+    <div {...getItemProps(command, props)}>
       <Current.Provider value={command}>{children}</Current.Provider>
     </div>
   )

@@ -235,7 +235,8 @@ export interface LightboxProps {
   renderControls?: (controls: LightboxControls) => ReactNode
 }
 
-function useViewer({
+/** Coordinate media loading, transitions, visibility and gestures for a controlled viewer. */
+export function useLightboxViewer({
   media,
   open,
   onOpenChange,
@@ -258,7 +259,7 @@ function useViewer({
   labels,
 }: LightboxProps) {
   const text = { ...defaultLabels, ...labels }
-  const item = media[index]
+  const item = index >= 0 ? media[index] : undefined
   const windowSize = useWindowSize()
   const morphing = useRef(false)
   const ignoreGesture = useRef(false)
@@ -447,7 +448,20 @@ function useViewer({
     morph,
     backdropOpacity,
     interaction,
-    ignoreGesture,
+    viewportProps: {
+      ref: interaction.ref,
+      onPointerDown: (event: import('react').PointerEvent<HTMLDivElement>) => {
+        const target = event.target as HTMLElement | null
+
+        ignoreGesture.current = Boolean(
+          target?.closest?.('button, input, select, textarea, a, [role="slider"]'),
+        )
+
+        if (item?.type !== 'video' && !ignoreGesture.current) {
+          event.preventDefault()
+        }
+      },
+    },
     trackMotion,
     frame,
     zoomLimit,
@@ -456,14 +470,48 @@ function useViewer({
     imageLoading,
     imageFailed,
     imageInvalid,
-    imageKey,
-    activeImage,
-    reportedError,
-    sameImage,
-    setLoaded,
-    onImageError,
+    imageKey: `${index}:${attempt}:${item?.src}`,
+    imageProps: {
+      src: imageInvalid ? undefined : item?.src,
+      alt: item?.alt,
+      onLoad: (event) => {
+        if (!item || !sameImage(activeImage.current, imageKey)) {
+          return
+        }
+
+        const image = event.currentTarget
+
+        setLoaded({
+          ...imageKey,
+          src: item.src,
+          status: 'loaded',
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+        })
+
+        interaction.measure()
+      },
+      onError: () => {
+        if (!item || !sameImage(activeImage.current, imageKey)) {
+          return
+        }
+
+        setLoaded({
+          ...imageKey,
+          src: item.src,
+          status: 'error',
+          width: 0,
+          height: 0,
+        })
+
+        if (activeImage.current.open && !sameImage(reportedError.current, imageKey)) {
+          reportedError.current = imageKey
+          onImageError?.(item, index)
+        }
+      },
+    } satisfies import('react').JSX.IntrinsicElements['img'],
     attempt,
-    setAttempt,
+    retry: () => setAttempt((value) => value + 1),
     uiHidden,
     setUiHidden,
     controls,
@@ -471,7 +519,7 @@ function useViewer({
 }
 
 const ViewerContext = createContext<
-  | (ReturnType<typeof useViewer> & {
+  | (ReturnType<typeof useLightboxViewer> & {
       triggerProps?: (index: number) => LightboxTriggerProps
     })
   | null
@@ -495,7 +543,7 @@ function ViewerRoot({
   children: ReactNode
   triggerProps?: (index: number) => LightboxTriggerProps
 }) {
-  const viewer = useViewer(props)
+  const viewer = useLightboxViewer(props)
 
   return (
     <ViewerContext.Provider value={{ ...viewer, triggerProps }}>{children}</ViewerContext.Provider>
@@ -633,31 +681,9 @@ export function LightboxContent({
   'aria-label'?: string
   render?: ComponentProps<typeof Focus.Scope>['render']
 }) {
-  const { media, index, onIndexChange, finalFocusRef, classNames, unstyled, text } =
-    useViewerContext()
-
-  const { morph, onOpenChange, triggerScroll, latestTrigger } = useViewerContext()
-  const wasPresented = useRef(false)
-
-  useEffect(() => {
-    if (wasPresented.current && !morph.presented) {
-      // Restoring focus to the opener can otherwise scroll away from the newly selected tile.
-      const frame = requestAnimationFrame(() => {
-        if (finalFocusRef) {
-          finalFocusRef.current?.focus()
-        } else if (triggerScroll) {
-          latestTrigger.current?.(index)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-        }
-      })
-
-      wasPresented.current = false
-      return () => cancelAnimationFrame(frame)
-    }
-
-    wasPresented.current = morph.presented
-  }, [morph.presented, finalFocusRef, index, triggerScroll, latestTrigger])
-
-  const surface = useModalSurface(morph.presented)
+  const viewer = useViewerContext()
+  const { morph, classNames, unstyled, text } = viewer
+  const scopeProps = useLightboxContent(viewer)
 
   if (!morph.presented) {
     return null
@@ -665,12 +691,7 @@ export function LightboxContent({
 
   return (
     <Focus.Scope
-      ref={surface}
-      contain
-      autoFocus
-      restore={!finalFocusRef}
-      role="dialog"
-      aria-modal
+      {...scopeProps}
       aria-label={label ?? text.dialog}
       render={render}
 
@@ -680,34 +701,6 @@ export function LightboxContent({
         classNames?.content,
         className,
       )}
-      onKeyDown={(event) => {
-        const target = event.target as HTMLElement | null
-
-        if (
-          event.defaultPrevented ||
-          event.nativeEvent.isComposing ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey ||
-          target?.closest?.(
-            'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
-          )
-        ) {
-          return
-        }
-
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          onOpenChange(false)
-        } else if (event.key === 'ArrowLeft' && index > 0) {
-          event.preventDefault()
-          onIndexChange(index - 1)
-        } else if (event.key === 'ArrowRight' && index < media.length - 1) {
-          event.preventDefault()
-          onIndexChange(index + 1)
-        }
-      }}
     >
       <h2 className={styles.hidden}>{label ?? text.dialog}</h2>
       {children}
@@ -724,24 +717,10 @@ export function LightboxViewport({
   children: ReactNode
   className?: string
 }) {
-  const { interaction, ignoreGesture, item, classNames } = useViewerContext()
+  const { viewportProps, classNames } = useViewerContext()
 
   return (
-    <div
-      ref={interaction.ref}
-      className={partClass(styles.viewport, classNames?.viewport, className)}
-      onPointerDown={(event) => {
-        const target = event.target as HTMLElement | null
-
-        ignoreGesture.current = Boolean(
-          target?.closest?.('button, input, select, textarea, a, [role="slider"]'),
-        )
-
-        if (item?.type !== 'video' && !ignoreGesture.current) {
-          event.preventDefault()
-        }
-      }}
-    >
+    <div className={partClass(styles.viewport, classNames?.viewport, className)} {...viewportProps}>
       {children}
     </div>
   )
@@ -762,19 +741,13 @@ export function LightboxMediaView() {
     autoPlay,
     renderVideoControls,
     labels,
-    attempt,
-    imageInvalid,
+    imageKey,
     imageFailed,
     imageLoading,
-    activeImage,
-    reportedError,
-    imageKey,
-    sameImage,
-    setLoaded,
-    onImageError,
+    imageProps,
     frame,
     morph,
-    setAttempt,
+    retry,
   } = useViewerContext()
 
   return (
@@ -854,48 +827,12 @@ export function LightboxMediaView() {
         item &&
         item.type !== 'video' && (
           <MediaImage
-            key={`${index}:${attempt}:${item.src}`}
-            src={imageInvalid ? undefined : item.src}
+            key={imageKey}
             srcSet={item.srcSet}
             sizes={item.sizes}
-            alt={item.alt}
             aria-hidden={imageFailed || undefined}
             className={partClass(styles.image, classNames?.image)}
-            onLoad={(event) => {
-              if (!sameImage(activeImage.current, imageKey)) {
-                return
-              }
-
-              const image = event.currentTarget
-
-              setLoaded({
-                ...imageKey,
-                src: item.src,
-                status: 'loaded',
-                width: image.naturalWidth,
-                height: image.naturalHeight,
-              })
-
-              interaction.measure()
-            }}
-            onError={() => {
-              if (!sameImage(activeImage.current, imageKey)) {
-                return
-              }
-
-              setLoaded({
-                ...imageKey,
-                src: item.src,
-                status: 'error',
-                width: 0,
-                height: 0,
-              })
-
-              if (activeImage.current.open && !sameImage(reportedError.current, imageKey)) {
-                reportedError.current = imageKey
-                onImageError?.(item, index)
-              }
-            }}
+            {...imageProps}
             style={{
               left: frame?.x ?? 0,
               top: frame?.y ?? 0,
@@ -922,7 +859,7 @@ export function LightboxMediaView() {
               <button
                 type="button"
                 className={partClass(!unstyled && styles.button, classNames?.button)}
-                onClick={() => setAttempt((value) => value + 1)}
+                onClick={retry}
               >
                 {text.retryImage}
               </button>
@@ -1169,3 +1106,68 @@ export const Lightbox = Object.assign(DefaultLightbox, {
   Thumbnails: LightboxThumbnails,
   Caption: LightboxCaption,
 })
+
+/** Bind modal focus, keyboard navigation and dismissal to a custom Focus.Scope. */
+export function useLightboxContent(viewer: ReturnType<typeof useLightboxViewer>) {
+  const { media, index, onIndexChange, finalFocusRef } = viewer
+
+  const { morph, onOpenChange, triggerScroll, latestTrigger } = viewer
+  const wasPresented = useRef(false)
+
+  useEffect(() => {
+    if (wasPresented.current && !morph.presented) {
+      // Restoring focus to the opener can otherwise scroll away from the newly selected tile.
+      const frame = requestAnimationFrame(() => {
+        if (finalFocusRef) {
+          finalFocusRef.current?.focus()
+        } else if (triggerScroll) {
+          latestTrigger.current?.(index)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+        }
+      })
+
+      wasPresented.current = false
+      return () => cancelAnimationFrame(frame)
+    }
+
+    wasPresented.current = morph.presented
+  }, [morph.presented, finalFocusRef, index, triggerScroll, latestTrigger])
+
+  const surface = useModalSurface(morph.presented)
+
+  return {
+    ref: surface,
+    contain: true,
+    autoFocus: true,
+    restore: !finalFocusRef,
+    role: 'dialog' as const,
+    'aria-modal': true,
+    onKeyDown: (event: import('react').KeyboardEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement | null
+
+      if (
+        event.defaultPrevented ||
+        event.nativeEvent.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        target?.closest?.(
+          'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"], [role="scrollbar"], [role="listbox"], [role="combobox"], [role="tablist"], [role="radiogroup"]',
+        )
+      ) {
+        return
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onOpenChange(false)
+      } else if (event.key === 'ArrowLeft' && index > 0) {
+        event.preventDefault()
+        onIndexChange(index - 1)
+      } else if (event.key === 'ArrowRight' && index < media.length - 1) {
+        event.preventDefault()
+        onIndexChange(index + 1)
+      }
+    },
+  }
+}

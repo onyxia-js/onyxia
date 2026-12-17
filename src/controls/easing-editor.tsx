@@ -145,7 +145,14 @@ export function useEasingEditor({
     { ref: graphRef, begin: () => begin(2) },
   )
 
+  const [playback, setPlayback] = useState<{ curve: CubicBezier; id: number }>()
+  function replay() {
+    setPlayback((previous) => ({ id: (previous?.id ?? 0) + 1, curve }))
+  }
+
   return {
+    playback,
+    replay,
     current,
     curve,
     graphRef,
@@ -168,10 +175,18 @@ const coordinateLabels = ['X1', 'Y1', 'X2', 'Y2'] as const
 
 /** Edit, preset, and replay a CSS cubic Bézier curve. */
 export function EasingEditor({ className, durationMs = 450, ...options }: EasingEditorProps) {
-  const { current, curve, graphRef, graphY, firstHandleProps, secondHandleProps, commit } =
-    useEasingEditor(options)
+  const {
+    playback,
+    replay,
+    current,
+    curve,
+    graphRef,
+    graphY,
+    firstHandleProps,
+    secondHandleProps,
+    commit,
+  } = useEasingEditor(options)
 
-  const [playback, setPlayback] = useState<{ curve: CubicBezier; id: number }>()
   const y1 = graphY(curve[1])
   const y2 = graphY(curve[3])
   const start = graphY(0)
@@ -272,7 +287,7 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
           type="button"
           className={cx(styles.box, styles.motionReplay)}
           aria-label={`Replay ${options.label}`}
-          onClick={() => setPlayback((previous) => ({ id: (previous?.id ?? 0) + 1, curve }))}
+          onClick={replay}
         >
           Replay
         </button>

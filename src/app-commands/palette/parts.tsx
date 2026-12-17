@@ -30,13 +30,13 @@ export function createDialogController() {
 
 type Controller = ReturnType<typeof createDialogController>
 const DialogContext = createContext<Controller | null>(null)
-function Root({
+
+export function usePaletteDialog({
   controller,
   open,
   defaultOpen = false,
   onOpenChange,
-  children,
-}: DialogOptions & { controller?: Controller; children: ReactNode }) {
+}: DialogOptions & { controller?: Controller }) {
   const [inner, setInner] = useState(defaultOpen)
   const [local] = useState(createDialogController)
   const actions = controller ?? local
@@ -70,13 +70,21 @@ function Root({
     }
   })
 
+  return { actions, open: open ?? inner, title: useId(), swipe: () => request(false, 'swipe') }
+}
+
+function Root({
+  dialog,
+  children,
+}: {
+  dialog: ReturnType<typeof usePaletteDialog>
+  children: ReactNode
+}) {
+  const { actions } = dialog
+
   return (
     <DialogContext.Provider value={actions}>
-      <OpenContext.Provider
-        value={{ open: open ?? inner, title: useId(), swipe: () => request(false, 'swipe') }}
-      >
-        {children}
-      </OpenContext.Provider>
+      <OpenContext.Provider value={dialog}>{children}</OpenContext.Provider>
     </DialogContext.Provider>
   )
 }

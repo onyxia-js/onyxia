@@ -2,7 +2,7 @@
 hype: 54
 ---
 
-### Build custom filters, tokens, color editors, date ranges and PIN fields
+### Build custom controls with shared keyboard and selection behavior
 
 Use `usePowerSearch` for filter drafts and validation, `useTokenizer` for multiple selections and suggestions, and `useColorPicker` for color previews and commits. Custom children can share a picker's state through `useColorPickerContext()`. The picker now preserves exact RGB values when displaying a CSS color or changing opacity.
 
@@ -27,12 +27,35 @@ import { Calendar, useDateRangeInput } from 'onyxia/controls'
 function StayDates() {
   const field = useDateRangeInput({ minDays: 2 })
   return (
-    <section>
-      <button type="button" ref={field.trigger} onClick={field.toggle}>
+    <fieldset {...field.rootProps}>
+      <button {...field.triggerProps}>
         {field.summary || 'Choose dates'}
       </button>
       {field.open && <Calendar {...field.calendarProps} />}
-    </section>
+    </fieldset>
+  )
+}
+```
+
+Custom suggestion fields now share keyboard navigation and accessible option bindings. **Behavior change** — `useTypeahead` automatically highlights the first enabled result, matching `Typeahead`.
+
+```tsx
+import { useTypeahead } from 'onyxia/controls'
+
+function Cities() {
+  const field = useTypeahead({ options: [{ value: 'nyc', label: 'New York' }] })
+  return (
+    <div {...field.rootProps}>
+      <label {...field.labelProps}>City</label>
+      <input {...field.inputProps} />
+      {field.open && (
+        <div {...field.listProps}>
+          {field.results.map(city => (
+            <div key={city.value} {...field.getOptionProps(city)}>{city.label}</div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 ```

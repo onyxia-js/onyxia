@@ -945,96 +945,25 @@ export function DataGrid<T extends RowData>({
     return () => cancelAnimationFrame(frame)
   }, [state, resetScrollOnQueryChange, activeRequest, centerRows.length])
 
-  const startColumns = table.getStartVisibleLeafColumns()
-  const centerColumns = table.getCenterVisibleLeafColumns()
-  const endColumns = table.getEndVisibleLeafColumns()
-  const leaves = useMemo(
-    () => [...startColumns, ...centerColumns, ...endColumns],
-    [startColumns, centerColumns, endColumns],
-  )
-
   const bodyCellRole = keyboardNavigation ? 'gridcell' : 'cell'
-  const offset = useValue(0)
-  const overflow = useValue(0)
-  const pinMotion = useMemo(() => {
-    const left = Values.clamp(offset, 0, overflow)
-
-    return {
-      left: { translateX: left },
-      right: { translateX: Values.subtract(left, overflow) },
-    }
-  }, [offset, overflow])
-
-  const [viewportWidth, setViewportWidth] = useState(0)
-  const startGutter = selection ? actionWidth : 0
-  const endGutter = showActions ? rowActionsWidth : 0
-  const width = leaves.reduce((total, col) => total + col.getSize(), startGutter + endGutter)
-
-  const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null)
-  const positionedDirection = useRef<'ltr' | 'rtl' | null>(null)
-  const horizontalOverflow = viewportWidth ? Math.max(0, width - viewportWidth) : 0
-
-  useLayoutEffect(() => {
-    overflow.set(horizontalOverflow)
-    if (!horizontalRef.current || !viewportWidth || positionedDirection.current === direction) {
-      return
-    }
-
-    positionedDirection.current = direction
-
-    const x = direction === 'rtl' ? horizontalOverflow : 0
-
-    horizontalRef.current.scrollTo({ x, y: 0, animated: false })
-    offset.set(x)
-  }, [direction, horizontalOverflow, offset, overflow, viewportWidth])
-
-  const [retainedColumn, retainColumn] = useState<string>()
-  const { tracks: bodyTracks, updateOffset: updateBodyColumns } = useBodyColumns({
-    columns: centerColumns,
-    sizing: state.columnSizing,
-    viewport: viewportWidth,
+  const {
+    startColumns,
+    centerColumns,
+    endColumns,
+    leaves,
+    pinMotion,
     width,
-    centerStart: startColumns.reduce((total, column) => total + column.getSize(), startGutter),
-    offset,
+    viewportWidth,
+    keyboardProps,
+    bodyTracks,
+    scrollToColumn,
+    scrollProps,
+  } = useGridColumnWindow(table, {
     direction,
-    overscan: columnOverscan,
-    retained: retainedColumn,
+    columnOverscan,
+    startGutter: selection ? actionWidth : 0,
+    endGutter: showActions ? rowActionsWidth : 0,
   })
-
-  const scrollToColumn = useCallback<DataGridHandle['scrollToColumn']>(
-    (id, scrollOptions) => {
-      if (!horizontalRef.current) {
-        return false
-      }
-
-      const current = offset.get()
-      const x = columnRevealOffset({
-        columns: leaves,
-        id,
-        direction,
-        viewport: viewportWidth,
-        offset: current,
-        startGutter,
-        endGutter,
-      })
-
-      if (x === undefined) {
-        return false
-      }
-
-      if (x !== current) {
-        const animated = scrollOptions?.animated ?? false
-
-        horizontalRef.current.scrollTo({ x, y: 0, animated })
-        if (!animated) {
-          updateBodyColumns(x)
-        }
-      }
-
-      return true
-    },
-    [leaves, direction, viewportWidth, offset, startGutter, endGutter, updateBodyColumns],
-  )
 
   const keyboardColumns: GridKeyboardColumn[] = keyboardNavigation
     ? [
@@ -1043,18 +972,6 @@ export function DataGrid<T extends RowData>({
         ...(showActions ? ([actionsKeyboardColumn] as const) : []),
       ]
     : []
-
-  function revealKeyboardColumn(column: GridKeyboardColumn) {
-    if (typeof column === 'string') {
-      scrollToColumn(column)
-    } else if (horizontalRef.current) {
-      const start = column === selectionKeyboardColumn
-      const x = start === (direction === 'ltr') ? 0 : horizontalOverflow
-
-      horizontalRef.current.scrollTo({ x, y: 0, animated: false })
-      updateBodyColumns(x)
-    }
-  }
 
   function recoverFocusRow(rowId: string) {
     const displayed = new Set([...topRows, ...centerRows, ...bottomRows].map((row) => row.id))
@@ -1109,8 +1026,8 @@ export function DataGrid<T extends RowData>({
     bottomRows,
     columns: keyboardColumns,
     listRef,
-    revealColumn: revealKeyboardColumn,
-    retainColumn: bodyTracks ? retainColumn : undefined,
+    ...keyboardProps,
+
     recoverRow: treeGrid || recoverFocusedRow ? recoverFocusRow : undefined,
     focusNearestRow,
     focusSearch: canSearch
@@ -1254,30 +1171,10 @@ export function DataGrid<T extends RowData>({
     </button>
   )
 
-  const [filterResetRevision, setFilterResetRevision] = useState(0)
-  const pendingColumnFilters = useRef(new Set<string>())
-  const [columnFilterPending, setColumnFilterPending] = useState(false)
-  const setPendingColumnFilter = useCallback((id: string, pending: boolean) => {
-    if (pending) {
-      pendingColumnFilters.current.add(id)
-    } else {
-      pendingColumnFilters.current.delete(id)
-    }
-
-    setColumnFilterPending(pendingColumnFilters.current.size > 0)
-  }, [])
-
-  const columnFilterDrafts = useMemo(
-    () => ({
-      resetKey: { columnFilterResetKey, filterResetRevision },
-      setPending: setPendingColumnFilter,
-    }),
-    [columnFilterResetKey, filterResetRevision, setPendingColumnFilter],
+  const { columnFilterPending, columnFilterDrafts, resetDrafts } = useGridFilterDrafts(
+    columnFilterResetKey,
+    onColumnFilterPendingChange,
   )
-
-  useLayoutEffect(() => {
-    onColumnFilterPendingChange?.(columnFilterPending)
-  }, [onColumnFilterPendingChange, columnFilterPending])
 
   function renderFilterReset(
     clear: () => void,
@@ -1300,7 +1197,7 @@ export function DataGrid<T extends RowData>({
 
   function renderAllFilterReset(clear?: () => void) {
     return renderFilterReset(() => {
-      setFilterResetRevision((revision) => revision + 1)
+      resetDrafts()
       clear?.()
     }, renderClearFilters)
   }
@@ -2044,14 +1941,7 @@ export function DataGrid<T extends RowData>({
         {hiddenFilterNotice}
       </div>
       {keyboardNavigation && <span {...keyboard.beforeGrid} style={visuallyHiddenStyle} />}
-      <Scroll
-        axis="x"
-        ref={horizontalRef}
-        style={{ ...styles?.viewport, height, direction: 'ltr' }}
-        onViewportLayout={({ width }) => setViewportWidth(width)}
-        scrollOffset={offset}
-        onScroll={bodyTracks ? (event) => updateBodyColumns(event.offset.x) : undefined}
-      >
+      <Scroll axis="x" {...scrollProps} style={{ ...styles?.viewport, height, direction: 'ltr' }}>
         {/* The table, grid, and treegrid roles support accessible names. */}
         <div
           {...keyboard.grid}
@@ -2269,4 +2159,185 @@ function renderControl<T>(
   defaults: ReactNode,
 ) {
   return render ? render(value, defaults) : defaults
+}
+
+type WindowColumns<T extends RowData> = ReturnType<GridTable<T>['getCenterVisibleLeafColumns']>
+
+/** Coordinate horizontal scrolling, column windows, pinned tracks and retained keyboard focus. */
+export function useGridColumnWindow<T extends RowData>(
+  table: GridTable<T>,
+  {
+    direction = 'ltr',
+    columnOverscan,
+    startGutter = 0,
+    endGutter = 0,
+  }: Pick<DataGridProps<T>, 'direction' | 'columnOverscan'> & {
+    /** Width before the first column. */
+    startGutter?: number
+    /** Width after the last column. */
+    endGutter?: number
+  } = {},
+) {
+  const startColumns: WindowColumns<T> = table.getStartVisibleLeafColumns()
+  const centerColumns: WindowColumns<T> = table.getCenterVisibleLeafColumns()
+  const endColumns: WindowColumns<T> = table.getEndVisibleLeafColumns()
+  const leaves: WindowColumns<T> = useMemo(
+    () => [...startColumns, ...centerColumns, ...endColumns],
+    [startColumns, centerColumns, endColumns],
+  )
+
+  const offset = useValue(0)
+  const overflow = useValue(0)
+  const pinMotion = useMemo(() => {
+    const left = Values.clamp(offset, 0, overflow)
+
+    return {
+      left: { translateX: left },
+      right: { translateX: Values.subtract(left, overflow) },
+    }
+  }, [offset, overflow])
+
+  const [viewportWidth, setViewportWidth] = useState(0)
+  const width = leaves.reduce((total, col) => total + col.getSize(), startGutter + endGutter)
+
+  const horizontalRef = useRef<ComponentRef<typeof Scroll>>(null)
+  const positionedDirection = useRef<'ltr' | 'rtl' | null>(null)
+  const horizontalOverflow = viewportWidth ? Math.max(0, width - viewportWidth) : 0
+
+  useLayoutEffect(() => {
+    overflow.set(horizontalOverflow)
+    if (!horizontalRef.current || !viewportWidth || positionedDirection.current === direction) {
+      return
+    }
+
+    positionedDirection.current = direction
+
+    const x = direction === 'rtl' ? horizontalOverflow : 0
+
+    horizontalRef.current.scrollTo({ x, y: 0, animated: false })
+    offset.set(x)
+  }, [direction, horizontalOverflow, offset, overflow, viewportWidth])
+
+  const [retainedColumn, retainColumn] = useState<string>()
+  const { tracks: bodyTracks, updateOffset: updateBodyColumns } = useBodyColumns({
+    columns: centerColumns,
+    sizing: table.store.get().columnSizing,
+    viewport: viewportWidth,
+    width,
+    centerStart: startColumns.reduce((total, column) => total + column.getSize(), startGutter),
+    offset,
+    direction,
+    overscan: columnOverscan,
+    retained: retainedColumn,
+  })
+
+  const scrollToColumn = useCallback<DataGridHandle['scrollToColumn']>(
+    (id, scrollOptions) => {
+      if (!horizontalRef.current) {
+        return false
+      }
+
+      const current = offset.get()
+      const x = columnRevealOffset({
+        columns: leaves,
+        id,
+        direction,
+        viewport: viewportWidth,
+        offset: current,
+        startGutter,
+        endGutter,
+      })
+
+      if (x === undefined) {
+        return false
+      }
+
+      if (x !== current) {
+        const animated = scrollOptions?.animated ?? false
+
+        horizontalRef.current.scrollTo({ x, y: 0, animated })
+        if (!animated) {
+          updateBodyColumns(x)
+        }
+      }
+
+      return true
+    },
+    [leaves, direction, viewportWidth, offset, startGutter, endGutter, updateBodyColumns],
+  )
+
+  function revealKeyboardColumn(column: GridKeyboardColumn) {
+    if (typeof column === 'string') {
+      scrollToColumn(column)
+    } else if (horizontalRef.current) {
+      const start = column === selectionKeyboardColumn
+      const x = start === (direction === 'ltr') ? 0 : horizontalOverflow
+
+      horizontalRef.current.scrollTo({ x, y: 0, animated: false })
+      updateBodyColumns(x)
+    }
+  }
+
+  const scrollProps = {
+    ref: horizontalRef,
+    scrollOffset: offset,
+    onViewportLayout: ({ width }: { width: number }) => setViewportWidth(width),
+    onScroll: bodyTracks
+      ? (event: { offset: { x: number } }) => updateBodyColumns(event.offset.x)
+      : undefined,
+  }
+
+  return {
+    startColumns,
+    centerColumns,
+    endColumns,
+    leaves,
+    pinMotion,
+    width,
+    viewportWidth,
+    keyboardProps: {
+      revealColumn: revealKeyboardColumn,
+      retainColumn: bodyTracks ? retainColumn : undefined,
+    },
+    bodyTracks,
+    scrollToColumn,
+    scrollProps,
+  }
+}
+
+/** Track pending filter editors and invalidate their drafts together on reset. */
+export function useGridFilterDrafts(
+  columnFilterResetKey?: string | number,
+  onColumnFilterPendingChange?: (pending: boolean) => void,
+) {
+  const [filterResetRevision, setFilterResetRevision] = useState(0)
+  const pendingColumnFilters = useRef(new Set<string>())
+  const [columnFilterPending, setColumnFilterPending] = useState(false)
+  const setPendingColumnFilter = useCallback((id: string, pending: boolean) => {
+    if (pending) {
+      pendingColumnFilters.current.add(id)
+    } else {
+      pendingColumnFilters.current.delete(id)
+    }
+
+    setColumnFilterPending(pendingColumnFilters.current.size > 0)
+  }, [])
+
+  const columnFilterDrafts = useMemo(
+    () => ({
+      resetKey: { columnFilterResetKey, filterResetRevision },
+      setPending: setPendingColumnFilter,
+    }),
+    [columnFilterResetKey, filterResetRevision, setPendingColumnFilter],
+  )
+
+  useLayoutEffect(() => {
+    onColumnFilterPendingChange?.(columnFilterPending)
+  }, [onColumnFilterPendingChange, columnFilterPending])
+
+  return {
+    columnFilterPending,
+    columnFilterDrafts,
+    resetDrafts: () => setFilterResetRevision((revision) => revision + 1),
+  }
 }

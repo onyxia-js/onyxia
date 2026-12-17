@@ -25,6 +25,8 @@ export {
   ColorField,
   ColorPicker,
   useColorPicker,
+  useColorArea,
+  useColorField,
   useColorPickerContext,
   ColorSlider,
   ColorSwatch,

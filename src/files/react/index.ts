@@ -7,7 +7,7 @@ export type {
   FileInputStatus,
 } from 'onyxia/files/react/FileInput.js'
 
-export { FileInput } from 'onyxia/files/react/FileInput.js'
+export { FileInput, useFileInput } from 'onyxia/files/react/FileInput.js'
 export type {
   AttachmentPicker,
   AttachmentPickerBackend,

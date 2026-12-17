@@ -110,13 +110,8 @@ function attachmentKey(attachment: Attachment) {
   return key
 }
 
-/**
- * Choose or drop files into a controlled field. Cancelling leaves the current selection in place.
- * Changing the controlled attachments discards a pending picker result.
- *
- * @featured
- */
-export function FileInput({
+/** Manage a controlled file field, transfers, status and removal focus. */
+export function useFileInput({
   value,
   selectionMode = 'replace',
   onChange,
@@ -125,9 +120,7 @@ export function FileInput({
   acceptDrop,
   acceptPaste,
   disabled,
-  label,
   messages,
-  className,
   type,
   multiple,
   maxFiles,
@@ -350,14 +343,60 @@ export function FileInput({
       }
     : undefined
 
+  return {
+    pending,
+    cancel,
+    status,
+    statusMessage: status && (messages?.status?.[status] ?? statusMessages[status]),
+    append,
+    dropAvailable,
+    pasteAvailable,
+    rootProps: { ...dropEvents, ...pasteEvents },
+    triggerProps: {
+      type: 'button',
+      disabled: blocked || (!pick && !capabilities?.pick),
+      onClick: choose,
+      ref: trigger,
+    } satisfies import('react').JSX.IntrinsicElements['button'],
+    clearProps: {
+      type: 'button',
+      disabled,
+      onClick: () => {
+        setStatus(undefined)
+        onChange([])
+      },
+    } satisfies import('react').JSX.IntrinsicElements['button'],
+    files: Array.from(new Set(value)),
+    getRemoveProps: (file: Attachment, index: number) =>
+      ({
+        type: 'button',
+        disabled,
+        ref: (button) => {
+          if (button) {
+            removeButtons.current.set(file, button)
+          } else {
+            removeButtons.current.delete(file)
+          }
+        },
+        onClick: (event) => removeFile(file, index, event.currentTarget),
+      }) satisfies import('react').JSX.IntrinsicElements['button'],
+  }
+}
+
+/**
+ * Choose or drop files into a controlled field. Cancelling leaves the current selection in place.
+ * Changing the controlled attachments discards a pending picker result.
+ *
+ * @featured
+ */
+export function FileInput(props: FileInputProps) {
+  const { className, label, messages, multiple, value } = props
+  const field = useFileInput(props)
+  const { append, dropAvailable, pasteAvailable } = field
+
   return (
-    <div className={className} {...dropEvents} {...pasteEvents}>
-      <button
-        type="button"
-        disabled={blocked || (!pick && !capabilities?.pick)}
-        onClick={choose}
-        ref={trigger}
-      >
+    <div className={className} {...field.rootProps}>
+      <button {...field.triggerProps}>
         {label ??
           (multiple
             ? (messages?.chooseFiles ?? 'Choose files')
@@ -369,20 +408,9 @@ export function FileInput({
         <>
           {append ? (
             <ul>
-              {Array.from(new Set(value), (file, index) => (
+              {field.files.map((file, index) => (
                 <li key={attachmentKey(file)}>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    ref={(button) => {
-                      if (button) {
-                        removeButtons.current.set(file, button)
-                      } else {
-                        removeButtons.current.delete(file)
-                      }
-                    }}
-                    onClick={(event) => removeFile(file, index, event.currentTarget)}
-                  >
+                  <button {...field.getRemoveProps(file, index)}>
                     {messages?.removeFile?.(file.name) ?? `Remove ${file.name}`}
                   </button>
                 </li>
@@ -391,20 +419,11 @@ export function FileInput({
           ) : (
             <p>{value.map((file) => file.name).join(', ')}</p>
           )}
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              setStatus(undefined)
-              onChange([])
-            }}
-          >
-            {messages?.clearSelection ?? 'Clear selection'}
-          </button>
+          <button {...field.clearProps}>{messages?.clearSelection ?? 'Clear selection'}</button>
         </>
       )}
       <span role="status" style={{ display: 'block' }}>
-        {status && (messages?.status?.[status] ?? statusMessages[status])}
+        {field.statusMessage}
       </span>
     </div>
   )

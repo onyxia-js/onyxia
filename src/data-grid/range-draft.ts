@@ -2,13 +2,12 @@ import { createContext, useContext, useId, useLayoutEffect, useMemo, useState } 
 
 import { parseGridDateRange } from 'onyxia/data-grid/date-range.js'
 
-export const ColumnFilterDraftContext = createContext<
-  | {
-      resetKey: object
-      setPending: (id: string, pending: boolean) => void
-    }
-  | undefined
->(undefined)
+type FilterDrafts = {
+  resetKey: object
+  setPending: (id: string, pending: boolean) => void
+}
+
+export const ColumnFilterDraftContext = createContext<FilterDrafts | undefined>(undefined)
 
 /** Editable bounds and shared actions for a column range filter. */
 export interface GridRangeDraft {
@@ -32,15 +31,18 @@ export interface GridRangeDraft {
 
 /**
  * Edits a number or calendar-date range before applying it.
+ * Pass columnFilterDrafts from useGridFilterDrafts in a custom grid.
  * Inside DataGrid the draft participates in pending notifications and filter resets.
  */
 export function useGridRangeDraft(
   value: unknown,
   setValue: (value: unknown) => void,
   kind: 'number' | 'date',
+  drafts?: FilterDrafts,
 ): GridRangeDraft {
   const draftId = useId()
-  const { resetKey, setPending } = useContext(ColumnFilterDraftContext) ?? {}
+  const context = useContext(ColumnFilterDraftContext)
+  const { resetKey, setPending } = drafts ?? context ?? {}
   const min = Array.isArray(value) ? String(value[0] ?? '') : ''
   const max = Array.isArray(value) ? String(value[1] ?? '') : ''
   const base = useMemo(() => ({ min, max }), [min, max, resetKey, kind])

@@ -1,8 +1,19 @@
-import { expect, test } from 'bun:test'
+import { useLightboxContent } from 'onyxia/lightbox'
+import * as gestures from 'one/gestures'
+import { useGridFilterDrafts, useGridRangeDraft } from 'onyxia/data-grid'
+import { useCommandPalette } from 'onyxia/app-commands/palette'
+import { useFileInput } from 'onyxia/files/react'
+import { getVideoSeekProps } from 'onyxia/video'
+import { expect, test, spyOn } from 'bun:test'
 import { useState, type ReactNode } from 'react'
 import { act, create } from 'react-test-renderer'
 import {
   useDateRangeInput,
+  useCalendar,
+  useTypeahead,
+  useColorArea,
+  useColorField,
+  useEasingEditor,
   usePinInput,
   ColorPicker,
   useColorPicker,
@@ -307,4 +318,246 @@ test('read-only and disabled PIN fields reject changes', async () => {
       },
     )
   }
+})
+
+function press(key: string) {
+  return {
+    key,
+    nativeEvent: { isComposing: false },
+    preventDefault() {},
+    stopPropagation() {},
+  } as any
+}
+
+test('custom calendar skips disabled days and completes a range across months', async () => {
+  await withHook(
+    () =>
+      useCalendar({
+        mode: 'range',
+        initialMonth: '2026-01-01',
+        isDateDisabled: (date) => date === '2026-01-30',
+      }),
+    async (read) => {
+      const button = (date: string) =>
+        read().getDayProps(read().days.find((d) => d.value === date)!)
+
+      await act(() => read().select('2026-01-30'))
+      expect(read().anchor).toBeUndefined()
+      await act(() => button('2026-01-29').onClick())
+      await act(() => button('2026-01-29').onKeyDown(press('ArrowRight')))
+      expect(button('2026-01-31').tabIndex).toBe(0)
+      await act(() => button('2026-01-31').onKeyDown(press('ArrowRight')))
+      expect(button('2026-02-01').tabIndex).toBe(0)
+      await act(() => button('2026-02-01').onClick())
+      expect(read().selected).toEqual({ start: '2026-01-29', end: '2026-02-01' })
+      expect(button('2026-02-01')['aria-selected']).toBe(true)
+      await act(() => button('2026-02-03').onClick())
+      await act(() => button('2026-02-03').onKeyDown(press('Escape')))
+      expect(read().anchor).toBeUndefined()
+    },
+  )
+})
+
+test('custom suggestions bind active options and commit with Enter', async () => {
+  const a = { label: 'A', value: 'a' },
+    b = { label: 'B', value: 'b' }
+
+  await withHook(
+    () => useTypeahead({ options: [a, b], minQueryLength: 0 }),
+    async (read) => {
+      await act(() => read().inputProps.onFocus())
+      expect(read().inputProps['aria-activedescendant']).toBe(read().getOptionProps(a).id)
+      await act(() => read().inputProps.onKeyDown(press('ArrowDown')))
+      await act(() => read().inputProps.onKeyDown(press('Enter')))
+      expect(read().selected).toEqual(b)
+      expect(read().open).toBe(false)
+      await act(() => read().clear())
+      expect(read().selected).toBeNull()
+    },
+  )
+
+  await withHook(
+    () => useTokenizer({ options: [a, b], minQueryLength: 0 }),
+    async (read) => {
+      await act(() => read().inputProps.onFocus())
+      await act(() => read().getOptionProps(a).onClick())
+      await act(() => read().inputProps.onFocus())
+      expect(read().suggestions.results).toEqual([b])
+    },
+  )
+})
+
+test('custom color controls discard drafts and commit keyboard edits', async () => {
+  const commits: string[] = []
+
+  await withHook(
+    () => {
+      const picker = useColorPicker({
+        defaultValue: '#ff0000',
+        onValueCommit: (v) => commits.push(v),
+      })
+
+      return { field: useColorField(picker), area: useColorArea(picker) }
+    },
+    async (read) => {
+      await act(() => read().field.onChange({ currentTarget: { value: '#000' } } as any))
+      await act(() => read().field.onKeyDown(press('Escape')))
+      expect(read().field.value).toBe('#ff0000')
+      await act(() => read().area.onKeyDown(press('ArrowDown')))
+      expect(commits).toEqual([read().field.value])
+    },
+  )
+})
+
+test('custom easing playback snapshots the curve on each replay', async () => {
+  // One's host gesture hook uses its own React dispatcher outside a One app.
+  const gesture = spyOn(gestures, 'useGesture').mockImplementation(() => () => {})
+
+  try {
+    await withHook(
+      () => useEasingEditor({ label: 'Curve' }),
+      async (read) => {
+        await act(() => read().replay())
+
+        const first = read().playback
+
+        await act(() => read().commit([0, 0, 1, 1]))
+        expect(read().playback).toBe(first)
+        await act(() => read().replay())
+        expect(read().playback).toEqual({ id: 2, curve: [0, 0, 1, 1] })
+      },
+    )
+  } finally {
+    gesture.mockRestore()
+  }
+})
+
+test('custom file fields can remove and clear controlled attachments', async () => {
+  const file = { name: 'one' },
+    other = { name: 'two' }
+
+  const changes: unknown[] = []
+
+  await withHook(
+    () =>
+      useFileInput({
+        value: [file, other] as any,
+        multiple: true,
+        selectionMode: 'append',
+        onChange: (files) => changes.push(files),
+      }),
+    async (read) => {
+      await act(() =>
+        read()
+          .getRemoveProps(read().files[0], 0)
+          .onClick({ currentTarget: {} } as any),
+      )
+
+      await act(() => read().clearProps.onClick())
+      expect(changes).toEqual([[other], []])
+    },
+  )
+})
+
+test('headless palette filters and executes without a provider', async () => {
+  const calls: string[] = []
+  const commands = ['First', 'Second'].map((value) => ({
+    value,
+    label: value,
+    run() {
+      calls.push(value)
+    },
+  }))
+
+  await withHook(
+    () => useCommandPalette({ commands }),
+    async (read) => {
+      await act(() => read().controller.open())
+      await act(() => read().setQuery('sec'))
+      expect(read().activeCommand?.value).toBe('Second')
+      expect(read().getInputProps()['aria-controls']).toBe(read().listProps.id)
+      await act(async () => {
+        read().getInputProps().onKeyDown?.(press('Enter'))
+      })
+
+      expect(calls).toEqual(['Second'])
+      expect(read().open).toBe(false)
+      expect(read().query).toBe('')
+    },
+  )
+})
+
+test('filter drafts retain pending siblings and share reset keys', async () => {
+  await withHook(
+    () => useGridFilterDrafts(),
+    async (read) => {
+      const drafts = read().columnFilterDrafts
+
+      await act(() => {
+        drafts.setPending('a', true)
+        drafts.setPending('b', true)
+        drafts.setPending('a', false)
+      })
+
+      expect(read().columnFilterPending).toBe(true)
+      await act(() => read().resetDrafts())
+      expect(read().columnFilterDrafts.resetKey).not.toBe(drafts.resetKey)
+      await act(() => drafts.setPending('b', false))
+      expect(read().columnFilterPending).toBe(false)
+    },
+  )
+})
+
+test('seek bindings preserve the final millisecond', () => {
+  let target = 0
+  const seek = getVideoSeekProps({
+    state: { duration: 1001, position: 333, ready: true },
+    seekTo: (n: number) => {
+      target = n
+    },
+  } as any)
+
+  expect(seek.value).toBe(0.333)
+  seek.onValueChange(seek.step * 11)
+  expect(target).toBe(1001)
+})
+
+test('a custom grid invalidates pending ranges without a DataGrid provider', async () => {
+  await withHook(
+    () => {
+      const filters = useGridFilterDrafts()
+      const range = useGridRangeDraft(undefined, () => {}, 'number', filters.columnFilterDrafts)
+
+      return { filters, range }
+    },
+    async (read) => {
+      await act(() => read().range.setMin('42'))
+      expect(read().filters.columnFilterPending).toBe(true)
+      await act(() => read().filters.resetDrafts())
+      expect(read().range.min).toBe('')
+      expect(read().filters.columnFilterPending).toBe(false)
+    },
+  )
+})
+
+test('custom lightbox scope respects child keys and handles paging and dismissal', async () => {
+  const events: (number | boolean)[] = []
+  const viewer = {
+    media: [{}, {}],
+    index: 0,
+    morph: { presented: true },
+    onIndexChange: (index: number) => events.push(index),
+    onOpenChange: (open: boolean) => events.push(open),
+  }
+
+  await withHook(
+    () => useLightboxContent(viewer as any),
+    async (read) => {
+      read().onKeyDown({ ...press('ArrowRight'), target: { closest: () => true } })
+      read().onKeyDown(press('ArrowLeft'))
+      read().onKeyDown(press('ArrowRight'))
+      read().onKeyDown(press('Escape'))
+      expect(events).toEqual([1, false])
+    },
+  )
 })

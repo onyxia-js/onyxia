@@ -71,17 +71,13 @@ export function useColorPickerContext() {
   return context
 }
 
-/** Edits saturation and brightness inside a ColorPicker. */
-export function ColorArea({
-  className,
-  label,
-}: {
-  /** Extra CSS class on the area. */
-  className?: string
-  /** Accessible name for the area thumb. */
-  label?: string
-} = {}) {
-  const { color, disabled, readOnly, change, text } = useColorPickerContext()
+/** Bind a custom color area to a picker or its context. */
+export function useColorArea({
+  color,
+  disabled,
+  readOnly,
+  change,
+}: ReturnType<typeof useColorPicker>) {
   const dragging = useRef(false)
   function sample(
     event: { currentTarget: HTMLButtonElement; clientX: number; clientY: number },
@@ -105,53 +101,74 @@ export function ColorArea({
     )
   }
 
+  return {
+    type: 'button',
+    disabled: disabled || readOnly,
+    style: { touchAction: 'none' as const },
+    'aria-label': 'Saturation and brightness',
+    'aria-description': 'Saturation ' + color.s + '%, brightness ' + color.v + '%',
+    onPointerDown: (event) => {
+      dragging.current = true
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      sample(event, false)
+    },
+    onPointerMove: (event) => {
+      if (dragging.current) {
+        sample(event, false)
+      }
+    },
+    onPointerUp: (event) => {
+      if (dragging.current) {
+        sample(event, true)
+      }
+
+      dragging.current = false
+    },
+    onPointerCancel: () => {
+      dragging.current = false
+    },
+    onKeyDown: (event) => {
+      const x = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+      const y = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
+
+      if (!x && !y) {
+        return
+      }
+
+      event.preventDefault()
+      change(
+        {
+          ...color,
+          s: Math.max(0, Math.min(100, color.s + x)),
+          v: Math.max(0, Math.min(100, color.v + y)),
+        },
+        true,
+      )
+    },
+  } satisfies import('react').JSX.IntrinsicElements['button']
+}
+
+/** Edits saturation and brightness inside a ColorPicker. */
+export function ColorArea({
+  className,
+  label,
+}: {
+  /** Extra CSS class on the area. */
+  className?: string
+  /** Accessible name for the area thumb. */
+  label?: string
+} = {}) {
+  const picker = useColorPickerContext()
+  const { color, text } = picker
+  const bindings = useColorArea(picker)
+
   return (
     <button
-      type="button"
-      disabled={disabled || readOnly}
-      aria-label={label ?? 'Saturation and brightness'}
-      aria-description={'Saturation ' + color.s + '%, brightness ' + color.v + '%'}
-      onPointerDown={(event) => {
-        dragging.current = true
-        event.currentTarget.setPointerCapture?.(event.pointerId)
-        sample(event, false)
-      }}
-      onPointerMove={(event) => {
-        if (dragging.current) {
-          sample(event, false)
-        }
-      }}
-      onPointerUp={(event) => {
-        if (dragging.current) {
-          sample(event, true)
-        }
-
-        dragging.current = false
-      }}
-      onPointerCancel={() => {
-        dragging.current = false
-      }}
-      onKeyDown={(event) => {
-        const x = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-        const y = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
-
-        if (!x && !y) {
-          return
-        }
-
-        event.preventDefault()
-        change(
-          {
-            ...color,
-            s: Math.max(0, Math.min(100, color.s + x)),
-            v: Math.max(0, Math.min(100, color.v + y)),
-          },
-          true,
-        )
-      }}
+      {...bindings}
+      aria-label={label ?? bindings['aria-label']}
       className={cx(styles.colorArea, className)}
       style={{
-        touchAction: 'none',
+        ...bindings.style,
         position: 'relative',
         background:
           'linear-gradient(transparent,black),linear-gradient(to right,white,hsl(' +
@@ -205,6 +222,46 @@ export function ColorSwatch({
   return <div style={{ backgroundColor: text }} className={cx(styles.colorSwatch, className)} />
 }
 
+/** Bind a custom color field to a picker or its context. */
+export function useColorField({
+  text,
+  setValue,
+  readOnly,
+  disabled,
+}: ReturnType<typeof useColorPicker>) {
+  const id = useId()
+  const [draft, setDraft] = useState<string>()
+  function finish() {
+    if (draft !== undefined) {
+      setValue(draft, true)
+    }
+
+    setDraft(undefined)
+  }
+
+  return {
+    id,
+    disabled,
+    readOnly,
+    'aria-label': 'Color value',
+    value: draft ?? text,
+    onChange: (event) => {
+      const next = event.currentTarget.value
+
+      setDraft(next)
+    },
+    onBlur: finish,
+    onKeyDown: (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        finish()
+      } else if (event.key === 'Escape') {
+        setDraft(undefined)
+      }
+    },
+  } satisfies import('react').JSX.IntrinsicElements['input']
+}
+
 /** Edits the current color as a CSS string inside a ColorPicker. */
 export function ColorField({
   label = 'Color value',
@@ -215,39 +272,14 @@ export function ColorField({
   /** Extra CSS class on the field. */
   className?: string
 } = {}) {
-  const id = useId()
-  const { text, setValue, readOnly, disabled } = useColorPickerContext()
-  const [draft, setDraft] = useState<string>()
-  function finish() {
-    if (draft !== undefined) {
-      setValue(draft, true)
-    }
-
-    setDraft(undefined)
-  }
+  const picker = useColorPickerContext()
+  const bindings = useColorField(picker)
 
   return (
     <input
-      id={id}
-      disabled={disabled}
-      readOnly={readOnly}
+      {...bindings}
       aria-label={label}
       className={cx(styles.box, styles.colorField, className)}
-      value={draft ?? text}
-      onChange={(event) => {
-        const next = event.currentTarget.value
-
-        setDraft(next)
-      }}
-      onBlur={finish}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          finish()
-        } else if (event.key === 'Escape') {
-          setDraft(undefined)
-        }
-      }}
     />
   )
 }
