@@ -14,6 +14,6 @@ fixes, including adding braces to control statements. Run
 [`.oxfmtrc.json`](.oxfmtrc.json). Use `bun run lint:markdown` to check module
 README conventions.
 
-## DevTools desktop app
+## DevTools
 
-The [macOS app](https://github.com/onyxia-js/devtools) lives in its own repository. The shared DevTools modules, sandbox, and relay live here. Run `bun run devtools:sandbox` from this repository to open a paired browser tab, then start the desktop app from its checkout.
+The [DevTools repository](https://github.com/onyxia-js/devtools) owns the desktop app, panels, bridge, plugin, relay, and connected sandbox. Run `bun run sandbox` from that checkout. Onyxia supplies the app commands, controls, and tweak APIs that DevTools uses.

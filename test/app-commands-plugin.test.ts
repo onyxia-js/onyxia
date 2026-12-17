@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { productionAppCommands } from 'onyxia/app-commands/bun'
-import { isSnapshot } from '../src/devtools/protocol.ts'
 
 test.each(['production', 'development'])('app command metadata in a %s Bun build', async (mode) => {
   const root = await mkdtemp(join(import.meta.dir, '.app-commands-plugin-'))
@@ -110,7 +109,6 @@ test.each(['production', 'development'])('app command metadata in a %s Bun build
 
     expect(command.title).toBe('Update count')
     expect(command.group).toBe('Counters')
-    expect(isSnapshot({ actions: bundle.snapshot, tweaks: [] })).toBe(true)
     expect(bundle.invocation.result).toEqual({ count: 3 })
     expect(bundle.invalid.error.code).toBe('invalid_selection')
   } finally {

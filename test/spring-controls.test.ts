@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 import { analyzeSpring } from '../src/controls/spring-value.ts'
-import { isSnapshot, parseCommand } from '../src/devtools/protocol.ts'
 
 test('measures spring overshoot and the last crossing of the settling band', () => {
   const response = analyzeSpring({ stiffness: 100, damping: 10 })
@@ -41,31 +40,4 @@ test('bounds previews of undamped or very slow springs', () => {
   expect(slow.settlingMs).toBeNull()
   expect(slow.durationMs).toBe(8000)
   expect(undamped.samples.length).toBeLessThanOrEqual(481)
-})
-
-test('spring tweak frames require a complete pair within the editor bounds', () => {
-  const value = { stiffness: 170, damping: 18 }
-  const command = { type: 'tweak.set', id: 'demo.spring', value }
-  const entry = {
-    id: command.id,
-    name: 'Spring',
-    input: { type: 'spring' },
-    value,
-    override: null,
-  }
-
-  expect(parseCommand(command)).toEqual(command)
-  expect(parseCommand({ ...command, value: { stiffness: 170 } })).toBeUndefined()
-
-  expect(parseCommand({ ...command, value: { stiffness: 0, damping: 18 } })).toBeUndefined()
-
-  expect(parseCommand({ ...command, value: { stiffness: 170, damping: -1 } })).toBeUndefined()
-
-  expect(isSnapshot({ actions: [], tweaks: [entry] })).toBe(true)
-  expect(
-    isSnapshot({
-      actions: [],
-      tweaks: [{ ...entry, override: { x: 0, y: 0 } }],
-    }),
-  ).toBe(false)
 })

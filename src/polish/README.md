@@ -77,7 +77,7 @@ function Search({ submit }: { submit: () => void }) {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Tune motion in development
 
-Pass the same store to TweakProvider and the [DevTools bridge](../devtools/bridge/README.md). In the Tweaks panel, adjust speed, intensity, entrance easing and spring parameters, or simulate reduced motion and keyboard activation. Read the effective timing inside the provider and copy the settings as JSON.
+Pass the same store to TweakProvider and the [DevTools bridge](https://github.com/onyxia-js/devtools/blob/main/src/bridge/README.md). In the Tweaks panel, adjust speed, intensity, entrance easing and spring parameters, or simulate reduced motion and keyboard activation. Read the effective timing inside the provider and copy the settings as JSON.
 
 ```tsx
 import { One } from 'one'

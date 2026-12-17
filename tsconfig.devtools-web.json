@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["bun"]
-  },
-  "files": ["src/devtools/bridge/web/index.web.ts"],
-  "include": []
-}

@@ -6,7 +6,6 @@ const titles: Record<string, string> = {
   '/pandacss': 'Panda CSS controls',
   '/controls-presentations': 'Presentation controls',
   '/blocking-image': 'Blocking image example',
-  '/devtools-api': 'DevTools API example',
   '/image-crop': 'Image crop example',
   '/sortable-list': 'Sortable list example',
   '/sortable-windowed': 'Windowed sortable list example',

@@ -6,7 +6,7 @@
 
 Onyxia extends [One](https://onestack.dev/) with cross-platform APIs, headless UI primitives, developer tools, and ports of popular JavaScript libraries.
 
-Build sortable lists and data grids with your own styling, add a command palette to your app, tweak values live, or create custom devtools panels. Pick the modules you need.
+Build sortable lists and data grids with your own styling, add a command palette to your app, tweak values live, or create custom panels with [DevTools](https://github.com/onyxia-js/devtools). Pick the modules you need.
 
 ## Installation
 
@@ -31,12 +31,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/controls`](src/controls/README.md) — Shared control behavior with Onyxia-rendered UI (custom inputs, selectable lists, menus, dialogs, and sheets)
 - [`onyxia/cx`](src/cx/README.md) — Class name composition for JSX (conditional classes, CSS Module support, plain string output)
 - [`onyxia/data-grid`](src/data-grid/README.md) — A customizable data grid for large tables (virtual rows, aligned headers, selection that survives sorting and filtering)
-- [`onyxia/devtools`](src/devtools/README.md) — A Bun plugin for assembling DevTools (module resolution, contributed tabs, build-time instrumentation)
-- [`onyxia/devtools/bridge`](src/devtools/bridge/README.md) — A live connection between a running app and DevTools (remote actions, live tweaks, captured style calls, optional console forwarding)
-- [`onyxia/devtools/bridge/web`](src/devtools/bridge/web/README.md) — Web element picking for connected development apps (hover highlight, registered tweaks and props, computed CSS)
-- [`onyxia/devtools/styles`](src/devtools/styles/README.md) — Element and Panda CSS inspection for running apps (tweaks, props, computed styles, captured style calls)
-- [`onyxia/devtools/ui`](src/devtools/ui/README.md) — A shared workspace for the DevTools app (icon rail navigation, contributed panels, sample sessions)
-- [`onyxia/devtools/workspace`](src/devtools/workspace/README.md) — The built-in workspace contribution for DevTools (live tweaks, live actions, app console logs, connected sessions)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
 - [`onyxia/global-shortcuts`](src/global-shortcuts/README.md) — OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
@@ -89,7 +83,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`CheckboxInput`](src/controls/checkbox-input.tsx#L33),
 [`ColorPicker`](src/controls/color-picker.tsx#L400),
 [`CommandPalette`](src/app-commands/palette/index.tsx#L711),
-[`connectDevtoolsBridge`](src/devtools/bridge/index.ts#L131),
 [`createButton`](src/pandacss/index.tsx#L132),
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
 [`createControl`](src/pandacss/index.tsx#L69),
@@ -100,7 +93,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createTransferSecret`](src/iroh/index.ts#L110),
 [`createTray`](src/tray/index.ts#L41),
 [`createTweakStore`](src/tweaks/index.tsx#L158),
-[`createWebDevtoolsInspector`](src/devtools/bridge/web/index.web.ts#L145),
 [`cx`](src/cx/index.ts#L6),
 [`DataGrid`](src/data-grid/index.tsx#L716),
 [`DataGridOptions`](src/data-grid/model.ts#L79),
@@ -108,7 +100,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`DateRangeInput`](src/controls/date-range.tsx#L221),
 [`defineAppCommand`](src/app-commands/registry.ts#L131),
 [`defineEffect`](src/app-commands/registry.ts#L140),
-[`devtoolsPlugin`](src/devtools/index.ts#L27),
 [`Dialog`](src/controls/presentations.tsx#L255),
 [`DropdownMenu`](src/controls/presentations.tsx#L341),
 [`exportGridCsv`](src/data-grid/csv.ts#L46),
@@ -166,7 +157,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`useAttachmentPicker`](src/files/react/useAttachmentPicker.ts#L34),
 [`useAttachmentUri`](src/files/react/index.ts#L31),
 [`useCommandPalette`](src/app-commands/palette/index.tsx#L210),
-[`useDevtoolsElement`](src/devtools/bridge/web/index.web.ts#L22),
 [`useEffectHandler`](src/app-commands/hooks.ts#L145),
 [`useGridCellEditor`](src/data-grid/cell-editor.ts#L64),
 [`useGridTable`](src/data-grid/model.ts#L119),
@@ -341,18 +331,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`DeepReadonly`](src/valtio/state.ts#L21),
 [`defaultGridMessages`](src/data-grid/messages.ts#L5),
 [`DelayedGroup`](src/polish/group.tsx#L24),
-[`DevtoolsBridgeOptions`](src/devtools/bridge/index.ts#L64),
-[`DevtoolsElementOptions`](src/devtools/bridge/web/index.web.ts#L6),
-[`DevtoolsInspector`](src/devtools/bridge/index.ts#L52),
-[`devtoolsModule`](src/devtools/workspace/index.ts#L5 "onyxia/devtools/workspace"),
-[`devtoolsModule`](src/devtools/styles/index.ts#L129 "onyxia/devtools/styles"),
-[`DevtoolsModule`](src/devtools/index.ts#L15),
-[`DevtoolsPluginOptions`](src/devtools/index.ts#L7),
-[`DevtoolsPreview`](src/devtools/workspace/Preview.tsx#L44),
-[`DevtoolsResume`](src/devtools/bridge/index.ts#L30),
-[`DevtoolsSocket`](src/devtools/bridge/index.ts#L38),
-[`DevtoolsTab`](src/devtools/ui/contributions.ts#L44),
-[`DevtoolsTabProps`](src/devtools/ui/contributions.ts#L6),
 [`DialogProps`](src/controls/presentations.tsx#L39),
 [`dragCrop`](src/image-crop/geometry.ts#L211),
 [`DragDismiss`](src/polish/drag.tsx#L261),
@@ -503,7 +481,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`HoldFeedback`](src/polish/feedback.tsx#L194),
 [`HoverCard`](src/controls/hover-card.tsx#L38),
 [`HoverCardProps`](src/controls/hover-card.tsx#L16),
-[`Icon`](src/devtools/ui/Icon.tsx#L34),
 [`IconsPluginOptions`](src/icons/index.ts#L9),
 [`ImageCropActions`](src/image-crop/types.ts#L99),
 [`ImageCropEditor`](src/image-crop/types.ts#L111),
@@ -639,7 +616,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`PresentationMotion`](src/controls/motion.ts#L29),
 [`PresentationProgress`](src/controls/motion.ts#L10),
 [`ProgressBarProps`](src/controls/widgets.tsx#L319),
-[`ProjectBar`](src/devtools/ui/Chrome.tsx#L8),
 [`ProjectionSource`](src/valtio/projection.ts#L4),
 [`Proxy`](src/valtio/state.ts#L65),
 [`RadioList`](src/controls/radio-list.tsx#L39),
@@ -652,7 +628,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ReadProgress`](src/files/index.ts#L137),
 [`readRange`](src/files/index.ts#L1252),
 [`ReadTextOptions`](src/files/index.ts#L1311),
-[`recordDevtoolsStyle`](src/devtools/bridge/index.ts#L20),
 [`RecorderCapabilities`](src/recorder/types.ts#L44),
 [`RecorderError`](src/recorder/types.ts#L30),
 [`RecorderErrorCode`](src/recorder/types.ts#L19),
@@ -913,7 +888,6 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`VideoSurfaceProps`](src/video/host-types.ts#L9),
 [`WhenTrace`](src/shortcuts/engine/types/public.ts#L563),
 [`windowsOsShortcuts`](src/shortcuts/engine/presets/os/windows.ts#L69),
-[`WorkspaceTabs`](src/devtools/ui/WorkspaceTabs.tsx#L55),
 [`XYAxis`](src/controls/xy-value.ts#L10),
 [`XYPad`](src/controls/xy-pad.tsx#L222),
 [`XYPadOptions`](src/controls/xy-pad.tsx#L18),

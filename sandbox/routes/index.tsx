@@ -68,8 +68,6 @@ const fixtureGroups = [
       { label: 'Smooth corners', href: '/smooth-corners' },
       { label: 'Video', href: '/video' },
       { label: 'Video adapter', href: '/video-adapter' },
-      { label: 'DevTools preview', href: '/devtools-preview' },
-      { label: 'Live tweak API', href: '/devtools-api' },
     ],
   },
 ] as const

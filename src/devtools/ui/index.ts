@@ -1,5 +1,0 @@
-export { DevtoolsPreview } from 'onyxia/devtools/workspace/Preview.js'
-export { ProjectBar } from 'onyxia/devtools/ui/Chrome.js'
-export type { DevtoolsTab, DevtoolsTabProps } from 'onyxia/devtools/ui/contributions.js'
-export { Icon } from 'onyxia/devtools/ui/Icon.js'
-export { WorkspaceTabs } from 'onyxia/devtools/ui/WorkspaceTabs.js'

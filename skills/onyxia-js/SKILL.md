@@ -51,12 +51,12 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                                                  |
 | Pick, read, and release temporary attachments            | [`onyxia/files`](../../src/files/README.md)                                                    |
 | Render a controlled React file picker                    | [`onyxia/files/react`](../../src/files/react/README.md)                                        |
-| Configure DevTools contributions                         | [`onyxia/devtools`](../../src/devtools/README.md)                                              |
-| Connect a development app to DevTools                    | [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md)                                |
-| Pick and inspect live web elements                       | [`onyxia/devtools/bridge/web`](../../src/devtools/bridge/web/README.md)                        |
-| Add the built-in workspace tabs                          | [`onyxia/devtools/workspace`](../../src/devtools/workspace/README.md)                          |
-| Render the DevTools workspace and contribute tabs        | [`onyxia/devtools/ui`](../../src/devtools/ui/README.md)                                        |
-| Inspect Panda CSS calls in DevTools                      | [`onyxia/devtools/styles`](../../src/devtools/styles/README.md)                                |
+| Configure DevTools contributions                         | [`@onyxia-js/devtools`](https://github.com/onyxia-js/devtools/blob/main/src/README.md)                                              |
+| Connect a development app to DevTools                    | [`@onyxia-js/devtools/bridge`](https://github.com/onyxia-js/devtools/blob/main/src/bridge/README.md)                                |
+| Pick and inspect live web elements                       | [`@onyxia-js/devtools/bridge/web`](https://github.com/onyxia-js/devtools/blob/main/src/bridge/web/README.md)                        |
+| Add the built-in workspace tabs                          | [`@onyxia-js/devtools/workspace`](https://github.com/onyxia-js/devtools/blob/main/src/workspace/README.md)                          |
+| Render the DevTools workspace and contribute tabs        | [`@onyxia-js/devtools/ui`](https://github.com/onyxia-js/devtools/blob/main/src/ui/README.md)                                        |
+| Inspect Panda CSS calls in DevTools                      | [`@onyxia-js/devtools/styles`](https://github.com/onyxia-js/devtools/blob/main/src/styles/README.md)                                |
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
@@ -536,19 +536,19 @@ export function previewPadding(value: number) {
 }
 ```
 
-Apps built with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace'] })` automatically use tweak defaults in production. See the [workspace setup](../../src/devtools/workspace/README.md). Without DevTools, register `productionTweaks()` from [`onyxia/tweaks/bun`](../../src/tweaks/bun/README.md).
+Apps built with `devtoolsPlugin({ instrumentation: ['@onyxia-js/devtools/workspace'] })` automatically use tweak defaults in production. See the [workspace setup](https://github.com/onyxia-js/devtools/blob/main/src/workspace/README.md). Without DevTools, register `productionTweaks()` from [`onyxia/tweaks/bun`](../../src/tweaks/bun/README.md).
 
 A local editor can use `tweaks.subscribe(listener)` to track mounted entries and `tweaks.revert(id)` to reset an override. Without an active provider, `useTweak(12)` returns `12`. The store keeps edits in memory. Saving changes to source files or exposing the store remotely requires separate tooling.
 
 ### Explore the DevTools preview
 
-Use [`onyxia/devtools/bridge`](../../src/devtools/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['onyxia/devtools/workspace', 'onyxia/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. For a One web route with sample sessions, export the workspace preview.
+Use [`@onyxia-js/devtools/bridge`](https://github.com/onyxia-js/devtools/blob/main/src/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['@onyxia-js/devtools/workspace', '@onyxia-js/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. For a One web route with sample sessions, export the workspace preview.
 
 ```tsx
-export { DevtoolsPreview as default } from 'onyxia/devtools/ui'
+export { DevtoolsPreview as default } from '@onyxia-js/devtools/ui'
 ```
 
-For a numeric slider in DevTools, register both bounds with `useTweak(12, { name: 'Radius', input: { type: 'number', min: 0, max: 32, step: 1 } })`. Hex color defaults open a color picker, and boolean defaults render as switches. See the [workspace guide](../../src/devtools/workspace/README.md).
+For a numeric slider in DevTools, register both bounds with `useTweak(12, { name: 'Radius', input: { type: 'number', min: 0, max: 32, step: 1 } })`. Hex color defaults open a color picker, and boolean defaults render as switches. See the [workspace guide](https://github.com/onyxia-js/devtools/blob/main/src/workspace/README.md).
 
 Use [`XYPad`](../../src/controls/README.md#xy-pad) in app UI with `xAxis`, `yAxis`, and a value shaped like `{ x: 0, y: 0 }`. In DevTools, register the same point with `useTweak({ x: 0, y: 0 }, { name: 'Offset', input: { type: 'xy', xAxis, yAxis } })` to edit and reset both coordinates together.
 
@@ -556,19 +556,19 @@ Use [`EasingEditor`](../../src/controls/README.md#easing-editor) to tune a cubic
 
 Use [`SpringEditor`](../../src/controls/README.md#spring-editor) to tune stiffness and damping with a response plot and replay. Register `useTweak({ stiffness: 170, damping: 18 }, { name: 'Card spring' })` to tune and reset the pair in DevTools. Pass the pair to One’s `Values.spring(target, { ...spring, mass: 1 })` for app motion.
 
-For the experimental [web element inspector](../../src/devtools/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `onyxia/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
+For the experimental [web element inspector](https://github.com/onyxia-js/devtools/blob/main/src/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `@onyxia-js/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
 
-In a connected development app, the experimental [Styles module](../../src/devtools/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
+In a connected development app, the experimental [Styles module](https://github.com/onyxia-js/devtools/blob/main/src/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
 
 ```ts
 // one.config.ts
-import { devtoolsPlugin } from 'onyxia/devtools'
+import { devtoolsPlugin } from '@onyxia-js/devtools'
 
 export default {
   bun: {
     plugins:
       process.env.NODE_ENV === 'development'
-        ? [devtoolsPlugin({ modules: ['onyxia/devtools/styles'] })]
+        ? [devtoolsPlugin({ instrumentation: ['@onyxia-js/devtools/styles'] })]
         : [],
   },
 }
@@ -598,8 +598,8 @@ Add `-j` to start the app hidden, as in `/usr/bin/open -g -j -a "/absolute/path/
 
 In an app, use `one check` to validate its imports, JSX, and types. In this repository, run `bun install` and `bun run build` at the root, then `cd sandbox`, `bun install`, and `bun run dev` to try the examples against the local package.
 
-- [`/`](../../sandbox/routes/index.tsx) renders the standalone DevTools preview.
-- [`/devtools-api`](../../sandbox/routes/devtools-api.tsx) combines an editable step size with a component-owned increment action.
+- [`/devtools-preview`](https://github.com/onyxia-js/devtools/blob/main/sandbox/routes/devtools-preview+spa.tsx) renders the standalone DevTools preview.
+- [`/devtools-api`](https://github.com/onyxia-js/devtools/blob/main/sandbox/routes/devtools-api+spa.tsx) combines an editable step size with a component-owned increment action.
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
 - [`/richtext`](../../sandbox/routes/richtext.tsx) demonstrates app-owned formatting controls, link editing, history, and read-only mode.
 - [`/sortable-list`](../../sandbox/routes/sortable-list+spa.tsx) demonstrates touch reordering, edge auto-scroll, and move buttons.
