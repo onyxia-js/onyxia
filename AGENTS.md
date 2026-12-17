@@ -50,13 +50,21 @@ Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the modu
 - Prefer shared implementations and One's cross-platform APIs. When behavior or imports differ substantially by host, isolate them in `.<platform>.ts` or `.<platform>.tsx` files and import the module without the platform suffix. Use `One.platform` for small runtime branches. Do not use `process.env.ONE_PLATFORM` in Onyxia code. When changing this boundary, verify that the built package resolves the intended platform implementation for consumers.
 - Do not use a WebView as a workaround for native support on iOS, Android, Linux, or macOS unless the user explicitly requests that workaround. Fix missing native behavior at the appropriate layer and report any host gaps that remain.
 
+## Manage state in component hooks
+
+Default to `onyxia/valtio` for headless hooks that manage multiple pieces of UI state. Use React state for a single independent value such as a toggle or selected tab. Derive values from existing inputs wherever possible. Keep continuous motion and gestures in One reactive values, and use refs for DOM resources and imperative bookkeeping.
+
+- Return a stable controller with a live `state` proxy exposed through `readonly()`. Keep the mutable proxy private and expose actions and element bindings on the controller.
+- Subscribe where the state is rendered. Both built-in components and custom markup should use `useSnapshot` from `onyxia/valtio`, for example `const { playing } = useSnapshot(player.state)`. Avoid component-specific subscription hooks such as `useVideoState`.
+- Keep the controller hook free of broad subscriptions. Pass the controller to independently rendered children so each reads only the fields it needs. Ensure bindings that depend on reactive state track those reads in the consuming component.
+- When introducing or migrating a controller, test that an unrelated state change skips the consumer and a relevant change updates it. For example, playback position alone should leave a play button unchanged.
+
 ## Choose when to use a state machine
 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
 
-- Use derived values for data you can compute from existing inputs. Use local state for independent values such as a toggle or selected tab.
 - Use one named status for mutually exclusive modes such as `editing`, `saving`, and `saved`. A short async handler is usually enough when it owns the sequence and recovery is straightforward.
-- Use a plain reducer when several events update related data. A reducer or transition table can also implement a state machine. Use `onyxia/robot` when declaring transitions by state makes the rules easier to review and test, and `onyxia/robot/react` to run that machine in a React component.
+- Use a reducer or transition table to express related updates when that makes the rules clearer. Use `onyxia/robot` when declaring transitions by state makes the rules easier to review and test, and `onyxia/robot/react` to run that machine in a React component. Keep machine-owned state in the machine and avoid duplicating it in a proxy.
 - Keep independent concerns separate. Keep IDs, counters, progress, and payloads in ordinary data or machine context unless they change which events the workflow accepts.
 
 Write down the trickiest event sequence before choosing. For an upload, try start, cancel, restart, then completion of the old attempt. Only the current attempt may complete the upload. Robot's promise-based `invoke` discards results from an exited invocation. Aborting the underlying request requires a transport mechanism such as an abort signal. Test the sequence when event order matters.
