@@ -542,6 +542,8 @@ A local editor can use `tweaks.subscribe(listener)` to track mounted entries and
 
 ### Explore the DevTools preview
 
+Run `bun run devtools:preview` in the Onyxia repository on macOS to compare [Meter examples](../../sandbox/components/Meter.preview.tsx). In a consuming One app, include `'@onyxia-js/devtools/preview'` in the plugin's `modules`, export named components from `*.preview.tsx` outside the routes directory, and run `bun run onyxia-preview`. See the [component preview guide](https://github.com/onyxia-js/devtools#component-previews-on-macos).
+
 Use [`@onyxia-js/devtools/bridge`](https://github.com/onyxia-js/devtools/blob/main/src/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['@onyxia-js/devtools/workspace', '@onyxia-js/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. For a One web route with sample sessions, export the workspace preview.
 
 ```tsx
@@ -598,7 +600,7 @@ Add `-j` to start the app hidden, as in `/usr/bin/open -g -j -a "/absolute/path/
 
 In an app, use `one check` to validate its imports, JSX, and types. In this repository, run `bun install` and `bun run build` at the root, then `cd sandbox`, `bun install`, and `bun run dev` to try the examples against the local package.
 
-- [`/devtools-preview`](https://github.com/onyxia-js/devtools/blob/main/sandbox/routes/devtools-preview+spa.tsx) renders the standalone DevTools preview.
+- [`/devtools-preview`](../../sandbox/routes/devtools-preview+spa.tsx) renders the standalone DevTools preview.
 - [`/devtools-api`](https://github.com/onyxia-js/devtools/blob/main/sandbox/routes/devtools-api+spa.tsx) combines an editable step size with a component-owned increment action.
 - [`/smooth-corners`](../../sandbox/routes/smooth-corners.tsx) demonstrates a surface that resizes with its content.
 - [`/richtext`](../../sandbox/routes/richtext.tsx) demonstrates app-owned formatting controls, link editing, history, and read-only mode.

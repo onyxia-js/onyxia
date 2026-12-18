@@ -8,6 +8,7 @@ const fixtureGroups = [
   {
     title: 'Controls and commands',
     fixtures: [
+      { label: 'DevTools preview', href: '/devtools-preview' },
       { label: 'Controls', href: '/controls' },
       { label: 'Choices', href: '/controls-choices' },
       { label: 'Presentation controls', href: '/controls-presentations' },

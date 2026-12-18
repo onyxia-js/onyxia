@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "panda build && one dev",
+    "preview": "onyxia-preview",
+    "test:preview": "onyxia-preview --test scripts/preview-test.ts",
     "panda:dev": "panda dev",
     "panda:build": "panda build",
     "iroh:desktop": "bun scripts/iroh-desktop.ts",
@@ -25,6 +27,7 @@
     "qrcode": "1.5.4"
   },
   "devDependencies": {
+    "@onyxia-js/devtools": "0.1.0-beta.0",
     "@pandacss/dev": "2.7.0",
     "@pandacss/preset-base": "2.7.0",
     "@pandacss/preset-panda": "2.7.0",

@@ -1,4 +1,4 @@
-import { productionTweaks } from 'onyxia/tweaks/bun'
+import { devtoolsPlugin } from '@onyxia-js/devtools'
 import { irohViewPlugin, irohWasmPlugin } from './iroh-wasm-plugin.ts'
 
 const relay = process.env.ONYXIA_IROH_RELAY_URL
@@ -15,7 +15,14 @@ if (
 export default {
   bun: {
     plugins: [
-      productionTweaks(),
+      devtoolsPlugin({
+        root: import.meta.dir,
+        modules: [
+          '@onyxia-js/devtools/preview',
+          '@onyxia-js/devtools/workspace',
+          '@onyxia-js/devtools/styles',
+        ],
+      }),
       irohWasmPlugin,
       await irohViewPlugin(),
     ],

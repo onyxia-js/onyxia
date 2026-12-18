@@ -16,4 +16,6 @@ README conventions.
 
 ## DevTools
 
-The [DevTools repository](https://github.com/onyxia-js/devtools) owns the desktop app, panels, bridge, plugin, relay, and connected sandbox. Run `bun run sandbox` from that checkout. Onyxia supplies the app commands, controls, and tweak APIs that DevTools uses.
+Run `bun run devtools:preview` from the repository root on macOS to build Onyxia and open the sandbox's component previews. Select **Meter · Compare** to compare the examples in [Meter.preview.tsx](sandbox/components/Meter.preview.tsx). Edit **value** in Storage or **Diameter** in Adjustable. Add named exports in `sandbox/components/*.preview.tsx` to extend the catalog.
+
+Run `bun run --cwd sandbox test:preview` after building to test the component window headlessly. The sandbox's `/devtools-preview` route also loads the published workspace and Styles panels with sample data. For a live relay and inspected demo app, run `bun run sandbox` in the [DevTools repository](https://github.com/onyxia-js/devtools).

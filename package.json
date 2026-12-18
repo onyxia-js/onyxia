@@ -180,6 +180,7 @@
   "scripts": {
     "build": "tsc && tsc -p tsconfig.lightbox-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/controls/controls.module.css dist/controls/ && cp src/polish/transitions.module.css dist/polish/ && cp src/app-commands/palette/palette.module.css dist/app-commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/charts/chart.module.css dist/charts/ && cp src/image-crop/image-crop.module.css dist/image-crop/ && cp src/lightbox/viewer.module.css dist/lightbox/ && cp src/lightbox/LICENSE.lightbox dist/lightbox/ && cp src/video/video.module.css dist/video/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/robot dist/ && cp -R src/recorder/native dist/recorder/ && cp -R src/video-frame/native dist/video-frame/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
+    "devtools:preview": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun run --cwd sandbox preview",
     "prepack": "bun run build",
     "lint:markdown": "bun scripts/lint-module-readmes.ts",
     "format": "onyxia-fmt",

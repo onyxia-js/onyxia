@@ -7,3 +7,4 @@
 /test-results/
 /native/**/.one-native-source.json
 /native/**/.one-native-source.swift.txt
+/.onyxia-preview-*/
