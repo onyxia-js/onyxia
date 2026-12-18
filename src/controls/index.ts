@@ -122,3 +122,29 @@ export {
 export type { XYPadOptions, XYPadProps } from 'onyxia/controls/xy-pad.js'
 export { useXYPad, XYPad } from 'onyxia/controls/xy-pad.js'
 export type { XYAxis, XYPoint } from 'onyxia/controls/xy-value.js'
+export {
+  Stepper,
+  AngleInput,
+  AnchorPicker,
+  VectorInput,
+  GradientPicker,
+  formatGradient,
+  useNumberScrub,
+  useStepper,
+  useAngleInput,
+  useAnchorPicker,
+  useVectorInput,
+  useGradientPicker,
+} from 'onyxia/controls/design.js'
+
+export type {
+  StepperProps,
+  AngleInputProps,
+  Anchor,
+  AnchorPickerProps,
+  Vector,
+  VectorInputProps,
+  Gradient,
+  GradientStop,
+  GradientPickerProps,
+} from 'onyxia/controls/design.js'

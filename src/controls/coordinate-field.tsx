@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { TextInput } from 'onyxia/controls/editors.js'
 
 export function CoordinateField({
@@ -13,7 +13,7 @@ export function CoordinateField({
   min?: number
   max?: number
   className?: string
-  label: string
+  label: ReactNode
   value: number
   disabled?: boolean
   commit: (value: number) => void

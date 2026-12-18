@@ -1418,3 +1418,53 @@
 .sheetSurface > .surfaceTitle {
   touch-action: none;
 }
+
+.designRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.angleDial {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  border: 2px solid currentColor;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3px;
+  touch-action: none;
+}
+
+.angleNeedle {
+  width: 3px;
+  height: 16px;
+  background: currentColor;
+}
+
+.anchorGrid {
+  display: flex;
+  flex-wrap: wrap;
+  width: 96px;
+  touch-action: none;
+}
+
+.anchorPoint {
+  width: 32px;
+  height: 32px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  opacity: 0.4;
+}
+
+.anchorPoint[aria-pressed="true"] {
+  opacity: 1;
+  background: currentColor;
+}
+
+.gradientPreview {
+  height: 56px;
+  border-radius: 8px;
+}

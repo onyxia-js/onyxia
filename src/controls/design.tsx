@@ -1,0 +1,784 @@
+import { useCallback, useState, useRef, useLayoutEffect } from 'react'
+import { Gestures, useGesture, type GestureEvent } from 'one/gestures'
+import { proxy, readonly, useSnapshot } from 'onyxia/valtio/index.js'
+import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
+import { ColorPicker } from 'onyxia/controls/color-picker.js'
+import { Slider } from 'onyxia/controls/widgets.js'
+import styles from './controls.module.css'
+
+type DesignOptions<T> = {
+  /** Accessible control name. */
+  label: string
+  /** Controlled value. */
+  value?: T
+  /** Initial uncontrolled value. */
+  defaultValue?: T
+  /** Reports edits. */
+  onValueChange?: (value: T) => void
+  /** Prevents edits. */
+  disabled?: boolean
+  /** Root class. */
+  className?: string
+}
+
+function useSingle<T>(options: DesignOptions<T>, fallback: T) {
+  const [inner, set] = useState(options.defaultValue ?? fallback)
+  const value = options.value ?? inner
+  function change(next: T) {
+    if (options.disabled || Object.is(value, next)) {
+      return
+    }
+
+    if (options.value === undefined) {
+      set(() => next)
+    }
+
+    options.onValueChange?.(next)
+  }
+
+  return { value, change }
+}
+
+function snap(n: number, min: number, max: number, step: number) {
+  return Math.min(
+    max,
+    Math.max(min, Number((min + Math.round((n - min) / step) * step).toFixed(10))),
+  )
+}
+
+/** Horizontal drag bindings. Each four pixels moves one step from the starting value. */
+export function useNumberScrub({
+  value,
+  step = 1,
+  disabled,
+  onValueChange,
+}: {
+  /** Current number. */
+  value: number
+  /** Amount per increment. */
+  step?: number
+  /** Disables dragging. */
+  disabled?: boolean
+  /** Receives the proposed number. */
+  onValueChange: (value: number) => void
+}) {
+  const start = useRef(0)
+
+  return useGesture(
+    disabled
+      ? undefined
+      : Gestures.pan({
+          minDist: 3,
+          maxPointers: 1,
+          onStart() {
+            start.current = value
+          },
+          onChange(event) {
+            onValueChange(start.current + Math.round(event.translation.x / 4) * step)
+          },
+          onFinalize(_, success) {
+            if (!success) {
+              onValueChange(start.current)
+            }
+          },
+        }),
+  )
+}
+
+/** Bounded integer input settings. */
+export type StepperProps = DesignOptions<number> & {
+  /** Lower bound, default zero. */
+  min?: number
+  /** Upper bound, default ten. */
+  max?: number
+  /** Positive integer increment. */
+  step?: number
+}
+
+/** Provides bounded integer edits and drag bindings. */
+export function useStepper(options: StepperProps) {
+  const min = Math.ceil(options.min ?? 0),
+    upper = Math.max(min, Math.floor(options.max ?? 10)),
+    step = Math.max(1, Math.round(options.step ?? 1)),
+    max = min + Math.floor((upper - min) / step) * step
+
+  const current = useSingle(options, min)
+  const normalize = (n: number) => snap(n, min, max, step)
+  const value = normalize(current.value)
+  function setValue(n: number) {
+    if (Number.isFinite(n)) {
+      current.change(normalize(n))
+    }
+  }
+
+  const ref = useNumberScrub({ value, step, disabled: options.disabled, onValueChange: setValue })
+
+  return {
+    value,
+    ref,
+    setValue,
+    increment: () => setValue(value + step),
+    decrement: () => setValue(value - step),
+    canIncrement: !options.disabled && value < max,
+    canDecrement: !options.disabled && value > min,
+  }
+}
+
+/** An integer editor with buttons and a draggable label. */
+export function Stepper(props: StepperProps) {
+  const control = useStepper(props)
+
+  return (
+    <div className={props.className}>
+      <div className={styles.designRow}>
+        <button type="button" disabled={!control.canDecrement} onClick={control.decrement}>
+          Decrease
+        </button>
+        <CoordinateField
+          label={<span ref={control.ref}>{props.label}</span>}
+          value={control.value}
+          disabled={props.disabled}
+          commit={control.setValue}
+        />
+        <button type="button" disabled={!control.canIncrement} onClick={control.increment}>
+          Increase
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Degree editor settings. */
+export type AngleInputProps = DesignOptions<number> & {
+  /** Positive angular increment in degrees. */
+  step?: number
+}
+
+/** Provides clockwise dial, keyboard and numeric scrubbing bindings. */
+export function useAngleInput(options: AngleInputProps) {
+  const step = options.step && options.step > 0 ? options.step : 1
+  const current = useSingle(options, 0)
+  const wrap = (n: number) => ((n % 360) + 360) % 360
+  const value = wrap(current.value)
+  function setValue(n: number, increment = step) {
+    if (Number.isFinite(n)) {
+      current.change(wrap(Math.round(n / increment) * increment))
+    }
+  }
+
+  const dial = useRef<HTMLButtonElement | null>(null)
+  const shift = useRef(false)
+  function turn(e: GestureEvent) {
+    const box = dial.current?.getBoundingClientRect()
+
+    if (!box) {
+      return
+    }
+
+    const x = e.windowX - box.left - box.width / 2,
+      y = e.windowY - box.top - box.height / 2
+
+    if (x || y) {
+      setValue((Math.atan2(x, -y) * 180) / Math.PI, shift.current ? 15 : step)
+    }
+  }
+
+  const bind = useGesture(
+    options.disabled
+      ? undefined
+      : Gestures.exclusive(
+          Gestures.pan({ minDist: 2, onStart: turn, onChange: turn }),
+          Gestures.tap({
+            onEnd(e, ok) {
+              if (ok) {
+                turn(e)
+              }
+            },
+          }),
+        ),
+  )
+
+  const scrubRef = useNumberScrub({
+    value,
+    step,
+    disabled: options.disabled,
+    onValueChange: setValue,
+  })
+
+  const dialProps = {
+    ref: useCallback(
+      (node: HTMLButtonElement | null) => {
+        dial.current = node
+        return bind(node)
+      },
+      [bind],
+    ),
+    disabled: options.disabled,
+    'aria-label': options.label,
+    role: 'slider' as const,
+    'aria-valuemin': 0,
+    'aria-valuemax': 360,
+    'aria-valuenow': value,
+    onPointerDown: (e: { shiftKey: boolean }) => {
+      shift.current = e.shiftKey
+    },
+    onKeyDown: (e: { key: string; shiftKey: boolean; preventDefault(): void }) => {
+      shift.current = e.shiftKey
+
+      const direction = ['ArrowUp', 'ArrowRight'].includes(e.key)
+        ? 1
+        : ['ArrowDown', 'ArrowLeft'].includes(e.key)
+          ? -1
+          : 0
+
+      if (direction) {
+        e.preventDefault()
+
+        const amount = e.shiftKey ? 15 : step
+
+        setValue(value + direction * amount, amount)
+      }
+    },
+    onKeyUp: () => {
+      shift.current = false
+    },
+  }
+
+  return { value, setValue, dialProps, scrubRef }
+}
+
+/** A wrapping degree dial with direct entry. */
+export function AngleInput(props: AngleInputProps) {
+  const a = useAngleInput(props)
+
+  return (
+    <div className={props.className}>
+      <div className={styles.designRow}>
+        <button
+          type="button"
+          {...a.dialProps}
+          className={styles.angleDial}
+          style={{ transform: 'rotate(' + a.value + 'deg)' }}
+        >
+          <span className={styles.angleNeedle} />
+        </button>
+        <span ref={a.scrubRef}>Degrees</span>
+        <CoordinateField
+          label={props.label}
+          disabled={props.disabled}
+          value={a.value}
+          commit={a.setValue}
+        />
+      </div>
+    </div>
+  )
+}
+
+const anchors = [
+  'top left',
+  'top',
+  'top right',
+  'left',
+  'center',
+  'right',
+  'bottom left',
+  'bottom',
+  'bottom right',
+] as const
+
+/** A CSS position on the nine-point grid. */
+export type Anchor = (typeof anchors)[number]
+/** Position selection settings. */
+export type AnchorPickerProps = DesignOptions<Anchor>
+
+/** Provides drag preview and button bindings for nine discrete positions. */
+export function useAnchorPicker(options: AnchorPickerProps) {
+  const current = useSingle<Anchor>(options, 'center')
+  const grid = useRef<HTMLDivElement | null>(null)
+  const cancelled = useRef(false)
+  const [preview, setPreview] = useState<Anchor>()
+  function sample(e: GestureEvent) {
+    const box = grid.current?.getBoundingClientRect()
+
+    if (!box?.width || !box.height) {
+      return
+    }
+
+    const cell = (v: number) => Math.min(2, Math.max(0, Math.floor(v * 3)))
+
+    return anchors[
+      cell((e.windowY - box.top) / box.height) * 3 + cell((e.windowX - box.left) / box.width)
+    ]
+  }
+
+  const bind = useGesture(
+    options.disabled
+      ? undefined
+      : Gestures.pan({
+          minDist: 3,
+          onStart(e) {
+            cancelled.current = false
+            setPreview(sample(e))
+          },
+          onChange(e) {
+            if (!cancelled.current) {
+              setPreview(sample(e))
+            }
+          },
+          onFinalize(e, ok) {
+            setPreview(undefined)
+
+            const next = sample(e)
+
+            if (ok && !cancelled.current && next) {
+              current.change(next)
+            }
+          },
+        }),
+  )
+
+  const value = preview ?? current.value
+
+  return {
+    value,
+    anchors,
+    setValue: current.change,
+    gridProps: {
+      ref: useCallback(
+        (node: HTMLDivElement | null) => {
+          grid.current = node
+          return bind(node)
+        },
+        [bind],
+      ),
+      'aria-label': options.label,
+      role: 'group' as const,
+      onKeyDown: (e: { key: string }) => {
+        if (e.key === 'Escape') {
+          cancelled.current = true
+          setPreview(undefined)
+        }
+      },
+    },
+    getPointProps: (point: Anchor) => ({
+      'aria-label': point,
+      'aria-pressed': value === point,
+      disabled: options.disabled,
+      onClick: () => current.change(point),
+    }),
+  }
+}
+
+/** Selects a CSS position by clicking or dragging. */
+export function AnchorPicker(props: AnchorPickerProps) {
+  const a = useAnchorPicker(props)
+
+  return (
+    <div className={props.className}>
+      {props.label}
+      <div {...a.gridProps} className={styles.anchorGrid}>
+        {a.anchors.map((point) => (
+          <button
+            type="button"
+            key={point}
+            {...a.getPointProps(point)}
+            className={styles.anchorPoint}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+type AxisSetting<T> = T | readonly T[]
+
+/** Two to four coordinates. */
+export type Vector =
+  | readonly [number, number]
+  | readonly [number, number, number]
+  | readonly [number, number, number, number]
+
+/** Coordinate bounds and display settings. */
+export type VectorInputProps = DesignOptions<Vector> & {
+  /** Initial proportional editing mode. Omit to hide the toggle. */
+  linked?: boolean
+  /** Per-coordinate names. */
+  labels?: readonly string[]
+  /** Shared or individual suffixes. */
+  unit?: AxisSetting<string>
+  /** Minimum per coordinate. */
+  min?: AxisSetting<number>
+  /** Maximum per coordinate. */
+  max?: AxisSetting<number>
+  /** Scrub and rounding increments. */
+  step?: AxisSetting<number>
+}
+
+function axis<T extends string | number>(
+  setting: AxisSetting<T> | undefined,
+  i: number,
+  fallback: T,
+): T {
+  return (typeof setting === 'object' ? setting[i] : setting) ?? fallback
+}
+
+/** Controls linked coordinates. A zero starting axis applies a shared offset. */
+export function useVectorInput(props: VectorInputProps) {
+  const latest = useRef(props)
+  const [model] = useState(() => {
+    const state = proxy({
+      value: props.value ?? props.defaultValue ?? ([0, 0] as Vector),
+      linked: !!props.linked,
+    })
+
+    function setAxis(index: number, n: number) {
+      const p = latest.current
+      const values = state.value
+      const old = values[index]
+
+      if (p.disabled || old === undefined || !Number.isFinite(n)) {
+        return
+      }
+
+      function limit(v: number, i: number) {
+        const step = axis(p.step, i, 0.01)
+
+        return snap(v, axis(p.min, i, -1000000), axis(p.max, i, 1000000), step > 0 ? step : 0.01)
+      }
+
+      const target = limit(n, index)
+
+      if (target === old) {
+        return
+      }
+
+      const next = values.map((v, i) =>
+        i === index
+          ? target
+          : !state.linked
+            ? v
+            : limit(old === 0 ? v + target : (v * target) / old, i),
+      ) as unknown as Vector
+
+      if (!p.value) {
+        state.value = next
+      }
+
+      p.onValueChange?.(next)
+    }
+
+    function toggleLinked() {
+      if (!latest.current.disabled) {
+        state.linked = !state.linked
+      }
+    }
+
+    return { state, controller: { state$: readonly(state), setAxis, toggleLinked } }
+  })
+
+  useLayoutEffect(() => {
+    latest.current = props
+    if (props.value) {
+      model.state.value = props.value
+    }
+  }, [props, model])
+
+  return model.controller
+}
+
+function AxisField({
+  label,
+  value,
+  step,
+  disabled,
+  commit,
+}: {
+  label: string
+  value: number
+  step: number
+  disabled?: boolean
+  commit: (n: number) => void
+}) {
+  const ref = useNumberScrub({ value, step, disabled, onValueChange: commit })
+
+  return (
+    <div>
+      <CoordinateField
+        label={<span ref={ref}>{label}</span>}
+        value={value}
+        disabled={disabled}
+        commit={commit}
+      />
+    </div>
+  )
+}
+
+/** Numeric tuple fields with draggable labels and optional linking. */
+export function VectorInput(props: VectorInputProps) {
+  const control = useVectorInput(props)
+  const state = useSnapshot(control.state$)
+
+  return (
+    <div className={props.className}>
+      {props.label}
+      <div className={styles.designRow}>
+        {state.value.map((value, i) => (
+          <AxisField
+            key={i}
+            label={(props.labels?.[i] ?? 'XYZW'[i]) + axis(props.unit, i, '')}
+            value={value}
+            step={axis(props.step, i, 0.01)}
+            disabled={props.disabled}
+            commit={(n) => control.setAxis(i, n)}
+          />
+        ))}
+        {props.linked !== undefined && (
+          <button
+            type="button"
+            disabled={props.disabled}
+            aria-pressed={state.linked}
+            onClick={control.toggleLinked}
+          >
+            {state.linked ? 'Unlink' : 'Link'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** A gradient with percentage positions and clockwise degrees. */
+export type Gradient = {
+  /** CSS gradient family. */
+  kind: 'linear' | 'radial' | 'conic'
+  /** Direction or starting angle. */
+  angle: number
+  /** Horizontal and vertical percentages. */
+  center: readonly [number, number]
+  /** At least two stops ordered by position. */
+  stops: readonly GradientStop[]
+}
+
+/** A color at a percentage along a ramp. */
+export type GradientStop = {
+  /** CSS color with optional alpha. */
+  color: string
+  /** Offset from zero to 100. */
+  position: number
+}
+
+/** Gradient editor settings. */
+export type GradientPickerProps = DesignOptions<Gradient>
+
+const initialGradient: Gradient = {
+  kind: 'linear',
+  angle: 90,
+  center: [50, 50],
+  stops: [
+    { color: '#334488', position: 0 },
+    { color: '#ffaa88', position: 100 },
+  ],
+}
+
+/** Formats a gradient for a CSS background. */
+export function formatGradient(g: Gradient) {
+  const center = 'at ' + g.center[0] + '% ' + g.center[1] + '%'
+  const direction =
+    g.kind === 'linear'
+      ? g.angle + 'deg'
+      : g.kind === 'radial'
+        ? 'circle ' + center
+        : 'from ' + g.angle + 'deg ' + center
+
+  return (
+    g.kind +
+    '-gradient(' +
+    direction +
+    ', ' +
+    g.stops.map((s) => s.color + ' ' + s.position + '%').join(', ') +
+    ')'
+  )
+}
+
+/** Manages gradient geometry and keeps selection with a stop as it crosses others. */
+export function useGradientPicker(props: GradientPickerProps) {
+  const latest = useRef(props)
+  const [model] = useState(() => {
+    const state = proxy({
+      value: props.value ?? props.defaultValue ?? initialGradient,
+      selected: 0,
+    })
+
+    function update(
+      change: Partial<Omit<Gradient, 'stops'>>,
+      stops = state.value.stops,
+      selected = state.selected,
+    ) {
+      const p = latest.current
+
+      if (p.disabled) {
+        return
+      }
+
+      const next: Gradient = {
+        ...state.value,
+        ...change,
+        center: [...(change.center ?? state.value.center)],
+        stops: stops.map((s) => ({ ...s })),
+      }
+
+      state.selected = selected
+      if (!p.value) {
+        state.value = next
+      }
+
+      p.onValueChange?.(next)
+    }
+
+    function select(i: number) {
+      if (!latest.current.disabled && state.value.stops[i]) {
+        state.selected = i
+      }
+    }
+
+    function editStop(change: Partial<GradientStop>, insert = false) {
+      const stops = [...state.value.stops]
+      const stop = { ...stops[state.selected], ...change }
+
+      if (!Number.isFinite(stop.position)) {
+        return
+      }
+
+      stop.position = Math.min(100, Math.max(0, stop.position))
+      if (insert) {
+        stops.push(stop)
+      } else {
+        stops[state.selected] = stop
+      }
+
+      stops.sort((a, b) => a.position - b.position)
+      update({}, stops, stops.indexOf(stop))
+    }
+
+    function removeStop() {
+      const stops = state.value.stops.filter((_, i) => i !== state.selected)
+
+      if (stops.length >= 2) {
+        update({}, stops, Math.min(state.selected, stops.length - 1))
+      }
+    }
+
+    return {
+      state,
+      controller: {
+        state$: readonly(state),
+        select,
+        setGeometry: (change: Partial<Omit<Gradient, 'stops'>>) => update(change),
+        setStop: (change: Partial<GradientStop>) => editStop(change),
+        addStop: (position: number) => editStop({ position }, true),
+        removeStop,
+      },
+    }
+  })
+
+  useLayoutEffect(() => {
+    latest.current = props
+    if (props.value) {
+      model.state.value = props.value
+      model.state.selected = Math.min(model.state.selected, props.value.stops.length - 1)
+    }
+  }, [props, model])
+
+  return model.controller
+}
+
+/** Edits gradient geometry, stop positions, colors and opacity. */
+export function GradientPicker(props: GradientPickerProps) {
+  const control = useGradientPicker(props)
+  const { selected, value } = useSnapshot(control.state$)
+  const stop = value.stops[selected]
+  const disabled = props.disabled
+
+  return (
+    <div className={props.className}>
+      {props.label}
+      <div className={styles.gradientPreview} style={{ background: formatGradient(value) }} />
+      <div className={styles.designRow}>
+        {(['linear', 'radial', 'conic'] as const).map((kind) => (
+          <button
+            type="button"
+            key={kind}
+            disabled={disabled}
+            aria-pressed={kind === value.kind}
+            onClick={() => control.setGeometry({ kind })}
+          >
+            {kind}
+          </button>
+        ))}
+      </div>
+      {value.kind !== 'radial' && (
+        <AngleInput
+          label="Angle"
+          disabled={disabled}
+          value={value.angle}
+          onValueChange={(angle) => control.setGeometry({ angle })}
+        />
+      )}
+      {value.kind !== 'linear' && (
+        <VectorInput
+          label="Center"
+          disabled={disabled}
+          value={value.center}
+          min={0}
+          max={100}
+          unit="%"
+          step={1}
+          onValueChange={([x, y]) => control.setGeometry({ center: [x, y] })}
+        />
+      )}
+      <div className={styles.designRow}>
+        {value.stops.map((s, i) => (
+          <button
+            type="button"
+            key={i}
+            aria-pressed={selected === i}
+            disabled={disabled}
+            onClick={() => control.select(i)}
+          >
+            Stop {i + 1} ({s.position}%)
+          </button>
+        ))}
+        <button type="button" disabled={disabled} onClick={() => control.addStop(50)}>
+          Add stop
+        </button>
+        <button
+          type="button"
+          disabled={disabled || value.stops.length <= 2}
+          onClick={control.removeStop}
+        >
+          Remove stop
+        </button>
+      </div>
+      {stop && (
+        <>
+          <Slider
+            label="Stop position"
+            showValue
+            disabled={disabled}
+            min={0}
+            max={100}
+            value={stop.position}
+            onValueChange={(position) => control.setStop({ position })}
+          />
+          <ColorPicker
+            label="Stop color"
+            showAlpha
+            disabled={disabled}
+            value={stop.color}
+            onValueChange={(color) => control.setStop({ color })}
+          />
+        </>
+      )}
+    </div>
+  )
+}

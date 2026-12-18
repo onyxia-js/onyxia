@@ -930,3 +930,95 @@ test('custom sortable rows preview, cancel and commit keyboard moves', async () 
     }
   }
 })
+
+import {
+  useVectorInput,
+  useGradientPicker,
+  useStepper,
+  useAngleInput,
+  useAnchorPicker,
+  formatGradient,
+} from 'onyxia/controls'
+
+import { useSnapshot } from 'onyxia/valtio'
+
+test('design controls respect bounds, wrapping and disabled edits', async () => {
+  const gesture = spyOn(gestures, 'useGesture').mockImplementation(() => () => {})
+
+  try {
+    await withHook(
+      () => ({
+        stepper: useStepper({ label: 'Count', min: 1, max: 6, step: 2 }),
+        angle: useAngleInput({ label: 'Tilt' }),
+        anchor: useAnchorPicker({ label: 'Origin', disabled: true }),
+      }),
+      async (read) => {
+        await act(async () => {
+          read().stepper.setValue(99)
+          read().angle.setValue(-15)
+          read().anchor.setValue('right')
+        })
+
+        expect(read().angle.value).toBe(345)
+        expect(read().anchor.value).toBe('center')
+        expect(read().stepper.value).toBe(5)
+        expect(read().stepper.canIncrement).toBe(false)
+      },
+    )
+  } finally {
+    gesture.mockRestore()
+  }
+})
+
+test('linked axes and stop selection notify only their subscribers', async () => {
+  let renders = 0
+
+  await withHook(
+    () => {
+      const vector = useVectorInput({ label: 'Size', defaultValue: [0, 4], linked: true })
+      const gradient = useGradientPicker({ label: 'Fill' })
+      const linked = useSnapshot(vector.state$).linked
+      const selected = useSnapshot(gradient.state$).selected
+
+      renders++
+      return { vector, gradient, linked, selected }
+    },
+    async (read) => {
+      const { vector, gradient } = read()
+      const before = renders
+
+      await act(async () => {
+        vector.setAxis(0, 2)
+        gradient.setGeometry({ kind: 'conic' })
+      })
+
+      expect(vector.state$.value).toEqual([2, 6])
+      expect(renders).toBe(before)
+      await act(async () => {
+        vector.setAxis(0, 4)
+        vector.toggleLinked()
+        gradient.addStop(60)
+      })
+
+      expect(vector.state$.value).toEqual([4, 12])
+      expect(read().linked).toBe(false)
+      expect(read().selected).toBe(1)
+      expect(read().gradient).toBe(gradient)
+      await act(async () => {
+        gradient.setStop({ position: 100, color: '#ffffff' })
+        gradient.setStop({ position: 40 })
+      })
+
+      expect(formatGradient(gradient.state$.value)).toContain(
+        'conic-gradient(from 90deg at 50% 50%, #334488 0%, #ffffff 40%',
+      )
+
+      await act(async () => {
+        gradient.removeStop()
+        gradient.removeStop()
+      })
+
+      expect(gradient.state$.value.stops.length).toBe(2)
+    },
+  )
+})
