@@ -1,8 +1,9 @@
+import { cx } from 'onyxia/cx/index.js'
 import { parseGradient } from 'onyxia/controls/gradient.js'
 import { TextInput } from 'onyxia/controls/editors.js'
 import { useCallback, useState, useRef, useLayoutEffect } from 'react'
 import { Gestures, useGesture, type GestureEvent } from 'one/gestures'
-import { proxy, readonly, useSnapshot } from 'onyxia/valtio/index.js'
+import { proxy, readonly, useSnapshot, type Snapshot } from 'onyxia/valtio/index.js'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import { ColorPicker } from 'onyxia/controls/color-picker.js'
 import { Slider } from 'onyxia/controls/widgets.js'
@@ -89,6 +90,11 @@ export function useNumberScrub({
 
 /** Bounded integer input settings. */
 export type StepperProps = DesignOptions<number> & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<
+    Record<'root' | 'row' | 'decrement' | 'increment' | 'scrub' | 'input', string>
+  >
+
   /** Lower bound, default zero. */
   min?: number
   /** Upper bound, default ten. */
@@ -131,18 +137,33 @@ export function Stepper(props: StepperProps) {
   const control = useStepper(props)
 
   return (
-    <div className={props.className}>
-      <div className={styles.designRow}>
-        <button type="button" disabled={!control.canDecrement} onClick={control.decrement}>
+    <div className={cx(props.className, props.classNames?.root)}>
+      <div className={cx(styles.designRow, props.classNames?.row)}>
+        <button
+          type="button"
+          disabled={!control.canDecrement}
+          className={props.classNames?.decrement}
+          onClick={control.decrement}
+        >
           Decrease
         </button>
         <CoordinateField
-          label={<span ref={control.ref}>{props.label}</span>}
+          className={props.classNames?.input}
+          label={
+            <span className={props.classNames?.scrub} ref={control.ref}>
+              {props.label}
+            </span>
+          }
           value={control.value}
           disabled={props.disabled}
           commit={control.setValue}
         />
-        <button type="button" disabled={!control.canIncrement} onClick={control.increment}>
+        <button
+          type="button"
+          disabled={!control.canIncrement}
+          className={props.classNames?.increment}
+          onClick={control.increment}
+        >
           Increase
         </button>
       </div>
@@ -152,6 +173,9 @@ export function Stepper(props: StepperProps) {
 
 /** Degree editor settings. */
 export type AngleInputProps = DesignOptions<number> & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<Record<'root' | 'row' | 'dial' | 'needle' | 'scrub' | 'input', string>>
+
   /** Positive angular increment in degrees. */
   step?: number
 }
@@ -254,18 +278,21 @@ export function AngleInput(props: AngleInputProps) {
   const a = useAngleInput(props)
 
   return (
-    <div className={props.className}>
-      <div className={styles.designRow}>
+    <div className={cx(props.className, props.classNames?.root)}>
+      <div className={cx(styles.designRow, props.classNames?.row)}>
         <button
           type="button"
           {...a.dialProps}
-          className={styles.angleDial}
+          className={cx(styles.angleDial, props.classNames?.dial)}
           style={{ transform: 'rotate(' + a.value + 'deg)' }}
         >
-          <span className={styles.angleNeedle} />
+          <span className={cx(styles.angleNeedle, props.classNames?.needle)} />
         </button>
-        <span ref={a.scrubRef}>Degrees</span>
+        <span className={props.classNames?.scrub} ref={a.scrubRef}>
+          Degrees
+        </span>
         <CoordinateField
+          className={props.classNames?.input}
           label={props.label}
           disabled={props.disabled}
           value={a.value}
@@ -291,7 +318,10 @@ const anchors = [
 /** A CSS position on the nine-point grid. */
 export type Anchor = (typeof anchors)[number]
 /** Position selection settings. */
-export type AnchorPickerProps = DesignOptions<Anchor>
+export type AnchorPickerProps = DesignOptions<Anchor> & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<Record<'root' | 'label' | 'grid' | 'point', string>>
+}
 
 /** Provides drag preview and button bindings for nine discrete positions. */
 export function useAnchorPicker(options: AnchorPickerProps) {
@@ -376,15 +406,15 @@ export function AnchorPicker(props: AnchorPickerProps) {
   const a = useAnchorPicker(props)
 
   return (
-    <div className={props.className}>
-      {props.label}
-      <div {...a.gridProps} className={styles.anchorGrid}>
+    <div className={cx(props.className, props.classNames?.root)}>
+      <span className={props.classNames?.label}>{props.label}</span>
+      <div {...a.gridProps} className={cx(styles.anchorGrid, props.classNames?.grid)}>
         {a.anchors.map((point) => (
           <button
             type="button"
             key={point}
             {...a.getPointProps(point)}
-            className={styles.anchorPoint}
+            className={cx(styles.anchorPoint, props.classNames?.point)}
           />
         ))}
       </div>
@@ -402,6 +432,11 @@ export type Vector =
 
 /** Coordinate bounds and display settings. */
 export type VectorInputProps = DesignOptions<Vector> & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<
+    Record<'root' | 'label' | 'row' | 'axis' | 'scrub' | 'input' | 'link', string>
+  >
+
   /** Initial proportional editing mode. Omit to hide the toggle. */
   linked?: boolean
   /** Per-coordinate names. */
@@ -489,12 +524,14 @@ export function useVectorInput(props: VectorInputProps) {
 }
 
 function AxisField({
+  classNames,
   label,
   value,
   step,
   disabled,
   commit,
 }: {
+  classNames?: VectorInputProps['classNames']
   label: string
   value: number
   step: number
@@ -504,9 +541,14 @@ function AxisField({
   const ref = useNumberScrub({ value, step, disabled, onValueChange: commit })
 
   return (
-    <div>
+    <div className={classNames?.axis}>
       <CoordinateField
-        label={<span ref={ref}>{label}</span>}
+        className={classNames?.input}
+        label={
+          <span className={classNames?.scrub} ref={ref}>
+            {label}
+          </span>
+        }
         value={value}
         disabled={disabled}
         commit={commit}
@@ -521,11 +563,12 @@ export function VectorInput(props: VectorInputProps) {
   const state = useSnapshot(control.state$)
 
   return (
-    <div className={props.className}>
-      {props.label}
-      <div className={styles.designRow}>
+    <div className={cx(props.className, props.classNames?.root)}>
+      <span className={props.classNames?.label}>{props.label}</span>
+      <div className={cx(styles.designRow, props.classNames?.row)}>
         {state.value.map((value, i) => (
           <AxisField
+            classNames={props.classNames}
             key={i}
             label={(props.labels?.[i] ?? 'XYZW'[i]) + axis(props.unit, i, '')}
             value={value}
@@ -539,6 +582,7 @@ export function VectorInput(props: VectorInputProps) {
             type="button"
             disabled={props.disabled}
             aria-pressed={state.linked}
+            className={props.classNames?.link}
             onClick={control.toggleLinked}
           >
             {state.linked ? 'Unlink' : 'Link'}
@@ -572,7 +616,30 @@ export type GradientStop = {
 }
 
 /** Gradient editor settings. */
-export type GradientPickerProps = DesignOptions<Gradient>
+export type GradientPickerProps = DesignOptions<Gradient> & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<
+    Record<
+      | 'root'
+      | 'label'
+      | 'cssInput'
+      | 'preview'
+      | 'kinds'
+      | 'kind'
+      | 'ramp'
+      | 'handle'
+      | 'angle'
+      | 'center'
+      | 'stops'
+      | 'stop'
+      | 'add'
+      | 'remove'
+      | 'position'
+      | 'color',
+      string
+    >
+  >
+}
 
 const initialGradient: Gradient = {
   kind: 'linear',
@@ -611,6 +678,7 @@ export function useGradientPicker(props: GradientPickerProps) {
     const state = proxy({
       value: props.value ?? props.defaultValue ?? initialGradient,
       selected: 0,
+      draft: undefined as string | undefined,
     })
 
     function update(
@@ -631,6 +699,7 @@ export function useGradientPicker(props: GradientPickerProps) {
         stops: stops.map((s) => ({ ...s })),
       }
 
+      state.draft = undefined
       state.selected = selected
       if (!p.value) {
         state.value = next
@@ -725,11 +794,64 @@ export function useGradientPicker(props: GradientPickerProps) {
       },
     }
 
+    function editCss(css: string) {
+      if (!latest.current.disabled && !paste(css)) {
+        state.draft = css
+      }
+    }
+
+    function cancelCss() {
+      state.draft = undefined
+    }
+
+    function getCssProps(snapshot: Snapshot<typeof state>) {
+      return {
+        value: snapshot.draft ?? formatGradient(snapshot.value),
+        error: snapshot.draft !== undefined ? 'Enter a supported CSS gradient.' : undefined,
+        onValueChange: editCss,
+        onKeyDown: (e: { key: string }) => {
+          if (e.key === 'Escape') {
+            cancelCss()
+          }
+        },
+      }
+    }
+
+    function getStopProps(snapshot: Snapshot<typeof state>, index: number) {
+      return {
+        'aria-pressed': snapshot.selected === index,
+        onClick: () => select(index),
+        onKeyDown(e: { key: string; preventDefault(): void }) {
+          if (latest.current.disabled) {
+            return
+          }
+
+          const stop = state.value.stops[index]
+
+          if (!stop || !['Delete', 'ArrowRight', 'ArrowLeft'].includes(e.key)) {
+            return
+          }
+
+          e.preventDefault()
+          select(index)
+          if (e.key === 'Delete') {
+            removeStop()
+          } else {
+            editStop({ position: stop.position + (e.key === 'ArrowLeft' ? -1 : 1) })
+          }
+        },
+      }
+    }
+
     return {
       state,
       controller: {
         state$: readonly(state),
         paste,
+        editCss,
+        cancelCss,
+        getCssProps,
+        getStopProps,
         rampProps,
         select,
         setGeometry: (change: Partial<Omit<Gradient, 'stops'>>) => update(change),
@@ -754,32 +876,30 @@ export function useGradientPicker(props: GradientPickerProps) {
 /** Edits gradient geometry, stop positions, colors and opacity. */
 export function GradientPicker(props: GradientPickerProps) {
   const control = useGradientPicker(props)
-  const { selected, value } = useSnapshot(control.state$)
-  const [draft, setDraft] = useState<string>()
+  const state = useSnapshot(control.state$)
+  const { selected, value } = state
   const stop = value.stops[selected]
   const disabled = props.disabled
 
   return (
-    <div className={props.className}>
-      {props.label}
+    <div className={cx(props.className, props.classNames?.root)}>
+      <span className={props.classNames?.label}>{props.label}</span>
       <TextInput
+        className={props.classNames?.cssInput}
         label="CSS gradient"
         disabled={disabled}
-        value={draft ?? formatGradient(value)}
-        error={draft !== undefined ? 'Enter a supported CSS gradient.' : undefined}
-        onValueChange={(css) => setDraft(control.paste(css) ? undefined : css)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            setDraft(undefined)
-          }
-        }}
+        {...control.getCssProps(state)}
       />
-      <div className={styles.gradientPreview} style={{ background: formatGradient(value) }} />
-      <div className={styles.designRow}>
+      <div
+        className={cx(styles.gradientPreview, props.classNames?.preview)}
+        style={{ background: formatGradient(value) }}
+      />
+      <div className={cx(styles.designRow, props.classNames?.kinds)}>
         {(['linear', 'radial', 'conic'] as const).map((kind) => (
           <button
             type="button"
             key={kind}
+            className={props.classNames?.kind}
             disabled={disabled}
             aria-pressed={kind === value.kind}
             onClick={() => control.setGeometry({ kind })}
@@ -790,13 +910,13 @@ export function GradientPicker(props: GradientPickerProps) {
       </div>
       <div
         {...control.rampProps}
-        className={styles.stopRamp}
+        className={cx(styles.stopRamp, props.classNames?.ramp)}
         style={{ background: formatGradient({ ...value, kind: 'linear', angle: 90 }) }}
       >
         {value.stops.map((s, i) => (
           <span
             key={i}
-            className={styles.stopHandle}
+            className={cx(styles.stopHandle, props.classNames?.handle)}
             style={{
               left: s.position + '%',
               background: s.color,
@@ -807,6 +927,7 @@ export function GradientPicker(props: GradientPickerProps) {
       </div>
       {value.kind !== 'radial' && (
         <AngleInput
+          className={props.classNames?.angle}
           label="Angle"
           disabled={disabled}
           value={value.angle}
@@ -815,6 +936,7 @@ export function GradientPicker(props: GradientPickerProps) {
       )}
       {value.kind !== 'linear' && (
         <VectorInput
+          className={props.classNames?.center}
           label="Center"
           disabled={disabled}
           value={value.center}
@@ -825,35 +947,30 @@ export function GradientPicker(props: GradientPickerProps) {
           onValueChange={([x, y]) => control.setGeometry({ center: [x, y] })}
         />
       )}
-      <div className={styles.designRow}>
+      <div className={cx(styles.designRow, props.classNames?.stops)}>
         {value.stops.map((s, i) => (
           <button
             type="button"
             key={i}
-            aria-pressed={selected === i}
             disabled={disabled}
-            onClick={() => control.select(i)}
-            onKeyDown={(e) => {
-              if (e.key === 'Delete' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault()
-                control.select(i)
-                if (e.key === 'Delete') {
-                  control.removeStop()
-                } else {
-                  control.setStop({ position: s.position + (e.key === 'ArrowLeft' ? -1 : 1) })
-                }
-              }
-            }}
+            className={props.classNames?.stop}
+            {...control.getStopProps(state, i)}
           >
             Stop {i + 1} ({s.position}%)
           </button>
         ))}
-        <button type="button" disabled={disabled} onClick={() => control.addStop(50)}>
+        <button
+          type="button"
+          disabled={disabled}
+          className={props.classNames?.add}
+          onClick={() => control.addStop(50)}
+        >
           Add stop
         </button>
         <button
           type="button"
           disabled={disabled || value.stops.length <= 2}
+          className={props.classNames?.remove}
           onClick={control.removeStop}
         >
           Remove stop
@@ -862,6 +979,7 @@ export function GradientPicker(props: GradientPickerProps) {
       {stop && (
         <>
           <Slider
+            className={props.classNames?.position}
             label="Stop position"
             showValue
             disabled={disabled}
@@ -871,6 +989,7 @@ export function GradientPicker(props: GradientPickerProps) {
             onValueChange={(position) => control.setStop({ position })}
           />
           <ColorPicker
+            className={props.classNames?.color}
             label="Stop color"
             showAlpha
             disabled={disabled}

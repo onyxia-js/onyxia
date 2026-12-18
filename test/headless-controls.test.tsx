@@ -1217,3 +1217,216 @@ test('roll excludes the active seed and inactive monitors never poll', async () 
     gesture.mockRestore()
   }
 })
+
+import { useCoordinateField } from 'onyxia/controls'
+
+test('custom decimal fields preserve drafts and commit only valid numbers', async () => {
+  const commits: number[] = []
+
+  await withHook(
+    () => useCoordinateField({ min: -5, max: 5, value: 2, commit: (n) => commits.push(n) }),
+    async (read) => {
+      const key = (key: string) => read().inputProps.onKeyDown({ key, preventDefault() {} })
+
+      await act(async () => read().inputProps.onChange({ currentTarget: { value: '-' } }))
+      expect(read().inputProps['aria-invalid']).toBe(true)
+      await act(async () => read().inputProps.onBlur())
+      expect(commits).toEqual([])
+      await act(async () => key('Escape'))
+      expect(read().text).toBe('2')
+      await act(async () => read().edit('6'))
+      expect(read().error).toBeDefined()
+      await act(async () => read().edit('-3.5'))
+      await act(async () => key('Enter'))
+      expect(commits).toEqual([-3.5])
+    },
+  )
+})
+
+test('custom CSS fields and stop buttons track only their own rendering reads', async () => {
+  let fields = 0,
+    buttons = 0
+
+  let picker!: ReturnType<typeof useGradientPicker>
+  let field!: ReturnType<typeof picker.getCssProps>
+  let button!: ReturnType<typeof picker.getStopProps>
+  function Field() {
+    fields++
+    field = picker.getCssProps(useSnapshot(picker.state$))
+    return (
+      <input value={field.value} onChange={(e) => field.onValueChange(e.currentTarget.value)} />
+    )
+  }
+
+  function Stop() {
+    buttons++
+    button = picker.getStopProps(useSnapshot(picker.state$), 1)
+    return <button {...button}>Stop</button>
+  }
+
+  function Owner() {
+    picker = useGradientPicker({ label: 'Fill' })
+    return (
+      <>
+        <Field />
+        <Stop />
+      </>
+    )
+  }
+
+  await withHook(
+    () => null,
+    async () => {
+      const before = fields,
+        initial = buttons
+
+      await act(async () => button.onClick())
+      expect(button['aria-pressed']).toBe(true)
+      expect(buttons).toBeGreaterThan(initial)
+      expect(fields).toBe(before)
+
+      const count = buttons
+
+      await act(async () => field.onValueChange('linear-gradient('))
+      expect(field.error).toBeDefined()
+      expect(field.value).toBe('linear-gradient(')
+      expect(buttons).toBe(count)
+      await act(async () => field.onKeyDown({ key: 'Escape' }))
+      expect(field.error).toBeUndefined()
+      await act(async () => button.onKeyDown({ key: 'ArrowLeft', preventDefault() {} }))
+      expect(field.value).toContain('99%')
+      await act(async () => picker.addStop(40))
+      await act(async () => button.onKeyDown({ key: 'Delete', preventDefault() {} }))
+      expect(picker.state$.value.stops).toHaveLength(2)
+    },
+    () => <Owner />,
+  )
+})
+
+test('a custom SVG preview tracks geometry independently of drawing mode', async () => {
+  let renders = 0
+
+  await withHook(
+    () => {
+      const editor = usePathEditor({ label: 'Trail' })
+      const path = editor.getPath(useSnapshot(editor.state$))
+
+      renders++
+      return { editor, path }
+    },
+    async (read) => {
+      const { editor, path } = read()
+      const before = renders
+
+      await act(async () => editor.draw())
+      expect(renders).toBe(before)
+      await act(async () => {
+        editor.setPath('M 0 1 C 2 3 4 5 6 7')
+      })
+
+      expect(read().path).not.toBe(path)
+      expect(read().path).toBe('M 0 1 C 2 3 4 5 6 7')
+    },
+  )
+})
+
+test('custom numeric, anchor, range and monitor markup updates only its own field', async () => {
+  const gesture = spyOn(gestures, 'useGesture').mockImplementation(() => () => {})
+  const counts = [0, 0, 0, 0, 0, 0]
+  const actions: Array<() => void> = []
+  let metric = ''
+  function Count() {
+    const count = useStepper({ label: 'Count' })
+
+    counts[0]++
+    actions[0] = count.increment
+    return <button onClick={count.increment}>{count.value}</button>
+  }
+
+  function Tilt() {
+    const angle = useAngleInput({ label: 'Tilt' })
+
+    counts[1]++
+    actions[1] = () =>
+      angle.dialProps.onKeyDown({ key: 'ArrowRight', shiftKey: true, preventDefault() {} })
+
+    return <button {...angle.dialProps}>{angle.value}</button>
+  }
+
+  function Origin() {
+    const anchor = useAnchorPicker({ label: 'Origin' })
+
+    counts[2]++
+
+    const point = anchor.getPointProps('right')
+
+    actions[2] = point.onClick
+    return <button {...point}>{anchor.value}</button>
+  }
+
+  function Seed() {
+    const seed = useSeedInput({ label: 'Seed', max: 1 })
+
+    counts[3]++
+    actions[3] = seed.roll
+    return <button onClick={seed.roll}>{seed.value}</button>
+  }
+
+  function Band() {
+    const range = useRangeDrag({ dragRange: true, defaultValue: [10, 20] })
+
+    counts[4]++
+    actions[4] = () =>
+      range.rootProps.onValueChange?.([30, 40], {
+        reason: 'keyboard',
+        event: undefined,
+        canceled: false,
+        cancel() {},
+      })
+
+    return (
+      <div ref={range.track}>
+        <div {...range.fillProps}>{range.rootProps.value?.join(' ')}</div>
+      </div>
+    )
+  }
+
+  function Metric() {
+    const [active, start] = useState(false)
+    const monitor = useMonitor({ label: 'Time', read: () => 3.25, active, interval: 60000 })
+
+    counts[5]++
+    actions[5] = () => start(true)
+    metric = monitor.text
+    return <span>{metric}</span>
+  }
+
+  try {
+    await withHook(
+      () => null,
+      async () => {
+        for (const [i, action] of actions.entries()) {
+          const before = counts.slice()
+
+          await act(async () => action())
+          expect(counts[i]).toBeGreaterThan(before[i])
+          expect(counts.filter((_, j) => i !== j)).toEqual(before.filter((_, j) => i !== j))
+        }
+
+        expect(metric).toBe('3.25')
+      },
+      () => (
+        <>
+          <Count />
+          <Tilt />
+          <Origin />
+          <Seed />
+          <Band />
+          <Metric />
+        </>
+      ),
+    )
+  } finally {
+    gesture.mockRestore()
+  }
+})

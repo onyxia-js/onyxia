@@ -163,3 +163,7 @@ export type { MonitorProps, ProgressEditorProps, SeedInputProps } from 'onyxia/c
 export { PathEditor, usePathEditor } from 'onyxia/controls/path-editor.js'
 export type { PathEditorProps } from 'onyxia/controls/path-editor.js'
 export { parseGradient } from 'onyxia/controls/gradient.js'
+export {
+  useCoordinateField,
+  type CoordinateFieldOptions,
+} from 'onyxia/controls/coordinate-field.js'

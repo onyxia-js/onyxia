@@ -1,3 +1,4 @@
+import { cx } from 'onyxia/cx/index.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { proxy, readonly, useSnapshot } from 'onyxia/valtio/index.js'
 import { Slider } from 'onyxia/controls/widgets.js'
@@ -22,6 +23,9 @@ type NumericOptions = {
 
 /** Playback settings for a normalized timeline. */
 export type ProgressEditorProps = NumericOptions & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<Record<'root' | 'transport' | 'slider', string>>
+
   /** Seconds per pass. Defaults to one. */
   duration?: number
   /** Start again when reaching the end. */
@@ -123,15 +127,22 @@ export function useProgressEditor(props: ProgressEditorProps) {
 
 function Transport({
   control,
+  className,
   disabled,
 }: {
+  className?: string
   control: ReturnType<typeof useProgressEditor>
   disabled?: boolean
 }) {
   const { playing } = useSnapshot(control.state$)
 
   return (
-    <button type="button" disabled={disabled} onClick={playing ? control.pause : control.play}>
+    <button
+      type="button"
+      className={className}
+      disabled={disabled}
+      onClick={playing ? control.pause : control.play}
+    >
       {playing ? 'Pause' : 'Play'}
     </button>
   )
@@ -139,9 +150,11 @@ function Transport({
 
 function Playhead({
   control,
+  className,
   label,
   disabled,
 }: {
+  className?: string
   control: ReturnType<typeof useProgressEditor>
   label: string
   disabled?: boolean
@@ -150,6 +163,7 @@ function Playhead({
 
   return (
     <Slider
+      className={className}
       label={label}
       showValue
       format={{ style: 'percent' }}
@@ -168,15 +182,27 @@ export function ProgressEditor(props: ProgressEditorProps) {
   const control = useProgressEditor(props)
 
   return (
-    <div className={props.className}>
-      <Transport control={control} disabled={props.disabled} />
-      <Playhead control={control} label={props.label} disabled={props.disabled} />
+    <div className={cx(props.className, props.classNames?.root)}>
+      <Transport
+        className={props.classNames?.transport}
+        control={control}
+        disabled={props.disabled}
+      />
+      <Playhead
+        className={props.classNames?.slider}
+        control={control}
+        label={props.label}
+        disabled={props.disabled}
+      />
     </div>
   )
 }
 
 /** Inclusive seed bounds. */
 export type SeedInputProps = NumericOptions & {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<Record<'root' | 'row' | 'scrub' | 'input' | 'roll', string>>
+
   /** Lowest integer, default zero. */
   min?: number
   /** Highest integer, default 999999. */
@@ -208,15 +234,25 @@ export function SeedInput(props: SeedInputProps) {
   const seed = useSeedInput(props)
 
   return (
-    <div className={props.className}>
-      <div className={styles.designRow}>
+    <div className={cx(props.className, props.classNames?.root)}>
+      <div className={cx(styles.designRow, props.classNames?.row)}>
         <CoordinateField
-          label={<span ref={seed.ref}>{props.label}</span>}
+          className={props.classNames?.input}
+          label={
+            <span className={props.classNames?.scrub} ref={seed.ref}>
+              {props.label}
+            </span>
+          }
           value={seed.value}
           disabled={props.disabled}
           commit={seed.setValue}
         />
-        <button type="button" disabled={!seed.canRoll} onClick={seed.roll}>
+        <button
+          type="button"
+          disabled={!seed.canRoll}
+          className={props.classNames?.roll}
+          onClick={seed.roll}
+        >
           Roll
         </button>
       </div>
@@ -226,6 +262,9 @@ export function SeedInput(props: SeedInputProps) {
 
 /** Read-only sampling settings. */
 export type MonitorProps = {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<Record<'root' | 'label' | 'readout' | 'graph' | 'line', string>>
+
   /** Visible metric name. */
   label: string
   /** Read the latest finite number. */
@@ -307,16 +346,24 @@ export function Monitor(props: MonitorProps) {
   const monitor = useMonitor(props)
 
   return (
-    <div className={props.className}>
-      {props.label} {monitor.text}
+    <div className={cx(props.className, props.classNames?.root)}>
+      <span className={props.classNames?.label}>{props.label}</span>{' '}
+      <span className={props.classNames?.readout}>{monitor.text}</span>
       <svg
+        className={props.classNames?.graph}
         width="100%"
         height={48}
         viewBox="0 -2 59 44"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d={monitor.path} fill="none" stroke="currentColor" strokeWidth={1.5} />
+        <path
+          className={props.classNames?.line}
+          d={monitor.path}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        />
       </svg>
     </div>
   )

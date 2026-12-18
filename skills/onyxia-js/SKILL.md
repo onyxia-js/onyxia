@@ -311,6 +311,8 @@ For a half-star rating, import `InputRating` from `"onyxia/controls"` and render
 
 For [animation tools](../../src/controls/README.md#tune-animation-and-artwork), import `ProgressEditor`, `SeedInput`, `Monitor`, `PathEditor`, and `parseGradient` from `onyxia/controls`. Use `<Slider label="Window" defaultValue={[20, 80]} dragRange />` to move both endpoints together.
 
+For [custom editor markup](../../src/controls/README.md#reuse-editor-interactions-in-custom-markup), use `useCoordinateField` for decimal drafts. Pass `useSnapshot(controller.state$)` to gradient `getCssProps` and `getStopProps` or path `getPath`. For [Panda artwork controls](../../src/pandacss/README.md#style-artwork-and-animation-controls), bind generated slot recipes with `createSlotControl(AngleInput, onyxiaAngleInput)` and override parts through `classNames`.
+
 For artwork settings, import `Stepper`, `VectorInput`, `AngleInput`, `AnchorPicker` and `GradientPicker` from `onyxia/controls`. Use `<VectorInput label="Size" defaultValue={[120, 80]} linked />` for proportional edits. See [artwork properties](../../src/controls/README.md#edit-artwork-properties) for the public hooks and CSS output.
 
 For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<ColorPicker label="Brand color" defaultValue="#0088cc" onValueCommit={saveColor} />`. Use `useColorPicker({ defaultValue: "#0088cc" })` for a standalone editor or `useColorPickerContext()` inside the picker to share state with its color subparts.

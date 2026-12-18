@@ -1,23 +1,22 @@
 import { type ReactNode, useState } from 'react'
 import { TextInput } from 'onyxia/controls/editors.js'
 
-export function CoordinateField({
-  min,
-  max,
-  className,
-  label,
-  value,
-  disabled,
-  commit,
-}: {
+/** Editable decimal value and commit rules. */
+export type CoordinateFieldOptions = {
+  /** Inclusive lower bound. */
   min?: number
+  /** Inclusive upper bound. */
   max?: number
-  className?: string
-  label: ReactNode
+  /** Committed number. */
   value: number
+  /** Prevents edits. */
   disabled?: boolean
+  /** Receives valid input on blur or Enter. */
   commit: (value: number) => void
-}) {
+}
+
+/** Keeps partial numeric input editable until commit. Escape restores the committed value. */
+export function useCoordinateField({ min, max, value, disabled, commit }: CoordinateFieldOptions) {
   const [draft, setDraft] = useState<string>()
   const parsed = draft?.trim() ? Number(draft) : NaN
   const invalid =
@@ -26,39 +25,74 @@ export function CoordinateField({
       (min !== undefined && parsed < min) ||
       (max !== undefined && parsed > max))
 
+  function cancel() {
+    setDraft(undefined)
+  }
+
   function save() {
     if (draft !== undefined && !invalid && !disabled) {
-      setDraft(undefined)
+      cancel()
       commit(parsed)
     }
   }
 
+  function edit(text: string) {
+    if (!disabled) {
+      setDraft(text)
+    }
+  }
+
+  function onKeyDown(event: { key: string; preventDefault(): void }) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      save()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      cancel()
+    }
+  }
+
+  const error = invalid
+    ? min !== undefined && max !== undefined
+      ? 'Enter a value from ' + min + ' to ' + max + '.'
+      : 'Enter a number.'
+    : undefined
+
+  const text = draft ?? String(value)
+
+  return {
+    text,
+    error,
+    edit,
+    save,
+    cancel,
+    inputProps: {
+      type: 'text' as const,
+      inputMode: 'decimal' as const,
+      disabled,
+      value: text,
+      onChange: (event: { currentTarget: { value: string } }) => edit(event.currentTarget.value),
+      'aria-invalid': invalid,
+      onBlur: save,
+      onKeyDown,
+    },
+  }
+}
+
+export function CoordinateField({
+  className,
+  label,
+  ...options
+}: CoordinateFieldOptions & { className?: string; label: ReactNode }) {
+  const field = useCoordinateField(options)
+
   return (
     <TextInput
+      {...field.inputProps}
       label={label}
-      type="text"
-      inputMode="decimal"
       className={className}
-      disabled={disabled}
-      value={draft ?? String(value)}
-      error={
-        invalid
-          ? min !== undefined && max !== undefined
-            ? `Enter a value from ${min} to ${max}.`
-            : 'Enter a number.'
-          : undefined
-      }
-      onValueChange={setDraft}
-      onBlur={save}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          save()
-        } else if (event.key === 'Escape') {
-          event.preventDefault()
-          setDraft(undefined)
-        }
-      }}
+      error={field.error}
+      onValueChange={field.edit}
     />
   )
 }

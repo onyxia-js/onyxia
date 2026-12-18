@@ -1,3 +1,15 @@
+import type {
+  StepperProps,
+  AngleInputProps,
+  AnchorPickerProps,
+  VectorInputProps,
+  GradientPickerProps,
+  ProgressEditorProps,
+  SeedInputProps,
+  MonitorProps,
+  PathEditorProps,
+} from 'onyxia/controls/index.js'
+
 import type { Preset, RecipeConfig, SlotRecipeConfig } from '@pandacss/dev'
 import type { SelectPart } from 'onyxia/controls/select.js'
 import type { SliderPart } from 'onyxia/controls/widgets.js'
@@ -179,6 +191,91 @@ const selectSlots = [
   'itemDescription',
   'status',
 ] as const satisfies readonly SelectPart[]
+
+function artworkRecipe(className: string, slots: readonly string[]): SlotRecipeConfig {
+  const action = {
+    color: 'onyxia.foreground',
+    backgroundColor: 'onyxia.background',
+    border: '1px solid',
+    borderColor: 'onyxia.border',
+    borderRadius: 'md',
+    paddingInline: '2',
+    paddingBlock: '1',
+    _focusVisible: focusRing,
+    _disabled: { opacity: 0.5 },
+    '&[aria-pressed="true"]': { color: 'onyxia.onPrimary', backgroundColor: 'onyxia.primary' },
+  }
+
+  const row = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2' }
+  const parts: Record<string, object> = {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '2',
+      color: 'onyxia.foreground',
+      fontFamily: 'sans',
+    },
+    label: { fontWeight: 'medium' },
+    row,
+    kinds: row,
+    stops: row,
+    input: {
+      color: 'onyxia.foreground',
+      backgroundColor: 'onyxia.background',
+      borderColor: 'onyxia.border',
+      _focusVisible: focusRing,
+    },
+    scrub: { cursor: 'ew-resize', color: 'onyxia.muted', touchAction: 'none' },
+    dial: { color: 'onyxia.primary', _focusVisible: focusRing },
+    point: { color: 'onyxia.primary', _focusVisible: focusRing },
+    readout: { fontVariantNumeric: 'tabular-nums' },
+    line: { stroke: 'onyxia.primary' },
+    curve: { stroke: 'onyxia.primary' },
+    guide: { stroke: 'onyxia.muted' },
+    anchor: { borderColor: 'onyxia.primary', _focusVisible: focusRing },
+    tangent: { borderColor: 'onyxia.muted', _focusVisible: focusRing },
+    preview: { borderRadius: 'md' },
+    ramp: { borderRadius: 'sm' },
+    handle: { boxShadow: 'sm' },
+  }
+
+  for (const key of [
+    'decrement',
+    'increment',
+    'link',
+    'roll',
+    'transport',
+    'draw',
+    'kind',
+    'stop',
+    'add',
+    'remove',
+  ]) {
+    parts[key] = action
+  }
+
+  parts.cssInput = parts.input
+  return {
+    className,
+    slots,
+    base: Object.fromEntries(slots.map((key) => [key, parts[key] ?? {}])),
+    variants: {
+      variant: {
+        default: {},
+        filled: {
+          root: { backgroundColor: 'onyxia.primary/10', padding: '2', borderRadius: 'md' },
+        },
+        destructive: { root: { color: 'onyxia.destructive' } },
+      },
+      size: {
+        sm: { root: { fontSize: 'xs', gap: '1' } },
+        md: { root: { fontSize: 'sm' } },
+        lg: { root: { fontSize: 'lg', gap: '3' } },
+      },
+    },
+    defaultVariants: { variant: 'default', size: 'md' },
+  }
+}
 
 const sliderSlots = [
   'root',
@@ -914,6 +1011,85 @@ export const pandaPreset: Preset = {
       slotRecipes: {
         onyxiaSelect: select,
         onyxiaSlider: slider,
+        onyxiaStepper: artworkRecipe('onyxia-stepper', [
+          'root',
+          'row',
+          'decrement',
+          'increment',
+          'scrub',
+          'input',
+        ] as const satisfies readonly (keyof NonNullable<StepperProps['classNames']>)[]),
+        onyxiaAngleInput: artworkRecipe('onyxia-angle-input', [
+          'root',
+          'row',
+          'dial',
+          'needle',
+          'scrub',
+          'input',
+        ] as const satisfies readonly (keyof NonNullable<AngleInputProps['classNames']>)[]),
+        onyxiaAnchorPicker: artworkRecipe('onyxia-anchor-picker', [
+          'root',
+          'label',
+          'grid',
+          'point',
+        ] as const satisfies readonly (keyof NonNullable<AnchorPickerProps['classNames']>)[]),
+        onyxiaVectorInput: artworkRecipe('onyxia-vector-input', [
+          'root',
+          'label',
+          'row',
+          'axis',
+          'scrub',
+          'input',
+          'link',
+        ] as const satisfies readonly (keyof NonNullable<VectorInputProps['classNames']>)[]),
+        onyxiaGradientPicker: artworkRecipe('onyxia-gradient-picker', [
+          'root',
+          'label',
+          'cssInput',
+          'preview',
+          'kinds',
+          'kind',
+          'ramp',
+          'handle',
+          'angle',
+          'center',
+          'stops',
+          'stop',
+          'add',
+          'remove',
+          'position',
+          'color',
+        ] as const satisfies readonly (keyof NonNullable<GradientPickerProps['classNames']>)[]),
+        onyxiaProgressEditor: artworkRecipe('onyxia-progress-editor', [
+          'root',
+          'transport',
+          'slider',
+        ] as const satisfies readonly (keyof NonNullable<ProgressEditorProps['classNames']>)[]),
+        onyxiaSeedInput: artworkRecipe('onyxia-seed-input', [
+          'root',
+          'row',
+          'scrub',
+          'input',
+          'roll',
+        ] as const satisfies readonly (keyof NonNullable<SeedInputProps['classNames']>)[]),
+        onyxiaMonitor: artworkRecipe('onyxia-monitor', [
+          'root',
+          'label',
+          'readout',
+          'graph',
+          'line',
+        ] as const satisfies readonly (keyof NonNullable<MonitorProps['classNames']>)[]),
+        onyxiaPathEditor: artworkRecipe('onyxia-path-editor', [
+          'root',
+          'label',
+          'draw',
+          'surface',
+          'graph',
+          'guide',
+          'curve',
+          'anchor',
+          'tangent',
+        ] as const satisfies readonly (keyof NonNullable<PathEditorProps['classNames']>)[]),
         onyxiaCommandPalette: commandPalette,
         onyxiaLightbox: lightbox,
       },
@@ -978,6 +1154,15 @@ export const pandaPreset: Preset = {
         onyxiaSpringEditor: ['*'],
         onyxiaSelect: ['*'],
         onyxiaSlider: ['*'],
+        onyxiaStepper: ['*'],
+        onyxiaAngleInput: ['*'],
+        onyxiaAnchorPicker: ['*'],
+        onyxiaVectorInput: ['*'],
+        onyxiaGradientPicker: ['*'],
+        onyxiaProgressEditor: ['*'],
+        onyxiaSeedInput: ['*'],
+        onyxiaMonitor: ['*'],
+        onyxiaPathEditor: ['*'],
       },
     },
   },

@@ -189,6 +189,42 @@ export function VolumeControl() {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Style artwork and animation controls
+
+Bind the generated slot recipes with `createSlotControl`. Choose `sm`, `md` or `lg` for size and `default`, `filled` or `destructive` for the variant. Pass `classNames` to add classes to specific parts. The [controls reference](../controls/README.md#api-reference) lists each component's slots in its props.
+
+```tsx
+import * as controls from 'onyxia/controls'
+import { createSlotControl } from 'onyxia/pandacss'
+import * as recipes from '../styled-system/recipes/index.mjs'
+
+const Stepper = createSlotControl(controls.Stepper, recipes.onyxiaStepper)
+const AngleInput = createSlotControl(controls.AngleInput, recipes.onyxiaAngleInput)
+const AnchorPicker = createSlotControl(controls.AnchorPicker, recipes.onyxiaAnchorPicker)
+const VectorInput = createSlotControl(controls.VectorInput, recipes.onyxiaVectorInput)
+const GradientPicker = createSlotControl(controls.GradientPicker, recipes.onyxiaGradientPicker)
+const ProgressEditor = createSlotControl(controls.ProgressEditor, recipes.onyxiaProgressEditor)
+const SeedInput = createSlotControl(controls.SeedInput, recipes.onyxiaSeedInput)
+const Monitor = createSlotControl(controls.Monitor, recipes.onyxiaMonitor)
+const PathEditor = createSlotControl(controls.PathEditor, recipes.onyxiaPathEditor)
+
+export function Inspector({ readTime }: { readTime: () => number }) {
+  return (
+    <>
+      <Stepper label="Count" variants={{ size: 'sm' }} />
+      <AngleInput label="Rotation" classNames={{ dial: 'rotation-dial' }} />
+      <AnchorPicker label="Origin" />
+      <VectorInput label="Size" linked defaultValue={[120, 80]} />
+      <GradientPicker label="Fill" variants={{ variant: 'filled' }} />
+      <ProgressEditor label="Travel" />
+      <SeedInput label="Seed" />
+      <Monitor label="Time" read={readTime} unit="s" />
+      <PathEditor label="Trail" classNames={{ curve: 'trail-curve' }} />
+    </>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Bind a command palette recipe
 
 Bind the generated slot recipe to style each palette part. Pass `unstyled` to use Panda styles without the built-in CSS Module.

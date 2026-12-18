@@ -1,9 +1,18 @@
+import { cx } from 'onyxia/cx/index.js'
 import { useState, useRef, useLayoutEffect, type PointerEvent, type KeyboardEvent } from 'react'
-import { proxy, readonly, useSnapshot } from 'onyxia/valtio/index.js'
+import { proxy, readonly, useSnapshot, type Snapshot } from 'onyxia/valtio/index.js'
 import styles from './controls.module.css'
 
 /** Open SVG path with a single absolute move and cubic segments. */
 export type PathEditorProps = {
+  /** Additional classes for individual parts. */
+  classNames?: Partial<
+    Record<
+      'root' | 'label' | 'draw' | 'surface' | 'graph' | 'guide' | 'curve' | 'anchor' | 'tangent',
+      string
+    >
+  >
+
   /** Accessible name. */
   label: string
   /** Controlled SVG path data. */
@@ -381,6 +390,9 @@ export function usePathEditor(props: PathEditorProps) {
           onKeyDown,
         },
         getPointProps,
+        getPath(snapshot: Snapshot<typeof state>) {
+          return encode(snapshot.points)
+        },
         setPath,
         insert,
         remove,
@@ -416,20 +428,22 @@ export function usePathEditor(props: PathEditorProps) {
 export function PathEditor(props: PathEditorProps) {
   const { width = 270, height = 134 } = props
   const editor = usePathEditor(props)
-  const { drawing, points } = useSnapshot(editor.state$)
+  const state = useSnapshot(editor.state$)
+  const { drawing, points } = state
 
   return (
-    <div className={props.className}>
-      {props.label}
+    <div className={cx(props.className, props.classNames?.root)}>
+      <span className={props.classNames?.label}>{props.label}</span>
       <button
         type="button"
         disabled={props.disabled}
+        className={props.classNames?.draw}
         onClick={drawing ? editor.cancel : editor.draw}
       >
         {drawing ? 'Cancel drawing' : 'Draw'}
       </button>
       <div
-        className={styles.pathSurface}
+        className={cx(styles.pathSurface, props.classNames?.surface)}
         style={{ width, height }}
         {...editor.surfaceProps}
         tabIndex={0}
@@ -437,6 +451,7 @@ export function PathEditor(props: PathEditorProps) {
       >
         {props.children}
         <svg
+          className={props.classNames?.graph}
           width={width}
           height={height}
           viewBox={'0 0 ' + width + ' ' + height}
@@ -445,6 +460,7 @@ export function PathEditor(props: PathEditorProps) {
           {points.map((p, i) =>
             i % 3 ? (
               <path
+                className={props.classNames?.guide}
                 key={i}
                 stroke="currentColor"
                 opacity={0.45}
@@ -461,7 +477,13 @@ export function PathEditor(props: PathEditorProps) {
               />
             ) : null,
           )}
-          <path d={encode(points)} stroke="currentColor" strokeWidth={2} fill="none" />
+          <path
+            className={props.classNames?.curve}
+            d={editor.getPath(state)}
+            stroke="currentColor"
+            strokeWidth={2}
+            fill="none"
+          />
         </svg>
         {!drawing &&
           points.map((p, i) => (
@@ -470,7 +492,10 @@ export function PathEditor(props: PathEditorProps) {
               disabled={props.disabled}
               key={i}
               {...editor.getPointProps(i)}
-              className={styles.pathPoint}
+              className={cx(
+                styles.pathPoint,
+                i % 3 ? props.classNames?.tangent : props.classNames?.anchor,
+              )}
               style={{ left: p.x - 6, top: p.y - 6, borderRadius: i % 3 ? 6 : 0 }}
             />
           ))}
