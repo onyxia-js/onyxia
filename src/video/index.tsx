@@ -119,6 +119,20 @@ export interface VideoCapabilities {
 
 /** Playback state, behavior, and the optional built-in surface. */
 export interface VideoController extends VideoHandle {
+  /** Bind a seconds-based slider to the playback snapshot, including the exact end of fractional clips. */
+  getSeekProps(
+    state: Snapshot<Pick<VideoState, 'duration' | 'position' | 'ready'>>,
+    formatTime?: (milliseconds: number) => string,
+  ): {
+    min: number
+    max: number
+    step: number
+    largeStep: number
+    value: number
+    format: (seconds: number) => string
+    disabled: boolean
+    onValueChange: (seconds: number) => void
+  }
   /** Live playback state and effective mute setting. Read with useSnapshot in React. */
   readonly state$: ReadonlyProxy<VideoState & { readonly muted: boolean }>
   /** Features implemented by the current host. */
@@ -372,14 +386,38 @@ export function useVideo(options: VideoOptions): VideoController {
       }
     }
 
+    function seekTo(position: number) {
+      if (src && capabilities.playback && session.configuration() && Number.isFinite(position)) {
+        session.command('seek', seekPosition(position, session.state$.duration))
+      }
+    }
+
     return {
       state$: session.state$,
       capabilities,
       play: () => requestPlaying(true),
       pause: () => requestPlaying(false),
-      seekTo(position) {
-        if (src && capabilities.playback && session.configuration() && Number.isFinite(position)) {
-          session.command('seek', seekPosition(position, session.state$.duration))
+      seekTo,
+      getSeekProps(state, formatTime) {
+        const { duration, position, ready } = state
+        const sliderPosition = Math.min(position, duration)
+        const max = duration > 0 ? duration / 1000 : 1
+        // Make the last step land on the exact end even for fractional durations.
+        const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
+
+        return {
+          min: 0,
+          max,
+          step,
+          largeStep: 5,
+          value: sliderPosition / 1000,
+          format: (seconds: number) => formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000),
+          disabled: !ready || duration <= 0,
+          onValueChange: (seconds: number) => {
+            const atEnd = max - seconds <= Number.EPSILON * max * 4
+
+            seekTo(atEnd ? duration : seconds * 1000)
+          },
         }
       },
       currentTime: () => session.state$.position,
@@ -482,40 +520,12 @@ function timeLabel(ms: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
-/** Bind a seconds-based slider to the player, including the exact end of fractional clips. */
-export function getVideoSeekProps(
-  state: Snapshot<Pick<VideoState, 'duration' | 'position' | 'ready'>>,
-  seekTo: VideoHandle['seekTo'],
-  formatTime?: (milliseconds: number) => string,
-) {
-  const { duration, position, ready } = state
-  const sliderPosition = Math.min(position, duration)
-  const max = duration > 0 ? duration / 1000 : 1
-  // Make the last step land on the exact end even for fractional durations.
-  const step = duration > 0 ? max / Math.ceil(duration / 100) : 0.1
-
-  return {
-    min: 0,
-    max,
-    step,
-    largeStep: 5,
-    value: sliderPosition / 1000,
-    format: (seconds: number) => formatTime?.(seconds * 1000) ?? timeLabel(seconds * 1000),
-    disabled: !ready || duration <= 0,
-    onValueChange: (seconds: number) => {
-      const atEnd = max - seconds <= Number.EPSILON * max * 4
-
-      seekTo(atEnd ? duration : seconds * 1000)
-    },
-  }
-}
-
 function VideoSeekSlider({
   seek,
   label,
   classNames,
 }: {
-  seek: ReturnType<typeof getVideoSeekProps>
+  seek: ReturnType<VideoController['getSeekProps']>
   label: string
   classNames?: VideoControlsProps['classNames']
 }) {
@@ -604,7 +614,7 @@ function VideoTimeline({
         {text.back}
       </button>
       <VideoSeekSlider
-        seek={getVideoSeekProps(state, player.seekTo, formatTime)}
+        seek={player.getSeekProps(state, formatTime)}
         label={text.seek}
         classNames={classNames}
       />

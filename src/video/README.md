@@ -620,16 +620,16 @@ Remote codecs, streaming formats and URL schemes are subject to the underlying p
 
 ### ![](../../assets/readme-icons/code.svg)Bind an app-owned seek slider
 
-Use `getVideoSeekProps` for slider values in seconds and accurate seeking to the last millisecond.
+Use `player.getSeekProps(state)` for slider values in seconds and accurate seeking to the last millisecond.
 
 ```tsx
 import { useSnapshot } from 'onyxia/valtio'
 import { Slider } from 'onyxia/controls'
-import { getVideoSeekProps, type VideoController } from 'onyxia/video'
+import { type VideoController } from 'onyxia/video'
 
 function Seek({ player }: { player: VideoController }) {
   const state = useSnapshot(player.state$)
-  return <Slider aria-label="Seek" {...getVideoSeekProps(state, player.seekTo)} />
+  return <Slider aria-label="Seek" {...player.getSeekProps(state)} />
 }
 ```
 
@@ -646,23 +646,6 @@ import type { VideoFit } from './index.ts'
 ```
 
 ### Functions
-
-#### `getVideoSeekProps`
-
-Bind a seconds-based slider to the player, including the exact end of fractional clips.
-
-```ts
-export function getVideoSeekProps(state: Snapshot<Pick<VideoState, 'duration' | 'position' | 'ready'>>, seekTo: VideoHandle['seekTo'], formatTime?: (milliseconds: number) => string): {
-    min: number;
-    max: number;
-    step: number;
-    largeStep: number;
-    value: number;
-    format: (seconds: number) => string;
-    disabled: boolean;
-    onValueChange: (seconds: number) => void;
-};
-```
 
 #### `useVideo`
 
@@ -834,6 +817,16 @@ Playback state, behavior, and the optional built-in surface.
 
 ```ts
 export interface VideoController extends VideoHandle {
+    getSeekProps(state: Snapshot<Pick<VideoState, 'duration' | 'position' | 'ready'>>, formatTime?: (milliseconds: number) => string): {
+        min: number;
+        max: number;
+        step: number;
+        largeStep: number;
+        value: number;
+        format: (seconds: number) => string;
+        disabled: boolean;
+        onValueChange: (seconds: number) => void;
+    };
     readonly state$: ReadonlyProxy<VideoState & {
         readonly muted: boolean;
     }>;
@@ -843,6 +836,9 @@ export interface VideoController extends VideoHandle {
 ```
 
 **Properties**
+
+- `getSeekProps`
+  Bind a seconds-based slider to the playback snapshot, including the exact end of fractional clips.
 
 - `state$`
   Live playback state and effective mute setting. Read with useSnapshot in React.

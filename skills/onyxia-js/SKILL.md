@@ -272,7 +272,7 @@ For handles on a shared graph, call `useXYPad(options, { ref: graphRef, begin: (
 - For `useTypeahead` and `useTokenizer`, bind `rootProps`, `labelProps`, `inputProps`, `listProps` and `getOptionProps(option)` together. Both highlight the first enabled match. Pass a picker to `useColorArea(picker)` and `useColorField(picker)` for custom color controls. Call `replay()` from `useEasingEditor` to capture a preview curve.
 - Use [useFileInput](../../src/files/react/README.md#render-a-custom-attachment-field) for controlled transfers, removal and focus. For [command palettes](../../src/app-commands/palette/README.md#build-an-inline-command-list), `useCommandPalette({ commands })` provides input, list and item bindings without a provider.
 - For [grids](../../src/data-grid/README.md#window-custom-columns-and-reset-range-drafts), spread `useGridColumnWindow(table, { columnOverscan: 2 }).scrollProps` onto a horizontal Scroll and pass its `keyboardProps` to `useGridKeyboard`. Pass `useGridFilterDrafts().columnFilterDrafts` as the fourth argument to `useGridRangeDraft` outside DataGrid.
-- For [lightboxes](../../src/lightbox/README.md#build-a-custom-image-viewer), pair `useLightboxViewer(props)` with `useLightboxContent(viewer)` on One’s focus scope. Use [getVideoSeekProps](../../src/video/README.md#bind-an-app-owned-seek-slider) on a custom slider for seconds-based seeking.
+- For [lightboxes](../../src/lightbox/README.md#build-a-custom-image-viewer), pair `useLightboxViewer(props)` with `useLightboxContent(viewer)` on One’s focus scope. Use [`player.getSeekProps(state)`](../../src/video/README.md#bind-an-app-owned-seek-slider) on a custom slider for seconds-based seeking.
 
 ### Use custom Onyxia controls
 

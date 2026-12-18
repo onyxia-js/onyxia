@@ -1,4 +1,3 @@
-import { proxy, snapshot } from 'onyxia/valtio'
 import * as OneHost from 'one'
 import * as values from 'one/values'
 import * as renderer from '../src/lottie/renderer'
@@ -12,7 +11,6 @@ import * as gestures from 'one/gestures'
 import { useGridFilterDrafts, useGridRangeDraft } from 'onyxia/data-grid'
 import { useCommandPalette } from 'onyxia/app-commands/palette'
 import { useFileInput } from 'onyxia/files/react'
-import { getVideoSeekProps } from 'onyxia/video'
 import { expect, test, spyOn } from 'bun:test'
 import { useState, type ReactNode } from 'react'
 import { act, create } from 'react-test-renderer'
@@ -520,18 +518,6 @@ test('filter drafts retain pending siblings and share reset keys', async () => {
       expect(read().columnFilterPending).toBe(false)
     },
   )
-})
-
-test('seek bindings preserve the final millisecond', () => {
-  let target = 0
-  const state = snapshot(proxy({ duration: 1001, position: 333, ready: true }))
-  const seek = getVideoSeekProps(state, (n) => {
-    target = n
-  })
-
-  expect(seek.value).toBe(0.333)
-  seek.onValueChange(seek.step * 11)
-  expect(target).toBe(1001)
 })
 
 test('a custom grid invalidates pending ranges without a DataGrid provider', async () => {

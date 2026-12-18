@@ -1,9 +1,8 @@
 import { expect, test } from 'bun:test'
 import { useLayoutEffect } from 'react'
 import { act, create } from 'react-test-renderer'
-import { useSnapshot } from 'onyxia/valtio'
+import { snapshot, useSnapshot } from 'onyxia/valtio'
 import {
-  getVideoSeekProps,
   useVideo,
   type VideoController,
   type VideoSurfaceProps,
@@ -21,12 +20,18 @@ test('video updates only subscribers to changed fields and retires old surfaces'
   let report!: VideoSurfaceProps['report']
   let player!: VideoController
   let muted = false
+  let target: number | undefined
   function Host(props: VideoSurfaceProps) {
     renders.surface++
     report = props.report
     muted = props.muted
     useLayoutEffect(() => {
-      props.connect(() => {})
+      props.connect((command, position) => {
+        if (command === 'seek') {
+          target = position
+        }
+      })
+
       return () => props.connect(null)
     }, [props.connect])
 
@@ -50,7 +55,7 @@ test('video updates only subscribers to changed fields and retires old surfaces'
     renders.clock++
 
     const state = useSnapshot(player.state$)
-    const seek = getVideoSeekProps(state, player.seekTo)
+    const seek = player.getSeekProps(state)
 
     return <span>{seek.value}</span>
   }
@@ -76,13 +81,22 @@ test('video updates only subscribers to changed fields and retires old surfaces'
 
     const first = player
     const oldReport = report
+    const { getSeekProps } = player
+
+    expect(getSeekProps(snapshot(player.state$)).disabled).toBe(true)
 
     await act(async () => {
-      report({ position: 200, duration: 1000, ready: true })
+      report({ position: 200, duration: 1001, ready: true })
     })
 
     expect(renders).toEqual({ owner: 1, surface: 1, play: 1, clock: 2 })
     expect(root.root.findByType('span').children).toEqual(['0.2'])
+
+    const seek = getSeekProps(snapshot(player.state$), (ms) => String(ms))
+
+    expect(seek.format(0.2)).toBe('200')
+    seek.onValueChange(seek.step * 11)
+    expect(target).toBe(1001)
     await act(async () => {
       report({ playing: true })
     })
