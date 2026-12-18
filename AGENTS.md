@@ -56,6 +56,7 @@ Default to `onyxia/valtio` for headless hooks that manage multiple pieces of UI 
 
 - Return a stable controller with a live `state$` property exposed through `readonly(state)`. Reserve the `$` suffix for live proxies. Keep controller and component prop names plain.
 - Reactive prop getters take the consuming component’s typed `Snapshot<T>` as their first argument and read rendering values from it. For example, call `select.getTriggerProps(state)` after `const state = useSnapshot(select.state$)`.
+- Require a snapshot only when a prop getter reads reactive state during rendering. Omit the snapshot parameter when the getter depends only on its arguments and static configuration.
 - Keep static bindings such as refs and stable event handlers on the controller. Actions close over private mutable state, work when passed directly as callbacks, and never require a snapshot.
 - Subscribe where the state is rendered. Both built-in components and custom markup should use `useSnapshot` from `onyxia/valtio`, for example `const { playing } = useSnapshot(player.state$)`. Avoid component-specific subscription hooks such as `useVideoState`.
 - Keep the controller hook free of broad subscriptions. Pass the controller to independently rendered children so each reads only the fields it needs. Ensure bindings that depend on reactive state track those reads in the consuming component.
