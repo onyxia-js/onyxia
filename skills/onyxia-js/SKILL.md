@@ -309,6 +309,8 @@ For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `
 
 For a half-star rating, import `InputRating` from `"onyxia/controls"` and render `<InputRating label="Experience" step={0.5} onValueChange={saveRating} />`. Pass `readOnly` and a numeric `value` to display an average.
 
+For [animation tools](../../src/controls/README.md#tune-animation-and-artwork), import `ProgressEditor`, `SeedInput`, `Monitor`, `PathEditor`, and `parseGradient` from `onyxia/controls`. Use `<Slider label="Window" defaultValue={[20, 80]} dragRange />` to move both endpoints together.
+
 For artwork settings, import `Stepper`, `VectorInput`, `AngleInput`, `AnchorPicker` and `GradientPicker` from `onyxia/controls`. Use `<VectorInput label="Size" defaultValue={[120, 80]} linked />` for proportional edits. See [artwork properties](../../src/controls/README.md#edit-artwork-properties) for the public hooks and CSS output.
 
 For color editing, import `ColorPicker` from `"onyxia/controls"` and render `<ColorPicker label="Brand color" defaultValue="#0088cc" onValueCommit={saveColor} />`. Use `useColorPicker({ defaultValue: "#0088cc" })` for a standalone editor or `useColorPickerContext()` inside the picker to share state with its color subparts.

@@ -148,3 +148,18 @@ export type {
   GradientStop,
   GradientPickerProps,
 } from 'onyxia/controls/design.js'
+
+export { useRangeDrag } from 'onyxia/controls/widgets.js'
+export {
+  Monitor,
+  ProgressEditor,
+  SeedInput,
+  useMonitor,
+  useProgressEditor,
+  useSeedInput,
+} from 'onyxia/controls/playback.js'
+
+export type { MonitorProps, ProgressEditorProps, SeedInputProps } from 'onyxia/controls/playback.js'
+export { PathEditor, usePathEditor } from 'onyxia/controls/path-editor.js'
+export type { PathEditorProps } from 'onyxia/controls/path-editor.js'
+export { parseGradient } from 'onyxia/controls/gradient.js'

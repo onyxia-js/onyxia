@@ -1022,3 +1022,198 @@ test('linked axes and stop selection notify only their subscribers', async () =>
     },
   )
 })
+
+import {
+  parseGradient,
+  usePathEditor,
+  useRangeDrag,
+  useProgressEditor,
+  useSeedInput,
+  useMonitor,
+} from 'onyxia/controls'
+
+test('gradient import distributes omitted stops, preserves geometry and rejects invalid edits', async () => {
+  const gradient = parseGradient('linear-gradient(to right, #000, rgb(10, 20, 30), #fff 80%)')
+
+  expect(gradient?.stops[1].position).toBe(40)
+  expect(gradient?.angle).toBe(90)
+  expect(parseGradient('radial-gradient(ellipse at top right, #abc, transparent)')?.center).toEqual(
+    [100, 0],
+  )
+
+  expect(
+    parseGradient('conic-gradient(from 0.5turn at 20% 40%, #000 90deg, #fff)')?.stops[0].position,
+  ).toBe(25)
+
+  expect(parseGradient('linear-gradient(#000 90%, #fff 20%)')).toBeUndefined()
+  await withHook(
+    () => useGradientPicker({ label: 'Fill' }),
+    async (read) => {
+      await act(async () => {
+        expect(read().paste('linear-gradient(#abc, #fff)')).toBe(true)
+        expect(read().paste('bad')).toBe(false)
+      })
+
+      expect(read().state$.value.stops[0].color).toBe('#abc')
+    },
+  )
+})
+
+test('path subdivision preserves the curve, invalid paths and cancelled strokes preserve edits', async () => {
+  let renders = 0
+  const edits: string[] = []
+
+  await withHook(
+    () => {
+      const editor = usePathEditor({
+        label: 'Trail',
+        defaultValue: 'M 0 0 C 0 10 10 10 10 0',
+        onValueChange: (d) => edits.push(d),
+      })
+
+      const drawing = useSnapshot(editor.state$).drawing
+
+      renders++
+      return { editor, drawing }
+    },
+    async (read) => {
+      const { editor } = read()
+      const before = renders
+
+      await act(async () => {
+        editor.insert(0)
+      })
+
+      expect(edits[0]).toBe('M 0 0 C 0 5 2.5 7.5 5 7.5 C 7.5 7.5 10 5 10 0')
+      expect(renders).toBe(before)
+      expect(editor.setPath('M 1 1 L 0 0')).toBe(false)
+      await act(async () => {
+        editor.draw()
+      })
+
+      expect(read().drawing).toBe(true)
+
+      const e = {
+        pointerId: 1,
+        button: 0,
+        clientX: 0,
+        clientY: 1,
+        currentTarget: {
+          setPointerCapture() {},
+          getBoundingClientRect: () => ({ width: 270, height: 134, left: 0, top: 0 }),
+        },
+      } as unknown as React.PointerEvent<HTMLDivElement>
+
+      await act(async () => {
+        editor.surfaceProps.onPointerDown(e)
+        editor.surfaceProps.onPointerMove({ ...e, clientX: 50 })
+        editor.cancel()
+      })
+
+      expect(editor.state$.points.length).toBe(7)
+      expect(edits.length).toBe(1)
+    },
+  )
+})
+
+test('range drag preserves span at the end of the track', async () => {
+  await withHook(
+    () => useRangeDrag({ dragRange: true, defaultValue: [10, 30], step: 5 }),
+    async (read) => {
+      read().track.current = { getBoundingClientRect: () => ({ width: 200 }) } as HTMLDivElement
+
+      const e = {
+        pointerId: 1,
+        button: 0,
+        clientX: 30,
+        stopPropagation() {},
+        currentTarget: { setPointerCapture() {} },
+      } as unknown as React.PointerEvent<HTMLDivElement>
+
+      await act(async () => {
+        read().fillProps.onPointerDown!(e)
+        read().fillProps.onPointerUp!({ ...e, clientX: 200 })
+      })
+
+      expect(read().rootProps.value).toEqual([80, 100])
+    },
+  )
+})
+
+test('old frames cannot resume paused playback or notify play-only consumers', async () => {
+  const frames: FrameRequestCallback[] = []
+  const request = globalThis.requestAnimationFrame,
+    cancel = globalThis.cancelAnimationFrame
+
+  globalThis.requestAnimationFrame = (fn) => frames.push(fn)
+  globalThis.cancelAnimationFrame = () => {}
+
+  let renders = 0
+
+  try {
+    await withHook(
+      () => {
+        const control = useProgressEditor({ label: 'Travel', duration: 10 })
+        const playing = useSnapshot(control.state$).playing
+
+        renders++
+        return { control, playing }
+      },
+      async (read) => {
+        const { control } = read()
+
+        await act(async () => {
+          control.play()
+          control.seek(0.4)
+          control.play()
+        })
+
+        expect(read().playing).toBe(true)
+
+        const before = renders
+
+        await act(async () => {
+          frames[0](performance.now() + 20000)
+        })
+
+        expect(control.state$.value).toBe(0.4)
+        await act(async () => {
+          frames[1](performance.now() + 1000)
+        })
+
+        expect(control.state$.value).toBeGreaterThan(0.49)
+        expect(renders).toBe(before)
+        await act(async () => {
+          frames[2](performance.now() + 20000)
+        })
+
+        expect(read().playing).toBe(false)
+        expect(control.state$.value).toBe(1)
+      },
+    )
+  } finally {
+    globalThis.requestAnimationFrame = request
+    globalThis.cancelAnimationFrame = cancel
+  }
+})
+
+test('roll excludes the active seed and inactive monitors never poll', async () => {
+  const gesture = spyOn(gestures, 'useGesture').mockImplementation(() => () => {})
+  let reads = 0
+
+  try {
+    await withHook(
+      () => ({
+        seed: useSeedInput({ label: 'Pattern', min: 5, max: 6 }),
+        monitor: useMonitor({ label: 'Count', active: false, read: () => ++reads }),
+      }),
+      async (read) => {
+        await act(async () => read().seed.roll())
+        expect(read().seed.value).toBe(6)
+        expect(reads).toBe(0)
+      },
+    )
+  } finally {
+    gesture.mockRestore()
+  }
+})

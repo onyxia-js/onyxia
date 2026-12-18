@@ -160,6 +160,8 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
 > & {
   /** Number formatting options or a custom formatter. */
   format?: Intl.NumberFormatOptions | ((value: number) => string)
+  /** Drag the filled interval as a unit for two-thumb sliders. */
+  dragRange?: boolean
   /** Minimum gap in steps between adjacent thumbs. */
   minStepsBetweenThumbs?: number
   /** Receives the final value after an interaction. */
@@ -185,12 +187,14 @@ export function Slider<Value extends SliderValue = number>({
   className,
   classNames,
   thumbMotion,
+  dragRange,
   minStepsBetweenThumbs,
   onValueCommit,
   format,
   ...props
 }: SliderProps<Value>) {
   const value = props.value ?? props.defaultValue
+  const range = useRangeDrag<Value>({ ...props, dragRange, onValueCommit })
   const count = Array.isArray(value) ? value.length : 1
   const name = props['aria-label'] ?? label
 
@@ -201,6 +205,7 @@ export function Slider<Value extends SliderValue = number>({
         minStepsBetweenValues={minStepsBetweenThumbs}
         onValueCommitted={onValueCommit}
         {...props}
+        {...range.rootProps}
         skin="onyxia-slider"
         className={partClass(cx(styles.slider, classNames?.root), className)}
       >
@@ -217,8 +222,12 @@ export function Slider<Value extends SliderValue = number>({
           </div>
         )}
         <OneSlider.Control className={cx(styles.sliderTarget, classNames?.control)}>
-          <OneSlider.Track className={cx(styles.sliderTrack, classNames?.track)}>
-            <OneSlider.Indicator className={cx(styles.sliderFill, classNames?.fill)} />
+          <OneSlider.Track ref={range.track} className={cx(styles.sliderTrack, classNames?.track)}>
+            <OneSlider.Indicator
+              {...range.fillProps}
+              style={dragRange ? { pointerEvents: 'auto', touchAction: 'none' } : undefined}
+              className={cx(styles.sliderFill, classNames?.fill)}
+            />
             {Array.from({ length: count }, (_, index) => (
               <OneSlider.Thumb
                 render={
@@ -403,4 +412,123 @@ function SliderThumb({
   const progress = useControlProgress(position, 'reposition', true)
 
   return <span {...part} motion={binding(progress, index)} />
+}
+
+/** Moves a pair of slider thumbs together, clamping the displacement at either bound. */
+export function useRangeDrag<Value extends SliderValue>(props: SliderProps<Value>) {
+  const { min = 0, max = 100, step = 1, orientation, disabled, dragRange } = props
+  const [inner, set] = useState(props.defaultValue)
+  const value = props.value ?? inner
+  const track = useRef<HTMLDivElement | null>(null)
+  const drag = useRef<
+    | { id: number; start: number; size: number; first: number; last: number; next: Value }
+    | undefined
+  >(undefined)
+
+  const vertical = orientation === 'vertical'
+  function change(next: Value, details: OneSlider.SliderValueChangeDetails) {
+    props.onValueChange?.(next, details)
+    if (!details.canceled && props.value === undefined) {
+      set(next)
+    }
+  }
+
+  function details() {
+    let canceled = false
+
+    return {
+      reason: 'drag' as const,
+      event: undefined,
+      get canceled() {
+        return canceled
+      },
+      cancel() {
+        canceled = true
+      },
+    }
+  }
+
+  function move(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+
+    if (!d || e.pointerId !== d.id || disabled) {
+      return
+    }
+
+    const raw = (((vertical ? -e.clientY : e.clientX) - d.start) * (max - min)) / d.size
+    const delta = Math.max(min - d.first, Math.min(max - d.last, Math.round(raw / step) * step))
+    const next = [d.first + delta, d.last + delta].map((n) =>
+      Number(n.toFixed(10)),
+    ) as unknown as Value
+
+    if ((d.next as readonly number[])[0] === (next as readonly number[])[0]) {
+      return
+    }
+
+    const event = details()
+
+    change(next, event)
+    if (!event.canceled) {
+      d.next = next
+    }
+  }
+
+  const enabled = dragRange && Array.isArray(value) && value.length === 2
+
+  return {
+    rootProps: enabled ? { value, defaultValue: undefined, onValueChange: change } : {},
+    track,
+    fillProps:
+      enabled && !disabled
+        ? {
+            onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+              const box = track.current?.getBoundingClientRect()
+
+              if (!box || drag.current || e.button !== 0 || step <= 0) {
+                return
+              }
+
+              const size = vertical ? box.height : box.width
+
+              if (!size) {
+                return
+              }
+
+              e.stopPropagation()
+              e.currentTarget.setPointerCapture(e.pointerId)
+              drag.current = {
+                id: e.pointerId,
+                start: vertical ? -e.clientY : e.clientX,
+                size,
+                first: value[0],
+                last: value[1],
+                next: value,
+              }
+            },
+            onPointerMove: move,
+            onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+              const d = drag.current
+
+              if (d?.id !== e.pointerId) {
+                return
+              }
+
+              move(e)
+              drag.current = undefined
+              props.onValueCommit?.(d.next, details())
+            },
+            onPointerCancel() {
+              const d = drag.current
+
+              drag.current = undefined
+              if (d) {
+                change([d.first, d.last] as unknown as Value, details())
+              }
+            },
+            onLostPointerCapture() {
+              drag.current = undefined
+            },
+          }
+        : {},
+  }
 }

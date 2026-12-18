@@ -1,3 +1,5 @@
+import { parseGradient } from 'onyxia/controls/gradient.js'
+import { TextInput } from 'onyxia/controls/editors.js'
 import { useCallback, useState, useRef, useLayoutEffect } from 'react'
 import { Gestures, useGesture, type GestureEvent } from 'one/gestures'
 import { proxy, readonly, useSnapshot } from 'onyxia/valtio/index.js'
@@ -551,6 +553,8 @@ export function VectorInput(props: VectorInputProps) {
 export type Gradient = {
   /** CSS gradient family. */
   kind: 'linear' | 'radial' | 'conic'
+  /** Radial shape. Defaults to circle for structured values. */
+  shape?: 'circle' | 'ellipse'
   /** Direction or starting angle. */
   angle: number
   /** Horizontal and vertical percentages. */
@@ -587,7 +591,7 @@ export function formatGradient(g: Gradient) {
     g.kind === 'linear'
       ? g.angle + 'deg'
       : g.kind === 'radial'
-        ? 'circle ' + center
+        ? (g.shape ?? 'circle') + ' ' + center
         : 'from ' + g.angle + 'deg ' + center
 
   return (
@@ -668,10 +672,65 @@ export function useGradientPicker(props: GradientPickerProps) {
       }
     }
 
+    let pointer: number | undefined
+    function position(e: React.PointerEvent<HTMLDivElement>) {
+      const box = e.currentTarget.getBoundingClientRect()
+
+      return Math.round((100 * (e.clientX - box.left)) / (box.width || 1))
+    }
+
+    function paste(css: string) {
+      const next = parseGradient(css)
+
+      if (!next || latest.current.disabled) {
+        return false
+      }
+
+      update(next, next.stops, 0)
+      return true
+    }
+
+    const rampProps = {
+      onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+        if (latest.current.disabled || e.button !== 0) {
+          return
+        }
+
+        const n = position(e)
+        const tolerance = (9 * 100) / (e.currentTarget.getBoundingClientRect().width || 1)
+        const i = state.value.stops.findIndex((s) => Math.abs(n - s.position) <= tolerance)
+
+        if (i < 0) {
+          editStop({ position: n }, true)
+        } else {
+          select(i)
+        }
+
+        pointer = e.pointerId
+        e.currentTarget.setPointerCapture(e.pointerId)
+      },
+      onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+        if (pointer === e.pointerId) {
+          editStop({ position: position(e) })
+        }
+      },
+      onPointerUp() {
+        pointer = undefined
+      },
+      onPointerCancel() {
+        pointer = undefined
+      },
+      onLostPointerCapture() {
+        pointer = undefined
+      },
+    }
+
     return {
       state,
       controller: {
         state$: readonly(state),
+        paste,
+        rampProps,
         select,
         setGeometry: (change: Partial<Omit<Gradient, 'stops'>>) => update(change),
         setStop: (change: Partial<GradientStop>) => editStop(change),
@@ -696,12 +755,25 @@ export function useGradientPicker(props: GradientPickerProps) {
 export function GradientPicker(props: GradientPickerProps) {
   const control = useGradientPicker(props)
   const { selected, value } = useSnapshot(control.state$)
+  const [draft, setDraft] = useState<string>()
   const stop = value.stops[selected]
   const disabled = props.disabled
 
   return (
     <div className={props.className}>
       {props.label}
+      <TextInput
+        label="CSS gradient"
+        disabled={disabled}
+        value={draft ?? formatGradient(value)}
+        error={draft !== undefined ? 'Enter a supported CSS gradient.' : undefined}
+        onValueChange={(css) => setDraft(control.paste(css) ? undefined : css)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setDraft(undefined)
+          }
+        }}
+      />
       <div className={styles.gradientPreview} style={{ background: formatGradient(value) }} />
       <div className={styles.designRow}>
         {(['linear', 'radial', 'conic'] as const).map((kind) => (
@@ -714,6 +786,23 @@ export function GradientPicker(props: GradientPickerProps) {
           >
             {kind}
           </button>
+        ))}
+      </div>
+      <div
+        {...control.rampProps}
+        className={styles.stopRamp}
+        style={{ background: formatGradient({ ...value, kind: 'linear', angle: 90 }) }}
+      >
+        {value.stops.map((s, i) => (
+          <span
+            key={i}
+            className={styles.stopHandle}
+            style={{
+              left: s.position + '%',
+              background: s.color,
+              borderColor: i === selected ? 'black' : 'white',
+            }}
+          />
         ))}
       </div>
       {value.kind !== 'radial' && (
@@ -744,6 +833,17 @@ export function GradientPicker(props: GradientPickerProps) {
             aria-pressed={selected === i}
             disabled={disabled}
             onClick={() => control.select(i)}
+            onKeyDown={(e) => {
+              if (e.key === 'Delete' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault()
+                control.select(i)
+                if (e.key === 'Delete') {
+                  control.removeStop()
+                } else {
+                  control.setStop({ position: s.position + (e.key === 'ArrowLeft' ? -1 : 1) })
+                }
+              }
+            }}
           >
             Stop {i + 1} ({s.position}%)
           </button>

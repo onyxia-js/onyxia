@@ -22,4 +22,27 @@ function Artwork() {
 }
 ```
 
+Drag a range, play a progress value, roll a seed, monitor a metric, edit an SVG curve or load a CSS gradient.
+
+```tsx
+import { GradientPicker, Monitor, PathEditor, ProgressEditor, SeedInput, Slider, parseGradient } from 'onyxia/controls'
+
+function AnimationTools({ readTime }: { readTime: () => number }) {
+  return (
+    <>
+      <Slider label="Window" defaultValue={[20, 80]} min={0} max={100} dragRange />
+      <ProgressEditor label="Travel" duration={2} loop onValueChange={console.log} />
+      <SeedInput label="Pattern" min={1} max={100} onValueChange={console.log} />
+      <Monitor label="Time" read={readTime} unit="s" />
+      <PathEditor label="Trail" defaultValue="M 10 100 C 60 100 180 30 260 30" onValueChange={console.log} />
+      <GradientPicker label="Sky" defaultValue={parseGradient('linear-gradient(to right, #125, #fea)')} />
+    </>
+  )
+}
+```
+
 See the [controls guide](../src/controls/README.md#edit-artwork-properties) for custom rendering.
+
+#### Limitations
+
+Paths support one absolute move and open cubic segments. Use hex, RGB, HSL or transparent gradient stops with ascending offsets. Set `active={false}` on a hidden monitor to pause sampling.
