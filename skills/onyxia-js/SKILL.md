@@ -37,8 +37,6 @@ From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 i
 | Use custom Onyxia controls                               | [`onyxia/controls`](../../src/controls/README.md)                                              |
 | Style Button and Select with Panda                       | [`onyxia/pandacss`](../../src/pandacss/README.md) (experimental)                               |
 | Use UnoCSS utility attributes in One                     | [`onyxia/unocss`](../../src/unocss/README.md) (experimental)                                   |
-| Define which events a workflow accepts in each state     | [`onyxia/robot`](../../src/robot/README.md)                                                    |
-| Run that workflow from a React component                 | [`onyxia/robot/react`](../../src/robot/react/README.md)                                        |
 | Share or project reactive state                          | [`onyxia/valtio`](../../src/valtio/README.md)                                                  |
 | Manage an editable draft and validation                  | [`onyxia/valtio/form`](../../src/valtio/form/README.md) (experimental)                         |
 | Expose a named app operation or broadcast a notification | [`onyxia/app-commands`](../../src/app-commands/README.md)                                      |
@@ -89,7 +87,7 @@ function CameraCapture() {
 
 Omit `width` for a container-sized chart. Add `tooltip`, `crosshair`, or `onScrub={setPreview}` to show the value under a pointer or touch without committing a selection. Pair `selected={selection}` with `onPress={setSelection}` to keep the active mark highlighted.
 
-Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/robot/react.md`. Check the version you actually use when copying examples.
+Check maturity before adopting an API. The module links above lead to the usage guides and generated API references in this repository. In an installed package, the same guides live under `node_modules/onyxia/docs/`, for example `docs/valtio.md`. Check the version you actually use when copying examples.
 
 ## Build UI in One
 
@@ -377,53 +375,6 @@ export function AlbumCard({ cover, title }: { cover: string; title: string }) {
 ```
 
 ## Organize state and workflows
-
-### Model event rules with Robot
-
-Use `useState(false)` for an independent toggle. Reach for Robot when events have different meanings in different modes. In this workflow, `start` is accepted in `idle`, and `cancel` can only leave `loading`. Use `useMachine(machine)` in a component. Outside React, pass a change callback to `interpret`, as in `interpret(machine, (service) => console.log(service.machine.state.name))`. Each run tracks its own current state.
-
-```tsx
-import {
-  createMachine,
-  invoke,
-  type MachineState,
-  state,
-  transition,
-} from 'onyxia/robot'
-import { useMachine } from 'onyxia/robot/react'
-
-export function createLoadMachine(load: () => Promise<void>) {
-  const loading: MachineState<'done' | 'error' | 'cancel'> = invoke(
-    load,
-    transition('done', 'loaded'),
-    transition('error', 'idle'),
-    transition('cancel', 'idle'),
-  )
-
-  return createMachine({
-    idle: state(transition('start', 'loading')),
-    loading,
-    loaded: state(transition('reset', 'idle')),
-  })
-}
-
-export function LoadControls({
-  machine,
-}: {
-  machine: ReturnType<typeof createLoadMachine>
-}) {
-  const [current, send] = useMachine(machine)
-  if (current.name === 'loading') {
-    return <button onClick={() => send('cancel')}>Cancel</button>
-  }
-  if (current.name === 'loaded') {
-    return <button onClick={() => send('reset')}>Reset</button>
-  }
-  return <button onClick={() => send('start')}>Load</button>
-}
-```
-
-Build the definition once for the intended workflow. The `MachineState<"done" | "error" | "cancel">` annotation keeps the events of a promise-based `invoke` visible to TypeScript. Use context for payloads such as `{ progress: 0 }`, `reduce` to update context, `guard` to check whether a transition can run, `action` for side effects, and `immediate` for a transition that needs no event. Test sequences like `start → cancel → start → old load resolves`. Robot ignores promise results from an exited invocation. Stopping the underlying work requires cancellation in the transport, such as `fetch(url, { signal })`.
 
 ### Share reactive state with Valtio
 

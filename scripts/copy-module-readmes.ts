@@ -20,11 +20,6 @@ await Promise.all([
     const sourceIconPath = posix.relative(`src/${modulePath}`, sourceIcons)
     const targets = [`docs/${modulePath}.md`]
 
-    // The build also copies Robot's vendored tree, including its READMEs.
-    if (modulePath === 'robot' || modulePath.startsWith('robot/')) {
-      targets.push(`dist/${modulePath}/README.md`)
-    }
-
     await Promise.all(
       targets.map(async (targetPath) => {
         const target = new URL(targetPath, root)

@@ -12,10 +12,6 @@ test.each(Object.keys(moduleExports))(
     const modulePath = subpath.slice(2)
     const readmePaths = [`../src/${modulePath}/README.md`, `../docs/${modulePath}.md`]
 
-    if (subpath === './robot' || subpath === './robot/react') {
-      readmePaths.push(`../dist/${modulePath}/README.md`)
-    }
-
     const [sourceBanner, ...packagedBanners] = await Promise.all(
       readmePaths.map(async (readmePath) => {
         const readme = new URL(readmePath, import.meta.url)

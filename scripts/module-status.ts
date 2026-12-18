@@ -51,8 +51,6 @@ const moduleStatuses = {
   './power-search': 'experimental',
   './recorder': 'experimental',
   './richtext': 'experimental',
-  './robot': 'preview',
-  './robot/react': 'preview',
   './smooth-corners': 'preview',
   './sounds': 'experimental',
   './shortcuts': 'experimental',

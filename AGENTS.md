@@ -16,7 +16,7 @@ Tag platform-specific public declarations with a space-separated TSDoc tag such 
 
 Every module README must open with a short description paragraph directly after the title and status banner. Start with a sentence fragment describing the module’s core idea, then add a parenthesized, comma-separated list of its standout features in plain language. For example, write “Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)”. The root README's module list uses this paragraph as the module summary. Run `bun run docs` after editing a description.
 
-Give every public subpath an explicit API maturity status in `scripts/module-status.ts`, including nested exports such as `"./robot/react": "preview"`. Choose `experimental` when an API may change substantially or be removed, `preview` when it is ready to try and can still break, and `stable` when breaking changes follow the package’s major-version policy. For `deprecated` modules, link to migration instructions in the usage guide.
+Give every public subpath an explicit API maturity status in `scripts/module-status.ts`, including nested exports such as `"./valtio/form": "preview"`. Choose `experimental` when an API may change substantially or be removed, `preview` when it is ready to try and can still break, and `stable` when breaking changes follow the package’s major-version policy. For `deprecated` modules, link to migration instructions in the usage guide.
 
 Breaking changes and direct cutovers are normal for experimental modules at any package version and for all modules while Onyxia is in beta. Remove superseded exports when making a direct cutover, and update usage examples and release notes in the same change.
 
@@ -24,7 +24,7 @@ Run `bun run docs` after changing a status. It generates the banner directly bel
 
 Do not include installation instructions or generic dependency prerequisite notes in module READMEs. Keep configuration guidance and requirements that affect how a feature is used.
 
-The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/robot/react` maps to `docs/robot/react.md`. Edit the source READMEs in `src/`.
+The build publishes module READMEs under `docs/` in the npm package. Name each file after its import subpath, preserving nested segments. For example, `onyxia/smooth-corners` maps to `docs/smooth-corners.md` and `onyxia/valtio/form` maps to `docs/valtio/form.md`. Edit the source READMEs in `src/`.
 
 Give each step in a module README's usage guide a short heading that summarizes what the reader can do. Place it immediately above the instructions and example.
 
@@ -36,7 +36,7 @@ For example, introduce press handling with `<Chart type="bar" data={[{ x: "Jan",
 
 Before finishing a README change, check each capability introduced in prose, lists, and tables against the nearby examples. Keep examples in the usage guide above the generated API reference.
 
-Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the same change when public subpaths, API maturity, or user-facing setup and usage change. Update the affected module entries, links, and examples, such as an import from `onyxia/robot/react`. Keep the full API reference in the module README.
+Keep the newcomer [Onyxia field guide](skills/onyxia-js/SKILL.md) current in the same change when public subpaths, API maturity, or user-facing setup and usage change. Update the affected module entries, links, and examples, such as an import from `onyxia/valtio/form`. Keep the full API reference in the module README.
 
 ## Module development
 
@@ -67,10 +67,10 @@ Default to `onyxia/valtio` for headless hooks that manage multiple pieces of UI 
 Use an explicit state machine when the current mode determines which events are allowed and how they are handled. It pays off when those rules span handlers, timers, or async callbacks, especially when events may arrive out of order and an invalid transition matters.
 
 - Use one named status for mutually exclusive modes such as `editing`, `saving`, and `saved`. A short async handler is usually enough when it owns the sequence and recovery is straightforward.
-- Use a reducer or transition table to express related updates when that makes the rules clearer. Use `onyxia/robot` when declaring transitions by state makes the rules easier to review and test, and `onyxia/robot/react` to run that machine in a React component. Keep machine-owned state in the machine and avoid duplicating it in a proxy.
+- Use a reducer or transition table to express related updates when that makes the rules clearer. Keep machine-owned state in the machine and avoid duplicating it in a proxy.
 - Keep independent concerns separate. Keep IDs, counters, progress, and payloads in ordinary data or machine context unless they change which events the workflow accepts.
 
-Write down the trickiest event sequence before choosing. For an upload, try start, cancel, restart, then completion of the old attempt. Only the current attempt may complete the upload. Robot's promise-based `invoke` discards results from an exited invocation. Aborting the underlying request requires a transport mechanism such as an abort signal. Test the sequence when event order matters.
+Write down the trickiest event sequence before choosing. For an upload, try start, cancel, restart, then completion of the old attempt. Only the current attempt may complete the upload. Discard results from an exited invocation. Aborting the underlying request requires a transport mechanism such as an abort signal. Test the sequence when event order matters.
 
 ## One app reference
 
