@@ -40,7 +40,7 @@ function Trailer({ src }: { src: string }) {
 
 ### ![](../../assets/readme-icons/player-play.svg)Subscribe inside each control
 
-`useVideo` returns a controller with a live, read-only `state` proxy. Call `useSnapshot(player.state)` in the component that renders each value. This transport reads only playback and mute, so a position update alone skips both the transport and its parent. Direct reads of the proxy in JSX do not subscribe to changes.
+`useVideo` returns a controller with a live, read-only `state$` proxy. Call `useSnapshot(player.state$)` in the component that renders each value. This transport reads only playback and mute, so a position update alone skips both the transport and its parent. Direct reads of the proxy in JSX do not subscribe to changes.
 
 ```tsx
 import { useSnapshot } from 'onyxia/valtio'
@@ -57,7 +57,7 @@ function Clip({ src }: { src: string }) {
 }
 
 function Transport({ player }: { player: VideoController }) {
-  const { playing, muted } = useSnapshot(player.state)
+  const { playing, muted } = useSnapshot(player.state$)
   return (
     <>
       <button type="button" onClick={playing ? player.pause : player.play}>
@@ -131,7 +131,7 @@ import { useVideo } from 'onyxia/video'
 
 function CuePlayer({ src }: { src: string }) {
   const player = useVideo({ src })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   return (
     <>
       {player.surface}
@@ -162,7 +162,7 @@ function Trailer({
   waitForFrame?: boolean
 }) {
   const player = useVideo({ src, fit: 'cover' })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   const showPoster =
     !state.started || (waitForFrame && !state.frameReady)
   return (
@@ -210,7 +210,7 @@ function Lesson({ src }: { src: string }) {
     onPlayingChange: setPlaying,
     onMutedChange: setMuted,
   })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
 
   if (!player.capabilities.playback) return <a href={src}>Open lesson video</a>
 
@@ -342,7 +342,7 @@ import { useVideo } from 'onyxia/video'
 
 function OverlayPlayer({ src }: { src: string }) {
   const player = useVideo({ src })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   return (
     <div style={{ position: 'relative', height: 220 }}>
       {player.surface}
@@ -379,7 +379,7 @@ function RevealingPlayer({
   interacting: boolean
 }) {
   const player = useVideo({ src })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   const transport = useVideoControlVisibility({
     playing: state.playing,
     hideAfter: 2500,
@@ -412,7 +412,7 @@ import { useSnapshot } from 'onyxia/valtio'
 import { useVideoControlVisibility, type VideoController } from 'onyxia/video'
 
 function useManualTransport(player: VideoController, interacting: boolean) {
-  const { playing } = useSnapshot(player.state)
+  const { playing } = useSnapshot(player.state$)
   return useVideoControlVisibility({ playing, hideAfter: 0, interacting })
 }
 ```
@@ -427,7 +427,7 @@ import { useRef } from 'react'
 import { Video, type VideoController, type VideoHandle } from 'onyxia/video'
 
 function Watch({ player }: { player: VideoController }) {
-  const { ready } = useSnapshot(player.state)
+  const { ready } = useSnapshot(player.state$)
   return <button type="button" onClick={player.play} disabled={!ready}>Watch preview</button>
 }
 
@@ -544,7 +544,7 @@ function RetryableLesson({ src }: { src: string }) {
 }
 
 function RetryControls({ player }: { player: VideoController }) {
-  const { error, ready } = useSnapshot(player.state)
+  const { error, ready } = useSnapshot(player.state$)
   return error
     ? <button type="button" onClick={player.reload}>Try again</button>
     : <button type="button" onClick={player.play} disabled={!ready}>Play</button>
@@ -628,8 +628,8 @@ import { Slider } from 'onyxia/controls'
 import { getVideoSeekProps, type VideoController } from 'onyxia/video'
 
 function Seek({ player }: { player: VideoController }) {
-  const state = useSnapshot(player.state)
-  return <Slider aria-label="Seek" {...getVideoSeekProps({ state, seekTo: player.seekTo })} />
+  const state = useSnapshot(player.state$)
+  return <Slider aria-label="Seek" {...getVideoSeekProps(state, player.seekTo)} />
 }
 ```
 
@@ -652,10 +652,7 @@ import type { VideoFit } from './index.ts'
 Bind a seconds-based slider to the player, including the exact end of fractional clips.
 
 ```ts
-export function getVideoSeekProps(player: {
-    state: Pick<VideoState, 'duration' | 'position' | 'ready'>;
-    seekTo: VideoHandle['seekTo'];
-}, formatTime?: (milliseconds: number) => string): {
+export function getVideoSeekProps(state: Snapshot<Pick<VideoState, 'duration' | 'position' | 'ready'>>, seekTo: VideoHandle['seekTo'], formatTime?: (milliseconds: number) => string): {
     min: number;
     max: number;
     step: number;
@@ -669,7 +666,7 @@ export function getVideoSeekProps(player: {
 
 #### `useVideo`
 
-Create a source-scoped playback controller. Render its surface once and subscribe to player.state with useSnapshot in each control.
+Create a source-scoped playback controller. Render its surface once and subscribe to player.state$ with useSnapshot in each control.
 
 ```ts
 export function useVideo(options: VideoOptions): VideoController;
@@ -837,7 +834,7 @@ Playback state, behavior, and the optional built-in surface.
 
 ```ts
 export interface VideoController extends VideoHandle {
-    readonly state: ReadonlyProxy<VideoState & {
+    readonly state$: ReadonlyProxy<VideoState & {
         readonly muted: boolean;
     }>;
     capabilities: VideoCapabilities;
@@ -847,7 +844,7 @@ export interface VideoController extends VideoHandle {
 
 **Properties**
 
-- `state`
+- `state$`
   Live playback state and effective mute setting. Read with useSnapshot in React.
 
 - `capabilities`

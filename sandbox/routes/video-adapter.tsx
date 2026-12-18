@@ -22,7 +22,7 @@ export default function VideoAdapterRoute() {
 function VideoAdapterFixture() {
   const [unavailable, setUnavailable] = useState(false)
   const player = useVideo({ src: 'test-adapter', adapter: delayedEventAdapter })
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   return (
     <main>
       <button type="button" onClick={() => setUnavailable(true)}>

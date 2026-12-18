@@ -288,7 +288,7 @@ import { useSnapshot } from 'onyxia/valtio'
 import type { VideoController } from 'onyxia/video'
 
 function Playback({ player }: { player: VideoController }) {
-  const { playing } = useSnapshot(player.state)
+  const { playing } = useSnapshot(player.state$)
   return (
     <button type="button" onClick={playing ? player.pause : player.play}>
       {playing ? 'Pause' : 'Play'}

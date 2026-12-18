@@ -54,8 +54,10 @@ Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the modu
 
 Default to `onyxia/valtio` for headless hooks that manage multiple pieces of UI state. Use React state for a single independent value such as a toggle or selected tab. Derive values from existing inputs wherever possible. Keep continuous motion and gestures in One reactive values, and use refs for DOM resources and imperative bookkeeping.
 
-- Return a stable controller with a live `state` proxy exposed through `readonly()`. Keep the mutable proxy private and expose actions and element bindings on the controller.
-- Subscribe where the state is rendered. Both built-in components and custom markup should use `useSnapshot` from `onyxia/valtio`, for example `const { playing } = useSnapshot(player.state)`. Avoid component-specific subscription hooks such as `useVideoState`.
+- Return a stable controller with a live `state$` property exposed through `readonly(state)`. Reserve the `$` suffix for live proxies. Keep controller and component prop names plain.
+- Reactive prop getters take the consuming component’s typed `Snapshot<T>` as their first argument and read rendering values from it. For example, call `select.getTriggerProps(state)` after `const state = useSnapshot(select.state$)`.
+- Keep static bindings such as refs and stable event handlers on the controller. Actions close over private mutable state, work when passed directly as callbacks, and never require a snapshot.
+- Subscribe where the state is rendered. Both built-in components and custom markup should use `useSnapshot` from `onyxia/valtio`, for example `const { playing } = useSnapshot(player.state$)`. Avoid component-specific subscription hooks such as `useVideoState`.
 - Keep the controller hook free of broad subscriptions. Pass the controller to independently rendered children so each reads only the fields it needs. Ensure bindings that depend on reactive state track those reads in the consuming component.
 - When introducing or migrating a controller, test that an unrelated state change skips the consumer and a relevant change updates it. For example, playback position alone should leave a play button unchanged.
 

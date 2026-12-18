@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react'
 import { act, create } from 'react-test-renderer'
 import { useSnapshot } from 'onyxia/valtio'
 import {
+  getVideoSeekProps,
   useVideo,
   type VideoController,
   type VideoSurfaceProps,
@@ -40,14 +41,18 @@ test('video updates only subscribers to changed fields and retires old surfaces'
   function Play({ player }: { player: VideoController }) {
     renders.play++
 
-    const { playing } = useSnapshot(player.state)
+    const { playing } = useSnapshot(player.state$)
 
     return <button>{playing ? 'Pause' : 'Play'}</button>
   }
 
   function Clock({ player }: { player: VideoController }) {
     renders.clock++
-    return <span>{useSnapshot(player.state).position}</span>
+
+    const state = useSnapshot(player.state$)
+    const seek = getVideoSeekProps(state, player.seekTo)
+
+    return <span>{seek.value}</span>
   }
 
   function Owner({ src, muted }: { src: string; muted?: boolean }) {
@@ -73,11 +78,11 @@ test('video updates only subscribers to changed fields and retires old surfaces'
     const oldReport = report
 
     await act(async () => {
-      report({ position: 200 })
+      report({ position: 200, duration: 1000, ready: true })
     })
 
     expect(renders).toEqual({ owner: 1, surface: 1, play: 1, clock: 2 })
-    expect(root.root.findByType('span').children).toEqual(['200'])
+    expect(root.root.findByType('span').children).toEqual(['0.2'])
     await act(async () => {
       report({ playing: true })
     })
@@ -96,18 +101,23 @@ test('video updates only subscribers to changed fields and retires old surfaces'
 
     expect(player).toBe(first)
     expect(muted).toBe(false)
+
+    const beforeSeek = { ...renders }
+
     await act(async () => {
       player.setMuted(true)
       report({ position: 500 })
     })
 
     expect(muted).toBe(false)
+    expect(renders).toEqual({ ...beforeSeek, clock: beforeSeek.clock + 1 })
+    expect(root.root.findByType('span').children).toEqual(['0.5'])
     expect(updates[0].position).toBe(200)
     await act(async () => {
       root.update(<Owner src="two" />)
     })
 
-    expect(player.state).not.toBe(first.state)
+    expect(player.state$).not.toBe(first.state$)
     await act(async () => {
       oldReport({ position: 900 })
       first.setMuted(false)

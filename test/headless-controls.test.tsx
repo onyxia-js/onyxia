@@ -1,3 +1,4 @@
+import { proxy, snapshot } from 'onyxia/valtio'
 import * as OneHost from 'one'
 import * as values from 'one/values'
 import * as renderer from '../src/lottie/renderer'
@@ -523,12 +524,10 @@ test('filter drafts retain pending siblings and share reset keys', async () => {
 
 test('seek bindings preserve the final millisecond', () => {
   let target = 0
-  const seek = getVideoSeekProps({
-    state: { duration: 1001, position: 333, ready: true },
-    seekTo: (n: number) => {
-      target = n
-    },
-  } as any)
+  const state = snapshot(proxy({ duration: 1001, position: 333, ready: true }))
+  const seek = getVideoSeekProps(state, (n) => {
+    target = n
+  })
 
   expect(seek.value).toBe(0.333)
   seek.onValueChange(seek.step * 11)

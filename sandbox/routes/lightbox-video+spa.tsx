@@ -24,6 +24,6 @@ export default function LightboxExample() {
 
 
 function Progress({ player }: { player: VideoController }) {
-  const { position } = useSnapshot(player.state)
+  const { position } = useSnapshot(player.state$)
   return <button data-testid="video-progress">{Math.floor(position)}</button>
 }

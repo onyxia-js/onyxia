@@ -57,7 +57,7 @@ export default function VideoDemo() {
     onError: () => setErrors((count) => count + 1),
   })
   const oldPlayer = useRef<VideoHandle>(null)
-  const state = useSnapshot(player.state)
+  const state = useSnapshot(player.state$)
   const overlay = useVideoControlVisibility({ playing: state.playing, hideAfter: autoHideOverlay ? 500 : 0 })
   return (
     <main style={{ padding: 24, paddingTop: 'calc(24px + env(safe-area-inset-top))' }}>
