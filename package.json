@@ -1,6 +1,6 @@
 {
   "name": "onyxia",
-  "version": "1.0.0-beta.7",
+  "version": "1.0.0-beta.8",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/onyxia-js/onyxia.git"
@@ -8,8 +8,12 @@
   "type": "module",
   "one": {
     "androidModules": {
-      "sources": ["dist/lottie/native/android/OnyxiaAnimation.kt"],
-      "dependencies": ["com.airbnb.android:lottie:6.7.1"]
+      "sources": [
+        "dist/lottie/native/android/OnyxiaAnimation.kt"
+      ],
+      "dependencies": [
+        "com.airbnb.android:lottie:6.7.1"
+      ]
     }
   },
   "exports": {
