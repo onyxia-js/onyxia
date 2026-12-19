@@ -16,6 +16,10 @@ export function oneSessionPlugin(checkout: string): Bun.BunPlugin {
   return {
     name: 'one-session',
     setup(build) {
+      build.onResolve({ filter: /^one-gestures$/ }, () => ({
+        path: join(packages, 'one-v3/src/platform/gesture/gestures.ts'),
+      }))
+
       build.onResolve({ filter: /^react$/ }, () => ({
         path: 'octane/universal/native',
         external: true,

@@ -16,6 +16,7 @@ import {
 } from 'octane/universal/native'
 
 export * from './router'
+export { ScrollView, ScrollRow, Draggable } from './interaction'
 export { Switch } from './controls'
 
 const page = universalPlan('one', {

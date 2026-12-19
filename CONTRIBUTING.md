@@ -48,7 +48,10 @@ It imports every entry in both modes, checks the package's declarations and
 exercises SSR and Chrome hydration. It also generates the starter, type-checks
 it and compiles both routes for web, Android and iOS. For native changes,
 run the [starter](octane/README.md#start-a-one-app) on both hosts and check
-the switch, navigation and back action. Add a behavior check for new renderer
+the switch, navigation and back action. On the second page, drag the card in
+both directions and check that it returns to center. Scroll to the last stop,
+go back and open the page again to catch stale listeners. Check that each
+gesture fires only once. Add a behavior check for new renderer
 features. Review codemod diagnostics and browser dependencies for each new
 entry, especially when it needs Bun, a server or a platform API.
 

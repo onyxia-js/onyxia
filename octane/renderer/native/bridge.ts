@@ -15,6 +15,8 @@ import {
   type PeachEvent,
 } from '@one/runtime/web/coreContract'
 
+import { createInteraction, createDrag } from './motion'
+import { listeners } from './interaction'
 import { mount, type View, type Surface, type Mutation } from './driver'
 import type { UniversalComponent } from 'octane/universal/native'
 
@@ -59,6 +61,8 @@ function attach(
 
   const container = init.node(root)
   const nodes = new Map<View, number>()
+  const drags = new Map<View, ReturnType<typeof createDrag>>()
+  const scrolls = new Set<View>()
   const taps = new Map<View, number>()
   let closed = false
   let failed = false
@@ -80,6 +84,7 @@ function attach(
       }
 
       const txn = new Commit(core, surface)
+      const created = new Set<View>()
 
       try {
         for (const c of changes) {
@@ -87,6 +92,22 @@ function attach(
 
           switch (c.op) {
             case 'create': {
+              if (v.kind !== 'box' && v.kind !== '#text') {
+                const node = createInteraction(txn, v)
+
+                nodes.set(v, node)
+                if (v.kind === 'scroll') {
+                  scrolls.add(v)
+                }
+
+                if (v.kind === 'drag') {
+                  drags.set(v, createDrag(txn, node, v))
+                  created.add(v)
+                }
+
+                break
+              }
+
               const node = txn.create(v.kind === 'box' ? NodeKind.box : NodeKind.text)
 
               nodes.set(v, node)
@@ -147,6 +168,10 @@ function attach(
                 txn.removeRecognizer(taps.get(v)!)
               }
 
+              scrolls.delete(v)
+              drags.get(v)?.dispose(txn)
+              drags.delete(v)
+              created.delete(v)
               txn.release(handle(v))
               taps.delete(v)
               nodes.delete(v)
@@ -161,6 +186,10 @@ function attach(
 
         for (const [v, id] of taps) {
           taps.set(v, txn.recognizer(id))
+        }
+
+        for (const v of created) {
+          drags.get(v)?.attach(core, txn)
         }
 
         trace(changes, nodes)
@@ -180,9 +209,30 @@ function attach(
       }
 
       for (const event of events) {
+        if (event.surface !== surface) {
+          continue
+        }
+
+        if (event.type === EventType.scroll) {
+          for (const view of scrolls) {
+            if (nodes.get(view) === event.node) {
+              listeners(view)?.onScroll?.(event.offset.y)
+            }
+          }
+
+          continue
+        }
+
+        if (event.type === EventType.gesture) {
+          for (const [view, drag] of drags) {
+            if (nodes.get(view) === event.node) {
+              drag.dispatch(event)
+            }
+          }
+        }
+
         if (
           event.type === EventType.accessibilityActionInvoked &&
-          event.surface === surface &&
           event.action === AccessibilityAction.activate
         ) {
           for (const view of taps.keys()) {
@@ -197,7 +247,6 @@ function attach(
         if (
           event.type !== EventType.gesture ||
           event.state !== GestureState.ended ||
-          event.surface !== surface ||
           event.oldState !== GestureState.active
         ) {
           continue
@@ -232,6 +281,12 @@ function attach(
         }
       } finally {
         closed = true
+        for (const drag of drags.values()) {
+          drag.dispose()
+        }
+
+        drags.clear()
+        scrolls.clear()
         nodes.clear()
         taps.clear()
         core.destroySurface(surface)

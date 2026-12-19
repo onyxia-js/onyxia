@@ -55,7 +55,16 @@ for (const platform of ['android', 'ios', 'web']) {
     assert.deepEqual(urls, ['/next'])
     mounted.dispose()
 
-    for (const name of ['Switch', 'launch', 'Link', 'Slot', 'useRouter']) {
+    for (const name of [
+      'Draggable',
+      'ScrollView',
+      'ScrollRow',
+      'Switch',
+      'launch',
+      'Link',
+      'Slot',
+      'useRouter',
+    ]) {
       assert.equal(typeof api[name], 'function', name)
     }
   }

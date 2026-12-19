@@ -26,7 +26,8 @@ bunx onyxia-octane doctor
 bunx onyxia-octane dev
 ```
 
-Open the printed URL. Toggle Alerts, follow Next and tap Back. The same
+Open the printed URL. Toggle Alerts and follow Next. Drag the card sideways,
+release it, scroll through the 32 stops and tap Back. The same
 two routes compile for the browser, Android and iOS. Change the sample app
 identifiers in `one.config.ts` before shipping your own app.
 
@@ -61,6 +62,20 @@ Use `useRouter().navigate(href)` or `useRouter().back()` inside event
 handlers after reading the router during render. The router also exports
 `Slot`, `useNavigation`, `useParams`, `useSearchParams` and `useLoader`.
 Pass `serverURL` to `octane()` for a native loader server.
+
+## Scrolling and dragging
+
+Import `Draggable`, `ScrollView` and `ScrollRow` from
+`@onyxia-js/octane/interaction` on all three platforms. The
+[second route](renderer/starter/app/next.tsx) demonstrates the components.
+On native, Octane refs identify a mounted view and One owns the underlying
+scroll node, pan recognizer and animated translation. On the web the same
+components use a scroll container, pointer capture and a CSS transition.
+
+`onScroll(y)` reports the vertical offset. `onDrag(x)` reports horizontal
+displacement, clamped to 100 logical pixels in either direction. The card
+returns to its origin over 320 ms and calls `onReturn()` on completion.
+The list mounts every row, so keep it short. Row height and card size are fixed.
 
 ## Use state in an Octane app
 
@@ -119,14 +134,14 @@ function Alerts() {
 - The experimental native renderer sends One transactions for text, flex
   containers, buttons and taps. Only `Switch` from `controls` has a native
   adapter. It shows a pressable On/Off label with switch accessibility state.
-  Other control imports, CSS, text editing, scrolling and complex gestures
+  Other control imports, CSS, text editing, nested scrolling and composed gestures
   are unsupported. Shared TypeScript declarations still describe web props.
 - Native verification covers Android Emulator and iOS Simulator. Hardware,
   assistive technologies, native loader networking, live reload and signed
   builds remain unverified. The CLI's dev server targets the browser.
 - The compiler and routing integration depend on private One files. Keep
   the One CLI and npm version aligned and retest when either changes.
-- The adapter uses public `one/gestures` and `one/values` entries. Octane cannot
+- The web adapter uses public `one/gestures` and `one/values` entries. Octane cannot
   compile the entire `one/ui` entry, so the build reads individual controls,
   Focus, VirtualList, `platform/Scroll.js` and `skin/context.js` from One's
   private files. It also rewrites React imports, event access and Input's

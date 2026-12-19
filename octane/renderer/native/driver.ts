@@ -7,7 +7,7 @@ import {
 } from 'octane/universal/native'
 
 // Object identity scopes a view to this mount. Only the bridge knows native handles.
-export type View = { readonly kind: 'box' | '#text' }
+export type View = { readonly kind: 'box' | '#text' | 'scroll' | 'content' | 'row' | 'drag' }
 export type Mutation =
   | { op: 'create' | 'remove' | 'destroy'; view: View }
   | { op: 'switch'; view: View; value: { label: string; checked: boolean; disabled: boolean } }
@@ -33,6 +33,18 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
   let stopped = false
   const queued: View[] = []
 
+  function connected(item: Entry | undefined) {
+    while (item && item.parent !== null) {
+      if (item.parent === undefined) {
+        return false
+      }
+
+      item = tree.get(item.parent)
+    }
+
+    return !!item
+  }
+
   function press(view: View) {
     if (stopped) {
       return
@@ -42,23 +54,10 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
       return void queued.push(view)
     }
 
-    let item = [...tree.values()].find((entry) => entry.view === view)
-    const listener = item?.listener
+    const item = [...tree.values()].find((entry) => entry.view === view)
 
-    if (!listener) {
-      return
-    }
-
-    while (item && item.parent !== null) {
-      if (item.parent === undefined) {
-        return
-      }
-
-      item = tree.get(item.parent)
-    }
-
-    if (item) {
-      deliver(listener.id)
+    if (item?.listener && connected(item)) {
+      deliver(item.listener.id)
     }
   }
 
@@ -69,7 +68,15 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
       classify: (name) =>
         name === 'onPress' || name === 'onClick' ? { type: 'press', priority: 'discrete' } : null,
     },
-    getPublicInstance: () => null,
+    getPublicInstance(container, id) {
+      if (stopped || container !== surface) {
+        return null
+      }
+
+      const item = tree.get(id)
+
+      return item && connected(item) ? item.view : null
+    },
     prepareBatch(container, batch) {
       if (stopped || busy || container !== surface || batch.renderer !== 'one') {
         throw Error('Unavailable surface')
@@ -113,11 +120,18 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
         const { id } = cmd
 
         if (cmd.op === 'create') {
-          if (next.has(id) || !['box', 'div', 'span', 'button', '#text'].includes(cmd.type)) {
+          if (
+            next.has(id) ||
+            !['box', 'div', 'span', 'button', '#text', 'scroll', 'content', 'row', 'drag'].includes(
+              cmd.type,
+            )
+          ) {
             throw Error('Invalid or unsupported One native view ' + cmd.type)
           }
 
-          const view = { kind: cmd.type === '#text' ? '#text' : 'box' } as View
+          const view = Object.freeze({
+            kind: ['div', 'span', 'button'].includes(cmd.type) ? 'box' : cmd.type,
+          }) as View
 
           next.set(id, { view, children: [] })
           changes.push({ op: 'create', view })
@@ -161,7 +175,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               }
 
               changes.push({ op: 'switch', view, value: state })
-            } else if (view.kind !== 'box' || Object.keys(cmd.props).length) {
+            } else if (view.kind === '#text' || Object.keys(cmd.props).length) {
               throw Error('Unsupported One native props ' + Object.keys(cmd.props).join(', '))
             }
 
@@ -195,7 +209,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
             const parent = get(cmd.parent)
 
-            if (parent.view.kind !== 'box') {
+            if (parent.view.kind === '#text') {
               throw Error('Text parent')
             }
 

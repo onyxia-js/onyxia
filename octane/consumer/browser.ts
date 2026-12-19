@@ -5,6 +5,7 @@ import { createStateStore } from '@json-render/core'
 import { Swap } from '@onyxia-js/octane/polish'
 import { DataGrid } from '@onyxia-js/octane/data-grid'
 import { TextInput, Field, Slider, XYPad, Accordion } from '@onyxia-js/octane/controls'
+import { ScrollRow, ScrollView, Draggable } from '@onyxia-js/octane/interaction'
 import { onyxiaRegistry } from '@onyxia-js/octane/json-render'
 
 const root = hydrateRoot(
@@ -107,3 +108,30 @@ function show(value: string) {
 
 show('Initial')
 Object.assign(window, { show })
+
+const interactions = document.createElement('section')
+
+document.body.appendChild(interactions)
+createRoot(interactions).render(() =>
+  createElement(
+    'div',
+    null,
+    createElement(Draggable, {
+      children: 'Drag sideways',
+      onDrag: (x: number) => {
+        interactions.dataset.drag = String(x)
+      },
+      onReturn: () => {
+        interactions.dataset.returned = 'yes'
+      },
+    }),
+    createElement(ScrollView, {
+      onScroll: (y: number) => {
+        interactions.dataset.scroll = String(y)
+      },
+      children: Array.from({ length: 32 }, (_, i) =>
+        createElement(ScrollRow, { key: i, children: 'Stop ' + i }),
+      ),
+    }),
+  ),
+)

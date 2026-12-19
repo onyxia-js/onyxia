@@ -40,7 +40,14 @@ async function verifyModules(pkg: {
 }) {
   const keys = Object.keys(onyxia.exports)
 
-  assert.deepEqual(Object.keys(pkg.exports), [...keys, './renderer', './router', './tsconfig'])
+  assert.deepEqual(Object.keys(pkg.exports), [
+    ...keys,
+    './renderer',
+    './router',
+    './interaction',
+    './tsconfig',
+  ])
+
   for (const entry of Object.values(pkg.exports)) {
     for (const file of typeof entry === 'string' ? [entry] : Object.values(entry)) {
       assert(await Bun.file(join(cwd, 'node_modules', pkg.name, file)).exists(), file)
@@ -59,7 +66,7 @@ async function verifyModules(pkg: {
 
   const all = join(cwd, 'all.ts')
 
-  await Bun.write(all, imports([...keys, './renderer', './router']))
+  await Bun.write(all, imports([...keys, './renderer', './router', './interaction']))
 
   const entries = [
     all,
@@ -226,6 +233,27 @@ async function testHydration() {
     await page.evaluate("window.form.values.first = 'Ida'")
     await page.getByText('Ida 2').waitFor()
     await check(3)
+
+    const drag = page.getByText('Drag sideways')
+
+    await drag.scrollIntoViewIfNeeded()
+
+    const rect = await drag.boundingBox()
+
+    assert(rect)
+    await page.mouse.move(rect.x + 24, rect.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(rect.x + 104, rect.y + 20, { steps: 6 })
+    assert.equal(await drag.evaluate((e) => e.closest('section')?.dataset.drag), '80')
+    await page.mouse.up()
+    await page.locator('section[data-returned="yes"]').waitFor()
+    assert.equal((await drag.boundingBox())?.x, rect.x)
+    await page.getByText('Stop 0', { exact: true }).hover()
+    await page.mouse.wheel(0, 240)
+    await page.waitForFunction(
+      () => Number(document.querySelector('section[data-scroll]')?.getAttribute('data-scroll')) > 0,
+    )
+
     await page.evaluate('window.root.unmount()')
     await check(3, 1)
   } finally {

@@ -80,7 +80,11 @@ function plugin(root, router, options) {
           return file(Bun.resolveSync(id, root))
         }
 
-        if (id === '@onyxia-js/octane/router' || id === '@onyxia-js/octane/controls') {
+        if (
+          id === '@onyxia-js/octane/router' ||
+          id === '@onyxia-js/octane/controls' ||
+          id === '@onyxia-js/octane/interaction'
+        ) {
           return file(join(directory, platform + '.js'))
         }
       } else if (platform === 'web') {
@@ -90,6 +94,10 @@ function plugin(root, router, options) {
 
         if (id === '@onyxia-js/octane/router') {
           return file(join(directory, server ? 'ssr-router.js' : 'router.js'))
+        }
+
+        if (id === '@onyxia-js/octane/interaction') {
+          return file(join(directory, server ? 'ssr-interaction.js' : 'interaction.js'))
         }
 
         if (server && id.startsWith('@onyxia-js/octane/')) {

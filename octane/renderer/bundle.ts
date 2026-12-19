@@ -30,9 +30,9 @@ export async function bundleRenderer(stage: string) {
 
   for (const platform of ['android', 'ios', 'web']) {
     for (const file of platform === 'web'
-      ? ['client', 'server', 'router', 'ssr-router']
+      ? ['client', 'server', 'router', 'ssr-router', 'interaction', 'ssr-interaction']
       : ['host']) {
-      const server = file === 'server' || file === 'ssr-router'
+      const server = file === 'server' || file.startsWith('ssr-')
       const result = await Bun.build({
         entrypoints: [
           join(
@@ -69,7 +69,14 @@ export async function bundleRenderer(stage: string) {
     }
   }
 
-  for (const file of ['config.js', 'cli.js', 'config.d.ts', 'router.d.ts', 'tsconfig.json']) {
+  for (const file of [
+    'config.js',
+    'cli.js',
+    'config.d.ts',
+    'router.d.ts',
+    'interaction.d.ts',
+    'tsconfig.json',
+  ]) {
     await copyFile(join(import.meta.dir, file), join(dir, file))
   }
 
@@ -83,6 +90,11 @@ export const rendererExports = {
     types: './renderer/router.d.ts',
     'octane-ssr': './renderer/ssr-router.js',
     default: './renderer/router.js',
+  },
+  './interaction': {
+    types: './renderer/interaction.d.ts',
+    'octane-ssr': './renderer/ssr-interaction.js',
+    default: './renderer/interaction.js',
   },
   './tsconfig': './renderer/tsconfig.json',
 }
