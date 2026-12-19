@@ -1,0 +1,16 @@
+{
+  "name": "onyxia-octane-build",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "test": "tsc --noEmit -p tsconfig.json && bun run build && bun verify.ts"
+  },
+  "devDependencies": {
+    "@octanejs/codemod": "0.2.18",
+    "@octanejs/valtio": "0.1.61",
+    "@tsrx/oxc": "0.24.0",
+    "octane": "0.27.3",
+    "playwright-core": "1.56.1"
+  }
+}

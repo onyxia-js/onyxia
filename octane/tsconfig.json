@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["bun"]
+  },
+  "files": ["build.ts", "verify.ts"]
+}

@@ -12,6 +12,8 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
+For experimental Octane web apps, the [local package build](../../CONTRIBUTING.md#test-the-octane-package) provides `@onyxia-js/octane/cx`, `@onyxia-js/octane/valtio` and `@onyxia-js/octane/valtio/form`. See the [Octane example and SSR configuration](../../octane/README.md).
+
 | What you want to do                                      | Public import and usage guide                                                                  |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Preview the camera and observe photo or video capture    | [`onyxia/camera`](../../src/camera/README.md) (experimental; iOS, Android, and web)            |
