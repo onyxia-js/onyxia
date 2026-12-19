@@ -36,6 +36,7 @@ before shipping your own app.
 | Text editing (`/edit`) | Enter a title and a two-line note, then tap Clear fields | The summary shows the title and line count, then returns to Untitled / 0 lines. |
 | Drag, filter and scroll (`/next`) | Drag and release the card, filter by `32`, clear the filter and scroll | The card returns to center. One matching stop remains until you clear the filter and restore all 32. |
 | Choices (`/choices`) | Select Week and SMS, then check News and Events | Progress reaches 100%. Reset topics clears the checks and leaves the period and delivery selection intact. |
+| Motion (`/motion`) | Tap the card, drag sideways, then scroll the stations | The status changes from Tapped to Returned and tracks the first visible row. |
 
 Use Back to return to the controls. To test a direct entry on a native host,
 open `octaneshared://edit` or `octaneshared://next`.
@@ -164,7 +165,7 @@ and selection behavior still need testing with additional input methods.
 
 ## Scrolling and dragging
 
-Import `Draggable`, `ScrollView` and `ScrollRow` from
+Import `Draggable`, `ScrollView`, `ScrollRow` and `VirtualList` from
 `@onyxia-js/octane/interaction` on all three platforms. The
 [interaction example](renderer/starter/app/next.tsx) demonstrates the components.
 On native, Octane refs identify a mounted view and One owns the underlying
@@ -173,8 +174,22 @@ components use a scroll container, pointer capture and a CSS transition.
 
 `onScroll(y)` reports the vertical offset. `onDrag(x)` reports horizontal
 displacement, clamped to 100 logical pixels in either direction. The card
-returns to its origin over 320 ms and calls `onReturn()` on completion.
-The list mounts every row, so keep it short. Row height and card size are fixed.
+returns to its origin over 320 ms by default. Set `returnDuration` in milliseconds
+and use `onReturn()` for animation completion. A tap fires `onPress()`.
+
+`ScrollView` mounts every child. For longer lists, use a fixed-height
+[`VirtualList`](renderer/starter/app/motion.tsx) with stable string keys.
+It mounts visible 52px rows plus `overscan` rows on either side (default 3).
+Keep persistent state outside rows because scrolling can unmount them.
+
+```tsx
+<VirtualList
+  items={stations}
+  height={208}
+  itemKey={station => station.id}
+  renderItem={station => station.name}
+/>
+```
 
 ## Use state in an Octane app
 
@@ -235,8 +250,8 @@ function Alerts() {
   `TextInput`, `TextArea`, `CheckboxInput`, `Switch`, `RadioList`,
   `CheckboxList`, `SegmentedControl` and `ProgressBar`. The switch displays a pressable
   On/Off label with switch accessibility state.
-  Other control imports, nested scrolling and composed gestures
-  are unsupported. Shared TypeScript declarations still describe web props.
+  Gesture composition is limited to the tap and horizontal pan in `Draggable`.
+  Variable-height virtualization and other control imports are unsupported. Shared TypeScript declarations still describe web props.
 - Native styling covers static, compiled stylesheets on supported boxes.
   Late stylesheet imports, dynamic rule injection and arbitrary DOM selectors
   are outside this adapter. Native editor and gesture wrappers retain their

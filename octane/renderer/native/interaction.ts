@@ -3,16 +3,21 @@ import {
   universalPlan,
   universalValue,
   useRef,
+  universalComponent,
+  useState,
   useCallback,
   useInsertionEffect,
 } from 'octane/universal/native'
 
+import { rowWindow } from '../window'
 import type { View } from './driver'
 
 type Events = {
   onValueChange?: (value: string) => void
   onFocus?: (event: unknown) => void
   onBlur?: (event: unknown) => void
+  onPress?: () => void
+  returnDuration?: number
   onDrag?: (x: number) => void
   onReturn?: () => void
   onScroll?: (offset: number) => void
@@ -80,9 +85,24 @@ const drag = universalPlan('one', {
   children: [{ kind: 'slot', slot: 1 }],
 })
 
-export const ScrollView = defineUniversalComponent('one', (props) =>
-  universalValue(scroll, [useEvents(props), props.children]),
-)
+const frame = universalPlan('one', {
+  kind: 'host',
+  type: 'div',
+  bindings: [['style', 0]],
+  children: [{ kind: 'slot', slot: 1 }],
+})
+
+const fixedFrame = (height, child) =>
+  universalValue(frame, [
+    { display: 'flex', flexDirection: 'column', height, flexShrink: 0 },
+    child,
+  ])
+
+export const ScrollView = defineUniversalComponent('one', (props) => {
+  const view = universalValue(scroll, [useEvents(props), props.children])
+
+  return props.height === undefined ? view : fixedFrame(props.height, view)
+})
 
 export const ScrollRow = defineUniversalComponent('one', (props) =>
   universalValue(row, [props.children]),
@@ -90,4 +110,30 @@ export const ScrollRow = defineUniversalComponent('one', (props) =>
 
 export const Draggable = defineUniversalComponent('one', (props) =>
   universalValue(drag, [useEvents(props), props.children]),
+)
+
+export const VirtualList = defineUniversalComponent(
+  'one',
+  ({ items, height, overscan, itemKey, renderItem, onScroll }) => {
+    const [offset, setOffset] = useState(0, 0)
+    const { first, end, before, after } = rowWindow(items.length, offset, height, overscan)
+    const rows = []
+
+    for (let i = first; i < end; i++) {
+      const item = items[i]
+
+      rows.push(
+        universalComponent('one', ScrollRow, { children: renderItem(item, i) }, itemKey(item, i)),
+      )
+    }
+
+    return universalComponent('one', ScrollView, {
+      height,
+      onScroll: (y: number) => {
+        setOffset(y)
+        onScroll?.(y)
+      },
+      children: [fixedFrame(before, null), ...rows, fixedFrame(after, null)],
+    })
+  },
 )

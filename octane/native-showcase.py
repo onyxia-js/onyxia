@@ -110,3 +110,41 @@ wait("Week / SMS / 0 topics")
 tap(*choices["Back"])
 wait("Component showcase")
 print("Verified native switch, checkbox, radio, segments, multiselect, reset and navigation")
+
+
+def swipe(x, y, dx, dy):
+    start_end = list(map(str, (x, y, x + dx, y + dy)))
+    if args.android:
+        run(*adb, "shell", "input", "swipe", *start_end, "400")
+    else:
+        run(*idb, "swipe", *start_end, "--duration", "0.4")
+    time.sleep(1)
+
+
+if args.ios:
+    x, y = wait("More examples")["More examples"]
+    tap(x, y + 230)
+else:
+    press("05 / Motion and lists")
+motion = wait("Ready / Row 1")
+x, y = motion["Tap or drag"]
+if args.ios:
+    x = 200  # The text frame is relative to the centered card.
+tap(x, y)
+wait("Tapped / Row 1")
+swipe(x, y, 210 if args.android else 80, 0)
+before = wait("Returned / Row 1")
+x, y = before["Station 4"]
+distance = y - before["Station 1"][1]
+swipe(x, y, 0, -distance)
+after = read()
+status = next(label for label in after if label and label.startswith("Returned / Row "))
+row = int(status.split()[-1])
+assert row > 1 and f"Station {row + 1}" in after
+assert sum(label.startswith("Station ") for label in after if label) <= 11
+assert before["Tap or drag"] == after["Tap or drag"]
+x, y = after["Line 3"]
+swipe(x, y, 0, -distance)
+outer = wait(status)
+assert outer["Line 3"][1] < y
+print("Verified tap, drag, animated return, virtual rows and independent scrolling")

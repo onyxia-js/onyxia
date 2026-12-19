@@ -64,6 +64,7 @@ for (const platform of ['android', 'ios', 'web']) {
 
     for (const name of [
       'Draggable',
+      'VirtualList',
       'ScrollView',
       'ScrollRow',
       'Switch',
@@ -83,7 +84,7 @@ for (const platform of ['android', 'ios', 'web']) {
     }
   }
 
-  for (const page of ['index', 'edit', 'next', 'choices']) {
+  for (const page of ['index', 'edit', 'next', 'choices', 'motion']) {
     const path = join(root, 'app', page + '.tsx')
     const compiled = plugin.transform.run(
       { contents: await Bun.file(path).text(), loader: 'tsx' },

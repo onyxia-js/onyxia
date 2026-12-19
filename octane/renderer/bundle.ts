@@ -1,3 +1,4 @@
+import { createOctaneCompiler } from 'octane/compiler/bundler'
 import { copyFile, cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -51,7 +52,30 @@ export async function bundleRenderer(stage: string) {
           'process.env.VXRN_PLATFORM': JSON.stringify(platform),
           'process.env.ONE_BASE_PATH': '""',
         },
-        plugins: [plugin],
+        plugins: [
+          plugin,
+          {
+            name: 'octane-interaction',
+            setup(build) {
+              build.onLoad({ filter: /\/web\/interaction\.ts$/ }, async ({ path }) => {
+                const source = await Bun.file(path).text()
+                const result = createOctaneCompiler({ root: import.meta.dir }).transform(
+                  source,
+                  path,
+                  {
+                    environment: server ? 'server' : 'client',
+                    dev: false,
+                    explicitRuntimeRequests: true,
+                    hmr: false,
+                  },
+                )
+
+                assert(result && result.kind !== 'none')
+                return { contents: result.code, loader: 'ts' }
+              })
+            },
+          },
+        ],
       })
 
       assert.equal(result.outputs.length, 1)

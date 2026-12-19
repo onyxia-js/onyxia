@@ -18,7 +18,7 @@ import {
 
 export * from './router'
 export { registerNativeStylesheet } from './styles'
-export { ScrollView, ScrollRow, Draggable } from './interaction'
+export { ScrollView, ScrollRow, Draggable, VirtualList } from './interaction'
 export { RadioList, CheckboxList, SegmentedControl, ProgressBar } from './choices'
 export { Switch, CheckboxInput } from './controls'
 export { TextInput, TextArea } from './input'

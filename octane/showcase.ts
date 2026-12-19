@@ -22,7 +22,13 @@ export async function verifyShowcase(root: string) {
 
       assert.equal(response?.status(), 200)
       assert((await response!.text()).includes(heading))
-      await page.waitForFunction(() => document.documentElement.dataset.ready === 'true')
+      await page
+        .waitForFunction(() => document.documentElement.dataset.ready === 'true')
+        .catch((error) => {
+          assert.deepEqual(errors, [])
+          throw error
+        })
+
       await text(heading).waitFor()
     }
 
@@ -101,6 +107,42 @@ export async function verifyShowcase(root: string) {
       await text('Stop 1').elementHandle(),
     )
 
+    await open('/motion', '05 / Motion and lists')
+
+    const target = text('Tap or drag')
+
+    await target.click()
+    await text('Tapped / Row 1').waitFor()
+
+    const start = await target.boundingBox()
+
+    assert(start)
+    await page.mouse.move(start.x + 20, start.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(start.x + 90, start.y + 20, { steps: 5 })
+    await page.mouse.up()
+    await text('Returned / Row 1').waitFor()
+
+    const stations = page.getByText(/^Station [0-9]+$/)
+
+    assert.equal(await stations.count(), 7)
+    await text('Station 1').evaluate((el) => {
+      el.parentElement!.scrollTop = 5200
+    })
+
+    await text('Station 101').waitFor()
+    await text('Returned / Row 101').waitFor()
+    assert((await stations.count()) <= 11)
+    await text('Station 101').evaluate((el) => {
+      el.parentElement!.scrollTop = el.parentElement!.scrollHeight
+    })
+
+    await text('Station 10000').waitFor()
+    await text('Outer list').evaluate((el) => {
+      el.parentElement!.scrollTop = 300
+    })
+
+    await text('Line 7').waitFor()
     await open('/edit', '02 / Text editing')
     await text('Back').click()
     await text('Component showcase').waitFor()

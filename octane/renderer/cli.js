@@ -35,6 +35,7 @@ if (command === 'init') {
     'app/next.tsx',
     'app/edit.tsx',
     'app/choices.tsx',
+    'app/motion.tsx',
     'app/home.module.css',
     'app/home.module.css.d.ts',
   ]

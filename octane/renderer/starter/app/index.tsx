@@ -34,6 +34,9 @@ export default function Home() {
       <Link href="/choices" className={styles.action}>
         04 / Choices
       </Link>
+      <Link href="/motion" className={styles.action}>
+        05 / Motion and lists
+      </Link>
     </div>
   )
 }
