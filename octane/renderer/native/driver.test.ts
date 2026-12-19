@@ -7,6 +7,7 @@ import {
   useState,
 } from 'octane/universal/native'
 
+import { TextInput, TextArea, editorHandles } from './input'
 import { Switch } from './controls'
 import { Draggable, ScrollView, ScrollRow, listeners } from './interaction'
 import { mount, type View, type Mutation } from './driver'
@@ -140,4 +141,74 @@ test('scroll viewport owns a nonshrinking content view and releases its listener
   expect(seen).toEqual([45])
   root.dispose()
   expect(listeners(views[0])).toBeUndefined()
+})
+
+test('an uncontrolled multiline field owns its value and releases ref access on unmount', () => {
+  const changes: Mutation[] = []
+  const ref = { current: null as null | { value: string; focus(): void; blur(): void } }
+  const calls: string[] = []
+  const App = defineUniversalComponent('one', () =>
+    universalComponent('one', TextArea, {
+      ref,
+      placeholder: 'Notes',
+      defaultValue: 'first',
+      onValueChange: (value: string) => calls.push(value),
+    }),
+  )
+
+  const root = mount({ commit: (batch) => changes.push(...batch) }, App)
+  const field = changes.find((c) => c.op === 'field')!
+  const handle = ref.current!
+
+  expect(field.view.kind).toBe('textarea')
+  expect(field.value.value).toBe('first')
+  editorHandles.set(field.view, {
+    value: 'first',
+    focus() {
+      calls.push('focus')
+    },
+    blur() {
+      calls.push('blur')
+    },
+  })
+
+  handle.focus()
+  expect(handle.value).toBe('first')
+  listeners(field.view)!.onValueChange!('two\nlines')
+  root.flush()
+  expect(changes.filter((c) => c.op === 'field').at(-1)?.value.value).toBe('two\nlines')
+  handle.blur()
+  root.dispose()
+  expect(ref.current).toBeNull()
+  expect(listeners(field.view)).toBeUndefined()
+  handle.focus()
+  expect(calls).toEqual(['focus', 'two\nlines', 'blur'])
+})
+
+test('a controlled field renders the parent value after a transformed edit', () => {
+  const changes: Mutation[] = []
+  const App = defineUniversalComponent('one', () => {
+    const [value, set] = useState('old', 0)
+
+    return universalComponent('one', TextInput, {
+      value,
+      defaultValue: 'ignored',
+      maxLength: 9,
+      onValueChange: (next: string) => set(next.toUpperCase()),
+    })
+  })
+
+  const root = mount({ commit: (batch) => changes.push(...batch) }, App)
+  const field = changes.find((c) => c.op === 'field')!
+
+  expect(field.value.value).toBe('old')
+  expect(field.value.maxLength).toBe(9)
+  listeners(field.view)!.onValueChange!('new')
+  root.flush()
+
+  const updated = changes.filter((c) => c.op === 'field').at(-1)!
+
+  expect(updated.view).toBe(field.view)
+  expect(updated.value.value).toBe('NEW')
+  root.dispose()
 })

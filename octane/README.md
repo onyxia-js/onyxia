@@ -27,7 +27,8 @@ bunx onyxia-octane dev
 ```
 
 Open the printed URL. Toggle Alerts and follow Next. Drag the card sideways,
-release it, scroll through the 32 stops and tap Back. The same
+release it, type `32` to filter the stops, clear the field and scroll through
+the list. Tap Back to return home. The same
 two routes compile for the browser, Android and iOS. Change the sample app
 identifiers in `one.config.ts` before shipping your own app.
 
@@ -62,6 +63,31 @@ Use `useRouter().navigate(href)` or `useRouter().back()` inside event
 handlers after reading the router during render. The router also exports
 `Slot`, `useNavigation`, `useParams`, `useSearchParams` and `useLoader`.
 Pass `serverURL` to `octane()` for a native loader server.
+
+## Editing text
+
+Use `TextInput` or `TextArea` from `@onyxia-js/octane/controls` on web,
+Android and iOS. Pass `value` with `onValueChange` for a controlled field.
+Use `defaultValue` to let the editor manage the text.
+
+```tsx
+const [query, setQuery] = useState('')
+return (
+  <TextInput
+    aria-label="Filter stops"
+    placeholder="Filter stops"
+    value={query}
+    onValueChange={setQuery}
+  />
+)
+```
+
+Native refs provide `focus()`, `blur()` and a read-only `value`. Native
+focus events expose that handle through `target` and `currentTarget`.
+Use a string label or `aria-label` for the accessible name. Render any
+visible captions separately. Native field frames, clear buttons, rich
+labels and the full DOM event API are unsupported. Keyboard composition
+and selection behavior still need testing with additional input methods.
 
 ## Scrolling and dragging
 
@@ -132,9 +158,10 @@ function Alerts() {
 - Native source files travel with the package. Camera, recorder, tray,
   shortcuts and other platform APIs still need a compatible One host.
 - The experimental native renderer sends One transactions for text, flex
-  containers, buttons and taps. Only `Switch` from `controls` has a native
-  adapter. It shows a pressable On/Off label with switch accessibility state.
-  Other control imports, CSS, text editing, nested scrolling and composed gestures
+  containers, buttons, scrolling and gestures. Native `controls` supports
+  `TextInput`, `TextArea` and `Switch`. The switch displays a pressable
+  On/Off label with switch accessibility state.
+  Other control imports, CSS, nested scrolling and composed gestures
   are unsupported. Shared TypeScript declarations still describe web props.
 - Native verification covers Android Emulator and iOS Simulator. Hardware,
   assistive technologies, native loader networking, live reload and signed

@@ -10,6 +10,9 @@ import {
 import type { View } from './driver'
 
 type Events = {
+  onValueChange?: (value: string) => void
+  onFocus?: (event: unknown) => void
+  onBlur?: (event: unknown) => void
   onDrag?: (x: number) => void
   onReturn?: () => void
   onScroll?: (offset: number) => void
@@ -22,7 +25,7 @@ export function listeners(view: View) {
 }
 
 // Keep the same ref when a render only changes the callbacks.
-function useEvents(props: Events) {
+export function useEvents(props: Events, target?: { current: View | null }) {
   const latest = useRef(props, 0)
 
   useInsertionEffect(
@@ -39,12 +42,20 @@ function useEvents(props: Events) {
         return
       }
 
+      if (target) {
+        target.current = view
+      }
+
       callbacks.set(view, latest)
       return () => {
+        if (target) {
+          target.current = null
+        }
+
         callbacks.delete(view)
       }
     },
-    [],
+    [target],
     2,
   )
 }

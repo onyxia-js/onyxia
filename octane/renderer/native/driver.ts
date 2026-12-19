@@ -7,8 +7,12 @@ import {
 } from 'octane/universal/native'
 
 // Object identity scopes a view to this mount. Only the bridge knows native handles.
-export type View = { readonly kind: 'box' | '#text' | 'scroll' | 'content' | 'row' | 'drag' }
+export type View = {
+  readonly kind: 'box' | '#text' | 'scroll' | 'content' | 'row' | 'drag' | 'editor' | 'textarea'
+}
+
 export type Mutation =
+  | { op: 'field'; view: View; value: Record<string, unknown> }
   | { op: 'create' | 'remove' | 'destroy'; view: View }
   | { op: 'switch'; view: View; value: { label: string; checked: boolean; disabled: boolean } }
   | { op: 'text'; view: View; value: string }
@@ -122,9 +126,19 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
         if (cmd.op === 'create') {
           if (
             next.has(id) ||
-            !['box', 'div', 'span', 'button', '#text', 'scroll', 'content', 'row', 'drag'].includes(
-              cmd.type,
-            )
+            ![
+              'box',
+              'div',
+              'span',
+              'button',
+              '#text',
+              'scroll',
+              'content',
+              'row',
+              'drag',
+              'editor',
+              'textarea',
+            ].includes(cmd.type)
           ) {
             throw Error('Invalid or unsupported One native view ' + cmd.type)
           }
@@ -143,7 +157,19 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
         switch (cmd.op) {
           case 'create':
           case 'update':
-            if (
+            if (view.kind === 'editor' || view.kind === 'textarea') {
+              const field = cmd.props.field
+
+              if (
+                !field ||
+                typeof field.value !== 'string' ||
+                Object.keys(cmd.props).length !== 1
+              ) {
+                throw Error('Invalid native editor props')
+              }
+
+              changes.push({ op: 'field', view, value: field })
+            } else if (
               view.kind === '#text' &&
               typeof cmd.props.value === 'string' &&
               Object.keys(cmd.props).length === 1
@@ -209,7 +235,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
             const parent = get(cmd.parent)
 
-            if (parent.view.kind === '#text') {
+            if (['#text', 'editor', 'textarea'].includes(parent.view.kind)) {
               throw Error('Text parent')
             }
 

@@ -15,6 +15,7 @@ import {
   type PeachEvent,
 } from '@one/runtime/web/coreContract'
 
+import { createEditor, editorHost, setEditorFocus } from './editor'
 import { createInteraction, createDrag } from './motion'
 import { listeners } from './interaction'
 import { mount, type View, type Surface, type Mutation } from './driver'
@@ -61,6 +62,7 @@ function attach(
 
   const container = init.node(root)
   const nodes = new Map<View, number>()
+  const editors = editorHost(core, surface)
   const drags = new Map<View, ReturnType<typeof createDrag>>()
   const scrolls = new Set<View>()
   const taps = new Map<View, number>()
@@ -84,6 +86,7 @@ function attach(
       }
 
       const txn = new Commit(core, surface)
+      const fields = new Map()
       const created = new Set<View>()
 
       try {
@@ -91,7 +94,16 @@ function attach(
           const v = c.view
 
           switch (c.op) {
+            case 'field':
+              fields.set(v, c.value)
+              setEditorFocus(txn, handle(v), c.value.disabled)
+              break
             case 'create': {
+              if (v.kind === 'editor' || v.kind === 'textarea') {
+                nodes.set(v, createEditor(txn, v.kind === 'textarea'))
+                break
+              }
+
               if (v.kind !== 'box' && v.kind !== '#text') {
                 const node = createInteraction(txn, v)
 
@@ -168,6 +180,11 @@ function attach(
                 txn.removeRecognizer(taps.get(v)!)
               }
 
+              fields.delete(v)
+              if (v.kind === 'editor' || v.kind === 'textarea') {
+                editors.remove(handle(v))
+              }
+
               scrolls.delete(v)
               drags.get(v)?.dispose(txn)
               drags.delete(v)
@@ -192,6 +209,10 @@ function attach(
           drags.get(v)?.attach(core, txn)
         }
 
+        for (const [view, props] of fields) {
+          editors.update(view, handle(view), props)
+        }
+
         trace(changes, nodes)
       } catch (error) {
         failed = true
@@ -200,7 +221,18 @@ function attach(
     },
   }
 
-  const app = mount(writer, App)
+  let app: ReturnType<typeof mount>
+
+  try {
+    app = mount(writer, App)
+  } catch (error) {
+    editors.dispose()
+    for (const drag of drags.values()) {
+      drag.dispose()
+    }
+
+    throw error
+  }
 
   return {
     dispatch(events: readonly PeachEvent[], _work?: unknown, stage?: 'events' | 'finish') {
@@ -281,6 +313,7 @@ function attach(
         }
       } finally {
         closed = true
+        editors.dispose()
         for (const drag of drags.values()) {
           drag.dispose()
         }

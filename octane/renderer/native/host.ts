@@ -18,6 +18,7 @@ import {
 export * from './router'
 export { ScrollView, ScrollRow, Draggable } from './interaction'
 export { Switch } from './controls'
+export { TextInput, TextArea } from './input'
 
 const page = universalPlan('one', {
   kind: 'host',
