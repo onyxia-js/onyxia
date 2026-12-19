@@ -3,6 +3,7 @@ import type { OctaneNode } from 'octane'
 export type Params = Readonly<Record<string, string | string[] | undefined>>
 export interface Router {
   navigate(href: string, options?: { replace?: boolean }): Promise<void>
+  canGoBack(): boolean
   back(): void
 }
 

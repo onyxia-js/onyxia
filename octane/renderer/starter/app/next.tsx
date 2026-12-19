@@ -12,7 +12,13 @@ export default function Next() {
 
   return (
     <div>
-      <button onClick={() => router.back()}>Back</button>
+      <button
+        onClick={() =>
+          router.canGoBack() ? router.back() : router.navigate('/', { replace: true })
+        }
+      >
+        Back
+      </button>
       <Draggable>Drag sideways</Draggable>
       <TextInput
         aria-label="Filter stops"

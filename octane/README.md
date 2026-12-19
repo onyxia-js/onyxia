@@ -64,6 +64,20 @@ handlers after reading the router during render. The router also exports
 `Slot`, `useNavigation`, `useParams`, `useSearchParams` and `useLoader`.
 Pass `serverURL` to `octane()` for a native loader server.
 
+### Opening a native route
+
+Set `app.scheme` in `one.config.ts`. The starter registers `octaneshared`,
+so opening `octaneshared://next` launches the filter screen. If the app
+is already open, the link pushes the screen onto the current stack.
+An explicit `href` in `octane()` overrides the launch URL.
+
+Android handles system Back at the root. On a deeper screen it pops the
+route. For an in-app Back button, check `router.canGoBack()` first. The
+starter uses `router.navigate('/', { replace: true })` when a direct link
+left no previous screen. Only the configured custom scheme is supported
+for incoming links. Verified HTTPS links and predictive transitions are
+outside the current adapter.
+
 ## Editing text
 
 Use `TextInput` or `TextArea` from `@onyxia-js/octane/controls` on web,

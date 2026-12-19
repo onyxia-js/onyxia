@@ -303,6 +303,7 @@ export async function createSession({
     subscribe: (notify: () => void) => (disposed ? () => {} : subscribe(listeners, notify)),
     navigate: (href: string, options?: { replace?: boolean }) =>
       run((nav) => (options?.replace ? nav.replace(href) : nav.push(href))),
+    canGoBack: navigation.canGoBack,
     back() {
       if (disposed) {
         return

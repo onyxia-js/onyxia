@@ -153,7 +153,7 @@ export function octane({ root = process.cwd(), serverURL, href, ...config } = {}
   root = realpathSync(root)
 
   const router = { root: 'app', ...config.router }
-  const compiler = plugin(root, router, { serverURL, href })
+  const compiler = plugin(root, router, { serverURL, href, scheme: config.app?.scheme })
 
   return {
     ...config,

@@ -23,6 +23,7 @@ for (const platform of ['android', 'ios', 'web']) {
 
     assert.match(code, /index\.tsx/)
     assert.match(code, /next\.tsx/)
+    assert.match(code, /"scheme":"octaneshared"/)
 
     const api = await import(host.path)
     const { Slot, Link, RouteContext } = api

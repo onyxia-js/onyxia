@@ -1,5 +1,6 @@
 import { createNativeCore, publishKeyboardEvent } from '@one/runtime/core/ios/native-core'
 import { Personality } from '@one/runtime/web/coreContract'
+import { nativeNavigation } from './navigation'
 import { start } from './bridge'
 import { createSession } from '../session'
 import { createRouteManifest } from '@one/route-manifest'
@@ -29,6 +30,7 @@ const page = universalPlan('one', {
 
 export async function launch(routes, options) {
   const android = PLATFORM === 'android'
+  const navigation = await nativeNavigation(options)
   const clear = options.serverURL
     ? setNativeApplicationContext({ serverURL: options.serverURL })
     : () => {}
@@ -36,9 +38,11 @@ export async function launch(routes, options) {
   const session = await createSession({
     manifest: createRouteManifest(Object.keys(routes), { platform: PLATFORM }),
     routes,
-    href: options.href ?? '/',
+    href: navigation.href,
+    host: navigation.host,
     transport: nativeLoaderTransport,
   }).catch((error) => {
+    navigation.dispose()
     clear()
     throw error
   })
@@ -84,6 +88,7 @@ export async function launch(routes, options) {
     try {
       root?.dispose()
     } finally {
+      navigation.dispose()
       session.dispose()
       clear()
     }
@@ -105,6 +110,7 @@ export async function launch(routes, options) {
       __peachCall('setFrameEventDispatch', root.dispatch, publishKeyboardEvent, root.flush)
     }
 
+    navigation.connect(session)
     return dispose
   } catch (error) {
     dispose()
