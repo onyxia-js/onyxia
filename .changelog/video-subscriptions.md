@@ -2,9 +2,11 @@
 hype: 48
 ---
 
-### Subscribe to playback changes in individual controls
+### Subscribe to video state in each control
 
-A progress update can now refresh the clock without rerendering the player or its play button. **Breaking change** for [custom video controls](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md#subscribe-inside-each-control) and Lightbox video transports. Read playback fields with `useSnapshot(player.state$)` in a child component. Direct reads no longer subscribe, and `player.muted` moved to `state.muted`. Pass the snapshot to `player.getSeekProps(state)`. Valtio now ships as a runtime dependency.
+Playback progress can now update the seek bar without rerendering the play button or its parent. Onyxia now includes Valtio as a runtime dependency.
+
+**Breaking change for [custom video controls](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md#subscribe-inside-each-control) and Lightbox video transports.** Direct reads no longer subscribe to updates. Call `useSnapshot(player.state$)` in each control, read `muted` from the snapshot instead of `player.muted`, and pass the snapshot to `player.getSeekProps(state)`.
 
 ```tsx
 import { Slider } from 'onyxia/controls'

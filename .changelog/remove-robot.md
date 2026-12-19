@@ -2,6 +2,6 @@
 hype: 10
 ---
 
-### Robot modules removed
+### Robot state machine modules removed
 
-The `onyxia/robot` and `onyxia/robot/react` subpaths have been removed. Apps using them need to replace those imports and their state machine integration.
+**Breaking change.** Onyxia no longer exports `onyxia/robot` or `onyxia/robot/react`. Replace any state machines and React hooks that depend on these modules before upgrading.

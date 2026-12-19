@@ -2,9 +2,9 @@
 hype: 35
 ---
 
-### Use Lottie playback without choosing an engine
+### Use the default Lottie renderer in custom players
 
-`useLottie` selects the same renderer as `Lottie`. Render the returned surface inside the attached host so the same controls work on the web, iOS and macOS.
+`useLottie` selects the same renderer as `Lottie`. Attach the player to a container and render its surface inside it on web, iOS, and macOS.
 
 ```tsx
 import { useLottie } from 'onyxia/lottie'
@@ -24,4 +24,4 @@ See the [Lottie guide](https://github.com/onyxia-js/onyxia/blob/main/src/lottie/
 
 #### Limitations
 
-Android, Linux and Windows have no built-in Lottie renderer.
+Android, Linux, and Windows require a custom renderer. The built-in web renderer disables expressions by default.

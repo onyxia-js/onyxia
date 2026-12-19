@@ -4,7 +4,7 @@ hype: 70
 
 ### DevTools moves to its own package
 
-**Breaking change.** Replace `onyxia/devtools` with `@onyxia-js/devtools` and keep the same suffix for imports such as `/bridge` and `/ui`. The [DevTools guide](https://github.com/onyxia-js/devtools) covers the standalone app and sandbox.
+**Breaking change.** Install `@onyxia-js/devtools` and replace the `onyxia/devtools` prefix in imports and plugin configuration. Keep existing suffixes such as `/bridge` and `/ui`. See the [DevTools guide](https://github.com/onyxia-js/devtools) for setup.
 
 ```ts
 import { devtoolsPlugin } from '@onyxia-js/devtools'

@@ -2,7 +2,7 @@
 hype: 68
 ---
 
-### Use app commands and One views with generative UI
+### Expose app commands to AI models and render generated layouts
 
 Expose selected commands as [AI SDK tools](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/ai-sdk/README.md). The SDK requests approval by default.
 
@@ -19,7 +19,7 @@ registerAppCommand({
 export const tools = { readClock: commandTool('clock.read') }
 ```
 
-Check generated layouts with the [catalog](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/catalog/README.md) and render them with app-owned classes and named variants in the [One registry](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/README.md).
+Validate generated layouts against the [catalog](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/catalog/README.md) and apply your own CSS classes and variants through the [One registry](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/README.md).
 
 ```tsx
 import { JSONUIProvider, Renderer, type Spec } from '@json-render/react'
@@ -42,4 +42,4 @@ function Report({ spec }: { spec: Spec }) {
 
 #### Limitations
 
-Command tools execute in the process that registered the command. Recreate them when the registry changes.
+Tools run in the process that registered the command. Recreate them when the registry changes. Each handler must still check authorization.

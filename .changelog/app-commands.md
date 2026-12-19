@@ -2,11 +2,12 @@
 hype: 40
 ---
 
-### Compose a command palette and let users edit shortcuts
+### Let users edit command palette shortcuts
 
-Set `palette: true` on commands you want to show and pass `useAppCommandPalette()` to the palette. Commands stay discoverable and callable by ID regardless of this setting.
+Set `palette: true` to include a registered command in `useAppCommandPalette()`. Pass a shortcut map and change handler to let users record, clear, or reset shortcuts.
 
 ```tsx
+import { useState } from 'react'
 import { registerAppCommand } from 'onyxia/app-commands'
 import { CommandPalette, useAppCommandPalette } from 'onyxia/app-commands/palette'
 
@@ -21,13 +22,18 @@ registerAppCommand({
 
 export function AppPalette() {
   const commands = useAppCommandPalette()
-  return <CommandPalette commands={commands} />
+  const [shortcuts, setShortcuts] = useState<Record<string, string | null>>({})
+  return (
+    <CommandPalette
+      commands={commands}
+      shortcuts={shortcuts}
+      onShortcutsChange={setShortcuts}
+    />
+  )
 }
 ```
 
-Use `CommandPalette.Root` and its parts for custom layouts, previews and actions. Pass `shortcuts` and `onShortcutsChange` to let users record, clear and reset bindings. Use `useShortcutEditor()` inside the root to connect your own buttons and display validation feedback.
-
-**Breaking change** for custom palettes. Replace `CommandPaletteDialog` and `CommandPaletteSearch` with a single `CommandPalette.Root`. Move the opening shortcut to the root. The list now renders one command per callback.
+**Breaking change for custom palettes.** Replace `CommandPaletteDialog` and `CommandPaletteSearch` with one `CommandPalette.Root`. Set the opening shortcut on the root and render one item per list callback.
 
 ```tsx
 import { CommandPalette as Palette, type PaletteCommand } from 'onyxia/app-commands/palette'
@@ -52,4 +58,6 @@ See the [command palette guide](https://github.com/onyxia-js/onyxia/blob/main/sr
 
 #### Limitations
 
-The registry hook skips commands that require input without defaults. Recording requires a hardware keyboard and captures a single Control or Command combination. Apps own persistence.
+- The palette skips registered commands that require input without defaults.
+- Recording requires a hardware keyboard and captures one Control or Command combination at a time.
+- Save the shortcut map in app preferences to keep edits across launches.

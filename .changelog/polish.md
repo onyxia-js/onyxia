@@ -4,20 +4,25 @@ hype: 45
 
 ### Play Pulsar haptics on press
 
-Choose a preset or custom pattern for pointer down with [Polish](../src/polish/README.md#choose-a-press-haptic). You can also pass either effect directly to Pulsar’s `playHaptic()`.
+Pass a Pulsar preset or custom pattern to [PressFeedback](https://github.com/onyxia-js/onyxia/blob/main/src/polish/README.md#choose-a-press-haptic) to play it on pointer down.
 
 ```tsx
 import { PressFeedback } from 'onyxia/polish'
 
-function Next({ next }: { next: () => void }) {
+function Choices({ choose }: { choose: (id: string) => void }) {
   return (
-    <PressFeedback haptic="selection">
-      <button onClick={next}>Next</button>
-    </PressFeedback>
+    <>
+      <PressFeedback haptic="selection">
+        <button onClick={() => choose('a')}>A</button>
+      </PressFeedback>
+      <PressFeedback haptic={[{ at: 0, intensity: 0.8 }, { at: 60, intensity: 0 }]}>
+        <button onClick={() => choose('b')}>B</button>
+      </PressFeedback>
+    </>
   )
 }
 ```
 
 #### Limitations
 
-Pulsar effects require a supported iOS or Android device and [platform setup](../src/pulsar/README.md).
+Unsupported effects are silent. Pulsar effects require a supported iOS or Android device and [platform setup](https://github.com/onyxia-js/onyxia/blob/main/src/pulsar/README.md).
