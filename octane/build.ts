@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path'
 import { createOctaneCompiler } from 'octane/compiler/bundler'
 import ts from 'typescript'
 import onyxia from '../package.json'
-import { devDependencies as versions } from './package.json'
+import { version, devDependencies as versions } from './package.json'
 import { bundleRenderer, rendererExports } from './renderer/bundle'
 import { compileOne } from './one'
 import { adapt, declarations, prepare } from './transforms'
@@ -45,7 +45,7 @@ const { react: reactMeta, '@json-render/react': jsonMeta, ...meta } = onyxia.pee
 const { valtio, ...dependencies } = onyxia.dependencies
 const manifest = {
   name: '@onyxia-js/octane',
-  version: onyxia.version,
+  version,
   type: 'module',
   license: 'MIT',
   repository: onyxia.repository,

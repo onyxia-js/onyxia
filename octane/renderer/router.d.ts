@@ -21,4 +21,4 @@ export function useSearchParams(): URLSearchParams
 export function useLoader<T>(loader: (...args: never[]) => T): Awaited<T>
 export function useLoader<T = unknown>(): T
 export function Slot(): OctaneNode
-export function Link(props: { href: string; children?: OctaneNode }): OctaneNode
+export function Link(props: { href: string; className?: string; children?: OctaneNode }): OctaneNode

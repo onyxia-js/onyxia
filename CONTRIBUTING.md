@@ -46,9 +46,19 @@ hook calls and licensing when upgrading One.
 The [consumer](octane/consumer) installs the packed tarball outside the checkout.
 It imports every entry in both modes, checks the package's declarations and
 exercises SSR and Chrome hydration. It also generates the starter, type-checks
-it and compiles both routes for web, Android and iOS. For native changes,
+it and compiles all three routes for web, Android and iOS. For the full
+showcase check, set `ONE_CLI` to the executable that matches Onyxia’s One
+dependency and run `ONYXIA_VERIFY_SHOWCASE=1 bun run --cwd octane test`.
+This also builds the packed app for production and drives it in Chrome.
+The version in `octane/package.json` determines the tarball version,
+independently of the parent package. Bump it before an Octane release.
+
+For native changes,
 run the [starter](octane/README.md#start-a-one-app) on both hosts and check
-the switch, navigation and back action. On the second page, drag the card in
+that both controls change the enabled count. On the editing screen enter a
+title and a two-line note. With the keyboard open, tap Clear fields and
+check that both fields and the line count reset. Navigate back and open
+the interaction screen. Drag the card in
 both directions and check that it returns to center. Filter by `32` and check
 that clearing the field restores all rows. Scroll to the last stop,
 go back and open the page again to catch stale listeners. Check that each

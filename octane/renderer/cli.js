@@ -33,6 +33,7 @@ if (command === 'init') {
     'tsconfig.json',
     'app/index.tsx',
     'app/next.tsx',
+    'app/edit.tsx',
     'app/home.module.css',
     'app/home.module.css.d.ts',
   ]

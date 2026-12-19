@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+
+// Exercise the production build from a fresh tarball install. No dev server,
+// workspace aliases or source imports should influence this test.
+export async function verifyShowcase(root: string) {
+  const app = (await import(join(root, 'dist/server/server.mjs'))).default
+  const browser = await chromium.launch({ channel: 'chrome' })
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: app.fetch })
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+    const errors: string[] = []
+
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.setDefaultTimeout(5000)
+
+    const text = (s: string) => page.getByText(s, { exact: true })
+    const open = async (path: string, heading: string) => {
+      const response = await page.goto(new URL(path, server.url).href)
+
+      assert.equal(response?.status(), 200)
+      assert((await response!.text()).includes(heading))
+      await page.waitForFunction(() => document.documentElement.dataset.ready === 'true')
+      await text(heading).waitFor()
+    }
+
+    await open('/', 'Component showcase')
+    await page.getByRole('switch', { checked: false }).click()
+    await text('Daily digest').click()
+    await page.getByRole('checkbox', { checked: true }).waitFor()
+    await text('2 of 2 enabled').waitFor()
+    assert.equal(
+      await text('2 of 2 enabled').evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(182, 240, 223)',
+    )
+
+    await text('02 / Text editing').click()
+
+    const title = page.getByRole('textbox', { name: 'Title' })
+    const notes = page.getByRole('textbox', { name: 'Notes' })
+
+    await title.fill('Trip')
+    await notes.fill('North\nSouth')
+    await text('Trip / 2 lines').waitFor()
+    await text('Clear fields').click()
+    await text('Untitled / 0 lines').waitFor()
+    assert.equal(await title.inputValue(), '')
+    assert.equal(await notes.inputValue(), '')
+    await text('Back').click()
+    await text('03 / Drag, filter and scroll').click()
+
+    const input = page.getByRole('textbox', { name: 'Filter stops' })
+
+    await input.fill('32')
+    await text('1 of 32 stops').waitFor()
+    await text('Stop 32').waitFor()
+    await input.fill('xyz')
+    await text('No matching stops').waitFor()
+    await input.fill('')
+    await text('32 of 32 stops').waitFor()
+    assert.equal(await page.getByText(/^Stop \d+$/).count(), 32)
+
+    const drag = text('Drag sideways')
+    const box = await drag.boundingBox()
+
+    assert(box)
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 90, box.y + 20, { steps: 6 })
+    assert((await drag.boundingBox())!.x > box.x + 50)
+    await page.mouse.up()
+    await page.waitForFunction(
+      ([element, x]) => Math.abs(element!.getBoundingClientRect().x - x) < 1,
+      [await drag.elementHandle(), box.x] as const,
+    )
+
+    await text('Stop 1').hover()
+    await page.mouse.wheel(0, 300)
+    await page.waitForFunction(
+      (el) => el!.parentElement!.scrollTop > 0,
+      await text('Stop 1').elementHandle(),
+    )
+
+    await open('/edit', '02 / Text editing')
+    await text('Back').click()
+    await text('Component showcase').waitFor()
+    assert.deepEqual(errors, [])
+  } finally {
+    server.stop(true)
+    await browser.close()
+  }
+}

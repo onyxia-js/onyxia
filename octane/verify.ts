@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import ts from 'typescript'
-import onyxia, { version } from '../package.json'
-import { devDependencies } from './package.json'
+import { verifyShowcase } from './showcase'
+import onyxia from '../package.json'
+import { version, devDependencies } from './package.json'
 
 const tools = import.meta.dir
 const cwd = await mkdtemp(join(tmpdir(), 'onyxia-octane-'))
@@ -325,6 +326,13 @@ try {
   // Keep the test driver and installed host on the same Octane runtime.
   await cp(join(tools, 'renderer/native/driver.ts'), join(cwd, 'driver.ts'))
   bun('renderer.ts')
+  if (process.env.ONYXIA_VERIFY_SHOWCASE === '1') {
+    bun('node_modules/@onyxia-js/octane/renderer/cli.js', 'doctor')
+    bun('node_modules/@onyxia-js/octane/renderer/cli.js', 'build')
+    await verifyShowcase(cwd)
+    console.log('Verified the production component showcase in Chrome')
+  }
+
   console.log('Verified Octane package types, state, SSR and browser hydration')
 } finally {
   await rm(cwd, { recursive: true, force: true })

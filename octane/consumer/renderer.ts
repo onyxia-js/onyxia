@@ -23,6 +23,7 @@ for (const platform of ['android', 'ios', 'web']) {
 
     assert.match(code, /index\.tsx/)
     assert.match(code, /next\.tsx/)
+    assert.match(code, /edit\.tsx/)
     assert.match(code, /"scheme":"octaneshared"/)
 
     const api = await import(host.path)
@@ -36,7 +37,11 @@ for (const platform of ['android', 'ios', 'web']) {
         RouteContext,
         {
           session,
-          child: universalComponent('one', Link, { href: '/next', children: 'Next' }),
+          child: universalComponent('one', Link, {
+            href: '/next',
+            className: 'action',
+            children: 'Next',
+          }),
         },
         universalComponent('one', Slot, {}),
       ),
@@ -52,6 +57,7 @@ for (const platform of ['android', 'ios', 'web']) {
     )
 
     assert.equal(changes.find((c) => c.op === 'text')?.value, 'Next')
+    assert.equal(changes.find((c) => c.op === 'appearance')?.value.className, 'action')
     mounted.press(changes.find((c) => c.op === 'press').view)
     assert.deepEqual(urls, ['/next'])
     mounted.dispose()
@@ -73,7 +79,7 @@ for (const platform of ['android', 'ios', 'web']) {
     }
   }
 
-  for (const page of ['index', 'next']) {
+  for (const page of ['index', 'edit', 'next']) {
     const path = join(root, 'app', page + '.tsx')
     const compiled = plugin.transform.run(
       { contents: await Bun.file(path).text(), loader: 'tsx' },

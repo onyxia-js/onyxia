@@ -8,12 +8,15 @@ export const Slot = defineUniversalComponent('one', RouteSlot)
 const link = universalPlan('one', {
   kind: 'host',
   type: 'box',
-  bindings: [['onPress', 0]],
+  bindings: [
+    ['onPress', 0],
+    ['className', 2],
+  ],
   children: [{ kind: 'slot', slot: 1 }],
 })
 
-export const Link = defineUniversalComponent('one', ({ href, children }) => {
+export const Link = defineUniversalComponent('one', ({ href, children, className }) => {
   const session = useRouter()
 
-  return universalValue(link, [() => void session.navigate(href), children])
+  return universalValue(link, [() => void session.navigate(href), children, className])
 })

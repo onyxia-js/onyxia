@@ -4,8 +4,8 @@
 
 This is the experimental Octane edition of Onyxia. If you already use Onyxia,
 keep the part of your import after `onyxia/` and swap in `@onyxia-js/octane/`.
-The build follows the same source and version as Onyxia,
-including every nested path. There is no root entry.
+The build follows the same source as Onyxia,
+including every nested path. The Octane package has its own release version. There is no root entry.
 
 ```ts
 import { TextInput } from '@onyxia-js/octane/controls'
@@ -14,23 +14,30 @@ import { DataGrid } from '@onyxia-js/octane/data-grid'
 
 ## Start a One app
 
-The local tarball includes a One renderer, a router and a TypeScript preset.
-Use Bun and the One 3.14.0 CLI. Set `ONE_CLI` to the executable if it lives
-outside `~/.local/bin/one`. From a fresh Bun project, run the following
-with the path to your [local build](../CONTRIBUTING.md#test-the-octane-package).
+The package includes a One renderer, a router and a TypeScript showcase.
+Use Bun and the One CLI matching the package’s One peer dependency.
+Set `ONE_CLI` to the executable if it lives outside `~/.local/bin/one`.
+From a fresh Bun project, run the following commands.
 
 ```sh
-bun add /path/to/onyxia/octane/dist/onyxia-js-octane-1.0.0-beta.7.tgz one@3.14.0 octane@0.27.3
+bun add @onyxia-js/octane@1.0.0-beta.9 one@$(npm view @onyxia-js/octane@1.0.0-beta.9 peerDependencies.one) octane@0.27.3
 bunx onyxia-octane init
 bunx onyxia-octane doctor
 bunx onyxia-octane dev
 ```
 
-Open the printed URL. Toggle Alerts, check Daily digest and follow Next. Drag the card sideways,
-release it, type `32` to filter the stops, clear the field and scroll through
-the list. Tap Back to return home. The same
-two routes compile for the browser, Android and iOS. Change the sample app
-identifiers in `one.config.ts` before shipping your own app.
+Open the printed URL. The same three screens run in the browser, Android
+Emulator and iOS Simulator. Change the sample identifiers in `one.config.ts`
+before shipping your own app.
+
+| Screen | What to try | Expected result |
+| --- | --- | --- |
+| Controls (`/`) | Toggle Alerts and check Daily digest | The count changes to 2 of 2 and the background changes color. |
+| Text editing (`/edit`) | Enter a title and a two-line note, then tap Clear fields | The summary shows the title and line count, then returns to Untitled / 0 lines. |
+| Drag, filter and scroll (`/next`) | Drag and release the card, filter by `32`, clear the filter and scroll | The card returns to center. One matching stop remains until you clear the filter and restore all 32. |
+
+Use Back to return to the controls. To test a direct entry on a native host,
+open `octaneshared://edit` or `octaneshared://next`.
 
 | Command | Output |
 | --- | --- |
@@ -90,7 +97,7 @@ keep the starter’s equal-space layout.
 import { CheckboxInput } from '@onyxia-js/octane/controls'
 import styles from './home.module.css'
 
-<div className={styles.settings} style={{ gap: 12 }}>
+<div className={styles.panel} style={{ gap: 12 }}>
   <CheckboxInput
     label="Daily digest"
     checked={digest}
@@ -134,7 +141,7 @@ and selection behavior still need testing with additional input methods.
 
 Import `Draggable`, `ScrollView` and `ScrollRow` from
 `@onyxia-js/octane/interaction` on all three platforms. The
-[second route](renderer/starter/app/next.tsx) demonstrates the components.
+[interaction example](renderer/starter/app/next.tsx) demonstrates the components.
 On native, Octane refs identify a mounted view and One owns the underlying
 scroll node, pan recognizer and animated translation. On the web the same
 components use a scroll container, pointer capture and a CSS transition.
@@ -146,7 +153,7 @@ The list mounts every row, so keep it short. Row height and card size are fixed.
 
 ## Use state in an Octane app
 
-Use the local tarball with Octane 0.27.3 and the One version in the tarball's
+Use Octane 0.27.3 and the One version in the package’s
 peer dependencies. This example subscribes
 to the fields the component reads.
 
