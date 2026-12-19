@@ -134,6 +134,7 @@ function attach(
     return id
   }
 
+  const images = new Map<View, { src: string; resource: number }>()
   const writer: Surface = {
     acceptedRevision,
     commit(changes) {
@@ -150,11 +151,56 @@ function attach(
           const v = c.view
 
           switch (c.op) {
+            case 'media': {
+              const node = handle(v)
+              const { width, height, alt, bytes, src } = c.value
+
+              txn.setStyle(
+                node,
+                styleRecord([
+                  style.point('width', width),
+                  style.point('height', height),
+                  style.number('flexShrink', 0),
+                ]),
+              )
+
+              txn.setAccessibility(
+                node,
+                accessibilityRecord({
+                  role: AccessibilityRole.image,
+                  label: alt,
+                  flags: alt ? AccessibilityFlag.element : 0,
+                }),
+              )
+
+              if (bytes) {
+                txn.setVector(node, bytes)
+              }
+
+              if (src && images.get(v)?.src !== src) {
+                const old = images.get(v)
+                const resource = txn.resourceCreate(src)
+
+                txn.setImage(node, resource)
+                if (old) {
+                  txn.resourceRelease(old.resource)
+                }
+
+                images.set(v, { src, resource })
+              }
+
+              break
+            }
             case 'field':
               fields.set(v, c.value)
               setEditorFocus(txn, handle(v), c.value.disabled)
               break
             case 'create': {
+              if (v.kind === 'image' || v.kind === 'vector') {
+                nodes.set(v, txn.create(v.kind === 'image' ? NodeKind.image : NodeKind.vector))
+                break
+              }
+
               if (v.kind === 'editor' || v.kind === 'textarea') {
                 nodes.set(v, createEditor(txn, v.kind === 'textarea'))
                 break
@@ -315,6 +361,14 @@ function attach(
               drags.delete(v)
               created.delete(v)
               txn.release(handle(v))
+
+              const image = images.get(v)
+
+              if (image) {
+                txn.resourceRelease(image.resource)
+                images.delete(v)
+              }
+
               taps.delete(v)
               nodes.delete(v)
               break
@@ -322,6 +376,10 @@ function attach(
         }
 
         txn.commit()
+        for (const image of images.values()) {
+          image.resource = txn.resource(image.resource)
+        }
+
         for (const [v, id] of nodes) {
           nodes.set(v, txn.node(id))
         }
@@ -367,6 +425,20 @@ function attach(
 
       for (const event of events) {
         if (event.surface !== surface) {
+          continue
+        }
+
+        if (event.type === EventType.resourceLoaded || event.type === EventType.resourceFailed) {
+          for (const [view, image] of images) {
+            if (image.resource === event.resource && nodes.get(view) === event.node) {
+              if (event.type === EventType.resourceLoaded) {
+                listeners(view)?.onLoad?.()
+              } else {
+                listeners(view)?.onError?.()
+              }
+            }
+          }
+
           continue
         }
 

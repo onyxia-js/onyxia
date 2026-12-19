@@ -131,3 +131,107 @@ export function VirtualList({ items, height, overscan, itemKey, renderItem, onSc
     createElement('div', { style: { height: after + 'px' } }),
   )
 }
+
+// A cached image may finish before hydration attaches listeners.
+const delivered = new WeakMap<HTMLImageElement, string>()
+
+export function Image({ src, width, height, alt, onLoad, onError }) {
+  function notify(node: HTMLImageElement) {
+    if (
+      !node.isConnected ||
+      !node.complete ||
+      node.getAttribute('src') !== src ||
+      delivered.get(node) === src
+    ) {
+      return
+    }
+
+    delivered.set(node, src)
+    if (node.naturalWidth) {
+      onLoad?.()
+    } else {
+      onError?.()
+    }
+  }
+
+  function ref(node: HTMLImageElement | null) {
+    if (!node) {
+      return
+    }
+
+    if (delivered.get(node) !== src) {
+      delivered.delete(node)
+    }
+
+    queueMicrotask(() => notify(node))
+  }
+
+  function finish(e) {
+    notify(e.currentTarget)
+  }
+
+  return createElement('img', { src, width, height, alt, ref, onLoad: finish, onError: finish })
+}
+
+export function Icon({ path, viewBox = '0 0 24 24', size = 24, color = '#162740', label = '' }) {
+  return createElement(
+    'svg',
+    {
+      viewBox,
+      width: size,
+      height: size,
+      role: label ? 'img' : undefined,
+      'aria-label': label || undefined,
+      'aria-hidden': !label,
+    },
+    createElement('path', { d: path, fill: color, fillRule: 'evenodd' }),
+  )
+}
+
+function showDialog(node) {
+  if (!node) {
+    return
+  }
+
+  node.showModal()
+  return () => node.close()
+}
+
+export function Overlay({ open, title, onDismiss, children, placement = 'center' }) {
+  if (!open) {
+    return null
+  }
+
+  return createElement(
+    'dialog',
+    {
+      ref: showDialog,
+      'aria-label': title,
+      style: {
+        margin: placement === 'bottom' ? 'auto auto 28px' : 'auto',
+        padding: '20px',
+        border: 0,
+        borderRadius: '16px',
+      },
+      onCancel: (e) => {
+        e.preventDefault()
+        onDismiss()
+      },
+    },
+    createElement('h2', {}, title),
+    createElement('div', {}, children),
+    createElement(
+      'button',
+      { 'aria-label': 'Close ' + title, onClick: onDismiss, type: 'button' },
+      'Close',
+    ),
+  )
+}
+
+export function Dialog(props) {
+  return createElement(Overlay, { ...props, placement: 'center' })
+}
+
+export function Sheet(props) {
+  return createElement(Overlay, { ...props, placement: 'bottom' })
+}

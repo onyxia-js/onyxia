@@ -18,6 +18,7 @@ import {
 
 export * from './router'
 export { registerNativeStylesheet } from './styles'
+export { Image, Icon } from './images'
 export { ScrollView, ScrollRow, Draggable, VirtualList } from './interaction'
 export { RadioList, CheckboxList, SegmentedControl, ProgressBar } from './choices'
 export { Switch, CheckboxInput } from './controls'
@@ -119,3 +120,5 @@ export async function launch(routes, options) {
     throw error
   }
 }
+
+export { Overlay, Dialog, Sheet } from './overlay'

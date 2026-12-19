@@ -37,6 +37,7 @@ before shipping your own app.
 | Drag, filter and scroll (`/next`) | Drag and release the card, filter by `32`, clear the filter and scroll | The card returns to center. One matching stop remains until you clear the filter and restore all 32. |
 | Choices (`/choices`) | Select Week and SMS, then check News and Events | Progress reaches 100%. Reset topics clears the checks and leaves the period and delivery selection intact. |
 | Motion (`/motion`) | Tap the card, drag sideways, then scroll the stations | The status changes from Tapped to Returned and tracks the first visible row. |
+| Gallery (`/gallery`) | Open a dialog or bottom sheet | The image reports when it loads. Closing the panel keeps you on the same screen. |
 
 Use Back to return to the controls. To test a direct entry on a native host,
 open `octaneshared://edit` or `octaneshared://next`.
@@ -190,6 +191,22 @@ Keep persistent state outside rows because scrolling can unmount them.
   renderItem={station => station.name}
 />
 ```
+
+## Images, icons and overlays
+
+Import `Image`, `Icon`, `Overlay`, `Dialog` and `Sheet` from
+`@onyxia-js/octane/interaction`. The [Gallery](renderer/starter/app/gallery.tsx)
+uses the same components on all three hosts.
+
+- Give `Image` an explicit `width`, `height`, `alt` and `src`. The host resolves the
+  source and calls `onLoad` or `onError`. Use a data URI for offline examples.
+- `Icon` accepts a filled SVG path, `viewBox`, `size`, `color` and optional accessible
+  `label`. Multi-path SVGs and stroke-based icons need conversion.
+- Control a `Dialog` or `Sheet` with `open`, `title` and `onDismiss`. Web uses the
+  browser's modal dialog. On native, put the overlay last in a full-screen
+  container. It positions a panel over that container and listens for Android
+  Back. Native panels lack focus trapping, background accessibility isolation,
+  drag-to-dismiss and system sheet detents.
 
 ## Use state in an Octane app
 

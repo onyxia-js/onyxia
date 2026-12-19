@@ -27,3 +27,32 @@ export function VirtualList<T>(props: {
   renderItem: (item: T, index: number) => OctaneNode
   onScroll?: (offset: number) => void
 }): OctaneNode
+
+export function Image(props: {
+  src: string
+  width: number
+  height: number
+  alt: string
+  onLoad?: () => void
+  onError?: () => void
+}): OctaneNode
+
+/** A single filled SVG path. Omit the label for decorative icons. */
+export function Icon(props: {
+  path: string
+  viewBox?: string
+  size?: number
+  color?: string
+  label?: string
+}): OctaneNode
+
+export type DialogProps = {
+  open: boolean
+  title: string
+  onDismiss: () => void
+  children?: OctaneNode
+}
+
+export function Overlay(props: DialogProps & { placement?: 'center' | 'bottom' }): OctaneNode
+export function Dialog(props: DialogProps): OctaneNode
+export function Sheet(props: DialogProps): OctaneNode

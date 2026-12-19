@@ -107,6 +107,17 @@ export async function verifyShowcase(root: string) {
       await text('Stop 1').elementHandle(),
     )
 
+    await open('/gallery', '06 / Gallery')
+    await page.getByRole('img', { name: 'Favorite' }).waitFor()
+    await text('Image ready').waitFor()
+    await text('Open dialog').click()
+    await page.getByRole('dialog', { name: 'Details' }).waitFor()
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    await text('Open sheet').click()
+    await text('A bottom sheet').waitFor()
+    await page.getByRole('button', { name: 'Close Actions' }).click()
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
     await open('/motion', '05 / Motion and lists')
 
     const target = text('Tap or drag')

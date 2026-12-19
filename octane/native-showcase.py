@@ -148,3 +148,25 @@ swipe(x, y, 0, -distance)
 outer = wait(status)
 assert outer["Line 3"][1] < y
 print("Verified tap, drag, animated return, virtual rows and independent scrolling")
+press("Back")
+home = wait("Component showcase")
+if args.ios:
+    x, y = home["More examples"]
+    tap(x, y + 290)
+else:
+    press("06 / Gallery")
+gallery = wait("Image ready")
+assert "Favorite" in gallery and "Divider sample" in gallery
+tap(*gallery["Open dialog"])
+dialog = wait("A centered dialog")
+if args.android:
+    key("BACK")
+else:
+    tap(*dialog["Close"])
+press("Open sheet")
+sheet = wait("A bottom sheet")
+assert sheet["Close"][1] > dialog["Close"][1]
+tap(*sheet["Close"])
+press("Back")
+wait("Component showcase")
+print("Verified image loading, icon label, dialog and bottom sheet dismissal")

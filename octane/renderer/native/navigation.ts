@@ -1,3 +1,4 @@
+import { topOverlay, watchOverlays } from './dismiss'
 import { nativeRouteHref } from 'one-router/nativeLinks'
 import type { Session } from '../session'
 
@@ -53,14 +54,28 @@ export async function nativeNavigation(options: { scheme?: string; href?: string
         session = router
         if (android) {
           const back = (phase: number) => {
-            if (phase === 3 && session?.canGoBack()) {
-              session.back()
+            if (phase === 3) {
+              const dismiss = topOverlay()
+
+              if (dismiss) {
+                dismiss()
+              } else if (session?.canGoBack()) {
+                session.back()
+              }
             }
           }
 
-          const refresh = () => android.setAndroidBackHandler(router.canGoBack() ? back : null)
+          const refresh = () =>
+            android.setAndroidBackHandler(topOverlay() || router.canGoBack() ? back : null)
 
-          stop = router.subscribe(refresh)
+          const unsubscribeRoute = router.subscribe(refresh)
+          const unsubscribeOverlays = watchOverlays(refresh)
+
+          stop = () => {
+            unsubscribeRoute()
+            unsubscribeOverlays()
+          }
+
           refresh()
         }
 

@@ -9,7 +9,17 @@ import {
 // Object identity scopes a view to this mount. Only the bridge knows native handles.
 export type View = {
   readonly styled?: boolean
-  readonly kind: 'box' | '#text' | 'scroll' | 'content' | 'row' | 'drag' | 'editor' | 'textarea'
+  readonly kind:
+    | 'image'
+    | 'vector'
+    | 'box'
+    | '#text'
+    | 'scroll'
+    | 'content'
+    | 'row'
+    | 'drag'
+    | 'editor'
+    | 'textarea'
 }
 
 type Appearance = { style?: Record<string, string | number>; id?: string; className?: string }
@@ -26,6 +36,11 @@ export type ChoiceState = {
 }
 
 export type Mutation =
+  | {
+      op: 'media'
+      view: View
+      value: { width: number; height: number; alt: string; src?: string; bytes?: Uint8Array }
+    }
   | { op: 'progress'; view: View; value: { label: string; value: string } }
   | { op: 'button'; view: View; disabled: boolean; label?: string }
   | { op: 'appearance'; view: View; tag: string; value: Appearance; prior?: Appearance }
@@ -162,6 +177,8 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               'drag',
               'editor',
               'textarea',
+              'image',
+              'vector',
             ].includes(cmd.type)
           ) {
             throw Error('Invalid or unsupported One native view ' + cmd.type)
@@ -231,7 +248,26 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               props = rest
             }
 
-            if (view.kind === 'editor' || view.kind === 'textarea') {
+            if (view.kind === 'image' || view.kind === 'vector') {
+              const media = props.media
+
+              if (
+                !media ||
+                Object.keys(props).length !== 1 ||
+                !Number.isFinite(media.width) ||
+                media.width <= 0 ||
+                !Number.isFinite(media.height) ||
+                media.height <= 0 ||
+                typeof media.alt !== 'string' ||
+                (view.kind === 'image'
+                  ? typeof media.src !== 'string' || !media.src
+                  : !(media.bytes instanceof Uint8Array))
+              ) {
+                throw Error('Invalid image or icon')
+              }
+
+              changes.push({ op: 'media', view, value: media })
+            } else if (view.kind === 'editor' || view.kind === 'textarea') {
               const field = props.field
 
               if (!field || typeof field.value !== 'string' || Object.keys(props).length !== 1) {
@@ -313,7 +349,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
             const parent = get(cmd.parent)
 
-            if (['#text', 'editor', 'textarea'].includes(parent.view.kind)) {
+            if (['#text', 'editor', 'textarea', 'image', 'vector'].includes(parent.view.kind)) {
               throw Error('Text parent')
             }
 

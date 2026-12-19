@@ -1,3 +1,4 @@
+import { pushOverlay } from './dismiss'
 import { expect, mock, test } from 'bun:test'
 import type { Session } from '../session'
 
@@ -70,6 +71,16 @@ test('native links survive startup and Android only owns Back above the root', a
     expect(pop).toHaveBeenCalledTimes(1)
     canPop = false
     refresh!()
+    expect(back).toBeNull()
+
+    const dismiss = mock(() => {})
+    const remove = pushOverlay(dismiss)
+
+    expect(back).not.toBeNull()
+    dispatch(3)
+    expect(dismiss).toHaveBeenCalledTimes(1)
+    expect(pop).toHaveBeenCalledTimes(1)
+    remove()
     expect(back).toBeNull()
     nav.host.open('https://example.org')
     expect(links.open).toHaveBeenCalledWith('https://example.org')
