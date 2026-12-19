@@ -1,0 +1,339 @@
+import {
+  createUniversalRoot,
+  flushUniversalSync,
+  type UniversalHostDriver,
+  type UniversalEventListenerDescriptor,
+  type UniversalComponent,
+} from 'octane/universal/native'
+
+// Object identity scopes a view to this mount. Only the bridge knows native handles.
+export type View = { readonly kind: 'box' | '#text' }
+export type Mutation =
+  | { op: 'create' | 'remove' | 'destroy'; view: View }
+  | { op: 'switch'; view: View; value: { label: string; checked: boolean; disabled: boolean } }
+  | { op: 'text'; view: View; value: string }
+  | { op: 'press'; view: View; enabled: boolean }
+  | { op: 'insert'; view: View; parent: View | null; before: View | null; previous: View | null }
+
+export interface Surface {
+  acceptedRevision?(revision: number): void
+  commit(changes: readonly Mutation[]): void
+}
+
+type Entry = {
+  view: View
+  parent?: number | null
+  children: number[]
+  listener?: UniversalEventListenerDescriptor
+}
+
+export function createDriver(surface: Surface, deliver: (id: number) => void) {
+  let tree = new Map<number | null, Entry>([[null, { view: { kind: 'box' }, children: [] }]])
+  let busy = false
+  let stopped = false
+  const queued: View[] = []
+
+  function press(view: View) {
+    if (stopped) {
+      return
+    }
+
+    if (busy) {
+      return void queued.push(view)
+    }
+
+    let item = [...tree.values()].find((entry) => entry.view === view)
+    const listener = item?.listener
+
+    if (!listener) {
+      return
+    }
+
+    while (item && item.parent !== null) {
+      if (item.parent === undefined) {
+        return
+      }
+
+      item = tree.get(item.parent)
+    }
+
+    if (item) {
+      deliver(listener.id)
+    }
+  }
+
+  const driver: UniversalHostDriver<Surface> = {
+    id: 'one',
+    capabilities: { text: 'host' },
+    events: {
+      classify: (name) =>
+        name === 'onPress' || name === 'onClick' ? { type: 'press', priority: 'discrete' } : null,
+    },
+    getPublicInstance: () => null,
+    prepareBatch(container, batch) {
+      if (stopped || busy || container !== surface || batch.renderer !== 'one') {
+        throw Error('Unavailable surface')
+      }
+
+      const base = tree
+      const next = new Map<number | null, Entry>()
+
+      for (const [id, entry] of tree) {
+        next.set(id, { ...entry, children: [...entry.children] })
+      }
+
+      let revision: number | undefined
+      const changes: Mutation[] = []
+      function get(id: number | null): Entry {
+        const item = next.get(id)
+
+        if (!item) {
+          throw Error('Unknown view')
+        }
+
+        return item
+      }
+
+      function detach(item: Entry, id: number) {
+        if (item.parent === undefined) {
+          throw Error('Detached view')
+        }
+
+        const siblings = get(item.parent).children
+
+        siblings.splice(siblings.indexOf(id), 1)
+        delete item.parent
+      }
+
+      for (const cmd of batch.commands) {
+        if (!('id' in cmd) || !Number.isSafeInteger(cmd.id) || cmd.id <= 0) {
+          throw Error('Unsupported command or id')
+        }
+
+        const { id } = cmd
+
+        if (cmd.op === 'create') {
+          if (next.has(id) || !['box', 'div', 'span', 'button', '#text'].includes(cmd.type)) {
+            throw Error('Invalid or unsupported One native view ' + cmd.type)
+          }
+
+          const view = { kind: cmd.type === '#text' ? '#text' : 'box' } as View
+
+          next.set(id, { view, children: [] })
+          changes.push({ op: 'create', view })
+        }
+
+        const item = get(id)
+        const { view } = item
+
+        switch (cmd.op) {
+          case 'create':
+          case 'update':
+            if (
+              view.kind === '#text' &&
+              typeof cmd.props.value === 'string' &&
+              Object.keys(cmd.props).length === 1
+            ) {
+              changes.push({ op: 'text', view, value: cmd.props.value })
+            } else if (
+              view.kind === 'box' &&
+              typeof cmd.props.revision === 'number' &&
+              Number.isSafeInteger(cmd.props.revision) &&
+              cmd.props.revision > 0 &&
+              Object.keys(cmd.props).length === 1 &&
+              revision === undefined
+            ) {
+              revision = cmd.props.revision
+            } else if (
+              view.kind === 'box' &&
+              Object.keys(cmd.props).length === 1 &&
+              'switchState' in cmd.props
+            ) {
+              const state = cmd.props.switchState
+
+              if (
+                !state ||
+                typeof state.label !== 'string' ||
+                typeof state.checked !== 'boolean' ||
+                typeof state.disabled !== 'boolean'
+              ) {
+                throw Error('Invalid switch state')
+              }
+
+              changes.push({ op: 'switch', view, value: state })
+            } else if (view.kind !== 'box' || Object.keys(cmd.props).length) {
+              throw Error('Unsupported One native props ' + Object.keys(cmd.props).join(', '))
+            }
+
+            break
+          case 'event': {
+            const { listener } = cmd
+
+            if (
+              cmd.type !== 'press' ||
+              view.kind !== 'box' ||
+              (listener !== null &&
+                (!Number.isSafeInteger(listener.id) ||
+                  listener.id <= 0 ||
+                  listener.priority !== 'discrete'))
+            ) {
+              throw Error('Invalid press')
+            }
+
+            if (item.listener?.id !== listener?.id) {
+              changes.push({ op: 'press', view, enabled: !!listener })
+            }
+
+            item.listener = listener ?? undefined
+            break
+          }
+          case 'insert':
+          case 'move': {
+            if (typeof cmd.parent === 'object' && cmd.parent !== null) {
+              throw Error('Portal')
+            }
+
+            const parent = get(cmd.parent)
+
+            if (parent.view.kind !== 'box') {
+              throw Error('Text parent')
+            }
+
+            for (let p = parent; ; p = get(p.parent)) {
+              if (p === item) {
+                throw Error('Cycle')
+              }
+
+              if (p.parent == null) {
+                break
+              }
+            }
+
+            if (item.parent !== undefined) {
+              detach(item, id)
+            }
+
+            const list = parent.children
+            const index = cmd.before === null ? list.length : list.indexOf(cmd.before)
+
+            if (index < 0) {
+              throw Error('Invalid sibling')
+            }
+
+            changes.push({
+              op: 'insert',
+              view,
+              parent: cmd.parent === null ? null : parent.view,
+              previous: index ? get(list[index - 1]).view : null,
+              before: cmd.before === null ? null : get(cmd.before).view,
+            })
+
+            list.splice(index, 0, id)
+            item.parent = cmd.parent
+            break
+          }
+          case 'remove':
+            if (item.parent !== cmd.parent) {
+              throw Error('Invalid parent')
+            }
+
+            detach(item, id)
+            changes.push({ op: 'remove', view })
+            break
+          case 'destroy':
+            if (item.children.length) {
+              throw Error('Live children')
+            }
+
+            if (item.parent !== undefined) {
+              detach(item, id)
+            }
+
+            changes.push({ op: 'destroy', view })
+            next.delete(id)
+            break
+          default:
+            throw Error('Unsupported mutation')
+        }
+      }
+
+      let pending = true
+
+      return {
+        abort() {
+          pending = false
+        },
+        apply() {
+          if (!pending || stopped || busy || tree !== base) {
+            throw Error('Stale batch')
+          }
+
+          pending = false
+          busy = true
+          try {
+            surface.commit(changes)
+            tree = next
+          } catch (error) {
+            // One can stream records. A partially written surface must be discarded.
+            stopped = true
+            queued.length = 0
+            throw error
+          }
+        },
+        afterAccept() {
+          if (tree !== next || !busy) {
+            return
+          }
+
+          busy = false
+          if (revision !== undefined) {
+            surface.acceptedRevision?.(revision)
+          }
+
+          for (const target of queued.splice(0)) {
+            press(target)
+          }
+        },
+      }
+    },
+  }
+
+  return {
+    driver,
+    press,
+    stop() {
+      stopped = true
+      queued.length = 0
+    },
+  }
+}
+
+export function mount(surface: Surface, App: UniversalComponent<{}>) {
+  const adapter = createDriver(surface, (id) => root.dispatchEvent(id, {}))
+  const root = createUniversalRoot(surface, adapter.driver)
+
+  root.render(App, {})
+
+  let disposed = false
+
+  return {
+    press: adapter.press,
+    flush() {
+      if (!disposed) {
+        flushUniversalSync(() => {})
+      }
+    },
+    dispose() {
+      if (disposed) {
+        return
+      }
+
+      disposed = true
+      try {
+        root.unmount()
+      } finally {
+        adapter.stop()
+      }
+    },
+  }
+}

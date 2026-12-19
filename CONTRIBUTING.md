@@ -29,7 +29,10 @@ bun run --cwd octane test
 The test builds the regular package in a temporary directory, then packs the
 Octane edition in `octane/dist/`. For the tarball alone run
 `bun run --cwd octane build`. Both builds need network access for Onyxia's
-pinned Pulsar sources. Pull requests run the package checks after draft mode.
+pinned Pulsar sources. The Octane build also clones the pinned One tag.
+Set `ONYXIA_ONE_SOURCE` to reuse a local One checkout at the exact revision
+in [the plugin](octane/renderer/plugin.ts). The checkout is only needed
+when producing the package. Consumers use the bundled renderer. Pull requests run the package checks after draft mode.
 Onyxia's regular build and npm release workflow stay independent.
 
 Edit shared modules in `src/`. The [build](octane/build.ts) derives every public
@@ -42,7 +45,10 @@ hook calls and licensing when upgrading One.
 
 The [consumer](octane/consumer) installs the packed tarball outside the checkout.
 It imports every entry in both modes, checks the package's declarations and
-exercises SSR and Chrome hydration. Add a behavior check for new renderer
+exercises SSR and Chrome hydration. It also generates the starter, type-checks
+it and compiles both routes for web, Android and iOS. For native changes,
+run the [starter](octane/README.md#start-a-one-app) on both hosts and check
+the switch, navigation and back action. Add a behavior check for new renderer
 features. Review codemod diagnostics and browser dependencies for each new
 entry, especially when it needs Bun, a server or a platform API.
 

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build.ts",
-    "test": "tsc --noEmit -p tsconfig.json && bun run build && bun verify.ts"
+    "test": "tsc --noEmit -p tsconfig.json && bun test ./renderer/native/driver.test.ts && bun run build && bun verify.ts"
   },
   "devDependencies": {
     "@octanejs/codemod": "0.2.18",

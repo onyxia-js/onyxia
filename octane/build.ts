@@ -18,6 +18,7 @@ import { createOctaneCompiler } from 'octane/compiler/bundler'
 import ts from 'typescript'
 import onyxia from '../package.json'
 import { devDependencies as versions } from './package.json'
+import { bundleRenderer, rendererExports } from './renderer/bundle'
 import { compileOne } from './one'
 import { adapt, declarations, prepare } from './transforms'
 
@@ -48,8 +49,9 @@ const manifest = {
   type: 'module',
   license: 'MIT',
   repository: onyxia.repository,
-  files: ['dist', 'ssr'],
-  exports,
+  files: ['dist', 'ssr', 'renderer'],
+  bin: { 'onyxia-octane': './renderer/cli.js' },
+  exports: { ...exports, ...rendererExports },
   peerDependencies: {
     ...peers,
     one: onyxia.devDependencies.one,
@@ -57,7 +59,11 @@ const manifest = {
     '@pandacss/dev': onyxia.devDependencies['@pandacss/dev'],
   },
   peerDependenciesMeta: { ...meta, '@pandacss/dev': { optional: true } },
-  dependencies: { ...dependencies, '@octanejs/valtio': versions['@octanejs/valtio'] },
+  dependencies: {
+    ...dependencies,
+    '@tsrx/oxc': versions['@tsrx/oxc'],
+    '@octanejs/valtio': versions['@octanejs/valtio'],
+  },
 }
 
 // Generate declarations and host assets from this checkout, never a stale dist/.
@@ -317,6 +323,7 @@ try {
   await convert(stage)
   await compile(stage)
   await compareExports(stage)
+  await bundleRenderer(stage)
   await copyFile(join(root, 'LICENSE'), join(stage, 'LICENSE'))
   await copyFile(join(tools, 'README.md'), join(stage, 'README.md'))
   await writeFile(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')

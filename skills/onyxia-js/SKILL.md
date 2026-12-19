@@ -12,6 +12,8 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From an Onestack One app that meets the [One peer requirement](../../package.json), run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
+For One apps with the experimental Octane tarball, use `bunx onyxia-octane init` in a fresh project. Import `octane` from `@onyxia-js/octane/renderer` in One config and routing helpers from `@onyxia-js/octane/router`. The [native starter](../../octane/README.md#start-a-one-app) supports basic containers, text, buttons, navigation and Switch. Keep other controls in web-specific routes.
+
 For experimental Octane web apps, the [local package build](../../CONTRIBUTING.md#test-the-octane-package) mirrors every public path. Replace the `onyxia/` prefix with `@onyxia-js/octane/`, as in `import { TextInput } from '@onyxia-js/octane/controls'`. Keep nested suffixes such as `files/react` and `valtio/form`. Check the [SSR configuration and known limitations](../../octane/README.md) before using host-specific features.
 
 | What you want to do                                      | Public import and usage guide                                                                  |

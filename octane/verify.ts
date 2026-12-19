@@ -38,11 +38,11 @@ async function verifyModules(pkg: {
   name: string
   exports: Record<string, Record<string, string>>
 }) {
-  const keys = Object.keys(pkg.exports)
+  const keys = Object.keys(onyxia.exports)
 
-  assert.deepEqual(keys, Object.keys(onyxia.exports))
+  assert.deepEqual(Object.keys(pkg.exports), [...keys, './renderer', './router', './tsconfig'])
   for (const entry of Object.values(pkg.exports)) {
-    for (const file of Object.values(entry)) {
+    for (const file of typeof entry === 'string' ? [entry] : Object.values(entry)) {
       assert(await Bun.file(join(cwd, 'node_modules', pkg.name, file)).exists(), file)
     }
   }
@@ -59,7 +59,7 @@ async function verifyModules(pkg: {
 
   const all = join(cwd, 'all.ts')
 
-  await Bun.write(all, imports(keys))
+  await Bun.write(all, imports([...keys, './renderer', './router']))
 
   const entries = [
     all,
@@ -259,7 +259,7 @@ try {
     }),
   )
 
-  bun('install', '--ignore-scripts')
+  bun('install', '--ignore-scripts', ...(process.env.ONYXIA_OFFLINE ? ['--offline'] : []))
 
   const installed = join(cwd, 'node_modules/@onyxia-js/octane/package.json')
   const pkg = await Bun.file(installed).json()
@@ -270,6 +270,33 @@ try {
   assert(!(await Bun.file(join(cwd, 'node_modules/react/package.json')).exists()))
   await testState()
   await testHydration()
+  bun('node_modules/@onyxia-js/octane/renderer/cli.js', 'init')
+
+  const preset = ts.readConfigFile(join(cwd, 'tsconfig.json'), ts.sys.readFile)
+  const app = ts.parseJsonConfigFileContent(
+    { ...preset.config, include: ['app', 'one.config.ts'] },
+    ts.sys,
+    cwd,
+  )
+
+  const diagnostics = [
+    ...app.errors,
+    ...ts.getPreEmitDiagnostics(ts.createProgram(app.fileNames, app.options)),
+  ]
+
+  assert.equal(
+    diagnostics.length,
+    0,
+    ts.formatDiagnostics(diagnostics, {
+      getCanonicalFileName: (path) => path,
+      getCurrentDirectory: () => cwd,
+      getNewLine: () => '\n',
+    }),
+  )
+
+  // Keep the test driver and installed host on the same Octane runtime.
+  await cp(join(tools, 'renderer/native/driver.ts'), join(cwd, 'driver.ts'))
+  bun('renderer.ts')
   console.log('Verified Octane package types, state, SSR and browser hydration')
 } finally {
   await rm(cwd, { recursive: true, force: true })

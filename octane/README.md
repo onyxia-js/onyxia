@@ -4,13 +4,63 @@
 
 This is the experimental Octane edition of Onyxia. If you already use Onyxia,
 keep the part of your import after `onyxia/` and swap in `@onyxia-js/octane/`.
-The build follows the same source, version and public export map as Onyxia,
+The build follows the same source and version as Onyxia,
 including every nested path. There is no root entry.
 
 ```ts
 import { TextInput } from '@onyxia-js/octane/controls'
 import { DataGrid } from '@onyxia-js/octane/data-grid'
 ```
+
+## Start a One app
+
+The local tarball includes a One renderer, a router and a TypeScript preset.
+Use Bun and the One 3.14.0 CLI. Set `ONE_CLI` to the executable if it lives
+outside `~/.local/bin/one`. From a fresh Bun project, run the following
+with the path to your [local build](../CONTRIBUTING.md#test-the-octane-package).
+
+```sh
+bun add /path/to/onyxia/octane/dist/onyxia-js-octane-1.0.0-beta.7.tgz one@3.14.0 octane@0.27.3
+bunx onyxia-octane init
+bunx onyxia-octane doctor
+bunx onyxia-octane dev
+```
+
+Open the printed URL. Toggle Alerts, follow Next and tap Back. The same
+two routes compile for the browser, Android and iOS. Change the sample app
+identifiers in `one.config.ts` before shipping your own app.
+
+| Command | Output |
+| --- | --- |
+| `bunx onyxia-octane build` | Bun SSR server and browser assets in `dist/` |
+| `bunx onyxia-octane android` | Android APK using One's native toolchain |
+| `bunx onyxia-octane ios` | iOS Simulator app using One and Xcode |
+
+For an existing app, wrap the default export of `one.config.ts` in
+`octane({...})` from `@onyxia-js/octane/renderer` and extend
+`@onyxia-js/octane/tsconfig` in `tsconfig.json`. The compiler selects
+the Octane runtime for each target. Use `app/*.tsx` for routes.
+
+```tsx
+import { useState } from 'octane'
+import { Switch } from '@onyxia-js/octane/controls'
+import { Link } from '@onyxia-js/octane/router'
+
+export default function Home() {
+  const [enabled, setEnabled] = useState(false)
+  return (
+    <div>
+      <Switch label="Alerts" checked={enabled} onCheckedChange={setEnabled} />
+      <Link href="/next">Next</Link>
+    </div>
+  )
+}
+```
+
+Use `useRouter().navigate(href)` or `useRouter().back()` inside event
+handlers after reading the router during render. The router also exports
+`Slot`, `useNavigation`, `useParams`, `useSearchParams` and `useLoader`.
+Pass `serverURL` to `octane()` for a native loader server.
 
 ## Use state in an Octane app
 
@@ -61,12 +111,21 @@ function Alerts() {
 
 ## Known limitations
 
-- This is a web experiment. All 39 paths are import-tested in both modes. The
+- On the web, all 39 Onyxia paths are import-tested in both modes. The
   runtime tests cover selected controls, JSON Render bindings, charts, grid
   rows, Valtio state and hydration. Many interactions remain untested.
 - Native source files travel with the package. Camera, recorder, tray,
   shortcuts and other platform APIs still need a compatible One host.
-  The package does not supply an Octane native renderer.
+- The experimental native renderer sends One transactions for text, flex
+  containers, buttons and taps. Only `Switch` from `controls` has a native
+  adapter. It shows a pressable On/Off label with switch accessibility state.
+  Other control imports, CSS, text editing, scrolling and complex gestures
+  are unsupported. Shared TypeScript declarations still describe web props.
+- Native verification covers Android Emulator and iOS Simulator. Hardware,
+  assistive technologies, native loader networking, live reload and signed
+  builds remain unverified. The CLI's dev server targets the browser.
+- The compiler and routing integration depend on private One files. Keep
+  the One CLI and npm version aligned and retest when either changes.
 - The adapter uses public `one/gestures` and `one/values` entries. Octane cannot
   compile the entire `one/ui` entry, so the build reads individual controls,
   Focus, VirtualList, `platform/Scroll.js` and `skin/context.js` from One's

@@ -4,11 +4,15 @@ import pkg from './node_modules/@onyxia-js/octane/package.json'
 const mode = process.argv[2]
 
 for (const [key, entry] of Object.entries(pkg.exports)) {
+  if (typeof entry === 'string') {
+    continue
+  }
+
   const id = pkg.name + key.slice(1)
   const file =
     mode === 'browser' && 'browser' in entry
       ? entry.browser
-      : mode === 'octane-ssr'
+      : mode === 'octane-ssr' && 'octane-ssr' in entry
         ? entry['octane-ssr']
         : entry.default
 
