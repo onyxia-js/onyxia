@@ -39,7 +39,7 @@ export function setEditorFocus(txn, node, disabled) {
   )
 }
 
-export function editorHost(core, surface) {
+export function editorHost(core, surface, actions) {
   const fields = new Map()
   const container = { core, surface }
   function focus(field, focused, origin = FocusOrigin.native) {
@@ -118,9 +118,9 @@ export function editorHost(core, surface) {
 
       // Android can leave the IME covering the list after Enter clears
       // focus. Let a transfer to another field finish before dismissing it.
-      if (PLATFORM === 'android' && fields.has(previous) && !next) {
+      if (PLATFORM === 'android' && fields.has(previous) && !fields.has(next)) {
         queueMicrotask(() => {
-          if (fields.size && !core.focused(surface).node) {
+          if (fields.size && !fields.has(core.focused(surface).node)) {
             __peachCall('keyboardDismiss')
           }
         })
@@ -129,8 +129,8 @@ export function editorHost(core, surface) {
       notify(previous, false)
       notify(next, true)
     },
-    key() {
-      return false
+    key(node, event) {
+      return actions.key(node, event)
     },
     text(node, before, kind) {
       const field = fields.get(node)
@@ -160,6 +160,8 @@ export function editorHost(core, surface) {
 
       if (field) {
         focus(field, false)
+      } else {
+        actions.activate(node)
       }
     },
     close(node) {

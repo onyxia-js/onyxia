@@ -20,13 +20,13 @@ Set `ONE_CLI` to the executable if it lives outside `~/.local/bin/one`.
 From a fresh Bun project, run the following commands.
 
 ```sh
-bun add @onyxia-js/octane@1.0.0-beta.9 one@$(npm view @onyxia-js/octane@1.0.0-beta.9 peerDependencies.one) octane@0.27.3
+bun add @onyxia-js/octane@1.0.0-beta.10 one@$(npm view @onyxia-js/octane@1.0.0-beta.10 peerDependencies.one) octane@0.27.3
 bunx onyxia-octane init
 bunx onyxia-octane doctor
 bunx onyxia-octane dev
 ```
 
-Open the printed URL. The same three screens run in the browser, Android
+Open the printed URL. The same four screens run in the browser, Android
 Emulator and iOS Simulator. Change the sample identifiers in `one.config.ts`
 before shipping your own app.
 
@@ -35,6 +35,7 @@ before shipping your own app.
 | Controls (`/`) | Toggle Alerts and check Daily digest | The count changes to 2 of 2 and the background changes color. |
 | Text editing (`/edit`) | Enter a title and a two-line note, then tap Clear fields | The summary shows the title and line count, then returns to Untitled / 0 lines. |
 | Drag, filter and scroll (`/next`) | Drag and release the card, filter by `32`, clear the filter and scroll | The card returns to center. One matching stop remains until you clear the filter and restore all 32. |
+| Choices (`/choices`) | Select Week and SMS, then check News and Events | Progress reaches 100%. Reset topics clears the checks and leaves the period and delivery selection intact. |
 
 Use Back to return to the controls. To test a direct entry on a native host,
 open `octaneshared://edit` or `octaneshared://next`.
@@ -111,6 +112,30 @@ Native `CheckboxInput` accepts text labels and descriptions, `defaultChecked`,
 and state through One and displays the state in text. Its change event exposes
 `target.checked` and `currentTarget.checked`. Custom indicators, browser
 form submission and the full DOM event interface are unavailable on native.
+
+## Choosing options
+
+`RadioList`, `CheckboxList` and `SegmentedControl` share text options on all
+three platforms. Pass `label`, `options` and either `defaultValue` or a controlled
+`value` with `onValueChange`. The native renderer uses a checked accessibility
+state for each choice and skips disabled options during arrow navigation.
+The host owns Tab traversal. In particular, iOS uses UIKit’s keyboard settings.
+
+```tsx
+const [topics, setTopics] = useState<string[]>([])
+const options = [{ label: 'News', value: 'news' }, { label: 'Events', value: 'events' }]
+return (
+  <div>
+    <CheckboxList label="Topics" options={options} value={topics} onValueChange={setTopics} />
+    <ProgressBar label="Topics selected" value={topics.length} max={options.length} showValue />
+  </div>
+)
+```
+
+Native `ProgressBar` displays a text status for an unknown total (`value={null}`).
+The native choice rows support plain labels, optional descriptions and disabled
+states. Custom option renderers, form submission and full visual customization
+are web-only. Use `disabled` and `aria-label` on native buttons to describe actions.
 
 ## Editing text
 
@@ -207,7 +232,8 @@ function Alerts() {
   shortcuts and other platform APIs still need a compatible One host.
 - The experimental native renderer sends One transactions for text, flex
   containers, buttons, scrolling and gestures. Native `controls` supports
-  `TextInput`, `TextArea`, `CheckboxInput` and `Switch`. The switch displays a pressable
+  `TextInput`, `TextArea`, `CheckboxInput`, `Switch`, `RadioList`,
+  `CheckboxList`, `SegmentedControl` and `ProgressBar`. The switch displays a pressable
   On/Off label with switch accessibility state.
   Other control imports, nested scrolling and composed gestures
   are unsupported. Shared TypeScript declarations still describe web props.

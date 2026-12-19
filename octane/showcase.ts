@@ -36,6 +36,24 @@ export async function verifyShowcase(root: string) {
       'rgb(182, 240, 223)',
     )
 
+    await text('04 / Choices').click()
+
+    const reset = page.getByRole('button', { name: 'Reset topics' })
+
+    await reset.waitFor()
+    assert(await reset.isDisabled())
+    assert(await page.getByRole('radio', { name: 'Year' }).isDisabled())
+    await text('Week').click()
+    await text('SMS').click()
+    await page.getByRole('checkbox', { name: 'News' }).check()
+    await text('Week / SMS / 1 topic').waitFor()
+    await text('50%').waitFor()
+    await page.getByRole('checkbox', { name: 'Events' }).check()
+    await text('100%').waitFor()
+    await reset.focus()
+    await page.keyboard.press('Enter')
+    await text('Week / SMS / 0 topics').waitFor()
+    await text('Back').click()
     await text('02 / Text editing').click()
 
     const title = page.getByRole('textbox', { name: 'Title' })

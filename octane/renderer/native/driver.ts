@@ -14,20 +14,27 @@ export type View = {
 
 type Appearance = { style?: Record<string, string | number>; id?: string; className?: string }
 
+export type ChoiceState = {
+  radio?: boolean
+  checkbox?: boolean
+  mixed?: boolean
+  group?: object
+  index?: number
+  label: string
+  checked: boolean
+  disabled: boolean
+}
+
 export type Mutation =
+  | { op: 'progress'; view: View; value: { label: string; value: string } }
+  | { op: 'button'; view: View; disabled: boolean; label?: string }
   | { op: 'appearance'; view: View; tag: string; value: Appearance; prior?: Appearance }
   | { op: 'field'; view: View; value: Record<string, unknown> }
   | { op: 'create' | 'remove' | 'destroy'; view: View }
   | {
       op: 'switch'
       view: View
-      value: {
-        checkbox?: boolean
-        mixed?: boolean
-        label: string
-        checked: boolean
-        disabled: boolean
-      }
+      value: ChoiceState
     }
   | { op: 'text'; view: View; value: string }
   | { op: 'press'; view: View; enabled: boolean }
@@ -42,6 +49,7 @@ type Entry = {
   view: View
   parent?: number | null
   children: number[]
+  disabled?: boolean
   tag?: string
   appearance?: Appearance
   listener?: UniversalEventListenerDescriptor
@@ -76,7 +84,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
     const item = [...tree.values()].find((entry) => entry.view === view)
 
-    if (item?.listener && connected(item)) {
+    if (item?.listener && !item.disabled && connected(item)) {
       deliver(item.listener.id)
     }
   }
@@ -176,6 +184,18 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
           case 'update':
             let props = cmd.props
 
+            if (item.tag === 'button') {
+              const { disabled, 'aria-label': label, ...rest } = props
+
+              if (label != null && typeof label !== 'string') {
+                throw Error('Expected a text button label')
+              }
+
+              item.disabled = !!disabled
+              changes.push({ op: 'button', view, disabled: !!disabled, label })
+              props = rest
+            }
+
             if (
               view.kind === 'box' &&
               (item.appearance || 'style' in props || 'className' in props || 'id' in props)
@@ -250,7 +270,15 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
                 throw Error('Invalid switch state')
               }
 
+              item.disabled = state.disabled
               changes.push({ op: 'switch', view, value: state })
+            } else if (
+              view.kind === 'box' &&
+              Object.keys(props).length === 1 &&
+              typeof props.progress?.label === 'string' &&
+              typeof props.progress?.value === 'string'
+            ) {
+              changes.push({ op: 'progress', view, value: props.progress })
             } else if (view.kind === '#text' || Object.keys(props).length) {
               throw Error('Unsupported One native props ' + Object.keys(props).join(', '))
             }

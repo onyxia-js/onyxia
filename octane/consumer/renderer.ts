@@ -68,6 +68,10 @@ for (const platform of ['android', 'ios', 'web']) {
       'ScrollRow',
       'Switch',
       'CheckboxInput',
+      'CheckboxList',
+      'RadioList',
+      'SegmentedControl',
+      'ProgressBar',
       'TextInput',
       'TextArea',
       'launch',
@@ -79,7 +83,7 @@ for (const platform of ['android', 'ios', 'web']) {
     }
   }
 
-  for (const page of ['index', 'edit', 'next']) {
+  for (const page of ['index', 'edit', 'next', 'choices']) {
     const path = join(root, 'app', page + '.tsx')
     const compiled = plugin.transform.run(
       { contents: await Bun.file(path).text(), loader: 'tsx' },

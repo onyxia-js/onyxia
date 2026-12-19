@@ -7,7 +7,7 @@ export const Slot = defineUniversalComponent('one', RouteSlot)
 
 const link = universalPlan('one', {
   kind: 'host',
-  type: 'box',
+  type: 'button',
   bindings: [
     ['onPress', 0],
     ['className', 2],

@@ -32,6 +32,8 @@
   min-height: 128px;
   box-sizing: border-box;
   background-color: #fff;
+  border: 1px solid #d4dfeb;
+  box-shadow: 0 3px 10px #0c2d4c12;
   border-radius: 14px;
 }
 .summary {

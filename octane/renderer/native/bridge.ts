@@ -4,6 +4,8 @@ import { Commit } from '@one/runtime/web/commit'
 import { style, styleRecord } from '@one/runtime/web/client'
 import {
   NodeKind,
+  FocusFlag,
+  FocusOrigin,
   AccessibilityFlag,
   AccessibilityRole,
   AccessibilityAction,
@@ -19,7 +21,7 @@ import {
 import { createEditor, editorHost, setEditorFocus } from './editor'
 import { createInteraction, createDrag } from './motion'
 import { listeners } from './interaction'
-import { mount, type View, type Surface, type Mutation } from './driver'
+import { mount, type ChoiceState, type View, type Surface, type Mutation } from './driver'
 import type { UniversalComponent } from 'octane/universal/native'
 
 const flex = styleRecord([style.number('flex', 1)])
@@ -64,7 +66,59 @@ function attach(
 
   const container = init.node(root)
   const nodes = new Map<View, number>()
-  const editors = editorHost(core, surface)
+  const choices = new Map<View, ChoiceState>()
+  const actionFlags = FocusFlag.focusable | FocusFlag.activateEnter | FocusFlag.activateSpace
+  const editors = editorHost(core, surface, {
+    activate(node: number) {
+      for (const view of taps.keys()) {
+        if (nodes.get(view) === node) {
+          app.press(view)
+          app.flush()
+          return
+        }
+      }
+    },
+    key(node: number, event) {
+      if (event.type !== 'keydown' || event.altKey || event.ctrlKey || event.metaKey) {
+        return false
+      }
+
+      const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key)
+        ? -1
+        : ['ArrowRight', 'ArrowDown'].includes(event.key)
+          ? 1
+          : 0
+
+      if (!direction) {
+        return false
+      }
+
+      const current = [...choices.keys()].find((v) => nodes.get(v) === node)
+      const state = current && choices.get(current)
+
+      if (!current || !state?.group || !state.radio) {
+        return false
+      }
+
+      const enabled = [...choices]
+        .filter(([, item]) => item.group === state.group && !item.disabled)
+        .sort((a, b) => a[1].index! - b[1].index!)
+        .map(([v]) => v)
+
+      if (!enabled.length) {
+        return false
+      }
+
+      const target =
+        enabled[(enabled.indexOf(current) + direction + enabled.length) % enabled.length]
+
+      core.focus(surface, handle(target), FocusOrigin.keyboard)
+      app.press(target)
+      app.flush()
+      return true
+    },
+  })
+
   const drags = new Map<View, ReturnType<typeof createDrag>>()
   const scrolls = new Set<View>()
   const taps = new Map<View, number>()
@@ -155,7 +209,43 @@ function attach(
 
               break
             }
+            case 'button':
+              txn.setFocus(handle(v), c.disabled ? FocusFlag.inert : actionFlags, 0)
+              if (c.label) {
+                txn.setAccessibility(
+                  handle(v),
+                  accessibilityRecord({
+                    role: AccessibilityRole.button,
+                    label: c.label,
+                    flags:
+                      AccessibilityFlag.element |
+                      (c.disabled ? AccessibilityFlag.disabled : AccessibilityFlag.activate),
+                  }),
+                )
+              }
+
+              break
+            case 'progress':
+              txn.setAccessibility(
+                handle(v),
+                accessibilityRecord({
+                  ...c.value,
+                  role: AccessibilityRole.progressBar,
+                  flags: AccessibilityFlag.element,
+                }),
+              )
+
+              break
             case 'switch': {
+              choices.set(v, c.value)
+              txn.setFocus(
+                handle(v),
+                c.value.disabled
+                  ? FocusFlag.inert
+                  : actionFlags | (c.value.radio ? FocusFlag.keys : 0),
+                0,
+              )
+
               const flags =
                 AccessibilityFlag.element |
                 (c.value.disabled ? AccessibilityFlag.disabled : AccessibilityFlag.activate) |
@@ -168,7 +258,11 @@ function attach(
               txn.setAccessibility(
                 handle(v),
                 accessibilityRecord({
-                  role: c.value.checkbox ? AccessibilityRole.checkbox : AccessibilityRole.switch,
+                  role: c.value.radio
+                    ? AccessibilityRole.radio
+                    : c.value.checkbox
+                      ? AccessibilityRole.checkbox
+                      : AccessibilityRole.switch,
                   label: c.value.label,
                   flags,
                 }),
@@ -211,6 +305,7 @@ function attach(
               }
 
               fields.delete(v)
+              choices.delete(v)
               if (v.kind === 'editor' || v.kind === 'textarea') {
                 editors.remove(handle(v))
               }
@@ -316,6 +411,13 @@ function attach(
 
         for (const [view, tap] of taps) {
           if (tap === event.recognizer && nodes.get(view) === event.node) {
+            // A tap establishes the starting point for subsequent keyboard input.
+            const choice = choices.get(view)
+
+            if (choice && !choice.disabled) {
+              core.focus(surface, event.node, FocusOrigin.pointer)
+            }
+
             app.press(view)
             break
           }

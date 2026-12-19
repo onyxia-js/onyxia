@@ -46,7 +46,7 @@ hook calls and licensing when upgrading One.
 The [consumer](octane/consumer) installs the packed tarball outside the checkout.
 It imports every entry in both modes, checks the package's declarations and
 exercises SSR and Chrome hydration. It also generates the starter, type-checks
-it and compiles all three routes for web, Android and iOS. For the full
+it and compiles all four routes for web, Android and iOS. For the full
 showcase check, set `ONE_CLI` to the executable that matches Onyxia’s One
 dependency and run `ONYXIA_VERIFY_SHOWCASE=1 bun run --cwd octane test`.
 This also builds the packed app for production and drives it in Chrome.
@@ -65,6 +65,22 @@ go back and open the page again to catch stale listeners. Check that each
 gesture fires only once. Add a behavior check for new renderer
 features. Review codemod diagnostics and browser dependencies for each new
 entry, especially when it needs Bun, a server or a platform API.
+
+### Check the installed Octane showcase on native
+
+On a dedicated test device with the generated starter installed, run one of
+these commands from the repository root. Use the serial for the running
+Android emulator or the UDID and idb companion socket for the same booted
+iOS simulator. The test restarts the starter and interacts with its controls.
+It reads the accessibility tree. It does not build the app or start devices.
+
+```sh
+python3 octane/native-showcase.py --android "$ANDROID_SERIAL"
+python3 octane/native-showcase.py --ios "$SIMULATOR_UDID" --companion "$IDB_SOCKET"
+```
+
+The iOS home screen action uses the starter's fixed row spacing. Android
+also checks arrow selection, Tab navigation and Space activation.
 
 ## DevTools
 

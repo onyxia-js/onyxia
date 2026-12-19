@@ -31,6 +31,9 @@ export default function Home() {
       <Link href="/next" className={styles.action}>
         03 / Drag, filter and scroll
       </Link>
+      <Link href="/choices" className={styles.action}>
+        04 / Choices
+      </Link>
     </div>
   )
 }
