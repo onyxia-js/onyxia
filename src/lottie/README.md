@@ -166,7 +166,8 @@ bunx one build --target macos
 ## API reference
 
 ```ts
-import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
+import type { JSX } from 'one/jsx';
+import { type ReactNode, type Ref } from 'react';
 ```
 
 ### Functions
@@ -184,7 +185,7 @@ export function useLottie(options: LottieOptions, engine?: LottieEngine<HTMLDivE
 Render Lottie with a styleable host and no built-in controls.
 
 ```ts
-export function Lottie(props: LottieProps): import("one/jsx").JSX.Element;
+export function Lottie(props: LottieProps): JSX.Element;
 ```
 
 ### Types
@@ -379,7 +380,7 @@ export interface LottiePlayer {
 Playback inputs, host styling, and optional custom presentation.
 
 ```ts
-export interface LottieProps extends LottieOptions, Omit<ComponentPropsWithoutRef<'div'>, 'onError' | 'onProgress' | 'onEnded'> {
+export interface LottieProps extends LottieOptions, Omit<JSX.IntrinsicElements['div'], 'ref' | 'onError' | 'onProgress' | 'onEnded'> {
     engine?: LottieEngine<HTMLDivElement>;
     ref?: Ref<LottieController<HTMLDivElement>>;
     render?(controller: LottieController<HTMLDivElement>, surface: ReactNode): ReactNode;

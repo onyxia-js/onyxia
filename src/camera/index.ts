@@ -50,7 +50,8 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
   let timer: ReturnType<typeof setInterval> | undefined
   let stopPromise: Promise<CameraRecording> | undefined
 
-  let startPromise: Promise<void> | undefined
+  let startPromise: ReturnType<CameraHandle['startRecording']> | undefined
+  let activeTake: Promise<CameraRecording> | undefined
   let disposed = false
   const listeners = new Set<(snapshot: CameraSessionSnapshot) => void>()
 
@@ -96,13 +97,40 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
       publish({ state: 'starting', elapsedSeconds: 0 })
       try {
         startPromise = camera.startRecording(options)
-        await startPromise
+
+        const { finished } = await startPromise
+
+        // Only the current take can end the session. An explicit stop owns its
+        // own result, even if the host settles finished after a reset.
+        const finish = (result: { recording: CameraRecording } | { error: Error }) => {
+          if (activeTake !== finished) {
+            return
+          }
+
+          activeTake = undefined
+          stopTimer()
+          stopPromise = finished
+
+          const elapsedSeconds = (Date.now() - startedAt) / 1000
+
+          publish(
+            'recording' in result
+              ? { state: 'completed', elapsedSeconds, recording: result.recording }
+              : { state: 'failed', elapsedSeconds, error: result.error },
+          )
+        }
+
+        void finished.then(
+          (recording) => finish({ recording }),
+          (cause) => finish({ error: cause instanceof Error ? cause : new Error(String(cause)) }),
+        )
+
         if (disposed) {
           return
         }
 
+        activeTake = finished
         startedAt = Date.now()
-        publish({ state: 'recording', elapsedSeconds: 0 })
         timer = setInterval(() => {
           if (!disposed && snapshot.state === 'recording') {
             publish({
@@ -111,6 +139,8 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
             })
           }
         }, 200)
+
+        publish({ state: 'recording', elapsedSeconds: 0 })
       } catch (cause) {
         const error = cause instanceof Error ? cause : new Error(String(cause))
 
@@ -138,6 +168,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
         )
       }
 
+      activeTake = undefined
       stopTimer()
 
       const elapsedSeconds = (Date.now() - startedAt) / 1000
@@ -185,6 +216,7 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
       const state = snapshot.state
 
       disposed = true
+      activeTake = undefined
       stopTimer()
       listeners.clear()
       snapshot = { state: 'disposed', elapsedSeconds: snapshot.elapsedSeconds }

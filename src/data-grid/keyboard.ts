@@ -1,6 +1,6 @@
 import type { VirtualListHandle } from 'one'
+import type { JSX } from 'one/jsx'
 import {
-  type ClipboardEvent,
   type ComponentPropsWithRef,
   type FocusEvent,
   type KeyboardEvent,
@@ -69,8 +69,9 @@ type FocusBoundaryProps = Pick<ComponentPropsWithRef<'span'>, 'ref' | 'tabIndex'
 
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
->
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+> &
+  Pick<JSX.IntrinsicElements['div'], 'onPaste'>
 
 /** DOM bindings for composing grid keyboard navigation with app-owned presentation. */
 export interface GridKeyboardBindings {
@@ -566,7 +567,7 @@ export function useGridKeyboard({
         },
         onPaste:
           pasteText && typeof column === 'string'
-            ? (event: ClipboardEvent<HTMLDivElement>) => {
+            ? (event) => {
                 if (
                   event.defaultPrevented ||
                   event.target !== event.currentTarget ||
@@ -575,11 +576,7 @@ export function useGridKeyboard({
                   return
                 }
 
-                const clipboard = event.clipboardData as ClipboardEvent['clipboardData'] & {
-                  getData?: (type: string) => string
-                }
-
-                const text = clipboard?.getData?.('text/plain')
+                const text = event.clipboardData.getData('text/plain')
 
                 if (text && pasteText(row, column, text)) {
                   event.preventDefault()

@@ -1,5 +1,5 @@
 import { One } from 'one'
-import { type NSApplication_ModalResponse, NSSavePanel } from 'one/macos/AppKit'
+import { NSSavePanel } from 'one/macos/AppKit'
 
 import { FileManager, NSData, NSURL } from 'one/macos/Foundation'
 import { checkSaveAbort } from 'onyxia/files/file-error.js'
@@ -174,23 +174,12 @@ async function chooseDestination(
 }
 
 async function presentSavePanel(panel: NSSavePanel, signal?: AbortSignal) {
-  const response = Promise.withResolvers<NSApplication_ModalResponse>()
-  let finished = false
-  const presented = panel.begin((value) => {
-    finished = true
-    response.resolve(value)
-  })
+  const response = panel.begin()
 
   function cancel() {
-    void presented
-      .then(async () => {
-        if (!finished) {
-          await panel.cancel()
-        }
-      })
-      .catch(() => {
-        // Keep waiting for the dialog if the platform refuses dismissal.
-      })
+    void panel.cancel().catch(() => {
+      // Keep waiting for the dialog if the platform refuses dismissal.
+    })
   }
 
   signal?.addEventListener('abort', cancel, { once: true })
@@ -199,8 +188,7 @@ async function presentSavePanel(panel: NSSavePanel, signal?: AbortSignal) {
   }
 
   try {
-    await presented
-    return await response.promise
+    return await response
   } finally {
     signal?.removeEventListener('abort', cancel)
   }

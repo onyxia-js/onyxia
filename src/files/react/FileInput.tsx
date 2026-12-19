@@ -331,7 +331,7 @@ export function useFileInput({
     ? {
         onPaste: (event: {
           preventDefault(): void
-          clipboardData: (BrowserFileDrop & { files: { length: number } }) | null
+          clipboardData: (Pick<BrowserFileDrop, 'files'> & { files: { length: number } }) | null
         }) => {
           if (blocked || !event.clipboardData?.files.length) {
             return

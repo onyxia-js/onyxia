@@ -3,16 +3,15 @@ import { dirname, join, relative } from 'node:path'
 import { createOctaneCompiler } from 'octane/compiler/bundler'
 import { devDependencies } from '../package.json'
 
-// One 3.3.5 exposes these implementations through React entry points. Compile
-// only the web parts Onyxia uses, retaining One's event, focus and list logic.
-// The paths inside One are private. Review them when upgrading the pinned peer.
+// The full one/ui barrel also compiles Dialog and Popover, which Octane rejects.
+// Select just the required UI and Scroll files. SkinContext is private too.
 export async function compileOne(stage: string, environment: 'client' | 'server') {
   const root = dirname(Bun.resolveSync('one/package.json', import.meta.dir))
   const version = (await Bun.file(join(root, 'package.json')).json()).version
 
   assert.equal(version, devDependencies.one)
 
-  const platform = dirname(Bun.resolveSync('one/gestures', import.meta.dir))
+  const ui = dirname(Bun.resolveSync('one/ui', import.meta.dir))
   const compiler = createOctaneCompiler({ root: stage })
   const runtime = environment === 'server' ? 'octane/server' : 'octane'
   const entry = join(stage, 'one-entry.js')
@@ -27,18 +26,18 @@ export async function compileOne(stage: string, environment: 'client' | 'server'
     'Focus',
   ]
 
-  const source = (file: string) => JSON.stringify(join(platform, file + '.js'))
+  const source = (file: string) => JSON.stringify(join(ui, file + '.js'))
 
   await Bun.write(
     entry,
     [
-      ...parts.map((name) => 'export * as ' + name + ' from ' + source('../ui/' + name)),
-      'export {Input,TextArea} from ' + source('../ui/Input'),
-      'export {Toggle,ToggleGroup} from ' + source('../ui/Toggle'),
-      'export {VirtualList} from ' + source('../ui/VirtualList'),
-      'export {Scroll} from ' + source('Scroll'),
+      ...parts.map((name) => 'export * as ' + name + ' from ' + source(name)),
+      'export {Input,TextArea} from ' + source('Input'),
+      'export {Toggle,ToggleGroup} from ' + source('Toggle'),
+      'export {VirtualList} from ' + source('VirtualList'),
+      'export {Scroll} from ' + source('../platform/Scroll'),
       'export {SkinContext} from ' + source('../skin/context'),
-      'export {Gestures,useGesture} from ' + source('gestures.web'),
+      'export {Gestures,useGesture} from "one/gestures"',
     ].join('\n'),
   )
 

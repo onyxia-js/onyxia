@@ -1,4 +1,5 @@
-import { type ComponentPropsWithoutRef, type ReactNode, useImperativeHandle, type Ref } from 'react'
+import type { JSX } from 'one/jsx'
+import { type ReactNode, useImperativeHandle, type Ref } from 'react'
 
 import type { LottieController, LottieEngine, LottieOptions } from 'onyxia/lottie/types.js'
 import { useLottie } from 'onyxia/lottie/use-lottie.js'
@@ -7,7 +8,7 @@ import { useLottie } from 'onyxia/lottie/use-lottie.js'
 export interface LottieProps
   extends
     LottieOptions,
-    Omit<ComponentPropsWithoutRef<'div'>, 'onError' | 'onProgress' | 'onEnded'> {
+    Omit<JSX.IntrinsicElements['div'], 'ref' | 'onError' | 'onProgress' | 'onEnded'> {
   /** Override the built-in rendering engine. */
   engine?: LottieEngine<HTMLDivElement>
   /** Access playback state and commands imperatively. */

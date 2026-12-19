@@ -217,7 +217,7 @@ export function useFileInput({ value, selectionMode, onChange, onError, pick, ac
     rootProps: {
         onPaste?: ((event: {
             preventDefault(): void;
-            clipboardData: (BrowserFileDrop & {
+            clipboardData: (Pick<BrowserFileDrop, "files"> & {
                 files: {
                     length: number;
                 };

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import type { CameraHandle } from 'one'
-import { createCameraSession } from '../src/camera/index'
+import { type CameraRecording, createCameraSession } from '../src/camera/index'
 
 function cameraHandle(overrides: Partial<CameraHandle> = {}) {
   return {
@@ -10,7 +10,7 @@ function cameraHandle(overrides: Partial<CameraHandle> = {}) {
       height: 10,
       format: 'jpg' as const,
     }),
-    startRecording: async () => {},
+    startRecording: async () => ({ finished: new Promise<CameraRecording>(() => {}) }),
     stopRecording: async () => ({
       uri: 'file:///clip.mp4',
       duration: 1,
@@ -96,4 +96,40 @@ test('disposing a recording session stops the active One take', async () => {
   await session.dispose()
   expect(stopped).toBe(true)
   expect(session.snapshot().state).toBe('disposed')
+})
+
+test('host completion settles the session and a later stop returns the same recording', async () => {
+  const take = Promise.withResolvers<CameraRecording>()
+  const session = createCameraSession(
+    cameraHandle({ startRecording: async () => ({ finished: take.promise }) }),
+  )
+
+  const recording = { uri: 'file:///ended.mp4', duration: 2, width: 10, height: 10 }
+
+  await session.startRecording()
+  take.resolve(recording)
+  await take.promise
+  expect(session.snapshot()).toMatchObject({ state: 'completed', recording })
+  expect(await session.stopRecording()).toBe(recording)
+})
+
+test('a late host failure cannot end the next recording', async () => {
+  const first = Promise.withResolvers<CameraRecording>()
+  const second = Promise.withResolvers<CameraRecording>()
+  const takes = [first, second]
+  const session = createCameraSession(
+    cameraHandle({ startRecording: async () => ({ finished: takes.shift()!.promise }) }),
+  )
+
+  await session.startRecording()
+  await session.stopRecording()
+  session.reset()
+  await session.startRecording()
+  first.reject(new Error('stale'))
+  await Promise.resolve()
+  expect(session.snapshot().state).toBe('recording')
+  second.reject(new Error('interrupted'))
+  await Promise.resolve()
+  expect(session.snapshot().state).toBe('failed')
+  await expect(session.stopRecording()).rejects.toThrow('interrupted')
 })

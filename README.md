@@ -10,7 +10,7 @@ Build sortable lists and data grids with your own styling, add a command palette
 
 ## Installation
 
-Use Onestack One `^3.2.0` and install Onyxia from the `beta` tag until v1 is stable.
+Use an Onestack One release that satisfies the [One peer dependency](package.json) and install Onyxia from the `beta` tag until v1 is stable.
 
 ```sh
 bun add onyxia@beta
@@ -116,7 +116,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`GradientStop`](src/controls/index.ts#L148),
 [`iconsPlugin`](src/icons/index.ts#L29),
 [`ImageCrop`](src/image-crop/index.tsx#L51),
-[`Lottie`](src/lottie/index.tsx#L24),
+[`Lottie`](src/lottie/index.tsx#L25),
 [`Monitor`](src/controls/index.ts#L154),
 [`MonitorProps`](src/controls/index.ts#L162),
 [`NumberInput`](src/controls/editors.tsx#L308),
@@ -264,12 +264,12 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`CalendarOptions`](src/controls/calendar.tsx#L15),
 [`CalendarProps`](src/controls/calendar.tsx#L173),
 [`CalendarRange`](src/controls/calendar.tsx#L7),
-[`Camera`](src/camera/index.ts#L26),
-[`CameraCapturedPicture`](src/camera/index.ts#L11),
-[`CameraFrame`](src/camera/index.ts#L12),
-[`CameraHandle`](src/camera/index.ts#L13),
-[`CameraPermissionResponse`](src/camera/index.ts#L29),
-[`CameraPictureOptions`](src/camera/index.ts#L14),
+[`Camera`](src/camera/index.ts#L21),
+[`CameraCapturedPicture`](src/camera/index.ts#L10),
+[`CameraFrame`](src/camera/index.ts#L10),
+[`CameraHandle`](src/camera/index.ts#L10),
+[`CameraPermissionResponse`](src/camera/index.ts#L24),
+[`CameraPictureOptions`](src/camera/index.ts#L10),
 [`CandidateTrace`](src/shortcuts/engine/types/public.ts#L584),
 [`CanDispatchTrace`](src/shortcuts/engine/types/public.ts#L575),
 [`captureGridColumnLayout`](src/data-grid/column-layout.ts#L35),
@@ -395,7 +395,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`FormValidation`](src/valtio/form/types.ts#L45),
 [`FormValue`](src/valtio/form/types.ts#L4),
 [`fromNaturalCrop`](src/image-crop/geometry.ts#L93),
-[`getCameraPermissions`](src/camera/index.ts#L34),
+[`getCameraPermissions`](src/camera/index.ts#L29),
 [`getFileCapabilities`](src/files/index.ts#L2971),
 [`getGlobalShortcutSupport`](src/global-shortcuts/index.ts#L17),
 [`getGridActiveColumnFilters`](src/data-grid/filters.ts#L91),
@@ -544,7 +544,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`LottieFit`](src/lottie/types.ts#L10),
 [`LottieOptions`](src/lottie/types.ts#L62),
 [`LottiePlayer`](src/lottie/types.ts#L27),
-[`LottieProps`](src/lottie/index.tsx#L7),
+[`LottieProps`](src/lottie/index.tsx#L8),
 [`LottieSource`](src/lottie/types.ts#L2),
 [`LottieState`](src/lottie/types.ts#L13),
 [`lottieWeb`](src/lottie/web.ts#L27),
@@ -646,7 +646,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`ref`](src/valtio/state.ts#L181),
 [`removeStoredFile`](src/files/index.ts#L2356),
 [`RemoveStoredResult`](src/files/index.ts#L2350),
-[`requestCameraPermissions`](src/camera/index.ts#L39),
+[`requestCameraPermissions`](src/camera/index.ts#L34),
 [`resetFontErrors`](src/suspense/blocking-fonts.tsx#L54),
 [`resetGridColumnSettings`](src/data-grid/column-settings.ts#L111),
 [`resetImageError`](src/suspense/image-loads.ts#L48),
@@ -903,7 +903,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`CameraSessionSnapshot`](src/camera/types.ts#L31),
 [`CameraSessionStartOptions`](src/camera/types.ts#L54),
 [`CameraSessionState`](src/camera/types.ts#L17),
-[`createCameraSession`](src/camera/index.ts#L52)
+[`createCameraSession`](src/camera/index.ts#L47)
 
 ### Android / iOS only
 

@@ -60,7 +60,7 @@ export default {
 
 ## Observe a recording session
 
-Create a session from a mounted camera ref. Start after the view reports `ready`; it preserves One's startup behavior and resolves when One confirms recording has started. Subscribe for lifecycle and elapsed-time updates, and use the session's `stopRecording()` to finalize. Concurrent stop calls join the same One finalization.
+Create a session from a mounted camera ref. Start after the view reports `ready`; it preserves One's startup behavior and resolves when One confirms recording has started. Subscribe for lifecycle and elapsed-time updates, and use the session's `stopRecording()` to finalize. Concurrent stop calls join the same One finalization. If the host ends the take first, the subscription receives a completed or failed snapshot and a later stop returns the same outcome.
 
 ```tsx
 import { useRef, useState } from 'react'
@@ -178,7 +178,7 @@ export default {
 }
 ```
 
-Call `reset()` after a completed or failed take to reuse the session. `dispose()` stops an active take and releases the controller's listeners and timer; the caller still owns the camera view. A `Camera` view reports `unsupported` on macOS, Linux, and Windows. This module does not add device enumeration, zoom bounds, point metering, in-take camera switching, interruption outcomes, duration limits, persistent output, or desktop camera capture.
+Call `reset()` after a completed or failed take to reuse the session. `dispose()` stops an active take and releases the controller's listeners and timer; the caller still owns the camera view. A `Camera` view reports `unsupported` on macOS, Linux, and Windows. This module does not add device enumeration, zoom bounds, point metering, in-take camera switching, interruption reasons, duration limits, persistent output, or desktop camera capture.
 
 ```ts
 import type { CameraSession } from 'onyxia/camera'

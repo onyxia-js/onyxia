@@ -10,7 +10,7 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 ## Install and choose a module
 
-From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
+From an Onestack One app that meets the [One peer requirement](../../package.json), run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
 For experimental Octane web apps, the [local package build](../../CONTRIBUTING.md#test-the-octane-package) mirrors every public path. Replace the `onyxia/` prefix with `@onyxia-js/octane/`, as in `import { TextInput } from '@onyxia-js/octane/controls'`. Keep nested suffixes such as `files/react` and `valtio/form`. Check the [SSR configuration and known limitations](../../octane/README.md) before using host-specific features.
 
@@ -60,7 +60,7 @@ For experimental Octane web apps, the [local package build](../../CONTRIBUTING.m
 
 For grouped or stacked bars, import `{ Chart } from "onyxia/charts"` (experimental), pass `series={[{ name: "Actual", values: [{ x: "Jan", y: 12 }] }]}`, and use `onPress={({ series, index }) => selectBar(series, index)}` to identify the original value. Use `type="line"` with numeric or Date coordinates, or `type="pie" innerRadiusRatio={0.5}` for a donut.
 
-For inline camera capture, import `Camera` from `onyxia/camera`, request access with `requestCameraPermissions()`, and wait for `onStateChange` to report `ready` before using its `CameraHandle`. Use `createCameraSession(handle)` for observable recording state and elapsed time; One still owns the camera view and recording output. Inline camera capture is available on iOS, Android, and web. One does not currently expose cross-platform device selection, in-take camera switching, camera focus metering, interruption outcomes, or desktop inline camera capture.
+For inline camera capture, import `Camera` from `onyxia/camera`, request access with `requestCameraPermissions()`, and wait for `onStateChange` to report `ready` before using its `CameraHandle`. Use `createCameraSession(handle)` for observable recording state and elapsed time, including completion or failure when the host ends a take. One owns the camera view and recording output. Inline camera capture is available on iOS, Android, and web. One does not currently expose cross-platform device selection, in-take camera switching, camera focus metering, interruption reasons, or desktop inline camera capture.
 
 ```tsx
 import { useRef, useState } from 'react'

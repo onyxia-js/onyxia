@@ -47,7 +47,7 @@
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm-table": "^2.0.1",
         "micromark-extension-gfm-table": "^2.1.2",
-        "one": "3.3.5",
+        "one": "3.14.0",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-test-renderer": "19.3.0",
@@ -59,7 +59,7 @@
         "@unocss/preset-attributify": "^66.14.0",
         "@unocss/preset-wind3": "^66.14.0",
         "ai": "^7.1.7",
-        "one": "^3.2.0",
+        "one": "^3.14.0",
         "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
       },
       "optionalPeers": [
@@ -498,7 +498,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "one": ["one@3.3.5", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-6H4SBPzhnpQtc3iNFFy5/8YkHtl8KiqdEc/OvBRt6h3K+SxsbE5Zy+KW6KwRBCQaco0OXty/dLkOWUYrPmPjpA=="],
+    "one": ["one@3.14.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-OYVlg/WPhHCQTmQWVL1anjsGkBQ8uYrhJZPMhbxHSnC2MCbGDyk9bCRfeQZkgSph8GyDywTzXAc9G1OuPKoGFw=="],
 
     "orderedmap": ["orderedmap@2.1.1", "", {}, "sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g=="],
 

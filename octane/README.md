@@ -14,7 +14,8 @@ import { DataGrid } from '@onyxia-js/octane/data-grid'
 
 ## Use state in an Octane app
 
-Use the local tarball with Octane 0.27.3 and One 3.3.5. This example subscribes
+Use the local tarball with Octane 0.27.3 and the One version in the tarball's
+peer dependencies. This example subscribes
 to the fields the component reads.
 
 ```ts
@@ -66,10 +67,12 @@ function Alerts() {
 - Native source files travel with the package. Camera, recorder, tray,
   shortcuts and other platform APIs still need a compatible One host.
   The package does not supply an Octane native renderer.
-- The build adapts selected One web components and relies on private paths in
-  One 3.3.5. One itself still includes React code. Recheck the integration
-  before upgrading One. Motion bindings and native gestures need separate
-  verification on each host.
+- The adapter uses public `one/gestures` and `one/values` entries. Octane cannot
+  compile the entire `one/ui` entry, so the build reads individual controls,
+  Focus, VirtualList, `platform/Scroll.js` and `skin/context.js` from One's
+  private files. It also rewrites React imports, event access and Input's
+  change handler. Recheck these assumptions when upgrading One. Motion
+  bindings and native gestures need separate verification on each host.
 - Use a bundler that supports CSS Modules and One's WebAssembly URL imports.
   Keep Bun plugins, the UnoCSS integration, the Panda CSS preset and the AI SDK
   adapter in build or server code. Install the optional peers for modules you use.

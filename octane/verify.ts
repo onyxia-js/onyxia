@@ -202,8 +202,14 @@ async function testHydration() {
     await page.evaluate("window.show('Replacement')")
     await page.getByText('Replacement', { exact: true }).waitFor()
     await page.getByText('Initial', { exact: true }).waitFor({ state: 'detached' })
-    await page.getByRole('button', { name: 'Position' }).press('ArrowRight')
+
+    const pad = page.getByRole('button', { name: 'Position' })
+
+    await pad.press('ArrowRight')
     assert.deepEqual(await page.evaluate('window.point'), { x: 1, y: 0 })
+    // A center tap exercises One's web gesture binding independently of keyboard input.
+    await pad.click()
+    assert.deepEqual(await page.evaluate('window.point'), { x: 5, y: 5 })
     await page.getByRole('button', { name: 'Details' }).click()
     await page.getByText('More information').waitFor()
     await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight')

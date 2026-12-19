@@ -3051,10 +3051,12 @@ import { type ComponentPropsWithRef, type RefObject } from 'react'
 
 ```ts
 import type { VirtualListHandle } from 'one'
+import type { JSX } from 'one/jsx'
 import { type ComponentPropsWithRef, type RefObject } from 'react'
 ```
 
 ```ts
+import type { JSX } from 'one/jsx'
 import { type ComponentPropsWithRef, type RefObject } from 'react'
 ```
 
@@ -5590,8 +5592,8 @@ export interface GridCellEditStart<T> {
 ```ts
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
->
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+> & Pick<JSX.IntrinsicElements['div'], 'onPaste'>
 ```
 
 #### `GridCellProps`
@@ -5599,8 +5601,8 @@ type GridCellProps = Pick<
 ```ts
 type GridCellProps = Pick<
   ComponentPropsWithRef<'div'>,
-  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown' | 'onPaste'
->
+  'ref' | 'tabIndex' | 'aria-keyshortcuts' | 'onFocus' | 'onKeyDown'
+> & Pick<JSX.IntrinsicElements['div'], 'onPaste'>
 ```
 
 #### `GridClearSelectionOptions`
