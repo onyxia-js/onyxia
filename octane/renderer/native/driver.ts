@@ -8,13 +8,27 @@ import {
 
 // Object identity scopes a view to this mount. Only the bridge knows native handles.
 export type View = {
+  readonly styled?: boolean
   readonly kind: 'box' | '#text' | 'scroll' | 'content' | 'row' | 'drag' | 'editor' | 'textarea'
 }
 
+type Appearance = { style?: Record<string, string | number>; id?: string; className?: string }
+
 export type Mutation =
+  | { op: 'appearance'; view: View; tag: string; value: Appearance; prior?: Appearance }
   | { op: 'field'; view: View; value: Record<string, unknown> }
   | { op: 'create' | 'remove' | 'destroy'; view: View }
-  | { op: 'switch'; view: View; value: { label: string; checked: boolean; disabled: boolean } }
+  | {
+      op: 'switch'
+      view: View
+      value: {
+        checkbox?: boolean
+        mixed?: boolean
+        label: string
+        checked: boolean
+        disabled: boolean
+      }
+    }
   | { op: 'text'; view: View; value: string }
   | { op: 'press'; view: View; enabled: boolean }
   | { op: 'insert'; view: View; parent: View | null; before: View | null; previous: View | null }
@@ -28,6 +42,8 @@ type Entry = {
   view: View
   parent?: number | null
   children: number[]
+  tag?: string
+  appearance?: Appearance
   listener?: UniversalEventListenerDescriptor
 }
 
@@ -144,10 +160,11 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
           }
 
           const view = Object.freeze({
+            styled: cmd.props.style != null || !!cmd.props.className || !!cmd.props.id,
             kind: ['div', 'span', 'button'].includes(cmd.type) ? 'box' : cmd.type,
           }) as View
 
-          next.set(id, { view, children: [] })
+          next.set(id, { view, children: [], tag: cmd.type })
           changes.push({ op: 'create', view })
         }
 
@@ -157,39 +174,72 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
         switch (cmd.op) {
           case 'create':
           case 'update':
-            if (view.kind === 'editor' || view.kind === 'textarea') {
-              const field = cmd.props.field
+            let props = cmd.props
+
+            if (
+              view.kind === 'box' &&
+              (item.appearance || 'style' in props || 'className' in props || 'id' in props)
+            ) {
+              const { style, id: elementId, className, ...rest } = props
 
               if (
-                !field ||
-                typeof field.value !== 'string' ||
-                Object.keys(cmd.props).length !== 1
+                (style != null && (typeof style !== 'object' || Array.isArray(style))) ||
+                (elementId != null && typeof elementId !== 'string') ||
+                (className != null && typeof className !== 'string')
               ) {
+                throw Error('Invalid One native appearance')
+              }
+
+              const value = {
+                style: style ?? undefined,
+                id: elementId ?? undefined,
+                className: className ?? undefined,
+              }
+
+              if (item.appearance || style != null || className || elementId) {
+                changes.push({
+                  op: 'appearance',
+                  view,
+                  tag: item.tag!,
+                  value,
+                  prior: item.appearance,
+                })
+
+                item.appearance = value
+              }
+
+              props = rest
+            }
+
+            if (view.kind === 'editor' || view.kind === 'textarea') {
+              const field = props.field
+
+              if (!field || typeof field.value !== 'string' || Object.keys(props).length !== 1) {
                 throw Error('Invalid native editor props')
               }
 
               changes.push({ op: 'field', view, value: field })
             } else if (
               view.kind === '#text' &&
-              typeof cmd.props.value === 'string' &&
-              Object.keys(cmd.props).length === 1
+              typeof props.value === 'string' &&
+              Object.keys(props).length === 1
             ) {
-              changes.push({ op: 'text', view, value: cmd.props.value })
+              changes.push({ op: 'text', view, value: props.value })
             } else if (
               view.kind === 'box' &&
-              typeof cmd.props.revision === 'number' &&
-              Number.isSafeInteger(cmd.props.revision) &&
-              cmd.props.revision > 0 &&
-              Object.keys(cmd.props).length === 1 &&
+              typeof props.revision === 'number' &&
+              Number.isSafeInteger(props.revision) &&
+              props.revision > 0 &&
+              Object.keys(props).length === 1 &&
               revision === undefined
             ) {
-              revision = cmd.props.revision
+              revision = props.revision
             } else if (
               view.kind === 'box' &&
-              Object.keys(cmd.props).length === 1 &&
-              'switchState' in cmd.props
+              Object.keys(props).length === 1 &&
+              'switchState' in props
             ) {
-              const state = cmd.props.switchState
+              const state = props.switchState
 
               if (
                 !state ||
@@ -201,8 +251,8 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               }
 
               changes.push({ op: 'switch', view, value: state })
-            } else if (view.kind === '#text' || Object.keys(cmd.props).length) {
-              throw Error('Unsupported One native props ' + Object.keys(cmd.props).join(', '))
+            } else if (view.kind === '#text' || Object.keys(props).length) {
+              throw Error('Unsupported One native props ' + Object.keys(props).join(', '))
             }
 
             break

@@ -17,8 +17,9 @@ import {
 } from 'octane/universal/native'
 
 export * from './router'
+export { registerNativeStylesheet } from './styles'
 export { ScrollView, ScrollRow, Draggable } from './interaction'
-export { Switch } from './controls'
+export { Switch, CheckboxInput } from './controls'
 export { TextInput, TextArea } from './input'
 
 const page = universalPlan('one', {

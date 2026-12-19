@@ -8,7 +8,7 @@ import {
 } from 'octane/universal/native'
 
 import { TextInput, TextArea, editorHandles } from './input'
-import { Switch } from './controls'
+import { CheckboxInput, Switch } from './controls'
 import { Draggable, ScrollView, ScrollRow, listeners } from './interaction'
 import { mount, type View, type Mutation } from './driver'
 
@@ -211,4 +211,108 @@ test('a controlled field renders the parent value after a transformed edit', () 
   expect(updated.view).toBe(field.view)
   expect(updated.value.value).toBe('NEW')
   root.dispose()
+})
+
+test('checkbox updates state and removes stale inline styles without replacing its host', () => {
+  const changes: Mutation[] = []
+  const toggles: boolean[] = []
+  const App = defineUniversalComponent('one', () => {
+    const [checked, setChecked] = useState(false, 0)
+
+    return universalComponent('one', CheckboxInput, {
+      checked,
+      label: 'Digest',
+      className: 'digest',
+      style: checked ? undefined : { backgroundColor: 'red' },
+      onChange(event) {
+        toggles.push(event.target.checked)
+        setChecked(event.currentTarget.checked)
+      },
+    })
+  })
+
+  const root = mount(
+    {
+      commit(batch) {
+        changes.push(...batch)
+      },
+    },
+    App,
+  )
+
+  const view = changes.find((c) => c.op === 'press')!.view
+
+  root.press(view)
+  root.flush()
+
+  const states = changes.filter((c) => c.op === 'switch')
+
+  expect(states.map((c) => c.value.checked)).toEqual([false, true])
+  expect(states.every((c) => c.view === view && c.value.checkbox)).toBe(true)
+
+  const updates = changes.filter((c) => c.op === 'appearance')
+
+  expect(updates.at(-1)?.prior?.style).toEqual({ backgroundColor: 'red' })
+  expect(updates.at(-1)?.value.style).toBeUndefined()
+  expect(updates.at(-1)?.value.className).toBe('digest')
+  root.dispose()
+  root.press(view)
+  expect(toggles).toEqual([true])
+})
+
+test('disabled, read-only and canceled checkbox presses leave the mixed value alone', () => {
+  for (const props of [
+    { disabled: true },
+    { readOnly: true },
+    { onClick: (e) => e.preventDefault() },
+  ]) {
+    const changes: Mutation[] = []
+    const App = defineUniversalComponent('one', () =>
+      universalComponent('one', CheckboxInput, {
+        ...props,
+        label: 'All',
+        indeterminate: true,
+        onChange() {
+          throw Error('unexpected change')
+        },
+      }),
+    )
+
+    const root = mount(
+      {
+        commit(batch) {
+          changes.push(...batch)
+        },
+      },
+      App,
+    )
+
+    root.press(changes.find((c) => c.op === 'press')!.view)
+    root.flush()
+    expect(changes.filter((c) => c.op === 'switch').map((c) => c.value.mixed)).toEqual([true])
+    root.dispose()
+  }
+})
+
+test('compiled CSS records preserve module order and replace a repeated registration', async () => {
+  const { registerNativeStylesheet, installStylesheets } = await import('./styles')
+
+  registerNativeStylesheet('home', 'AA==', 'pcss')
+  registerNativeStylesheet('next', 'Af8=', 'pcss')
+  registerNativeStylesheet('home', 'Ag==', 'pcss')
+
+  const records: unknown[] = []
+
+  installStylesheets({
+    setCssSheet(op, id, position, bytes) {
+      records.push([op, id, position, Array.from(bytes!)])
+    },
+  })
+
+  expect(records).toEqual([
+    [1, 1, 0, [2]],
+    [1, 2, 1, [1, 255]],
+  ])
+
+  expect(() => registerNativeStylesheet('raw', '.box{}', 'css')).toThrow('compiled One stylesheet')
 })

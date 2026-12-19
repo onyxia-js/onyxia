@@ -4,7 +4,10 @@ export interface Options {
   serverURL?: string
   app?: { name: string; scheme?: string }
   router?: { root?: string; ignoredRouteFiles?: string[] }
-  native?: { app?: { android?: { applicationId: string }; ios?: { bundleId: string } } }
+  native?: {
+    css?: boolean
+    app?: { android?: { applicationId: string }; ios?: { bundleId: string } }
+  }
 }
 
 export function octane<T extends Options>(

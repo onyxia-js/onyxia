@@ -72,6 +72,10 @@ function plugin(root, router, options) {
       const server = env.consumer === 'server'
 
       if (platform === 'android' || platform === 'ios') {
+        if (/\/one-runtime\/src\/one\/native-stylesheets\.(tsx|js)$/.test(id)) {
+          return file(join(directory, platform + '.js'))
+        }
+
         if (id.endsWith('/one-entry.tsx')) {
           return nativeEntry(root, router, platform, options)
         }
@@ -159,7 +163,7 @@ export function octane({ root = process.cwd(), serverURL, href, ...config } = {}
     ...config,
     router,
     react: { ...config.react, compiler: false },
-    native: { ...config.native, reactNative: false },
+    native: { css: true, ...config.native, reactNative: false },
     nativeCompiler: {
       ...config.nativeCompiler,
       plugins: [compiler, ...(config.nativeCompiler?.plugins ?? [])],

@@ -61,6 +61,7 @@ for (const platform of ['android', 'ios', 'web']) {
       'ScrollView',
       'ScrollRow',
       'Switch',
+      'CheckboxInput',
       'TextInput',
       'TextArea',
       'launch',

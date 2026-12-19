@@ -14,6 +14,8 @@ const toggle = universalPlan('one', {
   bindings: [
     ['onPress', 0],
     ['switchState', 1],
+    ['style', 3],
+    ['className', 4],
   ],
   children: [{ kind: 'text', slot: 2 }],
 })
@@ -22,6 +24,8 @@ export const Switch = defineUniversalComponent(
   'one',
   function Switch({
     label,
+    style,
+    className,
     checked,
     defaultChecked = false,
     disabled,
@@ -85,6 +89,93 @@ export const Switch = defineUniversalComponent(
       change,
       { label: name, checked: current, disabled: !!disabled || !!readOnly || pending },
       (label ?? name) + (current ? ' · On' : ' · Off'),
+      style,
+      className,
+    ])
+  },
+)
+
+const checkbox = universalPlan('one', {
+  kind: 'host',
+  type: 'box',
+  bindings: [
+    ['onPress', 0],
+    ['switchState', 1],
+    ['style', 2],
+    ['className', 4],
+  ],
+  children: [{ kind: 'text', slot: 3 }],
+})
+
+export const CheckboxInput = defineUniversalComponent(
+  'one',
+  function CheckboxInput({
+    label,
+    description,
+    checked,
+    defaultChecked = false,
+    indeterminate = false,
+    disabled,
+    readOnly,
+    onChange,
+    onClick,
+    style,
+    className,
+    'aria-label': ariaLabel,
+    name,
+    value = 'on',
+  }) {
+    const [inner, setInner] = useState(defaultChecked, 0)
+    const current = checked ?? inner
+    const title = ariaLabel ?? label
+
+    if (
+      typeof title !== 'string' ||
+      typeof label !== 'string' ||
+      (description != null && typeof description !== 'string')
+    ) {
+      throw Error('Native CheckboxInput requires text labels and descriptions')
+    }
+
+    function press() {
+      if (disabled) {
+        return
+      }
+
+      const target = { name, value, checked: !current, indeterminate: false }
+      const event = {
+        target,
+        currentTarget: target,
+        defaultPrevented: !!readOnly,
+        preventDefault() {
+          this.defaultPrevented = true
+        },
+      }
+
+      onClick?.(event)
+      if (event.defaultPrevented) {
+        return
+      }
+
+      setInner(!current)
+      onChange?.(event)
+    }
+
+    return universalValue(checkbox, [
+      press,
+      {
+        checkbox: true,
+        label: description ? title + ', ' + description : title,
+        checked: current,
+        mixed: indeterminate,
+        disabled: !!disabled || !!readOnly,
+      },
+      style,
+      label +
+        ' · ' +
+        (indeterminate ? 'Mixed' : current ? 'Checked' : 'Unchecked') +
+        (description ? '\n' + description : ''),
+      className,
     ])
   },
 )

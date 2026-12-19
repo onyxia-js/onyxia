@@ -28,7 +28,15 @@ function run(argv, host = false) {
 }
 
 if (command === 'init') {
-  const files = ['one.config.ts', 'tsconfig.json', 'app/index.tsx', 'app/next.tsx']
+  const files = [
+    'one.config.ts',
+    'tsconfig.json',
+    'app/index.tsx',
+    'app/next.tsx',
+    'app/home.module.css',
+    'app/home.module.css.d.ts',
+  ]
+
   const conflicts = files.filter((path) => existsSync(join(root, path)))
 
   if (conflicts.length) {

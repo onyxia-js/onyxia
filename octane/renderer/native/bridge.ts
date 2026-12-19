@@ -1,3 +1,4 @@
+import { installStylesheets } from './styles'
 import { accessibilityRecord } from '@one/runtime/web/accessibility-record'
 import { Commit } from '@one/runtime/web/commit'
 import { style, styleRecord } from '@one/runtime/web/client'
@@ -57,6 +58,7 @@ function attach(
   const root = init.create(NodeKind.box)
 
   init.setStyle(root, flex)
+  installStylesheets(init)
   init.setRoot(root)
   init.commit()
 
@@ -123,9 +125,33 @@ function attach(
               const node = txn.create(v.kind === 'box' ? NodeKind.box : NodeKind.text)
 
               nodes.set(v, node)
-              if (v.kind === 'box') {
+              if (v.kind === 'box' && !v.styled) {
                 txn.setStyle(node, flex)
               }
+
+              break
+            }
+            case 'appearance': {
+              if (!c.prior && !v.styled) {
+                txn.setStyle(handle(v), styleRecord([style.unset('flex')]), true)
+              }
+
+              // CSS records replace removed properties. Keep the original equal-space
+              // layout when a previously styled element loses its style.
+              const facts = (value: typeof c.value) => ({
+                ...value,
+                style:
+                  value.style || value.className || value.id
+                    ? value.style
+                    : { display: 'flex', flexDirection: 'column', flex: 1 },
+              })
+
+              txn.setCssElement(
+                handle(v),
+                c.tag === 'box' ? 'div' : c.tag,
+                facts(c.value),
+                c.prior && facts(c.prior),
+              )
 
               break
             }
@@ -133,12 +159,16 @@ function attach(
               const flags =
                 AccessibilityFlag.element |
                 (c.value.disabled ? AccessibilityFlag.disabled : AccessibilityFlag.activate) |
-                (c.value.checked ? AccessibilityFlag.checked : AccessibilityFlag.unchecked)
+                (c.value.mixed
+                  ? AccessibilityFlag.mixed
+                  : c.value.checked
+                    ? AccessibilityFlag.checked
+                    : AccessibilityFlag.unchecked)
 
               txn.setAccessibility(
                 handle(v),
                 accessibilityRecord({
-                  role: AccessibilityRole.switch,
+                  role: c.value.checkbox ? AccessibilityRole.checkbox : AccessibilityRole.switch,
                   label: c.value.label,
                   flags,
                 }),

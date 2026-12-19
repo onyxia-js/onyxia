@@ -26,7 +26,7 @@ bunx onyxia-octane doctor
 bunx onyxia-octane dev
 ```
 
-Open the printed URL. Toggle Alerts and follow Next. Drag the card sideways,
+Open the printed URL. Toggle Alerts, check Daily digest and follow Next. Drag the card sideways,
 release it, type `32` to filter the stops, clear the field and scroll through
 the list. Tap Back to return home. The same
 two routes compile for the browser, Android and iOS. Change the sample app
@@ -77,6 +77,33 @@ starter uses `router.navigate('/', { replace: true })` when a direct link
 left no previous screen. Only the configured custom scheme is supported
 for incoming links. Verified HTTPS links and predictive transitions are
 outside the current adapter.
+
+## Styling a shared screen
+
+The starter imports `home.module.css` on all three platforms. On native,
+One compiles the stylesheet and the adapter installs it when the surface
+starts. Use `className`, `id` and inline style objects on `div`, `span` and
+`button`. Specify the layout you want on styled containers. Unstyled boxes
+keep the starter’s equal-space layout.
+
+```tsx
+import { CheckboxInput } from '@onyxia-js/octane/controls'
+import styles from './home.module.css'
+
+<div className={styles.settings} style={{ gap: 12 }}>
+  <CheckboxInput
+    label="Daily digest"
+    checked={digest}
+    onChange={(event) => setDigest(event.currentTarget.checked)}
+  />
+</div>
+```
+
+Native `CheckboxInput` accepts text labels and descriptions, `defaultChecked`,
+`indeterminate`, `disabled` and `readOnly`. The control announces its role
+and state through One and displays the state in text. Its change event exposes
+`target.checked` and `currentTarget.checked`. Custom indicators, browser
+form submission and the full DOM event interface are unavailable on native.
 
 ## Editing text
 
@@ -173,10 +200,14 @@ function Alerts() {
   shortcuts and other platform APIs still need a compatible One host.
 - The experimental native renderer sends One transactions for text, flex
   containers, buttons, scrolling and gestures. Native `controls` supports
-  `TextInput`, `TextArea` and `Switch`. The switch displays a pressable
+  `TextInput`, `TextArea`, `CheckboxInput` and `Switch`. The switch displays a pressable
   On/Off label with switch accessibility state.
-  Other control imports, CSS, nested scrolling and composed gestures
+  Other control imports, nested scrolling and composed gestures
   are unsupported. Shared TypeScript declarations still describe web props.
+- Native styling covers static, compiled stylesheets on supported boxes.
+  Late stylesheet imports, dynamic rule injection and arbitrary DOM selectors
+  are outside this adapter. Native editor and gesture wrappers retain their
+  own sizing. Stylesheet registration depends on a private compiler path.
 - Native verification covers Android Emulator and iOS Simulator. Hardware,
   assistive technologies, native loader networking, live reload and signed
   builds remain unverified. The CLI's dev server targets the browser.
