@@ -138,6 +138,19 @@ x, y = before["Station 4"]
 distance = y - before["Station 1"][1]
 swipe(x, y, 0, -distance)
 after = read()
+if args.ios:
+    # UIKit may still be decelerating after the swipe. Wait for a stable
+    # row position before comparing the two independent scroll offsets.
+    for _ in range(6):
+        time.sleep(0.35)
+        latest = read()
+        stable = any(name and name.startswith("Station ") and latest.get(name) == pos
+                     for name, pos in after.items())
+        after = latest
+        if stable:
+            break
+    else:
+        raise AssertionError("Station list did not settle")
 status = next(label for label in after if label and label.startswith("Returned / Row "))
 row = int(status.split()[-1])
 assert row > 1 and f"Station {row + 1}" in after
@@ -170,3 +183,22 @@ tap(*sheet["Close"])
 press("Back")
 wait("Component showcase")
 print("Verified image loading, icon label, dialog and bottom sheet dismissal")
+home = wait("Component showcase")
+if args.ios:
+    x, y = home["More examples"]
+    tap(x, y + 350)
+else:
+    press("07 / Media")
+press("Check permissions")
+for _ in range(5):
+    time.sleep(0.5)
+    if any(re.fullmatch(r"Camera (granted|denied|undetermined) / Mic (granted|denied|undetermined) / idle",
+                        label or "") for label in read()):
+        break
+else:
+    raise AssertionError("Unable to read media permissions and recorder state")
+press("Haptic selection")
+wait("Selection sent")
+press("Back")
+wait("Component showcase")
+print("Verified camera and microphone permission reads, recorder status and haptic dispatch")

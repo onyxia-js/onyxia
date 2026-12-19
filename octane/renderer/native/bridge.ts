@@ -1,3 +1,4 @@
+import { attachVideo } from './video'
 import { installStylesheets } from './styles'
 import { accessibilityRecord } from '@one/runtime/web/accessibility-record'
 import { Commit } from '@one/runtime/web/commit'
@@ -134,6 +135,7 @@ function attach(
     return id
   }
 
+  const videos = new Map<View, ReturnType<typeof attachVideo>>()
   const images = new Map<View, { src: string; resource: number }>()
   const writer: Surface = {
     acceptedRevision,
@@ -143,6 +145,7 @@ function attach(
       }
 
       const txn = new Commit(core, surface)
+      const sources = new Map<View, { src: string; playing: boolean }>()
       const fields = new Map()
       const created = new Set<View>()
 
@@ -151,6 +154,9 @@ function attach(
           const v = c.view
 
           switch (c.op) {
+            case 'video':
+              sources.set(v, c)
+              break
             case 'media': {
               const node = handle(v)
               const { width, height, alt, bytes, src } = c.value
@@ -350,6 +356,9 @@ function attach(
                 txn.removeRecognizer(taps.get(v)!)
               }
 
+              sources.delete(v)
+              videos.get(v)?.detach()
+              videos.delete(v)
               fields.delete(v)
               choices.delete(v)
               if (v.kind === 'editor' || v.kind === 'textarea') {
@@ -396,6 +405,13 @@ function attach(
           editors.update(view, handle(view), props)
         }
 
+        for (const [view, { src, playing }] of sources) {
+          const player = videos.get(view) ?? attachVideo(core, handle(view), view)
+
+          videos.set(view, player)
+          player.update(src, playing)
+        }
+
         trace(changes, nodes)
       } catch (error) {
         failed = true
@@ -409,6 +425,10 @@ function attach(
   try {
     app = mount(writer, App)
   } catch (error) {
+    for (const video of videos.values()) {
+      video.detach()
+    }
+
     editors.dispose()
     for (const drag of drags.values()) {
       drag.dispose()
@@ -522,6 +542,11 @@ function attach(
           drag.dispose()
         }
 
+        for (const video of videos.values()) {
+          video.detach()
+        }
+
+        videos.clear()
         drags.clear()
         scrolls.clear()
         nodes.clear()

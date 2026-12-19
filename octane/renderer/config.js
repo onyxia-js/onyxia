@@ -80,6 +80,10 @@ function plugin(root, router, options) {
           return nativeEntry(root, router, platform, options)
         }
 
+        if (id === '@onyxia-js/octane/media') {
+          return file(join(directory, 'native-media.js'))
+        }
+
         if (id === 'octane/universal/native') {
           return file(Bun.resolveSync(id, root))
         }
@@ -98,6 +102,10 @@ function plugin(root, router, options) {
 
         if (id === '@onyxia-js/octane/router') {
           return file(join(directory, server ? 'ssr-router.js' : 'router.js'))
+        }
+
+        if (id === '@onyxia-js/octane/media') {
+          return file(join(directory, server ? 'ssr-media.js' : 'media.js'))
         }
 
         if (id === '@onyxia-js/octane/interaction') {

@@ -107,6 +107,11 @@ export async function verifyShowcase(root: string) {
       await text('Stop 1').elementHandle(),
     )
 
+    await open('/media', '07 / Media')
+    await text('Check permissions').click()
+    await page.getByText(/^Camera granted \/ Mic (undetermined|granted|denied) \/ idle$/).waitFor()
+    await text('Haptic selection').click()
+    await text('Selection sent').waitFor()
     await open('/gallery', '06 / Gallery')
     await page.getByRole('img', { name: 'Favorite' }).waitFor()
     await text('Image ready').waitFor()

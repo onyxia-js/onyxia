@@ -38,6 +38,7 @@ before shipping your own app.
 | Choices (`/choices`) | Select Week and SMS, then check News and Events | Progress reaches 100%. Reset topics clears the checks and leaves the period and delivery selection intact. |
 | Motion (`/motion`) | Tap the card, drag sideways, then scroll the stations | The status changes from Tapped to Returned and tracks the first visible row. |
 | Gallery (`/gallery`) | Open a dialog or bottom sheet | The image reports when it loads. Closing the panel keeps you on the same screen. |
+| Media (`/media`) | Check permissions or select a video | Checking status never requests access. Play and pause a selected clip. |
 
 Use Back to return to the controls. To test a direct entry on a native host,
 open `octaneshared://edit` or `octaneshared://next`.
@@ -207,6 +208,30 @@ uses the same components on all three hosts.
   container. It positions a panel over that container and listens for Android
   Back. Native panels lack focus trapping, background accessibility isolation,
   drag-to-dismiss and system sheet detents.
+
+## Camera, recording and playback
+
+Import `ImagePicker`, `AudioRecorder`, `Haptics` and `Video` from
+`@onyxia-js/octane/media`. See the [Media screen](renderer/starter/app/media.tsx).
+Set `native.app.imagePicker.camera` and `native.app.audio.microphone` in One
+config to explain the permissions your app needs. Rebuild the native app
+after changing these settings.
+
+- `ImagePicker.launchCamera({ mediaTypes: 'videos' })` opens the system camera.
+  Check `result.canceled` before reading `result.assets[0].uri`. Browsers can
+  show a file picker. Camera permission there refers to the picker.
+- From a user action, await `AudioRecorder.requestRecordingPermission()`.
+  With a `granted` result, await `startRecording()`, then `stopRecording()`
+  to get the URI, duration in milliseconds and byte size. The caller owns
+  stopping the session. This uses One's recorder and its output format.
+- Pass a URI, explicit dimensions and a `playing` boolean to `Video`. Reset
+  playback on `onEnded` or `onError`. Codec and URI support depend on the host.
+- `Haptics.selection()` dispatches native feedback. Web calls have no effect.
+
+This entry covers picker-based capture. Live camera previews, frame processors,
+custom PCM settings and desktop integrations remain outside the shared renderer.
+Physical capture and tactile feedback need device verification. The native
+video adapter depends on One recognizing `HTMLVideoElement` during linking.
 
 ## Use state in an Octane app
 

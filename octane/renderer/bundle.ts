@@ -31,7 +31,16 @@ export async function bundleRenderer(stage: string) {
 
   for (const platform of ['android', 'ios', 'web']) {
     for (const file of platform === 'web'
-      ? ['client', 'server', 'router', 'ssr-router', 'interaction', 'ssr-interaction']
+      ? [
+          'client',
+          'server',
+          'router',
+          'ssr-router',
+          'interaction',
+          'ssr-interaction',
+          'media',
+          'ssr-media',
+        ]
       : ['host']) {
       const server = file === 'server' || file.startsWith('ssr-')
       const result = await Bun.build({
@@ -99,6 +108,8 @@ export async function bundleRenderer(stage: string) {
     'config.d.ts',
     'router.d.ts',
     'interaction.d.ts',
+    'media.d.ts',
+    'native-media.js',
     'tsconfig.json',
   ]) {
     await copyFile(join(import.meta.dir, file), join(dir, file))
@@ -119,6 +130,11 @@ export const rendererExports = {
     types: './renderer/interaction.d.ts',
     'octane-ssr': './renderer/ssr-interaction.js',
     default: './renderer/interaction.js',
+  },
+  './media': {
+    types: './renderer/media.d.ts',
+    'octane-ssr': './renderer/ssr-media.js',
+    default: './renderer/media.js',
   },
   './tsconfig': './renderer/tsconfig.json',
 }

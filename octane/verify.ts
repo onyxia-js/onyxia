@@ -46,6 +46,7 @@ async function verifyModules(pkg: {
     './renderer',
     './router',
     './interaction',
+    './media',
     './tsconfig',
   ])
 
@@ -67,7 +68,7 @@ async function verifyModules(pkg: {
 
   const all = join(cwd, 'all.ts')
 
-  await Bun.write(all, imports([...keys, './renderer', './router', './interaction']))
+  await Bun.write(all, imports([...keys, './renderer', './router', './interaction', './media']))
 
   const entries = [
     all,

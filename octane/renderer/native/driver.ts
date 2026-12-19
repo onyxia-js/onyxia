@@ -36,6 +36,7 @@ export type ChoiceState = {
 }
 
 export type Mutation =
+  | { op: 'video'; view: View; src: string; playing: boolean }
   | {
       op: 'media'
       view: View
@@ -179,6 +180,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               'textarea',
               'image',
               'vector',
+              'video',
             ].includes(cmd.type)
           ) {
             throw Error('Invalid or unsupported One native view ' + cmd.type)
@@ -186,7 +188,7 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
           const view = Object.freeze({
             styled: cmd.props.style != null || !!cmd.props.className || !!cmd.props.id,
-            kind: ['div', 'span', 'button'].includes(cmd.type) ? 'box' : cmd.type,
+            kind: ['div', 'span', 'button', 'video'].includes(cmd.type) ? 'box' : cmd.type,
           }) as View
 
           next.set(id, { view, children: [], tag: cmd.type })
@@ -248,7 +250,18 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
               props = rest
             }
 
-            if (view.kind === 'image' || view.kind === 'vector') {
+            if (item.tag === 'video') {
+              if (
+                typeof props.src !== 'string' ||
+                !props.src ||
+                typeof props.playing !== 'boolean' ||
+                Object.keys(props).length !== 2
+              ) {
+                throw Error('Invalid video source')
+              }
+
+              changes.push({ op: 'video', view, src: props.src, playing: props.playing })
+            } else if (view.kind === 'image' || view.kind === 'vector') {
               const media = props.media
 
               if (
@@ -349,7 +362,10 @@ export function createDriver(surface: Surface, deliver: (id: number) => void) {
 
             const parent = get(cmd.parent)
 
-            if (['#text', 'editor', 'textarea', 'image', 'vector'].includes(parent.view.kind)) {
+            if (
+              parent.tag === 'video' ||
+              ['#text', 'editor', 'textarea', 'image', 'vector'].includes(parent.view.kind)
+            ) {
               throw Error('Text parent')
             }
 

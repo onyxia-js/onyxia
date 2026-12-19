@@ -40,6 +40,9 @@ export default function Home() {
       <Link href="/gallery" className={styles.action}>
         06 / Gallery
       </Link>
+      <Link href="/media" className={styles.action}>
+        07 / Media
+      </Link>
     </div>
   )
 }

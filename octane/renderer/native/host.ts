@@ -122,3 +122,4 @@ export async function launch(routes, options) {
 }
 
 export { Overlay, Dialog, Sheet } from './overlay'
+export { Video } from './video'

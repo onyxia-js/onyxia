@@ -13,6 +13,8 @@ import { rowWindow } from '../window'
 import type { View } from './driver'
 
 type Events = {
+  onReady?: () => void
+  onEnded?: () => void
   onLoad?: () => void
   onError?: () => void
   onValueChange?: (value: string) => void

@@ -6,7 +6,12 @@ export interface Options {
   router?: { root?: string; ignoredRouteFiles?: string[] }
   native?: {
     css?: boolean
-    app?: { android?: { applicationId: string }; ios?: { bundleId: string } }
+    app?: {
+      imagePicker?: { camera?: string }
+      audio?: { microphone?: string }
+      android?: { applicationId: string }
+      ios?: { bundleId: string }
+    }
   }
 }
 
