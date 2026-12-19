@@ -1,1 +1,1 @@
-export { useRenderer } from './native-player.js'
+export { useRenderer } from './renderer.ios.js'

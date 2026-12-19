@@ -3,7 +3,8 @@ import * as values from 'one/values'
 import * as renderer from '../src/lottie/renderer'
 import { useRenderer as useAppleRenderer } from '../src/lottie/renderer.ios'
 import { useRenderer as useMacRenderer } from '../src/lottie/renderer.macos'
-import { useRenderer as useUnavailableRenderer } from '../src/lottie/renderer.android'
+import { useRenderer as useAndroidRenderer } from '../src/lottie/renderer.android'
+import { useRenderer as useUnavailableRenderer } from '../src/lottie/renderer.linux'
 import { useLottie as useSourceLottie } from '../src/lottie/use-lottie'
 import { useLottie, type LottieEngine } from 'onyxia/lottie'
 import { useLightboxContent, useLightboxViewer } from 'onyxia/lightbox'
@@ -597,41 +598,47 @@ test('a graph handle only commits accepted drags in graph coordinates', async ()
   }
 })
 
-test('native Lottie starts loading on attachment and cancels when detached', async () => {
-  const signals: AbortSignal[] = []
-  const fetcher = spyOn(globalThis, 'fetch').mockImplementation(
-    (_input, init) =>
-      new Promise<Response>((_, reject) => {
-        const signal = init!.signal!
+test.each([
+  ['Android', useAndroidRenderer],
+  ['Apple', useAppleRenderer],
+] as const)(
+  '%s Lottie starts loading on attachment and cancels when detached',
+  async (_, usePlatformRenderer) => {
+    const signals: AbortSignal[] = []
+    const fetcher = spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((_, reject) => {
+          const signal = init!.signal!
 
-        signals.push(signal)
-        signal.addEventListener('abort', () => reject(signal.reason), { once: true })
-      }),
-  )
-
-  expect(useMacRenderer).toBe(useAppleRenderer)
-
-  const platform = spyOn(renderer, 'useRenderer').mockImplementation(useAppleRenderer)
-
-  try {
-    await withHook(
-      () => useSourceLottie({ source: { url: 'https://example.invalid/test.json' } }),
-      async (read) => {
-        expect(read().surface).toBeTruthy()
-        expect(signals).toHaveLength(0)
-        await act(() => read().attach({} as HTMLDivElement))
-        expect(read().state.status).toBe('loading')
-        expect(signals).toHaveLength(1)
-        await act(() => read().attach(null))
-        expect(signals[0].aborted).toBe(true)
-        expect(read().state.status).toBe('idle')
-      },
+          signals.push(signal)
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        }),
     )
-  } finally {
-    platform.mockRestore()
-    fetcher.mockRestore()
-  }
-})
+
+    expect(useMacRenderer).toBe(useAppleRenderer)
+
+    const platform = spyOn(renderer, 'useRenderer').mockImplementation(usePlatformRenderer)
+
+    try {
+      await withHook(
+        () => useSourceLottie({ source: { url: 'https://example.invalid/test.json' } }),
+        async (read) => {
+          expect(read().surface).toBeTruthy()
+          expect(signals).toHaveLength(0)
+          await act(() => read().attach({} as HTMLDivElement))
+          expect(read().state.status).toBe('loading')
+          expect(signals).toHaveLength(1)
+          await act(() => read().attach(null))
+          expect(signals[0].aborted).toBe(true)
+          expect(read().state.status).toBe('idle')
+        },
+      )
+    } finally {
+      platform.mockRestore()
+      fetcher.mockRestore()
+    }
+  },
+)
 
 test('Lottie defaults to the browser renderer without an engine argument', async () => {
   await withHook(

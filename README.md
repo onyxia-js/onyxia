@@ -40,7 +40,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/json-render`](src/json-render/README.md) — Generated layouts with One components (stacked views, bar and line charts, data grids, editable switches)
 - [`onyxia/json-render/catalog`](src/json-render/catalog/README.md) — Layout definitions for json-render (server-side prompts, spec validation, reusable component schemas)
 - [`onyxia/lightbox`](src/lightbox/README.md) — A full-screen media viewer for One apps (thumbnail transitions, pinch zoom, swipe paging, app-owned controls)
-- [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Apple rendering, custom controls, replaceable playback engines)
+- [`onyxia/lottie`](src/lottie/README.md) — Lottie animation playback for React and One (native Android and Apple rendering, custom controls, replaceable playback engines)
 - [`onyxia/pandacss`](src/pandacss/README.md) — Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned variants, custom Select sheets)
 - [`onyxia/pandacss/preset`](src/pandacss/preset/README.md) — Panda recipes for Onyxia UI controls (shared light and dark tokens, app-defined variants, custom Select sheets)
 - [`onyxia/polish`](src/polish/README.md) — Opt-in interactions for One controls (press feedback, motion preferences, reversible transitions, drag dismissal, coordinated highlights)

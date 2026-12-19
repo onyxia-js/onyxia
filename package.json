@@ -6,6 +6,12 @@
     "url": "git+https://github.com/onyxia-js/onyxia.git"
   },
   "type": "module",
+  "one": {
+    "androidModules": {
+      "sources": ["dist/lottie/native/android/OnyxiaAnimation.kt"],
+      "dependencies": ["com.airbnb.android:lottie:6.7.1"]
+    }
+  },
   "exports": {
     "./cx": {
       "types": "./dist/cx/index.d.ts",

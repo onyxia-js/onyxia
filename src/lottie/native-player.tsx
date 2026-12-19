@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import type { AppleView } from 'onyxia/lottie/apple-view.js'
+import type { AppleView } from './apple-view.js'
 import { loadComposition } from 'onyxia/lottie/composition.js'
 import type { LottieEngine, LottieFit } from 'onyxia/lottie/types.js'
 
@@ -20,6 +20,7 @@ type NativeSession = NativeSurface & {
 }
 
 interface NativeHost {
+  load(composition: Record<string, unknown>, signal: AbortSignal): Promise<typeof AppleView>
   open(page: NativeSession): () => void
   send(playback: Playback): void
 }
@@ -33,7 +34,7 @@ const nativeEngine: LottieEngine<NativeHost> = async ({
   onEnded,
 }) => {
   const composition = await loadComposition(source, signal)
-  const { AppleView: View } = await import('onyxia/lottie/apple-view.js')
+  const View = await host.load(composition, signal)
   const surface: NativeSurface = { json: JSON.stringify(composition), View }
 
   signal.throwIfAborted()
@@ -165,7 +166,7 @@ function NativeView({
   )
 }
 
-export function useRenderer() {
+export function useNativeRenderer(load: NativeHost['load']) {
   const [page, setPage] = useState<{
     document: NativeSession
     id: number
@@ -176,6 +177,7 @@ export function useRenderer() {
   // Keep the engine stable when playback commands update the native view.
   const engine = useMemo<LottieEngine<HTMLDivElement>>(() => {
     const bridge: NativeHost = {
+      load,
       open(page) {
         setCommand({ revision: 0, value: '' })
 
@@ -195,7 +197,7 @@ export function useRenderer() {
     }
 
     return (options) => nativeEngine({ ...options, host: bridge })
-  }, [])
+  }, [load])
 
   return {
     engine,

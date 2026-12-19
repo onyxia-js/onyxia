@@ -4,7 +4,7 @@ hype: 35
 
 ### Use the default Lottie renderer in custom players
 
-`useLottie` selects the same renderer as `Lottie`. Attach the player to a container and render its surface inside it on web, iOS, and macOS.
+`useLottie` selects the same renderer as `Lottie`. Attach the player to a container and render its surface inside it on web, Android, iOS, and macOS.
 
 ```tsx
 import { useLottie } from 'onyxia/lottie'
@@ -24,4 +24,4 @@ See the [Lottie guide](https://github.com/onyxia-js/onyxia/blob/main/src/lottie/
 
 #### Limitations
 
-Android, Linux, and Windows require a custom renderer. The built-in web renderer disables expressions by default.
+Rebuild the Android app to include the native renderer. Local symlink installs need the [sandbox’s Kotlin path configuration](../sandbox/one.config.ts). Linux and Windows require a custom renderer. The built-in web renderer disables expressions by default.
