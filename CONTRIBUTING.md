@@ -26,20 +26,25 @@ bun install --cwd octane --frozen-lockfile --ignore-scripts
 bun run --cwd octane test
 ```
 
-The test builds a tarball in `octane/dist/`, installs it in a temporary consumer
-and checks types, state behavior, server rendering and Chrome hydration. The
-browser check covers the field subscription test that normally depends on
-React's test renderer. For the tarball alone, run `bun run --cwd octane build`.
-Pull requests run the package checks once they leave draft mode. The normal
-Onyxia build and npm releases stay unchanged.
+The test builds the regular package in a temporary directory, then packs the
+Octane edition in `octane/dist/`. For the tarball alone run
+`bun run --cwd octane build`. Both builds need network access for Onyxia's
+pinned Pulsar sources. Pull requests run the package checks after draft mode.
+Onyxia's regular build and npm release workflow stay independent.
 
-Edit the shared modules in `src/`. The [build script](octane/build.ts) stages
-only the selected modules, runs the pinned official Octane codemod and applies
-checked fixes for the context provider and server snapshots. It compiles both
-targets to supply Octane's hook keys. When adding a subpath, review the
-codemod report and allowed imports, extend the export list and exercise the
-packed entry in [the consumer](octane/consumer). Keep renderer-specific changes
-in the build and regenerate from source on every release.
+Edit shared modules in `src/`. The [build](octane/build.ts) derives every public
+path from the root export map and compares named exports with the regular
+build. It runs the pinned official Octane codemod on a copy of the source,
+applies [Onyxia-specific transforms](octane/transforms.ts), then compiles client
+and server targets. The [One integration](octane/one.ts) recompiles selected
+web primitives from the pinned One distribution. Check its internal imports,
+hook calls and licensing when upgrading One.
+
+The [consumer](octane/consumer) installs the packed tarball outside the checkout.
+It imports every entry in both modes, checks the package's declarations and
+exercises SSR and Chrome hydration. Add a behavior check for new renderer
+features. Review codemod diagnostics and browser dependencies for each new
+entry, especially when it needs Bun, a server or a platform API.
 
 ## DevTools
 

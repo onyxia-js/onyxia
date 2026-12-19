@@ -12,7 +12,7 @@ Onyxia is an optional toolkit for [One](https://onestack.dev/) apps. Start with 
 
 From your Onestack One `^3.2.0` app, run `bun add onyxia@beta` until Onyxia v1 is stable. Import each module by its own subpath. Onyxia has no root import.
 
-For experimental Octane web apps, the [local package build](../../CONTRIBUTING.md#test-the-octane-package) provides `@onyxia-js/octane/cx`, `@onyxia-js/octane/valtio` and `@onyxia-js/octane/valtio/form`. See the [Octane example and SSR configuration](../../octane/README.md).
+For experimental Octane web apps, the [local package build](../../CONTRIBUTING.md#test-the-octane-package) mirrors every public path. Replace the `onyxia/` prefix with `@onyxia-js/octane/`, as in `import { TextInput } from '@onyxia-js/octane/controls'`. Keep nested suffixes such as `files/react` and `valtio/form`. Check the [SSR configuration and known limitations](../../octane/README.md) before using host-specific features.
 
 | What you want to do                                      | Public import and usage guide                                                                  |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { version } from '../package.json'
+import ts from 'typescript'
+import onyxia, { version } from '../package.json'
 import { devDependencies } from './package.json'
 
 const tools = import.meta.dir
@@ -33,11 +34,124 @@ async function testState() {
   bun('test', '--test-name-pattern', '^(?!field hooks only rerender for fields they read$)')
 }
 
+async function verifyModules(pkg: {
+  name: string
+  exports: Record<string, Record<string, string>>
+}) {
+  const keys = Object.keys(pkg.exports)
+
+  assert.deepEqual(keys, Object.keys(onyxia.exports))
+  for (const entry of Object.values(pkg.exports)) {
+    for (const file of Object.values(entry)) {
+      assert(await Bun.file(join(cwd, 'node_modules', pkg.name, file)).exists(), file)
+    }
+  }
+
+  bun('modules.ts', 'default')
+  for (const mode of ['octane-ssr', 'browser']) {
+    bun('--conditions=' + mode, 'modules.ts', mode)
+  }
+
+  const imports = (paths: string[]) =>
+    paths
+      .map((key, i) => 'export * as module' + i + " from '" + pkg.name + key.slice(1) + "'")
+      .join('\n')
+
+  const all = join(cwd, 'all.ts')
+
+  await Bun.write(all, imports(keys))
+
+  const entries = [
+    all,
+    ...['browser.ts', 'server.ts', 'app.ts', 'icons.ts'].map((file) => join(cwd, file)),
+  ]
+
+  const program = ts.createProgram(entries, {
+    strict: true,
+    noEmit: true,
+    types: ['bun'],
+    typeRoots: [join(cwd, 'node_modules/@types')],
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.Preserve,
+    allowImportingTsExtensions: true,
+  })
+
+  // Check the shipped declarations and their use sites, leaving third-party
+  // declarations to their own packages (including optional toolchain peers).
+  const files = program
+    .getSourceFiles()
+    .filter(
+      (f) =>
+        entries.includes(f.fileName) ||
+        f.fileName.includes('/@onyxia-js/octane/') ||
+        f.fileName.endsWith('/octane/dist/jsx-runtime.d.ts'),
+    )
+
+  const errors = files.flatMap((f) => [
+    ...program.getSyntacticDiagnostics(f),
+    ...program.getSemanticDiagnostics(f),
+  ])
+
+  if (errors.length) {
+    throw Error(
+      ts.formatDiagnostics(errors, {
+        getCanonicalFileName: (name) => name,
+        getCurrentDirectory: () => cwd,
+        getNewLine: () => '\n',
+      }),
+    )
+  }
+
+  const browser = keys.filter(
+    (key) => !/(\/bun|\/icons|\/unocss|\/pandacss\/preset|\/app-commands\/ai-sdk)$/.test(key),
+  )
+
+  await Bun.write(join(cwd, 'web.ts'), imports(browser) + "\nimport './browser'\n")
+  console.log(
+    'Verified',
+    keys.length,
+    'module imports and declarations. Bundling',
+    browser.length,
+    'browser entries.',
+  )
+}
+
+async function bundleBrowser() {
+  const result = await Bun.build({
+    entrypoints: [join(cwd, 'web.ts')],
+    target: 'browser',
+    outdir: cwd,
+    define: {
+      'process.env': '{}',
+      'process.env.NODE_ENV': '"production"',
+      'process.env.ONE_PLATFORM': '"web"',
+      'process.env.VXRN_PLATFORM': '"web"',
+    },
+    plugins: [
+      {
+        name: 'one-wasm-url',
+        setup(build) {
+          build.onResolve({ filter: /\.wasm\?url$/ }, (a) => ({
+            path: resolve(dirname(a.importer), a.path.split('?')[0]),
+          }))
+
+          build.onLoad({ filter: /\.wasm$/ }, async (a) => ({
+            contents: await Bun.file(a.path).bytes(),
+            loader: 'file',
+          }))
+        },
+      },
+    ],
+  })
+
+  assert(result.success, result.logs.join('\n'))
+}
+
 async function testHydration() {
   const html = bun('--conditions=octane-ssr', 'server.ts')
 
   assert.match(html, /<p class="counter">Ada 1<\/p>/)
-  bun('build', 'browser.ts', '--target=browser', '--outfile=browser.js')
+  await bundleBrowser()
 
   const browser = await chromium.launch({ channel: 'chrome' })
 
@@ -45,15 +159,27 @@ async function testHydration() {
     const page = await browser.newPage()
     const errors: string[] = []
 
-    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('pageerror', (error) => errors.push(error.stack?.slice(0, 450) ?? error.message))
     page.setDefaultTimeout(5000)
-    await page.setContent('<main>' + html + '</main><aside></aside>')
+    await page.setContent(
+      '<main>' +
+        html +
+        '</main><aside></aside><div id="input"></div><div id="switch"></div><div id="slider"></div><div id="grid"></div><div id="pad"></div><div id="accordion"></div><div id="swap"></div>',
+    )
 
     const original = await page.locator('p').elementHandle()
 
     assert(original)
-    await page.addScriptTag({ path: join(cwd, 'browser.js'), type: 'module' })
-    await page.locator('aside span').waitFor()
+    await page.addStyleTag({ path: join(cwd, 'web.css') })
+    await page.addScriptTag({ path: join(cwd, 'web.js'), type: 'module' })
+    await page
+      .locator('aside span')
+      .waitFor()
+      .catch((error) => {
+        assert.deepEqual(errors, [])
+        throw error
+      })
+
     assert(await original.evaluate((node) => node === document.querySelector('p')))
 
     const check = async (renders: number, disposals = 0) => {
@@ -69,6 +195,22 @@ async function testHydration() {
     }
 
     await check(1)
+    await page.getByRole('textbox', { name: 'Name' }).fill('Kit')
+    assert.equal(await page.evaluate('window.value'), 'Kit')
+    await page.getByText('Beth').waitFor()
+    await page.getByText('Initial', { exact: true }).waitFor()
+    await page.evaluate("window.show('Replacement')")
+    await page.getByText('Replacement', { exact: true }).waitFor()
+    await page.getByText('Initial', { exact: true }).waitFor({ state: 'detached' })
+    await page.getByRole('button', { name: 'Position' }).press('ArrowRight')
+    assert.deepEqual(await page.evaluate('window.point'), { x: 1, y: 0 })
+    await page.getByRole('button', { name: 'Details' }).click()
+    await page.getByText('More information').waitFor()
+    await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight')
+    assert.equal(await page.evaluate('window.zoom'), 6)
+    await page.getByRole('switch', { checked: true }).click()
+    await page.getByRole('switch', { checked: false }).waitFor()
+    assert.deepEqual(await page.evaluate('window.store.getSnapshot()'), { on: false })
     await page.evaluate("window.state.ignored++; window.form.values.second = 'Mary'")
     await page.getByText('Mary').waitFor()
     await check(1)
@@ -88,6 +230,14 @@ async function testHydration() {
 try {
   const tarball = join(tools, 'dist', 'onyxia-js-octane-' + version + '.tgz')
 
+  const peers = Object.fromEntries(
+    Object.entries(onyxia.devDependencies).filter(
+      ([name]) =>
+        (name in onyxia.peerDependencies && !name.includes('react')) ||
+        ['@pandacss/dev', '@types/bun', '@types/react'].includes(name),
+    ),
+  )
+
   await cp(join(tools, 'consumer'), cwd, { recursive: true })
   await cp(tarball, join(cwd, 'package.tgz'))
   await Bun.write(
@@ -95,7 +245,11 @@ try {
     JSON.stringify({
       private: true,
       type: 'module',
-      dependencies: { '@onyxia-js/octane': './package.tgz', octane: devDependencies.octane },
+      dependencies: {
+        ...peers,
+        '@onyxia-js/octane': './package.tgz',
+        octane: devDependencies.octane,
+      },
     }),
   )
 
@@ -105,28 +259,9 @@ try {
   const pkg = await Bun.file(installed).json()
 
   assert.equal(pkg.version, version)
-  assert.deepEqual(Object.keys(pkg.exports), ['./cx', './valtio', './valtio/form'])
+  await verifyModules(pkg)
+  bun('--conditions=octane-ssr', 'icons.ts')
   assert(!(await Bun.file(join(cwd, 'node_modules/react/package.json')).exists()))
-  execFileSync(
-    join(tools, '../node_modules/.bin/tsc'),
-    [
-      '--strict',
-      '--noEmit',
-      '--typeRoots',
-      join(tools, '../node_modules/@types'),
-      '--types',
-      'node',
-      '--target',
-      'ES2022',
-      '--module',
-      'Preserve',
-      '--allowImportingTsExtensions',
-      'browser.ts',
-      'server.ts',
-    ],
-    { cwd, stdio: 'inherit' },
-  )
-
   await testState()
   await testHydration()
   console.log('Verified Octane package types, state, SSR and browser hydration')
