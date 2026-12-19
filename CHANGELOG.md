@@ -1,5 +1,349 @@
 # Changelog
 
+## 1.0.0-beta.8 (2026-12-19)
+
+### Edit artwork and animations
+
+Link width and height, adjust rotation, and export a gradient as CSS with the [artwork controls](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#edit-artwork-properties).
+
+```tsx
+import { AngleInput, GradientPicker, VectorInput, formatGradient } from 'onyxia/controls'
+
+function Artwork() {
+  return (
+    <>
+      <VectorInput label="Size" defaultValue={[120, 80]} min={0} linked unit="px" />
+      <AngleInput label="Rotation" defaultValue={45} />
+      <GradientPicker label="Fill" onValueChange={fill => console.log(formatGradient(fill))} />
+    </>
+  )
+}
+```
+
+Drag both ends of a range together, loop playback, or edit an SVG path with the [animation controls](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#tune-animation-and-artwork).
+
+```tsx
+import { PathEditor, ProgressEditor, Slider } from 'onyxia/controls'
+
+function AnimationTools() {
+  return (
+    <>
+      <Slider label="Window" defaultValue={[20, 80]} min={0} max={100} dragRange />
+      <ProgressEditor label="Travel" duration={2} loop onValueChange={console.log} />
+      <PathEditor label="Trail" defaultValue="M 10 100 C 60 100 180 30 260 30" onValueChange={console.log} />
+    </>
+  )
+}
+```
+
+#### Limitations
+
+- Paths must start with one absolute move and contain only open cubic Bézier segments.
+- Gradient stops must use hex, RGB, HSL, or `transparent` and appear in ascending order by offset.
+
+### DevTools moves to its own package
+
+**Breaking change.** Install `@onyxia-js/devtools` and replace the `onyxia/devtools` prefix in imports and plugin configuration. Keep existing suffixes such as `/bridge` and `/ui`. See the [DevTools guide](https://github.com/onyxia-js/devtools) for setup.
+
+```ts
+import { devtoolsPlugin } from '@onyxia-js/devtools'
+
+export default {
+  bun: {
+    plugins: [devtoolsPlugin({ instrumentation: ['@onyxia-js/devtools/workspace'] })],
+  },
+}
+```
+
+### Expose app commands to AI models and render generated layouts
+
+Expose selected commands as [AI SDK tools](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/ai-sdk/README.md). The SDK requests approval by default.
+
+```ts
+import { registerAppCommand } from 'onyxia/app-commands'
+import { commandTool } from 'onyxia/app-commands/ai-sdk'
+
+registerAppCommand({
+  id: 'clock.read',
+  title: 'Read UTC time',
+  result: { fields: { now: { type: 'string' } } },
+  run: () => ({ now: new Date().toISOString() }),
+})
+export const tools = { readClock: commandTool('clock.read') }
+```
+
+Validate generated layouts against the [catalog](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/catalog/README.md) and apply your own CSS classes and variants through the [One registry](https://github.com/onyxia-js/onyxia/blob/main/src/json-render/README.md).
+
+```tsx
+import { JSONUIProvider, Renderer, type Spec } from '@json-render/react'
+import { createOnyxiaRegistry } from 'onyxia/json-render'
+import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+
+const variants = { Stack: { card: 'reportCard', inset: 'reportInset' } }
+const onyxiaCatalog = createOnyxiaCatalog(variants)
+const onyxiaRegistry = createOnyxiaRegistry({ classNames: { Stack: 'report' }, variants })
+
+function Report({ spec }: { spec: Spec }) {
+  if (!onyxiaCatalog.validate(spec).success) return null
+  return (
+    <JSONUIProvider registry={onyxiaRegistry}>
+      <Renderer registry={onyxiaRegistry} spec={spec} />
+    </JSONUIProvider>
+  )
+}
+```
+
+#### Limitations
+
+Tools run in the process that registered the command. Recreate them when the registry changes. Each handler must still check authorization.
+
+### Build custom controls with React hooks
+
+**Behavior change.** `useTypeahead` now highlights the first enabled result automatically, matching `Typeahead`. Use the [search field bindings](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#build-a-custom-search-surface) to keep keyboard navigation in your own markup.
+
+```tsx
+import { useTypeahead } from 'onyxia/controls'
+
+function Cities() {
+  const field = useTypeahead({ options: [{ value: 'nyc', label: 'New York' }] })
+  return (
+    <div {...field.rootProps}>
+      <label {...field.labelProps}>City</label>
+      <input {...field.inputProps} />
+      {field.open && (
+        <div {...field.listProps}>
+          {field.results.map(city => (
+            <div key={city.value} {...field.getOptionProps(city)}>{city.label}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+```
+
+The [color picker](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#build-custom-color-controls) now preserves exact RGB values when changing opacity or displaying a CSS color. Use `useColorPicker` to commit a change from your own button.
+
+```tsx
+import { useColorPicker } from 'onyxia/controls'
+
+function Accent({ save }: { save: (value: string) => void }) {
+  const color = useColorPicker({ defaultValue: '#0088cc', onValueCommit: save })
+  return (
+    <button type="button" onClick={() => color.setAlpha(0.5, true)}>
+      Save {color.hex} at half opacity
+    </button>
+  )
+}
+```
+
+Compose a [sortable list](https://github.com/onyxia-js/onyxia/blob/main/src/sortable-list/README.md#bind-a-custom-viewport-and-rows) from your own viewport and row components.
+
+```tsx
+import { useState } from 'react'
+import { useSortableList, useSortableRow, type SortableListState } from 'onyxia/sortable-list'
+
+function Queue() {
+  const [items, setItems] = useState(['Apple', 'Pear', 'Plum'])
+  const list = useSortableList({ items, getId: item => item, onReorder: setItems })
+  return (
+    <ol ref={list.viewportRef} style={{ height: 240, overflowY: 'auto' }}>
+      {list.indices.map(index => <Row key={list.ids[index]} list={list} index={index} />)}
+    </ol>
+  )
+}
+
+function Row({ list, index }: { list: SortableListState<string>, index: number }) {
+  const row = useSortableRow(list, index)
+  return (
+    <li ref={row.rowRef} style={{ position: 'relative', top: row.layoutOffset }}>
+      <div motion={row.motion}>
+        <button type="button" {...row.handleProps}>Move {list.items[index]}</button>
+        <button type="button" {...row.moveUpProps}>Up</button>
+        <button type="button" {...row.moveDownProps}>Down</button>
+      </div>
+    </li>
+  )
+}
+```
+
+### Subscribe to video state in each control
+
+Playback progress can now update the seek bar without rerendering the play button or its parent. Onyxia now includes Valtio as a runtime dependency.
+
+**Breaking change for [custom video controls](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md#subscribe-inside-each-control) and Lightbox video transports.** Direct reads no longer subscribe to updates. Call `useSnapshot(player.state$)` in each control, read `muted` from the snapshot instead of `player.muted`, and pass the snapshot to `player.getSeekProps(state)`.
+
+```tsx
+import { Slider } from 'onyxia/controls'
+import { useSnapshot } from 'onyxia/valtio'
+import { useVideo, type VideoController } from 'onyxia/video'
+
+function Clip({ src }: { src: string }) {
+  const player = useVideo({ src })
+  return (
+    <section>
+      {player.surface}
+      <Transport player={player} />
+      <Seek player={player} />
+    </section>
+  )
+}
+
+function Seek({ player }: { player: VideoController }) {
+  const state = useSnapshot(player.state$)
+  return <Slider aria-label="Seek" {...player.getSeekProps(state)} />
+}
+
+function Transport({ player }: { player: VideoController }) {
+  const { playing, muted } = useSnapshot(player.state$)
+  return (
+    <>
+      <button type="button" onClick={playing ? player.pause : player.play}>
+        {playing ? 'Pause' : 'Play'}
+      </button>
+      {player.capabilities.mute && (
+        <button type="button" aria-pressed={muted} onClick={() => player.setMuted(!muted)}>
+          Mute
+        </button>
+      )}
+    </>
+  )
+}
+```
+
+### Play Pulsar haptics on press
+
+Pass a Pulsar preset or custom pattern to [PressFeedback](https://github.com/onyxia-js/onyxia/blob/main/src/polish/README.md#choose-a-press-haptic) to play it on pointer down.
+
+```tsx
+import { PressFeedback } from 'onyxia/polish'
+
+function Choices({ choose }: { choose: (id: string) => void }) {
+  return (
+    <>
+      <PressFeedback haptic="selection">
+        <button onClick={() => choose('a')}>A</button>
+      </PressFeedback>
+      <PressFeedback haptic={[{ at: 0, intensity: 0.8 }, { at: 60, intensity: 0 }]}>
+        <button onClick={() => choose('b')}>B</button>
+      </PressFeedback>
+    </>
+  )
+}
+```
+
+#### Limitations
+
+Unsupported effects are silent. Pulsar effects require a supported iOS or Android device and [platform setup](https://github.com/onyxia-js/onyxia/blob/main/src/pulsar/README.md).
+
+### Let users edit command palette shortcuts
+
+Set `palette: true` to include a registered command in `useAppCommandPalette()`. Pass a shortcut map and change handler to let users record, clear, or reset shortcuts.
+
+```tsx
+import { useState } from 'react'
+import { registerAppCommand } from 'onyxia/app-commands'
+import { CommandPalette, useAppCommandPalette } from 'onyxia/app-commands/palette'
+
+registerAppCommand({
+  id: 'clock.show',
+  title: 'Log current time',
+  palette: true,
+  run() {
+    console.log(new Date())
+  },
+})
+
+export function AppPalette() {
+  const commands = useAppCommandPalette()
+  const [shortcuts, setShortcuts] = useState<Record<string, string | null>>({})
+  return (
+    <CommandPalette
+      commands={commands}
+      shortcuts={shortcuts}
+      onShortcutsChange={setShortcuts}
+    />
+  )
+}
+```
+
+**Breaking change for custom palettes.** Replace `CommandPaletteDialog` and `CommandPaletteSearch` with one `CommandPalette.Root`. Set the opening shortcut on the root and render one item per list callback.
+
+```tsx
+import { CommandPalette as Palette, type PaletteCommand } from 'onyxia/app-commands/palette'
+
+function Commands({ commands }: { commands: PaletteCommand[] }) {
+  return (
+    <Palette.Root commands={commands} shortcut="mod+k">
+      <Palette.Trigger>Commands</Palette.Trigger>
+      <Palette.Content aria-label="Commands">
+        <Palette.Input />
+        <Palette.List aria-label="Commands">
+          {({ command }) => <Palette.Item command={command}><Palette.Label /></Palette.Item>}
+        </Palette.List>
+        <Palette.Close>Close</Palette.Close>
+      </Palette.Content>
+    </Palette.Root>
+  )
+}
+```
+
+See the [command palette guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/palette/README.md).
+
+#### Limitations
+
+- The palette skips registered commands that require input without defaults.
+- Recording requires a hardware keyboard and captures one Control or Command combination at a time.
+- Save the shortcut map in app preferences to keep edits across launches.
+
+### Use the default Lottie renderer in custom players
+
+`useLottie` selects the same renderer as `Lottie`. Attach the player to a container and render its surface inside it on web, Android, iOS, and macOS.
+
+```tsx
+import { useLottie } from 'onyxia/lottie'
+
+function Preview({ url }: { url: string }) {
+  const player = useLottie({ source: { url }, autoPlay: false })
+  return (
+    <section>
+      <div ref={player.attach} style={{ width: 200, height: 200 }}>{player.surface}</div>
+      <button onClick={player.play}>Play</button>
+    </section>
+  )
+}
+```
+
+See the [Lottie guide](https://github.com/onyxia-js/onyxia/blob/main/src/lottie/README.md).
+
+#### Limitations
+
+Rebuild the Android app to include the native renderer. Local symlink installs need the [sandbox’s Kotlin path configuration](../sandbox/one.config.ts). Linux and Windows require a custom renderer. The built-in web renderer disables expressions by default.
+
+### One compatibility and camera interruptions
+
+**Breaking change.** Update One to meet the [new peer requirement](package.json). Onyxia now relies on One's promise-based macOS save panel and camera recording handles.
+
+A [camera session](src/camera/README.md#observe-a-recording-session) reports completion or failure even when the host ends a take before you press Stop.
+
+```ts
+import { createCameraSession, type CameraHandle } from 'onyxia/camera'
+
+async function record(camera: CameraHandle) {
+  const session = createCameraSession(camera)
+  session.subscribe(({ recording, error }) => {
+    if (recording) console.log(recording.uri)
+    if (error) console.error(error)
+  })
+  await session.startRecording()
+  return session
+}
+```
+
+### Robot state machine modules removed
+
+**Breaking change.** Onyxia no longer exports `onyxia/robot` or `onyxia/robot/react`. Replace any state machines and React hooks that depend on these modules before upgrading.
+
 ## 1.0.0-beta.7 (2026-12-15)
 
 ### Add interaction feedback to One controls
