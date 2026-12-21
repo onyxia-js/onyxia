@@ -50,6 +50,12 @@ Use CSS Modules (`*.module.css`) whenever you need a stylesheet. Import the modu
 - Prefer shared implementations and One's cross-platform APIs. When behavior or imports differ substantially by host, isolate them in `.<platform>.ts` or `.<platform>.tsx` files and import the module without the platform suffix. Use `One.platform` for small runtime branches. Do not use `process.env.ONE_PLATFORM` in Onyxia code. When changing this boundary, verify that the built package resolves the intended platform implementation for consumers.
 - Do not use a WebView as a workaround for native support on iOS, Android, Linux, or macOS unless the user explicitly requests that workaround. Fix missing native behavior at the appropriate layer and report any host gaps that remain.
 
+## Runtime validation
+
+- Use ArkType for Onyxia-owned runtime schemas. Define reusable schemas at module scope and call `schema.allows(value)` directly for type guards. Avoid forwarding functions such as `isCubicBezier(value)`. When an existing public guard must stay callable, export a direct alias to `schema.allows`.
+- Use native Zod schemas in `onyxia/json-render/catalog`. json-render uses Zod schema metadata to generate prompts, and consumers can compose the prop schemas with methods such as `.extend()`.
+- The package build runs `ark emit` after TypeScript compilation. Keep `@ark/aot` as a dev dependency and `arktype` as a runtime dependency because the emitted validators import `arktype/runtime`. Run `bun run test` to verify precompilation and validation behavior when changing schemas.
+
 ## Manage state in component hooks
 
 Default to `onyxia/valtio` for headless hooks that manage multiple pieces of UI state. Use React state for a single independent value such as a toggle or selected tab. Derive values from existing inputs wherever possible. Keep continuous motion and gestures in One reactive values, and use refs for DOM resources and imperative bookkeeping.
