@@ -4,18 +4,14 @@ hype: 20
 
 ### Precompiled ArkType validation
 
-Onyxia now precompiles its ArkType validators when building the package. The built-in json-render component definitions still compose into custom catalogs. Their prop validators no longer expose Zod composition methods such as `extend()`. Use `createOnyxiaCatalog` to add variant names to the built-in components.
+Onyxia builds validators such as `isFileError` ahead of time so the packaged checks run without compiling a schema at startup.
 
 ```ts
-import { createOnyxiaCatalog } from 'onyxia/json-render/catalog'
+import { isFileError } from 'onyxia/files'
 
-const catalog = createOnyxiaCatalog({ Stack: { card: 'app-card' } })
-const result = catalog.validate({
-  root: 'panel',
-  elements: {
-    panel: { type: 'Stack', props: { gap: 12, variant: 'card' }, children: [] },
-  },
-})
+export function fileErrorCode(error: unknown) {
+  return isFileError(error) ? error.code : undefined
+}
 ```
 
-See the [json-render catalog guide](../src/json-render/catalog/README.md).
+See the [files guide](../src/files/README.md).

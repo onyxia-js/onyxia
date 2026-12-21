@@ -271,6 +271,7 @@
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2",
     "typescript": "^6.0.3",
-    "valtio": "^2.3.2"
+    "valtio": "^2.3.2",
+    "zod": "^4"
   }
 }

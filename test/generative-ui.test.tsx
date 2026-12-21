@@ -5,7 +5,8 @@ import { defineRegistry, JSONUIProvider, Renderer } from '@json-render/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { registerAppCommand } from 'onyxia/app-commands'
 import { commandTool } from 'onyxia/app-commands/ai-sdk'
-import { createOnyxiaCatalog, onyxiaCatalog } from 'onyxia/json-render/catalog'
+import { createOnyxiaCatalog, onyxiaCatalog, onyxiaComponents } from 'onyxia/json-render/catalog'
+import { z } from 'zod'
 import { createOnyxiaRegistry, onyxiaRegistry, onyxiaViews } from 'onyxia/json-render'
 
 test('tools expose only the selected command and retain validation and defaults', async () => {
@@ -92,6 +93,13 @@ test('catalog prompts and validates bounded chart props', () => {
       elements: { chart: { ...spec.elements.chart, props: { ...props, width: 79 } } },
     }).success,
   ).toBe(false)
+})
+
+test('app catalogs can extend the built-in Zod prop schemas', () => {
+  const props = onyxiaComponents.Stack.props.extend({ title: z.string() })
+
+  expect(props.safeParse({ gap: 12, title: 'Summary' }).success).toBe(true)
+  expect(props.safeParse({ gap: 12 }).success).toBe(false)
 })
 
 test('renders generated children through the json-render registry', () => {

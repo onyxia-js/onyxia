@@ -541,7 +541,7 @@ export default {
 
 Import `commandTool` from `onyxia/app-commands/ai-sdk` and pass `tools: { readClock: commandTool('clock.read') }` to the AI SDK after registering that command in the same process. SDK approval defaults to on. Rebuild tools when registrations change.
 
-Import `onyxiaCatalog` from `onyxia/json-render/catalog` for `onyxiaCatalog.prompt()` and `onyxiaCatalog.validate(spec)`. In the One app, import `onyxiaRegistry` from `onyxia/json-render` and pass it to both JSONUIProvider and Renderer from `@json-render/react`. The registry includes Stack, Chart, Switch and DataGrid. Use `onyxiaComponents` as catalog entries, and use `createOnyxiaCatalog` to configure built-in variants.
+Import `onyxiaCatalog` from `onyxia/json-render/catalog` for `onyxiaCatalog.prompt()` and `onyxiaCatalog.validate(spec)`. In the One app, import `onyxiaRegistry` from `onyxia/json-render` and pass it to both JSONUIProvider and Renderer from `@json-render/react`. The registry includes Stack, Chart, Switch and DataGrid.
 
 For [styled views](../../src/json-render/README.md#style-the-built-in-views), use `createOnyxiaRegistry({ classNames: { Stack: styles.stack }, variants })` from `onyxia/json-render` and `createOnyxiaCatalog(variants)` from `onyxia/json-render/catalog`. Set `variants = { Stack: { card: styles.card } }` to let the model select `card`. CSS Modules and Panda recipes both supply class strings.
 
