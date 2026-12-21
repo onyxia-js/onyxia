@@ -69,6 +69,31 @@ test('catalog accepts bindings and rejects malformed resolved props', () => {
   expect(onyxiaViews.DataGrid({ props: {} } as never)).toBeNull()
 })
 
+test('catalog prompts and validates bounded chart props', () => {
+  const props = {
+    accessibilityLabel: 'Monthly sales',
+    type: 'bar',
+    width: 280,
+    height: 180,
+    data: [{ x: 'Jan', y: 12 }],
+  }
+
+  const spec = {
+    root: 'chart',
+    elements: { chart: { type: 'Chart', props, children: [] } },
+  }
+
+  expect(onyxiaCatalog.prompt()).toContain('"bar"')
+  expect(onyxiaCatalog.validate(spec).success).toBe(true)
+  expect(onyxiaCatalog.jsonSchema()).toBeDefined()
+  expect(
+    onyxiaCatalog.validate({
+      ...spec,
+      elements: { chart: { ...spec.elements.chart, props: { ...props, width: 79 } } },
+    }).success,
+  ).toBe(false)
+})
+
 test('renders generated children through the json-render registry', () => {
   const spec = {
     root: 'stack',

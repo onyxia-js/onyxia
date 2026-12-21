@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import { One } from 'one'
 import { localFileInfo } from './local-file'
 import {
@@ -58,14 +59,11 @@ export interface FileError extends Error {
   readonly code: FileErrorCode
 }
 
+const fileErrorShape = type.instanceOf(Error).and({ code: 'string' })
+
 /** Identify an error with an Onyxia files code. Platform errors can have their own codes. */
 export function isFileError(error: unknown): error is FileError {
-  return (
-    error instanceof Error &&
-    'code' in error &&
-    typeof error.code === 'string' &&
-    hasFileErrorCode(error.code)
-  )
+  return fileErrorShape.allows(error) && hasFileErrorCode(error.code)
 }
 
 const attachmentBrand: unique symbol = Symbol('attachment')

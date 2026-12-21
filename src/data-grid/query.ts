@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import type {
   ColumnFiltersState,
   GroupingState,
@@ -268,6 +269,10 @@ function record(value: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
+export const rowIndexOffsetSchema = type('0 <= number.integer <= 9007199254740991')
+
+const safeInteger = type('-9007199254740991 <= number.integer <= 9007199254740991')
+
 function validInteger(value: unknown, minimum: number): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
+  return safeInteger.allows(value) && value >= minimum
 }

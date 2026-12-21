@@ -1,17 +1,16 @@
+import { type } from 'arktype'
 import { constructFilterFn } from '@tanstack/table-core'
 
 /** Inclusive calendar-date bounds in YYYY-MM-DD form. Null leaves a bound open. */
 export type GridDateRange = readonly [string | null, string | null]
 
-function isCalendarDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false
-  }
-
+const calendarDate = type(/^\d{4}-\d{2}-\d{2}$/).narrow((value) => {
   const date = new Date(`${value}T00:00:00.000Z`)
 
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-}
+})
+
+const isCalendarDate = calendarDate.allows
 
 /** Parses an inclusive date range. Blanks are open bounds. Invalid or reversed dates return undefined. */
 export function parseGridDateRange(start: string, end: string): GridDateRange | undefined {

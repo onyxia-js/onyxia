@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import { constructFilterFn, type RowData } from '@tanstack/table-core'
 import type {
   DataGridColumnFilter,
@@ -6,14 +7,11 @@ import type {
   GridFacetValue,
 } from 'onyxia/data-grid/index.js'
 
-function isFacetValue(value: unknown): value is GridFacetValue {
-  return (
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  )
-}
+const facetValue = type(
+  'null | string | number | number.NaN | number.Infinity | number.NegativeInfinity | boolean',
+)
+
+const isFacetValue = facetValue.allows
 
 function readSelection(value: unknown) {
   return new Set(Array.isArray(value) ? value.filter(isFacetValue) : [])

@@ -180,7 +180,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.lightbox-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/controls/controls.module.css dist/controls/ && cp src/polish/transitions.module.css dist/polish/ && cp src/app-commands/palette/palette.module.css dist/app-commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/charts/chart.module.css dist/charts/ && cp src/image-crop/image-crop.module.css dist/image-crop/ && cp src/lightbox/viewer.module.css dist/lightbox/ && cp src/lightbox/LICENSE.lightbox dist/lightbox/ && cp src/video/video.module.css dist/video/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/recorder/native dist/recorder/ && cp -R src/video-frame/native dist/video-frame/ && bun scripts/copy-module-readmes.ts",
+    "build": "tsc && ark emit && tsc -p tsconfig.lightbox-web.json && bun scripts/build-lottie-native.ts && bun scripts/build-pulsar.ts && bun scripts/build-global-shortcuts-native.ts && cp src/controls/controls.module.css dist/controls/ && cp src/polish/transitions.module.css dist/polish/ && cp src/app-commands/palette/palette.module.css dist/app-commands/palette/ && cp src/power-search/power-search.module.css dist/power-search/ && cp src/charts/chart.module.css dist/charts/ && cp src/image-crop/image-crop.module.css dist/image-crop/ && cp src/lightbox/viewer.module.css dist/lightbox/ && cp src/lightbox/LICENSE.lightbox dist/lightbox/ && cp src/video/video.module.css dist/video/ && cp src/richtext/native-editor.module.css dist/richtext/ && cp -R src/recorder/native dist/recorder/ && cp -R src/video-frame/native dist/video-frame/ && bun scripts/copy-module-readmes.ts",
     "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
     "devtools:preview": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun run --cwd sandbox preview",
     "prepack": "bun run build",
@@ -191,6 +191,7 @@
     "postbuild": "bun scripts/build-tray.ts && bun scripts/rewrite-internal-imports.ts"
   },
   "devDependencies": {
+    "@ark/aot": "3.0.11",
     "@iconify-json/heroicons": "^1.2.3",
     "@json-render/core": "^0.24.0",
     "@json-render/react": "^0.24.0",
@@ -259,6 +260,7 @@
     "@tiptap/core": "^3",
     "@tiptap/pm": "^3",
     "@tiptap/starter-kit": "^3",
+    "arktype": "3.0.11",
     "colord": "2.9.3",
     "d3-format": "3.1.3",
     "d3-scale": "4.0.3",
@@ -269,7 +271,6 @@
     "saxes": "^6.0.0",
     "style-to-object": "^2.0.2",
     "typescript": "^6.0.3",
-    "valtio": "^2.3.2",
-    "zod": "^4"
+    "valtio": "^2.3.2"
   }
 }

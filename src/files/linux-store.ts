@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -75,8 +76,10 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
   }
 }
 
+const missingFile = type.instanceOf(Error).and({ code: "'ENOENT'" })
+
 function isMissingFile(error: unknown) {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+  return missingFile.allows(error)
 }
 
 async function assertStoredDirectory(path: string) {

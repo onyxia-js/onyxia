@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import type { ShortcutEvent } from 'onyxia/shortcuts/engine/types/public.js'
 import { compileBinding, normalizeScopes } from 'onyxia/shortcuts/engine/bindings/compileBinding.js'
 import {
@@ -1005,9 +1006,11 @@ function cloneContextTree(value: Record<string, unknown>): Record<string, unknow
   return next
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+const record = type('object').narrow(
+  (value): value is Record<string, unknown> => typeof value === 'object' && !Array.isArray(value),
+)
+
+const isPlainObject = record.allows
 
 function pauseOrScopeRejection(
   bindingScopes: readonly string[],

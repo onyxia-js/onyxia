@@ -1,4 +1,4 @@
-import * as z from 'zod/mini'
+import { type } from 'arktype'
 import {
   type Attachment,
   createAttachmentFromStream,
@@ -29,29 +29,13 @@ export interface StreamAcceptance {
   consume(source: ReadableStream<Uint8Array>): Promise<void>
 }
 
-const fileOfferSchema = z.object({
-  name: z
-    .string()
-    .check(
-      z.refine(
-        (name) =>
-          name.trim().length > 0 &&
-          name.length <= 255 &&
-          name !== '.' &&
-          name !== '..' &&
-          !/[/\\\0]/.test(name),
-        'Invalid filename.',
-      ),
-    ),
-  size: z
-    .number()
-    .check(
-      z.refine(
-        (size) => Number.isSafeInteger(size) && size >= 0,
-        'The file is larger than this device allows.',
-      ),
-    ),
-}) satisfies z.ZodMiniType<FileOffer>
+const fileOfferSchema = type({
+  '+': 'delete',
+  name: type('1 <= string <= 255').narrow(
+    (name) => name.trim().length > 0 && name !== '.' && name !== '..' && !/[/\\\0]/.test(name),
+  ),
+  size: '0 <= number.integer <= 9007199254740991',
+})
 
 /** A dedicated Iroh connection, compatible with the browser binding. */
 export interface TransferConnection {
@@ -382,29 +366,29 @@ function validateOffer(value: unknown, maxBytes: number): FileOffer {
     throw new Error('Invalid file offer.')
   }
 
-  const result = fileOfferSchema.safeParse(value)
+  const result = fileOfferSchema(value)
 
-  if (!result.success) {
-    if (result.error.issues.some(({ path }) => path[0] === 'name')) {
+  if (result instanceof type.errors) {
+    if (result.issues.some(({ path }) => path[0] === 'name')) {
       throw new Error('Invalid filename.')
     }
 
-    if (result.error.issues.some(({ path }) => path[0] === 'size')) {
+    if (result.issues.some(({ path }) => path[0] === 'size')) {
       throw new Error('The file is larger than this device allows.')
     }
 
     throw new Error('Invalid file offer.')
   }
 
-  if (result.data.size > maxBytes) {
+  if (result.size > maxBytes) {
     throw new Error('The file is larger than this device allows.')
   }
 
   const mimeType = 'mimeType' in value ? value.mimeType : undefined
 
   if (typeof mimeType === 'string' && /^[ -~]{1,128}$/.test(mimeType)) {
-    return { ...result.data, mimeType }
+    return { ...result, mimeType }
   }
 
-  return result.data
+  return result
 }

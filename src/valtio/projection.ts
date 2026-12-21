@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import { type ReadonlyProxy, proxy, readonly } from 'onyxia/valtio/state.js'
 
 /** Vanilla state that owns its data, writes, and change notifications. */
@@ -216,12 +217,15 @@ export function createProjection<State extends object, Write, Result>(
   }
 }
 
-function isContainer(value: unknown): value is Container {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
+const container = type('object').narrow((value): value is Container => {
   const prototype = Object.getPrototypeOf(value)
 
-  return Array.isArray(value) || prototype === Object.prototype || prototype === null
+  return (
+    typeof value === 'object' &&
+    (Array.isArray(value) || prototype === Object.prototype || prototype === null)
+  )
+})
+
+function isContainer(value: unknown): value is Container {
+  return container.allows(value)
 }

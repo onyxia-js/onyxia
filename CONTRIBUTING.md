@@ -14,6 +14,10 @@ fixes, including adding braces to control statements. Run
 [`.oxfmtrc.json`](.oxfmtrc.json). Use `bun run lint:markdown` to check module
 README conventions.
 
+## Building
+
+Run `bun run build` to compile Onyxia. The build uses Node.js 22.12 or later to run ArkType’s `ark emit` after TypeScript, so the packaged validators use `arktype/runtime`.
+
 ## Octane package
 
 The [`@onyxia-js/octane` package](https://github.com/onyxia-js/one-octane/tree/main/octane) builds Onyxia’s shared source for Octane. Its [build and release runbook](https://github.com/onyxia-js/one-octane/blob/main/.agents/octane.md) covers testing a local Onyxia checkout and verifying the packed consumer.

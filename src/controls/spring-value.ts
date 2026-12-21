@@ -1,3 +1,5 @@
+import { type } from 'arktype'
+
 /** Physical parameters for a spring with unit mass and zero initial velocity. */
 export type SpringParameters = Readonly<{
   /** Positive stiffness from 1 to 1000. */
@@ -11,23 +13,18 @@ export const springBounds = {
   damping: { min: 0, max: 100 },
 } as const
 
-export function isSpringParameters(value: unknown): value is SpringParameters {
-  if (!value || typeof value !== 'object' || Object.keys(value).length !== 2) {
-    return false
-  }
-
-  const { stiffness, damping } = value as Partial<SpringParameters>
-
-  return (
+const springParameters = type({
+  stiffness: `${springBounds.stiffness.min} <= number <= ${springBounds.stiffness.max}`,
+  damping: `${springBounds.damping.min} <= number <= ${springBounds.damping.max}`,
+}).narrow(
+  (value) =>
+    Object.keys(value).length === 2 &&
     Object.hasOwn(value, 'stiffness') &&
-    Object.hasOwn(value, 'damping') &&
-    typeof stiffness === 'number' &&
-    stiffness >= springBounds.stiffness.min &&
-    stiffness <= springBounds.stiffness.max &&
-    typeof damping === 'number' &&
-    damping >= springBounds.damping.min &&
-    damping <= springBounds.damping.max
-  )
+    Object.hasOwn(value, 'damping'),
+)
+
+export function isSpringParameters(value: unknown): value is SpringParameters {
+  return typeof value === 'object' && springParameters.allows(value)
 }
 
 export function sameSpringParameters(a: SpringParameters, b: SpringParameters) {

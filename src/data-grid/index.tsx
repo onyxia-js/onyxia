@@ -57,6 +57,7 @@ import {
   useGridKeyboard,
 } from 'onyxia/data-grid/keyboard.js'
 
+import { rowIndexOffsetSchema } from 'onyxia/data-grid/query.js'
 import { getGridLoadMore } from 'onyxia/data-grid/load-more.js'
 import {
   type DataGridMessages,
@@ -803,10 +804,11 @@ export function DataGrid<T extends RowData>({
   renderGrid,
   empty,
   renderEmpty,
-  request,
+  request: requestState,
   renderRequest,
   hasNextPage,
 }: DataGridProps<T>) {
+  const request: DataGridRequest | undefined = requestState
   const keyboardNavigation = treeGrid || enableKeyboardNavigation
   const labels = useMemo(
     () =>
@@ -1099,9 +1101,7 @@ export function DataGrid<T extends RowData>({
 
   function validRowIndexOffset(offset: number | undefined): offset is number {
     return (
-      offset !== undefined &&
-      Number.isSafeInteger(offset) &&
-      offset >= 0 &&
+      rowIndexOffsetSchema.allows(offset) &&
       Number.isSafeInteger(offset + groups.length + displayedCount)
     )
   }

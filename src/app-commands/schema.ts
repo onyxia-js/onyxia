@@ -1,3 +1,5 @@
+import { type } from 'arktype'
+
 // Adapted from Octane Xplat.
 
 /** One form field in an action. */
@@ -54,8 +56,11 @@ const FIELD_TYPES: ReadonlySet<string> = new Set([
 
 const ACTION_ID = /^[a-z0-9][a-z0-9._-]{1,127}$/i
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
+const record = type('object').narrow(
+  (value): value is Record<string, unknown> => typeof value === 'object' && !Array.isArray(value),
+)
+
+const isRecord = record.allows
 
 function validateField(field: unknown, path: string, problems: string[]) {
   if (!isRecord(field) || typeof field.type !== 'string' || !FIELD_TYPES.has(field.type)) {

@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import type { FileError, FileErrorCode } from 'onyxia/files/index.js'
 
 const codes: Record<FileErrorCode, true> = {
@@ -43,10 +44,10 @@ export function fileAbortError(signal: AbortSignal, message: string) {
   return fileError('E_ONYXIA_FILE_ABORTED', message, { cause: signal.reason })
 }
 
+const abortError = type({ name: "'AbortError'" }).narrow((value) => typeof value === 'object')
+
 export function isAbortError(error: unknown): boolean {
-  return (
-    typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError'
-  )
+  return abortError.allows(error)
 }
 
 export function checkSaveAbort(signal?: AbortSignal): void {

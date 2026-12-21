@@ -1,3 +1,5 @@
+import { type } from 'arktype'
+
 /** A pair of finite coordinates. */
 export type XYPoint = Readonly<{
   /** Horizontal coordinate. */
@@ -16,36 +18,21 @@ export type XYAxis = {
   step?: number
 }
 
+const xyAxis = type({ min: 'number', max: 'number', 'step?': 'number > 0 | undefined' }).narrow(
+  ({ min, max }) => max > min && Number.isFinite(max - min),
+)
+
+const xyPoint = type({ x: 'number', y: 'number' }).narrow(
+  (point) =>
+    Object.keys(point).length === 2 && Object.hasOwn(point, 'x') && Object.hasOwn(point, 'y'),
+)
+
 export function isXYAxis(value: unknown): value is XYAxis {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
-
-  const { min, max, step } = value as Partial<XYAxis>
-
-  return (
-    typeof min === 'number' &&
-    typeof max === 'number' &&
-    Number.isFinite(max - min) &&
-    max > min &&
-    (step === undefined || (typeof step === 'number' && Number.isFinite(step) && step > 0))
-  )
+  return typeof value === 'object' && xyAxis.allows(value)
 }
 
 export function isXYPoint(value: unknown): value is XYPoint {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
-
-  const { x, y } = value as Partial<XYPoint>
-
-  return (
-    Object.keys(value).length === 2 &&
-    Object.hasOwn(value, 'x') &&
-    Object.hasOwn(value, 'y') &&
-    Number.isFinite(x) &&
-    Number.isFinite(y)
-  )
+  return typeof value === 'object' && xyPoint.allows(value)
 }
 
 export function sameXYPoint(a: XYPoint, b: XYPoint) {

@@ -1,3 +1,4 @@
+import { type } from 'arktype'
 import type {
   Backend,
   NativeMenuItem,
@@ -27,9 +28,11 @@ type MenuCallback =
   | { type: 'checkbox'; item: TrayCheckboxItem }
   | { type: 'radio'; item: TrayRadioGroupItem; option: TrayRadioOption }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+const record = type('object').narrow(
+  (value): value is Record<string, unknown> => typeof value === 'object' && !Array.isArray(value),
+)
+
+const isRecord = record.allows
 
 function fail(code: ConstructorParameters<typeof TrayError>[0], message: string): never {
   throw new TrayError(code, message)
