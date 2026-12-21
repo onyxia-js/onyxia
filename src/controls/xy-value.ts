@@ -18,22 +18,21 @@ export type XYAxis = {
   step?: number
 }
 
-const xyAxis = type({ min: 'number', max: 'number', 'step?': 'number > 0 | undefined' }).narrow(
-  ({ min, max }) => max > min && Number.isFinite(max - min),
+export const xyAxis = type({
+  min: 'number',
+  max: 'number',
+  'step?': 'number > 0 | undefined',
+}).narrow(
+  (axis) => typeof axis === 'object' && axis.max > axis.min && Number.isFinite(axis.max - axis.min),
 )
 
-const xyPoint = type({ x: 'number', y: 'number' }).narrow(
+export const xyPoint = type({ x: 'number', y: 'number' }).narrow(
   (point) =>
-    Object.keys(point).length === 2 && Object.hasOwn(point, 'x') && Object.hasOwn(point, 'y'),
+    typeof point === 'object' &&
+    Object.keys(point).length === 2 &&
+    Object.hasOwn(point, 'x') &&
+    Object.hasOwn(point, 'y'),
 )
-
-export function isXYAxis(value: unknown): value is XYAxis {
-  return typeof value === 'object' && xyAxis.allows(value)
-}
-
-export function isXYPoint(value: unknown): value is XYPoint {
-  return typeof value === 'object' && xyPoint.allows(value)
-}
 
 export function sameXYPoint(a: XYPoint, b: XYPoint) {
   return a.x === b.x && a.y === b.y

@@ -1099,13 +1099,6 @@ export function DataGrid<T extends RowData>({
     return side === (direction === 'rtl' ? 'end' : 'start') ? pinMotion.left : pinMotion.right
   }
 
-  function validRowIndexOffset(offset: number | undefined): offset is number {
-    return (
-      rowIndexOffsetSchema.allows(offset) &&
-      Number.isSafeInteger(offset + groups.length + displayedCount)
-    )
-  }
-
   const rootOffset = pageIndex * pageSize
   const branchPageRoots =
     !options.manualPagination && table.options.paginateExpandedRows === false
@@ -1121,11 +1114,11 @@ export function DataGrid<T extends RowData>({
   )
 
   const nominalPageOffset = expandedPageRange?.offset ?? rootOffset
-  const pageOffset = validRowIndexOffset(rowIndexOffset)
-    ? rowIndexOffset
-    : validRowIndexOffset(nominalPageOffset)
-      ? nominalPageOffset
-      : 0
+  const maxPageOffset = Number.MAX_SAFE_INTEGER - groups.length - displayedCount
+  const pageOffset =
+    [rowIndexOffset, nominalPageOffset].find(
+      (offset) => rowIndexOffsetSchema.allows(offset) && offset <= maxPageOffset,
+    ) ?? 0
 
   const count = options.manualPagination
     ? options.rowCount

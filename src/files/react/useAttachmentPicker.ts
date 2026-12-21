@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { fileError, isAbortError } from 'onyxia/files/file-error.js'
+import { fileError, abortError } from 'onyxia/files/file-error.js'
 import { type PickOptions, type PickResult, pick, releaseAll } from 'onyxia/files/index.js'
 
 import { rejectSelection, resolvePickerLimits } from 'onyxia/files/selection-limits.js'
@@ -88,7 +88,7 @@ export function useAttachmentPicker(
       } catch (error) {
         if (
           controller.signal.aborted &&
-          (error === controller.signal.reason || isAbortError(error))
+          (error === controller.signal.reason || abortError.allows(error))
         ) {
           return { status: 'cancelled' }
         }

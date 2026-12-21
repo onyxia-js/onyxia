@@ -6,7 +6,7 @@ import styles from './controls.module.css'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   clampAxis,
-  isXYAxis,
+  xyAxis,
   sameXYPoint,
   snapAxis,
   withinAxis,
@@ -58,7 +58,7 @@ export function useXYPad(
   const dragging = useRef(false)
   const surface = useRef<HTMLButtonElement | null>(null)
   const current = value ?? inner
-  const inactive = disabled || !isXYAxis(xAxis) || !isXYAxis(yAxis)
+  const inactive = disabled || !xyAxis.allows(xAxis) || !xyAxis.allows(yAxis)
 
   function commit(point: XYPoint) {
     if (
@@ -223,7 +223,7 @@ export function XYPad({ className, xLabel = 'X', yLabel = 'Y', ...options }: XYP
   const { point, current, commit, surfaceProps } = useXYPad(options)
   const { xAxis, yAxis, label } = options
   const percent = (value: number, axis: XYAxis) =>
-    isXYAxis(axis) ? ((clampAxis(value, axis) - axis.min) / (axis.max - axis.min)) * 100 : 0
+    xyAxis.allows(axis) ? ((clampAxis(value, axis) - axis.min) / (axis.max - axis.min)) * 100 : 0
 
   return (
     <fieldset className={cx(styles.xyPad, className)} aria-label={label}>

@@ -95,8 +95,8 @@ export function resolveGridQuery<T extends RowData>(
     !query ||
     !Array.isArray(query.sorting) ||
     !Array.isArray(query.columnFilters) ||
-    !validInteger(pagination?.pageIndex, 0) ||
-    !validInteger(pagination?.pageSize, 1)
+    !rowIndexOffsetSchema.allows(pagination?.pageIndex) ||
+    !pageSizeSchema.allows(pagination?.pageSize)
   ) {
     return
   }
@@ -105,7 +105,7 @@ export function resolveGridQuery<T extends RowData>(
   const pageSize =
     !pageSizes || pageSizes.includes(pagination.pageSize)
       ? pagination.pageSize
-      : pageSizes.find((size) => validInteger(size, 1))
+      : pageSizes.find(pageSizeSchema.allows)
 
   if (pageSize === undefined) {
     return
@@ -271,8 +271,4 @@ function record(value: unknown): Record<string, unknown> | undefined {
 
 export const rowIndexOffsetSchema = type('0 <= number.integer <= 9007199254740991')
 
-const safeInteger = type('-9007199254740991 <= number.integer <= 9007199254740991')
-
-function validInteger(value: unknown, minimum: number): value is number {
-  return safeInteger.allows(value) && value >= minimum
-}
+const pageSizeSchema = type('1 <= number.integer <= 9007199254740991')

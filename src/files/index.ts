@@ -15,7 +15,7 @@ import {
   fileAbortError,
   fileError,
   hasFileErrorCode,
-  isAbortError,
+  abortError,
 } from 'onyxia/files/file-error.js'
 
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from 'onyxia/files/linux-file.js'
@@ -59,12 +59,13 @@ export interface FileError extends Error {
   readonly code: FileErrorCode
 }
 
-const fileErrorShape = type.instanceOf(Error).and({ code: 'string' })
+const fileErrorShape = type
+  .instanceOf(Error)
+  .and({ code: 'string' })
+  .narrow((error): error is FileError => hasFileErrorCode(error.code))
 
 /** Identify an error with an Onyxia files code. Platform errors can have their own codes. */
-export function isFileError(error: unknown): error is FileError {
-  return fileErrorShape.allows(error) && hasFileErrorCode(error.code)
-}
+export const isFileError: (error: unknown) => error is FileError = fileErrorShape.allows
 
 const attachmentBrand: unique symbol = Symbol('attachment')
 
@@ -324,7 +325,7 @@ async function runPicker(
   picking = true
   try {
     const assets = await open().catch((error: unknown) => {
-      if (signal?.aborted || isAbortError(error)) {
+      if (signal?.aborted || abortError.allows(error)) {
         return null
       }
 
@@ -1678,7 +1679,7 @@ async function chooseSaveDestination(
     return destination
   } catch (error) {
     checkSaveAbort(signal)
-    if (isAbortError(error)) {
+    if (abortError.allows(error)) {
       return 'cancelled' as const
     }
 

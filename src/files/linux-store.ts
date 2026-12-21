@@ -43,7 +43,7 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
           size: info.size,
         }
       } catch (error) {
-        if (!isMissingFile(error)) {
+        if (!missingFile.allows(error)) {
           throw error
         }
 
@@ -68,7 +68,7 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
         await assertStoredDirectory(directory)
         await rm(new URL(uri), { force: true })
       } catch (error) {
-        if (!isMissingFile(error)) {
+        if (!missingFile.allows(error)) {
           throw error
         }
       }
@@ -77,10 +77,6 @@ export function linuxStoredFiles(namespace: string): StoredBackend {
 }
 
 const missingFile = type.instanceOf(Error).and({ code: "'ENOENT'" })
-
-function isMissingFile(error: unknown) {
-  return missingFile.allows(error)
-}
 
 async function assertStoredDirectory(path: string) {
   if (!(await lstat(path)).isDirectory()) {

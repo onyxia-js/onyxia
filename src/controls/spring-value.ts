@@ -13,19 +13,16 @@ export const springBounds = {
   damping: { min: 0, max: 100 },
 } as const
 
-const springParameters = type({
+export const springParameters = type({
   stiffness: `${springBounds.stiffness.min} <= number <= ${springBounds.stiffness.max}`,
   damping: `${springBounds.damping.min} <= number <= ${springBounds.damping.max}`,
 }).narrow(
   (value) =>
+    typeof value === 'object' &&
     Object.keys(value).length === 2 &&
     Object.hasOwn(value, 'stiffness') &&
     Object.hasOwn(value, 'damping'),
 )
-
-export function isSpringParameters(value: unknown): value is SpringParameters {
-  return typeof value === 'object' && springParameters.allows(value)
-}
 
 export function sameSpringParameters(a: SpringParameters, b: SpringParameters) {
   return a.stiffness === b.stiffness && a.damping === b.damping
@@ -49,7 +46,7 @@ export type SpringResponse = {
 
 /** Analyze a spring and sample its progress for plotting or replay. */
 export function analyzeSpring(parameters: SpringParameters): SpringResponse {
-  if (!isSpringParameters(parameters)) {
+  if (!springParameters.allows(parameters)) {
     throw new RangeError('Invalid spring parameters.')
   }
 

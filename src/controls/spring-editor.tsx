@@ -6,7 +6,7 @@ import styles from './controls.module.css'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   analyzeSpring,
-  isSpringParameters,
+  springParameters,
   type SpringParameters,
   sameSpringParameters,
   springBounds,
@@ -64,7 +64,7 @@ export function useSpringEditor({
   }, [position, current.stiffness, current.damping])
 
   function previewValue(next: SpringParameters | undefined) {
-    if (!disabled && (next === undefined || isSpringParameters(next))) {
+    if (!disabled && (next === undefined || springParameters.allows(next))) {
       position.set(0)
       setPreview(next)
       onPreview?.(next)
@@ -72,7 +72,7 @@ export function useSpringEditor({
   }
 
   function commit(next: SpringParameters) {
-    if (disabled || !isSpringParameters(next)) {
+    if (disabled || !springParameters.allows(next)) {
       return
     }
 

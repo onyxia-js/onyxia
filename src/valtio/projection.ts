@@ -100,7 +100,7 @@ export function createProjection<State extends object, Write, Result>(
 
         const next = source.getSnapshot()
 
-        if (!isContainer(next) || Array.isArray(next) !== Array.isArray(state$)) {
+        if (!container.allows(next) || Array.isArray(next) !== Array.isArray(state$)) {
           throw new TypeError(
             'A Valtio projection requires a consistent plain object or array root.',
           )
@@ -150,7 +150,7 @@ export function createProjection<State extends object, Write, Result>(
 
       let projected: unknown = value
 
-      if (isContainer(value)) {
+      if (container.allows(value)) {
         const key = Array.isArray(next) ? options.getArrayItemKey?.(value) : undefined
 
         if (key !== undefined) {
@@ -170,7 +170,7 @@ export function createProjection<State extends object, Write, Result>(
             : previousItems.get(key)
 
         const child =
-          isContainer(previous) && Array.isArray(previous) === Array.isArray(value)
+          container.allows(previous) && Array.isArray(previous) === Array.isArray(value)
             ? previous
             : proxy(Array.isArray(value) ? [] : {})
 
@@ -225,7 +225,3 @@ const container = type('object').narrow((value): value is Container => {
     (Array.isArray(value) || prototype === Object.prototype || prototype === null)
   )
 })
-
-function isContainer(value: unknown): value is Container {
-  return container.allows(value)
-}

@@ -961,14 +961,6 @@ Query the current client before rendering file actions. On the server all capabi
 export function getFileCapabilities(): FileCapabilities
 ```
 
-#### `isFileError`
-
-Identify an error with an Onyxia files code. Platform errors can have their own codes.
-
-```ts
-export function isFileError(error: unknown): error is FileError
-```
-
 #### `listStoredFiles`
 
 List current Onyxia file locations for reconciliation with the app's own records.
@@ -1262,6 +1254,14 @@ export function suggestFileName(name: string): string
 
 ```ts
 const attachmentBrand: unique symbol;
+```
+
+#### `isFileError`
+
+Identify an error with an Onyxia files code. Platform errors can have their own codes.
+
+```ts
+export const isFileError: (error: unknown) => error is FileError;
 ```
 
 ### Types

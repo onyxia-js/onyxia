@@ -8,17 +8,17 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { type CubicBezier, isCubicBezier, sameCubicBezier } from 'onyxia/controls/easing-value.js'
+import { type CubicBezier, cubicBezier, sameCubicBezier } from 'onyxia/controls/easing-value.js'
 
 import {
-  isSpringParameters,
+  springParameters,
   type SpringParameters,
   sameSpringParameters,
 } from 'onyxia/controls/spring-value.js'
 
 import {
-  isXYAxis,
-  isXYPoint,
+  xyAxis,
+  xyPoint,
   sameXYPoint,
   withinAxis,
   type XYAxis,
@@ -123,17 +123,17 @@ function accepts(entry: Omit<TweakEntry, 'override'>, value: TweakValue) {
       return typeof value === 'string' && hexColor.test(value)
     case 'xy':
       return (
-        isXYPoint(entry.value) &&
-        isXYPoint(value) &&
-        isXYAxis(input.xAxis) &&
-        isXYAxis(input.yAxis) &&
+        xyPoint.allows(entry.value) &&
+        xyPoint.allows(value) &&
+        xyAxis.allows(input.xAxis) &&
+        xyAxis.allows(input.yAxis) &&
         withinAxis(value.x, input.xAxis) &&
         withinAxis(value.y, input.yAxis)
       )
     case 'easing':
-      return isCubicBezier(entry.value) && isCubicBezier(value)
+      return cubicBezier.allows(entry.value) && cubicBezier.allows(value)
     case 'spring':
-      return isSpringParameters(entry.value) && isSpringParameters(value)
+      return springParameters.allows(entry.value) && springParameters.allows(value)
     default:
       return typeof value === input.type
   }
@@ -181,10 +181,12 @@ export function createTweakStore(): TweakStore {
       const previous = overrides.get(id)
       const unchanged =
         Object.is(previous, value) ||
-        (isXYPoint(value) && isXYPoint(previous) && sameXYPoint(previous, value)) ||
-        (isCubicBezier(value) && isCubicBezier(previous) && sameCubicBezier(previous, value)) ||
-        (isSpringParameters(value) &&
-          isSpringParameters(previous) &&
+        (xyPoint.allows(value) && xyPoint.allows(previous) && sameXYPoint(previous, value)) ||
+        (cubicBezier.allows(value) &&
+          cubicBezier.allows(previous) &&
+          sameCubicBezier(previous, value)) ||
+        (springParameters.allows(value) &&
+          springParameters.allows(previous) &&
           sameSpringParameters(previous, value))
 
       if (!unchanged) {
@@ -192,7 +194,7 @@ export function createTweakStore(): TweakStore {
           id,
           typeof value !== 'object'
             ? value
-            : isCubicBezier(value)
+            : cubicBezier.allows(value)
               ? Object.freeze([...value] as const)
               : Object.freeze({ ...value }),
         )
@@ -319,15 +321,15 @@ export function useTweak<T extends TweakValue>(
           ? 'color'
           : 'string'
 
-  const inferred: TweakInput = isCubicBezier(baseline)
+  const inferred: TweakInput = cubicBezier.allows(baseline)
     ? { type: 'easing' }
-    : isXYPoint(baseline)
+    : xyPoint.allows(baseline)
       ? {
           type: 'xy',
           xAxis: { min: Math.min(0, baseline.x), max: Math.max(1, baseline.x) },
           yAxis: { min: Math.min(0, baseline.y), max: Math.max(1, baseline.y) },
         }
-      : isSpringParameters(baseline)
+      : springParameters.allows(baseline)
         ? { type: 'spring' }
         : { type: scalarType }
 
@@ -344,11 +346,11 @@ export function useTweak<T extends TweakValue>(
         id: key,
         name:
           name ??
-          (isCubicBezier(baseline)
+          (cubicBezier.allows(baseline)
             ? 'Easing'
-            : isXYPoint(baseline)
+            : xyPoint.allows(baseline)
               ? 'Position'
-              : isSpringParameters(baseline)
+              : springParameters.allows(baseline)
                 ? 'Spring'
                 : String(baseline)),
         group,
@@ -361,7 +363,7 @@ export function useTweak<T extends TweakValue>(
   return (
     typeof override === typeof value &&
     Array.isArray(override) === Array.isArray(value) &&
-    isSpringParameters(override) === isSpringParameters(baseline)
+    springParameters.allows(override) === springParameters.allows(baseline)
       ? override
       : value
   ) as Widen<T>

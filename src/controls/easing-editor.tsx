@@ -5,7 +5,7 @@ import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
 import {
   type CubicBezier,
   formatCubicBezier,
-  isCubicBezier,
+  cubicBezier,
   sameCubicBezier,
 } from 'onyxia/controls/easing-value.js'
 
@@ -75,7 +75,7 @@ export function useEasingEditor({
     if (
       disabled ||
       activeHandle.current !== undefined ||
-      !isCubicBezier(next) ||
+      !cubicBezier.allows(next) ||
       sameCubicBezier(next, current)
     ) {
       return
