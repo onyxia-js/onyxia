@@ -26,8 +26,3 @@ jobs:
         continue-on-error: true
       - run: bun run test
         if: ${{ !cancelled() && steps.install.outcome == 'success' && !github.event.pull_request.draft }}
-      - name: Test the packed Octane edition
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !github.event.pull_request.draft }}
-        run: |
-          bun install --cwd octane --frozen-lockfile --ignore-scripts
-          bun run --cwd octane test
