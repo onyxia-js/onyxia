@@ -45,31 +45,36 @@ export type AppCommandValidation =
   | { ok: true; value: Record<string, unknown> }
   | { ok: false; errors: string[] }
 
-const FIELD_TYPES: ReadonlySet<string> = new Set([
-  'string',
-  'number',
-  'integer',
-  'boolean',
-  'object',
-  'array',
-])
+const actionId = type(/^[a-z0-9][a-z0-9._-]{1,127}$/i)
+const nonblankString = type(/\S/)
+const fieldKind = type("'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array'")
+const routeValue = type('object')
+  .narrow((value) => typeof value === 'function')
+  .or(nonblankString)
 
-const ACTION_ID = /^[a-z0-9][a-z0-9._-]{1,127}$/i
+const finiteNumber = type('number')
 
 const record = type('object').narrow(
   (value): value is Record<string, unknown> => typeof value === 'object' && !Array.isArray(value),
 )
 
-const isRecord = record.allows
+const fieldValues = {
+  string: type('string'),
+  number: type('number | number.NaN | number.Infinity | number.NegativeInfinity'),
+  integer: type('number.integer'),
+  boolean: type('boolean'),
+  object: record,
+  array: type('unknown[]'),
+}
 
 function validateField(field: unknown, path: string, problems: string[]) {
-  if (!isRecord(field) || typeof field.type !== 'string' || !FIELD_TYPES.has(field.type)) {
+  if (!record.allows(field) || !fieldKind.allows(field.type)) {
     problems.push(`${path}: missing or unknown field type`)
     return
   }
 
   if (field.pattern !== undefined) {
-    if (typeof field.pattern !== 'string') {
+    if (!fieldValues.string.allows(field.pattern)) {
       problems.push(`${path}.pattern: must be a string`)
     } else {
       try {
@@ -80,7 +85,7 @@ function validateField(field: unknown, path: string, problems: string[]) {
     }
   }
 
-  if (isRecord(field.fields)) {
+  if (record.allows(field.fields)) {
     for (const [name, nested] of Object.entries(field.fields)) {
       validateField(nested, `${path}.fields.${name}`, problems)
     }
@@ -96,7 +101,10 @@ const validateFields = (contract: unknown, path: string, problems: string[]) => 
     return
   }
 
-  if (!isRecord(contract) || (contract.fields !== undefined && !isRecord(contract.fields))) {
+  if (
+    !record.allows(contract) ||
+    (contract.fields !== undefined && !record.allows(contract.fields))
+  ) {
     problems.push(`${path}: must be a { fields } contract`)
     return
   }
@@ -110,42 +118,38 @@ const validateFields = (contract: unknown, path: string, problems: string[]) => 
 export function validateActionDeclaration(action: unknown): string[] {
   const problems: string[] = []
 
-  if (!isRecord(action)) {
+  if (!record.allows(action)) {
     return ['action declaration must be an object']
   }
 
-  if (typeof action.id !== 'string' || !ACTION_ID.test(action.id)) {
+  if (!actionId.allows(action.id)) {
     problems.push('id: required, 2-128 chars of [a-z0-9._-] starting alphanumeric')
   }
 
-  if (typeof action.title !== 'string' || !action.title.trim()) {
+  if (!nonblankString.allows(action.title)) {
     problems.push('title: required')
   }
 
-  if (action.group !== undefined && (typeof action.group !== 'string' || !action.group.trim())) {
+  if (action.group !== undefined && !nonblankString.allows(action.group)) {
     problems.push('group: must be a non-empty section label')
   }
 
-  if (
-    action.description !== undefined &&
-    (typeof action.description !== 'string' || !action.description.trim())
-  ) {
+  if (action.description !== undefined && !nonblankString.allows(action.description)) {
     problems.push('description: must be a non-empty string')
   }
 
   const effects = action.effects
 
-  if (effects !== undefined && (!isRecord(effects) || typeof effects.summary !== 'string')) {
+  if (
+    effects !== undefined &&
+    (!record.allows(effects) || !fieldValues.string.allows(effects.summary))
+  ) {
     problems.push('effects.summary: required')
   }
 
   const route = action.route
 
-  if (
-    route !== undefined &&
-    typeof route !== 'function' &&
-    (typeof route !== 'string' || !route.trim())
-  ) {
+  if (route !== undefined && !routeValue.allows(route)) {
     problems.push('route: must be a non-empty URL string or an input-derived function')
   }
 
@@ -155,29 +159,17 @@ export function validateActionDeclaration(action: unknown): string[] {
 }
 
 const checkValue = (field: AppCommandField, value: unknown, path: string, errors: string[]) => {
-  const typeOf = (v: unknown) =>
-    v === null
-      ? 'null'
-      : Array.isArray(v)
-        ? 'array'
-        : typeof v === 'number' && Number.isInteger(v)
-          ? 'integer'
-          : typeof v
+  if (!fieldKind.allows(field.type) || !fieldValues[field.type].allows(value)) {
+    const actual =
+      value === null
+        ? 'null'
+        : fieldValues.array.allows(value)
+          ? 'array'
+          : fieldValues.integer.allows(value)
+            ? 'integer'
+            : typeof value
 
-  const type = typeOf(value)
-  const matches =
-    field.type === 'number'
-      ? type === 'number' || type === 'integer'
-      : field.type === 'integer'
-        ? type === 'integer'
-        : field.type === 'object'
-          ? type === 'object'
-          : field.type === 'array'
-            ? type === 'array'
-            : type === field.type
-
-  if (!matches) {
-    errors.push(`${path}: expected ${field.type}, got ${type}`)
+    errors.push(`${path}: expected ${field.type}, got ${actual}`)
     return
   }
 
@@ -204,7 +196,7 @@ const checkValue = (field: AppCommandField, value: unknown, path: string, errors
   if (field.type === 'number' || field.type === 'integer') {
     const n = value as number
 
-    if (!Number.isFinite(n)) {
+    if (!finiteNumber.allows(n)) {
       errors.push(`${path}: expected a finite number`)
     }
 
@@ -282,7 +274,7 @@ function validateAgainst(
   value: unknown,
   basePath: string,
 ): AppCommandValidation {
-  if (!isRecord(value)) {
+  if (!record.allows(value)) {
     return {
       ok: false,
       errors: [`${basePath}: expected an object of named fields`],

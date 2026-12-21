@@ -32,14 +32,28 @@ const record = type('object').narrow(
   (value): value is Record<string, unknown> => typeof value === 'object' && !Array.isArray(value),
 )
 
-const isRecord = record.allows
+const menuText = type('string > 0')
+const menuItemKind = type(
+  "'action' | 'checkbox' | 'radio-group' | 'submenu' | 'section' | 'separator'",
+)
+
+const menuItems = type('unknown[]')
+const optionalBoolean = type('boolean | undefined')
+const optionalString = type('string | undefined')
+const optionalCallback = type('object')
+  .narrow((value) => typeof value === 'function')
+  .or('undefined')
+
+const iconPath = type(/^\//)
+const iconName = type(/\S/)
+const checkboxValue = type('boolean')
 
 function fail(code: ConstructorParameters<typeof TrayError>[0], message: string): never {
   throw new TrayError(code, message)
 }
 
 function resolveIcon(icon: TrayIcon | TrayOptions['icon']): TrayIcon {
-  if (!isRecord(icon)) {
+  if (!record.allows(icon)) {
     fail('invalid-icon', 'Tray icon configuration must be an object.')
   }
 
@@ -49,11 +63,11 @@ function resolveIcon(icon: TrayIcon | TrayOptions['icon']): TrayIcon {
     fail('invalid-icon', 'The macOS tray requires an icon or a macos icon override.')
   }
 
-  if (resolved.type === 'file' && (!resolved.path.startsWith('/') || !resolved.path.trim())) {
+  if (resolved.type === 'file' && !iconPath.allows(resolved.path)) {
     fail('invalid-icon', 'Tray icon file paths must be absolute and non-empty.')
   }
 
-  if (resolved.type === 'named' && !resolved.name.trim()) {
+  if (resolved.type === 'named' && !iconName.allows(resolved.name)) {
     fail('invalid-icon', 'Named tray icons need a non-empty platform icon name.')
   }
 
@@ -64,15 +78,11 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
   const siblingKeys = new Set<string>()
 
   for (const [index, row] of menu.entries()) {
-    if (!isRecord(row) || typeof row.key !== 'string' || row.key.length === 0) {
+    if (!record.allows(row) || !menuText.allows(row.key)) {
       fail('invalid-menu', `${path}[${index}] must have a non-empty key.`)
     }
 
-    if (
-      !['action', 'checkbox', 'radio-group', 'submenu', 'section', 'separator'].includes(
-        String(row.type),
-      )
-    ) {
+    if (!menuItemKind.allows(String(row.type))) {
       fail('invalid-menu', `${path}[${index}] has an unknown menu row type.`)
     }
 
@@ -81,16 +91,12 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
     }
 
     siblingKeys.add(row.key)
-    if (
-      row.type !== 'separator' &&
-      row.type !== 'radio-group' &&
-      (typeof row.label !== 'string' || row.label.length === 0)
-    ) {
+    if (row.type !== 'separator' && row.type !== 'radio-group' && !menuText.allows(row.label)) {
       fail('invalid-menu', `${path}[${index}] requires a non-empty label.`)
     }
 
     if (row.type === 'radio-group') {
-      if (!Array.isArray(row.items)) {
+      if (!menuItems.allows(row.items)) {
         fail('invalid-menu', `${path}[${index}].items must be an array.`)
       }
 
@@ -99,20 +105,18 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
       for (const option of row.items) {
         if (
           !option ||
-          typeof option.key !== 'string' ||
-          option.key.length === 0 ||
-          typeof option.label !== 'string' ||
-          option.label.length === 0 ||
+          !menuText.allows(option.key) ||
+          !menuText.allows(option.label) ||
           options.has(option.key)
         ) {
           fail('invalid-menu', `${path}[${index}] has an empty or duplicate radio option key.`)
         }
 
-        if (option.isDisabled !== undefined && typeof option.isDisabled !== 'boolean') {
+        if (!optionalBoolean.allows(option.isDisabled)) {
           fail('invalid-menu', `${path}[${index}] option ${option.key} has invalid isDisabled.`)
         }
 
-        if (option.value !== undefined && typeof option.value !== 'string') {
+        if (!optionalString.allows(option.value)) {
           fail('invalid-menu', `${path}[${index}] option ${option.key} has invalid value.`)
         }
 
@@ -121,33 +125,32 @@ function validateMenu(menu: readonly TrayMenuItem[], path = 'menu') {
     }
 
     if (row.type === 'section' || row.type === 'submenu') {
-      if (!Array.isArray(row.items)) {
+      if (!menuItems.allows(row.items)) {
         fail('invalid-menu', `${path}[${index}].items must be an array.`)
       }
 
       validateMenu(row.items, `${path}[${index}].items`)
     }
 
-    if (row.isDisabled !== undefined && typeof row.isDisabled !== 'boolean') {
+    if (!optionalBoolean.allows(row.isDisabled)) {
       fail('invalid-menu', `${path}[${index}] has invalid isDisabled.`)
     }
 
-    if (row.type === 'checkbox' && typeof row.value !== 'boolean') {
+    if (row.type === 'checkbox' && !checkboxValue.allows(row.value)) {
       fail('invalid-menu', `${path}[${index}] requires a boolean checkbox value.`)
     }
 
-    if (row.type === 'radio-group' && row.value !== undefined && typeof row.value !== 'string') {
+    if (row.type === 'radio-group' && !optionalString.allows(row.value)) {
       fail('invalid-menu', `${path}[${index}] has invalid radio-group value.`)
     }
 
-    if (row.type === 'action' && row.onSelect !== undefined && typeof row.onSelect !== 'function') {
+    if (row.type === 'action' && !optionalCallback.allows(row.onSelect)) {
       fail('invalid-menu', `${path}[${index}] onSelect must be a function.`)
     }
 
     if (
       (row.type === 'checkbox' || row.type === 'radio-group') &&
-      row.onValueChange !== undefined &&
-      typeof row.onValueChange !== 'function'
+      !optionalCallback.allows(row.onValueChange)
     ) {
       fail('invalid-menu', `${path}[${index}] onValueChange must be a function.`)
     }
@@ -282,7 +285,7 @@ class TrayHandle implements Tray {
     return this.enqueue(async () => {
       this.assertLive()
 
-      if (!isRecord(changes)) {
+      if (!record.allows(changes)) {
         fail('invalid-options', 'Tray update must be an object.')
       }
 

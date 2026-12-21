@@ -1,5 +1,9 @@
+import { type } from 'arktype'
 import { fileError } from 'onyxia/files/file-error.js'
 import type { Attachment, PickRejection, SelectionLimits } from 'onyxia/files/index.js'
+
+const byteCount = type('0 <= number.integer <= 9007199254740991')
+const fileCount = type('1 <= number.integer <= 9007199254740991')
 
 export function resolvePickerLimits(options: SelectionLimits & { multiple?: boolean }) {
   const limits = resolveSelectionLimits(options)
@@ -18,7 +22,7 @@ export function resolveSelectionLimits({
   allowedMimeTypes,
   allowedExtensions,
 }: SelectionLimits) {
-  if (maxFiles !== undefined && (!Number.isSafeInteger(maxFiles) || maxFiles < 1)) {
+  if (maxFiles !== undefined && !fileCount.allows(maxFiles)) {
     throw fileError('E_ONYXIA_FILE_INVALID_LIMIT', 'Invalid maxFiles')
   }
 
@@ -66,7 +70,7 @@ export const mimePattern = /^[a-z0-9!#$%&'+.^_`|~-]+\/(?:[a-z0-9!#$%&'+.^_`|~-]+
 const extensionPattern = /^[a-z0-9][a-z0-9_+-]*(?:\.[a-z0-9][a-z0-9_+-]*)*$/
 
 export function validateByteLimit(value: number | undefined, name: string) {
-  if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) {
+  if (value !== undefined && !byteCount.allows(value)) {
     throw fileError('E_ONYXIA_FILE_INVALID_LIMIT', `Invalid ${name}`)
   }
 }
@@ -84,7 +88,7 @@ export function rejectSelection(
 
   for (const { name, size, mimeType } of attachments) {
     if (checkSize) {
-      if (size === undefined || !Number.isSafeInteger(size) || size < 0) {
+      if (!byteCount.allows(size)) {
         return 'unknown-size'
       }
 

@@ -1,3 +1,4 @@
+import { gridRecord } from 'onyxia/data-grid/record.js'
 import type {
   ColumnOrderState,
   ColumnPinningState,
@@ -62,8 +63,9 @@ export function resolveGridColumnLayout<T extends RowData>(
   saved: unknown,
   columnAliases?: ReadonlyMap<string, string>,
 ): GridColumnLayout | undefined {
-  const snapshot = record(saved)
-  const layout = record(snapshot?.layout)
+  const snapshot = gridRecord.allows(saved) ? saved : undefined
+  const layoutValue = snapshot?.layout
+  const layout = gridRecord.allows(layoutValue) ? layoutValue : undefined
 
   if (snapshot?.version !== 1 || !layout) {
     return undefined
@@ -109,7 +111,8 @@ export function resolveGridColumnLayout<T extends RowData>(
     }
   }
 
-  const pinning = record(layout.columnPinning)
+  const pinningValue = layout.columnPinning
+  const pinning = gridRecord.allows(pinningValue) ? pinningValue : undefined
   const savedPins = new Set([...pinnable].filter((id) => !newColumns.has(id)))
   const defaultPins = new Set([...pinnable].filter((id) => newColumns.has(id)))
   const start = restorePinOrder(
@@ -195,12 +198,6 @@ function schemaColumns<T extends RowData>(table: GridTable<T>) {
   return table.getAllFlatColumns().filter((column) => column.columns.length === 0)
 }
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined
-}
-
 function own(source: Record<string, unknown> | undefined, id: string): unknown {
   return source && Object.hasOwn(source, id) ? source[id] : undefined
 }
@@ -222,7 +219,7 @@ function migrateIds(value: unknown, aliases?: ReadonlyMap<string, string>) {
 }
 
 function migrateOverrides(value: unknown, aliases?: ReadonlyMap<string, string>) {
-  const source = record(value)
+  const source = gridRecord.allows(value) ? value : undefined
 
   if (!source || !aliases?.size) {
     return source

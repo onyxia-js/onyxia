@@ -15,6 +15,7 @@ import {
 } from 'onyxia/data-grid/column-layout.js'
 
 import { canSetGridSearch } from 'onyxia/data-grid/filters.js'
+import { gridRecord } from 'onyxia/data-grid/record.js'
 import type { GridTable } from 'onyxia/data-grid/index.js'
 
 /** Controlled state slices that determine a grid's result query. */
@@ -86,9 +87,11 @@ export function resolveGridQuery<T extends RowData>(
   saved: unknown,
   validation: GridQueryValidation = {},
 ): GridQuery | undefined {
-  const snapshot = record(saved)
-  const query = record(snapshot?.query)
-  const pagination = record(query?.pagination)
+  const snapshot = gridRecord.allows(saved) ? saved : undefined
+  const queryValue = snapshot?.query
+  const query = gridRecord.allows(queryValue) ? queryValue : undefined
+  const paginationValue = query?.pagination
+  const pagination = gridRecord.allows(paginationValue) ? paginationValue : undefined
 
   if (
     snapshot?.version !== 1 ||
@@ -123,11 +126,11 @@ export function resolveGridQuery<T extends RowData>(
       : (table.options.maxMultiSortColCount ?? Number.MAX_SAFE_INTEGER)
 
   for (const entry of query.sorting) {
-    const sort = record(entry)
-
-    if (!sort || typeof sort.id !== 'string' || typeof sort.desc !== 'boolean') {
+    if (!sortEntry.allows(entry)) {
       continue
     }
+
+    const sort = entry
 
     const id = validation.columnAliases?.get(sort.id) ?? sort.id
     const column = columns.get(id)
@@ -146,11 +149,11 @@ export function resolveGridQuery<T extends RowData>(
   let migratedColumnFilter = false
 
   for (const entry of query.columnFilters) {
-    const filter = record(entry)
-
-    if (!filter || typeof filter.id !== 'string') {
+    if (!filterEntry.allows(entry)) {
       continue
     }
+
+    const filter = entry
 
     const id = validation.columnAliases?.get(filter.id) ?? filter.id
 
@@ -246,7 +249,7 @@ export function resolveGridView<T extends RowData>(
   saved: unknown,
   validation: GridQueryValidation = {},
 ): GridView | undefined {
-  const snapshot = record(saved)
+  const snapshot = gridRecord.allows(saved) ? saved : undefined
 
   if (snapshot?.version !== 1) {
     return
@@ -263,11 +266,8 @@ export function resolveGridView<T extends RowData>(
   return query ? { ...layout, ...query } : undefined
 }
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined
-}
+const sortEntry = gridRecord.and({ id: 'string', desc: 'boolean' })
+const filterEntry = gridRecord.and({ id: 'string' })
 
 export const rowIndexOffsetSchema = type('0 <= number.integer <= 9007199254740991')
 
