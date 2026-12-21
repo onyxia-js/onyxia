@@ -63,3 +63,14 @@ jobs:
       - run: npm publish --ignore-scripts --access public --tag "$NPM_DIST_TAG"
         env:
           NPM_DIST_TAG: ${{ steps.manual-release.outputs.dist_tag || (github.event.release.prerelease && 'beta' || 'latest') }}
+      - name: Dispatch Octane beta publish
+        env:
+          GH_TOKEN: ${{ secrets.OCTANE_DISPATCH_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::OCTANE_DISPATCH_TOKEN is missing. Run Publish Octane beta manually with $RELEASE_TAG."
+            exit 0
+          fi
+          gh workflow run publish-octane.yml --repo onyxia-js/one-octane --ref main \
+            --field "onyxia_tag=$RELEASE_TAG"

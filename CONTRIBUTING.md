@@ -22,6 +22,13 @@ Run `bun run build` to compile Onyxia. The build uses Node.js 22.12 or later to 
 
 The [`@onyxia-js/octane` package](https://github.com/onyxia-js/one-octane/tree/main/octane) builds Onyxia’s shared source for Octane. Its [build and release runbook](https://github.com/onyxia-js/one-octane/blob/main/.agents/octane.md) covers testing a local Onyxia checkout and verifying the packed consumer.
 
+After publishing Onyxia to npm, the release workflow dispatches the Octane
+publish workflow with the exact Onyxia release tag. Set `OCTANE_DISPATCH_TOKEN`
+in Onyxia’s Actions secrets to a fine-grained GitHub token with **Actions:
+write** access to `onyxia-js/one-octane`. If dispatch fails, run [Publish Octane
+beta](https://github.com/onyxia-js/one-octane/actions/workflows/publish-octane.yml)
+manually with that tag.
+
 ## DevTools
 
 Run `bun run devtools:preview` from the repository root on macOS to build Onyxia and open the sandbox's component previews. Select **Meter · Compare** to compare the examples in [Meter.preview.tsx](sandbox/components/Meter.preview.tsx). Edit **value** in Storage or **Diameter** in Adjustable. Add named exports in `sandbox/components/*.preview.tsx` to extend the catalog.
