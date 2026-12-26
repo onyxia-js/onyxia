@@ -1,4 +1,4 @@
-import { backend } from 'onyxia/pulsar/backend.js'
+import { backend } from './backend'
 
 const presets = {
   selection: 'SystemSelection',

@@ -1,3 +1,4 @@
+import Lottie
 import SwiftUI
 #if os(macOS)
 import AppKit

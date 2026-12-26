@@ -7,9 +7,7 @@ Lottie animation playback for React and One (native Android and Apple rendering,
 
 <!-- markdown-lint: context -->
 
-The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS. Android uses Airbnb’s native `LottieAnimationView`. One links the Kotlin view and Lottie dependency from Onyxia’s package metadata when you rebuild the Android app. Web uses lottie-web's SVG engine. Linux and Windows have no built-in renderer. On those hosts an attached player with a source reports an error through its state and `onError` unless an app supplies an override.
-
-With a local `link:` dependency, One can omit the Kotlin view from the APK and crash when the animation mounts. The [sandbox configuration](../../sandbox/one.config.ts) keeps the linked Kotlin import and Android module source on the same path.
+The default renderer uses Airbnb Lottie 4.6.1 in a native UIKit or AppKit view on iOS and macOS. Android uses Airbnb’s native `LottieAnimationView`. One links the Kotlin view and Lottie dependency from the animation module’s `one.android.json` when you rebuild the Android app. Web uses lottie-web's SVG engine. Linux and Windows have no built-in renderer. On those hosts an attached player with a source reports an error through its state and `onError` unless an app supplies an override.
 
 ## Usage
 
@@ -156,7 +154,7 @@ function Preview({ url, engine }: { url: string, engine?: LottieEngine<HTMLDivEl
 
 ### ![](../../assets/readme-icons/code.svg)Build for iOS or macOS
 
-One compiles the vendored Swift view and engine into the Apple app. Build with a One Apple runtime that matches the installed Xcode toolchain. For example, run `bunx one build --target ios-simulator` or `bunx one build --target macos` in a One app with Xcode 27.2. The package ships [upstream notices and the Apple privacy manifest](native/OnyxiaLottie/Vendor/UPSTREAM.md) with the native sources.
+One resolves the Lottie product through the animation view’s Swift package when your app imports the renderer. Rebuild the app to link it.
 
 ```sh
 bunx one build --target ios-simulator

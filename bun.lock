@@ -45,11 +45,10 @@
         "@unocss/preset-wind3": "^66.14.0",
         "ai": "^7.1.7",
         "exports-md": "^0.2.20",
-        "lottie-ios": "4.6.1",
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm-table": "^2.0.1",
         "micromark-extension-gfm-table": "^2.1.2",
-        "one": "3.14.0",
+        "one": "3.26.3",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-test-renderer": "19.3.0",
@@ -61,7 +60,7 @@
         "@unocss/preset-attributify": "^66.14.0",
         "@unocss/preset-wind3": "^66.14.0",
         "ai": "^7.1.7",
-        "one": "^3.14.0",
+        "one": "^3.26.0",
         "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
       },
       "optionalPeers": [
@@ -510,8 +509,6 @@
 
     "longest-streak": ["longest-streak@3.1.0", "", {}, "sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g=="],
 
-    "lottie-ios": ["lottie-ios@4.6.1", "", {}, "sha512-zw4NjGZHEV0d1uE8NsnZPSauUVXVclOgULhXKHbPdt+kq1gu7Bp9jNngonZt+/u/peDAjMZ1tVM5UY7TMBYLdA=="],
-
     "lottie-web": ["lottie-web@5.13.0", "", {}, "sha512-+gfBXl6sxXMPe8tKQm7qzLnUy5DUPJPKIyRHwtpCpyUEYjHYRJC/5gjUvdkuO2c3JllrPtHXH5UJJK8LRYl5yQ=="],
 
     "magic-string": ["magic-string@0.30.19", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-2N21sPY9Ws53PZvsEpVtNuSW+ScYbQdp4b9qUaL+9QkHUrGFKo56Lg9Emg5s9V/qrtNBmiR01sYhUOwu3H+VOw=="],
@@ -588,7 +585,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "one": ["one@3.14.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-OYVlg/WPhHCQTmQWVL1anjsGkBQ8uYrhJZPMhbxHSnC2MCbGDyk9bCRfeQZkgSph8GyDywTzXAc9G1OuPKoGFw=="],
+    "one": ["one@3.26.3", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-+cFAbPY+F+5OZq6KbfA9sOfOh6hNY4J3pN9wju4eyKqs1RpkeaFQ8RoivXz5rXQRkfyx2WoZjcdYqZGjNVatYQ=="],
 
     "orderedmap": ["orderedmap@2.1.1", "", {}, "sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g=="],
 

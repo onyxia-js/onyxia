@@ -6,7 +6,7 @@
       "name": "one-app",
       "dependencies": {
         "@daviroo/iroh-web": "0.1.2",
-        "one": "3.14.0",
+        "one": "3.26.3",
         "onyxia": "link:..",
         "qrcode": "1.5.4",
       },
@@ -197,7 +197,7 @@
 
     "node-addon-api": ["node-addon-api@7.1.1", "", {}, "sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ=="],
 
-    "one": ["one@3.14.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-OYVlg/WPhHCQTmQWVL1anjsGkBQ8uYrhJZPMhbxHSnC2MCbGDyk9bCRfeQZkgSph8GyDywTzXAc9G1OuPKoGFw=="],
+    "one": ["one@3.26.3", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-+cFAbPY+F+5OZq6KbfA9sOfOh6hNY4J3pN9wju4eyKqs1RpkeaFQ8RoivXz5rXQRkfyx2WoZjcdYqZGjNVatYQ=="],
 
     "onyxia": ["onyxia@link:..", {}],
 

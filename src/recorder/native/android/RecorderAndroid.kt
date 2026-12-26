@@ -1,3 +1,5 @@
+package dev.onyxia.recorder
+
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder

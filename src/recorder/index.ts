@@ -1,4 +1,4 @@
-import { backend } from 'onyxia/recorder/backend.js'
+import { backend } from './backend'
 import type { AudioRecorder, RecorderCapabilities } from 'onyxia/recorder/types.js'
 
 export type * from 'onyxia/recorder/types.js'

@@ -23,15 +23,3 @@ const nativePackage = 'lottie/native/OnyxiaLottie'
 
 await rm(`dist/${nativePackage}`, { recursive: true, force: true })
 await cp(`src/${nativePackage}`, `dist/${nativePackage}`, { recursive: true })
-
-// Exclude upstream SwiftUI wrappers that One would otherwise try to export.
-const upstream = 'node_modules/lottie-ios'
-
-await cp(`${upstream}/Sources`, `dist/${nativePackage}/Vendor/Lottie`, {
-  recursive: true,
-  filter: (path) =>
-    !path.includes('/EmbeddedLibraries/EpoxyCore') &&
-    !['LottieView.swift', 'LottieButton.swift', 'LottieSwitch.swift'].some((name) =>
-      path.endsWith(`/${name}`),
-    ),
-})

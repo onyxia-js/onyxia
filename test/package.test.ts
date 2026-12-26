@@ -35,3 +35,26 @@ test.each(Object.keys(moduleExports))(
     }
   },
 )
+
+test('native dependencies ship beside the feature that imports them', async () => {
+  const manifest = await file('package.json').json()
+
+  expect(manifest.one?.androidModules).toBeUndefined()
+  expect(await file('dist/lottie/native/android/one.android.json').json()).toEqual({
+    dependencies: ['com.airbnb.android:lottie:6.7.1'],
+  })
+
+  expect(await file('dist/pulsar/native/android/one.android.json').json()).toEqual({
+    dependencies: ['com.swmansion:pulsar:1.3.0'],
+  })
+
+  const packages = []
+
+  for (const path of new Bun.Glob('dist/**/Package.swift').scanSync()) {
+    if ((await file(path).text()).includes('lottie-ios')) {
+      packages.push(path)
+    }
+  }
+
+  expect(packages).toEqual(['dist/lottie/native/OnyxiaLottie/Package.swift'])
+})

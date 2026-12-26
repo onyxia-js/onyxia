@@ -6,16 +6,6 @@
     "url": "git+https://github.com/onyxia-js/onyxia.git"
   },
   "type": "module",
-  "one": {
-    "androidModules": {
-      "sources": [
-        "dist/lottie/native/android/OnyxiaAnimation.kt"
-      ],
-      "dependencies": [
-        "com.airbnb.android:lottie:6.7.1"
-      ]
-    }
-  },
   "exports": {
     "./cx": {
       "types": "./dist/cx/index.d.ts",
@@ -209,11 +199,10 @@
     "@unocss/preset-wind3": "^66.14.0",
     "ai": "^7.1.7",
     "exports-md": "^0.2.20",
-    "lottie-ios": "4.6.1",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm-table": "^2.0.1",
     "micromark-extension-gfm-table": "^2.1.2",
-    "one": "3.14.0",
+    "one": "3.26.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-test-renderer": "19.3.0"
@@ -223,7 +212,7 @@
     "@unocss/core": "^66.14.0",
     "@unocss/preset-attributify": "^66.14.0",
     "@unocss/preset-wind3": "^66.14.0",
-    "one": "^3.14.0",
+    "one": "^3.26.0",
     "react": "^16.9.0 || ^17.0.0 || ^18.2.0 || ^19.0.0",
     "ai": "^7.1.7",
     "@json-render/core": "^0.24.0",

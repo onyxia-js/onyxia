@@ -1,18 +1,6 @@
 import { devtoolsPlugin } from '@onyxia-js/devtools'
 import { irohViewPlugin, irohWasmPlugin } from './iroh-wasm-plugin.ts'
 
-// The sandbox uses link:.., so One otherwise sees a source outside node_modules
-// and omits its Kotlin dispatch from the APK. Keep both paths identical.
-const lottieSource = 'node_modules/onyxia/dist/lottie/native/android/OnyxiaAnimation.kt'
-const lottiePlugin: Bun.BunPlugin = {
-  name: 'linked-lottie',
-  setup(build) {
-    build.onResolve({ filter: /\/OnyxiaAnimation\.kt$/ }, () => ({
-      path: `${import.meta.dir}/${lottieSource}`,
-    }))
-  },
-}
-
 const relay = process.env.ONYXIA_IROH_RELAY_URL
 const relayUrl = relay ? new URL(relay) : undefined
 if (
@@ -35,7 +23,6 @@ export default {
           '@onyxia-js/devtools/styles',
         ],
       }),
-      lottiePlugin,
       irohWasmPlugin,
       await irohViewPlugin(),
     ],
@@ -50,10 +37,6 @@ export default {
   },
   web: { defaultRenderMode: 'ssg' },
   native: {
-    androidModules: {
-      sources: [lottieSource],
-      dependencies: ['com.airbnb.android:lottie:6.7.1'],
-    },
     app: {
       scheme: 'onyxia-sandbox',
       imagePicker: { camera: 'Scan file transfer invites.' },

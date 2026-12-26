@@ -27,21 +27,12 @@ export async function confirmSelection() {
 }
 ```
 
-### ![](../../assets/readme-icons/device-mobile.svg)Configure the Android build
+### ![](../../assets/readme-icons/device-mobile.svg)Build for Android
 
-Android requires a One Android source build with `OneAppContext` support. Add the following to your `one.config.ts`, then build with `one build --target android` using that source-built CLI. Pulsar plays custom patterns and realtime feedback. System presets use One’s Android haptics service because Pulsar’s preset factory requires an Activity and One’s Kotlin module receives application context.
+One follows the Pulsar import to its Kotlin implementation and reads the Maven dependency from the adjacent `one.android.json`. Remove any manual Pulsar source and dependency entries from `one.config.ts` and rebuild.
 
-```ts
-export default {
-  native: {
-    androidModules: {
-      sources: [
-        'node_modules/onyxia/dist/pulsar/native/android/PulsarAndroid.kt',
-      ],
-      dependencies: ['com.swmansion:pulsar:1.3.0'],
-    },
-  },
-}
+```sh
+bunx one build --target android
 ```
 
 ### ![](../../assets/readme-icons/volume.svg)Play a custom pattern

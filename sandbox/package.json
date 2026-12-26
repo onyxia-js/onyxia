@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@daviroo/iroh-web": "0.1.2",
-    "one": "3.14.0",
+    "one": "3.26.3",
     "onyxia": "link:..",
     "qrcode": "1.5.4"
   },
