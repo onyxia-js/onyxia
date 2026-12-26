@@ -34,6 +34,7 @@ for (const theme of ['light', 'dark']) {
     try {
       await visit('TextInput')
       assert.equal(await style('main', 'colorScheme'), theme)
+      assert.equal(await style('body', 'margin'), '0px')
       const foreground = await style('main', 'color')
       const label = await style('label', 'color')
       assert.equal(label, theme === 'dark' ? 'rgb(238, 241, 244)' : 'rgb(23, 33, 43)')
