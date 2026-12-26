@@ -709,7 +709,11 @@
   text-align: center;
 }
 
+.calendarNavigation,
 .calendarDay {
+  color: var(--onyxia-control-text, light-dark(#17212b, #eef1f4));
+  background-color: transparent;
+  border: 0;
   padding: 6px;
   border-radius: var(--onyxia-control-radius, 6px);
   cursor: pointer;
@@ -720,6 +724,7 @@
   background: var(--onyxia-control-selected, light-dark(#e1ebff, #333f5c));
 }
 
+.calendarNavigation:disabled,
 .calendarDay[data-disabled] {
   opacity: 0.6;
   cursor: default;

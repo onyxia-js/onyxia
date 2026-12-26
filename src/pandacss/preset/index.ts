@@ -790,12 +790,15 @@ const select = {
       borderRadius: 'sm',
       cursor: 'pointer',
       _hover: { backgroundColor: 'onyxia.accent/40' },
-      _active: { backgroundColor: 'onyxia.accent/50' },
-      '&[data-highlighted], &:focus-visible': {
+      color: 'onyxia.foreground',
+      backgroundColor: 'transparent',
+      borderWidth: 0,
+      '&:active': { backgroundColor: 'onyxia.accent/50' },
+      '&[data-active], &:focus-visible': {
         backgroundColor: 'onyxia.accent',
       },
       '&[aria-selected="true"]': { backgroundColor: 'onyxia.accent/80' },
-      '&[aria-disabled="true"]': { opacity: 0.4, cursor: 'not-allowed' },
+      _disabled: { opacity: 0.4, cursor: 'not-allowed' },
     },
     itemLabel: { color: 'onyxia.foreground' },
     itemDescription: muted,

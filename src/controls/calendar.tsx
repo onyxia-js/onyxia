@@ -368,9 +368,13 @@ export function Calendar(props: CalendarProps) {
       className={cx(styles.calendar, props.className)}
     >
       <div className={styles.calendarHeader}>
-        <button {...calendar.getPreviousButtonProps()}>Previous month</button>
+        <button className={styles.calendarNavigation} {...calendar.getPreviousButtonProps()}>
+          Previous month
+        </button>
         <span aria-live="polite">{calendar.title}</span>
-        <button {...calendar.getNextButtonProps()}>Next month</button>
+        <button className={styles.calendarNavigation} {...calendar.getNextButtonProps()}>
+          Next month
+        </button>
       </div>
       <table role="grid" aria-label={calendar.title} className={styles.calendarGrid}>
         <thead>
