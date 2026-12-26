@@ -1,5 +1,73 @@
 # Changelog
 
+## 1.0.0-beta.9 (2026-12-26)
+
+### Link native modules from imports
+
+Upgrade the One CLI and npm package together to a release with import-based native discovery. Remove manual Android module entries and rebuild. This app uses haptics and recording without linking Lottie.
+
+```ts
+import { playHaptic } from 'onyxia/pulsar'
+import { createAudioRecorder } from 'onyxia/recorder'
+
+export async function record() {
+  const recorder = createAudioRecorder()
+  await playHaptic('selection')
+  await recorder.start()
+  return recorder
+}
+```
+
+See the [Pulsar](../src/pulsar/README.md), [recorder](../src/recorder/README.md), and [Lottie](../src/lottie/README.md) guides.
+
+#### Limitations
+
+Apps still need to declare microphone access for recording. Re-exporting a native module can also include it in the build.
+
+### Clearer calendar and Select states
+
+Calendar dates and month navigation use the control palette. Panda Select options keep their text readable in dark themes, distinguish disabled rows and highlight the option reached with the arrow keys.
+
+```tsx
+import { Calendar } from 'onyxia/controls'
+import { createSelect } from 'onyxia/pandacss'
+import { onyxiaCalendar, onyxiaSelect } from '../styled-system/recipes/index.mjs'
+
+const Select = createSelect(onyxiaSelect)
+
+export function Schedule() {
+  return (
+    <div className="dark" style={{ colorScheme: 'dark' }}>
+      <Calendar className={onyxiaCalendar()} defaultValue="2026-05-18" />
+      <Select
+        label="Team"
+        options={[
+          { value: 'design', label: 'Design' },
+          { value: 'research', label: 'Research' },
+          { value: 'archive', label: 'Archive', disabled: true },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+See the [Panda CSS guide](../src/pandacss/README.md).
+
+### Precompiled ArkType validation
+
+Onyxia builds validators such as `isFileError` ahead of time so the packaged checks run without compiling a schema at startup.
+
+```ts
+import { isFileError } from 'onyxia/files'
+
+export function fileErrorCode(error: unknown) {
+  return isFileError(error) ? error.code : undefined
+}
+```
+
+See the [files guide](../src/files/README.md).
+
 ## 1.0.0-beta.8 (2026-12-19)
 
 ### Edit artwork and animations
