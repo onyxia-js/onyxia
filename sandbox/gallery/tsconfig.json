@@ -1,0 +1,5 @@
+{
+  "exclude": ["one.config.ts", "node_modules", "dist", "styled-system"],
+  "extends": "./.one/types/tsconfig/app.json",
+  "files": ["../../src/css-modules.d.ts", "./.one/types/packages/one/env/universal.d.ts"]
+}

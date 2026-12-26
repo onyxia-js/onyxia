@@ -1,4 +1,5 @@
 {
+  "exclude": ["gallery", "node_modules", "**/+html.tsx", "**/*.web.tsx", "**/*.web.ts"],
   "extends": "./.one/types/tsconfig/app.json",
   "files": ["../src/css-modules.d.ts", "./.one/types/packages/one/env/universal.d.ts"]
 }

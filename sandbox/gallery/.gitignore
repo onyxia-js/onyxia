@@ -1,0 +1,5 @@
+/.one/
+/dist/
+/styled-system/
+/node_modules
+/routes/routes.d.ts

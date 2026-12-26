@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Onyxia · Panda CSS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1360px;
+      padding: 0 3vw 60px;
+      background: #f3f4f6;
+      color: #192333;
+      font: 15px/1.5 system-ui;
+    }
+    body.dark {
+      background: #16181e;
+      color: #edeff5;
+      color-scheme: dark;
+    }
+    h1 {
+      letter-spacing: -0.04em;
+      font-size: 34px;
+      margin: 30px 0 5px;
+    }
+    p {
+      margin: 4px 0 14px;
+    }
+    nav,
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: inherit;
+      padding: 14px 0 10px;
+      z-index: 1;
+      border-bottom: 1px solid #8885;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #8886;
+      border-radius: 9px;
+      padding: 8px 12px;
+      background: Canvas;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    .grid {
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 8px;
+      letter-spacing: -0.02em;
+    }
+    small {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.75;
+      margin-left: 12px;
+    }
+    .grid button {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: white;
+    }
+    .dark .grid button {
+      background: #0a0a0a;
+    }
+    .grid button:hover {
+      outline: 2px solid #6492f5;
+    }
+    img {
+      display: block;
+      width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+      object-position: top;
+    }
+    dialog {
+      border: 0;
+      padding: 0;
+      max-width: 96vw;
+      border-radius: 12px;
+    }
+    dialog img {
+      max-height: 82vh;
+      width: auto;
+      max-width: 94vw;
+    }
+    dialog form {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      gap: 15px;
+    }
+    dialog::backdrop {
+      background: #080b12bc;
+    }
+    details {
+      max-width: 850px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 600px) {
+      nav,
+      .grid {
+        gap: 4px;
+      }
+      body {
+        font-size: 13px;
+      }
+      input,
+      select {
+        padding: 6px;
+      }
+    }
+  </style>
+  <h1>Onyxia · Panda CSS</h1>
+  <p id="count"></p>
+  <details>
+    <summary>Capture details</summary>
+    <p>
+      Chromium, native macOS and an iPhone 18 Pro simulator use the same 340-point content column.
+      Light and dark switch the Panda class within the app. System appearance stays unchanged.
+      Menus, Tooltip and Select open with initial state set by the gallery. These examples show
+      rendering only.
+    </p>
+    <p>Previews trim empty space. Select any image to see the original window or screen.</p>
+  </details>
+  <header>
+    <nav>
+      <input
+        id="search"
+        type="search"
+        placeholder="Find a component"
+        aria-label="Find a component"
+      />
+      <select id="group" aria-label="Category">
+        <option value="">All categories</option>
+      </select>
+      <select id="theme" aria-label="Panda theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </nav>
+    <div class="grid"><span>Web</span><span>macOS</span><span>iOS</span></div>
+  </header>
+  <main></main>
+  <dialog>
+    <form method="dialog"><strong></strong><button>Close</button></form>
+    <img alt="" />
+  </dialog>
+  <script>
+    const { groups, hosts, images } = GALLERY_DATA
+    const get = (id) => document.getElementById(id)
+    const dialog = document.querySelector('dialog')
+    const main = document.querySelector('main')
+    for (const group of Object.keys(groups)) get('group').add(new Option(group, group))
+    function render() {
+      const theme = get('theme').value
+      document.body.classList.toggle('dark', theme === 'dark')
+      main.replaceChildren()
+      let total = 0
+      for (const [category, names] of Object.entries(groups)) {
+        if (get('group').value && category !== get('group').value) continue
+        for (const name of names) {
+          if (!name.toLowerCase().includes(get('search').value.toLowerCase().replaceAll(' ', '')))
+            continue
+          total++
+          const title = document.createElement('h2')
+          title.textContent = name === 'SelectOpen' ? 'Select · open' : name
+          const label = document.createElement('small')
+          label.textContent = category
+          title.append(label)
+          const grid = document.createElement('div')
+          grid.className = 'grid'
+          for (const host of hosts) {
+            const key = [host, theme, name].join('-')
+            const button = document.createElement('button')
+            const img = new Image()
+            img.loading = 'lazy'
+            img.alt = [name, host, theme].join(' · ')
+            img.src = images[key].preview
+            button.onclick = () => {
+              dialog.querySelector('strong').textContent = img.alt
+              dialog.querySelector('img').src = images[key].src
+              dialog.showModal()
+            }
+            button.append(img)
+            grid.append(button)
+          }
+          main.append(title, grid)
+        }
+      }
+      get('count').textContent =
+        total +
+        ' of ' +
+        Object.values(groups).flat().length +
+        ' examples · ' +
+        Object.keys(images).length +
+        ' screenshots'
+    }
+    for (const id of ['search', 'theme', 'group']) get(id).oninput = render
+    render()
+  </script>
+</html>
