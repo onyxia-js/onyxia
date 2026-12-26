@@ -3,6 +3,7 @@ import { One, useSearchParams } from 'one'
 import { useEffect, useState } from 'react'
 import { examples } from '../examples'
 import { names } from '../catalog'
+import { useGalleryAppearance } from '../appearance'
 const endpoint = 'http://127.0.0.1:46781/' + One.platform
 export default function Gallery() {
   const params = useSearchParams()
@@ -40,11 +41,14 @@ export default function Gallery() {
   const name = names[example ? Math.max(0, requested) : index % names.length]
   const Example = examples[name]
   const dark = example ? params.get('theme') === 'dark' : index >= names.length
+  const scheme = dark ? 'dark' : 'light'
+  useGalleryAppearance(scheme)
   return (
     <main
       key={index}
-      className={dark ? 'dark' : 'light'}
+      className={scheme}
       style={{
+        colorScheme: scheme,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

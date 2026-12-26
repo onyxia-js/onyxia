@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { groups, names } from '../gallery/catalog.ts'
 
-const out = homedir() + '/dev/reports/onyxia/panda'
+const out = process.env.PANDA_REPORT_DIR ?? homedir() + '/dev/reports/onyxia/panda'
 const browser = await chromium.launch()
 const page = await browser.newPage()
 const images = {}

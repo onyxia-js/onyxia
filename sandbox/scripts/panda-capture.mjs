@@ -7,7 +7,7 @@ import { homedir } from 'node:os'
 import { names } from '../gallery/catalog.ts'
 
 const run = promisify(execFile)
-const out = homedir() + '/dev/reports/onyxia/panda'
+const out = process.env.PANDA_REPORT_DIR ?? homedir() + '/dev/reports/onyxia/panda'
 mkdirSync(out, { recursive: true })
 const tasks = ['light', 'dark'].flatMap((theme) => names.map((name) => theme + '-' + name))
 const hosts = process.argv.slice(2)
