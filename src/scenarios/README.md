@@ -7,6 +7,8 @@ Temporary environments for real app flows (typed sample responses, shared setup,
 
 ## Usage
 
+[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia#how-commands-scenarios-and-gallery-fit-together)
+
 ### ![](../../assets/readme-icons/code.svg)Declare dependencies and sample data
 
 Wrap asynchronous calls where your app talks to external services. Outside a scenario the original operation runs. Keep the definitions and runtime in a development or test entry. Allocate mutable data in setup so reset creates fresh records. A child can replace selected parent responses.

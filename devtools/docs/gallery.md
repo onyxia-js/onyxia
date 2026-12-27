@@ -2,6 +2,8 @@
 
 Open **Window → Gallery** or choose **Open Gallery** in desktop DevTools. Opening the window is explicit. The catalog comes from the app directory where you start the runner, independently of the selected inspector session. A single runner listens on 127.0.0.1:47831. Close it when finished.
 
+[How commands, scenarios and Gallery fit together](../../README.md#how-commands-scenarios-and-gallery-fit-together)
+
 ## Describe a screen
 
 Keep feature recipes outside the production import graph. The runner discovers default exports from `gallery.ts` and `gallery.js` under `src`, `scripts` and `routes`. Groups and keys form stable IDs. An exact text, test ID or button name must identify one visible target. Scope a button to a named region when necessary.

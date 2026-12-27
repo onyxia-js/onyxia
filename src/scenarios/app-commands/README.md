@@ -7,6 +7,8 @@ Development controls for scenarios (discoverable IDs, activation, reset, cleanup
 
 ## Usage
 
+[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia#how-commands-scenarios-and-gallery-fit-together)
+
 ### ![](../../../assets/readme-icons/code.svg)Expose scenarios to DevTools
 
 Register once from a development entry. The list command returns IDs, titles and active flags. Activate by ID and reset to recreate the current environment. Check command outcomes before proceeding. Disposing the registration removes the controls. Clear the environment separately on teardown.

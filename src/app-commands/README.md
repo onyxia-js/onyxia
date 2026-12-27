@@ -7,6 +7,8 @@ Named app commands and events (typed inputs and results, discoverable actions, s
 
 ## Usage
 
+[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia#how-commands-scenarios-and-gallery-fit-together)
+
 ### ![](../../assets/readme-icons/code.svg)Register a module-owned action
 
 Declare named operations and broadcast effects for your app. Use `registerAppCommand` when a module owns the handler.

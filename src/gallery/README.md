@@ -7,6 +7,8 @@ Screenshot and video recipes for real app screens (stable IDs, readiness checks,
 
 ## Usage
 
+[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia#how-commands-scenarios-and-gallery-fit-together)
+
 ### ![](../../assets/readme-icons/code.svg)Describe a feature
 
 Default-export recipes from a feature's `gallery.ts` outside the application import graph. The group and key form a stable ID such as `reader.settings`. Use an app-owned fixture before navigation and an optional command after navigation. Recording begins once the initial target is visible. End with an explicit wait for the result.
