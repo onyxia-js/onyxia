@@ -44,6 +44,10 @@ Each entry gets a fresh browser context and optional environment. A recipe's `fi
 
 Browser requests to other origins are blocked. Service workers and WebSockets are disabled. Local GETs outside `/api/` reach the development server. Other requests must be fulfilled by the environment using Playwright response options. Use a dedicated local server without external side effects, especially for loaders and non-API GET routes. The browser cannot sandbox server-side work.
 
+## Share scenario data
+
+Set `scenario` on a recipe and supply `scenarios: createScenarioRuntime({ scenarios: [sample] })` in the runner configuration. See the [complete example](../../src/gallery/README.md#select-a-scenario-before-navigation). Each entry activates its ID before environment setup and clears it after the browser closes. The runtime runs inside the CLI. Your request adapter calls its boundaries to supply data to the browser. Keep the same definitions in an app development entry for in-app controls.
+
 ## Run from the app directory
 
 ```sh

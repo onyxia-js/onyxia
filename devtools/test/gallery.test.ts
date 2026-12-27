@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test'
+import { boundary, createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { playGalleryEntry } from 'onyxia/gallery'
 import { replay } from '../gallery/driver.web.js'
 
 test('unconfigured writes fail the flow and release the isolated session', async () => {
@@ -32,4 +34,45 @@ test('unconfigured writes fail the flow and release the isolated session', async
   ).rejects.toThrow('Missing fixture for POST /api/subscriptions')
 
   expect(events).toEqual(['aborted', 'closed'])
+})
+
+test('scenario data is available during environment setup and cleared after a failed navigation', async () => {
+  const read = boundary(async () => 'live')
+  const scenario = defineScenario({
+    id: 'demo',
+    setup({ mock }) {
+      mock(read, 'sample')
+    },
+  })
+
+  const scenarios = createScenarioRuntime({ scenarios: [scenario] })
+  const events: string[] = []
+  const browser = {
+    newContext: () => ({
+      routeWebSocket() {},
+      route() {},
+      newPage: () => ({ setDefaultTimeout() {}, on() {}, goto: () => ({ ok: () => false }) }),
+      async close() {
+        events.push(await read())
+      },
+    }),
+  }
+
+  await expect(
+    replay(
+      browser,
+      { open: '/', kind: 'shot', title: 'Test', scenario: 'demo' },
+      {
+        origin: 'http://127.0.0.1:4567',
+        scenarios,
+        async environment() {
+          events.push(await read())
+        },
+      },
+      playGalleryEntry,
+    ),
+  ).rejects.toThrow('Unable to open')
+
+  expect(events).toEqual(['sample', 'sample'])
+  expect(await read()).toBe('live')
 })

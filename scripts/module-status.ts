@@ -38,6 +38,8 @@ const moduleStatuses = {
   './data-grid': 'experimental',
   './files': 'preview',
   './files/react': 'preview',
+  './scenarios': 'experimental',
+  './scenarios/app-commands': 'experimental',
   './gallery': 'experimental',
   './global-shortcuts': 'experimental',
   './icons': 'experimental',

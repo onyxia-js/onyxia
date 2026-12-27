@@ -15,6 +15,14 @@
       "types": "./dist/camera/index.d.ts",
       "default": "./dist/camera/index.js"
     },
+    "./scenarios": {
+      "types": "./dist/scenarios/index.d.ts",
+      "default": "./dist/scenarios/index.js"
+    },
+    "./scenarios/app-commands": {
+      "types": "./dist/scenarios/app-commands/index.d.ts",
+      "default": "./dist/scenarios/app-commands/index.js"
+    },
     "./gallery": {
       "types": "./dist/gallery/index.d.ts",
       "default": "./dist/gallery/index.js"

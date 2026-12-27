@@ -41,7 +41,14 @@ if (local && !process.env.ONYXIA_GALLERY_RESOLVED) {
 
     await Bun.write(
       tsconfig,
-      JSON.stringify({ compilerOptions: { paths: { 'onyxia/gallery': [resolve(local)] } } }),
+      JSON.stringify({
+        compilerOptions: {
+          paths: {
+            'onyxia/gallery': [resolve(local)],
+            'onyxia/scenarios': [resolve(local, '../../scenarios/index.js')],
+          },
+        },
+      }),
     )
 
     const child = Bun.spawn(

@@ -51,6 +51,8 @@ For experimental Octane web apps, the [local package build](https://github.com/o
 | Add a native system tray item on macOS                   | [`onyxia/tray`](../../src/tray/README.md) (experimental; macOS only)                           |
 | Add scoped in-app keyboard shortcuts and sequences       | [`onyxia/shortcuts`](../../src/shortcuts/README.md)                                            |
 | Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                                                  |
+| Substitute async dependencies in development | [`onyxia/scenarios`](../../src/scenarios/README.md) (experimental) |
+| Expose scenario controls to DevTools | [`onyxia/scenarios/app-commands`](../../src/scenarios/app-commands/README.md) (experimental) |
 | Describe screenshot and video flows (experimental) | [`onyxia/gallery`](../../src/gallery/README.md) |
 | Pick, read, and release temporary attachments            | [`onyxia/files`](../../src/files/README.md)                                                    |
 | Render a controlled React file picker                    | [`onyxia/files/react`](../../src/files/react/README.md)                                        |
@@ -432,6 +434,27 @@ await form.validate()
 ## Add local app controls
 
 When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAppCommand("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
+
+### Reproduce app conditions
+
+Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field and expose the matching runtime as `scenarios` in `gallery.config.ts`. Browser recipes need a request adapter to call the runner's boundaries. Keep external traffic and storage isolated separately.
+
+```ts
+import { boundary, createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
+
+const getCount = boundary(async () => Number(await (await fetch('/api/count')).text()))
+const empty = defineScenario({ id: 'empty', setup({ mock }) { mock(getCount, 0) } })
+const runtime = createScenarioRuntime({ scenarios: [empty] })
+const controls = registerScenarioCommands(runtime)
+try {
+  await runtime.activate(empty)
+  console.log(await getCount())
+} finally {
+  controls.dispose()
+  await runtime.clear()
+}
+```
 
 ### Invoke named actions and broadcast effects
 

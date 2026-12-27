@@ -49,6 +49,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)
 - [`onyxia/recorder`](src/recorder/README.md) — Cross-platform microphone capture for One apps (PCM WAV output, metering, interruption-aware lifecycle)
 - [`onyxia/richtext`](src/richtext/README.md) — Cross-platform Tiptap StarterKit editing with an app-owned surface (shared HTML, native text input, schema-driven commands and history)
+- [`onyxia/scenarios`](src/scenarios/README.md) — Temporary environments for real app flows (typed sample responses, shared setup, automatic cleanup)
+- [`onyxia/scenarios/app-commands`](src/scenarios/app-commands/README.md) — Development controls for scenarios (discoverable IDs, activation, reset, cleanup)
 - [`onyxia/shortcuts`](src/shortcuts/README.md) — Headless keyboard shortcut matching for One apps (scoped bindings, sequences and chords, capture and remapping).
 - [`onyxia/smooth-corners`](src/smooth-corners/README.md) — Smooth corner clipping for One layouts (per-corner curves, automatic resizing, shape-following borders and shadows)
 - [`onyxia/sortable-list`](src/sortable-list/README.md) — Drag-to-reorder lists with app-owned rendering (windowed lists, drag previews, accessible reorder actions)
@@ -81,6 +83,8 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`BlockingImage`](src/suspense/blocking-image.tsx#L23),
 [`BlockingImages`](src/suspense/blocking-images.tsx#L18),
 [`BlockingVideoPoster`](src/suspense/blocking-video-poster.tsx#L16),
+[`boundary`](src/scenarios/index.ts#L97),
+[`Boundary`](src/scenarios/index.ts#L8),
 [`Calendar`](src/controls/calendar.tsx#L361),
 [`captureGridQuery`](src/data-grid/query.ts#L62),
 [`Chart`](src/charts/index.tsx#L38),
@@ -92,6 +96,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`createCenteredCrop`](src/image-crop/geometry.ts#L149),
 [`createControl`](src/pandacss/index.tsx#L69),
 [`createPowerSearchConfig`](src/power-search/types.ts#L129),
+[`createScenarioRuntime`](src/scenarios/index.ts#L162),
 [`createSelect`](src/pandacss/index.tsx#L157),
 [`createSlotControl`](src/pandacss/index.tsx#L94),
 [`createTransferSecret`](src/iroh/index.ts#L110),
@@ -104,15 +109,16 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`DateRangeInput`](src/controls/date-range.tsx#L221),
 [`defineAppCommand`](src/app-commands/registry.ts#L131),
 [`defineEffect`](src/app-commands/registry.ts#L140),
+[`defineScenario`](src/scenarios/index.ts#L36),
 [`Dialog`](src/controls/presentations.tsx#L255),
 [`DropdownMenu`](src/controls/presentations.tsx#L341),
 [`exportGridCsv`](src/data-grid/csv.ts#L46),
 [`FileInput`](src/files/react/FileInput.tsx#L392),
 [`formatGradient`](src/controls/index.ts#L131),
-[`gallery`](src/gallery/index.ts#L28),
-[`GalleryDriver`](src/gallery/index.ts#L45),
-[`GalleryRecipe`](src/gallery/index.ts#L25),
-[`GalleryTarget`](src/gallery/index.ts#L22),
+[`gallery`](src/gallery/index.ts#L30),
+[`GalleryDriver`](src/gallery/index.ts#L54),
+[`GalleryRecipe`](src/gallery/index.ts#L27),
+[`GalleryTarget`](src/gallery/index.ts#L24),
 [`getCropPixelBounds`](src/image-crop/geometry.ts#L185),
 [`getTrayAvailability`](src/tray/index.ts#L33),
 [`Gradient`](src/controls/index.ts#L147),
@@ -132,7 +138,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`pick`](src/files/index.ts#L177),
 [`pickMedia`](src/files/index.ts#L218),
 [`PinInput`](src/controls/pin-input.tsx#L112),
-[`playGalleryEntry`](src/gallery/index.ts#L61),
+[`playGalleryEntry`](src/gallery/index.ts#L72),
 [`PowerSearch`](src/power-search/index.tsx#L276),
 [`productionAppCommands`](src/app-commands/bun/index.ts#L10),
 [`productionTweaks`](src/tweaks/bun/index.ts#L9),
@@ -143,6 +149,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`readonly`](src/valtio/state.ts#L160),
 [`readText`](src/files/index.ts#L1323),
 [`registerAppCommand`](src/app-commands/registry.ts#L207),
+[`registerScenarioCommands`](src/scenarios/app-commands/index.ts#L10),
 [`release`](src/files/index.ts#L1414),
 [`releaseAll`](src/files/index.ts#L1440),
 [`resolveGridQuery`](src/data-grid/query.ts#L86),
@@ -150,6 +157,9 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`runAppCommand`](src/app-commands/registry.ts#L480),
 [`saveAttachmentAs`](src/files/index.ts#L1618),
 [`saveStreamAs`](src/files/index.ts#L1653),
+[`Scenario`](src/scenarios/index.ts#L24),
+[`ScenarioContext`](src/scenarios/index.ts#L11),
+[`ScenarioRuntime`](src/scenarios/index.ts#L148),
 [`SearchInput`](src/controls/editors.tsx#L238),
 [`SeedInput`](src/controls/index.ts#L156),
 [`SeedInputProps`](src/controls/index.ts#L162),

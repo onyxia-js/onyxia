@@ -85,14 +85,11 @@ export async function replay(browser, entry, config, play, directory, output, in
   })
 
   let finish
+  let scenarioRuntime
 
   try {
     const errors = []
-    const fixture = await config.environment?.(entry.fixture)
-
-    if (entry.fixture && !fixture) {
-      throw new Error('Missing environment ' + entry.fixture)
-    }
+    let fixture
 
     await context.routeWebSocket('**/*', () => {})
     await context.route('**/*', async (route) => {
@@ -140,7 +137,6 @@ export async function replay(browser, entry, config, play, directory, output, in
 
     page.setDefaultTimeout(10000)
     page.on('pageerror', (error) => errors.push(error))
-    await fixture?.prepare?.(page)
 
     function find(target) {
       if ('button' in target) {
@@ -158,7 +154,22 @@ export async function replay(browser, entry, config, play, directory, output, in
 
     try {
       await play(entry, {
+        async activate(id) {
+          if (!config.scenarios) {
+            throw new Error('Configure a scenario runtime for ' + id)
+          }
+
+          await config.scenarios.activate(id)
+          scenarioRuntime = config.scenarios
+        },
         async open(path) {
+          fixture = await config.environment?.(entry.fixture)
+          if (entry.fixture && !fixture) {
+            throw new Error('Missing environment ' + entry.fixture)
+          }
+
+          await fixture?.prepare?.(page)
+
           const url = new URL(path, origin)
 
           if (url.origin !== origin || !(await page.goto(url.href))?.ok()) {
@@ -211,7 +222,11 @@ export async function replay(browser, entry, config, play, directory, output, in
     try {
       await finish?.()
     } finally {
-      await context.close()
+      try {
+        await context.close()
+      } finally {
+        await scenarioRuntime?.clear()
+      }
     }
   }
 }
