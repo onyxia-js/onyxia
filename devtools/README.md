@@ -2,7 +2,7 @@
 
 Onyxia DevTools is a desktop app for inspecting and debugging One apps. View logs, inspect styles, trigger actions, and adjust app settings in real time.
 
-Use [Gallery](docs/gallery.md) to check app flows, regenerate screenshots and videos, and browse saved media in a separate desktop window.
+Use [Gallery](docs/gallery.md) to browse and export agent-captured screenshots and videos in a separate desktop window.
 
 ## Platform support
 

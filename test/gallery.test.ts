@@ -1,38 +1,22 @@
 import { expect, test } from 'bun:test'
-import { gallery, playGalleryEntry } from 'onyxia/gallery'
+import { gallery } from 'onyxia/gallery'
 
-test('recording excludes startup and stops on a missing interaction', async () => {
-  const [entry] = gallery('reader', {
-    retry: {
-      title: 'Retry',
-      open: '/',
-      kind: 'video',
-      fixture: 'offline',
-      command: 'focus',
-      ready: { button: 'Retry' },
-      play: [{ tap: { button: 'Retry' } }, { wait: { text: 'Loaded' } }],
+test('recipes describe agent interactions and retain only the app scenario ID', () => {
+  const scenario = {
+    id: 'feed.failed',
+    setup() {
+      throw Error('app only')
     },
-  })
-
-  const calls: unknown[] = []
-  const push = async (...args: unknown[]) => {
-    calls.push(...args)
   }
 
-  await expect(
-    playGalleryEntry(entry!, {
-      open: push,
-      command: push,
-      wait: push,
-      settle: () => push('settled'),
-      record: () => push('record'),
-      tap: async () => {
-        throw new Error('missing')
-      },
-    }),
-  ).rejects.toThrow('missing')
+  const play = [{ tap: { button: 'Retry' } }, { wait: { text: 'Loaded' } }]
+  const [entry, home] = gallery('reader', {
+    retry: { title: 'Retry', kind: 'video', open: '/', scenario, play },
+    home: { title: 'Home', kind: 'shot', open: '/' },
+  })
 
-  expect(calls).toEqual(['/', 'offline', 'focus', { button: 'Retry' }, 'settled', 'record'])
+  expect(home).not.toHaveProperty('scenario')
+  expect(entry).toMatchObject({ id: 'reader.retry', scenario: 'feed.failed', play })
 })
 
 test('rejects unsafe capture paths and remote routes', () => {

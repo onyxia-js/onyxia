@@ -4,7 +4,7 @@ hype: 68
 
 ### Reproduce app states with typed sample responses
 
-Use [scenarios](../src/scenarios/README.md) to override async operations for a run. Register [DevTools commands](../src/scenarios/app-commands/README.md) or reference the same definition from a [Gallery recipe](../src/gallery/README.md#select-a-scenario-before-navigation).
+Use [scenarios](../src/scenarios/README.md) to override async operations for a run. Register [DevTools commands](../src/scenarios/app-commands/README.md) and reference the same definition from a [Gallery recipe](../src/gallery/README.md#select-a-scenario-before-navigation).
 
 ```ts
 import { boundary, defineScenario, registerScenarios } from 'onyxia/scenarios'
@@ -22,4 +22,4 @@ const entries = gallery('reader', {
 
 #### Limitations
 
-Only wrapped operations are isolated. One scenario runs per JavaScript realm. The web runner needs an app-owned request adapter.
+Only wrapped operations are isolated. One scenario runs per JavaScript realm. Gallery references scenarios by ID for activation in the app.

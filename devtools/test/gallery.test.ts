@@ -1,76 +1,45 @@
 import { expect, test } from 'bun:test'
-import { boundary, defineScenario } from 'onyxia/scenarios'
-import { playGalleryEntry } from 'onyxia/gallery'
-import { replay } from '../gallery/driver.web.js'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 
-test('unconfigured writes fail the flow and release the isolated session', async () => {
-  const events: string[] = []
-  let intercept: (route: unknown) => Promise<void>
-  const context = {
-    routeWebSocket() {},
-    route(_: string, handler: typeof intercept) {
-      intercept = handler
-    },
-    newPage: () => ({ setDefaultTimeout() {}, on() {} }),
-    close() {
-      events.push('closed')
-    },
-  }
-
-  const origin = 'http://127.0.0.1:4567'
-
-  await expect(
-    replay({ newContext: () => context }, {}, { origin }, async () => {
-      await intercept({
-        request: () => ({ url: () => origin + '/api/subscriptions', method: () => 'POST' }),
-        async abort() {
-          events.push('aborted')
-        },
-        async continue() {
-          events.push('sent')
-        },
-      })
-    }),
-  ).rejects.toThrow('Missing fixture for POST /api/subscriptions')
-
-  expect(events).toEqual(['aborted', 'closed'])
-})
-
-test('scenario data is available during environment setup and cleared after a failed navigation', async () => {
-  const read = boundary('news.read', async () => 'live')
-  const scenario = defineScenario({
-    id: 'demo',
-    setup({ mock }) {
-      mock(read, 'sample')
-    },
-  })
-
-  const events: string[] = []
-  const browser = {
-    newContext: () => ({
-      routeWebSocket() {},
-      route() {},
-      newPage: () => ({ setDefaultTimeout() {}, on() {}, goto: () => ({ ok: () => false }) }),
-      async close() {
-        events.push(await read())
-      },
-    }),
-  }
-
-  await expect(
-    replay(
-      browser,
-      { open: '/', kind: 'shot', title: 'Test', scenario },
+test('agents can list missing and supplied media without an app or capture driver', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'gallery-test-'))
+  const cli = join(import.meta.dir, '../gallery/cli.web.js')
+  const run = (action: string) =>
+    Bun.spawnSync(
+      [process.execPath, cli, action, '--json', '--platform', 'ios', '--appearance', 'dark'],
       {
-        origin: 'http://127.0.0.1:4567',
-        async environment() {
-          events.push(await read())
-        },
+        cwd,
+        env: { ...process.env, ONYXIA_GALLERY: Bun.resolveSync('onyxia/gallery', import.meta.dir) },
       },
-      playGalleryEntry,
-    ),
-  ).rejects.toThrow('Unable to open')
+    )
 
-  expect(events).toEqual(['sample', 'sample'])
-  expect(await read()).toBe('live')
+  try {
+    await mkdir(join(cwd, 'src'))
+    await writeFile(join(cwd, 'package.json'), '{"name":"Example"}')
+    await writeFile(
+      join(cwd, 'src/gallery.ts'),
+      `
+      import { gallery } from 'onyxia/gallery'
+      export default gallery('news',{ retry:{open:'/',scenario:'offline',kind:'video',title:'Retry'} })
+    `,
+    )
+
+    const output = 'artifacts/gallery/ios/dark/news.retry.mp4'
+
+    expect(JSON.parse(run('list').stdout.toString())).toMatchObject([
+      { status: 'missing', scenario: 'offline', output },
+    ])
+
+    await Bun.write(join(cwd, output), 'placeholder')
+    expect(JSON.parse(run('list').stdout.toString())).toMatchObject([
+      { status: 'ready', media: 'news.retry.mp4' },
+    ])
+
+    expect(run('capture').exitCode).not.toBe(0)
+    expect(run('check').exitCode).not.toBe(0)
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
 })

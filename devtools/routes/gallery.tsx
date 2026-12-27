@@ -14,7 +14,8 @@ type Entry = {
   status: string
   updated: number
   media?: string
-  error?: string
+  platform: string
+  output: string
   kind: 'shot' | 'video'
 }
 
@@ -31,21 +32,10 @@ export default function Gallery() {
   const entries = catalog?.entries ?? []
   const current = entries.find((entry) => entry.id === selection)
 
-  async function load(capture?: string, action = 'capture') {
+  async function load() {
     setBusy(true)
     setMessage('')
     try {
-      if (capture) {
-        const response = await fetch(host + '/' + capture, {
-          method: 'POST',
-          headers: { 'X-Gallery': action },
-        })
-
-        if (!response.ok) {
-          throw Error('Capture failed. Check the gallery runner.')
-        }
-      }
-
       const response = await fetch(host + '/')
 
       if (!response.ok) {
@@ -54,7 +44,7 @@ export default function Gallery() {
 
       setCatalog((await response.json()) as Catalog)
     } catch {
-      setMessage('Check the runner. Start onyxia-gallery serve in the app directory, then reload.')
+      setMessage('Start onyxia-gallery serve in the app directory, then reload.')
     } finally {
       setBusy(false)
     }
@@ -85,17 +75,9 @@ export default function Gallery() {
       <header className={styles.bar}>
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
         {current && <button onClick={() => select('')}>Back to gallery</button>}
-        {current && (
-          <button disabled={busy} onClick={() => void load(current.id, 'open')}>
-            Open in app
-          </button>
-        )}
         {current?.media && <button onClick={() => void exportMedia(current.media!)}>Export</button>}
         <button disabled={busy} onClick={() => void load()}>
-          Reload
-        </button>
-        <button disabled={busy || !entries.length} onClick={() => void load(current?.id ?? 'all')}>
-          {busy ? 'Working…' : current ? 'Regenerate' : 'Refresh all'}
+          {busy ? 'Loading…' : 'Reload'}
         </button>
       </header>
       {message && <p role="alert">{message}</p>}
@@ -128,12 +110,13 @@ export default function Gallery() {
                 ))}
               <button onClick={() => select(entry.id)}>{entry.title}</button>
               <span>
-                {entry.kind} · Web · {entry.appearance} · {entry.status}
+                {entry.kind} · {entry.platform} · {entry.appearance} · {entry.status}
               </span>
-              {entry.error && <p role="alert">{entry.error}</p>}
               {current && (
                 <p>
                   {entry.source} · {entry.id}
+                  <br />
+                  {entry.output}
                 </p>
               )}
             </article>

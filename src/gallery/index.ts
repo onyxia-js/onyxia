@@ -11,7 +11,6 @@ const recipe = type({
   open: /^\/(?![\/\\])/,
   kind: "'shot' | 'video'",
   'scenario?': 'string>0',
-  'fixture?': 'string>0',
   'command?': 'string>0',
   'ready?': target,
   'play?': step.array(),
@@ -33,9 +32,13 @@ export function gallery(group: string, entries: Record<string, GalleryRecipe>) {
   }
 
   return Object.entries(entries).map(([key, input]) => {
-    // Validate the ID while preserving the definition for in-process playback.
-    const entry =
-      typeof input.scenario === 'object' ? { ...input, scenario: input.scenario.id } : input
+    // Only the app runs scenario setup. The catalog carries a stable ID.
+    const { scenario, ...fields } = input
+    const entry: typeof recipe.infer = fields
+
+    if (scenario !== undefined) {
+      entry.scenario = typeof scenario === 'string' ? scenario : scenario.id
+    }
 
     const id = group + '.' + key
 
@@ -43,66 +46,6 @@ export function gallery(group: string, entries: Record<string, GalleryRecipe>) {
       throw new Error('Invalid gallery recipe ' + id)
     }
 
-    return { ...input, group, id }
+    return { ...entry, group, id }
   })
-}
-
-/** Host operations for one isolated session. The runner owns teardown even on failure. */
-export interface GalleryDriver {
-  /** Activate the named scenario before navigation. The host must clear it after capture. */
-  activate?(scenario: Scenario | string): Promise<void>
-  /** Navigate in a fresh environment with the requested fixture already installed. */
-  open(path: string, fixture?: string): Promise<void>
-  /** Invoke a registered action and reject failed outcomes. */
-  command(id: string): Promise<void>
-  /** Wait for a unique visible target. */
-  wait(target: GalleryTarget): Promise<void>
-  /** Activate a unique visible target. */
-  tap(target: GalleryTarget): Promise<void>
-  /** Start recording after setup, or do nothing when checking interactions. */
-  record(): Promise<void>
-  /** Wait for layout and assets before sampling. */
-  settle(): Promise<void>
-}
-
-/** Replay the real UI flow before the host saves a screenshot or finishes a video. */
-export async function playGalleryEntry(entry: GalleryRecipe, driver: GalleryDriver) {
-  if (entry.scenario) {
-    if (!driver.activate) {
-      throw new Error(
-        'Missing scenario driver for ' +
-          (typeof entry.scenario === 'string' ? entry.scenario : entry.scenario.id),
-      )
-    }
-
-    await driver.activate(entry.scenario)
-  }
-
-  await driver.open(entry.open, entry.fixture)
-  if (entry.command) {
-    await driver.command(entry.command)
-  }
-
-  if (entry.ready) {
-    await driver.wait(entry.ready)
-  }
-
-  await driver.settle()
-  if (entry.kind === 'video') {
-    await driver.record()
-  }
-
-  for (const action of entry.play ?? []) {
-    if ('tap' in action) {
-      await driver.tap(action.tap)
-    } else if ('command' in action) {
-      await driver.command(action.command)
-    } else {
-      await driver.wait(action.wait)
-    }
-  }
-
-  if (entry.play?.length) {
-    await driver.settle()
-  }
 }

@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 import { listAppCommands, runAppCommand } from 'onyxia/app-commands'
-import { gallery, playGalleryEntry } from 'onyxia/gallery'
 import {
   boundary,
   activateScenario,
@@ -162,7 +161,7 @@ test('failed setup unwinds shared resources and does not poison later launches',
   }
 })
 
-test('gallery preserves unregistered definitions and clearing rejects unfinished operations', async () => {
+test('clearing a direct activation rejects unfinished operations', async () => {
   const pending = Promise.withResolvers<string>()
   const read = boundary('read', async () => 'real')
   const demo = defineScenario({
@@ -172,27 +171,8 @@ test('gallery preserves unregistered definitions and clearing rejects unfinished
     },
   })
 
-  const [entry] = gallery('app', {
-    home: { title: 'Home', open: '/', kind: 'shot', scenario: demo },
-  })
-
-  expect(entry!.scenario).toBe(demo)
-
-  const noop = async () => {}
-  const driver = {
-    open: async () => {
-      expect(getScenarioSnapshot().id).toBe('loading')
-    },
-    tap: noop,
-    wait: noop,
-    command: noop,
-    settle: noop,
-    record: noop,
-  }
-
-  await expect(playGalleryEntry(entry!, driver)).rejects.toThrow('Missing scenario driver')
   try {
-    await playGalleryEntry(entry!, { ...driver, activate: activateScenario })
+    await activateScenario(demo)
 
     const result = read().catch((error) => error)
 

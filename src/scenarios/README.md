@@ -65,7 +65,7 @@ export const slow = defineScenario({ id: 'feed.slow', setup({ mock }) { mock(loa
 
 ### ![](../../assets/readme-icons/adjustments.svg)Run a definition or register it for discovery
 
-Each JavaScript realm has one current scenario. Pass a definition directly in tests and [Gallery](../gallery/README.md). Register definitions to select them by ID or expose them to [DevTools Actions](app-commands/README.md). Registration and activation have separate lifetimes.
+Each JavaScript realm has one current scenario. Pass a definition directly in tests. Register definitions in the development app to select them by ID or expose them to [DevTools Actions](app-commands/README.md). [Gallery](../gallery/README.md) gives agents the ID to activate in that app. Registration and activation have separate lifetimes.
 
 ```ts
 import { activateScenario, clearScenario, listScenarios, registerScenarios, resetScenario } from 'onyxia/scenarios'

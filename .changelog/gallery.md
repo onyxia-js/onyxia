@@ -4,7 +4,7 @@ hype: 65
 
 ### Describe screenshots and videos alongside features
 
-Give the [gallery runner](../src/gallery/README.md) stable capture IDs and real UI interactions.
+Describe real UI interactions in [Gallery recipes](../src/gallery/README.md). Agents can use `onyxia-gallery list --json` to find output paths. Run `onyxia-gallery serve` to browse saved media in a separate DevTools window.
 
 ```ts
 import { gallery } from 'onyxia/gallery'
@@ -17,4 +17,4 @@ export default gallery('home', {
 
 #### Limitations
 
-Media capture requires a host driver. The DevTools runner targets web.
+Agents supply PNGs and MP4s using platform capture tools.

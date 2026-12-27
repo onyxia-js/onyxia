@@ -1,83 +1,38 @@
 # Gallery
 
-Open **Window → Gallery** or choose **Open Gallery** in desktop DevTools. Opening the window is explicit. The catalog comes from the app directory where you start the runner, independently of the selected inspector session. A single runner listens on 127.0.0.1:47831. Close it when finished.
+Open **Window → Gallery** or choose **Open Gallery** in desktop DevTools. This opens a separate native window. It reads saved media from a local catalog, independently of the current inspector session. The app can be closed while you browse.
 
 ## How commands, scenarios and Gallery fit together
 
-Suppose you want a screenshot of a feed that failed to load and a video showing how it recovers. **Use one scenario and two Gallery entries.** The app renders its usual feed, handles retries and decides when to show the error. Each entry starts fresh.
+| Responsibility | Owner | Feed retry example |
+|---|---|---|
+| Supply typed sample data | App fixtures | Stories matching the API contract |
+| Control app behavior | [Scenarios](../../src/scenarios/README.md) | Fail the initial request and automatic retries, then return stories |
+| Perform an action | [App commands](../../src/app-commands/README.md) | Open the feed preview |
+| Describe the desired media | [Gallery recipe](../../src/gallery/README.md) | Wait for Try again, tap it and wait for the story |
+| Operate the app and save media | Agent with platform tools | Record the interaction as an MP4 |
+| Review and export | DevTools Gallery | Compare the error screenshot with the recovery video |
 
-| Question | Where it belongs | Feed example |
-| --- | --- | --- |
-| What data exists? | App-owned fixtures | A source and three stories typed against the API contract |
-| What happens when the app asks for data? | [Scenarios](../../src/scenarios/README.md) | Fail the initial request and its automatic retry, then return the stories |
-| What can I ask the app to do? | [App commands](../../src/app-commands/README.md) | Open the feed by ID |
-| What should the viewer see? | [Gallery recipes](../../src/gallery/README.md) | Capture the error, or record the user pressing **Try again** |
-| Who runs the recipe and saves the media? | [DevTools Gallery runner](#run-from-the-app-directory) | Open an isolated browser session and save a PNG or MP4 |
+A command finishes. A scenario stays active in the development app until reset, replacement or clear. Register [scenario commands](../../src/scenarios/app-commands/README.md) there. The catalog includes the scenario ID and never activates it.
 
-For the screenshot, wait until **Try again** is visible. For the video, start recording at that same point, press the real button and wait for a story title. If retry breaks, the video recipe fails at the final wait. A test can reuse the scenario and assert the result without recording anything.
+## List recipes and browse media
 
-**A command finishes. A scenario stays active.** In a development build, [register the scenario commands](../../src/scenarios/app-commands/README.md) to get a searchable action for each registered scenario in DevTools **Actions**. Subsequent interactions use its sample responses until you reset, replace or clear it. Reset recreates the sample state. Clear restores the original operations.
-
-**Where the runtime runs matters.** The web runner activates the recipe’s scenario ID in the CLI before navigation. An app-owned request adapter connects browser requests to those responses. Activating a scenario in the inspector affects the connected app. The runner starts its own session for each entry.
-
-Start with a route and real interactions. Add a scenario when you need controlled data or timing. Scenarios only intercept operations wrapped with `boundary()`. Keep real credentials, persistent storage and other network access isolated separately.
-
-## Describe a screen
-
-Keep feature recipes outside the production import graph. The runner discovers default exports from `gallery.ts` and `gallery.js` under `src`, `scripts` and `routes`. Groups and keys form stable IDs. An exact text, test ID or button name must identify one visible target. Scope a button to a named region when necessary.
-
-```ts
-// scripts/reader/gallery.ts
-import { gallery } from 'onyxia/gallery'
-
-export default gallery('reader', {
-  home: { kind: 'shot', title: 'Home', open: '/', ready: { text: 'News' } },
-  preferences: {
-    kind: 'video', title: 'Open preferences', open: '/', ready: { button: 'Settings' },
-    play: [{ tap: { button: 'Settings' } }, { wait: { text: 'Appearance' } }],
-  },
-})
-```
-
-## Configure the isolated browser
-
-Start a trusted local One development server. Set its loopback origin in the project root. Use Bun, an app dependency on playwright-core with WebSocket routing, installed Chrome and FFmpeg with libx264 for silent MP4 recording.
-
-```ts
-// gallery.config.ts
-export default {
-  project: 'Reader',
-  origin: 'http://127.0.0.1:47832',
-  environment(fixture?: string) {
-    return {
-      respond(request: Request) {
-        if (new URL(request.url()).pathname === '/api/news') {
-          return { json: fixture === 'empty' ? [] : [{ title: 'News' }] }
-        }
-      },
-    }
-  },
-}
-```
-
-Each entry gets a fresh browser context and optional environment. A recipe's `fixture` selects its data. Use `prepare(page)` before navigation for clock or storage setup. Implement `command(page, id)` for custom actions, including any development-only app command bridge. Commands run after navigation or as a `{ command: 'openPreview' }` step. Throw on unknown commands. The driver waits for `ready` before the video starts. Use a final wait to assert the result.
-
-Browser requests to other origins are blocked. Service workers and WebSockets are disabled. Local GETs outside `/api/` reach the development server. Other requests must be fulfilled by the environment using Playwright response options. Use a dedicated local server without external side effects, especially for loaders and non-API GET routes. The browser cannot sandbox server-side work.
-
-## Share scenario data
-
-Pass a definition directly as `scenario` on a recipe. The runner needs no separate registration. See the [complete example](../../src/gallery/README.md#select-a-scenario-before-navigation). Each entry activates its definition before environment setup and clears it after the browser closes. The runtime runs inside the CLI. Your request adapter calls its boundaries to supply data to the browser. Keep the same definitions in an app development entry for in-app controls.
-
-## Run from the app directory
+Run these commands in the app directory. Use trusted projects because discovery imports recipe modules. Default-export recipes from `gallery.ts` or `gallery.js` under `src`, `scripts` or `routes`. Keep imports free of side effects.
 
 ```sh
 onyxia-gallery list --json
-onyxia-gallery check reader.preferences
-onyxia-gallery capture --group reader
-onyxia-gallery capture --all --appearance dark
-onyxia-gallery serve
+onyxia-gallery list news.retry --platform ios --appearance dark --json
+onyxia-gallery serve --platform ios --appearance dark
 ```
 
-Check replays interactions without saving media. Capture writes PNGs and silent MP4s under `artifacts/gallery/web/<appearance>`. Serve uses the selected appearance, light by default. Restart after changing source or configuration. Keep the service running to browse existing files even with the One app stopped. Regenerate a selection or refresh all with the app running. Failed captures retain the last successful file. Staleness uses source modification times across the project.
+Choose `web` (default), `ios`, `android`, `macos` or `linux`, with `light` (default) or `dark`. These select the artifact directory. The agent must set the actual device appearance. Use `--group news` to narrow either command. The project name comes from package.json.
 
-**Open in app** replays in a fresh interactive Chrome session. Close that window to release the runner. **Export** saves a copy. Native device recording is outside this web driver.
+One read-only server listens on 127.0.0.1:47831. Restart it after changing recipes or switching projects or variants. Use **Reload** after saving files. Select an entry for its source and output path. **Export** saves a copy. Stale means a project source file is newer than the media, a conservative hint that can include unrelated changes.
+
+## Agent capture workflow
+
+1. List the requested variant. Read the recipe, its source and any project-specific setup. Confirm permission to capture and inspect media. Use an isolated development session with sample credentials and storage. The catalog provides no network isolation.
+2. Activate any scenario in the target app through `scenarios.run.<id>` in Actions or `scenarios.activate` with the ID. Verify success. Navigate to `open` in that session without reloading away its state. Invoke the optional `command`. If setup is missing or real writes are possible, stop and report the gap.
+3. Wait for `ready` and settled layout. Use the platform's tools to start video now. Follow `play` in order, checking each target and outcome. Stop at the final result. For a shot, take the screenshot after the steps. Report ambiguous targets or failed interactions.
+4. Save the completed PNG or MP4 at the exact `output` path, for example `artifacts/gallery/ios/dark/news.retry.mp4`. Create parent directories as needed. Keep the last good file on failure. Clear the scenario and release temporary resources even on failure.
+5. List the same entry again to confirm file discovery. This checks file presence and freshness only. Report any unverified behavior or media quality separately.
