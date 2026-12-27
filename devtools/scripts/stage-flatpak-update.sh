@@ -15,10 +15,8 @@ key=$7
 mode=${8:-}
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 
-if [[ ! "$key" =~ ^[A-Fa-f0-9]{40}$ ]] && [[ ! "$key" =~ ^[A-Fa-f0-9]{64}$ ]]; then
-  echo 'Signing key must be a full fingerprint' >&2
-  exit 2
-fi
+python3 "$script_dir/validate-flatpak-release.py" "$app_id" "$branch" "$url" "$key" "$mode"
+
 if [ ! -d "$previous/repo" ] || [ ! -f "$previous/public.gpg" ] || [ ! -f "$previous/update-url.txt" ]; then
   echo 'Previous staged repository, public key, and update URL are required' >&2
   exit 2

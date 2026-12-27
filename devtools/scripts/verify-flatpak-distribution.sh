@@ -11,35 +11,12 @@ url=$3
 key=$4
 commit=$5
 mode=${6:-}
-if [ -n "$mode" ] && [ "$mode" != '--test-loopback' ]; then
-  echo 'Unknown option' >&2; exit 2
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+python3 "$script_dir/validate-flatpak-release.py" "$app_id" master "$url" "$key" "$mode"
+if [[ ! "$commit" =~ ^[a-f0-9]{64}$ ]]; then
+  echo 'Invalid commit' >&2; exit 2
 fi
-if [[ ! "$app_id" =~ ^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_-]*){2,}$ ]] || [ "${#app_id}" -gt 255 ] || [[ ! "$commit" =~ ^[a-f0-9]{64}$ ]]; then
-  echo 'Invalid app ID or commit' >&2; exit 2
-fi
-if [[ ! "$key" =~ ^[A-Fa-f0-9]{40}$ ]] && [[ ! "$key" =~ ^[A-Fa-f0-9]{64}$ ]]; then
-  echo 'Invalid signing fingerprint' >&2; exit 2
-fi
-if [ "$mode" = '--test-loopback' ]; then
-  test "$app_id" = dev.onyxia.Devtools.Experiment || { echo 'Loopback mode is restricted to the experimental app' >&2; exit 2; }
-else
-  test "$app_id" != dev.onyxia.Devtools.Experiment || { echo 'Experimental app is not a production release' >&2; exit 2; }
-fi
-python3 - "$url" "$mode" <<'PY'
-import sys
-from urllib.parse import urlsplit
-url, mode = sys.argv[1:]
-try:
-    parsed = urlsplit(url)
-    valid = (parsed.hostname and not parsed.username and not parsed.password and
-             not parsed.query and not parsed.fragment and parsed.port != 0 and
-             not any(c.isspace() for c in url))
-    valid = valid and ((parsed.scheme == 'http' and parsed.hostname == '127.0.0.1') if mode else parsed.scheme == 'https')
-except ValueError:
-    valid = False
-if not valid:
-    raise SystemExit('Invalid update URL')
-PY
+
 for file in app.flatpak public.gpg; do
   if [ ! -f "$staged/$file" ] || [ -L "$staged/$file" ]; then
     echo 'Staged bundle and public key must be regular files' >&2; exit 2
