@@ -458,7 +458,7 @@ When a background screen repeats the expected text, scope the result to one name
 
 ### Reproduce app conditions
 
-Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field directly. Compose setup with ordinary functions and put app-wide cache or session isolation in `configureScenarios`. Use `pending`, `delay` and `sequence` for common timing and retry cases. Use [productionScenarios()](../../src/scenarios/bun/README.md) in shipping Bun builds. The catalog retains only the ID. Register the scenario in the target app. Keep external traffic and storage isolated separately.
+Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field directly. Compose setup with ordinary functions and put app-wide cache or session isolation in `configureScenarios`. Use `pending`, `delay` and `sequence` for common timing and retry cases. Use [productionScenarios()](../../src/scenarios/bun/README.md) in shipping Bun builds. For One static exports, run `NODE_ENV=production one export --outdir dist/static` so the plugin strips the runtime and rejects development imports. The catalog retains only the ID. Register the scenario in the target app. Keep external traffic and storage isolated separately.
 
 ```ts
 import { activateScenario, boundary, clearScenario, defineScenario, registerScenarios } from 'onyxia/scenarios'

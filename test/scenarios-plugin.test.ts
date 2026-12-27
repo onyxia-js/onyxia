@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { productionScenarios } from 'onyxia/scenarios/bun'
 
@@ -46,3 +46,86 @@ test.each(['production', 'development'])('scenario boundaries in a %s bundle', a
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('One production export keeps live operations and rejects scenario setup imports', async () => {
+  const root = await mkdtemp(join(import.meta.dir, '.scenarios-'))
+  const route = join(root, 'routes/index.tsx')
+  const exportApp = (outdir: string) =>
+    Bun.spawnSync(
+      [join(import.meta.dir, '../node_modules/.bin/one'), 'export', '--outdir', outdir],
+      {
+        cwd: root,
+        env: { ...process.env, NODE_ENV: 'production' },
+      },
+    )
+
+  try {
+    await mkdir(join(root, 'routes'))
+    await writeFile(join(root, 'package.json'), '{"name":"scenario-export","private":true}')
+    await writeFile(
+      join(root, 'one.config.ts'),
+      `
+      import { productionScenarios } from 'onyxia/scenarios/bun'
+      export default { bun: { plugins: [productionScenarios()] } }
+      `,
+    )
+
+    await writeFile(
+      join(root, 'development.ts'),
+      `
+      import { defineScenario, registerScenarios } from 'onyxia/scenarios'
+      registerScenarios([defineScenario({ id: 'fixture.offline', setup() {} })])
+      `,
+    )
+
+    await writeFile(
+      route,
+      `
+      import { boundary } from 'onyxia/scenarios'
+      if (process.env.NODE_ENV === 'development') void import('../development')
+      const live = async () => 'live'
+      const load = boundary('feed.load', live)
+      export default function Page() {
+        return <main>{load === live ? 'same-operation' : 'wrapped-operation'}</main>
+      }
+      `,
+    )
+
+    const outdir = join(root, 'shipping')
+    const result = exportApp(outdir)
+
+    expect(result.exitCode, result.stderr.toString()).toBe(0)
+
+    const html = await Bun.file(join(outdir, 'index.html')).text()
+
+    expect(html.includes('same-operation')).toBe(true)
+
+    const scripts = Array.from(new Bun.Glob('**/*.js').scanSync(outdir))
+
+    expect(scripts.length).toBeGreaterThan(0)
+    for (const script of scripts) {
+      const source = await Bun.file(join(outdir, script)).text()
+
+      for (const marker of ['fixture.offline', 'onyxia.scenarios.boundary', 'scenario boundary']) {
+        expect(source.includes(marker), `${script} contains ${marker}`).toBe(false)
+      }
+    }
+
+    await writeFile(
+      route,
+      `
+      import { defineScenario } from 'onyxia/scenarios'
+      export default function Page() {
+        return <main>{defineScenario({ id: 'demo', setup() {} }).id}</main>
+      }
+      `,
+    )
+
+    const rejected = exportApp(join(root, 'rejected'))
+
+    expect(rejected.exitCode).not.toBe(0)
+    expect(rejected.stderr.toString()).toMatch(/No matching export.*defineScenario/)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)

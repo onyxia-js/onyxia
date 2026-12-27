@@ -9,7 +9,7 @@ Production builds with live operations only (Bun plugin, development import chec
 
 ### ![](../../../assets/readme-icons/plug.svg)Keep scenario controls out of production
 
-Register the plugin in the shipping One configuration. Keep fixtures, definitions and command registration in a separate development entry. In production the public scenario module exposes only `boundary`, which returns the original operation. Named imports of setup or command helpers fail to build. The plugin cannot remove fixture data imported elsewhere.
+Register the plugin in One’s configuration. Keep fixtures, definitions and command registration in a separate development entry. The plugin cannot remove fixture data imported elsewhere.
 
 ```ts
 // one.config.ts
@@ -18,9 +18,30 @@ import { productionScenarios } from 'onyxia/scenarios/bun'
 export default { bun: { plugins: [productionScenarios()] } }
 ```
 
+### ![](../../../assets/readme-icons/plug.svg)Export a production One site
+
+Set `NODE_ENV=production` when running One’s static export. Plain `one export` can leave the plugin in development mode even when the app excludes its development entry.
+
+```sh
+NODE_ENV=production one export --outdir dist/static
+```
+
+With the plugin active, `boundary` returns the original operation. Named imports of setup or command helpers fail to build. Check that the exported page renders `same-operation`. Fixture IDs can disappear from the bundle even when the runtime still wraps the operation.
+
+```tsx
+import { boundary } from 'onyxia/scenarios'
+
+const live = async () => 'live'
+const load = boundary('feed.load', live)
+
+export default function Page() {
+  return <main>{load === live ? 'same-operation' : 'wrapped-operation'}</main>
+}
+```
+
 ### ![](../../../assets/readme-icons/plug.svg)Check a standalone production build
 
-The plugin reads the build's explicit mode first, falling back to the environment. Development builds keep the runtime. Omit the plugin from isolated test builds that need scenarios with production flags.
+The plugin checks `define['process.env.NODE_ENV']` first. When that key is absent, it reads `process.env.NODE_ENV` from the build process. Development builds keep the runtime. Omit the plugin from isolated test builds that need scenarios with production flags.
 
 ```ts
 import { productionScenarios } from 'onyxia/scenarios/bun'
