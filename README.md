@@ -33,6 +33,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/data-grid`](src/data-grid/README.md) — A customizable data grid for large tables (virtual rows, aligned headers, selection that survives sorting and filtering)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
+- [`onyxia/gallery`](src/gallery/README.md) — Screenshot and video recipes for real app screens (stable IDs, readiness checks, ordered interactions)
 - [`onyxia/global-shortcuts`](src/global-shortcuts/README.md) — OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
@@ -108,6 +109,10 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`exportGridCsv`](src/data-grid/csv.ts#L46),
 [`FileInput`](src/files/react/FileInput.tsx#L392),
 [`formatGradient`](src/controls/index.ts#L131),
+[`gallery`](src/gallery/index.ts#L28),
+[`GalleryDriver`](src/gallery/index.ts#L45),
+[`GalleryRecipe`](src/gallery/index.ts#L25),
+[`GalleryTarget`](src/gallery/index.ts#L22),
 [`getCropPixelBounds`](src/image-crop/geometry.ts#L185),
 [`getTrayAvailability`](src/tray/index.ts#L33),
 [`Gradient`](src/controls/index.ts#L147),
@@ -127,6 +132,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`pick`](src/files/index.ts#L177),
 [`pickMedia`](src/files/index.ts#L218),
 [`PinInput`](src/controls/pin-input.tsx#L112),
+[`playGalleryEntry`](src/gallery/index.ts#L61),
 [`PowerSearch`](src/power-search/index.tsx#L276),
 [`productionAppCommands`](src/app-commands/bun/index.ts#L10),
 [`productionTweaks`](src/tweaks/bun/index.ts#L9),

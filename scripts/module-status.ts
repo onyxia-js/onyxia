@@ -38,6 +38,7 @@ const moduleStatuses = {
   './data-grid': 'experimental',
   './files': 'preview',
   './files/react': 'preview',
+  './gallery': 'experimental',
   './global-shortcuts': 'experimental',
   './icons': 'experimental',
   './iroh': 'experimental',

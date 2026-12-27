@@ -15,6 +15,10 @@
       "types": "./dist/camera/index.d.ts",
       "default": "./dist/camera/index.js"
     },
+    "./gallery": {
+      "types": "./dist/gallery/index.d.ts",
+      "default": "./dist/gallery/index.js"
+    },
     "./files": {
       "types": "./dist/files/index.d.ts",
       "default": "./dist/files/index.js"
