@@ -36,6 +36,14 @@ test.each(Object.keys(moduleExports))(
   },
 )
 
+test('CSS modules ship at their original paths beside the compiled code', async () => {
+  for await (const path of new Bun.Glob('src/**/*.module.css').scan()) {
+    const output = path.replace(/^src\//, 'dist/')
+
+    expect(await file(output).text()).toBe(await file(path).text())
+  }
+})
+
 test('native dependencies ship beside the feature that imports them', async () => {
   const manifest = await file('package.json').json()
 
