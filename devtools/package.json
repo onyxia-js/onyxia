@@ -26,6 +26,7 @@
   },
   "files": [
     "dist",
+    "gallery",
     "src/**/README.md"
   ],
   "exports": {
@@ -98,6 +99,7 @@
     }
   },
   "bin": {
+    "onyxia-gallery": "gallery/cli.web.js",
     "onyxia-preview": "dist/preview/cli.js"
   }
 }

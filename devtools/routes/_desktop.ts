@@ -3,6 +3,14 @@ import { defineDesktop } from 'one/desktop'
 export default defineDesktop({
   lastWindowClosed: 'quit',
   windows: {
+    gallery: {
+      route: '/gallery',
+      title: 'Gallery',
+      size: [1040, 760],
+      minSize: [680, 480],
+      tabbing: 'disallowed',
+      restore: false,
+    },
     main: {
       route: '/',
       title: 'DevTools',
@@ -14,6 +22,7 @@ export default defineDesktop({
     },
   },
   commands: {
+    gallery: { label: 'Gallery' },
     close: { role: 'close' },
     undo: { role: 'undo' },
     redo: { role: 'redo' },
@@ -31,6 +40,6 @@ export default defineDesktop({
       items: ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'],
     },
     { label: 'View', items: ['fullScreen'] },
-    { label: 'Window', items: ['minimize'] },
+    { label: 'Window', items: ['gallery', 'minimize'] },
   ],
 })

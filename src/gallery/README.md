@@ -26,7 +26,7 @@ export default gallery('reader', {
 
 ### ![](../../assets/readme-icons/device-desktop.svg)Replay a recipe
 
-Use the [DevTools gallery runner](https://github.com/onyxia-js/devtools/blob/main/docs/gallery.md) or supply a driver per isolated run. The host owns network restrictions, recording, saving and cleanup. A rejected step stops playback.
+Use the [DevTools gallery runner](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md) or supply a driver per isolated run. The host owns network restrictions, recording, saving and cleanup. A rejected step stops playback.
 
 ```ts
 import { playGalleryEntry, type GalleryDriver } from 'onyxia/gallery'

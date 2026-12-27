@@ -1,0 +1,28 @@
+.shell {
+  height: 100%;
+  overflow: auto;
+  background: light-dark(#f4f5f7, #17181b);
+  color: light-dark(#212329, #eef0f6);
+  padding: 20px;
+}
+.bar, .grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.bar { align-items: center; }
+.title { flex: 1; font-size: 20px; }
+.card, .preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: light-dark(white, #282a30);
+  font-size: 13px;
+}
+.card { width: 300px; }
+.preview { width: 100%; }
+.media { width: 100%; aspect-ratio: 1.5; object-fit: contain; }

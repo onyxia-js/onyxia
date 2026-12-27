@@ -1,0 +1,59 @@
+# Gallery
+
+Open **Window → Gallery** or choose **Open Gallery** in desktop DevTools. Opening the window is explicit. The catalog comes from the app directory where you start the runner, independently of the selected inspector session. A single runner listens on 127.0.0.1:47831. Close it when finished.
+
+## Describe a screen
+
+Keep feature recipes outside the production import graph. The runner discovers default exports from `gallery.ts` and `gallery.js` under `src`, `scripts` and `routes`. Groups and keys form stable IDs. An exact text, test ID or button name must identify one visible target. Scope a button to a named region when necessary.
+
+```ts
+// scripts/reader/gallery.ts
+import { gallery } from 'onyxia/gallery'
+
+export default gallery('reader', {
+  home: { kind: 'shot', title: 'Home', open: '/', ready: { text: 'News' } },
+  preferences: {
+    kind: 'video', title: 'Open preferences', open: '/', ready: { button: 'Settings' },
+    play: [{ tap: { button: 'Settings' } }, { wait: { text: 'Appearance' } }],
+  },
+})
+```
+
+## Configure the isolated browser
+
+Start a trusted local One development server. Set its loopback origin in the project root. Use Bun, an app dependency on playwright-core with WebSocket routing, installed Chrome and FFmpeg with libx264 for silent MP4 recording.
+
+```ts
+// gallery.config.ts
+export default {
+  project: 'Reader',
+  origin: 'http://127.0.0.1:47832',
+  environment(fixture?: string) {
+    return {
+      respond(request: Request) {
+        if (new URL(request.url()).pathname === '/api/news') {
+          return { json: fixture === 'empty' ? [] : [{ title: 'News' }] }
+        }
+      },
+    }
+  },
+}
+```
+
+Each entry gets a fresh browser context and optional environment. A recipe's `fixture` selects its data. Use `prepare(page)` before navigation for clock or storage setup. Implement `command(page, id)` for custom actions, including any development-only app command bridge. Commands run after navigation or as a `{ command: 'openPreview' }` step. Throw on unknown commands. The driver waits for `ready` before the video starts. Use a final wait to assert the result.
+
+Browser requests to other origins are blocked. Service workers and WebSockets are disabled. Local GETs outside `/api/` reach the development server. Other requests must be fulfilled by the environment using Playwright response options. Use a dedicated local server without external side effects, especially for loaders and non-API GET routes. The browser cannot sandbox server-side work.
+
+## Run from the app directory
+
+```sh
+onyxia-gallery list --json
+onyxia-gallery check reader.preferences
+onyxia-gallery capture --group reader
+onyxia-gallery capture --all --appearance dark
+onyxia-gallery serve
+```
+
+Check replays interactions without saving media. Capture writes PNGs and silent MP4s under `artifacts/gallery/web/<appearance>`. Serve uses the selected appearance, light by default. Restart after changing source or configuration. Keep the service running to browse existing files even with the One app stopped. Regenerate a selection or refresh all with the app running. Failed captures retain the last successful file. Staleness uses source modification times across the project.
+
+**Open in app** replays in a fresh interactive Chrome session. Close that window to release the runner. **Export** saves a copy. Native device recording is outside this web driver.
