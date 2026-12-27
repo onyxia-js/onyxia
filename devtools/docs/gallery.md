@@ -33,6 +33,35 @@ One read-only server listens on 127.0.0.1:47831. Restart it after changing recip
 
 1. List the requested variant. Read the recipe, its source and any project-specific setup. Confirm permission to capture and inspect media. Use an isolated development session with sample credentials and storage. The catalog provides no network isolation.
 2. Activate any scenario in the target app through `scenarios.run.<id>` in Actions or `scenarios.activate` with the ID. Verify success. Navigate to `open` in that session without reloading away its state. Invoke the optional `command`. If setup is missing or real writes are possible, stop and report the gap.
-3. Wait for `ready` and settled layout. Use the platform's tools to start video now. Follow `play` in order, checking each target and outcome. Stop at the final result. For a shot, take the screenshot after the steps. Report ambiguous targets or failed interactions.
+3. Wait for `ready` and settled layout. Use the platform's tools to start video now. Follow `play` in order, [resolving each target](#resolve-gallery-targets) and checking each outcome. Stop at the final result. For a shot, take the screenshot after the steps. Report ambiguous targets or failed interactions.
 4. Save the completed PNG or MP4 at the exact `output` path, for example `artifacts/gallery/ios/dark/news.retry.mp4`. Create parent directories as needed. Keep the last good file on failure. Clear the scenario and release temporary resources even on failure.
 5. List the same entry again to confirm file discovery. This checks file presence and freshness only. Report any unverified behavior or media quality separately.
+
+## Resolve Gallery targets
+
+The catalog validates recipe data. The capture agent performs these checks with the platform's tools for every `ready`, `tap` and `wait`.
+
+1. Start from the current screen on every attempt. For `within`, require exactly one visible container with the specified accessibility role (`dialog` or `region`) and accessible name. Search only its descendants. If the tool cannot verify role, name or containment, stop and report the unsupported scope. Never retry globally.
+2. Match `button` by accessible button name, `text` by visible rendered text and `testId` by literal identifier. For names and text, trim and collapse whitespace and compare the complete string case-sensitively. Count one rendered occurrence once even if several wrappers expose it. Ignore hidden elements. A button's older `region` hint identifies the surrounding area by label or heading and cannot accompany `within`.
+3. Require exactly one visible match and, for a tap, an actionable target. While the UI settles, retry missing or multiple matches within the capture session's timeout. Never select by position. A wait is satisfied by the current state, even if it existed before the previous action.
+4. On timeout, report the recipe ID, step, requested target, scope count and, if the scope resolved, descendant count. Distinguish missing, ambiguous and non-actionable matches. Include candidate roles and names where safe. Preserve the last good media.
+
+### Check a retry capture
+
+Use a fixture with “Morning news” on the dashboard and a “Feed preview” dialog showing a retry button. Run `{ wait: { text: 'Morning news', within: { dialog: 'Feed preview' } } }` after tapping retry.
+
+| Fixture state | Expected outcome |
+| --- | --- |
+| Background title only, or hidden preview title | Keep waiting |
+| Preview renders the title inside a nested link | Succeed with one descendant match |
+| Two visible copies inside the dialog | Report ambiguous text if both persist |
+| Two dialogs named “Feed preview” | Report ambiguous scope even if only one contains the title |
+| Dialog disappears | Report missing scope if it stays absent |
+
+Example timeout report for a failed retry:
+
+```text
+news.retry play[1].wait timed out
+dialog "Feed preview" matched 1 container
+text "Morning news" matched 0 descendants (1 outside the dialog)
+```

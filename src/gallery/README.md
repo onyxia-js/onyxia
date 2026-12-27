@@ -30,6 +30,31 @@ export default gallery('reader', {
 })
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Match inside a dialog or region
+
+Use `within` on a text or button target in `ready`, `tap` or `wait`. Give the exact accessible name of one visible dialog or region. Here the dashboard already shows “Morning news”, so only the story inside the preview counts as recovery.
+
+```ts
+import { gallery } from 'onyxia/gallery'
+
+const within = { dialog: 'Feed preview' }
+const retry = { button: 'Try again', within }
+
+export default gallery('reader', {
+  preview: {
+    title: 'Retry preview', open: '/', kind: 'video', command: 'preview.failed',
+    ready: retry,
+    play: [
+      { tap: retry },
+      { wait: { text: 'Morning news', within } },
+      { tap: { button: 'Save', within: { region: 'Preview stories' } } },
+    ],
+  },
+})
+```
+
+Each step resolves its scope independently. The last step requires a uniquely named region on the screen. Keep the existing button `region` hint separate from `within`. Use a unique `testId` when content changes or the platform cannot expose the container. See the [agent matching rules](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#resolve-gallery-targets).
+
 ### ![](../../assets/readme-icons/adjustments.svg)Select a scenario before navigation
 
 Pass a scenario ID or a definition. The catalog keeps only its ID. Register it in the development app with [scenario commands](../scenarios/app-commands/README.md) so the agent can activate it before opening the screen. Keep setup side effects out of recipe imports.
@@ -77,27 +102,63 @@ export function gallery(group: string, entries: Record<string, GalleryRecipe>): 
     command?: string | undefined;
     ready?: {
         button: string;
-        region?: string | undefined;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
+    } | {
+        button: string;
+        region: string;
     } | {
         text: string;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
     } | {
         testId: string;
     } | undefined;
     play?: ({
         tap: {
             button: string;
-            region?: string | undefined;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            button: string;
+            region: string;
         } | {
             text: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
         } | {
             testId: string;
         };
     } | {
         wait: {
             button: string;
-            region?: string | undefined;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            button: string;
+            region: string;
         } | {
             text: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
         } | {
             testId: string;
         };
@@ -120,27 +181,63 @@ const recipe: import("arktype").ObjectType<{
     command?: string | undefined;
     ready?: {
         button: string;
-        region?: string | undefined;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
+    } | {
+        button: string;
+        region: string;
     } | {
         text: string;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
     } | {
         testId: string;
     } | undefined;
     play?: ({
         tap: {
             button: string;
-            region?: string | undefined;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            button: string;
+            region: string;
         } | {
             text: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
         } | {
             testId: string;
         };
     } | {
         wait: {
             button: string;
-            region?: string | undefined;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            button: string;
+            region: string;
         } | {
             text: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
         } | {
             testId: string;
         };
@@ -150,14 +247,36 @@ const recipe: import("arktype").ObjectType<{
 }, {}>;
 ```
 
+#### `scope`
+
+```ts
+const scope: import("arktype").ObjectType<{
+    dialog: string;
+} | {
+    region: string;
+}, {}>;
+```
+
 #### `target`
 
 ```ts
 const target: import("arktype").ObjectType<{
     button: string;
-    region?: string | undefined;
+    within?: {
+        dialog: string;
+    } | {
+        region: string;
+    } | undefined;
+} | {
+    button: string;
+    region: string;
 } | {
     text: string;
+    within?: {
+        dialog: string;
+    } | {
+        region: string;
+    } | undefined;
 } | {
     testId: string;
 }, {}>;
@@ -175,9 +294,19 @@ export type GalleryRecipe = Omit<typeof recipe.infer, 'scenario'> & {
 };
 ```
 
+#### `GalleryScope`
+
+One visible dialog or region identified by its exact accessible name.
+
+```ts
+export type GalleryScope = typeof scope.infer;
+```
+
 #### `GalleryTarget`
 
-An exact accessible button name, visible text or test ID.
+An exact accessible button name, visible text or test ID. Use within to limit
+text or button matches to descendants of one named dialog or region.
+A button's existing region hint cannot be combined with within.
 
 ```ts
 export type GalleryTarget = typeof target.infer;

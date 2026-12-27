@@ -22,14 +22,29 @@ test('agents can list missing and supplied media without an app or capture drive
       join(cwd, 'src/gallery.ts'),
       `
       import { gallery } from 'onyxia/gallery'
-      export default gallery('news',{ retry:{open:'/',scenario:'offline',kind:'video',title:'Retry'} })
+      const ready = { button: 'Retry', within: { dialog: 'Preview' } }
+      export default gallery('news', {
+        retry: {
+          open: '/', scenario: 'offline', kind: 'video', title: 'Retry', ready,
+          play: [{ tap: ready }, { wait: { text: 'Loaded', within: { region: 'Stories' } } }],
+        },
+      })
     `,
     )
 
     const output = 'artifacts/gallery/ios/dark/news.retry.mp4'
 
     expect(JSON.parse(run('list').stdout.toString())).toMatchObject([
-      { status: 'missing', scenario: 'offline', output },
+      {
+        status: 'missing',
+        scenario: 'offline',
+        output,
+        ready: { button: 'Retry', within: { dialog: 'Preview' } },
+        play: [
+          { tap: { button: 'Retry', within: { dialog: 'Preview' } } },
+          { wait: { text: 'Loaded', within: { region: 'Stories' } } },
+        ],
+      },
     ])
 
     await Bun.write(join(cwd, output), 'placeholder')

@@ -1,11 +1,17 @@
 import { type } from 'arktype'
 import type { Scenario } from 'onyxia/scenarios/index.js'
 
-const target = type({ button: 'string>0', 'region?': 'string>0' })
-  .or({ text: 'string>0' })
-  .or({ testId: 'string>0' })
+const name = type(/\S/)
+const scope = type({ dialog: name, '+': 'reject' }).or({ region: name, '+': 'reject' })
+const target = type({ button: name, 'within?': scope, '+': 'reject' })
+  .or({ button: name, region: name, '+': 'reject' })
+  .or({ text: name, 'within?': scope, '+': 'reject' })
+  .or({ testId: 'string>0', '+': 'reject' })
 
-const step = type({ tap: target }).or({ wait: target }).or({ command: 'string>0' })
+const step = type({ tap: target, '+': 'reject' })
+  .or({ wait: target, '+': 'reject' })
+  .or({ command: 'string>0', '+': 'reject' })
+
 const recipe = type({
   title: 'string>0',
   open: /^\/(?![\/\\])/,
@@ -19,7 +25,14 @@ const recipe = type({
 
 const identifier = /^[a-zA-Z][\w-]*$/
 
-/** An exact accessible button name, visible text or test ID. */
+/** One visible dialog or region identified by its exact accessible name. */
+export type GalleryScope = typeof scope.infer
+
+/**
+ * An exact accessible button name, visible text or test ID. Use within to limit
+ * text or button matches to descendants of one named dialog or region.
+ * A button's existing region hint cannot be combined with within.
+ */
 export type GalleryTarget = typeof target.infer
 
 /** One route and its ordered interactions. Use ready for the initial state and a final wait for the result. */
