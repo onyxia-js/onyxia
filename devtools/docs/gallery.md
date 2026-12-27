@@ -2,7 +2,25 @@
 
 Open **Window → Gallery** or choose **Open Gallery** in desktop DevTools. Opening the window is explicit. The catalog comes from the app directory where you start the runner, independently of the selected inspector session. A single runner listens on 127.0.0.1:47831. Close it when finished.
 
-[How commands, scenarios and Gallery fit together](../../README.md#how-commands-scenarios-and-gallery-fit-together)
+## How commands, scenarios and Gallery fit together
+
+Suppose you want a screenshot of a feed that failed to load and a video showing how it recovers. **Use one scenario and two Gallery entries.** The app renders its usual feed, handles retries and decides when to show the error. Each entry starts fresh.
+
+| Question | Where it belongs | Feed example |
+| --- | --- | --- |
+| What data exists? | App-owned fixtures | A source and three stories typed against the API contract |
+| What happens when the app asks for data? | [Scenarios](../../src/scenarios/README.md) | Fail the initial request and its automatic retry, then return the stories |
+| What can I ask the app to do? | [App commands](../../src/app-commands/README.md) | Open the feed by ID |
+| What should the viewer see? | [Gallery recipes](../../src/gallery/README.md) | Capture the error, or record the user pressing **Try again** |
+| Who runs the recipe and saves the media? | [DevTools Gallery runner](#run-from-the-app-directory) | Open an isolated browser session and save a PNG or MP4 |
+
+For the screenshot, wait until **Try again** is visible. For the video, start recording at that same point, press the real button and wait for a story title. If retry breaks, the video recipe fails at the final wait. A test can reuse the scenario and assert the result without recording anything.
+
+**A command finishes. A scenario stays active.** In a development build, [register the scenario commands](../../src/scenarios/app-commands/README.md) to activate a scenario from DevTools **Actions**. Subsequent interactions use its sample responses until you reset, replace or clear it. Reset recreates the sample state. Clear restores the original operations.
+
+**Where the runtime runs matters.** The web runner activates the recipe’s scenario ID in the CLI before navigation. An app-owned request adapter connects browser requests to those responses. Activating a scenario in the inspector affects the connected app. The runner starts its own session for each entry.
+
+Start with a route and real interactions. Add a scenario when you need controlled data or timing. Scenarios only intercept operations wrapped with `boundary()`. Keep real credentials, persistent storage and other network access isolated separately.
 
 ## Describe a screen
 

@@ -7,7 +7,7 @@ Development controls for scenarios (discoverable IDs, activation, reset, cleanup
 
 ## Usage
 
-[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia#how-commands-scenarios-and-gallery-fit-together)
+[How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#how-commands-scenarios-and-gallery-fit-together)
 
 ### ![](../../../assets/readme-icons/code.svg)Expose scenarios to DevTools
 
