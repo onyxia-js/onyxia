@@ -4,15 +4,13 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 
 test('npm release guard skips only versions recorded from the checked-out commit', async () => {
-  const script = await Bun.file('scripts/check-publication.sh').text()
+  const script = join(import.meta.dir, '../scripts/check-publication.ts')
   const root = await mkdtemp(join(tmpdir(), 'devtools-npm-guard-'))
 
   try {
     const bin = join(root, 'bin')
-    const temp = join(root, 'temp')
 
     await mkdir(bin)
-    await mkdir(temp)
     await writeFile(
       join(root, 'package.json'),
       JSON.stringify({ name: '@onyxia-js/devtools', version: '0.1.0-beta.0' }),
@@ -29,12 +27,11 @@ test('npm release guard skips only versions recorded from the checked-out commit
 
     const head = 'a'.repeat(40)
     const run = async (overrides: Record<string, string> = {}) => {
-      const process = Bun.spawn(['bash', '-e', '-o', 'pipefail', '-c', script], {
+      const process = Bun.spawn(['bun', script], {
         cwd: root,
         env: {
           ...Bun.env,
           PATH: `${bin}${delimiter}${Bun.env.PATH}`,
-          RUNNER_TEMP: temp,
           MOCK_HEAD: head,
           MOCK_PUBLISHED_HEAD: JSON.stringify(head),
           MOCK_VERSIONS: JSON.stringify(['0.1.0-beta.0']),
@@ -61,6 +58,8 @@ test('npm release guard skips only versions recorded from the checked-out commit
 
     expect((await run({ MOCK_PUBLISHED_HEAD: JSON.stringify('b'.repeat(40)) })).code).not.toBe(0)
     expect((await run({ MOCK_PUBLISHED_HEAD: 'null' })).code).not.toBe(0)
+    expect((await run({ MOCK_VERSIONS: '[]' })).code).not.toBe(0)
+    expect((await run({ MOCK_VERSIONS: '[null]' })).code).not.toBe(0)
     expect((await run({ MOCK_VERSIONS: '{bad json' })).code).not.toBe(0)
     expect((await run({ MOCK_NPM_FAIL: '1' })).code).not.toBe(0)
     await writeFile(

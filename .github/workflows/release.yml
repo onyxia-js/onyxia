@@ -76,11 +76,15 @@ jobs:
             fi
             (
               cd "$directory"
-              if [[ -f "$GITHUB_WORKSPACE/scripts/check-publication.sh" ]]; then
+              publication=""
+              if [[ -f "$GITHUB_WORKSPACE/scripts/check-publication.ts" ]]; then
+                publication="$(bun "$GITHUB_WORKSPACE/scripts/check-publication.ts")"
+              elif [[ -f "$GITHUB_WORKSPACE/scripts/check-publication.sh" ]]; then
+                # Older release tags shipped the shell guard.
                 publication="$(bash "$GITHUB_WORKSPACE/scripts/check-publication.sh")"
-                if [[ "$publication" == already_published=true ]]; then
-                  exit 0
-                fi
+              fi
+              if [[ "$publication" == already_published=true ]]; then
+                exit 0
               fi
               if [[ "$directory" == devtools ]]; then
                 npm pkg set --workspaces=false "devDependencies.onyxia=$(node -p 'require("./package.json").version')"
