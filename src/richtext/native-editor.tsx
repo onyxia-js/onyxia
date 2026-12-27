@@ -254,7 +254,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
         data-readonly={editable === false ? '' : undefined}
       >
         <div
-          className={styles.content}
+          className={`${styles.content} onyxia-richtext-content`}
           data-empty={model.state.doc.textContent.length === 0 ? '' : undefined}
           data-placeholder={placeholder}
           aria-hidden="true"

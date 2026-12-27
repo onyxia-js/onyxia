@@ -64,6 +64,8 @@
   height: auto;
   min-height: inherit;
   z-index: 0;
+  /* Only the formatted document should paint. Some native editors ignore transparent text. */
+  opacity: 0;
   box-sizing: border-box;
   margin: 0;
   padding: 0;

@@ -205,7 +205,7 @@ function ListEditor({ readOnly }: { readOnly: boolean }) {
 
 #### ![](../../assets/readme-icons/palette.svg)Style the web editor
 
-Style the editing area through `className` and your app stylesheet. On web, the `.onyxia-richtext-content` child is the editable element. Native renders the document and input as children of the class you provide, so inherited text styles and descendant selectors apply to both. The editor exposes an empty-state attribute and the placeholder text for apps that want to show it visually.
+Style the editing area through `className` and your app stylesheet. The `.onyxia-richtext-content` child is the editable element on web and the visible document on native. Native uses a separate transparent input to handle editing. The editor exposes an empty-state attribute and the placeholder text for apps that want to show it visually.
 
 ```css
 .article-editor .onyxia-richtext-content {

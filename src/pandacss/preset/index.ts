@@ -635,6 +635,7 @@ const controls = {
     '--onyxia-chart-series-5': '{colors.onyxia.chart.series5}',
   }),
   onyxiaRichTextEditor: controlRecipe('onyxia-rich-text-editor', {
+    '--onyxia-richtext-height': '160px',
     boxSizing: 'border-box',
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -654,6 +655,8 @@ const controls = {
       fontFamily: 'inherit',
       fontSize: 'inherit',
       lineHeight: '6',
+      '& > :first-child': { marginBlockStart: 0 },
+      '& > :last-child': { marginBlockEnd: 0 },
     },
   }),
   onyxiaImageCrop: controlRecipe('onyxia-image-crop', {
