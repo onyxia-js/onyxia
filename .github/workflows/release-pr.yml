@@ -72,7 +72,7 @@ jobs:
           remote="$(git rev-parse --verify --quiet "refs/remotes/origin/$RELEASE_BRANCH" || true)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- package.json CHANGELOG.md .changelog
+          git add -A -- package.json devtools/package.json bun.lock CHANGELOG.md .changelog
           tree="$(git write-tree)"
           if [[ -z "$remote" ]] || [[ "$(git show -s --format='%P %T' "$remote")" != "$base $tree" ]]; then
             git commit -m "chore(release): v$version"

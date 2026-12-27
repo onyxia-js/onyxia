@@ -33,17 +33,12 @@ manually with that tag.
 
 Run `bun run devtools:preview` from the repository root on macOS to build Onyxia and open the sandbox's component previews. Select **Meter · Compare** to compare the examples in [Meter.preview.tsx](sandbox/components/Meter.preview.tsx). Edit **value** in Storage or **Diameter** in Adjustable. Add named exports in `sandbox/components/*.preview.tsx` to extend the catalog.
 
-Run `bun run --cwd sandbox test:preview` after building to test the component window headlessly. The sandbox's `/devtools-preview` route also loads the published workspace and Styles panels with sample data. For a live relay and inspected demo app, run `bun run sandbox` in the [DevTools repository](https://github.com/onyxia-js/devtools).
+Run `bun run --cwd sandbox test:preview` after building to test the component window headlessly. The sandbox's `/devtools-preview` route also loads the local workspace and Styles panels with sample data. For a live relay and inspected demo app, run `bun run --cwd devtools sandbox` after building Onyxia. See the [DevTools guide](devtools/README.md).
 
 ## DevTools releases
 
-Each successful npm publication dispatches [Sync Onyxia release](https://github.com/onyxia-js/devtools/actions/workflows/sync-onyxia.yml)
-with the exact Onyxia tag. Install that workflow on DevTools main first. Set
-`DEVTOOLS_DISPATCH_TOKEN` in Onyxia’s Actions secrets to a fine-grained GitHub
-token with Actions write access to `onyxia-js/devtools`.
+Run `bun install --frozen-lockfile` and `bun run test` at the root to build and test both packages against local code. The sandbox has a separate lockfile and links both packages from this checkout.
 
-Dispatch confirms that GitHub accepted the request. Check the downstream run
-and [DevTools npm publication](https://github.com/onyxia-js/devtools/actions/workflows/release.yml)
-for completion. Retry a failed dispatch or sync by running Sync Onyxia release
-on DevTools main with the same tag. Once the DevTools GitHub release exists,
-retry Publish to npm in DevTools with that tag. Leave Onyxia’s publication intact.
+Use the root `.changelog/` for both packages. The release PR updates both versions and the workspace lockfile. [Publish to npm](.github/workflows/release.yml) tests the tagged commit, then publishes `onyxia` and `@onyxia-js/devtools` in order. Retry a partial publish with the same tag. The workflow skips an existing version only if npm records the same commit.
+
+Configure the npm trusted publisher for both packages to use `onyxia-js/onyxia` and `release.yml`. Desktop signing and distribution remain separate manual workflows. Configure their environments, runners and signing credentials in this repository and use artifact run IDs from this repository. See [desktop distribution](devtools/docs/desktop-distribution.md).

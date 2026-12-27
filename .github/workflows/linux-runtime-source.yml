@@ -1,0 +1,103 @@
+name: Linux runtime source build experiment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out DevTools
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check out One 3.11.0 source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: onejs/one
+          ref: 06790de371f4fb3179e2934a5266a4c0e886b159
+          path: one-source
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+      - name: Isolate One source from the app
+        working-directory: devtools
+        run: mv "$GITHUB_WORKSPACE/one-source" "$RUNNER_TEMP/one-source"
+      - name: Install build dependencies
+        working-directory: devtools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang python3 pkg-config libnode-dev libgtk-4-dev libadwaita-1-dev libvulkan-dev libx11-xcb-dev libgstreamer-plugins-base1.0-dev libvte-2.91-gtk4-dev libsecret-1-dev libgirepository-2.0-dev libwebkitgtk-6.0-dev mesa-vulkan-drivers sway
+          pkg-config --exists 'gtk4 >= 4.12' pangocairo 'libadwaita-1 >= 1.4' wayland-client fontconfig gstreamer-app-1.0 vte-2.91-gtk4 libsecret-1 girepository-2.0 webkitgtk-6.0
+          test -f /usr/include/node/node_api.h
+      - name: Check One engine compatibility
+        working-directory: ${{ runner.temp }}/one-source/source
+        run: |
+          cp "$GITHUB_WORKSPACE/devtools/scripts/locks/one-3.11.0.bun.lock" bun.lock
+          bun install --frozen-lockfile
+          # shellcheck disable=SC2016
+          bun -e 'import { bunEngineRoot } from "./packages/peach-engine/core-abi/desktop/bun-engine"; const root = await bunEngineRoot("linux/x64"); const result = Bun.spawnSync([`${root}/bun`, "--version"], { stdout: "inherit", stderr: "inherit" }); if (result.exitCode !== 0) process.exit(result.exitCode || 1)'
+      - name: Prepare pinned Skia source
+        working-directory: devtools
+        run: |
+          mkdir -p "$HOME/builders"
+          git clone https://skia.googlesource.com/skia.git "$HOME/builders/skia"
+          git -C "$HOME/builders/skia" checkout --detach 79307ca158afabe759aac049760b7538ab4bebfb
+          cd "$HOME/builders/skia"
+          python3 tools/git-sync-deps
+      - name: Build Linux runtime
+        working-directory: ${{ runner.temp }}/one-source/source
+        run: |
+          bun packages/peach-engine/core-abi/closure/prepare-native.ts host
+          bun packages/peach-engine/core-abi/linux/build.ts --out "$RUNNER_TEMP/one-linux-build" --runtime-out "$RUNNER_TEMP/one-linux-runtime"
+      - name: Preserve built Linux runtime
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-runtime-source
+          path: ${{ runner.temp }}/one-linux-runtime/
+          if-no-files-found: error
+      - name: Install One CLI
+        working-directory: devtools
+        run: |
+          mkdir -p "$RUNNER_TEMP/one-cli"
+          curl -fsSL https://r2.rnxsim.com/one-cli/3.11.0/one-linux-x64 -o "$RUNNER_TEMP/one-cli/one"
+          echo 'a2ac910e405d484a8ff4c0fa07279beeeec6b154fb0c614380a7dbf78d9fc504  '"$RUNNER_TEMP/one-cli/one" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/one-cli/one"
+          test "$("$RUNNER_TEMP/one-cli/one" --version)" = 'one v3.11.0'
+          echo "$RUNNER_TEMP/one-cli" >> "$GITHUB_PATH"
+      - working-directory: devtools
+        run: bun install --frozen-lockfile
+      - working-directory: devtools
+        run: bun run --cwd .. build
+      - working-directory: devtools
+        run: bun run build
+      - working-directory: devtools
+        run: one check --target linux
+      - working-directory: devtools
+        run: one build --target linux --runtime "$RUNNER_TEMP/one-linux-runtime"
+      - name: Inspect native library dependencies
+        working-directory: devtools
+        run: |
+          ldd .one/native/linux/one-linux-host | tee "$RUNNER_TEMP/host-libraries.txt"
+          ldd .one/native/linux/peach-linux.node | tee "$RUNNER_TEMP/peach-libraries.txt"
+          ! grep -F 'not found' "$RUNNER_TEMP/host-libraries.txt" "$RUNNER_TEMP/peach-libraries.txt"
+      - name: Archive and extract app
+        working-directory: devtools
+        run: |
+          tar -C .one/native -czf "$RUNNER_TEMP/onyxia-devtools-linux-x86_64.tar.gz" linux
+          mkdir "$RUNNER_TEMP/extracted-app"
+          tar -C "$RUNNER_TEMP/extracted-app" -xzf "$RUNNER_TEMP/onyxia-devtools-linux-x86_64.tar.gz"
+          test -x "$RUNNER_TEMP/extracted-app/linux/run"
+          test -x "$RUNNER_TEMP/extracted-app/linux/one-linux-host"
+      - working-directory: devtools
+        run: one test --target linux --app "$RUNNER_TEMP/extracted-app/linux/run"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-app-from-source
+          path: ${{ runner.temp }}/onyxia-devtools-linux-x86_64.tar.gz
+          if-no-files-found: error

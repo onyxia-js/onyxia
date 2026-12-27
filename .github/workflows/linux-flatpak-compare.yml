@@ -1,0 +1,73 @@
+name: Compare experimental Flatpak bundles
+
+on:
+  workflow_dispatch:
+    inputs:
+      first_run_id:
+        description: First successful Flatpak experiment run ID
+        required: true
+        type: string
+      second_run_id:
+        description: Second successful Flatpak experiment run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Install inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y faketime flatpak ostree
+      - name: Download and compare bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_RUN_ID: ${{ inputs.first_run_id }}
+          SECOND_RUN_ID: ${{ inputs.second_run_id }}
+        run: |
+          for label in first second; do
+            if [ "$label" = first ]; then run_id="$FIRST_RUN_ID"; else run_id="$SECOND_RUN_ID"; fi
+            case "$run_id" in *[!0-9]*|'') echo 'Run ID must be numeric' >&2; exit 1;; esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" | jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .status == "completed" and .conclusion == "success" and
+              .path == ".github/workflows/linux-flatpak-build.yml" and .head_repository.full_name == $repo' >/dev/null
+            gh run download "$run_id" -R "$GITHUB_REPOSITORY" -n linux-flatpak-experiment -D "$RUNNER_TEMP/$label"
+            expected="$(jq -er .sha256 "$RUNNER_TEMP/$label/flatpak-provenance.json")"
+            actual="$(sha256sum "$RUNNER_TEMP/$label/onyxia-devtools-experiment.flatpak" | cut -d ' ' -f 1)"
+            test "$expected" = "$actual"
+          done
+          sha256sum "$RUNNER_TEMP"/{first,second}/onyxia-devtools-experiment.flatpak
+          ostree --repo="$RUNNER_TEMP/repo" init --mode=archive
+          for label in first second; do
+            flatpak build-import-bundle --ref="app/dev.onyxia.Devtools.Experiment/x86_64/$label" \
+              "$RUNNER_TEMP/repo" "$RUNNER_TEMP/$label/onyxia-devtools-experiment.flatpak"
+            ostree --repo="$RUNNER_TEMP/repo" show "app/dev.onyxia.Devtools.Experiment/x86_64/$label"
+            ostree --repo="$RUNNER_TEMP/repo" cat "app/dev.onyxia.Devtools.Experiment/x86_64/$label" /files/manifest.json \
+              | jq -S . > "$RUNNER_TEMP/$label-manifest.json"
+            jq '{sdk: .sdk, sdkCommit: .["sdk-commit"], runtime: .runtime, runtimeCommit: .["runtime-commit"], runtimeVersion: .["runtime-version"]}' "$RUNNER_TEMP/$label-manifest.json"
+          done
+          diff -u "$RUNNER_TEMP/first-manifest.json" "$RUNNER_TEMP/second-manifest.json" || true
+          ostree --repo="$RUNNER_TEMP/repo" diff \
+            app/dev.onyxia.Devtools.Experiment/x86_64/first \
+            app/dev.onyxia.Devtools.Experiment/x86_64/second
+      - name: Test fixed bundle generation time
+        run: |
+          for label in first second; do
+            repo="$RUNNER_TEMP/$label-repo"
+            ostree --repo="$repo" init --mode=archive
+            flatpak build-import-bundle --ref=app/dev.onyxia.Devtools.Experiment/x86_64/stable \
+              "$repo" "$RUNNER_TEMP/$label/onyxia-devtools-experiment.flatpak"
+            TZ=UTC FAKETIME_DONT_FAKE_MONOTONIC=1 timeout 180 faketime -f '2026-01-01 00:00:00' \
+              flatpak build-bundle "$repo" "$RUNNER_TEMP/$label-fixed.flatpak" dev.onyxia.Devtools.Experiment stable
+          done
+          sha256sum "$RUNNER_TEMP"/{first,second}-fixed.flatpak
+          if cmp -s "$RUNNER_TEMP/first-fixed.flatpak" "$RUNNER_TEMP/second-fixed.flatpak"; then
+            echo 'Bundles match with a fixed generation time.'
+          else
+            echo 'Bundles still differ with a fixed generation time.'
+          fi

@@ -1,0 +1,77 @@
+name: Linux runtime app experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful source artifact run ID in this repository
+        required: true
+        type: string
+
+env:
+  SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - name: Install Linux dependencies
+        working-directory: devtools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libvulkan-dev libgstreamer-plugins-base1.0-dev libvte-2.91-gtk4-dev libsecret-1-dev libgirepository-2.0-dev libwebkitgtk-6.0-dev mesa-vulkan-drivers sway
+      - name: Download experimental runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: devtools
+        run: |
+          gh run download "$SOURCE_RUN_ID" -n linux-runtime-source -D "$RUNNER_TEMP/one-linux-runtime"
+          chmod +x "$RUNNER_TEMP/one-linux-runtime/one-linux-host"
+      - name: Install One CLI
+        working-directory: devtools
+        run: |
+          mkdir -p "$RUNNER_TEMP/one-cli"
+          curl -fsSL https://r2.rnxsim.com/one-cli/3.11.0/one-linux-x64 -o "$RUNNER_TEMP/one-cli/one"
+          echo 'a2ac910e405d484a8ff4c0fa07279beeeec6b154fb0c614380a7dbf78d9fc504  '"$RUNNER_TEMP/one-cli/one" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/one-cli/one"
+          test "$("$RUNNER_TEMP/one-cli/one" --version)" = 'one v3.11.0'
+          echo "$RUNNER_TEMP/one-cli" >> "$GITHUB_PATH"
+      - working-directory: devtools
+        run: bun install --frozen-lockfile
+      - working-directory: devtools
+        run: bun run --cwd .. build
+      - working-directory: devtools
+        run: bun run build
+      - working-directory: devtools
+        run: one check --target linux
+      - working-directory: devtools
+        run: one build --target linux --runtime "$RUNNER_TEMP/one-linux-runtime"
+      - name: Inspect native library dependencies
+        working-directory: devtools
+        run: |
+          ldd .one/native/linux/one-linux-host | tee "$RUNNER_TEMP/host-libraries.txt"
+          ldd .one/native/linux/peach-linux.node | tee "$RUNNER_TEMP/peach-libraries.txt"
+          ! grep -F 'not found' "$RUNNER_TEMP/host-libraries.txt" "$RUNNER_TEMP/peach-libraries.txt"
+      - name: Archive and extract app
+        working-directory: devtools
+        run: |
+          tar -C .one/native -czf "$RUNNER_TEMP/onyxia-devtools-linux-x86_64.tar.gz" linux
+          mkdir "$RUNNER_TEMP/extracted-app"
+          tar -C "$RUNNER_TEMP/extracted-app" -xzf "$RUNNER_TEMP/onyxia-devtools-linux-x86_64.tar.gz"
+          test -x "$RUNNER_TEMP/extracted-app/linux/run"
+          test -x "$RUNNER_TEMP/extracted-app/linux/one-linux-host"
+      - working-directory: devtools
+        run: one test --target linux --app "$RUNNER_TEMP/extracted-app/linux/run"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-app-experiment
+          path: ${{ runner.temp }}/onyxia-devtools-linux-x86_64.tar.gz
+          if-no-files-found: error

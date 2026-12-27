@@ -1,0 +1,49 @@
+name: Linux Flatpak runtime probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful source artifact run ID in this repository
+        required: true
+        type: string
+
+env:
+  SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install --noninteractive -y flathub org.gnome.Platform//51
+      - name: Download experimental app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$SOURCE_RUN_ID" -n linux-app-experiment -D "$RUNNER_TEMP/archive"
+          mkdir "$RUNNER_TEMP/app"
+          tar -C "$RUNNER_TEMP/app" -xzf "$RUNNER_TEMP/archive/onyxia-devtools-linux-x86_64.tar.gz"
+      - name: Check libraries in the sandbox
+        run: |
+          missing=0
+          for binary in one-linux-host peach-linux.node; do
+            echo "Checking $binary"
+            if ! flatpak run --filesystem="$RUNNER_TEMP/app:ro" --command=ldd org.gnome.Platform//51 "$RUNNER_TEMP/app/linux/$binary" | tee "$RUNNER_TEMP/$binary.libraries"; then
+              missing=1
+            fi
+            if grep -F 'not found' "$RUNNER_TEMP/$binary.libraries"; then
+              missing=1
+            fi
+          done
+          exit "$missing"

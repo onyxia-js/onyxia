@@ -118,6 +118,16 @@ if (command === 'prepare') {
 
     packageJson.version = version
     writeFileSync('package.json', `${JSON.stringify(packageJson, null, 2)}\n`)
+
+    const devtoolsPath = 'devtools/package.json'
+    const devtools = JSON.parse(readFileSync(devtoolsPath, 'utf8'))
+
+    devtools.version = version
+    writeFileSync(devtoolsPath, `${JSON.stringify(devtools, null, 2)}\n`)
+    execFileSync('bun', ['install', '--lockfile-only', '--ignore-scripts'], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    })
+
     writeFileSync(changelog, `# Changelog\n\n${release}${previous}`)
     for (const path of entries) {
       rmSync(path)

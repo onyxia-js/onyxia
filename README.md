@@ -6,7 +6,7 @@
 
 Onyxia extends [One](https://onestack.dev/) with cross-platform APIs, headless UI primitives, developer tools, and ports of popular JavaScript libraries.
 
-Build sortable lists and data grids with your own styling, add a command palette to your app, tweak values live, or create custom panels with [DevTools](https://github.com/onyxia-js/devtools). Pick the modules you need.
+Build sortable lists and data grids with your own styling, add a command palette to your app, tweak values live, or create custom panels with [DevTools](devtools/README.md). Pick the modules you need.
 
 ## Installation
 

@@ -1,0 +1,4 @@
+{
+  "extends": "./.one/types/tsconfig/app.json",
+  "include": ["routes/**/*", "tests/**/*", "one.config.ts"]
+}

@@ -50,17 +50,44 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           node --input-type=module -e '
+            import { existsSync, readFileSync } from "node:fs";
+            if (existsSync("devtools/package.json")) {
+              const devtools = JSON.parse(readFileSync("devtools/package.json"));
+              if (devtools.name !== "@onyxia-js/devtools" || process.env.RELEASE_TAG !== "v" + devtools.version) {
+                throw new Error("Release tag does not match DevTools");
+              }
+            }
             import pkg from "./package.json" with { type: "json" };
             if (pkg.name !== "onyxia" || process.env.RELEASE_TAG !== ("v" + pkg.version)) {
               throw new Error("Release tag does not match the onyxia package version");
             }
           '
       - run: bun install --frozen-lockfile
-      - run: bun run build
+      - name: Test both packages before publishing
+        run: bun run test
       - name: Supply repository metadata for older releases
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: npm pkg set repository.type=git "repository.url=git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
-      - run: npm publish --ignore-scripts --access public --tag "$NPM_DIST_TAG"
+      - name: Publish packages from the release commit
+        run: |
+          for directory in . devtools; do
+            if [[ ! -f "$directory/package.json" ]]; then
+              continue # Historical releases only contain Onyxia.
+            fi
+            (
+              cd "$directory"
+              if [[ -f "$GITHUB_WORKSPACE/scripts/check-publication.sh" ]]; then
+                publication="$(bash "$GITHUB_WORKSPACE/scripts/check-publication.sh")"
+                if [[ "$publication" == already_published=true ]]; then
+                  exit 0
+                fi
+              fi
+              if [[ "$directory" == devtools ]]; then
+                npm pkg set --workspaces=false "devDependencies.onyxia=$(node -p 'require("./package.json").version')"
+              fi
+              npm publish --workspaces=false --ignore-scripts --access public --tag "$NPM_DIST_TAG"
+            )
+          done
         env:
           NPM_DIST_TAG: ${{ steps.manual-release.outputs.dist_tag || (github.event.release.prerelease && 'beta' || 'latest') }}
 
@@ -78,20 +105,4 @@ jobs:
             exit 0
           fi
           gh workflow run publish-octane.yml --repo onyxia-js/one-octane --ref main \
-            --field "onyxia_tag=$RELEASE_TAG"
-
-  devtools:
-    needs: publish
-    runs-on: ubuntu-latest
-    steps:
-      - name: Dispatch matching DevTools release
-        env:
-          GH_TOKEN: ${{ secrets.DEVTOOLS_DISPATCH_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
-        run: |
-          if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::Set DEVTOOLS_DISPATCH_TOKEN or run Sync Onyxia release in devtools for $RELEASE_TAG."
-            exit 1
-          fi
-          gh workflow run sync-onyxia.yml --repo onyxia-js/devtools --ref main \
             --field "onyxia_tag=$RELEASE_TAG"

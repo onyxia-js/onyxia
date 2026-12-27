@@ -73,6 +73,33 @@
         "react",
       ],
     },
+    "devtools": {
+      "name": "@onyxia-js/devtools",
+      "version": "1.0.0-beta.9",
+      "bin": {
+        "onyxia-preview": "dist/preview/cli.js",
+      },
+      "dependencies": {
+        "zod": "^4",
+      },
+      "devDependencies": {
+        "@onyxia-js/fmt": "0.5.0",
+        "@types/bun": "^1",
+        "one": "3.9.0",
+        "onyxia": "workspace:*",
+        "react": "19.3.0",
+        "typescript": "6.0.3",
+      },
+      "peerDependencies": {
+        "one": "^3.2.0",
+        "onyxia": "^1.0.0-beta.7",
+        "react": ">=18.2.0",
+        "typescript": "^6.0.3",
+      },
+      "optionalPeers": [
+        "react",
+      ],
+    },
   },
   "packages": {
     "@ai-sdk/gateway": ["@ai-sdk/gateway@4.0.169", "", { "dependencies": { "@ai-sdk/provider": "4.0.41", "@ai-sdk/provider-utils": "5.0.93", "@vercel/oidc": "3.2.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-kmhZXPQdMI4cAFL7S8BCJ2O2jlVmbbhzLqg4gGbdhfGXc3mT32fx/VjMZSZxqvjcXi5t+rag57mpkSKP5os7ew=="],
@@ -126,6 +153,8 @@
     "@lisse/core": ["@lisse/core@0.7.3", "", {}, "sha512-WJWGskrOInlIs+DqK1CfAHNIjWBJ8t4AtM1cPn5RZfu2OmQumBdNGAhFuaIg+tgpibqP17GSwEiMq/fT+NCoIw=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.3.0", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6" } }, "sha512-S3gO1nTb64lybyfaHQ4MCRqCvNK34ikSCjkd56vZfSYbOpAHJ+C8Word1j98tZ2J0U8Ao8tG/d4uhSusnNbjNA=="],
+
+    "@onyxia-js/devtools": ["@onyxia-js/devtools@workspace:devtools"],
 
     "@onyxia-js/fmt": ["@onyxia-js/fmt@0.5.0", "", { "optionalDependencies": { "@onyxia-js/fmt-darwin-arm64": "0.5.0", "@onyxia-js/fmt-darwin-x64": "0.5.0", "@onyxia-js/fmt-linux-arm64-gnu": "0.5.0", "@onyxia-js/fmt-linux-arm64-musl": "0.5.0", "@onyxia-js/fmt-linux-x64-gnu": "0.5.0", "@onyxia-js/fmt-linux-x64-musl": "0.5.0", "@onyxia-js/fmt-win32-arm64": "0.5.0", "@onyxia-js/fmt-win32-x64": "0.5.0" }, "bin": { "onyxia-fmt": "bin/onyxia-fmt.cjs" } }, "sha512-s40xo62T44OgaWEWYqtRKz/qgbjyzhp8yDvQaHKczxkMWDlsPVlOOhahqNL5455EUqk4+ZqQe9KUR5cAZonVNw=="],
 
@@ -587,6 +616,8 @@
 
     "one": ["one@3.26.3", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-+cFAbPY+F+5OZq6KbfA9sOfOh6hNY4J3pN9wju4eyKqs1RpkeaFQ8RoivXz5rXQRkfyx2WoZjcdYqZGjNVatYQ=="],
 
+    "onyxia": ["onyxia@root:", {}],
+
     "orderedmap": ["orderedmap@2.1.1", "", {}, "sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g=="],
 
     "oxc-parser": ["oxc-parser@0.153.0", "", { "dependencies": { "@oxc-project/types": "^0.153.0" }, "optionalDependencies": { "@oxc-parser/binding-android-arm-eabi": "0.153.0", "@oxc-parser/binding-android-arm64": "0.153.0", "@oxc-parser/binding-darwin-arm64": "0.153.0", "@oxc-parser/binding-darwin-x64": "0.153.0", "@oxc-parser/binding-freebsd-x64": "0.153.0", "@oxc-parser/binding-linux-arm-gnueabihf": "0.153.0", "@oxc-parser/binding-linux-arm-musleabihf": "0.153.0", "@oxc-parser/binding-linux-arm64-gnu": "0.153.0", "@oxc-parser/binding-linux-arm64-musl": "0.153.0", "@oxc-parser/binding-linux-ppc64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-musl": "0.153.0", "@oxc-parser/binding-linux-s390x-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-musl": "0.153.0", "@oxc-parser/binding-openharmony-arm64": "0.153.0", "@oxc-parser/binding-win32-arm64-msvc": "0.153.0", "@oxc-parser/binding-win32-ia32-msvc": "0.153.0", "@oxc-parser/binding-win32-x64-msvc": "0.153.0" } }, "sha512-cEnpyyV1OJRXv++SFNw0z8i+2o/cr88rVLaOYJafELDoHM5yHvCAbwGRLvxuany6SNLcbblSMUyZaGzH+quSYg=="],
@@ -704,6 +735,8 @@
     "@jridgewell/gen-mapping/@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping/@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
+
+    "@onyxia-js/devtools/one": ["one@3.9.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-YNJujhjGRpzFRR7mQ8q1fWDbXfhvoJXwOehBRw7+IIpJX87NWuR6EzJ94VJ9wv3/nUIN6eSLIc6GsksDvyUlag=="],
 
     "@unocss/core/magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
 

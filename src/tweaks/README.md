@@ -173,7 +173,7 @@ unsubscribe()
 
 ### ![](../../assets/readme-icons/settings.svg)Use production defaults with DevTools
 
-Configure the [DevTools workspace module](https://github.com/onyxia-js/devtools/blob/main/src/workspace/README.md) in the app's build to use tweak defaults in production. Default and option expressions still evaluate as usual.
+Configure the [DevTools workspace module](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/workspace/README.md) in the app's build to use tweak defaults in production. Default and option expressions still evaluate as usual.
 
 ```ts
 import { devtoolsPlugin } from '@onyxia-js/devtools'

@@ -8,9 +8,9 @@ Bun plugins are a normal part of Onyxia. Use them where they simplify the implem
 
 One's documentation is available at `sandbox/.one/docs/`. Start with `sandbox/.one/docs/README.md`.
 
-Onyxia DevTools lives in [onyxia-js/devtools](https://github.com/onyxia-js/devtools). A local checkout may be available at `~/dev/onyxia-js/devtools`.
+[Onyxia DevTools](devtools/README.md) is a Bun workspace published as `@onyxia-js/devtools`. Root tests build and test both packages. Use the root `.changelog/` for both.
 
-When designing developer tools, app commands, fixtures, scenarios, or runtime inspection features, check the existing DevTools integrations before introducing new abstractions. DevTools discovers and invokes actions through `onyxia/app-commands` and supports live overrides through `onyxia/tweaks`. Start with `src/bridge/index.ts` in the DevTools repository.
+When designing developer tools, app commands, fixtures, scenarios, or runtime inspection features, check the existing DevTools integrations before introducing new abstractions. DevTools discovers and invokes actions through `onyxia/app-commands` and supports live overrides through `onyxia/tweaks`. Start with `devtools/src/bridge/index.ts`.
 
 Onyxia exposes public modules only through subpath imports such as `onyxia/<module>`. Add each public subpath explicitly to `package.json` under `exports`, with entries for its built JavaScript and type declarations. Keep the root export (`"."`) absent.
 
