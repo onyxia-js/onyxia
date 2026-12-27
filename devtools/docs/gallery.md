@@ -17,7 +17,9 @@ A command finishes. A scenario stays active in the development app until reset, 
 
 ## List recipes and browse media
 
-Run these commands in the app directory. Use trusted projects because discovery imports recipe modules. Default-export recipes from `gallery.ts` or `gallery.js` under `src`, `scripts` or `routes`. Keep imports free of side effects.
+Run these commands in the app directory. Use trusted projects because discovery imports recipe modules. Default-export recipes from `gallery.ts`, `*.gallery.ts` or their JavaScript equivalents under `src`, `scripts` or `routes`. Keep imports free of side effects. Remove any folder re-export when renaming a file to `*.gallery.ts`. Duplicate IDs fail discovery.
+
+Each [journey](../../src/gallery/README.md#share-a-journey-across-shots) entry contains the full replay from its route. Pass one journey at a time to `runGallery` for batch execution. For `fill`, resolve `input` against the feature’s synthetic fixtures and replace the contents of the field identified by test ID or exact accessible textbox name. Stop on unknown keys. Never put secrets in recipes, command arguments, logs, traces or media.
 
 ```sh
 onyxia-gallery list --json

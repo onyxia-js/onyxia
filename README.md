@@ -33,7 +33,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/data-grid`](src/data-grid/README.md) — A customizable data grid for large tables (virtual rows, aligned headers, selection that survives sorting and filtering)
 - [`onyxia/files`](src/files/README.md) — Document picking and file reads for One apps (type filters, size limits, cancellation, temporary file cleanup)
 - [`onyxia/files/react`](src/files/react/README.md) — React hooks for picking and managing attachments (pending state, cancellation, controlled fields, previews)
-- [`onyxia/gallery`](src/gallery/README.md) — Screenshot and video recipes for real app screens (stable IDs, readiness checks, ordered interactions)
+- [`onyxia/gallery`](src/gallery/README.md) — Screenshot and video recipes for real app screens (stable IDs, named checkpoints, reusable interactions)
 - [`onyxia/global-shortcuts`](src/global-shortcuts/README.md) — OS-wide hotkeys for One desktop apps (macOS Carbon registration, normalized accelerators, explicit target availability).
 - [`onyxia/icons`](src/icons/README.md) — Build-time Iconify imports as SVG components (import by collection and name, bundle only the icons you use)
 - [`onyxia/image-crop`](src/image-crop/README.md) — A customizable image cropper (drag and resize, fixed aspect ratios, crop coordinates in original image pixels)
@@ -119,10 +119,13 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`exportGridCsv`](src/data-grid/csv.ts#L46),
 [`FileInput`](src/files/react/FileInput.tsx#L392),
 [`formatGradient`](src/controls/index.ts#L131),
-[`gallery`](src/gallery/index.ts#L42),
-[`GalleryRecipe`](src/gallery/index.ts#L39),
-[`GalleryScope`](src/gallery/index.ts#L29),
-[`GalleryTarget`](src/gallery/index.ts#L36),
+[`gallery`](src/gallery/index.ts#L55),
+[`GalleryDriver`](src/gallery/index.ts#L98),
+[`GalleryEntry`](src/gallery/index.ts#L47),
+[`GalleryRecipe`](src/gallery/index.ts#L44),
+[`GalleryScope`](src/gallery/index.ts#L31),
+[`GalleryStep`](src/gallery/index.ts#L41),
+[`GalleryTarget`](src/gallery/index.ts#L38),
 [`getCropPixelBounds`](src/image-crop/geometry.ts#L185),
 [`getScenarioSnapshot`](src/scenarios/index.ts#L214),
 [`getTrayAvailability`](src/tray/index.ts#L33),
@@ -132,6 +135,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`GradientStop`](src/controls/index.ts#L148),
 [`iconsPlugin`](src/icons/index.ts#L29),
 [`ImageCrop`](src/image-crop/index.tsx#L51),
+[`journey`](src/gallery/index.ts#L80),
 [`listScenarios`](src/scenarios/index.ts#L251),
 [`Lottie`](src/lottie/index.tsx#L25),
 [`Monitor`](src/controls/index.ts#L154),
@@ -164,6 +168,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`resolveGridQuery`](src/data-grid/query.ts#L86),
 [`RichTextEditor`](src/richtext/editor.tsx#L14),
 [`runAppCommand`](src/app-commands/registry.ts#L480),
+[`runGallery`](src/gallery/index.ts#L153),
 [`saveAttachmentAs`](src/files/index.ts#L1618),
 [`saveStreamAs`](src/files/index.ts#L1653),
 [`Scenario`](src/scenarios/index.ts#L85),

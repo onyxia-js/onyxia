@@ -72,17 +72,21 @@ if (local && !process.env.ONYXIA_GALLERY_RESOLVED) {
 
   const { name: project } = await Bun.file('package.json').json()
   const entries = new Map()
-  const sources = [...new Bun.Glob('{src,scripts,routes}/**/gallery.{ts,js}').scanSync()].sort()
+  const seen = new Set()
+  const sources = [
+    ...new Bun.Glob('{src,scripts,routes}/**/{gallery,*.gallery}.{ts,js}').scanSync(),
+  ].sort()
 
   for (const source of sources) {
     for (const item of (await import(resolve(source))).default) {
       const { group, id, ...recipe } = item
       const [entry] = gallery(group, { [id.slice(group.length + 1)]: recipe })
 
-      if (entry.id !== id || entries.has(id)) {
+      if (entry.id !== id || seen.has(id)) {
         throw Error('Invalid or duplicate gallery ID ' + id)
       }
 
+      seen.add(id)
       if (!values.group || values.group === group) {
         entries.set(id, {
           ...entry,

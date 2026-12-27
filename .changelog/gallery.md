@@ -21,6 +21,23 @@ export default gallery('home', {
 })
 ```
 
+Default-export `*.gallery.ts` files directly. Share checkpoint actions with tests and replay a whole journey once or stop at a stable ID. Drivers resolve named inputs from fixtures.
+
+```ts
+// src/member/appeal.gallery.ts
+import { journey, runGallery, type GalleryDriver } from 'onyxia/gallery'
+
+const shots = journey('member', { open: '/appeal' }, {
+  form: { title: 'Appeal form' },
+  draft: { play: [{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }] },
+})
+export default shots
+
+export function review(driver: GalleryDriver) {
+  return runGallery(shots, driver, 'member.draft')
+}
+```
+
 #### Limitations
 
 Agents supply PNGs and MP4s using platform capture tools.

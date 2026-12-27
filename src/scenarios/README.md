@@ -83,7 +83,7 @@ try {
 }
 ```
 
-Reset creates fresh state. Replacement aborts the previous signal immediately and waits for cleanup. Failed setup or cleanup blocks wrapped calls until a successful clear or replacement. Use separate processes or browser contexts for parallel runs.
+Reset creates fresh state. Replacement aborts the previous signal immediately and waits for cleanup. Failed setup or cleanup blocks wrapped calls until a successful clear or replacement. Use separate processes or browser contexts for parallel runs. A boundary reads the realm’s current session when called. Overlapping runs in one realm can replace each other, and one run’s cleanup can clear the other. Serialize the entire run through teardown, including [Gallery checkpoints](../gallery/README.md#replay-one-shot-or-stop-at-a-checkpoint). Isolate external storage and network writes separately.
 
 ### ![](../../assets/readme-icons/adjustments.svg)Prepare the app and observe transitions
 

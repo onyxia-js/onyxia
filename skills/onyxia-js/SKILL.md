@@ -444,7 +444,7 @@ Make [scenarios and Gallery recipes](../../devtools/docs/gallery.md#how-commands
 
 For example, model a failed checkout as a scenario that exhausts automatic retries, then succeeds on the next attempt. Use one screenshot recipe for the error and a video recipe that presses the real retry button and waits for confirmation. A test can replay the same scenario and assert that the order appears exactly once.
 
-Keep recipes outside the production import graph. A simple screen only needs a route and a readiness check in its feature’s `gallery.ts`.
+Keep recipes outside the production import graph. A simple screen only needs a route and a readiness check in its feature’s `gallery.ts` or `*.gallery.ts`. Export each recipe once. For multiple shots, use [journey and runGallery](../../src/gallery/README.md#share-a-journey-across-shots) from `onyxia/gallery`. Share actions with One tests, use stable test IDs for changing labels and keep exact business copy assertions in tests. Use `{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }` and resolve the key privately in the driver. Use synthetic values. Batch only one cumulative journey per session and isolate concurrent scenarios in separate realms.
 
 ```ts
 import { gallery } from 'onyxia/gallery'
