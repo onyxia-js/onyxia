@@ -134,6 +134,32 @@
         padding: 6px;
       }
     }
+    .filter {
+      position: relative;
+      min-width: 0;
+    }
+    .filter select {
+      appearance: none;
+      width: 100%;
+      height: 100%;
+      padding-inline-end: 36px;
+      text-overflow: ellipsis;
+    }
+    .filter svg {
+      position: absolute;
+      inset-inline-end: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    @media (max-width: 500px) {
+      nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #search {
+        grid-column: 1 / -1;
+      }
+    }
   </style>
   <h1>Onyxia · Panda CSS</h1>
   <p id="count"></p>
@@ -155,13 +181,39 @@
         placeholder="Find a component"
         aria-label="Find a component"
       />
-      <select id="group" aria-label="Category">
-        <option value="">All categories</option>
-      </select>
-      <select id="theme" aria-label="Panda theme">
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
+      <span class="filter">
+        <select id="group" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+      <span class="filter">
+        <select id="theme" aria-label="Panda theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
     </nav>
     <div class="grid"><span>Web</span><span>macOS</span><span>iOS</span></div>
   </header>
