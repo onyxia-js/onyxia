@@ -9,92 +9,123 @@ Temporary environments for real app flows (typed sample responses, shared setup,
 
 [How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#how-commands-scenarios-and-gallery-fit-together)
 
-### ![](../../assets/readme-icons/code.svg)Declare dependencies and sample data
+### ![](../../assets/readme-icons/code.svg)Name each operation
 
-Wrap asynchronous calls where your app talks to external services. Outside a scenario the original operation runs. Keep the definitions and runtime in a development or test entry. Allocate mutable data in setup so reset creates fresh records. A child can replace selected parent responses.
+Wrap the real async operation once, giving it a stable name for diagnostics. Call it normally from the app. Only wrapped operations are protected. Isolate credentials, persistent storage, network access and existing in-flight requests separately.
 
 ```ts
-import { boundary, createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+// feed.ts
+import { boundary } from 'onyxia/scenarios'
 
-const stories = boundary(async (id: string): Promise<string[]> => {
-  const response = await fetch('/api/stories/' + id)
-  return response.json()
-}, 'stories')
-
-const populated = defineScenario({
-  id: 'feed.populated',
-  setup({ mock }) {
-    mock(stories, ['Morning news'])
-  },
+export const load = boundary('feed.load', async () => (await fetch('/feed')).text())
+export const save = boundary('feed.save', async (title: string) => {
+  await fetch('/feed', { method: 'POST', body: title })
 })
+```
 
-const retry = defineScenario({
+### ![](../../assets/readme-icons/code.svg)Compose feature setup
+
+Keep definitions in a development or test entry. Ordinary functions share setup. Allocate mutable state inside setup and override individual operations last. The boundary checks responder arguments and return types at compile time. An unhandled operation rejects with its name and the scenario ID.
+
+```ts
+// feed.scenarios.ts
+import { defineScenario, sequence, type ScenarioContext } from 'onyxia/scenarios'
+import { load, save } from './feed'
+
+function reader({ mock }: ScenarioContext) {
+  let current = 'Morning news'
+  mock(load, () => current)
+  mock(save, title => { current = title })
+}
+
+export const populated = defineScenario({ id: 'feed.populated', setup: reader })
+export const retry = defineScenario({
   id: 'feed.retry',
-  title: 'Recover a feed',
-  extends: populated,
-  setup({ mock, signal, defer }) {
-    const failed = new Set<string>()
-    defer(() => failed.clear())
-    mock(stories, async id => {
-      signal.throwIfAborted()
-      if (!failed.has(id)) {
-        failed.add(id)
-        throw new Error('Unavailable')
-      }
-      return ['Morning news']
-    })
+  title: 'Unavailable feed',
+  setup(context) {
+    reader(context)
+    context.mock(load, sequence(new Error('Offline'), 'Morning news'))
   },
 })
+```
 
-const runtime = createScenarioRuntime({ scenarios: [populated, retry] })
+The sequence above rejects once, then repeats the last value. Include one step for each automatic retry. Use a function when outcomes depend on inputs or mutations.
+
+### ![](../../assets/readme-icons/clock.svg)Control loading and timing
+
+Keep a call pending until teardown or return a value after a delay in milliseconds. Clearing or replacing the scenario rejects outstanding calls. Pass the setup signal to any custom work that needs cancellation.
+
+```ts
+import { defineScenario, delay, pending } from 'onyxia/scenarios'
+import { load } from './feed'
+
+export const loading = defineScenario({ id: 'feed.loading', setup({ mock }) { mock(load, pending()) } })
+export const slow = defineScenario({ id: 'feed.slow', setup({ mock }) { mock(load, delay(800, 'Morning news')) } })
+```
+
+### ![](../../assets/readme-icons/adjustments.svg)Run a definition or register it for discovery
+
+Each JavaScript realm has one current scenario. Pass a definition directly in tests and [Gallery](../gallery/README.md). Register definitions to select them by ID or expose them to [DevTools Actions](app-commands/README.md). Registration and activation have separate lifetimes.
+
+```ts
+import { activateScenario, clearScenario, listScenarios, registerScenarios, resetScenario } from 'onyxia/scenarios'
+import { populated, retry } from './feed.scenarios'
+
+const catalog = registerScenarios([populated])
 try {
-  await runtime.activate(retry)
-  console.log(runtime.activeId, runtime.scenarios)
-  await stories('news').catch(() => console.log('Retry available'))
-  console.log(await stories('news'))
-  await runtime.reset()
-  await runtime.activate('feed.populated')
+  console.log(listScenarios())
+  await activateScenario('feed.populated')
+  await activateScenario(retry)
+  await resetScenario()
 } finally {
-  await runtime.clear()
+  catalog.dispose()
+  await clearScenario()
 }
 ```
 
-### ![](../../assets/readme-icons/device-desktop.svg)Use an isolated native test entry
+Reset creates fresh state. Replacement aborts the previous signal immediately and waits for cleanup. Failed setup or cleanup blocks wrapped calls until a successful clear or replacement. Use separate processes or browser contexts for parallel runs.
 
-The runtime rejects production mode by default. When a dedicated One test entry compiles with production flags, opt in there only. Keep this option and all sample records out of the release entry.
+### ![](../../assets/readme-icons/adjustments.svg)Prepare the app and observe transitions
 
-```ts
-import { createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
-
-const sample = defineScenario({ id: 'sample', setup() {} })
-export const testRuntime = createScenarioRuntime({ scenarios: [sample], testBuild: true })
-```
-
-### ![](../../assets/readme-icons/clock.svg)Cancel setup and release resources
-
-Register cleanup as soon as a resource is acquired. Replacement and clear abort the session, reject pending boundary calls and wait for cooperative setup to finish before running deferred cleanup in reverse order. Pass the session signal into work that should stop. A caller signal only cancels activation before it commits.
+Install one app setup before activation. Swap in a fresh cache before feature setup and register cleanup as soon as each resource is acquired. Cleanup runs in reverse order. Observe the catalog and lifecycle through stable snapshots. Use the active state to mount screens that fetch data.
 
 ```ts
-import { createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { activateScenario, clearScenario, configureScenarios, getScenarioSnapshot, subscribeScenarios } from 'onyxia/scenarios'
+import { retry } from './feed.scenarios'
 
-const demo = defineScenario({
-  id: 'demo',
-  setup({ signal, defer }) {
-    const timer = setTimeout(() => {
-      if (!signal.aborted) console.log('Ready')
-    }, 100)
-    defer(() => clearTimeout(timer))
+let cache = new Map<string, string>()
+const app = configureScenarios({
+  setup({ defer }) {
+    const previous = cache
+    cache = new Map()
+    defer(() => { cache = previous })
   },
 })
-const runtime = createScenarioRuntime({ scenarios: [demo] })
+const stop = subscribeScenarios(() => {
+  const { id, status, error } = getScenarioSnapshot()
+  console.log(id, status, error)
+})
 const controller = new AbortController()
-const activation = runtime.activate(demo, controller.signal)
-controller.abort()
-await activation.catch(() => console.log('Cancelled'))
-await runtime.clear()
+try {
+  await activateScenario(retry, controller.signal)
+} finally {
+  stop()
+  app.dispose()
+  await clearScenario()
+}
 ```
 
-One runtime owns the boundaries in a module instance at a time. Use separate processes for parallel sessions. Unconfigured calls fail during a scenario. Direct network calls, storage, query caches, and other services remain the host's responsibility. Install an isolated environment before starting application work and stop observers before clearing it. Setup must not await another transition on its own runtime. Static results are shared by reference. Use a responder to return a fresh object or a function value.
+The caller signal cancels setup only. Async setup must honor the context signal so the next run can start. Keep the [production plugin](bun/README.md) in shipping builds and exclude the development entry.
+
+### ![](../../assets/readme-icons/device-desktop.svg)Use an isolated native test entry
+
+One can compile headless tests with production flags. Only in a dedicated test entry, omit the production plugin and explicitly enable scenarios.
+
+```ts
+import { configureScenarios } from 'onyxia/scenarios'
+
+export const testConfig = configureScenarios({ testBuild: true })
+```
 
 <!-- API reference generated by bun run docs. Edit the module TSDoc. -->
 
@@ -102,32 +133,39 @@ One runtime owns the boundaries in a module instance at a time. Use separate pro
 
 ### Functions
 
+#### `activateScenario`
+
+Activate a definition directly or select a registered ID. The signal cancels setup only.
+
+```ts
+export function activateScenario(scenario: Scenario | string, signal?: AbortSignal): Promise<void>;
+```
+
 #### `boundary`
 
 Wrap a real async operation. Reject unconfigured calls during scenario execution.
 
 ```ts
-export function boundary<A extends unknown[], T>(operation: Operation<A, T>, name?: string): Boundary<A, T>;
+export function boundary<A extends unknown[], T>(name: string, operation: Operation<A, T>): Boundary<A, T>;
 ```
 
-#### `createScenarioRuntime`
+#### `clearScenario`
 
-Create a development catalog. Only one runtime may own the module's boundaries at once.
+Abort pending work and release all resources before restoring live operations.
 
 ```ts
-export function createScenarioRuntime({ scenarios, testBuild, }: {
-    scenarios: readonly Scenario[];
-    testBuild?: true;
-}): ScenarioRuntime;
+export function clearScenario(): Promise<void>;
 ```
 
-**Properties**
+#### `configureScenarios`
 
-- `scenarios`
-  Definitions available for activation.
+Install application setup once. Disposal affects future activations.
 
-- `testBuild`
-  Explicitly enable an isolated test entry compiled with production flags.
+```ts
+export function configureScenarios(config: ScenarioConfig): {
+    dispose(): void;
+};
+```
 
 #### `defineScenario`
 
@@ -137,7 +175,82 @@ Validate a scenario definition without registering it or running setup.
 export function defineScenario(definition: Scenario): Scenario;
 ```
 
+#### `delay`
+
+Resolve after a delay measured from each call.
+
+```ts
+export function delay<T>(ms: number, value: T): ScenarioResponse<T>;
+```
+
+#### `getScenarioSnapshot`
+
+Read the lifecycle and catalog, including from useSyncExternalStore.
+
+```ts
+export function getScenarioSnapshot(): ScenarioSnapshot;
+```
+
+#### `listScenarios`
+
+List registered IDs and display titles without exposing setup functions.
+
+```ts
+export function listScenarios(): readonly {
+    readonly id: string;
+    readonly title: string;
+}[];
+```
+
+#### `pending`
+
+Keep a request loading until the scenario ends.
+
+```ts
+export function pending(): ScenarioResponse<never>;
+```
+
+#### `registerScenarios`
+
+Add definitions for discovery and activation by ID. Disposal leaves the active session intact.
+
+```ts
+export function registerScenarios(definitions: readonly Scenario[]): {
+    dispose(): void;
+};
+```
+
+#### `resetScenario`
+
+Recreate the current scenario and its application resources from scratch.
+
+```ts
+export function resetScenario(signal?: AbortSignal): Promise<void>;
+```
+
+#### `sequence`
+
+Return successive values or throw errors, repeating the last step until reset.
+
+```ts
+export function sequence<T>(first: T | Error, ...rest: (T | Error)[]): ScenarioResponse<T>;
+```
+
+#### `subscribeScenarios`
+
+Subscribe to lifecycle or catalog changes. Returns the unsubscribe function.
+
+```ts
+export function subscribeScenarios(listener: () => void): () => void;
+```
+
 ### Constants
+
+#### `bind`
+
+```ts
+const bind: unique symbol;
+```
 
 #### `marker`
 
@@ -171,7 +284,6 @@ A reusable definition. Allocate mutable fixtures inside setup.
 export interface Scenario {
     readonly id: string;
     readonly title?: string;
-    readonly extends?: Scenario;
     setup(context: ScenarioContext): void | Promise<void>;
 }
 ```
@@ -184,25 +296,45 @@ export interface Scenario {
 - `title`
   Optional display name.
 
-- `extends`
-  Run this definition first within the same activation.
-
 - `setup`
   Install overrides and resources. Async setup must honor cancellation.
 
+#### `ScenarioConfig`
+
+Application resources acquired before each feature setup.
+
+```ts
+export interface ScenarioConfig {
+    setup?(context: ScenarioContext): void | Promise<void>;
+    testBuild?: true;
+}
+```
+
+**Properties**
+
+- `setup`
+  Prepare a fresh account, cache or other application state.
+
+- `testBuild`
+  Only for isolated test entries compiled with production flags.
+
 #### `ScenarioContext`
 
-Resources owned by one activation, shared by parent and child setup.
+Resources shared by application setup and feature setup for one activation.
 
 ```ts
 export interface ScenarioContext {
+    readonly id: string;
     readonly signal: AbortSignal;
-    mock<A extends unknown[], T>(operation: Boundary<A, T>, response: NoInfer<T | ((...args: A) => T | Promise<T>)>): void;
+    mock<A extends unknown[], T>(operation: Boundary<A, T>, response: NoInfer<T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>)>): void;
     defer(cleanup: () => void | Promise<void>): void;
 }
 ```
 
 **Properties**
+
+- `id`
+  ID of the scenario being prepared.
 
 - `signal`
   Aborted before teardown. Pass it to timers and transports that support cancellation.
@@ -213,36 +345,47 @@ export interface ScenarioContext {
 - `defer`
   Register cleanup immediately after acquiring a resource. Cleanup runs in reverse order.
 
-#### `ScenarioRuntime`
+#### `ScenarioResponse`
 
-A catalog and the lifecycle of its active scenario.
+A response that gets fresh state and cancellation for each mock installation.
 
 ```ts
-export interface ScenarioRuntime {
-    readonly scenarios: readonly {
-        readonly id: string;
-        readonly title: string;
-    }[];
-    readonly activeId: string | null;
-    activate(scenario: string | Scenario, signal?: AbortSignal): Promise<void>;
-    reset(signal?: AbortSignal): Promise<void>;
-    clear(): Promise<void>;
+export interface ScenarioResponse<T> {
+    [bind](signal: AbortSignal): () => T | Promise<T>;
 }
 ```
 
 **Properties**
 
+- `[bind]`
+  Bind the response to the current activation.
+
+#### `ScenarioSnapshot`
+
+The latest transition and discoverable scenarios. Stable between notifications.
+
+```ts
+export interface ScenarioSnapshot {
+    readonly status: 'idle' | 'activating' | 'active' | 'clearing' | 'failed';
+    readonly id: string | null;
+    readonly error?: unknown;
+    readonly scenarios: readonly {
+        readonly id: string;
+        readonly title: string;
+    }[];
+}
+```
+
+**Properties**
+
+- `status`
+  Failed transitions keep boundaries blocked until clear or replacement.
+
+- `id`
+  Target definition, or the previous definition during teardown.
+
+- `error`
+  Cause of a failed transition.
+
 - `scenarios`
-  Registered identifiers and display names.
-
-- `activeId`
-  Committed scenario ID, or null during transitions and outside scenarios.
-
-- `activate`
-  Replace any active scenario. The caller signal cancels setup only.
-
-- `reset`
-  Recreate the current scenario with fresh state.
-
-- `clear`
-  Abort pending work, await cleanup, then restore normal operation.
+  Registered choices, independent of direct activation.

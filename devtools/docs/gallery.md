@@ -16,7 +16,7 @@ Suppose you want a screenshot of a feed that failed to load and a video showing 
 
 For the screenshot, wait until **Try again** is visible. For the video, start recording at that same point, press the real button and wait for a story title. If retry breaks, the video recipe fails at the final wait. A test can reuse the scenario and assert the result without recording anything.
 
-**A command finishes. A scenario stays active.** In a development build, [register the scenario commands](../../src/scenarios/app-commands/README.md) to activate a scenario from DevTools **Actions**. Subsequent interactions use its sample responses until you reset, replace or clear it. Reset recreates the sample state. Clear restores the original operations.
+**A command finishes. A scenario stays active.** In a development build, [register the scenario commands](../../src/scenarios/app-commands/README.md) to get a searchable action for each registered scenario in DevTools **Actions**. Subsequent interactions use its sample responses until you reset, replace or clear it. Reset recreates the sample state. Clear restores the original operations.
 
 **Where the runtime runs matters.** The web runner activates the recipe’s scenario ID in the CLI before navigation. An app-owned request adapter connects browser requests to those responses. Activating a scenario in the inspector affects the connected app. The runner starts its own session for each entry.
 
@@ -66,7 +66,7 @@ Browser requests to other origins are blocked. Service workers and WebSockets ar
 
 ## Share scenario data
 
-Set `scenario` on a recipe and supply `scenarios: createScenarioRuntime({ scenarios: [sample] })` in the runner configuration. See the [complete example](../../src/gallery/README.md#select-a-scenario-before-navigation). Each entry activates its ID before environment setup and clears it after the browser closes. The runtime runs inside the CLI. Your request adapter calls its boundaries to supply data to the browser. Keep the same definitions in an app development entry for in-app controls.
+Pass a definition directly as `scenario` on a recipe. The runner needs no separate registration. See the [complete example](../../src/gallery/README.md#select-a-scenario-before-navigation). Each entry activates its definition before environment setup and clears it after the browser closes. The runtime runs inside the CLI. Your request adapter calls its boundaries to supply data to the browser. Keep the same definitions in an app development entry for in-app controls.
 
 ## Run from the app directory
 

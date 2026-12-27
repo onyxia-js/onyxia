@@ -118,6 +118,7 @@ if (local && !process.env.ONYXIA_GALLERY_RESOLVED) {
 
         return {
           ...e,
+          scenario: typeof e.scenario === 'object' ? e.scenario.id : e.scenario,
           media: exists ? media(e) : undefined,
           updated: exists ? file.lastModified : 0,
           error,

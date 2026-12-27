@@ -28,13 +28,13 @@ export default gallery('reader', {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Select a scenario before navigation
 
-Pass a [scenario](../scenarios/README.md) or its ID. The catalog retains only the ID. The web runner activates it on the runtime in `gallery.config.ts` before creating the environment. Map boundary responses to browser requests in that environment. The runner clears the runtime after the browser session closes, including when a step fails.
+Pass a [scenario](../scenarios/README.md) directly. The serialized catalog retains only the ID. The web runner activates the definition before creating the environment. Map boundary responses to browser requests in that environment. The runner clears the runtime after the browser session closes, including when a step fails.
 
 ```ts
 // scripts/news/scenarios.ts
 import { boundary, defineScenario } from 'onyxia/scenarios'
 
-export const titles = boundary(async (): Promise<string[]> => {
+export const titles = boundary('news.titles', async (): Promise<string[]> => {
   throw new Error('Missing sample data')
 })
 export const populated = defineScenario({
@@ -55,13 +55,11 @@ export default gallery('news', {
 
 ```ts
 // gallery.config.ts
-import { createScenarioRuntime } from 'onyxia/scenarios'
-import { populated, titles } from './scripts/news/scenarios'
+import { titles } from './scripts/news/scenarios'
 
 export default {
   project: 'News',
   origin: 'http://127.0.0.1:47832',
-  scenarios: createScenarioRuntime({ scenarios: [populated] }),
   environment() {
     return {
       async respond(request: { url(): string }) {
@@ -100,17 +98,11 @@ async function check(driver: GalleryDriver, dispose: () => Promise<void>) {
 Group feature-owned recipes under stable IDs independent of their display titles.
 
 ```ts
-export function gallery(group: string, entries: Record<string, Omit<GalleryRecipe, 'scenario'> & {
-    scenario?: Scenario | string;
-}>): {
+export function gallery(group: string, entries: Record<string, GalleryRecipe>): {
     group: string;
     id: string;
     title: string;
-    open: string;
     kind: "video" | "shot";
-    scenario?: string | undefined;
-    fixture?: string | undefined;
-    command?: string | undefined;
     ready?: {
         button: string;
         region?: string | undefined;
@@ -119,6 +111,9 @@ export function gallery(group: string, entries: Record<string, Omit<GalleryRecip
     } | {
         testId: string;
     } | undefined;
+    command?: string | undefined;
+    open: string;
+    fixture?: string | undefined;
     play?: ({
         tap: {
             button: string;
@@ -140,6 +135,7 @@ export function gallery(group: string, entries: Record<string, Omit<GalleryRecip
     } | {
         command: string;
     })[] | undefined;
+    scenario?: Scenario | string;
 }[];
 ```
 
@@ -216,7 +212,7 @@ Host operations for one isolated session. The runner owns teardown even on failu
 
 ```ts
 export interface GalleryDriver {
-    activate?(id: string): Promise<void>;
+    activate?(scenario: Scenario | string): Promise<void>;
     open(path: string, fixture?: string): Promise<void>;
     command(id: string): Promise<void>;
     wait(target: GalleryTarget): Promise<void>;
@@ -254,7 +250,9 @@ export interface GalleryDriver {
 One route and its ordered interactions. Use ready for the initial state and a final wait for the result.
 
 ```ts
-export type GalleryRecipe = typeof recipe.infer;
+export type GalleryRecipe = Omit<typeof recipe.infer, 'scenario'> & {
+    scenario?: Scenario | string;
+};
 ```
 
 #### `GalleryTarget`

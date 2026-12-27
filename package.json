@@ -23,6 +23,10 @@
       "types": "./dist/scenarios/app-commands/index.d.ts",
       "default": "./dist/scenarios/app-commands/index.js"
     },
+    "./scenarios/bun": {
+      "types": "./dist/scenarios/bun/index.d.ts",
+      "default": "./dist/scenarios/bun/index.js"
+    },
     "./gallery": {
       "types": "./dist/gallery/index.d.ts",
       "default": "./dist/gallery/index.js"

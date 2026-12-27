@@ -154,13 +154,9 @@ export async function replay(browser, entry, config, play, directory, output, in
 
     try {
       await play(entry, {
-        async activate(id) {
-          if (!config.scenarios) {
-            throw new Error('Configure a scenario runtime for ' + id)
-          }
-
-          await config.scenarios.activate(id)
-          scenarioRuntime = config.scenarios
+        async activate(scenario) {
+          scenarioRuntime = await import('onyxia/scenarios')
+          await scenarioRuntime.activateScenario(scenario)
         },
         async open(path) {
           fixture = await config.environment?.(entry.fixture)
@@ -225,7 +221,7 @@ export async function replay(browser, entry, config, play, directory, output, in
       try {
         await context.close()
       } finally {
-        await scenarioRuntime?.clear()
+        await scenarioRuntime?.clearScenario()
       }
     }
   }

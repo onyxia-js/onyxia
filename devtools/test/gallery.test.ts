@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { boundary, createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { boundary, defineScenario } from 'onyxia/scenarios'
 import { playGalleryEntry } from 'onyxia/gallery'
 import { replay } from '../gallery/driver.web.js'
 
@@ -37,7 +37,7 @@ test('unconfigured writes fail the flow and release the isolated session', async
 })
 
 test('scenario data is available during environment setup and cleared after a failed navigation', async () => {
-  const read = boundary(async () => 'live')
+  const read = boundary('news.read', async () => 'live')
   const scenario = defineScenario({
     id: 'demo',
     setup({ mock }) {
@@ -45,7 +45,6 @@ test('scenario data is available during environment setup and cleared after a fa
     },
   })
 
-  const scenarios = createScenarioRuntime({ scenarios: [scenario] })
   const events: string[] = []
   const browser = {
     newContext: () => ({
@@ -61,10 +60,9 @@ test('scenario data is available during environment setup and cleared after a fa
   await expect(
     replay(
       browser,
-      { open: '/', kind: 'shot', title: 'Test', scenario: 'demo' },
+      { open: '/', kind: 'shot', title: 'Test', scenario },
       {
         origin: 'http://127.0.0.1:4567',
-        scenarios,
         async environment() {
           events.push(await read())
         },

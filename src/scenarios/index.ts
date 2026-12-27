@@ -1,20 +1,81 @@
 import { type } from 'arktype'
 
-const scenarioId = type(/^[a-zA-Z][\w.-]*$/)
-const marker = Symbol('scenario boundary')
+// Leave room for the scenarios.run. prefix in a 128-character app command ID.
+const scenarioId = type(/^[a-zA-Z][\w.-]{0,113}$/)
+const semanticName = type(/\S/)
+const marker = Symbol.for('onyxia.scenarios.boundary')
+const bind = Symbol.for('onyxia.scenarios.response')
 type Operation<A extends unknown[], T> = (...args: A) => Promise<T>
 
 /** A callable asynchronous dependency that can receive a scenario response. */
 export type Boundary<A extends unknown[], T> = Operation<A, T> & { readonly [marker]: true }
 
-/** Resources owned by one activation, shared by parent and child setup. */
+/** A response that gets fresh state and cancellation for each mock installation. */
+export interface ScenarioResponse<T> {
+  /** Bind the response to the current activation. */
+  [bind](signal: AbortSignal): () => T | Promise<T>
+}
+
+/** Keep a request loading until the scenario ends. */
+export function pending(): ScenarioResponse<never> {
+  return { [bind]: () => () => new Promise<never>(() => {}) }
+}
+
+/** Resolve after a delay measured from each call. */
+export function delay<T>(ms: number, value: T): ScenarioResponse<T> {
+  if (!Number.isFinite(ms) || ms < 0) {
+    throw new Error('Invalid scenario delay')
+  }
+
+  return {
+    [bind]: (signal) => () =>
+      new Promise<T>((resolve, reject) => {
+        const abort = () => {
+          clearTimeout(timer)
+          reject(signal.reason)
+        }
+
+        const timer = setTimeout(() => {
+          signal.removeEventListener('abort', abort)
+          resolve(value)
+        }, ms)
+
+        signal.addEventListener('abort', abort, { once: true })
+      }),
+  }
+}
+
+/** Return successive values or throw errors, repeating the last step until reset. */
+export function sequence<T>(first: T | Error, ...rest: (T | Error)[]): ScenarioResponse<T> {
+  const steps = [first, ...rest]
+
+  return {
+    [bind]() {
+      let index = 0
+
+      return () => {
+        const value = steps[Math.min(index++, steps.length - 1)]
+
+        if (value instanceof Error) {
+          throw value
+        }
+
+        return value as T
+      }
+    },
+  }
+}
+
+/** Resources shared by application setup and feature setup for one activation. */
 export interface ScenarioContext {
+  /** ID of the scenario being prepared. */
+  readonly id: string
   /** Aborted before teardown. Pass it to timers and transports that support cancellation. */
   readonly signal: AbortSignal
   /** Replace an operation with a result or a typed responder. Later overrides win. */
   mock<A extends unknown[], T>(
     operation: Boundary<A, T>,
-    response: NoInfer<T | ((...args: A) => T | Promise<T>)>,
+    response: NoInfer<T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>)>,
   ): void
   /** Register cleanup immediately after acquiring a resource. Cleanup runs in reverse order. */
   defer(cleanup: () => void | Promise<void>): void
@@ -26,27 +87,29 @@ export interface Scenario {
   readonly id: string
   /** Optional display name. */
   readonly title?: string
-  /** Run this definition first within the same activation. */
-  readonly extends?: Scenario
   /** Install overrides and resources. Async setup must honor cancellation. */
   setup(context: ScenarioContext): void | Promise<void>
 }
 
 /** Validate a scenario definition without registering it or running setup. */
 export function defineScenario(definition: Scenario): Scenario {
-  if (!scenarioId.allows(definition.id)) {
-    throw new Error('Invalid scenario ID')
+  if (
+    !scenarioId.allows(definition.id) ||
+    (definition.title !== undefined && !semanticName.allows(definition.title))
+  ) {
+    throw new Error('Invalid scenario ID or title')
   }
 
   return definition
 }
 
-function createSession(id: string) {
+function createSession(definition: Scenario) {
   const controller = new AbortController()
   const { signal } = controller
   const responses = new Map<unknown, unknown>()
   const cleanups: Array<() => void | Promise<void>> = []
   const context: ScenarioContext = {
+    id: definition.id,
     signal,
     mock(operation, response) {
       signal.throwIfAborted()
@@ -54,7 +117,12 @@ function createSession(id: string) {
         throw new Error('Expected a scenario boundary')
       }
 
-      responses.set(operation, response)
+      const bound =
+        response && typeof response === 'object' && bind in response
+          ? (response as ScenarioResponse<unknown>)[bind](signal)
+          : response
+
+      responses.set(operation, bound)
     },
     defer(cleanup) {
       cleanups.push(cleanup)
@@ -62,7 +130,7 @@ function createSession(id: string) {
   }
 
   return {
-    id,
+    definition,
     controller,
     responses,
     context,
@@ -81,39 +149,179 @@ function createSession(id: string) {
 
       responses.clear()
       if (errors.length) {
-        throw new AggregateError(errors, 'Scenario cleanup failed: ' + id)
+        throw new AggregateError(errors, 'Scenario cleanup failed: ' + definition.id)
       }
     },
   }
 }
 
 type Session = ReturnType<typeof createSession>
-// Ordinary callers have no session argument. Reserve the scope through teardown so a
-// late request can never fall through to a real account during a replacement.
-let owner: symbol | undefined
-let active: Session | undefined
+
+/** The latest transition and discoverable scenarios. Stable between notifications. */
+export interface ScenarioSnapshot {
+  /** Failed transitions keep boundaries blocked until clear or replacement. */
+  readonly status: 'idle' | 'activating' | 'active' | 'clearing' | 'failed'
+  /** Target definition, or the previous definition during teardown. */
+  readonly id: string | null
+  /** Cause of a failed transition. */
+  readonly error?: unknown
+  /** Registered choices, independent of direct activation. */
+  readonly scenarios: readonly { readonly id: string; readonly title: string }[]
+}
+
+/** Application resources acquired before each feature setup. */
+export interface ScenarioConfig {
+  /** Prepare a fresh account, cache or other application state. */
+  setup?(context: ScenarioContext): void | Promise<void>
+  /** Only for isolated test entries compiled with production flags. */
+  testBuild?: true
+}
+
+function createStore() {
+  return {
+    catalog: new Map<string, Scenario>(),
+    listeners: new Set<() => void>(),
+    snapshot: Object.freeze({
+      status: 'idle',
+      id: null,
+      scenarios: Object.freeze([]),
+    }) as ScenarioSnapshot,
+    config: undefined as ScenarioConfig | undefined,
+    session: undefined as Session | undefined,
+    queue: Promise.resolve(),
+    revision: 0,
+  }
+}
+
+// All copies in a JS realm intercept the same calls, including after a module reload.
+const key = Symbol.for('onyxia.scenarios')
+const root = globalThis as typeof globalThis & { [key]?: ReturnType<typeof createStore> }
+const store = (root[key] ??= createStore())
+
+function publish(snapshot: ScenarioSnapshot) {
+  store.snapshot = Object.freeze(snapshot)
+  for (const listener of [...store.listeners]) {
+    try {
+      listener()
+    } catch (error) {
+      // Observer failures cannot undo a committed activation.
+      console.error(error)
+    }
+  }
+}
+
+/** Read the lifecycle and catalog, including from useSyncExternalStore. */
+export function getScenarioSnapshot(): ScenarioSnapshot {
+  return store.snapshot
+}
+
+/** Subscribe to lifecycle or catalog changes. Returns the unsubscribe function. */
+export function subscribeScenarios(listener: () => void) {
+  store.listeners.add(listener)
+  return () => {
+    store.listeners.delete(listener)
+  }
+}
+
+/** Install application setup once. Disposal affects future activations. */
+export function configureScenarios(config: ScenarioConfig) {
+  if (store.config) {
+    throw new Error('Scenario setup already configured')
+  }
+
+  const installed = { ...config }
+
+  store.config = installed
+  return {
+    dispose() {
+      if (store.config === installed) {
+        store.config = undefined
+      }
+    },
+  }
+}
+
+function requireDevelopment() {
+  if (process.env.NODE_ENV === 'production' && !store.config?.testBuild) {
+    throw new Error('Scenarios require a development or test build')
+  }
+}
+
+/** List registered IDs and display titles without exposing setup functions. */
+export function listScenarios() {
+  return store.snapshot.scenarios
+}
+
+function notifyCatalog() {
+  const scenarios = Array.from(store.catalog.values(), ({ id, title }) =>
+    Object.freeze({ id, title: title ?? id }),
+  )
+
+  publish({ ...store.snapshot, scenarios: Object.freeze(scenarios) })
+}
+
+/** Add definitions for discovery and activation by ID. Disposal leaves the active session intact. */
+export function registerScenarios(definitions: readonly Scenario[]) {
+  requireDevelopment()
+
+  const added = new Map<string, Scenario>()
+
+  for (const definition of definitions) {
+    const { id } = defineScenario(definition)
+
+    if (store.catalog.has(id) || added.has(id)) {
+      throw new Error('Duplicate scenario: ' + id)
+    }
+
+    added.set(id, definition)
+  }
+
+  for (const [id, definition] of added) {
+    store.catalog.set(id, definition)
+  }
+
+  notifyCatalog()
+  return {
+    dispose() {
+      if (!added.size) {
+        return
+      }
+
+      for (const id of added.keys()) {
+        store.catalog.delete(id)
+      }
+
+      added.clear()
+      notifyCatalog()
+    },
+  }
+}
 
 /** Wrap a real async operation. Reject unconfigured calls during scenario execution. */
 export function boundary<A extends unknown[], T>(
+  name: string,
   operation: Operation<A, T>,
-  name = operation.name,
 ): Boundary<A, T> {
+  if (!semanticName.allows(name)) {
+    throw new Error('A scenario boundary requires a name')
+  }
+
   const invoke = async (...args: A): Promise<T> => {
-    if (!owner) {
+    if (store.snapshot.status === 'idle') {
       return operation(...args)
     }
 
-    const session = active
+    const session = store.session
 
-    if (!session) {
-      throw new Error('Scenario transition in progress')
+    if (!session || store.snapshot.status !== 'active') {
+      throw new Error('Blocked boundary ' + name + ' while scenario is ' + store.snapshot.status)
     }
 
     const { signal } = session.context
 
     signal.throwIfAborted()
     if (!session.responses.has(invoke)) {
-      throw new Error('Unhandled boundary ' + name + ' in ' + session.id)
+      throw new Error('Unhandled boundary ' + name + ' in ' + session.definition.id)
     }
 
     const response = session.responses.get(invoke)
@@ -144,144 +352,98 @@ export function boundary<A extends unknown[], T>(
   return Object.assign(invoke, { [marker]: true as const })
 }
 
-/** A catalog and the lifecycle of its active scenario. */
-export interface ScenarioRuntime {
-  /** Registered identifiers and display names. */
-  readonly scenarios: readonly { readonly id: string; readonly title: string }[]
-  /** Committed scenario ID, or null during transitions and outside scenarios. */
-  readonly activeId: string | null
-  /** Replace any active scenario. The caller signal cancels setup only. */
-  activate(scenario: string | Scenario, signal?: AbortSignal): Promise<void>
-  /** Recreate the current scenario with fresh state. */
-  reset(signal?: AbortSignal): Promise<void>
-  /** Abort pending work, await cleanup, then restore normal operation. */
-  clear(): Promise<void>
+// Abort immediately, but serialize teardown before the next setup touches shared app state.
+async function transition(definition?: Scenario, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+
+  const previous = store.session
+  const next = definition && createSession(definition)
+  const id = definition?.id ?? store.snapshot.id
+  const revision = ++store.revision
+  const setup = store.config?.setup
+  const cancel = () => next?.controller.abort()
+
+  signal?.addEventListener('abort', cancel, { once: true })
+  store.session = next
+
+  function update(status: ScenarioSnapshot['status'], error?: unknown) {
+    if (revision === store.revision) {
+      publish({
+        status,
+        id: status === 'idle' ? null : id,
+        scenarios: listScenarios(),
+        ...(status === 'failed' ? { error } : {}),
+      })
+    }
+  }
+
+  const task = store.queue.then(async () => {
+    try {
+      await previous?.dispose()
+      if (next) {
+        const { context } = next
+
+        context.signal.throwIfAborted()
+        if (setup) {
+          await setup(context)
+        }
+
+        context.signal.throwIfAborted()
+        await next.definition.setup(context)
+        context.signal.throwIfAborted()
+      }
+
+      signal?.removeEventListener('abort', cancel)
+      update(next ? 'active' : 'idle')
+    } catch (error) {
+      signal?.removeEventListener('abort', cancel)
+      try {
+        await next?.dispose()
+      } catch (cleanup) {
+        error = new AggregateError([error, cleanup], 'Scenario setup and cleanup failed')
+      }
+
+      if (revision === store.revision) {
+        store.session = undefined
+      }
+
+      update('failed', error)
+      throw error
+    }
+  })
+
+  store.queue = task.catch(() => {})
+  update(next ? 'activating' : 'clearing')
+  previous?.controller.abort()
+  return task
 }
 
-/** Create a development catalog. Only one runtime may own the module's boundaries at once. */
-export function createScenarioRuntime({
-  scenarios,
-  testBuild,
-}: {
-  /** Definitions available for activation. */
-  scenarios: readonly Scenario[]
-  /** Explicitly enable an isolated test entry compiled with production flags. */
-  testBuild?: true
-}): ScenarioRuntime {
-  // One's headless native tests compile with production flags. Only the test entry should opt in.
-  if (process.env.NODE_ENV === 'production' && !testBuild) {
-    throw new Error('Scenarios require a development or test build')
+/** Activate a definition directly or select a registered ID. The signal cancels setup only. */
+export async function activateScenario(scenario: Scenario | string, signal?: AbortSignal) {
+  requireDevelopment()
+
+  const definition =
+    typeof scenario === 'string' ? store.catalog.get(scenario) : defineScenario(scenario)
+
+  if (!definition) {
+    throw new Error('Unknown scenario: ' + scenario)
   }
 
-  const catalog = new Map<string, Scenario>()
+  return transition(definition, signal)
+}
 
-  for (const definition of scenarios) {
-    if (catalog.has(definition.id)) {
-      throw new Error('Duplicate scenario: ' + definition.id)
-    }
-
-    catalog.set(definition.id, defineScenario(definition))
+/** Recreate the current scenario and its application resources from scratch. */
+export async function resetScenario(signal?: AbortSignal) {
+  if (!store.session) {
+    throw new Error('No active scenario')
   }
 
-  const token = Symbol()
-  let queue = Promise.resolve()
-  let pending: Session | undefined
-  let generation = 0
+  return activateScenario(store.session.definition, signal)
+}
 
-  async function transition(definition?: Scenario, signal?: AbortSignal) {
-    signal?.throwIfAborted()
-    if (owner && owner !== token) {
-      throw new Error('Another scenario runtime is active')
-    }
-
-    owner = token
-
-    const revision = ++generation
-    const previous = pending
-    const next = definition && createSession(definition.id)
-
-    pending = next
-
-    const cancel = () => next?.controller.abort()
-
-    signal?.addEventListener('abort', cancel, { once: true })
-
-    const task = queue.then(async () => {
-      const old = active
-
-      active = undefined
-      try {
-        await old?.dispose()
-        if (!next) {
-          return
-        }
-
-        const chain = new Set<Scenario>()
-
-        for (let item: Scenario | undefined = definition; item; item = item.extends) {
-          if (chain.has(item)) {
-            throw new Error('Circular scenario inheritance')
-          }
-
-          chain.add(item)
-        }
-
-        for (const item of [...chain].reverse()) {
-          next.context.signal.throwIfAborted()
-          await item.setup(next.context)
-        }
-
-        next.context.signal.throwIfAborted()
-        active = next
-      } catch (error) {
-        try {
-          await next?.dispose()
-        } catch (cleanup) {
-          throw new AggregateError([error, cleanup], 'Scenario setup and cleanup failed')
-        }
-
-        throw error
-      } finally {
-        signal?.removeEventListener('abort', cancel)
-        if (generation === revision && !active) {
-          pending = undefined
-          owner = undefined
-        }
-      }
-    })
-
-    // A replacement can interrupt async setup, but must wait for its teardown.
-    queue = task.catch(() => {})
-    previous?.controller.abort()
-    return task
-  }
-
-  return {
-    scenarios: scenarios.map(({ id, title }) => ({ id, title: title ?? id })),
-    get activeId() {
-      return owner === token && active && !active.context.signal.aborted ? active.id : null
-    },
-    async activate(scenario, signal) {
-      const id = typeof scenario === 'string' ? scenario : scenario.id
-      const definition = catalog.get(id)
-
-      if (!definition || (typeof scenario !== 'string' && definition !== scenario)) {
-        throw new Error('Unknown scenario: ' + id)
-      }
-
-      return transition(definition, signal)
-    },
-    async reset(signal) {
-      if (!pending) {
-        throw new Error('No active scenario')
-      }
-
-      return transition(catalog.get(pending.id), signal)
-    },
-    async clear() {
-      if (owner === token) {
-        await transition()
-      }
-    },
+/** Abort pending work and release all resources before restoring live operations. */
+export async function clearScenario() {
+  if (store.snapshot.status !== 'idle') {
+    await transition()
   }
 }

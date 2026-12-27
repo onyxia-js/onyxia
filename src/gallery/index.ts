@@ -24,19 +24,16 @@ const identifier = /^[a-zA-Z][\w-]*$/
 export type GalleryTarget = typeof target.infer
 
 /** One route and its ordered interactions. Use ready for the initial state and a final wait for the result. */
-export type GalleryRecipe = typeof recipe.infer
+export type GalleryRecipe = Omit<typeof recipe.infer, 'scenario'> & { scenario?: Scenario | string }
 
 /** Group feature-owned recipes under stable IDs independent of their display titles. */
-export function gallery(
-  group: string,
-  entries: Record<string, Omit<GalleryRecipe, 'scenario'> & { scenario?: Scenario | string }>,
-) {
+export function gallery(group: string, entries: Record<string, GalleryRecipe>) {
   if (!identifier.test(group)) {
     throw new Error('Invalid gallery group')
   }
 
   return Object.entries(entries).map(([key, input]) => {
-    // Keep setup functions in the owning runtime, never in the serializable catalog.
+    // Validate the ID while preserving the definition for in-process playback.
     const entry =
       typeof input.scenario === 'object' ? { ...input, scenario: input.scenario.id } : input
 
@@ -46,14 +43,14 @@ export function gallery(
       throw new Error('Invalid gallery recipe ' + id)
     }
 
-    return { ...entry, group, id }
+    return { ...input, group, id }
   })
 }
 
 /** Host operations for one isolated session. The runner owns teardown even on failure. */
 export interface GalleryDriver {
   /** Activate the named scenario before navigation. The host must clear it after capture. */
-  activate?(id: string): Promise<void>
+  activate?(scenario: Scenario | string): Promise<void>
   /** Navigate in a fresh environment with the requested fixture already installed. */
   open(path: string, fixture?: string): Promise<void>
   /** Invoke a registered action and reject failed outcomes. */
@@ -72,7 +69,10 @@ export interface GalleryDriver {
 export async function playGalleryEntry(entry: GalleryRecipe, driver: GalleryDriver) {
   if (entry.scenario) {
     if (!driver.activate) {
-      throw new Error('Missing scenario driver for ' + entry.scenario)
+      throw new Error(
+        'Missing scenario driver for ' +
+          (typeof entry.scenario === 'string' ? entry.scenario : entry.scenario.id),
+      )
     }
 
     await driver.activate(entry.scenario)

@@ -40,6 +40,7 @@ const moduleStatuses = {
   './files/react': 'preview',
   './scenarios': 'experimental',
   './scenarios/app-commands': 'experimental',
+  './scenarios/bun': 'experimental',
   './gallery': 'experimental',
   './global-shortcuts': 'experimental',
   './icons': 'experimental',

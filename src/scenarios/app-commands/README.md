@@ -11,27 +11,27 @@ Development controls for scenarios (discoverable IDs, activation, reset, cleanup
 
 ### ![](../../../assets/readme-icons/code.svg)Expose scenarios to DevTools
 
-Register once from a development entry. The list command returns IDs, titles and active flags. Activate by ID and reset to recreate the current environment. Check command outcomes before proceeding. Disposing the registration removes the controls. Clear the environment separately on teardown.
+Register once from a development entry. Each current or future scenario gets a searchable, one-click action under **Scenarios** in DevTools Actions. The list command returns IDs, titles and active flags. Activate by ID and reset to recreate the current environment. Check command outcomes before proceeding. Disposing the registration removes the controls. Clear the environment separately on teardown.
 
 ```ts
 import { runAppCommand } from 'onyxia/app-commands'
-import { createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { clearScenario, registerScenarios, defineScenario } from 'onyxia/scenarios'
 import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
 
-const runtime = createScenarioRuntime({
-  scenarios: [defineScenario({ id: 'reader.empty', setup() {} })],
-})
-const commands = registerScenarioCommands(runtime)
+const catalog = registerScenarios([defineScenario({ id: 'reader.empty', setup() {} })])
+const commands = registerScenarioCommands()
 try {
   const result = await runAppCommand('scenarios.activate', { id: 'reader.empty' })
   if (result.status === 'succeeded') {
     console.log(await runAppCommand('scenarios.list'))
     await runAppCommand('scenarios.reset')
     await runAppCommand('scenarios.clear')
+    await runAppCommand('scenarios.run.reader.empty')
   }
 } finally {
   commands.dispose()
-  await runtime.clear()
+  catalog.dispose()
+  await clearScenario()
 }
 ```
 
@@ -43,8 +43,8 @@ try {
 
 #### `registerScenarioCommands`
 
-Expose the runtime through four development commands. Dispose the commands separately from clearing the runtime.
+Expose scenario controls and a no-input command per registered scenario.
 
 ```ts
-export function registerScenarioCommands(runtime: ScenarioRuntime): AppCommandHandle;
+export function registerScenarioCommands(): AppCommandHandle;
 ```

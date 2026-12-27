@@ -53,6 +53,7 @@ For experimental Octane web apps, the [local package build](https://github.com/o
 | Tune app values live through your own editor             | [`onyxia/tweaks`](../../src/tweaks/README.md)                                                  |
 | Substitute async dependencies in development | [`onyxia/scenarios`](../../src/scenarios/README.md) (experimental) |
 | Expose scenario controls to DevTools | [`onyxia/scenarios/app-commands`](../../src/scenarios/app-commands/README.md) (experimental) |
+| Exclude scenario controls from production | [`onyxia/scenarios/bun`](../../src/scenarios/bun/README.md) (experimental) |
 | Describe screenshot and video flows (experimental) | [`onyxia/gallery`](../../src/gallery/README.md) |
 | Pick, read, and release temporary attachments            | [`onyxia/files`](../../src/files/README.md)                                                    |
 | Render a controlled React file picker                    | [`onyxia/files/react`](../../src/files/react/README.md)                                        |
@@ -454,22 +455,23 @@ export default gallery('home', {
 
 ### Reproduce app conditions
 
-Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field and expose the matching runtime as `scenarios` in `gallery.config.ts`. Browser recipes need a request adapter to call the runner's boundaries. Keep external traffic and storage isolated separately.
+Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field directly. Compose setup with ordinary functions and put app-wide cache or session isolation in `configureScenarios`. Use `pending`, `delay` and `sequence` for common timing and retry cases. Use [productionScenarios()](../../src/scenarios/bun/README.md) in shipping Bun builds. Browser recipes need a request adapter to call the runner's boundaries. Keep external traffic and storage isolated separately.
 
 ```ts
-import { boundary, createScenarioRuntime, defineScenario } from 'onyxia/scenarios'
+import { activateScenario, boundary, clearScenario, defineScenario, registerScenarios } from 'onyxia/scenarios'
 import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
 
-const getCount = boundary(async () => Number(await (await fetch('/api/count')).text()))
+const getCount = boundary('account.getCount', async () => Number(await (await fetch('/api/count')).text()))
 const empty = defineScenario({ id: 'empty', setup({ mock }) { mock(getCount, 0) } })
-const runtime = createScenarioRuntime({ scenarios: [empty] })
-const controls = registerScenarioCommands(runtime)
+const catalog = registerScenarios([empty])
+const controls = registerScenarioCommands()
 try {
-  await runtime.activate(empty)
+  await activateScenario(empty)
   console.log(await getCount())
 } finally {
   controls.dispose()
-  await runtime.clear()
+  catalog.dispose()
+  await clearScenario()
 }
 ```
 
