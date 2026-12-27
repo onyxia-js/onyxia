@@ -8,6 +8,10 @@ await $`tsc -p tsconfig.lightbox-web.json`
 await copyAssets()
 await buildNativeModules()
 await $`bun scripts/rewrite-internal-imports.ts`
+if (Bun.argv.includes('--docs')) {
+  await $`bun scripts/update-module-readmes.ts`
+}
+
 await $`bun scripts/copy-module-readmes.ts`
 
 async function copySource(path: string) {

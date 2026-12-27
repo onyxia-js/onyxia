@@ -187,7 +187,7 @@
   ],
   "scripts": {
     "build": "bun scripts/build.ts",
-    "docs": "bun run build && bun scripts/update-module-readmes.ts && bun scripts/copy-module-readmes.ts",
+    "docs": "bun scripts/build.ts --docs",
     "devtools:preview": "bun install --cwd sandbox --frozen-lockfile && bun run build && bun run --cwd devtools build && bun run --cwd sandbox preview",
     "prepack": "bun run build",
     "lint:markdown": "bun scripts/lint-module-readmes.ts",

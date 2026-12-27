@@ -18,21 +18,16 @@ await Promise.all([
     const source = new URL(`src/${modulePath}/README.md`, root)
     const readme = await readFile(source, 'utf8')
     const sourceIconPath = posix.relative(`src/${modulePath}`, sourceIcons)
-    const targets = [`docs/${modulePath}.md`]
+    const targetPath = `docs/${modulePath}.md`
+    const target = new URL(targetPath, root)
+    const targetDirectory = posix.dirname(targetPath)
+    const assetDirectory = posix.relative(targetDirectory, 'docs/assets/module-status')
 
-    await Promise.all(
-      targets.map(async (targetPath) => {
-        const target = new URL(targetPath, root)
-        const targetDirectory = posix.dirname(targetPath)
-        const assetDirectory = posix.relative(targetDirectory, 'docs/assets/module-status')
+    const iconPath = posix.relative(targetDirectory, publishedIcons)
+    const publishedReadme = readme.replaceAll(`![](${sourceIconPath}/`, `![](${iconPath}/`)
 
-        const iconPath = posix.relative(targetDirectory, publishedIcons)
-        const publishedReadme = readme.replaceAll(`![](${sourceIconPath}/`, `![](${iconPath}/`)
-
-        await mkdir(new URL('.', target), { recursive: true })
-        await writeFile(target, withModuleStatus(publishedReadme, subpath, assetDirectory))
-      }),
-    )
+    await mkdir(new URL('.', target), { recursive: true })
+    await writeFile(target, withModuleStatus(publishedReadme, subpath, assetDirectory))
   }),
   ...moduleStatusAssets().map(({ filename, svg }) => writeFile(new URL(filename, assets), svg)),
 ])
