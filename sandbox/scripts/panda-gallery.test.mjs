@@ -21,6 +21,13 @@ for (const theme of ['light', 'dark']) {
     const style = (selector, key) =>
       page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], key)
 
+    async function checkInput() {
+      assert.equal(await style('input', 'height'), '40px')
+      assert.equal(await style('input', 'fontSize'), '14px')
+      assert.equal(await style('input', 'paddingLeft'), '12px')
+      assert.equal(await style('input', 'borderTopWidth'), '1px')
+    }
+
     const colorToken = (name) =>
       page.locator('main').evaluate((el, name) => {
         const sample = document.createElement('span')
@@ -36,11 +43,18 @@ for (const theme of ['light', 'dark']) {
       assert.match(await style('section > div', 'fontFamily'), /sans-serif/)
       const project = page.getByRole('textbox', { name: 'Project' })
       assert.equal(await project.inputValue({ timeout: 3000 }), 'Atlas')
-      assert.equal(await style('input', 'borderTopWidth'), '1px')
+      await checkInput()
+      const description = page.getByText('Visible to your team')
+      const inputBox = await project.boundingBox()
+      assert.equal((await description.boundingBox()).y - inputBox.y - inputBox.height, 6)
+      const descriptionId = await description.getAttribute('id')
+      assert.ok(descriptionId)
+      assert.equal(await project.getAttribute('aria-describedby'), descriptionId)
       await project.fill('Orion')
       assert.equal(await project.inputValue(), 'Orion')
 
       await visit('TextInput')
+      await checkInput()
       assert.equal(await style('main', 'colorScheme'), theme)
       assert.equal(await style('body', 'margin'), '0px')
       const foreground = await style('main', 'color')

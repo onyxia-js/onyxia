@@ -19,6 +19,8 @@ const options = [
   { label: 'Research', value: 'research' },
   { label: 'Archive', value: 'archive', disabled: true },
 ]
+// One's iOS Input keeps its value on the system editor. Seed the custom editor too.
+const projectName = 'Atlas'
 const team = { label: 'Team', options, defaultValue: 'design' }
 const Button = createButton(r.onyxiaButton)
 const Select = createSelect(r.onyxiaSelect)
@@ -45,18 +47,14 @@ const examples = {
     <C.Field className={r.onyxiaField()} label="Project" description="Visible to your team">
       <Input
         className={r.onyxiaTextInput()}
-        defaultValue="Atlas"
-        style={{
-          minHeight: 'var(--onyxia-control-height)',
-          paddingInline: 'var(--onyxia-control-padding-inline)',
-          paddingBlock: 'var(--onyxia-control-padding-block)',
-        }}
+        defaultValue={projectName}
+        render={<input defaultValue={projectName} />}
       />
     </C.Field>
   ),
   TextInput: () => (
     <>
-      <C.TextInput className={r.onyxiaTextInput()} label="Project" defaultValue="Atlas" />
+      <C.TextInput className={r.onyxiaTextInput()} label="Project" defaultValue={projectName} />
       <C.TextInput className={r.onyxiaTextInput()} label="Project" error="Enter a project name" />
       <C.TextInput
         className={r.onyxiaTextInput()}
@@ -77,7 +75,7 @@ const examples = {
     <C.SearchInput
       className={r.onyxiaSearchInput()}
       label="Search"
-      defaultValue="Atlas"
+      defaultValue={projectName}
       clearable
     />
   ),

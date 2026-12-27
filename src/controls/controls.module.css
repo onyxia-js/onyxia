@@ -27,6 +27,11 @@
     border: 0;
   }
 
+  .help,
+  .error {
+    margin: 0;
+  }
+
   .help {
     color: var(--onyxia-control-muted, light-dark(#515d69, #b2bcc5));
     font-size: 13px;
@@ -48,6 +53,10 @@
     line-height: var(--onyxia-control-line-height, 22px);
     padding: var(--onyxia-control-padding-block, 8px)
       var(--onyxia-control-padding-inline, 12px);
+  }
+
+  input.box {
+    height: var(--onyxia-control-height, 40px);
   }
 
   .box[aria-invalid="true"] {
