@@ -1,6 +1,6 @@
 # Panda CSS comparison gallery
 
-This separate One app uses the default Onyxia preset. The parent sandbox has app-specific overrides. Use its pinned One CLI, installed sandbox dependencies, Node with TypeScript stripping, and Playwright Chromium.
+Web, macOS and iOS run the same UI in `routes/index.tsx`, including every example, the heading and the theme provider. The capture script uses each host’s screenshot tool. This separate One app uses the default Onyxia preset. The parent sandbox has app-specific overrides. Use its pinned One CLI, installed sandbox dependencies, Node with TypeScript stripping, and Playwright Chromium.
 
 ## Build the fixtures
 
@@ -19,7 +19,7 @@ one build --target ios-simulator
 one serve --port 46782
 ```
 
-For a single example, visit `http://127.0.0.1:46782/?example=SelectOpen&theme=dark`. Names come from `catalog.ts`. The theme applies to the Panda class, CSS color scheme and native window. The root route waits for the local capture server. The gallery plugin seeds initial state for menus, tooltips and open Select because these controls have no public initial-open prop. It does not exercise opening gestures.
+For a single example, visit `http://127.0.0.1:46782/?example=SelectOpen&theme=dark`. Names come from `catalog.ts`. The same theme drives One’s `SchemeProvider`, the Panda class and the CSS color scheme. The root route waits for the local capture server. The gallery plugin seeds initial state for menus, tooltips and open Select because these controls have no public initial-open prop. It does not exercise opening gestures.
 
 ## Capture the comparison
 

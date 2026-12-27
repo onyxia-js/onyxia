@@ -32,6 +32,14 @@ for (const theme of ['light', 'dark']) {
       }, name)
 
     try {
+      await visit('Field')
+      assert.match(await style('section > div', 'fontFamily'), /sans-serif/)
+      const project = page.getByRole('textbox', { name: 'Project' })
+      assert.equal(await project.inputValue({ timeout: 3000 }), 'Atlas')
+      assert.equal(await style('input', 'borderTopWidth'), '1px')
+      await project.fill('Orion')
+      assert.equal(await project.inputValue(), 'Orion')
+
       await visit('TextInput')
       assert.equal(await style('main', 'colorScheme'), theme)
       assert.equal(await style('body', 'margin'), '0px')
