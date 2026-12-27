@@ -431,9 +431,26 @@ form.values.name = 'Ada'
 await form.validate()
 ```
 
-## Add local app controls
+## Maintain reproducible app states and the gallery
 
-When working on a One app that already uses Onyxia, actively look for chances to make it easier for the user to tune the running app or emulate a scenario during development. Offer to set up a specific action or tweak when the work reveals a value worth adjusting live, a workflow the user keeps repeating, or a state that's hard to reproduce. For example, offer a development-only `runAppCommand("checkout.simulateFailure")` for retry testing or a `useTweak(250)` delay for tuning a transition live.
+Make [scenarios and Gallery recipes](../../devtools/docs/gallery.md#how-commands-scenarios-and-gallery-fit-together) part of feature work. Update them alongside the implementation without waiting for a separate request.
+
+1. Look for related fixtures, scenarios, tests and recipes before adding new ones. Follow the real navigation and controls whenever they can reach the state reliably.
+2. When data or timing is hard to reproduce, define shared fixtures against the real API types and substitute responses at typed boundaries. Cover meaningful loading, empty, error and recovery states. Preserve hard-to-reproduce bugs as regression scenarios when useful. Reuse the same definitions in interactive development, tests and captures. Keep fixture-specific rendering branches out of production components.
+3. Add representative screenshot recipes for substantial screens. Use video when the interaction or animation matters. Update affected entries when navigation, accessible names or expected results change. Skip redundant combinations and avoid adding infrastructure for minor edits.
+4. Run `onyxia-gallery check <id>` for affected entries with the app running. Wait for observable results so broken interactions fail the check. Check mode saves no media. Follow the user's permissions for capturing and inspecting media.
+
+For example, model a failed checkout as a scenario that exhausts automatic retries, then succeeds on the next attempt. Use one screenshot recipe for the error and a video recipe that presses the real retry button and waits for confirmation. A test can replay the same scenario and assert that the order appears exactly once.
+
+Keep recipes outside the production import graph. A simple screen only needs a route and a readiness check in its feature’s `gallery.ts`.
+
+```ts
+import { gallery } from 'onyxia/gallery'
+
+export default gallery('home', {
+  welcome: { kind: 'shot', title: 'Welcome', open: '/', ready: { text: 'Welcome' } },
+})
+```
 
 ### Reproduce app conditions
 
@@ -455,6 +472,10 @@ try {
   await runtime.clear()
 }
 ```
+
+## Add local app controls
+
+Look for repeated workflows that would benefit from an app command and values worth tuning live. For example, use a development-only command to open checkout and `useTweak(250)` to tune a transition delay.
 
 ### Invoke named actions and broadcast effects
 
@@ -595,8 +616,6 @@ In an app, use `one check` to validate its imports, JSX, and types. In this repo
 - [`/valtio-form`](../../sandbox/routes/valtio-form+spa.tsx) demonstrates validation and saving with a shared text control.
 
 ## Attach files
-
-Keep experimental capture recipes outside the production graph. In a feature’s `gallery.ts`, use `import { gallery } from "onyxia/gallery"` and `export default gallery("home", { welcome: { kind: "shot", title: "Welcome", open: "/", ready: { text: "Welcome" } } })`. Use the DevTools gallery runner for capture.
 
 With the preview `onyxia/files` module, release every successful selection after use. `await releaseAll(files)` waits for the entire batch and reports any failures together. Use `isFileError(error)` to handle failures such as `error.code === "E_ONYXIA_FILE_TOO_LARGE"`. Check `error.cause` on `E_ONYXIA_FILE_PICK_FAILED` for platform errors. Pass `pick({ signal })` if the owning screen can close before the picker returns. Use `pickMedia({ mediaTypes: "images", signal })` for photos picked through One, and use `file.media?.width` and `file.media?.height` for preview dimensions. In React, `import { useAttachmentPicker } from "onyxia/files/react"` and call `open({ signal, ...options })` from the user event if the enclosing operation can be cancelled. Or render `<FileInput value={files} onChange={replaceFiles} acceptDrop />` and release removed attachments in the caller. Use `multiple selectionMode="append"` to accumulate files with combined limits and remove each file individually. A change to the controlled selection or the `pick={customPicker}` callback discards a pending pick. Enable `acceptPaste` to accept file pastes within the browser field. Browser folder drops report the `directory-not-allowed` status when directory metadata is available. With `pick={customPicker}`, the field checks the returned attachments against the same selection rules and handles `AbortError` after cancellation. Pass `messages={{ clearSelection: "Clear attachments" }}` to customize labels and feedback. Set `allowedExtensions: ["pdf"]` to check filename suffixes after intake. Use `readPrefix(file, { maxBytes })` to inspect a file signature or `readRange(file, offset, { maxBytes, signal })` to read the next part of a resumable upload. Browser blobs use byte ranges where supported, and Linux uses a bounded file slice. Use `readBlob(file, { maxBytes })` for multipart uploads, `readText(file, { maxBytes })` for UTF-8, `readText(file, { maxBytes, encoding: "windows-1252" })` for legacy text, or `readChunks(file, options, consume)` to process larger files incrementally. Use `openAttachmentStream(file, { maxBytes, signal })` for a consumer that accepts a byte stream. Pass `onProgress({ bytesRead, reportedSize })` in the read options to show progress. Use `borrowAttachment(file)` for a separate reader and release the returned reference when it finishes. For previews and APIs that require a URI, use `borrowAttachmentUri(file)` and release the borrow when the consumer finishes. For React previews, `useAttachmentUri(file)` manages the borrow until the attachment changes or the component unmounts. Use `saveAs(name, bytes, { signal, mimeType })` to confirm a write on iOS, macOS, Linux desktops with Zenity on `PATH`, or browsers with a save picker. Pass `extension: ".tar.gz"` with `mimeType: "application/gzip"` for a compound browser picker filter. On macOS the signal also requests dismissal of an open save panel. On Linux, replacing a regular file preserves its access permissions, and the writer rejects detected destination changes before committing. Inspect `error.cause` on `E_ONYXIA_FILE_SAVE_FAILED` for picker or writer errors. Use `saveAttachmentAs(file, { maxBytes, signal })` to export from an attachment in bounded chunks with a borrow that lasts through the save, `saveStreamAs(name, source, { maxBytes, signal })` to export generated streams, or `downloadAttachment(file)` to hand a selection to the browser. Both attachment export methods replace path separators in the default suggested name. Use `suggestFileName(displayName)` for generated-byte exports. Pass `destinationPicker` to use an app-provided staged writer, including on targets without a built-in save dialog. If writing and discarding both fail, inspect `AggregateError.errors`. Use `download(name, bytes)` for generated bytes. Use `getFileCapabilities()` after mount to show available actions, including attachment picking on Linux and generated intake via `capabilities.createAttachment`. For storage controls, `await probeFileCapabilities()` also checks browser storage access. On Linux, set `app.meta.onyxiaFilesNamespace` in `one.config.ts` when One has no installed app ID. Use `createAttachment(name, bytes, { mimeType })` for owned temporary attachments from app-generated bytes, or `createAttachmentFromStream(name, source, { maxBytes, signal })` for a byte stream. Use `openLocalAttachment(uri)` to read an app-owned native file URL with the attachment API. Apply selection limits to native batches with `attachLocalFiles(files, { maxFiles, maxTotalBytes, signal })`. Use `storeFile(name, bytes, { mimeType, signal })` to keep an independent copy in app-private documents. Check `error.cause` on `E_ONYXIA_FILE_STORE_FAILED` for writer errors. Pass the attachment to `storeAttachment(file, { maxBytes, signal })` to copy it in chunks. Use `storeStream(name, response.body, { maxBytes, signal })` for bytes supplied by a stream. Cancelling a stream branch from `source.tee()` leaves its sibling available. Save the complete record with `await saveRecord(result.file)` and use `openStoredFile(record, { signal })` to reopen it for bounded reads later. Its ID follows a move of the native app directory, including older records whose ID is embedded only in the stored URI. Use `listStoredFiles()` to compare storage IDs with the app’s records. Use `openStoredFile(entry)` to recover an unmatched copy by its inventory entry. The inventory skips copies held by an exclusive Web Lock. Call `removeStoredFile(record)` when the app removes the stored copy. On browsers with Web Locks, open references in other tabs also keep removal busy. On web, use `attachDroppedFiles(event.dataTransfer, limits)` for a drop or `attachFiles(input.files, limits)` for a file input to use the same read and release API.
 
