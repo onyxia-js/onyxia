@@ -38,7 +38,3 @@ function Appearance({ reset }: { reset: () => void }) {
 ```
 
 See the [Panda CSS guide](../src/pandacss/README.md) for setup.
-
-#### Limitations
-
-On macOS, the [native transform issue](https://github.com/onejs/one/issues/1673) can still shift slider thumbs along the track.
