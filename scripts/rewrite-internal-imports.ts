@@ -1,18 +1,10 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 
 const outputRoot = path.resolve('dist')
 
 // Keep deep source aliases private; the package export map stays explicit.
-
-function visit(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name)
-
-    return entry.isDirectory() ? visit(file) : [file]
-  })
-}
 
 function relativeModulePath(importer: string, specifier: string): string {
   const target = path.resolve(outputRoot, specifier)
@@ -57,11 +49,9 @@ function findModuleSpecifier(node: ts.Node): ts.StringLiteral | undefined {
   }
 }
 
-for (const file of visit(outputRoot)) {
-  if (!/\.(?:[cm]?js|[cm]?ts|tsx)$/.test(file)) {
-    continue
-  }
+const files = new Bun.Glob('**/*.{js,cjs,mjs,ts,cts,mts,tsx}')
 
+for await (const file of files.scan({ cwd: outputRoot, absolute: true, dot: true })) {
   const source = readFileSync(file, 'utf8')
   const sourceFile = ts.createSourceFile(
     file,
