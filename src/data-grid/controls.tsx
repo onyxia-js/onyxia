@@ -64,7 +64,7 @@ export function HeaderActions<T extends RowData>({
   return (
     <>
       {sort ? (
-        <button type="button" onClick={sort.toggleFromEvent}>
+        <button type="button" data-grid-sort="" onClick={sort.toggleFromEvent}>
           {title}
           {sort.labelSuffix(labels)}
         </button>

@@ -61,6 +61,69 @@ for (const theme of ['light', 'dark']) {
       const label = await style('label', 'color')
       assert.equal(label, theme === 'dark' ? 'rgb(238, 241, 244)' : 'rgb(23, 33, 43)')
 
+      for (const example of ['DateInput', 'TimeInput', 'DateTimeInput']) {
+        await visit(example)
+        assert.equal(await style('[role=group]', 'height'), '40px')
+        assert.equal(await style('input', 'height'), '20px')
+      }
+
+      const selectedText = await colorToken('onyxia-on-primary')
+      for (const example of ['CheckboxInput', 'CheckboxList']) {
+        await visit(example)
+        assert.equal(await style('input:checked + span svg', 'color'), selectedText)
+      }
+      await visit('Switch')
+      assert.equal(await style('[data-checked] > span', 'backgroundColor'), selectedText)
+      assert.notEqual(await style('[data-checked]', 'backgroundColor'), selectedText)
+
+      for (const example of ['ColorSlider', 'ColorPicker', 'Slider']) {
+        await visit(example)
+        const thumb = page.getByRole('slider').first()
+        const track = thumb.locator('..')
+        const thumbBox = await thumb.boundingBox()
+        const trackBox = await track.boundingBox()
+        assert.equal(thumbBox.y + thumbBox.height / 2, trackBox.y + trackBox.height / 2)
+        assert.equal(
+          await track.evaluate((el) => getComputedStyle(el).backgroundColor),
+          await colorToken('onyxia-control-track'),
+        )
+      }
+
+      await visit('ComplexSelector')
+      assert.equal(await style('button', 'width'), await style('section', 'width'))
+      await visit('Typeahead')
+      const input = await page.getByRole('combobox').boundingBox()
+      const clear = await page.getByRole('button', { name: 'Clear Team' }).boundingBox()
+      assert.equal(input.y + input.height / 2, clear.y + clear.height / 2)
+      assert.ok(input.x + input.width < clear.x)
+
+      for (const [example, selector] of [
+        ['Tokenizer', 'li button'],
+        ['PowerSearch', '[data-filter-action]'],
+        ['DataGrid', '[data-grid-sort]'],
+      ]) {
+        await visit(example)
+        assert.equal(await style(selector, 'appearance'), 'none')
+        assert.equal(
+          await style(selector, 'backgroundColor'),
+          example === 'Tokenizer' ? 'rgba(0, 0, 0, 0)' : await colorToken('transparent'),
+        )
+      }
+
+      await visit('CommandPalette')
+      assert.equal(
+        await style('[role=dialog]', 'backgroundColor'),
+        await colorToken('onyxia-background'),
+      )
+      assert.equal(await style('[data-modal-backdrop]', 'position'), 'fixed')
+      assert.equal(await style('[role=dialog] input', 'height'), '40px')
+      await page.setViewportSize({ width: 402, height: 390 })
+      const panel = await page.getByRole('dialog').boundingBox()
+      assert.ok(panel.y >= 0 && panel.y + panel.height <= 390)
+      await page.getByRole('combobox').fill('Research')
+      assert.equal(await page.getByRole('option').innerText(), 'Research')
+
+      await page.setViewportSize({ width: 402, height: 874 })
       await visit('Calendar')
       for (const selector of ['button', '[role=gridcell][aria-selected=false]']) {
         assert.equal(await style(selector, 'color'), foreground)

@@ -286,6 +286,17 @@ const sliderSlots = [
   'thumb',
 ] as const satisfies readonly SliderPart[]
 
+function sliderThumbSize(size: number) {
+  const offset = (5 - size) / 2 + 'px'
+
+  return {
+    width: size + 'px',
+    height: size + 'px',
+    top: offset,
+    '&[data-orientation="vertical"]': { top: 'auto', left: offset },
+  }
+}
+
 const slider = {
   className: 'onyxia-slider',
   slots: sliderSlots,
@@ -332,12 +343,9 @@ const slider = {
       '&[data-orientation="vertical"]': { width: 'full' },
     },
     thumb: {
-      top: '-6.5px',
-      width: '18px',
-      height: '18px',
+      ...sliderThumbSize(18),
       borderRadius: 'full',
       backgroundColor: 'onyxia.primary',
-      '&[data-orientation="vertical"]': { top: 'auto', left: '-6.5px' },
     },
   },
   variants: {
@@ -350,9 +358,9 @@ const slider = {
       },
     },
     size: {
-      sm: { thumb: { width: '16px', height: '16px' } },
+      sm: { thumb: sliderThumbSize(16) },
       md: {},
-      lg: { thumb: { width: '24px', height: '24px' } },
+      lg: { thumb: sliderThumbSize(24) },
     },
   },
   defaultVariants: { variant: 'default', size: 'md' },
@@ -376,6 +384,7 @@ const controlTokens = {
   '--onyxia-control-border': '{colors.onyxia.border}',
   '--onyxia-control-track': '{colors.onyxia.control.track}',
   '--onyxia-control-selected': '{colors.onyxia.control.selected}',
+  '--onyxia-control-selected-text': '{colors.onyxia.onPrimary}',
   '--onyxia-control-recessed': '{colors.onyxia.control.recessed}',
   '--onyxia-control-switch-thumb': '{colors.onyxia.control.switchThumb}',
   '--onyxia-control-success': '{colors.onyxia.control.success}',
@@ -511,6 +520,14 @@ function statusRecipe(className: string, base: RecipeConfig['base'] = {}) {
   })
 }
 
+const inlineAction = {
+  ...button.base,
+  appearance: 'none',
+  padding: '1',
+  color: 'onyxia.foreground',
+  _hover: { bg: 'onyxia.accent' },
+} as const
+
 const controls = {
   onyxiaField: fieldRecipe('onyxia-field', {
     display: 'flex',
@@ -596,8 +613,11 @@ const controls = {
   onyxiaMenuItem: controlRecipe('onyxia-menu-item'),
   onyxiaTooltip: controlRecipe('onyxia-tooltip'),
   onyxiaToastViewport: controlRecipe('onyxia-toast-viewport'),
-  onyxiaPowerSearch: controlRecipe('onyxia-power-search'),
+  onyxiaPowerSearch: controlRecipe('onyxia-power-search', {
+    '& [data-filter-action]': inlineAction,
+  }),
   onyxiaDataGrid: controlRecipe('onyxia-data-grid', {
+    '& [data-grid-sort]': inlineAction,
     color: 'onyxia.foreground',
     fontFamily: 'sans',
     fontSize: 'sm',
@@ -844,6 +864,19 @@ const select = {
   defaultVariants: { variant: 'outline', size: 'md' },
 } satisfies SlotRecipeConfig<SelectPart>
 
+const paletteControl = {
+  ...selectBorder,
+  appearance: 'none',
+  boxSizing: 'border-box',
+  backgroundColor: 'onyxia.background',
+  color: 'onyxia.foreground',
+  fontFamily: 'sans',
+  fontSize: 'sm',
+  px: '3',
+  height: '10',
+  _focusVisible: focusRing,
+} as const
+
 const commandPalette = {
   className: 'onyxia-command-palette',
   slots: [
@@ -865,7 +898,45 @@ const commandPalette = {
     'footer',
     'editor',
   ],
-  base: { content: controlTokens },
+  base: {
+    trigger: paletteControl,
+    close: { ...paletteControl, height: '8' },
+    backdrop: { position: 'fixed', inset: 0, zIndex: 1000, bg: 'onyxia.control.backdrop' },
+    content: {
+      ...controlTokens,
+      ...selectBorder,
+      boxSizing: 'border-box',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '3',
+      width: '448px',
+      maxWidth: '92vw',
+      maxHeight: 'min(80vh, 96%)',
+      padding: '3',
+      bg: 'onyxia.background',
+      color: 'onyxia.foreground',
+      fontFamily: 'sans',
+      fontSize: 'sm',
+    },
+    header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2' },
+    title: { margin: 0, fontSize: '18px' },
+    commands: { display: 'flex', flexDirection: 'column', gap: '2', minHeight: 0 },
+    input: { ...paletteControl, width: 'full', flexShrink: 0 },
+    list: { overflowY: 'auto', minHeight: 0, maxHeight: '50vh' },
+    item: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '2',
+      padding: '2',
+      borderRadius: 'sm',
+      '&[data-highlighted]': { bg: 'onyxia.control.selected' },
+      '&[data-disabled]': { opacity: 0.6 },
+    },
+    label: { display: 'flex', flexDirection: 'column', flex: 1 },
+    status: muted,
+    error: { color: 'onyxia.destructive' },
+    editor: { display: 'flex', flexWrap: 'wrap', gap: '2' },
+  },
 } satisfies SlotRecipeConfig
 
 const lightbox = {

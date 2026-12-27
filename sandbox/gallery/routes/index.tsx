@@ -275,7 +275,10 @@ const examples = {
     </C.DropdownMenu>
   ),
   ContextMenu: () => (
-    <C.ContextMenu className={r.onyxiaContextMenu()} trigger={<button>Project actions</button>}>
+    <C.ContextMenu
+      className={r.onyxiaContextMenu()}
+      trigger={<button className={r.onyxiaButton({ variant: 'outline' })}>Project actions</button>}
+    >
       {menu}
     </C.ContextMenu>
   ),
@@ -289,7 +292,7 @@ const examples = {
   ),
   Tooltip: () => (
     <C.Tooltip className={r.onyxiaTooltip()} text="Save changes">
-      <button>Save</button>
+      <button className={r.onyxiaButton({ variant: 'outline' })}>Save</button>
     </C.Tooltip>
   ),
   ToastViewport: () => <C.ToastViewport className={r.onyxiaToastViewport()} toaster={toaster} />,

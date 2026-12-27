@@ -17,6 +17,9 @@
 .viewport {
   position: fixed;
   inset: 0;
+  top: env(safe-area-inset-top);
+  /* Keep room for results when the keyboard also resizes the window. */
+  min-height: min(50vh, 320px);
   display: flex;
   justify-content: center;
   align-items: center;

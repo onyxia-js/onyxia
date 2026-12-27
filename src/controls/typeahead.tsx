@@ -265,11 +265,19 @@ export function SuggestionField(
 
   return (
     <FieldFrame id={id} label={label} disabled={disabled}>
-      <div className={cx(styles.select, props.className)} {...bindings.rootProps}>
-        <input {...bindings.inputProps} className={styles.box} placeholder={placeholder} />
+      <div
+        className={cx(styles.select, styles.selectActions, props.className)}
+        {...bindings.rootProps}
+      >
+        <input
+          {...bindings.inputProps}
+          className={cx(styles.box, styles.editor)}
+          placeholder={placeholder}
+        />
         {props.selection && !disabled && (
           <button
             type="button"
+            className={styles.textAction}
             onClick={() => {
               props.onClear?.()
             }}

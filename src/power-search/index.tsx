@@ -313,6 +313,7 @@ export function PowerSearch({
                   <span>{content}</span>
                 ) : (
                   <button
+                    data-filter-action=""
                     type="button"
                     aria-label={`Edit ${text}`}
                     disabled={disabled}
@@ -323,6 +324,7 @@ export function PowerSearch({
                 )}
                 {!filter.readOnly && (
                   <button
+                    data-filter-action=""
                     type="button"
                     aria-label={`Remove ${text}`}
                     disabled={disabled}
@@ -368,10 +370,15 @@ export function PowerSearch({
             setValue={search.setValue}
           />
           <div className={styles.actions}>
-            <button type="button" onClick={search.apply} disabled={!search.canApply}>
+            <button
+              data-filter-action=""
+              type="button"
+              onClick={search.apply}
+              disabled={!search.canApply}
+            >
               Apply filter
             </button>
-            <button type="button" disabled={disabled} onClick={search.cancel}>
+            <button data-filter-action="" type="button" disabled={disabled} onClick={search.cancel}>
               Cancel
             </button>
           </div>
@@ -379,7 +386,7 @@ export function PowerSearch({
       )}
       <div className={styles.actions}>
         {filters.some((filter) => !filter.readOnly) && (
-          <button type="button" disabled={disabled} onClick={search.clear}>
+          <button data-filter-action="" type="button" disabled={disabled} onClick={search.clear}>
             Clear filters
           </button>
         )}

@@ -160,7 +160,7 @@ export function ComplexSelector<Value>({
       className={className}
     >
       <div
-        className={styles.select}
+        className={cx(styles.select, styles.selectActions)}
         onBlur={(event) => {
           if (actualOpen && !containsFocus(event.currentTarget, event.relatedTarget)) {
             toggle(false)

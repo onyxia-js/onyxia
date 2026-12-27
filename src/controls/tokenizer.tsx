@@ -104,6 +104,7 @@ export function Tokenizer({
               {renderToken ? renderToken(option) : option.label}
               <button
                 type="button"
+                className={styles.textAction}
                 disabled={field.disabled}
                 aria-label={removeLabel?.(option) ?? `Remove ${option.label}`}
                 onClick={() => remove(option)}

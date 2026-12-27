@@ -101,9 +101,10 @@
   .dateSegment {
     appearance: none;
     box-sizing: content-box;
+    height: var(--onyxia-control-line-height, 22px);
     min-width: 1ch;
     max-width: 4ch;
-    padding: 1px 2px;
+    padding: 0 2px;
     border: 0;
     border-radius: 3px;
     outline: 0;
@@ -152,6 +153,18 @@
     border: 0;
     border-radius: var(--onyxia-control-radius, 6px);
     padding: 0;
+  }
+
+  .textAction {
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    border: 0;
+    border-radius: 4px;
+    padding: 4px;
+    cursor: pointer;
   }
 
   .switchRow,
@@ -208,6 +221,10 @@
     width: var(--onyxia-control-switch-thumb-size, 20px);
     height: var(--onyxia-control-switch-thumb-size, 20px);
     background-color: var(--onyxia-control-switch-thumb, #fff);
+  }
+
+  .switch[data-checked] .switchThumb {
+    background-color: var(--onyxia-control-selected-text, var(--onyxia-control-switch-thumb, #fff));
   }
 
   .switch[data-size="small"] .switchThumb {
@@ -272,7 +289,7 @@
   }
 
   .sliderThumb {
-    top: -6.5px;
+    top: calc((var(--onyxia-control-slider-track-size, 5px) - var(--onyxia-control-slider-thumb-size, 18px)) / 2);
     width: var(--onyxia-control-slider-thumb-size, 18px);
     height: var(--onyxia-control-slider-thumb-size, 18px);
     border-radius: 999px;
@@ -284,7 +301,7 @@
 
   .sliderThumb[data-orientation="vertical"] {
     top: auto;
-    left: -6.5px;
+    left: calc((var(--onyxia-control-slider-track-size, 5px) - var(--onyxia-control-slider-thumb-size, 18px)) / 2);
   }
 
   .progress[data-variant="success"] .progressFill {
@@ -831,9 +848,10 @@
 }
 
 .colorSlider {
-  height: 16px;
+  --onyxia-control-slider-track-size: 16px;
+
+  background: var(--color-slider-background, var(--onyxia-control-track, light-dark(#b5c1cd, #596777)));
   border-radius: var(--onyxia-control-radius, 6px);
-  background: var(--color-slider-background);
 }
 
 .colorThumb {
