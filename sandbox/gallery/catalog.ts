@@ -60,5 +60,6 @@ export const groups = {
   ],
   Feedback: ['ProgressBar', 'Spinner', 'Meter'],
   'Data and media': ['Chart', 'PowerSearch', 'DataGrid', 'RichTextEditor', 'ImageCrop', 'Lightbox'],
+  Checks: ['SelectSizes', 'Interactions'],
 } as const
 export const names = Object.values(groups).flat()

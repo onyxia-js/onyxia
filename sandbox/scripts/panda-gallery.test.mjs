@@ -19,7 +19,10 @@ for (const theme of ['light', 'dark']) {
       await page.waitForSelector('main')
     }
     const style = (selector, key) =>
-      page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], key)
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el, key) => getComputedStyle(el)[key], key)
 
     async function checkInput() {
       assert.equal(await style('input', 'height'), '40px')
@@ -132,6 +135,35 @@ for (const theme of ['light', 'dark']) {
       const selected = '[role=gridcell][aria-selected=true]'
       assert.equal(await style(selected, 'color'), foreground)
       assert.notEqual(await style(selected, 'backgroundColor'), 'rgba(0, 0, 0, 0)')
+
+      await visit('RichTextEditor')
+      const editor = page.locator('.onyxia-richtext-content')
+      assert.equal(await style('.onyxia-richtext-content', 'paddingLeft'), '12px')
+      assert.equal(await style('.onyxia-richtext-content > p', 'marginTop'), '0px')
+      await editor.click()
+      await page.keyboard.press('End')
+      await page.keyboard.type(' Saved.')
+      assert.equal(await editor.innerText(), 'Review Atlas today. Saved.')
+      assert.equal(await editor.locator('strong').innerText(), 'Atlas')
+
+      await visit('CheckboxInput')
+      const push = page.getByRole('checkbox', { name: 'Push' })
+      await push.check()
+      assert.ok(await push.isChecked())
+      assert.ok(await page.getByRole('checkbox', { name: 'SMS' }).isDisabled())
+
+      await visit('SelectSizes')
+      const sizes = page.getByRole('combobox')
+      assert.equal(await sizes.count(), 4)
+      for (const control of await sizes.all()) {
+        const bounds = await control.boundingBox()
+        const icon = await control.locator('svg').boundingBox()
+        assert.equal(bounds.width, 200)
+        assert.ok(bounds.x + bounds.width - icon.x - icon.width >= 8)
+        assert.ok(icon.y > bounds.y && icon.y + icon.height < bounds.y + bounds.height)
+      }
+      assert.ok(await sizes.nth(1).isDisabled())
+      assert.equal(await sizes.nth(2).getAttribute('aria-invalid'), 'true')
 
       await visit('Select')
       const trigger = page.getByRole('combobox')

@@ -34,6 +34,7 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     header {
       position: sticky;
       top: 0;
@@ -166,8 +167,8 @@
   <details>
     <summary>Capture details</summary>
     <p>
-      Chromium, native macOS and an iPhone 18 Pro simulator use the same 340-point content column.
-      All three run the same UI module. One’s SchemeProvider, the Panda theme and the CSS color
+      Chromium, native macOS, an iPhone 18 Pro simulator and a Pixel 6 emulator use the same 340-point content column.
+      All four run the same UI module. One’s SchemeProvider, the Panda theme and the CSS color
       scheme use the same setting.
       Menus, Tooltip and Select open with initial state set by the gallery. These examples show
       rendering only.
@@ -216,7 +217,7 @@
         </svg>
       </span>
     </nav>
-    <div class="grid"><span>Web</span><span>macOS</span><span>iOS</span></div>
+    <div class="grid"><span>Web</span><span>macOS</span><span>iOS</span><span>Android</span></div>
   </header>
   <main></main>
   <dialog>

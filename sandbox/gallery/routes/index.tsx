@@ -35,7 +35,40 @@ const menu = (
     Duplicate
   </C.MenuItem>
 )
+function Interactions() {
+  const [enabled, setEnabled] = useState(false)
+  const [count, setCount] = useState(0)
+  return (
+    <>
+      <Button onClick={() => setCount(count + 1)}>Add</Button>
+      <C.Switch
+        className={r.onyxiaSwitch()}
+        label="Notifications"
+        checked={enabled}
+        onCheckedChange={setEnabled}
+      />
+      <span>
+        {count} updates, notifications {enabled ? 'on' : 'off'}
+      </span>
+    </>
+  )
+}
+
 const examples = {
+  Interactions,
+  SelectSizes: () => (
+    <div style={{ width: 200, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <Select {...team} variants={{ size: 'sm' }} label="Small" />
+      <Select {...team} variants={{ size: 'md' }} label="Medium" disabled />
+      <Select {...team} variants={{ size: 'lg' }} label="Large" error="Choose another team" />
+      <Select
+        {...team}
+        variants={{ size: 'xl' }}
+        label="Extra large"
+        options={[{ value: 'design', label: 'International design and development team' }]}
+      />
+    </div>
+  ),
   Button: () => (
     <>
       <Button>Save changes</Button>

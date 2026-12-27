@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test'
 import { createServer } from 'node:http'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { homedir } from 'node:os'
@@ -11,8 +11,11 @@ const out = process.env.PANDA_REPORT_DIR ?? homedir() + '/dev/reports/onyxia/pan
 mkdirSync(out, { recursive: true })
 const tasks = ['light', 'dark'].flatMap((theme) => names.map((name) => theme + '-' + name))
 const hosts = process.argv.slice(2)
-if (!hosts.length || hosts.some((host) => !['web', 'ios', 'macos'].includes(host)))
-  throw new Error('Pass one or more of web macos ios')
+if (!hosts.length || hosts.some((host) => !['web', 'ios', 'macos', 'android'].includes(host)))
+  throw new Error('Pass one or more of web macos ios android')
+const serial = process.env.ANDROID_SERIAL
+if (hosts.includes('android') && !serial)
+  throw new Error('Set ANDROID_SERIAL to the gallery emulator')
 const windowId = hosts.includes('macos')
   ? (
       await run('swift', [
@@ -35,7 +38,22 @@ page?.on('pageerror', (error) => {
 
 async function capture(host, path) {
   if (host === 'web') await page.screenshot({ path })
-  else if (host === 'macos') await run('screencapture', ['-x', '-o', '-l', windowId, path])
+  else if (host === 'android') {
+    const { stdout } = await run('adb', ['-s', serial, 'shell', 'dumpsys', 'window'])
+    if (
+      !stdout
+        .split('\n')
+        .some(
+          (line) => line.includes('mCurrentFocus') && line.includes('dev.one.app.pandagallery/'),
+        )
+    )
+      throw new Error('Android gallery lost focus')
+    const image = await run('adb', ['-s', serial, 'exec-out', 'screencap', '-p'], {
+      encoding: 'buffer',
+      maxBuffer: 16 * 1024 * 1024,
+    })
+    writeFileSync(path, image.stdout)
+  } else if (host === 'macos') await run('screencapture', ['-x', '-o', '-l', windowId, path])
   else
     await run('xcrun', [
       'simctl',
@@ -64,6 +82,8 @@ const server = createServer(async (req, res) => {
     active.add(host)
     const task = tasks[index]
     console.log(host, index, task)
+    // Wait for keyboard presentation and the resulting viewport resize.
+    if (task.endsWith('-CommandPalette')) await new Promise((resolve) => setTimeout(resolve, 2200))
     await capture(host, out + '/' + host + '-' + task + '.png')
     timeout.refresh()
     if (index + 1 === tasks.length) pending.delete(host)
