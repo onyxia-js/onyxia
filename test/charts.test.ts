@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { Chart } from 'onyxia/charts'
 import { createElement } from 'react'
+import { act, create } from 'react-test-renderer'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { computeScene, hitTest } from '../src/charts/scene.ts'
 import type { SeriesChartProps } from '../src/charts/types.ts'
@@ -140,4 +141,56 @@ test('chart reflects controlled selection and retains a readable empty state', (
   expect(renderToStaticMarkup(createElement(Chart, { ...base, data: [] }))).toContain(
     'No data to display',
   )
+})
+
+test('a new pointer can scrub after empty data or removing handlers during a press', async () => {
+  const hits: (string | null)[] = []
+  const onScrub = (hit: { x: string | number } | null) => {
+    hits.push(hit ? String(hit.x) : null)
+  }
+
+  const view = (x: string, enabled = true) =>
+    createElement(Chart, {
+      type: 'bar',
+      width: 300,
+      height: 200,
+      data: x ? [{ x, y: 10 }] : [],
+      onScrub: enabled ? onScrub : undefined,
+    })
+
+  let root!: ReturnType<typeof create>
+  const press = (pointerId: number) =>
+    act(async () => {
+      root.root.findByProps({ role: 'presentation' }).props.onPointerDown({
+        pointerId,
+        button: 0,
+        clientX: 150,
+        clientY: 100,
+        currentTarget: {
+          getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 200 }),
+        },
+      })
+    })
+
+  const realm = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  const previous = realm.IS_REACT_ACT_ENVIRONMENT
+
+  realm.IS_REACT_ACT_ENVIRONMENT = true
+  try {
+    await act(async () => {
+      root = create(view('A'))
+    })
+
+    await press(1)
+    await act(async () => root.update(view('')))
+    await act(async () => root.update(view('B')))
+    await press(2)
+    await act(async () => root.update(view('B', false)))
+    await act(async () => root.update(view('B')))
+    await press(3)
+    expect(hits).toEqual(['A', null, 'B', 'B'])
+  } finally {
+    await act(async () => root?.unmount())
+    realm.IS_REACT_ACT_ENVIRONMENT = previous
+  }
 })

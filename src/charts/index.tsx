@@ -120,6 +120,7 @@ function BarChart({
   }
 
   const cursor = useChartCursor({
+    hasData: !!scene?.bars.length,
     width,
     height,
     tooltip,

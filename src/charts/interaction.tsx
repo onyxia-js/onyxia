@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import type { ChartOptions, ChartSelection, SeriesHit } from 'onyxia/charts/types.js'
 import styles from './chart.module.css'
@@ -52,6 +52,7 @@ function samePoint<X>(a: SeriesHit<X> | null, b: SeriesHit<X> | null) {
 
 /** Pointer phases adapted from @octane-xplat/charts. See the root LICENSE. */
 export function useChartCursor<X>({
+  hasData,
   tooltip,
   crosshair,
   onScrub,
@@ -59,6 +60,7 @@ export function useChartCursor<X>({
   height,
   hitAt,
 }: Pick<ChartOptions, 'tooltip' | 'crosshair'> & {
+  hasData: boolean
   onScrub?: (hit: SeriesHit<X> | null) => void
   width: number
   height: number
@@ -101,65 +103,79 @@ export function useChartCursor<X>({
     }
   }
 
-  const handlers =
-    visible || onScrub
-      ? {
-          onPointerDown(event: ChartPointerEvent) {
-            if (event.button !== 0 || press.current) {
-              return
+  const interactive = hasData && !!(visible || onScrub)
+
+  // A removed plot or handler cannot receive the pointer's final event.
+  useLayoutEffect(() => {
+    if (!interactive) {
+      press.current = null
+      dragged.current = false
+      setActive(null)
+      if (lastScrub.current) {
+        lastScrub.current = null
+        onScrub?.(null)
+      }
+    }
+  }, [interactive, onScrub])
+
+  const handlers = interactive
+    ? {
+        onPointerDown(event: ChartPointerEvent) {
+          if (event.button !== 0 || press.current) {
+            return
+          }
+
+          dragged.current = false
+          press.current = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+          }
+
+          emit(locate(event))
+        },
+        onPointerMove(event: ChartPointerEvent) {
+          const start = press.current
+
+          if (!start) {
+            if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+              preview(locate(event))
             }
 
-            dragged.current = false
-            press.current = {
-              id: event.pointerId,
-              x: event.clientX,
-              y: event.clientY,
-            }
+            return
+          }
 
-            emit(locate(event))
-          },
-          onPointerMove(event: ChartPointerEvent) {
-            const start = press.current
+          if (start.id !== event.pointerId) {
+            return
+          }
 
-            if (!start) {
-              if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-                preview(locate(event))
-              }
+          dragged.current ||= Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
 
-              return
-            }
-
-            if (start.id !== event.pointerId) {
-              return
-            }
-
-            dragged.current ||= Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 5
-
-            emit(locate(event))
-          },
-          onPointerUp(event: ChartPointerEvent) {
-            if (press.current?.id === event.pointerId) {
-              clear()
-            }
-          },
-          onPointerCancel(event: ChartPointerEvent) {
-            if (press.current?.id !== event.pointerId) {
-              return
-            }
-
-            dragged.current = true
+          emit(locate(event))
+        },
+        onPointerUp(event: ChartPointerEvent) {
+          if (press.current?.id === event.pointerId) {
             clear()
-          },
-          onPointerLeave(event: ChartPointerEvent) {
-            if (press.current && press.current.id !== event.pointerId) {
-              return
-            }
+          }
+        },
+        onPointerCancel(event: ChartPointerEvent) {
+          if (press.current?.id !== event.pointerId) {
+            return
+          }
 
-            dragged.current ||= press.current !== null
-            clear()
-          },
-        }
-      : {}
+          dragged.current = true
+          clear()
+        },
+        onPointerLeave(event: ChartPointerEvent) {
+          if (press.current && press.current.id !== event.pointerId) {
+            return
+          }
+
+          dragged.current ||= press.current !== null
+          clear()
+        },
+      }
+    : {}
 
   return {
     active: visible ? active : null,

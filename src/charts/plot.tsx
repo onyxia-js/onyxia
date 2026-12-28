@@ -32,6 +32,7 @@ export function PlotChart({
   }
 
   const cursor = useChartCursor({
+    hasData: !!scene?.points.length,
     width,
     height,
     tooltip,
