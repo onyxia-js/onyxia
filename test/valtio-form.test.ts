@@ -605,3 +605,77 @@ test('storage failures are reported without interrupting form editing', async ()
   expect(errors).toContain(failure)
   draft.dispose()
 })
+
+test('a reopened draft waits for the previous owner and preserves explicit clears', async () => {
+  const gate = deferred<void>()
+  let saved: string | null = null
+  const storage = {
+    getItem: () => saved,
+    async setItem(_: string, value: string) {
+      await gate.promise
+      saved = value
+    },
+    removeItem() {
+      saved = null
+    },
+  }
+
+  function open() {
+    const form = createForm({ initialValues: { note: 'old' as string | undefined } })
+    const draft = persistFormDraft(form, {
+      key: 'x',
+      storage,
+      fields: ['note'],
+      decode: (value) => value as { note?: string },
+    })
+
+    return { form, draft }
+  }
+
+  const first = open()
+
+  await first.draft.ready
+  first.form.values.note = 'first'
+  first.draft.dispose()
+
+  const second = open()
+
+  gate.resolve()
+  await second.draft.ready
+  expect(second.form.values.note).toBe('first')
+  second.form.values.note = undefined
+  await second.draft.flush()
+  second.draft.dispose()
+
+  const third = open()
+
+  await third.draft.ready
+  expect(third.form.values.note).toBeUndefined()
+  third.draft.dispose()
+})
+
+test('explicit draft operations reject without poisoning subsequent writes', async () => {
+  const form = createForm({ initialValues: { name: '' } })
+  const failure = new Error('offline')
+  let offline = true
+  function write() {
+    if (offline) {
+      throw failure
+    }
+  }
+
+  const draft = persistFormDraft(form, {
+    key: 'x',
+    fields: ['name'],
+    decode: () => ({}),
+    storage: { getItem: () => null, setItem: write, removeItem: write },
+  })
+
+  await draft.ready
+  form.values.name = 'Ada'
+  await expect(draft.flush()).rejects.toBe(failure)
+  await expect(draft.clear()).rejects.toBe(failure)
+  offline = false
+  await draft.clear()
+  draft.dispose()
+})

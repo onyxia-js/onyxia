@@ -168,7 +168,9 @@ export type PersistFormDraftOptions<T extends object> = {
 export type FormDraftPersistence = {
   /** Resolves when the initial restore finishes. */
   ready: Promise<void>
-  /** Remove the persisted draft after pending writes. */
+  /** Wait for restoration and the latest scheduled write. Reject if that write failed. */
+  flush(): Promise<void>
+  /** Remove the persisted draft after pending writes. Reject if removal fails. */
   clear(): Promise<void>
   /** Stop observing changes and prevent a pending restore. */
   dispose(): void

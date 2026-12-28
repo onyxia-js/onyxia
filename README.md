@@ -618,7 +618,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`parseAccelerator`](src/global-shortcuts/accelerator.ts#L430),
 [`parseGridDateRange`](src/data-grid/date-range.ts#L19),
 [`PercentCrop`](src/image-crop/types.ts#L13),
-[`persistFormDraft`](src/valtio/form/persistence.ts#L12),
+[`persistFormDraft`](src/valtio/form/persistence.ts#L16),
 [`PersistFormDraftOptions`](src/valtio/form/types.ts#L162),
 [`PickMediaOptions`](src/files/index.ts#L199),
 [`PickOptions`](src/files/index.ts#L111),
