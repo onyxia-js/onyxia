@@ -9,11 +9,11 @@ import {
   wrapIn,
 } from '@tiptap/pm/commands'
 
-import { history, redo, undo } from '@tiptap/pm/history'
+import { closeHistory, history, redo, undo } from '@tiptap/pm/history'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from '@tiptap/pm/schema-list'
 
-import { EditorState, TextSelection } from '@tiptap/pm/state'
+import { EditorState, TextSelection, type Command } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import type { ReactNode } from 'react'
 import type {
@@ -33,6 +33,12 @@ const schema = getSchema([
     link: { openOnClick: false },
   }),
 ])
+
+const enterBlock: Command = (state, dispatch) =>
+  splitListItem(schema.nodes.listItem)(state, dispatch) ||
+  newlineInCode(state, dispatch) ||
+  liftEmptyBlock(state, dispatch) ||
+  splitBlock(state, dispatch)
 
 type TextPosition = { from: number; to: number }
 
@@ -91,23 +97,23 @@ function textPositions(doc: ProseMirrorNode) {
   return { text: text.join(''), positions }
 }
 
-function positionAtOffset(positions: readonly TextPosition[], offset: number, textLength: number) {
-  if (!positions.length) {
-    return 1
-  }
-
+function positionAtOffset(
+  doc: ProseMirrorNode,
+  positions: readonly TextPosition[],
+  offset: number,
+) {
   const first = positions[0]
   const last = positions.at(-1)
 
   if (!first || !last) {
-    return 1
+    return TextSelection.atStart(doc).from
   }
 
   if (offset <= 0) {
     return first.from
   }
 
-  if (offset >= textLength) {
+  if (offset >= positions.length) {
     return last.to
   }
 
@@ -481,12 +487,20 @@ export class NativeRichTextModel {
     const mark = schema.marks.link.create({ href })
 
     if (range.from === range.to) {
-      const transaction = state.tr.addStoredMark(mark)
+      const marks = state.storedMarks ?? state.selection.$from.marks()
 
-      return this.dispatch(transaction) || true
+      if (
+        !state.selection.$from.parent.type.allowsMarkType(mark.type) ||
+        marks.some((existing) => existing.type.excludes(mark.type) && existing.type !== mark.type)
+      ) {
+        return false
+      }
+
+      this.dispatch(state.tr.addStoredMark(mark))
+      return true
     }
 
-    return this.dispatch(state.tr.addMark(range.from, range.to, mark)) || true
+    return this.dispatch(state.tr.addMark(range.from, range.to, mark))
   }
 
   private linkRangeAtSelection() {
@@ -552,7 +566,7 @@ export class NativeRichTextModel {
       const range = this.linkRangeAtSelection()
 
       if (range.from < range.to) {
-        return this.dispatch(state.tr.removeMark(range.from, range.to, schema.marks.link)) || true
+        return this.dispatch(state.tr.removeMark(range.from, range.to, schema.marks.link))
       }
 
       const mark =
@@ -563,10 +577,11 @@ export class NativeRichTextModel {
         return false
       }
 
-      return this.dispatch(state.tr.removeStoredMark(mark)) || true
+      this.dispatch(state.tr.removeStoredMark(mark))
+      return true
     }
 
-    return this.dispatch(state.tr.removeMark(from, to, schema.marks.link)) || true
+    return this.dispatch(state.tr.removeMark(from, to, schema.marks.link))
   }
 
   indent() {
@@ -586,52 +601,62 @@ export class NativeRichTextModel {
   }
 
   enter() {
-    return this.run(
-      (state, dispatch) =>
-        splitListItem(schema.nodes.listItem)(state, dispatch) ||
-        newlineInCode(state, dispatch) ||
-        liftEmptyBlock(state, dispatch) ||
-        splitBlock(state, dispatch),
-    )
+    return this.run(enterBlock)
   }
 
-  replaceText(value: string) {
+  replaceText(value: string, caret?: number | null) {
     if (!this.editable || this.composing) {
       return false
     }
 
-    const previous = this.getText()
+    const { doc, selection } = this.state
+    const { text: previous, positions } = textPositions(doc)
 
     if (previous === value) {
       return false
     }
 
-    let prefix = 0
+    // Identical adjacent characters can have different marks. Prefer the selected
+    // range, then the textarea's new caret, before inferring a change from text alone.
+    let prefix = offsetAtPosition(positions, selection.from)
+    let previousEnd = offsetAtPosition(positions, selection.to)
+    const delta = value.length - previous.length
+    const matches = () =>
+      prefix >= 0 &&
+      previousEnd >= prefix &&
+      previousEnd <= previous.length &&
+      previousEnd + delta >= prefix &&
+      previous.slice(0, prefix) === value.slice(0, prefix) &&
+      previous.slice(previousEnd) === value.slice(previousEnd + delta)
 
-    while (
-      prefix < previous.length &&
-      prefix < value.length &&
-      previous[prefix] === value[prefix]
-    ) {
-      prefix += 1
+    if (!matches() && caret != null) {
+      prefix = caret - Math.max(delta, 0)
+      previousEnd = caret - delta
     }
 
-    let previousEnd = previous.length
-    let nextEnd = value.length
+    if (!matches()) {
+      prefix = 0
+      while (
+        prefix < previous.length &&
+        prefix < value.length &&
+        previous[prefix] === value[prefix]
+      ) {
+        prefix++
+      }
 
-    while (
-      previousEnd > prefix &&
-      nextEnd > prefix &&
-      previous[previousEnd - 1] === value[nextEnd - 1]
-    ) {
-      previousEnd -= 1
-      nextEnd -= 1
+      previousEnd = previous.length
+      while (
+        previousEnd > prefix &&
+        previousEnd + delta > prefix &&
+        previous[previousEnd - 1] === value[previousEnd + delta - 1]
+      ) {
+        previousEnd--
+      }
     }
 
-    const positions = textPositions(this.state.doc).positions
-    const from = positionAtOffset(positions, prefix, previous.length)
-    const to = positionAtOffset(positions, previousEnd, previous.length)
-    const inserted = value.slice(prefix, nextEnd)
+    const from = positionAtOffset(doc, positions, prefix)
+    const to = positionAtOffset(doc, positions, previousEnd)
+    const inserted = value.slice(prefix, previousEnd + delta)
 
     if (!inserted.includes('\n')) {
       const transaction = this.state.tr.insertText(inserted, from, to)
@@ -642,26 +667,40 @@ export class NativeRichTextModel {
       return this.dispatch(transaction)
     }
 
-    const deleteTransaction = this.state.tr.delete(from, to)
-    const cursor = Math.min(from, deleteTransaction.doc.content.size)
+    // Run block-specific Enter commands against the evolving document, but commit
+    // only the completed paste to history and subscribers.
+    const transaction = closeHistory(this.state.tr.delete(from, to))
 
-    deleteTransaction.setSelection(TextSelection.near(deleteTransaction.doc.resolve(cursor), 1))
+    transaction.setSelection(
+      TextSelection.near(transaction.doc.resolve(Math.min(from, transaction.doc.content.size)), 1),
+    )
 
-    this.dispatch(deleteTransaction)
+    for (const [index, line] of inserted.split('\n').entries()) {
+      if (index) {
+        const interim = EditorState.create({
+          doc: transaction.doc,
+          selection: transaction.selection,
+        })
 
-    const lines = inserted.split('\n')
+        const split = enterBlock(interim, (change) => {
+          for (const step of change.steps) {
+            transaction.step(step)
+          }
 
-    lines.forEach((line, index) => {
+          transaction.setSelection(change.selection.getBookmark().resolve(transaction.doc))
+        })
+
+        if (!split) {
+          return false
+        }
+      }
+
       if (line) {
-        this.dispatch(this.state.tr.insertText(line))
+        transaction.insertText(line)
       }
+    }
 
-      if (index < lines.length - 1) {
-        this.enter()
-      }
-    })
-
-    return true
+    return this.dispatch(transaction)
   }
 
   offsetAtPosition(position: number) {
@@ -669,9 +708,9 @@ export class NativeRichTextModel {
   }
 
   positionAtOffset(offset: number) {
-    const text = this.getText()
+    const { doc } = this.state
 
-    return positionAtOffset(textPositions(this.state.doc).positions, offset, text.length)
+    return positionAtOffset(doc, textPositions(doc).positions, offset)
   }
 
   focus() {

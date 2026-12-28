@@ -177,7 +177,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
       selectionAnchor.current = null
     }
 
-    function finishComposition(value: string) {
+    function finishComposition(value: string, caret?: number | null) {
       if (!isComposing.current) {
         return
       }
@@ -185,7 +185,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
       isComposing.current = false
       setCompositionValue(null)
       model.setComposing(false)
-      model.replaceText(value)
+      model.replaceText(value, caret)
     }
 
     function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -281,7 +281,7 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
               return
             }
 
-            model.replaceText(event.currentTarget.value)
+            model.replaceText(event.currentTarget.value, event.currentTarget.selectionStart)
           }}
           onSelect={(event) => {
             if (isComposing.current) {
@@ -304,10 +304,12 @@ export default forwardRef<RichTextEditorHandle, RichTextEditorProps>(
             setCompositionValue(event.currentTarget.value)
             model.setComposing(true)
           }}
-          onCompositionEnd={(event) => finishComposition(event.currentTarget.value)}
+          onCompositionEnd={(event) =>
+            finishComposition(event.currentTarget.value, event.currentTarget.selectionStart)
+          }
           onFocus={() => model.setFocused(true)}
           onBlur={(event) => {
-            finishComposition(event.currentTarget.value)
+            finishComposition(event.currentTarget.value, event.currentTarget.selectionStart)
             model.setFocused(false)
           }}
         />
