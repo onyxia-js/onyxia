@@ -1,11 +1,11 @@
-import { use, useSyncExternalStore } from 'react'
+import * as React from 'react'
 
 type AssetLoad = {
   promise: Promise<void>
   expiry?: ReturnType<typeof setTimeout>
 }
 
-type Settlement = 'fulfilled' | 'rejected'
+type Settlement = { status: 'fulfilled' } | { status: 'rejected'; error: unknown }
 
 const cacheLifetime = 5 * 60 * 1000
 const settledLoads = new WeakMap<Promise<void>, Settlement>()
@@ -34,8 +34,8 @@ export function createAssetCache<Args extends unknown[]>(load: (...args: Args) =
       }
 
       void entry.promise.then(
-        () => settle('fulfilled'),
-        () => settle('rejected'),
+        () => settle({ status: 'fulfilled' }),
+        (error) => settle({ status: 'rejected', error }),
       )
 
       return entry.promise
@@ -44,7 +44,7 @@ export function createAssetCache<Args extends unknown[]>(load: (...args: Args) =
     resetError(key: string) {
       const entry = entries.get(key)
 
-      if (entry && settledLoads.get(entry.promise) === 'rejected') {
+      if (entry && settledLoads.get(entry.promise)?.status === 'rejected') {
         clearTimeout(entry.expiry)
         entries.delete(key)
       }
@@ -94,15 +94,30 @@ export function waitForAssets(loads: readonly Promise<void>[]): Promise<void> {
 
 const subscribe = () => () => {}
 const serverSnapshot = () => false
+// Older React hosts have no external store hook. The loader checks host support itself.
+const useClientSnapshot = React.useSyncExternalStore ?? ((_subscribe, read) => read())
 
 export function useAssetLoads(canLoad: () => boolean, getLoads: () => Promise<void>[]) {
-  const client = useSyncExternalStore(subscribe, canLoad, serverSnapshot)
+  const client = useClientSnapshot(subscribe, canLoad, serverSnapshot)
 
   if (client) {
     const loads = getLoads()
 
-    if (loads.some((load) => settledLoads.get(load) !== 'fulfilled')) {
-      use(waitForAssets(loads))
+    let pending = false
+
+    for (const load of loads) {
+      const result = settledLoads.get(load)
+
+      if (result === undefined) {
+        pending = true
+      } else if (result.status === 'rejected') {
+        throw result.error
+      }
+    }
+
+    // Suspense retries the render when this stable promise settles, including on React 18.
+    if (pending) {
+      throw waitForAssets(loads)
     }
   }
 }
