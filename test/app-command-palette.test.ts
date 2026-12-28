@@ -7,6 +7,7 @@ import {
   listAppCommands,
   registerAppCommand,
   runAppCommand,
+  setAppCommandNavigator,
 } from 'onyxia/app-commands'
 
 import { useAppCommandPalette, type PaletteCommand } from 'onyxia/app-commands/palette'
@@ -43,11 +44,13 @@ test('the palette follows opt-in registrations without restricting discovery or 
   const visible = defineAppCommand({
     id: 'palette.visible',
     title: 'Visible',
+    route: '/visible',
     palette: true,
     input: { fields: { n: { type: 'integer', default: 5 } } },
   })
 
   let detach = () => {}
+  let removeNavigator = () => {}
 
   try {
     await act(async () => {
@@ -57,6 +60,17 @@ test('the palette follows opt-in registrations without restricting discovery or 
     expect(commands.map((command) => command.value)).toEqual([visible.id])
     expect(commands[0]).toMatchObject({ label: 'Visible', disabled: true })
     expect(listAppCommands().some((command) => command.id === 'palette.hidden')).toBe(true)
+    await act(async () => {
+      removeNavigator = setAppCommandNavigator({
+        navigate: async (url) => ({ ok: true, route: url }),
+        location: () => undefined,
+        subscribe: () => () => {},
+      })
+    })
+
+    expect(commands[0].disabled).toBe(false)
+    await act(async () => removeNavigator())
+    expect(commands[0].disabled).toBe(true)
     await runAppCommand('palette.hidden')
     expect(count).toBe(1)
     await act(async () => {
@@ -80,6 +94,7 @@ test('the palette follows opt-in registrations without restricting discovery or 
     expect(commands).toEqual([])
   } finally {
     await act(async () => root?.unmount())
+    removeNavigator()
     detach()
     visible.dispose()
     required.dispose()

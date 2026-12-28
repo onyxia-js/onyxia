@@ -174,7 +174,13 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
 
     const resumeGrant = (await app.next('ready'))?.resumeGrant
     const snapshot = {
-      actions: [],
+      actions: [
+        {
+          id: 'demo.increment',
+          title: 'Increment',
+          availability: { ready: true, route: { url: '/counter' } },
+        },
+      ],
       tweaks: [
         {
           id: 'display scale',

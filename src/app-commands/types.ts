@@ -23,7 +23,7 @@ export interface AppCommandEffects {
 export interface AppCommandAvailability {
   /** Allowed platforms. Omit to allow all platforms. */
   platforms?: AppCommandPlatform[]
-  /** Live availability, evaluated when listing or invoking the action. */
+  /** Handler readiness. For a route-owned action this is checked after the handler mounts. */
   ready?: boolean | (() => { ready: boolean; reason?: string } | boolean)
   /** Description of the conditions that make the action available. */
   readyWhen?: string
@@ -189,19 +189,26 @@ export interface AppCommandInfo {
   result: AppCommandFields | undefined
   /** Disclosed side effects, including navigation inferred from a route. */
   effects?: Partial<AppCommandEffects>
-  /** Current availability and routing metadata. */
+  /** Whether dispatch can begin with valid input, including any required navigation. */
   availability: {
-    /** Whether a handler can run now. */
-    ready: boolean
-    /** Reason the handler is unavailable. */
-    reason?: string
-    /** Route or input-derived route marker. */
-    route?: { url: string } | { fromInput: true }
     /** Conditions that make the action ready. */
     readyWhen?: string
     /** Platforms the action supports. */
     platforms?: AppCommandPlatform[]
-  }
+  } & (
+    | {
+        /** Dispatch can begin. */
+        ready: true
+        /** Present only when dispatch must navigate to mount the handler. */
+        route?: { url: string } | { fromInput: true }
+      }
+    | {
+        /** Dispatch is blocked. */
+        ready: false
+        /** Reason dispatch cannot begin. */
+        reason: string
+      }
+  )
   /** Declared execution policy. */
   execution: AppCommandExecution | undefined
 }

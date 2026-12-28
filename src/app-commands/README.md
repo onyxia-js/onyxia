@@ -7,6 +7,8 @@ Named app commands and events (typed inputs and results, discoverable actions, s
 
 ## Usage
 
+<!-- markdown-lint: context -->
+
 [How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#how-commands-scenarios-and-gallery-fit-together)
 
 ### ![](../../assets/readme-icons/code.svg)Register a module-owned action
@@ -37,7 +39,7 @@ registration.dispose()
 
 ### ![](../../assets/readme-icons/palette.svg)Choose which registered commands appear in the palette
 
-Set `palette: true` on commands you want to show and pass `useAppCommandPalette()` to the palette. Commands stay discoverable and callable by ID regardless of this setting.
+Set `palette: true` on commands you want to show and pass `useAppCommandPalette()` to the palette. Commands stay discoverable and callable by ID regardless of this setting. The hook skips commands that require input without defaults. It updates when registrations or handlers change and checks readiness on each render. Commands that require navigation are enabled when a navigator is installed and the platform is supported.
 
 ```tsx
 import { registerAppCommand } from 'onyxia/app-commands'
@@ -57,8 +59,6 @@ export function AppPalette() {
   return <CommandPalette commands={commands} />
 }
 ```
-
-The hook skips commands that require input without defaults. It updates when registrations or handlers change and checks readiness on each render. Unavailable commands appear disabled unless the app can navigate to their handler.
 
 ### ![](../../assets/readme-icons/code.svg)Attach a screen-owned action handler
 
@@ -124,6 +124,26 @@ async function refreshFromAnotherScreen(signal: AbortSignal) {
 }
 
 // In the declaring module's hot-reload cleanup, call refreshOrders.dispose().
+```
+
+### ![](../../assets/readme-icons/route.svg)Check whether dispatch can start
+
+Read `availability.ready` from `listAppCommands()` before offering an action. With valid input, a ready action can start dispatch. Its `route` appears only when the navigator must open the screen first. A fixed destination has `url`. A destination computed from input has `fromInput: true`. Once the handler mounts, its readiness check applies and the route disappears. Dispatch checks again when the command runs, so navigation or execution can still fail.
+
+```ts
+import { listAppCommands } from 'onyxia/app-commands'
+
+for (const { title, availability } of listAppCommands()) {
+  if (!availability.ready) {
+    console.log(title, availability.reason)
+    continue
+  }
+
+  const { route } = availability
+  if (!route) console.log(title, 'Run directly')
+  else if ('url' in route) console.log(title, 'Open', route.url, 'then run')
+  else if (route.fromInput) console.log(title, 'Open the screen selected by input, then run')
+}
 ```
 
 ### ![](../../assets/readme-icons/code.svg)Register a component-scoped action
@@ -351,7 +371,7 @@ export interface AppCommandAvailability {
   Allowed platforms. Omit to allow all platforms.
 
 - `ready`
-  Live availability, evaluated when listing or invoking the action.
+  Handler readiness. For a route-owned action this is checked after the handler mounts.
 
 - `readyWhen`
   Description of the conditions that make the action available.
@@ -677,18 +697,24 @@ export interface AppCommandInfo {
   result: AppCommandFields | undefined
   effects?: Partial<AppCommandEffects>
   availability: {
-    ready: boolean
-    reason?: string
-    route?:
-      | {
-          url: string
-        }
-      | {
-          fromInput: true
-        }
     readyWhen?: string
     platforms?: AppCommandPlatform[]
-  }
+  } & (
+    | {
+        ready: true
+        route?:
+          | {
+              url: string
+            }
+          | {
+              fromInput: true
+            }
+      }
+    | {
+        ready: false
+        reason: string
+      }
+  )
   execution: AppCommandExecution | undefined
 }
 ```
@@ -717,25 +743,28 @@ export interface AppCommandInfo {
   Disclosed side effects, including navigation inferred from a route.
 
 - `availability`
-  Current availability and routing metadata.
+  Whether dispatch can begin with valid input, including any required navigation.
 
 - `execution`
   Declared execution policy.
-
-- `ready`
-  Whether a handler can run now.
-
-- `reason`
-  Reason the handler is unavailable.
-
-- `route`
-  Route or input-derived route marker.
 
 - `readyWhen`
   Conditions that make the action ready.
 
 - `platforms`
   Platforms the action supports.
+
+- `ready`
+  Dispatch can begin.
+
+- `route`
+  Present only when dispatch must navigate to mount the handler.
+
+- `ready`
+  Dispatch is blocked.
+
+- `reason`
+  Reason dispatch cannot begin.
 
 #### `AppCommandInvocationOptions`
 

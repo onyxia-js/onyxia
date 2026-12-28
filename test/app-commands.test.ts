@@ -152,8 +152,15 @@ test('route-owned actions navigate and validate the awaited handler result', asy
   })
 
   try {
+    const info = () => listAppCommands().find(({ id }) => id === action.id)!
+
+    expect(info().availability).toMatchObject({ ready: true, route: { url: '/checkout' } })
+
     const outcome = await runAppCommand(action)
 
+    expect(info().availability.ready).toBe(true)
+    expect(info().availability).not.toHaveProperty('route')
+    expect(info().effects?.navigation).toBe(true)
     expect(visited).toEqual(['/checkout'])
     expect(outcome).toMatchObject({
       status: 'failed',
@@ -168,6 +175,67 @@ test('route-owned actions navigate and validate the awaited handler result', asy
   } finally {
     detach?.()
     removeNavigator()
+    action.dispose()
+  }
+})
+
+test('dispatch readiness follows navigation, platform and mounted handler readiness', async () => {
+  let resolved = 0
+  let ready = false
+  const action = defineAppCommand({
+    ...contract('test.dynamic'),
+    route: () => {
+      resolved++
+      return '/orders'
+    },
+    availability: { ready: () => ({ ready, reason: 'Loading orders' }) },
+  })
+
+  const unsupported = defineAppCommand({
+    ...contract('test.unsupported'),
+    route: '/other',
+    availability: { platforms: [] },
+  })
+
+  const live = (id = action.id) => listAppCommands().find((item) => item.id === id)!.availability
+  let detach = () => {}
+  const remove = setAppCommandNavigator({
+    async navigate(url) {
+      detach = attachAppCommandHandler(action, () => {})
+      ready = true
+      return { ok: true, route: url }
+    },
+    location: () => undefined,
+    subscribe: () => () => {},
+  })
+
+  const restore = setAppCommandNavigator(undefined)
+
+  try {
+    expect(live()).toMatchObject({ ready: false, reason: 'no navigator installed' })
+    expect(live()).not.toHaveProperty('route')
+    expect((await runAppCommand(action)).error?.code).toBe('unavailable')
+    restore()
+    expect(live(unsupported.id).ready).toBe(false)
+    expect(live(unsupported.id)).not.toHaveProperty('route')
+    expect((await runAppCommand(unsupported)).error?.code).toBe('unavailable')
+    expect(live()).toMatchObject({ ready: true, route: { fromInput: true } })
+    expect(resolved).toBe(0)
+    expect((await runAppCommand(action)).status).toBe('succeeded')
+    expect(live().ready).toBe(true)
+    expect(live()).not.toHaveProperty('route')
+    ready = false
+    expect(live()).toMatchObject({ ready: false, reason: 'Loading orders' })
+    expect(live()).not.toHaveProperty('route')
+    expect((await runAppCommand(action)).error?.code).toBe('unavailable')
+    expect(resolved).toBe(1)
+    detach()
+    expect(live()).toMatchObject({ ready: true, route: { fromInput: true } })
+  } finally {
+    detach()
+    restore()
+    remove()
+    unsupported.dispose()
     action.dispose()
   }
 })

@@ -493,7 +493,7 @@ Look for repeated workflows that would benefit from an app command and values wo
 
 ### Invoke named actions and broadcast effects
 
-Use `registerAppCommand` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listAppCommands()` exposes contracts and availability. `runAppCommand` validates input and output and returns a status with a result or error.
+Use `registerAppCommand` when a module owns an operation. Give it a stable ID, describe its effects, and declare schemas for input and result fields that callers depend on. `listAppCommands()` exposes contracts and availability. When `availability.ready` is true, dispatch can start with valid input. Check `availability.route` in that branch to see whether dispatch must navigate first. Otherwise show `availability.reason`. `runAppCommand` validates input and output and returns a status with a result or error.
 
 ```ts
 import { registerAppCommand, runAppCommand } from 'onyxia/app-commands'

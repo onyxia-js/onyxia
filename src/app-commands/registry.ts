@@ -303,19 +303,37 @@ function attachedHandlers(entry: Entry) {
   return (state.handlers.get(entry.spec.id) ?? []).filter((handler) => handler.kind === entry.kind)
 }
 
-function availability(spec: AppCommandDeclaration): {
-  ready: boolean
-  reason?: string
-} {
+function availability(entry: Entry): AppCommandInfo['availability'] {
+  const { spec, kind } = entry
+
   if (spec.availability?.platforms && !spec.availability.platforms.includes(One.platform)) {
     return { ready: false, reason: `not applicable on ${One.platform}` }
+  }
+
+  // Screen-owned readiness probes can only answer once their handler mounts.
+  if (kind === 'action' && !attachedHandlers(entry).length) {
+    const { route } = spec
+
+    if (route === undefined) {
+      return { ready: false, reason: noHandler }
+    }
+
+    if (!state.navigators.at(-1)?.value) {
+      return { ready: false, reason: 'no navigator installed' }
+    }
+
+    return { ready: true, route: typeof route === 'string' ? { url: route } : { fromInput: true } }
   }
 
   try {
     const ready = spec.availability?.ready
     const verdict = typeof ready === 'function' ? ready() : ready
 
-    return typeof verdict === 'object' ? verdict : { ready: verdict !== false }
+    const result = typeof verdict === 'object' ? verdict : { ready: verdict !== false }
+
+    return result.ready
+      ? { ready: true }
+      : { ready: false, reason: result.reason ?? 'Action reported unavailable.' }
   } catch {
     return { ready: false, reason: 'availability probe failed' }
   }
@@ -341,24 +359,17 @@ export function paletteRevision() {
 
 export function paletteEntries() {
   return [...state.entries.values()].flatMap((entry) => {
-    const { spec, kind } = entry
+    const { spec } = entry
 
     if (spec.palette !== true || !validateActionInput(spec.input, {}).ok) {
       return []
     }
 
-    const needsHandler = kind === 'action' && !attachedHandlers(entry).length
-    const ready = needsHandler
-      ? spec.route !== undefined &&
-        !!state.navigators.at(-1)?.value &&
-        (spec.availability?.platforms?.includes(One.platform) ?? true)
-      : availability(spec).ready
-
     return [
       {
         value: spec.id,
         label: spec.title,
-        disabled: !ready,
+        disabled: !availability(entry).ready,
         async run() {
           if (state.entries.get(spec.id) !== entry || entry.spec !== spec) {
             throw new Error('This command has changed.')
@@ -378,13 +389,7 @@ export function paletteEntries() {
 /** List declared actions and effects with their live availability. */
 export function listAppCommands(): AppCommandInfo[] {
   return [...state.entries.values()].map((entry) => {
-    const { spec, kind } = entry
-    const handlers = attachedHandlers(entry)
-    const { route } = spec
-    const live =
-      kind === 'action' && !handlers.length
-        ? { ready: false, reason: noHandler }
-        : availability(spec)
+    const { spec } = entry
 
     return {
       id: spec.id,
@@ -393,14 +398,9 @@ export function listAppCommands(): AppCommandInfo[] {
       description: spec.description,
       input: spec.input,
       result: spec.result,
-      effects: route === undefined ? spec.effects : { ...spec.effects, navigation: true },
+      effects: spec.route === undefined ? spec.effects : { ...spec.effects, navigation: true },
       availability: {
-        ...live,
-        ...(route === undefined
-          ? {}
-          : {
-              route: typeof route === 'string' ? { url: route } : { fromInput: true },
-            }),
+        ...availability(entry),
         platforms: spec.availability?.platforms,
         readyWhen: spec.availability?.readyWhen,
       },
@@ -458,7 +458,7 @@ async function resolveHandlers(
     partialEffects.push(`navigated to ${url}`)
     while (!controller.signal.aborted) {
       handlers = attachedHandlers(entry)
-      if (handlers.length && availability(entry.spec).ready) {
+      if (handlers.length && availability(entry).ready) {
         return handlers
       }
 
@@ -580,20 +580,16 @@ export async function runAppCommand(
     }
 
     try {
-      const live = availability(spec)
-      // A route-owned handler may report ready only after its screen mounts.
-      const otherwiseRoutable = spec.route !== undefined && !attachedHandlers(entry).length
+      const currentEntry = { ...entry, spec }
+      const live = availability(currentEntry)
 
-      const targetsPlatform = spec.availability?.platforms?.includes(One.platform) ?? true
-
-      if (!targetsPlatform || (!live.ready && !otherwiseRoutable)) {
-        complete(fail('unavailable', live.reason ?? 'Action reported unavailable.'))
-
+      if (!live.ready) {
+        complete(fail('unavailable', live.reason))
         return
       }
 
       const attached = await resolveHandlers(
-        { ...entry, spec },
+        currentEntry,
         args,
         signal,
         deadline - Date.now(),
