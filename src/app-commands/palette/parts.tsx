@@ -2,7 +2,7 @@ import { useWindowSize } from 'one'
 import { usePresentation } from 'onyxia/controls/motion.js'
 import { useSheetDrag } from 'onyxia/controls/sheet-drag.js'
 import styles from './palette.module.css'
-import { useModalSurface, useTopModal, useKeyboardInset } from 'onyxia/controls/modal.js'
+import { useDialogSurface } from 'onyxia/controls/modal.js'
 import { Focus, type Dialog } from 'one/ui'
 import {
   createContext,
@@ -118,9 +118,7 @@ function FocusedPopup({
 
   const dialog = useContext(DialogContext)
   const { title, swipe } = useContext(OpenContext)
-  const surface = useModalSurface(true)
-  const top = useTopModal(surface)
-  const keyboard = useKeyboardInset(top, surface)
+  const { surface, top, keyboard } = useDialogSurface(true)
   const compact = useWindowSize().width < 600
   const presence = usePresentation(true, false)
   const drag = useSheetDrag({

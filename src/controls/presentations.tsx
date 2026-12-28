@@ -22,7 +22,7 @@ import {
 
 import { useWindowSize } from 'one'
 import { Focus, type Dialog as OneDialog, type Popover as PopoverType } from 'one/ui'
-import { useModalSurface, useTopModal, useKeyboardInset } from 'onyxia/controls/modal.js'
+import { useDialogSurface } from 'onyxia/controls/modal.js'
 import {
   changeDetails,
   ContextMenu as ContextParts,
@@ -94,9 +94,7 @@ function DialogPanel({
   const open = controlled ?? inner
   const { width, height } = useWindowSize()
   const sheet = presentation === 'sheet' || (presentation === 'adaptive' && width < 600)
-  const surface = useModalSurface(open && modal)
-  const top = useTopModal(surface)
-  const keyboard = useKeyboardInset(open && top, surface)
+  const { surface, top, keyboard } = useDialogSurface(open, modal)
   const id = useId()
   const presence = usePresentation(open, motion, onOpenChangeComplete)
   const pixels = (n: number) => Math.min(height * 0.9, n <= 1 ? n * height : n)

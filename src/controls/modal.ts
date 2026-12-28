@@ -91,7 +91,7 @@ export function useModalSurface(open: boolean) {
   return surface
 }
 
-export function useTopModal(surface: RefObject<HTMLElement | null>) {
+function useTopModal(surface: RefObject<HTMLElement | null>) {
   return useSyncExternalStore(
     subscribe,
     () => {
@@ -109,7 +109,7 @@ export function useTopModal(surface: RefObject<HTMLElement | null>) {
   )
 }
 
-export function useKeyboardInset(active: boolean, surface: RefObject<HTMLElement | null>) {
+function useKeyboardInset(active: boolean, surface: RefObject<HTMLElement | null>) {
   const { height } = useKeyboardValues()
 
   useLayoutEffect(() => {
@@ -150,4 +150,13 @@ export function useKeyboardInset(active: boolean, surface: RefObject<HTMLElement
   }, [height, active, surface])
 
   return height
+}
+
+// Non-modal dialogs still reveal focused fields, but never isolate their siblings.
+export function useDialogSurface(open: boolean, modal = true) {
+  const surface = useModalSurface(open && modal)
+  const top = useTopModal(surface)
+  const keyboard = useKeyboardInset(open && top, surface)
+
+  return { surface, top, keyboard }
 }
