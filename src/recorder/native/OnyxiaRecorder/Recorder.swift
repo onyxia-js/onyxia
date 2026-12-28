@@ -21,6 +21,7 @@ struct OnyxiaNativeRecording: Codable {
     let path: String
     let sampleRate: Double
     let channels: Int
+    let limit: Double
     var state = "recording"
   }
 
@@ -44,7 +45,7 @@ struct OnyxiaNativeRecording: Codable {
     return allowed ? "granted" : "denied"
   }
 
-  func start(_ id: String, path: String, sampleRate: Int, channels: Int) throws {
+  func start(_ id: String, path: String, sampleRate: Int, channels: Int, limit: Double) throws {
     guard permissionState() == "granted" else {
       throw NSError(domain: "OnyxiaRecorder", code: 1, userInfo: [NSLocalizedDescriptionKey: "Microphone permission is not granted."])
     }
@@ -71,10 +72,10 @@ struct OnyxiaNativeRecording: Codable {
     ]
     let recorder = try AVAudioRecorder(url: url, settings: settings)
     recorder.isMeteringEnabled = true
-    guard recorder.record() else {
+    guard (limit > 0 ? recorder.record(forDuration: limit) : recorder.record()) else {
       throw NSError(domain: "OnyxiaRecorder", code: 4, userInfo: [NSLocalizedDescriptionKey: "AVAudioRecorder could not start."])
     }
-    takes[id] = Take(recorder: recorder, path: path, sampleRate: Double(sampleRate), channels: channels)
+    takes[id] = Take(recorder: recorder, path: path, sampleRate: Double(sampleRate), channels: channels, limit: limit)
   }
 
   func status(_ id: String) -> OnyxiaNativeRecorderStatus {
@@ -82,13 +83,19 @@ struct OnyxiaNativeRecording: Codable {
       return OnyxiaNativeRecorderStatus(state: "idle", durationSeconds: 0, meterLevel: nil)
     }
     if take.state == "recording" && !take.recorder.isRecording {
-      take.state = "interrupted"
+      // AVAudioRecorder resets currentTime after a timed stop.
+      if take.limit > 0, let file = try? AVAudioFile(forReading: take.recorder.url),
+         Double(file.length + 1) >= take.limit * file.fileFormat.sampleRate {
+        take.state = "limited"
+      } else {
+        take.state = "interrupted"
+      }
       takes[id] = take
     }
     take.recorder.updateMeters()
     let db = Double(take.recorder.averagePower(forChannel: 0))
     let level = max(0, min(1, (db + 60) / 60))
-    return OnyxiaNativeRecorderStatus(state: take.state, durationSeconds: take.recorder.currentTime, meterLevel: level)
+    return OnyxiaNativeRecorderStatus(state: take.state, durationSeconds: take.state == "limited" ? take.limit : take.recorder.currentTime, meterLevel: level)
   }
 
   func pause(_ id: String) throws {
@@ -107,26 +114,30 @@ struct OnyxiaNativeRecording: Codable {
     #if os(iOS)
     try AVAudioSession.sharedInstance().setActive(true)
     #endif
-    guard take.recorder.record() else {
+    let remaining = take.limit - take.recorder.currentTime
+    guard (take.limit > 0 ? remaining > 0 && take.recorder.record(forDuration: remaining) : take.recorder.record()) else {
       throw NSError(domain: "OnyxiaRecorder", code: 7, userInfo: [NSLocalizedDescriptionKey: "AVAudioRecorder refused to resume."])
     }
     take.state = "recording"
     takes[id] = take
   }
 
-  func stop(_ id: String) throws -> OnyxiaNativeRecording {
+  func stop(_ id: String, fileOnly: Bool) throws -> OnyxiaNativeRecording {
     guard let take = takes.removeValue(forKey: id) else {
       throw NSError(domain: "OnyxiaRecorder", code: 8, userInfo: [NSLocalizedDescriptionKey: "There is no recording to stop."])
     }
-    let duration = take.recorder.currentTime
     take.recorder.stop()
     #if os(iOS)
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     #endif
-    guard let url = URL(string: take.path), let bytes = try? Data(contentsOf: url), bytes.count > 44 else {
+    let url = take.recorder.url
+    guard let file = try? AVAudioFile(forReading: url), file.length > 0 else {
+      try? FileManager.default.removeItem(at: url)
       throw NSError(domain: "OnyxiaRecorder", code: 9, userInfo: [NSLocalizedDescriptionKey: "The WAV recording is missing or empty."])
     }
-    return OnyxiaNativeRecording(bytes: bytes, durationSeconds: duration, sampleRate: take.sampleRate, channels: take.channels, path: take.path)
+    let format = file.fileFormat
+    let bytes = fileOnly ? Data() : try Data(contentsOf: url)
+    return OnyxiaNativeRecording(bytes: bytes, durationSeconds: Double(file.length) / format.sampleRate, sampleRate: format.sampleRate, channels: Int(format.channelCount), path: take.path)
   }
 
   func cancel(_ id: String) {

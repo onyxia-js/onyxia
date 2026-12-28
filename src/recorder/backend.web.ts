@@ -1,3 +1,4 @@
+import { openRecordingFile } from './file-output.web.js'
 import { One } from 'one'
 import { encodeWav } from 'onyxia/recorder/wav.js'
 import { resolveRecorderOptions } from 'onyxia/recorder/options.js'
@@ -10,6 +11,7 @@ import {
   type RecorderSnapshot,
   type RecorderState,
   type RecordingResult,
+  type FileRecordingResult,
 } from 'onyxia/recorder/types.js'
 
 const workletSource = `class OnyxiaRecorderTap extends AudioWorkletProcessor {
@@ -57,7 +59,8 @@ export const backend = {
       ? 'Recording pauses when the page is hidden; resume it explicitly in the foreground.'
       : 'This browser does not expose getUserMedia and AudioContext.',
   }),
-  create: (): AudioRecorder => {
+  create: (fileOnly = false): AudioRecorder<RecordingResult | FileRecordingResult> => {
+    let file: Awaited<ReturnType<typeof openRecordingFile>> | undefined
     const listeners = new Set<(snapshot: RecorderSnapshot) => void>()
     let audioContext: AudioContext | undefined
     let stream: MediaStream | undefined
@@ -70,7 +73,7 @@ export const backend = {
     let permission: RecorderPermissionState = 'undetermined'
     let meterLevel: number | null = null
     let error: RecorderError | undefined
-    let options: Required<RecorderOptions> = { sampleRate: 44100, channels: 1 }
+    let options: ReturnType<typeof resolveRecorderOptions> = { sampleRate: 44100, channels: 1 }
     let opening = false
     let disposed = false
     let timer: ReturnType<typeof setInterval> | undefined
@@ -103,7 +106,13 @@ export const backend = {
         return
       }
 
-      const count = input[0].length
+      const rate = audioContext?.sampleRate ?? options.sampleRate
+      const limit = options.maxDurationSeconds
+        ? Math.floor(options.maxDurationSeconds * rate)
+        : Infinity
+
+      const count = Math.min(input[0].length, limit - frames)
+      const block: Float32Array[] = []
 
       if (options.channels === 1) {
         const mono = new Float32Array(count)
@@ -114,13 +123,27 @@ export const backend = {
           }
         }
 
-        chunks[0].push(mono)
+        block.push(mono)
       } else {
-        chunks[0].push(input[0])
-        chunks[1].push(input[1] ?? input[0])
+        block.push(input[0].subarray(0, count), (input[1] ?? input[0]).subarray(0, count))
+      }
+
+      if (file) {
+        file.append(encodeWav(block, rate).subarray(44))
+        if (state !== 'recording') {
+          return
+        }
+      } else {
+        block.forEach((samples, index) => chunks[index].push(samples))
       }
 
       frames += count
+      if (frames >= limit) {
+        detach(true)
+        state = 'limited'
+        emit()
+        return
+      }
 
       let peak = 0
 
@@ -299,6 +322,8 @@ export const backend = {
             })
 
       detach(true)
+      void file?.discard()
+      file = undefined
       state = 'error'
       error = failure
       emit()
@@ -361,8 +386,25 @@ export const backend = {
       frames = 0
       error = undefined
       try {
+        if (fileOnly) {
+          const opened = await openRecordingFile(fail)
+
+          if (disposed || state !== 'starting') {
+            await opened.discard()
+            throw new RecorderError('invalid-state', 'Recording was discarded while opening.')
+          }
+
+          file = opened
+        }
+
+        assertActive()
         await connect()
         assertActive()
+        if (state !== 'starting') {
+          detach(true)
+          throw new RecorderError('invalid-state', 'Recording was cancelled.')
+        }
+
         if (One.AppState.current() === 'background') {
           detach(true)
           state = 'paused'
@@ -372,6 +414,11 @@ export const backend = {
 
         emit()
       } catch (cause) {
+        if (state !== 'starting') {
+          detach(true)
+          throw cause
+        }
+
         throw fail(cause)
       } finally {
         opening = false
@@ -407,6 +454,8 @@ export const backend = {
     const cancel = async () => {
       assertActive()
       detach(true)
+      await file?.discard()
+      file = undefined
       chunks = [[], []]
       frames = 0
       error = undefined
@@ -414,15 +463,51 @@ export const backend = {
       emit()
     }
 
-    const stop = async (): Promise<RecordingResult> => {
+    const stop = async (): Promise<RecordingResult | FileRecordingResult> => {
       assertActive()
-      if (!['recording', 'paused', 'interrupted'].includes(state)) {
+      if (!['recording', 'paused', 'limited', 'interrupted'].includes(state)) {
         throw new RecorderError('invalid-state', `Cannot stop while ${state}.`)
       }
 
       detach(true)
       if (!frames) {
         throw fail(new RecorderError('empty-recording', 'No microphone samples were captured.'))
+      }
+
+      const sampleRate = audioContext?.sampleRate ?? options.sampleRate
+
+      if (file) {
+        const output = file
+        const durationSeconds = frames / sampleRate
+
+        state = 'finalizing'
+        emit()
+        try {
+          const path = await output.finish(sampleRate, options.channels)
+
+          if (disposed || file !== output) {
+            await One.FileSystem.delete(path)
+            throw new RecorderError('disposed', 'Recording was discarded while finishing.')
+          }
+
+          file = undefined
+          frames = 0
+          state = 'idle'
+          emit()
+          return {
+            mimeType: 'audio/wav',
+            path,
+            durationSeconds,
+            sampleRate,
+            channels: options.channels,
+          }
+        } catch (cause) {
+          if (file !== output) {
+            throw cause
+          }
+
+          throw fail(cause)
+        }
       }
 
       const channels = chunks.slice(0, options.channels).map((parts) => {
@@ -438,7 +523,6 @@ export const backend = {
         return output
       })
 
-      const sampleRate = audioContext?.sampleRate ?? options.sampleRate
       const bytes = encodeWav(channels, sampleRate)
       const result: RecordingResult = {
         mimeType: 'audio/wav',
@@ -501,6 +585,9 @@ export const backend = {
         }
 
         disposed = true
+        void file?.discard()
+        file = undefined
+        chunks = [[], []]
         detach(true)
         void audioContext?.close()
         audioContext = undefined

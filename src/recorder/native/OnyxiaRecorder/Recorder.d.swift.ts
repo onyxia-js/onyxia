@@ -2,7 +2,13 @@
 export declare const OnyxiaRecorder: {
   permissionState(): Promise<string>
   requestPermission(): Promise<string>
-  start(id: string, path: string, sampleRate: number, channels: number): Promise<void>
+  start(
+    id: string,
+    path: string,
+    sampleRate: number,
+    channels: number,
+    limit: number,
+  ): Promise<void>
   status(id: string): Promise<{
     state: string
     durationSeconds: number
@@ -10,7 +16,10 @@ export declare const OnyxiaRecorder: {
   }>
   pause(id: string): Promise<void>
   resume(id: string): Promise<void>
-  stop(id: string): Promise<{
+  stop(
+    id: string,
+    fileOnly: boolean,
+  ): Promise<{
     bytes: Uint8Array
     durationSeconds: number
     sampleRate: number

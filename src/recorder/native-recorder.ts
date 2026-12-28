@@ -10,6 +10,7 @@ import {
   type RecorderSnapshot,
   type RecorderState,
   type RecordingResult,
+  type FileRecordingResult,
 } from 'onyxia/recorder/types.js'
 
 import type {
@@ -20,6 +21,7 @@ import type {
 } from 'onyxia/recorder/native-types.js'
 
 type NativeRecorderOptions = {
+  fileOnly: boolean
   bridge: NativeRecorderBridge
   permissions: NativePermissionBridge
   capabilities: RecorderCapabilities
@@ -29,10 +31,11 @@ let nextId = 0
 
 /** Build the shared state, output ownership, and lifecycle contract around a host PCM bridge. */
 export function createNativeRecorder({
+  fileOnly,
   bridge,
   permissions,
   capabilities,
-}: NativeRecorderOptions): AudioRecorder {
+}: NativeRecorderOptions): AudioRecorder<RecordingResult | FileRecordingResult> {
   const id = `onyxia-recorder-${Date.now()}-${nextId++}`
   const listeners = new Set<(snapshot: RecorderSnapshot) => void>()
   const { File, Paths } = One.FileSystem
@@ -45,7 +48,7 @@ export function createNativeRecorder({
   }
 
   let error: RecorderError | undefined
-  let options: Required<RecorderOptions> = { sampleRate: 44100, channels: 1 }
+  let options: ReturnType<typeof resolveRecorderOptions> = { sampleRate: 44100, channels: 1 }
   let disposed = false
   let busy = false
   let polling = false
@@ -88,6 +91,10 @@ export function createNativeRecorder({
           'capture-failed',
           nativeStatus.error ?? 'The microphone backend failed.',
         )
+      }
+
+      if (state === 'recording' && nativeStatus.state === 'limited') {
+        state = 'limited'
       }
 
       if (state === 'recording' && nativeStatus.state === 'interrupted') {
@@ -173,9 +180,16 @@ export function createNativeRecorder({
 
       active()
 
-      const file = new File(Paths.cache, `${id}.wav`)
+      const file = new File(Paths.cache, `${id}-${crypto.randomUUID()}.wav`)
 
-      await bridge.start(id, file.uri, options.sampleRate, options.channels)
+      await bridge.start(
+        id,
+        file.uri,
+        options.sampleRate,
+        options.channels,
+        options.maxDurationSeconds ?? 0,
+      )
+
       active()
       nativeStatus = { state: 'recording', durationSeconds: 0, meterLevel: 0 }
       if (One.AppState.current() === 'background') {
@@ -202,8 +216,8 @@ export function createNativeRecorder({
 
     try {
       await bridge.pause(id)
-      state = 'paused'
       nativeStatus = await bridge.status(id)
+      state = nativeStatus.state === 'limited' ? 'limited' : 'paused'
       emit()
     } catch (cause) {
       throw fail(cause)
@@ -238,31 +252,37 @@ export function createNativeRecorder({
     emit()
   }
 
-  const stop = async (): Promise<RecordingResult> => {
+  const stop = async (): Promise<RecordingResult | FileRecordingResult> => {
     active()
-    if (!['recording', 'paused', 'interrupted'].includes(state)) {
+    if (!['recording', 'paused', 'limited', 'interrupted'].includes(state)) {
       throw new RecorderError('invalid-state', `Cannot stop while ${state}.`)
     }
+
+    state = 'finalizing'
+    emit()
 
     let output: NativeRecording
 
     try {
-      output = await bridge.stop(id)
+      output = await bridge.stop(id, fileOnly)
     } catch (cause) {
       await bridge.cancel(id).catch(() => {})
       throw fail(cause)
     }
 
     try {
-      const metadata = inspectWav(output.bytes)
+      if (disposed || state !== 'finalizing') {
+        throw new RecorderError('invalid-state', 'Recording was discarded while finishing.')
+      }
 
-      if (!output.bytes.length || metadata.durationSeconds <= 0) {
+      const metadata = fileOnly ? output : inspectWav(output.bytes)
+
+      if (metadata.durationSeconds <= 0) {
         throw new RecorderError('empty-recording', 'The microphone produced no audio samples.')
       }
 
-      const result: RecordingResult = {
+      const result: FileRecordingResult = {
         mimeType: 'audio/wav',
-        bytes: output.bytes,
         durationSeconds: metadata.durationSeconds,
         sampleRate: metadata.sampleRate,
         channels: metadata.channels,
@@ -272,9 +292,13 @@ export function createNativeRecorder({
       nativeStatus = { state: 'idle', durationSeconds: 0, meterLevel: null }
       state = 'idle'
       emit()
-      return result
+      return fileOnly ? result : { ...result, bytes: output.bytes }
     } catch (cause) {
       await One.FileSystem.delete(output.path).catch(() => {})
+      if (disposed || state !== 'finalizing') {
+        throw cause
+      }
+
       throw fail(cause)
     }
   }

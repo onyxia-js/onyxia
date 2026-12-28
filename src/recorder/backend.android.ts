@@ -14,13 +14,21 @@ const bridge: NativeRecorderBridge = {
 
     return {
       ...status,
-      state: status.state as 'idle' | 'starting' | 'recording' | 'paused' | 'interrupted' | 'error',
+      state: status.state as
+        | 'idle'
+        | 'starting'
+        | 'recording'
+        | 'paused'
+        | 'limited'
+        | 'interrupted'
+        | 'error',
     }
   },
-  start: (id, path, sampleRate, channels) => RecorderAndroid.start(id, path, sampleRate, channels),
+  start: (id, path, sampleRate, channels, limit) =>
+    RecorderAndroid.start(id, path, sampleRate, channels, limit),
   pause: (id) => RecorderAndroid.pause(id),
   resume: (id) => RecorderAndroid.resume(id),
-  stop: (id) => RecorderAndroid.stop(id),
+  stop: (id, fileOnly) => RecorderAndroid.stop(id, fileOnly),
   cancel: (id) => RecorderAndroid.cancel(id),
 }
 
@@ -41,5 +49,6 @@ const capabilities: RecorderCapabilities = {
 
 export const backend = {
   capabilities: () => ({ ...capabilities }),
-  create: () => createNativeRecorder({ bridge, permissions, capabilities }),
+  create: (fileOnly = false) =>
+    createNativeRecorder({ fileOnly, bridge, permissions, capabilities }),
 }

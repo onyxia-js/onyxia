@@ -1,5 +1,13 @@
 /** The lifecycle of the current recording take. */
-export type RecorderState = 'idle' | 'starting' | 'recording' | 'paused' | 'interrupted' | 'error'
+export type RecorderState =
+  | 'idle'
+  | 'starting'
+  | 'recording'
+  | 'paused'
+  | 'limited'
+  | 'finalizing'
+  | 'interrupted'
+  | 'error'
 
 /** Microphone authorization or host availability. */
 export type RecorderPermissionState =
@@ -56,6 +64,8 @@ export type RecorderOptions = {
   sampleRate?: number
   /** Requested channel count. */
   channels?: 1 | 2
+  /** Stop collecting samples after this many seconds of audio. Call stop to finalize. */
+  maxDurationSeconds?: number
 }
 
 /** Finished 16-bit little-endian PCM WAV take. The caller owns `path` if present. */
@@ -74,6 +84,12 @@ export type RecordingResult = {
   path?: string
 }
 
+/** Finished file-backed WAV. The caller owns the cache file and must delete it. */
+export type FileRecordingResult = Omit<RecordingResult, 'bytes' | 'path'> & {
+  /** App-private cache URI of the finalized WAV. */
+  path: string
+}
+
 /** Read-only view of the open take and current microphone status. */
 export type RecorderSnapshot = {
   /** Current lifecycle state. */
@@ -89,7 +105,7 @@ export type RecorderSnapshot = {
 }
 
 /** An independently owned microphone recorder. Dispose it when finished. */
-export interface AudioRecorder {
+export interface AudioRecorder<Result = RecordingResult> {
   /** Inspect the active host's recording behavior. */
   capabilities(): RecorderCapabilities
   /** Read the latest recorder state. */
@@ -106,8 +122,8 @@ export interface AudioRecorder {
   resume(): Promise<void>
   /** Discard the current take and start a new one. */
   restart(options?: RecorderOptions): Promise<void>
-  /** Finalize the take and return its WAV bytes. */
-  stop(): Promise<RecordingResult>
+  /** Finalize the take and return its WAV output. */
+  stop(): Promise<Result>
   /** Discard the current take and its temporary resources. */
   cancel(): Promise<void>
   /** Release the microphone and listeners. A disposed recorder cannot be reused. */

@@ -117,6 +117,47 @@ test('web recorder captures, pauses, resumes, and returns a WAV take', async () 
 
   expect(result.durationSeconds).toBe(4 / 48_000)
   recorder.dispose()
+
+  const wav = new Uint8Array(44 + 48 * 2)
+  const removeEntry = mock(async () => {})
+  const directory = {
+    getDirectoryHandle: async () => directory,
+    removeEntry,
+    getFileHandle: async () => ({
+      createWritable: async () => ({
+        async write({ position, data }: { position: number; data: Uint8Array }) {
+          wav.set(data, position)
+        },
+        async close() {},
+        async abort() {},
+      }),
+    }),
+  }
+
+  Object.assign(fakeNavigator, { storage: { getDirectory: async () => directory } })
+
+  const fileRecorder = backend.create(true)
+
+  await fileRecorder.start({ sampleRate: 48000, maxDurationSeconds: 0.001 })
+  for (const count of [32, 32, 32]) {
+    processor?.onaudioprocess?.({
+      inputBuffer: { numberOfChannels: 1, getChannelData: () => new Float32Array(count).fill(0.5) },
+    })
+  }
+
+  expect(fileRecorder.snapshot().state).toBe('limited')
+
+  const take = await fileRecorder.stop()
+
+  expect(take.path).toEndWith('.wav')
+  expect(take).not.toHaveProperty('bytes')
+  expect(inspectWav(wav).durationSeconds).toBe(0.001)
+  expect(wav[139]).toBeGreaterThan(0)
+  expect(removeEntry).not.toHaveBeenCalled()
+  await fileRecorder.start()
+  await fileRecorder.cancel()
+  expect(removeEntry).toHaveBeenCalledTimes(1)
+  fileRecorder.dispose()
 })
 
 test('disposing during a browser permission request stops a late microphone stream', async () => {
