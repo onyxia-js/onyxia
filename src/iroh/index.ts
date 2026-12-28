@@ -180,8 +180,8 @@ export async function transferFile(
       }
 
       await write.close()
-      // The sender closes the connection after observing our stream's EOF.
-      await connection.closed
+      // EOF commits receipt. Wait for the sender to close without revoking that receipt.
+      await connection.closed.catch(() => {})
     }
 
     const sending = 'attachment' in options
