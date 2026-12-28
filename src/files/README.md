@@ -606,7 +606,7 @@ if ((await probeFileCapabilities()).storeFile) {
 
 ### ![](../../assets/readme-icons/file-download.svg)Open a save picker
 
-Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. If the panel returns a symbolic link or directory as the destination, the write rejects with `E_ONYXIA_FILE_SAVE_FAILED`. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination picker, write, and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. The browser picker stays open until the user responds. While it is open, another save rejects with `E_ONYXIA_FILE_BUSY`. After the picker returns, the cancelled save rejects with the caller’s abort reason in `error.cause` and skips opening the destination writer. On macOS and iOS, a pending pick or save holds the dialog slot and an overlapping operation rejects with `E_ONYXIA_FILE_BUSY`. On macOS, aborting requests dismissal of the open panel. UIKit takes ownership of the export once its dialog is presented.
+Use `saveAs` from a fresh user gesture. Browsers with a save picker report `"saved"` after the writable stream closes successfully. On macOS, the AppKit save panel chooses the destination and an atomic write must succeed before `"saved"` is returned. If the panel returns a symbolic link or directory as the destination, the write rejects with `E_ONYXIA_FILE_SAVE_FAILED`. On Android, the system document picker creates a new document. The staged copy streams to the chosen provider and success requires a completed close. An abort during selection waits for the picker to return. Cleanup of a partial document depends on the provider. On iOS, UIKit exports a staged copy and reports success after its delegate receives the destination. Linux desktops with Zenity also report `"saved"` after an atomic write. A dismissed dialog returns `"cancelled"`, and targets without a save backend return `"unsupported"`. Destination picker, write, and commit failures reject with `E_ONYXIA_FILE_SAVE_FAILED`. The original error is available as `error.cause`. Pass `{ signal }` to prevent a pending save from committing where the platform allows it. Cancellation before a write commits rejects with `AbortError`. The browser picker stays open until the user responds. While it is open, another save rejects with `E_ONYXIA_FILE_BUSY`. After the picker returns, the cancelled save rejects with the caller’s abort reason in `error.cause` and skips opening the destination writer. On macOS, iOS and Android, a pending pick or save holds the dialog slot and an overlapping operation rejects with `E_ONYXIA_FILE_BUSY`. On macOS, aborting requests dismissal of the open panel. UIKit takes ownership of the export once its dialog is presented.
 
 ```ts
 import { isFileError, saveAs } from 'onyxia/files'
@@ -638,7 +638,7 @@ await saveAs('backup.tar.gz', archiveBytes, {
 
 ### ![](../../assets/readme-icons/device-floppy.svg)Save an attachment
 
-Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS and iOS it stages the data in a temporary file before handing it to the native export flow. Start the export from a user gesture. The export holds a borrow from the time it starts until the result settles, so it can finish even when the original selection is removed. The same cancellation boundary applies to `saveAttachmentAs(file, { maxBytes, signal })`.
+Use `saveAttachmentAs` to export an attachment without buffering the entire file in JavaScript. On web it writes to the selected destination in chunks. On macOS, iOS and Android it stages the data in a temporary file before handing it to the native export flow. Start the export from a user gesture. The export holds a borrow from the time it starts until the result settles, so it can finish even when the original selection is removed. The same cancellation boundary applies to `saveAttachmentAs(file, { maxBytes, signal })`.
 
 ```ts
 import { release, saveAttachmentAs } from 'onyxia/files'
@@ -657,7 +657,7 @@ try {
 
 ### ![](../../assets/readme-icons/device-floppy.svg)Save a byte stream
 
-Use `saveStreamAs` when a generator or response already provides a byte stream. Start the call from a user gesture. Hand off an unlocked stream. An active reader causes a `TypeError` before the destination dialog opens. Browsers choose a destination before reading. Apple targets stage the bytes in app-private temporary storage before showing a dialog, so dismissing the Apple dialog can consume the stream. Once reading starts, an abort or size-limit failure cancels the reader and discards incomplete output.
+Use `saveStreamAs` when a generator or response already provides a byte stream. Start the call from a user gesture. Hand off an unlocked stream. An active reader causes a `TypeError` before the destination dialog opens. Browsers choose a destination before reading. Apple and Android targets stage the bytes in app-private temporary storage before showing a dialog, so dismissing the native dialog can consume the stream. Once reading starts, an abort or size-limit failure cancels the reader and discards incomplete output.
 
 ```ts
 import { saveStreamAs } from 'onyxia/files'
@@ -801,7 +801,7 @@ try {
 | Web client      | One document picker, streamed blob read, URL revocation             | Where `showSaveFilePicker` is available |
 | macOS           | One document picker, bounded file-handle reads, cache copy deletion | AppKit save panel and atomic write      |
 | iOS             | One document picker, bounded file-handle reads, cache copy deletion | UIKit export-as-copy picker             |
-| Android         | One document picker, bounded file-handle reads, cache copy deletion | Unsupported                             |
+| Android         | One document picker, bounded file-handle reads, cache copy deletion | Android system document picker          |
 | Linux           | One GTK document picker, streamed cache reads, cache file deletion  | Zenity save dialog and atomic write     |
 | Windows, server | Unsupported                                                         | Unsupported                             |
 
@@ -1183,7 +1183,7 @@ export function saveAttachmentAs(
 #### `saveStreamAs`
 
 Export a generated byte stream from a client event using a size limit.
-Browsers choose a destination before reading. Apple targets stage the bytes before showing a dialog.
+Browsers choose a destination before reading. Apple and Android targets stage the bytes before showing a dialog.
 
 ```ts
 export function saveStreamAs(

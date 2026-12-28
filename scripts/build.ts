@@ -27,7 +27,7 @@ async function copyAssets() {
 }
 
 async function buildNativeModules() {
-  for (const module of ['recorder', 'video-frame', 'tray']) {
+  for (const module of ['files', 'recorder', 'video-frame', 'tray']) {
     await copySource(`${module}/native`)
   }
 
