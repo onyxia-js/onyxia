@@ -6,7 +6,10 @@ function fixture(initiallyLoaded = false) {
   const players: FakePlayer[] = []
   class FakePlayer {
     volume = 1
-    removed = false
+    removals = 0
+    get removed() {
+      return this.removals > 0
+    }
     played = false
     listeners = new Set<(status: AudioStatus) => void>()
     status = {
@@ -35,7 +38,7 @@ function fixture(initiallyLoaded = false) {
       this.played = true
     }
     remove() {
-      this.removed = true
+      this.removals++
     }
   }
 
@@ -95,7 +98,7 @@ describe('sound bank', () => {
     expect(f.players[1]?.removed).toBe(true)
     bank.dispose()
     await expect(nextLoad).rejects.toThrow('cancelled')
-    expect(f.players[2]?.removed).toBe(true)
+    expect(f.players.map((player) => player.removals)).toEqual([1, 1, 1])
   })
 
   test('replacement and disposal cancel loads that became ready before settling', async () => {
@@ -111,7 +114,7 @@ describe('sound bank', () => {
 
     bank.dispose()
     await expect(pending).rejects.toThrow('cancelled')
-    expect(f.players.every((player) => player.removed)).toBe(true)
+    expect(f.players.every((player) => player.removals === 1)).toBe(true)
   })
 
   test('reports load and playback failures, releases voices, and permits retry', async () => {

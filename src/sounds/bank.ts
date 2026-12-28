@@ -64,6 +64,14 @@ export function makeSoundBank(
         cancel: () => cancel(),
       }
 
+      // Once playback takes ownership, only the voice can release the player.
+      const release = () => {
+        if (clip.player === player) {
+          clip.player = undefined
+          player.remove()
+        }
+      }
+
       clips.set(name, clip)
       try {
         await new Promise<void>((resolve, reject) => {
@@ -85,10 +93,7 @@ export function makeSoundBank(
 
           cancel = () => {
             finish(new Error(`Sound load '${name}' was cancelled`))
-            if (clip.player === player) {
-              clip.player = undefined
-              player.remove()
-            }
+            release()
           }
 
           const check = (status: AudioStatus) => {
@@ -112,7 +117,7 @@ export function makeSoundBank(
           clips.delete(name)
         }
 
-        player.remove()
+        release()
         throw error
       }
     },
