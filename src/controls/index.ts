@@ -44,8 +44,8 @@ export type { DateInputProps } from 'onyxia/controls/dates.js'
 export { DateInput, DateTimeInput, TimeInput } from 'onyxia/controls/dates.js'
 export type { EasingEditorOptions, EasingEditorProps } from 'onyxia/controls/easing-editor.js'
 export { EasingEditor, useEasingEditor } from 'onyxia/controls/easing-editor.js'
-export type { CubicBezier } from 'onyxia/controls/easing-value.js'
-export { formatCubicBezier } from 'onyxia/controls/easing-value.js'
+export type { CubicBezier } from 'onyxia/internal/easing-value.js'
+export { formatCubicBezier } from 'onyxia/internal/easing-value.js'
 export type { NumberInputProps, TextAreaProps, TextInputProps } from 'onyxia/controls/editors.js'
 
 export { NumberInput, SearchInput, TextArea, TextInput } from 'onyxia/controls/editors.js'
@@ -94,7 +94,8 @@ export type {
 export { Select, useSelect } from 'onyxia/controls/select.js'
 export type { SpringEditorOptions, SpringEditorProps } from 'onyxia/controls/spring-editor.js'
 export { SpringEditor, useSpringEditor } from 'onyxia/controls/spring-editor.js'
-export type { SpringParameters, SpringResponse } from 'onyxia/controls/spring-value.js'
+export type { SpringParameters } from 'onyxia/internal/spring-value.js'
+export type { SpringResponse } from 'onyxia/controls/spring-value.js'
 export { analyzeSpring } from 'onyxia/controls/spring-value.js'
 export type { TokenizerProps } from 'onyxia/controls/tokenizer.js'
 export { Tokenizer, useTokenizer } from 'onyxia/controls/tokenizer.js'
@@ -121,7 +122,7 @@ export {
 
 export type { XYPadOptions, XYPadProps } from 'onyxia/controls/xy-pad.js'
 export { useXYPad, XYPad } from 'onyxia/controls/xy-pad.js'
-export type { XYAxis, XYPoint } from 'onyxia/controls/xy-value.js'
+export type { XYAxis, XYPoint } from 'onyxia/internal/xy-value.js'
 export {
   Stepper,
   AngleInput,

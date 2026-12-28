@@ -66,3 +66,16 @@ test('native dependencies ship beside the feature that imports them', async () =
 
   expect(packages).toEqual(['dist/lottie/native/OnyxiaLottie/Package.swift'])
 })
+
+test('tweak validation bundles without controls or polish', async () => {
+  const bundle = await Bun.build({
+    entrypoints: ['./dist/tweaks/index.js'],
+    packages: 'external',
+    metafile: true,
+  })
+
+  const inputs = Object.keys(bundle.metafile!.inputs)
+
+  expect(inputs.some((path) => path.endsWith('tweaks/index.js'))).toBe(true)
+  expect(inputs.filter((path) => /(^|\/)(controls|polish)\//.test(path))).toEqual([])
+})

@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
+import { analyzeSpring } from 'onyxia/controls/spring-value.js'
 import {
-  analyzeSpring,
   springParameters,
   type SpringParameters,
   sameSpringParameters,
   springBounds,
-} from 'onyxia/controls/spring-value.js'
+} from 'onyxia/internal/spring-value.js'
 
 import { Slider } from 'onyxia/controls/widgets.js'
 

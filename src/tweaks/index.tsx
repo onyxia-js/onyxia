@@ -8,13 +8,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { type CubicBezier, cubicBezier, sameCubicBezier } from 'onyxia/controls/easing-value.js'
+import { type CubicBezier, cubicBezier, sameCubicBezier } from 'onyxia/internal/easing-value.js'
 
 import {
   springParameters,
   type SpringParameters,
   sameSpringParameters,
-} from 'onyxia/controls/spring-value.js'
+} from 'onyxia/internal/spring-value.js'
 
 import {
   xyAxis,
@@ -23,7 +23,7 @@ import {
   withinAxis,
   type XYAxis,
   type XYPoint,
-} from 'onyxia/controls/xy-value.js'
+} from 'onyxia/internal/xy-value.js'
 
 /** Values supported by a tweak, including coordinates, easing curves, and spring parameters. */
 export type TweakValue = number | string | boolean | XYPoint | CubicBezier | SpringParameters

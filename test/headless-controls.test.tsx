@@ -11,6 +11,7 @@ import { useLightboxContent, useLightboxViewer } from 'onyxia/lightbox'
 import * as gestures from 'one/gestures'
 import { useGridFilterDrafts, useGridRangeDraft } from 'onyxia/data-grid'
 import { useCommandPalette } from 'onyxia/app-commands/palette'
+import { createTweakStore, TweakProvider, useTweak } from 'onyxia/tweaks'
 import { useFileInput } from 'onyxia/files/react'
 import { expect, test, spyOn } from 'bun:test'
 import { useState, type ReactNode } from 'react'
@@ -64,6 +65,41 @@ async function withHook<T>(
     realm.IS_REACT_ACT_ENVIRONMENT = previous
   }
 }
+
+test('tweaks validate shared editor values and skip equivalent overrides', async () => {
+  const store = createTweakStore()
+
+  await withHook(
+    () => ({
+      curve: useTweak([0, 0, 1, 1] as const, undefined, 'curve'),
+      point: useTweak({ x: 0, y: 0 }, undefined, 'point'),
+      spring: useTweak({ stiffness: 170, damping: 18 }, undefined, 'spring'),
+    }),
+    async (read) => {
+      expect(store.set('curve', [2, 0, 1, 1])).toBe(false)
+      expect(store.set('point', { x: 0, y: 2 })).toBe(false)
+      expect(store.set('spring', { stiffness: 0, damping: 18 })).toBe(false)
+
+      await act(async () => {
+        expect(store.set('curve', [0.5, 0, 1, 1])).toBe(true)
+        expect(store.set('point', { x: 0, y: 1 })).toBe(true)
+        expect(store.set('spring', { stiffness: 120, damping: 18 })).toBe(true)
+      })
+
+      expect(read()).toEqual({
+        curve: [0.5, 0, 1, 1],
+        point: { x: 0, y: 1 },
+        spring: { stiffness: 120, damping: 18 },
+      })
+
+      const entries = store.entries()
+
+      expect(store.set('spring', { stiffness: 120, damping: 18 })).toBe(true)
+      expect(store.entries()).toBe(entries)
+    },
+    (child) => <TweakProvider store={store}>{child}</TweakProvider>,
+  )
+})
 
 test('filter drafts validate values, reject old editor updates and preserve read-only scope', async () => {
   const config = {

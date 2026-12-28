@@ -7,10 +7,10 @@ import {
   formatCubicBezier,
   cubicBezier,
   sameCubicBezier,
-} from 'onyxia/controls/easing-value.js'
+} from 'onyxia/internal/easing-value.js'
 
 import { useXYPad } from 'onyxia/controls/xy-pad.js'
-import type { XYPoint } from 'onyxia/controls/xy-value.js'
+import type { XYPoint } from 'onyxia/internal/xy-value.js'
 
 const presets = [
   { name: 'Ease', value: [0.25, 0.1, 0.25, 1] },

@@ -12,7 +12,7 @@ import {
   withinAxis,
   type XYAxis,
   type XYPoint,
-} from 'onyxia/controls/xy-value.js'
+} from 'onyxia/internal/xy-value.js'
 
 /** State and change callbacks for a bounded two-axis control. */
 export type XYPadOptions = {
