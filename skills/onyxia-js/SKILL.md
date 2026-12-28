@@ -444,7 +444,9 @@ Make [scenarios and Gallery recipes](../../devtools/docs/gallery.md#how-commands
 
 For example, model a failed checkout as a scenario that exhausts automatic retries, then succeeds on the next attempt. Use one screenshot recipe for the error and a video recipe that presses the real retry button and waits for confirmation. A test can replay the same scenario and assert that the order appears exactly once.
 
-Keep recipes outside the production import graph. A simple screen only needs a route and a readiness check in its feature’s `gallery.ts` or `*.gallery.ts`. Export each recipe once. For multiple shots, use [journey and runGallery](../../src/gallery/README.md#share-a-journey-across-shots) from `onyxia/gallery`. Share actions with One tests, use stable test IDs for changing labels and keep exact business copy assertions in tests. Use `{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }` and resolve the key privately in the driver. Use synthetic values. Batch only one cumulative journey per session and isolate concurrent scenarios in separate realms.
+### Give each flow one owner
+
+Keep synthetic responses in a feature-local fixture module and export each recipe once from a sibling `*.gallery.ts`. Discovery reads these files directly. Avoid re-exporting the same shots from a central index. Keep both modules outside the production import graph. A simple screen only needs a route and a readiness check.
 
 ```ts
 import { gallery } from 'onyxia/gallery'
@@ -453,6 +455,13 @@ export default gallery('home', {
   welcome: { kind: 'shot', title: 'Welcome', open: '/', ready: { text: 'Welcome' } },
 })
 ```
+
+For a flow with several observable states, use [journey and runGallery](../../src/gallery/README.md#share-a-journey-across-shots). The [appeal recipes](../../sandbox/src/membership/outcomes.gallery.ts) and [One test](../../sandbox/tests/appeal.one.test.ts) show how to share the path to a receipt and a failed submission.
+
+- Keep group and checkpoint keys stable when editing titles. Each checkpoint adds just the steps since the previous one. End on an observable result that distinguishes this state from the previous one.
+- Start a separate journey when the initial data, group or branch changes. Share repeated actions as `GalleryStep[]` and spread them into the branches. Batch only one cumulative journey per session and isolate concurrent scenarios in separate realms.
+- Name the journeys tests need and default-export the combined shots for discovery. Have tests replay the same actions and independently assert product behavior, such as whether the draft survived a failed submission.
+- Prefer stable test IDs for changing labels. Use `{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }` and resolve the key to synthetic fixture data privately in the driver. Fail on unknown keys. Keep exact business copy assertions in tests.
 
 When a background screen repeats the expected text, scope the result to one named dialog or region. For example, use `{ wait: { text: 'Morning news', within: { dialog: 'Feed preview' } } }`. The same `within` works on buttons. Follow the [matching rules](../../devtools/docs/gallery.md#resolve-gallery-targets) and report ambiguity without widening the search.
 
