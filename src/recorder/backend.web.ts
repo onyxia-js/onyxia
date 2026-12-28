@@ -1,3 +1,4 @@
+import { notify } from './notify.js'
 import { openRecordingFile } from './file-output.web.js'
 import { One } from 'one'
 import { encodeWav } from 'onyxia/recorder/wav.js'
@@ -74,7 +75,15 @@ export const backend = {
     let meterLevel: number | null = null
     let error: RecorderError | undefined
     let options: ReturnType<typeof resolveRecorderOptions> = { sampleRate: 44100, channels: 1 }
-    let opening = false
+    // Every detached graph invalidates pending microphone requests and queued audio events.
+    let generation = 0
+    const checkGraph = (id: number) => {
+      assertActive()
+      if (id !== generation) {
+        throw new RecorderError('invalid-state', 'Recording was discarded.')
+      }
+    }
+
     let disposed = false
     let timer: ReturnType<typeof setInterval> | undefined
     let offAppState: (() => void) | undefined
@@ -97,7 +106,7 @@ export const backend = {
       const current = snapshot()
 
       for (const listener of listeners) {
-        listener(current)
+        notify(listener, current)
       }
     }
 
@@ -139,7 +148,7 @@ export const backend = {
 
       frames += count
       if (frames >= limit) {
-        detach(true)
+        detach()
         state = 'limited'
         emit()
         return
@@ -156,7 +165,8 @@ export const backend = {
       meterLevel = Math.min(1, peak)
     }
 
-    const detach = (stopTracks: boolean) => {
+    const detach = () => {
+      generation++
       try {
         source?.disconnect()
         tap?.disconnect()
@@ -168,23 +178,25 @@ export const backend = {
       source = undefined
       tap = undefined
       sink = undefined
-      if (stopTracks) {
-        for (const track of stream?.getTracks() ?? []) {
-          track.stop()
-        }
-
-        stream = undefined
+      for (const track of stream?.getTracks() ?? []) {
+        track.stop()
       }
+
+      stream = undefined
 
       meterLevel = null
     }
 
-    const acquire = async () => {
+    const acquire = async (id: number) => {
+      let acquired: MediaStream
+
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        acquired = await navigator.mediaDevices.getUserMedia({
           audio: { channelCount: options.channels },
         })
       } catch (cause) {
+        checkGraph(id)
+
         const status = mapError(cause)
 
         permission = status
@@ -199,7 +211,15 @@ export const backend = {
         throw new RecorderError(code, `Could not open the microphone (${status}).`, { cause })
       }
 
-      assertActive()
+      if (id !== generation || disposed) {
+        for (const track of acquired.getTracks()) {
+          track.stop()
+        }
+
+        checkGraph(id)
+      }
+
+      stream = acquired
       permission = 'granted'
 
       const track = stream.getAudioTracks()[0]
@@ -212,6 +232,10 @@ export const backend = {
       }
 
       track.addEventListener('mute', () => {
+        if (id !== generation) {
+          return
+        }
+
         if (state === 'recording' || state === 'paused') {
           state = 'interrupted'
           emit()
@@ -219,6 +243,10 @@ export const backend = {
       })
 
       track.addEventListener('unmute', () => {
+        if (id !== generation) {
+          return
+        }
+
         if (state === 'interrupted') {
           state = 'paused'
           emit()
@@ -226,18 +254,21 @@ export const backend = {
       })
 
       track.addEventListener('ended', () => {
+        if (id !== generation) {
+          return
+        }
+
         if (state === 'recording' || state === 'paused' || state === 'interrupted') {
-          detach(true)
+          detach()
           state = 'interrupted'
           emit()
         }
       })
     }
 
-    const connect = async () => {
-      if (!stream) {
-        await acquire()
-      }
+    const connect = async (id: number) => {
+      await acquire(id)
+      checkGraph(id)
 
       audioContext ??= (() => {
         try {
@@ -248,6 +279,7 @@ export const backend = {
       })()
 
       await audioContext.resume()
+      checkGraph(id)
 
       const activeStream = stream
 
@@ -269,17 +301,25 @@ export const backend = {
           URL.revokeObjectURL(url)
         }
 
-        assertActive()
+        checkGraph(id)
 
         const node = new AudioWorkletNode(audioContext, 'onyxia-recorder-tap')
 
-        node.port.onmessage = (event: MessageEvent<Float32Array[]>) => append(event.data)
+        node.port.onmessage = (event: MessageEvent<Float32Array[]>) => {
+          if (id === generation) {
+            append(event.data)
+          }
+        }
 
         tap = node
       } else if ('createScriptProcessor' in audioContext) {
         const node = audioContext.createScriptProcessor(4096, options.channels, options.channels)
 
         node.onaudioprocess = (event) => {
+          if (id !== generation) {
+            return
+          }
+
           const channels: Float32Array[] = []
 
           for (let index = 0; index < event.inputBuffer.numberOfChannels; index++) {
@@ -321,7 +361,7 @@ export const backend = {
               cause,
             })
 
-      detach(true)
+      detach()
       void file?.discard()
       file = undefined
       state = 'error'
@@ -362,11 +402,8 @@ export const backend = {
 
     const start = async (next?: RecorderOptions) => {
       assertActive()
-      if (state !== 'idle' || opening) {
-        throw new RecorderError(
-          'invalid-state',
-          `Cannot start while ${opening ? 'starting' : state}.`,
-        )
+      if (state !== 'idle') {
+        throw new RecorderError('invalid-state', `Cannot start while ${state}.`)
       }
 
       if (!available()) {
@@ -377,19 +414,21 @@ export const backend = {
 
       const nextOptions = resolveRecorderOptions(options, next)
 
-      opening = true
+      const id = ++generation
+
       state = 'starting'
-      emit()
       options = nextOptions
 
       chunks = [[], []]
       frames = 0
       error = undefined
       try {
+        emit()
+        checkGraph(id)
         if (fileOnly) {
           const opened = await openRecordingFile(fail)
 
-          if (disposed || state !== 'starting') {
+          if (id !== generation || disposed || state !== 'starting') {
             await opened.discard()
             throw new RecorderError('invalid-state', 'Recording was discarded while opening.')
           }
@@ -397,16 +436,12 @@ export const backend = {
           file = opened
         }
 
-        assertActive()
-        await connect()
-        assertActive()
-        if (state !== 'starting') {
-          detach(true)
-          throw new RecorderError('invalid-state', 'Recording was cancelled.')
-        }
+        checkGraph(id)
+        await connect(id)
+        checkGraph(id)
 
         if (One.AppState.current() === 'background') {
-          detach(true)
+          detach()
           state = 'paused'
         } else {
           state = 'recording'
@@ -414,14 +449,11 @@ export const backend = {
 
         emit()
       } catch (cause) {
-        if (state !== 'starting') {
-          detach(true)
+        if (id !== generation) {
           throw cause
         }
 
         throw fail(cause)
-      } finally {
-        opening = false
       }
     }
 
@@ -431,7 +463,7 @@ export const backend = {
         throw new RecorderError('invalid-state', `Cannot pause while ${state}.`)
       }
 
-      detach(true)
+      detach()
       state = 'paused'
       emit()
     }
@@ -442,25 +474,37 @@ export const backend = {
         throw new RecorderError('invalid-state', `Cannot resume while ${state}.`)
       }
 
+      detach()
+
+      const id = generation
+
       try {
-        await connect()
+        await connect(id)
+        checkGraph(id)
         state = 'recording'
         emit()
       } catch (cause) {
+        if (id !== generation) {
+          throw cause
+        }
+
         throw fail(cause)
       }
     }
 
     const cancel = async () => {
       assertActive()
-      detach(true)
-      await file?.discard()
+      detach()
+
+      const discarded = file
+
       file = undefined
       chunks = [[], []]
       frames = 0
       error = undefined
       state = 'idle'
       emit()
+      await discarded?.discard()
     }
 
     const stop = async (): Promise<RecordingResult | FileRecordingResult> => {
@@ -469,7 +513,7 @@ export const backend = {
         throw new RecorderError('invalid-state', `Cannot stop while ${state}.`)
       }
 
-      detach(true)
+      detach()
       if (!frames) {
         throw fail(new RecorderError('empty-recording', 'No microphone samples were captured.'))
       }
@@ -551,7 +595,7 @@ export const backend = {
       subscribe(listener) {
         assertActive()
         listeners.add(listener)
-        listener(snapshot())
+        notify(listener, snapshot())
         timer ??= setInterval(() => {
           if (state === 'recording') {
             emit()
@@ -588,7 +632,7 @@ export const backend = {
         void file?.discard()
         file = undefined
         chunks = [[], []]
-        detach(true)
+        detach()
         void audioContext?.close()
         audioContext = undefined
         offAppState?.()

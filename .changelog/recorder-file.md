@@ -4,7 +4,7 @@ hype: 72
 
 ### Record longer takes directly to a file
 
-[Recorders](../src/recorder/README.md) can write WAV audio to an app-private cache file without returning a full byte array. Handle the new `limited` and `finalizing` states in exhaustive state checks.
+[Recorders](../src/recorder/README.md) can write WAV audio to an app-private cache file without returning a full byte array. Cancelling a pending microphone request prevents late capture. A previous take finishing late cannot cancel its replacement, and subscriber exceptions no longer discard completed recordings. Handle the new `limited` and `finalizing` states in exhaustive state checks.
 
 ```ts
 import { createFileRecorder } from 'onyxia/recorder'

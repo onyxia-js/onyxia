@@ -3,7 +3,7 @@ import { $, Glob } from 'bun'
 
 await $`tsc`
 await $`ark emit`
-await $`tsc -p tsconfig.lightbox-web.json`
+await $`tsc -p tsconfig.web.json`
 
 await copyAssets()
 await buildNativeModules()

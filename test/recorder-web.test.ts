@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test'
 import { One } from 'one'
-import { backend } from '../src/recorder/backend.web.ts'
+import { backend } from '../dist/recorder/backend.web.js'
 import { inspectWav } from '../src/recorder/wav.ts'
 
 const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
@@ -158,6 +158,29 @@ test('web recorder captures, pauses, resumes, and returns a WAV take', async () 
   await fileRecorder.cancel()
   expect(removeEntry).toHaveBeenCalledTimes(1)
   fileRecorder.dispose()
+
+  const resumed = backend.create()
+
+  await resumed.start()
+  await resumed.pause()
+
+  const late = track()
+  const gate =
+    Promise.withResolvers<Awaited<ReturnType<typeof fakeNavigator.mediaDevices.getUserMedia>>>()
+
+  fakeNavigator.mediaDevices.getUserMedia.mockImplementationOnce(() => gate.promise)
+
+  const pending = resumed.resume()
+
+  await resumed.cancel()
+  expect(resumed.snapshot().state).toBe('idle')
+  await resumed.start()
+  gate.resolve({ getAudioTracks: () => [late], getTracks: () => [late] })
+  await expect(pending).rejects.toMatchObject({ code: 'invalid-state' })
+  expect(late.stop).toHaveBeenCalledTimes(1)
+  expect(resumed.snapshot().state).toBe('recording')
+  await resumed.cancel()
+  resumed.dispose()
 })
 
 test('disposing during a browser permission request stops a late microphone stream', async () => {
