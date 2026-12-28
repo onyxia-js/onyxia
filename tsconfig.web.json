@@ -3,6 +3,7 @@
   "files": [
     "src/css-modules.d.ts",
     "./node_modules/one/types/packages/one/env/web.d.ts",
+    "src/global-shortcuts/backend.web.ts",
     "src/lightbox/media-image.web.tsx",
     "src/recorder/backend.web.ts"
   ],

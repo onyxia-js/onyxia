@@ -1,4 +1,4 @@
-import { backend } from 'onyxia/global-shortcuts/backend.js'
+import { backend } from './backend'
 import { createRegistry } from 'onyxia/global-shortcuts/registry.js'
 import type {
   CreateGlobalShortcutsOptions,
