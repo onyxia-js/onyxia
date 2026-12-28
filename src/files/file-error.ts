@@ -19,9 +19,10 @@ const codes: Record<FileErrorCode, true> = {
   E_ONYXIA_FILE_TOO_LARGE: true,
 }
 
-export function hasFileErrorCode(code: string): boolean {
-  return Object.hasOwn(codes, code)
-}
+export const fileErrorShape = type
+  .instanceOf(Error)
+  .and({ code: 'string' })
+  .narrow((error): error is FileError => Object.hasOwn(codes, error.code))
 
 export function fileError(code: FileErrorCode, message: string, options?: ErrorOptions): FileError {
   const ErrorClass =
@@ -48,8 +49,12 @@ export const abortError = type({ name: "'AbortError'" }).narrow(
   (value) => typeof value === 'object',
 )
 
-export function checkSaveAbort(signal?: AbortSignal): void {
+export function checkAbort(signal?: AbortSignal, message = 'Attachment read aborted') {
   if (signal?.aborted) {
-    throw fileAbortError(signal, 'File save aborted')
+    throw fileAbortError(signal, message)
   }
+}
+
+export function checkSaveAbort(signal?: AbortSignal): void {
+  checkAbort(signal, 'File save aborted')
 }

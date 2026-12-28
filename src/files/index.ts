@@ -1,26 +1,25 @@
-import { type } from 'arktype'
 import { One } from 'one'
 import { localFileInfo } from './local-file'
 import {
   createLinuxTemporaryFile,
   releaseLinuxPickerFile,
   linuxStoredFiles,
-  chooseLinuxSaveDestination,
 } from './linux-operations'
 
-import { nativeSaveAs, saveStagedCopy } from './platform-save'
+import { resolveSaveAdapter, usesSharedNativeFileDialogs } from 'onyxia/files/save-adapter.js'
+import { discardFailedOutput, openFileOutput, openNativeOutput } from 'onyxia/files/file-output.js'
 import { appleStorageLinkChecker } from './storage-link'
 import {
+  checkAbort,
   checkSaveAbort,
   fileAbortError,
   fileError,
-  hasFileErrorCode,
+  fileErrorShape,
   abortError,
 } from 'onyxia/files/file-error.js'
 
 import { deleteLinuxFile, hasLinuxFiles, linuxFile } from 'onyxia/files/linux-file.js'
 import {
-  mimePattern,
   rejectSelection,
   resolvePickerLimits,
   resolveSelectionLimits,
@@ -58,11 +57,6 @@ export interface FileError extends Error {
   /** Machine-readable reason for the failure. */
   readonly code: FileErrorCode
 }
-
-const fileErrorShape = type
-  .instanceOf(Error)
-  .and({ code: 'string' })
-  .narrow((error): error is FileError => hasFileErrorCode(error.code))
 
 /** Identify an error with an Onyxia files code. Platform errors can have their own codes. */
 export const isFileError: (error: unknown) => error is FileError = fileErrorShape.allows
@@ -173,10 +167,6 @@ type Resource = {
 
 const resources = new WeakMap<Attachment, Resource>()
 let picking = false
-
-function usesSharedNativeFileDialogs() {
-  return canSaveNatively()
-}
 
 /**
  * Pick attachments in a client event. Platform picker failures reject with E_ONYXIA_FILE_PICK_FAILED.
@@ -737,12 +727,6 @@ function ownAttachment(
   })
 
   return attachment
-}
-
-function checkAbort(signal?: AbortSignal, message = 'Attachment read aborted') {
-  if (signal?.aborted) {
-    throw fileAbortError(signal, message)
-  }
 }
 
 type ChunkConsumer = (bytes: Uint8Array) => void | Promise<void>
@@ -1450,51 +1434,15 @@ export async function saveAs(
   bytes: Uint8Array,
   { signal, mimeType, extension, destinationPicker }: SaveOptions = {},
 ): Promise<SaveResult> {
-  const picker = destinationPicker ?? defaultSavePicker(extension)
+  const save = resolveSaveAdapter(destinationPicker, extension)
 
-  if (!picker && !canSaveNatively()) {
+  if (!save) {
     return 'unsupported'
   }
 
-  return withSaveDialog(name, async () => {
+  return withSaveDialog(name, () => {
     checkSaveAbort(signal)
-
-    const snapshot = new Uint8Array(bytes)
-
-    if (!picker && canSaveNatively()) {
-      return destinationOperation(() => nativeSaveAs(name, snapshot.buffer, signal, mimeType))
-    }
-
-    if (!picker) {
-      return 'unsupported'
-    }
-
-    const destination = await chooseSaveDestination(picker, {
-      suggestedName: name,
-      mimeType,
-      signal,
-    })
-
-    if (typeof destination === 'string') {
-      return destination
-    }
-
-    checkSaveAbort(signal)
-
-    const output = await openFileOutput(() => destination.createWritable(), {
-      signal,
-    })
-
-    try {
-      checkSaveAbort(signal)
-      await output.write(snapshot)
-      checkSaveAbort(signal)
-      await output.close()
-    } catch (error) {
-      return await discardFailedOutput(output, error)
-    }
-
-    return 'saved'
+    return save({ suggestedName: name, mimeType, signal }, new Uint8Array(bytes))
   })
 }
 
@@ -1526,9 +1474,9 @@ export async function saveAttachmentAs(
     destinationPicker,
   }: SaveAttachmentOptions,
 ): Promise<SaveResult> {
-  const picker = destinationPicker ?? defaultSavePicker(extension)
+  const save = resolveSaveAdapter(destinationPicker, extension)
 
-  if (!picker && !canSaveNatively()) {
+  if (!save) {
     return 'unsupported'
   }
 
@@ -1537,8 +1485,10 @@ export async function saveAttachmentAs(
 
     validateRead(source, options)
 
-    return saveFromWriter(name, picker, { signal, mimeType }, (openOutput) =>
-      writeAttachment(source, options, openOutput),
+    return withSaveDialog(name, () =>
+      save({ suggestedName: name, mimeType, signal }, (open) =>
+        writeAttachment(source, options, open),
+      ),
     )
   })
 }
@@ -1554,99 +1504,18 @@ export async function saveStreamAs(
   source: ReadableStream<Uint8Array>,
   { maxBytes, signal, onProgress, mimeType, destinationPicker, extension }: SaveStreamOptions,
 ): Promise<SaveResult> {
-  const picker = destinationPicker ?? defaultSavePicker(extension)
+  const save = resolveSaveAdapter(destinationPicker, extension)
 
-  if (!picker && !canSaveNatively()) {
+  if (!save) {
     return 'unsupported'
   }
 
   const options = { maxBytes, signal, onProgress }
 
   validateStreamInput(source, options)
-  return saveFromWriter(name, picker, { signal, mimeType }, (openOutput) =>
-    writeStream(source, options, openOutput),
+  return withSaveDialog(name, () =>
+    save({ suggestedName: name, mimeType, signal }, (open) => writeStream(source, options, open)),
   )
-}
-
-async function saveFromWriter(
-  name: string,
-  picker: SaveDestinationPicker | undefined,
-  { signal, mimeType }: SaveOptions,
-  write: (openOutput: () => Promise<SaveWriter>) => Promise<number>,
-): Promise<SaveResult> {
-  return withSaveDialog(name, async () => {
-    if (!picker && canSaveNatively()) {
-      const { withStagedFile } = await import('onyxia/files/staged-file.js')
-
-      return withStagedFile(name, signal, async (source) => {
-        await write(() => openFileOutput(() => openNativeOutput(source), { signal }))
-
-        checkAbort(signal)
-        return destinationOperation(() => saveStagedCopy(name, source.uri, signal, mimeType))
-      })
-    }
-
-    if (!picker) {
-      return 'unsupported'
-    }
-
-    const destination = await chooseSaveDestination(picker, {
-      suggestedName: name,
-      mimeType,
-      signal,
-    })
-
-    if (typeof destination === 'string') {
-      return destination
-    }
-
-    await write(() => openFileOutput(() => destination.createWritable(), { signal }))
-
-    return 'saved'
-  })
-}
-
-type DestinationErrorCode = 'E_ONYXIA_FILE_SAVE_FAILED' | 'E_ONYXIA_FILE_STORE_FAILED'
-
-async function openFileOutput(
-  open: () => Promise<SaveWriter>,
-  { code, signal }: { code?: DestinationErrorCode; signal?: AbortSignal } = {},
-): Promise<SaveWriter> {
-  const writer = await destinationOperation(open, code).catch((error: unknown) => {
-    if (code === 'E_ONYXIA_FILE_STORE_FAILED') {
-      checkAbort(signal, 'File storage aborted')
-    } else {
-      checkSaveAbort(signal)
-    }
-
-    throw error
-  })
-
-  return {
-    write: (bytes) => destinationOperation(() => writer.write(bytes), code),
-    close: () => destinationOperation(() => writer.close(), code),
-    abort: () => writer.abort(),
-  }
-}
-
-async function destinationOperation<T>(
-  operation: () => Promise<T>,
-  code: DestinationErrorCode = 'E_ONYXIA_FILE_SAVE_FAILED',
-): Promise<T> {
-  try {
-    return await operation()
-  } catch (error) {
-    if (isFileError(error)) {
-      throw error
-    }
-
-    const message =
-      code === 'E_ONYXIA_FILE_STORE_FAILED' ? 'Could not store file' : 'Could not save file'
-
-    throw fileError(code, message, {
-      cause: error,
-    })
-  }
 }
 
 async function withSaveDialog(name: string, save: () => Promise<SaveResult>): Promise<SaveResult> {
@@ -1664,37 +1533,6 @@ async function withSaveDialog(name: string, save: () => Promise<SaveResult>): Pr
   } finally {
     saving = false
   }
-}
-
-async function chooseSaveDestination(
-  picker: SaveDestinationPicker,
-  options: Parameters<SaveDestinationPicker>[0],
-) {
-  const { signal } = options
-
-  try {
-    const destination = await picker.call(globalThis, options)
-
-    checkSaveAbort(signal)
-    return destination
-  } catch (error) {
-    checkSaveAbort(signal)
-    if (abortError.allows(error)) {
-      return 'cancelled' as const
-    }
-
-    if (isFileError(error)) {
-      throw error
-    }
-
-    throw fileError('E_ONYXIA_FILE_SAVE_FAILED', 'Could not choose a save destination', {
-      cause: error,
-    })
-  }
-}
-
-function canSaveNatively() {
-  return One.platform === 'macos' || One.platform === 'ios' || One.platform === 'android'
 }
 
 /**
@@ -2321,16 +2159,6 @@ async function writeChunks(
   }
 }
 
-async function discardFailedOutput(output: SaveWriter, failure: unknown): Promise<never> {
-  try {
-    await output.abort()
-  } catch (cleanup) {
-    throw new AggregateError([failure, cleanup], 'Could not write or discard the file output')
-  }
-
-  throw failure
-}
-
 type StorageFile = InstanceType<typeof One.FileSystem.File>
 type StorageDirectory = InstanceType<typeof One.FileSystem.Directory>
 
@@ -2355,12 +2183,6 @@ async function openStoredOutput(
 
   onOutputAttempt?.()
   return openNativeOutput(file)
-}
-
-async function openNativeOutput(file: StorageFile): Promise<SaveWriter> {
-  // A native stream may never create the file when the input is empty.
-  await file.write(new Uint8Array())
-  return file.writableStream().getWriter()
 }
 
 async function writeStoredFile(
@@ -2691,7 +2513,7 @@ export function getFileCapabilities(): FileCapabilities {
     openLocalAttachment: localAttachmentBackend() !== undefined,
     openStoredFile,
     listStoredFiles: openStoredFile && canListStoredFiles(),
-    saveAs: canSaveNatively() || !!defaultSavePicker(),
+    saveAs: resolveSaveAdapter() !== undefined,
     storeFile: canStoreFiles(),
     download: !!browserDownloadDocument()?.body,
   }
@@ -2916,58 +2738,6 @@ function browserStorage(): BrowserStorage | undefined {
 
   if (typeof navigator?.storage?.getDirectory === 'function') {
     return navigator.storage
-  }
-}
-
-function defaultSavePicker(extensionHint?: string): SaveDestinationPicker | undefined {
-  if (One.platform === 'linux') {
-    if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
-      return
-    }
-
-    const { Bun } = globalThis as {
-      Bun?: { which?(name: string, options: { PATH: string }): string | null }
-    }
-
-    const command = Bun?.which?.('zenity', { PATH: process.env.PATH ?? '' })
-
-    if (command) {
-      return async (options) => {
-        return chooseLinuxSaveDestination(command, options)
-      }
-    }
-
-    return
-  }
-
-  if (One.platform !== 'web' || typeof globalThis.document === 'undefined') {
-    return
-  }
-
-  const picker = (
-    globalThis as {
-      showSaveFilePicker?: (options: {
-        suggestedName: string
-        types?: { accept: Record<string, string[]> }[]
-      }) => Promise<SaveDestination>
-    }
-  ).showSaveFilePicker
-
-  if (typeof picker === 'function') {
-    return ({ suggestedName, mimeType }) => {
-      const type = mimeType?.split(';', 1)[0]?.trim().toLowerCase()
-      const extension = extensionHint ?? /[^.](\.[a-z0-9+]{1,15})$/i.exec(suggestedName)?.[1]
-
-      const types =
-        type &&
-        mimePattern.test(type) &&
-        extension &&
-        /^\.[a-z0-9+.]{0,14}[a-z0-9+]$/i.test(extension)
-          ? [{ accept: { [type]: [extension] } }]
-          : undefined
-
-      return picker.call(globalThis, { suggestedName, types })
-    }
   }
 }
 
