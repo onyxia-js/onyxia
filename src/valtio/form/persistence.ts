@@ -7,7 +7,7 @@ import type {
   PersistFormDraftOptions,
 } from './types.js'
 
-import { clone, equal, overlaps } from './values.js'
+import { clone, equal, leaves, overlaps, parts, read, write } from './values.js'
 
 // A subscription can end while its storage adapter is still writing.
 const writes = new WeakMap<FormDraftStorage, Map<string, Promise<void>>>()
@@ -81,7 +81,7 @@ export function persistFormDraft<T extends object>(
     }
 
     // JSON omits undefined properties. Restore them before running the app decoder.
-    const cleared = Object.keys(values).filter((key) => values[key] === undefined)
+    const cleared = leaves(values).filter((path) => read(values, path) === undefined)
     const payload = JSON.stringify({
       version: 1,
       savedAt: Date.now(),
@@ -160,7 +160,13 @@ export function persistFormDraft<T extends object>(
       }
 
       if (options.maxAgeMs !== undefined && Date.now() - record.savedAt > options.maxAgeMs) {
-        await enqueue(() => storage.removeItem(storageKey)).catch(() => {})
+        // A different editor can finish saving while this read is in flight.
+        await enqueue(async () => {
+          if ((await storage.getItem(storageKey)) === stored) {
+            await storage.removeItem(storageKey)
+          }
+        }).catch(() => {})
+
         return
       }
 
@@ -169,10 +175,27 @@ export function persistFormDraft<T extends object>(
           throw new Error('Invalid stored form draft')
         }
 
-        for (const key of options.fields) {
-          if (record.cleared.includes(key)) {
-            Object.defineProperty(record.values, key, { value: undefined, enumerable: true })
+        for (const path of record.cleared) {
+          if (typeof path !== 'string') {
+            throw new Error('Invalid cleared field')
           }
+
+          const [key] = parts(path)
+
+          if (!options.fields.some((field) => field === key)) {
+            continue
+          }
+
+          // JSON writes undefined array entries as null and omits object properties.
+          const parent = path.includes('.')
+            ? read(record.values, path.slice(0, path.lastIndexOf('.')))
+            : record.values
+
+          if (Array.isArray(parent) && read(record.values, path) !== null) {
+            throw new Error('Invalid cleared array entry')
+          }
+
+          write(record.values, path, undefined)
         }
       }
 

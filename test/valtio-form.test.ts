@@ -679,3 +679,104 @@ test('explicit draft operations reject without poisoning subsequent writes', asy
   await draft.clear()
   draft.dispose()
 })
+
+test('an expired read cannot remove a newer draft saved by another editor', async () => {
+  const gate = deferred<string>()
+  let saved: string | null = null
+  let first = true
+  const storage = {
+    getItem() {
+      if (first) {
+        first = false
+        return gate.promise
+      }
+
+      return saved
+    },
+    setItem(_: string, value: string) {
+      saved = value
+    },
+    removeItem() {
+      saved = null
+    },
+  }
+
+  function open() {
+    const form = createForm({ initialValues: { name: '' } })
+    const draft = persistFormDraft(form, {
+      storage,
+      key: 'k',
+      fields: ['name'],
+      decode: (v) => v as { name: string },
+      maxAgeMs: 60000,
+    })
+
+    return { form, draft }
+  }
+
+  const stale = open(),
+    fresh = open()
+
+  await fresh.draft.ready
+  fresh.form.values.name = 'new'
+  await fresh.draft.flush()
+  gate.resolve(JSON.stringify({ version: 1, savedAt: 1, values: { name: 'old' } }))
+  await stale.draft.ready
+  expect(JSON.parse(saved ?? '{}').values).toEqual({ name: 'new' })
+  stale.draft.dispose()
+  fresh.draft.dispose()
+})
+
+test('drafts preserve nested undefined, omitted properties and array nulls before decoding', async () => {
+  let saved: string | null = null
+  const storage = {
+    getItem: () => saved,
+    setItem(_: string, value: string) {
+      saved = value
+    },
+    removeItem() {
+      saved = null
+    },
+  }
+
+  function open() {
+    const initialValues = {
+      rows: [
+        {
+          name: 'Ada' as string | undefined,
+          items: ['x', null] as (string | null | undefined)[],
+          details: { nickname: 'A' } as { nickname?: string },
+        },
+      ],
+    }
+
+    const form = createForm({ initialValues })
+    const draft = persistFormDraft(form, {
+      storage,
+      key: 'k',
+      fields: ['rows'],
+      decode: (v) => v as typeof initialValues,
+    })
+
+    return { form, draft }
+  }
+
+  const a = open()
+
+  await a.draft.ready
+  delete a.form.values.rows[0].details.nickname
+  a.form.values.rows[0].name = undefined
+  a.form.values.rows[0].items[0] = undefined
+  await a.draft.flush()
+  a.draft.dispose()
+
+  const b = open()
+
+  await b.draft.ready
+  expect(b.form.values.rows[0].items[0]).toBeUndefined()
+  expect(b.form.values.rows[0].items[1]).toBeNull()
+  expect(b.form.values.rows[0].name).toBeUndefined()
+  expect(Object.hasOwn(b.form.values.rows[0], 'name')).toBe(true)
+  expect(Object.hasOwn(b.form.values.rows[0].details, 'nickname')).toBe(false)
+  b.draft.dispose()
+})
