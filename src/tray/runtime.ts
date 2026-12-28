@@ -522,16 +522,18 @@ export function createTrayRuntime(backend: Backend) {
 
     await backend.beginResidency(token)
 
-    let active = true
+    let release: Promise<void> | undefined
 
     return {
-      async release() {
-        if (!active) {
-          return
-        }
+      release() {
+        release ??= Promise.resolve()
+          .then(() => backend.endResidency(token))
+          .catch((error) => {
+            release = undefined
+            throw error
+          })
 
-        active = false
-        await backend.endResidency(token)
+        return release
       },
     }
   }

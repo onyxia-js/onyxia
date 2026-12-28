@@ -308,3 +308,24 @@ describe('tray runtime', () => {
     ).rejects.toMatchObject({ code: 'registration-failed' })
   })
 })
+
+test('concurrent residency releases share a failure and retry the original hold', async () => {
+  const { backend, residencyStarted } = makeBackend()
+  const attempts: string[] = []
+
+  backend.endResidency = async (token) => {
+    attempts.push(token)
+    if (attempts.length === 1) {
+      throw new Error('release failed')
+    }
+  }
+
+  const hold = await createTrayRuntime(backend).keepAppResident()
+  const results = await Promise.allSettled([hold.release(), hold.release()])
+
+  expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected'])
+  expect(attempts).toEqual(residencyStarted)
+  await hold.release()
+  await hold.release()
+  expect(attempts).toEqual([...residencyStarted, ...residencyStarted])
+})
