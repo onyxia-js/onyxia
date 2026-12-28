@@ -1,3 +1,4 @@
+import { utf8Size } from '../utf8.js'
 import { listAppCommands, runAppCommand } from 'onyxia/app-commands'
 import type { TweakStore } from 'onyxia/tweaks'
 import {
@@ -198,13 +199,15 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
 
           const field = `,"inspection":${JSON.stringify(inspection)}`
 
-          if (text.length + field.length <= budget) {
+          if (utf8Size(text) + utf8Size(field) <= budget) {
             snapshot = { ...base, inspection }
             text = encodeFrame('snapshot', { snapshot })
           }
         }
 
-        const styles = styleCalls(Math.min(48 * 1024, budget - text.length - ',"styles":[]'.length))
+        const styles = styleCalls(
+          Math.min(48 * 1024, budget - utf8Size(text) - ',"styles":[]'.length),
+        )
 
         if (styles.length) {
           text = encodeFrame('snapshot', { snapshot: { ...snapshot, styles } })

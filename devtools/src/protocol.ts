@@ -1,3 +1,4 @@
+import { utf8Size } from './utf8.js'
 import * as z from 'zod/mini'
 import type { AppCommandInfo } from 'onyxia/app-commands'
 import { isCubicBezier } from './values.js'
@@ -213,7 +214,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function parseFrame(text: unknown) {
-  if (typeof text !== 'string' || text.length > maxFrameSize) {
+  if (typeof text !== 'string' || text.length > maxFrameSize || utf8Size(text) > maxFrameSize) {
     return
   }
 
@@ -230,7 +231,7 @@ export function parseFrame(text: unknown) {
 export function encodeFrame(type: string, fields: object = {}) {
   const text = JSON.stringify({ ...fields, v: protocolVersion, type })
 
-  if (text.length > maxFrameSize) {
+  if (text.length > maxFrameSize || utf8Size(text) > maxFrameSize) {
     throw new Error('DevTools frame is too large.')
   }
 

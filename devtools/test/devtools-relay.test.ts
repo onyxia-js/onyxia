@@ -4,6 +4,7 @@ import { createTweakStore } from 'onyxia/tweaks'
 import { startDevtoolsRelay } from '@onyxia-js/devtools/relay'
 import {
   protocolVersion,
+  maxFrameSize,
   encodeFrame,
   isSnapshot,
   parseCommand,
@@ -458,4 +459,59 @@ test('spring tweak frames require a complete pair within the editor bounds', () 
 test('wire frames reject other protocol versions', () => {
   expect(parseFrame(encodeFrame('hello', {}))?.v).toBe(protocolVersion)
   expect(parseFrame(JSON.stringify({ v: protocolVersion + 1, type: 'hello' }))).toBeUndefined()
+})
+
+test('frame limits use UTF-8 bytes in both directions', () => {
+  const overhead = encodeFrame('demo', { value: '' }).length
+  const value = '例'.repeat(80_000) + 'a'.repeat(maxFrameSize - overhead - 240_000)
+  const frame = encodeFrame('demo', { value })
+
+  expect(Buffer.byteLength(frame)).toBe(maxFrameSize)
+  expect(parseFrame(frame)?.value).toBe(value)
+  expect(parseFrame(frame + ' ')).toBeUndefined()
+  expect(() => encodeFrame('demo', { value: value + 'a' })).toThrow('too large')
+})
+
+test('oversized Unicode inspection data leaves the base session connected', async () => {
+  const relay = startDevtoolsRelay(origin)
+  let dispose: (() => void) | undefined
+
+  try {
+    const panel = connect(relay.endpoint + '/panel')
+
+    await panel.opened
+    panel.send('hello', { grant: relay.panelGrant })
+    await panel.next('ready')
+    dispose = connectDevtoolsBridge({
+      endpoint: relay.endpoint,
+      grant: relay.createTicket(),
+      label: 'Web',
+      tweaks: createTweakStore(),
+      openSocket: (url) => new WebSocket(url, { headers: { Origin: origin } }),
+      inspector: {
+        start() {},
+        cancel() {},
+        clear() {},
+        read: () => ({
+          picking: false,
+          element: {
+            id: 1,
+            name: '例'.repeat(90_000),
+            selector: 'div',
+            classes: [],
+            tweakIds: [],
+            styles: {},
+          },
+        }),
+      },
+    })
+
+    const session = (await panel.next('session'))?.session as { snapshot: Record<string, unknown> }
+
+    expect(session.snapshot.tweaks).toEqual([])
+    expect(session.snapshot.inspection).toBeUndefined()
+  } finally {
+    dispose?.()
+    await relay.stop()
+  }
 })

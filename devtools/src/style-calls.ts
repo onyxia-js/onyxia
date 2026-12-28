@@ -1,3 +1,5 @@
+import { utf8Size } from './utf8.js'
+
 export type StyleCall = {
   location: string
   source: string
@@ -29,7 +31,7 @@ export function styleCalls(budget: number): StyleCall[] {
   const result: StyleCall[] = []
 
   for (const entry of Array.from(calls.values()).reverse()) {
-    const cost = JSON.stringify(entry).length + 1
+    const cost = utf8Size(JSON.stringify(entry)) + 1
 
     if (cost > budget) {
       continue
