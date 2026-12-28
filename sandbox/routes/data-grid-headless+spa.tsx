@@ -1,6 +1,7 @@
 import { useSearchParams, type VirtualListHandle } from 'one'
 import { VirtualList } from 'one/ui'
-import { useGridKeyboard, useGridTable, type DataGridOptions } from 'onyxia/data-grid'
+import { useGridKeyboard, useDataGrid, type DataGridOptions } from 'onyxia/data-grid'
+import { useSnapshot } from 'onyxia/valtio'
 import { useRef, useState } from 'react'
 import { people, type Person } from '../components/grid-people'
 
@@ -18,7 +19,8 @@ export default function HeadlessPeopleGrid() {
   const params = useSearchParams()
   const compactOnRemove = params.has('compact-on-remove')
   const [view, setView] = useState(options)
-  const table = useGridTable(view)
+  const { table, state$ } = useDataGrid(view)
+  const { sorting } = useSnapshot(state$)
   const listRef = useRef<VirtualListHandle>(null)
   const [inspected, setInspected] = useState('')
   const [targetId, setTargetId] = useState('1')
@@ -38,7 +40,8 @@ export default function HeadlessPeopleGrid() {
       <div {...keyboard.grid} role="grid" aria-label="Custom people">
         <div role="row" style={{ display: 'flex' }}>
           {columns.map((column) => {
-            const direction = column.getIsSorted()
+            const sort = sorting.find(({ id }) => id === column.id)
+            const direction = sort && (sort.desc ? 'desc' : 'asc')
             const label = String(column.columnDef.header)
             return (
               <div key={column.id} role="columnheader" style={{ width: column.getSize() }}>

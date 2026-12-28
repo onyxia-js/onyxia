@@ -33,7 +33,8 @@ import {
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
 import type { RowData, Table, TableOptions, TableState } from '@tanstack/table-core'
 
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useState } from 'react'
+import { proxy, readonly, ref, type ReadonlyProxy } from 'onyxia/valtio/index.js'
 
 /** DOM-free TanStack features supported by the grid. */
 export const dataGridFeatures = tableFeatures({
@@ -88,31 +89,60 @@ export function createGridTable<T extends RowData>(options: DataGridOptions<T>) 
   })
 }
 
-/** Subscribes a React component to the state of an existing grid table. */
-export function useGridTableState<T extends RowData>(
-  table: Table<typeof dataGridFeatures, T>,
-): TableState<typeof dataGridFeatures> {
-  const subscribe = useMemo(
-    () => (notify: () => void) => {
-      const subscription = table.store.subscribe(notify)
+/** A stable table and its live, read-only state for independently rendered controls. */
+export interface GridController<T extends RowData> {
+  /** TanStack model for row queries and actions. */
+  readonly table: Table<typeof dataGridFeatures, T>
+  /** Read with useSnapshot from onyxia/valtio. Each table state field updates independently. */
+  readonly state$: ReadonlyProxy<TableState<typeof dataGridFeatures>>
+}
 
-      return () => subscription.unsubscribe()
-    },
-    [table],
-  )
+function createController<T extends RowData>(options: DataGridOptions<T>) {
+  const table = createGridTable(options)
+  type State = TableState<typeof dataGridFeatures>
+  const state = proxy({} as State)
+  let previous: State | undefined
 
-  return useSyncExternalStore(subscribe, table.store.get, table.store.get)
+  function sync() {
+    const next = table.store.get()
+
+    // TanStack replaces immutable slices. Keep them opaque so Valtio never
+    // proxies caller-owned values or walks a large selection on a sort change.
+    for (const key of Object.keys(next) as (keyof State)[]) {
+      const value = next[key]
+
+      if (!previous || !Object.is(previous[key], value)) {
+        Reflect.set(state, key, value !== null && typeof value === 'object' ? ref(value) : value)
+      }
+    }
+
+    previous = next
+  }
+
+  sync()
+
+  const grid: GridController<T> = { table, state$: readonly(state) }
+
+  function connect() {
+    const subscription = table.store.subscribe(sync)
+
+    sync()
+    return () => subscription.unsubscribe()
+  }
+
+  return { grid, connect }
 }
 
 /**
- * Binds the headless model to React and keeps caller-owned options current.
+ * Owns a stable grid without subscribing its owner to table changes.
+ * Pass immutable state updates and read the fields you render with useSnapshot.
  *
  * @featured
  */
-export function useGridTable<T extends RowData>(options: DataGridOptions<T>) {
-  const [table] = useState(() => createGridTable(options))
+export function useDataGrid<T extends RowData>(options: DataGridOptions<T>): GridController<T> {
+  const [{ grid, connect }] = useState(() => createController(options))
 
-  table.setOptions(() => ({ ...options, features: dataGridFeatures }))
-  useGridTableState(table)
-  return table
+  grid.table.setOptions(() => ({ ...options, features: dataGridFeatures }))
+  useLayoutEffect(connect, [connect])
+  return grid
 }

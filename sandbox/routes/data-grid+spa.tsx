@@ -1,6 +1,7 @@
 import { One, useSearchParams } from 'one'
 import { Checkbox } from 'one/ui'
-import { captureGridQuery, captureGridRowPinning, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, getGridPagination, getGridRowPage, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, resolveGridRowPinning, streamGridCsv, useGridDisclosure, useGridRangeDraft, useGridTableState, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridTable } from 'onyxia/data-grid'
+import { captureGridQuery, captureGridRowPinning, DataGrid, gridBooleanFilter, exportGridCsv, getGridColumnFacets, getGridColumnSort, getGridFacetSearch, getGridPagination, getGridRowPage, gridDateRangeFilter, gridFacetFilter, parseGridDateRange, resolveGridQuery, resolveGridRowPinning, streamGridCsv, useGridDisclosure, useGridRangeDraft, useDataGrid, type DataGridColumnFilter, type DataGridHandle, type DataGridOptions, type DataGridRequest, type GridCellAddress, type GridCsvProgress, type GridFacetOption, type GridQuery, type GridQueryValidation, type GridController } from 'onyxia/data-grid'
+import { useSnapshot } from 'onyxia/valtio'
 import { saveStreamAs } from 'onyxia/files'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { people as data, type Person } from '../components/grid-people'
@@ -136,8 +137,9 @@ function PeopleFacet({ filter }: { filter: DataGridColumnFilter<Person> }) {
   )
 }
 
-const PeopleSortPanel = memo(function PeopleSortPanel({ table }: { table: GridTable<Person> }) {
-  const { sorting } = useGridTableState(table)
+const PeopleSortPanel = memo(function PeopleSortPanel({ grid }: { grid: GridController<Person> }) {
+  const { table } = grid
+  const { sorting } = useSnapshot(grid.state$)
   const descending = sorting.some(({ id, desc }) => id === 'name' && desc)
   const { open, trigger, panel, dismiss } = useGridDisclosure()
 
@@ -233,6 +235,33 @@ export default function GridExample() {
     }))
   }
 
+  const grid = useDataGrid<Person>({
+    defaultColumn: { filterFn: 'includesString' },
+    data: searchFacet ? facetExampleRows : booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
+    columns: searchFacet ? facetExampleColumns : booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
+    initialState: csvReport ? { columnVisibility: { team: false } } : undefined,
+    getRowId, keepPinnedRows: true, state: { ...query, rowSelection, rowPinning },
+    onRowPinningChange: setRowPinning,
+    enableFilters: !disableFilters,
+    autoResetPageIndex: showSavedQuery ? false : undefined,
+    onPaginationChange: (update) => updateQuery('pagination', update),
+    onSortingChange: (update) => {
+      updateQuery('sorting', update)
+      if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
+    },
+    onGroupingChange: (update) => {
+      updateQuery('grouping', (current) => typeof update === 'function' ? update(current ?? []) : update)
+      if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
+    },
+    onGlobalFilterChange: (update) => updateQuery('globalFilter', update),
+    onColumnFiltersChange: (update) => updateQuery('columnFilters', update),
+    onRowSelectionChange: setRowSelection,
+    isMultiSortEvent: (event) => Boolean(
+      event && typeof event === 'object' &&
+      (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
+    ),
+  })
+
   return (
     <main style={{ padding: 12, paddingTop: 'calc(12px + env(safe-area-inset-top))' }}>
       <h1 id="people-grid-title">People</h1>
@@ -265,37 +294,13 @@ export default function GridExample() {
         } : searchShortcut} columnFilters resizeColumns reorderColumns
         activeColumnFilters={searchParams.has('active-filters')}
         expansionControls={settings}
-        renderSortControls={customSortPanel ? (table) => <PeopleSortPanel table={table} /> : undefined}
+        renderSortControls={customSortPanel ? () => <PeopleSortPanel grid={grid} /> : undefined}
         renderColumnSettings={settings ? (_table, defaults) => (
           <section aria-label="People column settings" data-testid="people-column-settings">
             {defaults}
           </section>
         ) : undefined}
-        options={{
-          data: searchFacet ? facetExampleRows : booleanFilter ? booleanExampleRows : dateFilter ? dateExampleRows : data,
-          columns: searchFacet ? facetExampleColumns : booleanFilter ? booleanColumns : dateFilter ? dateColumns : nested ? (sortGroup ? sortableGroupColumns : nestedColumns) : columns,
-          initialState: csvReport ? { columnVisibility: { team: false } } : undefined,
-          getRowId, keepPinnedRows: true, state: { ...query, rowSelection, rowPinning },
-          onRowPinningChange: setRowPinning,
-          enableFilters: !disableFilters,
-          autoResetPageIndex: showSavedQuery ? false : undefined,
-          onPaginationChange: (update) => updateQuery('pagination', update),
-          onSortingChange: (update) => {
-            updateQuery('sorting', update)
-            if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
-          },
-          onGroupingChange: (update) => {
-            updateQuery('grouping', (current) => typeof update === 'function' ? update(current ?? []) : update)
-            if (showSavedQuery) updateQuery('pagination', (page) => ({ ...page, pageIndex: 0 }))
-          },
-          onGlobalFilterChange: (update) => updateQuery('globalFilter', update),
-          onColumnFiltersChange: (update) => updateQuery('columnFilters', update),
-          onRowSelectionChange: setRowSelection,
-          isMultiSortEvent: (event) => Boolean(
-            event && typeof event === 'object' &&
-            (('altKey' in event && event.altKey) || ('shiftKey' in event && event.shiftKey))
-          ),
-        }}
+        grid={grid}
         searchDebounceMs={debouncedSearch ? 200 : undefined}
         searchResetKey={searchResetKey}
         columnFilterResetKey={searchResetKey}

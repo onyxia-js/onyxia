@@ -68,9 +68,11 @@ import {
 import {
   type DataGridOptions,
   type dataGridFeatures,
-  useGridTable,
+  type GridController,
+  useDataGrid,
 } from 'onyxia/data-grid/model.js'
 
+import { useSnapshot } from 'onyxia/valtio/index.js'
 import { getGridPageSelection } from 'onyxia/data-grid/page-selection.js'
 import { getExpandedGridPageRange, getGridPagination } from 'onyxia/data-grid/pagination.js'
 
@@ -195,11 +197,11 @@ export { useGridColumnHandle } from 'onyxia/data-grid/column-handle.js'
 export type { DataGridOptions } from 'onyxia/data-grid/model.js'
 export { createGridTable } from 'onyxia/data-grid/model.js'
 export { dataGridFeatures } from 'onyxia/data-grid/model.js'
-export { useGridTable } from 'onyxia/data-grid/model.js'
-export { useGridTableState } from 'onyxia/data-grid/model.js'
+export { useDataGrid } from 'onyxia/data-grid/model.js'
+export type { GridController } from 'onyxia/data-grid/model.js'
 
 /** Table instance available to custom renderers. */
-export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
+export type GridTable<T extends RowData> = GridController<T>['table']
 
 type Features = typeof dataGridFeatures
 type GridRow<T extends RowData> = Row<Features, T>
@@ -487,9 +489,24 @@ export interface GridTreeRowPosition {
 }
 
 /** Configuration for the default One grid renderer. */
-export interface DataGridProps<T extends RowData> {
-  /** TanStack data, columns, state, callbacks and model options. */
-  options: DataGridOptions<T>
+export type DataGridProps<T extends RowData> = GridViewProps<T> &
+  (
+    | {
+        /** TanStack options for a table owned by this renderer. */
+        options: DataGridOptions<T>
+        /** Omit when supplying options. */
+        grid?: never
+      }
+    | {
+        /** Existing controller. Configure pagination and column defaults in useDataGrid. */
+        grid: GridController<T>
+        /** Omit when supplying a controller. */
+        options?: never
+      }
+  )
+
+/** Presentation and interaction options shared by both grid ownership modes. */
+export interface GridViewProps<T extends RowData> {
   /** Ref for scrolling to a row or column by its stable ID. */
   gridRef?: Ref<DataGridHandle>
   /** Called when the virtual body reaches its end, for example to request more rows. */
@@ -714,8 +731,46 @@ const pinnedBackground = 'light-dark(#fff, #202020)'
  *
  * @featured
  */
-export function DataGrid<T extends RowData>({
+export function DataGrid<T extends RowData>(props: DataGridProps<T>) {
+  return props.grid ? (
+    <GridView {...props} grid={props.grid} />
+  ) : (
+    <OwnedGrid {...props} options={props.options} />
+  )
+}
+
+function OwnedGrid<T extends RowData>({
   options,
+  ...view
+}: GridViewProps<T> & { options: DataGridOptions<T> }) {
+  const showFilters = view.columnFilters || Boolean(view.renderColumnFilter)
+  const columnDefaults = useMemo<DataGridOptions<T>['defaultColumn']>(
+    () =>
+      showFilters
+        ? { filterFn: 'includesString', ...options.defaultColumn }
+        : options.defaultColumn,
+    [showFilters, options.defaultColumn],
+  )
+
+  const showPagination = view.pagination || Boolean(view.renderPagination)
+  const grid = useDataGrid({
+    keepPinnedRows: false,
+    ...options,
+    defaultColumn: columnDefaults,
+    initialState: {
+      ...options.initialState,
+      pagination: options.initialState?.pagination ?? {
+        pageIndex: 0,
+        pageSize: showPagination ? 25 : Number.MAX_SAFE_INTEGER,
+      },
+    },
+  })
+
+  return <GridView {...view} grid={grid} />
+}
+
+function GridView<T extends RowData>({
+  grid: controller,
   gridRef,
   onEndReached,
   loadMore,
@@ -807,7 +862,12 @@ export function DataGrid<T extends RowData>({
   request: requestState,
   renderRequest,
   hasNextPage,
-}: DataGridProps<T>) {
+}: GridViewProps<T> & { grid: GridController<T> }) {
+  // The full renderer calls table methods that depend on every state slice.
+  useSnapshot(controller.state$)
+
+  const { table } = controller
+  const { options } = table
   const request: DataGridRequest | undefined = requestState
   const keyboardNavigation = treeGrid || enableKeyboardNavigation
   const labels = useMemo(
@@ -824,28 +884,7 @@ export function DataGrid<T extends RowData>({
   )
 
   const showFilters = columnFilters || Boolean(renderColumnFilter)
-  const columnDefaults = useMemo<DataGridOptions<T>['defaultColumn']>(
-    () =>
-      showFilters
-        ? { filterFn: 'includesString', ...options.defaultColumn }
-        : options.defaultColumn,
-    [showFilters, options.defaultColumn],
-  )
-
   const showPagination = pagination || Boolean(renderPagination)
-  const table = useGridTable({
-    keepPinnedRows: false,
-    ...options,
-    defaultColumn: columnDefaults,
-    initialState: {
-      ...options.initialState,
-      pagination: options.initialState?.pagination ?? {
-        pageIndex: 0,
-        pageSize: showPagination ? 25 : Number.MAX_SAFE_INTEGER,
-      },
-    },
-  })
-
   const groups = gridHeaderRows(table)
   const rows = table.getRowModel().rows
   const topRows = table.getTopRows()

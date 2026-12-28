@@ -157,7 +157,7 @@ function DataGridExample() {
 
 ### ![](../../assets/readme-icons/refresh.svg)Style the grid and replace slots
 
-Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. For a completely custom UI use `useGridTable(options)`, then render `table.getHeaderGroups()` and feed `table.getRowModel().rows` to `VirtualList`. With `keyboardNavigation`, focus follows the active cell when pinning moves its row or returns it to the body. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
+Use `className="people-grid"` and selectors such as `.people-grid [data-grid-cell]` to style the default layout. Override individual cells, headers, rows, selection controls, toolbars, or footers. Set `empty="No people found"` to customize the empty result. With `keyboardNavigation`, focus follows the active cell when pinning moves its row or returns it to the body. Use `pinRows` to show row pinning controls, or call `row.pin("top")` and `row.pin("bottom")` from custom controls. The renderer places pinned rows outside the virtual body. Set `options.keepPinnedRows: true` to retain pinned rows across filters and pages when the client still has the data. The model exposes TanStack faceting for custom filters.
 
 ```tsx
 import { DataGrid } from 'onyxia/data-grid'
@@ -992,43 +992,53 @@ function DataGridExample() {
 
 ## Customize rendering and controls
 
-### ![](../../assets/readme-icons/eye.svg)Subscribe a custom control to an existing table
+### ![](../../assets/readme-icons/eye.svg)Share a grid with custom controls
 
-Use `useGridTableState(table)` in a React component that receives an existing table, including components rendered from a grid slot. The table identity stays stable while its controlled or internal state changes. Render from the returned state and use the table’s shared actions to update it. The custom sort panel at `/data-grid?custom-sort-panel` uses this subscription.
+Call `useDataGrid(options)` to own a stable controller. Pass it to `DataGrid` with `grid` and to any controls that share the table. Read `useSnapshot(grid.state$)` in each control and call actions on `grid.table`. Selecting a row leaves a sorting-only subscriber alone. The full table renderer observes every field. The sandbox at `/data-grid?custom-sort-panel` shares a controller with an app-owned sort panel.
 
 ```tsx
-import {
-  DataGrid,
-  getGridColumnSort,
-  useGridTableState,
-} from 'onyxia/data-grid'
+import { DataGrid, useDataGrid, type GridController } from 'onyxia/data-grid'
+import { useSnapshot } from 'onyxia/valtio'
 
-import type { GridTable } from 'onyxia/data-grid'
+type Person = { id: string; name: string }
 
-function DataGridExample() {
-  function SortNameButton({ table }: { table: GridTable<Person> }) {
-    const { sorting } = useGridTableState(table)
-    const pressed = sorting.some(({ id, desc }) => id === 'name' && desc)
-
-    return (
-      <button
-        type="button"
-        aria-pressed={pressed}
-        onClick={() => getGridColumnSort(table, 'name')?.setDirection('desc')}
-      >
-        Sort Name descending
-      </button>
-    )
-  }
+function SortNameButton({ grid }: { grid: GridController<Person> }) {
+  const { sorting } = useSnapshot(grid.state$)
+  const pressed = sorting.some(({ id, desc }) => id === 'name' && desc)
 
   return (
-    <DataGrid
-      options={options}
-      renderSortControls={(table) => <SortNameButton table={table} />}
-    />
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={() => grid.table.setSorting([{ id: 'name', desc: true }])}
+    >
+      Sort Name descending
+    </button>
+  )
+}
+
+function People({ data }: { data: Person[] }) {
+  const grid = useDataGrid<Person>({
+    data,
+    columns: [{ accessorKey: 'name' }],
+    getRowId: (person) => person.id,
+    initialState: { pagination: { pageIndex: 0, pageSize: 25 } },
+    defaultColumn: { filterFn: 'includesString' },
+    keepPinnedRows: false,
+  })
+
+  return (
+    <>
+      <SortNameButton grid={grid} />
+      <DataGrid grid={grid} label="People" selection pagination columnFilters />
+    </>
   )
 }
 ```
+
+<!-- markdown-lint: context -->
+
+With `grid`, the controller owns page size, filter defaults and pinning behavior. Set these in the hook as shown above. Without an initial page size, the controller shows all rows. Passing `options` directly to `DataGrid` keeps the renderer's defaults, including 25 rows when pagination controls are shown. Treat each state field as immutable. Replace controlled arrays and objects when they change. React can still render a child when its parent renders.
 
 ### ![](../../assets/readme-icons/keyboard.svg)Reuse keyboard navigation in a custom renderer
 
@@ -1046,7 +1056,8 @@ The `/data-grid-headless` sandbox uses these bindings without mounting
 import { useRef } from 'react'
 import type { VirtualListHandle } from 'one'
 import { VirtualList } from 'one/ui'
-import { useGridKeyboard, useGridTable } from 'onyxia/data-grid'
+import { useGridKeyboard, useDataGrid, type DataGridOptions } from 'onyxia/data-grid'
+import { useSnapshot } from 'onyxia/valtio'
 
 const visuallyHidden = {
   position: 'absolute',
@@ -1056,8 +1067,10 @@ const visuallyHidden = {
   clipPath: 'inset(50%)',
 } as const
 
-function CustomPeople({ options }) {
-  const table = useGridTable(options)
+function CustomPeople({ options }: { options: DataGridOptions<{ name: string }> }) {
+  const { table, state$ } = useDataGrid(options)
+  // Subscribe to the whole state because the model reads it internally.
+  useSnapshot(state$)
   const listRef = useRef<VirtualListHandle>(null)
   const rows = table.getRowModel().rows
   const columns = table.getVisibleLeafColumns().map(({ id }) => id)
@@ -3743,6 +3756,15 @@ export function streamGridCsv<T extends RowData>(
 ): ReadableStream<Uint8Array>
 ```
 
+#### `useDataGrid`
+
+Owns a stable grid without subscribing its owner to table changes.
+Pass immutable state updates and read the fields you render with useSnapshot.
+
+```ts
+export function useDataGrid<T extends RowData>(options: DataGridOptions<T>): GridController<T>
+```
+
 #### `useGridCellEditor`
 
 Keeps a single draft above the virtualized body and delegates persistence to the app.
@@ -4227,277 +4249,12 @@ export function useGridSearchDraft(
 ): GridSearchDraft
 ```
 
-#### `useGridTable`
-
-Binds the headless model to React and keeps caller-owned options current.
-
-```ts
-export function useGridTable<T extends RowData>(
-  options: DataGridOptions<T>,
-): Table<
-  {
-    coreReactivityFeature: import('@tanstack/table-core/reactivity').TableReactivityBindings
-    columnFacetingFeature: import('@tanstack/table-core').TableFeature
-    columnFilteringFeature: import('@tanstack/table-core').TableFeature
-    columnGroupingFeature: import('@tanstack/table-core').TableFeature
-    columnOrderingFeature: import('@tanstack/table-core').TableFeature
-    columnPinningFeature: import('@tanstack/table-core').TableFeature
-    columnResizingFeature: import('@tanstack/table-core').TableFeature
-    columnSizingFeature: import('@tanstack/table-core').TableFeature
-    columnVisibilityFeature: import('@tanstack/table-core').TableFeature
-    globalFilteringFeature: import('@tanstack/table-core').TableFeature
-    rowAggregationFeature: import('@tanstack/table-core').TableFeature
-    rowExpandingFeature: import('@tanstack/table-core').TableFeature
-    rowPaginationFeature: import('@tanstack/table-core').TableFeature
-    rowPinningFeature: import('@tanstack/table-core').TableFeature
-    rowSelectionFeature: import('@tanstack/table-core').TableFeature
-    rowSortingFeature: import('@tanstack/table-core').TableFeature
-    sortedRowModel: (
-      table: Table<any, any>,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    filteredRowModel: (
-      table: Table<any, any>,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    groupedRowModel: (
-      table: Table<any, any>,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    expandedRowModel: (
-      table: Table<any, any>,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    paginatedRowModel: (
-      table: Table<any, any>,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    facetedRowModel: (
-      table: Table<any, any>,
-      columnId: string,
-    ) => () => import('@tanstack/table-core').RowModel<any, any>
-    facetedMinMaxValues: (
-      table: Table<import('@tanstack/table-core').TableFeatures, any>,
-      columnId: string,
-    ) => () => undefined | [number, number]
-    facetedUniqueValues: (
-      table: Table<import('@tanstack/table-core').TableFeatures, any>,
-      columnId: string,
-    ) => () => Map<any, number>
-    sortFns: {
-      alphanumeric: import('@tanstack/table-core').CreatedSortFn<any, any>
-      alphanumericCaseSensitive: import('@tanstack/table-core').CreatedSortFn<
-        any,
-        any
-      >
-      basic: import('@tanstack/table-core').CreatedSortFn<any, any>
-      datetime: import('@tanstack/table-core').CreatedSortFn<any, any>
-      text: import('@tanstack/table-core').CreatedSortFn<any, any>
-      textCaseSensitive: import('@tanstack/table-core').CreatedSortFn<any, any>
-    }
-    filterFns: {
-      arrIncludes: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      arrIncludesAll: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      arrHas: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      arrIncludesSome: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      between: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      betweenInclusive: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      empty: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      endsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      equals: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      equalsString: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      equalsStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
-        any,
-        any
-      >
-      inDateRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      inNumberRange: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      includesString: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      includesStringSensitive: import('@tanstack/table-core').CreatedFilterFn<
-        any,
-        any
-      >
-      notEmpty: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      startsWith: import('@tanstack/table-core').CreatedFilterFn<any, any>
-      weakEquals: import('@tanstack/table-core').CreatedFilterFn<any, any>
-    }
-    aggregationFns: {
-      sum: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        number
-      >
-      min: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        (number | Date) | undefined
-      >
-      max: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        (number | Date) | undefined
-      >
-      extent: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        [(number | Date) | undefined, (number | Date) | undefined]
-      >
-      mean: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        number | undefined
-      >
-      median: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        number | undefined
-      >
-      unique: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        unknown[]
-      >
-      uniqueCount: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        number
-      >
-      count: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        number
-      >
-      first: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        unknown
-      >
-      last: import('@tanstack/table-core').AggregationFnDef<
-        any,
-        any,
-        unknown,
-        unknown
-      >
-    }
-  },
-  T
->
-```
-
-#### `useGridTableState`
-
-Subscribes a React component to the state of an existing grid table.
-
-```ts
-export function useGridTableState<T extends RowData>(
-  table: Table<typeof dataGridFeatures, T>,
-): TableState<typeof dataGridFeatures>
-```
-
 #### `DataGrid`
 
 Renders a TanStack table through One's shared virtual list.
 
 ```ts
-export function DataGrid<T extends RowData>({
-  options,
-  gridRef,
-  onEndReached,
-  loadMore,
-  renderLoadMore,
-  refresh,
-  renderRefresh,
-  keyboardNavigation: enableKeyboardNavigation,
-  focusNearestRow,
-  recoverFocusedRow,
-  treeGrid,
-  getTreeRowPosition,
-  direction,
-  messages,
-  label,
-  id,
-  'aria-labelledby': labelledBy,
-  'aria-describedby': describedBy,
-  height,
-  estimatedRowHeight,
-  rowHeight,
-  rowMeasurement,
-  rowOverscan,
-  columnOverscan,
-  onBodyRangeChange,
-  style,
-  className,
-  styles,
-  selection,
-  search,
-  searchShortcut,
-  searchDebounceMs,
-  searchResetKey,
-  onSearchPendingChange,
-  renderSearch,
-  renderClearSearch,
-  renderClearFilters,
-  columnFilters,
-  columnFilterResetKey,
-  onColumnFilterPendingChange,
-  facetCounts,
-  renderColumnFilter,
-  columnSettings,
-  expansionControls,
-  renderExpansionControls,
-  renderColumnSettings,
-  sortControls,
-  activeColumnFilters,
-  renderActiveColumnFilters,
-  renderHiddenFilters,
-  renderSortControls,
-  renderHiddenSorts,
-  pagination,
-  rowIndexOffset,
-  renderPagination,
-  resetScrollOnQueryChange,
-  pageSizeOptions,
-  pageNavigation,
-  resizeColumns,
-  reorderColumns,
-  pinRows,
-  renderRowPinning,
-  onRowActivate,
-  onRowReorder,
-  rowReorderPolicy,
-  dragRows,
-  renderRowDragHandle,
-  onRowDragEvent,
-  renderRowDragStatus,
-  renderRowActions,
-  rowActionsWidth: configuredActionsWidth,
-  renderSelectionActions,
-  renderSelectionSummary,
-  getRowLabel,
-  renderHeader,
-  renderCell,
-  onCopyCell,
-  onEditCell,
-  onPasteCell,
-  onPasteText,
-  renderRowExpansion,
-  renderRow,
-  renderPageSelection,
-  renderRowSelection,
-  renderToolbar,
-  renderFooter,
-  renderGrid,
-  empty,
-  renderEmpty,
-  request,
-  renderRequest,
-  hasNextPage,
-}: DataGridProps<T>): import('one/jsx').JSX.Element
+export function DataGrid<T extends RowData>(props: DataGridProps<T>): import('one/jsx').JSX.Element
 ```
 
 ### Types
@@ -4632,8 +4389,39 @@ export type DataGridOptions<T extends RowData> = Omit<
 Configuration for the default One grid renderer.
 
 ```ts
-export interface DataGridProps<T extends RowData> {
-  options: DataGridOptions<T>
+export type DataGridProps<T extends RowData> = GridViewProps<T> &
+  (
+    | {
+        options: DataGridOptions<T>
+        grid?: never
+      }
+    | {
+        grid: GridController<T>
+        options?: never
+      }
+  )
+```
+
+**Properties**
+
+- `options`
+  TanStack options for a table owned by this renderer.
+
+- `grid`
+  Omit when supplying options.
+
+- `grid`
+  Existing controller. Configure pagination and column defaults in useDataGrid.
+
+- `options`
+  Omit when supplying a controller.
+
+#### `GridViewProps`
+
+Presentation and interaction options shared by both grid ownership modes.
+
+```ts
+export interface GridViewProps<T extends RowData> {
   gridRef?: Ref<DataGridHandle>
   onEndReached?: () => void
   loadMore?: DataGridLoadMore
@@ -4783,9 +4571,6 @@ export interface DataGridProps<T extends RowData> {
 ```
 
 **Properties**
-
-- `options`
-  TanStack data, columns, state, callbacks and model options.
 
 - `gridRef`
   Ref for scrolling to a row or column by its stable ID.
@@ -6100,6 +5885,25 @@ export interface GridColumnWidthDraft {
 
 - `discard`
   Cancels the draft and reports whether there was one to cancel.
+
+#### `GridController`
+
+A stable table and its live, read-only state for independently rendered controls.
+
+```ts
+export interface GridController<T extends RowData> {
+  readonly table: Table<typeof dataGridFeatures, T>
+  readonly state$: ReadonlyProxy<TableState<typeof dataGridFeatures>>
+}
+```
+
+**Properties**
+
+- `table`
+  TanStack model for row queries and actions.
+
+- `state$`
+  Read with useSnapshot from onyxia/valtio. Each table state field updates independently.
 
 #### `GridCsvOptions`
 
@@ -8406,7 +8210,7 @@ export interface GridSortControls {
 Table instance available to custom renderers.
 
 ```ts
-export type GridTable<T extends RowData> = ReturnType<typeof useGridTable<T>>
+export type GridTable<T extends RowData> = GridController<T>['table']
 ```
 
 #### `GridTreeRowPosition`
