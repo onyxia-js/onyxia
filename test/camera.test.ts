@@ -133,3 +133,50 @@ test('a late host failure cannot end the next recording', async () => {
   expect(session.snapshot().state).toBe('failed')
   await expect(session.stopRecording()).rejects.toThrow('interrupted')
 })
+
+test('disposing from the starting notification prevents host capture', async () => {
+  let starts = 0
+  const session = createCameraSession(
+    cameraHandle({
+      startRecording: async () => {
+        starts++
+        return { finished: new Promise<CameraRecording>(() => {}) }
+      },
+    }),
+  )
+
+  session.subscribe(({ state }) => {
+    if (state === 'starting') {
+      void session.dispose()
+    }
+  })
+
+  await expect(session.startRecording()).rejects.toThrow('Camera session is disposed')
+  expect(starts).toBe(0)
+  expect(session.snapshot().state).toBe('disposed')
+})
+
+test('disposal waits for a pending host start and stops it once', async () => {
+  const gate = Promise.withResolvers<void>()
+  let stops = 0
+  const session = createCameraSession(
+    cameraHandle({
+      async startRecording() {
+        await gate.promise
+        return { finished: new Promise<CameraRecording>(() => {}) }
+      },
+      async stopRecording() {
+        stops++
+        return { uri: 'file:///take.mp4', duration: 1, width: 10, height: 10 }
+      },
+    }),
+  )
+
+  const starting = session.startRecording()
+  const disposing = session.dispose()
+
+  gate.resolve()
+  await Promise.all([starting, disposing])
+  expect(stops).toBe(1)
+  expect(session.snapshot().state).toBe('disposed')
+})

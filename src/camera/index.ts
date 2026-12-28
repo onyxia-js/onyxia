@@ -95,6 +95,11 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
       }
 
       publish({ state: 'starting', elapsedSeconds: 0 })
+      // A subscriber can dispose synchronously before there is a host promise to stop.
+      if (disposed) {
+        throw new Error('Camera session is disposed')
+      }
+
       try {
         startPromise = camera.startRecording(options)
 
