@@ -180,10 +180,15 @@ describe('global shortcut registry', () => {
     const second = await shortcuts.register({
       id: 'another-binding',
       accelerator: 'Ctrl+Alt+KeyJ',
-      onPress() {},
+      async onPress() {
+        throw new Error('async press failed')
+      },
     })
 
     expect(second.ok).toBe(true)
+    active.values().next().value?.()
+    await Promise.resolve()
+    expect(errors[1]).toEqual(new Error('async press failed'))
     await shortcuts.unregisterAll()
     expect(shortcuts.list()).toHaveLength(0)
     await shortcuts.dispose()

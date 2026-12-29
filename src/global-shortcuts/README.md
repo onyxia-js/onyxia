@@ -104,13 +104,13 @@ if (!result.ok && result.error.code === 'conflict') {
 
 ### ![](../../assets/readme-icons/keyboard.svg)Read shortcut press events
 
-The `onPress` event includes the registration `id`, canonical accelerator, and a millisecond timestamp. A thrown handler error is sent to `onError`; without that option it is surfaced as an asynchronous unhandled rejection.
+The `onPress` event includes the registration `id`, canonical accelerator, and a millisecond timestamp. Thrown errors and rejected promises from the handler reach `onError`. Without that option, failures surface as unhandled rejections.
 
 ```ts
 import { createGlobalShortcuts } from 'onyxia/global-shortcuts'
 
 const shortcuts = createGlobalShortcuts({
-  onError: (error, event) => console.error(event.id, error),
+  onError: (error) => console.error(error),
 })
 const result = await shortcuts.register({
   id: 'quick-entry',
@@ -259,7 +259,7 @@ export interface CreateGlobalShortcutsOptions {
 **Properties**
 
 - `onError`
-  Called when an `onPress` handler throws; otherwise rethrown asynchronously.
+  Called when an `onPress` handler throws or rejects; otherwise rethrown asynchronously.
 
 #### `GlobalShortcut`
 

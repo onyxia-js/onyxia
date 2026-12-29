@@ -187,6 +187,6 @@ export interface GlobalShortcuts {
 
 /** Options accepted by `createGlobalShortcuts`. */
 export interface CreateGlobalShortcutsOptions {
-  /** Called when an `onPress` handler throws; otherwise rethrown asynchronously. */
+  /** Called when an `onPress` handler throws or rejects; otherwise rethrown asynchronously. */
   onError?(error: unknown): void
 }

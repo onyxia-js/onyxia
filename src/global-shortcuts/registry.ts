@@ -216,11 +216,13 @@ export function createRegistry(backend: HotkeyBackend): RegistryApi {
         }
 
         try {
-          options.onPress({
-            id: options.id,
-            accelerator: accelerator.text,
-            timestamp: Date.now(),
-          })
+          void Promise.resolve(
+            options.onPress({
+              id: options.id,
+              accelerator: accelerator.text,
+              timestamp: Date.now(),
+            }),
+          ).catch(report)
         } catch (error) {
           report(error)
         }
