@@ -7,6 +7,7 @@ import {
 } from 'onyxia/controls/select.js'
 
 import { cx } from 'onyxia/cx/index.js'
+import { Rounded } from 'onyxia/polish/corners.js'
 
 /** Button element props and the variant selections accepted by its Panda recipe. */
 export type PandaButtonProps<Variants> = Omit<JSX.IntrinsicElements['button'], 'ref'> & {
@@ -130,7 +131,7 @@ export function createButton<Variants = never>(recipe: string | ((variants?: Var
     ref,
   ) {
     return (
-      <button
+      <Rounded.button
         {...props}
         ref={ref}
         type={type}

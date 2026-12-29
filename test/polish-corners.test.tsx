@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { generatePath } from '@lisse/core/path'
 import { act, create } from 'react-test-renderer'
 import { TextInput } from 'onyxia/controls'
+import { createButton } from 'onyxia/pandacss'
 import { PolishProvider, Surface } from 'onyxia/polish'
 import { SmoothCorners } from 'onyxia/smooth-corners'
 
@@ -26,12 +27,18 @@ test('rounded controls inherit the renderer, preserve refs and stop observing on
   }
 
   const corners = SmoothCorners.configure({ smoothing: 0.35, curve: 'squircle' })
+  const Button = createButton(() => 'recipe')
+  const buttonRef = { current: null }
   const node = {}
   const ref = { current: null }
   const tree = (enabled: boolean) => (
     <PolishProvider corners={corners}>
       <PolishProvider corners={enabled ? undefined : false}>
         <TextInput label="Search" ref={ref} disabled />
+        <Button ref={buttonRef} />
+        <Button style={{ borderRadius: 9 }} />
+        <Button style={{ borderRadius: 999 }} />
+        <Button style={{ clipPath: 'inset(2px)' }} />
         <Surface radius={11} smoothing={0.8}>
           Card
         </Surface>
@@ -48,7 +55,8 @@ test('rounded controls inherit the renderer, preserve refs and stop observing on
       root = create(tree(true), { createNodeMock: () => node })
     })
 
-    expect(observers.size).toBe(2)
+    expect(observers.size).toBe(5)
+    expect(buttonRef.current).toBe(node)
     expect(ref.current).toBe(node)
 
     const input = () => root.root.findByType('input').props
@@ -68,6 +76,17 @@ test('rounded controls inherit the renderer, preserve refs and stop observing on
         `path("${generatePath(width, 40, { radius: 6, smoothing: 0.35 })}")`,
       )
 
+      const [recipe, rounded, pill, custom] = root.root.findAllByType('button')
+
+      expect(recipe.props.style.clipPath).toBe(input().style.clipPath)
+      expect(rounded.props.style).toMatchObject({
+        borderRadius: 9,
+        clipPath: `path("${corners.path(width, 40, 9)}")`,
+      })
+
+      expect(pill.props.style).toEqual({ borderRadius: 999 })
+      expect(custom.props.style.clipPath).toBe('inset(2px)')
+
       const card = root.root.findAllByType('div').find((el) => el.children.includes('Card'))
 
       expect(card?.props.style.clipPath).toBe(
@@ -77,6 +96,7 @@ test('rounded controls inherit the renderer, preserve refs and stop observing on
 
     await act(() => root.update(tree(false)))
     expect(observers.size).toBe(0)
+    expect(root.root.findAllByType('button')[0].props.style?.clipPath).toBeUndefined()
     expect(input().style?.clipPath).toBeUndefined()
     expect(ref.current).toBe(node)
   } finally {
