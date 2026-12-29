@@ -4,7 +4,7 @@ hype: 63
 
 ### Export documents on Android
 
-[Files](../src/files/README.md) now opens the Android system document picker for exports. A successful save waits for the destination stream to close.
+[Files](https://github.com/onyxia-js/onyxia/blob/main/src/files/README.md) now opens the Android system document picker for exports. `saveAs()` reports success only after the destination stream closes.
 
 ```ts
 import { saveAs } from 'onyxia/files'

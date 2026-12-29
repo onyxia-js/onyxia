@@ -4,7 +4,7 @@ hype: 25
 
 ### Load blocking assets on React 18
 
-[Asset boundaries](../src/suspense/README.md) can now suspend and retry on React 18 without importing React 19's `use` hook.
+[Asset boundaries](https://github.com/onyxia-js/onyxia/blob/main/src/suspense/README.md) can now suspend and retry on React 18 without importing React 19's `use` hook.
 
 ```tsx
 import { Suspense } from 'react'

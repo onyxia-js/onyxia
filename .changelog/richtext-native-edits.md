@@ -4,7 +4,7 @@ hype: 58
 
 ### Preserve native rich-text edits
 
-[Native rich text](../src/richtext/README.md) keeps the selected formatting boundary when identical characters repeat. Typing into an empty list or quote stays in the first block. A multiline paste sends one completed document to `onChange`. Link commands return `false` when the selection cannot accept a link.
+[Native rich text](https://github.com/onyxia-js/onyxia/blob/main/src/richtext/README.md) now respects the cursor position when the same character appears on both sides of a formatting change. Typing into an empty list or quote stays in the first block. A multiline paste sends one completed document to `onChange`. Link commands return `false` when the selection cannot accept a link.
 
 ```tsx
 import { useRef } from 'react'

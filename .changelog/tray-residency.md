@@ -2,9 +2,9 @@
 hype: 15
 ---
 
-### Retry a failed macOS residency release
+### Retry `release()` on macOS tray apps
 
-Concurrent [tray residency](../src/tray/README.md) releases share one operation. If it fails, calling `release()` again retries the same hold.
+Concurrent calls to `release()` on the same [tray residency hold](https://github.com/onyxia-js/onyxia/blob/main/src/tray/README.md) share one request. If it fails, call `release()` again to retry.
 
 ```ts
 import { keepAppResident } from 'onyxia/tray'

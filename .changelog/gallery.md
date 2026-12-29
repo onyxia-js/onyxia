@@ -2,11 +2,12 @@
 hype: 65
 ---
 
-### Describe screenshots and videos alongside features
+### Define screenshot and video recipes alongside features
 
-Describe real UI interactions in [Gallery recipes](../src/gallery/README.md). Use `within` to match text or buttons inside a named dialog or region. Agents can use `onyxia-gallery list --json` to find output paths. Run `onyxia-gallery serve` to browse saved media in a separate DevTools window.
+Define [Gallery recipes](https://github.com/onyxia-js/onyxia/blob/main/src/gallery/README.md) in a feature’s `*.gallery.ts` file and export them with `export default`. Use `within` to target a button or text inside a named region or dialog.
 
 ```ts
+// src/home.gallery.ts
 import { gallery } from 'onyxia/gallery'
 
 export default gallery('home', {
@@ -21,7 +22,7 @@ export default gallery('home', {
 })
 ```
 
-Default-export `*.gallery.ts` files directly. Share checkpoint actions with tests and replay a whole journey once or stop at a stable ID. Drivers resolve named inputs from fixtures.
+Share a journey with tests. Pass a checkpoint ID to `runGallery()` to stop there, or omit it to replay the whole journey. The driver supplies the value for `explanation` from a fixture.
 
 ```ts
 // src/member/appeal.gallery.ts
@@ -38,6 +39,13 @@ export function review(driver: GalleryDriver) {
 }
 ```
 
+List the output paths for capture agents, then serve the saved media and open **Window → Gallery** in desktop DevTools.
+
+```sh
+onyxia-gallery list --json
+onyxia-gallery serve
+```
+
 #### Limitations
 
-Agents supply PNGs and MP4s using platform capture tools.
+Recipes describe the steps. Agents use platform capture tools to save PNGs and MP4s.

@@ -4,19 +4,34 @@ hype: 72
 
 ### Record longer takes directly to a file
 
-[Recorders](../src/recorder/README.md) can write WAV audio to an app-private cache file without returning a full byte array. Cancelling a pending microphone request prevents late capture. A previous take finishing late cannot cancel its replacement, and subscriber exceptions no longer discard completed recordings. Handle the new `limited` and `finalizing` states in exhaustive state checks.
+Use [`createFileRecorder()`](https://github.com/onyxia-js/onyxia/blob/main/src/recorder/README.md#record-directly-to-a-file) to stream WAV audio to an app-private cache file without loading the whole recording into JavaScript.
+
+**Compatibility change** — Add `limited` and `finalizing` to exhaustive recorder state checks. At the duration limit, capture stops in `limited`. Call `stop()` to finalize the file and await it before starting another take.
 
 ```ts
 import { createFileRecorder } from 'onyxia/recorder'
 
-const recorder = createFileRecorder()
-await recorder.start({ maxDurationSeconds: 600 })
-// When the user stops or the recorder reaches the limit
-const take = await recorder.stop()
-console.log(take.path)
-recorder.dispose()
+async function recordTenMinutes() {
+  const recorder = createFileRecorder()
+  try {
+    await recorder.start({ maxDurationSeconds: 600 })
+    await new Promise<void>((resolve, reject) => {
+      recorder.subscribe(({ state, error }) => {
+        if (state === 'limited') resolve()
+        if (state === 'error') reject(error)
+      })
+    })
+    const take = await recorder.stop()
+    return take.path
+  } finally {
+    recorder.dispose()
+  }
+}
 ```
+
+Cancelling while microphone permission is pending now prevents capture from starting. A late result from an earlier take can no longer cancel the next one, and errors in subscribers no longer discard completed recordings.
 
 #### Limitations
 
-Web file recording requires origin-private file storage. Move or delete completed cache files when finished.
+- On the web, file recording requires origin-private file storage and fails if pending writes exceed 4 MiB.
+- Move or delete completed cache files when you’re done with them.

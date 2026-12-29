@@ -2,9 +2,9 @@
 hype: 38
 ---
 
-### Keep invalid edits visible
+### Keep invalid dates visible and incomplete PINs out of form data
 
-[Date and time fields](../src/controls/README.md) keep invalid edits on blur and exclude the previous value from form data. PIN fields exclude partial codes. Web forms check both constraints before submitting.
+[Date and time fields](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md) keep invalid text visible when focus leaves the field. Form data omits the previous valid value and any incomplete PIN. On the web, either error blocks submission.
 
 ```tsx
 import { DateInput, PinInput } from 'onyxia/controls'

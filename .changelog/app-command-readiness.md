@@ -4,7 +4,9 @@ hype: 38
 
 ### Discover commands that can run after navigation
 
-DevTools and the command palette can now offer a screen-owned action before its screen mounts. **Compatibility change** — `availability.ready` now includes actions that can start by navigating. Check `route` only in the ready branch. It appears only when navigation is required.
+DevTools and the command palette can offer an action before its screen mounts.
+
+**Compatibility change** — `availability.ready` now means dispatch can start, even if the app needs to navigate first. Read `availability.route` only when `ready` is true. The route is present only when navigation is required.
 
 ```ts
 import { listAppCommands } from 'onyxia/app-commands'

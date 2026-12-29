@@ -4,7 +4,7 @@ hype: 28
 
 ### Keep single-line inputs at their intended height
 
-Single-line inputs and segmented date and time fields now use the configured control height even when the native editor has a larger intrinsic size. The Panda text input recipe applies height, padding and typography directly. Field descriptions and errors follow the field gap without extra paragraph margins.
+Single-line inputs and segmented date and time fields now use the configured control height even when the native editor would normally be taller. The Panda text input recipe applies height, padding and typography directly. The field gap now controls spacing around descriptions and errors without extra paragraph margins.
 
 ```tsx
 import { DateInput, Field, TextInput } from 'onyxia/controls'
@@ -24,7 +24,7 @@ function Project() {
 }
 ```
 
-See the [Panda CSS guide](../src/pandacss/README.md) for setup.
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md) for setup.
 
 #### Limitations
 

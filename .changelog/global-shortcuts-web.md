@@ -2,9 +2,9 @@
 hype: 20
 ---
 
-### Identify web shortcut support
+### Detect the web host when checking global shortcuts
 
-[Global shortcut](../src/global-shortcuts/README.md) availability now identifies the web host in packaged One apps.
+[Global shortcut](https://github.com/onyxia-js/onyxia/blob/main/src/global-shortcuts/README.md) checks in packaged web apps now report `platform: "web"` and `supported: false`.
 
 ```ts
 import { getGlobalShortcutSupport } from 'onyxia/global-shortcuts'

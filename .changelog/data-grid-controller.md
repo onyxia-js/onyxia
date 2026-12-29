@@ -4,7 +4,9 @@ hype: 58
 
 ### Share a grid with independently updating controls
 
-Use a stable controller to share one table between `DataGrid` and custom controls. A sorting indicator can now skip selection updates. **Breaking change** — replace `useGridTable(options)` with `useDataGrid(options)` and access the table through `grid.table`. Replace `useGridTableState(table)` with `useSnapshot(grid.state$)`.
+Share one table between `DataGrid` and custom controls. A component that reads only `sorting` can skip re-rendering when the row selection changes.
+
+**Breaking change** — Replace `useGridTable(options)` with `useDataGrid(options)`. Access the table through `grid.table` and replace `useGridTableState(table)` with `useSnapshot(grid.state$)`.
 
 ```tsx
 import { DataGrid, useDataGrid, type GridController } from 'onyxia/data-grid'

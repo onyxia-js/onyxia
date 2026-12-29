@@ -2,9 +2,9 @@
 hype: 15
 ---
 
-### Release pending sounds once
+### Avoid releasing a sound player twice during loading
 
-Replacing a loading clip or disposing a [sound bank](../src/sounds/README.md) now releases its player once.
+Replacing a clip or disposing a [sound bank](https://github.com/onyxia-js/onyxia/blob/main/src/sounds/README.md) while a clip loads now releases the player exactly once.
 
 ```ts
 import { createSoundBank } from 'onyxia/sounds'

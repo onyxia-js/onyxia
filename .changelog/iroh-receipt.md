@@ -2,9 +2,9 @@
 hype: 42
 ---
 
-### Keep completed transfers after connection teardown
+### Keep received files if the connection fails after acknowledgement
 
-[Iroh](../src/iroh/README.md) now preserves received attachments if the connection reports a failure after the final acknowledgement stream closes.
+[Iroh](https://github.com/onyxia-js/onyxia/blob/main/src/iroh/README.md) now treats a transfer as complete once the final acknowledgement stream closes. A later connection error no longer discards the attachment.
 
 ```ts
 import { transferFile, type TransferConnection } from 'onyxia/iroh'

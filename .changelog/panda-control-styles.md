@@ -4,7 +4,9 @@ hype: 38
 
 ### Keep Panda controls legible across themes
 
-Checked boxes and switches use a contrasting foreground in dark mode. Rich text uses the same inset on web and native, and macOS no longer paints two copies of the text. Color sliders show the full track, and the command palette recipe supplies a backdrop and panel even when the built-in styles are disabled.
+In dark mode, checkboxes and switches now use a contrasting foreground when checked. Color sliders show the full track, and the command palette recipe supplies a backdrop and panel even with `unstyled` enabled.
+
+Rich text now has the same inset on web and native. On macOS, the editor no longer draws the text twice.
 
 ```tsx
 import { CommandPalette } from 'onyxia/app-commands/palette'
@@ -37,4 +39,4 @@ function Appearance({ reset }: { reset: () => void }) {
 }
 ```
 
-See the [Panda CSS guide](../src/pandacss/README.md) for setup.
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md) for setup.

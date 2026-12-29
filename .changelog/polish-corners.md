@@ -6,7 +6,7 @@ hype: 69
 
 Choose a curve once for rounded controls, Panda buttons and surfaces. Apps using ordinary corners can now import `Surface` without bundling Lisse.
 
-**Compatibility change** — If you used `Surface smooth` or `surface.smoothing`, pass a renderer to `PolishProvider` to keep smoothing enabled.
+**Compatibility change** — If you used `Surface smooth` or `surface.smoothing`, pass the result of `SmoothCorners.configure()` to the `corners` prop on `PolishProvider` to keep smoothing enabled.
 
 ```tsx
 import { TextInput } from 'onyxia/controls'
@@ -29,7 +29,7 @@ function Profile() {
 }
 ```
 
-See [corner defaults](../src/polish/README.md#set-corner-defaults) for nested overrides.
+See [corner defaults](https://github.com/onyxia-js/onyxia/blob/main/src/polish/README.md#set-corner-defaults) for nested overrides.
 
 #### Limitations
 

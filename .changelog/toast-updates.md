@@ -2,9 +2,9 @@
 hype: 22
 ---
 
-### Let completed notifications expire
+### Let loading toasts expire after success
 
-Changing a [toast](../src/controls/README.md) type now applies the new duration and announcement priority unless you supplied your own.
+Changing the type of a [toast](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#show-toast-notifications) now applies the new type’s default duration and announcement priority. Explicit overrides still take precedence.
 
 ```ts
 import { createToaster } from 'onyxia/controls'

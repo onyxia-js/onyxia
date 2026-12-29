@@ -2,9 +2,9 @@
 hype: 20
 ---
 
-### Keep DevTools connected with multilingual inspector data
+### Keep DevTools connected when inspection data is too large
 
-The [DevTools bridge](../devtools/src/bridge/README.md) now skips optional inspection data that exceeds the UTF-8 frame budget. The protocol checks the same byte limit as the relay.
+The [DevTools bridge](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) now skips optional inspection data that would exceed the relay’s message size limit. `encodeFrame()` checks the size in UTF-8 bytes, so a message can exceed the limit even when its character count looks safe.
 
 ```ts
 import { encodeFrame } from '@onyxia-js/devtools/protocol'

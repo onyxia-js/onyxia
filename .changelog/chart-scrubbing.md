@@ -4,7 +4,7 @@ hype: 25
 
 ### Resume chart scrubbing after a data refresh
 
-[Charts](../src/charts/README.md) clear an active scrub when the plot empties. The next press works when data returns.
+[Charts](https://github.com/onyxia-js/onyxia/blob/main/src/charts/README.md) now end the current scrub when a refresh empties the plot. You can scrub again as soon as the data returns.
 
 ```tsx
 import { Chart } from 'onyxia/charts'

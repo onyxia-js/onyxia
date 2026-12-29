@@ -15,4 +15,4 @@ export const Submit = createButton(styles.submit)
 export const Field = createControl(TextInput, styles.field)
 ```
 
-See the [Panda CSS guide](../src/pandacss/README.md#bind-static-classes-from-an-app-stylesheet) for the stylesheet and usage example.
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md#bind-static-classes-from-an-app-stylesheet) for the stylesheet and usage example.
