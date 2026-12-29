@@ -1,5 +1,5 @@
 import type { JSX } from 'one/jsx-runtime'
-import { createElement, forwardRef, type ComponentType, type ReactElement } from 'react'
+import { createElement, forwardRef, type ComponentType } from 'react'
 import {
   Select as ControlSelect,
   type SelectPart,
@@ -146,12 +146,7 @@ export function createButton<Variants>(recipe: (variants?: Variants) => string) 
 export function createSelect<Variants>(
   recipe: (variants?: Variants) => Partial<Record<SelectPart, string>>,
 ) {
-  return function Select({
-    variants,
-    classNames,
-    unstyled,
-    ...props
-  }: PandaSelectProps<Variants>): ReactElement {
+  return function Select({ variants, classNames, unstyled, ...props }: PandaSelectProps<Variants>) {
     const defaults = unstyled ? {} : recipe(variants)
     const merged = { ...defaults }
 
