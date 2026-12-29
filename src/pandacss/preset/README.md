@@ -23,6 +23,20 @@ export default defineConfig({
 })
 ```
 
+### ![](../../../assets/readme-icons/palette.svg)Theme plain HTML
+
+Set `globalCss` to `pandaReset` to style plain HTML with the preset's tokens. This generates the [standalone reset](../../reset/README.md) rules in Panda's base layer. Recipes and utilities can override them. Use only one reset. If you already have global styles, spread the reset first so your rules win.
+
+```ts
+import { defineConfig } from '@pandacss/dev'
+import { pandaPreset, pandaReset } from 'onyxia/pandacss/preset'
+
+export default defineConfig({
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
+  globalCss: { ...pandaReset, body: { lineHeight: '1.6' } },
+})
+```
+
 ### ![](../../../assets/readme-icons/palette.svg)Override tokens and theme colors
 
 Apps can replace scale values through `theme.extend.tokens` and light/dark colors through `theme.extend.semanticTokens`. Shared control, chart, and image-crop defaults use tokens under `colors.onyxia`; for example, change `spacing.3`, `fontSizes.sm`, and `colors.onyxia.chart.grid` without referring to component CSS properties.
@@ -97,4 +111,12 @@ colors under colors.onyxia, and app-overridable component variants.
 
 ```ts
 export const pandaPreset: Preset;
+```
+
+#### `pandaReset`
+
+Optional global styles for plain HTML. Set globalCss to pandaReset alongside pandaPreset.
+
+```ts
+export const pandaReset: NonNullable<Preset['globalCss']>;
 ```

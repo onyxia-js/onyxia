@@ -1,6 +1,8 @@
 import { cp, rm } from 'node:fs/promises'
 import { $, Glob } from 'bun'
 
+import { resetRules } from '../src/reset/rules'
+
 await $`tsc`
 await $`ark emit`
 await $`tsc -p tsconfig.web.json`
@@ -19,6 +21,27 @@ async function copySource(path: string) {
 }
 
 async function copyAssets() {
+  const css = Object.entries(resetRules(false)).map(([selector, declarations]) => {
+    const body = Object.entries(declarations).map(([key, value]) => {
+      const property = key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+
+      return `  ${property}: ${value};`
+    })
+
+    return `${selector} {\n${body.join('\n')}\n}`
+  })
+
+  const path = 'src/reset/reset.module.css'
+  const generated = '/* Generated from rules.ts by bun run build. */\n' + css.join('\n\n') + '\n'
+
+  if (
+    (await Bun.file(path)
+      .text()
+      .catch(() => '')) !== generated
+  ) {
+    await Bun.write(path, generated)
+  }
+
   for await (const path of new Glob('**/*.module.css').scan('src')) {
     await copySource(path)
   }

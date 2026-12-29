@@ -14,6 +14,11 @@ import type { Preset, RecipeConfig, SlotRecipeConfig } from '@pandacss/dev'
 import type { SelectPart } from 'onyxia/controls/select.js'
 import type { SliderPart } from 'onyxia/controls/widgets.js'
 
+import { resetRules } from 'onyxia/reset/rules.js'
+
+/** Optional global styles for plain HTML. Set globalCss to pandaReset alongside pandaPreset. */
+export const pandaReset: NonNullable<Preset['globalCss']> = resetRules(true)
+
 const focusRing = {
   outline: '2px solid',
   outlineColor: 'onyxia.ring',

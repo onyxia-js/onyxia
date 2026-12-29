@@ -50,6 +50,7 @@ const moduleStatuses = {
   './lottie': 'experimental',
   './pandacss': 'experimental',
   './pandacss/preset': 'experimental',
+  './reset': 'experimental',
   './polish': 'experimental',
   './pulsar': 'experimental',
   './power-search': 'experimental',

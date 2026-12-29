@@ -9,15 +9,16 @@ Panda styling for Onyxia UI controls (Gluestack-inspired defaults, app-owned var
 
 ### ![](../../assets/readme-icons/refresh.svg)Configure the Panda preset
 
-Add the [Onyxia preset](./preset/README.md) to the app's Panda config. It defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens; the Panda presets provide the standard utilities.
+Add the [Onyxia preset](./preset/README.md) to the app's Panda config. It defines Onyxia spacing, sizing, typography, radius, and light/dark semantic color tokens; the Panda presets provide the standard utilities. Include the optional [`globalCss: pandaReset`](./preset/README.md#theme-plain-html) to theme plain HTML before adding recipes.
 
 ```ts
 // panda.config.ts
 import { defineConfig } from '@pandacss/dev'
-import { pandaPreset } from 'onyxia/pandacss/preset'
+import { pandaPreset, pandaReset } from 'onyxia/pandacss/preset'
 
 export default defineConfig({
   presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
+  globalCss: pandaReset,
   include: ['routes/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}'],
   outdir: 'styled-system',
   cssVarRoot: ':where(:root)',

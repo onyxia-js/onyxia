@@ -48,6 +48,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 - [`onyxia/power-search`](src/power-search/README.md) — Structured filter editor for One apps (field and operator selection, removable filter tokens, custom value editors)
 - [`onyxia/pulsar`](src/pulsar/README.md) — Software Mansion haptics for One on iOS and Android (system presets, custom patterns, realtime intensity and sharpness)
 - [`onyxia/recorder`](src/recorder/README.md) — Cross-platform microphone capture for One apps (PCM WAV output, metering, interruption-aware lifecycle)
+- [`onyxia/reset`](src/reset/README.md) — Default styles for plain HTML (inherited typography, light and dark colors, keyboard focus rings)
 - [`onyxia/richtext`](src/richtext/README.md) — Cross-platform Tiptap StarterKit editing with an app-owned surface (shared HTML, native text input, schema-driven commands and history)
 - [`onyxia/scenarios`](src/scenarios/README.md) — Temporary environments for real app flows (typed sample responses, shared setup, automatic cleanup)
 - [`onyxia/scenarios/app-commands`](src/scenarios/app-commands/README.md) — Development controls for scenarios (discoverable IDs, activation, reset, cleanup)
@@ -142,7 +143,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`Monitor`](src/controls/index.ts#L155),
 [`MonitorProps`](src/controls/index.ts#L163),
 [`NumberInput`](src/controls/editors.tsx#L308),
-[`pandaPreset`](src/pandacss/preset/index.ts#L893),
+[`pandaPreset`](src/pandacss/preset/index.ts#L979),
 [`parseGradient`](src/controls/index.ts#L166),
 [`PathEditor`](src/controls/index.ts#L164),
 [`PathEditorProps`](src/controls/index.ts#L165),
@@ -620,6 +621,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`PaletteCommand`](src/app-commands/palette/index.tsx#L27),
 [`PandaButtonProps`](src/pandacss/index.tsx#L12),
 [`PandaControlProps`](src/pandacss/index.tsx#L32),
+[`pandaReset`](src/pandacss/preset/index.ts#L20),
 [`PandaSelectProps`](src/pandacss/index.tsx#L20),
 [`parseAccelerator`](src/global-shortcuts/accelerator.ts#L430),
 [`parseGridDateRange`](src/data-grid/date-range.ts#L19),
