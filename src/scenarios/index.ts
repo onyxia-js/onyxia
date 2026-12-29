@@ -4,11 +4,25 @@ import { type } from 'arktype'
 const scenarioId = type(/^[a-zA-Z][\w.-]{0,113}$/)
 const semanticName = type(/\S/)
 const marker = Symbol.for('onyxia.scenarios.boundary')
+const group = Symbol.for('onyxia.scenarios.group')
 const bind = Symbol.for('onyxia.scenarios.response')
 type Operation<A extends unknown[], T> = (...args: A) => Promise<T>
 
 /** A callable asynchronous dependency that can receive a scenario response. */
 export type Boundary<A extends unknown[], T> = Operation<A, T> & { readonly [marker]: true }
+
+type Methods<S> = { [K in keyof S]-?: Operation<never[], unknown> }
+type Response<A extends unknown[], T> = T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>)
+type Overrides<S extends Methods<S>> = {
+  [K in keyof S]?: Response<Parameters<S[K]>, Awaited<ReturnType<S[K]>>>
+}
+
+/** A flat adapter whose methods can be mocked individually or together. */
+export type BoundaryGroup<S extends Methods<S>> = {
+  readonly [group]: true
+} & {
+  readonly [K in keyof S]: Boundary<Parameters<S[K]>, Awaited<ReturnType<S[K]>>>
+}
 
 /** A response that gets fresh state and cancellation for each mock installation. */
 export interface ScenarioResponse<T> {
@@ -73,10 +87,9 @@ export interface ScenarioContext {
   /** Aborted before teardown. Pass it to timers and transports that support cancellation. */
   readonly signal: AbortSignal
   /** Replace an operation with a result or a typed responder. Later overrides win. */
-  mock<A extends unknown[], T>(
-    operation: Boundary<A, T>,
-    response: NoInfer<T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>)>,
-  ): void
+  mock<A extends unknown[], T>(operation: Boundary<A, T>, response: NoInfer<Response<A, T>>): void
+  /** Install a partial set of responses. Each supplied method replaces its previous response. */
+  mock<S extends Methods<S>>(operations: BoundaryGroup<S>, responses: NoInfer<Overrides<S>>): void
   /** Register cleanup immediately after acquiring a resource. Cleanup runs in reverse order. */
   defer(cleanup: () => void | Promise<void>): void
 }
@@ -103,6 +116,38 @@ export function defineScenario(definition: Scenario): Scenario {
   return definition
 }
 
+// Inspect descriptors so neither adapter discovery nor mock installation runs getters.
+function scenarioEntries(value: unknown): [string, unknown][] {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
+  ) {
+    throw new Error('Expected a plain scenario object')
+  }
+
+  return Reflect.ownKeys(value).map((key) => {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+
+    if (
+      typeof key !== 'string' ||
+      !semanticName.allows(key) ||
+      !descriptor?.enumerable ||
+      !('value' in descriptor)
+    ) {
+      throw new Error('Expected named, enumerable scenario properties without accessors')
+    }
+
+    return [key, descriptor.value]
+  })
+}
+
+function bindResponse(response: unknown, signal: AbortSignal) {
+  return response && typeof response === 'object' && bind in response
+    ? (response as ScenarioResponse<unknown>)[bind](signal)
+    : response
+}
+
 function createSession(definition: Scenario) {
   const controller = new AbortController()
   const { signal } = controller
@@ -111,18 +156,36 @@ function createSession(definition: Scenario) {
   const context: ScenarioContext = {
     id: definition.id,
     signal,
-    mock(operation, response) {
+    mock(operation: unknown, response: unknown) {
       signal.throwIfAborted()
-      if (!operation[marker]) {
+      if (typeof operation === 'function' && marker in operation && operation[marker] === true) {
+        responses.set(operation, bindResponse(response, signal))
+        return
+      }
+
+      if (
+        !operation ||
+        typeof operation !== 'object' ||
+        !(group in operation) ||
+        operation[group] !== true
+      ) {
         throw new Error('Expected a scenario boundary')
       }
 
-      const bound =
-        response && typeof response === 'object' && bind in response
-          ? (response as ScenarioResponse<unknown>)[bind](signal)
-          : response
+      // A bad key or responder must leave earlier overrides intact.
+      const batch = scenarioEntries(response).map(([key, value]) => {
+        const method = Object.getOwnPropertyDescriptor(operation, key)?.value
 
-      responses.set(operation, bound)
+        if (typeof method !== 'function' || !method[marker]) {
+          throw new Error('Unknown scenario method: ' + key)
+        }
+
+        return [method, bindResponse(value, signal)] as const
+      })
+
+      for (const [method, bound] of batch) {
+        responses.set(method, bound)
+      }
     },
     defer(cleanup) {
       cleanups.push(cleanup)
@@ -301,11 +364,52 @@ export function registerScenarios(definitions: readonly Scenario[]) {
 export function boundary<A extends unknown[], T>(
   name: string,
   operation: Operation<A, T>,
-): Boundary<A, T> {
+): Boundary<A, T>
+
+/** Wrap a plain object of async methods once. Names use the supplied prefix and method key. */
+export function boundary<S extends Methods<S>>(
+  name: string,
+  operations: S extends Function
+    ? never
+    : keyof S extends never
+      ? never
+      : keyof S extends string
+        ? S
+        : never,
+): BoundaryGroup<S>
+
+export function boundary(name: string, operation: Operation<never[], unknown> | object) {
   if (!semanticName.allows(name)) {
     throw new Error('A scenario boundary requires a name')
   }
 
+  if (typeof operation === 'function') {
+    return wrap(name, operation as Operation<never[], unknown>)
+  }
+
+  const methods = scenarioEntries(operation)
+
+  if (!methods.length) {
+    throw new Error('A scenario boundary requires at least one method')
+  }
+
+  const wrapped = Object.fromEntries(
+    methods.map(([key, method]) => {
+      const path = name + '.' + key
+
+      if (typeof method !== 'function') {
+        throw new Error('Expected a scenario method: ' + path)
+      }
+
+      return [key, wrap(path, method.bind(operation))]
+    }),
+  )
+
+  Object.defineProperty(wrapped, group, { value: true })
+  return Object.freeze(wrapped)
+}
+
+function wrap<A extends unknown[], T>(name: string, operation: Operation<A, T>): Boundary<A, T> {
   const invoke = async (...args: A): Promise<T> => {
     if (store.snapshot.status === 'idle') {
       return operation(...args)

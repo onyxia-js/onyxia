@@ -14,7 +14,9 @@ test.each(['production', 'development'])('scenario boundaries in a %s bundle', a
       `
       import {boundary} from 'onyxia/scenarios'
       const live = async () => 'live'
-      export const same = boundary('feed.load',live) === live
+      const api = { async read() { return this === api } }
+      const wrapped = boundary('feed', api)
+      export const same = boundary('feed.load',live) === live && wrapped === api && await wrapped.read()
     `,
     )
 
@@ -85,8 +87,10 @@ test('One production export keeps live operations and rejects scenario setup imp
       if (process.env.NODE_ENV === 'development') void import('../development')
       const live = async () => 'live'
       const load = boundary('feed.load', live)
+      const api = {load: live}
+      const wrapped = boundary('feed', api)
       export default function Page() {
-        return <main>{load === live ? 'same-operation' : 'wrapped-operation'}</main>
+        return <main>{load === live && wrapped === api ? 'same-operation' : 'wrapped-operation'}</main>
       }
       `,
     )
@@ -129,3 +133,21 @@ test('One production export keeps live operations and rejects scenario setup imp
     await rm(root, { recursive: true, force: true })
   }
 }, 30_000)
+
+test('published scenario types infer method parameters and reject invalid overrides', () => {
+  const result = Bun.spawnSync([
+    join(import.meta.dir, '../node_modules/.bin/tsc'),
+    '--ignoreConfig',
+    '--module',
+    'preserve',
+    '--target',
+    'es2022',
+    '--strict',
+    '--exactOptionalPropertyTypes',
+    '--noEmit',
+    '--skipLibCheck',
+    join(import.meta.dir, 'scenarios.types.ts'),
+  ])
+
+  expect(result.exitCode, result.stdout.toString() + result.stderr.toString()).toBe(0)
+})

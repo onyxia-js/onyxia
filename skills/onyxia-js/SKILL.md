@@ -467,19 +467,19 @@ When a background screen repeats the expected text, scope the result to one name
 
 ### Reproduce app conditions
 
-Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition to a Gallery recipe's `scenario` field directly. Compose setup with ordinary functions and put app-wide cache or session isolation in `configureScenarios`. Use `pending`, `delay` and `sequence` for common timing and retry cases. Use [productionScenarios()](../../src/scenarios/bun/README.md) in shipping Bun builds. For One static exports, run `NODE_ENV=production one export --outdir dist/static` so the plugin strips the runtime and rejects development imports. The catalog retains only the ID. Register the scenario in the target app. Keep external traffic and storage isolated separately.
+Use typed boundaries for asynchronous operations that need sample responses. Keep scenarios and command registration in a development entry. Pass a definition or its ID to Gallery. Use the ID when importing the definition would load platform services. Wrap a flat async adapter once and share that instance with setup. Partial object mocks and individual mocks compose in order per method. Unhandled calls reject. Compose setup with ordinary functions and put app-wide cache or session isolation in `configureScenarios`. Use `pending`, `delay` and `sequence` for common timing and retry cases. Use [productionScenarios()](../../src/scenarios/bun/README.md) in shipping Bun builds. For One static exports, run `NODE_ENV=production one export --outdir dist/static` so the plugin strips the runtime and rejects development imports. The catalog retains only the ID. Register the scenario in the target app. Keep external traffic and storage isolated separately.
 
 ```ts
 import { activateScenario, boundary, clearScenario, defineScenario, registerScenarios } from 'onyxia/scenarios'
 import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
 
-const getCount = boundary('account.getCount', async () => Number(await (await fetch('/api/count')).text()))
-const empty = defineScenario({ id: 'empty', setup({ mock }) { mock(getCount, 0) } })
+const account = boundary('account', { async getCount() { return Number(await (await fetch('/api/count')).text()) } })
+const empty = defineScenario({ id: 'empty', setup({ mock }) { mock(account, { getCount: 0 }) } })
 const catalog = registerScenarios([empty])
 const controls = registerScenarioCommands()
 try {
   await activateScenario(empty)
-  console.log(await getCount())
+  console.log(await account.getCount())
 } finally {
   controls.dispose()
   catalog.dispose()

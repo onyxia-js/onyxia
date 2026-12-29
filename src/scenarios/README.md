@@ -51,6 +51,64 @@ export const retry = defineScenario({
 
 The sequence above rejects once, then repeats the last value. Include one step for each automatic retry. Use a function when outcomes depend on inputs or mutations.
 
+### ![](../../assets/readme-icons/code.svg)Wrap an async adapter
+
+Wrap a flat plain object once and share the result between the app and setup. Each method gets a diagnostic name such as `drafts.read`. Call methods on the object so the original receiver works in production too. Only own, enumerable, string-keyed async methods are supported. Avoid accessors, proxies, classes and nested clients.
+
+```ts
+// drafts.ts
+import { boundary } from 'onyxia/scenarios'
+
+const data = new Map<string, string>()
+export const drafts = boundary('drafts', {
+  async read(key: string) { return data.get(key) ?? null },
+  async write(key: string, value: string) { data.set(key, value) },
+  async remove(key: string) { data.delete(key) },
+})
+
+export async function saveDraft(key: string, value: string) {
+  await drafts.write(key, value)
+  return drafts.read(key)
+}
+```
+
+Mock any subset together or override one method. The last response for each method wins. Omitted methods keep earlier responses. Without a response, a call rejects while the scenario is active. In this example, the first read rejects, retry reads the fixture and removal stays blocked.
+
+```ts
+// drafts.scenarios.ts
+import { defineScenario } from 'onyxia/scenarios'
+import { drafts } from './drafts'
+
+export const retryDraft = defineScenario({
+  id: 'drafts.retry',
+  setup({ mock }) {
+    const data = new Map<string, string>()
+    let unavailable = true
+    mock(drafts, {
+      read: null,
+      write(key, value) { data.set(key, value) },
+    })
+    mock(drafts.read, key => {
+      if (unavailable) {
+        unavailable = false
+        throw new Error('Draft unavailable')
+      }
+      return data.get(key) ?? null
+    })
+  },
+})
+```
+
+Names only identify failures. Wrapping the same adapter twice creates independent boundaries. If the adapter imports platform services, use the scenario ID in [Gallery](../gallery/README.md#select-a-scenario-before-navigation) so catalog discovery never imports the adapter.
+
+```ts
+import { gallery } from 'onyxia/gallery'
+
+export default gallery('drafts', {
+  retry: { title: 'Retry a draft', kind: 'shot', open: '/draft', scenario: 'drafts.retry' },
+})
+```
+
 ### ![](../../assets/readme-icons/clock.svg)Control loading and timing
 
 Keep a call pending until teardown or return a value after a delay in milliseconds. Clearing or replacing the scenario rejects outstanding calls. Pass the setup signal to any custom work that needs cancellation.
@@ -147,6 +205,7 @@ Wrap a real async operation. Reject unconfigured calls during scenario execution
 
 ```ts
 export function boundary<A extends unknown[], T>(name: string, operation: Operation<A, T>): Boundary<A, T>;
+export function boundary<S extends Methods<S>>(name: string, operations: S extends Function ? never : keyof S extends never ? never : keyof S extends string ? S : never): BoundaryGroup<S>;
 ```
 
 #### `clearScenario`
@@ -252,6 +311,12 @@ export function subscribeScenarios(listener: () => void): () => void;
 const bind: unique symbol;
 ```
 
+#### `group`
+
+```ts
+const group: unique symbol;
+```
+
 #### `marker`
 
 ```ts
@@ -270,10 +335,44 @@ export type Boundary<A extends unknown[], T> = Operation<A, T> & {
 };
 ```
 
+#### `BoundaryGroup`
+
+A flat adapter whose methods can be mocked individually or together.
+
+```ts
+export type BoundaryGroup<S extends Methods<S>> = {
+    readonly [group]: true;
+} & {
+    readonly [K in keyof S]: Boundary<Parameters<S[K]>, Awaited<ReturnType<S[K]>>>;
+};
+```
+
+#### `Methods`
+
+```ts
+type Methods<S> = {
+    [K in keyof S]-?: Operation<never[], unknown>;
+};
+```
+
 #### `Operation`
 
 ```ts
 type Operation<A extends unknown[], T> = (...args: A) => Promise<T>;
+```
+
+#### `Overrides`
+
+```ts
+type Overrides<S extends Methods<S>> = {
+    [K in keyof S]?: Response<Parameters<S[K]>, Awaited<ReturnType<S[K]>>>;
+};
+```
+
+#### `Response`
+
+```ts
+type Response<A extends unknown[], T> = T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>);
 ```
 
 #### `Scenario`
@@ -326,7 +425,8 @@ Resources shared by application setup and feature setup for one activation.
 export interface ScenarioContext {
     readonly id: string;
     readonly signal: AbortSignal;
-    mock<A extends unknown[], T>(operation: Boundary<A, T>, response: NoInfer<T | ScenarioResponse<T> | ((...args: A) => T | Promise<T>)>): void;
+    mock<A extends unknown[], T>(operation: Boundary<A, T>, response: NoInfer<Response<A, T>>): void;
+    mock<S extends Methods<S>>(operations: BoundaryGroup<S>, responses: NoInfer<Overrides<S>>): void;
     defer(cleanup: () => void | Promise<void>): void;
 }
 ```
@@ -341,6 +441,9 @@ export interface ScenarioContext {
 
 - `mock`
   Replace an operation with a result or a typed responder. Later overrides win.
+
+- `mock`
+  Install a partial set of responses. Each supplied method replaces its previous response.
 
 - `defer`
   Register cleanup immediately after acquiring a resource. Cleanup runs in reverse order.

@@ -314,3 +314,192 @@ test('registrations are atomic, disposable and independent of active definitions
     await clearScenario()
   }
 })
+
+test('draft retry isolates live storage, resets fixtures and restores the receiver', async () => {
+  const calls: unknown[][] = []
+  const storage = Object.freeze({
+    async read(key: string): Promise<string | null> {
+      calls.push([this, key])
+      return 'original'
+    },
+    async write(key: string, value: string) {
+      calls.push([this, key, value])
+    },
+    async remove(key: string) {
+      calls.push([this, key])
+    },
+  })
+
+  const drafts = boundary('onboarding.drafts', storage)
+  const retry = defineScenario({
+    id: 'onboarding.draftRetry',
+    setup({ mock }) {
+      const data = new Map<string, string>()
+      let unavailable = true
+
+      mock(drafts, {
+        read(key) {
+          if (unavailable) {
+            unavailable = false
+            throw new Error('Draft unavailable')
+          }
+
+          return data.get(key) ?? null
+        },
+        write(key, value) {
+          data.set(key, value)
+        },
+        remove(key) {
+          data.delete(key)
+        },
+      })
+    },
+  })
+
+  try {
+    await activateScenario(retry)
+    await expect(drafts.read('a')).rejects.toThrow('Draft unavailable')
+    expect(await drafts.read('a')).toBeNull()
+    await drafts.write('a', 'sample')
+    expect(await drafts.read('a')).toBe('sample')
+    await drafts.write('b', 'other')
+    await drafts.remove('a')
+    expect(await drafts.read('a')).toBeNull()
+    expect(await drafts.read('b')).toBe('other')
+    await resetScenario()
+    await expect(drafts.read('b')).rejects.toThrow('Draft unavailable')
+    expect(await drafts.read('b')).toBeNull()
+    expect(calls).toEqual([])
+  } finally {
+    await clearScenario()
+  }
+
+  expect(await drafts.read('a')).toBe('original')
+  await drafts.write('a', 'live')
+  await drafts.remove('a')
+  expect(calls).toEqual([
+    [storage, 'a'],
+    [storage, 'a', 'live'],
+    [storage, 'a'],
+  ])
+
+  for (const call of calls) {
+    expect(call[0]).toBe(storage)
+  }
+})
+
+test('partial mocks compose by identity and reject unhandled methods without fallback', async () => {
+  let calls = 0
+  const live = {
+    async read() {
+      calls++
+      return 'original'
+    },
+    async write() {
+      calls++
+    },
+    async remove() {
+      calls++
+    },
+  }
+
+  const drafts = boundary('drafts', live)
+  const other = boundary('drafts', live)
+  const config = configureScenarios({
+    setup({ mock }) {
+      mock(drafts, { read: 'default' })
+    },
+  })
+
+  try {
+    await activateScenario({
+      id: 'partial',
+      setup({ mock }) {
+        mock(drafts.read, () => 'individual')
+
+        const invalid = { read: 'bad', missing: 'response' }
+
+        expect(() => mock(drafts, invalid)).toThrow('Unknown scenario method: missing')
+      },
+    })
+
+    expect(await drafts.read()).toBe('individual')
+    await expect(drafts.write()).rejects.toThrow('Unhandled boundary drafts.write in partial')
+    await expect(drafts.remove()).rejects.toThrow('Unhandled boundary drafts.remove in partial')
+    await expect(other.read()).rejects.toThrow('Unhandled boundary drafts.read in partial')
+    await activateScenario({
+      id: 'replacement',
+      setup({ mock }) {
+        mock(drafts.read, 'first')
+        mock(drafts, { read: 'last' })
+        mock(drafts, { write: undefined })
+      },
+    })
+
+    expect(await drafts.read()).toBe('last')
+    expect(await drafts.write()).toBeUndefined()
+    expect(calls).toBe(0)
+  } finally {
+    config.dispose()
+    await clearScenario()
+  }
+})
+
+test('group responders bind independently and abort with the session', async () => {
+  const load = async () => 'live'
+  const api = boundary('api', { first: load, second: load, wait: load, slow: load })
+  const steps = sequence('a', 'b')
+  const demo = defineScenario({
+    id: 'responses',
+    setup({ mock }) {
+      mock(api, { first: steps, second: steps, wait: pending(), slow: delay(5000, 'done') })
+    },
+  })
+
+  try {
+    await activateScenario(demo)
+    for (const transition of [resetScenario, () => activateScenario(demo), clearScenario]) {
+      expect(await api.first()).toBe('a')
+      expect(await api.first()).toBe('b')
+      expect(await api.second()).toBe('a')
+
+      const waiting = api.wait().catch((error) => error.name)
+      const slow = api.slow().catch((error) => error.name)
+      const changing = transition()
+
+      await expect(api.first()).rejects.toThrow('Blocked boundary api.first')
+      await changing
+      expect(await waiting).toBe('AbortError')
+      expect(await slow).toBe('AbortError')
+    }
+  } finally {
+    await clearScenario()
+  }
+})
+
+test('group validation rejects unsupported shapes without reading getters', () => {
+  let calls = 0
+  class Client {
+    async read() {}
+  }
+
+  const getter = {
+    get read() {
+      calls++
+      return async () => 'live'
+    },
+  }
+
+  for (const invalid of [
+    {},
+    new Client(),
+    getter,
+    { nested: {} },
+    { [Symbol()]: async () => 1 },
+    Object.defineProperty({}, 'read', { value: async () => 1 }),
+  ]) {
+    expect(() => boundary('invalid', invalid as never)).toThrow()
+  }
+
+  expect(calls).toBe(0)
+})
