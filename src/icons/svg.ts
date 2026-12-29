@@ -1,8 +1,9 @@
-import { find, svg } from 'property-information'
+import { spriteRuntime, validateSprite } from 'onyxia/icons/sprite.js'
+import { find, hastToReact, svg } from 'property-information'
 import { SaxesParser } from 'saxes'
 import parseStyle from 'style-to-object'
 
-interface SvgElement {
+export interface SvgElement {
   tag: string
   attributes: Record<string, string>
   children: (SvgElement | string)[]
@@ -43,7 +44,15 @@ function parseSvg(source: string): SvgElement {
   return root
 }
 
-function scopedValue(value: string, ids: Set<string>, attribute: string): string {
+function scopedValue(
+  value: string,
+  ids: Set<string>,
+  attribute: string,
+  shared?: Set<string>,
+): string {
+  // Root paint can point into the symbol while its label stays on the instance.
+  const prefixFor = (id: string) => (shared?.has(id) ? 'symbolPrefix' : 'prefix')
+
   if (attribute === 'id' && ids.has(value)) {
     return `prefix + ${JSON.stringify(value)}`
   }
@@ -60,7 +69,7 @@ function scopedValue(value: string, ids: Set<string>, attribute: string): string
 
     const offset = match.index + match[0].indexOf('#') + 1
 
-    parts.push(JSON.stringify(value.slice(start, offset)), 'prefix')
+    parts.push(JSON.stringify(value.slice(start, offset)), prefixFor(match[2]))
     start = offset
   }
 
@@ -69,13 +78,13 @@ function scopedValue(value: string, ids: Set<string>, attribute: string): string
     value.startsWith('#') &&
     ids.has(value.slice(1))
   ) {
-    return `"#" + prefix + ${JSON.stringify(value.slice(1))}`
+    return `"#" + ${prefixFor(value.slice(1))} + ${JSON.stringify(value.slice(1))}`
   }
 
   if (attribute === 'aria-labelledby' || attribute === 'aria-describedby') {
     return value
       .split(/\s+/)
-      .map((id) => (ids.has(id) ? `prefix + ${JSON.stringify(id)}` : JSON.stringify(id)))
+      .map((id) => (ids.has(id) ? `${prefixFor(id)} + ${JSON.stringify(id)}` : JSON.stringify(id)))
       .join(' + " " + ')
   }
 
@@ -92,12 +101,16 @@ function styleProperty(name: string): string {
     .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 }
 
-export function compileSvg(source: string): string {
+export function compileSvg(source: string, sprite?: string): string {
   const root = parseSvg(source)
   const ids = new Set<string>()
 
   function collectIds(node: SvgElement) {
     if (node.attributes.id) {
+      if (sprite && ids.has(node.attributes.id)) {
+        throw new Error('Duplicate sprite ID.')
+      }
+
       ids.add(node.attributes.id)
     }
 
@@ -110,28 +123,68 @@ export function compileSvg(source: string): string {
 
   collectIds(root)
 
-  function render(node: SvgElement): string {
+  const artwork = (child: SvgElement | string) =>
+    typeof child === 'string' || !['title', 'desc'].includes(child.tag)
+
+  const shared = new Set(ids)
+
+  shared.delete(root.attributes.id)
+  for (const child of root.children) {
+    if (typeof child !== 'string' && !artwork(child)) {
+      shared.delete(child.attributes.id)
+    }
+  }
+
+  function propertyName(name: string) {
+    const key = name.startsWith('aria-') ? name : find(svg, name).property
+
+    return sprite && Object.hasOwn(hastToReact, key) ? hastToReact[key] : key
+  }
+
+  function symbolChild(node: SvgElement | string): string {
+    if (typeof node === 'string') {
+      return JSON.stringify(node)
+    }
+
+    const attrs = Object.entries(node.attributes).map(
+      ([name, value]) =>
+        `${JSON.stringify(name)}: ${scopedValue(value, shared, propertyName(name))}`,
+    )
+
+    return `element(${JSON.stringify(node.tag)}, {${attrs.join(', ')}}, ${node.children.map(symbolChild).join(', ')})`
+  }
+
+  if (sprite) {
+    validateSprite(root, shared)
+  }
+
+  function render(node: SvgElement, mounted = false): string {
     const props = Object.entries(node.attributes).map(([name, value]) => {
-      const property = name.startsWith('aria-') ? name : find(svg, name).property
+      const property = propertyName(name)
 
       if (name === 'style') {
         const declarations = Object.entries(parseStyle(value) ?? {}).map(
-          ([key, val]) => `${JSON.stringify(styleProperty(key))}: ${scopedValue(val, ids, '')}`,
+          ([key, val]) =>
+            `${JSON.stringify(styleProperty(key))}: ${scopedValue(val, ids, '', mounted ? shared : undefined)}`,
         )
 
         return `style: { ${declarations.join(', ')} }`
       }
 
-      return `${JSON.stringify(property)}: ${scopedValue(value, ids, property)}`
+      return `${JSON.stringify(property)}: ${scopedValue(value, ids, property, mounted ? shared : undefined)}`
     })
 
     if (node === root) {
       props.push('...props')
     }
 
-    const children = node.children.map((child) =>
-      typeof child === 'string' ? JSON.stringify(child) : render(child),
-    )
+    const children = node.children
+      .filter((child) => !mounted || !artwork(child))
+      .map((child) => (typeof child === 'string' ? JSON.stringify(child) : render(child)))
+
+    if (mounted) {
+      children.push('jsx("use", { href: "#" + symbol })')
+    }
 
     if (children.length === 1) {
       props.push(`children: ${children[0]}`)
@@ -149,10 +202,17 @@ export function compileSvg(source: string): string {
   return [
     'import { jsx, jsxs } from "one/jsx-runtime";',
     ids.size ? 'import { useId } from "react";' : '',
+    sprite
+      ? spriteRuntime(sprite, source, shared, root.children.filter(artwork).map(symbolChild))
+      : '',
     'export default function Icon(props) {',
+    sprite ? 'const symbol = useSymbol();' : '',
     // Use selector-friendly characters while preserving the uniqueness of React's ID.
     ids.size
       ? 'const prefix = "icon-" + Array.from(useId(), char => char.codePointAt(0).toString(16)).join("-") + "-";'
+      : '',
+    sprite
+      ? `if (symbol) { const symbolPrefix = symbol + "-"; return ${render(root, true)}; }`
       : '',
     `return ${render(root)};`,
     '}',

@@ -221,10 +221,10 @@ if (support.available) {
 
 ### Import icons at build time
 
-For Iconify icons, install a collection such as `bun add -d @iconify-json/heroicons` and register `iconsPlugin()` from `onyxia/icons` in `bun.plugins` in `one.config.ts`. Follow the [icons guide](../../src/icons/README.md) for the app's TypeScript declaration. The build reports missing icons.
+For Iconify icons, install a collection such as `bun add -d @iconify-json/heroicons` and register `iconsPlugin()` from `onyxia/icons` in `bun.plugins` in `one.config.ts`. Follow the [icons guide](../../src/icons/README.md) for the app's TypeScript declaration. The build reports missing icons. For repeated icons, append `?sprite` to a collection import or a static local import such as `icons:app/logo?sprite` with `localDir` configured. Web instances share artwork after hydration. Native keeps the regular SVG.
 
 ```tsx
-import CheckIcon from 'icons:heroicons/check'
+import CheckIcon from 'icons:heroicons/check?sprite'
 
 export function Confirm() {
   return (

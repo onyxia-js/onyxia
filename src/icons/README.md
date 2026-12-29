@@ -70,6 +70,29 @@ export function Confirmation() {
 }
 ```
 
+### ![](../../assets/readme-icons/palette.svg)Share repeated icons on the web
+
+Append `?sprite` to a collection or local import. The same `icons:*` declaration covers both forms. Each instance keeps its own outer SVG, props, and accessible name. Label an icon that conveys meaning and hide decorative copies from assistive technology.
+
+```tsx
+import Check from 'icons:heroicons/check?sprite'
+import Logo from 'icons:app/logo?sprite'
+
+export function Results() {
+  return (
+    <section>
+      <Logo width={32} height={32} role="img" aria-label="Acme" />
+      <p><Check aria-hidden /> Uploaded</p>
+      <p><Check aria-hidden /> Verified</p>
+    </section>
+  )
+}
+```
+
+One prerenders full SVGs and hydrates the same markup. After mount, each web instance switches to a `<use>` pointing at one shared symbol per icon. Native hosts keep the inline SVG. This reduces repeated DOM nodes after hydration, while the initial HTML still contains each copy. Use plain imports if you need to select individual paths through the outer SVG.
+
+Use trusted, static artwork with a `viewBox` and unique IDs. Keep references such as gradient URLs and `href` fragments inside the file. The plugin scopes definition IDs and keeps direct `<title>` and `<desc>` children on each instance. Sprite builds reject unsupported elements (including scripts, stylesheets, animations and embedded HTML), event attributes, external URLs and duplicate IDs. This check does not make untrusted uploads safe.
+
 ### ![](../../assets/readme-icons/pencil.svg)Set the icon resolution root
 
 `root` defaults to the build process's working directory. If you invoke One from outside the app directory, resolve collections and local SVGs from the config directory instead.
