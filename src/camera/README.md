@@ -63,7 +63,7 @@ export default {
 Create a session from a mounted camera ref. Start after the view reports `ready`; it preserves One's startup behavior and resolves when One confirms recording has started. Subscribe for lifecycle and elapsed-time updates, and use the session's `stopRecording()` to finalize. Concurrent stop calls join the same One finalization. If the host ends the take first, the subscription receives a completed or failed snapshot and a later stop returns the same outcome.
 
 ```tsx
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CameraHandle } from 'onyxia/camera'
 import {
   Camera,
@@ -77,6 +77,11 @@ export function Recorder() {
   const [ready, setReady] = useState(false)
   const [snapshot, setSnapshot] = useState<CameraSessionSnapshot>()
   const session = useRef<CameraSession | null>(null)
+
+  useEffect(() => () => {
+    void session.current?.dispose()
+    session.current = null
+  }, [])
 
   function attachSession() {
     if (!session.current && handle.current) {
@@ -96,8 +101,14 @@ export function Recorder() {
       />
       <button
         type="button"
-        disabled={!ready || snapshot?.state === 'recording'}
-        onClick={() => void attachSession()?.startRecording()}
+        disabled={!ready || !['idle', 'completed', 'failed'].includes(snapshot?.state ?? 'idle')}
+        onClick={() => {
+          const current = attachSession()
+          if (!current) return
+          const { state } = current.snapshot()
+          if (state === 'completed' || state === 'failed') current.reset()
+          void current.startRecording().catch(console.error)
+        }}
       >
         Start{' '}
         {snapshot?.state === 'recording'
@@ -107,7 +118,7 @@ export function Recorder() {
       <button
         type="button"
         disabled={snapshot?.state !== 'recording'}
-        onClick={() => void attachSession()?.stopRecording()}
+        onClick={() => void attachSession()?.stopRecording().catch(console.error)}
       >
         Stop
       </button>

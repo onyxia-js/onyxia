@@ -178,25 +178,29 @@ export function createCameraSession(camera: CameraHandle): CameraSession {
 
       const elapsedSeconds = (Date.now() - startedAt) / 1000
 
+      // Install the shared promise before a stopping subscriber can call stop or dispose.
+      stopPromise = Promise.resolve()
+        .then(() => camera.stopRecording())
+        .then(
+          (recording) => {
+            if (!disposed) {
+              publish({ state: 'completed', elapsedSeconds, recording })
+            }
+
+            return recording
+          },
+          (cause: unknown) => {
+            const error = cause instanceof Error ? cause : new Error(String(cause))
+
+            if (!disposed) {
+              publish({ state: 'failed', elapsedSeconds, error })
+            }
+
+            throw error
+          },
+        )
+
       publish({ state: 'stopping', elapsedSeconds })
-      stopPromise = camera.stopRecording().then(
-        (recording) => {
-          if (!disposed) {
-            publish({ state: 'completed', elapsedSeconds, recording })
-          }
-
-          return recording
-        },
-        (cause: unknown) => {
-          const error = cause instanceof Error ? cause : new Error(String(cause))
-
-          if (!disposed) {
-            publish({ state: 'failed', elapsedSeconds, error })
-          }
-
-          throw error
-        },
-      )
 
       return stopPromise
     },

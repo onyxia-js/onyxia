@@ -17,3 +17,17 @@ function watchStartup(session: CameraSession, isClosed: () => boolean) {
   })
 }
 ```
+
+A stop requested from a `stopping` listener now joins the original stop, including its result or failure.
+
+```ts
+import type { CameraSession } from 'onyxia/camera'
+
+function observeStop(session: CameraSession) {
+  return session.subscribe(({ state }) => {
+    if (state === 'stopping') {
+      void session.stopRecording().then(console.log, console.error)
+    }
+  })
+}
+```

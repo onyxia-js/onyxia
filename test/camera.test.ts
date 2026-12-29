@@ -42,7 +42,18 @@ test('camera session observes recording and joins concurrent stops', async () =>
   await Bun.sleep(220)
   expect(session.snapshot().elapsedSeconds).toBeGreaterThan(0)
 
+  let joined: Promise<CameraRecording> | undefined
+
+  session.subscribe(({ state }) => {
+    if (state === 'stopping') {
+      joined = session.stopRecording()
+    }
+  })
+
   const first = session.stopRecording()
+
+  expect(joined).toBe(first)
+
   const second = session.stopRecording()
 
   expect(first).toBe(second)
