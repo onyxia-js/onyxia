@@ -1,5 +1,583 @@
 # Changelog
 
+## 1.0.0-beta.10 (2026-12-29)
+
+### Record longer takes directly to a file
+
+Use [`createFileRecorder()`](https://github.com/onyxia-js/onyxia/blob/main/src/recorder/README.md#record-directly-to-a-file) to stream WAV audio to an app-private cache file without loading the whole recording into JavaScript.
+
+**Compatibility change** — Add `limited` and `finalizing` to exhaustive recorder state checks. At the duration limit, capture stops in `limited`. Call `stop()` to finalize the file and await it before starting another take.
+
+```ts
+import { createFileRecorder } from 'onyxia/recorder'
+
+async function recordTenMinutes() {
+  const recorder = createFileRecorder()
+  try {
+    await recorder.start({ maxDurationSeconds: 600 })
+    await new Promise<void>((resolve, reject) => {
+      recorder.subscribe(({ state, error }) => {
+        if (state === 'limited') resolve()
+        if (state === 'error') reject(error)
+      })
+    })
+    const take = await recorder.stop()
+    return take.path
+  } finally {
+    recorder.dispose()
+  }
+}
+```
+
+Cancelling while microphone permission is pending now prevents capture from starting. A late result from an earlier take can no longer cancel the next one, and errors in subscribers no longer discard completed recordings.
+
+#### Limitations
+
+- On the web, file recording requires origin-private file storage and fails if pending writes exceed 4 MiB.
+- Move or delete completed cache files when you’re done with them.
+
+### Set smooth corners across Onyxia
+
+Choose a curve once for rounded controls, Panda buttons and surfaces. Apps using ordinary corners can now import `Surface` without bundling Lisse.
+
+**Compatibility change** — If you used `Surface smooth` or `surface.smoothing`, pass the result of `SmoothCorners.configure()` to the `corners` prop on `PolishProvider` to keep smoothing enabled.
+
+```tsx
+import { TextInput } from 'onyxia/controls'
+import { createButton } from 'onyxia/pandacss'
+import { PolishProvider, Surface } from 'onyxia/polish'
+import { SmoothCorners } from 'onyxia/smooth-corners'
+
+const Button = createButton('save-button')
+const corners = SmoothCorners.configure({ smoothing: 0.6 })
+
+function Profile() {
+  return (
+    <PolishProvider corners={corners}>
+      <Surface radius={16} padding={12}>
+        <TextInput label="Name" />
+        <Button style={{ borderRadius: 6 }}>Save</Button>
+      </Surface>
+    </PolishProvider>
+  )
+}
+```
+
+See [corner defaults](https://github.com/onyxia-js/onyxia/blob/main/src/polish/README.md#set-corner-defaults) for nested overrides.
+
+#### Limitations
+
+- Circles, pills and app-rendered markup keep their existing shapes.
+- Smooth clipping requires a measured size and can hide overflow.
+
+### Reproduce app states with typed sample responses
+
+Use [scenarios](https://github.com/onyxia-js/onyxia/blob/main/src/scenarios/README.md) to supply sample responses for async operations during a run. Register [DevTools commands](https://github.com/onyxia-js/onyxia/blob/main/src/scenarios/app-commands/README.md) and reference the same definition from a [Gallery recipe](https://github.com/onyxia-js/onyxia/blob/main/src/gallery/README.md#select-a-scenario-before-navigation).
+
+```ts
+import { boundary, defineScenario, registerScenarios } from 'onyxia/scenarios'
+import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
+import { gallery } from 'onyxia/gallery'
+
+const feed = boundary('news', {
+  async load() {
+    return (await fetch('/api/headline')).text()
+  },
+})
+const news = defineScenario({
+  id: 'news',
+  setup({ mock }) {
+    mock(feed, { load: 'Morning news' })
+  },
+})
+const catalog = registerScenarios([news])
+const controls = registerScenarioCommands()
+const entries = gallery('reader', {
+  home: { title: 'News', kind: 'shot', open: '/', scenario: news },
+})
+```
+
+#### Limitations
+
+Overrides apply only to operations wrapped with `boundary()`. Each JavaScript realm can run one scenario at a time. The app must register the scenario so Gallery can activate it by ID.
+
+### Define screenshot and video recipes alongside features
+
+Define [Gallery recipes](https://github.com/onyxia-js/onyxia/blob/main/src/gallery/README.md) in a feature’s `*.gallery.ts` file and export them with `export default`. Use `within` to target a button or text inside a named region or dialog.
+
+```ts
+// src/home.gallery.ts
+import { gallery } from 'onyxia/gallery'
+
+export default gallery('home', {
+  welcome: { kind: 'shot', title: 'Welcome', open: '/' },
+  settings: {
+    kind: 'video', title: 'Settings', open: '/',
+    play: [
+      { tap: { button: 'Settings', within: { region: 'Account' } } },
+      { wait: { text: 'Appearance', within: { dialog: 'Settings' } } },
+    ],
+  },
+})
+```
+
+Share a journey with tests. Pass a checkpoint ID to `runGallery()` to stop there, or omit it to replay the whole journey. The driver supplies the value for `explanation` from a fixture.
+
+```ts
+// src/member/appeal.gallery.ts
+import { journey, runGallery, type GalleryDriver } from 'onyxia/gallery'
+
+const shots = journey('member', { open: '/appeal' }, {
+  form: { title: 'Appeal form' },
+  draft: { play: [{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }] },
+})
+export default shots
+
+export function review(driver: GalleryDriver) {
+  return runGallery(shots, driver, 'member.draft')
+}
+```
+
+List the output paths for capture agents, then serve the saved media and open **Window → Gallery** in desktop DevTools.
+
+```sh
+onyxia-gallery list --json
+onyxia-gallery serve
+```
+
+#### Limitations
+
+Recipes describe the steps. Agents use platform capture tools to save PNGs and MP4s.
+
+### Export documents on Android
+
+[Files](https://github.com/onyxia-js/onyxia/blob/main/src/files/README.md) now opens the Android system document picker for exports. `saveAs()` reports success only after the destination stream closes.
+
+```ts
+import { saveAs } from 'onyxia/files'
+
+const bytes = new TextEncoder().encode('Meeting notes')
+const result = await saveAs('notes.txt', bytes, { mimeType: 'text/plain' })
+```
+
+#### Limitations
+
+Export requires temporary space for the staged copy. Aborting while the picker is open takes effect when it returns.
+
+### Share a grid with independently updating controls
+
+Share one table between `DataGrid` and custom controls. A component that reads only `sorting` can skip re-rendering when the row selection changes.
+
+**Breaking change** — Replace `useGridTable(options)` with `useDataGrid(options)`. Access the table through `grid.table` and replace `useGridTableState(table)` with `useSnapshot(grid.state$)`.
+
+```tsx
+import { DataGrid, useDataGrid, type GridController } from 'onyxia/data-grid'
+import { useSnapshot } from 'onyxia/valtio'
+
+type Person = { name: string }
+
+function SortCount({ grid }: { grid: GridController<Person> }) {
+  const { sorting } = useSnapshot(grid.state$)
+  return <span>Sorted columns {sorting.length}</span>
+}
+
+function People({ data }: { data: Person[] }) {
+  const grid = useDataGrid({ data, columns: [{ accessorKey: 'name' }] })
+  return (
+    <>
+      <SortCount grid={grid} />
+      <DataGrid grid={grid} label="People" selection />
+    </>
+  )
+}
+```
+
+See the [grid controller guide](https://github.com/onyxia-js/onyxia/blob/main/src/data-grid/README.md#share-a-grid-with-custom-controls).
+
+#### Limitations
+
+- Subscriptions track top-level table state fields. Replace controlled arrays and objects when changing them.
+- When passing a controller, set pagination and filter defaults in the hook.
+
+### Preserve native rich-text edits
+
+[Native rich text](https://github.com/onyxia-js/onyxia/blob/main/src/richtext/README.md) now respects the cursor position when the same character appears on both sides of a formatting change. Typing into an empty list or quote stays in the first block. A multiline paste sends one completed document to `onChange`. Link commands return `false` when the selection cannot accept a link.
+
+```tsx
+import { useRef } from 'react'
+import { RichTextEditor, type RichTextEditorHandle } from 'onyxia/richtext'
+
+function Note({ save }: { save: (html: string) => void }) {
+  const editor = useRef<RichTextEditorHandle>(null)
+  async function link() {
+    if (await editor.current?.linkTo('https://example.org') === false) {
+      console.log('Choose text that supports links.')
+    }
+  }
+  return (
+    <section>
+      <RichTextEditor label="Note" ref={editor} onChange={save} />
+      <button onClick={link}>Add link</button>
+    </section>
+  )
+}
+```
+
+### Reopen a form draft without losing recent edits
+
+Reopening a [form draft](https://github.com/onyxia-js/onyxia/blob/main/src/valtio/form/README.md#restore-selected-draft-fields) with the same storage object and key now waits for pending writes. Touching a field during restore preserves its saved value until you edit it or clear the draft. Expiry cleanup leaves newer saves intact. The decoder now receives `undefined` for explicitly cleared fields, including nested properties and array entries.
+
+**Compatibility change** — `clear()` now rejects if removal fails. Await `clear()` after submission or `flush()` before leaving with unsaved edits. If either fails, keep the editor open so the user can retry.
+
+```ts
+import type { FormDraftPersistence } from 'onyxia/valtio/form'
+
+async function leave(draft: FormDraftPersistence, submitted: boolean) {
+  if (submitted) await draft.clear()
+  else await draft.flush()
+  draft.dispose()
+}
+```
+
+### Theme plain HTML before adding classes
+
+Opt into [the HTML reset](https://github.com/onyxia-js/onyxia/blob/main/src/reset/README.md) once at the app root for inherited typography, themed fields and buttons, and visible keyboard focus.
+
+```ts
+import 'onyxia/reset'
+```
+
+Panda apps can use the [same defaults with theme tokens](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/preset/README.md#theme-plain-html) in their config instead.
+
+```ts
+import { defineConfig } from '@pandacss/dev'
+import { pandaPreset, pandaReset } from 'onyxia/pandacss/preset'
+
+export default defineConfig({
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
+  globalCss: pandaReset,
+})
+```
+
+### Keep received files if the connection fails after acknowledgement
+
+[Iroh](https://github.com/onyxia-js/onyxia/blob/main/src/iroh/README.md) now treats a transfer as complete once the final acknowledgement stream closes. A later connection error no longer discards the attachment.
+
+```ts
+import { transferFile, type TransferConnection } from 'onyxia/iroh'
+
+async function receive(connection: TransferConnection, secret: string) {
+  return transferFile(connection, {
+    side: 'host', secret, maxBytes: 1024,
+    accept: (offer) => offer.name === 'notes.txt',
+  })
+}
+```
+
+### Discover commands that can run after navigation
+
+DevTools and the command palette can offer an action before its screen mounts.
+
+**Compatibility change** — `availability.ready` now means dispatch can start, even if the app needs to navigate first. Read `availability.route` only when `ready` is true. The route is present only when navigation is required.
+
+```ts
+import { listAppCommands } from 'onyxia/app-commands'
+
+for (const { title, availability } of listAppCommands()) {
+  if (availability.ready) {
+    console.log(title, availability.route ? 'Navigate and run' : 'Run')
+  } else {
+    console.log(title, availability.reason)
+  }
+}
+```
+
+See the [app commands guide](https://github.com/onyxia-js/onyxia/blob/main/src/app-commands/README.md#check-whether-dispatch-can-start).
+
+### Keep invalid dates visible and incomplete PINs out of form data
+
+[Date and time fields](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md) keep invalid text visible when focus leaves the field. Replacing a controlled date drops stale edits. Form data omits the previous valid value and any incomplete PIN, including prefilled codes. On the web, either error blocks submission. Reset restores uncontrolled dates, PINs and clearable text fields.
+
+```tsx
+import { DateInput, PinInput, TextInput } from 'onyxia/controls'
+
+function Booking({ date }: { date: Date }) {
+  return <form>
+    <DateInput value={date} readOnly label="Arrival" name="arrival" required />
+    <DateInput label="Departure" name="departure" />
+    <TextInput label="Notes" clearable />
+    <button type="reset">Reset</button>
+    <PinInput defaultValue="1" label="Code" length={4} name="code" required />
+    <button type="submit">Confirm</button>
+  </form>
+}
+```
+
+#### Limitations
+
+Hosts without browser constraint validation need app-level submission checks.
+
+### Keep Panda controls legible across themes
+
+In dark mode, checkboxes and switches now use a contrasting foreground when checked. Color sliders show the full track, and the command palette recipe supplies a backdrop and panel even with `unstyled` enabled.
+
+Rich text now has the same inset on web and native. On macOS, the editor no longer draws the text twice.
+
+```tsx
+import { CommandPalette } from 'onyxia/app-commands/palette'
+import { RichTextEditor } from 'onyxia/richtext'
+import { CheckboxInput, ColorPicker, ColorSlider, Switch } from 'onyxia/controls'
+import {
+  onyxiaCheckboxInput,
+  onyxiaColorSlider,
+  onyxiaCommandPalette,
+  onyxiaSwitch,
+  onyxiaRichTextEditor,
+} from '../styled-system/recipes/index.mjs'
+
+function Appearance({ reset }: { reset: () => void }) {
+  return (
+    <>
+      <CheckboxInput label="Show labels" defaultChecked className={onyxiaCheckboxInput()} />
+      <RichTextEditor label="Notes" className={onyxiaRichTextEditor()} defaultHTML="<p>Draft</p>" />
+      <Switch label="Preview" defaultChecked className={onyxiaSwitch()} />
+      <ColorPicker label="Accent" defaultValue="#397cc9">
+        <ColorSlider channel="hue" className={onyxiaColorSlider()} />
+      </ColorPicker>
+      <CommandPalette
+        unstyled
+        classNames={onyxiaCommandPalette()}
+        commands={[{ value: 'reset', label: 'Reset appearance', run: reset }]}
+      />
+    </>
+  )
+}
+```
+
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md) for setup.
+
+### Stop camera startup when the session closes
+
+Disposing a [camera session](https://github.com/onyxia-js/onyxia/blob/main/src/camera/README.md) from its first `starting` notification now rejects the start request before opening the camera. If the host has already received the start request, `dispose()` waits for recording to begin and then stops it.
+
+```ts
+import type { CameraSession } from 'onyxia/camera'
+
+function watchStartup(session: CameraSession, isClosed: () => boolean) {
+  return session.subscribe(({ state }) => {
+    if (state === 'starting' && isClosed()) {
+      session.dispose().catch(console.error)
+    }
+  })
+}
+```
+
+A stop requested from a `stopping` listener now joins the original stop, including its result or failure.
+
+```ts
+import type { CameraSession } from 'onyxia/camera'
+
+function observeStop(session: CameraSession) {
+  return session.subscribe(({ state }) => {
+    if (state === 'stopping') {
+      void session.stopRecording().then(console.log, console.error)
+    }
+  })
+}
+```
+
+### Bind static Panda classes directly
+
+Pass a class string to `createButton` or `createControl` without wrapping it in a function. Recipes still infer typed variants.
+
+```ts
+import { TextInput } from 'onyxia/controls'
+import { createButton, createControl } from 'onyxia/pandacss'
+import { styles } from './sign-in.style'
+
+export const Submit = createButton(styles.submit)
+export const Field = createControl(TextInput, styles.field)
+```
+
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md#bind-static-classes-from-an-app-stylesheet) for the stylesheet and usage example.
+
+### Refresh suggestions when accounts change
+
+Pass `dataScope` to [Typeahead or Tokenizer](../src/controls/README.md) to discard pending results and rerun the current query when its dataset changes.
+
+```tsx
+import { Typeahead, type ControlOption } from 'onyxia/controls'
+
+function People({ accountId, search }: {
+  accountId: string
+  search: (id: string, query: string, signal: AbortSignal) => Promise<ControlOption[]>
+}) {
+  return <Typeahead label="People" dataScope={accountId}
+    loadOptions={(query, signal) => search(accountId, query, signal)} />
+}
+```
+
+#### Limitations
+
+Changing the scope preserves selections. Use a React key to reset uncontrolled selections too.
+
+### Keep single-line inputs at their intended height
+
+Single-line inputs and segmented date and time fields now use the configured control height even when the native editor would normally be taller. The Panda text input recipe applies height, padding and typography directly. The field gap now controls spacing around descriptions and errors without extra paragraph margins.
+
+```tsx
+import { DateInput, Field, TextInput } from 'onyxia/controls'
+import { Input } from 'one/ui'
+import { onyxiaDateInput, onyxiaTextInput } from '../styled-system/recipes/index.mjs'
+
+function Project() {
+  return (
+    <>
+      <Field label="Project" description="Visible to your team">
+        <Input className={onyxiaTextInput()} />
+      </Field>
+      <TextInput label="Owner" className={onyxiaTextInput({ size: 'sm' })} />
+      <DateInput label="Launch" className={onyxiaDateInput()} />
+    </>
+  )
+}
+```
+
+See the [Panda CSS guide](https://github.com/onyxia-js/onyxia/blob/main/src/pandacss/README.md) for setup.
+
+#### Limitations
+
+The macOS editor adds a small internal text inset. On iOS the system `Input` can use its own font size.
+
+### Resume chart scrubbing after a data refresh
+
+[Charts](https://github.com/onyxia-js/onyxia/blob/main/src/charts/README.md) now end the current scrub when a refresh empties the plot. You can scrub again as soon as the data returns.
+
+```tsx
+import { Chart } from 'onyxia/charts'
+
+function Sales({ data }: { data: { x: string; y: number }[] }) {
+  return <Chart type="bar" data={data} width={300} height={200} onScrub={(hit) => console.log(hit)} />
+}
+```
+
+### Faster updates for repeated inline icons
+
+[Icon imports](https://github.com/onyxia-js/onyxia/blob/main/src/icons/README.md) now reuse static artwork across renders. Each SVG still accepts its own props, and icons with IDs keep their definitions scoped to each instance. Existing imports get the optimization automatically.
+
+```tsx
+import Check from 'icons:heroicons/check-solid'
+
+export function Checklist({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map(item => (
+        <li key={item}><Check aria-hidden /> {item}</li>
+      ))}
+    </ul>
+  )
+}
+```
+
+### Load blocking assets on React 18
+
+[Asset boundaries](https://github.com/onyxia-js/onyxia/blob/main/src/suspense/README.md) can now suspend and retry on React 18 without importing React 19's `use` hook.
+
+```tsx
+import { Suspense } from 'react'
+import { BlockingImage } from 'onyxia/suspense'
+
+function Cover() {
+  return (
+    <Suspense fallback={<p>Loading cover…</p>}>
+      <BlockingImage src="/cover.jpg" alt="Album cover" />
+    </Suspense>
+  )
+}
+```
+
+### Let loading toasts expire after success
+
+Changing the type of a [toast](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#show-toast-notifications) now applies the new type’s default duration and announcement priority. Explicit overrides still take precedence.
+
+```ts
+import { createToaster } from 'onyxia/controls'
+
+const toaster = createToaster()
+const id = toaster.loading('Saving')
+toaster.update(id, { type: 'success', title: 'Saved' })
+```
+
+### Keep DevTools connected when inspection data is too large
+
+The [DevTools bridge](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) now skips optional inspection data that would exceed the relay’s message size limit. `encodeFrame()` checks the size in UTF-8 bytes, so a message can exceed the limit even when its character count looks safe.
+
+```ts
+import { encodeFrame } from '@onyxia-js/devtools/protocol'
+
+const message = '例'.repeat(90_000)
+try {
+  encodeFrame('outcome', { requestId: 'demo', outcome: { ok: false, message } })
+} catch {
+  console.log('Shorten the message before sending it.')
+}
+```
+
+### Detect the web host when checking global shortcuts
+
+[Global shortcut](https://github.com/onyxia-js/onyxia/blob/main/src/global-shortcuts/README.md) checks in packaged web apps now report `platform: "web"` and `supported: false`.
+
+```ts
+import { getGlobalShortcutSupport } from 'onyxia/global-shortcuts'
+
+const support = await getGlobalShortcutSupport()
+console.log(support.platform, support.supported) // web, false
+```
+
+#### Limitations
+
+Browsers cannot register OS-wide shortcuts.
+
+### Catch asynchronous global shortcut failures
+
+[Global shortcuts](../src/global-shortcuts/README.md) now send rejected handler promises to `onError` alongside synchronous errors.
+
+```ts
+import { createGlobalShortcuts } from 'onyxia/global-shortcuts'
+
+async function bindSearch(openSearch: () => Promise<void>) {
+  const shortcuts = createGlobalShortcuts({ onError: console.error })
+  const result = await shortcuts.register({
+    id: 'search', accelerator: 'Mod+Shift+Space', onPress: openSearch,
+  })
+  return { shortcuts, result }
+}
+```
+
+### Avoid releasing a sound player twice during loading
+
+Replacing a clip or disposing a [sound bank](https://github.com/onyxia-js/onyxia/blob/main/src/sounds/README.md) while a clip loads now releases the player exactly once.
+
+```ts
+import { createSoundBank } from 'onyxia/sounds'
+
+const bank = createSoundBank()
+const pending = bank.load('tap', '/tap.wav')
+bank.dispose()
+await pending.catch(() => {})
+```
+
+### Retry `release()` on macOS tray apps
+
+Concurrent calls to `release()` on the same [tray residency hold](https://github.com/onyxia-js/onyxia/blob/main/src/tray/README.md) share one request. If it fails, call `release()` again to retry.
+
+```ts
+import { keepAppResident } from 'onyxia/tray'
+
+const hold = await keepAppResident()
+await hold.release().catch(() => hold.release())
+```
+
 ## 1.0.0-beta.9 (2026-12-26)
 
 ### Link native modules from imports
