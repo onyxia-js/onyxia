@@ -10,19 +10,19 @@
     "rewriteRelativeImportExtensions": true,
     "paths": {
       "react": [
-        "./node_modules/one/types/react/index.d.ts"
+        "../node_modules/one/types/react/index.d.ts"
       ],
       "react/*": [
-        "./node_modules/one/types/react/*"
+        "../node_modules/one/types/react/*"
       ],
       "csstype": [
-        "./node_modules/one/types/csstype/index.d.ts"
+        "../node_modules/one/types/csstype/index.d.ts"
       ]
     }
   },
   "files": [
     "src/css-modules.d.ts",
-    "./node_modules/one/types/packages/one/env/universal.d.ts"
+    "../node_modules/one/types/packages/one/env/universal.d.ts"
   ],
   "include": [
     "src"

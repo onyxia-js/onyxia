@@ -88,7 +88,7 @@
   "devDependencies": {
     "@onyxia-js/fmt": "0.5.0",
     "@types/bun": "^1",
-    "one": "3.9.0",
+    "one": "3.28.0",
     "onyxia": "workspace:*",
     "react": "19.3.0",
     "typescript": "6.0.3"

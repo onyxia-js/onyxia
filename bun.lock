@@ -48,7 +48,7 @@
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm-table": "^2.0.1",
         "micromark-extension-gfm-table": "^2.1.2",
-        "one": "3.26.3",
+        "one": "3.28.0",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-test-renderer": "19.3.0",
@@ -86,7 +86,7 @@
       "devDependencies": {
         "@onyxia-js/fmt": "0.5.0",
         "@types/bun": "^1",
-        "one": "3.9.0",
+        "one": "3.28.0",
         "onyxia": "workspace:*",
         "react": "19.3.0",
         "typescript": "6.0.3",
@@ -615,7 +615,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "one": ["one@3.26.3", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-+cFAbPY+F+5OZq6KbfA9sOfOh6hNY4J3pN9wju4eyKqs1RpkeaFQ8RoivXz5rXQRkfyx2WoZjcdYqZGjNVatYQ=="],
+    "one": ["one@3.28.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-7xLD2XPTbxl9gyWyCvDI6+iJP8zfkYBjukruNP2bs5X2mvncfBDSwJp5ylBT296kSnk/0+VVkDI5NErwUz15qg=="],
 
     "onyxia": ["onyxia@root:", {}],
 
@@ -736,8 +736,6 @@
     "@jridgewell/gen-mapping/@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping/@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
-
-    "@onyxia-js/devtools/one": ["one@3.9.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one" } }, "sha512-YNJujhjGRpzFRR7mQ8q1fWDbXfhvoJXwOehBRw7+IIpJX87NWuR6EzJ94VJ9wv3/nUIN6eSLIc6GsksDvyUlag=="],
 
     "@unocss/core/magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
 
