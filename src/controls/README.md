@@ -92,7 +92,7 @@ export function BrandedFields() {
 
 ### ![](../../assets/readme-icons/pencil.svg)Add text and date inputs
 
-`TextInput`, `SearchInput`, `NumberInput`, and `TextArea` render semantic HTML editors, so each host can provide its normal keyboard, caret, selection, autofill, and secure-entry behavior. `DateInput`, `TimeInput`, and `DateTimeInput` use custom keyboard-editable segments with Onyxia styling; they do not open a system date or time picker.
+`TextInput`, `SearchInput`, `NumberInput`, and `TextArea` render semantic HTML editors, so each host can provide its normal keyboard, caret, selection, autofill, and secure-entry behavior. `DateInput`, `TimeInput`, and `DateTimeInput` use custom keyboard-editable segments with Onyxia styling; they do not open a system date or time picker. Invalid edits stay visible on blur. A named field excludes the previous value from form data until corrected. Web validation blocks submission while the edit is invalid.
 
 ```tsx
 import {
@@ -110,7 +110,7 @@ function TextInputExample() {
       <TextInput label="Password" type="password" autoComplete="new-password" />
       <NumberInput label="Quantity" defaultValue={1} />
       <TextArea label="Notes" rows={4} error="Add delivery instructions" />
-      <DateInput label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
+      <DateInput name="delivery" label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
       <TimeInput label="Opening time" defaultValue={new Date(2026, 11, 8, 9)} />
       <DateTimeInput
         label="Pickup appointment"
@@ -732,7 +732,7 @@ export function TripDates() {
 
 ## ![](../../assets/readme-icons/keyboard.svg)PIN and verification codes
 
-Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
+Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Partial codes are omitted from form data. Use `required` to reject empty codes as well on hosts with form validation. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
 
 ```tsx
 import { PinInput } from 'onyxia/controls'
@@ -760,7 +760,7 @@ export function VerificationForm({
 
 ### ![](../../assets/readme-icons/layout.svg)Render custom code slots
 
-Use `usePinInput` to render slot characters and highlight the active slot. Spread `inputProps` on one labeled input so paste and autofill reach the same field. In secure mode the slots contain masked characters. The input value and completion callback still contain the actual code.
+Use `usePinInput` to render slot characters and highlight the active slot. Spread `inputProps` on one labeled input so paste and autofill reach the same field. In secure mode the slots contain masked characters. The input value and completion callback still contain the actual code. The `pattern` filter runs on every edit, so let it accept partial codes. Use `length` for the final character count.
 
 ```tsx
 import { usePinInput } from 'onyxia/controls'

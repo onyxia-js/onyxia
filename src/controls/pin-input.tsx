@@ -76,6 +76,8 @@ export function usePinInput({
     ref,
     type: secure ? 'password' : 'text',
     maxLength,
+    minLength: maxLength,
+    name: current && current.length !== maxLength ? undefined : input.name,
     value: current,
     onFocus: () => setFocused(true),
     onBlur: () => setFocused(false),

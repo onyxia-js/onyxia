@@ -1,3 +1,4 @@
+import * as One from 'one'
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -147,6 +148,7 @@ function DateControl({
     const empty = Object.values(next).every((v) => !v)
 
     if (!empty && Object.entries(next).some(([k, v]) => !v || (k === 'year' && v.length !== 4))) {
+      setInvalid(true)
       return
     }
 
@@ -191,8 +193,9 @@ function DateControl({
             !event.relatedTarget ||
             !event.currentTarget.contains(event.relatedTarget as HTMLElement)
           ) {
-            setDraft({})
-            setInvalid(false)
+            if (!invalid) {
+              setDraft({})
+            }
           }
         }}
       >
@@ -218,7 +221,10 @@ function DateControl({
               value={fields[type]}
               placeholder={type.slice(0, 1).repeat(length)}
               disabled={props.disabled}
+              form={props.form}
               required={props.required}
+              // A nonempty segment must fail form validation while the combined date is invalid.
+              {...(One.platform === 'web' && invalid ? { pattern: '(?!)' } : {})}
               readOnly={props.readOnly}
               onChange={(event) => edit(type, event.currentTarget.value.replace(/[^0-9]/g, ''))}
               onKeyDown={(event) => {
@@ -257,7 +263,7 @@ function DateControl({
             name={props.name}
             form={props.form}
             value={formatted ?? ''}
-            disabled={props.disabled}
+            disabled={props.disabled || invalid}
           />
         )}
       </div>

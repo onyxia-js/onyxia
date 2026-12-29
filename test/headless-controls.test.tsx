@@ -17,6 +17,7 @@ import { expect, test, spyOn } from 'bun:test'
 import { useState, type ReactNode } from 'react'
 import { act, create } from 'react-test-renderer'
 import {
+  DateInput,
   useDateRangeInput,
   useCalendar,
   useSelect,
@@ -332,6 +333,7 @@ test('PIN slots mask accepted input and report a completed paste once', async ()
     () =>
       usePinInput({
         length: 4,
+        name: 'code',
         pattern: /^[0-9]+$/,
         secure: true,
         onComplete: (value) => complete.push(value),
@@ -346,9 +348,12 @@ test('PIN slots mask accepted input and report a completed paste once', async ()
       expect(read().slots[2].active).toBe(true)
       await enter('12xx')
       expect(read().inputProps.value).toBe('12')
+      expect(read().inputProps.minLength).toBe(4)
+      expect(read().inputProps.name).toBeUndefined()
       await enter('12345')
       await enter('1234')
       expect(complete).toEqual(['1234'])
+      expect(read().inputProps.name).toBe('code')
       expect(read().inputProps.type).toBe('password')
       await act(async () => read().inputProps.onBlur())
       expect(read().focused).toBe(false)
@@ -1472,4 +1477,38 @@ test('custom numeric, anchor, range and monitor markup updates only its own fiel
   } finally {
     gesture.mockRestore()
   }
+})
+
+test('invalid date edits survive blur and exclude the stale form value until corrected', async () => {
+  let root!: ReturnType<typeof create>
+
+  await act(async () => {
+    root = create(
+      <DateInput
+        name="delivery"
+        form="order"
+        locale="en-US"
+        defaultValue={new Date(2026, 1, 12)}
+      />,
+    )
+  })
+
+  const day = () => root.root.findByProps({ 'aria-label': 'day' }).props
+  const hidden = () => root.root.findByProps({ type: 'hidden' }).props
+  const edit = (value: string) => act(async () => day().onChange({ currentTarget: { value } }))
+
+  for (const value of ['31', '']) {
+    await edit(value)
+    await act(async () =>
+      root.root.findByProps({ role: 'group' }).props.onBlur({ relatedTarget: null }),
+    )
+
+    expect(day()).toMatchObject({ value, form: 'order', pattern: '(?!)' })
+    expect(hidden().disabled).toBe(true)
+  }
+
+  await edit('20')
+  expect(day().pattern).toBeUndefined()
+  expect(hidden()).toMatchObject({ value: '2026-02-20', disabled: false })
+  await act(async () => root.unmount())
 })
