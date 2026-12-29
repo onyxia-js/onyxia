@@ -281,39 +281,6 @@ export interface AttachmentPicker {
 - `cancel`
   Discard the current selection when the system picker finishes.
 
-#### `AttachmentPicker`
-
-Controls a component's outstanding system document picker.
-
-```ts
-export interface AttachmentPicker {
-  readonly pending: boolean
-  open(options?: PickOptions): Promise<PickResult>
-  cancel(): void
-}
-```
-
-**Properties**
-
-- `pending`
-  Whether the current picker is still open or finishing cleanup.
-
-- `open`
-  Open the picker from a user event, with optional caller cancellation. The caller owns picked attachments.
-
-- `cancel`
-  Discard the current selection when the system picker finishes.
-
-#### `AttachmentPickerBackend`
-
-A custom picker that transfers ownership of its picked attachments to the hook.
-
-```ts
-export type AttachmentPickerBackend = (
-  options: PickOptions,
-) => Promise<PickResult>
-```
-
 #### `AttachmentPickerBackend`
 
 A custom picker that transfers ownership of its picked attachments to the hook.
@@ -382,45 +349,6 @@ export interface FileInputMessages {
 - `status`
   Announcements keyed by selection failure or unsupported action.
 
-#### `FileInputMessages`
-
-Optional text overrides for a controlled file field.
-
-```ts
-export interface FileInputMessages {
-  chooseFile?: string
-  chooseFiles?: string
-  dropHint?: string
-  pasteHint?: string
-  clearSelection?: string
-  removeFile?(name: string): string
-  status?: Partial<Record<FileInputStatus, string>>
-}
-```
-
-**Properties**
-
-- `chooseFile`
-  Picker button for a single file.
-
-- `chooseFiles`
-  Picker button when multiple files are allowed.
-
-- `dropHint`
-  Text displayed next to the picker button when browser drops are enabled.
-
-- `pasteHint`
-  Text displayed next to the picker button when pasting files is enabled.
-
-- `clearSelection`
-  Button that clears the current selection.
-
-- `removeFile`
-  Button label for removing one attachment in append mode.
-
-- `status`
-  Announcements keyed by selection failure or unsupported action.
-
 #### `FileInputProps`
 
 Inputs for a controlled file field. The caller owns the attachments.
@@ -475,75 +403,6 @@ export interface FileInputProps extends Omit<PickOptions, 'signal'> {
 
 - `className`
   CSS class for the field wrapper.
-
-#### `FileInputProps`
-
-Inputs for a controlled file field. The caller owns the attachments.
-
-```ts
-export interface FileInputProps extends Omit<PickOptions, 'signal'> {
-  value: readonly Attachment[]
-  selectionMode?: 'replace' | 'append'
-  onChange(value: readonly Attachment[]): void
-  onError?(error: unknown): void
-  pick?: AttachmentPickerBackend
-  acceptDrop?: boolean
-  acceptPaste?: boolean
-  disabled?: boolean
-  label?: string
-  messages?: FileInputMessages
-  className?: string
-}
-```
-
-**Properties**
-
-- `value`
-  Current selection, displayed until the caller replaces or clears it.
-
-- `selectionMode`
-  Append to the current selection when multiple is enabled. Defaults to replace.
-
-- `onChange`
-  Receives the complete next selection. Release removed attachments in the caller.
-
-- `onError`
-  Called when opening the picker or accepting files fails.
-
-- `pick`
-  Custom picker that returns owned attachments for the field to validate. Keep its identity stable while a selection is pending.
-
-- `acceptDrop`
-  Enable a drop target where browser file intake is available.
-
-- `acceptPaste`
-  Accept clipboard files when focus is inside the field on web.
-
-- `disabled`
-  Disable selecting, dropping, pasting, or removing files and discard pending selections.
-
-- `label`
-  Text for the picker trigger. Takes precedence over messages.
-
-- `messages`
-  Localized labels and feedback. Unspecified text keeps its default.
-
-- `className`
-  CSS class for the field wrapper.
-
-#### `FileInputStatus`
-
-Feedback codes whose displayed text can be customized.
-
-```ts
-export type FileInputStatus =
-  | PickRejection
-  | 'picker-unavailable'
-  | 'drop-unavailable'
-  | 'paste-unavailable'
-  | 'directory-not-allowed'
-  | 'selection-failed'
-```
 
 #### `FileInputStatus`
 

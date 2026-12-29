@@ -436,20 +436,6 @@ export type TrayErrorCode =
   | 'destroyed'
 ```
 
-#### `TrayErrorCode`
-
-Error codes produced by the tray API.
-
-```ts
-export type TrayErrorCode =
-  | TrayUnavailableReason
-  | 'registration-failed'
-  | 'invalid-options'
-  | 'invalid-icon'
-  | 'invalid-menu'
-  | 'destroyed'
-```
-
 #### `TrayIcon`
 
 An icon source resolved by the current host.
@@ -698,18 +684,6 @@ export interface TraySubmenuItem {
 
 - `items`
   Nested rows.
-
-#### `TrayUnavailableReason`
-
-A reason the current One host cannot create a system tray item.
-
-```ts
-export type TrayUnavailableReason =
-  /** The host has no supported tray integration. */
-  | 'unsupported-platform'
-  /** The macOS host does not expose the required AppKit runtime. */
-  | 'unsupported-runtime'
-```
 
 #### `TrayUnavailableReason`
 

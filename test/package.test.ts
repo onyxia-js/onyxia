@@ -79,3 +79,21 @@ test('tweak validation bundles without controls or polish', async () => {
   expect(inputs.some((path) => path.endsWith('tweaks/index.js'))).toBe(true)
   expect(inputs.filter((path) => /(^|\/)(controls|polish)\//.test(path))).toEqual([])
 })
+
+test.each(Object.keys(moduleExports))(
+  'the %s API reference has no duplicate declarations',
+  async (subpath) => {
+    const markdown = await file(
+      new URL(`../src/${subpath.slice(2)}/README.md`, import.meta.url),
+    ).text()
+
+    const declarations = markdown
+      .split('## API reference')
+      .at(-1)!
+      .split(/(?=^#{3,4} )/m)
+      .filter((section) => section.startsWith('#### '))
+      .map((section) => section.trimEnd())
+
+    expect(new Set(declarations).size).toBe(declarations.length)
+  },
+)

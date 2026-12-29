@@ -1868,60 +1868,6 @@ export type AccordionProps = Omit<ComponentProps<typeof AccordionParts.Root>, 'c
 - `className`
   Extra CSS class on the group.
 
-#### `AccordionProps`
-
-Open state and sections of a themed accordion.
-
-```ts
-export type AccordionProps = Omit<ComponentProps<typeof AccordionParts.Root>, 'children' | 'className' | 'aria-label'> & {
-    sections: readonly AccordionSection[];
-    label?: string;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `sections`
-  Sections in display and keyboard order.
-
-- `label`
-  Accessible name of the group.
-
-- `className`
-  Extra CSS class on the group.
-
-#### `AccordionSection`
-
-A named section inside a disclosure group.
-
-```ts
-export type AccordionSection = {
-    triggerMotion?: (expandProgress: MotionValue<number>) => PartMotion;
-    value: string;
-    title: ReactNode;
-    children: ReactNode;
-    disabled?: boolean;
-};
-```
-
-**Properties**
-
-- `triggerMotion`
-  Bind the section trigger to animated expansion progress.
-
-- `value`
-  Unique identifier used in the list of open sections.
-
-- `title`
-  Visible content of the section's trigger.
-
-- `children`
-  Content available when this section is open.
-
-- `disabled`
-  Disables this section's trigger.
-
 #### `AccordionSection`
 
 A named section inside a disclosure group.
@@ -1961,29 +1907,6 @@ A CSS position on the nine-point grid.
 export type Anchor = (typeof anchors)[number];
 ```
 
-#### `Anchor`
-
-A CSS position on the nine-point grid.
-
-```ts
-export type Anchor = (typeof anchors)[number];
-```
-
-#### `AnchorPickerProps`
-
-Position selection settings.
-
-```ts
-export type AnchorPickerProps = DesignOptions<Anchor> & {
-    classNames?: Partial<Record<'root' | 'label' | 'grid' | 'point', string>>;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
 #### `AnchorPickerProps`
 
 Position selection settings.
@@ -2018,31 +1941,6 @@ export type AngleInputProps = DesignOptions<number> & {
 - `step`
   Positive angular increment in degrees.
 
-#### `AngleInputProps`
-
-Degree editor settings.
-
-```ts
-export type AngleInputProps = DesignOptions<number> & {
-    classNames?: Partial<Record<'root' | 'row' | 'dial' | 'needle' | 'scrub' | 'input', string>>;
-    step?: number;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `step`
-  Positive angular increment in degrees.
-
-#### `AxisSetting`
-
-```ts
-type AxisSetting<T> = T | readonly T[];
-```
-
 #### `AxisSetting`
 
 ```ts
@@ -2054,47 +1952,6 @@ type AxisSetting<T> = T | readonly T[];
 ```ts
 type CalendarDay = ReturnType<typeof useCalendar>['days'][number];
 ```
-
-#### `CalendarDay`
-
-```ts
-type CalendarDay = ReturnType<typeof useCalendar>['days'][number];
-```
-
-#### `CalendarOptions`
-
-Options for generating and navigating a calendar month.
-
-```ts
-export type CalendarOptions = {
-    min?: string;
-    max?: string;
-    initialMonth?: string;
-    locale?: string;
-    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-    isDateDisabled?: (date: string) => boolean;
-};
-```
-
-**Properties**
-
-- `min`
-  Earliest selectable date in YYYY-MM-DD form.
-
-- `max`
-  Latest selectable date in YYYY-MM-DD form.
-
-- `initialMonth`
-  Initial month, supplied as a date in YYYY-MM-DD form.
-
-- `locale`
-  Locale for the month, weekday, and day labels.
-
-- `weekStartsOn`
-  First weekday, from Sunday (0) through Saturday (6). Defaults to Sunday.
-
-- `isDateDisabled`
-  Marks individual dates unavailable for selection.
 
 #### `CalendarOptions`
 
@@ -2152,35 +2009,6 @@ type CalendarPresentation = CalendarOptions & {
 - `renderDay`
   Renders the content of each selectable day.
 
-#### `CalendarPresentation`
-
-```ts
-type CalendarPresentation = CalendarOptions & {
-    className?: string;
-    label?: string;
-    renderDay?: (day: CalendarDay) => ReactNode;
-};
-```
-
-**Properties**
-
-- `className`
-  Extra CSS class on the calendar root.
-
-- `label`
-  Accessible label for the calendar.
-
-- `renderDay`
-  Renders the content of each selectable day.
-
-#### `CalendarProps`
-
-Calendar layout, date constraints and single or range selection.
-
-```ts
-export type CalendarProps = CalendarPresentation & (SingleCalendar | RangeCalendar);
-```
-
 #### `CalendarProps`
 
 Calendar layout, date constraints and single or range selection.
@@ -2207,66 +2035,6 @@ export type CalendarRange = {
 
 - `end`
   Last date, in YYYY-MM-DD form.
-
-#### `CalendarRange`
-
-ISO date strings bounding a selected period, inclusive.
-
-```ts
-export type CalendarRange = {
-    start: string;
-    end: string;
-};
-```
-
-**Properties**
-
-- `start`
-  First date, in YYYY-MM-DD form.
-
-- `end`
-  Last date, in YYYY-MM-DD form.
-
-#### `CheckboxInputProps`
-
-A themed checkbox with a label and optional supporting text.
-
-```ts
-export type CheckboxInputProps = Omit<JSX.IntrinsicElements['input'], 'type' | 'className' | 'children' | 'onChange' | 'readOnly'> & {
-    label: ReactNode;
-    description?: ReactNode;
-    className?: string;
-    readOnly?: boolean;
-    indeterminate?: boolean;
-    onChange?: JSX.IntrinsicElements['input']['onChange'];
-    renderIndicator?: (state: {
-        indeterminate: boolean;
-    }) => ReactNode;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible name of the checkbox.
-
-- `description`
-  Secondary text announced as a description.
-
-- `className`
-  Extra CSS class for the option row.
-
-- `readOnly`
-  Keeps the value focusable and submitted, but prevents changes.
-
-- `indeterminate`
-  Shows a partly checked state.
-
-- `onChange`
-  Receives changes made by the user.
-
-- `renderIndicator`
-  Draws a custom mark for checked and mixed states.
 
 #### `CheckboxInputProps`
 
@@ -2368,65 +2136,6 @@ export type CheckboxListProps = {
 - `renderOption`
   Replaces each option's label content.
 
-#### `CheckboxListProps`
-
-A themed group for choosing any number of supplied options.
-
-```ts
-export type CheckboxListProps = {
-    label: string;
-    options: readonly ControlOption[];
-    value?: readonly string[];
-    defaultValue?: readonly string[];
-    onValueChange?: (values: string[]) => void;
-    disabled?: boolean;
-    readOnly?: boolean;
-    horizontal?: boolean;
-    hasDividers?: boolean;
-    name?: string;
-    className?: string;
-    renderOption?: (option: ControlOption) => ReactNode;
-};
-```
-
-**Properties**
-
-- `label`
-  Names the group and appears above its options.
-
-- `options`
-  Choices in display order.
-
-- `value`
-  Controlled checked values.
-
-- `defaultValue`
-  Initially checked values when uncontrolled.
-
-- `onValueChange`
-  Receives the full collection after a user change.
-
-- `disabled`
-  Disables every option.
-
-- `readOnly`
-  Prevents changes while retaining focus and form values.
-
-- `horizontal`
-  Lays options out across the available width.
-
-- `hasDividers`
-  Draws a divider between rows in the vertical layout.
-
-- `name`
-  Field name submitted once for each checked and enabled option.
-
-- `className`
-  Extra CSS class on the group.
-
-- `renderOption`
-  Replaces each option's label content.
-
 #### `Choices`
 
 ```ts
@@ -2463,70 +2172,6 @@ type Choices = {
 
 - `className`
   Extra CSS class on the root.
-
-#### `Choices`
-
-```ts
-type Choices = {
-    label: string;
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (value: string) => void;
-    disabled?: boolean;
-    fill?: boolean;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the choices.
-
-- `value`
-  Controlled selected value.
-
-- `defaultValue`
-  Initial uncontrolled value. The first enabled option is the default.
-
-- `onValueChange`
-  Receives the selected value.
-
-- `disabled`
-  Disables all choices.
-
-- `fill`
-  Lets the segments share the available width.
-
-- `className`
-  Extra CSS class on the root.
-
-#### `CollapsibleProps`
-
-A single section that can be opened or closed.
-
-```ts
-export type CollapsibleProps = Omit<ComponentProps<typeof CollapsibleParts.Root>, 'children' | 'className'> & {
-    trigger: ReactNode;
-    children: ReactNode;
-    keepMounted?: boolean;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `trigger`
-  Content of the button that toggles the panel.
-
-- `children`
-  Content shown inside the open panel.
-
-- `keepMounted`
-  Retains the panel and its local state while closed.
-
-- `className`
-  Extra CSS class on the outer section.
 
 #### `CollapsibleProps`
 
@@ -2622,92 +2267,6 @@ export type ColorPickerProps = {
 - `className`
   Extra CSS class on the picker group.
 
-#### `ColorPickerProps`
-
-Settings for a flexible color picker with a hue, saturation, and brightness surface.
-
-```ts
-export type ColorPickerProps = {
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (value: string) => void;
-    onValueCommit?: (value: string) => void;
-    format?: 'hex' | 'rgb' | 'hsl';
-    disabled?: boolean;
-    readOnly?: boolean;
-    name?: string;
-    form?: string;
-    label: string;
-    children?: ReactNode;
-    showAlpha?: boolean;
-    presets?: readonly ColorPreset[];
-    className?: string;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled value.
-
-- `defaultValue`
-  Initial value when uncontrolled.
-
-- `onValueChange`
-  Receives the next value.
-
-- `onValueCommit`
-  Receives the value when an edit finishes.
-
-- `format`
-  Output format for the color.
-
-- `disabled`
-  Prevents user interaction.
-
-- `readOnly`
-  Prevents changes while displaying the value.
-
-- `name`
-  Field name used in form submission.
-
-- `form`
-  ID of the associated form.
-
-- `label`
-  Accessible name of the picker.
-
-- `children`
-  Renders a custom arrangement of ColorArea, ColorSlider, ColorField and ColorSwatch.
-
-- `showAlpha`
-  Adds an opacity slider.
-
-- `presets`
-  Preset swatches shown below the editor.
-
-- `className`
-  Extra CSS class on the picker group.
-
-#### `ColorPreset`
-
-A named color offered as a quick selection.
-
-```ts
-export type ColorPreset = {
-    label: string;
-    value: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the swatch.
-
-- `value`
-  CSS color string selected by the swatch.
-
 #### `ColorPreset`
 
 A named color offered as a quick selection.
@@ -2749,60 +2308,6 @@ export type ColorSliderProps = {
 
 - `className`
   Extra CSS class on the slider track.
-
-#### `ColorSliderProps`
-
-Options for a slider in a color picker.
-
-```ts
-export type ColorSliderProps = {
-    channel?: 'hue' | 'saturation' | 'brightness' | 'alpha';
-    label?: string;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `channel`
-  The channel to edit. Defaults to hue.
-
-- `label`
-  Accessible name for the slider thumb.
-
-- `className`
-  Extra CSS class on the slider track.
-
-#### `ComplexSelectorContext`
-
-State and actions passed to an app-owned picker surface.
-
-```ts
-export type ComplexSelectorContext<Value> = {
-    value: Value | null;
-    open: boolean;
-    pending: boolean;
-    select: (value: Value | null) => Promise<boolean>;
-    close: () => void;
-};
-```
-
-**Properties**
-
-- `value`
-  Current selection, including a candidate while it is being saved.
-
-- `open`
-  Whether the panel is open.
-
-- `pending`
-  Whether a change action is pending.
-
-- `select`
-  Selects a value or clears the selection with null.
-
-- `close`
-  Closes the surface.
 
 #### `ComplexSelectorContext`
 
@@ -2909,108 +2414,6 @@ export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenC
 
 - `contentClassName`
   Extra CSS class for the popup.
-
-#### `ComplexSelectorProps`
-
-A field backed by a caller-rendered popover.
-
-```ts
-export type ComplexSelectorProps<Value> = Pick<PopoverOptions, 'open' | 'onOpenChange'> & Pick<PopoverContentProps, 'side' | 'align'> & {
-    label: string;
-    id?: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    value?: Value | null;
-    defaultValue?: Value | null;
-    onValueChange?: (value: Value | null) => void;
-    changeAction?: (value: Value | null) => void | Promise<void>;
-    onChangeError?: (error: unknown) => void;
-    disabled?: boolean;
-    closeOnSelect?: boolean;
-    placeholder?: ReactNode;
-    renderValue: (value: Value) => ReactNode;
-    children: (context: ComplexSelectorContext<Value>) => ReactNode;
-    className?: string;
-    contentClassName?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible label for the picker.
-
-- `id`
-  Stable ID for the trigger.
-
-- `description`
-  Field instructions.
-
-- `error`
-  Field error.
-
-- `value`
-  Controlled selection. Use null for an empty value.
-
-- `defaultValue`
-  Initial selection when uncontrolled.
-
-- `onValueChange`
-  Receives an accepted selection.
-
-- `changeAction`
-  Saves a candidate selection before it is committed.
-
-- `onChangeError`
-  Receives a rejected change action.
-
-- `disabled`
-  Prevents opening or changing the selection.
-
-- `closeOnSelect`
-  Closes the picker after an accepted selection. Defaults to true.
-
-- `placeholder`
-  Trigger content before a selection is available.
-
-- `renderValue`
-  Renders the selected value in the trigger.
-
-- `children`
-  Renders the app-owned picker.
-
-- `className`
-  Extra CSS class on the field root.
-
-- `contentClassName`
-  Extra CSS class for the popup.
-
-#### `ControlOption`
-
-An option for a selection or segmented control.
-
-```ts
-export type ControlOption = {
-    value: string;
-    label: string;
-    description?: string;
-    disabled?: boolean;
-};
-```
-
-**Properties**
-
-- `value`
-  Unique value within this control.
-
-- `label`
-  Visible text and accessible option name.
-
-- `description`
-  Optional explanatory text below the option.
-
-- `disabled`
-  Prevents selection and skips this option in keyboard navigation.
 
 #### `ControlOption`
 
@@ -3078,14 +2481,6 @@ CSS cubic Bézier handles, in the order x1, y1, x2, y2.
 export type CubicBezier = readonly [x1: number, y1: number, x2: number, y2: number];
 ```
 
-#### `CubicBezier`
-
-CSS cubic Bézier handles, in the order x1, y1, x2, y2.
-
-```ts
-export type CubicBezier = readonly [x1: number, y1: number, x2: number, y2: number];
-```
-
 #### `DateInputProps`
 
 A local date or time value, bounds, and form integration.
@@ -3093,97 +2488,6 @@ A local date or time value, bounds, and form integration.
 ```ts
 export type DateInputProps = SegmentedInputProps;
 ```
-
-#### `DateInputProps`
-
-A local date or time value, bounds, and form integration.
-
-```ts
-export type DateInputProps = SegmentedInputProps;
-```
-
-#### `DateRangeInputProps`
-
-Configuration for a date range field with an anchored calendar.
-
-```ts
-export type DateRangeInputProps = CalendarOptions & {
-    label: string;
-    id?: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    value?: CalendarRange | null;
-    defaultValue?: CalendarRange | null;
-    onValueChange?: (range: CalendarRange | null) => void;
-    presets?: readonly DateRangePreset[];
-    minDays?: number;
-    maxDays?: number;
-    disabled?: boolean;
-    clearable?: boolean;
-    clearLabel?: string;
-    placeholder?: string;
-    startName?: string;
-    endName?: string;
-    className?: string;
-    renderDay?: CalendarProps['renderDay'];
-};
-```
-
-**Properties**
-
-- `label`
-  Visible label for the field.
-
-- `id`
-  Stable ID for the trigger.
-
-- `description`
-  Field instructions announced with the trigger.
-
-- `error`
-  Error announced with the trigger and shown under it.
-
-- `value`
-  Controlled range. Pass null for an empty field.
-
-- `defaultValue`
-  Initial range when the field owns its state.
-
-- `onValueChange`
-  Receives the complete selected range or null on clear.
-
-- `presets`
-  Presets shown below the calendar. Unavailable presets are disabled.
-
-- `minDays`
-  Shortest selectable range, counting both endpoints.
-
-- `maxDays`
-  Longest selectable range, counting both endpoints.
-
-- `disabled`
-  Disables the field and its form values.
-
-- `clearable`
-  Shows a clear button when a range is selected. Defaults to true.
-
-- `clearLabel`
-  Accessible text of the clear button. Defaults to “Clear” and the field label.
-
-- `placeholder`
-  Shown while the range is empty.
-
-- `startName`
-  Form name for the start date.
-
-- `endName`
-  Form name for the end date.
-
-- `className`
-  Extra styling on the control and its popup anchor.
-
-- `renderDay`
-  Renders each calendar day with app-owned content.
 
 #### `DateRangeInputProps`
 
@@ -3287,25 +2591,6 @@ export type DateRangePreset = {
 - `value`
   Inclusive bounds selected by the preset.
 
-#### `DateRangePreset`
-
-A named shortcut to a complete inclusive date range.
-
-```ts
-export type DateRangePreset = {
-    label: string;
-    value: CalendarRange;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible preset name.
-
-- `value`
-  Inclusive bounds selected by the preset.
-
 #### `DesignOptions`
 
 ```ts
@@ -3338,102 +2623,6 @@ type DesignOptions<T> = {
 
 - `className`
   Root class.
-
-#### `DesignOptions`
-
-```ts
-type DesignOptions<T> = {
-    label: string;
-    value?: T;
-    defaultValue?: T;
-    onValueChange?: (value: T) => void;
-    disabled?: boolean;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible control name.
-
-- `value`
-  Controlled value.
-
-- `defaultValue`
-  Initial uncontrolled value.
-
-- `onValueChange`
-  Reports edits.
-
-- `disabled`
-  Prevents edits.
-
-- `className`
-  Root class.
-
-#### `DialogProps`
-
-A modal presentation with app-controlled styling on every host.
-
-```ts
-export type DialogProps = Omit<ComponentProps<typeof OneDialog.Root>, 'children' | 'open' | 'onOpenChange' | 'presentation'> & {
-    open?: boolean;
-    defaultOpen?: boolean;
-    onOpenChange?: ComponentProps<typeof OneDialog.Root>['onOpenChange'];
-    animateSize?: boolean;
-    snapHaptics?: boolean;
-    presentation?: 'dialog' | 'sheet' | 'adaptive';
-    trigger?: string;
-    title: string;
-    description?: string;
-    children?: ReactNode;
-    closeLabel?: string | null;
-    motion?: PresentationMotion;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `open`
-  Controlled visibility.
-
-- `defaultOpen`
-  Initial visibility when uncontrolled.
-
-- `onOpenChange`
-  Receives a visibility change request.
-
-- `animateSize`
-  Animate changes to the intrinsic height of the content.
-
-- `snapHaptics`
-  Request selection feedback when a drag crosses a snap or dismissal threshold.
-
-- `presentation`
-  Preferred way to present the surface.
-
-- `trigger`
-  Visible label of the button that opens the dialog. Omit for programmatic opening.
-
-- `title`
-  Accessible title of the dialog.
-
-- `description`
-  Accessible description beneath the title.
-
-- `children`
-  Content displayed inside the dialog.
-
-- `closeLabel`
-  Label of the default close button. Pass null to supply your own close action.
-
-- `motion`
-  Bind One values to the surface and backdrop.
-
-- `className`
-  Extra CSS class on the popup surface.
 
 #### `DialogProps`
 
@@ -3533,41 +2722,6 @@ export type EasingEditorOptions = {
 - `onPreview`
   Receives a temporary curve during a drag and undefined when it finishes or cancels.
 
-#### `EasingEditorOptions`
-
-Controlled or uncontrolled cubic Bézier editing and drag preview.
-
-```ts
-export type EasingEditorOptions = {
-    label: string;
-    value?: CubicBezier;
-    defaultValue?: CubicBezier;
-    disabled?: boolean;
-    onValueChange?: (curve: CubicBezier) => void;
-    onPreview?: (curve: CubicBezier | undefined) => void;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the editor.
-
-- `value`
-  Controlled curve in CSS coordinate order.
-
-- `defaultValue`
-  Initial uncontrolled curve. Defaults to CSS ease.
-
-- `disabled`
-  Prevents edits to the curve.
-
-- `onValueChange`
-  Receives the complete curve after an edit is committed.
-
-- `onPreview`
-  Receives a temporary curve during a drag and undefined when it finishes or cancels.
-
 #### `EasingEditorProps`
 
 Display options for the curve editor and its motion preview.
@@ -3586,66 +2740,6 @@ export type EasingEditorProps = EasingEditorOptions & {
 
 - `durationMs`
   Duration in milliseconds for the replay sample. Defaults to 450 ms.
-
-#### `EasingEditorProps`
-
-Display options for the curve editor and its motion preview.
-
-```ts
-export type EasingEditorProps = EasingEditorOptions & {
-    className?: string;
-    durationMs?: number;
-};
-```
-
-**Properties**
-
-- `className`
-  Extra class on the editor.
-
-- `durationMs`
-  Duration in milliseconds for the replay sample. Defaults to 450 ms.
-
-#### `EditorFrameProps`
-
-```ts
-type EditorFrameProps = {
-    label?: ReactNode;
-    description?: ReactNode;
-    error?: ReactNode;
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (value: string) => void;
-    className?: string;
-    classNames?: Partial<Record<'field' | 'label' | 'description' | 'error' | 'input' | 'clear', string>>;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible label associated with the editor.
-
-- `description`
-  Help associated with the editor.
-
-- `error`
-  Error shown below the editor and included in its accessible description.
-
-- `value`
-  Text controlled by the caller.
-
-- `defaultValue`
-  Initial text when the editor owns its state.
-
-- `onValueChange`
-  Receives text after a user edit.
-
-- `className`
-  Extra CSS class on the editable element.
-
-- `classNames`
-  Classes for the field frame, its messages, the editable element, and the clear action.
 
 #### `EditorFrameProps`
 
@@ -3719,68 +2813,6 @@ export type FieldProps = Omit<ComponentProps<typeof FieldParts.Root>, 'children'
 - `className`
   Additional class on the field.
 
-#### `FieldProps`
-
-A form field with a label, optional description, and validation feedback.
-
-```ts
-export type FieldProps = Omit<ComponentProps<typeof FieldParts.Root>, 'children' | 'className'> & {
-    label: ReactNode;
-    description?: ReactNode;
-    error?: ReactNode;
-    children: ReactElement;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible label connected to the field's control.
-
-- `description`
-  Optional instructions associated with the control.
-
-- `error`
-  Replaces the validation message when the field is invalid.
-
-- `children`
-  Form-aware control, such as an Onyxia input or select.
-
-- `className`
-  Additional class on the field.
-
-#### `Gradient`
-
-A gradient with percentage positions and clockwise degrees.
-
-```ts
-export type Gradient = {
-    kind: 'linear' | 'radial' | 'conic';
-    shape?: 'circle' | 'ellipse';
-    angle: number;
-    center: readonly [number, number];
-    stops: readonly GradientStop[];
-};
-```
-
-**Properties**
-
-- `kind`
-  CSS gradient family.
-
-- `shape`
-  Radial shape. Defaults to circle for structured values.
-
-- `angle`
-  Direction or starting angle.
-
-- `center`
-  Horizontal and vertical percentages.
-
-- `stops`
-  At least two stops ordered by position.
-
 #### `Gradient`
 
 A gradient with percentage positions and clockwise degrees.
@@ -3827,40 +2859,6 @@ export type GradientPickerProps = DesignOptions<Gradient> & {
 - `classNames`
   Additional classes for individual parts.
 
-#### `GradientPickerProps`
-
-Gradient editor settings.
-
-```ts
-export type GradientPickerProps = DesignOptions<Gradient> & {
-    classNames?: Partial<Record<'root' | 'label' | 'cssInput' | 'preview' | 'kinds' | 'kind' | 'ramp' | 'handle' | 'angle' | 'center' | 'stops' | 'stop' | 'add' | 'remove' | 'position' | 'color', string>>;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-#### `GradientStop`
-
-A color at a percentage along a ramp.
-
-```ts
-export type GradientStop = {
-    color: string;
-    position: number;
-};
-```
-
-**Properties**
-
-- `color`
-  CSS color with optional alpha.
-
-- `position`
-  Offset from zero to 100.
-
 #### `GradientStop`
 
 A color at a percentage along a ramp.
@@ -3886,18 +2884,6 @@ export type GradientStop = {
 type Handler = (event: Event, details: ToastActionDetails) => unknown;
 ```
 
-#### `Handler`
-
-```ts
-type Handler = (event: Event, details: ToastActionDetails) => unknown;
-```
-
-#### `HoverCardContentProps`
-
-```ts
-type HoverCardContentProps = ComponentProps<typeof Popover.Popup>;
-```
-
 #### `HoverCardContentProps`
 
 ```ts
@@ -3911,53 +2897,6 @@ type HoverCardOptions = ComponentProps<typeof Popover.Root> & ComponentProps<typ
     defaultOpen?: boolean;
 };
 ```
-
-#### `HoverCardOptions`
-
-```ts
-type HoverCardOptions = ComponentProps<typeof Popover.Root> & ComponentProps<typeof Popover.Trigger> & {
-    defaultOpen?: boolean;
-};
-```
-
-#### `HoverCardProps`
-
-A link and its optional hover or keyboard-focus preview.
-
-```ts
-export type HoverCardProps = Pick<HoverCardOptions, 'open' | 'defaultOpen' | 'onOpenChange' | 'delay' | 'closeDelay' | 'disabled'> & Pick<HoverCardContentProps, 'side' | 'align' | 'sideOffset'> & {
-    motion?: PresentationMotion;
-    href: string;
-    children: ReactNode;
-    content: ReactNode;
-    label?: string;
-    className?: string;
-    triggerClassName?: string;
-};
-```
-
-**Properties**
-
-- `motion`
-  Bind live values to the preview surface.
-
-- `href`
-  Destination reached by activating the trigger link.
-
-- `children`
-  Content of the trigger link.
-
-- `content`
-  Content shown in the preview.
-
-- `label`
-  Accessible label of the preview.
-
-- `className`
-  Extra CSS class on the preview.
-
-- `triggerClassName`
-  Extra CSS class on the trigger link.
 
 #### `HoverCardProps`
 
@@ -4085,131 +3024,11 @@ export type InputRatingProps = {
 - `renderItem`
   Replaces the star artwork while retaining the rating controls.
 
-#### `InputRatingProps`
-
-Configuration for an editable or read-only rating.
-
-```ts
-export type InputRatingProps = {
-    value?: number | null;
-    defaultValue?: number | null;
-    onValueChange?: (value: number | null) => void;
-    max?: number;
-    step?: number;
-    deselectable?: boolean;
-    disabled?: boolean;
-    readOnly?: boolean;
-    required?: boolean;
-    name?: string;
-    form?: string;
-    loop?: boolean;
-    getValueLabel?: (score: number, max: number) => string;
-    label: string;
-    id?: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    className?: string;
-    renderItem?: (state: RatingItemState) => ReactNode;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled value.
-
-- `defaultValue`
-  Initial value when uncontrolled.
-
-- `onValueChange`
-  Receives the next value.
-
-- `max`
-  Upper bound.
-
-- `step`
-  Increment between selectable scores.
-
-- `deselectable`
-  Allows selecting the current score again to clear it.
-
-- `disabled`
-  Prevents user interaction.
-
-- `readOnly`
-  Prevents changes while displaying the value.
-
-- `required`
-  Marks the control as required.
-
-- `name`
-  Field name used in form submission.
-
-- `form`
-  ID of the associated form.
-
-- `loop`
-  Wraps keyboard navigation at the ends.
-
-- `getValueLabel`
-  Formats the accessible value.
-
-- `label`
-  Visible label associated with the rating.
-
-- `id`
-  Stable ID for the rating group.
-
-- `description`
-  Help announced with the rating.
-
-- `error`
-  Error announced with the rating.
-
-- `className`
-  Extra CSS class on the rating group.
-
-- `renderItem`
-  Replaces the star artwork while retaining the rating controls.
-
 #### `Kind`
 
 ```ts
 type Kind = 'success' | 'error' | 'info' | 'warning' | 'loading';
 ```
-
-#### `Kind`
-
-```ts
-type Kind = 'success' | 'error' | 'info' | 'warning' | 'loading';
-```
-
-#### `MenuProps`
-
-Props for the themed parts of a dropdown command menu.
-
-```ts
-export type MenuProps = {
-    trigger: string;
-    children: ReactNode;
-    motion?: PresentationMotion;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `trigger`
-  Label of the dropdown trigger.
-
-- `children`
-  Supply Onyxia MenuItem children.
-
-- `motion`
-  Bind One values to the menu.
-
-- `className`
-  Extra CSS class on the menu surface.
 
 #### `MenuProps`
 
@@ -4309,77 +3128,6 @@ export type MeterProps = {
 - `renderIndicator`
   Replaces the ring with presentation based on the reading and percentage.
 
-#### `MeterProps`
-
-A bounded numeric reading and its circular presentation.
-
-```ts
-export type MeterProps = {
-    value: number;
-    min?: number;
-    max?: number;
-    format?: Intl.NumberFormatOptions;
-    locale?: string;
-    getValueLabel?: (value: number, state: MeterState) => string;
-    label: string;
-    showLabel?: boolean;
-    showValue?: boolean;
-    size?: number;
-    strokeWidth?: number;
-    color?: string;
-    trackColor?: string;
-    className?: string;
-    renderIndicator?: (state: MeterState) => ReactNode;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled value.
-
-- `min`
-  Lower bound.
-
-- `max`
-  Upper bound.
-
-- `format`
-  Number formatting options.
-
-- `locale`
-  Locale for display formatting.
-
-- `getValueLabel`
-  Formats the accessible value.
-
-- `label`
-  Accessible name of the measured quantity.
-
-- `showLabel`
-  Shows the label alongside the ring.
-
-- `showValue`
-  Shows the formatted reading alongside the ring.
-
-- `size`
-  Ring diameter in CSS pixels. Defaults to 36.
-
-- `strokeWidth`
-  Ring stroke width in CSS pixels. Defaults to 4.
-
-- `color`
-  CSS color of the filled arc.
-
-- `trackColor`
-  CSS color of the unfilled ring.
-
-- `className`
-  Extra CSS class on the outer meter.
-
-- `renderIndicator`
-  Replaces the ring with presentation based on the reading and percentage.
-
 #### `MeterState`
 
 ```ts
@@ -4391,69 +3139,6 @@ type MeterState = {
     text: string;
 };
 ```
-
-#### `MeterState`
-
-```ts
-type MeterState = {
-    min: number;
-    max: number;
-    value: number;
-    percent: number;
-    text: string;
-};
-```
-
-#### `MonitorProps`
-
-Read-only sampling settings.
-
-```ts
-export type MonitorProps = {
-    classNames?: Partial<Record<'root' | 'label' | 'readout' | 'graph' | 'line', string>>;
-    label: string;
-    read: () => number;
-    active?: boolean;
-    interval?: number;
-    min?: number;
-    max?: number;
-    decimals?: number;
-    unit?: string;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `label`
-  Visible metric name.
-
-- `read`
-  Read the latest finite number.
-
-- `active`
-  Set false while hidden to stop polling.
-
-- `interval`
-  Milliseconds between samples, default 50 and minimum 16.
-
-- `min`
-  Lower chart bound.
-
-- `max`
-  Upper chart bound.
-
-- `decimals`
-  Digits after the decimal point.
-
-- `unit`
-  Suffix for the readout.
-
-- `className`
-  Root class.
 
 #### `MonitorProps`
 
@@ -4551,74 +3236,6 @@ type MultipleSelectProps = SelectBaseProps & {
 - `onValueChange`
   Receives the next set of selected values.
 
-#### `MultipleSelectProps`
-
-```ts
-type MultipleSelectProps = SelectBaseProps & {
-    multiple: true;
-    value?: readonly string[];
-    defaultValue?: readonly string[];
-    selectAll?: boolean;
-    selectAllLabel?: string;
-    clearable?: boolean;
-    clearLabel?: string;
-    clearIcon?: ReactNode;
-    onValueChange?: (value: string[]) => void;
-};
-```
-
-**Properties**
-
-- `multiple`
-  Allows multiple options to be selected.
-
-- `value`
-  The controlled selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `selectAll`
-  Adds a row that toggles all enabled choices matching the current filter.
-
-- `selectAllLabel`
-  Accessible and visible name of the bulk-selection row.
-
-- `clearable`
-  Adds a clear button and enables Delete or Backspace on the closed trigger.
-
-- `clearLabel`
-  Accessible name of the clear button.
-
-- `clearIcon`
-  Replaces the decorative clear icon. Pass null to omit it.
-
-- `onValueChange`
-  Receives the next set of selected values.
-
-#### `NumberInputProps`
-
-An editable number with the editor's native keyboard, bounds and step attributes.
-
-```ts
-export type NumberInputProps = Omit<TextInputProps, 'type' | 'onValueChange' | 'value' | 'defaultValue' | 'clearable'> & {
-    value?: number | null;
-    defaultValue?: number;
-    onValueChange?: (value: number | null) => void;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled numeric value, or null for an empty editor.
-
-- `defaultValue`
-  Initial uncontrolled number.
-
-- `onValueChange`
-  Receives a finite number or null when the editor is empty or incomplete.
-
 #### `NumberInputProps`
 
 An editable number with the editor's native keyboard, bounds and step attributes.
@@ -4674,62 +3291,6 @@ type NumericOptions = {
 
 - `className`
   Custom root class.
-
-#### `NumericOptions`
-
-```ts
-type NumericOptions = {
-    label: string;
-    value?: number;
-    defaultValue?: number;
-    onValueChange?: (value: number) => void;
-    disabled?: boolean;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name.
-
-- `value`
-  Current controlled value.
-
-- `defaultValue`
-  Initial value.
-
-- `onValueChange`
-  Reports a new value.
-
-- `disabled`
-  Blocks interaction.
-
-- `className`
-  Custom root class.
-
-#### `Options`
-
-```ts
-type Options<T> = {
-    id?: string;
-    title?: T;
-    description?: T;
-    type?: Kind;
-    duration?: number;
-    priority?: 'polite' | 'assertive';
-    dismissible?: boolean;
-    action?: {
-        label: T;
-        onAction?: Handler;
-        dismiss?: boolean;
-    };
-    cancel?: {
-        label: T;
-        onCancel?: Handler;
-    };
-};
-```
 
 #### `Options`
 
@@ -4834,112 +3395,6 @@ export type PathEditorProps = {
 - `children`
   Artwork to display under the editing surface.
 
-#### `PathEditorProps`
-
-Open SVG path with a single absolute move and cubic segments.
-
-```ts
-export type PathEditorProps = {
-    classNames?: Partial<Record<'root' | 'label' | 'draw' | 'surface' | 'graph' | 'guide' | 'curve' | 'anchor' | 'tangent', string>>;
-    label: string;
-    value?: string;
-    defaultValue?: string;
-    width?: number;
-    height?: number;
-    onValueChange?: (path: string) => void;
-    disabled?: boolean;
-    className?: string;
-    children?: React.ReactNode;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `label`
-  Accessible name.
-
-- `value`
-  Controlled SVG path data.
-
-- `defaultValue`
-  Initial SVG path data.
-
-- `width`
-  Width of the drawing coordinates.
-
-- `height`
-  Height of the drawing coordinates.
-
-- `onValueChange`
-  Receives a committed SVG path.
-
-- `disabled`
-  Prevent editing.
-
-- `className`
-  Root class.
-
-- `children`
-  Artwork to display under the editing surface.
-
-#### `PinInputProps`
-
-Configuration for a fixed-length code field backed by one native input.
-
-```ts
-export type PinInputProps = Pick<JSX.IntrinsicElements['input'], 'value' | 'defaultValue' | 'inputMode' | 'autoComplete' | 'disabled' | 'readOnly' | 'required' | 'name' | 'form'> & {
-    pattern?: RegExp | string;
-    onValueChange?: (value: string) => void;
-    label: string;
-    id?: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    length?: number;
-    secure?: boolean;
-    onComplete?: (value: string) => void;
-    className?: string;
-    renderSlot?: (char: string | null, index: number) => ReactNode;
-};
-```
-
-**Properties**
-
-- `pattern`
-  Accept changes that match this expression, or an empty input.
-
-- `onValueChange`
-  Receives each accepted code change.
-
-- `label`
-  Visible name associated with the input.
-
-- `id`
-  Stable ID of the native input.
-
-- `description`
-  Instructions associated with the input.
-
-- `error`
-  Error displayed and announced with the field.
-
-- `length`
-  Positive integer for the number of characters. Defaults to six.
-
-- `secure`
-  Masks the entered code in the slots and the input.
-
-- `onComplete`
-  Receives a complete code after a change fills all the slots.
-
-- `className`
-  Extra CSS class around the slots and input.
-
-- `renderSlot`
-  Replaces the visible contents of a slot. The character is masked in secure mode.
-
 #### `PinInputProps`
 
 Configuration for a fixed-length code field backed by one native input.
@@ -5010,62 +3465,11 @@ type Point = {
 type PopoverContentProps = ComponentProps<typeof SelectorParts.Popup>;
 ```
 
-#### `PopoverContentProps`
-
-```ts
-type PopoverContentProps = ComponentProps<typeof SelectorParts.Popup>;
-```
-
 #### `PopoverOptions`
 
 ```ts
 type PopoverOptions = ComponentProps<typeof SelectorParts.Root>;
 ```
-
-#### `PopoverOptions`
-
-```ts
-type PopoverOptions = ComponentProps<typeof SelectorParts.Root>;
-```
-
-#### `PopoverProps`
-
-Content and positioning for a themed popover.
-
-```ts
-export type PopoverProps = Pick<ComponentProps<typeof PopoverType.Root>, 'open' | 'onOpenChange' | 'presentation'> & {
-    defaultOpen?: boolean;
-    trigger: string;
-    title: string;
-    children?: ReactNode;
-    side?: ComponentProps<typeof PopoverType.Popup>['side'];
-    motion?: PresentationMotion;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `defaultOpen`
-  Initial visibility when uncontrolled.
-
-- `trigger`
-  Visible label of the opening button.
-
-- `title`
-  Accessible title of the popover.
-
-- `children`
-  Content displayed in the popover.
-
-- `side`
-  Preferred side of the trigger, relative to its bounds.
-
-- `motion`
-  Bind One values to the surface and backdrop.
-
-- `className`
-  Extra CSS class on the popup surface.
 
 #### `PopoverProps`
 
@@ -5164,56 +3568,6 @@ export type ProgressBarProps = Omit<ComponentProps<typeof Progress.Root>, 'child
 - `variant`
   The track fill's semantic color.
 
-#### `ProgressBarProps`
-
-Progress props, with a null value for indeterminate progress.
-
-```ts
-export type ProgressBarProps = Omit<ComponentProps<typeof Progress.Root>, 'children' | 'skin' | 'render'> & {
-    label: string;
-    hideLabel?: boolean;
-    showValue?: boolean;
-    variant?: 'accent' | 'success' | 'warning' | 'error' | 'neutral';
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name and optional visible caption.
-
-- `hideLabel`
-  Hides the caption while retaining its accessible name.
-
-- `showValue`
-  Shows the formatted value.
-
-- `variant`
-  The track fill's semantic color.
-
-#### `ProgressEditorProps`
-
-Playback settings for a normalized timeline.
-
-```ts
-export type ProgressEditorProps = NumericOptions & {
-    classNames?: Partial<Record<'root' | 'transport' | 'slider', string>>;
-    duration?: number;
-    loop?: boolean;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `duration`
-  Seconds per pass. Defaults to one.
-
-- `loop`
-  Start again when reaching the end.
-
 #### `ProgressEditorProps`
 
 Playback settings for a normalized timeline.
@@ -5242,79 +3596,6 @@ export type ProgressEditorProps = NumericOptions & {
 ```ts
 type Publish<T> = (title: T, options?: Options<T>) => string;
 ```
-
-#### `Publish`
-
-```ts
-type Publish<T> = (title: T, options?: Options<T>) => string;
-```
-
-#### `RadioListProps`
-
-Settings for a labeled list that allows one selected option.
-
-```ts
-export type RadioListProps = {
-    value?: string | null;
-    defaultValue?: string | null;
-    onValueChange?: (value: string | null) => void;
-    disabled?: boolean;
-    readOnly?: boolean;
-    required?: boolean;
-    name?: string;
-    form?: string;
-    label: string;
-    options: readonly ControlOption[];
-    horizontal?: boolean;
-    hasDividers?: boolean;
-    className?: string;
-    renderOption?: (option: ControlOption) => ReactNode;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled selected value.
-
-- `defaultValue`
-  Initial selected value.
-
-- `onValueChange`
-  Receives the selected value.
-
-- `disabled`
-  Disables every choice.
-
-- `readOnly`
-  Keeps the value submitted and focusable, but prevents changes.
-
-- `required`
-  Requires a selected choice before form submission.
-
-- `name`
-  Name used to submit the selected value.
-
-- `form`
-  ID of the form to submit with.
-
-- `label`
-  Visible and accessible group label.
-
-- `options`
-  Choices in display order.
-
-- `horizontal`
-  Lays options out across the available width.
-
-- `hasDividers`
-  Draws a divider between vertical rows.
-
-- `className`
-  Extra CSS class for the group.
-
-- `renderOption`
-  Replaces each option's label content.
 
 #### `RadioListProps`
 
@@ -5412,59 +3693,6 @@ type RangeCalendar = {
 - `onValueChange`
   Receives a range when the end is chosen.
 
-#### `RangeCalendar`
-
-```ts
-type RangeCalendar = {
-    mode: 'range';
-    isRangeAllowed?: (range: CalendarRange) => boolean;
-    value?: CalendarRange | null;
-    defaultValue?: CalendarRange | null;
-    onValueChange?: (range: CalendarRange) => void;
-};
-```
-
-**Properties**
-
-- `mode`
-  Selects an inclusive range in two steps.
-
-- `isRangeAllowed`
-  Return false to prevent selection of a completed range.
-
-- `value`
-  Controlled completed range.
-
-- `defaultValue`
-  Initial uncontrolled range.
-
-- `onValueChange`
-  Receives a range when the end is chosen.
-
-#### `RatingItemState`
-
-```ts
-type RatingItemState = {
-    index: number;
-    value: number;
-    fill: number;
-    active: boolean;
-    disabled: boolean;
-    readOnly: boolean;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled value.
-
-- `disabled`
-  Prevents user interaction.
-
-- `readOnly`
-  Prevents changes while displaying the value.
-
 #### `RatingItemState`
 
 ```ts
@@ -5512,29 +3740,6 @@ export type SeedInputProps = NumericOptions & {
 - `max`
   Highest integer, default 999999.
 
-#### `SeedInputProps`
-
-Inclusive seed bounds.
-
-```ts
-export type SeedInputProps = NumericOptions & {
-    classNames?: Partial<Record<'root' | 'row' | 'scrub' | 'input' | 'roll', string>>;
-    min?: number;
-    max?: number;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `min`
-  Lowest integer, default zero.
-
-- `max`
-  Highest integer, default 999999.
-
 #### `SegmentedControlProps`
 
 A single choice from a group of segments.
@@ -5553,101 +3758,6 @@ export type SegmentedControlProps = Choices & {
 
 - `name`
   Name for form submission.
-
-#### `SegmentedControlProps`
-
-A single choice from a group of segments.
-
-```ts
-export type SegmentedControlProps = Choices & {
-    options: readonly ControlOption[];
-    name?: string;
-};
-```
-
-**Properties**
-
-- `options`
-  Displayed segments in order.
-
-- `name`
-  Name for form submission.
-
-#### `SegmentedInputProps`
-
-```ts
-type SegmentedInputProps = {
-    name?: string;
-    form?: string;
-    locale?: string;
-    disabled?: boolean;
-    required?: boolean;
-    readOnly?: boolean;
-    id?: string;
-    value?: Date | null;
-    defaultValue?: Date | null;
-    min?: Date;
-    max?: Date;
-    onValueChange?: (value: Date | null) => void;
-    'aria-label'?: string;
-    'aria-labelledby'?: string;
-    'aria-describedby'?: string;
-    label?: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `name`
-  Field name used in form submission.
-
-- `form`
-  ID of the associated form.
-
-- `locale`
-  Locale for display formatting.
-
-- `disabled`
-  Prevents user interaction.
-
-- `required`
-  Marks the control as required.
-
-- `readOnly`
-  Prevents changes while displaying the value.
-
-- `id`
-  Stable element identifier.
-
-- `value`
-  Controlled value.
-
-- `defaultValue`
-  Initial value when uncontrolled.
-
-- `min`
-  Lower bound.
-
-- `max`
-  Upper bound.
-
-- `onValueChange`
-  Receives the next value.
-
-- `label`
-  Visible field label.
-
-- `description`
-  Additional instructions associated with the field.
-
-- `error`
-  Visible error associated with the field.
-
-- `className`
-  Extra class on the segmented control.
 
 #### `SegmentedInputProps`
 
@@ -5799,102 +3909,12 @@ type SelectBaseProps = {
   Uses a custom bottom sheet on small touch screens when set to `auto`.
   Defaults to `auto`; choose `popover` or `sheet` to force one presentation.
 
-#### `SelectBaseProps`
-
-```ts
-type SelectBaseProps = {
-    id?: string;
-    className?: string;
-    classNames?: Partial<Record<SelectPart, string>>;
-    unstyled?: boolean;
-    icon?: ReactNode;
-    label: string;
-    description?: ReactNode;
-    error?: ReactNode;
-    options: readonly ControlOption[];
-    placeholder?: string;
-    disabled?: boolean;
-    searchable?: boolean;
-    searchLabel?: string;
-    emptyText?: string;
-    name?: string;
-    presentation?: SelectPresentation;
-};
-```
-
-**Properties**
-
-- `id`
-  Stable ID of the trigger.
-
-- `className`
-  CSS class on the outer control.
-
-- `classNames`
-  Classes for the individual parts of the control.
-
-- `unstyled`
-  Omit the control's default CSS classes so the caller can supply its own.
-
-- `icon`
-  Replaces the decorative trigger chevron. Pass null to omit it.
-
-- `label`
-  Visible, associated field label.
-
-- `description`
-  Additional accessible field instructions.
-
-- `error`
-  Visible error and accessible error description.
-
-- `options`
-  Choices displayed in order.
-
-- `placeholder`
-  Text before any option is selected.
-
-- `disabled`
-  Prevents interaction.
-
-- `searchable`
-  Adds a field to filter the choices by label.
-
-- `searchLabel`
-  Accessible name of the filter field.
-
-- `emptyText`
-  Shown when no options match the filter.
-
-- `name`
-  Name used to submit selected values with a form.
-
-- `presentation`
-  Uses a custom bottom sheet on small touch screens when set to `auto`.
-  Defaults to `auto`; choose `popover` or `sheet` to force one presentation.
-
 #### `SelectPart`
 
 Visible parts of the Select that accept caller-supplied CSS classes.
 
 ```ts
 export type SelectPart = 'field' | 'label' | 'description' | 'error' | 'root' | 'actions' | 'trigger' | 'value' | 'icon' | 'clear' | 'clearIcon' | 'content' | 'input' | 'list' | 'item' | 'itemLabel' | 'itemDescription' | 'status';
-```
-
-#### `SelectPart`
-
-Visible parts of the Select that accept caller-supplied CSS classes.
-
-```ts
-export type SelectPart = 'field' | 'label' | 'description' | 'error' | 'root' | 'actions' | 'trigger' | 'value' | 'icon' | 'clear' | 'clearIcon' | 'content' | 'input' | 'list' | 'item' | 'itemLabel' | 'itemDescription' | 'status';
-```
-
-#### `SelectPresentation`
-
-Popup presentation used by the Select.
-
-```ts
-export type SelectPresentation = 'popover' | 'sheet' | 'auto';
 ```
 
 #### `SelectPresentation`
@@ -5912,39 +3932,6 @@ Controlled or uncontrolled single- and multiple-selection props.
 ```ts
 export type SelectProps = SingleSelectProps | MultipleSelectProps;
 ```
-
-#### `SelectProps`
-
-Controlled or uncontrolled single- and multiple-selection props.
-
-```ts
-export type SelectProps = SingleSelectProps | MultipleSelectProps;
-```
-
-#### `SingleCalendar`
-
-```ts
-type SingleCalendar = {
-    mode?: 'single';
-    value?: string | null;
-    defaultValue?: string | null;
-    onValueChange?: (date: string) => void;
-};
-```
-
-**Properties**
-
-- `mode`
-  Selects one date.
-
-- `value`
-  Controlled date in YYYY-MM-DD form.
-
-- `defaultValue`
-  Initial uncontrolled date in YYYY-MM-DD form.
-
-- `onValueChange`
-  Receives a selected day.
 
 #### `SingleCalendar`
 
@@ -5996,47 +3983,6 @@ type SingleSelectProps = SelectBaseProps & {
 - `onValueChange`
   Receives a selected value.
 
-#### `SingleSelectProps`
-
-```ts
-type SingleSelectProps = SelectBaseProps & {
-    multiple?: false;
-    value?: string | null;
-    defaultValue?: string | null;
-    onValueChange?: (value: string) => void;
-};
-```
-
-**Properties**
-
-- `multiple`
-  Selects at most one option.
-
-- `value`
-  The controlled selection, or null for an empty selection.
-
-- `defaultValue`
-  The initial uncontrolled selection.
-
-- `onValueChange`
-  Receives a selected value.
-
-#### `SliderPart`
-
-Parts that accept caller-supplied classes on a Slider.
-
-```ts
-export type SliderPart = 'root' | 'readout' | 'control' | 'track' | 'fill' | 'thumb';
-```
-
-#### `SliderPart`
-
-Parts that accept caller-supplied classes on a Slider.
-
-```ts
-export type SliderPart = 'root' | 'readout' | 'control' | 'track' | 'fill' | 'thumb';
-```
-
 #### `SliderPart`
 
 Parts that accept caller-supplied classes on a Slider.
@@ -6088,136 +4034,11 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
 - `classNames`
   Adds classes to the slider's named visual parts.
 
-#### `SliderProps`
-
-A single value or range, with One's dragging and keyboard APIs.
-
-```ts
-export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProps<typeof OneSlider.Root<Value>>, 'children' | 'skin' | 'render' | 'minStepsBetweenValues' | 'onValueCommitted' | 'format'> & {
-    format?: Intl.NumberFormatOptions | ((value: number) => string);
-    dragRange?: boolean;
-    minStepsBetweenThumbs?: number;
-    onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
-    label?: string;
-    showValue?: boolean;
-    thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion;
-    classNames?: Partial<Record<SliderPart, string>>;
-};
-```
-
-**Properties**
-
-- `format`
-  Number formatting options or a custom formatter.
-
-- `dragRange`
-  Drag the filled interval as a unit for two-thumb sliders.
-
-- `minStepsBetweenThumbs`
-  Minimum gap in steps between adjacent thumbs.
-
-- `onValueCommit`
-  Receives the final value after an interaction.
-
-- `label`
-  Visible label and base accessible name for the thumbs.
-
-- `showValue`
-  Displays the formatted value beside the label.
-
-- `thumbMotion`
-  Bind each thumb using its normalized position from zero to one.
-
-- `classNames`
-  Adds classes to the slider's named visual parts.
-
-#### `SliderProps`
-
-A single value or range, with One's dragging and keyboard APIs.
-
-```ts
-export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProps<typeof OneSlider.Root<Value>>, 'children' | 'skin' | 'render' | 'minStepsBetweenValues' | 'onValueCommitted' | 'format'> & {
-    format?: Intl.NumberFormatOptions | ((value: number) => string);
-    dragRange?: boolean;
-    minStepsBetweenThumbs?: number;
-    onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
-    label?: string;
-    showValue?: boolean;
-    thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion;
-    classNames?: Partial<Record<SliderPart, string>>;
-};
-```
-
-**Properties**
-
-- `format`
-  Number formatting options or a custom formatter.
-
-- `dragRange`
-  Drag the filled interval as a unit for two-thumb sliders.
-
-- `minStepsBetweenThumbs`
-  Minimum gap in steps between adjacent thumbs.
-
-- `onValueCommit`
-  Receives the final value after an interaction.
-
-- `label`
-  Visible label and base accessible name for the thumbs.
-
-- `showValue`
-  Displays the formatted value beside the label.
-
-- `thumbMotion`
-  Bind each thumb using its normalized position from zero to one.
-
-- `classNames`
-  Adds classes to the slider's named visual parts.
-
 #### `SliderValue`
 
 ```ts
 type SliderValue = number | readonly number[];
 ```
-
-#### `SliderValue`
-
-```ts
-type SliderValue = number | readonly number[];
-```
-
-#### `SliderValue`
-
-```ts
-type SliderValue = number | readonly number[];
-```
-
-#### `SpinnerProps`
-
-Spinner appearance and accessible status.
-
-```ts
-export type SpinnerProps = {
-    label?: string;
-    children?: ReactNode;
-    size?: 'small' | 'regular' | 'large';
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Text announced as the status.
-
-- `children`
-  Visible caption shown beside the animation.
-
-- `size`
-  Diameter preset.
-
-- `className`
-  CSS class on the status element.
 
 #### `SpinnerProps`
 
@@ -6277,37 +4098,6 @@ export type SpringEditorOptions = {
 - `onPreview`
   Receives the slider preview or undefined when that preview ends.
 
-#### `SpringEditorOptions`
-
-Controlled or uncontrolled spring parameters and edit callbacks.
-
-```ts
-export type SpringEditorOptions = {
-    value?: SpringParameters;
-    defaultValue?: SpringParameters;
-    disabled?: boolean;
-    onValueChange?: (spring: SpringParameters) => void;
-    onPreview?: (spring: SpringParameters | undefined) => void;
-};
-```
-
-**Properties**
-
-- `value`
-  Controlled spring parameters.
-
-- `defaultValue`
-  Initial uncontrolled spring parameters.
-
-- `disabled`
-  Prevents parameter edits. The motion sample can still be replayed.
-
-- `onValueChange`
-  Receives the complete spring after an edit is committed.
-
-- `onPreview`
-  Receives the slider preview or undefined when that preview ends.
-
 #### `SpringEditorProps`
 
 Display options for a spring controls panel.
@@ -6326,44 +4116,6 @@ export type SpringEditorProps = SpringEditorOptions & {
 
 - `className`
   Extra CSS class on the editor.
-
-#### `SpringEditorProps`
-
-Display options for a spring controls panel.
-
-```ts
-export type SpringEditorProps = SpringEditorOptions & {
-    label: string;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the editor.
-
-- `className`
-  Extra CSS class on the editor.
-
-#### `SpringParameters`
-
-Physical parameters for a spring with unit mass and zero initial velocity.
-
-```ts
-export type SpringParameters = Readonly<{
-    stiffness: number;
-    damping: number;
-}>;
-```
-
-**Properties**
-
-- `stiffness`
-  Positive stiffness from 1 to 1000.
-
-- `damping`
-  Damping from 0 to 100. Zero damping keeps oscillating.
 
 #### `SpringParameters`
 
@@ -6413,63 +4165,6 @@ export type SpringResponse = {
 
 - `samples`
   Preview keyframes, with times in milliseconds and the target at 1.
-
-#### `SpringResponse`
-
-Samples and measurements of a unit step from rest to the target.
-
-```ts
-export type SpringResponse = {
-    overshootPercent: number;
-    settlingMs: number | null;
-    durationMs: number;
-    samples: readonly Readonly<{
-        at: number;
-        value: number;
-    }>[];
-};
-```
-
-**Properties**
-
-- `overshootPercent`
-  Maximum distance past the target, as a percentage of the full travel.
-
-- `settlingMs`
-  Time until the response stays within 2% of the target, or null beyond the eight-second preview.
-
-- `durationMs`
-  Length of the preview timeline in milliseconds.
-
-- `samples`
-  Preview keyframes, with times in milliseconds and the target at 1.
-
-#### `StepperProps`
-
-Bounded integer input settings.
-
-```ts
-export type StepperProps = DesignOptions<number> & {
-    classNames?: Partial<Record<'root' | 'row' | 'decrement' | 'increment' | 'scrub' | 'input', string>>;
-    min?: number;
-    max?: number;
-    step?: number;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `min`
-  Lower bound, default zero.
-
-- `max`
-  Upper bound, default ten.
-
-- `step`
-  Positive integer increment.
 
 #### `StepperProps`
 
@@ -6533,56 +4228,6 @@ export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children'
 - `onChangeError`
   Receives an error after a rejected change.
 
-#### `SwitchProps`
-
-Switch state and labeling props from One's switch, with optional commit.
-
-```ts
-export type SwitchProps = Omit<ComponentProps<typeof OneSwitch.Root>, 'children' | 'skin' | 'render' | 'size'> & {
-    label?: string;
-    labelPosition?: 'start' | 'end';
-    size?: 'small' | 'regular';
-    thumbMotion?: (checkedProgress: MotionValue<number>) => PartMotion;
-    changeAction?: (checked: boolean) => void | Promise<void>;
-    onChangeError?: (error: unknown) => void;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible label beside the track.
-
-- `labelPosition`
-  Put the label before or after the track.
-
-- `size`
-  Smaller track and thumb.
-
-- `thumbMotion`
-  Bind values to the thumb using animated checked progress.
-
-- `changeAction`
-  Persists the new value. A rejection restores the previous check state.
-
-- `onChangeError`
-  Receives an error after a rejected change.
-
-#### `TabOption`
-
-A tab and its associated panel.
-
-```ts
-export type TabOption = Omit<ControlOption, 'description'> & {
-    panel: ReactNode;
-};
-```
-
-**Properties**
-
-- `panel`
-  Content of the tab panel.
-
 #### `TabOption`
 
 A tab and its associated panel.
@@ -6634,42 +4279,6 @@ export type TabsProps = Choices & {
 - `indicatorSize`
   Selected tab width in pixels.
 
-#### `TabsProps`
-
-A tab list and its selection policy.
-
-```ts
-export type TabsProps = Choices & {
-    renderIndicator?: (state: {
-        indicatorOffset: MotionValue<number>;
-        indicatorSize: MotionValue<number>;
-    }) => ReactNode;
-    options: readonly TabOption[];
-    activateOnFocus?: boolean;
-    keepMounted?: boolean;
-};
-```
-
-**Properties**
-
-- `renderIndicator`
-  Render an indicator with animated offset and width in pixels.
-
-- `options`
-  Tabs and their panels in display order.
-
-- `activateOnFocus`
-  Activates a tab when arrow-key navigation focuses it. Defaults to true.
-
-- `keepMounted`
-  Keeps inactive panels mounted for local component state.
-
-- `indicatorOffset`
-  Horizontal distance from the tab list start in pixels.
-
-- `indicatorSize`
-  Selected tab width in pixels.
-
 #### `TextAreaProps`
 
 Multiline editor props, including native rows and length limits.
@@ -6677,37 +4286,6 @@ Multiline editor props, including native rows and length limits.
 ```ts
 export type TextAreaProps = Omit<JSX.IntrinsicElements['textarea'], keyof EditorFrameProps | 'onChange' | 'children'> & EditorFrameProps;
 ```
-
-#### `TextAreaProps`
-
-Multiline editor props, including native rows and length limits.
-
-```ts
-export type TextAreaProps = Omit<JSX.IntrinsicElements['textarea'], keyof EditorFrameProps | 'onChange' | 'children'> & EditorFrameProps;
-```
-
-#### `TextInputProps`
-
-Single-line editor props, including native autocomplete and keyboard hints.
-
-```ts
-export type TextInputProps = Omit<JSX.IntrinsicElements['input'], keyof EditorFrameProps | 'type' | 'onChange' | 'size' | 'children'> & EditorFrameProps & {
-    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel' | 'number';
-    clearable?: boolean;
-    clearLabel?: string;
-};
-```
-
-**Properties**
-
-- `type`
-  Native input type. Use password for secure entry.
-
-- `clearable`
-  Adds a clear action for nonempty text.
-
-- `clearLabel`
-  Accessible name of the clear action.
 
 #### `TextInputProps`
 
@@ -6742,16 +4320,6 @@ export type Toast<T> = Options<T> & {
 };
 ```
 
-#### `Toast`
-
-```ts
-export type Toast<T> = Options<T> & {
-    id: string;
-    version: number;
-    duration: number;
-};
-```
-
 #### `ToastActionDetails`
 
 ```ts
@@ -6759,45 +4327,6 @@ export type ToastActionDetails = {
     source: 'keyboard' | 'mouse';
 };
 ```
-
-#### `ToastActionDetails`
-
-```ts
-export type ToastActionDetails = {
-    source: 'keyboard' | 'mouse';
-};
-```
-
-#### `Toaster`
-
-Notification queue shared by publishers and a toast viewport.
-
-```ts
-export type Toaster<T = ReactNode> = Record<Kind, Publish<T>> & {
-    subscribe: (listener: () => void) => () => void;
-    toasts: () => readonly Toast<T>[];
-    add: (options: Options<T>) => string;
-    update: (id: string, options: Options<T>) => void;
-    dismiss: (id?: string) => void;
-};
-```
-
-**Properties**
-
-- `subscribe`
-  Subscribe to queue changes.
-
-- `toasts`
-  Current notifications, newest first.
-
-- `add`
-  Add a notification.
-
-- `update`
-  Update a notification by ID.
-
-- `dismiss`
-  Remove one or all notifications.
 
 #### `Toaster`
 
@@ -6869,53 +4398,6 @@ export type ToastViewportProps<Content = ReactNode> = {
 - `className`
   Extra CSS class on the viewport.
 
-#### `ToastViewportProps`
-
-Props for an Onyxia-styled toast region.
-
-```ts
-export type ToastViewportProps<Content = ReactNode> = {
-    toaster: Toaster<Content>;
-    side?: 'top' | 'bottom';
-    align?: 'start' | 'center' | 'end';
-    swipe?: 'left' | 'right' | false;
-    maxVisible?: number;
-    motion?: PresentationMotion;
-    className?: string;
-};
-```
-
-**Properties**
-
-- `toaster`
-  The queue displayed by this viewport.
-
-- `side`
-  The edge of the viewport where notifications appear.
-
-- `align`
-  Alignment along the selected edge.
-
-- `swipe`
-  Swipe direction for dismissible notifications. Defaults to the nearest side, or right when centered.
-
-- `maxVisible`
-  Maximum number of visible notifications.
-
-- `motion`
-  Bind One values separately for each visible notification.
-
-- `className`
-  Extra CSS class on the viewport.
-
-#### `ToggleButtonGroupProps`
-
-Single- or multiple-press group props with One's roving keyboard navigation.
-
-```ts
-export type ToggleButtonGroupProps = Omit<ComponentProps<typeof ToggleGroup>, 'skin' | 'render'>;
-```
-
 #### `ToggleButtonGroupProps`
 
 Single- or multiple-press group props with One's roving keyboard navigation.
@@ -6931,49 +4413,6 @@ Toggle button props, including controlled or uncontrolled pressed state.
 ```ts
 export type ToggleButtonProps = Omit<ComponentProps<typeof Toggle>, 'skin' | 'render'>;
 ```
-
-#### `ToggleButtonProps`
-
-Toggle button props, including controlled or uncontrolled pressed state.
-
-```ts
-export type ToggleButtonProps = Omit<ComponentProps<typeof Toggle>, 'skin' | 'render'>;
-```
-
-#### `TokenizerProps`
-
-Props for a searchable field with removable selections.
-
-```ts
-export type TokenizerProps = Omit<TypeaheadProps, 'value' | 'defaultValue' | 'onValueChange' | 'className'> & {
-    className?: string;
-    value?: readonly ControlOption[];
-    defaultValue?: readonly ControlOption[];
-    onValueChange?: (value: readonly ControlOption[]) => void;
-    renderToken?: (option: ControlOption) => ReactNode;
-    removeLabel?: (option: ControlOption) => string;
-};
-```
-
-**Properties**
-
-- `className`
-  Extra CSS class on the token field wrapper.
-
-- `value`
-  Controlled selections, in display order.
-
-- `defaultValue`
-  Initial selections when uncontrolled.
-
-- `onValueChange`
-  Receives the complete list after an addition or removal.
-
-- `renderToken`
-  Renders the label content of a selected token.
-
-- `removeLabel`
-  Formats the accessible name of each remove button.
 
 #### `TokenizerProps`
 
@@ -7053,76 +4492,6 @@ export type TypeaheadProps = TypeaheadSearchOptions & {
 - `renderOption`
   Renders the content of a suggestion.
 
-#### `TypeaheadProps`
-
-Props for a single-selection field with local or remote suggestions.
-
-```ts
-export type TypeaheadProps = TypeaheadSearchOptions & {
-    label: string;
-    value?: ControlOption | null;
-    defaultValue?: ControlOption | null;
-    onValueChange?: (value: ControlOption | null) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    className?: string;
-    renderOption?: (option: ControlOption) => ReactNode;
-};
-```
-
-**Properties**
-
-- `label`
-  Visible field and accessible list label.
-
-- `value`
-  Controlled selection. Pass null for an empty selection.
-
-- `defaultValue`
-  Initial selection when uncontrolled.
-
-- `onValueChange`
-  Receives the chosen option or null when cleared.
-
-- `placeholder`
-  Placeholder when no option is selected.
-
-- `disabled`
-  Disables editing and selection.
-
-- `className`
-  Extra CSS class on the editable suggestion control.
-
-- `renderOption`
-  Renders the content of a suggestion.
-
-#### `TypeaheadSearchOptions`
-
-Configuration for searching and navigating a list of suggestions.
-
-```ts
-export type TypeaheadSearchOptions = {
-    options?: readonly ControlOption[];
-    loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>;
-    debounceMs?: number;
-    minQueryLength?: number;
-};
-```
-
-**Properties**
-
-- `options`
-  Local options filtered by label when no loader is supplied.
-
-- `loadOptions`
-  Loads suggestions for the current query. Pass the signal to the transport.
-
-- `debounceMs`
-  Delay before starting a remote search, in milliseconds. Defaults to 150.
-
-- `minQueryLength`
-  Minimum trimmed query length. Use zero to show suggestions on focus.
-
 #### `TypeaheadSearchOptions`
 
 Configuration for searching and navigating a list of suggestions.
@@ -7157,53 +4526,6 @@ Two to four coordinates.
 ```ts
 export type Vector = readonly [number, number] | readonly [number, number, number] | readonly [number, number, number, number];
 ```
-
-#### `Vector`
-
-Two to four coordinates.
-
-```ts
-export type Vector = readonly [number, number] | readonly [number, number, number] | readonly [number, number, number, number];
-```
-
-#### `VectorInputProps`
-
-Coordinate bounds and display settings.
-
-```ts
-export type VectorInputProps = DesignOptions<Vector> & {
-    classNames?: Partial<Record<'root' | 'label' | 'row' | 'axis' | 'scrub' | 'input' | 'link', string>>;
-    linked?: boolean;
-    labels?: readonly string[];
-    unit?: AxisSetting<string>;
-    min?: AxisSetting<number>;
-    max?: AxisSetting<number>;
-    step?: AxisSetting<number>;
-};
-```
-
-**Properties**
-
-- `classNames`
-  Additional classes for individual parts.
-
-- `linked`
-  Initial proportional editing mode. Omit to hide the toggle.
-
-- `labels`
-  Per-coordinate names.
-
-- `unit`
-  Shared or individual suffixes.
-
-- `min`
-  Minimum per coordinate.
-
-- `max`
-  Maximum per coordinate.
-
-- `step`
-  Scrub and rounding increments.
 
 #### `VectorInputProps`
 
@@ -7309,72 +4631,6 @@ export type XYPadOptions = {
 
 - `onPreview`
   Receives temporary drag coordinates and undefined when the drag ends or cancels.
-
-#### `XYPadOptions`
-
-State and change callbacks for a bounded two-axis control.
-
-```ts
-export type XYPadOptions = {
-    label: string;
-    xAxis: XYAxis;
-    yAxis: XYAxis;
-    value?: XYPoint;
-    defaultValue?: XYPoint;
-    disabled?: boolean;
-    onValueChange?: (point: XYPoint) => void;
-    onPreview?: (point: XYPoint | undefined) => void;
-};
-```
-
-**Properties**
-
-- `label`
-  Accessible name of the pad.
-
-- `xAxis`
-  Bounds and increment for horizontal movement.
-
-- `yAxis`
-  Bounds and increment for vertical movement. Larger Y values are lower on the pad.
-
-- `value`
-  Controlled coordinates.
-
-- `defaultValue`
-  Initial coordinates for an uncontrolled pad. Defaults to the lower bounds.
-
-- `disabled`
-  Prevents editing either axis.
-
-- `onValueChange`
-  Receives a committed point after a tap, drag, arrow key, or coordinate edit.
-
-- `onPreview`
-  Receives temporary drag coordinates and undefined when the drag ends or cancels.
-
-#### `XYPadProps`
-
-Appearance options for a pad and its two coordinate editors.
-
-```ts
-export type XYPadProps = XYPadOptions & {
-    className?: string;
-    xLabel?: string;
-    yLabel?: string;
-};
-```
-
-**Properties**
-
-- `className`
-  Extra class on the control.
-
-- `xLabel`
-  Visible label for the horizontal field.
-
-- `yLabel`
-  Visible label for the vertical field.
 
 #### `XYPadProps`
 
@@ -7515,66 +4771,6 @@ export function useAngleInput(options: AngleInputProps): {
         onKeyUp: () => void;
     };
     scrubRef: (target: unknown) => (() => void) | undefined;
-};
-```
-
-#### `useCalendar`
-
-Manage month navigation, range selection and keyboard focus for a custom calendar.
-
-```ts
-export function useCalendar(props?: CalendarOptions & (SingleCalendar | RangeCalendar)): {
-    days: {
-        disabled: boolean;
-        selected: boolean;
-        value: string;
-        number: number;
-        label: string;
-        weekday: string;
-        today: boolean;
-        outside: boolean;
-    }[];
-    selected: string | CalendarRange | null;
-    anchor: string | undefined;
-    select: (date: string) => void;
-    getDayProps: (day: {
-        disabled: boolean;
-        selected: boolean;
-        value: string;
-        number: number;
-        label: string;
-        weekday: string;
-        today: boolean;
-        outside: boolean;
-    }) => {
-        type: "button";
-        role: "gridcell";
-        'aria-label': string;
-        'aria-selected': boolean;
-        'data-selected': true | undefined;
-        'data-disabled': true | undefined;
-        'aria-current': "date" | undefined;
-        'aria-disabled': boolean;
-        ref: import("react").RefObject<HTMLButtonElement | null> | undefined;
-        tabIndex: number;
-        onKeyDown: (event: import("react").KeyboardEvent<HTMLButtonElement>) => void;
-        onClick: () => void;
-    };
-    getPreviousButtonProps: () => {
-        type: "button";
-        disabled: boolean;
-        onClick: () => void;
-    };
-    getNextButtonProps: () => {
-        type: "button";
-        disabled: boolean;
-        onClick: () => void;
-    };
-    month: string;
-    title: string;
-    move: (offset: -1 | 1) => void;
-    canPrevious: boolean;
-    canNext: boolean;
 };
 ```
 
@@ -9030,12 +6226,6 @@ export function XYPad({ className, xLabel, yLabel, ...options }: XYPadProps): JS
 ```
 
 ### Constants
-
-#### `anchors`
-
-```ts
-const anchors: readonly ["top left", "top", "top right", "left", "center", "right", "bottom left", "bottom", "bottom right"];
-```
 
 #### `anchors`
 

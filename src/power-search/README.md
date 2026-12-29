@@ -299,27 +299,6 @@ type OperatorBase = {
 - `formatValue`
   Replaces built-in value formatting on the filter token.
 
-#### `OperatorBase`
-
-```ts
-type OperatorBase = {
-  key: string
-  label: string
-  formatValue?: (value: PowerSearchValue) => string
-}
-```
-
-**Properties**
-
-- `key`
-  Stable operator key used in the resulting filter.
-
-- `label`
-  User-facing operator name.
-
-- `formatValue`
-  Replaces built-in value formatting on the filter token.
-
 #### `PowerSearchChange`
 
 Describes the user's edit to the filter collection.
@@ -361,21 +340,6 @@ export type PowerSearchConfig = {
 - `fields`
   Fields offered in the searchable picker.
 
-#### `PowerSearchConfig`
-
-A catalog of fields and operators for a structured search.
-
-```ts
-export type PowerSearchConfig = {
-  fields: readonly PowerSearchField[]
-}
-```
-
-**Properties**
-
-- `fields`
-  Fields offered in the searchable picker.
-
 #### `PowerSearchEditorContext`
 
 Current operand and setter passed to a custom editor.
@@ -394,56 +358,6 @@ export type PowerSearchEditorContext = {
 
 - `setValue`
   Replaces the draft value.
-
-#### `PowerSearchEditorContext`
-
-Current operand and setter passed to a custom editor.
-
-```ts
-export type PowerSearchEditorContext = {
-  value: PowerSearchValue
-  setValue: (value: PowerSearchValue) => void
-}
-```
-
-**Properties**
-
-- `value`
-  Draft value, which may be empty.
-
-- `setValue`
-  Replaces the draft value.
-
-#### `PowerSearchField`
-
-Available operators for one searchable field.
-
-```ts
-export type PowerSearchField = {
-  key: string
-  label: string
-  description?: string
-  operators: readonly PowerSearchOperator[]
-  defaultOperator?: string
-}
-```
-
-**Properties**
-
-- `key`
-  Stable field key used in the resulting filter.
-
-- `label`
-  User-facing name shown in the field chooser.
-
-- `description`
-  Optional help shown when picking the field.
-
-- `operators`
-  Operators available in order.
-
-- `defaultOperator`
-  Operator initially selected when adding a filter.
 
 #### `PowerSearchField`
 
@@ -585,84 +499,6 @@ export type PowerSearchOperator = OperatorBase &
 - `render`
   Renders an app-specific operand editor.
 
-#### `PowerSearchOperator`
-
-An operator and the editor used to collect its operand.
-
-```ts
-export type PowerSearchOperator = OperatorBase &
-  (
-    | {
-        kind: 'none' | 'text' | 'boolean'
-      }
-    | {
-        kind: 'number'
-        min?: number
-        max?: number
-      }
-    | {
-        kind: 'choice'
-        options: readonly ControlOption[]
-        multiple?: boolean
-      }
-    | {
-        kind: 'date'
-        min?: string
-        max?: string
-      }
-    | {
-        kind: 'date-range'
-        min?: string
-        max?: string
-        presets?: readonly DateRangePreset[]
-      }
-    | {
-        kind: 'custom'
-        defaultValue?: PowerSearchValue
-        isValid: (value: PowerSearchValue) => boolean
-        render: (context: PowerSearchEditorContext) => ReactNode
-      }
-  )
-```
-
-**Properties**
-
-- `min`
-  Optional lower bound of a numeric operand.
-
-- `max`
-  Optional upper bound of a numeric operand.
-
-- `options`
-  Selectable choice values.
-
-- `multiple`
-  Accepts a list of selected values.
-
-- `min`
-  Earliest allowed date in YYYY-MM-DD format.
-
-- `max`
-  Latest allowed date in YYYY-MM-DD format.
-
-- `min`
-  Earliest allowed date in YYYY-MM-DD format.
-
-- `max`
-  Latest allowed date in YYYY-MM-DD format.
-
-- `presets`
-  Named ranges offered by the calendar.
-
-- `defaultValue`
-  Value used when the custom editor first opens.
-
-- `isValid`
-  Returns true when the custom editor is ready to apply.
-
-- `render`
-  Renders an app-specific operand editor.
-
 #### `PowerSearchProps`
 
 Controlled structured filters and an optional free-text search field.
@@ -720,22 +556,6 @@ export type PowerSearchProps = {
 
 - `renderFilter`
   Replaces a filter token's visible content.
-
-#### `PowerSearchValue`
-
-Serializable value attached to one filter.
-
-```ts
-export type PowerSearchValue =
-  | null
-  | boolean
-  | string
-  | number
-  | readonly PowerSearchValue[]
-  | {
-      readonly [key: string]: PowerSearchValue
-    }
-```
 
 #### `PowerSearchValue`
 

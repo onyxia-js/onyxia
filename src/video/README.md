@@ -704,12 +704,6 @@ export function VideoControls({
 type CSSProperties = One.CSSProperties
 ```
 
-#### `CSSProperties`
-
-```ts
-type CSSProperties = One.CSSProperties
-```
-
 #### `VideoAdapter`
 
 Host implementation for use with the shared controller.

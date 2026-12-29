@@ -35,7 +35,27 @@ const updates = await Promise.all(
       const assetDirectory = posix.relative(posix.dirname(readmePath), 'assets/module-status')
 
       const guide = withModuleStatus(prefix, subpath, assetDirectory)
-      const api = markdown.replace(/^#{2,3} /gm, '#$&').replace(/^# .+/, '## API reference')
+      // Following multiple re-export paths can repeat a declaration. Keep distinct overloads.
+      const seen = new Set<string>()
+      const api = markdown
+        .split(/(?=^#{2,3} )/m)
+        .filter((section) => {
+          if (!section.startsWith('### ')) {
+            return true
+          }
+
+          const declaration = section.trimEnd()
+
+          if (seen.has(declaration)) {
+            return false
+          }
+
+          seen.add(declaration)
+          return true
+        })
+        .join('')
+        .replace(/^#{2,3} /gm, '#$&')
+        .replace(/^# .+/, '## API reference')
 
       const [paragraph] = withoutModuleStatus(intro)
         .replace(/^# .+\r?\n/, '')
