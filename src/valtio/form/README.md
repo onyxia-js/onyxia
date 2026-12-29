@@ -163,7 +163,7 @@ form.clearErrors()
 
 ### ![](../../../assets/readme-icons/device-floppy.svg)Restore selected draft fields
 
-Supply a storage adapter, an explicit field allowlist and a decoder that validates stored data. Native apps can provide their own adapter. Only persist data appropriate for the selected storage. Wait for `ready` when the UI needs to know restoration has finished. Reuse the storage object and key when reopening a draft so the next read waits for pending writes. Call `flush()` before leaving with unsaved edits or `clear()` after submission. Both reject on storage failure, so keep the editor open for retry. Explicitly cleared fields reach the decoder as `undefined`, including nested properties and array entries. Expiry cleanup rechecks the stored draft before removing it.
+Supply a storage adapter, an explicit field allowlist and a decoder that validates stored data. Native apps can provide their own adapter. Only persist data appropriate for the selected storage. Wait for `ready` when the UI needs to know restoration has finished. Touching a field before restoration finishes keeps its current display value and preserves its saved value until you edit that field or clear the draft. Reuse the storage object and key when reopening a draft so the next read waits for pending writes. Call `flush()` before leaving with unsaved edits or `clear()` after submission. Both reject on storage failure, so keep the editor open for retry. Explicitly cleared fields reach the decoder as `undefined`, including nested properties and array entries. Expiry cleanup rechecks the stored draft before removing it.
 
 ```ts
 import { createForm, persistFormDraft } from 'onyxia/valtio/form'
@@ -186,6 +186,7 @@ const draft = persistFormDraft(form, {
   },
   onError: (error) => console.error(error),
 })
+form.touch('name')
 await draft.ready
 form.values.name = undefined
 await draft.flush()

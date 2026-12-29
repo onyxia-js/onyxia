@@ -28,6 +28,8 @@ export function persistFormDraft<T extends object>(
 
   let lastWrite = Promise.resolve()
   const changedFields = new Set<string>()
+  // A touch protects the editor during restore, but only an edit replaces the saved value.
+  const skipped = new Map<string, unknown>()
   const initial = form.getSnapshot().values
   const initialState = form.getSnapshot()
   let lastObserved = initialState
@@ -35,7 +37,7 @@ export function persistFormDraft<T extends object>(
   for (const key of options.fields) {
     if (
       Object.entries(initialState.fields).some(
-        ([path, field]) => overlaps(key, path) && (field.dirty || field.touched),
+        ([path, field]) => overlaps(key, path) && field.dirty,
       )
     ) {
       changedFields.add(key)
@@ -66,7 +68,9 @@ export function persistFormDraft<T extends object>(
     const values: Record<string, unknown> = {}
 
     for (const key of options.fields) {
-      if (
+      if (skipped.has(key)) {
+        values[key] = skipped.get(key)
+      } else if (
         current.fields[key]?.dirty ||
         Object.entries(current.fields).some(
           ([path, field]) => path.startsWith(`${key}.`) && field.dirty,
@@ -106,22 +110,18 @@ export function persistFormDraft<T extends object>(
         ) || current.fields[key]?.dirty !== lastObserved.fields[key]?.dirty,
     )
 
-    lastObserved = current
-    if (restoring) {
-      for (const key of options.fields) {
-        if (
-          !equal(
-            (initial as Record<string, unknown>)[key],
-            (snapshot(form.values) as Record<string, unknown>)[key],
-          ) ||
-          Object.entries(current.fields).some(
-            ([path, field]) => overlaps(key, path) && field.touched,
-          )
-        ) {
-          changedFields.add(key)
-        }
+    for (const key of options.fields) {
+      if (restoring && !equal(read(initial, key), read(snapshot(form.values), key))) {
+        changedFields.add(key)
       }
-    } else if (changedDraft) {
+
+      if (skipped.has(key) && !equal(read(current.values, key), read(lastObserved.values, key))) {
+        skipped.delete(key)
+      }
+    }
+
+    lastObserved = current
+    if (!restoring && changedDraft) {
       void save()
     }
   })
@@ -201,9 +201,16 @@ export function persistFormDraft<T extends object>(
 
       const decoded = options.decode(record.values)
 
+      const fields = Object.entries(form.getSnapshot().fields)
+
       applyingRestore = true
       for (const key of options.fields) {
         if (!disposed && !changedFields.has(key) && Object.hasOwn(decoded, key)) {
+          if (fields.some(([path, field]) => overlaps(key, path) && field.touched)) {
+            skipped.set(key, clone(decoded[key]))
+            continue
+          }
+
           ;(form.values as Record<string, unknown>)[key] = clone(decoded[key])
         }
       }
@@ -229,6 +236,7 @@ export function persistFormDraft<T extends object>(
       await lastWrite
     },
     clear: () => {
+      skipped.clear()
       restoreCancelled = true
       restoring = false
       return enqueue(() => storage.removeItem(storageKey))

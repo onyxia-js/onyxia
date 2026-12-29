@@ -780,3 +780,49 @@ test('drafts preserve nested undefined, omitted properties and array nulls befor
   expect(Object.hasOwn(b.form.values.rows[0].details, 'nickname')).toBe(false)
   b.draft.dispose()
 })
+
+test('touching during restore preserves the stored field across edits and reopening', async () => {
+  let stored: string | null = JSON.stringify({
+    version: 1,
+    savedAt: Date.now(),
+    values: { name: 'saved' },
+  })
+
+  const storage = {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value
+    },
+    removeItem: () => {
+      stored = null
+    },
+  }
+
+  function open() {
+    const form = createForm({ initialValues: { name: '', city: '' } })
+    const draft = persistFormDraft(form, {
+      storage,
+      key: 'profile',
+      fields: ['name', 'city'],
+      decode: (value) => value as { name: string; city: string },
+    })
+
+    return { form, draft }
+  }
+
+  const { form, draft } = open()
+
+  form.touch('name')
+  await draft.flush()
+  expect(form.values.name).toBe('')
+  expect(stored).not.toBeNull()
+  form.values.city = 'Paris'
+  await draft.flush()
+  draft.dispose()
+
+  const reopened = open()
+
+  await reopened.draft.ready
+  expect(reopened.form.values).toEqual({ name: 'saved', city: 'Paris' })
+  reopened.draft.dispose()
+})

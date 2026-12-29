@@ -422,7 +422,7 @@ export function Counter({
 
 ### Manage a form draft with Valtio
 
-Use experimental `onyxia/valtio/form` for app-owned draft values, validation and submission state. Create a controller per editing session. Use the same storage adapter and key when reopening a persisted draft. Await `draft.flush()` before leaving or `draft.clear()` after submission. Both can reject. Dispose the subscription after success.
+Use experimental `onyxia/valtio/form` for app-owned draft values, validation and submission state. Create a controller per editing session. Touching a field during restoration preserves the saved value until an edit or clear. Use the same storage adapter and key when reopening a persisted draft. Await `draft.flush()` before leaving or `draft.clear()` after submission. Both can reject. Dispose the subscription after success.
 
 ```ts
 import { createForm } from 'onyxia/valtio/form'
