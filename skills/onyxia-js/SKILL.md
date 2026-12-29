@@ -241,7 +241,7 @@ Install the optional peers and register `unoCSSPlugin()` from [`onyxia/unocss`](
 
 ### Use Panda CSS controls
 
-Add `pandaPreset` from [`onyxia/pandacss/preset`](../../src/pandacss/preset/README.md) (experimental) to your Panda 2 config. After running `bunx panda build`, use `createButton` and `createSelect` for their specialized APIs. Bind recipes to other Onyxia controls with `createControl(Component, recipe)`. Apps can change recipe defaults, redefine or add typed variant axes, and override each instance with Panda classes. Select defaults to `presentation="auto"`: small touch screens use an Onyxia-rendered sheet, while other hosts use the anchored listbox. This is custom UI, not a platform picker or system actionsheet. Follow the [Panda CSS guide](../../src/pandacss/README.md) for setup and recipe names.
+Add `pandaPreset` from [`onyxia/pandacss/preset`](../../src/pandacss/preset/README.md) (experimental) to your Panda 2 config. After running `bunx panda build`, bind controls at module scope. For static classes from an app-owned `*.style.ts` file, use `createButton(styles.submit)` and `createControl(TextInput, styles.field)` from `onyxia/pandacss`. Pass a recipe for typed `variants`. Use slot recipes with `createSelect` and `createSlotControl`. Apps can change recipe defaults, redefine or add typed variant axes, and override each instance with Panda classes. Select defaults to `presentation="auto"`: small touch screens use an Onyxia-rendered sheet, while other hosts use the anchored listbox. This is custom UI, not a platform picker or system actionsheet. Follow the [Panda CSS guide](../../src/pandacss/README.md) for setup and recipe names.
 
 ```tsx
 import { TextInput } from 'onyxia/controls'

@@ -140,6 +140,39 @@ export function Preferences() {
 
 ## Bind recipes to other Onyxia controls
 
+### ![](../../assets/readme-icons/palette.svg)Bind static classes from an app stylesheet
+
+For a button or control with one root class, define the classes in an app-owned `*.style.ts` file covered by Panda's `include` patterns. Bind them once at module scope so the components keep their identity across renders. Pass a recipe instead when instances need typed `variants`.
+
+```ts
+// components/sign-in.style.ts
+import { css } from '../styled-system/css/index.mjs'
+
+export const styles = {
+  submit: css({ fontWeight: 'bold', padding: '3' }),
+  field: css({ width: 'full' }),
+}
+```
+
+```tsx
+// components/sign-in.tsx
+import { TextInput } from 'onyxia/controls'
+import { createButton, createControl } from 'onyxia/pandacss'
+import { styles } from './sign-in.style'
+
+const Submit = createButton(styles.submit)
+const Field = createControl(TextInput, styles.field)
+
+export function SignIn() {
+  return (
+    <form>
+      <Field label="Email" type="email" />
+      <Submit type="submit">Sign in</Submit>
+    </form>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Bind a single-part recipe
 
 Use `createControl` to bind a generated recipe to a control with a `className` prop. The factory preserves the control's props and behavior, merges the generated class with the control's own class, and infers `variants` from the generated recipe. Use `createSlotControl` for controls with named `classNames` parts; the generated slot recipe and variants stay typed while instance classes are merged into their matching parts.
@@ -524,12 +557,12 @@ import { type ComponentType } from 'react'
 
 #### `createButton`
 
-Bind the app's generated Panda button recipe to a native button element.
+Bind a class string or Panda recipe to a native button element.
 The button defaults to type="button" and accepts an element ref.
 
 ```ts
-export function createButton<Variants>(
-  recipe: (variants?: Variants) => string,
+export function createButton<Variants = never>(
+  recipe: string | ((variants?: Variants) => string),
 ): import('react').ForwardRefExoticComponent<
   Omit<import('one/jsx').HostProps<'button'>, 'ref'> & {
     variants?: Variants | undefined
@@ -544,23 +577,22 @@ export function createButton<Variants>(
   Options from the app's generated recipe, including app-defined variants.
 
 - `unstyled`
-  Skip the recipe and use the caller's classes.
+  Skip the bound styles and use the caller's classes.
 
 #### `createControl`
 
-Bind a generated Panda recipe to an Onyxia control that accepts `className`.
-The wrapper keeps the control's behavior and merges app classes after the
-recipe classes, while `variants` follows the bound recipe's generated type.
+Bind a class string or Panda recipe to a control that accepts `className`.
+Caller classes follow the bound classes. Recipes infer the type of `variants`.
 
 ```ts
 export function createControl<
   ControlProps extends {
     className?: unknown
   },
-  Variants,
+  Variants = never,
 >(
   Control: ComponentType<ControlProps>,
-  recipe: (variants?: Variants) => string,
+  recipe: string | ((variants?: Variants) => string),
 ): ({
   variants,
   className,
@@ -656,11 +688,11 @@ export type PandaButtonProps<Variants> = Omit<
   Options from the app's generated recipe, including app-defined variants.
 
 - `unstyled`
-  Skip the recipe and use the caller's classes.
+  Skip the bound styles and use the caller's classes.
 
 #### `PandaControlProps`
 
-Props added when binding an app's generated Panda recipe to a control.
+Props added when binding a class string or Panda recipe to a control.
 
 ```ts
 export type PandaControlProps<ControlProps, Variants> =
