@@ -92,7 +92,7 @@ export function BrandedFields() {
 
 ### ![](../../assets/readme-icons/pencil.svg)Add text and date inputs
 
-`TextInput`, `SearchInput`, `NumberInput`, and `TextArea` render semantic HTML editors, so each host can provide its normal keyboard, caret, selection, autofill, and secure-entry behavior. `DateInput`, `TimeInput`, and `DateTimeInput` use custom keyboard-editable segments with Onyxia styling; they do not open a system date or time picker. Invalid edits stay visible on blur. A named field excludes the previous value from form data until corrected. Web validation blocks submission while the edit is invalid.
+`TextInput`, `SearchInput`, `NumberInput`, and `TextArea` render semantic HTML editors, so each host can provide its normal keyboard, caret, selection, autofill, and secure-entry behavior. `DateInput`, `TimeInput`, and `DateTimeInput` use custom keyboard-editable segments with Onyxia styling; they do not open a system date or time picker. Invalid edits stay visible on blur. A named field excludes the previous value from form data until corrected. Web validation blocks submission while the edit is invalid. A changed controlled date replaces pending edits. When records can share the same date, use the record ID as the React key to discard edits on a record switch. A form reset restores uncontrolled text, date and time fields to their defaults after reset listeners finish.
 
 ```tsx
 import {
@@ -104,19 +104,21 @@ import {
   TimeInput,
 } from 'onyxia/controls'
 
-function TextInputExample() {
+function TextInputExample({ recordId }: { recordId: string }) {
   return (
-    <>
+    <form>
+      <TextInput clearable label="Notes title" defaultValue="Delivery" />
       <TextInput label="Password" type="password" autoComplete="new-password" />
       <NumberInput label="Quantity" defaultValue={1} />
       <TextArea label="Notes" rows={4} error="Add delivery instructions" />
-      <DateInput name="delivery" label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
+      <DateInput key={recordId} name="delivery" label="Delivery date" defaultValue={new Date(2026, 11, 8)} />
       <TimeInput label="Opening time" defaultValue={new Date(2026, 11, 8, 9)} />
       <DateTimeInput
         label="Pickup appointment"
         defaultValue={new Date(2026, 11, 8, 9)}
       />
-    </>
+      <button type="reset">Reset</button>
+    </form>
   )
 }
 ```
@@ -740,7 +742,7 @@ export function TripDates() {
 
 ## ![](../../assets/readme-icons/keyboard.svg)PIN and verification codes
 
-Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Partial codes are omitted from form data. Use `required` to reject empty codes as well on hosts with form validation. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
+Use `PinInput` to enter a fixed-length code in one native input. Typing, pasting, and autofill update the visible slots. Partial codes are omitted from form data. Browser validation checks the length of prefilled codes too. Use `required` to reject empty codes as well on hosts with form validation. Pass `onComplete` to receive the full code, `secure` to mask it, and `name` to submit it as one form value. Use `renderSlot` to customize the slot contents.
 
 ```tsx
 import { PinInput } from 'onyxia/controls'

@@ -18,6 +18,8 @@ import { useState, type ReactNode } from 'react'
 import { act, create } from 'react-test-renderer'
 import {
   DateInput,
+  TextInput,
+  PinInput,
   useDateRangeInput,
   useCalendar,
   useSelect,
@@ -1513,6 +1515,46 @@ test('invalid date edits survive blur and exclude the stale form value until cor
   await act(async () => root.unmount())
 })
 
+test('replacing a controlled date discards invalid segments before the next edit', async () => {
+  let root!: ReturnType<typeof create>
+  let changed: Date | null = null
+  function field(value: Date) {
+    return (
+      <DateInput
+        locale="en-US"
+        value={value}
+        onValueChange={(next) => {
+          changed = next
+        }}
+      />
+    )
+  }
+
+  await act(async () => {
+    root = create(field(new Date(2026, 1, 12)))
+  })
+
+  const day = () => root.root.findByProps({ 'aria-label': 'day' }).props
+
+  await act(async () => day().onChange({ currentTarget: { value: '31' } }))
+  await act(async () => root.update(field(new Date(2027, 3, 15))))
+  expect(day().value).toBe('15')
+  expect(day().pattern).toBeUndefined()
+  await act(async () => day().onChange({ currentTarget: { value: '20' } }))
+  expect(changed).toEqual(new Date(2027, 3, 20))
+  await act(async () => root.unmount())
+})
+
+test('a partial prefilled PIN has a browser constraint even before user input', async () => {
+  await withHook(
+    () => usePinInput({ defaultValue: '1', length: 4, name: 'code', required: true }),
+    async (read) => {
+      expect(read().inputProps.name).toBeUndefined()
+      expect(read().inputProps.pattern).toBe('.{4}')
+    },
+  )
+})
+
 test('suggestions reload the same query and ignore stale results after switching accounts', async () => {
   for (const multiple of [false, true]) {
     const requests: {
@@ -1555,4 +1597,41 @@ test('suggestions reload the same query and ignore stale results after switching
       },
     )
   }
+})
+
+test('form reset restores uncontrolled editors only when accepted', async () => {
+  const form = new EventTarget()
+  let root!: ReturnType<typeof create>
+
+  await act(async () => {
+    root = create(
+      <>
+        <DateInput locale="en-US" defaultValue={new Date(2026, 1, 12)} />
+        <PinInput label="Code" defaultValue="1" length={4} />
+        <TextInput label="Notes" clearable defaultValue="original" />
+      </>,
+      { createNodeMock: () => ({ form }) },
+    )
+  })
+
+  const inputs = () => root.root.findAllByType('input').map((i) => i.props)
+  const edit = (index: number, value: string) =>
+    act(async () => inputs()[index].onChange({ currentTarget: { value } }))
+
+  await edit(1, '31')
+  await edit(3, '1234')
+  await edit(4, 'edited')
+
+  const reset = () =>
+    act(async () => {
+      form.dispatchEvent(new Event('reset', { cancelable: true }))
+      await Bun.sleep(5)
+    })
+
+  form.addEventListener('reset', (e) => queueMicrotask(() => e.preventDefault()), { once: true })
+  await reset()
+  expect(inputs().map((p) => p.value)).toEqual(['02', '31', '2026', '1234', 'edited'])
+  await reset()
+  expect(inputs().map((p) => p.value)).toEqual(['02', '12', '2026', '1', 'original'])
+  await act(async () => root.unmount())
 })

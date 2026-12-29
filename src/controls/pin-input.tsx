@@ -1,4 +1,6 @@
 import { Rounded } from 'onyxia/polish/corners.js'
+import * as One from 'one'
+import { useFormReset } from 'onyxia/controls/form-reset.js'
 import type { JSX } from 'one/jsx'
 import { useState, useRef, type ReactNode, useId } from 'react'
 
@@ -58,6 +60,9 @@ export function usePinInput({
   const current = String(value ?? inner)
 
   const ref = useRef<HTMLInputElement>(null)
+
+  useFormReset(ref, value === undefined ? () => setInner(String(defaultValue ?? '')) : undefined)
+
   const activeIndex = focused && !input.disabled ? Math.min(current.length, maxLength - 1) : null
   const slots = Array.from({ length: maxLength }, (_, index) => ({
     char: current[index] ? (secure ? '•' : current[index]) : null,
@@ -78,6 +83,8 @@ export function usePinInput({
     type: secure ? 'password' : 'text',
     maxLength,
     minLength: maxLength,
+    // Browser minLength only checks user edits, so check prefilled codes too.
+    ...(One.platform === 'web' ? { pattern: `.{${maxLength}}` } : {}),
     name: current && current.length !== maxLength ? undefined : input.name,
     value: current,
     onFocus: () => setFocused(true),

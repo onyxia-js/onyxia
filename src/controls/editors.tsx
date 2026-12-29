@@ -1,4 +1,5 @@
 import { Rounded } from 'onyxia/polish/corners.js'
+import { useFormReset } from 'onyxia/controls/form-reset.js'
 import type { JSX } from 'one/jsx-runtime'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -158,6 +159,9 @@ export function TextInput({
   const editorId = id ?? generated
   const editor = useRef<EditorElement>(null)
   const [inner, setInner] = useState(defaultValue)
+
+  useFormReset(editor, clearable && value === undefined ? () => setInner(defaultValue) : undefined)
+
   const current = value ?? inner
   const change = (next: string) => {
     if (value === undefined) {

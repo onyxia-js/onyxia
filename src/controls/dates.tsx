@@ -1,6 +1,7 @@
 import { Rounded } from 'onyxia/polish/corners.js'
+import { useFormReset } from 'onyxia/controls/form-reset.js'
 import * as One from 'one'
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useId, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 
@@ -120,8 +121,20 @@ function DateControl({
 
   const [inner, setInner] = useState(defaultValue)
   const current = value === undefined ? inner : value
-  const [draft, setDraft] = useState<Record<string, string>>({})
-  const [invalid, setInvalid] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState<{
+    base: string | null
+    fields: Record<string, string>
+    invalid: boolean
+  }>()
+
+  useFormReset(input, () => {
+    setDraft(undefined)
+    if (value === undefined) {
+      setInner(defaultValue)
+    }
+  })
+
   const formatter = new Intl.DateTimeFormat(props.locale, {
     ...(kind !== 'time'
       ? { year: 'numeric' as const, month: '2-digit' as const, day: '2-digit' as const }
@@ -134,22 +147,27 @@ function DateControl({
   })
 
   const formatted = format(current)
+
+  // Keep raw segments across parent echoes, but discard edits when the app replaces the value.
+  if (draft && draft.base !== formatted) {
+    setDraft(undefined)
+  }
+
+  const invalid = draft?.invalid ?? false
   const parts = formatter.formatToParts(formatted && current ? current : new Date())
   const fields = Object.fromEntries(
     parts
       .filter((part) => part.type !== 'literal')
-      .map((part) => [part.type, draft[part.type] ?? (formatted ? part.value : '')]),
+      .map((part) => [part.type, draft?.fields[part.type] ?? (formatted ? part.value : '')]),
   )
 
   function edit(key: string, text: string) {
     const next = { ...fields, [key]: text }
 
-    setDraft(next)
-
     const empty = Object.values(next).every((v) => !v)
 
     if (!empty && Object.entries(next).some(([k, v]) => !v || (k === 'year' && v.length !== 4))) {
-      setInvalid(true)
+      setDraft({ base: formatted, fields: next, invalid: true })
       return
     }
 
@@ -162,11 +180,11 @@ function DateControl({
       candidate &&
       (format(candidate) !== raw || (min && raw < format(min)!) || (max && raw > format(max)!))
     ) {
-      setInvalid(true)
+      setDraft({ base: formatted, fields: next, invalid: true })
       return
     }
 
-    setInvalid(false)
+    setDraft({ base: format(candidate), fields: next, invalid: false })
     if (value === undefined) {
       setInner(candidate)
     }
@@ -195,7 +213,7 @@ function DateControl({
             !event.currentTarget.contains(event.relatedTarget as HTMLElement)
           ) {
             if (!invalid) {
-              setDraft({})
+              setDraft(undefined)
             }
           }
         }}
@@ -215,6 +233,7 @@ function DateControl({
             <Rounded.input
               cornerRadius={3}
               key={type}
+              ref={type === (kind === 'time' ? 'hour' : 'year') ? input : undefined}
               className={styles.dateSegment}
               aria-label={type}
               inputMode="numeric"
