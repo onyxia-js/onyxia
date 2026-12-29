@@ -110,6 +110,8 @@ export function compileSvg(source: string): string {
 
   collectIds(root)
 
+  let artwork = ''
+
   function render(node: SvgElement): string {
     const props = Object.entries(node.attributes).map(([name, value]) => {
       const property = name.startsWith('aria-') ? name : find(svg, name).property
@@ -133,28 +135,39 @@ export function compileSvg(source: string): string {
       typeof child === 'string' ? JSON.stringify(child) : render(child),
     )
 
-    if (children.length === 1) {
-      props.push(`children: ${children[0]}`)
-    }
+    if (children.length) {
+      const value = children.length === 1 ? children[0] : `[${children.join(', ')}]`
 
-    if (children.length > 1) {
-      props.push(`children: [${children.join(', ')}]`)
+      // Only the outer SVG receives props. Definitions scoped with useId
+      // must still be created separately for each mounted icon.
+      if (node === root && !ids.size) {
+        artwork = `const artwork = ${value};`
+        props.push('children: artwork')
+      } else {
+        props.push(`children: ${value}`)
+      }
     }
 
     const factory = children.length > 1 ? 'jsxs' : 'jsx'
 
-    return `${factory}(${JSON.stringify(node.tag)}, { ${props.join(', ')} })`
+    // Bun must be able to drop every nested factory call for unused re-exports.
+    const pure = node !== root && !ids.size ? '/* @__PURE__ */ ' : ''
+
+    return `${pure}${factory}(${JSON.stringify(node.tag)}, { ${props.join(', ')} })`
   }
+
+  const component = render(root)
 
   return [
     'import { jsx, jsxs } from "one/jsx-runtime";',
     ids.size ? 'import { useId } from "react";' : '',
+    artwork,
     'export default function Icon(props) {',
     // Use selector-friendly characters while preserving the uniqueness of React's ID.
     ids.size
       ? 'const prefix = "icon-" + Array.from(useId(), char => char.codePointAt(0).toString(16)).join("-") + "-";'
       : '',
-    `return ${render(root)};`,
+    `return ${component};`,
     '}',
   ].join('\n')
 }
