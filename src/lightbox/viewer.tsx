@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useModalSurface } from 'onyxia/controls/modal.js'
 import type { JSX } from 'one/jsx'
 import { Focus } from 'one/ui'
@@ -852,13 +853,14 @@ export function LightboxMediaView() {
               <span role="alert" aria-label={text.imageError}>
                 {text.imageError}
               </span>
-              <button
+              <Rounded.button
+                cornerRadius={unstyled ? 0 : 6}
                 type="button"
                 className={partClass(!unstyled && styles.button, classNames?.button)}
                 onClick={retry}
               >
                 {text.retryImage}
-              </button>
+              </Rounded.button>
             </>
           ) : (
             <span role="status" aria-label={text.imageLoading}>
@@ -904,7 +906,8 @@ function LightboxShowControls() {
   return (
     <>
       {uiHidden && (
-        <button
+        <Rounded.button
+          cornerRadius={unstyled ? 0 : 6}
           type="button"
           className={partClass(
             styles.revealControls,
@@ -914,7 +917,7 @@ function LightboxShowControls() {
           onClick={() => setUiHidden(false)}
         >
           {text.showControls}
-        </button>
+        </Rounded.button>
       )}
     </>
   )
@@ -953,7 +956,8 @@ export function LightboxClose({ children, className, ...props }: JSX.IntrinsicEl
   const { classNames, unstyled, text } = useViewerContext()
 
   return (
-    <button
+    <Rounded.button
+      cornerRadius={unstyled ? 0 : 6}
       type="button"
       {...props}
       onClick={(event) => {
@@ -965,7 +969,7 @@ export function LightboxClose({ children, className, ...props }: JSX.IntrinsicEl
       className={partClass(!unstyled && styles.button, classNames?.button, className)}
     >
       {children ?? text.close}
-    </button>
+    </Rounded.button>
   )
 }
 
@@ -1035,39 +1039,43 @@ function DefaultControls({ renderControls }: Pick<LightboxProps, 'renderControls
         ) : (
           <>
             <LightboxClose />
-            <button
+            <Rounded.button
+              cornerRadius={unstyled ? 0 : 6}
               type="button"
               className={buttonClass}
               disabled={index <= 0}
               onClick={controls.previous}
             >
               {text.previous}
-            </button>
+            </Rounded.button>
             <span aria-live="polite">{text.counter(index, media.length)}</span>
-            <button
+            <Rounded.button
+              cornerRadius={unstyled ? 0 : 6}
               type="button"
               className={buttonClass}
               disabled={index >= media.length - 1}
               onClick={controls.next}
             >
               {text.next}
-            </button>
-            <button
+            </Rounded.button>
+            <Rounded.button
+              cornerRadius={unstyled ? 0 : 6}
               type="button"
               className={buttonClass}
               disabled={item?.type === 'video' || zoomLimit <= 1}
               onClick={controls.zoomIn}
             >
               {text.zoomIn}
-            </button>
-            <button
+            </Rounded.button>
+            <Rounded.button
+              cornerRadius={unstyled ? 0 : 6}
               type="button"
               className={buttonClass}
               disabled={item?.type === 'video' || zoomLimit <= 1}
               onClick={controls.zoomOut}
             >
               {text.zoomOut}
-            </button>
+            </Rounded.button>
           </>
         )
       }

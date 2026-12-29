@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { SearchInput, Select } from 'onyxia/controls/index.js'
 import { cx } from 'onyxia/cx/index.js'
@@ -290,7 +291,7 @@ export function PowerSearch({
   const { draft, field, operator } = search
 
   return (
-    <fieldset disabled={disabled} className={cx(styles.search, className)}>
+    <Rounded.fieldset disabled={disabled} className={cx(styles.search, className)}>
       <legend>{label}</legend>
       {(query !== undefined || onQueryChange) && (
         <SearchInput
@@ -308,7 +309,7 @@ export function PowerSearch({
             const content = renderFilter ? renderFilter(filter, text) : text
 
             return (
-              <li className={styles.token} key={filter.id}>
+              <Rounded.li className={styles.token} key={filter.id}>
                 {!editable ? (
                   <span>{content}</span>
                 ) : (
@@ -333,7 +334,7 @@ export function PowerSearch({
                     Remove
                   </button>
                 )}
-              </li>
+              </Rounded.li>
             )
           })}
         </ul>
@@ -353,7 +354,7 @@ export function PowerSearch({
         onValueChange={search.add}
       />
       {draft && field && operator && (
-        <fieldset aria-label={`Edit ${field.label} filter`} className={styles.editor}>
+        <Rounded.fieldset aria-label={`Edit ${field.label} filter`} className={styles.editor}>
           <Select
             label={`${field.label} operator`}
             options={field.operators.map((entry) => ({
@@ -382,7 +383,7 @@ export function PowerSearch({
               Cancel
             </button>
           </div>
-        </fieldset>
+        </Rounded.fieldset>
       )}
       <div className={styles.actions}>
         {filters.some((filter) => !filter.readOnly) && (
@@ -396,6 +397,6 @@ export function PowerSearch({
           </span>
         )}
       </div>
-    </fieldset>
+    </Rounded.fieldset>
   )
 }

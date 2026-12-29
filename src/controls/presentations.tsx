@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { AutoSize } from 'onyxia/polish/transitions.js'
 import { useDragDismiss } from 'onyxia/polish/drag.js'
 import { useValue, Values } from 'one/values'
@@ -146,7 +147,7 @@ function DialogPanel({
   return (
     <>
       {trigger && (
-        <button
+        <Rounded.button
           type="button"
           className={styles.box}
           aria-haspopup="dialog"
@@ -154,7 +155,7 @@ function DialogPanel({
           onClick={(e) => request(true, 'trigger-press', e.nativeEvent)}
         >
           {trigger}
-        </button>
+        </Rounded.button>
       )}
       {presence.mounted && (
         <>
@@ -186,8 +187,9 @@ function DialogPanel({
               ref={sheet ? sheetDrag.ref : surface}
               contain={top && modal && open}
               render={(part) => (
-                <div
+                <Rounded.div
                   {...part}
+                  topCornersOnly={sheet}
                   motion={!top ? undefined : sheet ? sheetDrag.motion : presence.surface}
                 />
               )}
@@ -229,13 +231,13 @@ function DialogPanel({
                 children
               )}
               {closeLabel != null && (
-                <button
+                <Rounded.button
                   type="button"
                   className={styles.box}
                   onClick={(e) => request(false, 'close-press', e.nativeEvent)}
                 >
                   {closeLabel}
-                </button>
+                </Rounded.button>
               )}
             </Focus.Scope>
           </div>
@@ -623,7 +625,7 @@ function ToastItem<Content>({
       }}
     >
       <div ref={drag.ref} motion={{ ...drag.motion, translateY: shift }}>
-        <div className={styles.surface} ref={drag.gesture}>
+        <Rounded.div className={styles.surface} ref={drag.gesture}>
           <div>
             {toast.title != null && (
               <div className={styles.surfaceTitle}>{toast.title as ReactNode}</div>
@@ -633,12 +635,17 @@ function ToastItem<Content>({
             )}
           </div>
           {toast.action && (
-            <button type="button" className={styles.box} disabled={pending} onClick={runAction}>
+            <Rounded.button
+              type="button"
+              className={styles.box}
+              disabled={pending}
+              onClick={runAction}
+            >
               {toast.action.label as ReactNode}
-            </button>
+            </Rounded.button>
           )}
           {toast.cancel && (
-            <button
+            <Rounded.button
               type="button"
               className={styles.box}
               onClick={(event) => {
@@ -650,19 +657,19 @@ function ToastItem<Content>({
               }}
             >
               {toast.cancel.label as ReactNode}
-            </button>
+            </Rounded.button>
           )}
           {toast.dismissible !== false && (
-            <button
+            <Rounded.button
               type="button"
               className={styles.box}
               aria-label="Dismiss notification"
               onClick={() => toaster.dismiss(toast.id)}
             >
               Dismiss
-            </button>
+            </Rounded.button>
           )}
-        </div>
+        </Rounded.div>
       </div>
     </li>
   )
@@ -768,10 +775,10 @@ export function AlertDialog({
       closeLabel={null}
     >
       <div className={styles.actions}>
-        <button type="button" className={styles.box} onClick={() => onOpenChange(false)}>
+        <Rounded.button type="button" className={styles.box} onClick={() => onOpenChange(false)}>
           {cancelLabel}
-        </button>
-        <button
+        </Rounded.button>
+        <Rounded.button
           type="button"
           className={styles.box}
           data-destructive={destructive || undefined}
@@ -781,7 +788,7 @@ export function AlertDialog({
           }}
         >
           {confirmLabel}
-        </button>
+        </Rounded.button>
       </div>
     </DialogPanel>
   )

@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useAnchorOrigin } from 'onyxia/polish/transitions.js'
 import { usePresentation, type PresentationMotion } from 'onyxia/controls/motion.js'
 import { useWindowSize } from 'one'
@@ -120,8 +121,9 @@ function Trigger({ children, ...props }: JSX.IntrinsicElements['button']) {
   const p = useParts()
 
   return (
-    <button
+    <Rounded.button
       {...props}
+      cornerRadius={props.className?.split(' ').includes(styles.box) ? 6 : 0}
       type="button"
       ref={(node) => {
         p.anchor.current = node
@@ -138,7 +140,7 @@ function Trigger({ children, ...props }: JSX.IntrinsicElements['button']) {
       }}
     >
       {children}
-    </button>
+    </Rounded.button>
   )
 }
 
@@ -328,7 +330,14 @@ function Popup({
       )}
       <Focus.Scope
         ref={ref}
-        render={(part) => <div {...part} motion={presence.surface} />}
+        render={(part) => (
+          <Rounded.div
+            {...part}
+            topCornersOnly={p.sheet}
+            cornerRadius={className?.split(' ').includes(styles.surface) ? undefined : 0}
+            motion={presence.surface}
+          />
+        )}
         inert={!p.open || undefined}
         aria-hidden={!p.open || undefined}
         id={p.preview ? p.id + '-preview' : undefined}
@@ -415,8 +424,9 @@ function Item({ onClick, disabled, ...props }: JSX.IntrinsicElements['button']) 
   const p = useParts()
 
   return (
-    <button
+    <Rounded.button
       {...props}
+      cornerRadius={props.className?.split(' ').includes(styles.menuItem) ? 6 : 0}
       type="button"
       role="menuitem"
       ref={(node) => {

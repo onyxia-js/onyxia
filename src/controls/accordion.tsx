@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { Value as MotionValue } from 'one/values'
 import { type PartMotion, useControlProgress } from 'onyxia/controls/motion.js'
 
@@ -60,7 +61,11 @@ export function Accordion({ sections, label, className, ...props }: AccordionPro
                         open={state.open}
                       />
                     )
-                  : undefined
+                  : (part) => (
+                      <Rounded.button
+                        {...(part as import('one/jsx').JSX.IntrinsicElements['button'])}
+                      />
+                    )
               }
               className={cx(styles.box, styles.disclosureTrigger)}
             >
@@ -88,5 +93,5 @@ function SectionTrigger({
 }) {
   const progress = useControlProgress(open ? 1 : 0)
 
-  return <button {...part} motion={binding(progress)} />
+  return <Rounded.button {...part} motion={binding(progress)} />
 }

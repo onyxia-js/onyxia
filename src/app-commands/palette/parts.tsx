@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useWindowSize } from 'one'
 import { usePresentation } from 'onyxia/controls/motion.js'
 import { useSheetDrag } from 'onyxia/controls/sheet-drag.js'
@@ -134,7 +135,18 @@ function FocusedPopup({
     <div className={styles.viewport} motion={{ bottom: keyboard }}>
       <Focus.Scope
         ref={compact ? drag.ref : surface}
-        render={(part) => <div {...part} motion={compact && top ? drag.motion : undefined} />}
+        render={(part) => (
+          <Rounded.div
+            cornerRadius={
+              typeof props.className === 'string' &&
+              props.className.split(' ').includes(styles.content)
+                ? 6
+                : 0
+            }
+            {...part}
+            motion={compact && top ? drag.motion : undefined}
+          />
+        )}
         contain={top}
         restore
         autoFocus

@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type GestureEvent, Gestures, useGesture } from 'one/gestures'
 import type { JSX } from 'one/jsx'
 import { useCallback, useRef, useState } from 'react'
@@ -227,7 +228,7 @@ export function XYPad({ className, xLabel = 'X', yLabel = 'Y', ...options }: XYP
 
   return (
     <fieldset className={cx(styles.xyPad, className)} aria-label={label}>
-      <button {...surfaceProps} className={styles.xySurface}>
+      <Rounded.button {...surfaceProps} className={styles.xySurface}>
         <span
           aria-hidden="true"
           className={styles.xyMarker}
@@ -236,7 +237,7 @@ export function XYPad({ className, xLabel = 'X', yLabel = 'Y', ...options }: XYP
             top: `${percent(point.y, yAxis)}%`,
           }}
         />
-      </button>
+      </Rounded.button>
       <div className={styles.xyFields}>
         <CoordinateField
           min={xAxis.min}

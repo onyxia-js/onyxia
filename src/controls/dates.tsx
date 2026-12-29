@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import * as One from 'one'
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -180,7 +181,7 @@ function DateControl({
           {label}
         </span>
       )}
-      <div
+      <Rounded.div
         role="group"
         id={id}
         className={cx(styles.box, styles.date, className)}
@@ -211,7 +212,8 @@ function DateControl({
           const length = type === 'year' ? 4 : 2
 
           return (
-            <input
+            <Rounded.input
+              cornerRadius={3}
               key={type}
               className={styles.dateSegment}
               aria-label={type}
@@ -266,7 +268,7 @@ function DateControl({
             disabled={props.disabled || invalid}
           />
         )}
-      </div>
+      </Rounded.div>
       {description != null && (
         <span id={`${id}-description`} className={styles.help}>
           {description}

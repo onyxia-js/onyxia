@@ -13,7 +13,6 @@ import {
 } from 'react'
 
 import { playHaptic, type HapticEffect } from 'onyxia/pulsar/index.js'
-import { SmoothCorners } from 'onyxia/smooth-corners/index.js'
 import { composeProps } from './compose.js'
 import { usePolish } from './preferences.js'
 import styles from './transitions.module.css'
@@ -212,7 +211,7 @@ export function surface(elevation: Depth = 'flat', radius = 12): Style {
 export type SurfaceOptions = {
   /** Default radius in pixels. */
   radius?: number
-  /** Corner smoothing from zero to one. */
+  /** Override the configured renderer’s smoothing from zero to one. */
   smoothing?: number
   /** Preserve the surface fill or allow the parent to show through. */
   material?: 'solid' | 'transparent'
@@ -248,18 +247,18 @@ export function Surface({
     radius?: number | 'concentric'
     /** Uniform inset used to calculate child radii. */
     padding?: number
-    /** Enable smooth corner clipping. */
+    /** Override smooth clipping when a corner renderer is provided. */
     smooth?: boolean
   }) {
   const inner = useContext(InnerRadius)
-  const defaults = usePolish().surface
+  const { surface: defaults, corners: Renderer } = usePolish()
   const fallback = defaults?.radius ?? 12
   const r = radius === 'concentric' ? (inner ?? fallback) : (radius ?? fallback)
   const depth = elevation ?? 'flat'
   const stroke = border ?? defaults?.border
-  const curve = smoothing ?? defaults?.smoothing ?? 0.6
+  const curve = smoothing ?? defaults?.smoothing
   const clipped = clip ?? defaults?.clip
-  const useSmooth = clipped !== false && (smooth ?? (smoothing ?? defaults?.smoothing ?? 0) > 0)
+  const useSmooth = Renderer && clipped !== false && (smooth ?? (curve === undefined || curve > 0))
   const appearance: Style = {
     ...surface(depth, r),
     ...defaults?.elevations?.[depth],
@@ -294,7 +293,7 @@ export function Surface({
   const cast = y > 0 && shared.style.boxShadow === surface(depth, r).boxShadow
 
   return useSmooth ? (
-    <SmoothCorners
+    <Renderer
       {...shared}
       corners={{ radius: r, smoothing: curve }}
       style={cast ? { ...shared.style, boxShadow: 'none' } : shared.style}
@@ -310,7 +309,7 @@ export function Surface({
       }
     >
       {content}
-    </SmoothCorners>
+    </Renderer>
   ) : (
     <div {...shared}>{content}</div>
   )

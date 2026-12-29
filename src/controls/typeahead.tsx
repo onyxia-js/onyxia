@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -269,13 +270,14 @@ export function SuggestionField(
         className={cx(styles.select, styles.selectActions, props.className)}
         {...bindings.rootProps}
       >
-        <input
+        <Rounded.input
           {...bindings.inputProps}
           className={cx(styles.box, styles.editor)}
           placeholder={placeholder}
         />
         {props.selection && !disabled && (
-          <button
+          <Rounded.button
+            cornerRadius={4}
             type="button"
             className={styles.textAction}
             onClick={() => {
@@ -283,19 +285,19 @@ export function SuggestionField(
             }}
           >
             Clear {label}
-          </button>
+          </Rounded.button>
         )}
         {open && (
-          <div className={styles.selectPanel}>
+          <Rounded.div className={styles.selectPanel}>
             <div {...bindings.listProps} className={styles.selectList}>
               {results.map((option, index) => (
-                <div
+                <Rounded.div
                   key={option.value}
                   {...bindings.getOptionProps(option, index)}
                   className={styles.option}
                 >
                   {renderOption ? renderOption(option) : option.label}
-                </div>
+                </Rounded.div>
               ))}
             </div>
             {(status !== 'ready' || !results.length) && (
@@ -307,7 +309,7 @@ export function SuggestionField(
                     : 'No results'}
               </div>
             )}
-          </div>
+          </Rounded.div>
         )}
       </div>
     </FieldFrame>

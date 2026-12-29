@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type ReactNode, useId, useState, useRef, useEffect } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import {
@@ -242,7 +243,7 @@ export function DateRangeInput(props: DateRangeInputProps) {
     <FieldFrame id={id} label={label} description={description} error={error} disabled={disabled}>
       <fieldset disabled={disabled} className={cx(styles.select, className)} {...field.rootProps}>
         <div className={styles.selectActions}>
-          <button
+          <Rounded.button
             id={id}
             {...field.triggerProps}
             className={cx(styles.box, styles.selectTrigger)}
@@ -253,11 +254,11 @@ export function DateRangeInput(props: DateRangeInputProps) {
             <span id={id + '-summary'} data-placeholder={!range || undefined}>
               {field.summary || placeholder}
             </span>
-          </button>
+          </Rounded.button>
           {field.canClear && (
-            <button type="button" className={styles.box} onClick={field.clear}>
+            <Rounded.button type="button" className={styles.box} onClick={field.clear}>
               {clearLabel}
-            </button>
+            </Rounded.button>
           )}
         </div>
         {startName && (
@@ -267,12 +268,12 @@ export function DateRangeInput(props: DateRangeInputProps) {
           <input type="hidden" disabled={disabled} name={endName} value={range?.end ?? ''} />
         )}
         {open && (
-          <div className={styles.selectPanel} aria-label={label}>
+          <Rounded.div className={styles.selectPanel} aria-label={label}>
             <Calendar {...field.calendarProps} renderDay={renderDay} />
             {field.presets.length ? (
               <div className={styles.datePresets}>
                 {field.presets.map((preset) => (
-                  <button
+                  <Rounded.button
                     type="button"
                     key={preset.label}
                     disabled={preset.disabled}
@@ -280,11 +281,11 @@ export function DateRangeInput(props: DateRangeInputProps) {
                     className={cx(styles.box, styles.toggle)}
                   >
                     {preset.label}
-                  </button>
+                  </Rounded.button>
                 ))}
               </div>
             ) : null}
-          </div>
+          </Rounded.div>
         )}
       </fieldset>
     </FieldFrame>

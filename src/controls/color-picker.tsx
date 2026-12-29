@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { colord, type HsvaColor } from 'colord'
 import { useState, createContext, useContext, useRef, useLayoutEffect } from 'react'
 import { Slider } from 'onyxia/controls/widgets.js'
@@ -163,7 +164,7 @@ export function ColorArea({
   const bindings = useColorArea(picker)
 
   return (
-    <button
+    <Rounded.button
       {...bindings}
       aria-label={label ?? bindings['aria-label']}
       className={cx(styles.colorArea, className)}
@@ -185,7 +186,7 @@ export function ColorArea({
           backgroundColor: text,
         }}
       />
-    </button>
+    </Rounded.button>
   )
 }
 
@@ -219,7 +220,9 @@ export function ColorSwatch({
 } = {}) {
   const { text } = useColorPickerContext()
 
-  return <div style={{ backgroundColor: text }} className={cx(styles.colorSwatch, className)} />
+  return (
+    <Rounded.div style={{ backgroundColor: text }} className={cx(styles.colorSwatch, className)} />
+  )
 }
 
 /** Bind a custom color field to a picker or its context. */
@@ -276,7 +279,7 @@ export function ColorField({
   const bindings = useColorField(picker)
 
   return (
-    <input
+    <Rounded.input
       {...bindings}
       aria-label={label}
       className={cx(styles.box, styles.colorField, className)}
@@ -425,7 +428,7 @@ export function ColorPicker({
         {presets?.length ? (
           <div role="listbox" className={styles.colorPresets} aria-label="Preset colors">
             {presets.map(({ label, value }) => (
-              <button
+              <Rounded.button
                 type="button"
                 disabled={disabled || readOnly}
                 style={{ backgroundColor: value }}

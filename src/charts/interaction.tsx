@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import type { ChartOptions, ChartSelection, SeriesHit } from 'onyxia/charts/types.js'
@@ -240,7 +241,8 @@ export function ChartCursor({
         </>
       )}
       {tooltip && (
-        <span
+        <Rounded.span
+          cornerRadius={4}
           aria-hidden="true"
           style={{
             pointerEvents: 'none',
@@ -256,7 +258,7 @@ export function ChartCursor({
           className={cx(styles.tooltip, classNames?.tooltip)}
         >
           {datum.label}
-        </span>
+        </Rounded.span>
       )}
     </>
   )

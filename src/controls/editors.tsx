@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { JSX } from 'one/jsx-runtime'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -176,7 +177,7 @@ export function TextInput({
       classNames={classNames}
     >
       <div className={styles.editorFrame}>
-        <input
+        <Rounded.input
           {...props}
           ref={
             clearable
@@ -203,7 +204,7 @@ export function TextInput({
           onChange={(event) => change(event.currentTarget.value)}
         />
         {clearable && current && !disabled && !props.readOnly && (
-          <button
+          <Rounded.button
             type="button"
             className={cx(styles.clear, classNames?.clear)}
             aria-label={clearLabel}
@@ -223,7 +224,7 @@ export function TextInput({
             >
               <path d="M18 6l-12 12M6 6l12 12" />
             </svg>
-          </button>
+          </Rounded.button>
         )}
       </div>
     </FieldFrame>
@@ -270,7 +271,7 @@ export function TextArea({
       disabled={disabled}
       classNames={classNames}
     >
-      <textarea
+      <Rounded.textarea
         {...props}
         id={editorId}
         className={cx(styles.box, styles.textarea, className, classNames?.input)}

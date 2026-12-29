@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { cx } from 'onyxia/cx/index.js'
 import { useRef, useLayoutEffect } from 'react'
 import { type ReactNode, useState } from 'react'
@@ -368,13 +369,16 @@ export function Calendar(props: CalendarProps) {
       className={cx(styles.calendar, props.className)}
     >
       <div className={styles.calendarHeader}>
-        <button className={styles.calendarNavigation} {...calendar.getPreviousButtonProps()}>
+        <Rounded.button
+          className={styles.calendarNavigation}
+          {...calendar.getPreviousButtonProps()}
+        >
           Previous month
-        </button>
+        </Rounded.button>
         <span aria-live="polite">{calendar.title}</span>
-        <button className={styles.calendarNavigation} {...calendar.getNextButtonProps()}>
+        <Rounded.button className={styles.calendarNavigation} {...calendar.getNextButtonProps()}>
           Next month
-        </button>
+        </Rounded.button>
       </div>
       <table role="grid" aria-label={calendar.title} className={styles.calendarGrid}>
         <thead>
@@ -391,9 +395,9 @@ export function Calendar(props: CalendarProps) {
                 return (
                   <td role="presentation" key={day.value}>
                     {!day.outside && (
-                      <button {...calendar.getDayProps(day)} className={styles.calendarDay}>
+                      <Rounded.button {...calendar.getDayProps(day)} className={styles.calendarDay}>
                         {props.renderDay ? props.renderDay(day) : day.number}
-                      </button>
+                      </Rounded.button>
                     )}
                   </td>
                 )

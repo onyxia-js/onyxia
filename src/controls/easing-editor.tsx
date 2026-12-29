@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -198,7 +199,7 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
 
   return (
     <fieldset className={cx(styles.easingEditor, className)} aria-label={options.label}>
-      <div className={styles.motionGraph} ref={graphRef}>
+      <Rounded.div className={styles.motionGraph} ref={graphRef}>
         <svg
           aria-hidden="true"
           width="100%"
@@ -240,7 +241,7 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
         >
           2
         </button>
-      </div>
+      </Rounded.div>
       <div className={styles.easingCoordinates}>
         {coordinateLabels.map((label, index) => (
           <CoordinateField
@@ -261,7 +262,7 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
         ))}
       </div>
       <div className={styles.motionToolbar}>
-        <select
+        <Rounded.select
           className={cx(styles.box, styles.motionPreset)}
           aria-label={`${options.label} preset`}
           value={preset?.name ?? ''}
@@ -282,15 +283,15 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
               {name}
             </option>
           ))}
-        </select>
-        <button
+        </Rounded.select>
+        <Rounded.button
           type="button"
           className={cx(styles.box, styles.motionReplay)}
           aria-label={`Replay ${options.label}`}
           onClick={replay}
         >
           Replay
-        </button>
+        </Rounded.button>
       </div>
       <div className={styles.motionTrack} aria-hidden="true">
         <span

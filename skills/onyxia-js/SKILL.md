@@ -343,6 +343,10 @@ For a searchable action dialog, import `CommandPalette` from `"onyxia/app-comman
 
 For structured search filters, use the experimental `onyxia/power-search` module. Render `<PowerSearch config={catalog} filters={filters} onChange={setFilters} />` and execute the search using the emitted fields, operators, and operands. For app-owned markup, call `usePowerSearch({ config: catalog, filters, onChange: setFilters })` from the same module. See the [power search guide](../../src/power-search/README.md).
 
+### Set defaults for rounded Onyxia controls
+
+Import `PolishProvider` from `onyxia/polish` and `SmoothCorners` from `onyxia/smooth-corners`. Pass `corners={SmoothCorners}` or create a renderer once with `const corners = SmoothCorners.configure({ smoothing: 0.6 })` and pass `corners={corners}`. Nested providers inherit the setting. Pass `corners={false}` to opt out. Surface smoothing requires a renderer in scope. See [corner defaults](../../src/polish/README.md#set-corner-defaults).
+
 ### Shape a surface with SmoothCorners
 
 Use `SmoothCorners` for a card, panel, or other surface whose outline should follow its measured size on web and native. Set uniform corners with `{ radius: 24, smoothing: 0.6 }` or set individual corners with `{ topLeft: 24, topRight: 24, bottomRight: 8, bottomLeft: 8 }`.

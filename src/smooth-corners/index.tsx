@@ -2,7 +2,8 @@ import { cornerOptionsToBorderRadius } from '@lisse/core'
 import { generatePath, type SmoothCornerOptions as LisseCornerOptions } from '@lisse/core/path'
 
 import type { JSX } from 'one/jsx'
-import { useCallback, useEffect, useState } from 'react'
+import type { CornerConfig } from '@lisse/core/path'
+import { useCornerSize, type CornerRenderer } from 'onyxia/polish/corners.js'
 import { type SmoothCornerBorders, SurfaceOverlay } from 'onyxia/smooth-corners/overlay.js'
 import type { SmoothCornerShadows } from 'onyxia/smooth-corners/shadows.js'
 
@@ -47,53 +48,7 @@ export function SmoothCorners({
   style,
   ...props
 }: SmoothCornersProps) {
-  const [element, setMeasuredElement] = useState<HTMLDivElement | null>(null)
-  const [measurement, setMeasurement] = useState<{
-    element: HTMLDivElement
-    width: number
-    height: number
-  }>()
-
-  const setElement = useCallback(
-    (element: HTMLDivElement | null) => {
-      setMeasuredElement(element)
-      if (typeof ref === 'function') {
-        return ref(element)
-      }
-
-      if (ref) {
-        ref.current = element
-      }
-    },
-    [ref],
-  )
-
-  useEffect(() => {
-    if (!element || typeof ResizeObserver === 'undefined') {
-      return
-    }
-
-    const observer = new ResizeObserver(([entry]) => {
-      const box = entry?.borderBoxSize?.[0]
-
-      if (!box) {
-        return
-      }
-
-      const { inlineSize: width, blockSize: height } = box
-
-      setMeasurement((previous) =>
-        previous?.element === element && previous.width === width && previous.height === height
-          ? previous
-          : { element, width, height },
-      )
-    })
-
-    observer.observe(element, { box: 'border-box' })
-    return () => observer.disconnect()
-  }, [element])
-
-  const size = measurement?.element === element ? measurement : undefined
+  const { binding, size } = useCornerSize<HTMLDivElement>(ref)
   const path =
     size && size.width > 0 && size.height > 0
       ? generatePath(size.width, size.height, corners)
@@ -102,7 +57,7 @@ export function SmoothCorners({
   const surface = (
     <div
       {...props}
-      ref={setElement}
+      ref={binding}
       style={{
         ...style,
         borderRadius: path ? undefined : cornerOptionsToBorderRadius(corners),
@@ -131,4 +86,41 @@ export function SmoothCorners({
       )}
     </div>
   )
+}
+
+/** Curve defaults for rounded primitives. Each primitive supplies its own radius. */
+export type SmoothCornerDefaults = Omit<CornerConfig, 'radius'>
+
+function hostPath(defaults: SmoothCornerDefaults): CornerRenderer['path'] {
+  return (width, height, radius, topOnly) => {
+    const corner = { ...defaults, radius }
+
+    return generatePath(
+      width,
+      height,
+      topOnly ? { topLeft: corner, topRight: corner, bottomLeft: 0, bottomRight: 0 } : corner,
+    )
+  }
+}
+
+/** Generate a clip path using the default curve. */
+SmoothCorners.path = hostPath({})
+
+/** Create a renderer for PolishProvider with shared curve settings. */
+SmoothCorners.configure = (defaults: SmoothCornerDefaults): CornerRenderer => {
+  function Configured({ corners, ...props }: SmoothCornersProps) {
+    return (
+      <SmoothCorners
+        {...props}
+        corners={
+          'radius' in corners
+            ? { ...defaults, ...corners, smoothing: corners.smoothing ?? defaults.smoothing }
+            : corners
+        }
+      />
+    )
+  }
+
+  Configured.path = hostPath(defaults)
+  return Configured
 }

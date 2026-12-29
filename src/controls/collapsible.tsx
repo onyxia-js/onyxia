@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { Collapsible as CollapsibleParts } from 'one/ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from 'onyxia/cx/index.js'
@@ -45,7 +46,12 @@ export function Collapsible({
 }: CollapsibleProps) {
   return (
     <CollapsibleParts.Root {...props} className={cx(styles.disclosure, className)}>
-      <CollapsibleParts.Trigger className={cx(styles.box, styles.disclosureTrigger)}>
+      <CollapsibleParts.Trigger
+        render={(part) => (
+          <Rounded.button {...(part as import('one/jsx').JSX.IntrinsicElements['button'])} />
+        )}
+        className={cx(styles.box, styles.disclosureTrigger)}
+      >
         {trigger}
         <DisclosureChevron />
       </CollapsibleParts.Trigger>

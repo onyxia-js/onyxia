@@ -1,9 +1,12 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { Corners, type CornerRenderer } from './corners.js'
 import { MotionProvider, type MotionOptions } from './motion.js'
 import type { PressOptions, FocusOptions, SurfaceOptions } from './elements.js'
 
 /** Application defaults for opt-in enhancements. */
 export type PolishOptions = {
+  /** Render rounded primitives with this geometry. Pass false to restore ordinary radii. */
+  corners?: CornerRenderer | false
   /** Motion overrides passed to MotionProvider. */
   motion?: MotionOptions
   /** Pointer feedback. */
@@ -31,6 +34,7 @@ export function usePolish() {
 /** Scope interaction defaults and motion preferences to a subtree. */
 export function PolishProvider({
   children,
+  corners,
   motion,
   press,
   focusRing,
@@ -42,9 +46,12 @@ export function PolishProvider({
 }) {
   const parent = usePolish()
 
+  const renderer = corners ?? parent.corners
+
   return (
     <Preferences.Provider
       value={{
+        corners: renderer,
         press: { ...parent.press, ...press },
         focusRing: { ...parent.focusRing, ...focusRing },
         surface: {
@@ -55,7 +62,9 @@ export function PolishProvider({
         delayedGroup: { ...parent.delayedGroup, ...delayedGroup },
       }}
     >
-      <MotionProvider {...motion}>{children}</MotionProvider>
+      <Corners.Provider value={renderer ?? false}>
+        <MotionProvider {...motion}>{children}</MotionProvider>
+      </Corners.Provider>
     </Preferences.Provider>
   )
 }

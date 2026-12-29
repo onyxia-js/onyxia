@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { Value as MotionValue } from 'one/values'
 import { useControlProgress } from 'onyxia/controls/motion.js'
 
@@ -105,7 +106,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
   const group = useSegmentedControl(props)
 
   return (
-    <fieldset
+    <Rounded.fieldset
       {...group.groupProps}
       className={cx(styles.segments, className)}
       data-fill={fill || undefined}
@@ -115,7 +116,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
         const input = group.getInputProps(item)
 
         return (
-          <label
+          <Rounded.label
             key={item.value}
             className={styles.segment}
             data-disabled={input.disabled || undefined}
@@ -123,10 +124,10 @@ export function SegmentedControl(props: SegmentedControlProps) {
           >
             <input {...input} className={styles.visuallyHidden} />
             <span>{item.label}</span>
-          </label>
+          </Rounded.label>
         )
       })}
-    </fieldset>
+    </Rounded.fieldset>
   )
 }
 
@@ -298,22 +299,22 @@ export function Tabs(props: TabsProps) {
 
   return (
     <div className={cx(styles.tabs, className)}>
-      <div
+      <Rounded.div
         {...tabs.listProps}
         style={renderIndicator ? { position: 'relative' } : undefined}
         className={styles.segments}
         data-fill={fill || undefined}
       >
         {options.map((item) => (
-          <button key={item.value} {...tabs.getTabProps(item)} className={styles.segment}>
+          <Rounded.button key={item.value} {...tabs.getTabProps(item)} className={styles.segment}>
             {item.label}
-          </button>
+          </Rounded.button>
         ))}
         {renderIndicator?.({
           indicatorOffset: tabs.indicatorOffset,
           indicatorSize: tabs.indicatorSize,
         })}
-      </div>
+      </Rounded.div>
       {options.map((item) =>
         tabs.shouldRenderPanel(item) ? (
           <div key={item.value} {...tabs.getPanelProps(item)}>

@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { One } from 'one'
 import type { JSX } from 'one/jsx'
@@ -124,7 +125,8 @@ export function Skeleton({
   }
 
   return (
-    <div
+    <Rounded.div
+      cornerRadius={4}
       aria-busy="true"
       style={{
         minHeight: 16,
@@ -135,7 +137,7 @@ export function Skeleton({
       }}
     >
       {placeholder}
-    </div>
+    </Rounded.div>
   )
 }
 

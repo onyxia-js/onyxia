@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -78,7 +79,7 @@ export function RadioList({
           const descriptionId = `${id}-description-${index}`
 
           return (
-            <label
+            <Rounded.label
               key={option.value}
               className={styles.choiceRow}
               data-disabled={group.disabled || option.disabled || undefined}
@@ -110,7 +111,7 @@ export function RadioList({
                   </span>
                 )}
               </span>
-            </label>
+            </Rounded.label>
           )
         })}
       </div>

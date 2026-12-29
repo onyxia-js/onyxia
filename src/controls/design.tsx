@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { cx } from 'onyxia/cx/index.js'
 import { parseGradient } from 'onyxia/controls/gradient.js'
 import { TextInput } from 'onyxia/controls/editors.js'
@@ -410,7 +411,8 @@ export function AnchorPicker(props: AnchorPickerProps) {
       <span className={props.classNames?.label}>{props.label}</span>
       <div {...a.gridProps} className={cx(styles.anchorGrid, props.classNames?.grid)}>
         {a.anchors.map((point) => (
-          <button
+          <Rounded.button
+            cornerRadius={8}
             type="button"
             key={point}
             {...a.getPointProps(point)}
@@ -890,7 +892,8 @@ export function GradientPicker(props: GradientPickerProps) {
         disabled={disabled}
         {...control.getCssProps(state)}
       />
-      <div
+      <Rounded.div
+        cornerRadius={8}
         className={cx(styles.gradientPreview, props.classNames?.preview)}
         style={{ background: formatGradient(value) }}
       />
@@ -914,7 +917,7 @@ export function GradientPicker(props: GradientPickerProps) {
         style={{ background: formatGradient({ ...value, kind: 'linear', angle: 90 }) }}
       >
         {value.stops.map((s, i) => (
-          <span
+          <Rounded.span
             key={i}
             className={cx(styles.stopHandle, props.classNames?.handle)}
             style={{

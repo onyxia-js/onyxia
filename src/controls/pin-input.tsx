@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { JSX } from 'one/jsx'
 import { useState, useRef, type ReactNode, useId } from 'react'
 
@@ -135,14 +136,14 @@ export function PinInput({
       <div className={cx(styles.pin, className)}>
         <div aria-hidden className={styles.pinSlots}>
           {pin.slots.map(({ char, active }, index) => (
-            <span
+            <Rounded.span
               key={index}
               data-active={active || undefined}
               data-disabled={options.disabled || undefined}
               className={cx(styles.box, styles.pinSlot)}
             >
               {renderSlot ? renderSlot(char, index) : char}
-            </span>
+            </Rounded.span>
           ))}
         </div>
         <input

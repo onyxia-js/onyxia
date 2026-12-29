@@ -27,6 +27,36 @@ export function Card() {
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Set corner defaults
+
+Pass `SmoothCorners` to `PolishProvider` for the default curve. Use `SmoothCorners.configure()` to choose a curve and smoothing amount once. Each rounded primitive keeps its radius. A nested provider inherits the renderer unless you replace it or pass `false`.
+
+```tsx
+import { TextInput } from 'onyxia/controls'
+import { PolishProvider, Surface } from 'onyxia/polish'
+import { SmoothCorners } from 'onyxia/smooth-corners'
+
+const corners = SmoothCorners.configure({ curve: 'squircle', smoothing: 0.6 })
+
+function Settings() {
+  return (
+    <PolishProvider corners={corners}>
+      <Surface radius={16} padding={12}>
+        <TextInput label="Name" />
+        <PolishProvider corners={SmoothCorners}>
+          <TextInput label="Email" />
+        </PolishProvider>
+        <PolishProvider corners={false}>
+          <TextInput label="Notes" />
+        </PolishProvider>
+      </Surface>
+    </PolishProvider>
+  )
+}
+```
+
+The setting applies to Onyxia’s built-in rounded hosts, including controls, search fields, palette panels and lightbox buttons. Circles, pills and app-rendered markup keep their own shapes. Hosts use ordinary radii until measured. Controls use the computed pixel radius when available and fall back to their built-in radius. Clipping can hide overflowing content and outer CSS shadows.
+
 ### ![](../../assets/readme-icons/adjustments.svg)Set individual corners
 
 For different corners on the same surface, pass a per-corner configuration to `corners`. See [Lisse](https://github.com/JaceThings/Lisse) for corner curves and tuning options.
@@ -154,6 +184,10 @@ export function SmoothCorners({
   style,
   ...props
 }: SmoothCornersProps): JSX.Element
+export namespace SmoothCorners {
+  var path: (width: number, height: number, radius: number, topOnly?: boolean) => string
+  var configure: (defaults: SmoothCornerDefaults) => CornerRenderer
+}
 ```
 
 **Remarks**
@@ -217,6 +251,14 @@ export interface SmoothCornerBorders {
 
 - `outer`
   A stroke entirely outside the outline.
+
+#### `SmoothCornerDefaults`
+
+Curve defaults for rounded primitives. Each primitive supplies its own radius.
+
+```ts
+export type SmoothCornerDefaults = Omit<CornerConfig, 'radius'>
+```
 
 #### `SmoothCornerOptions`
 

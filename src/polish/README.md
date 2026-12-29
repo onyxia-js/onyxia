@@ -29,7 +29,7 @@ function Settings({ save }: { save: () => void }) {
     <PolishProvider
       press={{ scale: 0.98, hover: { opacity: 0.88 }, haptic: 'light' }}
       focusRing={{ width: 3, offset: 2, color: '#4676ef' }}
-      surface={{ radius: 14, smoothing: 0.6, elevations: { raised: { backgroundColor: '#eee' } } }}
+      surface={{ radius: 14, elevations: { raised: { backgroundColor: '#eee' } } }}
       delayedGroup={{ delay: 400, cooldown: 250 }}
       motion={{
         speed: 2, intensity: 0.8, reducedMotion: 'system', reducedMotionBehavior: 'opacity',
@@ -250,18 +250,53 @@ function Action({ run }: { run: () => void }) {
 }
 ```
 
-### ![](../../assets/readme-icons/layout.svg)Nest surfaces
+### ![](../../assets/readme-icons/adjustments.svg)Set corner defaults
 
-Set uniform padding on the parent to derive the inner radius. Enable smooth clipping on the child.
+Pass `SmoothCorners` to `PolishProvider` for the default curve. Use `SmoothCorners.configure()` to choose a curve and smoothing amount once. Each rounded primitive keeps its radius. A nested provider inherits the renderer unless you replace it or pass `false`.
 
 ```tsx
-import { Surface } from 'onyxia/polish'
+import { TextInput } from 'onyxia/controls'
+import { PolishProvider, Surface } from 'onyxia/polish'
+import { SmoothCorners } from 'onyxia/smooth-corners'
+
+const corners = SmoothCorners.configure({ curve: 'squircle', smoothing: 0.6 })
+
+function Settings() {
+  return (
+    <PolishProvider corners={corners}>
+      <Surface radius={16} padding={12}>
+        <TextInput label="Name" />
+        <PolishProvider corners={SmoothCorners}>
+          <TextInput label="Email" />
+        </PolishProvider>
+        <PolishProvider corners={false}>
+          <TextInput label="Notes" />
+        </PolishProvider>
+      </Surface>
+    </PolishProvider>
+  )
+}
+```
+
+The setting applies to Onyxia’s built-in rounded hosts, including controls, search fields, palette panels and lightbox buttons. Circles, pills and app-rendered markup keep their own shapes. Hosts use ordinary radii until measured. Controls use the computed pixel radius when available and fall back to their built-in radius. Clipping can hide overflowing content and outer CSS shadows.
+
+### ![](../../assets/readme-icons/layout.svg)Nest surfaces
+
+Set uniform padding on the parent to derive the inner radius. With a renderer in scope, override smoothing on a surface or use `smooth={false}` to keep ordinary corners. Set `clip={false}` when children need to overflow.
+
+```tsx
+import { PolishProvider, Surface } from 'onyxia/polish'
+import { SmoothCorners } from 'onyxia/smooth-corners'
 
 function Card() {
   return (
-    <Surface elevation="raised" radius={18} padding={6}>
-      <Surface radius="concentric" smooth>Project details</Surface>
-    </Surface>
+    <PolishProvider corners={SmoothCorners}>
+      <Surface elevation="raised" radius={18} padding={6} smoothing={0.5}>
+        <Surface radius="concentric">Project details</Surface>
+        <Surface smooth={false}>Related projects</Surface>
+        <Surface clip={false}>Actions</Surface>
+      </Surface>
+    </PolishProvider>
   )
 }
 ```
@@ -874,6 +909,7 @@ Scope interaction defaults and motion preferences to a subtree.
 ```ts
 export function PolishProvider({
   children,
+  corners,
   motion,
   press,
   focusRing,
@@ -1156,7 +1192,7 @@ export function Surface({
   Uniform inset used to calculate child radii.
 
 - `smooth`
-  Enable smooth corner clipping.
+  Override smooth clipping when a corner renderer is provided.
 
 #### `Swap`
 
@@ -1412,6 +1448,23 @@ type ControlProps = Pick<
 }
 ```
 
+#### `CornerRenderer`
+
+A surface component with a matching path generator for semantic hosts.
+
+```ts
+export type CornerRenderer = {
+  /** Render a surface with its borders and shadows. */
+  (props: SmoothCornersProps): JSX.Element
+  path(width: number, height: number, radius: number, topOnly?: boolean): string
+}
+```
+
+**Properties**
+
+- `path`
+  Return SVG path data for a rounded host in layout pixels.
+
 #### `Curve`
 
 ```ts
@@ -1596,6 +1649,7 @@ Application defaults for opt-in enhancements.
 
 ```ts
 export type PolishOptions = {
+  corners?: CornerRenderer | false
   motion?: MotionOptions
   press?: Omit<PressOptions, 'disabled'>
   focusRing?: FocusOptions
@@ -1608,6 +1662,9 @@ export type PolishOptions = {
 ```
 
 **Properties**
+
+- `corners`
+  Render rounded primitives with this geometry. Pass false to restore ordinary radii.
 
 - `motion`
   Motion overrides passed to MotionProvider.
@@ -1715,7 +1772,7 @@ export type SurfaceOptions = {
   Default radius in pixels.
 
 - `smoothing`
-  Corner smoothing from zero to one.
+  Override the configured renderer’s smoothing from zero to one.
 
 - `material`
   Preserve the surface fill or allow the parent to show through.

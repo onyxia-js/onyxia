@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { useReducedMotion } from 'one'
 import { useValue, Values } from 'one/values'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -151,7 +152,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
 
   return (
     <fieldset className={cx(styles.springEditor, className)} aria-label={options.label}>
-      <div className={styles.motionGraph}>
+      <Rounded.div className={styles.motionGraph}>
         <svg
           aria-hidden="true"
           width="100%"
@@ -162,7 +163,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
           <path className={styles.motionGuide} d={`M0 ${plotY(1)} H100`} />
           <path className={styles.motionCurve} d={path} />
         </svg>
-      </div>
+      </Rounded.div>
       <dl className={styles.springMetrics}>
         <div>
           <dt>Overshoot</dt>
@@ -205,7 +206,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
           <span className={styles.springTarget} style={{ left: `${target}%` }} />
           <span className={styles.motionSample} motion={{ translateX: position }} />
         </div>
-        <button
+        <Rounded.button
           className={cx(styles.box, styles.motionReplay)}
           type="button"
           aria-label={`Replay ${options.label}`}
@@ -216,7 +217,7 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
           }}
         >
           Replay
-        </button>
+        </Rounded.button>
       </div>
     </fieldset>
   )

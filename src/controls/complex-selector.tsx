@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { Popover as SelectorParts } from 'one/ui'
 import type { ComponentProps } from 'react'
 
@@ -173,7 +174,7 @@ export function ComplexSelector<Value>({
           }
         }}
       >
-        <button
+        <Rounded.button
           type="button"
           ref={trigger}
           aria-haspopup="dialog"
@@ -190,9 +191,9 @@ export function ComplexSelector<Value>({
           <span id={`${id}-summary`} data-placeholder={selected === null || undefined}>
             {selected === null ? placeholder : renderValue(selected)}
           </span>
-        </button>
+        </Rounded.button>
         {actualOpen && (
-          <div
+          <Rounded.div
             role="dialog"
             aria-label={label}
             data-side={side}
@@ -207,7 +208,7 @@ export function ComplexSelector<Value>({
               select,
               close,
             })}
-          </div>
+          </Rounded.div>
         )}
       </div>
     </FieldFrame>

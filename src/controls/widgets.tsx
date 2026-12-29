@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { Value as MotionValue } from 'one/values'
 import { type PartMotion, useControlProgress } from 'onyxia/controls/motion.js'
 
@@ -222,7 +223,15 @@ export function Slider<Value extends SliderValue = number>({
           </div>
         )}
         <OneSlider.Control className={cx(styles.sliderTarget, classNames?.control)}>
-          <OneSlider.Track ref={range.track} className={cx(styles.sliderTrack, classNames?.track)}>
+          <OneSlider.Track
+            render={
+              classNames?.track === styles.colorSlider
+                ? (part) => <Rounded.div {...part} />
+                : undefined
+            }
+            ref={range.track}
+            className={cx(styles.sliderTrack, classNames?.track)}
+          >
             <OneSlider.Indicator
               {...range.fillProps}
               style={dragRange ? { pointerEvents: 'auto', touchAction: 'none' } : undefined}
@@ -272,6 +281,9 @@ export function ToggleButton({ className, ...props }: ToggleButtonProps) {
     <Toggle
       {...props}
       skin="onyxia-toggle"
+      render={(part) => (
+        <Rounded.button {...(part as import('one/jsx').JSX.IntrinsicElements['button'])} />
+      )}
       className={partClass(cx(styles.box, styles.toggle), className)}
     />
   )

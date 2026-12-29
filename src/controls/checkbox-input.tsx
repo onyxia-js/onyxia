@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { JSX } from 'one/jsx'
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
@@ -51,7 +52,10 @@ export function CheckboxInput({
   }, [indeterminate])
 
   return (
-    <label className={cx(styles.choiceRow, className)} data-disabled={props.disabled || undefined}>
+    <Rounded.label
+      className={cx(styles.choiceRow, className)}
+      data-disabled={props.disabled || undefined}
+    >
       <input
         {...props}
         ref={input}
@@ -80,7 +84,7 @@ export function CheckboxInput({
           }
         }}
       />
-      <span className={styles.checkboxBox} aria-hidden>
+      <Rounded.span cornerRadius={4} className={styles.checkboxBox} aria-hidden>
         {renderIndicator ? (
           renderIndicator({ indeterminate })
         ) : (
@@ -98,7 +102,7 @@ export function CheckboxInput({
             <path d={indeterminate ? 'M5 12h14' : 'm5 12 4 4L19 6'} />
           </svg>
         )}
-      </span>
+      </Rounded.span>
       <span className={styles.choiceCopy}>
         <span id={`${id}-label`}>{label}</span>
         {description != null && (
@@ -107,6 +111,6 @@ export function CheckboxInput({
           </span>
         )}
       </span>
-    </label>
+    </Rounded.label>
   )
 }

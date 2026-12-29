@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { platform, useWindowSize } from 'one'
 import styles from './controls.module.css'
 import {
@@ -610,7 +611,8 @@ export function Select(props: SelectProps) {
     >
       <fieldset {...field.rootProps} className={cx(part('root', styles.select), className)}>
         <div className={part('actions', styles.selectActions)}>
-          <button
+          <Rounded.button
+            cornerRadius={props.unstyled ? 0 : 6}
             {...field.triggerProps}
             className={part('trigger', styles.box, styles.selectTrigger)}
           >
@@ -641,9 +643,13 @@ export function Select(props: SelectProps) {
                 </span>
               )
             )}
-          </button>
+          </Rounded.button>
           {field.canClear && !open && props.multiple && (
-            <button {...field.clearProps} className={part('clear', styles.clear)}>
+            <Rounded.button
+              cornerRadius={props.unstyled ? 0 : 6}
+              {...field.clearProps}
+              className={part('clear', styles.clear)}
+            >
               {props.clearIcon === undefined ? (
                 <svg
                   className={props.classNames?.clearIcon}
@@ -664,26 +670,39 @@ export function Select(props: SelectProps) {
                   </span>
                 )
               )}
-            </button>
+            </Rounded.button>
           )}
         </div>
         {open && (
           <div className={sheet ? styles.selectOverlay : undefined} {...field.overlayProps}>
-            <div
+            <Rounded.div
+              cornerRadius={props.unstyled ? 0 : undefined}
+              topCornersOnly={sheet}
               data-presentation={field.presentation}
               className={part('content', styles.selectPanel)}
             >
-              {searchable && <input className={part('input', styles.box)} {...field.inputProps} />}
+              {searchable && (
+                <Rounded.input
+                  cornerRadius={props.unstyled ? 0 : 6}
+                  className={part('input', styles.box)}
+                  {...field.inputProps}
+                />
+              )}
               <div {...field.listProps} className={part('list', styles.selectList)}>
                 {field.rows.map((row) => (
-                  <button key={row.key} {...row.props} className={part('item', styles.option)}>
+                  <Rounded.button
+                    cornerRadius={props.unstyled ? 0 : 6}
+                    key={row.key}
+                    {...row.props}
+                    className={part('item', styles.option)}
+                  >
                     <span className={props.classNames?.itemLabel}>{row.label}</span>
                     {row.description && (
                       <span className={part('itemDescription', styles.help)}>
                         {row.description}
                       </span>
                     )}
-                  </button>
+                  </Rounded.button>
                 ))}
               </div>
               {!field.rows.length && (
@@ -692,11 +711,15 @@ export function Select(props: SelectProps) {
                 </div>
               )}
               {sheet && props.multiple && (
-                <button {...field.doneProps} className={part('trigger', styles.box)}>
+                <Rounded.button
+                  cornerRadius={props.unstyled ? 0 : 6}
+                  {...field.doneProps}
+                  className={part('trigger', styles.box)}
+                >
                   Done
-                </button>
+                </Rounded.button>
               )}
-            </div>
+            </Rounded.div>
           </div>
         )}
         {name && field.hiddenInputs.map((input) => <input key={input.value} {...input} />)}

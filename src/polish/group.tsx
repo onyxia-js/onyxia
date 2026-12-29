@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import {
   createContext,
   useContext,
@@ -374,7 +375,8 @@ function Highlight({
   ])
 
   return (
-    <div
+    <Rounded.div
+      cornerRadius={8}
       aria-hidden="true"
       style={{
         position: 'absolute',
@@ -386,6 +388,6 @@ function Highlight({
       motion={{ translateX: left, translateY: top, width: w, height: h }}
     >
       {children}
-    </div>
+    </Rounded.div>
   )
 }

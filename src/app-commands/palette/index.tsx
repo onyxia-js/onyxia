@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import type { JSX } from 'one/jsx'
 import { usePaletteShortcuts } from './bindings'
 
@@ -464,7 +465,12 @@ function Content(props: ComponentProps<typeof dialogParts.Content>) {
 function Input(props: JSX.IntrinsicElements['input']) {
   const { getInputProps } = useCommandPaletteContext()
 
-  return <input {...getInputProps(props)} />
+  return (
+    <Rounded.input
+      cornerRadius={props.className?.split(' ').includes(styles.input) ? 6 : 0}
+      {...getInputProps(props)}
+    />
+  )
 }
 
 type Container = Omit<JSX.IntrinsicElements['div'], 'children'>

@@ -1,3 +1,4 @@
+import { Rounded } from 'onyxia/polish/corners.js'
 import { type ReactNode, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
@@ -100,9 +101,10 @@ export function Tokenizer({
       {selected.length > 0 && (
         <ul aria-label={label} className={styles.tokens}>
           {selected.map((option) => (
-            <li key={option.value} className={styles.token}>
+            <Rounded.li key={option.value} className={styles.token}>
               {renderToken ? renderToken(option) : option.label}
-              <button
+              <Rounded.button
+                cornerRadius={4}
                 type="button"
                 className={styles.textAction}
                 disabled={field.disabled}
@@ -110,8 +112,8 @@ export function Tokenizer({
                 onClick={() => remove(option)}
               >
                 Remove
-              </button>
-            </li>
+              </Rounded.button>
+            </Rounded.li>
           ))}
         </ul>
       )}
