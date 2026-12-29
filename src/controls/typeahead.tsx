@@ -11,6 +11,8 @@ export type TypeaheadSearchOptions = {
   options?: readonly ControlOption[]
   /** Loads suggestions for the current query. Pass the signal to the transport. */
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>
+  /** Change this key to discard remote results and reload the current query for another dataset. */
+  dataScope?: string | number
   /** Delay before starting a remote search, in milliseconds. Defaults to 150. */
   debounceMs?: number
   /** Minimum trimmed query length. Use zero to show suggestions on focus. */
@@ -18,7 +20,7 @@ export type TypeaheadSearchOptions = {
 }
 
 export function useSuggestions(
-  { options, loadOptions, debounceMs = 150, minQueryLength = 1 }: TypeaheadSearchOptions,
+  { options, loadOptions, dataScope, debounceMs = 150, minQueryLength = 1 }: TypeaheadSearchOptions,
   excluded?: readonly ControlOption[],
   disabled = false,
 ) {
@@ -37,7 +39,7 @@ export function useSuggestions(
   const remote = Boolean(loadOptions)
   const request = useMemo(
     () => (remote && open && !composing ? { query, debounceMs } : undefined),
-    [query, remote, open, composing, debounceMs],
+    [query, remote, open, composing, debounceMs, dataScope],
   )
 
   const [response, setResponse] = useState<{

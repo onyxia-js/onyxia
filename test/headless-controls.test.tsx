@@ -1512,3 +1512,47 @@ test('invalid date edits survive blur and exclude the stale form value until cor
   expect(hidden()).toMatchObject({ value: '2026-02-20', disabled: false })
   await act(async () => root.unmount())
 })
+
+test('suggestions reload the same query and ignore stale results after switching accounts', async () => {
+  for (const multiple of [false, true]) {
+    const requests: {
+      account: string
+      signal: AbortSignal
+      resolve: (items: { label: string; value: string }[]) => void
+    }[] = []
+
+    await withHook(
+      () => {
+        const [account, switchTo] = useState('A')
+        const options = {
+          dataScope: account,
+          debounceMs: 0,
+          loadOptions: (_: string, signal: AbortSignal) =>
+            new Promise<{ label: string; value: string }[]>((resolve) =>
+              requests.push({ account, signal, resolve }),
+            ),
+        }
+
+        const field = multiple ? useTokenizer(options).suggestions : useTypeahead(options)
+
+        return { field, switchTo }
+      },
+      async (read) => {
+        await act(async () => read().field.changeQuery('ana'))
+        await Bun.sleep(10)
+        await act(async () => read().switchTo('B'))
+        expect(requests[0].signal.aborted).toBe(true)
+        await Bun.sleep(10)
+        expect(requests.map((r) => r.account)).toEqual(['A', 'B'])
+
+        const result = { value: 'b', label: 'Ana B' }
+
+        await act(async () => requests[1].resolve([result]))
+        await act(async () => requests[0].resolve([{ value: 'a', label: 'Ana A' }]))
+        expect(read().field.results).toEqual([result])
+        await act(async () => read().switchTo('C'))
+        expect(read().field.results).toEqual([])
+      },
+    )
+  }
+})

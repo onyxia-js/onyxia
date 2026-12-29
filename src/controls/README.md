@@ -505,14 +505,14 @@ export function SaveNotice({ save }: { save: () => Promise<void> }) {
 
 ### ![](../../assets/readme-icons/palette.svg)Add a typeahead or tokenizer
 
-Use `Typeahead` for one selection and `Tokenizer` for multiple removable selections. Pass `options` for local filtering or `loadOptions` for a debounced remote search. Set `minQueryLength={0}` to offer suggestions as soon as the field receives focus. Use `renderOption` to customize a suggestion and `renderToken` and `removeLabel` to customize a selection.
+Use `Typeahead` for one selection and `Tokenizer` for multiple removable selections. Pass `options` for local filtering or `loadOptions` for a debounced remote search. When the dataset changes, pass a new `dataScope` to cancel the previous search and reload the current query. This preserves selections. Set `minQueryLength={0}` to offer suggestions as soon as the field receives focus. Use `renderOption` to customize a suggestion and `renderToken` and `removeLabel` to customize a selection.
 
 ```tsx
 import { Tokenizer, Typeahead } from 'onyxia/controls'
 
 const cities = [{ value: 'nyc', label: 'New York' }]
 
-export function CityFields() {
+export function CityFields({ accountId }: { accountId: string }) {
   return (
     <>
       <Tokenizer
@@ -524,13 +524,21 @@ export function CityFields() {
       />
       <Typeahead
         label="Destination"
+        dataScope={accountId}
         loadOptions={async (query, signal) => {
           const response = await fetch(
-            `/api/cities?q=${encodeURIComponent(query)}`,
+            `/api/accounts/${encodeURIComponent(accountId)}/cities?q=${encodeURIComponent(query)}`,
             { signal },
           )
           if (!response.ok) throw new Error('City search failed')
-          return response.json()
+          const rows: unknown = await response.json()
+          if (!Array.isArray(rows)) throw new Error('Invalid cities')
+          return rows.map(({ value, label }) => {
+            if (typeof value !== 'string' || typeof label !== 'string') {
+              throw new Error('Invalid city')
+            }
+            return { value, label }
+          })
         }}
         renderOption={(city) => <strong>{city.label}</strong>}
         onValueChange={(city) => console.log(city?.value)}
@@ -4500,6 +4508,7 @@ Configuration for searching and navigating a list of suggestions.
 export type TypeaheadSearchOptions = {
     options?: readonly ControlOption[];
     loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ControlOption[]>;
+    dataScope?: string | number;
     debounceMs?: number;
     minQueryLength?: number;
 };
@@ -4512,6 +4521,9 @@ export type TypeaheadSearchOptions = {
 
 - `loadOptions`
   Loads suggestions for the current query. Pass the signal to the transport.
+
+- `dataScope`
+  Change this key to discard remote results and reload the current query for another dataset.
 
 - `debounceMs`
   Delay before starting a remote search, in milliseconds. Defaults to 150.
