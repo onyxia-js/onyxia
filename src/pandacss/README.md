@@ -144,11 +144,16 @@ export function Preferences() {
 
 For a button or control with one root class, define the classes in an app-owned `*.style.ts` file covered by Panda's `include` patterns. Bind them once at module scope so the components keep their identity across renders. Pass a recipe instead when instances need typed `variants`.
 
+Use Panda’s generated `stack()` and `hstack()` classes on the form and its actions. The form keeps its submit behavior, and the password reset link stays a link. Set the gaps explicitly to control spacing.
+
 ```ts
 // components/sign-in.style.ts
 import { css } from '../styled-system/css/index.mjs'
+import { hstack, stack } from '../styled-system/patterns/index.mjs'
 
 export const styles = {
+  form: stack({ gap: '16px' }),
+  actions: hstack({ gap: '12px', flexWrap: 'wrap' }),
   submit: css({ fontWeight: 'bold', padding: '3' }),
   field: css({ width: 'full' }),
 }
@@ -165,9 +170,12 @@ const Field = createControl(TextInput, styles.field)
 
 export function SignIn() {
   return (
-    <form>
+    <form className={styles.form}>
       <Field label="Email" type="email" />
-      <Submit type="submit">Sign in</Submit>
+      <div className={styles.actions}>
+        <Submit type="submit">Sign in</Submit>
+        <a href="/reset-password">Forgot password?</a>
+      </div>
     </form>
   )
 }

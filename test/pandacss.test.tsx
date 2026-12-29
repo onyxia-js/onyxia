@@ -3,7 +3,7 @@ import { createRef, type Ref } from 'react'
 import { act, create } from 'react-test-renderer'
 import { createButton, createControl } from 'onyxia/pandacss'
 
-test('single-root bindings infer recipe variants and reject variants on static classes', () => {
+test('React web JSX accepts SmoothCorners and checks Panda control variants', () => {
   const result = Bun.spawnSync([
     'node_modules/.bin/tsc',
     '--ignoreConfig',
@@ -13,6 +13,8 @@ test('single-root bindings infer recipe variants and reject variants on static c
     'es2022',
     '--jsx',
     'react-jsx',
+    '--customConditions',
+    'web',
     '--strict',
     '--noEmit',
     '--skipLibCheck',
