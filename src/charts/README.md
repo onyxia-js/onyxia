@@ -45,6 +45,7 @@ function ChartExample() {
       data={[{ x: 'Feb', y: -5 }]}
       width={280}
       height={180}
+      accessibilityLabel="February balance"
       onPress={({ x, y }) => console.log(x, y)}
     />
   )
@@ -80,7 +81,7 @@ The chart uses positioned One-compatible HTML elements for marks and axis text. 
 Pass `series` for named data groups. Use `stacked` to accumulate values by category and sign. The callback includes the original `series` and `index`, and `legend` shows each series name. Try the sandbox example at `/chart-series`.
 
 ```tsx
-import { Chart } from 'onyxia/charts'
+import { Chart, type SeriesHit } from 'onyxia/charts'
 
 function ChartExample() {
   return (
@@ -96,7 +97,7 @@ function ChartExample() {
       aspectRatio={1.6}
       accessibilityLabel="January balance"
       yAxis={{ format: (value) => `$${value}`, tickCount: 4 }}
-      onPress={({ series, index }) => console.log(series, index)}
+      onPress={({ series, index }: SeriesHit) => console.log(series, index)}
     />
   )
 }
@@ -144,7 +145,8 @@ function ChartExample() {
   return (
     <Chart
       type="pie"
-      data={[{ x: 'Feb', y: 12 }]}
+      accessibilityLabel="Sales by month"
+      series={[{ name: 'Sales', values: [{ x: 'Feb', y: 12 }, { x: 'Mar', y: 8 }] }]}
       width={280}
       height={180}
       innerRadiusRatio={0.5}

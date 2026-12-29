@@ -138,26 +138,18 @@ For controlled vertical reordering, import `{ SortableList } from "onyxia/sortab
 Use `onyxia/shortcuts` for chords, sequences, scopes, predicates, recording, and user remapping. Keep ordinary actions and menu shortcuts in One's `defineCommands` and `useCommand`. A focused One element can forward keyboard events to the headless runtime; browser `Document` or element targets can attach listeners directly. Read the [shortcuts guide](../../src/shortcuts/README.md) for capability results, reserved-key policy, and cleanup.
 
 ```tsx
-import { useCommandAction } from 'one'
-import { useEffect, type KeyboardEvent } from 'react'
+import { useEffect } from 'react'
 import type { ShortcutRuntime } from 'onyxia/shortcuts'
 
-export function ProjectShortcuts({ runtime }: { runtime: ShortcutRuntime }) {
-  const runCommand = useCommandAction()
+export function ProjectBindings({ shortcuts, openProject }: {
+  shortcuts: ShortcutRuntime
+  openProject: () => void
+}) {
   useEffect(() => {
-    const binding = runtime.bind({
-      sequence: 'g p',
-      handler: () => runCommand('projects.open'),
-    })
-    return () => binding.dispose()
-  }, [runtime, runCommand])
-  return (
-    <main
-      onKeyDown={(event: KeyboardEvent) =>
-        runtime.handleEvent(event.nativeEvent)
-      }
-    />
-  )
+    const binding = shortcuts.bind({ sequence: 'g p', handler: openProject })
+    return () => { binding.dispose() }
+  }, [shortcuts, openProject])
+  return null
 }
 ```
 

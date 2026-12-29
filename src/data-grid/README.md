@@ -88,6 +88,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       pagination
       options={{
         ...options,
@@ -110,7 +111,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 function DataGridExample() {
   return (
-    <DataGrid options={options} columnSettings resizeColumns reorderColumns />
+    <DataGrid label="People" options={options} columnSettings resizeColumns reorderColumns />
   )
 }
 ```
@@ -125,6 +126,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={{
         data,
         columns: [
@@ -150,7 +152,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 function DataGridExample() {
   return (
-    <DataGrid options={{ ...options, maxMultiSortColCount: 2 }} sortControls />
+    <DataGrid label="People" options={{ ...options, maxMultiSortColCount: 2 }} sortControls />
   )
 }
 ```
@@ -245,6 +247,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       pagination
       pageNavigation
       options={{ ...options, manualPagination: true, rowCount: total }}
@@ -262,7 +265,7 @@ Sorting and filtering also return the unpinned body to its first row when result
 import { DataGrid } from 'onyxia/data-grid'
 
 function DataGridExample() {
-  return <DataGrid options={options} resetScrollOnQueryChange={false} />
+  return <DataGrid label="People" options={options} resetScrollOnQueryChange={false} />
 }
 ```
 
@@ -401,6 +404,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={{ ...options, pageCount: -1 }}
       pagination
       hasNextPage={nextCursor != null}
@@ -472,7 +476,7 @@ function DataGridExample() {
       >
         Find column
       </button>
-      <DataGrid options={options} gridRef={gridRef} onEndReached={loadMore} />
+      <DataGrid label="People" options={options} gridRef={gridRef} onEndReached={loadMore} />
     </>
   )
 }
@@ -514,6 +518,7 @@ import { One } from 'one'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       keyboardNavigation
       onCopyCell={(cell) => copyAllowedValue(cell.column.id, cell.getValue())}
@@ -778,6 +783,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       keyboardNavigation
       onEditCell={(cell) => {
@@ -897,6 +903,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       rowMeasurement="exact"
       rowOverscan={3}
@@ -943,6 +950,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       rowHeight={36}
       columnOverscan={2}
@@ -1212,6 +1220,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       expansionControls
       renderExpansionControls={(_controls, defaults) => defaults}
@@ -1245,7 +1254,7 @@ import { DataGrid } from 'onyxia/data-grid'
 
 function DataGridExample() {
   return (
-    <DataGrid options={options} treeGrid keyboardNavigation direction="rtl" />
+    <DataGrid label="People" options={options} treeGrid keyboardNavigation direction="rtl" />
   )
 }
 ```
@@ -1354,7 +1363,7 @@ Add `<DataGrid sortControls ... />` for a sort panel. Press Escape inside the op
 import { DataGrid } from 'onyxia/data-grid'
 
 function DataGridExample() {
-  return <DataGrid options={options} sortControls />
+  return <DataGrid label="People" options={options} sortControls />
 }
 ```
 
@@ -1478,6 +1487,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       keyboardNavigation
       search
@@ -1534,6 +1544,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={options}
       search
       columnFilters
@@ -1607,6 +1618,7 @@ import { DataGrid } from 'onyxia/data-grid'
 function DataGridExample() {
   return (
     <DataGrid
+      label="People"
       options={{ ...options, data: response.rows }}
       pagination
       rowIndexOffset={response.rowIndexOffset}
@@ -2301,6 +2313,7 @@ function DataGridExample() {
 
   return (
     <DataGrid
+      label="People"
       options={{ ...options, data: data?.rows ?? [] }}
       request={request}
       refresh={{ refresh: reload }}
@@ -2323,6 +2336,7 @@ function DataGridExample() {
 
   return (
     <DataGrid
+      label="People"
       options={{ ...options, data: result.data?.rows ?? [] }}
       request={result.request}
       renderRequest={(state, defaults) =>
@@ -2389,6 +2403,7 @@ function DataGridExample() {
 
   return (
     <DataGrid
+      label="People"
       options={options}
       renderSortControls={(table) => {
         const sort = getGridColumnSort(table, 'name')
@@ -2534,6 +2549,7 @@ function DataGridExample() {
 
   return (
     <DataGrid
+      label="People"
       options={options}
       columnFilters
       renderColumnFilter={({ column, value, setValue }, defaults) =>

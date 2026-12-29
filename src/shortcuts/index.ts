@@ -14,24 +14,18 @@ export * from 'onyxia/shortcuts/shared.js'
  *
  * @example
  * ```tsx
- * import { useCommandAction } from 'one'
- * import { useEffect, type KeyboardEvent } from 'react'
- * import { createShortcuts } from 'onyxia/shortcuts'
+ * import { useEffect } from 'react'
+ * import type { ShortcutRuntime } from 'onyxia/shortcuts'
  *
- * const shortcuts = createShortcuts({})
- * const handleKeyboardEvent = (event: KeyboardEvent) =>
- *   shortcuts.handleEvent(event.nativeEvent)
- *
- * function AdvancedBindings() {
- *   const runCommand = useCommandAction()
+ * function ProjectBindings({ shortcuts, openProject }: {
+ *   shortcuts: ShortcutRuntime
+ *   openProject: () => void
+ * }) {
  *   useEffect(() => {
- *     const binding = shortcuts.bind({
- *       sequence: 'g p',
- *       handler: () => runCommand('projects.open'),
- *     })
- *     return () => binding.dispose()
- *   }, [runCommand])
- *   return <main onKeyDown={handleKeyboardEvent} />
+ *     const binding = shortcuts.bind({ sequence: 'g p', handler: openProject })
+ *     return () => { binding.dispose() }
+ *   }, [shortcuts, openProject])
+ *   return null
  * }
  * ```
  */

@@ -253,12 +253,15 @@ if (batch.status === 'attached') {
 An attachment works only in the current session. Keep the returned bytes if you need them after `await release(file)`. Release immediately prevents new reads and URI borrows, and waits for current consumers before revoking the browser URL or deleting One's native cache copy. Releasing again is safe, and a rejected cleanup can be retried with `await release(file)`. One's native cache can be reclaimed before release. Use `await releaseAll(files)` for batch cleanup. It waits for every attachment and reports failed cleanups together in an `AggregateError`.
 
 ```ts
-import { readBytes, release } from 'onyxia/files'
+import { readBytes, release, type Attachment } from 'onyxia/files'
 
-const bytes = await readBytes(file)
-await release(file)
-// Use the retained bytes after releasing the attachment.
-console.log(bytes.byteLength)
+async function retainBytes(file: Attachment) {
+  try {
+    return await readBytes(file, { maxBytes: 5 * 1024 * 1024 })
+  } finally {
+    await release(file)
+  }
+}
 ```
 
 ### ![](../../assets/readme-icons/file.svg)Borrow an attachment reference

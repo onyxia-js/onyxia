@@ -26,22 +26,20 @@ export function ProjectCommands({ openProject }: { openProject: () => void }) {
 
 ### ![](../../assets/readme-icons/keyboard.svg)Bind an advanced shortcut to a command
 
-For an advanced binding that should invoke a declared command, use One's `useCommandAction` in the binding owner. This keeps labels, menus, and command availability with One while the shortcut runtime handles only the additional matching behavior.
+Pass the same app action to the binding owner and One’s command handler. Keep any availability checks in the shared action.
 
 ```tsx
-import { useCommandAction } from 'one'
 import { useEffect } from 'react'
 import type { ShortcutRuntime } from 'onyxia/shortcuts'
 
-export function ProjectBindings({ shortcuts }: { shortcuts: ShortcutRuntime }) {
-  const runCommand = useCommandAction()
+export function ProjectBindings({ shortcuts, openProject }: {
+  shortcuts: ShortcutRuntime
+  openProject: () => void
+}) {
   useEffect(() => {
-    const binding = shortcuts.bind({
-      sequence: 'g p',
-      handler: () => runCommand('projects.open'),
-    })
-    return () => binding.dispose()
-  }, [shortcuts, runCommand])
+    const binding = shortcuts.bind({ sequence: 'g p', handler: openProject })
+    return () => { binding.dispose() }
+  }, [shortcuts, openProject])
   return null
 }
 ```
@@ -74,19 +72,20 @@ export function ShortcutSurface({ runtime }: { runtime: ShortcutRuntime }) {
 When using a native boundary with nested `within` bindings, pass the origin-first ancestry as the second `handleEvent` argument when the host provides it. `handleEvent` includes the runtime boundary automatically. Native capture and cancellation depend on One delivering a cancelable keyboard event to the focused element. Hardware keyboard events are not available from the on-screen keyboard API. iOS and Android app-level delivery must be supplied by the app and is not inferred from `One.Keyboard`.
 
 ```ts
-import { createShortcuts } from 'onyxia/shortcuts'
+import { createShortcuts, type ShortcutEvent } from 'onyxia/shortcuts'
 
-const editor = document.querySelector('#editor')
-if (!editor) throw new Error('Missing editor')
-const shortcuts = createShortcuts({ target: editor })
-shortcuts.bindWithin(editor, {
-  combo: 'Mod+K',
-  handler: () => console.log('Open editor actions'),
-})
-
-editor.addEventListener('keydown', (event) => {
-  shortcuts.handleEvent(event, event.composedPath())
-})
+export function editorBindings(editor: object) {
+  const shortcuts = createShortcuts({})
+  shortcuts.bindWithin(editor, {
+    combo: 'Mod+K',
+    handler: () => console.log('Open editor actions'),
+  })
+  return {
+    forward: (event: ShortcutEvent, ancestry: readonly object[]) =>
+      shortcuts.handleEvent(event, ancestry),
+    dispose: () => shortcuts.dispose(),
+  }
+}
 ```
 
 ## ![](../../assets/readme-icons/keyboard.svg)Bind combos, chords, and sequences
@@ -128,16 +127,16 @@ import { createShortcuts } from 'onyxia/shortcuts'
 
 const shortcuts = createShortcuts({
   getActiveScopes: () => ['editor', 'workspace'],
-  canDispatch: ({ context }) => context.editor?.locked !== true,
+  canDispatch: ({ context }) => context.locked !== true,
   onError: (error, info) => console.error(info.phase, error),
 })
 const saveDocument = () => console.log('Save document')
 shortcuts.setContext('editor.dirty', true)
-shortcuts.setContext('editor.locked', false)
+shortcuts.setContext('locked', false)
 shortcuts.bind({
   combo: 'Mod+s',
   scope: ['editor', 'workspace'],
-  when: 'editor.dirty && !editor.locked',
+  when: 'editor.dirty && !locked',
   editablePolicy: 'allow-if-meta',
   handler: () => saveDocument(),
 })
@@ -263,22 +262,17 @@ export function createShortcuts(options: ShortcutOptions): ShortcutRuntime
 **Examples**
 
 ```tsx
-import { useCommandAction } from 'one'
-import { useEffect, type KeyboardEvent } from 'react'
-import { createShortcuts } from 'onyxia/shortcuts'
-const shortcuts = createShortcuts({})
-const handleKeyboardEvent = (event: KeyboardEvent) =>
-  shortcuts.handleEvent(event.nativeEvent)
-function AdvancedBindings() {
-  const runCommand = useCommandAction()
-  useEffect(() => {
-    const binding = shortcuts.bind({
-      sequence: 'g p',
-      handler: () => runCommand('projects.open'),
-    })
-    return () => binding.dispose()
-  }, [runCommand])
-  return <main onKeyDown={handleKeyboardEvent} />
+import { useEffect } from 'react'
+import type { ShortcutRuntime } from 'onyxia/shortcuts'
+function ProjectBindings({ shortcuts, openProject }: {
+ shortcuts: ShortcutRuntime
+ openProject: () => void
+}) {
+ useEffect(() => {
+   const binding = shortcuts.bind({ sequence: 'g p', handler: openProject })
+   return () => { binding.dispose() }
+ }, [shortcuts, openProject])
+ return null
 }
 ```
 
