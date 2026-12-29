@@ -517,7 +517,7 @@ export function HelpAction() {
 
 ```ts
 import type { JSX } from 'one/jsx-runtime'
-import { type ComponentType } from 'react'
+import { type ComponentType, type ReactElement } from 'react'
 ```
 
 ### Functions
@@ -565,7 +565,7 @@ export function createControl<
   variants,
   className,
   ...props
-}: PandaControlProps<ControlProps, Variants>) => import('react').ReactElement<
+}: PandaControlProps<ControlProps, Variants>) => ReactElement<
   ControlProps,
   string | import('react').JSXElementConstructor<any>
 >
@@ -584,7 +584,7 @@ export function createSelect<Variants>(
   classNames,
   unstyled,
   ...props
-}: PandaSelectProps<Variants>) => JSX.Element
+}: PandaSelectProps<Variants>) => ReactElement
 ```
 
 #### `createSlotControl`
@@ -610,7 +610,7 @@ export function createSlotControl<
 }: Omit<ControlProps, 'classNames' | 'variants'> & {
   variants?: Variants
   classNames?: Partial<Record<Parts, string>>
-}) => import('react').ReactElement<
+}) => ReactElement<
   ControlProps,
   string | import('react').JSXElementConstructor<any>
 >
