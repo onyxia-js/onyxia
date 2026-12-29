@@ -470,20 +470,28 @@ function AnimatedControls() {
 
 ### ![](../../assets/readme-icons/eye.svg)Show toast notifications
 
-Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster. Dismissible notifications swipe toward the aligned edge by default. Use `swipe` to choose the direction or pass `false` to disable the gesture.
+Use `createToaster` with `ToastViewport` to render notifications in Onyxia's UI. The queue can be shared by any component that receives the toaster. Updating the type resets the timeout and announcement priority to the new defaults, preserving explicit overrides. Dismissible notifications swipe toward the aligned edge by default. Use `swipe` to choose the direction or pass `false` to disable the gesture.
 
 ```tsx
 import { createToaster, ToastViewport } from 'onyxia/controls'
 import { useState } from 'react'
 
-export function SaveNotice() {
+export function SaveNotice({ save }: { save: () => Promise<void> }) {
   const [toaster] = useState(() => createToaster())
 
   return (
     <>
       <button
         type="button"
-        onClick={() => toaster.success('Preferences saved')}
+        onClick={async () => {
+          const id = toaster.loading('Saving')
+          try {
+            await save()
+            toaster.update(id, { type: 'success', title: 'Preferences saved' })
+          } catch {
+            toaster.update(id, { type: 'error', title: 'Save failed' })
+          }
+        }}
       >
         Save settings
       </button>

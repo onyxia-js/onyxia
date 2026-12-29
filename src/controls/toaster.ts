@@ -40,6 +40,8 @@ export function createToaster<T = ReactNode>({
 }: { duration?: number } = {}): Toaster<T> {
   let queue: Toast<T>[] = []
   const listeners = new Set<() => void>()
+  // Keep caller overrides separate from defaults resolved for the current type.
+  const overrides = new WeakMap<Toast<T>, Options<T>>()
   let serial = 0
   function publish(next: Toast<T>[]) {
     queue = next
@@ -50,13 +52,16 @@ export function createToaster<T = ReactNode>({
     const version = ++serial
     const id = options.id ?? 'toast-' + version
     const toast = {
-      priority: options.type === 'error' ? ('assertive' as const) : ('polite' as const),
       ...options,
+      priority:
+        options.priority ??
+        (options.type === 'error' ? ('assertive' as const) : ('polite' as const)),
       id,
       version,
       duration: options.duration ?? (options.type === 'loading' ? Infinity : duration),
     }
 
+    overrides.set(toast, { ...options })
     publish([toast, ...queue.filter((item) => item.id !== id)])
     return id
   }
@@ -85,7 +90,7 @@ export function createToaster<T = ReactNode>({
       const existing = queue.find((item) => item.id === id)
 
       if (existing) {
-        add({ ...existing, ...options, id })
+        add({ ...overrides.get(existing), ...options, id })
       }
     },
   }

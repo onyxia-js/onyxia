@@ -50,3 +50,16 @@ test('controls keep presentation styling in the app', async () => {
     }
   }
 })
+
+test('toast type changes recompute only implicit defaults', () => {
+  const queue = createToaster<string>({ duration: 1200 })
+  const id = queue.loading('Saving')
+
+  queue.update(id, { type: 'error' })
+  expect(queue.toasts()[0]).toMatchObject({ duration: 1200, priority: 'assertive' })
+  queue.update(id, { type: 'loading' })
+  expect(queue.toasts()[0]).toMatchObject({ duration: Infinity, priority: 'polite' })
+  queue.update(id, { duration: 300, priority: 'assertive' })
+  queue.update(id, { type: 'success' })
+  expect(queue.toasts()[0]).toMatchObject({ duration: 300, priority: 'assertive' })
+})
