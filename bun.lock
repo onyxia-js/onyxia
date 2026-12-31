@@ -48,7 +48,7 @@
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm-table": "^2.0.1",
         "micromark-extension-gfm-table": "^2.1.2",
-        "one": "3.28.0",
+        "one": "3.30.2",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-test-renderer": "19.3.0",
@@ -86,7 +86,7 @@
       "devDependencies": {
         "@onyxia-js/fmt": "0.5.0",
         "@types/bun": "^1",
-        "one": "3.28.0",
+        "one": "3.30.2",
         "onyxia": "workspace:*",
         "react": "19.3.0",
         "typescript": "6.0.3",
@@ -615,7 +615,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "one": ["one@3.28.0", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-7xLD2XPTbxl9gyWyCvDI6+iJP8zfkYBjukruNP2bs5X2mvncfBDSwJp5ylBT296kSnk/0+VVkDI5NErwUz15qg=="],
+    "one": ["one@3.30.2", "", { "peerDependencies": { "typegpu": "0.12.7" }, "optionalPeers": ["typegpu"], "bin": { "one": "bin/one.js" } }, "sha512-FENVbBOMW2IAYbGVlHGkK2aPSn+RTDBxa43bC1qNXj/8JemwBsDTO6af1mJEi9RLOvRVUgMGmYe9RKDK/EMLbA=="],
 
     "onyxia": ["onyxia@root:", {}],
 
