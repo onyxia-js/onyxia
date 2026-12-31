@@ -261,8 +261,7 @@ const key = Symbol.for('onyxia.scenarios')
 const root = globalThis as typeof globalThis & { [key]?: ReturnType<typeof createStore> }
 const store = (root[key] ??= createStore())
 
-function publish(snapshot: ScenarioSnapshot) {
-  store.snapshot = Object.freeze(snapshot)
+function notify() {
   for (const listener of [...store.listeners]) {
     try {
       listener()
@@ -315,15 +314,18 @@ export function listScenarios() {
   return store.snapshot.scenarios
 }
 
-function notifyCatalog() {
+function refreshCatalog() {
   const scenarios = Array.from(store.catalog.values(), ({ id, title }) =>
     Object.freeze({ id, title: title ?? id }),
   )
 
-  publish({ ...store.snapshot, scenarios: Object.freeze(scenarios) })
+  store.snapshot = Object.freeze({ ...store.snapshot, scenarios: Object.freeze(scenarios) })
 }
 
-/** Add definitions for discovery and activation by ID. Disposal leaves the active session intact. */
+/**
+ * Add definitions for discovery and activation by ID. Use `dispose()` to unregister only,
+ * or `disposeAndClearOwned()` to also tear down a session using one of these exact objects.
+ */
 export function registerScenarios(definitions: readonly Scenario[]) {
   requireDevelopment()
 
@@ -343,19 +345,39 @@ export function registerScenarios(definitions: readonly Scenario[]) {
     store.catalog.set(id, definition)
   }
 
-  notifyCatalog()
+  refreshCatalog()
+  notify()
+
+  function unregister(clearOwned: boolean) {
+    if (!added.size) {
+      return
+    }
+
+    const definition = store.session?.definition
+    const owned = clearOwned && definition && added.get(definition.id) === definition
+
+    for (const id of added.keys()) {
+      store.catalog.delete(id)
+    }
+
+    added.clear()
+    refreshCatalog()
+    if (owned) {
+      // Notify with the clearing transition so listeners can safely start a replacement.
+      return transition()
+    }
+
+    notify()
+  }
+
   return {
+    /** Remove the definitions without interrupting the current session. */
     dispose() {
-      if (!added.size) {
-        return
-      }
-
-      for (const id of added.keys()) {
-        store.catalog.delete(id)
-      }
-
-      added.clear()
-      notifyCatalog()
+      unregister(false)
+    },
+    /** Unregister and await cleanup if the current setup or active session uses a registered definition. */
+    async disposeAndClearOwned() {
+      await unregister(true)
     },
   }
 }
@@ -472,12 +494,14 @@ async function transition(definition?: Scenario, signal?: AbortSignal) {
 
   function update(status: ScenarioSnapshot['status'], error?: unknown) {
     if (revision === store.revision) {
-      publish({
+      store.snapshot = Object.freeze({
         status,
         id: status === 'idle' ? null : id,
         scenarios: listScenarios(),
         ...(status === 'failed' ? { error } : {}),
       })
+
+      notify()
     }
   }
 

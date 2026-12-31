@@ -17,6 +17,7 @@ import {
 } from 'onyxia/scenarios'
 
 import { registerScenarioCommands } from 'onyxia/scenarios/app-commands'
+import { activateScenario as activateFromCopy } from '../dist/scenarios/index.js'
 
 test('commands own registration while the runtime owns state, composition and reset', async () => {
   let writes = 0
@@ -305,12 +306,218 @@ test('registrations are atomic, disposable and independent of active definitions
   try {
     expect((await runAppCommand('scenarios.activate', { id: 'ready' })).status).toBe('succeeded')
     registration.dispose()
+    await registration.disposeAndClearOwned()
     await expect(activateScenario('ready')).rejects.toThrow('Unknown')
     await resetScenario()
     expect(getScenarioSnapshot().id).toBe('ready')
   } finally {
     commands.dispose()
     registration.dispose()
+    await clearScenario()
+  }
+})
+
+test.each(['id', 'definition'])(
+  'owned disposal waits for cleanup after activation by %s across copies',
+  async (mode) => {
+    const release = Promise.withResolvers<void>()
+    let cleanups = 0
+    const demo = defineScenario({
+      id: 'owned',
+      setup({ defer }) {
+        defer(async () => {
+          await release.promise
+          cleanups++
+        })
+      },
+    })
+
+    const catalog = registerScenarios([demo])
+
+    try {
+      expect(activateFromCopy).not.toBe(activateScenario)
+      await activateFromCopy(mode === 'id' ? demo.id : demo)
+
+      const clearing = catalog.disposeAndClearOwned()
+
+      expect(getScenarioSnapshot()).toMatchObject({ status: 'clearing', scenarios: [] })
+      catalog.dispose()
+      release.resolve()
+      await clearing
+      await catalog.disposeAndClearOwned()
+      expect(cleanups).toBe(1)
+      expect(getScenarioSnapshot().status).toBe('idle')
+    } finally {
+      release.resolve()
+      catalog.dispose()
+      await clearScenario()
+    }
+  },
+)
+
+test.each(['unrelated', 'same'])(
+  'owned disposal preserves another definition with %s ID',
+  async (id) => {
+    const catalog = registerScenarios([{ id: 'same', setup() {} }])
+    const read = boundary('read', async () => 'live')
+
+    try {
+      await activateScenario({
+        id,
+        setup({ mock }) {
+          mock(read, 'replacement')
+        },
+      })
+
+      await catalog.disposeAndClearOwned()
+      expect(listScenarios()).toEqual([])
+      expect(await read()).toBe('replacement')
+    } finally {
+      catalog.dispose()
+      await clearScenario()
+    }
+  },
+)
+
+test.each(['unrelated', 'same'])(
+  'disposing pending setup preserves a listener replacement with %s ID',
+  async (id) => {
+    const ready = Promise.withResolvers<void>()
+    const events: string[] = []
+    const catalog = registerScenarios([
+      {
+        id: 'same',
+        async setup({ defer, signal }) {
+          defer(() => {
+            events.push('cleanup')
+          })
+
+          ready.resolve()
+          await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve()))
+        },
+      },
+    ])
+
+    let replacing = false
+    let replacement: Promise<void> | undefined
+    const stop = subscribeScenarios(() => {
+      const { status, scenarios } = getScenarioSnapshot()
+
+      events.push(status)
+      if (!scenarios.length && !replacing) {
+        replacing = true
+        replacement = activateScenario({
+          id,
+          setup() {
+            events.push('setup')
+          },
+        })
+      }
+    })
+
+    try {
+      const activation = activateScenario('same')
+
+      await ready.promise
+
+      const clearing = catalog.disposeAndClearOwned()
+
+      await expect(activation).rejects.toThrow()
+      await clearing
+      await replacement
+      await catalog.disposeAndClearOwned()
+      expect(events).toEqual(['activating', 'clearing', 'activating', 'cleanup', 'setup', 'active'])
+      expect(getScenarioSnapshot()).toMatchObject({ status: 'active', id })
+    } finally {
+      stop()
+      catalog.dispose()
+      await clearScenario()
+    }
+  },
+)
+
+test('owned disposal cancels queued activation before setup can run', async () => {
+  let setups = 0
+  const catalog = registerScenarios([
+    {
+      id: 'queued',
+      setup() {
+        setups++
+      },
+    },
+  ])
+
+  try {
+    const activation = activateScenario('queued')
+    const clearing = catalog.disposeAndClearOwned()
+
+    await expect(activation).rejects.toMatchObject({ name: 'AbortError' })
+    await clearing
+    expect(setups).toBe(0)
+    expect(getScenarioSnapshot()).toMatchObject({ status: 'idle', scenarios: [] })
+  } finally {
+    catalog.dispose()
+    await clearScenario()
+  }
+})
+
+test('owned disposal preserves setup cancellation and rollback errors after abort', async () => {
+  const controller = new AbortController()
+  const failure = new Error('rollback failed')
+  const catalog = registerScenarios([
+    {
+      id: 'aborted',
+      setup({ defer }) {
+        defer(() => {
+          throw failure
+        })
+
+        controller.abort()
+      },
+    },
+  ])
+
+  try {
+    const error = await activateScenario('aborted', controller.signal).catch((error) => error)
+
+    expect(error).toBeInstanceOf(AggregateError)
+    expect(error.errors[0].name).toBe('AbortError')
+    expect(error.errors[1].errors).toEqual([failure])
+    await catalog.disposeAndClearOwned()
+    expect(getScenarioSnapshot()).toMatchObject({ status: 'failed', scenarios: [] })
+    expect(getScenarioSnapshot().error).toBe(error)
+  } finally {
+    catalog.dispose()
+    await clearScenario()
+  }
+})
+
+test('owned disposal reports teardown failure and repeat disposal leaves the failure intact', async () => {
+  const failure = new Error('release failed')
+  const catalog = registerScenarios([
+    {
+      id: 'broken',
+      setup({ defer }) {
+        defer(() => {
+          throw failure
+        })
+      },
+    },
+  ])
+
+  try {
+    await activateScenario('broken')
+    await expect(catalog.disposeAndClearOwned()).rejects.toThrow('Scenario cleanup failed')
+    await catalog.disposeAndClearOwned()
+
+    const { status, error, scenarios } = getScenarioSnapshot()
+
+    expect(status).toBe('failed')
+    expect(scenarios).toEqual([])
+    expect(error).toBeInstanceOf(AggregateError)
+    expect((error as AggregateError).errors).toEqual([failure])
+  } finally {
+    catalog.dispose()
     await clearScenario()
   }
 })

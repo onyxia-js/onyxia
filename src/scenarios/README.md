@@ -123,7 +123,7 @@ export const slow = defineScenario({ id: 'feed.slow', setup({ mock }) { mock(loa
 
 ### ![](../../assets/readme-icons/adjustments.svg)Run a definition or register it for discovery
 
-Each JavaScript realm has one current scenario. Pass a definition directly in tests. Register definitions in the development app to select them by ID or expose them to [DevTools Actions](app-commands/README.md). [Gallery](../gallery/README.md) gives agents the ID to activate in that app. Registration and activation have separate lifetimes.
+Each JavaScript realm has one current scenario. Pass a definition directly in tests. Register definitions in the development app to select them by ID or expose them to [DevTools Actions](app-commands/README.md). [Gallery](../gallery/README.md) gives agents the ID to activate in that app. Use `dispose()` to remove those choices while keeping the current session. Use `clearScenario()` to end whichever session is current.
 
 ```ts
 import { activateScenario, clearScenario, listScenarios, registerScenarios, resetScenario } from 'onyxia/scenarios'
@@ -142,6 +142,42 @@ try {
 ```
 
 Reset creates fresh state. Replacement aborts the previous signal immediately and waits for cleanup. Failed setup or cleanup blocks wrapped calls until a successful clear or replacement. Use separate processes or browser contexts for parallel runs. A boundary reads the realm’s current session when called. Overlapping runs in one realm can replace each other, and one run’s cleanup can clear the other. Serialize the entire run through teardown, including [Gallery checkpoints](../gallery/README.md#replay-one-shot-or-stop-at-a-checkpoint). Isolate external storage and network writes separately.
+
+### ![](../../assets/readme-icons/trash.svg)Release a route’s own scenario
+
+Call `disposeAndClearOwned()` instead of `dispose()` when a route owns its scenarios. The first disposal removes the definitions immediately. It cancels pending setup or clears the active session only if that session uses one of the exact objects registered here. Selecting by ID and passing that object directly both count. A different object with the same ID stays active. Outside React, await disposal before reusing resources.
+
+```ts
+import { activateScenario, registerScenarios } from 'onyxia/scenarios'
+import { populated, retry } from './feed.scenarios'
+import { load } from './feed'
+
+const catalog = registerScenarios([populated, retry])
+try {
+  await activateScenario('feed.populated')
+  console.log(await load())
+  await activateScenario(retry)
+} finally {
+  await catalog.disposeAndClearOwned()
+}
+```
+
+React effect cleanup must return synchronously. Catch errors from tearing down an active session inside the cleanup function. If disposal interrupts setup, the caller of `activateScenario()` receives the cancellation and any rollback errors through the activation promise.
+
+```ts
+import { useEffect } from 'react'
+import { registerScenarios } from 'onyxia/scenarios'
+import { populated, retry } from './feed.scenarios'
+
+export function useFeedScenarios() {
+  useEffect(() => {
+    const catalog = registerScenarios([populated, retry])
+    return () => {
+      void catalog.disposeAndClearOwned().catch(error => console.error(error))
+    }
+  }, [])
+}
+```
 
 ### ![](../../assets/readme-icons/adjustments.svg)Prepare the app and observe transitions
 
@@ -271,13 +307,23 @@ export function pending(): ScenarioResponse<never>;
 
 #### `registerScenarios`
 
-Add definitions for discovery and activation by ID. Disposal leaves the active session intact.
+Add definitions for discovery and activation by ID. Use `dispose()` to unregister only,
+or `disposeAndClearOwned()` to also tear down a session using one of these exact objects.
 
 ```ts
 export function registerScenarios(definitions: readonly Scenario[]): {
     dispose(): void;
+    disposeAndClearOwned(): Promise<void>;
 };
 ```
+
+**Properties**
+
+- `dispose`
+  Remove the definitions without interrupting the current session.
+
+- `disposeAndClearOwned`
+  Unregister and await cleanup if the current setup or active session uses a registered definition.
 
 #### `resetScenario`
 
