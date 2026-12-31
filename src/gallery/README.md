@@ -153,37 +153,64 @@ async function review(driver: GalleryDriver) {
 }
 ```
 
+### ![](../../assets/readme-icons/code.svg)Resolve One test targets without losing scope
+
+One test locators search the whole screen. Use a unique `testId` when names repeat. This [test resolver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-locator.ts) rejects both `within` and the older button `region` hint before any global lookup. Use it for every interaction, including `ready` (which calls `wait`) and `waitForAbsence`.
+
+```ts
+// tests/gallery-locator.ts
+import type { TestApp } from 'one/test'
+import type { GalleryTarget } from 'onyxia/gallery'
+
+export function locate(
+  app: Pick<TestApp, 'getByTestId' | 'getByRole' | 'getByText'>,
+  target: GalleryTarget | { textbox: string },
+) {
+  if ('within' in target || 'region' in target) {
+    throw Error('One cannot search within a Gallery scope. Use a unique testId.')
+  }
+  if ('testId' in target) return app.getByTestId(target.testId)
+  if ('button' in target) return app.getByRole('button', { name: target.button })
+  if ('textbox' in target) return app.getByRole('textbox', { name: target.textbox })
+  return app.getByText(target.text)
+}
+```
+
 ### ![](../../assets/readme-icons/code.svg)Keep business assertions in One tests
 
-Use the same [feature fixtures](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) for setup. The [complete One test](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts) checks both responses. This adapter accepts only test IDs. For `waitForAbsence`, wait for zero visible matches using the same exact matching rules as `wait`. The driver owns the timeout and must reject on failure. A missing handler stops replay at that step. Resolve input keys privately with synthetic values. Gallery discards fill errors that may echo values. Drivers must also avoid logging values or including sensitive content in traces or media.
+Keep scenario activation and [fixture lookup](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) in the app's [test driver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts). Require one match before acting. For [dismissal](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-dismissal.one.test.ts), let the transition settle and require zero matches. The driver owns the timeout and must reject on failure. A missing handler stops replay at that step. Gallery discards fill errors that may echo values. Keep sensitive content out of logs, traces and media.
 
 ```ts
 import { expect, open, test } from 'one/test'
-import { runGallery, type GalleryTarget } from 'onyxia/gallery'
+import { runGallery } from 'onyxia/gallery'
 import { conflict } from '../src/membership/outcomes.gallery'
 import { explanation, suspended } from '../src/membership/outcomes.fixtures'
+import { locate } from './gallery-locator'
 
 test('conflict preserves the draft', async () => {
   let app: Awaited<ReturnType<typeof open>>
-  function locate(target: GalleryTarget | { textbox: string }) {
-    if (!('testId' in target)) throw Error('Expected a test ID')
-    return app.getByTestId(target.testId)
-  }
   await runGallery(conflict, {
     async open() { app = await open(suspended(true)) },
     async wait(target) {
+      const locator = locate(app, target)
       await app.clock.advance(100)
-      await expect(locate(target)).toExist()
+      await expect(locator).toHaveCount(1)
     },
     async waitForAbsence(target) {
-      const locator = locate(target)
+      const locator = locate(app, target)
       await app.clock.settle()
       await expect(locator).toHaveCount(0)
     },
-    async tap(target) { await locate(target).tap() },
+    async tap(target) {
+      const locator = locate(app, target)
+      await expect(locator).toHaveCount(1)
+      await locator.tap()
+    },
     async fill(target, input) {
       if (input !== 'explanation') throw Error('Unknown fixture input')
-      await locate(target).fill(explanation)
+      const locator = locate(app, target)
+      await expect(locator).toHaveCount(1)
+      await locator.fill(explanation)
     },
     async checkpoint() {
       await expect(app.getByText('Your appeal could not be confirmed.')).toExist()
