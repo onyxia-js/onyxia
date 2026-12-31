@@ -123,6 +123,39 @@ function TextInputExample({ recordId }: { recordId: string }) {
 }
 ```
 
+### ![](../../assets/readme-icons/text-size.svg)Grow a text area as lines wrap
+
+`TextArea` uses a fixed height based on `rows` by default. To grow from three to five lines and then scroll, set `height` to `auto` and `fieldSizing` to `content`. Use `lh` for the bounds so they follow the editor’s line height as the font size changes. The extra 18 pixels account for 8 pixels of padding and a 1-pixel border at both the top and bottom.
+
+```tsx
+import { TextArea } from 'onyxia/controls'
+import { useState } from 'react'
+
+function Notes() {
+  const [notes, setNotes] = useState('')
+
+  return (
+    <TextArea
+      label="Notes"
+      rows={3}
+      maxLength={500}
+      value={notes}
+      onValueChange={setNotes}
+      style={{
+        height: 'auto',
+        fieldSizing: 'content',
+        lineHeight: 1.5,
+        padding: 8,
+        borderWidth: 1,
+        minHeight: 'calc(3lh + 18px)',
+        maxHeight: 'calc(5lh + 18px)',
+        overflowY: 'auto',
+      }}
+    />
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/list.svg)Add selection and range controls
 
 Switches, sliders, toggles, and progress bars use One’s shared parts with Onyxia styling. Segmented choices use radio inputs. Tabs support arrow-key navigation.
