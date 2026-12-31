@@ -7,6 +7,8 @@ Screenshot and video recipes for real app screens (stable IDs, named checkpoints
 
 ## Usage
 
+<!-- markdown-lint: context -->
+
 [How commands, scenarios and Gallery fit together](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#how-commands-scenarios-and-gallery-fit-together)
 
 ### ![](../../assets/readme-icons/code.svg)Describe a feature
@@ -32,7 +34,7 @@ export default gallery('reader', {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Match inside a dialog or region
 
-Use `within` on a text or button target in `ready`, `tap` or `wait`. Give the exact accessible name of one visible dialog or region. Here the dashboard already shows “Morning news”, so only the story inside the preview counts as recovery.
+Use `within` on a text or button target in `ready`, `tap`, `wait` or `waitForAbsence`. Give the exact accessible name of one visible dialog or region. Resolve it independently for each step. Keep the older button `region` hint separate from `within`. See the [agent matching rules](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#resolve-gallery-targets). Here the dashboard already shows “Morning news”, so only the story inside the preview counts as recovery.
 
 ```ts
 import { gallery } from 'onyxia/gallery'
@@ -48,12 +50,36 @@ export default gallery('reader', {
       { tap: retry },
       { wait: { text: 'Morning news', within } },
       { tap: { button: 'Save', within: { region: 'Preview stories' } } },
+      { waitForAbsence: { text: 'Unsaved', within: { region: 'Preview stories' } } },
     ],
   },
 })
 ```
 
-Each step resolves its scope independently. The last step requires a uniquely named region on the screen. Keep the existing button `region` hint separate from `within`. Use a unique `testId` when content changes or the platform cannot expose the container. See the [agent matching rules](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#resolve-gallery-targets).
+### ![](../../assets/readme-icons/adjustments.svg)Wait for a sheet to close
+
+A background button may already match while a sheet is open. Wait for the sheet's own ID before tapping that button again. Confirm the sheet appeared first if the transition matters. An already absent target satisfies the step immediately. Use a scoped target only when its container stays open. A missing or ambiguous container cannot prove absence.
+
+```ts
+import { gallery } from 'onyxia/gallery'
+
+const manage = { button: 'Manage' }
+const sheet = { testId: 'settings-sheet' }
+
+export default gallery('settings', {
+  reopen: {
+    title: 'Reopen settings', open: '/', kind: 'video', ready: manage,
+    play: [
+      { tap: manage },
+      { wait: sheet },
+      { tap: { button: 'Cancel' } },
+      { waitForAbsence: sheet },
+      { tap: manage },
+      { wait: sheet },
+    ],
+  },
+})
+```
 
 ### ![](../../assets/readme-icons/adjustments.svg)Select a scenario before navigation
 
@@ -129,7 +155,7 @@ async function review(driver: GalleryDriver) {
 
 ### ![](../../assets/readme-icons/code.svg)Keep business assertions in One tests
 
-Use the same [feature fixtures](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) for setup. The [complete One test](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts) checks both responses. This adapter accepts only test IDs. Resolve input keys privately with synthetic values. Gallery discards fill errors that may echo values. Drivers must also avoid logging values or including sensitive content in traces or media.
+Use the same [feature fixtures](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) for setup. The [complete One test](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts) checks both responses. This adapter accepts only test IDs. For `waitForAbsence`, wait for zero visible matches using the same exact matching rules as `wait`. The driver owns the timeout and must reject on failure. A missing handler stops replay at that step. Resolve input keys privately with synthetic values. Gallery discards fill errors that may echo values. Drivers must also avoid logging values or including sensitive content in traces or media.
 
 ```ts
 import { expect, open, test } from 'one/test'
@@ -148,6 +174,11 @@ test('conflict preserves the draft', async () => {
     async wait(target) {
       await app.clock.advance(100)
       await expect(locate(target)).toExist()
+    },
+    async waitForAbsence(target) {
+      const locator = locate(target)
+      await app.clock.settle()
+      await expect(locator).toHaveCount(0)
     },
     async tap(target) { await locate(target).tap() },
     async fill(target, input) {
@@ -288,6 +319,27 @@ const recipe: import("arktype").ObjectType<{
             testId: string;
         };
     } | {
+        waitForAbsence: {
+            button: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            button: string;
+            region: string;
+        } | {
+            text: string;
+            within?: {
+                dialog: string;
+            } | {
+                region: string;
+            } | undefined;
+        } | {
+            testId: string;
+        };
+    } | {
         command: string;
     } | {
         fill: {
@@ -356,6 +408,27 @@ const step: import("arktype").ObjectType<{
         testId: string;
     };
 } | {
+    waitForAbsence: {
+        button: string;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
+    } | {
+        button: string;
+        region: string;
+    } | {
+        text: string;
+        within?: {
+            dialog: string;
+        } | {
+            region: string;
+        } | undefined;
+    } | {
+        testId: string;
+    };
+} | {
     command: string;
 } | {
     fill: {
@@ -403,6 +476,7 @@ export interface GalleryDriver {
     open(entry: GalleryEntry): Result;
     tap(target: GalleryTarget): Result;
     wait(target: GalleryTarget): Result;
+    waitForAbsence?(target: GalleryTarget): Result;
     fill?(target: typeof field.infer, input: string): Result;
     command?(name: string): Result;
     checkpoint?(entry: GalleryEntry): Result;
@@ -420,6 +494,9 @@ export interface GalleryDriver {
 
 - `wait`
   Wait for a visible target.
+
+- `waitForAbsence`
+  Wait for zero visible matches. Reject on timeout or unsupported scope. A requested scope must resolve uniquely.
 
 - `fill`
   Resolve the named fixture input privately and replace the field contents.

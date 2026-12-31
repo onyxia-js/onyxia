@@ -179,3 +179,124 @@ test('reports replay and cleanup failures together without retaining locator det
     'cleanup',
   ])
 })
+
+const sheet = { testId: 'manage-sheet' }
+const manage = { button: 'Manage' }
+const dismissal = journey(
+  'settings',
+  { open: '/', ready: manage },
+  {
+    opened: { play: [{ tap: manage }, { wait: sheet }] },
+    closed: { play: [{ tap: { button: 'Cancel' } }, { waitForAbsence: sheet }] },
+    reopened: { play: [{ tap: manage }] },
+  },
+)
+
+test('a visible background action and the next checkpoint wait for dismissal', async () => {
+  const events: string[] = []
+  const waiting = Promise.withResolvers<void>()
+  const dismissed = Promise.withResolvers<void>()
+  const run = runGallery(JSON.parse(JSON.stringify(dismissal)), {
+    ...session(events),
+    waitForAbsence(target) {
+      expect(target).toEqual(sheet)
+      waiting.resolve()
+      return dismissed.promise
+    },
+  })
+
+  await waiting.promise
+  expect(events).toEqual([
+    '/',
+    'wait Manage',
+    'tap Manage',
+    'wait manage-sheet',
+    'settings.opened',
+    'tap Cancel',
+  ])
+
+  dismissed.resolve()
+  await run
+  expect(events.slice(6)).toEqual(['settings.closed', 'tap Manage', 'settings.reopened', 'close'])
+})
+
+test('absence support is required only when reached and failure stops replay', async () => {
+  const events: string[] = []
+
+  await runGallery(dismissal, session(events), 'settings.opened')
+  expect(events.slice(-2)).toEqual(['settings.opened', 'close'])
+
+  for (const timeout of [false, true]) {
+    const calls: string[] = []
+    const driver = session(calls)
+
+    if (timeout) {
+      driver.waitForAbsence = async () => {
+        throw Error('waitForAbsence timed out')
+      }
+    }
+
+    await expect(runGallery(dismissal, driver)).rejects.toThrow(
+      timeout
+        ? 'waitForAbsence timed out'
+        : 'Missing gallery waitForAbsence handler at settings.closed',
+    )
+
+    expect(calls.slice(5)).toEqual(['tap Cancel', 'close'])
+  }
+})
+
+test('absence preserves exact targets and never broadens a missing or ambiguous scope', async () => {
+  for (const waitForAbsence of [
+    { text: 'Saving', within: { dialog: 'Edit' } },
+    { button: 'Cancel', within: { region: 'Editor' } },
+    { button: 'Cancel', region: 'Editor' },
+  ]) {
+    const entries = journey(
+      'editor',
+      { open: '/' },
+      {
+        saved: { play: [{ waitForAbsence }, { tap: manage }] },
+      },
+    )
+
+    for (const scopeCount of [0, 1, 2]) {
+      const events: string[] = []
+      const run = runGallery(entries, {
+        ...session(events),
+        waitForAbsence(target) {
+          expect(target).toEqual(waitForAbsence)
+          if (scopeCount !== 1) {
+            throw Error('Unresolved scope')
+          }
+        },
+      })
+
+      if (scopeCount === 1) {
+        await run
+        expect(events).toEqual(['/', 'tap Manage', 'editor.saved', 'close'])
+      } else {
+        await expect(run).rejects.toThrow('Unresolved scope')
+        expect(events).toEqual(['/', 'close'])
+      }
+    }
+  }
+})
+
+test('unsupported or ambiguous JSON steps cannot fall through to another action', async () => {
+  for (const action of [
+    { unknown: sheet },
+    { waitForAbsence: sheet, tap: manage },
+    { waitForAbsence: { ...sheet, within: { dialog: 'Edit' } } },
+    { waitForAbsence: { textbox: 'Explanation' } },
+  ]) {
+    const invalid = JSON.parse(JSON.stringify([{ ...dismissal[0], play: [action] }]))
+
+    expect(() => journey('invalid', { open: '/' }, { shot: invalid[0] })).toThrow()
+
+    const events: string[] = []
+
+    await expect(runGallery(invalid, session(events))).rejects.toThrow('Invalid gallery step')
+    expect(events).toEqual(['/', 'wait Manage', 'close'])
+  }
+})
