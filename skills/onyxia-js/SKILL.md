@@ -313,6 +313,8 @@ For a fixed-length code, import `PinInput` from `"onyxia/controls"` and render `
 
 For a half-star rating, import `InputRating` from `"onyxia/controls"` and render `<InputRating label="Experience" step={0.5} onValueChange={saveRating} />`. Pass `readOnly` and a numeric `value` to display an average.
 
+For a [timeline preview](../../src/controls/README.md#preview-a-timeline-position), import `Slider` from `onyxia/controls`. Bind `value={seconds}`, `max={duration}` and `onValueChange={seek}`. Pass `onTrackPreview={setFraction}` to display a separate time using `duration * fraction`. Hide it when the fraction is `null`. Presses and drags still seek.
+
 For [animation tools](../../src/controls/README.md#tune-animation-and-artwork), import `ProgressEditor`, `SeedInput`, `Monitor`, `PathEditor`, and `parseGradient` from `onyxia/controls`. Use `<Slider label="Window" defaultValue={[20, 80]} dragRange />` to move both endpoints together.
 
 For [custom editor markup](../../src/controls/README.md#reuse-editor-interactions-in-custom-markup), use `useCoordinateField` for decimal drafts. Pass `useSnapshot(controller.state$)` to gradient `getCssProps` and `getStopProps` or path `getPath`. For [Panda artwork controls](../../src/pandacss/README.md#style-artwork-and-animation-controls), bind generated slot recipes with `createSlotControl(AngleInput, onyxiaAngleInput)` and override parts through `classNames`.

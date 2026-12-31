@@ -19,6 +19,7 @@ import {
   type ReactNode,
   use,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -167,6 +168,11 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   minStepsBetweenThumbs?: number
   /** Receives the final value after an interaction. */
   onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted']
+  /**
+   * Reports the pointer's unsnapped track fraction from 0 (minimum) to 1 (maximum).
+   * Receives null on leave, touch release or cancellation. Presses and drags still edit the value.
+   */
+  onTrackPreview?: (fraction: number | null) => void
   /** Visible label and base accessible name for the thumbs. */
   label?: string
   /** Displays the formatted value beside the label. */
@@ -191,11 +197,18 @@ export function Slider<Value extends SliderValue = number>({
   dragRange,
   minStepsBetweenThumbs,
   onValueCommit,
+  onTrackPreview,
   format,
   ...props
 }: SliderProps<Value>) {
   const value = props.value ?? props.defaultValue
   const range = useRangeDrag<Value>({ ...props, dragRange, onValueCommit })
+  const preview = useTrackPreview(
+    range.track,
+    props.orientation === 'vertical',
+    props.disabled ? undefined : onTrackPreview,
+  )
+
   const count = Array.isArray(value) ? value.length : 1
   const name = props['aria-label'] ?? label
 
@@ -222,7 +235,7 @@ export function Slider<Value extends SliderValue = number>({
             )}
           </div>
         )}
-        <OneSlider.Control className={cx(styles.sliderTarget, classNames?.control)}>
+        <OneSlider.Control {...preview} className={cx(styles.sliderTarget, classNames?.control)}>
           <OneSlider.Track
             render={
               classNames?.track === styles.colorSlider
@@ -408,6 +421,64 @@ export function Spinner({
       {children}
     </span>
   )
+}
+
+// One captures drags on Control. Measure Track so the readout and hit area don't affect the scale.
+function useTrackPreview(
+  track: React.RefObject<HTMLDivElement | null>,
+  vertical: boolean,
+  onPreview: SliderProps['onTrackPreview'],
+) {
+  const active = useRef<SliderProps['onTrackPreview']>(undefined)
+  const enabled = !!onPreview
+
+  function clear() {
+    const notify = active.current
+
+    active.current = undefined
+    notify?.(null)
+  }
+
+  useLayoutEffect(() => clear, [enabled, vertical])
+
+  if (!onPreview) {
+    return
+  }
+
+  const preview = (event: React.PointerEvent) => {
+    const element = track.current
+
+    if (!element) {
+      return
+    }
+
+    const box = element.getBoundingClientRect()
+    const size = vertical ? box.height : box.width
+
+    if (!size) {
+      clear()
+      return
+    }
+
+    const offset = vertical ? event.clientY - box.top : event.clientX - box.left
+    const reverse = vertical || getComputedStyle(element).getPropertyValue('direction') === 'rtl'
+    const fraction = Math.min(1, Math.max(0, offset / size))
+
+    active.current = onPreview
+    onPreview(reverse ? 1 - fraction : fraction)
+  }
+
+  return {
+    onPointerDown: preview,
+    onPointerMove: preview,
+    onPointerLeave: clear,
+    onPointerCancel: clear,
+    onPointerUp(event: React.PointerEvent) {
+      if (event.pointerType === 'touch') {
+        clear()
+      }
+    },
+  }
 }
 
 function SliderThumb({

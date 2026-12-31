@@ -209,6 +209,44 @@ function SwitchExample() {
 }
 ```
 
+### ![](../../assets/readme-icons/clock.svg)Preview a timeline position
+
+Bind playback to `value` and seeking to `onValueChange`. On devices with hover, `onTrackPreview` reports a fraction from 0 to 1 along the track without interrupting playback. The label, readout and step size do not affect the fraction. Presses (including touch), drags and arrow keys still edit the value. This example waits 100 ms to show the time. Leaving the control, releasing a touch or canceling the pointer sends `null` to cancel the delay or hide the time.
+
+```tsx
+import { Slider } from 'onyxia/controls'
+import { useEffect, useState } from 'react'
+
+function Timeline({ seconds, duration, seek }: {
+  seconds: number
+  duration: number
+  seek: (seconds: number) => void
+}) {
+  const [fraction, setFraction] = useState<number | null>(null)
+  const [visible, setVisible] = useState(false)
+  const hovering = fraction !== null
+
+  useEffect(() => {
+    if (!hovering) {
+      setVisible(false)
+      return
+    }
+    const timer = setTimeout(() => setVisible(true), 100)
+    return () => clearTimeout(timer)
+  }, [hovering])
+
+  return (
+    <>
+      <Slider label="Position" showValue value={seconds} max={duration}
+        step={0.01} onValueChange={seek} onTrackPreview={setFraction} />
+      {visible && fraction !== null && (
+        <output>{(duration * fraction).toFixed(1)} s</output>
+      )}
+    </>
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/filter.svg)Filter selector options
 
 Select opens a bottom sheet on small touch screens and an anchored list elsewhere. Set `presentation` to `sheet` or `popover` to force a layout. Searchable selectors keep focus in the filter. Arrow keys highlight enabled results, Page Up and Page Down jump to the ends, and Home and End move the text caret. Typing clears the highlight, so Enter never commits an unhighlighted result. Enter toggles a highlighted tag and leaves the multi-select open. Escape returns to the trigger and Tab continues through the page. With `selectAll`, the bulk row affects only enabled matches. With `clearable`, the clear button or Delete and Backspace on the closed trigger clear the selection.
@@ -4044,6 +4082,7 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
     dragRange?: boolean;
     minStepsBetweenThumbs?: number;
     onValueCommit?: ComponentProps<typeof OneSlider.Root<Value>>['onValueCommitted'];
+    onTrackPreview?: (fraction: number | null) => void;
     label?: string;
     showValue?: boolean;
     thumbMotion?: (thumbProgress: MotionValue<number>, index: number) => PartMotion;
@@ -4064,6 +4103,10 @@ export type SliderProps<Value extends SliderValue = number> = Omit<ComponentProp
 
 - `onValueCommit`
   Receives the final value after an interaction.
+
+- `onTrackPreview`
+  Reports the pointer's unsnapped track fraction from 0 (minimum) to 1 (maximum).
+  Receives null on leave, touch release or cancellation. Presses and drags still edit the value.
 
 - `label`
   Visible label and base accessible name for the thumbs.
@@ -6122,7 +6165,7 @@ export function Select(props: SelectProps): import("one/jsx").JSX.Element;
 A single- or multi-thumb slider drawn with One's shared slider parts.
 
 ```ts
-export function Slider<Value extends SliderValue = number>({ label, showValue, className, classNames, thumbMotion, dragRange, minStepsBetweenThumbs, onValueCommit, format, ...props }: SliderProps<Value>): import("one/jsx").JSX.Element;
+export function Slider<Value extends SliderValue = number>({ label, showValue, className, classNames, thumbMotion, dragRange, minStepsBetweenThumbs, onValueCommit, onTrackPreview, format, ...props }: SliderProps<Value>): import("one/jsx").JSX.Element;
 ```
 
 #### `Spinner`
