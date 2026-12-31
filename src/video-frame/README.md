@@ -49,7 +49,7 @@ async function storePoster(videoUri: string) {
 
 ### ![](../../assets/readme-icons/alert-circle.svg)Handle failure or cancellation
 
-Short videos may not reach the requested time. `VideoFrameError` reports a stable code. An abort rejects with `AbortError`. On Android, an in-progress decode finishes and its result is discarded. Keep the source readable until the promise settles. Linux and Windows currently report `unsupported`.
+Android reports `time-out-of-range` at or beyond a known positive duration. If the duration is missing or nonpositive, as with some finalized fragmented MP4s, Android tries the requested time and reports `decode-failed` if it cannot retrieve a frame. An abort rejects with `AbortError`. On Android, an in-progress decode finishes and its result is discarded. Keep the source readable until the promise settles. Linux and Windows currently report `unsupported`.
 
 ```ts
 import { extractVideoFrame, VideoFrameError } from 'onyxia/video-frame'
