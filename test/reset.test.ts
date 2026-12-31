@@ -45,6 +45,28 @@ test('the standalone import and opt-in Panda reset ship the same HTML selectors'
     expect(panda).toContain('--radii-md: 13px')
     expect(panda).toContain('border-radius: var(--radii-md)')
     expect(panda).toContain('accent-color: var(--colors-onyxia-primary)')
+    for (const [css, prefix] of [
+      [standalone, '--onyxia-'],
+      [panda, '--colors-onyxia-'],
+    ] as const) {
+      const rules = css.replaceAll('"', '').split('}')
+      const controls = rules.findIndex((rule) =>
+        rule.includes(':where(button, input, select, textarea) {'),
+      )
+
+      const fields = rules.findIndex((rule) =>
+        rule.includes(':where(input:not([type]), input[type=text]'),
+      )
+
+      expect(rules[controls]).toContain('color: inherit')
+      expect(fields).toBeGreaterThan(controls)
+      expect(rules[fields]).toContain('textarea, select) {')
+      expect(rules[fields]).not.toContain('button')
+      expect(rules[fields]).not.toContain('checkbox')
+      expect(rules[fields]).toContain(`color: var(${prefix}foreground`)
+      expect(rules[fields]).toContain(`background-color: var(${prefix}background`)
+    }
+
     for (const selector of Object.keys(pandaReset)) {
       expect(panda).toContain(selector)
       expect(standalone.replaceAll('"', '')).toContain(selector.replaceAll('"', ''))

@@ -68,7 +68,10 @@ export function resetRules(panda: boolean) {
       borderRadius: panda ? '{radii.md}' : 'var(--onyxia-radius, 6px)',
       paddingBlock: panda ? '{spacing.2}' : '8px',
       paddingInline: panda ? '{spacing.3}' : '12px',
+    },
+    [`:where(${fields})`]: {
       backgroundColor: color('background'),
+      color: color('foreground'),
     },
     [`:where(${button})`]: { backgroundColor: color('secondary'), cursor: 'pointer' },
     [`:where(${button}):where(:enabled:hover)`]: { borderColor: color('ring') },

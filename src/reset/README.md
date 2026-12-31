@@ -9,7 +9,7 @@ Default styles for plain HTML (inherited typography, light and dark colors, keyb
 
 ### ![](../../assets/readme-icons/palette.svg)Theme plain HTML
 
-Import once in the app root. Buttons and fields inherit the surrounding font and text color. Links and checkboxes use the primary color. Headings keep a size hierarchy without default margins. Tab to a button for a focus ring, press it for feedback, or disable it to dim it.
+Import once in the app root. Buttons and fields inherit the surrounding font. Buttons inherit text color. Text fields, textareas and selects use the theme foreground and background together, even inside a card with different text colors. Links and checkboxes use the primary color. Headings keep a size hierarchy without default margins. Tab to a button for a focus ring, press it for feedback, or disable it to dim it.
 
 ```tsx
 import 'onyxia/reset'
@@ -19,12 +19,30 @@ export function Settings() {
     <main>
       <h1>Settings</h1>
       <label>Name <input /></label>
+      <label>Bio <textarea /></label>
+      <label>Language <select><option>English</option></select></label>
       <label><input type="checkbox" /> Public profile</label>
       <a href="/privacy">Privacy</a>
       <button>Save</button>
       <button disabled>Undo</button>
     </main>
   )
+}
+```
+
+### ![](../../assets/readme-icons/palette.svg)Keep a custom field surface
+
+Fields previously inherited the parent text color. If your app relied on that behavior, set `color: inherit` on the field and give it a matching background. For example, a transparent field can share both colors with its card.
+
+```css
+.card {
+  color: #0a1317;
+  background-color: white;
+}
+
+.cardField {
+  color: inherit;
+  background-color: transparent;
 }
 ```
 
@@ -42,6 +60,8 @@ Set variables on the root or a section. The reset uses zero-specificity selector
   padding: 4px;
 }
 ```
+
+<!-- markdown-lint: context -->
 
 Panda apps can use [the same rules with theme tokens](../pandacss/preset/README.md#theme-plain-html) instead of importing this module.
 

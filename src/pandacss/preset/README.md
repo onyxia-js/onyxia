@@ -25,7 +25,7 @@ export default defineConfig({
 
 ### ![](../../../assets/readme-icons/palette.svg)Theme plain HTML
 
-Set `globalCss` to `pandaReset` to style plain HTML with the preset's tokens. This generates the [standalone reset](../../reset/README.md) rules in Panda's base layer. Recipes and utilities can override them. Use only one reset. If you already have global styles, spread the reset first so your rules win.
+Set `globalCss` to `pandaReset` to style plain HTML with the preset's tokens. This generates the [standalone reset](../../reset/README.md) rules in Panda's base layer. Plain text fields, textareas and selects use the preset’s foreground and background together. Recipes and utilities can override them. See [how to keep inherited field text](../../reset/README.md#keep-a-custom-field-surface). Use only one reset. If you already have global styles, spread the reset first so your rules win.
 
 ```ts
 import { defineConfig } from '@pandacss/dev'
