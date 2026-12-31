@@ -19,6 +19,8 @@ export default defineConfig({
   presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
   include: ['routes/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}'],
   outdir: 'styled-system',
+  outExtension: 'mjs',
+  forceImportExtension: true,
   cssVarRoot: ':where(:root)',
 })
 ```
@@ -67,6 +69,38 @@ body {
 <!-- markdown-lint: context -->
 
 Check fixed-height fields and multiline prompts on each native host before adopting this override. Explicit `normal` may produce different measurements from omitting line height.
+
+### ![](../../../assets/readme-icons/adjustments.svg)Size a compact composer and pill button
+
+In a file covered by Panda’s `include`, set the properties your design owns in each recipe. An unrelated class leaves the defaults intact. This example keeps the field’s theme colors, sets both button colors and leaves the reset’s keyboard focus ring and disabled dimming in place. The sizes are specific to this form.
+
+```tsx
+import { cva } from '../styled-system/css/index.mjs'
+
+const pill = cva({
+  base: {
+    padding: '4px 12px',
+    border: '1px solid transparent',
+    borderRadius: '999px',
+    color: 'onyxia.onPrimary',
+    backgroundColor: 'onyxia.primary',
+    _active: { opacity: '0.8' },
+  },
+})
+
+const composer = cva({
+  base: { height: '29px', lineHeight: '20px', padding: '2px', borderRadius: '0' },
+})
+
+export function Reply() {
+  return (
+    <form>
+      <textarea aria-label="Reply" className={composer()} />
+      <button className={pill()}>Send</button>
+    </form>
+  )
+}
+```
 
 ### ![](../../../assets/readme-icons/palette.svg)Override tokens and theme colors
 
