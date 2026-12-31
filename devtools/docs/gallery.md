@@ -41,12 +41,13 @@ One read-only server listens on 127.0.0.1:47831. Restart it after changing recip
 
 ## Resolve Gallery targets
 
-The catalog validates recipe data. The capture agent performs these checks with the platform's tools for every `ready`, `tap` and `wait`.
+The catalog validates recipe data. The capture agent performs these checks with the platform's tools for every `ready`, `tap`, `wait` and `waitForAbsence`. Stop on unsupported steps.
 
 1. Start from the current screen on every attempt. For `within`, require exactly one visible container with the specified accessibility role (`dialog` or `region`) and accessible name. Search only its descendants. If the tool cannot verify role, name or containment, stop and report the unsupported scope. Never retry globally.
 2. Match `button` by accessible button name, `text` by visible rendered text and `testId` by literal identifier. For names and text, trim and collapse whitespace and compare the complete string case-sensitively. Count one rendered occurrence once even if several wrappers expose it. Ignore hidden elements. A button's older `region` hint identifies the surrounding area by label or heading and cannot accompany `within`.
-3. Require exactly one visible match and, for a tap, an actionable target. While the UI settles, retry missing or multiple matches within the capture session's timeout. Never select by position. A wait is satisfied by the current state, even if it existed before the previous action.
-4. On timeout, report the recipe ID, step, requested target, scope count and, if the scope resolved, descendant count. Distinguish missing, ambiguous and non-actionable matches. Include candidate roles and names where safe. Preserve the last good media.
+3. For `waitForAbsence`, require zero visible matches. Retry while any remain. A requested scope (including a button's `region`) must resolve uniquely on the same attempt. Missing or ambiguous scope, locator failures and unsupported searches cannot establish absence. To wait for a dialog itself to disappear, use its unscoped ID, for example `{ waitForAbsence: { testId: 'preview-dialog' } }`.
+4. For other steps require exactly one visible match and, for a tap, an actionable target. While the UI settles, retry missing or multiple matches within the capture session's timeout. Never select by position. A wait is satisfied by the current state, even if it existed before the previous action.
+5. On timeout, report the recipe ID, step, requested target, scope count and, if the scope resolved, descendant count. Distinguish missing, ambiguous and non-actionable matches. Include candidate roles and names where safe. Preserve the last good media.
 
 ### Check a retry capture
 

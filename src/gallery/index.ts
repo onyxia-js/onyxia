@@ -11,6 +11,7 @@ const target = type({ button: name, 'within?': scope, '+': 'reject' })
 const field = type({ testId: /\S/, '+': 'reject' }).or({ textbox: /\S/, '+': 'reject' })
 const step = type({ tap: target, '+': 'reject' })
   .or({ wait: target, '+': 'reject' })
+  .or({ waitForAbsence: target, '+': 'reject' })
   .or({ command: 'string>0', '+': 'reject' })
   .or({ fill: field, input: /^[a-zA-Z][\w-]*$/, '+': 'reject' })
 
@@ -102,6 +103,8 @@ export interface GalleryDriver {
   tap(target: GalleryTarget): Result
   /** Wait for a visible target. */
   wait(target: GalleryTarget): Result
+  /** Wait for zero visible matches. Reject on timeout or unsupported scope. A requested scope must resolve uniquely. */
+  waitForAbsence?(target: GalleryTarget): Result
   /** Resolve the named fixture input privately and replace the field contents. */
   fill?(target: typeof field.infer, input: string): Result
   /** Invoke a setup or interaction command. */
@@ -181,10 +184,21 @@ export async function runGallery(
 
     for (const shot of batch) {
       for (const action of (shot.play ?? []).slice(completed)) {
+        // A deserialized catalog may contain steps this runner doesn't understand.
+        if (!step.allows(action)) {
+          throw Error('Invalid gallery step at ' + shot.id)
+        }
+
         if ('tap' in action) {
           await driver.tap(action.tap)
         } else if ('wait' in action) {
           await driver.wait(action.wait)
+        } else if ('waitForAbsence' in action) {
+          if (!driver.waitForAbsence) {
+            throw Error('Missing gallery waitForAbsence handler at ' + shot.id)
+          }
+
+          await driver.waitForAbsence(action.waitForAbsence)
         } else if ('command' in action) {
           await command(action.command)
         } else {

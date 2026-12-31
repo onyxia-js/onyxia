@@ -1,27 +1,36 @@
 import { expect, open, test } from 'one/test'
-import { runGallery, type GalleryTarget } from 'onyxia/gallery'
+import { runGallery } from 'onyxia/gallery'
 import { explanation, suspended } from '../src/membership/outcomes.fixtures'
 import { conflict, receipt } from '../src/membership/outcomes.gallery'
+import { locate } from './gallery-locator'
 
 for (const shots of [receipt, conflict]) {
   test('membership journey ' + shots[0].scenario, async () => {
     let app: Awaited<ReturnType<typeof open>>
-    function locate(target: GalleryTarget | { textbox: string }) {
-      if (!('testId' in target)) throw Error('Expected a test ID')
-      return app.getByTestId(target.testId)
-    }
     await runGallery(shots, {
       async open(entry) {
         app = await open(suspended(entry.scenario === 'membership.conflict'))
       },
       async wait(target) {
+        const locator = locate(app, target)
         await app.clock.advance(100)
-        await expect(locate(target)).toExist()
+        await expect(locator).toHaveCount(1)
       },
-      async tap(target) { await locate(target).tap() },
+      async waitForAbsence(target) {
+        const locator = locate(app, target)
+        await app.clock.settle()
+        await expect(locator).toHaveCount(0)
+      },
+      async tap(target) {
+        const locator = locate(app, target)
+        await expect(locator).toHaveCount(1)
+        await locator.tap()
+      },
       async fill(target, input) {
         if (input !== 'explanation') throw Error('Unknown fixture input')
-        await locate(target).fill(explanation)
+        const locator = locate(app, target)
+        await expect(locator).toHaveCount(1)
+        await locator.fill(explanation)
       },
       async checkpoint({ id }) {
         if (id === 'membership.suspended') await expect(app.getByText('Check account access')).toExist()

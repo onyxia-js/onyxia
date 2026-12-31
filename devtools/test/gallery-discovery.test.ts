@@ -28,7 +28,10 @@ test('discovers feature files alongside legacy catalogs and rejects duplicate ID
       `
       import {journey} from 'onyxia/gallery'
       export default journey('membership',{open:'/pouches'},{
-        appeal:{},receipt:{play:[{fill:{testId:'appeal-explanation'},input:'explanation'}]}
+        appeal:{},receipt:{play:[
+          {fill:{testId:'appeal-explanation'},input:'explanation'},
+          {waitForAbsence:{text:'Saving',within:{region:'Status'}}}
+        ]}
       })
     `,
     )
@@ -42,7 +45,10 @@ test('discovers feature files alongside legacy catalogs and rejects duplicate ID
       {
         source,
         output: 'artifacts/gallery/ios/dark/membership.receipt.png',
-        play: [{ fill: { testId: 'appeal-explanation' }, input: 'explanation' }],
+        play: [
+          { fill: { testId: 'appeal-explanation' }, input: 'explanation' },
+          { waitForAbsence: { text: 'Saving', within: { region: 'Status' } } },
+        ],
       },
     ])
 
