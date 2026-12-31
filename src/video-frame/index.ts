@@ -1,4 +1,4 @@
-import { One } from 'one'
+import { extractFrame } from './backend'
 import type { VideoFrame, VideoFrameOptions } from 'onyxia/video-frame/types.js'
 import { VideoFrameError } from 'onyxia/video-frame/types.js'
 
@@ -33,20 +33,5 @@ export async function extractVideoFrame(options: VideoFrameOptions): Promise<Vid
     throw new DOMException('Extraction aborted', 'AbortError')
   }
 
-  if (One.platform === 'web') {
-    const { extractWebFrame } = await import('onyxia/video-frame/web.js')
-
-    return extractWebFrame({ ...options, quality })
-  }
-
-  if (One.platform === 'ios' || One.platform === 'macos') {
-    const { extractAppleFrame } = await import('onyxia/video-frame/apple.js')
-
-    return extractAppleFrame({ ...options, quality })
-  }
-
-  throw new VideoFrameError(
-    'unsupported',
-    `Video frame extraction is unavailable on ${One.platform}`,
-  )
+  return extractFrame({ ...options, quality })
 }
