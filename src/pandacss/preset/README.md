@@ -33,9 +33,40 @@ import { pandaPreset, pandaReset } from 'onyxia/pandacss/preset'
 
 export default defineConfig({
   presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
-  globalCss: { ...pandaReset, body: { lineHeight: '1.6' } },
+  globalCss: pandaReset,
 })
 ```
+
+### ![](../../../assets/readme-icons/adjustments.svg)Choose body line height by host
+
+Spread the reset and target `body` directly. With the presets below, Panda resolves `lineHeight: 'normal'` to a token worth `1.5`. A CSS variable fallback preserves the literal CSS keyword `normal`. Set heading metrics separately if needed.
+
+```ts
+import { defineConfig } from '@pandacss/dev'
+import { pandaPreset, pandaReset } from 'onyxia/pandacss/preset'
+
+export default defineConfig({
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', pandaPreset],
+  globalCss: {
+    ...pandaReset,
+    body: { lineHeight: 'var(--app-body-leading, normal)' },
+    h1: { lineHeight: '1.1' },
+  },
+})
+```
+
+Set the variable in your web-only stylesheet to keep the reset’s `1.5` on the web.
+
+```css
+/* global.web.css */
+body {
+  --app-body-leading: 1.5;
+}
+```
+
+<!-- markdown-lint: context -->
+
+Check fixed-height fields and multiline prompts on each native host before adopting this override. Explicit `normal` may produce different measurements from omitting line height.
 
 ### ![](../../../assets/readme-icons/palette.svg)Override tokens and theme colors
 
