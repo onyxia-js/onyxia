@@ -48,6 +48,12 @@ test('native dependencies ship beside the feature that imports them', async () =
   const manifest = await file('package.json').json()
 
   expect(manifest.one?.androidModules).toBeUndefined()
+  for (const name of ['VideoFrameAndroid.kt', 'VideoFrameAndroid.d.kt.ts']) {
+    const path = `video-frame/native/android/${name}`
+
+    expect(await file(`dist/${path}`).text()).toEqual(await file(`src/${path}`).text())
+  }
+
   expect(await file('dist/lottie/native/android/one.android.json').json()).toEqual({
     dependencies: ['com.airbnb.android:lottie:6.7.1'],
   })

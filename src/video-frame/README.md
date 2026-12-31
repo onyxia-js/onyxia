@@ -9,7 +9,7 @@ Extract a still from a local video (timestamp selection, bounded JPEG output, ap
 
 ### ![](../../assets/readme-icons/photo.svg)Extract a poster
 
-Pass a finalized local file URL on iOS or macOS, or a Blob or live blob URL on web. The source remains caller-owned and unchanged. The returned JPEG fits both pixel limits without upscaling. A nearby decodable frame is used; Apple hosts report its actual timestamp.
+Pass a finalized local file URL on Android, iOS or macOS, or a Blob or live blob URL on web. Android accepts absolute `file:` URLs only. The source stays unchanged. The JPEG uses a nearby decodable frame, applies the video's orientation and fits both limits without upscaling. Only Apple hosts report `actualTimeMs`.
 
 ```ts
 import { extractVideoFrame } from 'onyxia/video-frame'
@@ -17,7 +17,7 @@ import { extractVideoFrame } from 'onyxia/video-frame'
 async function poster(videoUri: string) {
   return extractVideoFrame({
     source: { uri: videoUri },
-    timeMs: 500,
+    timeMs: 0,
     maxWidth: 640,
     maxHeight: 640,
     quality: 0.85,
@@ -49,7 +49,7 @@ async function storePoster(videoUri: string) {
 
 ### ![](../../assets/readme-icons/alert-circle.svg)Handle failure or cancellation
 
-Short videos may not reach the requested time. `VideoFrameError` reports a stable code; an abort rejects with `AbortError`. The original video remains intact. Android, Linux and Windows currently report `unsupported`.
+Short videos may not reach the requested time. `VideoFrameError` reports a stable code. An abort rejects with `AbortError`. On Android, an in-progress decode finishes and its result is discarded. Keep the source readable until the promise settles. Linux and Windows currently report `unsupported`.
 
 ```ts
 import { extractVideoFrame, VideoFrameError } from 'onyxia/video-frame'
