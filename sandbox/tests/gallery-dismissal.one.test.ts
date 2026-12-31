@@ -1,6 +1,6 @@
 import { expect, open, test, type TestApp } from 'one/test'
 import { journey, runGallery } from 'onyxia/gallery'
-import { locate } from './gallery-locator'
+import { locate, waitForAbsence } from './gallery-locator'
 
 test('Gallery reopens a lightbox after its close button disappears', async () => {
   const launch = { button: 'Open landscape' }
@@ -20,11 +20,7 @@ test('Gallery reopens a lightbox after its close button disappears', async () =>
       await app.clock.settle()
       await expect(locator).toHaveCount(1)
     },
-    async waitForAbsence(target) {
-      const locator = locate(app, target)
-      await app.clock.settle()
-      await expect(locator).toHaveCount(0)
-    },
+    waitForAbsence: (target) => waitForAbsence(app, target),
     async tap(target) {
       const locator = locate(app, target)
       await expect(locator).toHaveCount(1)

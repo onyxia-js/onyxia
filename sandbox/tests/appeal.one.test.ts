@@ -2,7 +2,7 @@ import { expect, open, test } from 'one/test'
 import { runGallery } from 'onyxia/gallery'
 import { explanation, suspended } from '../src/membership/outcomes.fixtures'
 import { conflict, receipt } from '../src/membership/outcomes.gallery'
-import { locate } from './gallery-locator'
+import { locate, waitForAbsence } from './gallery-locator'
 
 for (const shots of [receipt, conflict]) {
   test('membership journey ' + shots[0].scenario, async () => {
@@ -16,11 +16,7 @@ for (const shots of [receipt, conflict]) {
         await app.clock.advance(100)
         await expect(locator).toHaveCount(1)
       },
-      async waitForAbsence(target) {
-        const locator = locate(app, target)
-        await app.clock.settle()
-        await expect(locator).toHaveCount(0)
-      },
+      waitForAbsence: (target) => waitForAbsence(app, target),
       async tap(target) {
         const locator = locate(app, target)
         await expect(locator).toHaveCount(1)

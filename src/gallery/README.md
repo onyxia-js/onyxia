@@ -155,17 +155,16 @@ async function review(driver: GalleryDriver) {
 
 ### ![](../../assets/readme-icons/code.svg)Resolve One test targets without losing scope
 
-One test locators search the whole screen. Use a unique `testId` when names repeat. This [test resolver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-locator.ts) rejects both `within` and the older button `region` hint before any global lookup. Use it for every interaction, including `ready` (which calls `wait`) and `waitForAbsence`.
+One searches the whole screen. Use unique test IDs for repeated names. Use this [resolver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-locator.ts) for every step, including `ready` (via `wait`) and `waitForAbsence`. It rejects `within` and the older `region` hint before any global lookup. On the web, `clock.settle()` can return before a delayed close starts. This driver checks immediately and advances One’s clock in 100 ms steps until the count reaches zero or 2 seconds elapse. A timeout or locator error stops replay before the next action.
 
 ```ts
 // tests/gallery-locator.ts
 import type { TestApp } from 'one/test'
 import type { GalleryTarget } from 'onyxia/gallery'
 
-export function locate(
-  app: Pick<TestApp, 'getByTestId' | 'getByRole' | 'getByText'>,
-  target: GalleryTarget | { textbox: string },
-) {
+type LocatorApp = Pick<TestApp, 'getByTestId' | 'getByRole' | 'getByText'>
+
+export function locate(app: LocatorApp, target: GalleryTarget | { textbox: string }) {
   if ('within' in target || 'region' in target) {
     throw Error('One cannot search within a Gallery scope. Use a unique testId.')
   }
@@ -174,18 +173,32 @@ export function locate(
   if ('textbox' in target) return app.getByRole('textbox', { name: target.textbox })
   return app.getByText(target.text)
 }
+
+export async function waitForAbsence(
+  app: LocatorApp & Pick<TestApp, 'clock'>,
+  target: GalleryTarget,
+) {
+  const locator = locate(app, target)
+  const interval = 100
+  const timeout = 2000
+
+  for (let elapsed = 0; (await locator.count()) !== 0; elapsed += interval) {
+    if (elapsed >= timeout) throw Error(`Gallery target still present after ${timeout} ms`)
+    await app.clock.advance(interval)
+  }
+}
 ```
 
 ### ![](../../assets/readme-icons/code.svg)Keep business assertions in One tests
 
-Keep scenario activation and [fixture lookup](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) in the app's [test driver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts). Require one match before acting. For [dismissal](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-dismissal.one.test.ts), let the transition settle and require zero matches. The driver owns the timeout and must reject on failure. A missing handler stops replay at that step. Gallery discards fill errors that may echo values. Keep sensitive content out of logs, traces and media.
+Keep scenario activation and [fixture lookup](https://github.com/onyxia-js/onyxia/blob/main/sandbox/src/membership/outcomes.fixtures.ts) in the app's [test driver](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/appeal.one.test.ts). Require one match before acting. Use the same resolver for [dismissal](https://github.com/onyxia-js/onyxia/blob/main/sandbox/tests/gallery-dismissal.one.test.ts). A missing handler stops replay at that step. Gallery discards fill errors that may echo values. Keep sensitive content out of logs, traces and media.
 
 ```ts
 import { expect, open, test } from 'one/test'
 import { runGallery } from 'onyxia/gallery'
 import { conflict } from '../src/membership/outcomes.gallery'
 import { explanation, suspended } from '../src/membership/outcomes.fixtures'
-import { locate } from './gallery-locator'
+import { locate, waitForAbsence } from './gallery-locator'
 
 test('conflict preserves the draft', async () => {
   let app: Awaited<ReturnType<typeof open>>
@@ -196,11 +209,7 @@ test('conflict preserves the draft', async () => {
       await app.clock.advance(100)
       await expect(locator).toHaveCount(1)
     },
-    async waitForAbsence(target) {
-      const locator = locate(app, target)
-      await app.clock.settle()
-      await expect(locator).toHaveCount(0)
-    },
+    waitForAbsence: (target) => waitForAbsence(app, target),
     async tap(target) {
       const locator = locate(app, target)
       await expect(locator).toHaveCount(1)
