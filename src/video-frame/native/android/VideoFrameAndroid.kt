@@ -41,7 +41,8 @@ object VideoFrameAndroid : OneModule {
                 retriever.setDataSource(it.fd)
                 val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                     ?.toLongOrNull()
-                if (duration != null && timeMs >= duration) {
+                // Finalized fragmented MP4s can report zero duration and still decode.
+                if (duration != null && duration > 0 && timeMs >= duration) {
                     return@withContext failure("time-out-of-range")
                 }
 
