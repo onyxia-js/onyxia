@@ -26,6 +26,18 @@ cd devtools
 bun run web
 ```
 
+Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/devtools/scripts/preview-tests/window.ts) on macOS. DevTools builds a temporary app connected to the preview catalog. A failed reload now preserves your edits.
+
+```sh
+bun run onyxia-preview --test tests/window.one.test.ts --target macos
+```
+
+In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), select a group and open a video by its title above the playback controls. Reloading a catalog that no longer contains the selected group returns you to all captures.
+
+```sh
+onyxia-gallery serve
+```
+
 See the [bridge guide](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) for pairing and cleanup.
 
 #### Limitations

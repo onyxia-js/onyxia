@@ -98,13 +98,17 @@ From `devtools/`, run the web preview with sample data. The **Preview** badge id
 bun run web
 ```
 
-Run these checks separately from `devtools/`. The macOS tests require the built app bundle.
+Run the checks from `devtools/`. The test command builds the package and runs the Bun, headless and Chromium suites. Use `bun run test:web` to repeat just the Chromium tests after a build.
 
 ```sh
 bun run check
 bun run test
-bun one build --target macos
-bun one test --target macos --app '.one/native/macos/Onyxia DevTools.app'
+```
+
+On macOS, run the native tests separately. This builds and exercises the desktop viewer, Gallery and a temporary component preview app. The desktop runner needs Accessibility access. Stop any running sandbox relays and Gallery server first. The tests use desktop discovery and serve a fixture catalog on port 47831.
+
+```sh
+bun run test:macos
 ```
 
 To try the sandbox on a mobile device, run one of these commands from `devtools/`.
@@ -182,7 +186,7 @@ The plugin scans `**/*.preview.tsx` under its root for uppercase named component
 
 Set `previews: { include: ['components/**/*.preview.tsx', '../design-system/src/**/*.preview.tsx'] }` in `devtoolsPlugin` to replace the default. IDs use the relative path and export, such as `components/Avatar#LongName`. The launcher rescans every 1.2 seconds. Restart after changing configuration. The host reuses Bun plugins and has its own desktop routes and app settings. Use macOS-compatible imports.
 
-Run `bun run test:preview` after building this package to exercise the sandbox window headlessly. In a consumer, `bun run onyxia-preview --test path/to/test.ts` runs a standalone [One test](scripts/preview-tests/window.ts) in the generated project.
+Run `bun run test:preview` after building this package to exercise the sandbox window headlessly. In a consumer, `bun run onyxia-preview --test path/to/test.ts` runs a standalone [One test](scripts/preview-tests/window.ts) in the generated project. Add `--target macos` to build and test a temporary native preview app. Supplying `--app` uses the specified bundle instead.
 
 ## Package releases
 
