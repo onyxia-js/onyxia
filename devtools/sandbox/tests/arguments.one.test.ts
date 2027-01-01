@@ -411,6 +411,29 @@ test(
 )
 
 test(
+  'failed live actions copy just the error and reset feedback on dismissal',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=clipboard', width: 380, height: 680 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const copy = button('Copy result')
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await button('Run Refresh').tap()
+    await copy.tap()
+    await expect(app.getByRole('alert')).toHaveText('Could not copy result')
+    await copy.tap()
+    await expect(button('Result copied')).toExist()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Network offline')
+    await button('Dismiss').tap()
+    await button('Results').tap()
+    await app.getByRole('menuitem', { name: 'Refresh' }).tap()
+    await expect(copy).toExist()
+    await expect(button('Result copied')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'action details copy nested results and allow retry after clipboard denial',
   async () => {
     const { app, button, field, run } = await openProfileAction(

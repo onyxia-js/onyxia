@@ -402,7 +402,7 @@ function LiveOutcome({
           </button>
         )}
       </div>
-      {!outcome.ok && <p className={styles.error}>{outcome.message}</p>}
+      {!outcome.ok && <ResultDetails value={outcome.message} />}
       {expanded && outcome.ok && outcome.result && <ResultDetails value={outcome.result} />}
     </section>
   )
