@@ -1208,7 +1208,8 @@ input.input,
   text-align: left;
 }
 
-.button.previewItem > svg {
+.button.previewItem > svg,
+.previewControls > .button > svg {
   flex-shrink: 0;
 }
 
@@ -1284,6 +1285,7 @@ input.input,
 }
 
 .previewControls {
+  overflow-wrap: anywhere;
   min-height: 0;
   overflow: auto;
   padding: 0 10px 14px;
@@ -1291,6 +1293,8 @@ input.input,
 }
 
 .previewControls > .button {
+  overflow-wrap: anywhere;
+  text-align: left;
   justify-content: flex-start;
 }
 

@@ -77,6 +77,16 @@ function namedExamples() {
 
 function InspectorActions({ children }: { children?: React.ReactNode }) {
   const scope = usePreview()
+  const { inputs } = useParams<{ inputs?: string }>()
+
+  useEffect(() => {
+    if (inputs === 'action-names') {
+      return scope.register('RebuildDevelopmentWorkspaceSearchIndexForAllConnectedProjects', () => {
+        throw new Error('DevelopmentWorkspaceSearchIndexRebuildUnavailable')
+      })
+    }
+  }, [inputs, scope])
+
   const [replaced, replace] = useState(false)
   const [finish, setFinish] = useState<(ok: boolean) => void>()
 

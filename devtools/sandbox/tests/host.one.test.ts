@@ -250,6 +250,25 @@ test(
 )
 
 test(
+  'long action names and errors fit the preview inspector',
+  async () => {
+    const app = await open({ path: path + '?inputs=action-names', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Action example').tap()
+    await button('Working').tap()
+    await button('RebuildDevelopmentWorkspaceSearchIndexForAllConnectedProjects').tap()
+    await expect(app.getByRole('alert')).toHaveText(
+      'DevelopmentWorkspaceSearchIndexRebuildUnavailable',
+    )
+
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Actions fit')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'preview list arrows move across groups without replacing the selected example',
   async () => {
     const app = await open({ path: path + '?inputs=preview-keys', width: 840, height: 480 })

@@ -383,6 +383,22 @@ export function WorkspaceInputs({
       return
     }
 
+    if (inputs === 'action-names') {
+      const heading = document.querySelector('[data-testid="preview-heading-actions"]')
+      const controls = heading?.parentElement
+      const icon = heading?.nextElementSibling?.querySelector('svg')
+
+      setMetrics(
+        controls &&
+          controls.scrollWidth <= controls.clientWidth &&
+          icon?.getBoundingClientRect().width
+          ? 'Actions fit'
+          : 'Clipped',
+      )
+
+      return
+    }
+
     if (inputs === 'names') {
       const nav = document.querySelector('nav[aria-label="Components"]')
       const captions = document.querySelectorAll('button[aria-label^="Inspect "]')
