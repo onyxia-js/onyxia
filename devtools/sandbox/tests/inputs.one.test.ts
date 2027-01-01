@@ -429,6 +429,34 @@ test(
 )
 
 test(
+  'step buttons keep focus and ignore repeat activation while pending or at a limit',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=repeat', width: 580, height: 740 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const focus = app.getByTestId('focus')
+    const overrides = app.getByTestId('overrides')
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await tap('Hold next update')
+    await tap('Increase Step')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Increase Step')
+    await tap('Activate focused button')
+    await expect(overrides).toHaveText('{}')
+    await tap('Accept update')
+    await expect(overrides).toHaveText('{"step":3}')
+    await tap('Increase Step')
+    await tap('Activate focused button')
+    await expect(overrides).toHaveText('{"step":5}')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Increase Step')
+    await tap('Activate focused button')
+    await expect(overrides).toHaveText('{"step":5}')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'the live slider adjusts the typed number and keeps it after a rejected change',
   async () => {
     const { app, tap, tab } = await workspace()

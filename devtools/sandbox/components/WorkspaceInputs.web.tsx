@@ -627,6 +627,17 @@ export function WorkspaceInputs({
       {inputs === 'late-copy' && (
         <button onClick={() => denyCopy.current?.()}>Deny first copy</button>
       )}
+      {inputs === 'repeat' && (
+        <button
+          onClick={() => {
+            if (document.activeElement instanceof HTMLButtonElement) {
+              document.activeElement.click()
+            }
+          }}
+        >
+          Activate focused button
+        </button>
+      )}
       <button onClick={readFocus}>Read focus</button>
       <button onClick={measureStatus}>Check status</button>
       <button

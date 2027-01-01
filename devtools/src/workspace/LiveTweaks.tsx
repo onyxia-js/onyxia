@@ -492,16 +492,24 @@ function NumberStep({
   const up = stepTweakNumber(value, step)
   const down = stepTweakNumber(value, -step)
 
+  // Keep the focused button in place across replies, including the last step.
+  function buttonProps(next: number, allowed: boolean) {
+    const blocked = disabled || !Number.isFinite(next) || !allowed
+
+    return {
+      'aria-disabled': blocked || undefined,
+      tabIndex: blocked ? -1 : undefined,
+      onClick: blocked ? undefined : () => set(next),
+    }
+  }
+
   return (
     <div className={styles.inline}>
       <button
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Decrease ${tweak}`}
-        disabled={
-          disabled || !Number.isFinite(down) || down >= value || down < (input.min ?? -Infinity)
-        }
-        onClick={() => void set(down)}
+        {...buttonProps(down, down < value && down >= (input.min ?? -Infinity))}
       >
         <Icon name="minus" />
       </button>
@@ -509,8 +517,7 @@ function NumberStep({
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Increase ${tweak}`}
-        disabled={disabled || !Number.isFinite(up) || up <= value || up > (input.max ?? Infinity)}
-        onClick={() => void set(up)}
+        {...buttonProps(up, up > value && up <= (input.max ?? Infinity))}
       >
         <Icon name="plus" />
       </button>
