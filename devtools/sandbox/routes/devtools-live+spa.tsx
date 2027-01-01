@@ -127,6 +127,25 @@ const snapshot: Snapshot = {
   ],
 }
 
+// Flip the input contract without temporarily unregistering the command.
+const expandedActions: Snapshot['actions'] = [
+  ...snapshot.actions.map((item) =>
+    item.id === 'save'
+      ? {
+          ...item,
+          input: {
+            fields: {
+              title: { type: 'string' as const },
+              revision: { type: 'integer' as const, minimum: 1, default: 1 },
+            },
+          },
+        }
+      : item,
+  ),
+  createProfiles,
+  metadata,
+]
+
 const records: LogRecord[] = [
   { id: 1, at: '10:15:00', level: 'info', line: 'Counter mounted' },
   { id: 2, at: '10:15:01', level: 'warn', line: 'Slow refresh' },
@@ -258,9 +277,7 @@ export default function LiveWorkspaceFixture() {
           snapshot: mounted
             ? {
                 ...snapshot,
-                actions: showArguments
-                  ? [...snapshot.actions, createProfiles, metadata]
-                  : snapshot.actions,
+                actions: showArguments ? expandedActions : snapshot.actions,
                 tweaks,
                 inspection,
               }

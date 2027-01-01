@@ -39,7 +39,7 @@ Register a command in the inspected app. In **Actions**, choose **Set label**. E
 
 Use **Back to actions** or **Escape** to leave unfinished edits in memory for this session. Choose the action again to resume, or **Discard draft** to restore its defaults. A failed run keeps your edits for retry. A successful run clears the stored draft, so reopening starts from the defaults.
 
-Open **Details** to inspect the returned label. Changing the arguments hides the previous result. After returning to the list, use **Results** to reopen the latest outcome for a command. If the app unregisters an action, DevTools closes its editor, removes its saved outcome and ignores late replies. The app may still finish work that it already started.
+Open **Details** to inspect the returned label. Changing the arguments hides the previous result. After returning to the list, use **Results** to reopen the latest outcome for a command. If the app removes an action or changes its input fields, DevTools closes the old editor, clears its draft and saved outcome, and ignores late replies. The app may still finish work that it already started.
 
 ```tsx
 import { useState } from 'react'

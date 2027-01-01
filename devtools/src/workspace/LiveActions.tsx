@@ -2,11 +2,12 @@ import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppCommandInfo } from 'onyxia/app-commands'
 import {
   type ArgumentsDraft,
   type FieldIssue,
+  actionEditorKey,
   actionFields,
   initialArguments,
   parseArguments,
@@ -16,24 +17,30 @@ import type { Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import { Icon } from '../ui/Icon.js'
 
+type LiveCommand = AppCommandInfo & { editorKey: string }
+
 export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [open, setOpen] = useState<string>()
   const [runs, setRuns] = useState<{
-    pending?: { id: string }
+    pending?: { editorKey: string }
     outcomes: Map<string, Outcome>
     drafts: Map<string, ArgumentsDraft>
     showResult?: string
   }>(() => ({ outcomes: new Map(), drafts: new Map() }))
 
   const { pending, outcomes, drafts, showResult } = runs
-  const running = pending?.id
+  const running = pending?.editorKey
   const [input, setInput] = useState<ArgumentsDraft>({})
   const [error, setError] = useState<FieldIssue>()
-  const actions = session.snapshot.actions
-  const action = actions.find(({ id }) => id === open)
-  const results = actions.filter((item) => outcomes.has(item.id))
+  const actions = useMemo(
+    () => session.snapshot.actions.map((item) => ({ ...item, editorKey: actionEditorKey(item) })),
+    [session.snapshot.actions],
+  )
 
-  const result = results.find((item) => item.id === showResult)
+  const action = actions.find(({ editorKey }) => editorKey === open)
+  const results = actions.filter((item) => outcomes.has(item.editorKey))
+
+  const result = results.find((item) => item.editorKey === showResult)
   const busy = running !== undefined
 
   function closeEditor() {
@@ -47,25 +54,26 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
     closeEditor()
   }
 
-  const removedPending = pending && !actions.some(({ id }) => id === pending.id)
+  const removedPending =
+    pending && !actions.some(({ editorKey }) => editorKey === pending.editorKey)
 
-  const remaining = actions.filter((item) => drafts.has(item.id))
+  const remaining = actions.filter((item) => drafts.has(item.editorKey))
 
   if (removedPending || results.length !== outcomes.size || remaining.length !== drafts.size) {
     setRuns({
       pending: removedPending ? undefined : pending,
-      drafts: new Map(remaining.map(({ id }) => [id, drafts.get(id)!])),
-      outcomes: new Map(results.map(({ id }) => [id, outcomes.get(id)!])),
-      showResult: result?.id,
+      drafts: new Map(remaining.map(({ editorKey }) => [editorKey, drafts.get(editorKey)!])),
+      outcomes: new Map(results.map(({ editorKey }) => [editorKey, outcomes.get(editorKey)!])),
+      showResult: result?.editorKey,
     })
   }
 
-  function setShowResult(id: string | undefined) {
-    setRuns((current) => ({ ...current, showResult: id }))
+  function setShowResult(editorKey: string | undefined) {
+    setRuns((current) => ({ ...current, showResult: editorKey }))
   }
 
-  async function run(id: string, args: Record<string, unknown>) {
-    const request = { id }
+  async function run({ id, editorKey }: LiveCommand, args: Record<string, unknown>) {
+    const request = { editorKey }
 
     setRuns((current) => ({ ...current, pending: request, showResult: undefined }))
 
@@ -86,32 +94,36 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       const drafts = new Map(current.drafts)
 
       if (outcome.ok) {
-        drafts.delete(id)
+        drafts.delete(editorKey)
       }
 
-      return { drafts, outcomes: new Map(current.outcomes).set(id, outcome), showResult: id }
+      return {
+        drafts,
+        outcomes: new Map(current.outcomes).set(editorKey, outcome),
+        showResult: editorKey,
+      }
     })
   }
 
-  function launch(item: AppCommandInfo) {
+  function launch(item: LiveCommand) {
     if (hasFields(item)) {
       setShowResult(undefined)
-      setInput(drafts.get(item.id) ?? initialArguments(item))
+      setInput(drafts.get(item.editorKey) ?? initialArguments(item))
       setError(undefined)
-      setOpen(item.id)
+      setOpen(item.editorKey)
     } else {
-      void run(item.id, {})
+      void run(item, {})
     }
   }
 
-  function edit(item: AppCommandInfo, value?: ArgumentsDraft) {
+  function edit(item: LiveCommand, value?: ArgumentsDraft) {
     setRuns((current) => {
       const drafts = new Map(current.drafts)
 
       if (value) {
-        drafts.set(item.id, value)
+        drafts.set(item.editorKey, value)
       } else {
-        drafts.delete(item.id)
+        drafts.delete(item.editorKey)
       }
 
       return { ...current, drafts, showResult: undefined }
@@ -130,7 +142,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
     setError(parsed.error)
     if (parsed.value) {
-      void run(action.id, parsed.value)
+      void run(action, parsed.value)
     }
   }
 
@@ -139,9 +151,9 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       <div className={styles.bodyCell}>
         {action ? (
           <ActionEditor
-            key={action.id}
+            key={action.editorKey}
             action={action}
-            outcome={showResult === action.id ? outcomes.get(action.id) : undefined}
+            outcome={showResult === action.editorKey ? outcomes.get(action.editorKey) : undefined}
             setInput={(value) => edit(action, value)}
             input={input}
             error={error}
@@ -152,9 +164,9 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
           <div className={cx(styles.content, styles.actionList)}>
             {result && (
               <LiveOutcome
-                key={result.id}
+                key={result.editorKey}
                 title={result.title}
-                outcome={outcomes.get(result.id)!}
+                outcome={outcomes.get(result.editorKey)!}
                 dismiss={() => setShowResult(undefined)}
               />
             )}
@@ -171,7 +183,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       </div>
       {action ? (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
-          {!busy && drafts.has(action.id) && (
+          {!busy && drafts.has(action.editorKey) && (
             <button type="button" className={styles.button} onClick={() => edit(action)}>
               Discard draft
             </button>
@@ -193,9 +205,9 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
             <Menu
               label="Results"
               above
-              actions={results.map(({ id, title }) => ({
+              actions={results.map(({ editorKey, title }) => ({
                 label: title,
-                run: () => setShowResult(id),
+                run: () => setShowResult(editorKey),
               }))}
             >
               Results <Icon name="down" />
@@ -219,12 +231,12 @@ function ActionList({
   drafts,
   launch,
 }: {
-  actions: AppCommandInfo[]
+  actions: LiveCommand[]
   pending: boolean
   running?: string
   outcomes: ReadonlyMap<string, Outcome>
   drafts: ReadonlyMap<string, ArgumentsDraft>
-  launch(action: AppCommandInfo): void
+  launch(action: LiveCommand): void
 }) {
   const groups = Map.groupBy(
     actions,
@@ -238,18 +250,18 @@ function ActionList({
           <h2 className={styles.actionGroupTitle}>{group}</h2>
           {items.map((item) => {
             const config = hasFields(item)
-            const outcome = outcomes.get(item.id)
+            const outcome = outcomes.get(item.editorKey)
             let status = config ? 'Configure' : 'Run'
 
             if (outcome) {
               status = outcome.ok ? 'Succeeded' : 'Failed'
             }
 
-            if (drafts.has(item.id) && (!outcome || outcome.ok)) {
+            if (drafts.has(item.editorKey) && (!outcome || outcome.ok)) {
               status = 'Draft'
             }
 
-            if (running === item.id) {
+            if (running === item.editorKey) {
               status = 'Running'
             }
 
@@ -259,7 +271,7 @@ function ActionList({
 
             return (
               <button
-                key={item.id}
+                key={item.editorKey}
                 type="button"
                 className={styles.actionRow}
                 aria-label={`${config ? 'Configure' : 'Run'} ${item.title}, ${status}`}

@@ -515,7 +515,7 @@ test(
     await button('Configure Save, Draft').tap()
     await button('Run Save').tap()
     await button('Details').tap()
-    await expect(app.getByText('{\n  "title": "Second draft"\n}')).toExist()
+    await expect(app.getByText('{\n  "title": "Second draft",\n  "revision": 1\n}')).toExist()
     await button('Back to actions').tap()
     await expect(button('Configure Save, Succeeded')).toExist()
     await button('Configure Create profiles, Draft').tap()
@@ -524,6 +524,34 @@ test(
     await expect(app.getByText('Enter a value for Profile.name.')).toExist()
     await button('Back to actions').tap()
     await expect(button('Configure Create profiles, Configure')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'changing the input fields for a live command clears its old draft and ignores late replies',
+  async () => {
+    const { app, button, field } = await live('Actions')
+    const save = button('Configure Save, Configure')
+
+    await save.tap()
+    await field('title').fill('Old title')
+    await button('Show argument example').tap()
+    await expect(save).toExist()
+    await save.tap()
+    await expect(field('revision')).toExist()
+    await button('Run Save').tap()
+    await expect(app.getByText('Enter a value for title.')).toExist()
+    await field('title').fill('Revision')
+    await button('Hold next update').tap()
+    await button('Run Save').tap()
+    await button('Hide argument example').tap()
+    await save.tap()
+    await field('title').fill('New title')
+    await button('Run Save').tap()
+    await button('Accept update').tap()
+    await button('Details').tap()
+    await expect(app.getByText(JSON.stringify({ title: 'New title' }, null, 2))).toExist()
   },
   { targets: ['web'] },
 )

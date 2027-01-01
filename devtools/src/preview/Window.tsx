@@ -20,6 +20,7 @@ import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 import { EditorRow } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
+import { actionEditorKey } from '../workspace/action-input.js'
 import { PreviewCommand } from './PreviewCommand.js'
 import { PreviewContext } from './index.js'
 
@@ -316,7 +317,7 @@ function Card({
         ))}
         {single &&
           commands.map((command) => (
-            <PreviewCommand key={command.id} action={command} log={scope.log} />
+            <PreviewCommand key={actionEditorKey(command)} action={command} log={scope.log} />
           ))}
         <h2 className={styles.heading}>Logs</h2>
         {!logs.length && <span className={styles.meta}>No messages</span>}

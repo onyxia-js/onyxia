@@ -15,6 +15,11 @@ export type Argument =
 
 export type FieldIssue = { path: string; message: string }
 
+// A reload can replace a command's fields in one snapshot without removing its ID.
+export function actionEditorKey(action: AppCommandInfo) {
+  return JSON.stringify([action.id, action.input?.fields ?? {}])
+}
+
 export function actionFields(action: Action) {
   return Object.entries(action.input?.fields ?? {})
 }
