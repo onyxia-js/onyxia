@@ -22,7 +22,9 @@ export default {
 
 ### Inspect a connected session
 
-On macOS, open **Sessions** and select a connected app to inspect it. Use **Tweaks** to edit the app's registered settings, **Actions** to run a registered operation, and **Logs** to see console output from that session. Enable console capture in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })` using the [bridge setup example](../bridge/README.md). For example, run `console.warn('Refresh took longer than expected')` in the connected app and search for `refresh` in Logs. Double-click the matching row to clear the search and jump to that entry in the full history. Select a row to copy it. With a log row focused, press **⌘A** then **⌘C** to copy all rows matching the current filter. Use **Clear logs** to clear the viewer. The viewer keeps up to 200 records per connected session while macOS DevTools is open.
+On macOS, open **Sessions** and select a connected app to inspect it. Use **Tweaks** to edit the app's registered settings, **Actions** to run a registered operation, and **Logs** to see console output from that session. Press **⌘F** or **Ctrl+F** in the tab rail or panel to focus the filter in **Logs**, **Tweaks**, or **Styles**.
+
+Enable console capture in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })` using the [bridge setup example](../bridge/README.md). For example, run `console.warn('Refresh took longer than expected')` in the connected app and search for `refresh` in Logs. Double-click the matching row to clear the search and jump to that entry in the full history. Select a row to copy it or Shift-click a second row to select a range. With a log row focused, press **⌘A** then **⌘C** to copy all rows matching the current filter. Use **Clear logs** to clear the viewer. The viewer keeps up to 200 records per connected session while macOS DevTools is open.
 
 ```ts
 import { connectDevtoolsBridge } from '@onyxia-js/devtools/bridge'
@@ -69,6 +71,8 @@ export function Label() {
 ### Choose an editor for a tweak
 
 Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. In a text or number field, press **Enter** to apply your edit or **Escape** to discard the draft. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
+
+Try changing **Radius** to 16. When the app accepts the edit, the footer shows `Radius set to 16`. Switches report on or off. Text and structured edits confirm the setting by name. If the app rejects a text or number edit, you can correct the draft and try again.
 
 ```tsx
 import { useTweak } from 'onyxia/tweaks'
