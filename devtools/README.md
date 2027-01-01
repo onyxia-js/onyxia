@@ -109,6 +109,13 @@ bun run check
 bun run test
 ```
 
+To [review DevTools in its own Gallery](docs/gallery.md#review-devtools-in-gallery), run the inspector journey in both appearances. In desktop DevTools, choose **Open Gallery**. Stop the server before running the desktop tests.
+
+```sh
+bun run gallery:capture
+bun run gallery:serve --appearance dark
+```
+
 To repeat the paired browser test after a build, run the following command. It starts an isolated development server and a temporary relay, checks both directions of the connection with Chromium, then stops both. Running desktop viewers do not discover the test relay.
 
 ```sh

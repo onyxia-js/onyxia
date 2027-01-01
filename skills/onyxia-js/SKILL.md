@@ -446,6 +446,8 @@ Make [scenarios and Gallery recipes](../../devtools/docs/gallery.md#how-commands
 
 For example, model a failed checkout as a scenario that exhausts automatic retries, then succeeds on the next attempt. Use one screenshot recipe for the error and a video recipe that presses the real retry button and waits for confirmation. A test can replay the same scenario and assert that the order appears exactly once.
 
+DevTools itself uses a [scenario and Gallery journey](../../devtools/docs/gallery.md#review-devtools-in-gallery) to exercise the Actions panel. From `devtools/`, run `bun run gallery:capture` to regenerate its web captures and `bun run gallery:serve --appearance dark` to review them. Select **Capture details** for a capture’s recipe, source and output path.
+
 ### Give each flow one owner
 
 Keep synthetic responses in a feature-local fixture module and export each recipe once from a sibling `*.gallery.ts`. Discovery reads these files directly. Avoid re-exporting the same shots from a central index. Keep both modules outside the production import graph. A simple screen only needs a route and a readiness check.

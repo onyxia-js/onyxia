@@ -51,6 +51,13 @@ In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery
 onyxia-gallery serve
 ```
 
+From the repository’s `devtools/` directory, [review DevTools in its own Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#review-devtools-in-gallery). The inspector journey captures a failed export and a successful retry with the same settings.
+
+```sh
+bun run gallery:capture
+bun run gallery:serve --appearance dark
+```
+
 See the [bridge guide](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) for pairing and cleanup.
 
 #### Limitations

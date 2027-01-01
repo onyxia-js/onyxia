@@ -29,6 +29,7 @@ function RailTab({
             ref={button}
             className={styles.tab}
             value={id}
+            data-testid={`devtools-tab-${id}`}
             aria-label={label}
             onFocus={(event) => {
               event.currentTarget.scrollIntoView({

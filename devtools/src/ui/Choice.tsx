@@ -79,6 +79,7 @@ export function Choice<V extends Scalar>({
         {...composeProps(field.triggerProps, { ref })}
         aria-labelledby={undefined}
         aria-label={label}
+        data-testid={`choice-trigger-${label}`}
         aria-invalid={invalid}
         aria-required={required}
         aria-describedby={[field.summaryProps.id, describedBy].filter(Boolean).join(' ')}

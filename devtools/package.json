@@ -14,6 +14,8 @@
     "sandbox": "bun run build && bun scripts/devtools-sandbox.ts",
     "format": "onyxia-fmt",
     "preview": "bun run build && cd sandbox && bun ../dist/preview/cli.js",
+    "gallery:capture": "bun run check && cd sandbox && ONYXIA_CAPTURE_INSPECTOR=1 one test tests/inspector.one.test.ts --target web",
+    "gallery:serve": "bun gallery/cli.web.js serve",
     "test:preview": "cd sandbox && bun ../dist/preview/cli.js --test ../scripts/preview-tests/window.ts",
     "test:package": "bun run build && bun test ./test/"
   },

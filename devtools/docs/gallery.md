@@ -47,6 +47,20 @@ Play videos directly in the grid. Each clip starts muted. Toggle **Mute** to hea
 
 If a catalog contains incomplete captures or duplicate recipe IDs, Gallery keeps the last valid catalog open. Restart the server and choose **Reload** to try again. When the project name changes, reloading clears the search and selection.
 
+## Review DevTools in Gallery
+
+From `devtools/`, capture the Actions panel in light and dark mode, then serve one appearance. Choose **Open Gallery** in desktop DevTools. To switch appearances, stop the server, restart it with `--appearance light` and choose **Reload**.
+
+```sh
+bun run gallery:capture
+bun gallery/cli.web.js list --appearance dark --json
+bun run gallery:serve --appearance dark
+```
+
+The [inspector journey](../scripts/inspector.gallery.ts) opens the sandbox’s `/devtools-review` route. That route activates [studio.retry-export](../sandbox/review.ts) before mounting the viewer. It uses the real action editor with a simulated app. The first export fails and the next succeeds without writing a report or connecting to a relay. The [browser test](../sandbox/tests/inspector.one.test.ts) checks that the name, selected format and switch value survive the retry.
+
+The capture command saves the action list, filled form, format menu, failure and recovery under `devtools/artifacts/gallery/web/{light,dark}/`. The regular test suite replays the journey without replacing those files. Stop the Gallery server before running `bun run test:macos`, which uses the same port.
+
 ## Agent capture workflow
 
 1. List the requested variant. Read the recipe, its source and any project-specific setup. Confirm permission to capture and inspect media. Use an isolated development session with sample credentials and storage. The catalog provides no network isolation.
