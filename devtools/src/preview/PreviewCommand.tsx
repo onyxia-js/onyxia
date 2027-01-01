@@ -17,10 +17,10 @@ type Editor = { input?: ArgumentsDraft; issue?: FieldIssue; pending?: boolean; e
 
 export function PreviewCommand({
   action,
-  log,
+  onResult,
 }: {
   action: AppCommandInfo
-  log(message: string): void
+  onResult(message: string): void
 }) {
   const [editor, setEditor] = useState<Editor>({})
   const { input, pending = false, error } = editor
@@ -49,7 +49,7 @@ export function PreviewCommand({
     try {
       const result = await runAppCommand(action.id, args.value)
 
-      log(title + ' · ' + result.status)
+      onResult(title + ' · ' + result.status)
       if (result.status === 'succeeded') {
         setEditor({})
       } else {

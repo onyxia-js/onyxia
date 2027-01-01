@@ -198,6 +198,7 @@ function Card({
   const [edits, edit] = useState<Record<string, unknown>>({})
   const [logs, setLogs] = useState<string[]>([])
   const [actions, setActions] = useState(new Map<string, () => void>())
+  const [commandRuns, setCommandRuns] = useState(0)
   const [commands, setCommands] = useState<ReturnType<typeof listAppCommands>>([])
   const scope = useMemo(
     () => ({
@@ -248,7 +249,14 @@ function Card({
       return
     }
 
-    const stop = subscribeConsole((e) => scope.log(e.line))
+    return subscribeConsole((e) => scope.log(e.line))
+  }, [single, scope])
+
+  useEffect(() => {
+    if (!single) {
+      return
+    }
+
     let previous = ''
     function refresh() {
       const next = listAppCommands()
@@ -260,18 +268,15 @@ function Card({
       }
     }
 
-    // The example registers its commands and may record styles during mount.
+    // Read availability after React commits the effects of a command or a new example.
     if (Example) {
       refresh()
     }
 
     const timer = setInterval(refresh, 1000)
 
-    return () => {
-      stop()
-      clearInterval(timer)
-    }
-  }, [single, scope, Example])
+    return () => clearInterval(timer)
+  }, [single, Example, commandRuns])
 
   const meta = Example?.preview
   const props = useMemo(() => ({ ...meta?.props, ...edits }), [meta, edits])
@@ -334,7 +339,14 @@ function Card({
         ))}
         {single &&
           commands.map((command) => (
-            <PreviewCommand key={actionEditorKey(command)} action={command} log={scope.log} />
+            <PreviewCommand
+              key={actionEditorKey(command)}
+              action={command}
+              onResult={(line) => {
+                scope.log(line)
+                setCommandRuns((runs) => runs + 1)
+              }}
+            />
           ))}
         {logs.length > 0 && (
           <h2 data-testid="preview-heading-logs" className={styles.heading}>
