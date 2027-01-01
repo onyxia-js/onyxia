@@ -29,7 +29,9 @@ onyxia-gallery serve --platform ios --appearance dark
 
 Choose `web` (default), `ios`, `android`, `macos` or `linux`, with `light` (default) or `dark`. These select the artifact directory. The agent must set the actual device appearance. Use `--group news` to narrow either command. The project name comes from package.json.
 
-One read-only server listens on 127.0.0.1:47831. Restart it after changing recipes or switching projects or variants. Use **Reload** after saving files. Select an entry for its source and output path. **Export** saves a copy. Stale means a project source file is newer than the media, a conservative hint that can include unrelated changes.
+One read-only server listens on 127.0.0.1:47831. Restart it after changing recipes or switching projects or variants. Use **Reload** after saving files. Choose a group and use **Search captures** to match a title, recipe ID, source path, status or media kind. For example, type `missing` to find captures that still need media. When titles repeat, check the recipe ID under the title. **Back to gallery** keeps your group and query. **Clear search** keeps the group.
+
+Select an entry for its source and output path. **Export** saves a copy. Stale means a project source file is newer than the media, a conservative hint that can include unrelated changes.
 
 ## Agent capture workflow
 

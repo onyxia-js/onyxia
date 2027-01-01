@@ -4,7 +4,7 @@ hype: 72
 
 ### Pick web elements and catch startup logs in DevTools
 
-Choose a connected app directly in the desktop viewer. In **Styles**, select **Pick element** and hover over a web element to see its name or selector and dimensions before clicking. Open **Logs** to see console messages captured while the bridge connects. Shift-click to extend a selection or double-click a search result to see the surrounding records. Live tweaks now confirm which setting changed and keep rejected text and number edits available for correction.
+Choose a connected app directly in the desktop viewer. In **Styles**, select **Pick element** and hover over a web element to see its name or selector and dimensions before clicking. Open **Logs** to see console messages captured while the bridge connects. Shift-click to extend a selection or double-click a search result to see the surrounding records. Editing an action’s arguments hides its previous result. Live tweaks now confirm which setting changed and keep rejected text and number edits available for correction.
 
 ```ts
 import { connectDevtoolsBridge, type DevtoolsBridgeOptions } from '@onyxia-js/devtools/bridge'
@@ -19,7 +19,7 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
-The [web preview](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) keeps sample edits separate. Change a tweak, switch apps in **Sessions**, then switch back to resume editing. From the tab rail, press **⌘F** or **Ctrl+F** to focus the filter in **Logs**, **Tweaks**, or **Styles**.
+The [web preview](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) keeps sample edits separate. Change a tweak, switch apps in **Sessions**, then switch back to resume editing. In **Styles**, a new property draft stays with its element until you add or cancel it. From the tab rail, press **⌘F** or **Ctrl+F** to focus the filter in **Logs**, **Tweaks**, or **Styles**.
 
 ```sh
 cd devtools
@@ -32,7 +32,7 @@ Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/dev
 bun run onyxia-preview --test tests/window.one.test.ts --target macos
 ```
 
-In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), select a group and open a video by its title above the playback controls. Reloading a catalog that no longer contains the selected group returns you to all captures.
+In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), search within a group by title, recipe ID, source, status or media kind. Recipe IDs distinguish captures with the same title. Open a video by its title above the playback controls. Reloading a catalog that no longer contains the selected group returns you to all captures.
 
 ```sh
 onyxia-gallery serve
