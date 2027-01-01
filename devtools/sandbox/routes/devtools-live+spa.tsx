@@ -8,6 +8,7 @@ import type {
 
 import { WorkspaceTabs } from '@onyxia-js/devtools/ui'
 import { useState } from 'react'
+import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import { BrowserPick } from '../components/BrowserPick'
 
 const action = {
@@ -135,6 +136,7 @@ export default function LiveWorkspaceFixture() {
       <button type="button" onClick={() => setMounted(!mounted)}>
         {mounted ? 'Unmount example' : 'Mount example'}
       </button>
+      <WorkspaceInputs />
       <BrowserPick onPick={setInspection} />
       {inspection.picking && (
         <button

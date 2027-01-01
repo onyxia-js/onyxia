@@ -5,6 +5,10 @@ import { useState } from 'react'
 export function WorkspaceInputs() {
   const [focus, setFocus] = useState('')
 
+  if (!new URLSearchParams(window.location.search).has('inputs')) {
+    return null
+  }
+
   function key(key: string, ctrlKey = false) {
     const target = document.activeElement
 
