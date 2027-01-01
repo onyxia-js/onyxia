@@ -148,6 +148,16 @@ export function initialArguments(action: Action): ArgumentsDraft {
   return Object.fromEntries(actionFields(action).map(([name, field]) => [name, newArgument(field)]))
 }
 
+// A literal "a.b" must not share a label or validation target with b inside a.
+// A trailing number can also collide with a list item such as "People 1".
+export function argumentPath(name: string, parent = '') {
+  if (!name || /[.\[\]"]| \d+$/.test(name)) {
+    return parent + '[' + JSON.stringify(name) + ']'
+  }
+
+  return parent ? parent + '.' + name : name
+}
+
 export function parseArguments(
   action: Action,
   input: ArgumentsDraft,
@@ -167,7 +177,7 @@ export function parseArguments(
       return Object.fromEntries(
         Object.entries(draft.fields).map(([key, child]) => [
           key,
-          read(field.fields?.[key] ?? { type: 'string' }, child, path + '.' + key),
+          read(field.fields?.[key] ?? { type: 'string' }, child, argumentPath(key, path)),
         ]),
       )
     }
@@ -255,7 +265,11 @@ export function parseArguments(
   const value = Object.fromEntries(
     actionFields(action).map(([name, field]) => [
       name,
-      read(field, Object.hasOwn(input, name) ? input[name] : newArgument(field), name),
+      read(
+        field,
+        Object.hasOwn(input, name) ? input[name] : newArgument(field),
+        argumentPath(name),
+      ),
     ]),
   )
 

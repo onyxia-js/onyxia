@@ -60,6 +60,24 @@ test('list validation locates the invalid nested field and accepts a corrected d
   expect(parseArguments(command, draft)).toEqual({ value: { rows: [{ count: 0 }] } })
 })
 
+test('literal list-like names do not share an error target with an indexed field', () => {
+  const command = {
+    input: {
+      fields: {
+        'items 1': { type: 'string' },
+        items: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  } as const
+
+  const draft = initialArguments(command)
+
+  expect(parseArguments(command, draft).error?.path).toBe('["items 1"]')
+  draft['items 1'] = newArgument({ type: 'string' }, 'First')
+  draft.items = { kind: 'list', items: [newArgument({ type: 'string' })] }
+  expect(parseArguments(command, draft).error?.path).toBe('items 1')
+})
+
 test('an enum requires a selection and retains the selected primitive type', () => {
   const field = { type: 'integer', enum: [1, 2] } as const
   const command = { input: { fields: { level: field } } }

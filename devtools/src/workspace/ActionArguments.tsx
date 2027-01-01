@@ -8,6 +8,7 @@ import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import {
   actionFields,
+  argumentPath,
   valueTypes,
   type ValueType,
   newArgument,
@@ -41,7 +42,7 @@ export function ActionArguments({
           first={index === 0}
           added={added}
           name={name}
-          path={name}
+          path={argumentPath(name)}
           field={field}
           draft={Object.hasOwn(input, name) ? input[name] : newArgument(field)}
           change={(value) => setInput({ ...input, [name]: value })}
@@ -305,7 +306,7 @@ function Field(props: FieldProps) {
               key={key}
               first={props.first && !!field?.fields && index === 0}
               name={key}
-              path={path + '.' + key}
+              path={argumentPath(key, path)}
               field={field?.fields?.[key]}
               draft={item}
               added={added}

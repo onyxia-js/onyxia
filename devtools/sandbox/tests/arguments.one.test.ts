@@ -145,6 +145,45 @@ test(
 )
 
 test(
+  'a dotted property and a nested field have distinct names and validation targets',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Set metadata',
+      '/devtools-live?inputs',
+    )
+
+    const add = async (path: string, key: string) => {
+      await field(path + ' property name').fill(key)
+      await button('Add ' + path).tap()
+    }
+
+    await add('Properties', 'delivery.code')
+    await app.getByRole('combobox', { name: 'Properties type' }).tap()
+    await app.getByRole('option', { name: 'Group' }).tap()
+    await add('Properties', 'delivery')
+    await add('Properties.delivery', 'code')
+    await run.tap()
+    await expect(app.getByRole('alert')).toHaveCount(1)
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Properties["delivery.code"]')
+    await field('Properties["delivery.code"]').fill('flat')
+    await run.tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Properties.delivery.code')
+    await field('Properties.delivery.code').fill('nested')
+    await app.getByRole('combobox', { name: 'Audience' }).tap()
+    await app.getByRole('option', { name: 'Team' }).tap()
+    await run.tap()
+    await button('Details').tap()
+
+    const Properties = { 'delivery.code': 'flat', delivery: { code: 'nested' } }
+
+    await expect(app.getByText(JSON.stringify({ Properties, Audience: 'Team' }, null, 2))).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'short action panels reveal validation and the latest outcome after a run',
   async () => {
     const app = await open({ path: '/devtools-live?inputs', width: 380, height: 555 })
