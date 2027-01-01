@@ -220,7 +220,7 @@ function AddProperty({
       ref={form}
       className={styles.addProperty}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') {
+        if (!event.nativeEvent.isComposing && event.key === 'Escape') {
           event.preventDefault()
           setDraft()
         }

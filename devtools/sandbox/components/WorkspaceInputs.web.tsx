@@ -89,10 +89,11 @@ export function WorkspaceInputs() {
     return null
   }
 
-  function key(key: string, modifier?: 'ctrl' | 'meta') {
+  function key(key: string, modifier?: 'ctrl' | 'meta' | 'composition') {
     const target = document.activeElement
     const options = {
       key,
+      isComposing: modifier === 'composition',
       ctrlKey: modifier === 'ctrl',
       metaKey: modifier === 'meta',
       bubbles: true,
@@ -327,6 +328,12 @@ export function WorkspaceInputs() {
           Ctrl+{name}
         </button>
       ))}
+      {inputs === 'ime' && (
+        <>
+          <button onClick={() => key('Enter', 'composition')}>IME Enter</button>
+          <button onClick={() => key('Escape', 'composition')}>IME Escape</button>
+        </>
+      )}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
       {inputs === 'requests' && (
         <>

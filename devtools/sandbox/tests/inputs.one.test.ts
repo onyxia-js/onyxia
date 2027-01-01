@@ -460,3 +460,34 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'input method keys leave the live tweak draft, log filter and element picker intact',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=ime', width: 580, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const tab = (name: string) => app.getByRole('tab', { name }).tap()
+    const field = (name: string) => app.getByRole('textbox', { name })
+
+    await tab('Tweaks')
+    await field('Title').fill('東京')
+    await button('IME Enter').tap()
+    await app.clock.settle()
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
+    await button('IME Escape').tap()
+    await button('Enter').tap()
+    await expect(app.getByTestId('overrides')).toHaveText('{"title":"東京"}')
+    await tab('Logs')
+    await field('Find in logs').fill('slow')
+    await button('IME Escape').tap()
+    await expect(app.getByText('Request failed')).toHaveCount(0)
+    await button('Escape').tap()
+    await expect(app.getByText('Request failed')).toExist()
+    await tab('Styles')
+    await button('Pick element').tap()
+    await field('Filter CSS calls').tap()
+    await button('IME Escape').tap()
+    await expect(button('Cancel pick')).toExist()
+  },
+  { targets: ['web'] },
+)

@@ -282,6 +282,10 @@ function TweakEditor({
                 value={draft?.text ?? String(current)}
                 onInput={(event) => setDraft({ text: event.currentTarget.value })}
                 onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing || event.defaultPrevented) {
+                    return
+                  }
+
                   if (event.key === 'Escape' && draft !== undefined) {
                     event.preventDefault()
                     setDraft(undefined)

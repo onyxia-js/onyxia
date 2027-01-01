@@ -292,7 +292,7 @@ function LogToolbar({
         value={query}
         onChange={(event) => changeQuery(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && query) {
+          if (!event.nativeEvent.isComposing && event.key === 'Escape' && query) {
             event.preventDefault()
             changeQuery('')
           }

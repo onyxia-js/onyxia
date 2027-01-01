@@ -88,7 +88,12 @@ export function PreviewCommand({
       aria-label={title}
       onSubmit={(event) => event.preventDefault()}
       onKeyDown={(event) => {
-        if (!event.defaultPrevented && !pending && event.key === 'Escape') {
+        if (
+          !event.defaultPrevented &&
+          !pending &&
+          !event.nativeEvent.isComposing &&
+          event.key === 'Escape'
+        ) {
           setEditor({})
         }
       }}

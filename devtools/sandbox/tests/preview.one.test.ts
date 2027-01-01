@@ -318,7 +318,7 @@ test(
 test(
   'viewer preview keeps unfinished properties with their element until added or discarded',
   async () => {
-    const app = await open({ path: path + '?inputs', width: 520, height: 600 })
+    const app = await open({ path: path + '?inputs=ime', width: 520, height: 600 })
     const button = (name: string) => app.getByRole('button', { name })
     const field = (name: string) => app.getByRole('textbox', { name })
     const pick = async (name: string) => {
@@ -339,6 +339,8 @@ test(
     await expect(field('Property name')).toHaveCount(0)
     await button('Add property').tap()
     await field('Property name').fill('width')
+    await button('IME Escape').tap()
+    await expect(field('Property name')).toExist()
     await button('Escape').tap()
     await expect(field('Property name')).toHaveCount(0)
     await pick('HomeScreen main#home')

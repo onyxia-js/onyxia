@@ -165,7 +165,7 @@ test(
 test(
   'preview actions explain a temporary block and reuse the original draft on recovery',
   async () => {
-    const app = await open({ path, width: 1160, height: 740 })
+    const app = await open({ path: path + '?inputs=ime', width: 1160, height: 740 })
     const button = (name: string) => app.getByRole('button', { name })
     const reason = app.getByText('Reconnect to rename.')
 
@@ -175,6 +175,8 @@ test(
     await app.clock.advance(1100)
     await button('Configure Rename').tap()
     await app.getByRole('textbox', { name: 'name' }).fill('Sample')
+    await button('IME Escape').tap()
+    await expect(button('Run Rename')).toExist()
     await button('Disconnect').tap()
     await app.clock.advance(1100)
     await expect(reason).toExist()
