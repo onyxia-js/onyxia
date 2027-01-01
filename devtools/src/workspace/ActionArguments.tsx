@@ -31,12 +31,15 @@ export function ActionArguments({
   error?: FieldIssue
   children?: ReactNode
 }) {
+  const added = useRef<Argument | null>(null)
+
   return (
     <>
       {actionFields(action).map(([name, field], index) => (
         <Field
           key={name}
           first={index === 0}
+          added={added}
           name={name}
           path={name}
           field={field}
@@ -60,7 +63,7 @@ type FieldProps = {
   disabled: boolean
   error?: FieldIssue
   change(value: Argument): void
-  added?: RefObject<Argument | null>
+  added: RefObject<Argument | null>
   remove?(): void
 }
 
@@ -106,6 +109,23 @@ function fieldHint(field?: AppCommandField) {
   return rangeHint(field.minimum, field.maximum)
 }
 
+// A fixed object has no editor of its own. Its first field can itself be a group.
+function firstEditor(value: Argument, field?: AppCommandField): Argument {
+  if (value.kind === 'group' && field?.fields) {
+    const first = Object.entries(value.fields)[0]
+
+    if (first) {
+      return firstEditor(first[1], field.fields[first[0]])
+    }
+  }
+
+  if (value.kind === 'list' && value.items.length) {
+    return firstEditor(value.items[0], field?.items)
+  }
+
+  return value
+}
+
 function Field(props: FieldProps) {
   const { name, path, field, draft, disabled, error, change, remove, added } = props
   const invalid = error?.path === path
@@ -133,7 +153,6 @@ function Field(props: FieldProps) {
 
   const row = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-  const addedChild = useRef<Argument | null>(null)
   const focusAfterRender = useRef(props.first && (draft.kind !== 'list' || !draft.items.length))
 
   // Removing from a full list brings Add back on the next render.
@@ -150,7 +169,7 @@ function Field(props: FieldProps) {
   // An inserted field appears before the Add button in tab order. Only focus it
   // on insertion, so returning to a saved draft leaves focus alone.
   useEffect(() => {
-    const inserted = added?.current === draft
+    const inserted = added.current === draft
 
     if (!inserted && !invalid) {
       return
@@ -250,7 +269,7 @@ function Field(props: FieldProps) {
               path={path + ' ' + (index + 1)}
               field={field?.items}
               draft={item}
-              added={addedChild}
+              added={added}
               disabled={disabled}
               error={error}
               change={(value) =>
@@ -272,7 +291,7 @@ function Field(props: FieldProps) {
               describedBy={describedBy}
               disabled={disabled}
               add={(value) => {
-                addedChild.current = value
+                added.current = firstEditor(value, field?.items)
                 change({ ...draft, items: [...draft.items, value] })
               }}
             />
@@ -289,7 +308,7 @@ function Field(props: FieldProps) {
               path={path + '.' + key}
               field={field?.fields?.[key]}
               draft={item}
-              added={addedChild}
+              added={added}
               disabled={disabled}
               error={error}
               change={(value) => change({ ...draft, fields: { ...draft.fields, [key]: value } })}
@@ -320,7 +339,7 @@ function Field(props: FieldProps) {
               }}
               disabled={disabled}
               add={(value, key) => {
-                addedChild.current = value
+                added.current = value
                 change({
                   ...draft,
                   propertyName: undefined,

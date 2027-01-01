@@ -277,6 +277,38 @@ test(
 )
 
 test(
+  'new object list items focus the first nested field even when Add disappears',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Invite profiles',
+      '/devtools-live?inputs',
+    )
+
+    const add = button('Add People')
+
+    for (const [index, name] of ['River', 'Taylor'].entries()) {
+      const path = 'People ' + (index + 1) + '.profile.name'
+
+      await add.tap()
+      await button('Read focus').tap()
+      await expect(app.getByTestId('focus')).toHaveText(path)
+      await field(path).fill(name)
+    }
+
+    await expect(add).toHaveCount(0)
+    await button('Remove People 1').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Add People')
+    await run.tap()
+    await button('Details').tap()
+    await expect(
+      app.getByText(JSON.stringify({ People: [{ profile: { name: 'Taylor' } }] }, null, 2)),
+    ).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'bounded lists focus Add, explain missing items and enforce the limit after removal',
   async () => {
     const { app, button, field, run } = await openProfileAction(

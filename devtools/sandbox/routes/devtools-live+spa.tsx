@@ -179,6 +179,23 @@ const expandedActions: Snapshot['actions'] = [
   },
   {
     ...action,
+    id: 'profiles.invite',
+    title: 'Invite profiles',
+    input: {
+      fields: {
+        People: {
+          type: 'array',
+          maxItems: 2,
+          items: {
+            type: 'object',
+            fields: { profile: { type: 'object', fields: { name: { type: 'string' } } } },
+          },
+        },
+      },
+    },
+  },
+  {
+    ...action,
     id: 'profiles.compare',
     title: 'Compare profiles',
     input: {
