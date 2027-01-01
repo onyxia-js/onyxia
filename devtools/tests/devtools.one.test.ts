@@ -129,7 +129,14 @@ async function withRelay(
                         Folder: { type: 'string', description: 'Output folder' },
                         Copies: { type: 'integer', minimum: 1, default: 1 },
                         Compress: { type: 'boolean', default: false },
-                        Format: { type: 'string', enum: ['Plain text', 'Markdown', 'HTML'] },
+                        Format: {
+                          type: 'string',
+                          enum: [
+                            'Plain text',
+                            'Markdown with embedded images and document metadata',
+                            'HTML',
+                          ],
+                        },
                         Labels: { type: 'array', items: { type: 'string' } },
                       },
                     },
@@ -390,7 +397,10 @@ test(
       await field('Labels 1').fill('Review')
       await app.getByRole('combobox', { name: 'Format' }).tap()
       await app.clock.settle()
-      await app.getByTestId('choice-Format-Markdown').tap()
+      await app
+        .getByTestId('choice-Format-Markdown with embedded images and document metadata')
+        .tap()
+
       await button('Run Export').tap()
       await waitFor(app.getByText('Succeeded'), 'export result')
       expect(await web.invocation).toEqual({
@@ -400,7 +410,7 @@ test(
           Folder: 'Drafts',
           Copies: 3,
           Compress: false,
-          Format: 'Markdown',
+          Format: 'Markdown with embedded images and document metadata',
           Labels: ['Review'],
         },
       })

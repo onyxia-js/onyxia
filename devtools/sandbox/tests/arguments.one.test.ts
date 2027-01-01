@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
-async function openProfileAction(title = 'Create profiles') {
-  const app = await open({ path: '/devtools-live', width: 420, height: 820 })
+async function openProfileAction(title = 'Create profiles', path = '/devtools-live') {
+  const app = await open({ path, width: 420, height: 820 })
   const button = (name: string) => app.getByRole('button', { name })
   const field = (name: string) => app.getByRole('textbox', { name })
 
@@ -137,6 +137,30 @@ test(
     await expect(app.getByTestId('panel-metrics')).toHaveText('Status visible')
     await button('Details').tap()
     await expect(button('Hide details')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'long choices with a shared prefix show the full selection and send the right value',
+  async () => {
+    const { app, run, button } = await openProfileAction('Set metadata', '/devtools-live?inputs')
+    const audience = app.getByRole('combobox', { name: 'Audience' })
+    const name = 'Everyone with access to the shared workspace including external collaborators'
+
+    await audience.tap()
+    await app.getByRole('option', { name }).tap()
+    await button('Measure panel').tap()
+
+    const metrics = await app.getByTestId('panel-metrics').text()
+
+    expect(metrics.includes('button')).toBe(true)
+    expect(metrics.includes('clipped')).toBe(false)
+    await run.tap()
+    await button('Details').tap()
+    await expect(
+      app.getByText(JSON.stringify({ Properties: {}, Audience: name }, null, 2)),
+    ).toExist()
   },
   { targets: ['web'] },
 )

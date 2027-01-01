@@ -47,7 +47,15 @@ const metadata: Snapshot['actions'][number] = {
   input: {
     fields: {
       Properties: { type: 'object' },
-      Audience: { type: 'string', enum: ['Team', 'Public'] },
+      Audience: {
+        type: 'string',
+        enum: [
+          'Team',
+          'Public',
+          'Everyone with access to the shared workspace except external collaborators',
+          'Everyone with access to the shared workspace including external collaborators',
+        ],
+      },
     },
   },
 }

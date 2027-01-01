@@ -44,6 +44,17 @@ export function WorkspaceInputs() {
       const { height } = field.getBoundingClientRect()
 
       if (height) {
+        const label = field.querySelector('span')
+
+        if (
+          label &&
+          (label.scrollWidth > label.clientWidth ||
+            label.scrollHeight > label.clientHeight ||
+            label.clientHeight > height)
+        ) {
+          sizes.add('clipped')
+        }
+
         sizes.add(`${field.localName} ${height}/${getComputedStyle(field).fontSize}`)
       }
     }
