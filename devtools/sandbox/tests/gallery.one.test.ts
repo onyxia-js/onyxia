@@ -572,7 +572,9 @@ test(
       await search.fill('unavailable')
       await expect(app.getByText('unavailable')).toHaveCount(0)
       await expect(button('Retry')).toHaveCount(0)
+      await button('Reload').tap()
       await button('Report').tap()
+      await waitFor(button('Retry'), 'still unavailable after reloading')
       await expect(button('Fit width')).toHaveCount(0)
       restored = true
       await button('Retry').tap()
@@ -586,6 +588,10 @@ test(
       await expect(app.getByTestId('focus')).toHaveText('Exporting…')
       await button('Cancel save').tap()
       await expect(app.getByText('Export cancelled.')).toExist()
+      await button('Back to gallery').tap()
+      await expect(app.getByText('No matching captures.')).toExist()
+      await search.fill('ready')
+      await button('Report').tap()
       project = 'Workspace'
       await button('Reload').tap()
       await waitFor(app.getByText('Workspace'), 'updated project')

@@ -39,7 +39,7 @@ export function GalleryCatalog({
   save(name: string, bytes: Uint8Array): Promise<SaveResult>
 }) {
   const [catalog, setCatalog] = useState<Catalog>()
-  const [failedMedia, setFailedMedia] = useState(() => new Set<string>())
+  const [failedMedia, setFailedMedia] = useState(() => new Map<string, 'failed' | 'retrying'>())
   const [selection, select] = useState('')
   const [filter, setFilter] = useState('')
   const [fitWidth, setFitWidth] = useState(false)
@@ -127,16 +127,23 @@ export function GalleryCatalog({
         select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
       }
 
-      // Unchanged video URLs keep their player and its error across catalog reloads.
-      setFailedMedia(
-        (previous) =>
-          new Set(
-            next.entries
-              .filter((entry) => entry.kind === 'video' && catalog?.project === next.project)
-              .map(mediaURL)
-              .filter((url) => previous.has(url)),
-          ),
-      )
+      // Keep broken screenshots in filtered results until the image actually loads.
+      // Videos retain their player and retry through its controls.
+      setFailedMedia((previous) => {
+        const failures = new Map<string, 'failed' | 'retrying'>()
+
+        if (catalog?.project === next.project) {
+          for (const entry of next.entries) {
+            const url = mediaURL(entry)
+
+            if (previous.has(url)) {
+              failures.set(url, entry.kind === 'shot' ? 'retrying' : 'failed')
+            }
+          }
+        }
+
+        return failures
+      })
 
       setCatalog(next)
     } catch {
@@ -181,7 +188,7 @@ export function GalleryCatalog({
   }
 
   function reportFailure(url: string) {
-    setFailedMedia((previous) => new Set(previous).add(url))
+    setFailedMedia((previous) => new Map(previous).set(url, 'failed'))
   }
 
   function reportReady(url: string) {
@@ -190,7 +197,7 @@ export function GalleryCatalog({
         return previous
       }
 
-      const next = new Set(previous)
+      const next = new Map(previous)
 
       next.delete(url)
       return next
@@ -223,6 +230,8 @@ export function GalleryCatalog({
       entry.source,
       entry.output,
       captureStatus(entry),
+      // A ready/stale filter must also mount the image so its retry can finish.
+      failedMedia.get(mediaURL(entry)) === 'retrying' ? entry.status : '',
       kindLabel[entry.kind],
       entry.platform,
       entry.appearance,
@@ -437,7 +446,7 @@ export function GalleryCatalog({
           const shot =
             entry.kind === 'shot' &&
             entry.media &&
-            (status === 'unavailable' ? (
+            (failedMedia.get(url) === 'failed' ? (
               <span className={styles.missing} role="status">
                 <strong>Screenshot unavailable</strong>
                 {current && (
@@ -459,6 +468,7 @@ export function GalleryCatalog({
                 src={url}
                 alt={entry.title}
                 onError={() => reportFailure(url)}
+                onLoad={() => reportReady(url)}
               />
             ))
 
