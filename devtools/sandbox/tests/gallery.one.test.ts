@@ -289,38 +289,65 @@ const clip = {
   updated: 1,
 }
 
+function serveClip({ failFirst = false } = {}) {
+  let attempts = 0
+  let catalogs = 0
+
+  return Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch(request) {
+      const { pathname } = new URL(request.url)
+      const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+
+      if (pathname === '/') {
+        const title = ++catalogs === 1 ? clip.title : 'Updated clip'
+
+        return Response.json({ project: 'Store', entries: [{ ...clip, title }] }, { headers })
+      }
+
+      if (pathname === '/' + clip.media) {
+        attempts++
+        if (!failFirst || attempts > 1) {
+          return new Response(Bun.file('../../sandbox/public/video/clip.mp4'), { headers })
+        }
+      }
+
+      return new Response(null, { status: 404, headers })
+    },
+  })
+}
+
 test(
   'Gallery videos start muted and the Mute control updates the playback surface',
   async () => {
-    const app = await open({
-      path: path + '?inputs',
-      fetch: {
-        'https://gallery.invalid/': {
-          body: JSON.stringify({ project: 'Store', entries: [clip] }),
-        },
-      },
-    })
+    const server = serveClip()
 
-    const button = (name: string) => app.getByRole('button', { name })
-    const checkMute = async (muted: boolean) => {
-      await app.clock.settle()
-      await button('Measure panel').tap()
+    try {
+      const app = await open({ path: path + '?inputs=mute&mediaPort=' + server.port })
+      const button = (name: string) => app.getByRole('button', { name })
+      const checkMute = async (muted: boolean) => {
+        await app.clock.settle()
+        await button('Measure panel').tap()
 
-      const icons = `play backFive forwardFive ${muted ? 'muted' : 'volume'}`
+        const icons = `play backFive forwardFive ${muted ? 'muted' : 'volume'}`
 
-      expect(
-        (await app.getByTestId('panel-metrics').text()).startsWith(
-          `Muted ${muted}, pressed ${muted}, ${icons}`,
-        ),
-      ).toBe(true)
+        expect(
+          (await app.getByTestId('panel-metrics').text()).startsWith(
+            `Muted ${muted}, pressed ${muted}, ${icons}`,
+          ),
+        ).toBe(true)
+      }
+
+      await button('Catalog').tap()
+      await checkMute(true)
+      await button('Mute').tap()
+      await checkMute(false)
+      await button('Mute').tap()
+      await checkMute(true)
+    } finally {
+      server.stop(true)
     }
-
-    await button('Catalog').tap()
-    await checkMute(true)
-    await button('Mute').tap()
-    await checkMute(false)
-    await button('Mute').tap()
-    await checkMute(true)
   },
   { targets: ['web'] },
 )
@@ -449,34 +476,15 @@ test(
 test(
   'Gallery retries a missing clip and plays, pauses and seeks in the browser',
   async () => {
-    let attempts = 0
-    let catalogs = 0
-    const server = Bun.serve({
-      hostname: '127.0.0.1',
-      port: 0,
-      fetch(request) {
-        const { pathname } = new URL(request.url)
-        const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
-
-        if (pathname === '/') {
-          const title = ++catalogs === 1 ? clip.title : 'Updated clip'
-
-          return Response.json({ project: 'Store', entries: [{ ...clip, title }] }, { headers })
-        }
-
-        if (pathname === '/' + clip.media) {
-          attempts++
-          if (attempts > 1) {
-            return new Response(Bun.file('../../sandbox/public/video/clip.mp4'), { headers })
-          }
-        }
-
-        return new Response(null, { status: 404, headers })
-      },
-    })
+    const server = serveClip({ failFirst: true })
 
     try {
-      const app = await open({ path: path + '?inputs=playback&mediaPort=' + server.port })
+      const app = await open({
+        width: 340,
+        height: 550,
+        path: path + '?inputs=playback&mediaPort=' + server.port,
+      })
+
       const button = (name: string) => app.getByRole('button', { name })
 
       await button('Catalog').tap()
@@ -484,6 +492,8 @@ test(
       const search = app.getByRole('textbox', { name: 'Search captures' })
 
       await waitFor(button('Retry'), 'unavailable video')
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Compact retry')
       await search.fill('video unavailable')
       await button('Reload').tap()
       await button('Updated clip').tap()

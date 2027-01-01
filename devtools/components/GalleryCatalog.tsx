@@ -496,6 +496,7 @@ export function GalleryCatalog({
               {entry.media && entry.kind === 'video' && (
                 <CaptureVideo
                   key={url}
+                  unavailable={status === 'unavailable'}
                   url={url}
                   title={entry.title}
                   onError={() => reportFailure(url)}
@@ -554,11 +555,13 @@ function CaptureHeading({ entry, badge }: { entry: typeof entrySchema.infer; bad
 }
 
 function CaptureVideo({
+  unavailable,
   url,
   title,
   onError,
   onReady,
 }: {
+  unavailable: boolean
   url: string
   title: string
   onError(): void
@@ -577,7 +580,7 @@ function CaptureVideo({
       controls={(player) => (
         <VideoControls
           player={player}
-          className={styles.transport}
+          className={unavailable ? styles.failedTransport : styles.transport}
           icons={{
             play: <Icon name="play" size={18} />,
             pause: <Icon name="pause" size={18} />,
@@ -594,7 +597,9 @@ function CaptureVideo({
         />
       )}
       style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-      surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
+      surfaceStyle={
+        unavailable ? { height: 0 } : { width: '100%', aspectRatio: 1.5, maxHeight: 360 }
+      }
     />
   )
 }

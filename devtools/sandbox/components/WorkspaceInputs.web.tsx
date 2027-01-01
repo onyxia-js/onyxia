@@ -254,6 +254,18 @@ export function WorkspaceInputs() {
     const mute = document.querySelector('[data-video-control="mute"]')
 
     if (video && inputs === 'playback') {
+      const retry = document.querySelector('[data-video-control="retry"]')
+
+      if (retry) {
+        setMetrics(
+          video.clientHeight === 0 && !mute?.clientWidth && retry.clientWidth > 0
+            ? 'Compact retry'
+            : 'Inactive controls',
+        )
+
+        return
+      }
+
       setMetrics(video.paused ? 'Paused at ' + video.currentTime : 'Playing')
       return
     }
