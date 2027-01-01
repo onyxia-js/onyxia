@@ -463,7 +463,6 @@ export function GalleryCatalog({
                   </span>
                   {repeated && <code className={styles.identifier}>{entry.id}</code>}
                   {shot}
-                  {missing}
                 </button>
               )}
               {entry.media && entry.kind === 'video' && (
