@@ -108,7 +108,7 @@ From `devtools/`, run the web preview with sample data. The **Preview** badge id
 bun run web
 ```
 
-Run the checks from `devtools/`. The test command builds the package and runs the Bun, headless and Chromium suites. Use `bun run test:web` to repeat just the Chromium tests after a build.
+Run the checks from `devtools/`. The test command builds the package and runs Bun, headless One and headless Chromium tests in the background, including the paired live check. Use `bun run test:web` to repeat just the Chromium tests after a build.
 
 ```sh
 bun run check
@@ -128,7 +128,7 @@ To repeat the paired browser test after a build, run the following command. It s
 bun run test:paired
 ```
 
-On macOS, run the native tests separately. This builds and exercises the desktop viewer, Gallery and a temporary component preview app. The desktop runner needs Accessibility access. Stop any running sandbox relays and Gallery server first. The tests use desktop discovery and serve a fixture catalog on port 47831.
+Run the native macOS tests separately when you can give them desktop focus. They open real windows and can interrupt typing. This builds and exercises the desktop viewer, Gallery and a temporary component preview app. The desktop runner needs Accessibility access. Stop any running sandbox relays and Gallery server first. The tests use desktop discovery and serve a fixture catalog on port 47831.
 
 ```sh
 bun run test:macos
