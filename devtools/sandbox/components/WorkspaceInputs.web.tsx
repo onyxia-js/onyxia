@@ -131,6 +131,18 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'action-icons') {
+      const icons = Array.from(
+        document.querySelectorAll('button[aria-label^="Run "], button[aria-label^="Configure "]'),
+      )
+        .filter((button) => button.getAttribute('aria-label')?.includes(', '))
+        .map((button) => button.querySelector('svg')?.getAttribute('data-icon'))
+        .filter(Boolean)
+
+      setMetrics(icons.sort().join(' '))
+      return
+    }
+
     if (inputs === 'search') {
       const field = document.querySelector<HTMLInputElement>('input[aria-label="Search"]')
 

@@ -1,3 +1,4 @@
+import { ActionRow } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
@@ -132,16 +133,15 @@ export function ActionsPanel({
               {group.actions.map((item) => {
                 const outcome = results.find((result) => result.action.id === item.id)
 
-                const draft = drafts.has(item.id)
-                const intent = item.fields ? 'Configure' : 'Run'
-                const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : intent
+                const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : undefined
 
                 return (
-                  <button
+                  <ActionRow
                     key={item.id}
-                    ref={filtered.rowRef(item.id)}
-                    type="button"
-                    className={styles.actionRow}
+                    rowRef={filtered.rowRef(item.id)}
+                    title={item.title}
+                    configure={!!item.fields}
+                    status={drafts.has(item.id) ? 'Draft' : status}
                     onClick={() => {
                       if (item.fields) {
                         setDetail(undefined)
@@ -151,13 +151,7 @@ export function ActionsPanel({
                         run(item)
                       }
                     }}
-                  >
-                    <span>{item.title}</span>
-                    <span className={cx(styles.meta, styles.inline)}>
-                      {!draft && !outcome && <Icon name={item.fields ? 'tweaks' : 'play'} />}
-                      {draft ? 'Draft' : status}
-                    </span>
-                  </button>
+                  />
                 )
               })}
             </section>

@@ -623,3 +623,47 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'live commands still show what clicking a failed action or draft will do',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=action-icons', width: 388, height: 850 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await tap('Run Refresh')
+    await tap('Configure Save')
+    await app.getByRole('textbox', { name: 'title' }).fill('Draft')
+    await tap('Back to actions')
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('play tweaks')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'sample commands distinguish immediate actions from forms after success',
+  async () => {
+    const app = await open({
+      path: '/devtools-preview?inputs=action-icons',
+      width: 388,
+      height: 800,
+    })
+
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await app.getByText('Navigate to route').tap()
+    await tap('Run action')
+    await tap('Back to actions')
+    await app.getByText('Inspect app state').tap()
+    await expect(
+      app.getByRole('button', { name: 'Configure Navigate to route, Succeeded' }),
+    ).toExist()
+
+    await expect(app.getByRole('button', { name: 'Run Inspect app state, Succeeded' })).toExist()
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('play tweaks')
+  },
+  { targets: ['web'] },
+)

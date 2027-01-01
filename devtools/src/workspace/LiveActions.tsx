@@ -1,3 +1,4 @@
+import { ActionRow } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
@@ -294,8 +295,7 @@ function ActionList({
           {items.map((item) => {
             const config = hasFields(item)
             const outcome = outcomes.get(item.editorKey)
-            const intent = config ? 'Configure' : 'Run'
-            let status: string = intent
+            let status: string | undefined
 
             if (outcome) {
               status = outcome.ok ? 'Succeeded' : 'Failed'
@@ -314,24 +314,16 @@ function ActionList({
             }
 
             return (
-              <button
+              <ActionRow
                 key={item.editorKey}
-                ref={rowRef(item.id)}
-                type="button"
-                className={styles.actionRow}
-                aria-label={`${intent} ${item.title}${status === intent ? '' : ', ' + status}`}
+                rowRef={rowRef(item.id)}
+                title={item.title}
+                configure={config}
+                status={status}
                 disabled={!item.availability.ready || (pending && running !== item.editorKey)}
-                aria-disabled={running === item.editorKey || undefined}
-                onClick={pending ? undefined : () => launch(item)}
-              >
-                <span>{item.title}</span>
-                <span className={cx(styles.meta, styles.inline)}>
-                  {item.availability.ready && status === intent && (
-                    <Icon name={config ? 'tweaks' : 'play'} />
-                  )}
-                  {status}
-                </span>
-              </button>
+                running={running === item.editorKey}
+                onClick={() => launch(item)}
+              />
             )
           })}
         </section>

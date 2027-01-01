@@ -602,6 +602,16 @@ input.input,
   flex-shrink: 0;
 }
 
+.actionRow > .meta.error {
+  color: var(--dt-color-error-text);
+  background-color: var(--dt-color-error-surface);
+}
+
+.actionRow > .meta.success {
+  color: var(--dt-color-success-text);
+  background-color: var(--dt-color-surface-raised);
+}
+
 .actionRow + .actionRow {
   border-top: 1px solid var(--dt-color-border-row);
 }
@@ -609,7 +619,12 @@ input.input,
 .actionRow:disabled,
 .actionRow[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.5;
+  color: var(--dt-color-text-subtle);
+}
+
+.actionRow:disabled > .meta {
+  background-color: transparent;
+  color: inherit;
 }
 
 .form {
