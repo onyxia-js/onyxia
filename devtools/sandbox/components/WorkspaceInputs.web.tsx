@@ -131,6 +131,20 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'switches') {
+      const toggle = document.querySelector('[role="switch"][aria-checked="true"]')
+      const name = toggle?.getAttribute('aria-label')
+      const revert = document.querySelector(`button[aria-label="Revert ${name}"]`)
+
+      if (toggle && revert) {
+        const gap = revert.getBoundingClientRect().left - toggle.getBoundingClientRect().right
+
+        setMetrics(gap >= 0 && gap <= 10 ? 'Aligned' : 'Gap ' + gap)
+      }
+
+      return
+    }
+
     if (inputs === 'action-icons') {
       const icons = Array.from(
         document.querySelectorAll('button[aria-label^="Run "], button[aria-label^="Configure "]'),

@@ -217,6 +217,7 @@ function TweakEditor({
       ? { name, value: current, disabled: pending, commit }
       : undefined
 
+  const separate = input.type === 'xy' || input.type === 'easing' || input.type === 'spring'
   const number = input.type === 'number'
   const typed = input.type === 'number' && draft ? parseTweakNumber(draft.text, input) : undefined
   const bounds =
@@ -259,76 +260,78 @@ function TweakEditor({
     <div>
       <div className={cx(styles.editorRow, tweak.override !== null && styles.dirty)}>
         <span className={styles.fill}>{name}</span>
-        <div className={cx(styles.editorValue, styles.liveValue)}>
-          {input.type === 'boolean' ? (
-            <Switch
-              size="small"
-              aria-label={name}
-              checked={current === true}
-              disabled={pending}
-              onCheckedChange={(checked) => void set(checked)}
-            />
-          ) : color ? (
-            <TweakColor {...color} expanded={expanded} toggle={() => setExpanded(!expanded)} />
-          ) : input.type === 'select' ? (
-            <Choice
-              label={name}
-              disabled={pending}
-              value={
-                typeof current === 'string' || typeof current === 'number' ? current : undefined
-              }
-              options={input.options}
-              onChange={commit}
-            />
-          ) : input.type === 'xy' || input.type === 'easing' || input.type === 'spring' ? null : (
-            <>
-              {input.type === 'number' && typeof current === 'number' && (
-                <NumberStep
-                  tweak={name}
-                  value={typed?.value ?? current}
-                  input={input}
-                  disabled={pending || Boolean(typed?.error)}
-                  set={commit}
-                />
-              )}
-              <input
-                className={styles.input}
-                aria-label={name}
-                aria-invalid={Boolean(draft?.error)}
-                inputMode={number ? 'decimal' : 'text'}
-                value={draft?.text ?? String(current)}
-                onInput={(event) => setDraft({ text: event.currentTarget.value })}
-                onKeyDown={(event) => {
-                  if (event.nativeEvent.isComposing || event.defaultPrevented) {
-                    return
-                  }
-
-                  if (event.key === 'Escape' && draft !== undefined) {
-                    event.preventDefault()
-                    setDraft(undefined)
-                  }
-
-                  if (event.key === 'Enter' && !pending && draft !== undefined) {
-                    saveText(draft.text)
-                  }
-                }}
+        {input.type === 'boolean' ? (
+          <Switch
+            size="small"
+            aria-label={name}
+            checked={current === true}
+            disabled={pending}
+            onCheckedChange={(checked) => void set(checked)}
+          />
+        ) : separate ? null : (
+          <div className={cx(styles.editorValue, styles.liveValue)}>
+            {color ? (
+              <TweakColor {...color} expanded={expanded} toggle={() => setExpanded(!expanded)} />
+            ) : input.type === 'select' ? (
+              <Choice
+                label={name}
+                disabled={pending}
+                value={
+                  typeof current === 'string' || typeof current === 'number' ? current : undefined
+                }
+                options={input.options}
+                onChange={commit}
               />
-              <button
-                className={cx(styles.button, styles.iconButton)}
-                type="button"
-                disabled={pending || draft === undefined}
-                aria-label={`Apply ${name}`}
-                onClick={() => {
-                  if (draft !== undefined) {
-                    saveText(draft.text)
-                  }
-                }}
-              >
-                <Icon name="check" />
-              </button>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                {input.type === 'number' && typeof current === 'number' && (
+                  <NumberStep
+                    tweak={name}
+                    value={typed?.value ?? current}
+                    input={input}
+                    disabled={pending || Boolean(typed?.error)}
+                    set={commit}
+                  />
+                )}
+                <input
+                  className={styles.input}
+                  aria-label={name}
+                  aria-invalid={Boolean(draft?.error)}
+                  inputMode={number ? 'decimal' : 'text'}
+                  value={draft?.text ?? String(current)}
+                  onInput={(event) => setDraft({ text: event.currentTarget.value })}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.defaultPrevented) {
+                      return
+                    }
+
+                    if (event.key === 'Escape' && draft !== undefined) {
+                      event.preventDefault()
+                      setDraft(undefined)
+                    }
+
+                    if (event.key === 'Enter' && !pending && draft !== undefined) {
+                      saveText(draft.text)
+                    }
+                  }}
+                />
+                <button
+                  className={cx(styles.button, styles.iconButton)}
+                  type="button"
+                  disabled={pending || draft === undefined}
+                  aria-label={`Apply ${name}`}
+                  onClick={() => {
+                    if (draft !== undefined) {
+                      saveText(draft.text)
+                    }
+                  }}
+                >
+                  <Icon name="check" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
         <button
           className={cx(styles.button, styles.iconButton, styles.revert)}
           type="button"

@@ -52,8 +52,6 @@
   --dt-color-error-surface: light-dark(#f6e2e2, #49292e);
   --dt-color-chip-surface: light-dark(#e7eeff, #2c3354);
   --dt-color-chip-text: light-dark(#234fca, #bcc9ff);
-  --dt-color-switch-off-track: light-dark(rgba(10, 19, 23, 0.2), #626e82);
-  --dt-color-switch-off-thumb: light-dark(#ffffff, #edf2fa);
   --dt-color-log-warning-text: light-dark(#8c5b00, #efbf62);
   --dt-color-primary: light-dark(#0064e0, #126ad9);
   --dt-color-onprimary: light-dark(#ffffff, #ffffff);
@@ -194,8 +192,7 @@
 .tab,
 .actionRow,
 .inspectDisclosure,
-.log,
-.switch {
+.log {
   color: inherit;
   background: none;
   border: 0;
@@ -979,37 +976,6 @@ input.input,
 .hue [role="slider"] {
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px #0008;
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  width: 32px;
-  height: 16px;
-  border-radius: 8px;
-  padding: 2px;
-  background-color: var(--dt-color-switch-off-track);
-}
-
-.switch span {
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
-  background-color: var(--dt-color-switch-off-thumb);
-}
-
-.switchOn {
-  justify-content: flex-end;
-  background-color: var(--dt-color-primary);
-}
-
-.switchOn span {
-  background-color: var(--dt-color-onprimary);
-}
-
-.switch:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 
 .editorRow:not(.dirty) .revert {

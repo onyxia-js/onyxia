@@ -1,3 +1,4 @@
+import { Switch } from 'onyxia/controls'
 import { PanelSearch } from './panel-search.js'
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
@@ -128,27 +129,18 @@ export function EditorRow({
   return (
     <div className={cx(styles.editorRow, dirty && styles.dirty)}>
       <span className={styles.fill}>{name}</span>
-      <div className={styles.editorValue}>
-        {typeof value === 'boolean' ? (
-          <button
-            type="button"
-            role="switch"
-            className={cx(styles.switch, value && styles.switchOn)}
-            aria-checked={value}
-            aria-label={name}
-            onClick={() => change(!value)}
-          >
-            <span />
-          </button>
-        ) : (
+      {typeof value === 'boolean' ? (
+        <Switch size="small" aria-label={name} checked={value} onCheckedChange={change} />
+      ) : (
+        <div className={styles.editorValue}>
           <input
             className={styles.input}
             aria-label={name}
             value={value}
             onChange={(event) => change(event.currentTarget.value)}
           />
-        )}
-      </div>
+        </div>
+      )}
       <button
         className={cx(styles.button, styles.iconButton, styles.revert)}
         type="button"

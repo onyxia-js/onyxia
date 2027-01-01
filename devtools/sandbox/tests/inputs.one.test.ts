@@ -667,3 +667,26 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'tweak switches align with their reset buttons in narrow sample and live panels',
+  async () => {
+    for (const [panel, name] of [
+      ['preview', 'Show layout guides'],
+      ['live', 'Bold'],
+    ]) {
+      const app = await open({
+        path: '/devtools-' + panel + '?inputs=switches',
+        width: 328,
+        height: 812,
+      })
+
+      await app.getByRole('tab', { name: 'Tweaks' }).tap()
+      await app.getByRole('switch', { name }).tap()
+      await app.getByRole('button', { name: 'Measure panel' }).tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Aligned')
+      await app.getByRole('button', { name: 'Revert ' + name }).tap()
+    }
+  },
+  { targets: ['web'] },
+)
