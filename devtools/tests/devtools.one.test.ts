@@ -165,3 +165,14 @@ test(
   },
   { targets: ['macos', 'linux'] },
 )
+
+test(
+  'Gallery explains desktop access in the browser',
+  async () => {
+    const app = await open('/gallery')
+
+    await expect(app.getByRole('heading', { name: 'Gallery' })).toExist()
+    await expect(app.getByRole('link', { name: 'Back to the DevTools preview' })).toExist()
+  },
+  { targets: ['web'] },
+)
