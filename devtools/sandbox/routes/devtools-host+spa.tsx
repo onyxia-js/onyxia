@@ -8,19 +8,32 @@ const sample = preview(({ size }: { size: string }) => <span>{`Size ${size}`}</s
   size: ['small', 'medium', 'large'],
 })
 
-const entries = ['Removed', 'Working'].map((name) => ({
-  id: name,
-  group: 'Samples',
-  groupId: 'samples',
-  name,
-  exportName: name,
-  source: 'components/' + name + '.preview.tsx',
-  line: 1,
-  load: async () => ({ Working: sample({ size: 'medium' }) }),
-}))
+function createExamples() {
+  let missing = true
+
+  return ['Removed', 'Working'].map((name) => ({
+    id: name,
+    group: 'Samples',
+    groupId: 'samples',
+    name,
+    exportName: name,
+    source: 'components/' + name + '.preview.tsx',
+    line: 1,
+    load: async () => {
+      // Simulate a missing export restored before the next load of this example.
+      if (name === 'Removed' && missing) {
+        missing = false
+        return {}
+      }
+
+      return { [name]: sample({ size: name === 'Working' ? 'medium' : 'small' }) }
+    },
+  }))
+}
 
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
+  const [entries] = useState(createExamples)
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
   const [pinned, setPinned] = useState(false)

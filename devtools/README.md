@@ -161,7 +161,17 @@ Run `bun run preview` in `devtools/` to open the sandbox examples in a separate 
    }
    ```
 
-4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it without resetting the other examples. Search filters the sidebar. The window follows macOS appearance. Width, height and light/dark controls apply to all canvases. Comparison starts at 300 px per canvas unless you set a width. **Fit width** narrows oversized frames to the available space. Responsive content can reflow. The width field shows the actual size. Toggle **Fit width** off to restore the requested width, or type a new width to leave fit mode. Each card has its own props, React state, actions, logs and tweak store. **Reset** remounts visible examples. **Reload** also regenerates the catalog for One's development server. **Open source** opens the preview file in the macOS text editor. The footer shows the selected declaration line. Stop the launcher with Ctrl+C.
+4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it. Search filters the sidebar. Stop the launcher with Ctrl+C.
+
+### Compare examples
+
+Each card has its own props, React state, actions, logs and tweak store. The window follows macOS appearance.
+
+- **Width**, **Height**, **Light** and **Dark** apply to every canvas. Comparison starts at 300 px per canvas unless you set a width.
+- **Fit width** narrows oversized frames to the available space. Responsive content can reflow. The width field shows the actual size. Toggle **Fit width** off to restore the requested width, or enter a new width to leave fit mode.
+- **Reset** in the inspector remounts the selected example. Use it to retry a failed example while keeping edits in the others. **Reset all** remounts the entire comparison.
+- **Reload** regenerates the catalog for One's development server. A successful reload resets all examples.
+- **Open source** opens the preview file in the macOS text editor. The footer shows the selected declaration line.
 
 ### Props, tweaks and providers
 

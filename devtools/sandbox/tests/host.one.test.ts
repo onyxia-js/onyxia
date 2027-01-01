@@ -195,3 +195,26 @@ test(
   },
   { targets: ['headless'] },
 )
+
+test(
+  'resetting a failed comparison retries only that example and keeps the other edits',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await tap('Examples')
+    await app.clock.settle()
+    await expect(app.getByRole('alert')).toHaveText('Error: Missing Removed')
+    await tap('Samples · Compare')
+    await tap('Inspect Working')
+    await tap('Select last option')
+    await expect(app.getByText('Size large')).toExist()
+    await tap('Inspect Removed')
+    await tap('Reset Removed')
+    await app.clock.settle()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await expect(app.getByText('Size small')).toExist()
+    await expect(app.getByText('Size large')).toExist()
+  },
+  { targets: ['web'] },
+)

@@ -400,7 +400,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [notice, notify] = useState('')
   const [query, search] = useState('')
   const [selection, select] = useState('')
-  const [revision, reset] = useState(0)
+  const [revisions, setRevisions] = useState(() => new Map<string, number>())
   const [dark, theme] = useState(false)
   const [customWidth, resize] = useState<number>()
   const [height, resizeHeight] = useState(320)
@@ -447,6 +447,18 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
 
   const active = visible.find((e) => e.id === focused) ?? visible[0]
 
+  function reset(items: Entry[]) {
+    setRevisions((current) => {
+      const next = new Map(current)
+
+      for (const { id } of items) {
+        next.set(id, (current.get(id) ?? 0) + 1)
+      }
+
+      return next
+    })
+  }
+
   async function request(query: string) {
     notify('')
     try {
@@ -457,7 +469,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
       }
 
       if (query === 'reload') {
-        reset((current) => current + 1)
+        reset(previews)
       }
     } catch {
       notify(query === 'reload' ? 'Reload failed' : 'Cannot open source')
@@ -469,9 +481,9 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
       <ProjectBar onKeepOnTopChange={onKeepOnTopChange}>
         <span className={cx(styles.projectName, styles.fill)}>Component Previews</span>
         <span role="status">{notice}</span>
-        <button className={styles.button} onClick={() => reset(revision + 1)}>
+        <button className={styles.button} disabled={!active} onClick={() => reset(visible)}>
           <Icon name="revert" />
-          Reset
+          {visible.length > 1 ? 'Reset all' : 'Reset'}
         </button>
         <button className={styles.button} onClick={() => void request('reload')}>
           Reload
@@ -522,7 +534,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         <div className={styles.previewStage} ref={stage}>
           {visible.map((entry) => (
             <Card
-              key={entry.id + ':' + revision}
+              key={entry.id + ':' + (revisions.get(entry.id) ?? 0)}
               {...{ entry, Setup, width, height, dark, inspect }}
               single={visible.length === 1}
               selected={active === entry}
@@ -532,8 +544,19 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           {!active && <span className={styles.empty}>Add a .preview.tsx file to get started.</span>}
         </div>
         <aside className={styles.previewInspector} aria-label="Inspector">
-          <header className={cx(styles.projectBar, styles.projectName)}>
-            {active ? active.group + ' / ' + active.name : 'Inspector'}
+          <header className={styles.projectBar}>
+            <span className={cx(styles.projectName, styles.fill)}>
+              {active ? active.group + ' / ' + active.name : 'Inspector'}
+            </span>
+            {active && visible.length > 1 && (
+              <button
+                className={styles.button}
+                aria-label={'Reset ' + active.name}
+                onClick={() => reset([active])}
+              >
+                <Icon name="revert" /> Reset
+              </button>
+            )}
           </header>
           {inspector}
         </aside>
