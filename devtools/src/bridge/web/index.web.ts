@@ -178,11 +178,22 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
         background: '#152236',
         color: '#fff',
         font: '12px/16px ui-monospace, monospace',
+        display: 'flex',
+        gap: '8px',
         whiteSpace: 'nowrap',
+      })
+
+      const identityLabel = document.createElement('span')
+      const sizeLabel = document.createElement('span')
+
+      Object.assign(identityLabel.style, {
+        all: 'unset',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
       })
 
+      Object.assign(sizeLabel.style, { all: 'unset', flexShrink: '0' })
+      label.append(identityLabel, sizeLabel)
       overlay.append(label)
       document.documentElement.append(overlay)
 
@@ -206,9 +217,9 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
         const { left, top, bottom, width, height } = element.getBoundingClientRect()
         const name = registrations.get(element)?.name || element.localName
         const identity = element.id ? name + '#' + element.id : name
-        const size = `${Math.round(width)} × ${Math.round(height)}`
 
-        label.textContent = `${identity.slice(0, 40)}  ${size}`
+        identityLabel.textContent = identity.slice(0, 160)
+        sizeLabel.textContent = `${Math.round(width)} × ${Math.round(height)}`
 
         // Anchor the badge to the nearer edge so it fits beside narrow targets.
         const alignRight = left > window.innerWidth / 2

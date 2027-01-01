@@ -4,7 +4,7 @@ hype: 72
 
 ### Pick web elements and catch startup logs in DevTools
 
-Choose a connected app directly in the desktop viewer. In **Styles**, select **Pick element** and hover over a web element to see its name or selector and dimensions before clicking. Escape in Styles cancels the pick and keeps the previous selection. Open **Logs** to see console messages captured while the bridge connects. Search by time, level or message, then choose **Show in context** on a match to see nearby records. Shift-click to extend a selection. **Clear filter** restores the log history. Editing an action’s arguments hides its previous result. Live tweaks now confirm which setting changed and keep rejected text and number edits available for correction.
+Choose a connected app directly in the desktop viewer. In **Styles**, select **Pick element** and hover over a web element to see its name or selector and dimensions before clicking. Long labels shorten to keep dimensions visible. Escape in Styles cancels the pick and keeps the previous selection. Open **Logs** to see console messages captured while the bridge connects. Search by time, level or message, then choose **Show in context** on a match to see nearby records. Shift-click to extend a selection. **Clear filter** restores the log history. Editing an action’s arguments hides its previous result. Live tweaks now confirm which setting changed and keep rejected text and number edits available for correction.
 
 ```ts
 import { connectDevtoolsBridge, type DevtoolsBridgeOptions } from '@onyxia-js/devtools/bridge'

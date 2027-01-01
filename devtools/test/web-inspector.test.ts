@@ -11,8 +11,8 @@ class TestElement extends EventTarget {
   classList = ['primary']
 
   setAttribute() {}
-  append(child: TestElement) {
-    this.children.push(child)
+  append(...children: TestElement[]) {
+    this.children.push(...children)
   }
   remove() {
     this.isConnected = false
@@ -79,7 +79,11 @@ test('web picking previews the target, intercepts clicks and preserves the selec
     const [overlay] = documentElement.children
     const [label] = overlay.children
 
-    expect(label.textContent).toBe('button#save  20 × 24')
+    const [identity, size] = label.children
+
+    expect(identity.textContent).toBe('button#save')
+    expect(size.textContent).toBe('20 × 24')
+    expect(size.style.flexShrink).toBe('0')
     expect(label.style).toMatchObject({ top: '28px', right: '4px', pointerEvents: 'none' })
     expect(dispatch('click')).toBe(true)
     expect(overlay.isConnected).toBe(false)

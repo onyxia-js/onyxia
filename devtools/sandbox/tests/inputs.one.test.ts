@@ -171,3 +171,31 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'browser picker keeps dimensions visible on a narrow target and releases the page on Escape',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs', width: 380, height: 740 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const event = app.getByRole('textbox', { name: 'Picker event' })
+    const badge = app.getByTestId('picker-badge')
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await tap('Pick element')
+    await tap('Start browser pick')
+    await event.fill('target')
+
+    expect(/#target\s+\d+ × \d+$/.test(await badge.text())).toBe(true)
+    await event.fill('leave')
+    await expect(badge).toHaveText('Hidden')
+    await event.fill('long')
+
+    expect(/#activity-.*\s+\d+ × \d+$/.test(await badge.text())).toBe(true)
+    await event.fill('Escape')
+    await expect(badge).toHaveText('Hidden')
+    await expect(app.getByRole('button', { name: 'Pick element' })).toExist()
+    await tap('Clicked 0')
+    await expect(app.getByRole('button', { name: 'Clicked 1' })).toExist()
+  },
+  { targets: ['web'] },
+)
