@@ -267,7 +267,7 @@ test(
     await tab('Tweaks')
     await tap('Measure panel')
     await expect(app.getByTestId('panel-metrics')).toHaveText(
-      'button 24/12px, input 24/12px, tab 0px none',
+      'button 24/12px, input 24/12px, replay icons 2, tab 0px none',
     )
   },
   { targets: ['web'] },

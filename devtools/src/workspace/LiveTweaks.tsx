@@ -159,6 +159,19 @@ export function LiveTweaks({
   )
 }
 
+function renderReplay(label: string, replay: () => void) {
+  return (
+    <button
+      className={cx(styles.button, styles.iconButton)}
+      type="button"
+      aria-label={label}
+      onClick={replay}
+    >
+      <Icon name="play" />
+    </button>
+  )
+}
+
 function TweakEditor({
   visible,
   tweak,
@@ -308,6 +321,7 @@ function TweakEditor({
       {expanded && color && <InlineColor {...color} close={() => setExpanded(false)} />}
       {input.type === 'spring' && isSpringParameters(current) && (
         <SpringEditor
+          renderReplay={renderReplay}
           className={styles.tweakSpring}
           label={name}
           value={current}
@@ -317,6 +331,7 @@ function TweakEditor({
       )}
       {input.type === 'easing' && isCubicBezier(current) && (
         <EasingEditor
+          renderReplay={renderReplay}
           className={styles.tweakEasing}
           renderPreset={(field) => <Choice {...field} />}
           label={name}

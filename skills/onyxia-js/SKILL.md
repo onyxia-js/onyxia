@@ -587,6 +587,8 @@ Use [`XYPad`](../../src/controls/README.md#xy-pad) in app UI with `xAxis`, `yAxi
 
 Use [`EasingEditor`](../../src/controls/README.md#easing-editor) to tune a cubic Bézier and replay the motion. Register `useTweak([0.25, 0.1, 0.25, 1], { name: 'Fade easing', input: { type: 'easing' } })` to edit the same curve in DevTools. Apply the result with `formatCubicBezier` from `onyxia/controls`.
 
+Both motion editors accept `renderReplay(label, replay)`. Use the label as the accessible button name and pass `replay` to its click handler.
+
 Use [`SpringEditor`](../../src/controls/README.md#spring-editor) to tune stiffness and damping with a response plot and replay. Register `useTweak({ stiffness: 170, damping: 18 }, { name: 'Card spring' })` to tune and reset the pair in DevTools. Pass the pair to One’s `Values.spring(target, { ...spring, mass: 1 })` for app motion.
 
 For the experimental [web element inspector](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `@onyxia-js/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.

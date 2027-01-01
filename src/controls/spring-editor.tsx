@@ -1,7 +1,7 @@
 import { Rounded } from 'onyxia/polish/corners.js'
 import { useReducedMotion } from 'one'
 import { useValue, Values } from 'one/values'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
@@ -124,15 +124,23 @@ export type SpringEditorProps = SpringEditorOptions & {
   label: string
   /** Extra CSS class on the editor. */
   className?: string
+  /** Replace the replay button. Use the supplied accessible name and invoke replay on activation. */
+  renderReplay?: (label: string, replay: () => void) => ReactNode
 }
 
 /** Tune stiffness and damping, inspect the response, and replay the motion. */
-export function SpringEditor({ className, ...options }: SpringEditorProps) {
+export function SpringEditor({ className, renderReplay, ...options }: SpringEditorProps) {
   const { current, spring, response, position, previewValue, commit, replay } =
     useSpringEditor(options)
 
   const track = useRef<HTMLDivElement>(null)
   const peak = 1 + response.overshootPercent / 100
+  function replaySample() {
+    const width = track.current?.getBoundingClientRect().width ?? 0
+
+    replay(width / peak)
+  }
+
   const target = 100 / peak
   const plotY = (value: number) => 94 - (88 * value) / peak
   const path = response.samples
@@ -206,18 +214,18 @@ export function SpringEditor({ className, ...options }: SpringEditorProps) {
           <span className={styles.springTarget} style={{ left: `${target}%` }} />
           <span className={styles.motionSample} motion={{ translateX: position }} />
         </div>
-        <Rounded.button
-          className={cx(styles.box, styles.motionReplay)}
-          type="button"
-          aria-label={`Replay ${options.label}`}
-          onClick={() => {
-            const width = track.current?.getBoundingClientRect().width ?? 0
-
-            replay(width / peak)
-          }}
-        >
-          Replay
-        </Rounded.button>
+        {renderReplay ? (
+          renderReplay(`Replay ${options.label}`, replaySample)
+        ) : (
+          <Rounded.button
+            className={cx(styles.box, styles.motionReplay)}
+            type="button"
+            aria-label={`Replay ${options.label}`}
+            onClick={replaySample}
+          >
+            Replay
+          </Rounded.button>
+        )}
       </div>
     </fieldset>
   )

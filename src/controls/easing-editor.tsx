@@ -168,6 +168,8 @@ export function useEasingEditor({
 export type EasingEditorProps = EasingEditorOptions & {
   /** Extra class on the editor. */
   className?: string
+  /** Replace the replay button. Use the supplied accessible name and invoke replay on activation. */
+  renderReplay?: (label: string, replay: () => void) => ReactNode
   /** Duration in milliseconds for the replay sample. Defaults to 450 ms. */
   durationMs?: number
   /** Replace the preset selector. The value is "Custom curve" when no preset matches. */
@@ -192,6 +194,7 @@ export function EasingEditor({
   className,
   durationMs = 450,
   renderPreset,
+  renderReplay,
   ...options
 }: EasingEditorProps) {
   const {
@@ -316,14 +319,18 @@ export function EasingEditor({
             ))}
           </Rounded.select>
         )}
-        <Rounded.button
-          type="button"
-          className={cx(styles.box, styles.motionReplay)}
-          aria-label={`Replay ${options.label}`}
-          onClick={replay}
-        >
-          Replay
-        </Rounded.button>
+        {renderReplay ? (
+          renderReplay(`Replay ${options.label}`, replay)
+        ) : (
+          <Rounded.button
+            type="button"
+            className={cx(styles.box, styles.motionReplay)}
+            aria-label={`Replay ${options.label}`}
+            onClick={replay}
+          >
+            Replay
+          </Rounded.button>
+        )}
       </div>
       <div className={styles.motionTrack} aria-hidden="true">
         <span

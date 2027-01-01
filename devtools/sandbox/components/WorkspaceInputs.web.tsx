@@ -188,6 +188,12 @@ export function WorkspaceInputs() {
       }
     }
 
+    const replays = document.querySelectorAll('button[aria-label^="Replay "] svg[data-icon="play"]')
+
+    if (replays.length) {
+      sizes.add(`replay icons ${replays.length}`)
+    }
+
     const tab = document.querySelector('[role="tab"][aria-selected="true"]')
 
     if (tab) {

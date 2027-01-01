@@ -1403,7 +1403,7 @@ export function CardTransition() {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Replace the preset selector
 
-Pass `renderPreset` to show your own preset controls alongside the built-in graph and replay button. The selector receives the current preset name or `Custom curve` when the coordinates differ from every preset.
+Pass `renderPreset` to show your own preset controls. Use `renderReplay` to replace the replay button while keeping its accessible name and playback behavior. The selector receives the current preset name or `Custom curve` when the coordinates differ from every preset.
 
 ```tsx
 import { EasingEditor } from 'onyxia/controls'
@@ -1412,6 +1412,9 @@ export function TransitionEditor() {
   return (
     <EasingEditor
       label="Transition"
+      renderReplay={(label, replay) => (
+        <button type="button" aria-label={label} onClick={replay}>Preview</button>
+      )}
       renderPreset={({ label, options, value, disabled, onChange }) => (
         <div role="group" aria-label={label}>
           {options.map(name => (
@@ -1487,7 +1490,7 @@ export function CustomEasingEditor() {
 
 ### ![](../../assets/readme-icons/adjustments.svg)Tune a spring
 
-Use `SpringEditor` to tune stiffness and damping with sliders or exact input. The preview starts at rest with unit mass. The plot shows progress toward the target, and the readouts show peak overshoot and when progress stays within 2% of that target. The plot and **Replay** cover up to eight seconds. Set stiffness from 1 to 1000 and damping from 0 to 100. Use `onPreview` for slider changes during a drag and `onValueChange` for the committed pair.
+Use `SpringEditor` to tune stiffness and damping with sliders or exact input. The preview starts at rest with unit mass. The plot shows progress toward the target, and the readouts show peak overshoot and when progress stays within 2% of that target. The plot and **Replay** cover up to eight seconds. Set stiffness from 1 to 1000 and damping from 0 to 100. Use `onPreview` for slider changes during a drag and `onValueChange` for the committed pair. Use `renderReplay` to replace the button. The supplied callback measures the available track before playing the sample.
 
 ```tsx
 import { SpringEditor, type SpringParameters } from 'onyxia/controls'
@@ -1504,6 +1507,9 @@ export function CardSpring() {
     <>
       <SpringEditor
         label="Card spring"
+        renderReplay={(label, replay) => (
+          <button type="button" aria-label={label} onClick={replay}>Preview</button>
+        )}
         value={spring}
         onPreview={setPreview}
         onValueChange={setSpring}
@@ -2836,6 +2842,7 @@ Display options for the curve editor and its motion preview.
 ```ts
 export type EasingEditorProps = EasingEditorOptions & {
     className?: string;
+    renderReplay?: (label: string, replay: () => void) => ReactNode;
     durationMs?: number;
     renderPreset?: (field: {
         label: string;
@@ -2851,6 +2858,9 @@ export type EasingEditorProps = EasingEditorOptions & {
 
 - `className`
   Extra class on the editor.
+
+- `renderReplay`
+  Replace the replay button. Use the supplied accessible name and invoke replay on activation.
 
 - `durationMs`
   Duration in milliseconds for the replay sample. Defaults to 450 ms.
@@ -4243,6 +4253,7 @@ Display options for a spring controls panel.
 export type SpringEditorProps = SpringEditorOptions & {
     label: string;
     className?: string;
+    renderReplay?: (label: string, replay: () => void) => ReactNode;
 };
 ```
 
@@ -4253,6 +4264,9 @@ export type SpringEditorProps = SpringEditorOptions & {
 
 - `className`
   Extra CSS class on the editor.
+
+- `renderReplay`
+  Replace the replay button. Use the supplied accessible name and invoke replay on activation.
 
 #### `SpringParameters`
 
