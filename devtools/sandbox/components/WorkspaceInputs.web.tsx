@@ -103,6 +103,21 @@ export function WorkspaceInputs() {
 
       const bounds = image.getBoundingClientRect()
       const panel = shell.getBoundingClientRect()
+      const viewport = image.closest('[data-fit-width]')
+
+      if (viewport) {
+        const fullWidth =
+          Math.abs(bounds.width - viewport.clientWidth) <= 1 &&
+          Math.abs(bounds.width / bounds.height - image.naturalWidth / image.naturalHeight) <
+            0.01 &&
+          viewport.scrollHeight > viewport.clientHeight &&
+          panel.height <= window.innerHeight &&
+          shell.scrollHeight <= shell.clientHeight
+
+        setMetrics(fullWidth ? 'Full width' : 'Clipped')
+        return
+      }
+
       const fits =
         bounds.top >= panel.top &&
         bounds.bottom <= panel.bottom &&

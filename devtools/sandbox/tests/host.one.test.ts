@@ -402,6 +402,7 @@ test(
 
     await button('Catalog').tap()
     await card.tap()
+    await expect(button('Fit width')).toHaveCount(0)
     await button('ArrowRight').tap()
     await expect(app.getByText('Cart.png')).toExist()
     await button('ArrowLeft').tap()
@@ -534,7 +535,10 @@ test(
       height: 520,
       fetch: {
         'https://gallery.invalid/': {
-          body: JSON.stringify({ project: 'Studio', entries: [shot] }),
+          body: JSON.stringify({
+            project: 'Studio',
+            entries: [shot, { ...shot, id: 'copy', title: 'Copy' }],
+          }),
         },
         'https://gallery.invalid/report.png?v=1': {
           headers: { 'Content-Type': 'image/svg+xml' },
@@ -546,6 +550,24 @@ test(
     const button = (name: string) => app.getByRole('button', { name })
 
     await button('Catalog').tap()
+    await button('Report').tap()
+    await app.clock.settle()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
+    await button('Fit width').tap()
+    await app.clock.settle()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Full width')
+    await button('Next capture').tap()
+    await expect(app.getByText('Copy')).toExist()
+    await app.clock.settle()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Full width')
+    await button('Fit width').tap()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
+    await button('Fit width').tap()
+    await button('Back to gallery').tap()
     await button('Report').tap()
     await app.clock.settle()
     await button('Measure panel').tap()

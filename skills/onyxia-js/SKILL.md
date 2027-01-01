@@ -446,7 +446,7 @@ Make [scenarios and Gallery recipes](../../devtools/docs/gallery.md#how-commands
 
 For example, model a failed checkout as a scenario that exhausts automatic retries, then succeeds on the next attempt. Use one screenshot recipe for the error and a video recipe that presses the real retry button and waits for confirmation. A test can replay the same scenario and assert that the order appears exactly once.
 
-DevTools itself uses a [scenario and Gallery journey](../../devtools/docs/gallery.md#review-devtools-in-gallery) to exercise the Actions panel. From `devtools/`, run `bun run gallery:capture` to regenerate its web captures and `bun run gallery:serve --appearance dark` to review them. Select **Capture details** for a capture’s recipe, source and output path.
+DevTools itself uses a [scenario and Gallery journey](../../devtools/docs/gallery.md#review-devtools-in-gallery) to exercise the Actions panel. From `devtools/`, run `bun run gallery:capture` to regenerate its web captures and `bun run gallery:serve --appearance dark` to review them. Select **Capture details** for a capture’s recipe, source and output path. Use **Fit width** to read tall screenshots and the arrows to compare adjacent captures at the same width.
 
 ### Give each flow one owner
 

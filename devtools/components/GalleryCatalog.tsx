@@ -39,6 +39,7 @@ export function GalleryCatalog({
   const [failedShots, setFailedShots] = useState(() => new Set<typeof entrySchema.infer>())
   const [selection, select] = useState('')
   const [filter, setFilter] = useState('')
+  const [fitWidth, setFitWidth] = useState(false)
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -52,6 +53,8 @@ export function GalleryCatalog({
   const restoreCard = useRef('')
 
   const viewing = !!current
+  const viewingShot =
+    current?.kind === 'shot' && current.media && captureStatus(current) !== 'unavailable'
 
   useEffect(() => {
     if (viewing) {
@@ -187,11 +190,7 @@ export function GalleryCatalog({
   return (
     <main
       className={styles.shell}
-      data-fit-shot={
-        current?.kind === 'shot' && current.media && captureStatus(current) !== 'unavailable'
-          ? 'true'
-          : undefined
-      }
+      data-fit-shot={viewingShot ? 'true' : undefined}
       onKeyDown={(event) => {
         focusSearch(event, searchInput.current)
         if (event.key === 'Escape' && !event.defaultPrevented && current && !exporting) {
@@ -277,6 +276,16 @@ export function GalleryCatalog({
             </button>
           </>
         )}
+        {viewingShot && (
+          <button
+            className={styles.iconButton}
+            aria-label="Fit width"
+            aria-pressed={fitWidth}
+            onClick={() => setFitWidth(!fitWidth)}
+          >
+            <Icon name="fitWidth" />
+          </button>
+        )}
         {current?.media && (
           <button disabled={busy || exporting} onClick={() => void exportMedia(current.media!)}>
             <Icon name="download" />
@@ -342,7 +351,19 @@ export function GalleryCatalog({
               {current ? (
                 <>
                   <CaptureHeading entry={entry} badge={badge} />
-                  {shot}
+                  {viewingShot ? (
+                    <div
+                      className={styles.shotViewport}
+                      data-fit-width={fitWidth ? 'true' : undefined}
+                      tabIndex={fitWidth ? 0 : undefined}
+                      aria-label="Screenshot"
+                      role="region"
+                    >
+                      {shot}
+                    </div>
+                  ) : (
+                    shot
+                  )}
                   {missing}
                 </>
               ) : (
@@ -356,7 +377,10 @@ export function GalleryCatalog({
                     }
                   }}
                   aria-label={repeated ? entry.title + ', ' + entry.id : entry.title}
-                  onClick={() => select(entry.id)}
+                  onClick={() => {
+                    setFitWidth(false)
+                    select(entry.id)
+                  }}
                 >
                   <span className={styles.cardTitle}>
                     <strong>{entry.title}</strong>
