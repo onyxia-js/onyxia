@@ -4,7 +4,23 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { devtoolsPlugin } from '../index.js'
 
-const test = process.argv[2] === '--test'
+const usage = `onyxia-preview                              Open the macOS preview window
+onyxia-preview --test <file> [One options]  Run a preview test headlessly by default`
+
+const [mode, file, ...testArgs] = process.argv.slice(2)
+const test = mode === '--test'
+
+if (mode === '--help' || mode === '-h') {
+  console.log(usage)
+  process.exit(0)
+}
+
+// Only a bare invocation should start a desktop window.
+if (mode !== undefined && (!test || !file || file.startsWith('-'))) {
+  console.error(usage)
+  process.exit(1)
+}
+
 const root = process.cwd()
 const config = (await import(pathToFileURL(resolve(root, 'one.config.ts')).href)).default
 const generate = config.bun?.plugins?.find(
@@ -108,11 +124,9 @@ try {
  export default {bun:{...config.bun,plugins:previewPlugins(config.bun.plugins)},app:{name:'Component Previews'}}`,
   )
 
-  const testArgs = process.argv.slice(4)
-
   if (test) {
     mkdirSync(resolve(dir, 'tests'))
-    copyFileSync(resolve(root, process.argv[3]), resolve(dir, 'tests/window.one.test.ts'))
+    copyFileSync(resolve(root, file), resolve(dir, 'tests/window.one.test.ts'))
 
     // Build inside this invocation so the window connects to the same catalog server.
     const macOS = testArgs.some((arg, i) => arg === '--target' && testArgs[i + 1] === 'macos')

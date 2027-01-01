@@ -259,7 +259,7 @@ The plugin scans `**/*.preview.tsx` under its root for uppercase named component
 
 Set `previews: { include: ['components/**/*.preview.tsx', '../design-system/src/**/*.preview.tsx'] }` in `devtoolsPlugin` to replace the default. IDs use the relative path and export, such as `components/Avatar#LongName`. The launcher rescans every 1.2 seconds. Restart after changing configuration. The host reuses Bun plugins and has its own desktop routes and app settings. Use macOS-compatible imports.
 
-Run `bun run test:preview` after building this package to exercise the sandbox window headlessly. In a consumer, `bun run onyxia-preview --test path/to/test.ts` runs a standalone [One test](scripts/preview-tests/window.ts) in the generated project. The generated test host rejects **Open source** requests so automated clicks cannot open an editor. Add `--target macos` to build and test a temporary native preview app. Supplying `--app` uses the specified bundle instead.
+Run `bun run test:preview` after building this package to exercise the sandbox window headlessly. In a consumer, `bun run onyxia-preview --test path/to/test.ts` runs a standalone [One test](scripts/preview-tests/window.ts) in the generated project. Pass `--test` first, followed by the file and any One options. `onyxia-preview --help` prints usage without loading your app. The generated test host rejects **Open source** requests so automated clicks cannot open an editor. Add `--target macos` to build and test a temporary native preview app. Supplying `--app` uses the specified bundle instead.
 
 ## Package releases
 

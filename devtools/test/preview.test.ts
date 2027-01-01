@@ -138,3 +138,44 @@ test('the generated test host rejects source requests before invoking an editor'
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('preview help and malformed test invocations never load the app or launch One', async () => {
+  const root = await mkdtemp(join(import.meta.dir, '.preview-args-'))
+
+  try {
+    await writeFile(
+      join(root, 'one.config.ts'),
+      "await Bun.write('loaded', 'yes'); export default {}",
+    )
+
+    for (const args of [
+      ['--help'],
+      ['-h'],
+      ['--target', 'web', '--test', 'test.ts'],
+      ['--test'],
+      ['--test', '--target', 'web'],
+      ['--tset', 'test.ts'],
+    ]) {
+      const child = Bun.spawn(
+        [process.execPath, join(import.meta.dir, '../dist/preview/cli.js'), ...args],
+        {
+          cwd: root,
+          env: { ...process.env, PATH: root },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        },
+      )
+
+      const help = args[0] === '--help' || args[0] === '-h'
+
+      expect(await child.exited).toBe(help ? 0 : 1)
+      expect(await new Response(help ? child.stdout : child.stderr).text()).toContain(
+        'onyxia-preview --test',
+      )
+
+      expect(await Bun.file(join(root, 'loaded')).exists()).toBe(false)
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
