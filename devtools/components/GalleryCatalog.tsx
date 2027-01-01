@@ -317,8 +317,9 @@ export function GalleryCatalog({
           <button
             className={styles.responsiveButton}
             aria-label={exportLabel}
-            disabled={busy || exporting}
-            onClick={() => void exportMedia(current.media!)}
+            disabled={busy}
+            aria-disabled={exporting || undefined}
+            onClick={exporting ? undefined : () => void exportMedia(current.media!)}
           >
             <Icon name={exporting ? 'clock' : 'download'} />
             <span>{exportLabel}</span>
@@ -327,8 +328,9 @@ export function GalleryCatalog({
         <button
           className={styles.responsiveButton}
           aria-label={reloadLabel}
-          disabled={busy || exporting}
-          onClick={() => void load()}
+          disabled={exporting}
+          aria-disabled={busy || undefined}
+          onClick={busy ? undefined : () => void load()}
         >
           <Icon name={busy ? 'clock' : 'refresh'} />
           <span>{reloadLabel}</span>

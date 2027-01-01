@@ -125,7 +125,8 @@
   border-color: var(--accent);
 }
 
-.shell button:disabled {
+.shell button:disabled,
+.shell button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;
 }

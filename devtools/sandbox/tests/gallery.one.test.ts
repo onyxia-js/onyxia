@@ -524,7 +524,12 @@ test(
     })
 
     try {
-      const app = await open({ path: path + '?mediaPort=' + server.port, width: 380, height: 520 })
+      const app = await open({
+        path: path + '?inputs&mediaPort=' + server.port,
+        width: 380,
+        height: 520,
+      })
+
       const button = (name: string) => app.getByRole('button', { name })
       const unavailable = app.getByText('Screenshot unavailable')
       const search = app.getByRole('textbox', { name: 'Search captures' })
@@ -542,9 +547,17 @@ test(
       await button('Fit width').tap()
       await expect(unavailable).toHaveCount(0)
       expect(served).toBe(true)
+      await button('Export').tap()
+      await waitFor(button('Cancel save'), 'save prompt')
+      await button('Read focus').tap()
+      await expect(app.getByTestId('focus')).toHaveText('Exporting…')
+      await button('Cancel save').tap()
+      await expect(app.getByText('Export cancelled.')).toExist()
       project = 'Workspace'
       await button('Reload').tap()
       await waitFor(app.getByText('Workspace'), 'updated project')
+      await button('Read focus').tap()
+      await expect(app.getByTestId('focus')).toHaveText('Reload')
       await expect(button('Clear search')).toHaveCount(0)
       await expect(button('Report')).toExist()
       await expect(button('Back to gallery')).toHaveCount(0)
