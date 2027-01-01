@@ -121,12 +121,14 @@ test(
     await field('Properties.values 1').fill('4.25')
     await choose('Properties.values type', 'Text')
     await button('Add Properties.values').tap()
-    await field('Properties.values 2').fill('four')
+    await field('Properties.values 2').fill('4.25')
+    await expect(app.getByText('Number')).toExist()
+    await expect(app.getByText('Text')).toHaveCount(2)
     await run.tap()
     await button('Details').tap()
     await expect(
       app.getByText(
-        JSON.stringify({ Properties: { values: [4.25, 'four'] }, Audience: 'Team' }, null, 2),
+        JSON.stringify({ Properties: { values: [4.25, '4.25'] }, Audience: 'Team' }, null, 2),
       ),
     ).toExist()
   },

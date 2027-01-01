@@ -106,7 +106,9 @@ function Field(props: FieldProps) {
   const { name, path, field, draft, disabled, error, change, remove } = props
   const invalid = error?.path === path
   const input = useRef<HTMLInputElement>(null)
-  const hint = fieldHint(field)
+  const hint =
+    !field && draft.kind === 'text' ? (draft.numeric ? 'Number' : 'Text') : fieldHint(field)
+
   const id = useId()
   const required =
     field?.default === undefined && (draft.kind === 'text' || draft.kind === 'choice') && !remove
@@ -341,25 +343,27 @@ function AddItem({
           This name is already in use.
         </span>
       )}
-      {!field && (
-        <Choice<ValueType>
-          label={path + ' type'}
-          disabled={disabled}
-          options={Object.keys(valueTypes) as ValueType[]}
-          value={kind}
-          onChange={setKind}
-        />
-      )}
-      <button
-        type="button"
-        className={styles.button}
-        disabled={!canAdd}
-        aria-label={'Add ' + path}
-        onClick={submit}
-      >
-        <Icon name="plus" />
-        {property ? 'Add property' : 'Add item'}
-      </button>
+      <div className={cx(styles.inline, styles.addArgument)}>
+        {!field && (
+          <Choice<ValueType>
+            label={path + ' type'}
+            disabled={disabled}
+            options={Object.keys(valueTypes) as ValueType[]}
+            value={kind}
+            onChange={setKind}
+          />
+        )}
+        <button
+          type="button"
+          className={styles.button}
+          disabled={!canAdd}
+          aria-label={'Add ' + path}
+          onClick={submit}
+        >
+          <Icon name="plus" />
+          {property ? 'Add property' : 'Add item'}
+        </button>
+      </div>
     </>
   )
 }

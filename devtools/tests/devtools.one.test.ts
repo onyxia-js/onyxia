@@ -138,6 +138,7 @@ async function withRelay(
                           ],
                         },
                         Labels: { type: 'array', items: { type: 'string' } },
+                        Metadata: { type: 'object' },
                       },
                     },
                   },
@@ -413,6 +414,13 @@ test(
         .getByTestId('choice-Format-Markdown with embedded images and document metadata')
         .tap()
 
+      await field('Metadata property name').fill('version')
+      await app.getByRole('combobox', { name: 'Metadata type' }).tap()
+      await app.clock.settle()
+      await app.getByTestId('choice-Metadata type-Number').tap()
+      await button('Add Metadata').tap()
+      await field('Metadata.version').fill('12')
+      await app.clock.settle()
       await button('Run Export').tap()
       await waitFor(app.getByText('Succeeded'), 'export result')
       expect(await web.invocation).toEqual({
@@ -424,6 +432,7 @@ test(
           Compress: false,
           Format: 'Markdown with embedded images and document metadata',
           Labels: ['Review'],
+          Metadata: { version: 12 },
         },
       })
     })

@@ -610,6 +610,18 @@ input.input,
   min-width: 0;
 }
 
+.addArgument {
+  flex-wrap: wrap;
+}
+
+.addArgument > .choice {
+  flex-basis: 8em;
+}
+
+.addArgument > .button:only-child {
+  flex: 1;
+}
+
 .form > .button {
   align-self: flex-start;
 }
