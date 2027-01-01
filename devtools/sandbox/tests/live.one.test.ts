@@ -392,6 +392,8 @@ test(
     await button('Start browser pick').tap()
     await button('Clicked 0').tap()
     await expect(app.getByText('button#target')).toExist()
+    await expect(app.getByText('No tweaks registered.')).toHaveCount(0)
+    await expect(app.getByText('No props registered.')).toHaveCount(0)
     await field('Filter computed styles').fill('font-size')
     await expect(app.getByText('font-size')).toExist()
     await button('Clear selection').tap()

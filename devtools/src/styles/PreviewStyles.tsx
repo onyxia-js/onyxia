@@ -138,7 +138,6 @@ function StyleProperties({
         {children}
         <InspectorSections
           stylesOnly={Boolean(filter)}
-          tweaks={null}
           props={props}
           styles={
             <>

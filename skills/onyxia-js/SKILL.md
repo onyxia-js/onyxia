@@ -593,7 +593,7 @@ Both motion editors accept `renderReplay(label, replay)`. Use the label as the a
 
 Use [`SpringEditor`](../../src/controls/README.md#spring-editor) to tune stiffness and damping with a response plot and replay. Register `useTweak({ stiffness: 170, damping: 18 }, { name: 'Card spring' })` to tune and reset the pair in DevTools. Pass the pair to One’s `Values.spring(target, { ...spring, mass: 1 })` for app motion.
 
-For the experimental [web element inspector](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `@onyxia-js/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see Tweaks, Props, then Styles for the selected element. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
+For the experimental [web element inspector](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/web/README.md), pass `inspector: createWebDevtoolsInspector()` from `@onyxia-js/devtools/bridge/web` to the bridge in the browser. Open **Styles → Pick element** to see computed styles. Registered tweaks and props appear above the styles when available. Use `useDevtoolsElement` from the same subpath to register its display name, props, and tweak IDs.
 
 In a connected development app, the experimental [Styles module](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/styles/README.md) registers Panda CSS call capture through `devtoolsPlugin`. Render a component that calls `css({ padding: "4" })` from the app's `styled-system/css` and open **Styles** in DevTools.
 

@@ -130,14 +130,12 @@ export function LiveTweaks({
   query,
   pending,
   submit,
-  empty = 'No mounted tweaks.',
   scoped = false,
 }: {
   entries: readonly TweakEntry[]
   query: string
   pending: boolean
   submit: ReturnType<typeof useTweakCommands>['submit']
-  empty?: string
   scoped?: boolean
 }) {
   const matches = wordFilter(query)
@@ -170,7 +168,9 @@ export function LiveTweaks({
         </section>
       ))}
       {!visible.size && (
-        <p className={styles.empty}>{entries.length ? 'No tweaks match your filter.' : empty}</p>
+        <p className={styles.empty}>
+          {entries.length ? 'No tweaks match your filter.' : 'No mounted tweaks.'}
+        </p>
       )}
     </div>
   )

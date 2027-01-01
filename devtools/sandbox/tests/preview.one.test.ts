@@ -180,10 +180,9 @@ test(
     await app.getByText('HomeScreen').tap()
     await expect(app.getByText('home content')).toExist()
     await expect(app.getByText('html > body > main#home')).toExist()
-    await expect(app.getByText('No tweaks registered.')).toExist()
+    await expect(app.getByText('No tweaks registered.')).toHaveCount(0)
     await expect(app.getByText('"Home"')).toExist()
     await filter.fill(' GAP ')
-    await expect(app.getByText('No tweaks registered.')).toHaveCount(0)
     await expect(app.getByText('"Home"')).toHaveCount(0)
 
     const gap = app.getByRole('textbox', { name: 'gap' })

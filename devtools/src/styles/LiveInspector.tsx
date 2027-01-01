@@ -162,21 +162,22 @@ function ElementInspector({
       </div>
       <InspectorSections
         tweaks={
-          <>
-            <LiveTweaks
-              entries={tweaks}
-              query=""
-              pending={edit.pending}
-              submit={edit.submit}
-              empty="No tweaks registered."
-              scoped
-            />
-            {edit.feedback && (
-              <p role="status" className={styles.status}>
-                {edit.feedback}
-              </p>
-            )}
-          </>
+          tweaks.length > 0 && (
+            <>
+              <LiveTweaks
+                entries={tweaks}
+                query=""
+                pending={edit.pending}
+                submit={edit.submit}
+                scoped
+              />
+              {edit.feedback && (
+                <p role="status" className={styles.status}>
+                  {edit.feedback}
+                </p>
+              )}
+            </>
+          )
         }
         props={element.props}
         styles={

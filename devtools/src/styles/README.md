@@ -12,7 +12,7 @@ Inspect Panda CSS `css()` calls from a connected development app. The Styles tab
 
 ### Inspect an element’s styles
 
-When a connected app uses the [web inspector](../bridge/web/README.md), choose **Styles → Pick element** and click the element in the app. Press Escape in the app or the Styles panel to cancel a new pick and keep the previous selection. If a text or number tweak has unsaved changes, the first Escape discards that draft. DevTools shows **Tweaks**, **Props**, then **Styles**. Combine property names and values in the filter. For example, `16px pad` finds padding set to 16px. If the element has classes from a captured Panda CSS call, the Styles section shows that call and its source location.
+When a connected app uses the [web inspector](../bridge/web/README.md), choose **Styles → Pick element** and click the element in the app. Press Escape in the app or the Styles panel to cancel a new pick and keep the previous selection. If a text or number tweak has unsaved changes, the first Escape discards that draft. DevTools shows registered **Tweaks** and **Props** above **Styles** when available. Combine property names and values in the filter. For example, `16px pad` finds padding set to 16px. If the element has classes from a captured Panda CSS call, the Styles section shows that call and its source location.
 
 ```ts
 import {
