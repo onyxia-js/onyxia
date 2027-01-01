@@ -118,14 +118,14 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
     return null
   }
 
-  function key(key: string, modifier?: 'ctrl' | 'meta' | 'composition' | 'shift') {
+  function key(key: string, modifier?: 'ctrl' | 'meta' | 'composition' | 'shift' | 'ctrlShift') {
     const target = document.activeElement
     const options = {
       key,
       isComposing: modifier === 'composition',
-      ctrlKey: modifier === 'ctrl',
+      ctrlKey: modifier === 'ctrl' || modifier === 'ctrlShift',
       metaKey: modifier === 'meta',
-      shiftKey: modifier === 'shift',
+      shiftKey: modifier === 'shift' || modifier === 'ctrlShift',
       bubbles: true,
     }
 
@@ -541,6 +541,8 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
       {inputs === 'clipboard' && rotateLogs && <button onClick={rotateLogs}>Rotate logs</button>}
       {inputs === 'log-keys' && (
         <>
+          <button onClick={() => key('A', 'ctrlShift')}>Ctrl+Shift+A</button>
+          <button onClick={() => key('C', 'ctrlShift')}>Ctrl+Shift+C</button>
           <button onClick={() => key('ArrowDown', 'shift')}>Shift+Down</button>
           <button onClick={() => key('ArrowUp', 'shift')}>Shift+Up</button>
         </>

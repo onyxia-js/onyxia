@@ -1,3 +1,4 @@
+import { isCommandShortcut } from '../ui/focusSearch.js'
 import { wordFilter } from '../ui/wordFilter.js'
 import { PanelSearch } from '../ui/panel-search.js'
 import { cx } from 'onyxia/cx'
@@ -168,7 +169,7 @@ export function LogsPanel({
           return
         }
 
-        if (!(event.metaKey || event.ctrlKey)) {
+        if (!isCommandShortcut(event)) {
           return
         }
 
