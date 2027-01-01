@@ -3,14 +3,29 @@ import { expect, open, test } from 'one/test'
 const path = '/devtools-host'
 
 test(
-  'the connection screen confirms copying the sandbox command',
+  'the connection screen retries copying and updates guidance as the relay starts and stops',
   async () => {
-    const app = await open({ path: '/devtools-host', clipboard: '' })
+    const app = await open({ path: path + '?inputs=clipboard', width: 380, height: 620 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const copy = button('Copy sandbox command')
+    const denied = app.getByText('Could not copy command')
+    const waiting = app.getByText('Open or reload the paired app to connect.')
 
-    await app.getByRole('button', { name: 'Connection' }).tap()
+    await button('Viewer').tap()
     await expect(app.getByText('bun run sandbox')).toExist()
-    await app.getByRole('button', { name: 'Copy sandbox command' }).tap()
+    await copy.tap()
+    await expect(denied).toExist()
+    await copy.tap()
     await expect(app.getByText('Copied')).toExist()
+    await expect(denied).toHaveCount(0)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('bun run sandbox')
+    await button('Start relay').tap()
+    await expect(waiting).toExist()
+    await expect(copy).toHaveCount(0)
+    await button('Stop relay').tap()
+    await expect(waiting).toHaveCount(0)
+    await expect(copy).toExist()
+    await expect(app.getByText('Copied')).toHaveCount(0)
   },
   { targets: ['web'] },
 )

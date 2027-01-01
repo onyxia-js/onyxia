@@ -31,21 +31,32 @@ const first = session('111111-aaaa', 'First log')
 const second = session('222222-bbbb', 'Second log')
 
 export function SessionFixture() {
+  const [relayReady, setRelayReady] = useState(false)
   const [sessions, setSessions] = useState<LiveSession[]>([])
   const [title, setTitle] = useState('')
   const [request, setRequest] = useState('')
 
+  function connect(next: LiveSession[]) {
+    setRelayReady(true)
+    setSessions(next)
+  }
+
   return (
     <>
-      <button onClick={() => setSessions([first])}>Connect one</button>
-      <button onClick={() => setSessions([first, second])}>Connect both</button>
+      {!sessions.length && (
+        <button onClick={() => setRelayReady(!relayReady)}>
+          {relayReady ? 'Stop relay' : 'Start relay'}
+        </button>
+      )}
+      <button onClick={() => connect([first])}>Connect one</button>
+      <button onClick={() => connect([first, second])}>Connect both</button>
       <button onClick={() => setSessions([])}>Disconnect all</button>
       <output data-testid="viewer-title">{title}</output>
       <output data-testid="request">{request}</output>
       <SessionViewer
         connection={{
           sessions,
-          relayReady: true,
+          relayReady,
           send: async (target, command) => {
             if (command.type !== 'action.run') {
               return { ok: false, message: 'Expected an action' }
