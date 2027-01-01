@@ -45,7 +45,7 @@ Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/dev
 bun run onyxia-preview --test tests/window.one.test.ts --target macos
 ```
 
-In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), search within a group by title, recipe ID, path, status, media kind, platform or appearance. Select a screenshot or missing-file card anywhere to see its details. Missing captures show the expected file path. If a listed screenshot fails to load, search for `unavailable` to find it. Recipe IDs distinguish captures with the same title. Open a video by its title above the playback controls. Clips start muted. Toggle **Mute** to hear the selected clip. Reloading a different project clears the previous selection and filters.
+In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), search within a group by title, recipe ID, path, status, media kind, platform or appearance. Open a capture and select **Capture details** for its source, variant and output path. Missing captures show the expected file path. If a listed screenshot fails to load, search for `unavailable` to find it. Recipe IDs distinguish captures with the same title. Open a video by its title above the playback controls. Clips start muted. Toggle **Mute** to hear the selected clip. Reloading a different project clears the previous selection and filters.
 
 ```sh
 onyxia-gallery serve

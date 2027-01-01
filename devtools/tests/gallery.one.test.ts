@@ -15,7 +15,7 @@ test(
 
     const shot = {
       ...base,
-      id: 'home',
+      id: 'home.capture',
       group: 'Home',
       title: 'Home view',
       output: 'home.png',
@@ -103,12 +103,18 @@ test(
       await button('Clear search').tap()
       imageAvailable = true
       await button('Reload').tap()
-      await waitFor(app.getByText('ready'), 'restored screenshot')
+      await waitFor(button('Reload'), 'catalog reload')
+      await app.getByRole('textbox', { name: 'Search captures' }).fill('ready')
+      await waitFor(app.getByText('1 of 3'), 'restored screenshot search')
+      await expect(button('Home view')).toExist()
+      await button('Clear search').tap()
       await app.clock.settle()
       expect(imageServed).toBe(true)
       await expect(unavailable).toHaveCount(0)
-
-      await app.clock.settle()
+      await expect(app.getByText('ready')).toHaveCount(0)
+      await expect(app.getByText('home.capture')).toHaveCount(0)
+      await expect(app.getByText('demo.gallery.ts')).toHaveCount(0)
+      await expect(button('Capture details')).toHaveCount(0)
       await expect(app.getByText('3 captures')).toExist()
       await expect(app.getByText('Expected file')).toExist()
       await button('Checkout').tap()
@@ -120,6 +126,9 @@ test(
       await waitFor(button('Back to gallery'), 'opened missing capture')
       await expect(button('Export')).toHaveCount(0)
       await expect(app.getByText('empty.png')).toExist()
+      await button('Capture details').tap()
+      await expect(app.getByText('demo.gallery.ts')).toExist()
+      await expect(app.getByText('empty.png')).toHaveCount(1)
       await button('Back to gallery').tap()
       await expect(button('Payment flow')).toHaveCount(0)
       await button('Clear search').tap()
@@ -128,6 +137,8 @@ test(
       await button('Payment flow').tap()
       await expect(button('Export')).toExist()
       await expect(app.getByText('stale')).toExist()
+      await expect(app.getByText('demo.gallery.ts')).toHaveCount(0)
+      await expect(app.getByText('pay.mp4')).toHaveCount(0)
       await waitFor(button('Retry'), 'unavailable clip')
       videoAvailable = true
       await button('Retry').tap()
@@ -154,6 +165,13 @@ test(
       await app.getByRole('textbox', { name: 'Search captures' }).fill('home')
       await waitFor(button('Clear search'), 'filtered home')
       await button('Home view').tap()
+      await expect(app.getByText('home.png')).toHaveCount(0)
+      await button('Capture details').tap()
+      await expect(app.getByText('home.png')).toExist()
+      await expect(app.getByText('home.capture')).toExist()
+      await expect(app.getByText('demo.gallery.ts')).toExist()
+      await button('Capture details').tap()
+      await expect(app.getByText('home.png')).toHaveCount(0)
       await button('Export').tap()
       await waitFor(app.getByText('Unable to export media.'), 'export failure')
       expect(exported).toBe(true)
@@ -173,11 +191,17 @@ test(
       )
 
       await expect(button('Back to gallery')).toExist()
+      await button('Capture details').tap()
       await expect(app.getByText('home.png')).toExist()
       entries = [missing]
       await button('Reload').tap()
       await waitFor(button('Empty basket'), 'updated captures after selected group disappears')
       await expect(button('Back to gallery')).toHaveCount(0)
+      entries = [missing, { ...missing, id: 'second.empty', output: 'second.png' }]
+      await button('Reload').tap()
+      await waitFor(button('Empty basket, second.empty'), 'repeated capture titles')
+      await expect(button('Empty basket, empty')).toExist()
+      await expect(app.getByText('second.empty')).toExist()
       entries = []
       await button('Reload').tap()
       await waitFor(app.getByText('No captures in this catalog.'), 'empty catalog')

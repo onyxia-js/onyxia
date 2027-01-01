@@ -2,7 +2,7 @@ import { type } from 'arktype'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video, VideoControls } from 'onyxia/video'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
 const entrySchema = type({
@@ -134,15 +134,17 @@ export function GalleryCatalog({
     void load()
   }, [])
 
-  // Match the badge the user can see, even if the file vanished after discovery.
+  // Keep search in sync with files that vanished after discovery.
   function captureStatus(entry: typeof entrySchema.infer) {
     return failedShots.has(entry) ? 'unavailable' : entry.status
   }
 
   const search = query.trim().toLowerCase()
   const titles = new Map<string, number>()
+  const groups = new Set<string>()
 
   for (const entry of entries) {
+    groups.add(entry.group)
     titles.set(entry.title, (titles.get(entry.title) ?? 0) + 1)
   }
 
@@ -234,9 +236,9 @@ export function GalleryCatalog({
       {message && <p role="alert">{message}</p>}
       {current && exportStatus && <p role="status">{exportStatus}</p>}
       {catalog && !busy && !entries.length && <p role="status">No captures in this catalog.</p>}
-      {!current && entries.length > 0 && (
+      {!current && groups.size > 1 && (
         <nav className={styles.bar}>
-          {['', ...new Set(entries.map((e) => e.group))].map((group) => (
+          {['', ...groups].map((group) => (
             <button key={group} aria-pressed={filter === group} onClick={() => setFilter(group)}>
               {group || 'All captures'}
             </button>
@@ -249,14 +251,17 @@ export function GalleryCatalog({
           const url = host + '/' + entry.media + '?v=' + entry.updated
 
           const status = captureStatus(entry)
-          const summary = (
-            <span className={styles.summary}>
-              <span className={styles.metadata}>
-                {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
-              </span>
-              <span className={styles.status} data-status={status}>
-                {status}
-              </span>
+          const repeated = titles.get(entry.title) !== 1
+          const badge = status !== 'ready' && (
+            <span className={styles.status} data-status={status}>
+              {status}
+            </span>
+          )
+
+          const missing = !entry.media && (
+            <span className={styles.missing}>
+              <strong>Expected file</strong>
+              <code>{entry.output}</code>
             </span>
           )
 
@@ -281,9 +286,9 @@ export function GalleryCatalog({
             <article className={current ? styles.preview : styles.card} key={entry.id}>
               {current ? (
                 <>
-                  <strong>{entry.title}</strong>
-                  {summary}
+                  <CaptureHeading entry={entry} badge={badge} />
                   {shot}
+                  {missing}
                 </>
               ) : (
                 <button
@@ -295,41 +300,70 @@ export function GalleryCatalog({
                       button.focus()
                     }
                   }}
-                  aria-label={
-                    titles.get(entry.title) === 1 ? entry.title : entry.title + ', ' + entry.id
-                  }
+                  aria-label={repeated ? entry.title + ', ' + entry.id : entry.title}
                   onClick={() => select(entry.id)}
                 >
                   <span className={styles.cardTitle}>
                     <strong>{entry.title}</strong>
+                    {badge}
                     <Icon name="right" />
                   </span>
-                  <code className={styles.identifier}>{entry.id}</code>
-                  {summary}
+                  {repeated && <code className={styles.identifier}>{entry.id}</code>}
                   {shot}
-                  {!entry.media && (
-                    <span className={styles.missing}>
-                      <strong>Expected file</strong>
-                      <code>{entry.output}</code>
-                    </span>
-                  )}
+                  {missing}
                 </button>
               )}
               {entry.media && entry.kind === 'video' && (
                 <CaptureVideo key={url} url={url} title={entry.title} />
-              )}
-              {current && (
-                <p>
-                  {entry.source} · {entry.id}
-                  <br />
-                  <code>{entry.output}</code>
-                </p>
               )}
             </article>
           )
         })}
       </section>
     </main>
+  )
+}
+
+function CaptureHeading({ entry, badge }: { entry: typeof entrySchema.infer; badge: ReactNode }) {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <>
+      <div className={styles.cardTitle}>
+        <strong>{entry.title}</strong>
+        {badge}
+        <button
+          type="button"
+          aria-label="Capture details"
+          aria-expanded={expanded}
+          className={styles.detailsButton}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <Icon name="info" />
+        </button>
+      </div>
+      {expanded && (
+        <div className={styles.details}>
+          <span>
+            {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
+          </span>
+          <div>
+            <span>Recipe</span>
+            <code>{entry.id}</code>
+          </div>
+          <div>
+            <span>Source</span>
+            <code>{entry.source}</code>
+          </div>
+          {entry.media && (
+            <div>
+              <span>Output</span>
+              <code>{entry.output}</code>
+            </div>
+          )}
+        </div>
+      )}
+    </>
   )
 }
 

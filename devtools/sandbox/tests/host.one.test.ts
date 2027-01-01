@@ -36,7 +36,13 @@ test(
 
     await button('Catalog').tap()
     await app.clock.settle()
+    await expect(button('All captures')).toHaveCount(0)
+    await expect(button('Screens')).toHaveCount(0)
     await button('Home').tap()
+    await expect(app.getByText('home.png')).toHaveCount(0)
+    await button('Capture details').tap()
+    await expect(app.getByText('home.png')).toExist()
+    await button('Capture details').tap()
 
     const save = async (response: string) => {
       await button('Export').tap()
