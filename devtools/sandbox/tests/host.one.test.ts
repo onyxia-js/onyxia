@@ -226,3 +226,16 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'the connection screen confirms copying the sandbox command',
+  async () => {
+    const app = await open({ path: '/devtools-host', clipboard: '' })
+
+    await app.getByRole('button', { name: 'Connection' }).tap()
+    await expect(app.getByText('bun run sandbox')).toExist()
+    await app.getByRole('button', { name: 'Copy sandbox command' }).tap()
+    await expect(app.getByText('Copied')).toExist()
+  },
+  { targets: ['web'] },
+)

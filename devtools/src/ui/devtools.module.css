@@ -454,7 +454,7 @@
   color: var(--dt-color-chip-text);
 }
 
-.connection .button {
+.connection > .button {
   width: 100%;
   padding: 10px;
   background-color: var(--dt-color-surface-raised);
@@ -463,8 +463,27 @@
   overflow-wrap: anywhere;
 }
 
-.connection .button:hover {
+.connection > .button:hover {
   border-color: var(--dt-color-tab-active);
+}
+
+.sandboxCommand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 6px 12px;
+  width: 100%;
+  max-width: 272px;
+  gap: 8px;
+  color: var(--dt-color-text);
+  background-color: var(--dt-color-surface-raised);
+  border: 1px solid var(--dt-color-border);
+  border-radius: 7px;
+}
+
+.sandboxCommand .button {
+  color: var(--dt-color-chip-text);
+  font-weight: 500;
 }
 
 .connectionScroll {

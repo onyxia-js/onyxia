@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react'
 import { preview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
 import { GalleryCatalog } from '../../components/GalleryCatalog'
+import { SandboxCommand } from '../../src/ui/Chrome'
 
 const sample = preview(({ size }: { size: string }) => <span>{`Size ${size}`}</span>, {
   size: ['small', 'medium', 'large'],
@@ -38,6 +39,10 @@ export default function HostFixture() {
   const [receipt, setReceipt] = useState('')
   const [pinned, setPinned] = useState(false)
 
+  if (screen === 'connection') {
+    return <SandboxCommand />
+  }
+
   if (screen === 'catalog') {
     return (
       <>
@@ -70,6 +75,7 @@ export default function HostFixture() {
 
   return (
     <main>
+      <button onClick={() => setScreen('connection')}>Connection</button>
       <button onClick={() => setScreen('catalog')}>Catalog</button>
       <button onClick={() => setScreen('empty')}>Empty previews</button>
       <button onClick={() => setScreen('examples')}>Examples</button>

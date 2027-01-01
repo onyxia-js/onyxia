@@ -19,7 +19,7 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
-The sandbox shows the relay connection status, active step size and outcome of Increment. **Revert step** leaves other tweaks intact.
+Copy the sandbox command from **Connect an app** and run it in `devtools/`. The sandbox shows the relay connection status, active step size and outcome of Increment. **Revert step** leaves other tweaks intact.
 
 ```sh
 cd devtools

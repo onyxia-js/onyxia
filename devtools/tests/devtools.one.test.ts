@@ -29,13 +29,23 @@ test(
 )
 
 test(
+  'the waiting viewer offers the sandbox command before a relay appears',
+  async () => {
+    const app = await open({ path: '/', appearance: 'dark' })
+
+    await waitFor(app.getByText('Connect an app'), 'connection heading')
+    await waitFor(app.getByText('bun run sandbox'), 'sandbox command')
+    await expect(app.getByRole('button', { name: 'Copy sandbox command' })).toExist()
+  },
+  { targets: ['macos', 'linux'] },
+)
+
+test(
   'the Linux DevTools window waits for a session',
   async () => {
     const app = await open('/')
 
-    expect((await app.getByText('Start the sandbox with bun run sandbox.').count()) > 0).toEqual(
-      true,
-    )
+    await waitFor(app.getByText('bun run sandbox'), 'sandbox command')
 
     await expect(app.getByRole('button', { name: 'Keep on top' })).toHaveCount(0)
   },
@@ -149,6 +159,7 @@ test(
       const app = await open('/')
 
       await waitFor(app.getByText('Open or reload the paired app to connect.'), 'relay ready')
+      await expect(app.getByRole('button', { name: 'Copy sandbox command' })).toHaveCount(0)
 
       const web = await connect('Web')
       const tab = (name: string) =>

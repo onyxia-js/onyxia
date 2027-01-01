@@ -2,6 +2,7 @@ import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
 import { Menu } from './menu.js'
+import { SandboxCommand } from './Chrome.js'
 import { Icon, ProjectBar, WorkspaceTabs } from './index.js'
 import { useEffect, useState } from 'react'
 import type { LiveSession } from './live-client.js'
@@ -129,13 +130,10 @@ export function LiveDevtools({
             ) : (
               <>
                 <h2>{selected ? 'App disconnected' : 'Connect an app'}</h2>
-                <p role="status">
-                  {relayReady
-                    ? 'Open or reload the paired app to connect.'
-                    : 'Start the sandbox with bun run sandbox.'}
-                </p>
-                {!relayReady && (
-                  <p className={styles.meta}>Run the command from the devtools directory.</p>
+                {relayReady ? (
+                  <p role="status">Open or reload the paired app to connect.</p>
+                ) : (
+                  <SandboxCommand />
                 )}
               </>
             )}

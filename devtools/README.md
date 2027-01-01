@@ -80,7 +80,7 @@ bun run dev
 
 ## Connect a sandbox
 
-In a second terminal, run this command from `devtools/`. The launcher starts One and the local relay and opens a paired sandbox tab.
+On the **Connect an app** screen, choose **Copy**. In a second terminal, run the copied command from `devtools/`. The launcher starts One and the local relay and opens a paired sandbox tab.
 
 ```sh
 bun run sandbox

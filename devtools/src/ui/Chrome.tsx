@@ -5,6 +5,58 @@ import { Menu } from './menu.js'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Icon } from './Icon.js'
 
+function useCopyFeedback() {
+  const [copied, setCopied] = useState<boolean>()
+
+  useEffect(() => {
+    if (copied === undefined) {
+      return
+    }
+
+    const timer = setTimeout(() => setCopied(undefined), 2500)
+
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  async function copy(value: string) {
+    setCopied(undefined)
+    try {
+      setCopied(await One.Clipboard.setString(value))
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return { copied, copy }
+}
+
+const sandboxCommand = 'bun run sandbox'
+
+export function SandboxCommand() {
+  const { copy, copied } = useCopyFeedback()
+
+  return (
+    <>
+      <p>In a terminal, run this from the devtools directory.</p>
+      <div className={styles.sandboxCommand}>
+        <code>{sandboxCommand}</code>
+        <button
+          type="button"
+          aria-label="Copy sandbox command"
+          className={styles.button}
+          onClick={() => copy(sandboxCommand)}
+        >
+          <Icon name={copied ? 'check' : 'copy'} />
+          <span role="status">{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <p className={styles.meta} role="status">
+        {copied === false ? 'Could not copy command' : 'The sandbox opens in a paired browser tab.'}
+      </p>
+    </>
+  )
+}
+
 export function ProjectBar({
   children,
   path,
@@ -15,26 +67,7 @@ export function ProjectBar({
   onKeepOnTopChange?: (pinned: boolean) => void
 }) {
   const [pinned, setPinned] = useState(false)
-  const [feedback, setFeedback] = useState('')
-
-  useEffect(() => {
-    if (!feedback) {
-      return
-    }
-
-    const timer = setTimeout(() => setFeedback(''), 2500)
-
-    return () => clearTimeout(timer)
-  }, [feedback])
-
-  async function copyPath(value: string) {
-    setFeedback('')
-    try {
-      setFeedback((await One.Clipboard.setString(value)) ? 'Path copied' : 'Could not copy path')
-    } catch {
-      setFeedback('Could not copy path')
-    }
-  }
+  const { copy, copied } = useCopyFeedback()
 
   return (
     <header className={styles.projectBar}>
@@ -48,14 +81,14 @@ export function ProjectBar({
             <Icon name="dots" />
           </Menu.Trigger>
           <Menu.Popup className={styles.menu} align="start">
-            <Menu.Item className={styles.menuItem} onClick={() => copyPath(path)}>
+            <Menu.Item className={styles.menuItem} onClick={() => copy(path)}>
               <Icon name="copy" /> Copy project path
             </Menu.Item>
           </Menu.Popup>
         </Menu.Root>
       )}
       <span className={styles.projectFeedback} role="status">
-        {feedback}
+        {copied === undefined ? '' : copied ? 'Path copied' : 'Could not copy path'}
       </span>
       {onKeepOnTopChange && (
         <button
