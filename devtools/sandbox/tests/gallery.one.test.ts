@@ -642,3 +642,44 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery arrow keys keep working when the focused toolbar control disappears',
+  async () => {
+    const app = await open({
+      path: path + '?inputs=ime',
+      width: 640,
+      height: 740,
+      fetch: {
+        ...reportCaptures(),
+        'https://gallery.invalid/report.png': { status: 404 },
+      },
+    })
+
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await tap('Catalog')
+    await tap('Report')
+    await tap('Fit width')
+    await tap('ArrowRight')
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('Fit width')
+    await tap('ArrowRight')
+    await expect(app.getByText('pending.png')).toExist()
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('Back to gallery')
+    await tap('ArrowRight')
+    await expect(app.getByText('Report')).toExist()
+    await tap('Export')
+    await expect(app.getByText('Unable to export media.')).toExist()
+    await tap('ArrowLeft')
+    await expect(app.getByText('pending.png')).toExist()
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('Back to gallery')
+    await tap('IME Escape')
+    await expect(app.getByRole('button', { name: 'Back to gallery' })).toExist()
+    await tap('Escape')
+    await expect(app.getByRole('button', { name: 'Report' })).toExist()
+  },
+  { targets: ['web'] },
+)

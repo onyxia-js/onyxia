@@ -6,7 +6,7 @@ import type { JSX } from 'one/jsx-runtime'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video, VideoControls } from 'onyxia/video'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
 const entrySchema = type({
@@ -52,7 +52,9 @@ export function GalleryCatalog({
   const current = entries.find((entry) => entry.id === selection)
 
   const screenshot = useRef<HTMLDivElement>(null)
-  const restoreScreenshot = useRef(false)
+  const fitButton = useRef<HTMLButtonElement>(null)
+  const exportButton = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef<RefObject<HTMLDivElement | HTMLButtonElement | null> | null>(null)
   const back = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const restoreCard = useRef('')
@@ -74,10 +76,13 @@ export function GalleryCatalog({
   }, [viewing])
 
   useEffect(() => {
-    if (restoreScreenshot.current) {
-      restoreScreenshot.current = false
+    // Fit width and Export can disappear when moving to a missing capture.
+    const previous = restoreFocus.current
 
-      const target = screenshot.current ?? back.current
+    if (previous) {
+      restoreFocus.current = null
+
+      const target = previous.current ?? back.current
 
       target?.focus()
     }
@@ -242,6 +247,7 @@ export function GalleryCatalog({
   const browse: NonNullable<JSX.IntrinsicElements['main']['onKeyDown']> = (event) => {
     if (
       !navigationEnabled ||
+      event.nativeEvent.isComposing ||
       event.defaultPrevented ||
       event.altKey ||
       event.ctrlKey ||
@@ -253,7 +259,9 @@ export function GalleryCatalog({
 
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
-      restoreScreenshot.current = event.currentTarget === screenshot.current
+      restoreFocus.current =
+        [screenshot, fitButton, exportButton].find((ref) => ref.current === event.target) ?? null
+
       move(event.key === 'ArrowLeft' ? -1 : 1)
     }
   }
@@ -264,7 +272,13 @@ export function GalleryCatalog({
       data-fit-shot={viewingShot ? 'true' : undefined}
       onKeyDown={(event) => {
         focusSearch(event, searchInput.current)
-        if (event.key === 'Escape' && !event.defaultPrevented && current && !exporting) {
+        if (
+          event.key === 'Escape' &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          current &&
+          !exporting
+        ) {
           event.preventDefault()
           returnToGallery()
         }
@@ -341,6 +355,7 @@ export function GalleryCatalog({
         {viewingShot && (
           <button
             className={styles.iconButton}
+            ref={fitButton}
             aria-label="Fit width"
             aria-pressed={fitWidth}
             onClick={() => setFitWidth(!fitWidth)}
@@ -351,6 +366,7 @@ export function GalleryCatalog({
         {current?.media && (
           <button
             className={styles.responsiveButton}
+            ref={exportButton}
             aria-label={exportLabel}
             disabled={busy}
             aria-disabled={exporting || undefined}
