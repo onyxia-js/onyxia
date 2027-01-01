@@ -50,7 +50,10 @@ function InspectFields({ value }: { value: Record<string, InspectValue> | Inspec
 }
 
 function InspectField({ name, value }: { name: string; value: InspectValue }) {
-  if (value === null || typeof value !== 'object') {
+  const collection = value !== null && typeof value === 'object' ? value : undefined
+  const size = collection && Object.keys(collection).length
+
+  if (!collection || !size) {
     return (
       <div className={styles.inspectValue}>
         <span>{name}</span>
@@ -59,7 +62,6 @@ function InspectField({ name, value }: { name: string; value: InspectValue }) {
     )
   }
 
-  const size = Object.keys(value).length
   const summary = Array.isArray(value) ? `Array (${size})` : `Object (${size})`
 
   return (
@@ -70,7 +72,7 @@ function InspectField({ name, value }: { name: string; value: InspectValue }) {
         <code>{summary}</code>
       </CollapsibleParts.Trigger>
       <CollapsibleParts.Panel className={styles.inspectNested}>
-        <InspectFields value={value} />
+        <InspectFields value={collection} />
       </CollapsibleParts.Panel>
     </CollapsibleParts.Root>
   )

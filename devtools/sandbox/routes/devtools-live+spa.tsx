@@ -350,7 +350,7 @@ export default function LiveWorkspaceFixture() {
                   selector: 'span.score',
                   classes: ['score'],
                   tweakIds: ['step'],
-                  props: { theme: { tone: 'warm' }, counts: [17, 22] },
+                  props: { theme: { tone: 'warm', overrides: {}, shadows: [] }, counts: [17, 22] },
                   styles: { padding: '16px', display: 'inline-block' },
                 },
               })
