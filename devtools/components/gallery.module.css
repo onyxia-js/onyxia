@@ -129,8 +129,46 @@
   cursor: default;
 }
 
+.project {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+
+.project .metadata {
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .project[data-grid] {
+    flex-basis: 100%;
+  }
+
+  .bar .search {
+    flex: 1;
+  }
+
+  .bar .responsiveButton {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .responsiveButton span {
+    display: none;
+  }
+}
+
 .title {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 18px;
   line-height: 24px;
 }

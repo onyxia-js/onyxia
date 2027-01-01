@@ -55,6 +55,8 @@ export function GalleryCatalog({
   const searchInput = useRef<HTMLInputElement>(null)
   const restoreCard = useRef('')
 
+  const exportLabel = exporting ? 'Exporting…' : 'Export'
+  const reloadLabel = busy ? 'Loading…' : 'Reload'
   const viewing = !!current
   const viewingShot =
     current?.kind === 'shot' && current.media && captureStatus(current) !== 'unavailable'
@@ -234,9 +236,9 @@ export function GalleryCatalog({
       }}
     >
       <header className={styles.bar} onKeyDown={browse}>
-        <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
-        {!current && entries.length > 0 && (
-          <>
+        <div className={styles.project} data-grid={!current && entries.length ? 'true' : undefined}>
+          <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
+          {!current && entries.length > 0 && (
             <span className={styles.metadata} role="status">
               {visible.length === entries.length
                 ? entries.length === 1
@@ -244,6 +246,10 @@ export function GalleryCatalog({
                   : entries.length + ' captures'
                 : visible.length + ' of ' + entries.length}
             </span>
+          )}
+        </div>
+        {!current && entries.length > 0 && (
+          <>
             <input
               className={styles.search}
               ref={searchInput}
@@ -266,7 +272,13 @@ export function GalleryCatalog({
           </>
         )}
         {current && (
-          <button ref={back} disabled={exporting} onClick={returnToGallery}>
+          <button
+            className={styles.responsiveButton}
+            aria-label="Back to gallery"
+            ref={back}
+            disabled={exporting}
+            onClick={returnToGallery}
+          >
             <Icon name="grid" />
             <span>Back to gallery</span>
           </button>
@@ -302,14 +314,24 @@ export function GalleryCatalog({
           </button>
         )}
         {current?.media && (
-          <button disabled={busy || exporting} onClick={() => void exportMedia(current.media!)}>
-            <Icon name="download" />
-            {exporting ? 'Exporting…' : 'Export'}
+          <button
+            className={styles.responsiveButton}
+            aria-label={exportLabel}
+            disabled={busy || exporting}
+            onClick={() => void exportMedia(current.media!)}
+          >
+            <Icon name={exporting ? 'clock' : 'download'} />
+            <span>{exportLabel}</span>
           </button>
         )}
-        <button disabled={busy || exporting} onClick={() => void load()}>
-          <Icon name="refresh" />
-          {busy ? 'Loading…' : 'Reload'}
+        <button
+          className={styles.responsiveButton}
+          aria-label={reloadLabel}
+          disabled={busy || exporting}
+          onClick={() => void load()}
+        >
+          <Icon name={busy ? 'clock' : 'refresh'} />
+          <span>{reloadLabel}</span>
         </button>
       </header>
       {message && <p role="alert">{message}</p>}

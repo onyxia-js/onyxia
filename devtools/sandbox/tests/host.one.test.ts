@@ -512,50 +512,85 @@ test(
   { targets: ['web'] },
 )
 
+function reportCaptures() {
+  const shot = {
+    id: 'report',
+    title: 'Report',
+    group: 'Workspace',
+    kind: 'shot',
+    output: 'report.png',
+    media: 'report.png',
+    source: 'report.gallery.ts',
+    platform: 'web',
+    appearance: 'light',
+    status: 'ready',
+    updated: 1,
+  }
+
+  return {
+    'https://gallery.invalid/': {
+      body: JSON.stringify({
+        project: 'Studio',
+        entries: [
+          shot,
+          { ...shot, id: 'copy', title: 'Copy' },
+          {
+            ...shot,
+            id: 'pending',
+            title: 'Pending',
+            status: 'missing',
+            media: undefined,
+            output: 'pending.png',
+          },
+        ],
+      }),
+    },
+    'https://gallery.invalid/report.png?v=1': {
+      headers: { 'Content-Type': 'image/svg+xml' },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600"><rect width="420" height="600" fill="#579"/></svg>',
+    },
+  }
+}
+
+test(
+  'Gallery keeps search and capture controls compact in a narrow window',
+  async () => {
+    const app = await open({
+      path: path + '?inputs=toolbar',
+      width: 360,
+      height: 520,
+      fetch: reportCaptures(),
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const check = async () => {
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
+    }
+
+    await button('Catalog').tap()
+    await expect(button('Report')).toExist()
+    await check()
+    await app.getByRole('textbox', { name: 'Search captures' }).fill('Report')
+    await check()
+    await button('Clear search').tap()
+    await button('Report').tap()
+    await expect(button('Export')).toExist()
+    await check()
+    await button('Back to gallery').tap()
+    await expect(button('Reload')).toExist()
+  },
+  { targets: ['web'] },
+)
+
 test(
   'Gallery fits an open portrait screenshot below the toolbar in a short window',
   async () => {
-    const shot = {
-      id: 'report',
-      title: 'Report',
-      group: 'Workspace',
-      kind: 'shot',
-      output: 'report.png',
-      media: 'report.png',
-      source: 'report.gallery.ts',
-      platform: 'web',
-      appearance: 'light',
-      status: 'ready',
-      updated: 1,
-    }
-
     const app = await open({
       path: path + '?inputs=gallery',
       width: 940,
       height: 520,
-      fetch: {
-        'https://gallery.invalid/': {
-          body: JSON.stringify({
-            project: 'Studio',
-            entries: [
-              shot,
-              { ...shot, id: 'copy', title: 'Copy' },
-              {
-                ...shot,
-                id: 'pending',
-                title: 'Pending',
-                status: 'missing',
-                media: undefined,
-                output: 'pending.png',
-              },
-            ],
-          }),
-        },
-        'https://gallery.invalid/report.png?v=1': {
-          headers: { 'Content-Type': 'image/svg+xml' },
-          body: '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600"><rect width="420" height="600" fill="#579"/></svg>',
-        },
-      },
+      fetch: reportCaptures(),
     })
 
     const button = (name: string) => app.getByRole('button', { name })

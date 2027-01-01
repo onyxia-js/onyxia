@@ -92,6 +92,34 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'toolbar') {
+      const bar = document.querySelector('main header')
+      const title = bar?.querySelector('strong')
+      const search = bar?.querySelector('input')
+
+      if (!bar || !title) {
+        setMetrics('No toolbar')
+        return
+      }
+
+      const circles = [...bar.querySelectorAll('button')].every(
+        (button) =>
+          button.clientWidth === button.clientHeight &&
+          getComputedStyle(button).borderRadius === '50%',
+      )
+
+      const fits =
+        title.clientHeight <= 24 &&
+        title.scrollWidth <= title.clientWidth &&
+        bar.scrollWidth <= bar.clientWidth &&
+        bar.clientHeight <= (search ? 60 : 26) &&
+        (!search || search.clientWidth >= 200) &&
+        circles
+
+      setMetrics(fits ? 'Fits' : 'Clipped')
+      return
+    }
+
     if (inputs === 'gallery') {
       const image = document.querySelector<HTMLImageElement>('main article img')
       const shell = image?.closest('main')
