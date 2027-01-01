@@ -770,7 +770,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                 <Focus.Item
                   render={
                     <button
-                      className={cx(styles.button, styles.previewItem, styles.projectName)}
+                      className={cx(styles.button, styles.previewItem, styles.previewGroupButton)}
                       ref={comparing === id ? selectedResult : undefined}
                       aria-pressed={comparing === id}
                       onClick={() => {
@@ -833,7 +833,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </div>
         <aside className={styles.previewInspector} aria-label="Inspector">
           <header className={styles.projectBar}>
-            <span className={cx(styles.projectName, styles.fill)}>
+            <span className={cx(styles.previewTitle, styles.fill)}>
               {active ? active.group + ' / ' + active.name : 'Inspector'}
             </span>
             {active && visible.length > 1 && (

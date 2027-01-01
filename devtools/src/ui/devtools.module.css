@@ -1192,6 +1192,7 @@ input.input,
 }
 
 .previewGroup {
+  overflow-wrap: anywhere;
   gap: 2px;
   margin-bottom: 10px;
 }
@@ -1201,9 +1202,18 @@ input.input,
 }
 
 .button.previewItem {
+  overflow-wrap: anywhere;
   justify-content: flex-start;
   padding-left: 8px;
   text-align: left;
+}
+
+.button.previewItem > svg {
+  flex-shrink: 0;
+}
+
+.button.previewGroupButton {
+  font-weight: 600;
 }
 
 .button.previewChild {
@@ -1230,10 +1240,14 @@ input.input,
 
 .previewCard {
   flex: none;
+  max-width: 100%;
   gap: 4px;
 }
 
 .button.previewCaption {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
   align-self: flex-start;
   font-weight: 600;
   color: var(--dt-color-text-secondary);
@@ -1259,6 +1273,14 @@ input.input,
 .previewInspector {
   width: 284px;
   border-left: 1px solid var(--dt-color-border);
+}
+
+.previewTitle {
+  min-width: 0;
+  max-height: 90px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 
 .previewControls {

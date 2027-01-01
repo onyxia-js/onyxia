@@ -383,6 +383,24 @@ export function WorkspaceInputs({
       return
     }
 
+    if (inputs === 'names') {
+      const nav = document.querySelector('nav[aria-label="Components"]')
+      const captions = document.querySelectorAll('button[aria-label^="Inspect "]')
+      const stage = captions[0]?.closest('section')?.parentElement
+
+      const title = document.querySelector('aside[aria-label="Inspector"] header > span')
+      const fits =
+        nav &&
+        stage &&
+        title &&
+        [nav, ...nav.querySelectorAll('button, h2'), stage, ...captions, title].every(
+          (element) => element.scrollWidth <= element.clientWidth + 1,
+        )
+
+      setMetrics(fits ? 'Names fit' : 'Clipped')
+      return
+    }
+
     if (inputs === 'preview-keys') {
       const items = document.querySelectorAll<HTMLButtonElement>(
         'nav[aria-label="Components"] button',

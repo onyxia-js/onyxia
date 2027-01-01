@@ -231,6 +231,25 @@ test(
 )
 
 test(
+  'long preview names fit the sidebar and comparison at minimum width',
+  async () => {
+    const app = await open({ path: path + '?inputs=names', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Examples').tap()
+    await button('CheckoutConfirmationButton · Compare').tap()
+    await app.clock.settle()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Names fit')
+    await button('LOYALTY_CARD_VERIFICATION_REQUIRED').tap()
+    await expect(
+      app.getByText('CheckoutConfirmationButton / LOYALTY_CARD_VERIFICATION_REQUIRED'),
+    ).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'preview list arrows move across groups without replacing the selected example',
   async () => {
     const app = await open({ path: path + '?inputs=preview-keys', width: 840, height: 480 })

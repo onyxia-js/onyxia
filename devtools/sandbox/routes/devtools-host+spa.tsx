@@ -61,6 +61,20 @@ function createExamples(names = ['Removed', 'Working', 'Compact']) {
   }))
 }
 
+function namedExamples() {
+  const group = 'CheckoutConfirmationButton'
+  const names = [
+    'Confirm order while the payment processor is unavailable',
+    'LOYALTY_CARD_VERIFICATION_REQUIRED',
+    'Compact',
+  ]
+
+  return createExamples(names).map((entry) => ({
+    ...entry,
+    group: entry.name === 'Compact' ? 'CheckoutConfirmationIndicator' : group,
+  }))
+}
+
 function InspectorActions({ children }: { children?: React.ReactNode }) {
   const scope = usePreview()
   const [replaced, replace] = useState(false)
@@ -185,11 +199,20 @@ function RenameCommand() {
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
   const { mediaPort, inputs } = useParams<{ mediaPort?: string; inputs?: string }>()
-  const [entries, setEntries] = useState(() =>
-    inputs === 'long-list'
-      ? createExamples([...Array.from({ length: 40 }, (_, index) => 'Sample ' + index), 'Compact'])
-      : createExamples(),
-  )
+  const [entries, setEntries] = useState(() => {
+    if (inputs === 'names') {
+      return namedExamples()
+    }
+
+    if (inputs === 'long-list') {
+      return createExamples([
+        ...Array.from({ length: 40 }, (_, index) => 'Sample ' + index),
+        'Compact',
+      ])
+    }
+
+    return createExamples()
+  })
 
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
