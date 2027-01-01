@@ -117,7 +117,6 @@ export function SessionViewer({
       {current ? (
         <WorkspaceTabs
           mode="live"
-          key={sessionKey(current)}
           session={current}
           logs={current.logs}
           clearLogs={current.clearLogs}

@@ -77,8 +77,15 @@ export function WorkspaceTabs(
     )
   }
 
+  // Keep the selected tool across apps, but never carry edits or filters to another live app.
+  const liveKey =
+    context.mode === 'live'
+      ? (context.sessions?.find((session) => session.selected)?.key ?? context.session.id)
+      : undefined
+
   return (
     <TabParts.Root
+      key={liveKey}
       className={styles.tabs}
       orientation="vertical"
       value={selected}

@@ -88,7 +88,7 @@ bun run sandbox
 
 Wait for **Relay connected** below the counter. This confirms the tab has paired, even if the desktop viewer is closed. If you see **Local only** or **Pairing unavailable**, use the launcher above to open a fresh tab. Local controls remain usable while the tab reconnects.
 
-The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps.
+The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps. To compare logs, open **Logs** and switch apps from the session menu in the header. The viewer keeps the active tab and clears filters and unfinished edits when switching live apps.
 
 In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. Its step size follows the live tweak. Turn on **Emphasize count**, then choose **Revert step** to reset only the step size. **Unmount counter** removes the live controls and the Increment command. **Mount counter** registers them again with a fresh count.
 

@@ -59,14 +59,19 @@ test(
     await tab('Logs')
     await expect(app.getByText('Second log')).toExist()
     await expect(app.getByText('First log')).toHaveCount(0)
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('Second')
+    await expect(button('Clear filter')).toExist()
     await button('App session').tap()
     await expect(app.getByTestId('active-session-id')).toHaveText('222222')
     await app
       .getByRole('menuitem', { name: 'StudioMobileApplicationDevelopment · Web · 111111' })
       .tap()
 
-    await tab('Logs')
     await expect(app.getByText('First log')).toExist()
+    await app.getByText('First log').tap()
+    await expect(button('Copy 1 row')).toExist()
+    await expect(button('Clear filter')).toHaveCount(0)
+    await expect(app.getByText('Second log')).toHaveCount(0)
   },
   { targets: ['headless', 'web'] },
 )
