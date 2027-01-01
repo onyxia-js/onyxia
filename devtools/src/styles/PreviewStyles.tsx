@@ -45,6 +45,7 @@ export function PreviewStyles({ session }: { session: Session }) {
           props={item.props}
           active={index === element}
           query={query}
+          clearFilter={() => setQuery('')}
         >
           <div className={styles.element}>
             <button
@@ -82,6 +83,7 @@ function StyleProperties({
   properties,
   props,
   query,
+  clearFilter,
   children,
 }: {
   sessionId: string
@@ -89,12 +91,10 @@ function StyleProperties({
   properties: Record<string, string>
   props: Record<string, string>
   query: string
+  clearFilter(): void
   children: ReactNode
 }) {
   const edits = useEdits(properties, sessionId)
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [value, setValue] = useState('')
 
   if (!active) {
     return null
@@ -121,7 +121,7 @@ function StyleProperties({
                   dirty={edits.dirty.includes(key)}
                   change={(next) => edits.change(key, String(next))}
                   revert={() => {
-                    if (edits.saved[key] === undefined) {
+                    if (!Object.hasOwn(edits.saved, key)) {
                       edits.remove(key)
                     } else {
                       edits.change(key, edits.saved[key])
@@ -133,51 +133,80 @@ function StyleProperties({
             </>
           }
         />
-        {adding ? (
-          <form
-            className={styles.addProperty}
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!name.trim() || !value.trim()) {
-                return
-              }
-
-              edits.change(name.trim(), value.trim())
-              setName('')
-              setValue('')
-              setAdding(false)
-            }}
-          >
-            <input
-              className={styles.input}
-              aria-label="Property name"
-              placeholder="Property name"
-              required
-              value={name}
-              onChange={(event) => setName(event.currentTarget.value)}
-            />
-            <input
-              className={styles.input}
-              aria-label="Property value"
-              placeholder="Value"
-              required
-              value={value}
-              onChange={(event) => setValue(event.currentTarget.value)}
-            />
-            <button className={cx(styles.button, styles.primary)} type="submit">
-              Add
-            </button>
-            <button className={styles.button} type="button" onClick={() => setAdding(false)}>
-              Cancel
-            </button>
-          </form>
-        ) : (
-          <button className={styles.button} type="button" onClick={() => setAdding(true)}>
-            <Icon name="plus" /> Add property
-          </button>
-        )}
+        <AddProperty
+          key={sessionId}
+          properties={edits.values}
+          submit={(name, value) => {
+            edits.change(name, value)
+            clearFilter()
+          }}
+        />
       </div>
       <EditorFooter {...edits} />
     </>
+  )
+}
+
+function AddProperty({
+  properties,
+  submit,
+}: {
+  properties: Record<string, string>
+  submit(name: string, value: string): void
+}) {
+  const [adding, setAdding] = useState(false)
+  const [name, setName] = useState('')
+  const [value, setValue] = useState('')
+
+  function reset() {
+    setName('')
+    setValue('')
+    setAdding(false)
+  }
+
+  return adding ? (
+    <form
+      className={styles.addProperty}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!name.trim() || !value.trim()) {
+          return
+        }
+
+        submit(name.trim(), value.trim())
+        reset()
+      }}
+    >
+      <input
+        className={styles.input}
+        aria-label="Property name"
+        placeholder="Property name"
+        required
+        value={name}
+        onChange={(event) => setName(event.currentTarget.value)}
+      />
+      <input
+        className={styles.input}
+        aria-label="Property value"
+        placeholder="Value"
+        required
+        value={value}
+        onChange={(event) => setValue(event.currentTarget.value)}
+      />
+      <button
+        className={cx(styles.button, styles.primary)}
+        type="submit"
+        disabled={!name.trim() || !value.trim()}
+      >
+        {Object.hasOwn(properties, name.trim()) ? 'Update' : 'Add'}
+      </button>
+      <button className={styles.button} type="button" onClick={reset}>
+        Cancel
+      </button>
+    </form>
+  ) : (
+    <button className={styles.button} type="button" onClick={() => setAdding(true)}>
+      <Icon name="plus" /> Add property
+    </button>
   )
 }
