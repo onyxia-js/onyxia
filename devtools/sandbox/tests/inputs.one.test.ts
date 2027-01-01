@@ -558,6 +558,27 @@ test(
 )
 
 test(
+  'extending a fully evicted log selection starts at the new record',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=clipboard', width: 580, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await button('10:15:00 info: Counter mounted').tap()
+    await expect(button('Copy 1 row')).toExist()
+    await button('Rotate logs').tap()
+    await expect(button('Copy 1 row')).toHaveCount(0)
+    await button('Extend selection').tap()
+    await expect(button('Copy 1 row')).toExist()
+    await button('Copy 1 row').tap()
+    await expect(app.getByText('Could not copy logs')).toExist()
+    await button('Copy 1 row').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('10:15:03 INFO Retry')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'log copy feedback expires when selected rows leave the live buffer',
   async () => {
     const app = await open({ path: '/devtools-live?inputs=clipboard', width: 580, height: 740 })

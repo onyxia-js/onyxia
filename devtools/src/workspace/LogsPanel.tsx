@@ -68,6 +68,8 @@ export function LogsPanel({
 
   // The live buffer can evict selected records without changing the selection endpoints.
   const count = selected.length
+  // Once the entire selection expires, extending it must not select unrelated arrivals.
+  const anchor = count ? selection?.anchor : undefined
   const copyScope = useMemo(() => ({ selection, count }), [selection, count])
   const { copy: copyText, copied } = useCopyFeedback(copyScope)
   const match = selected.length === 1 ? selected[0] : visible.length === 1 ? visible[0] : undefined
@@ -248,7 +250,7 @@ export function LogsPanel({
                   return
                 }
 
-                if (event.key === 'Escape' && selection) {
+                if (event.key === 'Escape' && count) {
                   event.preventDefault()
                   setSelection(undefined)
                   return
@@ -261,7 +263,7 @@ export function LogsPanel({
 
                   event.preventDefault()
                   setSelection({
-                    anchor: event.shiftKey ? (selection?.anchor ?? record.id) : target.id,
+                    anchor: event.shiftKey ? (anchor ?? record.id) : target.id,
                     end: target.id,
                   })
 
@@ -275,7 +277,7 @@ export function LogsPanel({
               }}
               onClick={(event) => {
                 setSelection({
-                  anchor: event.shiftKey && selection ? selection.anchor : record.id,
+                  anchor: event.shiftKey ? (anchor ?? record.id) : record.id,
                   end: record.id,
                 })
               }}
