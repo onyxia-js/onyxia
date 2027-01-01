@@ -1,3 +1,4 @@
+import type { Command, LogRecord } from '@onyxia-js/devtools/protocol'
 import { ProjectBar, WorkspaceTabs } from '@onyxia-js/devtools/ui'
 import { activateScenario, configureScenarios, registerScenarios } from 'onyxia/scenarios'
 import { useEffect, useState } from 'react'
@@ -5,6 +6,30 @@ import { retryExport, send, session } from '../review'
 
 export default function Review() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
+
+  const [logs, setLogs] = useState<LogRecord[]>([])
+
+  async function dispatch(command: Command) {
+    const outcome = await send(command)
+
+    if (command.type === 'action.run') {
+      // Use a deterministic clock so identical replays produce comparable captures.
+      setLogs((records) => {
+        const id = records.length + 1
+        const at = new Date(Date.UTC(2026, 0, 1, 9, 30, records.length * 3))
+          .toISOString()
+          .slice(11, 19)
+
+        const line = outcome.ok
+          ? `Exported ${command.input.Name} as ${command.input.Format}.`
+          : `${command.input.Name}: ${outcome.message}`
+
+        return [...records, { id, at, line, level: outcome.ok ? 'info' : 'error' }]
+      })
+    }
+
+    return outcome
+  }
 
   useEffect(() => {
     // One runs browser tests against a production build of this isolated sandbox.
@@ -41,7 +66,13 @@ export default function Review() {
       <ProjectBar>
         <strong>Studio</strong>
       </ProjectBar>
-      <WorkspaceTabs mode="live" session={session} send={send} />
+      <WorkspaceTabs
+        mode="live"
+        session={session}
+        send={dispatch}
+        logs={logs}
+        clearLogs={() => setLogs([])}
+      />
     </main>
   )
 }

@@ -41,6 +41,9 @@ async function review(appearance: 'light' | 'dark') {
     },
   })
 
+  await app.getByRole('button', { name: 'Clear logs' }).tap()
+  await expect(app.getByText('No log records yet.')).toExist()
+  await app.getByRole('tab', { name: 'Actions' }).tap()
   await app.getByRole('button', { name: 'Details' }).tap()
 
   const result = { Name: 'Weekly activity', Format: 'Markdown', Charts: true }

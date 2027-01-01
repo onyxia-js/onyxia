@@ -43,5 +43,13 @@ export default journey(
       title: 'Successful retry',
       play: [{ tap: run }, { wait: { text: 'Succeeded' } }],
     },
+    logs: {
+      title: 'Export history',
+      play: [
+        { tap: { testId: 'devtools-tab-logs' } },
+        { wait: { button: '09:30:00 error: Weekly activity: Export service offline.' } },
+        { wait: { button: '09:30:03 info: Exported Weekly activity as Markdown.' } },
+      ],
+    },
   },
 )
