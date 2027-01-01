@@ -180,8 +180,8 @@ function RenameCommand() {
 
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
-  const { mediaPort } = useParams<{ mediaPort?: string }>()
-  const [entries] = useState(createExamples)
+  const { mediaPort, inputs } = useParams<{ mediaPort?: string; inputs?: string }>()
+  const [entries, setEntries] = useState(createExamples)
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
   const [finishSave, setFinishSave] = useState<(result: SaveResult) => void>()
@@ -232,6 +232,14 @@ export default function HostFixture() {
       <>
         <WorkspaceInputs />
         {screen === 'rename' && <RenameCommand />}
+        {inputs === 'catalog' && (
+          <>
+            <button onClick={() => setEntries(entries.map((entry) => ({ ...entry })))}>
+              Refresh exports
+            </button>
+            <button onClick={() => setEntries(createExamples())}>Remove export</button>
+          </>
+        )}
         <output data-testid="window-level">{pinned ? 'floating' : 'normal'}</output>
         <PreviewWindow
           onKeepOnTopChange={setPinned}

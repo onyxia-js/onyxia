@@ -55,6 +55,34 @@ test(
 )
 
 test(
+  'replacing a preview catalog clears a stale error or canvas for the same example ID',
+  async () => {
+    const app = await open({ path: path + '?inputs=catalog', width: 1000, height: 720 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const failure = app.getByRole('alert')
+    const size = app.getByRole('combobox', { name: 'size' })
+
+    await button('Examples').tap()
+    await expect(failure).toHaveText('Error: Missing Removed')
+    await button('Refresh exports').tap()
+    await expect(app.getByText('Size small')).toExist()
+    await expect(failure).toHaveCount(0)
+    await size.tap()
+    await app.getByRole('option', { name: 'large' }).tap()
+    await expect(app.getByText('Size large')).toExist()
+    await button('Remove export').tap()
+    await expect(failure).toHaveText('Error: Missing Removed')
+    await expect(app.getByText('Size large')).toHaveCount(0)
+    await expect(size).toHaveCount(0)
+    await expect(app.getByTestId('preview-heading-props')).toHaveCount(0)
+    await button('Refresh exports').tap()
+    await expect(app.getByText('Size large')).toExist()
+    await expect(failure).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'two short preview options distinguish numeric and text values with the same label',
   async () => {
     const app = await open({ path, width: 840, height: 480 })

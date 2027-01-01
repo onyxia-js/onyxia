@@ -245,8 +245,9 @@ function Card({
   inspect: (content: ReactNode) => void
 }) {
   const [store] = useState(createTweakStore)
-  const [Example, setExample] = useState<Example>()
-  const [error, fail] = useState('')
+  const [loaded, setLoaded] = useState<{ Example: Example } | { error: string }>()
+  const Example = loaded && 'Example' in loaded ? loaded.Example : undefined
+  const error = loaded && 'error' in loaded ? loaded.error : undefined
   const [edits, edit] = useState<Record<string, unknown>>({})
   const [logs, setLogs] = useState<string[]>([])
   const [actions, setActions] = useState(new Map<string, PreviewAction>())
@@ -313,12 +314,12 @@ function Card({
         }
 
         if (active) {
-          setExample(() => item as Example)
+          setLoaded({ Example: item as Example })
         }
       })
       .catch((e) => {
         if (active) {
-          fail(String(e))
+          setLoaded({ error: String(e) || 'Could not load ' + entry.exportName })
         }
       })
 
@@ -362,7 +363,8 @@ function Card({
   }, [single, Example, commandRuns, readStyles])
 
   const meta = Example?.preview
-  const props = useMemo(() => ({ ...meta?.props, ...edits }), [meta, edits])
+  // Preserve edits through a transient missing export, but never render them without its schema.
+  const props = useMemo(() => (meta ? { ...meta.props, ...edits } : {}), [meta, edits])
   const content = useMemo(
     () =>
       Example ? (
