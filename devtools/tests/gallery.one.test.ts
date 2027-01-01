@@ -1,0 +1,121 @@
+import { expect, open, test } from 'one/test'
+import { waitFor } from './wait'
+
+test(
+  'desktop Gallery filters, opens media, handles failed exports and recovers on reload',
+  async () => {
+    const base = {
+      platform: 'web',
+      appearance: 'light',
+      source: 'demo.gallery.ts',
+      updated: 1,
+      kind: 'shot',
+      status: 'missing',
+    }
+
+    const shot = {
+      ...base,
+      id: 'home',
+      group: 'Home',
+      title: 'Home view',
+      output: 'home.png',
+      media: 'home.png',
+      status: 'ready',
+    }
+
+    const missing = {
+      ...base,
+      id: 'empty',
+      group: 'Checkout',
+      title: 'Empty basket',
+      output: 'empty.png',
+    }
+
+    const video = {
+      ...base,
+      id: 'pay',
+      group: 'Checkout',
+      title: 'Payment flow',
+      output: 'pay.mp4',
+      media: 'pay.mp4',
+      kind: 'video',
+      status: 'stale',
+    }
+
+    let entries = [shot, missing, video]
+    let online = false
+    let exported = false
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 47831,
+      fetch(request) {
+        const url = new URL(request.url)
+
+        if (url.pathname === '/home.png') {
+          if (url.search) {
+            return new Response(Bun.file('../sandbox/public/video/poster.png'))
+          }
+
+          // Exercise Export without opening the system Save dialog or writing a file.
+          exported = true
+          return new Response(null, { status: 404 })
+        }
+
+        if (url.pathname === '/pay.mp4') {
+          return new Response(Bun.file('../sandbox/public/video/clip.mp4'))
+        }
+
+        return online
+          ? Response.json({ project: 'Gallery fixture', entries })
+          : new Response(null, { status: 503 })
+      },
+    })
+
+    try {
+      const app = await open({ path: '/', appearance: 'dark' })
+      const button = (name: string) => app.getByRole('button', { name })
+
+      await button('Open Gallery').tap()
+      await waitFor(
+        app.getByText('Start onyxia-gallery serve in the app directory, then reload.'),
+        'offline help',
+      )
+
+      online = true
+      await button('Reload').tap()
+      await waitFor(button('Home view'), 'reloaded catalog')
+
+      await button('Checkout').tap()
+      await expect(button('Home view')).toHaveCount(0)
+      await button('Empty basket').tap()
+      await expect(button('Export')).toHaveCount(0)
+      await expect(app.getByText('empty.png')).toExist()
+      await button('Back to gallery').tap()
+      await expect(button('Home view')).toHaveCount(0)
+      await button('Payment flow').tap()
+      await expect(button('Export')).toExist()
+      await expect(app.getByText('stale')).toExist()
+      await expect(button('Play')).toExist()
+      await button('Play').tap()
+      await waitFor(button('Pause'), 'video playback')
+      await button('Pause').tap()
+      await button('Back to gallery').tap()
+      await button('All captures').tap()
+      await button('Home').tap()
+      await button('Home view').tap()
+      await button('Export').tap()
+      await waitFor(app.getByText('Unable to export media.'), 'export failure')
+      expect(exported).toBe(true)
+      entries = [missing]
+      await button('Reload').tap()
+      await waitFor(button('Empty basket'), 'updated captures after selected group disappears')
+      await expect(button('Back to gallery')).toHaveCount(0)
+      entries = []
+      await button('Reload').tap()
+      await waitFor(app.getByText('No captures in this catalog.'), 'empty catalog')
+    } finally {
+      await server.stop(true)
+    }
+  },
+  { targets: ['macos'] },
+)

@@ -1,6 +1,7 @@
 import { useCommand } from 'one'
 import { openWindow, useWindow } from 'one/desktop'
 import { useEffect } from 'react'
+import styles from './gallery.module.css'
 
 let focusGallery: (() => Promise<unknown>) | undefined
 let opening = false
@@ -34,7 +35,7 @@ export function useGalleryWindow() {
 export function GalleryButton() {
   useCommand('gallery', showGallery)
   return (
-    <button onClick={showGallery} style={{ padding: 8 }}>
+    <button onClick={showGallery} className={styles.launcher}>
       Open Gallery
     </button>
   )

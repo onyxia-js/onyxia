@@ -29,11 +29,14 @@ export default function Gallery() {
   const [filter, setFilter] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [exportStatus, setExportStatus] = useState('')
+  const [exporting, setExporting] = useState(false)
   const entries = catalog?.entries ?? []
   const current = entries.find((entry) => entry.id === selection)
 
   async function load() {
     setBusy(true)
+    setExportStatus('')
     setMessage('')
     try {
       const response = await fetch(host + '/')
@@ -42,7 +45,12 @@ export default function Gallery() {
         throw Error('Gallery unavailable')
       }
 
-      setCatalog((await response.json()) as Catalog)
+      const next = (await response.json()) as Catalog
+
+      setFilter((group) => (next.entries.some((entry) => entry.group === group) ? group : ''))
+      select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
+
+      setCatalog(next)
     } catch {
       setMessage('Start onyxia-gallery serve in the app directory, then reload.')
     } finally {
@@ -51,6 +59,8 @@ export default function Gallery() {
   }
 
   async function exportMedia(name: string) {
+    setExporting(true)
+    setExportStatus('')
     try {
       const response = await fetch(host + '/' + name)
 
@@ -58,9 +68,19 @@ export default function Gallery() {
         throw Error()
       }
 
-      await saveAs(name, new Uint8Array(await response.arrayBuffer()))
+      const result = await saveAs(name, new Uint8Array(await response.arrayBuffer()))
+
+      setExportStatus(
+        result === 'saved'
+          ? 'Exported'
+          : result === 'unsupported'
+            ? 'Export unavailable on this device.'
+            : 'Export cancelled.',
+      )
     } catch {
-      setMessage('Unable to export media.')
+      setExportStatus('Unable to export media.')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -74,14 +94,30 @@ export default function Gallery() {
     <main className={styles.shell}>
       <header className={styles.bar}>
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
-        {current && <button onClick={() => select('')}>Back to gallery</button>}
-        {current?.media && <button onClick={() => void exportMedia(current.media!)}>Export</button>}
-        <button disabled={busy} onClick={() => void load()}>
+        {current && (
+          <button
+            disabled={exporting}
+            onClick={() => {
+              select('')
+              setExportStatus('')
+            }}
+          >
+            Back to gallery
+          </button>
+        )}
+        {current?.media && (
+          <button disabled={busy || exporting} onClick={() => void exportMedia(current.media!)}>
+            {exporting ? 'Exporting…' : 'Export'}
+          </button>
+        )}
+        <button disabled={busy || exporting} onClick={() => void load()}>
           {busy ? 'Loading…' : 'Reload'}
         </button>
       </header>
       {message && <p role="alert">{message}</p>}
-      {!current && (
+      {current && exportStatus && <p role="status">{exportStatus}</p>}
+      {catalog && !busy && !entries.length && <p role="status">No captures in this catalog.</p>}
+      {!current && entries.length > 0 && (
         <nav className={styles.bar}>
           {['', ...new Set(entries.map((e) => e.group))].map((group) => (
             <button key={group} aria-pressed={filter === group} onClick={() => setFilter(group)}>
@@ -96,6 +132,14 @@ export default function Gallery() {
 
           return (
             <article className={current ? styles.preview : styles.card} key={entry.id}>
+              {current ? (
+                <strong>{entry.title}</strong>
+              ) : (
+                <button onClick={() => select(entry.id)}>{entry.title}</button>
+              )}
+              <span className={styles.metadata}>
+                {entry.kind} · {entry.platform} · {entry.appearance} · {entry.status}
+              </span>
               {entry.media &&
                 (entry.kind === 'video' ? (
                   <Video
@@ -103,15 +147,12 @@ export default function Gallery() {
                     label={entry.title}
                     muted
                     src={url}
-                    surfaceStyle={{ aspectRatio: 1.5 }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                    surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
                   />
                 ) : (
                   <img className={styles.media} src={url} alt={entry.title} />
                 ))}
-              <button onClick={() => select(entry.id)}>{entry.title}</button>
-              <span>
-                {entry.kind} · {entry.platform} · {entry.appearance} · {entry.status}
-              </span>
               {current && (
                 <p>
                   {entry.source} · {entry.id}
