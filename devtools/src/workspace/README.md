@@ -70,7 +70,7 @@ export function Label() {
 
 ### Choose an editor for a tweak
 
-Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. In a text or number field, press **Enter** to apply your edit or **Escape** to discard the draft. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
+Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. Use the increase and decrease buttons to adjust by the configured step, including decimal steps. A number with both bounds gets a slider alongside the exact-value input. In a text or number field, press **Enter** to apply your edit or **Escape** to discard the draft. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
 
 Try changing **Radius** to 16. When the app accepts the edit, the footer shows `Radius set to 16`. Switches report on or off. Text and structured edits confirm the setting by name. Unapplied text and numbers survive filtering, including any validation message. If the app rejects an edit or a revert, you can correct the draft and try again. Unmounting the tweak drops its draft.
 
@@ -81,7 +81,7 @@ export function Card({ children }: { children: string }) {
   const radius = useTweak(12, {
     name: 'Radius',
     group: 'Card',
-    input: { type: 'number', min: 0, max: 32, step: 1 },
+    input: { type: 'number', min: 0, max: 32, step: 0.1 },
   })
   const border = useTweak('#2563eb', { name: 'Border color', group: 'Card' })
   const outlined = useTweak(true, { name: 'Show border', group: 'Card' })

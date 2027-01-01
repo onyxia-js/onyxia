@@ -39,6 +39,14 @@ const snapshot: Snapshot = {
       override: null,
       input: { type: 'number', min: 1, max: 5 },
     },
+    {
+      id: 'opacity',
+      name: 'Opacity',
+      group: 'Appearance',
+      value: 0.2,
+      override: null,
+      input: { type: 'number', min: 0, max: 0.3, step: 0.1 },
+    },
     { id: 'title', name: 'Title', value: 'Score', override: null, input: { type: 'string' } },
     { id: 'bold', name: 'Bold', value: false, override: null, input: { type: 'boolean' } },
     {

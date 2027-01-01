@@ -406,3 +406,27 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'decimal step buttons reach both endpoints and report the exact values',
+  async () => {
+    const { app, button, field, overrides } = await live('Tweaks')
+    const down = button('Decrease Opacity')
+
+    await down.tap()
+    await overrides({ opacity: 0.1 })
+    await down.tap()
+    await overrides({ opacity: 0 })
+    await button('Revert Opacity').tap()
+    await button('Increase Opacity').tap()
+    await overrides({ opacity: 0.3 })
+    await expect(app.getByText('Opacity set to 0.3')).toExist()
+    await down.tap()
+    await overrides({ opacity: 0.2 })
+    await field('Opacity').fill('0.105')
+    await button('Apply Opacity').tap()
+    await button('Increase Opacity').tap()
+    await overrides({ opacity: 0.205 })
+  },
+  { targets: ['web'] },
+)

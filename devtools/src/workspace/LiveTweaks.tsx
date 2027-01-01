@@ -14,7 +14,7 @@ import type { TweakEntry, TweakValue } from 'onyxia/tweaks'
 import type { Command, Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import styles from '../ui/devtools.module.css'
-import { parseTweakNumber } from './tweak-number.js'
+import { parseTweakNumber, stepTweakNumber } from './tweak-number.js'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
@@ -466,8 +466,8 @@ function NumberStep({
   set(value: number): void
 }) {
   const step = input.step && input.step > 0 ? input.step : 1
-  const up = value + step
-  const down = value - step
+  const up = stepTweakNumber(value, step)
+  const down = stepTweakNumber(value, -step)
 
   return (
     <div className={styles.inline}>
@@ -475,7 +475,9 @@ function NumberStep({
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Decrease ${tweak}`}
-        disabled={disabled || !Number.isFinite(down) || down < (input.min ?? -Infinity)}
+        disabled={
+          disabled || !Number.isFinite(down) || down >= value || down < (input.min ?? -Infinity)
+        }
         onClick={() => void set(down)}
       >
         <Icon name="minus" />
@@ -484,7 +486,7 @@ function NumberStep({
         className={cx(styles.button, styles.iconButton)}
         type="button"
         aria-label={`Increase ${tweak}`}
-        disabled={disabled || !Number.isFinite(up) || up > (input.max ?? Infinity)}
+        disabled={disabled || !Number.isFinite(up) || up <= value || up > (input.max ?? Infinity)}
         onClick={() => void set(up)}
       >
         <Icon name="plus" />
