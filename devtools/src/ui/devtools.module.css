@@ -711,7 +711,7 @@ input.input,
   color: var(--dt-color-surface);
 }
 
-.footer .primary:hover {
+.footer .primary:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--dt-color-text-secondary);
 }
 
@@ -801,9 +801,9 @@ input.input,
   overflow-wrap: anywhere;
 }
 
-.button:hover:not(:disabled, .primary),
+.button:hover:not(:disabled, [aria-disabled="true"], .primary),
 .inspectDisclosure:hover,
-.actionRow:hover:not(:disabled) {
+.actionRow:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--dt-color-surface-hover);
 }
 
