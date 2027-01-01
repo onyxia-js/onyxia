@@ -1,6 +1,7 @@
 import { type ReactNode, type Ref, type RefObject, useEffect, useId, useRef } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
-import { Switch, TextArea } from 'onyxia/controls'
+import { Switch } from 'onyxia/controls'
+import { GrowingText } from '../ui/Editors.js'
 import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 import { cx } from 'onyxia/cx'
@@ -218,11 +219,8 @@ function Field(props: FieldProps) {
             onInput={(event) => change({ ...draft, text: event.currentTarget.value })}
           />
         ) : (
-          <TextArea
+          <GrowingText
             ref={text}
-            rows={1}
-            style={{ height: 'auto' }}
-            className={cx(styles.input, styles.growingText)}
             {...controlProps}
             value={draft.text ?? ''}
             onValueChange={(value) => change({ ...draft, text: value })}

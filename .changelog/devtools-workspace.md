@@ -19,7 +19,7 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
-Try the [sample viewer](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) from the repository. Search **Tweaks** for `radius appearance` to find Corner radius. **Actions** and **Tweaks** keep your drafts while you filter. Commands use labeled fields, lists and keyboard-friendly menus for nested inputs. Paste several lines into a text field and the command receives the line breaks.
+Try the [sample viewer](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) from the repository. Search **Tweaks** for `radius appearance` to find Corner radius. **Actions** and **Tweaks** keep your drafts while you filter. Commands use labeled fields, lists and keyboard-friendly menus for nested inputs. Command fields and live text tweaks preserve pasted line breaks. In a text tweak, press Shift+Enter to add a line and Enter to apply.
 
 ```sh
 cd devtools

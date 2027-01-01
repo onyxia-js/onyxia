@@ -14,7 +14,7 @@ import {
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
-import { TextArea, TextInput } from 'onyxia/controls'
+import { TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
 import { StyleCallDetails } from '../ui/StyleCallDetails.js'
@@ -23,7 +23,7 @@ import { cx } from 'onyxia/cx'
 import { ProjectBar } from '../ui/Chrome.js'
 import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
-import { EditorRow } from '../ui/Editors.js'
+import { EditorRow, GrowingText } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
 import { displayCommands } from '../workspace/action-input.js'
 import { PreviewCommand } from './PreviewCommand.js'
@@ -117,15 +117,7 @@ function Field({
         ) : options ? (
           <Choice label={name} value={value} options={options} onChange={change} />
         ) : typeof value === 'string' ? (
-          <TextArea
-            className={cx(styles.input, styles.growingText)}
-            classNames={{ field: styles.fill }}
-            style={{ height: 'auto' }}
-            aria-label={name}
-            rows={1}
-            value={value}
-            onValueChange={change}
-          />
+          <GrowingText aria-label={name} value={value} onValueChange={change} />
         ) : (
           <NumberField
             name={name}

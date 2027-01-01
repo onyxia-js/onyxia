@@ -1,4 +1,4 @@
-import { Switch } from 'onyxia/controls'
+import { Switch, TextArea, type TextAreaProps } from 'onyxia/controls'
 import { PanelSearch } from './panel-search.js'
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
@@ -110,6 +110,18 @@ export function EditorToolbar({
       <PanelFilter label={label} query={query} setQuery={setQuery} />
       {children}
     </div>
+  )
+}
+
+export function GrowingText(props: TextAreaProps) {
+  return (
+    <TextArea
+      {...props}
+      className={cx(styles.input, styles.growingText)}
+      classNames={{ field: styles.fill }}
+      style={{ height: 'auto' }}
+      rows={1}
+    />
   )
 }
 

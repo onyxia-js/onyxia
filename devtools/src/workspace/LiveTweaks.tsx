@@ -1,6 +1,7 @@
 import { wordFilter } from '../ui/wordFilter.js'
-import { PanelFilter } from '../ui/Editors.js'
+import { GrowingText, PanelFilter } from '../ui/Editors.js'
 import { ColorTweak } from './ColorTweak.js'
+import type { JSX } from 'one/jsx-runtime'
 import { useEffect, useRef, useState } from 'react'
 import { EasingEditor, Slider, SpringEditor, Switch, XYPad } from 'onyxia/controls'
 
@@ -13,6 +14,8 @@ import styles from '../ui/devtools.module.css'
 import { parseTweakNumber, stepTweakNumber } from './tweak-number.js'
 import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
+
+type KeyEvent = Parameters<NonNullable<JSX.IntrinsicElements['main']['onKeyDown']>>[0]
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
@@ -189,7 +192,7 @@ export function TweakEditor({
   set(value: TweakValue): Promise<boolean>
   revert(): Promise<boolean>
 }) {
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const [draft, setDraft] = useState<{ text: string; error?: string }>()
 
   // Filtering should hide the controls without discarding their draft.
@@ -244,6 +247,32 @@ export function TweakEditor({
     }
   }
 
+  const fieldProps = {
+    ref: (node: HTMLInputElement | HTMLTextAreaElement | null) => {
+      field.current = node
+    },
+    'aria-label': name,
+    'aria-invalid': Boolean(draft?.error),
+    value: draft?.text ?? String(current),
+    onKeyDown(event: KeyEvent) {
+      if (event.nativeEvent.isComposing || event.defaultPrevented) {
+        return
+      }
+
+      if (event.key === 'Escape' && draft !== undefined) {
+        event.preventDefault()
+        setDraft(undefined)
+      }
+
+      if (event.key === 'Enter' && (number || !event.shiftKey)) {
+        event.preventDefault()
+        if (!pending && draft !== undefined) {
+          saveText(draft.text)
+        }
+      }
+    },
+  }
+
   if (input.type === 'color' && typeof current === 'string') {
     return (
       <ColorTweak
@@ -292,29 +321,16 @@ export function TweakEditor({
                     set={commit}
                   />
                 )}
-                <input
-                  ref={field}
-                  className={styles.input}
-                  aria-label={name}
-                  aria-invalid={Boolean(draft?.error)}
-                  inputMode={number ? 'decimal' : 'text'}
-                  value={draft?.text ?? String(current)}
-                  onInput={(event) => setDraft({ text: event.currentTarget.value })}
-                  onKeyDown={(event) => {
-                    if (event.nativeEvent.isComposing || event.defaultPrevented) {
-                      return
-                    }
-
-                    if (event.key === 'Escape' && draft !== undefined) {
-                      event.preventDefault()
-                      setDraft(undefined)
-                    }
-
-                    if (event.key === 'Enter' && !pending && draft !== undefined) {
-                      saveText(draft.text)
-                    }
-                  }}
-                />
+                {number ? (
+                  <input
+                    {...fieldProps}
+                    className={styles.input}
+                    inputMode="decimal"
+                    onInput={(event) => setDraft({ text: event.currentTarget.value })}
+                  />
+                ) : (
+                  <GrowingText {...fieldProps} onValueChange={(text) => setDraft({ text })} />
+                )}
                 <button
                   className={cx(styles.button, styles.iconButton)}
                   type="button"

@@ -90,6 +90,8 @@ Wait for **Relay connected** below the counter. This confirms the tab has paired
 
 The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps. If all sessions share a project, the menu shows the platform and adds a short ID for duplicates. Type the first letter of a visible label to cycle through matches and press Enter to switch. To compare logs, open **Logs** and switch apps from the session menu in the header. The viewer keeps the active tab and clears filters and unfinished edits when switching live apps.
 
+For text tweaks, press Shift+Enter for a new line, Enter to apply or Escape to discard the draft.
+
 In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. Its step size follows the live tweak. Turn on **Emphasize count**, then choose **Revert step** to reset only the step size. **Unmount counter** removes the live controls and the Increment command. **Mount counter** registers them again with a fresh count.
 
 In **Filter tweaks** and **Filter actions**, combine words from the group and item name in any order. For example, `radius appearance` finds Corner radius in the sample Appearance group. Actions also match command IDs. Cmd+F or Ctrl+F focuses the field and selects the current query. Rows with a play icon run immediately. Rows with a wrench open a form. These icons stay visible beside drafts and past results.

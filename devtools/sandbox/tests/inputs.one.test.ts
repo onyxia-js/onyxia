@@ -305,7 +305,7 @@ test(
     await tab('Tweaks')
     await tap('Measure panel')
     await expect(app.getByTestId('panel-metrics')).toHaveText(
-      'button 24/12px, input 24/12px, replay icons 2, tab 0px none',
+      'button 24/12px, input 24/12px, replay icons 2, tab 0px none, textarea 24/12px',
     )
   },
   { targets: ['web'] },
@@ -771,6 +771,26 @@ test(
       await tap('ArrowDown')
       await expect(app.getByRole('menuitem', { name: title })).toExist()
     }
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'multiline tweak drafts preserve line breaks and Shift+Enter leaves them pending',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=ime', width: 380, height: 780 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const title = app.getByRole('textbox', { name: 'Title' })
+    const text = 'First line\nSecond line'
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await title.fill(text)
+    await tap('Shift+Enter')
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
+    await tap('Enter')
+    await expect(app.getByTestId('overrides')).toHaveText(JSON.stringify({ title: text }))
+    await tap('Revert Title')
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
   },
   { targets: ['web'] },
 )

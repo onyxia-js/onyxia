@@ -408,6 +408,7 @@ export function WorkspaceInputs() {
       )}
       {inputs === 'ime' && (
         <>
+          <button onClick={() => key('Enter', 'shift')}>Shift+Enter</button>
           <button onClick={() => key('Enter', 'composition')}>IME Enter</button>
           <button onClick={() => key('Escape', 'composition')}>IME Escape</button>
         </>
