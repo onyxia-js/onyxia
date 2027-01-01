@@ -244,6 +244,8 @@ test(
     await expect(status).toHaveCount(0)
     await app.getByRole('button', { name: 'App session, iOS One Sandbox' }).tap()
     await app.getByRole('menuitem', { name: 'One Sandbox Web' }).tap()
+    await expect(name).toExist()
+    await app.getByRole('button', { name: 'Cancel' }).tap()
     await expect(outline).toExist()
     await outline.fill('solid')
     await app.getByRole('button', { name: 'Revert' }).tap()
@@ -270,6 +272,75 @@ test(
     await expect(newResult).toExist()
     await app.getByRole('button', { name: 'Details' }).tap()
     expect((await newResult.text()).includes('"ready": true')).toBe(true)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview updates CSS names without merging distinct custom properties',
+  async () => {
+    const app = await open({ path, width: 380, height: 420 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const field = (name: string) => app.getByRole('textbox', { name })
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await tap('Add property')
+    await field('Property name').fill(' PADDING ')
+    await field('Property value').fill('8px')
+    await tap('Update')
+    await expect(field('PADDING')).toHaveCount(0)
+    await expect(field('padding')).toHaveCount(1)
+
+    for (const name of ['--Accent', '--accent']) {
+      await tap('Add property')
+      await field('Property name').fill(name)
+      await field('Property value').fill('red')
+      await tap('Add')
+    }
+
+    await expect(app.getByTestId('editor-status')).toHaveText('3 unsaved changes')
+    await tap('Save in preview')
+    await expect(field('--Accent')).toExist()
+    await expect(field('--accent')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview keeps unfinished properties with their element until added or discarded',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 520, height: 600 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const pick = async (name: string) => {
+      await button('Pick element').tap()
+      await app.getByRole('menuitem', { name }).tap()
+    }
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await field('gap').fill('18px')
+    await button('Add property').tap()
+    await button('End').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Property name')
+    await field('Property name').fill('opacity')
+    await field('Property value').fill('0.8')
+    await expect(button('Save in preview')).toHaveCount(0)
+    await expect(app.getByText('Finish or cancel this property before saving.')).toExist()
+    await pick('PrimaryButton button#continue')
+    await expect(field('Property name')).toHaveCount(0)
+    await button('Add property').tap()
+    await field('Property name').fill('width')
+    await button('Escape').tap()
+    await expect(field('Property name')).toHaveCount(0)
+    await pick('HomeScreen main#home')
+    await button('Add').tap()
+    await expect(field('opacity')).toExist()
+    await expect(app.getByTestId('editor-status')).toHaveText('2 unsaved changes')
+    await button('Save in preview').tap()
+    await button('Add property').tap()
+    await expect(app.getByTestId('editor-status')).toHaveCount(0)
+    await button('Cancel').tap()
+    await expect(app.getByTestId('editor-status')).toHaveText('Saved in this preview')
   },
   { targets: ['web'] },
 )

@@ -1,5 +1,5 @@
 import { Menu } from '../ui/menu.js'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { EditorFooter, EditorRow, EditorToolbar, useEdits } from '../ui/Editors.js'
@@ -25,6 +25,7 @@ export function PreviewStyles({ session }: { session: Session }) {
               <Menu.Item
                 className={styles.menuItem}
                 key={item.selector}
+                aria-current={index === element}
                 onClick={() => {
                   setElement(index)
                   setQuery('')
@@ -32,6 +33,7 @@ export function PreviewStyles({ session }: { session: Session }) {
                 }}
               >
                 {item.name} <code>{item.selector}</code>
+                {index === element && <Icon name="check" />}
               </Menu.Item>
             ))}
           </Menu.Popup>
@@ -77,6 +79,8 @@ export function PreviewStyles({ session }: { session: Session }) {
   )
 }
 
+type PropertyDraft = { name: string; value: string }
+
 function StyleProperties({
   sessionId,
   active,
@@ -86,7 +90,7 @@ function StyleProperties({
   clearFilter,
   children,
 }: {
-  sessionId: string
+  sessionId: Session['id']
   active: boolean
   properties: Record<string, string>
   props: Record<string, string>
@@ -95,6 +99,22 @@ function StyleProperties({
   children: ReactNode
 }) {
   const edits = useEdits(properties, sessionId)
+  const [drafts, setDrafts] = useState<Partial<Record<Session['id'], PropertyDraft>>>({})
+  const draft = drafts[sessionId]
+  const addButton = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+
+  useEffect(() => {
+    if (restoreFocus.current) {
+      restoreFocus.current = false
+      addButton.current?.focus()
+    }
+  }, [draft])
+
+  function setDraft(next?: PropertyDraft) {
+    restoreFocus.current = !next
+    setDrafts((current) => ({ ...current, [sessionId]: next }))
+  }
 
   if (!active) {
     return null
@@ -133,80 +153,107 @@ function StyleProperties({
             </>
           }
         />
-        <AddProperty
-          key={sessionId}
-          properties={edits.values}
-          submit={(name, value) => {
-            edits.change(name, value)
-            clearFilter()
-          }}
-        />
+        {draft ? (
+          <AddProperty
+            key={sessionId}
+            properties={edits.values}
+            draft={draft}
+            setDraft={setDraft}
+            submit={(name, value) => {
+              edits.change(name, value)
+              setDraft()
+              clearFilter()
+            }}
+          />
+        ) : (
+          <button
+            ref={addButton}
+            className={styles.button}
+            type="button"
+            onClick={() => setDraft({ name: '', value: '' })}
+          >
+            <Icon name="plus" /> Add property
+          </button>
+        )}
       </div>
-      <EditorFooter {...edits} />
+      {draft && edits.dirty.length > 0 && (
+        <footer className={cx(styles.footerCell, styles.footer)} role="status">
+          Finish or cancel this property before saving.
+        </footer>
+      )}
+      {!draft && <EditorFooter {...edits} />}
     </>
   )
 }
 
 function AddProperty({
   properties,
+  draft,
+  setDraft,
   submit,
 }: {
   properties: Record<string, string>
+  draft: PropertyDraft
+  setDraft(next?: PropertyDraft): void
   submit(name: string, value: string): void
 }) {
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [value, setValue] = useState('')
+  const first = useRef<HTMLInputElement>(null)
+  const trimmed = draft.name.trim()
+  // CSS property names are ASCII case-insensitive, except for custom properties.
+  const name = trimmed.startsWith('--')
+    ? trimmed
+    : trimmed.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
 
-  function reset() {
-    setName('')
-    setValue('')
-    setAdding(false)
-  }
+  const value = draft.value.trim()
+  const exists = Object.hasOwn(properties, name)
 
-  return adding ? (
+  useEffect(() => {
+    first.current?.focus()
+  }, [])
+
+  return (
     <form
       className={styles.addProperty}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          setDraft()
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!name.trim() || !value.trim()) {
-          return
+        if (name && value) {
+          submit(name, value)
         }
-
-        submit(name.trim(), value.trim())
-        reset()
       }}
     >
       <input
+        ref={first}
         className={styles.input}
         aria-label="Property name"
         placeholder="Property name"
         required
-        value={name}
-        onChange={(event) => setName(event.currentTarget.value)}
+        value={draft.name}
+        onChange={(event) => setDraft({ ...draft, name: event.currentTarget.value })}
       />
       <input
         className={styles.input}
         aria-label="Property value"
-        placeholder="Value"
+        placeholder={exists ? properties[name] : 'Value'}
         required
-        value={value}
-        onChange={(event) => setValue(event.currentTarget.value)}
+        value={draft.value}
+        onChange={(event) => setDraft({ ...draft, value: event.currentTarget.value })}
       />
       <button
         className={cx(styles.button, styles.primary)}
         type="submit"
-        disabled={!name.trim() || !value.trim()}
+        disabled={!name || !value}
       >
-        {Object.hasOwn(properties, name.trim()) ? 'Update' : 'Add'}
+        {exists ? 'Update' : 'Add'}
       </button>
-      <button className={styles.button} type="button" onClick={reset}>
+      <button className={styles.button} type="button" onClick={() => setDraft()}>
         Cancel
       </button>
     </form>
-  ) : (
-    <button className={styles.button} type="button" onClick={() => setAdding(true)}>
-      <Icon name="plus" /> Add property
-    </button>
   )
 }
