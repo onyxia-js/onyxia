@@ -144,6 +144,16 @@ const expandedActions: Snapshot['actions'] = [
   ),
   createProfiles,
   metadata,
+  {
+    ...action,
+    id: 'profiles.compare',
+    title: 'Compare profiles',
+    input: {
+      fields: {
+        Names: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 2 },
+      },
+    },
+  },
 ]
 
 const records: LogRecord[] = [

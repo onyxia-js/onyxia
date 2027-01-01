@@ -260,3 +260,36 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'bounded lists focus Add, explain missing items and enforce the limit after removal',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Compare profiles',
+      '/devtools-live?inputs',
+    )
+
+    const add = button('Add Names')
+
+    await expect(app.getByText('Exactly 2 items')).toExist()
+    await run.tap()
+    await expect(app.getByText('Add 2 items.')).toExist()
+    await button('Home').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Add Names')
+    await add.tap()
+    await field('Names 1').fill('River')
+    await run.tap()
+    await expect(app.getByText('Add 1 more item.')).toExist()
+    await expect(button('Details')).toHaveCount(0)
+    await add.tap()
+    await expect(add).toHaveCount(0)
+    await field('Names 2').fill('Taylor')
+    await button('Remove Names 1').tap()
+    await add.tap()
+    await field('Names 2').fill('Finley')
+    await run.tap()
+    await button('Details').tap()
+    await expect(app.getByText(JSON.stringify({ Names: ['Taylor', 'Finley'] }, null, 2))).toExist()
+  },
+  { targets: ['web'] },
+)

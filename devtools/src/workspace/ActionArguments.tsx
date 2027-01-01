@@ -119,12 +119,16 @@ function Field(props: FieldProps) {
       .join(' ') || undefined
 
   const row = useRef<HTMLDivElement>(null)
+  const addItem = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (invalid) {
-      input.current?.focus()
+      const control = input.current ?? addItem.current
 
-      const target = draft.kind === 'group' ? input.current : row.current
+      control?.focus()
+
+      const target =
+        draft.kind === 'list' || draft.kind === 'group' ? (control ?? row.current) : row.current
 
       target?.scrollIntoView({ block: 'nearest' })
     }
@@ -219,6 +223,8 @@ function Field(props: FieldProps) {
               kind={draft.nextType}
               setKind={(nextType) => change({ ...draft, nextType })}
               field={field?.items}
+              buttonRef={addItem}
+              describedBy={describedBy}
               disabled={disabled}
               add={(value) => change({ ...draft, items: [...draft.items, value] })}
             />
@@ -289,6 +295,8 @@ function AddItem({
   path,
   field,
   property,
+  buttonRef,
+  describedBy,
   disabled,
   add,
 }: {
@@ -296,6 +304,8 @@ function AddItem({
   field?: AppCommandField
   kind?: ValueType
   setKind(value: ValueType): void
+  buttonRef?: Ref<HTMLButtonElement>
+  describedBy?: string
   property?: {
     input: Ref<HTMLInputElement>
     errorId?: string
@@ -357,6 +367,8 @@ function AddItem({
           type="button"
           className={styles.button}
           disabled={!canAdd}
+          ref={buttonRef}
+          aria-describedby={describedBy}
           aria-label={'Add ' + path}
           onClick={submit}
         >

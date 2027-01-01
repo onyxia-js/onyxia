@@ -138,11 +138,17 @@ export function parseArguments(
 
     if (draft.kind === 'list') {
       if (field.minItems !== undefined && draft.items.length < field.minItems) {
-        return invalid(`Add at least ${field.minItems}.`)
+        const missing = field.minItems - draft.items.length
+
+        return invalid(
+          `Add ${missing}${draft.items.length ? ' more' : ''} ${missing === 1 ? 'item' : 'items'}.`,
+        )
       }
 
       if (field.maxItems !== undefined && draft.items.length > field.maxItems) {
-        return invalid(`Use at most ${field.maxItems}.`)
+        const extra = draft.items.length - field.maxItems
+
+        return invalid(`Remove ${extra} ${extra === 1 ? 'item' : 'items'}.`)
       }
 
       return draft.items.map((item, i) =>
