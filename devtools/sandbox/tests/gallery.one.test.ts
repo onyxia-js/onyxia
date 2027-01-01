@@ -622,6 +622,41 @@ test(
 )
 
 test(
+  'Gallery keeps search visible at the end of a long catalog and reveals the first match',
+  async () => {
+    const entries = Array.from({ length: 40 }, (_, index) => ({
+      ...shot,
+      id: 'state-' + index,
+      title: 'State ' + index,
+      status: 'missing',
+      media: undefined,
+    }))
+
+    const app = await open({
+      path: path + '?inputs=gallery-scroll',
+      width: 360,
+      height: 520,
+      fetch: {
+        'https://gallery.invalid/': { body: JSON.stringify({ project: 'Store', entries }) },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const metrics = app.getByTestId('panel-metrics')
+
+    await button('Catalog').tap()
+    await button('State 39').tap()
+    await button('Back to gallery').tap()
+    await button('Measure panel').tap()
+    await expect(metrics).toHaveText('Last capture')
+    await app.getByRole('textbox', { name: 'Search captures' }).fill('State 1')
+    await button('Measure panel').tap()
+    await expect(metrics).toHaveText('First match')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'Gallery keeps capture groups in a keyboard accessible menu in a large catalog',
   async () => {
     const entries = Array.from({ length: 20 }, (_, index) => ({

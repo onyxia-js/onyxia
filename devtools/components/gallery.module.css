@@ -258,10 +258,20 @@
   object-fit: contain;
 }
 
+.shell[data-catalog],
 .shell[data-fit-shot] {
   display: flex;
   flex-direction: column;
   height: 100vh;
+}
+
+.shell[data-catalog] .grid {
+  flex: 1;
+  min-height: 100px;
+  align-content: flex-start;
+  overflow: auto;
+  margin: -4px -14px -4px -4px;
+  padding: 4px 14px 4px 4px;
 }
 
 .shell[data-fit-shot] .grid {

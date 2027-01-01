@@ -250,6 +250,30 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
       return
     }
 
+    if (inputs === 'gallery-scroll') {
+      const shell = document.querySelector('main')
+      const grid = shell?.querySelector('section')
+      const search = shell?.querySelector<HTMLInputElement>('input[aria-label="Search captures"]')
+      const cards = grid?.querySelectorAll('article')
+
+      if (!shell || !grid || !search || !cards?.length) {
+        setMetrics('Missing catalog')
+        return
+      }
+
+      const panel = shell.getBoundingClientRect()
+      const field = search.getBoundingClientRect()
+      const card = cards[search.value ? 0 : cards.length - 1].getBoundingClientRect()
+      const fits =
+        panel.height <= window.innerHeight &&
+        field.top >= panel.top &&
+        card.top >= field.bottom &&
+        card.bottom <= panel.bottom + 1
+
+      setMetrics(fits ? (search.value ? 'First match' : 'Last capture') : 'Clipped')
+      return
+    }
+
     if (inputs === 'gallery') {
       const image = document.querySelector<HTMLImageElement>('main article img')
       const shell = image?.closest('main')

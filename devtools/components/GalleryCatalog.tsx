@@ -7,7 +7,7 @@ import type { JSX } from 'one/jsx-runtime'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video, VideoControls } from 'onyxia/video'
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
 const entrySchema = type({
@@ -58,6 +58,7 @@ export function GalleryCatalog({
   const restoreFocus = useRef<RefObject<HTMLDivElement | HTMLButtonElement | null> | null>(null)
   const back = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
+  const grid = useRef<HTMLElement>(null)
   const firstResult = useRef<HTMLButtonElement | null>(null)
   const restoreCard = useRef('')
 
@@ -89,6 +90,12 @@ export function GalleryCatalog({
       target?.focus()
     }
   }, [selection])
+
+  useLayoutEffect(() => {
+    if (grid.current) {
+      grid.current.scrollTop = 0
+    }
+  }, [query, filter])
 
   function openCapture(id: string) {
     setFitWidth(false)
@@ -295,6 +302,7 @@ export function GalleryCatalog({
   return (
     <main
       className={styles.shell}
+      data-catalog={!current ? 'true' : undefined}
       data-fit-shot={viewingShot ? 'true' : undefined}
       onKeyDown={(event) => {
         focusSearch(event, searchInput.current)
@@ -446,7 +454,7 @@ export function GalleryCatalog({
         </nav>
       )}
       {!busy && entries.length > 0 && !visible.length && <p role="status">No matching captures.</p>}
-      <section className={styles.grid} key={catalog?.project}>
+      <section ref={grid} className={styles.grid} key={catalog?.project}>
         {visible.map((entry) => {
           const url = mediaURL(entry)
 
