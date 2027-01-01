@@ -411,7 +411,7 @@ function Card({
 export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: Props) {
   const [inspector, inspect] = useState<ReactNode>(null)
   const [focused, focus] = useState('')
-  const [notice, notify] = useState('')
+  const [host, setHost] = useState<{ query: string; status: 'pending' | 'failed' }>()
   const [query, search] = useState('')
   const searchInput = useRef<HTMLInputElement>(null)
   const [selection, select] = useState('')
@@ -488,8 +488,20 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     })
   }
 
+  const source = active && 'source=' + encodeURIComponent(active.source)
+  const busy = host?.status === 'pending'
+  const reloading = busy && host.query === 'reload'
+  const opening = busy && host.query === source
+
+  // A response for an earlier selection must not overwrite the next source request.
+  useEffect(() => {
+    setHost((current) => (current?.query === 'reload' ? current : undefined))
+  }, [source])
+
   async function request(query: string) {
-    notify('')
+    const operation = { query, status: 'pending' } as const
+
+    setHost(operation)
     try {
       const response = await fetch(endpoint + '?' + query, { method: 'POST' })
 
@@ -500,8 +512,10 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
       if (query === 'reload') {
         reset(previews)
       }
+
+      setHost((current) => (current === operation ? undefined : current))
     } catch {
-      notify(query === 'reload' ? 'Reload failed' : 'Cannot open source')
+      setHost((current) => (current === operation ? { query, status: 'failed' } : current))
     }
   }
 
@@ -542,15 +556,16 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           </div>
         )}
         <span className={styles.fill} role="status">
-          {notice}
+          {host?.status === 'failed' &&
+            (host.query === 'reload' ? 'Reload failed' : 'Cannot open source')}
         </span>
         <button className={styles.button} disabled={!active} onClick={() => reset(visible)}>
           <Icon name="revert" />
           {visible.length > 1 ? 'Reset all' : 'Reset'}
         </button>
-        <button className={styles.button} onClick={() => void request('reload')}>
-          <Icon name="refresh" />
-          <span>Reload</span>
+        <button className={styles.button} disabled={busy} onClick={() => void request('reload')}>
+          <Icon name={reloading ? 'clock' : 'refresh'} />
+          <span>{reloading ? 'Reloading…' : 'Reload'}</span>
         </button>
       </ProjectBar>
       <div className={styles.previewBody}>
@@ -667,11 +682,11 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </span>
         <button
           className={styles.button}
-          disabled={!active}
-          onClick={() => void request('source=' + encodeURIComponent(active.source))}
+          disabled={!source || busy}
+          onClick={() => source && void request(source)}
         >
-          <Icon name="code" />
-          <span>Open source</span>
+          <Icon name={opening ? 'clock' : 'code'} />
+          <span>{opening ? 'Opening…' : 'Open source'}</span>
         </button>
       </footer>
     </main>

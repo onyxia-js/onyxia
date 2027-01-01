@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // one/test's Chromium driver exposes tap and fill. Forward the other inputs to the
 // focused control in the sandbox, leaving shortcut handling to the real panel.
@@ -7,6 +7,30 @@ export function WorkspaceInputs() {
   const [metrics, setMetrics] = useState('')
 
   const inputs = new URLSearchParams(window.location.search).get('inputs')
+
+  const pendingRequests = useRef<((status: number) => void)[]>([])
+
+  useEffect(() => {
+    if (inputs !== 'requests') {
+      return
+    }
+
+    const original = window.fetch
+
+    window.fetch = (url, init) => {
+      if (String(url).startsWith('https://preview.invalid?')) {
+        return new Promise((resolve) =>
+          pendingRequests.current.push((status) => resolve(new Response(null, { status }))),
+        )
+      }
+
+      return original(url, init)
+    }
+
+    return () => {
+      window.fetch = original
+    }
+  }, [inputs])
 
   useEffect(() => {
     if (inputs !== 'clipboard') {
@@ -297,6 +321,12 @@ export function WorkspaceInputs() {
         </button>
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
+      {inputs === 'requests' && (
+        <>
+          <button onClick={() => pendingRequests.current.shift()?.(500)}>Reject request</button>
+          <button onClick={() => pendingRequests.current.shift()?.(204)}>Complete request</button>
+        </>
+      )}
       <button onClick={readFocus}>Read focus</button>
       <button onClick={measureStatus}>Check status</button>
       <button

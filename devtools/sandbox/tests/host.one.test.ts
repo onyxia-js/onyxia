@@ -124,6 +124,7 @@ test(
     await expect(app.getByText('Cannot open source')).toExist()
     await button('Working').tap()
     await app.clock.settle()
+    await expect(app.getByText('Cannot open source')).toHaveCount(0)
     await expect(app.getByRole('alert')).toHaveCount(0)
     await button('Open source').tap()
     await app.clock.settle()
@@ -774,6 +775,58 @@ test(
     } finally {
       server.stop(true)
     }
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'a pending source request cannot report a failure against another example',
+  async () => {
+    const app = await open({ path: path + '?inputs=requests', width: 1160, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const error = app.getByText('Cannot open source')
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await button('Open source').tap()
+    await expect(button('Opening…')).toExist()
+    await button('Compact').tap()
+    await button('Open source').tap()
+    await button('Reject request').tap()
+    await app.clock.settle()
+    await expect(error).toHaveCount(0)
+    await expect(button('Opening…')).toExist()
+    await button('Reject request').tap()
+    await app.clock.settle()
+    await expect(error).toExist()
+    await expect(button('Open source')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'preview reload preserves edits through failure and resets them after a successful retry',
+  async () => {
+    const app = await open({ path: path + '?inputs=requests', width: 1160, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await app.getByRole('combobox', { name: 'size' }).tap()
+    await app.getByRole('option', { name: 'large' }).tap()
+    await button('Reload').tap()
+    await expect(button('Reloading…')).toExist()
+    await expect(app.getByText('Size large')).toExist()
+    await button('Reject request').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Reload failed')).toExist()
+    await expect(app.getByText('Size large')).toExist()
+    await button('Reload').tap()
+    await expect(app.getByText('Reload failed')).toHaveCount(0)
+    await button('Complete request').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Size medium')).toExist()
+    await expect(button('Reload')).toExist()
   },
   { targets: ['web'] },
 )
