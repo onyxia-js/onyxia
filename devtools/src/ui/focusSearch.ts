@@ -21,22 +21,32 @@ export function focusSearch(event: KeyEvent, input: HTMLInputElement | null) {
 export function handleSearchKey(
   event: KeyEvent,
   query: string,
-  clear: () => void,
-  openFirst?: () => void,
-  firstResult?: HTMLButtonElement | null,
+  {
+    clear,
+    openFirst,
+    firstResult,
+  }: {
+    clear?: () => void
+    openFirst?: () => void
+    firstResult?: () => HTMLButtonElement | null | undefined
+  },
 ) {
   if (event.defaultPrevented || event.nativeEvent.isComposing) {
     return
   }
 
-  if (event.key === 'Escape' && query) {
+  if (event.key === 'Escape' && query && clear) {
     event.preventDefault()
     clear()
   } else if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return
-  } else if (event.key === 'ArrowDown' && firstResult) {
-    event.preventDefault()
-    firstResult.focus()
+  } else if (event.key === 'ArrowDown') {
+    const result = firstResult?.()
+
+    if (result) {
+      event.preventDefault()
+      result.focus()
+    }
   } else if (event.key === 'Enter' && query.trim() && openFirst) {
     event.preventDefault()
     openFirst()

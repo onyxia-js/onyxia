@@ -717,13 +717,11 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               value={query}
               onChange={(event) => search(event.currentTarget.value)}
               onKeyDown={(event) => {
-                handleSearchKey(
-                  event,
-                  query,
-                  () => search(''),
-                  first && (() => openExample(first)),
-                  firstResult.current,
-                )
+                handleSearchKey(event, query, {
+                  clear: () => search(''),
+                  openFirst: first && (() => openExample(first)),
+                  firstResult: () => firstResult.current,
+                })
               }}
             />
             {query && (

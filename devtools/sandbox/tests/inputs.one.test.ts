@@ -15,6 +15,18 @@ test(
     const focus = app.getByTestId('focus')
 
     await tab('Actions')
+
+    const filter = app.getByRole('textbox', { name: 'Filter actions' })
+
+    await filter.fill('Publish')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Filter actions')
+    await filter.fill('Save')
+    await tap('Enter')
+    await expect(focus).toHaveText('Filter actions')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Configure Save')
+    await tap('Clear filter')
     await tap('Configure Save')
     await tap('Back to actions')
     await tap('ArrowUp')
@@ -111,6 +123,10 @@ test(
     await expect(focus).toHaveText('Configure Emit log message')
     await tap('End')
     await expect(focus).toHaveText('Run Check readiness')
+    await tap('Ctrl+f')
+    await app.getByRole('textbox', { name: 'Filter actions' }).fill('Inspect')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Run Inspect app state')
     await expect(app.getByRole('button', { name: 'Results' })).toHaveCount(0)
   },
   { targets: ['web'] },

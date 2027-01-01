@@ -7,6 +7,7 @@ import styles from '../ui/devtools.module.css'
 type Group<T> = { title: string; actions: T[] }
 
 export function useActionFilter<T extends { title: string; id: string }>(groups: Group<T>[]) {
+  const rows = useRef(new Map<string, HTMLButtonElement>())
   const returning = useRef<string | undefined>(undefined)
   const [query, setQuery] = useState('')
   const matches = wordFilter(query)
@@ -19,6 +20,18 @@ export function useActionFilter<T extends { title: string; id: string }>(groups:
 
   const multiple = groups.length > 1 || groups[0]?.actions.length > 1
 
+  function firstResult() {
+    for (const group of visible) {
+      for (const action of group.actions) {
+        const row = rows.current.get(action.id)
+
+        if (row && !row.disabled) {
+          return row
+        }
+      }
+    }
+  }
+
   return {
     groups: visible,
     returnTo(id: string) {
@@ -26,7 +39,13 @@ export function useActionFilter<T extends { title: string; id: string }>(groups:
     },
     rowRef(id: string) {
       return (row: HTMLButtonElement | null) => {
-        if (row && returning.current === id) {
+        if (!row) {
+          rows.current.delete(id)
+          return
+        }
+
+        rows.current.set(id, row)
+        if (returning.current === id) {
           returning.current = undefined
           row.focus()
         }
@@ -34,7 +53,12 @@ export function useActionFilter<T extends { title: string; id: string }>(groups:
     },
     toolbar: (multiple || !!query) && (
       <div className={cx(styles.toolbarCell, styles.toolbar)}>
-        <PanelFilter label="Filter actions" query={query} setQuery={setQuery} />
+        <PanelFilter
+          firstResult={firstResult}
+          label="Filter actions"
+          query={query}
+          setQuery={setQuery}
+        />
       </div>
     ),
     empty: !visible.length && (

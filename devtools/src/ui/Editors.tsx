@@ -1,4 +1,5 @@
 import { Switch, TextArea, type TextAreaProps } from 'onyxia/controls'
+import { handleSearchKey } from './focusSearch.js'
 import { PanelSearch } from './panel-search.js'
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
@@ -50,6 +51,7 @@ export function useEdits<T extends Record<string, Value>>(initial: T, sessionId:
 
 export function PanelFilter({
   clearOnEscape = true,
+  firstResult,
   label,
   query,
   setQuery,
@@ -57,6 +59,7 @@ export function PanelFilter({
   label: string
   query: string
   clearOnEscape?: boolean
+  firstResult?: () => HTMLButtonElement | undefined
   setQuery(value: string): void
 }) {
   const search = useContext(PanelSearch)
@@ -71,10 +74,10 @@ export function PanelFilter({
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (clearOnEscape && event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            setQuery('')
-          }
+          handleSearchKey(event, query, {
+            clear: clearOnEscape ? () => setQuery('') : undefined,
+            firstResult,
+          })
         }}
       />
       {query && (

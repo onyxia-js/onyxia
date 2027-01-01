@@ -339,13 +339,11 @@ export function GalleryCatalog({
               onKeyDown={(event) => {
                 const first = matches[0]
 
-                handleSearchKey(
-                  event,
-                  query,
-                  clearSearch,
-                  first && !busy ? () => openCapture(first.id) : undefined,
-                  busy ? null : firstResult.current,
-                )
+                handleSearchKey(event, query, {
+                  clear: clearSearch,
+                  openFirst: first && !busy ? () => openCapture(first.id) : undefined,
+                  firstResult: () => (busy ? null : firstResult.current),
+                })
               }}
               aria-label="Search captures"
               placeholder="Search captures"
