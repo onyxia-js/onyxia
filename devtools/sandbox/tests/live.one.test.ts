@@ -18,6 +18,31 @@ async function live(tab: string) {
 }
 
 test(
+  'a second tweak confirmation gets its own full timeout',
+  async () => {
+    const { app, button } = await live('Tweaks')
+
+    await button('Increase Step').tap()
+    await app.clock.advance(50)
+    await expect(app.getByText('Step set to 3')).toExist()
+    await app.clock.advance(1500)
+    await button('Increase Step').tap()
+    // settle() would also run the confirmation timeout on the headless clock.
+    await app.clock.advance(1200)
+    await expect(app.getByText('Step set to 4')).toExist()
+    await app.clock.advance(1400)
+    await expect(app.getByText('Step set to 4')).toHaveCount(0)
+    await button('Hold next update').tap()
+    await button('Increase Step').tap()
+    await app.clock.advance(50)
+    await button('Reject update').tap()
+    await app.clock.advance(2600)
+    await expect(app.getByText('Update rejected.')).toExist()
+  },
+  { targets: ['headless'] },
+)
+
+test(
   'live panels validate, apply and revert number edits across tabs',
   async () => {
     const { app, select, field, button, overrides } = await live('Tweaks')
@@ -34,15 +59,10 @@ test(
     await button('Apply Step').tap()
     await expect(app.getByRole('alert')).toHaveCount(0)
     await expect(app.getByText('Step set to 3')).toExist()
-    await app.clock.advance(1500)
     await overrides({ step: 3 })
     await button('Increase Step').tap()
     await overrides({ step: 4 })
-    await app.clock.advance(1200)
     await expect(app.getByText('Step set to 4')).toExist()
-    await app.clock.advance(1400)
-    await expect(app.getByText('Step set to 4')).toHaveCount(0)
-    await overrides({ step: 4 })
     await button('Decrease Step').tap()
     await overrides({ step: 3 })
     await expect(field('Title')).toHaveCount(0)
@@ -69,7 +89,6 @@ test(
     await apply.tap()
     await expect(app.getByText('Updating Title…')).toExist()
     await button('Reject update').tap()
-    await app.clock.advance(2600)
     await expect(app.getByText('Update rejected.')).toExist()
     await overrides({})
 
