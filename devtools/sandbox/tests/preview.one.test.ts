@@ -474,3 +474,36 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'multiline style values preserve whitespace when adding, editing and reverting a property',
+  async () => {
+    const app = await open({ path: path + '?inputs=ime', width: 380, height: 660 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const filter = field('Filter properties')
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await tap('Add property')
+    await field('Property name').fill('grid-template-columns')
+    await field('Property value').fill('180px\n1fr')
+    await tap('IME Enter')
+    await expect(field('Property value')).toExist()
+    await tap('Enter')
+    await tap('Save in preview')
+    await filter.fill('180px1fr')
+    await expect(field('grid-template-columns')).toHaveCount(0)
+    await filter.fill('180px 1fr')
+    await tap('Measure panel')
+    expect((await app.getByTestId('panel-metrics').text()).includes('textarea 38/12px')).toBe(true)
+    await field('grid-template-columns').fill('200px\n2fr')
+    await tap('Save in preview')
+    await filter.fill('200px2fr')
+    await expect(field('grid-template-columns')).toHaveCount(0)
+    await filter.fill('200px 2fr')
+    await field('grid-template-columns').fill('none')
+    await tap('Revert grid-template-columns')
+    await expect(app.getByTestId('editor-status')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)

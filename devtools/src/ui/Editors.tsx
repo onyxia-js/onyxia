@@ -154,16 +154,20 @@ export function EditorRow({
           <Switch size="small" aria-label={name} checked={value} onCheckedChange={change} />
         ) : (
           <div className={styles.editorValue}>
-            <input
-              ref={inputRef}
-              inputMode={inputMode}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? errorId : undefined}
-              className={styles.input}
-              aria-label={name}
-              value={value}
-              onChange={(event) => change(event.currentTarget.value)}
-            />
+            {inputMode === 'decimal' ? (
+              <input
+                ref={inputRef}
+                inputMode={inputMode}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? errorId : undefined}
+                className={styles.input}
+                aria-label={name}
+                value={value}
+                onChange={(event) => change(event.currentTarget.value)}
+              />
+            ) : (
+              <GrowingText aria-label={name} value={value} onValueChange={change} />
+            )}
           </div>
         )}
         <button

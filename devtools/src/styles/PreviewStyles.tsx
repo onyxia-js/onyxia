@@ -3,7 +3,7 @@ import { Menu } from '../ui/menu.js'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
-import { EditorFooter, EditorRow, EditorToolbar, useEdits } from '../ui/Editors.js'
+import { EditorFooter, EditorRow, EditorToolbar, GrowingText, useEdits } from '../ui/Editors.js'
 
 import { Icon } from '../ui/Icon.js'
 import { type Session, sampleElements } from '../workspace/demo.js'
@@ -220,6 +220,12 @@ function AddProperty({
   const value = draft.value.trim()
   const exists = Object.hasOwn(properties, name)
 
+  function apply() {
+    if (name && value) {
+      submit(name, value)
+    }
+  }
+
   useEffect(() => {
     first.current?.focus()
     form.current?.scrollIntoView({ block: 'nearest' })
@@ -237,9 +243,7 @@ function AddProperty({
       }}
       onSubmit={(event) => {
         event.preventDefault()
-        if (name && value) {
-          submit(name, value)
-        }
+        apply()
       }}
     >
       <input
@@ -251,13 +255,18 @@ function AddProperty({
         value={draft.name}
         onChange={(event) => setDraft({ ...draft, name: event.currentTarget.value })}
       />
-      <input
-        className={styles.input}
+      <GrowingText
         aria-label="Property value"
         placeholder={exists ? properties[name] : 'Value'}
         required
         value={draft.value}
-        onChange={(event) => setDraft({ ...draft, value: event.currentTarget.value })}
+        onValueChange={(value) => setDraft({ ...draft, value })}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            apply()
+          }
+        }}
       />
       <button
         className={cx(styles.button, styles.primary)}
