@@ -587,3 +587,39 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'the color area and sliders commit consecutive edits without closing the picker',
+  async () => {
+    const app = await open({ path: '/devtools-live', width: 380, height: 500, appearance: 'dark' })
+    const values = app.getByTestId('overrides')
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await app.getByRole('textbox', { name: 'Filter tweaks' }).fill('accent')
+    await app.getByRole('button', { name: 'Edit Accent, #2563eb' }).tap()
+
+    const accent = async (): Promise<string> => JSON.parse(await values.text()).accent
+
+    // Tap each track near the middle. The slider locator itself targets the thumb.
+    await app.getByTestId('hue-channel').tap()
+
+    const hue = await accent()
+
+    expect(hue.length).toBe(7)
+    expect(hue === '#2563eb').toBe(false)
+    await app.getByTestId('opacity-channel').tap()
+
+    const translucent = await accent()
+
+    expect(translucent.slice(0, 7)).toBe(hue)
+    expect(translucent.length).toBe(9)
+    await app.getByRole('button', { name: 'Saturation and brightness' }).tap()
+
+    const adjusted = await accent()
+
+    expect(adjusted === translucent).toBe(false)
+    expect(adjusted.slice(7)).toBe(translucent.slice(7))
+    await expect(app.getByRole('button', { name: 'Edit Accent, ' + adjusted })).toExist()
+  },
+  { targets: ['web'] },
+)

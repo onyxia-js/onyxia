@@ -528,18 +528,22 @@ function ColorEditor({ name, value, disabled, commit, close }: ColorProps & { cl
 }
 
 function ColorChannels() {
-  const { color } = useColorPickerContext()
+  const { color, text } = useColorPickerContext()
 
   return (
     <>
-      <div className={styles.colorChannel}>
+      <div className={styles.colorChannel} data-testid="hue-channel">
         <span>Hue</span>
         <ColorSlider className={cx(styles.fill, styles.hue)} label="Hue" />
         <span>{Math.round(color.h)}°</span>
       </div>
-      <div className={styles.colorChannel}>
+      <div
+        className={styles.colorChannel}
+        data-testid="opacity-channel"
+        style={{ '--dt-opaque-color': text.slice(0, 7) } as One.CSSProperties}
+      >
         <span>Opacity</span>
-        <ColorSlider className={styles.fill} channel="alpha" label="Opacity" />
+        <ColorSlider className={cx(styles.fill, styles.alpha)} channel="alpha" label="Opacity" />
         <span>{Math.round(color.a * 100)}%</span>
       </div>
     </>
