@@ -214,7 +214,7 @@ Each card has its own props, React state, actions, logs and tweak store. The win
 
 ### Props, tweaks and providers
 
-Use the optional helper for editable primitive props. The component determines the props type. Supply select choices explicitly for a union. Other strings, numbers and booleans get text, number and switch controls. Functions, elements and objects remain local.
+Use the optional helper for editable primitive props. If a prop causes a render error, correct it or choose **Revert** to retry the example with your other prop edits intact. The component determines the props type. Supply select choices explicitly for a union. Other strings, numbers and booleans get text, number and switch controls. Functions, elements and objects remain local.
 
 ```tsx
 import { preview } from '@onyxia-js/devtools/preview'

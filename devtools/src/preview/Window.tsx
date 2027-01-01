@@ -56,8 +56,16 @@ type Example = ComponentType & {
   }
 }
 
-class Boundary extends Component<{ children: ReactNode }> {
-  state = { message: '' }
+type BoundaryProps = { children: ReactNode; inputs: Record<string, unknown> }
+
+class Boundary extends Component<BoundaryProps> {
+  state = { message: '', inputs: this.props.inputs }
+
+  // Retry a failed render after a prop edit. Remounting on every edit would lose component state.
+  static getDerivedStateFromProps({ inputs }: BoundaryProps, previous: Boundary['state']) {
+    return inputs === previous.inputs ? null : { inputs, message: '' }
+  }
+
   static getDerivedStateFromError(error: unknown) {
     return { message: String(error) }
   }
@@ -444,7 +452,7 @@ function Card({
         }}
       >
         {error && <p role="alert">{error}</p>}
-        <Boundary>
+        <Boundary inputs={props}>
           <PreviewContext.Provider value={scope}>
             <TweakProvider store={store}>{content}</TweakProvider>
           </PreviewContext.Provider>

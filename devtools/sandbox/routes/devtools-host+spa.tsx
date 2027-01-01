@@ -9,9 +9,18 @@ import { preview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
 import { GalleryCatalog } from '../../components/GalleryCatalog'
 
-const sample = preview(({ size }: { size: string }) => <span>{`Size ${size}`}</span>, {
-  size: ['small', 'medium', 'large'],
-})
+const sample = preview(
+  ({ size }: { size: string }) => {
+    if (size === 'invalid') {
+      throw new Error('Unsupported size')
+    }
+
+    return <span>{`Size ${size}`}</span>
+  },
+  {
+    size: ['small', 'medium', 'large', 'invalid'],
+  },
+)
 
 function createExamples() {
   let missing = true

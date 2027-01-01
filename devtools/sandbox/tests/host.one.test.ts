@@ -343,3 +343,27 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'correcting a preview prop recovers a render error without resetting the example',
+  async () => {
+    const app = await open({ path, width: 840, height: 520 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const size = async (value: string) => {
+      await app.getByRole('combobox', { name: 'size' }).tap()
+      await app.getByRole('option', { name: value }).tap()
+    }
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await size('invalid')
+    await expect(app.getByRole('alert')).toHaveText('Error: Unsupported size')
+    await size('large')
+    await expect(app.getByText('Size large')).toExist()
+    await size('invalid')
+    await button('Revert size').tap()
+    await expect(app.getByText('Size medium')).toExist()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
