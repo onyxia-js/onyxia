@@ -78,6 +78,33 @@ test(
 )
 
 test(
+  'a rejected tweak clears its error only when its own draft changes or is discarded',
+  async () => {
+    const { app, field, button, overrides } = await live('Tweaks')
+    const error = app.getByText('Update rejected.')
+
+    for (const name of ['Step', 'Title']) {
+      await field(name).fill('4')
+      await button('Hold next update').tap()
+      await button(`Apply ${name}`).tap()
+      await button('Reject update').tap()
+      await expect(error).toExist()
+      if (name === 'Step') {
+        await field('Title').fill('Unrelated')
+        await expect(error).toExist()
+        await field('Step').fill('3')
+      } else {
+        await button('Discard Title draft').tap()
+      }
+
+      await expect(error).toHaveCount(0)
+      await overrides({})
+    }
+  },
+  { targets: ['web'] },
+)
+
+test(
   'live edits can be retried after rejection and preserve newer typing during a slow reply',
   async () => {
     const { app, field, button, overrides } = await live('Tweaks')

@@ -179,13 +179,7 @@ function ElementInspector({
         tweaks={
           tweaks.length > 0 && (
             <>
-              <LiveTweaks
-                entries={tweaks}
-                query=""
-                pending={edit.pending}
-                submit={edit.submit}
-                scoped
-              />
+              <LiveTweaks entries={tweaks} query="" edit={edit} scoped />
               {edit.feedback && (
                 <p role="status" className={styles.status}>
                   {edit.feedback}

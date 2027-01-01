@@ -20,7 +20,7 @@ type KeyEvent = Parameters<NonNullable<JSX.IntrinsicElements['main']['onKeyDown'
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
   const { tweaks } = session.snapshot
-  const { feedback, pending, submit } = useTweakCommands(send, tweaks)
+  const edit = useTweakCommands(send, tweaks)
 
   return (
     <div className={styles.tabGrid}>
@@ -30,11 +30,11 @@ export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { m
         </div>
       )}
       <div className={styles.bodyCell} data-choice-boundary="">
-        <LiveTweaks entries={tweaks} query={query} pending={pending} submit={submit} />
+        <LiveTweaks entries={tweaks} query={query} edit={edit} />
       </div>
-      {feedback && (
+      {edit.feedback && (
         <p role="status" className={cx(styles.footerCell, styles.status)}>
-          {feedback}
+          {edit.feedback}
         </p>
       )}
     </div>
@@ -117,20 +117,24 @@ export function useTweakCommands(
     return outcome.ok
   }
 
-  return { feedback: status?.feedback, pending: status?.phase === 'pending', submit }
+  function clearError(tweak: TweakEntry) {
+    if (status?.phase === 'error' && status.key === editorKey(tweak)) {
+      setStatus((current) => (current === status ? undefined : current))
+    }
+  }
+
+  return { feedback: status?.feedback, pending: status?.phase === 'pending', submit, clearError }
 }
 
 export function LiveTweaks({
   entries,
   query,
-  pending,
-  submit,
+  edit,
   scoped = false,
 }: {
   entries: readonly TweakEntry[]
   query: string
-  pending: boolean
-  submit: ReturnType<typeof useTweakCommands>['submit']
+  edit: ReturnType<typeof useTweakCommands>
   scoped?: boolean
 }) {
   const matches = wordFilter(query)
@@ -155,9 +159,10 @@ export function LiveTweaks({
               key={editorKey(tweak)}
               visible={visible.has(tweak)}
               tweak={tweak}
-              pending={pending}
-              set={(value) => submit(tweak, { type: 'tweak.set', id: tweak.id, value })}
-              revert={() => submit(tweak, { type: 'tweak.revert', id: tweak.id })}
+              pending={edit.pending}
+              onEdit={() => edit.clearError(tweak)}
+              set={(value) => edit.submit(tweak, { type: 'tweak.set', id: tweak.id, value })}
+              revert={() => edit.submit(tweak, { type: 'tweak.revert', id: tweak.id })}
             />
           ))}
         </section>
@@ -188,12 +193,14 @@ export function TweakEditor({
   visible,
   tweak,
   pending,
+  onEdit,
   set,
   revert,
 }: {
   visible: boolean
   tweak: TweakEntry
   pending: boolean
+  onEdit?(): void
   set(value: TweakValue): Promise<boolean>
   revert(): Promise<boolean>
 }) {
@@ -252,6 +259,11 @@ export function TweakEditor({
     }
   }
 
+  function changeDraft(text?: string) {
+    onEdit?.()
+    setDraft(text === undefined ? undefined : { text })
+  }
+
   const fieldProps = {
     ref: (node: HTMLInputElement | HTMLTextAreaElement | null) => {
       field.current = node
@@ -266,7 +278,7 @@ export function TweakEditor({
 
       if (event.key === 'Escape' && draft !== undefined) {
         event.preventDefault()
-        setDraft(undefined)
+        changeDraft()
       }
 
       if (event.key === 'Enter' && (number || !event.shiftKey)) {
@@ -331,10 +343,10 @@ export function TweakEditor({
                     {...fieldProps}
                     className={styles.input}
                     inputMode="decimal"
-                    onInput={(event) => setDraft({ text: event.currentTarget.value })}
+                    onInput={(event) => changeDraft(event.currentTarget.value)}
                   />
                 ) : (
-                  <GrowingText {...fieldProps} onValueChange={(text) => setDraft({ text })} />
+                  <GrowingText {...fieldProps} onValueChange={changeDraft} />
                 )}
                 <button
                   className={cx(styles.button, styles.iconButton)}
@@ -362,7 +374,7 @@ export function TweakEditor({
           onClick={() => {
             field.current?.focus()
             if (localDraft) {
-              setDraft(undefined)
+              changeDraft()
             } else {
               void finish(revert())
             }
