@@ -148,6 +148,11 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   return (
     <div className={styles.tabGrid}>
+      {action && !action.availability.ready && (
+        <p role="status" className={cx(styles.noticeCell, styles.status)}>
+          {action.availability.reason ?? 'Action unavailable.'}
+        </p>
+      )}
       <div className={styles.bodyCell}>
         {action ? (
           <ActionEditor

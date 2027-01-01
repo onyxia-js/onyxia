@@ -405,6 +405,11 @@ input.input,
   grid-area: toolbar;
   min-width: 0;
 }
+.noticeCell.status {
+  max-height: 6em;
+  overflow-y: auto;
+}
+
 .noticeCell {
   grid-area: notice;
   min-width: 0;

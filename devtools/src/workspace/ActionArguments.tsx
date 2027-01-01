@@ -42,7 +42,6 @@ export function ActionArguments({
           error={error}
         />
       ))}
-      {!action.availability.ready && <p>{action.availability.reason ?? 'Action unavailable.'}</p>}
       {children}
     </>
   )

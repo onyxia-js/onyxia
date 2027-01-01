@@ -156,6 +156,7 @@ const records: LogRecord[] = [
 export default function LiveWorkspaceFixture() {
   const [mounted, setMounted] = useState(true)
   const [showArguments, setShowArguments] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [logs, setLogs] = useState(records)
   const [tweaks, setTweaks] = useState(snapshot.tweaks)
   const [inspection, setInspection] = useState<Inspection>({ picking: false })
@@ -230,6 +231,11 @@ export default function LiveWorkspaceFixture() {
           <button type="button" onClick={() => setShowArguments(!showArguments)}>
             {showArguments ? 'Hide argument example' : 'Show argument example'}
           </button>
+          {showArguments && (
+            <button type="button" onClick={() => setPaused(!paused)}>
+              {paused ? 'Resume profiles' : 'Pause profiles'}
+            </button>
+          )}
           {typeof reply === 'function' ? (
             <>
               <button type="button" onClick={() => reply(true)}>
@@ -277,7 +283,16 @@ export default function LiveWorkspaceFixture() {
           snapshot: mounted
             ? {
                 ...snapshot,
-                actions: showArguments ? expandedActions : snapshot.actions,
+                actions: showArguments
+                  ? expandedActions.map((item) =>
+                      paused && item === createProfiles
+                        ? {
+                            ...item,
+                            availability: { ready: false, reason: 'Directory is offline.' },
+                          }
+                        : item,
+                    )
+                  : snapshot.actions,
                 tweaks,
                 inspection,
               }

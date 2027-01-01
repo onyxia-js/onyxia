@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
-async function openProfileAction(title = 'Create profiles', path = '/devtools-live') {
-  const app = await open({ path, width: 420, height: 820 })
+async function openProfileAction(title = 'Create profiles', path = '/devtools-live', height = 820) {
+  const app = await open({ path, width: 420, height })
   const button = (name: string) => app.getByRole('button', { name })
   const field = (name: string) => app.getByRole('textbox', { name })
 
@@ -171,6 +171,32 @@ test(
     await expect(
       app.getByText(JSON.stringify({ Properties: {}, Audience: name }, null, 2)),
     ).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live actions explain a temporary block without losing the draft',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Create profiles',
+      '/devtools-live?inputs',
+      532,
+    )
+
+    const reason = app.getByText('Directory is offline.')
+
+    await field('Profile.name').fill('Taylor')
+    await button('Pause profiles').tap()
+    await expect(reason).toExist()
+    await app.clock.settle()
+    await button('Check status').tap()
+    await app.clock.advance(100)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Status visible')
+    await button('Resume profiles').tap()
+    await expect(reason).toHaveCount(0)
+    await run.tap()
+    await expect(button('Details')).toExist()
   },
   { targets: ['web'] },
 )

@@ -71,7 +71,7 @@ export function WorkspaceInputs() {
   }
 
   function measureStatus() {
-    const status = document.querySelector('[role="tabpanel"] form [role="status"]')
+    const status = document.querySelector('[role="tabpanel"] [role="status"]')
 
     if (!status) {
       return

@@ -1,3 +1,4 @@
+import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import { Fragment, useState } from 'react'
 import { preview } from '@onyxia-js/devtools/preview'
@@ -32,6 +33,30 @@ function createExamples() {
   }))
 }
 
+function RenameCommand() {
+  const [online, setOnline] = useState(true)
+  const [name, setName] = useState('')
+
+  useAppCommand({
+    id: 'sample.rename',
+    title: 'Rename',
+    input: { fields: { name: { type: 'string' } } },
+    availability: {
+      ready: () => (online ? true : { ready: false, reason: 'Reconnect to rename.' }),
+    },
+    run(input) {
+      setName(String(input.name))
+    },
+  })
+
+  return (
+    <>
+      <button onClick={() => setOnline(!online)}>{online ? 'Disconnect' : 'Reconnect'}</button>
+      <output data-testid="renamed">{name}</output>
+    </>
+  )
+}
+
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
   const [entries] = useState(createExamples)
@@ -62,6 +87,7 @@ export default function HostFixture() {
     return (
       <>
         <WorkspaceInputs />
+        {screen === 'rename' && <RenameCommand />}
         <output data-testid="window-level">{pinned ? 'floating' : 'normal'}</output>
         <PreviewWindow
           onKeepOnTopChange={setPinned}
@@ -78,6 +104,7 @@ export default function HostFixture() {
       <button onClick={() => setScreen('connection')}>Connection</button>
       <button onClick={() => setScreen('catalog')}>Catalog</button>
       <button onClick={() => setScreen('empty')}>Empty previews</button>
+      <button onClick={() => setScreen('rename')}>Rename example</button>
       <button onClick={() => setScreen('examples')}>Examples</button>
     </main>
   )

@@ -27,6 +27,12 @@ export function PreviewCommand({
   const configure = actionFields(action).length > 0
   const { title, availability } = action
 
+  const unavailable = !availability.ready && (
+    <span className={styles.meta} role="status">
+      {availability.reason ?? 'Action unavailable.'}
+    </span>
+  )
+
   async function run() {
     if (!availability.ready || pending) {
       return
@@ -66,7 +72,7 @@ export function PreviewCommand({
           <Icon name={configure ? 'tweaks' : 'play'} />
           {pending ? 'Running ' + title + '…' : title}
         </button>
-        {!availability.ready && <span className={styles.meta}>{availability.reason}</span>}
+        {unavailable}
         {error && (
           <span className={styles.error} role="alert">
             {error}
@@ -99,6 +105,7 @@ export function PreviewCommand({
           {error}
         </span>
       )}
+      {unavailable}
       <div className={styles.inline}>
         <button
           type="button"

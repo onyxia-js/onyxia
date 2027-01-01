@@ -301,3 +301,28 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'preview actions explain a temporary block and reuse the original draft on recovery',
+  async () => {
+    const app = await open({ path, width: 1160, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const reason = app.getByText('Reconnect to rename.')
+
+    await button('Rename example').tap()
+    await button('Working').tap()
+    await app.clock.settle()
+    await app.clock.advance(1100)
+    await button('Configure Rename').tap()
+    await app.getByRole('textbox', { name: 'name' }).fill('Sample')
+    await button('Disconnect').tap()
+    await app.clock.advance(1100)
+    await expect(reason).toExist()
+    await button('Reconnect').tap()
+    await app.clock.advance(1100)
+    await expect(reason).toHaveCount(0)
+    await button('Run Rename').tap()
+    await expect(app.getByTestId('renamed')).toHaveText('Sample')
+  },
+  { targets: ['web'] },
+)
