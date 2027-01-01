@@ -35,6 +35,10 @@ async function review(appearance: 'light' | 'dark') {
     },
     async checkpoint({ id }) {
       await app.clock.settle()
+      if (id === 'inspector.tweaks') {
+        await expect(app.getByRole('textbox', { name: 'Filter tweaks' })).toHaveCount(0)
+      }
+
       if (id === 'inspector.actions') {
         await expect(app.getByRole('textbox', { name: 'Filter actions' })).toHaveCount(0)
       }

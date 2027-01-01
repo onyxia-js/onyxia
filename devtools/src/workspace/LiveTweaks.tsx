@@ -28,20 +28,18 @@ import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [query, setQuery] = useState('')
-  const { feedback, pending, submit } = useTweakCommands(send, session.snapshot.tweaks)
+  const { tweaks } = session.snapshot
+  const { feedback, pending, submit } = useTweakCommands(send, tweaks)
 
   return (
     <div className={styles.tabGrid}>
-      <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
-        <PanelFilter label="Filter tweaks" query={query} setQuery={setQuery} />
-      </div>
+      {(tweaks.length > 1 || !!query) && (
+        <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
+          <PanelFilter label="Filter tweaks" query={query} setQuery={setQuery} />
+        </div>
+      )}
       <div className={styles.bodyCell} data-choice-boundary="">
-        <LiveTweaks
-          entries={session.snapshot.tweaks}
-          query={query}
-          pending={pending}
-          submit={submit}
-        />
+        <LiveTweaks entries={tweaks} query={query} pending={pending} submit={submit} />
       </div>
       {feedback && (
         <p role="status" className={cx(styles.footerCell, styles.status)}>
@@ -139,7 +137,9 @@ export function LiveTweaks({
     <div className={scoped ? undefined : styles.editorContent}>
       {Array.from(groups, ([group, tweaks]) => (
         <section className={styles.editorGroup} key={group} hidden={!tweaks.some(matches)}>
-          <Heading className={styles.editorHeading}>{group}</Heading>
+          {(groups.size > 1 || group !== 'General') && (
+            <Heading className={styles.editorHeading}>{group}</Heading>
+          )}
           {tweaks.map((tweak) => (
             <TweakEditor
               key={tweak.id}

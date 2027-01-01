@@ -359,6 +359,7 @@ test(
 
     await button('Unmount example').tap()
     await expect(app.getByText('No mounted tweaks.')).toExist()
+    await expect(app.getByRole('textbox', { name: 'Filter tweaks' })).toHaveCount(0)
     await select('Actions')
     await expect(app.getByText('No registered actions.')).toExist()
     await select('Styles')
@@ -397,8 +398,10 @@ test(
     await expect(app.getByText('No tweaks match your filter.')).toExist()
     await button('Unmount example').tap()
     await expect(app.getByText('No mounted tweaks.')).toExist()
+    await button('Clear filter').tap()
+    await expect(search).toHaveCount(0)
     await button('Mount example').tap()
-    await search.fill('')
+    await expect(search).toExist()
     await expect(field('Step')).toExist()
     await expect(alert).toHaveCount(0)
   },
