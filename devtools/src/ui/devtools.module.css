@@ -180,6 +180,13 @@
   background-color: var(--dt-color-chip-surface);
 }
 
+.sampleProjectName {
+  min-width: 0;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .projectName {
   min-width: 0;
   overflow: hidden;

@@ -143,7 +143,7 @@ export function DevtoolsPreview({
           <span className={styles.sessionPlatformIcon}>
             <Icon name={session.icon} />
           </span>
-          <span className={styles.projectName}>
+          <span className={styles.sampleProjectName}>
             {session.name} · {session.platform}
           </span>
           <Icon name="down" />
