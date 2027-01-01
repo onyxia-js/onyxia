@@ -56,7 +56,10 @@ test(
     await expect(app.getByText('Count 42')).toHaveCount(1)
     await app.getByText('SaveButton · Compare').tap()
     await app.clock.settle()
-    await expect(app.getByText('Save changes and return to workspace')).toHaveCount(1)
+    await expect(
+      app.getByRole('button', { name: 'Save changes and return to workspace' }),
+    ).toHaveCount(1)
+
     await expect(app.getByTestId('preview-heading-tweaks')).toHaveCount(0)
     await expect(app.getByTestId('preview-heading-actions')).toHaveCount(0)
     await expect(app.getByText('No CSS calls captured')).toHaveCount(0)
@@ -124,12 +127,23 @@ test(
     await app.clock.settle()
     await expect(app.getByText('SaveButton / Long Label')).toExist()
     await expect(app.getByText('components/SaveButton.preview.tsx:14')).toExist()
-    await app.getByRole('textbox', { name: 'children' }).fill('Publish')
+
+    const children = app.getByRole('textbox', { name: 'children' })
+
+    await children.fill('Publish\nand return')
+
+    const rendered = await app.getByTestId('components/SaveButton#LongLabel').text()
+
+    expect(rendered.replace(/\s+/g, ' ').includes('Publish and return')).toBe(true)
+    await children.fill('Publish')
     await app.getByRole('button', { name: 'Publish' }).tap()
     await app.clock.settle()
     await expect(app.getByText('Preview saved')).toExist()
     await app.getByRole('button', { name: 'Revert children' }).tap()
-    await expect(app.getByText('Save changes and return to workspace')).toExist()
+    await expect(
+      app.getByRole('button', { name: 'Save changes and return to workspace' }),
+    ).toExist()
+
     await search.fill('')
     await expect(app.getByText('Counter · Compare')).toExist()
   },

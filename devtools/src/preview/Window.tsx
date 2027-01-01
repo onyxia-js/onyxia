@@ -12,7 +12,7 @@ import {
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
-import { TextInput } from 'onyxia/controls'
+import { TextArea, TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
 import { StyleCallDetails } from '../ui/StyleCallDetails.js'
@@ -92,7 +92,7 @@ function Field({
     return null
   }
 
-  if (!options && typeof value !== 'number') {
+  if (!options && typeof value === 'boolean') {
     return <EditorRow {...{ name, value, dirty, change, revert }} />
   }
 
@@ -114,6 +114,16 @@ function Field({
           ))
         ) : options ? (
           <Choice label={name} value={value} options={options} onChange={change} />
+        ) : typeof value === 'string' ? (
+          <TextArea
+            className={cx(styles.input, styles.previewText)}
+            classNames={{ field: styles.fill }}
+            style={{ height: 'auto' }}
+            aria-label={name}
+            rows={1}
+            value={value}
+            onValueChange={change}
+          />
         ) : (
           <NumberField
             name={name}
