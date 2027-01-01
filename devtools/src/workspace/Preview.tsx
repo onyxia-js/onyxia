@@ -4,7 +4,7 @@ import { Menu } from '../ui/menu.js'
 import { createContext, useContext, useState } from 'react'
 import { ProjectBar } from '../ui/Chrome.js'
 import { Icon } from '../ui/Icon.js'
-import { WorkspaceTabs } from '../ui/WorkspaceTabs.js'
+import { WorkspaceShell, WorkspaceTabs } from '../ui/WorkspaceTabs.js'
 import type { ActionResult } from './ActionsPanel.js'
 import { type Action, type Log, projectPath, type Session, sampleLogs, sessions } from './demo.js'
 
@@ -122,7 +122,7 @@ export function DevtoolsPreview({
   }
 
   return (
-    <main className={styles.devtools}>
+    <WorkspaceShell>
       <ProjectBar path={projectPath} onKeepOnTopChange={onKeepOnTopChange}>
         <Menu
           label={`App session, ${session.platform} ${session.name}`}
@@ -163,7 +163,7 @@ export function DevtoolsPreview({
       >
         <WorkspaceTabs mode="preview" sessionId={session.id} />
       </PreviewContext.Provider>
-    </main>
+    </WorkspaceShell>
   )
 }
 

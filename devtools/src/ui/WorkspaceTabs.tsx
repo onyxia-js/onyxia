@@ -1,7 +1,7 @@
 import { focusSearch } from './focusSearch.js'
 import { Tabs as TabParts } from 'one/ui'
 import { Tooltip as TooltipParts } from 'one/ui'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import type { DevtoolsTab, DevtoolsTabProps } from './contributions.js'
 import styles from './devtools.module.css'
 import { Icon } from './Icon.js'
@@ -55,6 +55,17 @@ function RailTab({
   )
 }
 
+// The header and tab rail share Find. Embedded tabs also work without the shell.
+export function WorkspaceShell({ children }: { children: ReactNode }) {
+  const search = useRef<HTMLInputElement>(null)
+
+  return (
+    <main className={styles.devtools} onKeyDown={(event) => focusSearch(event, search.current)}>
+      <PanelSearch.Provider value={search}>{children}</PanelSearch.Provider>
+    </main>
+  )
+}
+
 /** Renders the tab rail and contributed panels for the active session. */
 export function WorkspaceTabs(
   context:
@@ -79,7 +90,9 @@ export function WorkspacePanels({
 }) {
   const available = tabs.filter(({ modes }) => !modes || modes.includes(context.mode))
 
-  const search = useRef<HTMLInputElement>(null)
+  const shellSearch = useContext(PanelSearch)
+  const localSearch = useRef<HTMLInputElement>(null)
+  const search = shellSearch ?? localSearch
   const focusRow = useRef<string | null>(null)
   const selected = available.find(({ id }) => id === selection)?.id ?? available[0]?.id
 
@@ -103,7 +116,7 @@ export function WorkspacePanels({
       className={styles.tabs}
       orientation="vertical"
       value={selected}
-      onKeyDown={(event) => focusSearch(event, search.current)}
+      onKeyDown={shellSearch ? undefined : (event) => focusSearch(event, search.current)}
       onValueChange={(id) => select(id ?? undefined)}
     >
       <TabParts.List className={styles.rail} aria-label="DevTools panels">

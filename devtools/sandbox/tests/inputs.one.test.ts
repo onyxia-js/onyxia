@@ -174,6 +174,7 @@ test(
     await tap('Cmd+f')
     await expect(focus).toHaveText('Filter properties')
     await tab('Logs')
+    await tap('Copy project path')
     await tap('Ctrl+f')
     await expect(focus).toHaveText('Find in logs')
   },

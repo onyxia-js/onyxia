@@ -174,6 +174,13 @@ test(
     await app.getByRole('menuitem', { name: name + '111111' }).tap()
     await tap('Read focus')
     await expect(app.getByTestId('focus')).toHaveText('App session')
+    await tap('Cmd+f')
+    await expect(app.getByTestId('focus')).toHaveText('App session')
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await tap('App session')
+    await app.getByRole('menuitem', { name: name + '222222' }).tap()
+    await tap('Cmd+f')
+    await expect(app.getByTestId('focus')).toHaveText('Find in logs')
   },
   { targets: ['web'] },
 )

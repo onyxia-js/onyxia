@@ -3,7 +3,7 @@ import { useWindow } from 'one/desktop'
 import { Menu } from './menu.js'
 import { SandboxCommand } from './Chrome.js'
 import { Icon, ProjectBar } from './index.js'
-import { WorkspacePanels } from './WorkspaceTabs.js'
+import { WorkspacePanels, WorkspaceShell } from './WorkspaceTabs.js'
 import { useEffect, useState } from 'react'
 import type { LiveSession, useLiveConnection } from './live-client.js'
 
@@ -90,7 +90,7 @@ export function SessionViewer({
   }, [selected, soleSession])
 
   return (
-    <main className={styles.devtools}>
+    <WorkspaceShell>
       <ProjectBar onKeepOnTopChange={onKeepOnTopChange}>
         {current && sessions.length > 1 ? (
           <Menu
@@ -184,7 +184,7 @@ export function SessionViewer({
           </section>
         </div>
       )}
-    </main>
+    </WorkspaceShell>
   )
 }
 
