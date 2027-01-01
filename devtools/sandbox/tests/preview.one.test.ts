@@ -16,7 +16,13 @@ test(
     await filter.fill('  APPEARANCE  ')
     await spacing.fill('20')
     await app.getByRole('textbox', { name: 'Corner radius' }).fill('16')
-    await app.getByRole('textbox', { name: 'Accent color' }).fill('#112233')
+
+    const accent = (hex: string) => app.getByRole('button', { name: 'Edit Accent color, ' + hex })
+
+    await accent('#3b82f6').tap()
+    await app.getByRole('textbox', { name: 'Color value' }).fill('#11223380')
+    await app.getByRole('button', { name: 'Close color picker' }).tap()
+    await expect(accent('#11223380')).toExist()
     await expect(status).toHaveText('3 unsaved changes')
     await filter.fill('radius appearance')
     await expect(spacing).toHaveCount(0)
@@ -29,11 +35,33 @@ test(
     await app.getByRole('button', { name: 'Clear filter' }).tap()
     await expect(spacing).toHaveCount(0)
     await appearance.tap()
+    await expect(accent('#3b82f6')).toExist()
     await spacing.fill('12')
     await expect(status).toHaveCount(0)
     await app.getByRole('switch', { name: 'Show layout guides' }).tap()
     await app.getByRole('button', { name: 'Save in preview' }).tap()
     await expect(status).toHaveText('Saved in this preview')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'the sample color picker restores the saved accent after a later edit',
+  async () => {
+    const app = await open({ path, width: 328, height: 420 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const change = async (previous: string, next: string) => {
+      await button('Edit Accent color, ' + previous).tap()
+      await app.getByRole('textbox', { name: 'Color value' }).fill(next)
+      await button('Close color picker').tap()
+    }
+
+    await change('#3b82f6', '#ffeedd')
+    await button('Save in preview').tap()
+    await change('#ffeedd', '#dd3344')
+    await button('Revert Accent color').tap()
+    await expect(button('Edit Accent color, #ffeedd')).toExist()
+    await expect(app.getByTestId('editor-status')).toHaveCount(0)
   },
   { targets: ['web'] },
 )

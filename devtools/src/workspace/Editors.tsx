@@ -1,3 +1,4 @@
+import { ColorTweak } from './ColorTweak.js'
 import { wordFilter } from '../ui/wordFilter.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
@@ -60,16 +61,32 @@ export function TweaksPanel({ session }: { session: Session }) {
                 </button>
               </h2>
               {open &&
-                keys.map((key) => (
-                  <EditorRow
-                    key={key}
-                    name={key}
-                    value={edits.values[key]}
-                    dirty={edits.dirty.includes(key)}
-                    change={(value) => edits.change(key, value)}
-                    revert={() => edits.change(key, edits.saved[key])}
-                  />
-                ))}
+                keys.map((key) => {
+                  const value = edits.values[key]
+                  const dirty = edits.dirty.includes(key)
+                  const revert = () => edits.change(key, edits.saved[key])
+
+                  return key === 'Accent color' && typeof value === 'string' ? (
+                    <ColorTweak
+                      key={key}
+                      name={key}
+                      value={value}
+                      dirty={dirty}
+                      disabled={false}
+                      commit={(next) => edits.change(key, next)}
+                      revert={revert}
+                    />
+                  ) : (
+                    <EditorRow
+                      key={key}
+                      name={key}
+                      value={value}
+                      dirty={dirty}
+                      change={(next) => edits.change(key, next)}
+                      revert={revert}
+                    />
+                  )
+                })}
             </section>
           )
         })}
