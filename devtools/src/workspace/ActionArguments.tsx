@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, type Ref, useEffect, useId, useRef } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
 import { Switch } from 'onyxia/controls'
 import { Choice } from '../ui/Choice.js'
@@ -121,9 +121,12 @@ function Field(props: FieldProps) {
   useEffect(() => {
     if (invalid) {
       input.current?.focus()
-      row.current?.scrollIntoView({ block: 'nearest' })
+
+      const target = draft.kind === 'group' ? input.current : row.current
+
+      target?.scrollIntoView({ block: 'nearest' })
     }
-  }, [invalid, error])
+  }, [invalid, error, draft.kind])
 
   return (
     <div ref={row} className={styles.field}>
@@ -250,6 +253,8 @@ function Field(props: FieldProps) {
               kind={draft.nextType}
               setKind={(nextType) => change({ ...draft, nextType })}
               property={{
+                input,
+                errorId: invalid ? id + '-error' : undefined,
                 name: draft.propertyName ?? '',
                 exists: (key) => Object.hasOwn(draft.fields, key),
                 edit: (propertyName) => change({ ...draft, propertyName }),
@@ -289,12 +294,26 @@ function AddItem({
   field?: AppCommandField
   kind?: ValueType
   setKind(value: ValueType): void
-  property?: { name: string; exists(key: string): boolean; edit(name: string): void }
+  property?: {
+    input: Ref<HTMLInputElement>
+    errorId?: string
+    name: string
+    exists(key: string): boolean
+    edit(name: string): void
+  }
   disabled: boolean
   add(value: Argument, key: string): void
 }) {
   const key = property?.name.trim() ?? ''
   const duplicate = property?.exists(key)
+  const duplicateId = useId()
+  const canAdd = !disabled && (!property || (key !== '' && !duplicate))
+
+  function submit() {
+    if (canAdd) {
+      add(newArgument(field ?? { type: valueTypes[kind] }), key)
+    }
+  }
 
   return (
     <>
@@ -302,13 +321,26 @@ function AddItem({
         <input
           className={styles.input}
           disabled={disabled}
+          ref={property.input}
           aria-label={path + ' property name'}
+          aria-invalid={duplicate || Boolean(property.errorId)}
+          aria-describedby={duplicate ? duplicateId : property.errorId}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              submit()
+            }
+          }}
           placeholder="Property name"
           value={property.name}
           onInput={(event) => property.edit(event.currentTarget.value)}
         />
       )}
-      {duplicate && <span className={styles.error}>This name is already in use.</span>}
+      {duplicate && (
+        <span id={duplicateId} className={styles.error}>
+          This name is already in use.
+        </span>
+      )}
       {!field && (
         <Choice<ValueType>
           label={path + ' type'}
@@ -321,11 +353,9 @@ function AddItem({
       <button
         type="button"
         className={styles.button}
-        disabled={disabled || Boolean(property && (!key || duplicate))}
+        disabled={!canAdd}
         aria-label={'Add ' + path}
-        onClick={() => {
-          add(newArgument(field ?? { type: valueTypes[kind] }), key)
-        }}
+        onClick={submit}
       >
         <Icon name="plus" />
         {property ? 'Add property' : 'Add item'}
