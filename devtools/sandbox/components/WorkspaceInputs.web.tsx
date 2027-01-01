@@ -88,6 +88,29 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'gallery') {
+      const image = document.querySelector<HTMLImageElement>('main article img')
+      const shell = image?.closest('main')
+
+      if (!image?.naturalWidth || !shell) {
+        setMetrics('Image unavailable')
+        return
+      }
+
+      const bounds = image.getBoundingClientRect()
+      const panel = shell.getBoundingClientRect()
+      const fits =
+        bounds.top >= panel.top &&
+        bounds.bottom <= panel.bottom &&
+        bounds.height > 200 &&
+        panel.height <= window.innerHeight &&
+        shell.scrollWidth <= shell.clientWidth &&
+        shell.scrollHeight <= shell.clientHeight
+
+      setMetrics(fits ? 'Fits' : 'Clipped')
+      return
+    }
+
     if (inputs === 'layout') {
       const panel = document.querySelector('[role="tabpanel"]:not([hidden])')
 

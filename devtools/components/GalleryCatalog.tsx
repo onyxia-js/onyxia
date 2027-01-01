@@ -186,6 +186,11 @@ export function GalleryCatalog({
   return (
     <main
       className={styles.shell}
+      data-fit-shot={
+        current?.kind === 'shot' && current.media && captureStatus(current) !== 'unavailable'
+          ? 'true'
+          : undefined
+      }
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented && current && !exporting) {
           event.preventDefault()

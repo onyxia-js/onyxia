@@ -501,3 +501,46 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery fits an open portrait screenshot below the toolbar in a short window',
+  async () => {
+    const shot = {
+      id: 'report',
+      title: 'Report',
+      group: 'Workspace',
+      kind: 'shot',
+      output: 'report.png',
+      media: 'report.png',
+      source: 'report.gallery.ts',
+      platform: 'web',
+      appearance: 'light',
+      status: 'ready',
+      updated: 1,
+    }
+
+    const app = await open({
+      path: path + '?inputs=gallery',
+      width: 940,
+      height: 520,
+      fetch: {
+        'https://gallery.invalid/': {
+          body: JSON.stringify({ project: 'Studio', entries: [shot] }),
+        },
+        'https://gallery.invalid/report.png?v=1': {
+          headers: { 'Content-Type': 'image/svg+xml' },
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600"><rect width="420" height="600" fill="#579"/></svg>',
+        },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Catalog').tap()
+    await button('Report').tap()
+    await app.clock.settle()
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
+  },
+  { targets: ['web'] },
+)

@@ -194,6 +194,25 @@
   object-fit: contain;
 }
 
+.shell[data-fit-shot] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.shell[data-fit-shot] .grid {
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+
+.shell[data-fit-shot] .media {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 160px;
+  aspect-ratio: auto;
+}
+
 .metadata, .details {
   font-size: 12px;
   color: light-dark(#51596a, #c5c5cb);
