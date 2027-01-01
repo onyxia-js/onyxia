@@ -1,12 +1,14 @@
 import { wordFilter } from '../ui/wordFilter.js'
-import { useRef, useState } from 'react'
+import { useContext, useLayoutEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx'
+import { PanelSearch } from '../ui/panel-search.js'
 import { PanelFilter } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
 
 type Group<T> = { title: string; actions: T[] }
 
 export function useActionFilter<T extends { title: string; id: string }>(groups: Group<T>[]) {
+  const search = useContext(PanelSearch)
   const rows = useRef(new Map<string, HTMLButtonElement>())
   const returning = useRef<string | undefined>(undefined)
   const [query, setQuery] = useState('')
@@ -32,6 +34,22 @@ export function useActionFilter<T extends { title: string; id: string }>(groups:
     }
   }
 
+  // The command can become unavailable or leave the filtered list while editing.
+  useLayoutEffect(() => {
+    const id = returning.current
+
+    if (id === undefined) {
+      return
+    }
+
+    returning.current = undefined
+
+    const row = rows.current.get(id)
+    const target = row && !row.disabled ? row : (search?.current ?? firstResult())
+
+    target?.focus()
+  })
+
   return {
     groups: visible,
     returnTo(id: string) {
@@ -45,10 +63,6 @@ export function useActionFilter<T extends { title: string; id: string }>(groups:
         }
 
         rows.current.set(id, row)
-        if (returning.current === id) {
-          returning.current = undefined
-          row.focus()
-        }
       }
     },
     toolbar: (multiple || !!query) && (
