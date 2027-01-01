@@ -229,11 +229,12 @@ test('a resumed app gets fresh state and no pending command is replayed', async 
     const reloaded = connect(`${relay.endpoint}/app`, origin)
 
     await reloaded.opened
-    reloaded.send('hello', { grant: resumeGrant, label: 'Web' })
+    reloaded.send('hello', { grant: resumeGrant, label: 'Web · Reloaded' })
     await reloaded.next('ready')
     reloaded.send('snapshot', { snapshot })
     expect((await panel.next('session'))?.session).toMatchObject({
       id: session.id,
+      label: 'Web · Reloaded',
     })
 
     panel.send('request', {
@@ -320,10 +321,18 @@ test('the bridge forwards real console calls and restores the original console o
       label: 'Web',
       tweaks: createTweakStore(),
       captureConsole: true,
+      onResume() {
+        throw new Error('Session storage unavailable')
+      },
       openSocket: (url) => new WebSocket(url, { headers: { Origin: origin } }),
     })
 
+    console.info('Starting the app')
     await panel.next('session')
+    expect(await panel.next('log')).toMatchObject({
+      entry: { level: 'info', line: 'Starting the app' },
+    })
+
     console.info('DevTools bridge test', { connected: true })
     expect(await panel.next('log')).toMatchObject({
       entry: { level: 'info', line: 'DevTools bridge test {"connected":true}' },
@@ -333,6 +342,34 @@ test('the bridge forwards real console calls and restores the original console o
     expect(console.info).toBe(original)
   } finally {
     stop?.()
+    await relay.stop()
+  }
+})
+
+test('a rejected pairing releases console capture without waiting for unmount', async () => {
+  const relay = startDevtoolsRelay(origin)
+  const original = console.info
+  const rejected = Promise.withResolvers<void>()
+  const stop = connectDevtoolsBridge({
+    endpoint: relay.endpoint,
+    grant: '0'.repeat(64),
+    label: 'Web',
+    tweaks: createTweakStore(),
+    captureConsole: true,
+    openSocket(url) {
+      const socket = new WebSocket(url, { headers: { Origin: origin } })
+
+      socket.addEventListener('close', () => rejected.resolve())
+      return socket
+    },
+  })
+
+  try {
+    expect(console.info).not.toBe(original)
+    await rejected.promise
+    expect(console.info).toBe(original)
+  } finally {
+    stop()
     await relay.stop()
   }
 })

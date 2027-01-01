@@ -8,6 +8,7 @@ import {
   isGrant,
   isId,
   isLoopbackSocket,
+  type LogEntry,
   maxFrameSize,
   type Outcome,
   parseCommand,
@@ -166,8 +167,22 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
     const inFlight = new Set<string>()
     const current = () => !disposed && socket === connection
 
+    // The relay can only attribute logs after receiving the first snapshot.
+    // Keep a small, socket-local queue so reconnects never replay old logs.
+    const startupLogs: LogEntry[] = []
+
     sendLog = (entry) => {
-      if (accepted && current()) {
+      if (!current()) {
+        return
+      }
+
+      if (!lastSnapshot) {
+        if (startupLogs.length >= 32) {
+          startupLogs.shift()
+        }
+
+        startupLogs.push(entry)
+      } else {
         try {
           connection.send(encodeFrame('log', { entry }))
         } catch {
@@ -216,13 +231,22 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
         if (text !== lastSnapshot) {
           connection.send(text)
           lastSnapshot = text
+          for (const entry of startupLogs) {
+            sendLog(entry)
+          }
+
+          startupLogs.length = 0
         }
       } catch {
         connection.close()
       }
     }
 
-    connection.onopen = () => connection.send(encodeFrame('hello', { grant, label }))
+    connection.onopen = () => {
+      if (current()) {
+        connection.send(encodeFrame('hello', { grant, label }))
+      }
+    }
 
     connection.onmessage = ({ data }) => {
       if (!current()) {
@@ -234,9 +258,18 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
       if (!accepted && frame?.type === 'ready' && isGrant(frame.resumeGrant)) {
         accepted = true
         grant = frame.resumeGrant
-        onResume?.({ endpoint, grant })
-        publish()
+        try {
+          onResume?.({ endpoint, grant })
+        } catch {
+          // Storage can be unavailable even while the live socket is usable.
+        }
+
+        if (!current()) {
+          return
+        }
+
         publishTimer = setInterval(publish, 600)
+        publish()
       } else if (accepted && frame?.type === 'invoke' && isId(frame.requestId)) {
         const { requestId } = frame
         const command = parseCommand(frame.command)
@@ -289,9 +322,12 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
       }
 
       socket = undefined
+      startupLogs.length = 0
       clearInterval(publishTimer)
       inspector?.cancel()
-      if (code !== 1008) {
+      if (code === 1008) {
+        stopCapture?.()
+      } else {
         reconnect = setTimeout(open, 1000)
       }
     }

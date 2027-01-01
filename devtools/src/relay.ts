@@ -120,10 +120,12 @@ export function startDevtoolsRelay(appOrigin: string) {
     // A duplicated browser tab can inherit session storage. Give it its own
     // credential and identity while the original socket is still active.
     const resumeGrant = needsSession ? grant() : frame.grant
-    const app = needsSession ? { id: crypto.randomUUID(), label: frame.label } : resume
+    const app: App = {
+      id: needsSession ? crypto.randomUUID() : resume.id,
+      label: frame.label,
+      socket,
+    }
 
-    app.socket = socket
-    app.disconnectedAt = undefined
     apps.set(resumeGrant, app)
     socket.data.app = app
     socket.data.authenticated = true
