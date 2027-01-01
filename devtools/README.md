@@ -107,6 +107,12 @@ bun run check
 bun run test
 ```
 
+To repeat the paired browser test after a build, run the following command. It starts an isolated development server and a temporary relay, checks both directions of the connection with Chromium, then stops both. Running desktop viewers do not discover the test relay.
+
+```sh
+bun run test:paired
+```
+
 On macOS, run the native tests separately. This builds and exercises the desktop viewer, Gallery and a temporary component preview app. The desktop runner needs Accessibility access. Stop any running sandbox relays and Gallery server first. The tests use desktop discovery and serve a fixture catalog on port 47831.
 
 ```sh

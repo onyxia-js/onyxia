@@ -10,26 +10,12 @@ import { linuxDiscoveryDirectory } from '../src/ui/discovery.linux.ts'
 
 const sandboxDirectory = fileURLToPath(new URL('../sandbox/', import.meta.url))
 
-export async function startDevtoolsSandbox() {
+async function startWebServer() {
   const sandbox = Bun.spawn(['one', 'dev', '--port', '0'], {
     cwd: sandboxDirectory,
     stdout: 'pipe',
     stderr: 'inherit',
   })
-
-  let relay: ReturnType<typeof startDevtoolsRelay> | undefined
-  let recordPath: string | undefined
-  let stopPromise: Promise<void> | undefined
-  const stop = () =>
-    (stopPromise ??= (async () => {
-      sandbox.kill()
-      if (recordPath) {
-        await unlink(recordPath).catch(() => {})
-      }
-
-      await relay?.stop()
-      await sandbox.exited
-    })())
 
   try {
     const { promise, resolve, reject } = Promise.withResolvers<URL>()
@@ -67,6 +53,32 @@ export async function startDevtoolsSandbox() {
     })()
 
     const url = await promise.finally(() => clearTimeout(timeout))
+
+    return { sandbox, url }
+  } catch (error) {
+    sandbox.kill()
+    await sandbox.exited
+    throw error
+  }
+}
+
+export async function startDevtoolsSandbox() {
+  const { sandbox, url } = await startWebServer()
+  let relay: ReturnType<typeof startDevtoolsRelay> | undefined
+  let recordPath: string | undefined
+  let stopPromise: Promise<void> | undefined
+  const stop = () =>
+    (stopPromise ??= (async () => {
+      sandbox.kill()
+      if (recordPath) {
+        await unlink(recordPath).catch(() => {})
+      }
+
+      await relay?.stop()
+      await sandbox.exited
+    })())
+
+  try {
     const runningRelay = startDevtoolsRelay(url.origin)
 
     relay = runningRelay
@@ -124,8 +136,9 @@ export async function startDevtoolsSandbox() {
   }
 }
 
-async function runCommand(args: string[]) {
+async function runCommand(args: string[], env = process.env) {
   const command = Bun.spawn(args, {
+    env,
     cwd: sandboxDirectory,
     stdout: 'inherit',
     stderr: 'inherit',
@@ -140,10 +153,36 @@ async function runCommand(args: string[]) {
 
 async function main() {
   const { values } = parseArgs({
-    options: { target: { type: 'string', default: 'web' } },
+    options: { target: { type: 'string', default: 'web' }, test: { type: 'boolean' } },
   })
 
   const { target } = values
+
+  if (values.test) {
+    // The test owns its relay. Keep it invisible to running desktop viewers.
+    const { sandbox, url } = await startWebServer()
+
+    try {
+      await runCommand(
+        [
+          'one',
+          'test',
+          'tests/devtools-api.one.test.ts',
+          'tests/paired.one.test.ts',
+          '--target',
+          'web',
+          '--url',
+          url.origin,
+        ],
+        { ...process.env, ONYXIA_TEST_ORIGIN: url.origin },
+      )
+    } finally {
+      sandbox.kill()
+      await sandbox.exited
+    }
+
+    return
+  }
 
   if (target === 'ios-simulator') {
     const device = '776C9DF1-2853-4636-93E4-EF125CF9B24C'
