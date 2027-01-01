@@ -19,14 +19,14 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
-Try the [sample viewer](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) from the repository. Search **Tweaks** for `radius appearance` to find Corner radius. **Actions** and **Tweaks** keep your drafts while you filter. Commands use labeled fields, lists and keyboard-friendly menus for nested inputs. Command fields and live text tweaks preserve pasted line breaks. In a text tweak, press Shift+Enter to add a line and Enter to apply.
+Try the [sample viewer](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) from the repository. Search **Tweaks** for `radius appearance` to find Corner radius. **Actions** and **Tweaks** keep your drafts while you filter. Use Up and Down to browse actions without invoking them. Commands use labeled fields, lists and keyboard-friendly menus for nested inputs. Choose **Copy result** to copy returned data or a failure message. Command fields and live text tweaks preserve pasted line breaks. In a text tweak, press Shift+Enter to add a line and Enter to apply.
 
 ```sh
 cd devtools
 bun run web
 ```
 
-In [Component Previews](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#component-previews-on-macos), compare examples side by side or open one to inspect its Panda CSS calls. Search for `Interactive` and choose **Counter · Compare** to bring that example into view. Open **Interactive** on its own to try **Set starting value**. From `devtools/`, choose the interactive window or run the same examples headlessly.
+In [Component Previews](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#component-previews-on-macos), compare examples side by side or open one to inspect its Panda CSS calls. Search for `Interactive` and choose **Counter · Compare** to bring that example into view. Press Enter in Search to open the first match and try **Set starting value**. Choose **Clear logs** to clear the card’s messages while keeping its state. From `devtools/`, choose the interactive window or run the same examples headlessly.
 
 ```sh
 # Interactive macOS window

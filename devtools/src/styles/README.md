@@ -48,7 +48,7 @@ export default {
 
 ### Find the source of a style
 
-Render a component that uses `css()`, then open **Styles** in the connected DevTools window. In **Filter CSS calls**, combine words from the source location, declaration and generated class. For example, `opacity padding` matches both properties in this component. When a class name explains a match, the call opens its class list.
+Render a component that uses `css()`, then open **Styles** in the connected DevTools window. In **Filter CSS calls**, combine words from the source location, declaration and generated class. For example, `opacity padding` matches both properties in this component. When a class name explains a match, the call opens its class list. Choose **Classes** to expand any other call with generated names. Use the copy button beside the names to copy the full class list.
 
 ```tsx
 import '../styled-system/styles.css'
