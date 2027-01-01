@@ -25,7 +25,7 @@ import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 import { EditorRow } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
-import { actionEditorKey } from '../workspace/action-input.js'
+import { displayCommands } from '../workspace/action-input.js'
 import { PreviewCommand } from './PreviewCommand.js'
 import { PreviewContext } from './index.js'
 
@@ -235,7 +235,7 @@ function Card({
   const [actions, setActions] = useState(new Map<string, () => void>())
   const readStyles = useMemo(() => (single ? captureStyleCalls(4096) : () => []), [single])
   const [commandRuns, setCommandRuns] = useState(0)
-  const [commands, setCommands] = useState<ReturnType<typeof listAppCommands>>([])
+  const [commands, setCommands] = useState<ReturnType<typeof displayCommands>>([])
   const scope = useMemo(
     () => ({
       log: (line: string) => setLogs((prev) => [...prev.slice(-29), line]),
@@ -300,7 +300,7 @@ function Card({
 
       if (signature !== previous) {
         previous = signature
-        setCommands(next)
+        setCommands(displayCommands(next))
       }
     }
 
@@ -376,7 +376,7 @@ function Card({
         {single &&
           commands.map((command) => (
             <PreviewCommand
-              key={actionEditorKey(command)}
+              key={command.editorKey}
               action={command}
               onResult={(line) => {
                 scope.log(line)

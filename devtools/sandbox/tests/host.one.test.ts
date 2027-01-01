@@ -273,3 +273,20 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'preview commands with the same name run by group and identify the result',
+  async () => {
+    const app = await open({ path, width: 840, height: 580 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Rename example').tap()
+    await button('Working').tap()
+    await button('Restore · Project').tap()
+    await expect(app.getByTestId('renamed')).toHaveText('Project')
+    await button('Restore · Example').tap()
+    await expect(app.getByTestId('renamed')).toHaveText('Example')
+    await expect(app.getByText('Restore · Example · succeeded')).toExist()
+  },
+  { targets: ['web'] },
+)

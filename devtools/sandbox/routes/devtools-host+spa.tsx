@@ -71,6 +71,20 @@ function RenameCommand() {
   const [name, setName] = useState('')
 
   useAppCommand({
+    id: 'sample.restore',
+    group: 'Example',
+    title: 'Restore',
+    run: () => setName('Example'),
+  })
+
+  useAppCommand({
+    id: 'project.restore',
+    group: 'Project',
+    title: 'Restore',
+    run: () => setName('Project'),
+  })
+
+  useAppCommand({
     id: 'sample.rename',
     title: 'Rename',
     input: { fields: { name: { type: 'string' } } },

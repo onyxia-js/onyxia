@@ -25,6 +25,31 @@ export type Argument =
 
 export type FieldIssue = { path: string; message: string }
 
+export function displayCommands(items: readonly AppCommandInfo[]) {
+  const commands = items.map((item) => ({
+    ...item,
+    group: (typeof item.group === 'string' && item.group.trim()) || 'General',
+    editorKey: actionEditorKey(item),
+  }))
+
+  const byTitle = Map.groupBy(commands, (item) => item.title)
+
+  return commands.map((item) => {
+    const { title, group, id } = item
+    const matches = byTitle.get(title)!
+
+    if (matches.length === 1) {
+      return { ...item, rowTitle: title }
+    }
+
+    // The list already has group headings. Menus and editors stand alone.
+    const sameGroup = matches.some((other) => other !== item && other.group === group)
+    const label = title + ' · ' + (sameGroup ? id : group)
+
+    return { ...item, title: label, rowTitle: sameGroup ? label : title }
+  })
+}
+
 // A reload can replace a command's fields in one snapshot without removing its ID.
 export function actionEditorKey(action: Pick<AppCommandInfo, 'id' | 'input'>) {
   const fields = actionFields(action).map(([name, field]) => {
