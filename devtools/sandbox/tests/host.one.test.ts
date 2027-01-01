@@ -55,6 +55,25 @@ test(
 )
 
 test(
+  'two short preview options distinguish numeric and text values with the same label',
+  async () => {
+    const app = await open({ path, width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Examples').tap()
+    await button('Compact').tap()
+    await expect(app.getByText('number 2')).toExist()
+    await app.getByRole('combobox', { name: 'scale' }).tap()
+    await expect(app.getByRole('option', { name: '2' })).toExist()
+    await app.getByRole('option', { name: '"2"' }).tap()
+    await expect(app.getByText('string 2')).toExist()
+    await button('Revert scale').tap()
+    await expect(app.getByText('number 2')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'a preview with more than two choices edits and reverts the chosen option',
   async () => {
     const app = await open({ path, width: 1160, height: 740 })

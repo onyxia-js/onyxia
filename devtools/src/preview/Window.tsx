@@ -109,11 +109,17 @@ function Field({
     return <EditorRow {...{ name, value, dirty, change, revert }} />
   }
 
+  // The menu can quote empty strings and distinguish text from a number like 2.
+  const inlineChoices =
+    options?.length === 2 &&
+    String(options[0]) !== String(options[1]) &&
+    options.every((item) => String(item).trim() && String(item).length <= 5)
+
   return (
     <div className={cx(styles.editorRow, dirty && styles.dirty)}>
       <span className={styles.fill}>{name}</span>
       <div className={styles.editorValue}>
-        {options?.length === 2 && options.every((item) => String(item).length <= 5) ? (
+        {inlineChoices ? (
           options.map((item) => (
             <button
               key={typeof item + item}

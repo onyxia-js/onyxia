@@ -22,6 +22,11 @@ const sample = preview(
   },
 )
 
+const badge = preview(
+  ({ scale }: { scale: number | string }) => <span>{typeof scale + ' ' + scale}</span>,
+  { scale: [2, '2'] },
+)
+
 function createExamples() {
   let missing = true
 
@@ -41,6 +46,10 @@ function createExamples() {
       if (name === 'Removed' && missing) {
         missing = false
         return {}
+      }
+
+      if (name === 'Compact') {
+        return { [name]: badge({ scale: 2 }) }
       }
 
       return { [name]: sample({ size: name === 'Working' ? 'medium' : 'small' }) }
