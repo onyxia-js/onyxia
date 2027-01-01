@@ -442,7 +442,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const groupSizes = new Map<string, number>()
   const groupIds = new Map<string, Set<string>>()
 
-  const needle = query.trim().toLowerCase()
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
 
   for (const item of previews) {
     const ids = groupIds.get(item.group) ?? new Set<string>()
@@ -451,12 +451,20 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     ids.add(item.groupId)
     groupIds.set(item.group, ids)
 
-    if (
-      ![item.groupId, item.group].some((group) =>
-        (group + ' ' + item.name).toLowerCase().includes(needle),
-      )
-    ) {
-      continue
+    if (terms.length) {
+      const text = [
+        item.groupId,
+        item.group,
+        item.name,
+        item.exportName,
+        item.source + ':' + item.line,
+      ]
+        .join(' ')
+        .toLowerCase()
+
+      if (!terms.every((term) => text.includes(term))) {
+        continue
+      }
     }
 
     const list = groups.get(item.groupId) ?? []

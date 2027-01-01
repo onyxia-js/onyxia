@@ -345,3 +345,29 @@ test(
   },
   { targets: ['headless', 'web', 'macos'] },
 )
+
+test(
+  'component search accepts the source path, export name and words in any order',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+    const search = app.getByRole('textbox', { name: 'Search' })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await app.clock.settle()
+    await app.getByText('Count 0').tap()
+    await search.fill('components/SaveButton.preview.tsx')
+    await expect(button('SaveButton · Compare')).toExist()
+    await expect(button('Counter · Compare')).toHaveCount(0)
+    await search.fill('components/SaveButton.preview.tsx:14')
+    await expect(button('Long Label')).toExist()
+    await expect(button('Primary')).toHaveCount(0)
+    await search.fill('LongLabel')
+    await expect(button('Long Label')).toExist()
+    await expect(button('Disabled')).toHaveCount(0)
+    await search.fill('LABEL   Save button')
+    await expect(button('Long Label')).toExist()
+    await expect(button('Primary')).toHaveCount(0)
+    await expect(app.getByText('Count 1')).toExist()
+  },
+  { targets: ['headless', 'web'] },
+)

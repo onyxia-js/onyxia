@@ -192,7 +192,7 @@ Run `bun run preview` in `devtools/` to open the sandbox examples in a separate 
    }
    ```
 
-4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it. Press Cmd+F or Ctrl+F to focus toolbar search and select the current query. **Compare** appears for components with multiple examples and includes the whole group. Press Escape in the search field or click **Clear search** to restore the list without resetting the canvas. Stop the launcher with Ctrl+C.
+4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it. Press Cmd+F or Ctrl+F to focus toolbar search and select the current query. **Compare** appears for components with multiple examples and includes the whole group. Paste a source path or export name, or combine words like `label save button` in any order. Press Escape in the search field or click **Clear search** to restore the list without resetting the canvas. Stop the launcher with Ctrl+C.
 
 ### Compare examples
 
