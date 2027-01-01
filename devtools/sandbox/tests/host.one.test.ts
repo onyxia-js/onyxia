@@ -3,7 +3,7 @@ import { expect, open, test } from 'one/test'
 const path = '/devtools-host'
 
 test(
-  'Gallery sends the selected file and bytes to the save dialog and handles cancellation',
+  'Gallery keeps export pending and recovers after cancellation or unavailable saving',
   async () => {
     const app = await open({
       path,
@@ -37,15 +37,26 @@ test(
     await button('Catalog').tap()
     await app.clock.settle()
     await button('Home').tap()
-    await button('Export').tap()
-    await app.clock.settle()
-    await expect(app.getByTestId('receipt')).toHaveText('home.png 80,78,71')
+
+    const save = async (response: string) => {
+      await button('Export').tap()
+      await app.clock.settle()
+      await expect(button('Exporting…')).toExist()
+      await expect(app.getByTestId('receipt')).toHaveText('home.png 80,78,71')
+      await button(response).tap()
+      await app.clock.settle()
+      await expect(button('Export')).toExist()
+    }
+
+    await save('Cancel save')
     await expect(app.getByText('Export cancelled.')).toExist()
-    await button('Export').tap()
-    await app.clock.settle()
+    await save('Report unsupported')
+    await expect(app.getByText('Export unavailable on this device.')).toExist()
+    await save('Complete save')
+    await expect(app.getByText('Export unavailable on this device.')).toHaveCount(0)
     await expect(app.getByText('Exported')).toExist()
   },
-  { targets: ['headless'] },
+  { targets: ['headless', 'web'] },
 )
 
 test(

@@ -1,3 +1,4 @@
+import type { SaveResult } from 'onyxia/files'
 import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import { Fragment, useState } from 'react'
@@ -62,6 +63,7 @@ export default function HostFixture() {
   const [entries] = useState(createExamples)
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
+  const [finishSave, setFinishSave] = useState<(result: SaveResult) => void>()
   const [pinned, setPinned] = useState(false)
 
   if (screen === 'connection') {
@@ -73,11 +75,22 @@ export default function HostFixture() {
       <>
         <WorkspaceInputs />
         <output data-testid="receipt">{receipt}</output>
+        {finishSave && (
+          <>
+            <button onClick={() => finishSave('cancelled')}>Cancel save</button>
+            <button onClick={() => finishSave('unsupported')}>Report unsupported</button>
+            <button onClick={() => finishSave('saved')}>Complete save</button>
+          </>
+        )}
         <GalleryCatalog
           host="https://gallery.invalid"
           save={async (name, bytes) => {
             setReceipt(name + ' ' + Array.from(bytes).join(','))
-            return receipt ? 'saved' : 'cancelled'
+
+            const result = await new Promise<SaveResult>((resolve) => setFinishSave(() => resolve))
+
+            setFinishSave(undefined)
+            return result
           }}
         />
       </>
