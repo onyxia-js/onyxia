@@ -1,5 +1,6 @@
 import { createWebDevtoolsInspector, useDevtoolsElement } from '@onyxia-js/devtools/bridge/web'
 import type { Inspection } from '@onyxia-js/devtools/protocol'
+import { WorkspaceInputs } from './WorkspaceInputs.web'
 import { useEffect, useState } from 'react'
 
 export function BrowserPick({ onPick }: { onPick(inspection: Inspection): void }) {
@@ -11,6 +12,7 @@ export function BrowserPick({ onPick }: { onPick(inspection: Inspection): void }
 
   return (
     <div>
+      {new URLSearchParams(window.location.search).has('inputs') && <WorkspaceInputs />}
       <button type="button" onClick={() => picker.start(() => onPick(picker.read()))}>
         Start browser pick
       </button>

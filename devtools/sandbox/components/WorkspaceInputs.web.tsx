@@ -1,0 +1,54 @@
+import { useState } from 'react'
+
+// one/test's Chromium driver exposes tap and fill. Forward the other inputs to the
+// focused control in the sandbox, leaving shortcut handling to the real panel.
+export function WorkspaceInputs() {
+  const [focus, setFocus] = useState('')
+
+  function key(key: string, ctrlKey = false) {
+    const target = document.activeElement
+
+    target?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }),
+    )
+
+    target?.dispatchEvent(new KeyboardEvent('keyup', { key, ctrlKey, bubbles: true }))
+    setFocus(document.activeElement?.getAttribute('aria-label') ?? '')
+  }
+
+  function lastRecord(type: 'click' | 'dblclick') {
+    const rows = document.querySelectorAll('[aria-label="Log viewer"] button[aria-pressed]')
+
+    rows[rows.length - 1]?.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, shiftKey: type === 'click' }),
+    )
+  }
+
+  function selectLast() {
+    const select = document.querySelector('select')
+
+    if (select) {
+      select.selectedIndex = select.options.length - 1
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  }
+
+  return (
+    <div onMouseDown={(event) => event.preventDefault()}>
+      {['Enter', 'Escape', 'ArrowDown', 'End', 'Home'].map((name) => (
+        <button key={name} onClick={() => key(name)}>
+          {name}
+        </button>
+      ))}
+      {['a', 'c', 'f'].map((name) => (
+        <button key={name} onClick={() => key(name, true)}>
+          Ctrl+{name}
+        </button>
+      ))}
+      <button onClick={selectLast}>Select last option</button>
+      <button onClick={() => lastRecord('click')}>Extend selection</button>
+      <button onClick={() => lastRecord('dblclick')}>Show context</button>
+      <output data-testid="focus">{focus}</output>
+    </div>
+  )
+}

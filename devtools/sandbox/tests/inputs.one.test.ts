@@ -1,0 +1,76 @@
+import { expect, open, test } from 'one/test'
+
+async function workspace() {
+  const app = await open({ path: '/devtools-live?inputs', width: 580, height: 740 })
+  const tap = (name: string) => app.getByRole('button', { name }).tap()
+  const tab = (name: string) => app.getByRole('tab', { name }).tap()
+
+  return { app, tap, tab }
+}
+
+test(
+  'keyboard navigates the rail, discards drafts and submits live values',
+  async () => {
+    const { app, tap, tab } = await workspace()
+
+    await tab('Tweaks')
+    await tap('ArrowDown')
+    await expect(app.getByTestId('focus')).toHaveText('Actions')
+    await tap('End')
+    await expect(app.getByTestId('focus')).toHaveText('Styles')
+    await tap('Home')
+    await expect(app.getByTestId('focus')).toHaveText('Tweaks')
+
+    const slider = app.getByRole('slider', { name: 'Adjust Step' })
+
+    await slider.tap()
+    await tap('End')
+    await expect(app.getByTestId('overrides')).toHaveText('{"step":5}')
+    await tap('Revert Step')
+
+    const field = app.getByRole('textbox', { name: 'Title' })
+
+    await field.fill('Abandon')
+    await tap('Escape')
+    await tap('Enter')
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
+    await field.fill('Keep')
+    await tap('Enter')
+    await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep"}')
+    await tap('Select last option')
+    await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep","size":"auto"}')
+    await tab('Actions')
+    await tap('Configure Save, Configure')
+    await app.getByRole('textbox', { name: 'Save arguments (JSON)' }).tap()
+    await tap('Escape')
+    await expect(app.getByRole('button', { name: 'Configure Save, Configure' })).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'log keyboard commands, range selection and jump to unfiltered context',
+  async () => {
+    const { app, tap, tab } = await workspace()
+
+    await tab('Logs')
+    await tap('10:15:01 warn: Slow refresh')
+    await tap('Extend selection')
+    await expect(app.getByRole('button', { name: 'Copy 2 rows' })).toExist()
+    await tap('Ctrl+a')
+    await expect(app.getByRole('button', { name: 'Copy 3 rows' })).toExist()
+    await tap('Ctrl+c')
+    await expect(app.getByText('Copied')).toExist()
+    await tap('Ctrl+f')
+    await expect(app.getByTestId('focus')).toHaveText('Find in logs')
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('warn')
+    await tap('Ctrl+a')
+    await expect(app.getByRole('button', { name: 'Copy 1 row' })).toHaveCount(0)
+    await tap('Show context')
+    await expect(app.getByText('Request failed')).toExist()
+    await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
+    await tap('Jump to latest logs')
+    await expect(app.getByRole('button', { name: 'Jump to latest logs' })).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
