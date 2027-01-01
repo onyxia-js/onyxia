@@ -569,7 +569,11 @@ A local editor can use `tweaks.subscribe(listener)` to track mounted entries and
 
 Run `bun run devtools:preview` in the Onyxia repository on macOS to compare [Meter examples](../../sandbox/components/Meter.preview.tsx). In a consuming One app, include `'@onyxia-js/devtools/preview'` in the plugin's `modules`, export named components from `*.preview.tsx` outside the routes directory, and run `bun run onyxia-preview`. See the [component preview guide](../../devtools/README.md#component-previews-on-macos).
 
-Use [`@onyxia-js/devtools/bridge`](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['@onyxia-js/devtools/workspace', '@onyxia-js/devtools/styles'] })` in One's `bun.plugins`. In the macOS workspace, choose an app in Sessions. Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. For a One web route with sample sessions, export the workspace preview.
+Use [`@onyxia-js/devtools/bridge`](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md) to connect an inspected app to the relay. Configure the workspace with `devtoolsPlugin({ modules: ['@onyxia-js/devtools/workspace', '@onyxia-js/devtools/styles'] })` in One's `bun.plugins`. The desktop viewer opens a single app automatically. Choose from the list when several apps connect. Switch apps in **Sessions**. In **Actions**, replace the `null` placeholders with required arguments and review the prefilled defaults before running. In **Tweaks**, press Escape to discard an unsubmitted text edit.
+
+Enable Logs in the inspected app with `connectDevtoolsBridge({ ...options, captureConsole: true })`. With a log row focused, press **⌘A** then **⌘C** to copy all visible records. Double-click a filtered log row to jump to it in the full history. With the [web inspector](../../devtools/src/bridge/web/README.md) enabled, use **Styles → Pick element** and hover to check the name or selector and dimensions before clicking.
+
+For a One web route with sample sessions, export the workspace preview. **Save in preview** keeps edits in the selected sample session until reload.
 
 ```tsx
 export { DevtoolsPreview as default } from '@onyxia-js/devtools/ui'

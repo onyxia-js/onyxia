@@ -8,7 +8,7 @@ A live connection between a running app and DevTools (remote actions, live tweak
 
 ### Connect an app to the relay
 
-Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`. Set `captureConsole: true` to forward `console.log`, `console.info`, `console.warn`, and `console.error` from the connected development app. Keep secrets out of captured output.
+Connect a mounted development app to an Onyxia DevTools relay. Supply the same store passed to the app's `TweakProvider`. Set `captureConsole: true` to forward `console.log`, `console.info`, `console.warn`, and `console.error` from the connected development app. Open the viewer before the app connects to see up to 32 of the latest console entries captured during pairing. Keep secrets out of captured output.
 
 ```tsx
 import {

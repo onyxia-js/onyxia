@@ -86,17 +86,25 @@ In a second terminal, run this command from `devtools/`. The launcher starts One
 bun run sandbox
 ```
 
-The window selects the only connected session automatically. In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `DevTools log check`. Reload the paired tab to reconnect to its session with fresh app state.
+The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps.
+
+In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `DevTools log check`. Reload the paired tab to reconnect to its session with fresh app state.
 
 ## Preview and test
 
-Run the web preview with sample data or the checks separately from `devtools/`.
+From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page.
 
 ```sh
 bun run web
+```
+
+Run these checks separately from `devtools/`. The macOS tests require the built app bundle.
+
+```sh
 bun run check
 bun run test
-one test --target macos
+bun one build --target macos
+bun one test --target macos --app '.one/native/macos/Onyxia DevTools.app'
 ```
 
 To try the sandbox on a mobile device, run one of these commands from `devtools/`.

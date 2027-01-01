@@ -8,7 +8,7 @@ Web element picking for connected development apps (hover highlight, registered 
 
 ### Attach the web inspector
 
-Pass a web inspector to the [DevTools bridge](../README.md) in your browser entry point. In the DevTools app, configure the [Styles module](../../styles/README.md). Open **Styles → Pick element**, then click an element in the connected browser. Press Escape to cancel a pick. Use **Clear selection** to return to the captured CSS calls.
+Pass a web inspector to the [DevTools bridge](../README.md) in your browser entry point. In the DevTools app, configure the [Styles module](../../styles/README.md). Open **Styles → Pick element**, hover over an element to see its name or selector and dimensions, then click to inspect it. Press Escape to cancel a pick. Use **Clear selection** to return to the captured CSS calls.
 
 ```tsx
 import {
