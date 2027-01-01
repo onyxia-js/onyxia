@@ -591,10 +591,14 @@ input.input,
   gap: 12px;
 }
 
-.form textarea.input {
-  font-family: var(--mono);
-  line-height: 18px;
-  padding: 4px 6px;
+.argumentGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--dt-color-border);
+  min-width: 0;
 }
 
 .form > .button {
@@ -606,6 +610,8 @@ input.input,
 }
 
 .field {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 4px;

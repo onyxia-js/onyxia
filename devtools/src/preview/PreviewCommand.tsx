@@ -3,10 +3,17 @@ import { runAppCommand, type AppCommandInfo } from 'onyxia/app-commands'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
-import { actionFields, initialArguments, parseArguments } from '../workspace/action-input.js'
+import {
+  type ArgumentsDraft,
+  type FieldIssue,
+  actionFields,
+  initialArguments,
+  parseArguments,
+} from '../workspace/action-input.js'
+
 import { ActionArguments } from '../workspace/ActionArguments.js'
 
-type Editor = { input?: string; pending?: boolean; error?: string }
+type Editor = { input?: ArgumentsDraft; issue?: FieldIssue; pending?: boolean; error?: string }
 
 export function PreviewCommand({
   action,
@@ -25,10 +32,10 @@ export function PreviewCommand({
       return
     }
 
-    const args = parseArguments(action, input ?? '{}')
+    const args = parseArguments(action, input ?? {})
 
     if (!args.value) {
-      setEditor({ input, error: args.error })
+      setEditor({ input, issue: args.error })
       return
     }
 
@@ -75,7 +82,7 @@ export function PreviewCommand({
       aria-label={title}
       onSubmit={(event) => event.preventDefault()}
       onKeyDown={(event) => {
-        if (!pending && event.key === 'Escape') {
+        if (!event.defaultPrevented && !pending && event.key === 'Escape') {
           setEditor({})
         }
       }}
@@ -83,9 +90,15 @@ export function PreviewCommand({
       <strong>{title}</strong>
       {action.effects?.summary && <span className={styles.meta}>{action.effects.summary}</span>}
       <ActionArguments
-        {...{ action, input, pending, error }}
+        {...{ action, input, pending }}
+        error={editor.issue}
         setInput={(value) => setEditor({ input: value })}
       />
+      {error && (
+        <span className={styles.error} role="alert">
+          {error}
+        </span>
+      )}
       <div className={styles.inline}>
         <button
           type="button"

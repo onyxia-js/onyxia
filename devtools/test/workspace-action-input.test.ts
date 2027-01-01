@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { initialArguments, parseArguments } from '../src/workspace/action-input.js'
+import { initialArguments, newArgument, parseArguments } from '../src/workspace/action-input.js'
 
 const action = {
   input: {
@@ -11,16 +11,52 @@ const action = {
   },
 } as const
 
-test('live action arguments preserve defaults and require intentional values', () => {
-  const initial = initialArguments(action)
+test('a missing field identifies the control while preserving zero and false defaults', () => {
+  const draft = initialArguments(action)
 
-  expect(JSON.parse(initial)).toEqual({ path: null, animate: false, delay: 0 })
-  expect(parseArguments(action, initial).error).toContain('path')
-  expect(parseArguments(action, '{}').error).toContain('path')
-  expect(parseArguments(action, '{"path":"/"}')).toEqual({ value: { path: '/' } })
+  expect(parseArguments(action, draft).error?.path).toBe('path')
+  draft.path = newArgument({ type: 'string' }, '/')
+  expect(parseArguments(action, draft)).toEqual({ value: { path: '/', animate: false, delay: 0 } })
 })
 
-test('invalid JSON and non-object arguments explain how to recover', () => {
-  expect(parseArguments(action, '{').error).toContain('syntax')
-  expect(parseArguments(action, '[]').error).toContain('object')
+test('preserves typed values in open-ended object and list fields', () => {
+  const payload = { tags: ['1', 1, false, null], options: { value: 0, visible: true } }
+  const command = { input: { fields: { payload: { type: 'object', default: payload } } } } as const
+
+  expect(parseArguments(command, initialArguments(command))).toEqual({ value: { payload } })
+})
+
+test('list validation locates the invalid nested field and accepts a corrected draft', () => {
+  const command = {
+    input: {
+      fields: {
+        rows: {
+          type: 'array',
+          minItems: 1,
+          items: { type: 'object', fields: { count: { type: 'integer', minimum: 0 } } },
+        },
+      },
+    },
+  } as const
+
+  const draft = initialArguments(command)
+
+  expect(parseArguments(command, draft).error?.path).toBe('rows')
+  for (const count of [1.5, -1, Infinity]) {
+    draft.rows = newArgument(command.input.fields.rows, [{ count }])
+    expect(parseArguments(command, draft).error?.path).toBe('rows 1.count')
+  }
+
+  draft.rows = newArgument(command.input.fields.rows, [{ count: 0 }])
+  expect(parseArguments(command, draft)).toEqual({ value: { rows: [{ count: 0 }] } })
+})
+
+test('an enum requires a selection and retains the selected primitive type', () => {
+  const field = { type: 'integer', enum: [1, 2] } as const
+  const command = { input: { fields: { level: field } } }
+  const draft = initialArguments(command)
+
+  expect(parseArguments(command, draft).error?.path).toBe('level')
+  draft.level = newArgument(field, 2)
+  expect(parseArguments(command, draft)).toEqual({ value: { level: 2 } })
 })

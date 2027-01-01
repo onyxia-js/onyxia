@@ -18,6 +18,27 @@ const action = {
   availability: { ready: true },
 } as const
 
+const createProfiles: Snapshot['actions'][number] = {
+  ...action,
+  id: 'profiles.create',
+  title: 'Create profiles',
+  description: 'Create sample profiles for a team directory.',
+  input: {
+    fields: {
+      Count: { type: 'integer', minimum: 1, maximum: 10, default: 2 },
+      Profile: { type: 'object', fields: { name: { type: 'string', minLength: 1 } } },
+      Active: { type: 'boolean', default: false },
+      Choice: {
+        type: 'string',
+        description: 'Team role',
+        enum: ['Member', 'Admin'],
+        default: 'Member',
+      },
+      Tags: { type: 'array', items: { type: 'string' }, default: [] },
+    },
+  },
+}
+
 const axis = { min: -10, max: 10, step: 1 }
 const snapshot: Snapshot = {
   actions: [
@@ -94,6 +115,7 @@ const records: LogRecord[] = [
 // Exercise real live panels against deterministic replies without a desktop relay.
 export default function LiveWorkspaceFixture() {
   const [mounted, setMounted] = useState(true)
+  const [showArguments, setShowArguments] = useState(false)
   const [logs, setLogs] = useState(records)
   const [tweaks, setTweaks] = useState(snapshot.tweaks)
   const [inspection, setInspection] = useState<Inspection>({ picking: false })
@@ -159,6 +181,9 @@ export default function LiveWorkspaceFixture() {
       <button type="button" onClick={() => setMounted(!mounted)}>
         {mounted ? 'Unmount example' : 'Mount example'}
       </button>
+      <button type="button" onClick={() => setShowArguments(!showArguments)}>
+        {showArguments ? 'Hide argument example' : 'Show argument example'}
+      </button>
       {typeof reply === 'function' ? (
         <>
           <button type="button" onClick={() => reply(true)}>
@@ -202,7 +227,12 @@ export default function LiveWorkspaceFixture() {
           id: 'demo',
           label: 'Web',
           snapshot: mounted
-            ? { ...snapshot, tweaks, inspection }
+            ? {
+                ...snapshot,
+                actions: showArguments ? [...snapshot.actions, createProfiles] : snapshot.actions,
+                tweaks,
+                inspection,
+              }
             : { actions: [], tweaks: [], inspection: { picking: false } },
         }}
         logs={logs}

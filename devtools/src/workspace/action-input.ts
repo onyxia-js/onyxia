@@ -1,45 +1,201 @@
-import type { AppCommandInfo } from 'onyxia/app-commands'
+import type { AppCommandField, AppCommandInfo } from 'onyxia/app-commands'
 import { isRecord } from '../protocol.js'
 
-export function actionFields(action: Pick<AppCommandInfo, 'input'>) {
-  const fields = action.input?.fields
+type Action = Pick<AppCommandInfo, 'input'>
+type Scalar = string | number | boolean
 
-  if (!isRecord(fields)) {
-    return []
-  }
+export type ArgumentsDraft = Record<string, Argument>
+export type Argument =
+  | { kind: 'text'; numeric: boolean; text?: string }
+  | { kind: 'switch'; checked: boolean }
+  | { kind: 'choice'; options: Scalar[]; value?: Scalar }
+  | { kind: 'group'; fields: ArgumentsDraft }
+  | { kind: 'list'; items: Argument[] }
+  | { kind: 'null' }
 
-  return Object.entries(fields).map(([name, field]) => ({
-    name,
-    type: typeof field?.type === 'string' ? field.type : 'value',
-    description: typeof field?.description === 'string' ? field.description : undefined,
-    defaultValue: field?.default,
-  }))
+export type FieldIssue = { path: string; message: string }
+
+export function actionFields(action: Action) {
+  return Object.entries(action.input?.fields ?? {})
 }
 
-export function initialArguments(action: Pick<AppCommandInfo, 'input'>) {
-  const entries = actionFields(action).map(({ name, defaultValue }) => [name, defaultValue ?? null])
-
-  return JSON.stringify(Object.fromEntries(entries), null, 2)
+function scalar(value: unknown): value is Scalar {
+  return typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number'
 }
 
-export function parseArguments(action: Pick<AppCommandInfo, 'input'>, input: string) {
-  let value: unknown
-
-  try {
-    value = JSON.parse(input)
-  } catch {
-    return { error: 'Check the JSON syntax.' }
+function inferField(value: unknown): AppCommandField {
+  if (Array.isArray(value)) {
+    return { type: 'array' }
   }
 
-  if (!isRecord(value)) {
-    return { error: 'Enter a JSON object.' }
+  if (isRecord(value)) {
+    return { type: 'object' }
   }
 
-  for (const { name, type, defaultValue } of actionFields(action)) {
-    if (Object.hasOwn(value, name) ? value[name] === null : defaultValue === undefined) {
-      return { error: `Enter a value for ${name} (${type}).` }
+  if (typeof value === 'boolean') {
+    return { type: 'boolean' }
+  }
+
+  if (typeof value === 'number') {
+    return { type: 'number' }
+  }
+
+  return { type: 'string' }
+}
+
+export function newArgument(field: AppCommandField, value: unknown = field.default): Argument {
+  if (Array.isArray(field.enum)) {
+    return {
+      kind: 'choice',
+      options: field.enum.filter(scalar),
+      value: scalar(value) ? value : undefined,
     }
   }
 
-  return { value }
+  if (field.type === 'boolean') {
+    return { kind: 'switch', checked: value === true }
+  }
+
+  if (field.type === 'array') {
+    const items = Array.isArray(value) ? value : []
+
+    return {
+      kind: 'list',
+      items: items.map((item) => newArgument(field.items ?? inferField(item), item)),
+    }
+  }
+
+  if (field.type === 'object') {
+    const values = isRecord(value) ? value : {}
+    const fields =
+      field.fields ??
+      Object.fromEntries(Object.entries(values).map(([name, item]) => [name, inferField(item)]))
+
+    return {
+      kind: 'group',
+      fields: Object.fromEntries(
+        Object.entries(fields).map(([name, child]) => [
+          name,
+          newArgument(child, Object.hasOwn(values, name) ? values[name] : undefined),
+        ]),
+      ),
+    }
+  }
+
+  if (value === null) {
+    return { kind: 'null' }
+  }
+
+  return {
+    kind: 'text',
+    numeric: field.type === 'integer' || field.type === 'number',
+    text: scalar(value) ? String(value) : undefined,
+  }
+}
+
+export function initialArguments(action: Action): ArgumentsDraft {
+  return Object.fromEntries(actionFields(action).map(([name, field]) => [name, newArgument(field)]))
+}
+
+export function parseArguments(
+  action: Action,
+  input: ArgumentsDraft,
+): { value?: Record<string, unknown>; error?: FieldIssue } {
+  let error: FieldIssue | undefined
+
+  function read(field: AppCommandField, draft: Argument, path: string): unknown {
+    function invalid(message: string) {
+      error ??= { path, message }
+    }
+
+    if (draft.kind === 'group') {
+      return Object.fromEntries(
+        Object.entries(draft.fields).map(([key, child]) => [
+          key,
+          read(field.fields?.[key] ?? { type: 'string' }, child, path + '.' + key),
+        ]),
+      )
+    }
+
+    if (draft.kind === 'list') {
+      if (field.minItems !== undefined && draft.items.length < field.minItems) {
+        return invalid(`Add at least ${field.minItems}.`)
+      }
+
+      if (field.maxItems !== undefined && draft.items.length > field.maxItems) {
+        return invalid(`Use at most ${field.maxItems}.`)
+      }
+
+      return draft.items.map((item, i) =>
+        read(field.items ?? { type: 'string' }, item, `${path} ${i + 1}`),
+      )
+    }
+
+    if (draft.kind === 'switch') {
+      return draft.checked
+    }
+
+    if (draft.kind === 'null') {
+      return null
+    }
+
+    if (draft.kind === 'choice') {
+      if (draft.value === undefined || !draft.options.includes(draft.value)) {
+        return invalid('Choose a value.')
+      }
+
+      return draft.value
+    }
+
+    const text = draft.text
+    const numeric = draft.numeric
+
+    if (
+      text === undefined ||
+      (numeric ? !text.trim() : text === '' && field.default === undefined)
+    ) {
+      return invalid(`Enter a value for ${path}.`)
+    }
+
+    if (numeric) {
+      const number = Number(text)
+
+      if (!Number.isFinite(number)) {
+        return invalid('Enter a number.')
+      }
+
+      if (field.type === 'integer' && !Number.isInteger(number)) {
+        return invalid('Enter a whole number.')
+      }
+
+      if (field.minimum !== undefined && number < field.minimum) {
+        return invalid(`Use ${field.minimum} or more.`)
+      }
+
+      if (field.maximum !== undefined && number > field.maximum) {
+        return invalid(`Use ${field.maximum} or less.`)
+      }
+
+      return number
+    }
+
+    if (field.minLength !== undefined && text.length < field.minLength) {
+      return invalid(`Use at least ${field.minLength} characters.`)
+    }
+
+    if (field.maxLength !== undefined && text.length > field.maxLength) {
+      return invalid(`Use at most ${field.maxLength} characters.`)
+    }
+
+    return text
+  }
+
+  const value = Object.fromEntries(
+    actionFields(action).map(([name, field]) => [
+      name,
+      read(field, Object.hasOwn(input, name) ? input[name] : newArgument(field), name),
+    ]),
+  )
+
+  return error ? { error } : { value }
 }

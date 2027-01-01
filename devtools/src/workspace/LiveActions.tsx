@@ -4,7 +4,14 @@ import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
 import { useState } from 'react'
 import type { AppCommandInfo } from 'onyxia/app-commands'
-import { actionFields, initialArguments, parseArguments } from './action-input.js'
+import {
+  type ArgumentsDraft,
+  type FieldIssue,
+  actionFields,
+  initialArguments,
+  parseArguments,
+} from './action-input.js'
+
 import type { Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import { Icon } from '../ui/Icon.js'
@@ -19,8 +26,8 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   const { pending, outcomes, showResult } = runs
   const running = pending?.id
-  const [input, setInput] = useState('{}')
-  const [error, setError] = useState<string>()
+  const [input, setInput] = useState<ArgumentsDraft>({})
+  const [error, setError] = useState<FieldIssue>()
   const actions = session.snapshot.actions
   const action = actions.find(({ id }) => id === open)
   const results = actions.filter((item) => outcomes.has(item.id))
@@ -288,11 +295,11 @@ function ActionEditor({
 }: {
   action: AppCommandInfo
   outcome?: Outcome
-  error?: string
+  error?: FieldIssue
   pending: boolean
   back(): void
-  input: string
-  setInput(input: string): void
+  input: ArgumentsDraft
+  setInput(input: ArgumentsDraft): void
 }) {
   return (
     <form
@@ -300,7 +307,7 @@ function ActionEditor({
       aria-label={action.title}
       onSubmit={(event) => event.preventDefault()}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') {
+        if (!event.defaultPrevented && event.key === 'Escape') {
           back()
         }
       }}

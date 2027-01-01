@@ -42,7 +42,7 @@ test(
     await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep","size":"auto"}')
     await tab('Actions')
     await tap('Configure Save, Configure')
-    await app.getByRole('textbox', { name: 'Save arguments (JSON)' }).tap()
+    await app.getByRole('textbox', { name: 'title' }).tap()
     await tap('Escape')
     await expect(app.getByRole('button', { name: 'Configure Save, Configure' })).toExist()
   },
