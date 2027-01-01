@@ -561,6 +561,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [focused, focus] = useState('')
   const [host, setHost] = useState<{ query: string; status: 'pending' | 'failed' }>()
   const [query, search] = useState('')
+  const firstResult = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [selection, select] = useState<{ example: string } | { group: string }>()
   const selectedCard = useRef<HTMLElement>(null)
@@ -617,6 +618,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     list.push(item)
     groups.set(item.groupId, list)
   }
+
+  const first = groups.values().next().value?.[0]
 
   function openExample(item: Entry) {
     select({ example: item.id })
@@ -706,9 +709,13 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               value={query}
               onChange={(event) => search(event.currentTarget.value)}
               onKeyDown={(event) => {
-                const first = groups.values().next().value?.[0]
-
-                handleSearchKey(event, query, () => search(''), first && (() => openExample(first)))
+                handleSearchKey(
+                  event,
+                  query,
+                  () => search(''),
+                  first && (() => openExample(first)),
+                  firstResult.current,
+                )
               }}
             />
             {query && (
@@ -779,6 +786,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   render={
                     <button
                       className={cx(styles.button, styles.previewItem, styles.previewChild)}
+                      ref={item === first ? firstResult : undefined}
                       aria-pressed={active === item && visible.length === 1}
                       onClick={() => openExample(item)}
                     >

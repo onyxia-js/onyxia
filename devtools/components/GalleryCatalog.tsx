@@ -58,6 +58,7 @@ export function GalleryCatalog({
   const restoreFocus = useRef<RefObject<HTMLDivElement | HTMLButtonElement | null> | null>(null)
   const back = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
+  const firstResult = useRef<HTMLButtonElement | null>(null)
   const restoreCard = useRef('')
 
   const exportLabel = exporting ? 'Exporting…' : 'Export'
@@ -335,6 +336,7 @@ export function GalleryCatalog({
                   query,
                   clearSearch,
                   first && !busy ? () => openCapture(first.id) : undefined,
+                  busy ? null : firstResult.current,
                 )
               }}
               aria-label="Search captures"
@@ -519,6 +521,10 @@ export function GalleryCatalog({
                   type="button"
                   className={styles.openCapture}
                   ref={(button) => {
+                    if (entry === matches[0]) {
+                      firstResult.current = button
+                    }
+
                     if (button && restoreCard.current === entry.id) {
                       restoreCard.current = ''
                       button.focus()

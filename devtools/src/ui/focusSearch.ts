@@ -23,23 +23,21 @@ export function handleSearchKey(
   query: string,
   clear: () => void,
   openFirst?: () => void,
+  firstResult?: HTMLButtonElement | null,
 ) {
-  if (event.defaultPrevented || event.nativeEvent.isComposing || !query) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing) {
     return
   }
 
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && query) {
     event.preventDefault()
     clear()
-  } else if (
-    event.key === 'Enter' &&
-    query.trim() &&
-    openFirst &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey
-  ) {
+  } else if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return
+  } else if (event.key === 'ArrowDown' && firstResult) {
+    event.preventDefault()
+    firstResult.focus()
+  } else if (event.key === 'Enter' && query.trim() && openFirst) {
     event.preventDefault()
     openFirst()
   }
