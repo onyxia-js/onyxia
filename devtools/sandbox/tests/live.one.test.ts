@@ -555,3 +555,24 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'step buttons adjust the number being edited and keep the draft after a rejected change',
+  async () => {
+    const { app, button, field, overrides } = await live('Tweaks')
+
+    await field('Step').fill('4')
+    await overrides({})
+    await button('Increase Step').tap()
+    await overrides({ step: 5 })
+    await field('Opacity').fill('0.15')
+    await button('Hold next update').tap()
+    await button('Decrease Opacity').tap()
+    await button('Reject update').tap()
+    await expect(app.getByText('Update rejected.')).toExist()
+    await overrides({ step: 5 })
+    await button('Decrease Opacity').tap()
+    await overrides({ step: 5, opacity: 0.05 })
+  },
+  { targets: ['web'] },
+)

@@ -196,6 +196,7 @@ function TweakEditor({
       : undefined
 
   const number = input.type === 'number'
+  const typed = input.type === 'number' && draft ? parseTweakNumber(draft.text, input) : undefined
   const bounds =
     input.type === 'number' &&
     input.min !== undefined &&
@@ -262,9 +263,9 @@ function TweakEditor({
               {input.type === 'number' && typeof current === 'number' && (
                 <NumberStep
                   tweak={name}
-                  value={current}
+                  value={typed?.value ?? current}
                   input={input}
-                  disabled={pending}
+                  disabled={pending || Boolean(typed?.error)}
                   set={commit}
                 />
               )}

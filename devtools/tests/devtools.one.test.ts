@@ -325,6 +325,9 @@ test(
       await app.getByRole('button', { name: 'Apply Scale' }).tap()
       await waitFor(app.getByText('Scale set to 1.5'), 'scale change')
       expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'scale', value: 1.5 })
+      await field('Scale').fill('1.9')
+      await app.getByRole('button', { name: 'Increase Scale' }).tap()
+      await waitFor(app.getByText('Scale set to 2'), 'step from the visible draft')
     })
   },
   { targets: ['macos'] },
