@@ -1146,6 +1146,18 @@ input.input,
   border-right: 1px solid var(--dt-color-border);
 }
 
+.previewSearch {
+  width: 242px;
+  min-width: 0;
+}
+
+.previewGroupName {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .previewGroup {
   gap: 2px;
   margin-bottom: 10px;

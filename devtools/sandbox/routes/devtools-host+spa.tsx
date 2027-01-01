@@ -14,10 +14,10 @@ const sample = preview(({ size }: { size: string }) => <span>{`Size ${size}`}</s
 function createExamples() {
   let missing = true
 
-  return ['Removed', 'Working'].map((name) => ({
+  return ['Removed', 'Working', 'Compact'].map((name) => ({
     id: name,
-    group: 'Samples',
-    groupId: 'samples',
+    group: name === 'Compact' ? 'Badge' : 'Samples',
+    groupId: name === 'Compact' ? 'badge' : 'samples',
     name,
     exportName: name,
     source: 'components/' + name + '.preview.tsx',
