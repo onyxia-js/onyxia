@@ -6,6 +6,7 @@ import { Icon } from './Icon.js'
 import styles from './devtools.module.css'
 
 interface MenuAction {
+  id: string
   label: string
   ariaLabel?: string
   run(): void
@@ -32,13 +33,13 @@ export function Menu({
   compact?: boolean
 }) {
   const list = useRef<HTMLDivElement>(null)
-  const current = actions.findIndex((action) => action.current)
+  const current = actions.find((action) => action.current)
   const menu = useSelect({
     label,
     presentation: 'popover',
-    value: current < 0 ? null : String(current),
-    options: actions.map(({ label }, index) => ({ label, value: String(index) })),
-    onValueChange: (index) => actions[Number(index)]?.run(),
+    value: current?.id ?? null,
+    options: actions.map(({ label, id }) => ({ label, value: id })),
+    onValueChange: (id) => actions.find((action) => action.id === id)?.run(),
   })
 
   useLayoutEffect(() => {

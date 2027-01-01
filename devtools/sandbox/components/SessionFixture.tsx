@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WorkspaceInputs } from './WorkspaceInputs'
 // Use the built viewer so the sandbox plugin supplies the same tab registry as the app.
 import { SessionViewer } from '../../dist/ui/LiveViewer'
 import type { LiveSession } from '../../dist/ui/live-client'
@@ -43,6 +44,7 @@ export function SessionFixture() {
 
   return (
     <>
+      <WorkspaceInputs reorderSessions={() => setSessions((list) => [...list].reverse())} />
       {!sessions.length && (
         <button onClick={() => setRelayReady(!relayReady)}>
           {relayReady ? 'Stop relay' : 'Start relay'}

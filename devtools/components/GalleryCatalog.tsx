@@ -434,6 +434,7 @@ export function GalleryCatalog({
               align="start"
               label={'Capture group, ' + (filter || 'All captures')}
               actions={groupOptions.map((group) => ({
+                id: group,
                 label: group || 'All captures',
                 current: group === filter,
                 run: () => setFilter(group),

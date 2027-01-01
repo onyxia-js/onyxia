@@ -267,6 +267,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
               label="Results"
               above
               actions={results.map(({ editorKey, title }) => ({
+                id: editorKey,
                 label: title,
                 run: () => setShowResult(editorKey),
               }))}

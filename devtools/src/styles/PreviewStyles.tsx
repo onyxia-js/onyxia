@@ -21,6 +21,7 @@ export function PreviewStyles({ session }: { session: Session }) {
           label="Pick element"
           compact
           actions={sampleElements.map((item, index) => ({
+            id: item.selector,
             label: item.name + ' ' + item.selector,
             current: index === element,
             content: (

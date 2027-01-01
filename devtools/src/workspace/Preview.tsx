@@ -128,6 +128,7 @@ export function DevtoolsPreview({
           label={`App session, ${session.platform} ${session.name}`}
           align="start"
           actions={sessions.map((item) => ({
+            id: item.id,
             label: item.platform,
             ariaLabel: item.name + ' ' + item.platform,
             current: item.id === session.id,

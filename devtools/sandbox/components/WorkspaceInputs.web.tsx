@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 
 // one/test's Chromium driver exposes tap and fill. Forward the other inputs to the
 // focused control in the sandbox, leaving shortcut handling to the real panel.
-export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
+export function WorkspaceInputs({
+  rotateLogs,
+  reorderSessions,
+}: {
+  rotateLogs?: () => void
+  reorderSessions?: () => void
+}) {
   const [focus, setFocus] = useState('')
   const [metrics, setMetrics] = useState('')
 
@@ -528,6 +534,23 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
           Ctrl+{name}
         </button>
       ))}
+      {inputs === 'session' && reorderSessions && (
+        <button
+          onClick={async () => {
+            document.querySelector<HTMLButtonElement>('button[aria-label="App session"]')?.focus()
+            await choiceKeys('ArrowDown', 'End')
+            reorderSessions()
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
+            const first = document.querySelector('[role="menuitem"]')
+
+            setMetrics(first?.getAttribute('aria-label') ?? 'Menu closed')
+            key('Enter')
+          }}
+        >
+          Reorder before Enter
+        </button>
+      )}
       {inputs === 'session' && (
         <button
           onClick={() => {

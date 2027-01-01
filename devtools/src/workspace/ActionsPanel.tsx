@@ -179,6 +179,7 @@ export function ActionsPanel({
             label="Results"
             above
             actions={results.map(({ action }) => ({
+              id: action.id,
               label: action.title,
               run: () => setDetail(action.id),
             }))}

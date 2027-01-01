@@ -101,6 +101,7 @@ export function SessionViewer({
 
               return {
                 label,
+                id: sessionKey(session),
                 ariaLabel: sessionName(session),
                 current: session === current,
                 run: () => setSelected(sessionKey(session)),

@@ -136,6 +136,29 @@ test(
 )
 
 test(
+  'session menu keeps the highlighted app when discovery reorders the list',
+  async () => {
+    const app = await open({ path: path + '?inputs=session', width: 560, height: 740 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await tap('Viewer')
+    await tap('Connect both')
+    await app.getByText('111111').tap()
+    await tap('Reorder before Enter')
+    await app.clock.advance(100)
+    await expect(app.getByTestId('panel-metrics')).toHaveText(
+      'StudioMobileApplicationDevelopment · Web · 222222',
+    )
+
+    await expect(app.getByTestId('active-session-id')).toHaveText('222222')
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await tap('Run Refresh')
+    await expect(app.getByTestId('request')).toHaveText('222222-bbbb refresh')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'session menu matches the visible platform when typing with a shared project',
   async () => {
     const app = await open({ path: path + '?inputs=session', width: 328, height: 850 })
