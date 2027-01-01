@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import type { DevtoolsTab, DevtoolsTabProps } from '../ui/contributions.js'
@@ -46,7 +47,7 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
       <section className={cx(styles.bodyCell, styles.content)} aria-label="Connected sessions">
         {props.sessions?.map(({ key, project, label, selected, select }) => (
           <button
-            className={cx(styles.button, styles.row)}
+            className={styles.actionRow}
             key={key}
             type="button"
             aria-pressed={selected}
@@ -56,6 +57,7 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
               {project} · {label}
             </span>
             <span className={styles.meta}>{key.slice(-36, -30)}</span>
+            {selected && <Icon name="check" />}
           </button>
         )) ?? <p className={styles.empty}>{props.session.label}</p>}
       </section>

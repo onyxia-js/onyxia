@@ -9,6 +9,8 @@ import type { ActionResult } from './ActionsPanel.js'
 import { type Action, type Log, projectPath, type Session, sampleLogs, sessions } from './demo.js'
 
 const PreviewContext = createContext<{
+  session: Session
+  selectSession(session: Session): void
   workspace: Workspace
   run(action: Action, input?: Record<string, string>): void
   clearLogs(): void
@@ -116,10 +118,13 @@ export function DevtoolsPreview({
             ))}
           </Menu.Popup>
         </Menu.Root>
+        <span className={styles.badge}>Preview</span>
       </ProjectBar>
 
       <PreviewContext.Provider
         value={{
+          session,
+          selectSession: setSession,
           workspace,
           run,
           clearLogs: () => updateWorkspace((current) => ({ ...current, logs: [] })),
@@ -132,6 +137,7 @@ export function DevtoolsPreview({
 }
 
 export function SessionsPanel() {
+  const { session: selected, selectSession } = usePreviewWorkspace()
   const [diagnostics, setDiagnostics] = useState(false)
 
   return (
@@ -139,15 +145,22 @@ export function SessionsPanel() {
       <div className={cx(styles.bodyCell, styles.content)}>
         <h2 className={cx(styles.heading, styles.headingFirst)}>Sessions ({sessions.length})</h2>
         {sessions.map((session) => (
-          <div className={styles.row} key={session.id}>
-            <div className={styles.fill}>{session.name}</div>
+          <button
+            className={styles.actionRow}
+            key={session.id}
+            type="button"
+            aria-pressed={session.id === selected.id}
+            onClick={() => selectSession(session)}
+          >
+            <span className={styles.fill}>{session.name}</span>
             <span className={cx(styles.inline, styles.platform)}>
               <span className={styles.sessionPlatformIcon}>
                 <Icon name={session.icon} />
               </span>
               <span className={styles.meta}>{session.platform}</span>
             </span>
-          </div>
+            {session.id === selected.id && <Icon name="check" />}
+          </button>
         ))}
         <button
           className={cx(styles.button, styles.diagnostics)}
