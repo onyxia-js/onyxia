@@ -9,6 +9,29 @@ export function WorkspaceInputs() {
   const inputs = new URLSearchParams(window.location.search).get('inputs')
 
   useEffect(() => {
+    if (inputs !== 'clipboard') {
+      return
+    }
+
+    const clipboard = navigator.clipboard
+    const write = clipboard.writeText
+    let denied = true
+
+    clipboard.writeText = async (text) => {
+      if (denied) {
+        denied = false
+        throw new DOMException('Clipboard unavailable', 'NotAllowedError')
+      }
+
+      setMetrics(text)
+    }
+
+    return () => {
+      clipboard.writeText = write
+    }
+  }, [inputs])
+
+  useEffect(() => {
     if (inputs !== 'menu') {
       return
     }

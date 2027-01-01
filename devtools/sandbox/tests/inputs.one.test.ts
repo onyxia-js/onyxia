@@ -389,3 +389,22 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'logs retain the selection after clipboard failure and retry the same row',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=clipboard', width: 580, height: 740 })
+    const copy = app.getByRole('button', { name: 'Copy 1 row' })
+    const failure = app.getByText('Could not copy logs')
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await app.getByRole('button', { name: '10:15:01 warn: Slow refresh' }).tap()
+    await copy.tap()
+    await expect(failure).toExist()
+    await copy.tap()
+    await expect(failure).toHaveCount(0)
+    await expect(app.getByText('Copied')).toExist()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('10:15:01 WARN Slow refresh')
+  },
+  { targets: ['web'] },
+)

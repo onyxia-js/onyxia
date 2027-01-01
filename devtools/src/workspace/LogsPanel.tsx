@@ -106,11 +106,17 @@ export function LogsPanel({
   }, [copyResult])
 
   async function copy() {
-    const success = await One.Clipboard.setString(
-      selected.map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`).join('\n'),
-    )
+    const text = selected
+      .map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
+      .join('\n')
 
-    setCopyResult({ selection, success })
+    try {
+      const success = await One.Clipboard.setString(text)
+
+      setCopyResult({ selection, success })
+    } catch {
+      setCopyResult({ selection, success: false })
+    }
   }
 
   return (
