@@ -120,6 +120,20 @@ async function withRelay(
             encodeFrame('snapshot', {
               snapshot: {
                 actions: [
+                  {
+                    id: 'test.export',
+                    title: 'Export',
+                    availability: { ready: true },
+                    input: {
+                      fields: {
+                        Folder: { type: 'string', description: 'Output folder' },
+                        Copies: { type: 'integer', minimum: 1, default: 1 },
+                        Compress: { type: 'boolean', default: false },
+                        Format: { type: 'string', enum: ['Plain text', 'Markdown', 'HTML'] },
+                        Labels: { type: 'array', items: { type: 'string' } },
+                      },
+                    },
+                  },
                   { id: 'test.action', title: `Test ${label}`, availability: { ready: true } },
                 ],
                 tweaks: [
@@ -348,6 +362,48 @@ test(
       await waitFor(app.getByText('Updated Size'), 'choice update')
       expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'size', value: 'Large' })
       await expect(app.getByTestId('choice-Size-Large')).toHaveCount(0)
+    })
+  },
+  { targets: ['macos'] },
+)
+
+test(
+  'the macOS action editor delivers field values, list items and choices through the relay',
+  async () => {
+    await withRelay(async (connect) => {
+      const web = await connect('Web')
+      const app = await open({ path: '/', appearance: 'dark' })
+      const button = (name: string) => app.getByRole('button', { name })
+      const field = (name: string) => app.getByRole('textbox', { name })
+      const actions = app.getByRole('radio', { name: 'Actions' })
+
+      await waitFor(actions, 'action tab')
+      await app.clock.settle()
+      await actions.tap()
+      await button('Configure Export, Configure').tap()
+      await app.clock.settle()
+      await button('Run Export').tap()
+      await expect(app.getByText('Enter a value for Folder.')).toExist()
+      await field('Folder').fill('Drafts')
+      await field('Copies').fill('3')
+      await button('Add Labels').tap()
+      await field('Labels 1').fill('Review')
+      await app.getByRole('combobox', { name: 'Format' }).tap()
+      await app.clock.settle()
+      await app.getByTestId('choice-Format-Markdown').tap()
+      await button('Run Export').tap()
+      await waitFor(app.getByText('Succeeded'), 'export result')
+      expect(await web.invocation).toEqual({
+        type: 'action.run',
+        id: 'test.export',
+        input: {
+          Folder: 'Drafts',
+          Copies: 3,
+          Compress: false,
+          Format: 'Markdown',
+          Labels: ['Review'],
+        },
+      })
     })
   },
   { targets: ['macos'] },
