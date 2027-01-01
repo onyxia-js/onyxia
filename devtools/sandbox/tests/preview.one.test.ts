@@ -132,9 +132,8 @@ test(
     const app = await open({ path, width: 400, height: 380, clipboard: '' })
 
     await expect(app.getByText('Preview')).toExist()
-    await app.getByRole('button', { name: 'Project actions' }).tap()
-    await app.getByRole('menuitem', { name: 'Copy project path' }).tap()
-    await expect(app.getByText('Path copied')).toExist()
+    await app.getByRole('button', { name: 'Copy project path' }).tap()
+    await expect(app.getByRole('button', { name: 'Path copied' })).toExist()
     await app.getByRole('tab', { name: 'Logs' }).tap()
 
     const search = app.getByRole('textbox', { name: 'Find in logs' })
@@ -410,6 +409,25 @@ test(
     const result = app.getByRole('region', { name: 'Navigate to route result' })
 
     expect((await result.text()).includes('/draft')).toBe(true)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'the project path can be copied directly after clipboard access is restored',
+  async () => {
+    const app = await open({ path: path + '?inputs=clipboard', width: 380, height: 480 })
+    const copy = app.getByRole('button', { name: 'Copy project path' })
+    const failure = app.getByText('Could not copy path')
+
+    await copy.tap()
+    await expect(failure).toExist()
+    await copy.tap()
+    await expect(failure).toHaveCount(0)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('/projects/one-sandbox')
+    await expect(app.getByRole('button', { name: 'Path copied' })).toExist()
+    await app.clock.advance(2600)
+    await expect(copy).toExist()
   },
   { targets: ['web'] },
 )

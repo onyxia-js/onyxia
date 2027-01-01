@@ -1,7 +1,6 @@
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
 import { useCopyFeedback } from './useCopyFeedback.js'
-import { Menu } from './menu.js'
 import { type ReactNode, useState } from 'react'
 import { Icon } from './Icon.js'
 
@@ -52,27 +51,17 @@ export function ProjectBar({
     <header className={styles.projectBar}>
       {children}
       {path && (
-        <Menu
-          label="Project actions"
-          compact
-          actions={[
-            {
-              label: 'Copy project path',
-              run: () => copy(path),
-              content: (
-                <>
-                  <Icon name="copy" />
-                  Copy project path
-                </>
-              ),
-            },
-          ]}
+        <button
+          type="button"
+          className={cx(styles.button, styles.iconButton)}
+          aria-label={copied ? 'Path copied' : 'Copy project path'}
+          onClick={() => copy(path)}
         >
-          <Icon name="dots" />
-        </Menu>
+          <Icon name={copied ? 'check' : 'copy'} />
+        </button>
       )}
       <span className={styles.projectFeedback} role="status">
-        {copied === undefined ? '' : copied ? 'Path copied' : 'Could not copy path'}
+        {copied === false && 'Could not copy path'}
       </span>
       {onKeepOnTopChange && (
         <button
