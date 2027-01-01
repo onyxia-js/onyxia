@@ -11,9 +11,14 @@ import { Icon } from '../ui/Icon.js'
 
 export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [open, setOpen] = useState<string>()
-  const [running, setRunning] = useState<string>()
-  const [outcomes, setOutcomes] = useState(() => new Map<string, Outcome>())
-  const [showResult, setShowResult] = useState<string>()
+  const [runs, setRuns] = useState<{
+    pending?: { id: string }
+    outcomes: Map<string, Outcome>
+    showResult?: string
+  }>(() => ({ outcomes: new Map() }))
+
+  const { pending, outcomes, showResult } = runs
+  const running = pending?.id
   const [input, setInput] = useState('{}')
   const [error, setError] = useState<string>()
   const actions = session.snapshot.actions
@@ -28,21 +33,39 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
     setOpen(undefined)
   }
 
-  async function run(id: string, args: Record<string, unknown>) {
-    setShowResult(undefined)
-    setRunning(id)
-    try {
-      const outcome = await send({ type: 'action.run', id, input: args })
+  const removedPending = pending && !actions.some(({ id }) => id === pending.id)
 
-      setOutcomes((current) => new Map(current).set(id, outcome))
+  if (removedPending || results.length !== outcomes.size) {
+    setRuns({
+      pending: removedPending ? undefined : pending,
+      outcomes: new Map(results.map(({ id }) => [id, outcomes.get(id)!])),
+      showResult: result?.id,
+    })
+  }
+
+  function setShowResult(id: string | undefined) {
+    setRuns((current) => ({ ...current, showResult: id }))
+  }
+
+  async function run(id: string, args: Record<string, unknown>) {
+    const request = { id }
+
+    setRuns((current) => ({ ...current, pending: request, showResult: undefined }))
+
+    let outcome: Outcome
+
+    try {
+      outcome = await send({ type: 'action.run', id, input: args })
     } catch {
-      setOutcomes((current) =>
-        new Map(current).set(id, { ok: false, message: 'Could not run the action.' }),
-      )
-    } finally {
-      setShowResult(id)
-      setRunning(undefined)
+      outcome = { ok: false, message: 'Could not run the action.' }
     }
+
+    // Unregistering detaches the old invocation. A replacement may already have run.
+    setRuns((current) =>
+      current.pending === request
+        ? { outcomes: new Map(current.outcomes).set(id, outcome), showResult: id }
+        : current,
+    )
   }
 
   function launch(item: AppCommandInfo) {

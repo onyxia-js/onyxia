@@ -35,7 +35,7 @@ console.warn('Refresh took longer than expected')
 
 ### ![](../../../assets/readme-icons/player-play.svg)Run an action with arguments
 
-Register a command in the inspected app. In **Actions**, choose **Set label**. DevTools fills in the default for `uppercase` and shows `null` for the required `label`. Replace `null` with `"Draft"` and choose **Run action**. Open **Details** to inspect the returned label. Changing the arguments hides the previous result. After returning to the list, use **Results** to reopen the latest outcome for a command. If the app unregisters an action, DevTools closes its editor.
+Register a command in the inspected app. In **Actions**, choose **Set label**. DevTools fills in the default for `uppercase` and shows `null` for the required `label`. Replace `null` with `"Draft"` and choose **Run action**. Open **Details** to inspect the returned label. Changing the arguments hides the previous result. After returning to the list, use **Results** to reopen the latest outcome for a command. If the app unregisters an action, DevTools closes its editor, removes its saved outcome and ignores late replies. The app may still finish work that it already started.
 
 ```tsx
 import { useState } from 'react'

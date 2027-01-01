@@ -430,3 +430,36 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'remounted actions do not inherit old outcomes or pending replies',
+  async () => {
+    const { app, button, field } = await live('Actions')
+    const configure = button('Configure Save, Configure')
+    const remount = async () => {
+      await button('Unmount example').tap()
+      await expect(app.getByText('No registered actions.')).toExist()
+      await button('Mount example').tap()
+    }
+
+    await button('Run Refresh, Run').tap()
+    await expect(app.getByText('Network offline')).toExist()
+    await remount()
+    await expect(app.getByText('Network offline')).toHaveCount(0)
+    await expect(button('Results')).toHaveCount(0)
+    await configure.tap()
+    await field('Save arguments (JSON)').fill('{"title":"Previous page"}')
+    await button('Hold next update').tap()
+    await button('Run Save').tap()
+    await expect(app.getByText('Running Save…')).toExist()
+    await remount()
+    await expect(configure).toExist()
+    await configure.tap()
+    await field('Save arguments (JSON)').fill('{"title":"New page"}')
+    await button('Run Save').tap()
+    await button('Accept update').tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "New page"\n}')).toExist()
+  },
+  { targets: ['web'] },
+)
