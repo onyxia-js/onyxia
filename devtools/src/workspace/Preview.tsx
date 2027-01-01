@@ -83,14 +83,17 @@ export function DevtoolsPreview({
       const failed = action.id === 'navigate' && !input.path?.startsWith('/')
       const route = action.id === 'navigate' && !failed ? input.path : current.route
 
-      const data = failed
-        ? 'Enter a route starting with /.'
+      const outcome: ActionResult['outcome'] = failed
+        ? { ok: false, message: 'Enter a route starting with /.' }
         : {
-            platform: session.platform,
-            route,
-            ...(action.id === 'log' && { message: input.message }),
-            ...(action.id === 'ready' && { ready: true }),
-            ...(action.id === 'reload' && { reloaded: true }),
+            ok: true,
+            result: {
+              platform: session.platform,
+              route,
+              ...(action.id === 'log' && { message: input.message }),
+              ...(action.id === 'ready' && { ready: true }),
+              ...(action.id === 'reload' && { reloaded: true }),
+            },
           }
 
       const line = action.id === 'log' ? input.message : `[actions] ${action.title}`
@@ -105,7 +108,7 @@ export function DevtoolsPreview({
         drafts,
         route,
         results: [
-          { action, data, failed, input },
+          { action, outcome, input },
           ...current.results.filter((result) => result.action.id !== action.id),
         ],
         logs: [

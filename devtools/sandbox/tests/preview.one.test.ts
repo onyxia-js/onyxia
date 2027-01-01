@@ -315,6 +315,7 @@ test(
     await app.getByText('Check readiness').tap()
     await expect(oldResult).toHaveCount(0)
     await expect(newResult).toExist()
+    await expect(app.getByText('Check readiness · Succeeded')).toExist()
     await app.getByRole('button', { name: 'Details' }).tap()
     expect((await newResult.text()).includes('"ready": true')).toBe(true)
     await app.getByRole('button', { name: 'Copy result' }).tap()

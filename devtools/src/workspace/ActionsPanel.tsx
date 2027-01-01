@@ -1,6 +1,7 @@
 import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
-import { ResultDetails } from './ResultDetails.js'
+import type { Outcome } from '../protocol.js'
+import { ActionOutcome } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
@@ -11,8 +12,7 @@ import { type Action, actionGroups } from './demo.js'
 export type ActionResult = {
   action: Action
   input: Record<string, string>
-  failed: boolean
-  data: string | Record<string, string | boolean>
+  outcome: Outcome
 }
 
 function defaults(action: Action) {
@@ -93,7 +93,7 @@ export function ActionsPanel({
                 />
               </label>
             ))}
-            {result && <Result result={result} />}
+            {result && <ActionOutcome outcome={result.outcome} title={result.action.title} />}
           </div>
         </div>
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
@@ -127,16 +127,31 @@ export function ActionsPanel({
       {filtered.toolbar}
       <div className={styles.bodyCell}>
         <div className={cx(styles.content, styles.actionList)}>
+          {result && (
+            <ActionOutcome
+              key={result.action.id}
+              outcome={result.outcome}
+              title={result.action.title}
+              dismiss={() => {
+                setDetail(undefined)
+                resultsButton.current?.focus()
+              }}
+            />
+          )}
           {filtered.empty}
           <ActionRows>
             {filtered.groups.map((group) => (
               <section key={group.title}>
                 <h2 className={styles.actionGroupTitle}>{group.title}</h2>
                 {group.actions.map((item) => {
-                  const outcome = results.find((result) => result.action.id === item.id)
+                  const previous = results.find((result) => result.action.id === item.id)
 
                   const draft = drafts.get(item.id)
-                  const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : undefined
+                  const status = previous
+                    ? previous.outcome.ok
+                      ? 'Succeeded'
+                      : 'Failed'
+                    : undefined
 
                   return (
                     <ActionRow
@@ -144,7 +159,7 @@ export function ActionsPanel({
                       rowRef={filtered.rowRef(item.id)}
                       title={item.title}
                       configure={!!item.fields}
-                      status={draft && draft !== outcome?.input ? 'Draft' : status}
+                      status={draft && draft !== previous?.input ? 'Draft' : status}
                       onClick={() => {
                         if (item.fields) {
                           setDetail(undefined)
@@ -160,16 +175,6 @@ export function ActionsPanel({
               </section>
             ))}
           </ActionRows>
-          {result && (
-            <Result
-              key={result.action.id}
-              result={result}
-              close={() => {
-                setDetail(undefined)
-                resultsButton.current?.focus()
-              }}
-            />
-          )}
         </div>
       </div>
       {results.length > 0 && (
@@ -189,54 +194,5 @@ export function ActionsPanel({
         </footer>
       )}
     </div>
-  )
-}
-
-function Result({ result, close }: { result: ActionResult; close?: () => void }) {
-  const [expanded, setExpanded] = useState(false)
-  const section = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    section.current?.scrollIntoView({ block: 'nearest' })
-  }, [result, expanded])
-
-  return (
-    <section ref={section} className={styles.outcome} aria-label={`${result.action.title} result`}>
-      {close && <p className={styles.meta}>{result.action.title} result</p>}
-      <div className={styles.inline}>
-        <strong
-          className={cx(
-            result.failed ? styles.error : styles.success,
-            styles.fill,
-            styles.outcomeStatus,
-          )}
-          role="status"
-        >
-          {result.failed ? 'Failed' : 'Succeeded'}
-        </strong>
-        {!result.failed && (
-          <button
-            className={styles.button}
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <Icon name={expanded ? 'down' : 'right'} />
-            {expanded ? 'Hide details' : 'Details'}
-          </button>
-        )}
-        {close && (
-          <button
-            type="button"
-            className={cx(styles.button, styles.iconButton)}
-            aria-label="Dismiss"
-            onClick={close}
-          >
-            <Icon name="close" />
-          </button>
-        )}
-      </div>
-      {(expanded || result.failed) && <ResultDetails value={result.data} />}
-    </section>
   )
 }

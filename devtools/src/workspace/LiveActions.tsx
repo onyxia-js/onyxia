@@ -1,11 +1,11 @@
 import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
-import { ResultDetails } from './ResultDetails.js'
+import { ActionOutcome } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { AppCommandInfo } from 'onyxia/app-commands'
 import {
   type ArgumentsDraft,
@@ -204,7 +204,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
         ) : (
           <div className={cx(styles.content, styles.actionList)}>
             {result && (
-              <LiveOutcome
+              <ActionOutcome
                 key={result.editorKey}
                 title={result.title}
                 outcome={outcomes.get(result.editorKey)!}
@@ -350,65 +350,6 @@ function ActionList({
   )
 }
 
-function LiveOutcome({
-  outcome,
-  title,
-  dismiss,
-}: {
-  outcome: Outcome
-  title?: string
-  dismiss?(): void
-}) {
-  const [expanded, setExpanded] = useState(false)
-
-  const section = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    section.current?.scrollIntoView({ block: 'nearest' })
-  }, [outcome, expanded])
-
-  return (
-    <section ref={section} className={styles.outcome}>
-      <div className={styles.inline}>
-        <strong
-          className={cx(
-            styles.outcomeStatus,
-            styles.fill,
-            outcome.ok ? styles.success : styles.error,
-          )}
-          role="status"
-        >
-          {title && `${title} · `}
-          {outcome.ok ? 'Succeeded' : 'Failed'}
-        </strong>
-        {outcome.ok && outcome.result && (
-          <button
-            className={styles.button}
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <Icon name={expanded ? 'down' : 'right'} />
-            {expanded ? 'Hide details' : 'Details'}
-          </button>
-        )}
-        {dismiss && (
-          <button
-            type="button"
-            className={cx(styles.button, styles.iconButton)}
-            aria-label="Dismiss"
-            onClick={dismiss}
-          >
-            <Icon name="close" />
-          </button>
-        )}
-      </div>
-      {!outcome.ok && <ResultDetails value={outcome.message} />}
-      {expanded && outcome.ok && outcome.result && <ResultDetails value={outcome.result} />}
-    </section>
-  )
-}
-
 function ActionEditor({
   action,
   outcome,
@@ -439,7 +380,7 @@ function ActionEditor({
       {action.description && <p className={styles.meta}>{action.description}</p>}
       {action.effects?.summary && <p className={styles.meta}>{action.effects.summary}</p>}
       <ActionArguments {...{ action, input, setInput, pending, error }}>
-        {outcome && <LiveOutcome outcome={outcome} />}
+        {outcome && <ActionOutcome title={action.title} outcome={outcome} />}
       </ActionArguments>
     </form>
   )
