@@ -756,7 +756,7 @@ test(
     }))
 
     const app = await open({
-      path,
+      path: path + '?inputs=short-gallery',
       width: 380,
       height: 340,
       fetch: {
@@ -772,7 +772,12 @@ test(
     await tap('Capture group, All captures')
     await app.getByRole('menuitem', { name: groups[1] }).tap()
     await expect(app.getByText('1 of 3')).toExist()
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Thumbnail fits')
     await tap('Report 1')
+    await tap('Capture details')
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Details fit')
     await expect(app.getByRole('button', { name: 'Next capture' })).toHaveCount(0)
   },
   { targets: ['web'] },

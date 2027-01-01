@@ -250,6 +250,27 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
       return
     }
 
+    if (inputs === 'short-gallery') {
+      const shell = document.querySelector('main')
+      const image = shell?.querySelector('article img')
+
+      if (!shell || !image) {
+        setMetrics('Missing screenshot')
+        return
+      }
+
+      const panel = shell.getBoundingClientRect()
+      const bounds = image.getBoundingClientRect()
+      const fits =
+        bounds.height >= 90 &&
+        bounds.top >= panel.top &&
+        bounds.bottom <= panel.bottom + 1 &&
+        shell.scrollHeight <= shell.clientHeight
+
+      setMetrics(fits ? (shell.querySelector('nav') ? 'Thumbnail fits' : 'Details fit') : 'Clipped')
+      return
+    }
+
     if (inputs === 'gallery-scroll') {
       const shell = document.querySelector('main')
       const grid = shell?.querySelector('section')

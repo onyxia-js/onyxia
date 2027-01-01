@@ -258,6 +258,10 @@
   object-fit: contain;
 }
 
+.card .media {
+  max-height: max(104px, calc(100vh - 220px));
+}
+
 .shell[data-catalog],
 .shell[data-fit-shot] {
   display: flex;
@@ -283,7 +287,7 @@
 .shotViewport {
   flex: 1 1 0;
   height: 0;
-  min-height: 160px;
+  min-height: 90px;
   overflow-y: auto;
 }
 
