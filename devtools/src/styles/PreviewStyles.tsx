@@ -197,6 +197,7 @@ function AddProperty({
   setDraft(next?: PropertyDraft): void
   submit(name: string, value: string): void
 }) {
+  const form = useRef<HTMLFormElement>(null)
   const first = useRef<HTMLInputElement>(null)
   const trimmed = draft.name.trim()
   // CSS property names are ASCII case-insensitive, except for custom properties.
@@ -209,10 +210,12 @@ function AddProperty({
 
   useEffect(() => {
     first.current?.focus()
+    form.current?.scrollIntoView({ block: 'nearest' })
   }, [])
 
   return (
     <form
+      ref={form}
       className={styles.addProperty}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {

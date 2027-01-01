@@ -939,7 +939,16 @@
   border-left: 1px solid var(--dt-color-border);
 }
 .addProperty {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 8px;
+  border-radius: 6px;
+  background-color: var(--dt-color-surface-raised);
+}
+
+.addProperty .input {
+  width: 100%;
+  background-color: var(--dt-color-surface);
 }
 
 .devtools .editorHeading,
