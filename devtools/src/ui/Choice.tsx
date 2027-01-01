@@ -30,7 +30,7 @@ export function Choice<V extends Scalar>({
   describedBy?: string
 }) {
   const { height } = useWindowSize()
-  const [placement, setPlacement] = useState<{ above: boolean; maxHeight: number }>()
+  const [placement, setPlacement] = useState<{ above: boolean; maxHeight: number; top?: number }>()
   const values = new Map([...new Set(options)].map((item) => [JSON.stringify(item), item]))
   const field = useSelect({
     label,
@@ -64,12 +64,20 @@ export function Choice<V extends Scalar>({
     const bounds = button.closest?.('[data-choice-boundary]')?.getBoundingClientRect()
     const top = rect.top - Math.max(0, bounds?.top ?? 0)
     const bottom = Math.min(height, bounds?.bottom ?? height) - rect.bottom
+
+    // In a short inspector the trigger can occupy half of the scroll area.
+    // Let the menu cover it so even wrapped options have room to scroll.
+    if (Math.max(top, bottom) < 56) {
+      setPlacement({ above: false, top: -top, maxHeight: top + rect.height + bottom })
+      return
+    }
+
     const above = top > bottom && bottom < Math.min(240, values.size * 24 + 12)
 
     // Keep the list scrollable inside the inspector, clear of its fixed footer.
     setPlacement({
       above,
-      maxHeight: Math.max(36, Math.min(240, height * 0.4, (above ? top : bottom) - 4)),
+      maxHeight: Math.min(240, height * 0.4, (above ? top : bottom) - 4),
     })
   }
 
@@ -109,7 +117,7 @@ export function Choice<V extends Scalar>({
           {...field.listProps}
           aria-labelledby={undefined}
           aria-label={label}
-          style={{ maxHeight: placement?.maxHeight }}
+          style={{ maxHeight: placement?.maxHeight, top: placement?.top }}
           className={cx(styles.menu, styles.choiceList, placement?.above && styles.choiceAbove)}
         >
           {field.rows.map((row) => (
