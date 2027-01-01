@@ -138,12 +138,18 @@ test(
 test(
   'session menu matches the visible platform when typing with a shared project',
   async () => {
-    const app = await open({ path: path + '?inputs=session' })
+    const app = await open({ path: path + '?inputs=session', width: 328, height: 850 })
     const button = (name: string) => app.getByRole('button', { name })
 
     await button('Viewer').tap()
     await button('Connect both').tap()
     await app.getByText('111111').tap()
+    expect((await app.getByTestId('active-session-name').text()).replace(/\s+/g, ' ')).toBe(
+      'StudioMobileApplicationDevelopment · Web',
+    )
+
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Session visible')
     await button('ArrowDown, W, Enter').tap()
     await expect(app.getByTestId('active-session-id')).toHaveText('222222')
   },

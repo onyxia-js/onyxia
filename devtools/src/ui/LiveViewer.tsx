@@ -114,8 +114,9 @@ export function SessionViewer({
             })}
           >
             <SessionIcon label={current.label} />
-            <span className={styles.projectName}>
-              {current.project} · {current.label}
+            <span className={styles.sessionName} data-testid="active-session-name">
+              <span className={styles.projectName}>{current.project}</span>
+              <span className={styles.sessionLabel}>{' · ' + current.label}</span>
             </span>
             {currentId && <code data-testid="active-session-id">{currentId}</code>}
             <Icon name="down" />
@@ -190,7 +191,11 @@ export function SessionViewer({
 function SessionIcon({ label }: { label: string }) {
   return (
     <span className={styles.sessionPlatformIcon}>
-      <Icon name={label === 'Web' ? 'web' : label === 'iOS' ? 'phone' : 'sessions'} />
+      <Icon
+        name={
+          label === 'Web' ? 'web' : label === 'iOS' || label === 'Android' ? 'phone' : 'sessions'
+        }
+      />
     </span>
   )
 }

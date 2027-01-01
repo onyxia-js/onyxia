@@ -131,6 +131,24 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'session') {
+      const trigger = document.querySelector<HTMLButtonElement>('button[aria-label="App session"]')
+      const platform = trigger?.querySelector('[data-testid="active-session-name"] > :last-child')
+
+      setMetrics(
+        trigger &&
+          platform &&
+          platform.clientWidth > 0 &&
+          platform.scrollWidth <= platform.clientWidth &&
+          trigger.scrollWidth <= trigger.clientWidth &&
+          trigger.clientHeight <= 26
+          ? 'Session visible'
+          : 'Clipped',
+      )
+
+      return
+    }
+
     if (inputs === 'switches') {
       const toggle = document.querySelector('[role="switch"][aria-checked="true"]')
       const name = toggle?.getAttribute('aria-label')

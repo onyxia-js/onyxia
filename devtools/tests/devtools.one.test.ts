@@ -287,7 +287,10 @@ test(
       await app.clock.settle()
       await app.getByRole('menuitem', { name: 'Relay Test · Web' }).tap()
       await app.clock.settle()
-      await waitFor(app.getByText('Relay Test · Web'), 'active session name')
+      expect((await app.getByTestId('active-session-name').text()).replace(/\s+/g, ' ')).toBe(
+        'Relay Test · Web',
+      )
+
       await tab('Logs').tap()
       await waitFor(app.getByText('Web record'), 'log restored after menu switch')
     })
