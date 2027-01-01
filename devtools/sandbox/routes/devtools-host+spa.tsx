@@ -31,10 +31,10 @@ const limited = preview(({ size }: { size: string }) => <span>{'Limited size ' +
   size: ['small', 'medium'],
 })
 
-function createExamples() {
+function createExamples(names = ['Removed', 'Working', 'Compact']) {
   let missing = true
 
-  return ['Removed', 'Working', 'Compact'].map((name) => ({
+  return names.map((name) => ({
     id: name,
     group: name === 'Compact' ? 'Badge' : 'Samples',
     groupId: name === 'Compact' ? 'badge' : 'samples',
@@ -185,7 +185,12 @@ function RenameCommand() {
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
   const { mediaPort, inputs } = useParams<{ mediaPort?: string; inputs?: string }>()
-  const [entries, setEntries] = useState(createExamples)
+  const [entries, setEntries] = useState(() =>
+    inputs === 'long-list'
+      ? createExamples([...Array.from({ length: 40 }, (_, index) => 'Sample ' + index), 'Compact'])
+      : createExamples(),
+  )
+
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
   const [finishSave, setFinishSave] = useState<(result: SaveResult) => void>()

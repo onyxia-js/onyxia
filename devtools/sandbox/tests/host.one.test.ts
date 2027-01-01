@@ -211,6 +211,26 @@ test(
 )
 
 test(
+  'clearing preview search reveals the chosen example in a long list without taking focus',
+  async () => {
+    const app = await open({ path: path + '?inputs=long-list', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Examples').tap()
+    await app.getByRole('textbox', { name: 'Search' }).fill('Compact')
+    await button('Enter').tap()
+    await expect(app.getByText('Badge / Compact')).toExist()
+    await button('Escape').tap()
+    await expect(button('Sample 0')).toExist()
+    await expect(app.getByTestId('focus')).toHaveText('Search')
+    await button('Measure panel').tap()
+    await app.clock.advance(100)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Compact visible')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'preview list arrows move across groups without replacing the selected example',
   async () => {
     const app = await open({ path: path + '?inputs=preview-keys', width: 840, height: 480 })

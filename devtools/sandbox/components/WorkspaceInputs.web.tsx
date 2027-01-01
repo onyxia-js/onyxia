@@ -324,6 +324,14 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
       }
     }
 
+    if (inputs === 'long-list') {
+      const nav = document.querySelector('nav[aria-label="Components"]')
+      const selected = nav?.querySelector('button[aria-pressed="true"]') ?? null
+
+      measureVisibility(selected, selected?.textContent ?? 'Missing', nav)
+      return
+    }
+
     if (inputs === 'preview-keys') {
       const items = document.querySelectorAll<HTMLButtonElement>(
         'nav[aria-label="Components"] button',

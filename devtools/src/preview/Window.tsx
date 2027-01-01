@@ -561,7 +561,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [focused, focus] = useState('')
   const [host, setHost] = useState<{ query: string; status: 'pending' | 'failed' }>()
   const [query, search] = useState('')
-  const firstResult = useRef<HTMLButtonElement>(null)
+  const firstResult = useRef<HTMLButtonElement | null>(null)
+  const selectedResult = useRef<HTMLButtonElement | null>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [selection, select] = useState<{ example: string } | { group: string }>()
   const selectedCard = useRef<HTMLElement>(null)
@@ -642,6 +643,13 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     fit && available > 2 ? Math.min(requestedWidth, Math.floor(available) - 2) : requestedWidth
 
   const active = visible.find((e) => e.id === focused) ?? visible[0]
+
+  // Clearing a filter can put the selection many rows below the search results.
+  useLayoutEffect(() => {
+    if (!query) {
+      selectedResult.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [query, selection])
 
   // Reveal the requested card on navigation, without moving a canvas during a click inside it.
   useLayoutEffect(() => {
@@ -765,6 +773,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   render={
                     <button
                       className={cx(styles.button, styles.previewItem, styles.projectName)}
+                      ref={comparing === id ? selectedResult : undefined}
                       aria-pressed={comparing === id}
                       onClick={() => {
                         select({ group: id })
@@ -786,7 +795,15 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   render={
                     <button
                       className={cx(styles.button, styles.previewItem, styles.previewChild)}
-                      ref={item === first ? firstResult : undefined}
+                      ref={(button) => {
+                        if (item === first) {
+                          firstResult.current = button
+                        }
+
+                        if (active === item && visible.length === 1) {
+                          selectedResult.current = button
+                        }
+                      }}
                       aria-pressed={active === item && visible.length === 1}
                       onClick={() => openExample(item)}
                     >
