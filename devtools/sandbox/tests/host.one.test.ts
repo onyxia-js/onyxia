@@ -367,3 +367,34 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'a pending preview action stays with its card and can retry a rejected run',
+  async () => {
+    const app = await open({ path, width: 1160, height: 700 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Action example').tap()
+    await button('Working').tap()
+    await button('Samples · Compare').tap()
+    await button('Generate').tap()
+    await expect(button('Running Generate…')).toExist()
+    await button('Inspect Removed').tap()
+    await expect(button('Generate')).toExist()
+    await button('Inspect Working').tap()
+    await expect(button('Running Generate…')).toExist()
+    await button('Reject generation').tap()
+    await expect(app.getByRole('alert')).toHaveText('Generator unavailable')
+    await button('Generate').tap()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await button('Finish generation').tap()
+    await expect(app.getByText('Generated')).toExist()
+    await button('Generate').tap()
+    await button('Replace generator').tap()
+    await button('Reject generation').tap()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await button('Generate').tap()
+    await expect(app.getByText('Replacement ran')).toExist()
+  },
+  { targets: ['web'] },
+)

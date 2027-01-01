@@ -3,6 +3,7 @@ import { wordFilter } from '../ui/wordFilter.js'
 import { focusSearch } from '../ui/focusSearch.js'
 import {
   Component,
+  Fragment,
   createElement,
   useEffect,
   useMemo,
@@ -207,6 +208,12 @@ function Tweaks({ store }: { store: TweakStore }) {
   )
 }
 
+type PreviewAction = {
+  run(): void
+  pending?: boolean
+  error?: string
+}
+
 function Card({
   ref,
   entry,
@@ -235,7 +242,7 @@ function Card({
   const [error, fail] = useState('')
   const [edits, edit] = useState<Record<string, unknown>>({})
   const [logs, setLogs] = useState<string[]>([])
-  const [actions, setActions] = useState(new Map<string, () => void>())
+  const [actions, setActions] = useState(new Map<string, PreviewAction>())
   const readStyles = useMemo(() => (single ? captureStyleCalls(4096) : () => []), [single])
   const [commandRuns, setCommandRuns] = useState(0)
   const [commands, setCommands] = useState<ReturnType<typeof displayCommands>>([])
@@ -243,14 +250,44 @@ function Card({
     () => ({
       log: (line: string) => setLogs((prev) => [...prev.slice(-29), line]),
       register(name: string, run: () => void) {
-        setActions((prev) => new Map(prev).set(name, run))
-        return () =>
-          setActions((prev) => {
-            const next = new Map(prev)
+        function update(action?: PreviewAction) {
+          setActions((previous) => {
+            // An effect can replace the handler before a prior run settles.
+            if (previous.get(name)?.run !== invoke) {
+              return previous
+            }
+
+            const next = new Map(previous)
+
+            if (action) {
+              return next.set(name, action)
+            }
 
             next.delete(name)
             return next
           })
+        }
+
+        async function invoke() {
+          try {
+            const result: unknown = run()
+
+            if (result !== undefined) {
+              update({ run: invoke, pending: true })
+              await result
+            }
+
+            update({ run: invoke })
+          } catch (error) {
+            update({
+              run: invoke,
+              error: (error instanceof Error && error.message) || 'Could not run ' + name + '.',
+            })
+          }
+        }
+
+        setActions((prev) => new Map(prev).set(name, { run: invoke }))
+        return () => update()
       },
     }),
     [],
@@ -370,11 +407,22 @@ function Card({
             Actions
           </h2>
         )}
-        {[...actions].map(([name, run]) => (
-          <button className={styles.button} key={name} onClick={run}>
-            <Icon name="play" />
-            {name}
-          </button>
+        {[...actions].map(([name, { run, pending, error }]) => (
+          <Fragment key={name}>
+            <button
+              className={styles.button}
+              aria-disabled={pending}
+              onClick={pending ? undefined : run}
+            >
+              <Icon name={pending ? 'clock' : 'play'} />
+              {pending ? 'Running ' + name + '…' : name}
+            </button>
+            {error && (
+              <span role="alert" className={styles.error}>
+                {error}
+              </span>
+            )}
+          </Fragment>
         ))}
         {single &&
           commands.map((command) => (

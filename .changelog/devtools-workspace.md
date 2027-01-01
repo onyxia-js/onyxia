@@ -47,6 +47,19 @@ export function Label() {
 }
 ```
 
+A preview action stays busy until its promise settles. If it fails, the error appears beside the action and you can retry it.
+
+```tsx
+import { usePreview } from '@onyxia-js/devtools/preview'
+import { useEffect } from 'react'
+
+function Report({ refresh }: { refresh: () => Promise<void> }) {
+  const scope = usePreview()
+  useEffect(() => scope.register('Refresh', refresh), [scope, refresh])
+  return <span>Report</span>
+}
+```
+
 [Review DevTools in Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#review-devtools-in-gallery). Capture a failed export and a successful retry with the same settings. Filter the results, open a screenshot and choose **Fit width** to read it at the window’s width.
 
 ```sh

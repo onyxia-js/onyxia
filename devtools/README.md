@@ -247,7 +247,7 @@ export function Dot() {
 }
 ```
 
-For comparison-safe actions and logs, call `const scope = usePreview()` from `@onyxia-js/devtools/preview`, then use `scope.log(message)` and register a handler in an effect that returns the cleanup from `scope.register(name, handler)`. See [Counter](sandbox/components/Counter.preview.tsx) and [SaveButton](sandbox/components/SaveButton.preview.tsx).
+For comparison-safe actions and logs, call `const scope = usePreview()` from `@onyxia-js/devtools/preview`, then use `scope.log(message)` and register a handler in an effect that returns the cleanup from `scope.register(name, handler)`. Return a promise from the handler to keep its button busy until the work finishes. If it throws or rejects, the error appears beneath the button in that example. See [Counter](sandbox/components/Counter.preview.tsx) and [SaveButton](sandbox/components/SaveButton.preview.tsx).
 
 Single-example mode lists window-wide Onyxia commands and Panda style calls recorded since you entered that example. After leaving a comparison, a cached component may show no styles until a style call runs again. In the Counter example, change **tone** to record the current class. Choose **Classes** on a style call to see the generated names. The inspector also shows console messages. In the sandbox, select **Counter → Interactive**. Choose **Set starting value**, enter `7` in **start** and choose **Run action**. Commands with inputs show required fields and defaults. Other commands run immediately. A disabled command shows its reason. The log pairs each command name with its outcome. Buttons and logs distinguish duplicate command names by group or command ID.
 

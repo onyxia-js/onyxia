@@ -4,8 +4,8 @@ import type { SaveResult } from 'onyxia/files'
 import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import { useParams } from 'one'
-import { Fragment, useState } from 'react'
-import { preview } from '@onyxia-js/devtools/preview'
+import { Fragment, useEffect, useState } from 'react'
+import { preview, usePreview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
 import { GalleryCatalog } from '../../components/GalleryCatalog'
 
@@ -46,6 +46,45 @@ function createExamples() {
       return { [name]: sample({ size: name === 'Working' ? 'medium' : 'small' }) }
     },
   }))
+}
+
+function InspectorActions({ children }: { children?: React.ReactNode }) {
+  const scope = usePreview()
+  const [replaced, replace] = useState(false)
+  const [finish, setFinish] = useState<(ok: boolean) => void>()
+
+  useEffect(
+    () =>
+      scope.register('Generate', async () => {
+        if (replaced) {
+          scope.log('Replacement ran')
+          return
+        }
+
+        const ok = await new Promise<boolean>((resolve) => setFinish(() => resolve))
+
+        setFinish(undefined)
+        if (!ok) {
+          throw new Error('Generator unavailable')
+        }
+
+        scope.log('Generated')
+      }),
+    [scope, replaced],
+  )
+
+  return (
+    <>
+      {children}
+      {finish && (
+        <>
+          <button onClick={() => finish(false)}>Reject generation</button>
+          <button onClick={() => replace(true)}>Replace generator</button>
+          <button onClick={() => finish(true)}>Finish generation</button>
+        </>
+      )}
+    </>
+  )
 }
 
 function InspectorTweaks({ children }: { children?: React.ReactNode }) {
@@ -188,7 +227,13 @@ export default function HostFixture() {
         <PreviewWindow
           onKeepOnTopChange={setPinned}
           previews={screen === 'empty' ? [] : entries}
-          Setup={screen === 'tweaks' ? InspectorTweaks : Fragment}
+          Setup={
+            screen === 'tweaks'
+              ? InspectorTweaks
+              : screen === 'actions'
+                ? InspectorActions
+                : Fragment
+          }
           endpoint="https://preview.invalid"
         />
       </>
@@ -201,6 +246,7 @@ export default function HostFixture() {
       <button onClick={() => setScreen('catalog')}>Catalog</button>
       <button onClick={() => setScreen('empty')}>Empty previews</button>
       <button onClick={() => setScreen('rename')}>Rename example</button>
+      <button onClick={() => setScreen('actions')}>Action example</button>
       <button onClick={() => setScreen('tweaks')}>Tweak example</button>
       <button onClick={() => setScreen('examples')}>Examples</button>
     </main>
