@@ -229,7 +229,7 @@ test(
 
       await waitFor(tab('Tweaks'), 'auto-selected session')
       await tab('Actions').tap()
-      await app.getByRole('button', { name: 'Run Test Web, Run' }).tap()
+      await app.getByRole('button', { name: 'Run Test Web' }).tap()
       await waitFor(
         app.getByRole('button', { name: 'Run Test Web, Succeeded' }),
         'successful action',
@@ -241,7 +241,7 @@ test(
       await connect('Reloaded', web.resumeGrant)
       await waitFor(tab('Tweaks'), 'resumed session')
       await tab('Actions').tap()
-      await expect(app.getByRole('button', { name: 'Run Test Reloaded, Run' })).toExist()
+      await expect(app.getByRole('button', { name: 'Run Test Reloaded' })).toExist()
     })
   },
   { targets: ['macos', 'linux'] },
@@ -401,11 +401,11 @@ test(
       await app.clock.settle()
       await actions.tap()
       await app.clock.settle()
-      await waitFor(button('Configure Export, Configure'), 'export command')
+      await waitFor(button('Configure Export'), 'export command')
       await field('Filter actions').fill('test.export')
       await app.clock.settle()
-      await expect(button('Run Test Web, Run')).toHaveCount(0)
-      await button('Configure Export, Configure').tap()
+      await expect(button('Run Test Web')).toHaveCount(0)
+      await button('Configure Export').tap()
       await app.clock.settle()
       await button('Run Export').tap()
       await expect(app.getByText('Enter a value for Folder.')).toExist()
@@ -415,9 +415,9 @@ test(
       await field('Labels 1').fill('Review')
       await button('Back to actions').tap()
       await app.clock.settle()
-      await expect(button('Run Test Web, Run')).toHaveCount(0)
+      await expect(button('Run Test Web')).toHaveCount(0)
       await button('Clear filter').tap()
-      await waitFor(button('Run Test Web, Run'), 'restored action')
+      await waitFor(button('Run Test Web'), 'restored action')
       await button('Configure Export, Draft').tap()
       await app.clock.settle()
       await app.getByRole('combobox', { name: 'Format' }).tap()

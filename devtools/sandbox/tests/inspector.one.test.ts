@@ -86,7 +86,7 @@ test(
     const format = app.getByTestId('choice-trigger-Format')
 
     await tab('Actions').tap()
-    await button('Configure Export report, Configure').tap()
+    await button('Configure Export report').tap()
     await app.getByRole('textbox', { name: 'Name' }).fill('Quarterly summary')
     await tab('Tweaks').tap()
     await app.getByRole('combobox', { name: 'Default format' }).tap()

@@ -41,10 +41,10 @@ test(
     await app.getByRole('option', { name: 'auto' }).tap()
     await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep","size":"auto"}')
     await tab('Actions')
-    await tap('Configure Save, Configure')
+    await tap('Configure Save')
     await app.getByRole('textbox', { name: 'title' }).tap()
     await tap('Escape')
-    await expect(app.getByRole('button', { name: 'Configure Save, Configure' })).toExist()
+    await expect(app.getByRole('button', { name: 'Configure Save' })).toExist()
   },
   { targets: ['web'] },
 )
@@ -57,7 +57,7 @@ test(
 
     await tab('Actions')
     await app.getByRole('textbox', { name: 'Filter actions' }).fill('save')
-    await tap('Configure Save, Configure')
+    await tap('Configure Save')
     await tap('Read focus')
     await expect(focus).toHaveText('title')
     await app.getByRole('textbox', { name: 'title' }).fill('Draft')
@@ -65,7 +65,7 @@ test(
     await expect(app.getByRole('button', { name: 'Configure Save, Draft' })).toExist()
     await tap('Read focus')
     await expect(focus).toHaveText('Configure Save, Draft')
-    await expect(app.getByRole('button', { name: 'Run Refresh, Run' })).toHaveCount(0)
+    await expect(app.getByRole('button', { name: 'Run Refresh' })).toHaveCount(0)
   },
   { targets: ['web'] },
 )

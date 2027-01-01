@@ -22,12 +22,12 @@ export default journey(
     },
     actions: {
       title: 'Actions',
-      play: [{ tap: actions }, { wait: { button: 'Configure Export report, Configure' } }],
+      play: [{ tap: actions }, { wait: { button: 'Configure Export report' } }],
     },
     form: {
       title: 'Report settings',
       play: [
-        { tap: { button: 'Configure Export report, Configure' } },
+        { tap: { button: 'Configure Export report' } },
         { fill: { textbox: 'Name' }, input: 'reportName' },
         { wait: run },
       ],

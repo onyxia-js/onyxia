@@ -7,7 +7,7 @@ async function openProfileAction(title = 'Create profiles', path = '/devtools-li
 
   await button('Show argument example').tap()
   await app.getByRole('tab', { name: 'Actions' }).tap()
-  await button('Configure ' + title + ', Configure').tap()
+  await button('Configure ' + title).tap()
   return { app, button, field, run: button('Run ' + title) }
 }
 
@@ -147,7 +147,7 @@ test(
 
     await button('Show argument example').tap()
     await app.getByRole('tab', { name: 'Actions' }).tap()
-    await button('Configure Create profiles, Configure').tap()
+    await button('Configure Create profiles').tap()
     await button('Run Create profiles').tap()
     await expect(app.getByText('Enter a value for Profile.name.')).toExist()
     await button('Home').tap()
@@ -346,7 +346,7 @@ test(
     await tap('Show argument example')
     await app.getByRole('tab', { name: 'Actions' }).tap()
     await measure()
-    await tap('Configure ' + title + ', Configure')
+    await tap('Configure ' + title)
     await measure()
     await tap('Hold next update')
     await tap('Run ' + title)

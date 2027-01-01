@@ -142,11 +142,11 @@ test(
     const run = button('Run Save')
 
     await expect(button('Run Publish, Sign in first')).toExist()
-    await button('Run Refresh, Run').tap()
+    await button('Run Refresh').tap()
     await expect(button('Run Refresh, Failed')).toExist()
     await expect(app.getByText('Network offline')).toExist()
     await button('Dismiss').tap()
-    await button('Configure Save, Configure').tap()
+    await button('Configure Save').tap()
     await run.tap()
     await expect(app.getByRole('alert')).toHaveText('Enter a value for title.')
 
@@ -172,7 +172,7 @@ test(
     const { app, button, field } = await live('Actions')
     const args = field('title')
 
-    await button('Configure Save, Configure').tap()
+    await button('Configure Save').tap()
     await args.fill('First')
     await button('Run Save').tap()
     await button('Details').tap()
@@ -198,7 +198,7 @@ test(
   async () => {
     const { app, button, field } = await live('Actions')
 
-    await button('Configure Save, Configure').tap()
+    await button('Configure Save').tap()
     await field('title').fill('Queued')
     await button('Hold next update').tap()
     await button('Run Save').tap()
@@ -221,12 +221,12 @@ test(
   async () => {
     const { app, button, field } = await live('Actions')
 
-    await button('Configure Save, Configure').tap()
+    await button('Configure Save').tap()
     await field('title').fill('Old editor')
     await button('Unmount example').tap()
     await expect(app.getByText('No registered actions.')).toExist()
     await button('Mount example').tap()
-    await expect(button('Configure Save, Configure')).toExist()
+    await expect(button('Configure Save')).toExist()
     await expect(field('title')).toHaveCount(0)
   },
   { targets: ['web'] },
@@ -453,14 +453,14 @@ test(
   'remounted actions do not inherit old outcomes or pending replies',
   async () => {
     const { app, button, field } = await live('Actions')
-    const configure = button('Configure Save, Configure')
+    const configure = button('Configure Save')
     const remount = async () => {
       await button('Unmount example').tap()
       await expect(app.getByText('No registered actions.')).toExist()
       await button('Mount example').tap()
     }
 
-    await button('Run Refresh, Run').tap()
+    await button('Run Refresh').tap()
     await expect(app.getByText('Network offline')).toExist()
     await remount()
     await expect(app.getByText('Network offline')).toHaveCount(0)
@@ -514,11 +514,11 @@ test(
     const { app, button, field } = await live('Actions')
 
     await button('Show argument example').tap()
-    await button('Configure Save, Configure').tap()
+    await button('Configure Save').tap()
     await field('title').fill('Second draft')
     await button('Back to actions').tap()
     await expect(button('Configure Save, Draft')).toExist()
-    await button('Configure Create profiles, Configure').tap()
+    await button('Configure Create profiles').tap()
     await field('Profile.name').fill('Sam')
     await button('Back to actions').tap()
     await button('Configure Save, Draft').tap()
@@ -532,7 +532,7 @@ test(
     await button('Run Create profiles').tap()
     await expect(app.getByText('Enter a value for Profile.name.')).toExist()
     await button('Back to actions').tap()
-    await expect(button('Configure Create profiles, Configure')).toExist()
+    await expect(button('Configure Create profiles')).toExist()
   },
   { targets: ['web'] },
 )
@@ -541,7 +541,7 @@ test(
   'changing the input fields for a live command clears its old draft and ignores late replies',
   async () => {
     const { app, button, field } = await live('Actions')
-    const save = button('Configure Save, Configure')
+    const save = button('Configure Save')
 
     await save.tap()
     await field('title').fill('Old title')
@@ -594,17 +594,17 @@ test(
 
     await expect(app.getByRole('heading', { name: 'General' })).toHaveCount(0)
     await filter.fill('  SAVE ')
-    await expect(button('Run Refresh, Run')).toHaveCount(0)
-    await button('Configure Save, Configure').tap()
+    await expect(button('Run Refresh')).toHaveCount(0)
+    await button('Configure Save').tap()
     await field('title').fill('Untouched')
     await button('Back to actions').tap()
     await app.getByRole('tab', { name: 'Logs' }).tap()
     await app.getByRole('tab', { name: 'Actions' }).tap()
-    await expect(button('Run Refresh, Run')).toHaveCount(0)
+    await expect(button('Run Refresh')).toHaveCount(0)
     await filter.fill('missing')
     await expect(app.getByText('No actions match your filter.')).toExist()
     await button('Clear filter').tap()
-    await expect(button('Run Refresh, Run')).toExist()
+    await expect(button('Run Refresh')).toExist()
     await button('Configure Save, Draft').tap()
     await button('Run Save').tap()
     await button('Details').tap()

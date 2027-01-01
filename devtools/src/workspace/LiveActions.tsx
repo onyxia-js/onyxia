@@ -318,7 +318,7 @@ function ActionList({
                 ref={rowRef(item.id)}
                 type="button"
                 className={styles.actionRow}
-                aria-label={`${intent} ${item.title}, ${status}`}
+                aria-label={`${intent} ${item.title}${status === intent ? '' : ', ' + status}`}
                 disabled={!item.availability.ready || pending}
                 onClick={() => launch(item)}
               >
