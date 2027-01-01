@@ -26,7 +26,7 @@ cd devtools
 bun run web
 ```
 
-In [Component Previews](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#component-previews-on-macos), compare examples side by side or open one to inspect its Panda CSS calls. Try **Counter → Interactive → Set starting value**. From `devtools/`, choose the interactive window or run the same examples headlessly.
+In [Component Previews](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#component-previews-on-macos), compare examples side by side or open one to inspect its Panda CSS calls. Search for `Interactive` and choose **Counter · Compare** to bring that example into view. Open **Interactive** on its own to try **Set starting value**. From `devtools/`, choose the interactive window or run the same examples headlessly.
 
 ```sh
 # Interactive macOS window

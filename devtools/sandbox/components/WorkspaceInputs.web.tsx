@@ -131,6 +131,17 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'compare') {
+      const caption = document.querySelector('button[aria-label^="Inspect "][aria-pressed="true"]')
+
+      const card = caption?.closest('section') ?? null
+
+      // Measure inside the stage, independent of the test toolbar above the preview.
+      measureVisibility(card, caption?.getAttribute('aria-label') ?? 'Missing', card?.parentElement)
+
+      return
+    }
+
     if (inputs === 'session') {
       const trigger = document.querySelector<HTMLButtonElement>('button[aria-label="App session"]')
       const platform = trigger?.querySelector('[data-testid="active-session-name"] > :last-child')
@@ -369,15 +380,18 @@ export function WorkspaceInputs() {
     setMetrics([...sizes].sort().join(', '))
   }
 
-  function measureVisibility(element: Element | null, label: string) {
+  function measureVisibility(element: Element | null, label: string, root?: Element | null) {
     if (!element) {
       return
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      observer.disconnect()
-      setMetrics(label + (entry.intersectionRatio >= 0.99 ? ' visible' : ' clipped'))
-    })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        observer.disconnect()
+        setMetrics(label + (entry.intersectionRatio >= 0.99 ? ' visible' : ' clipped'))
+      },
+      { root },
+    )
 
     observer.observe(element)
   }

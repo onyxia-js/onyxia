@@ -11,6 +11,7 @@ import {
   useState,
   type ComponentType,
   type ReactNode,
+  type Ref,
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
@@ -199,6 +200,7 @@ function Tweaks({ store }: { store: TweakStore }) {
 }
 
 function Card({
+  ref,
   entry,
   Setup,
   width,
@@ -209,6 +211,7 @@ function Card({
   select,
   inspect,
 }: {
+  ref?: Ref<HTMLElement>
   entry: Entry
   Setup: Props['Setup']
   width: number
@@ -412,6 +415,7 @@ function Card({
 
   return (
     <section
+      ref={ref}
       data-testid={entry.id}
       className={styles.previewCard}
       onClickCapture={select}
@@ -456,7 +460,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [host, setHost] = useState<{ query: string; status: 'pending' | 'failed' }>()
   const [query, search] = useState('')
   const searchInput = useRef<HTMLInputElement>(null)
-  const [selection, select] = useState('')
+  const [selection, select] = useState<{ example: string } | { group: string }>()
+  const selectedCard = useRef<HTMLElement>(null)
   const [revisions, setRevisions] = useState(() => new Map<string, number>())
   const [dark, theme] = useState(false)
   const [customWidth, resize] = useState<number>()
@@ -511,7 +516,13 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     groups.set(item.groupId, list)
   }
 
-  const chosen = previews.filter((e) => selection === e.id || selection === e.groupId)
+  const comparing = selection && 'group' in selection ? selection.group : undefined
+  const chosen = previews.filter((entry) =>
+    selection && 'example' in selection
+      ? entry.id === selection.example
+      : entry.groupId === comparing,
+  )
+
   const visible = chosen.length ? chosen : previews.slice(0, 1)
 
   // Two comparison frames fit the standard window until a width is chosen.
@@ -521,6 +532,13 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     fit && available > 2 ? Math.min(requestedWidth, Math.floor(available) - 2) : requestedWidth
 
   const active = visible.find((e) => e.id === focused) ?? visible[0]
+
+  // Reveal the requested card on navigation, without moving a canvas during a click inside it.
+  useLayoutEffect(() => {
+    if (selection && 'group' in selection) {
+      selectedCard.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [selection])
 
   function reset(items: Entry[]) {
     setRevisions((current) => {
@@ -628,10 +646,10 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               ) : (
                 <button
                   className={cx(styles.button, styles.previewItem, styles.projectName)}
-                  aria-pressed={selection === id}
+                  aria-pressed={comparing === id}
                   onClick={() => {
-                    select(id)
-                    focus(active?.groupId === id ? active.id : list[0].id)
+                    select({ group: id })
+                    focus(list.includes(active) ? active.id : list[0].id)
                   }}
                 >
                   <Icon name="compare" />
@@ -647,7 +665,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   className={cx(styles.button, styles.previewItem, styles.previewChild)}
                   aria-pressed={active === item && visible.length === 1}
                   onClick={() => {
-                    select(item.id)
+                    select({ example: item.id })
                     focus(item.id)
                   }}
                 >
@@ -668,6 +686,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               key={entry.id + ':' + (revisions.get(entry.id) ?? 0)}
               {...{ entry, Setup, width, height, dark, inspect }}
               single={visible.length === 1}
+              ref={active === entry ? selectedCard : undefined}
               selected={active === entry}
               select={() => focus(entry.id)}
             />

@@ -314,3 +314,32 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'a narrow comparison reveals the matching example and keeps the inspector in sync',
+  async () => {
+    const app = await open({ path: path + '?inputs=compare', width: 840, height: 600 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const search = app.getByRole('textbox', { name: 'Search' })
+
+    async function check(name: string) {
+      await tap('Samples · Compare')
+      await app.clock.settle()
+      await expect(app.getByText('Samples / ' + name)).toExist()
+
+      await tap('Measure panel')
+      await app.clock.advance(100)
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Inspect ' + name + ' visible')
+    }
+
+    await tap('Examples')
+    await tap('Working')
+    await check('Working')
+    await search.fill('Removed')
+    await check('Removed')
+    await search.fill('Working')
+    await check('Working')
+    await expect(app.getByRole('button', { name: 'Inspect Removed' })).toExist()
+  },
+  { targets: ['web'] },
+)
