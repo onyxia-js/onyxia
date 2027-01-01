@@ -24,6 +24,7 @@ type ActionDraft = { input: ArgumentsDraft; submitted: boolean }
 type LiveCommand = AppCommandInfo & { editorKey: string; rowTitle: string }
 
 export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+  const [reset, setReset] = useState(0)
   const [open, setOpen] = useState<string>()
   const [runs, setRuns] = useState<{
     pending?: { editorKey: string }
@@ -191,7 +192,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       <div className={styles.bodyCell} data-choice-boundary="">
         {action ? (
           <ActionEditor
-            key={action.editorKey}
+            key={action.editorKey + reset}
             action={action}
             outcome={showResult === action.editorKey ? outcomes.get(action.editorKey) : undefined}
             setInput={(value) => edit(action, value)}
@@ -229,7 +230,14 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       {action ? (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
           {!busy && drafts.has(action.editorKey) && (
-            <button type="button" className={styles.button} onClick={() => edit(action)}>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() => {
+                edit(action)
+                setReset((value) => value + 1)
+              }}
+            >
               <Icon name="trash" />
               <span>Discard draft</span>
             </button>

@@ -262,11 +262,16 @@ test(
     await button('Home').tap()
     await expect(app.getByTestId('focus')).toHaveText('Properties.active')
     await button('Discard draft').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Properties property name')
     await field('Properties property name').fill('label')
     await button('Add Properties').tap()
     await expect(field('Properties.label')).toExist()
     await button('Home').tap()
     await expect(app.getByTestId('focus')).toHaveText('Properties.label')
+    await button('Remove Properties.label').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Properties property name')
   },
   { targets: ['web'] },
 )
@@ -296,7 +301,13 @@ test(
     await button('Home').tap()
     await expect(app.getByTestId('focus')).toHaveText('Names 2')
     await field('Names 2').fill('Taylor')
+    await button('Back to actions').tap()
+    await button('Configure Compare profiles, Draft').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Names 1')
     await button('Remove Names 1').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Add Names')
     await add.tap()
     await field('Names 2').fill('Finley')
     await run.tap()
@@ -309,7 +320,13 @@ test(
 test(
   'empty text from nested defaults runs unchanged while a new item needs a value',
   async () => {
-    const { app, button, field, run } = await openProfileAction('Format names')
+    const { app, button, field, run } = await openProfileAction(
+      'Format names',
+      '/devtools-live?inputs',
+    )
+
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Format.prefix')
 
     async function checkResult(suffixes: string[]) {
       const Format = { prefix: '', size: 0, style: 'Short', suffixes }

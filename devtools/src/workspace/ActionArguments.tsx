@@ -124,14 +124,18 @@ function Field(props: FieldProps) {
   const row = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const addedChild = useRef<Argument | null>(null)
+  const focusAfterRender = useRef(props.first && (draft.kind !== 'list' || !draft.items.length))
 
+  // Removing from a full list brings Add back on the next render.
   useEffect(() => {
-    if (props.first) {
+    if (focusAfterRender.current) {
+      focusAfterRender.current = false
+
       const control = input.current ?? button.current
 
       control?.focus()
     }
-  }, [props.first])
+  }, [draft])
 
   // An inserted field appears before the Add button in tab order. Only focus it
   // on insertion, so returning to a saved draft leaves focus alone.
@@ -229,6 +233,7 @@ function Field(props: FieldProps) {
           {draft.items.map((item, index) => (
             <Field
               key={index}
+              first={props.first && index === 0}
               name={String(index + 1)}
               path={path + ' ' + (index + 1)}
               field={field?.items}
@@ -239,7 +244,10 @@ function Field(props: FieldProps) {
               change={(value) =>
                 change({ ...draft, items: draft.items.map((v, i) => (i === index ? value : v)) })
               }
-              remove={() => change({ ...draft, items: draft.items.filter((_, i) => i !== index) })}
+              remove={() => {
+                focusAfterRender.current = true
+                change({ ...draft, items: draft.items.filter((_, i) => i !== index) })
+              }}
             />
           ))}
           {draft.items.length < (field?.maxItems ?? Infinity) && (
@@ -261,9 +269,10 @@ function Field(props: FieldProps) {
       )}
       {draft.kind === 'group' && (
         <div className={styles.argumentGroup}>
-          {Object.entries(draft.fields).map(([key, item]) => (
+          {Object.entries(draft.fields).map(([key, item], index) => (
             <Field
               key={key}
+              first={props.first && !!field?.fields && index === 0}
               name={key}
               path={path + '.' + key}
               field={field?.fields?.[key]}
@@ -278,6 +287,7 @@ function Field(props: FieldProps) {
                   : () => {
                       const fields = { ...draft.fields }
 
+                      focusAfterRender.current = true
                       delete fields[key]
                       change({ ...draft, fields })
                     }
