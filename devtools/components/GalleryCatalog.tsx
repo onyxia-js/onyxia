@@ -35,6 +35,7 @@ export function GalleryCatalog({
   save(name: string, bytes: Uint8Array): Promise<SaveResult>
 }) {
   const [catalog, setCatalog] = useState<Catalog>()
+  const [failedShots, setFailedShots] = useState(() => new Set<typeof entrySchema.infer>())
   const [selection, select] = useState('')
   const [filter, setFilter] = useState('')
   const [query, setQuery] = useState('')
@@ -94,6 +95,7 @@ export function GalleryCatalog({
         select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
       }
 
+      setFailedShots(new Set())
       setCatalog(next)
     } catch {
       setMessage('Start onyxia-gallery serve in the app directory, then reload.')
@@ -132,6 +134,11 @@ export function GalleryCatalog({
     void load()
   }, [])
 
+  // Match the badge the user can see, even if the file vanished after discovery.
+  function captureStatus(entry: typeof entrySchema.infer) {
+    return failedShots.has(entry) ? 'unavailable' : entry.status
+  }
+
   const search = query.trim().toLowerCase()
   const titles = new Map<string, number>()
 
@@ -153,7 +160,7 @@ export function GalleryCatalog({
             entry.id,
             entry.source,
             entry.output,
-            entry.status,
+            captureStatus(entry),
             kindLabel[entry.kind],
             entry.platform,
             entry.appearance,
@@ -230,20 +237,34 @@ export function GalleryCatalog({
         {visible.map((entry) => {
           const url = host + '/' + entry.media + '?v=' + entry.updated
 
+          const status = captureStatus(entry)
           const summary = (
             <span className={styles.summary}>
               <span className={styles.metadata}>
                 {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
               </span>
-              <span className={styles.status} data-status={entry.status}>
-                {entry.status}
+              <span className={styles.status} data-status={status}>
+                {status}
               </span>
             </span>
           )
 
-          const shot = entry.kind === 'shot' && entry.media && (
-            <img className={styles.media} src={url} alt={entry.title} />
-          )
+          const shot =
+            entry.kind === 'shot' &&
+            entry.media &&
+            (status === 'unavailable' ? (
+              <span className={styles.missing} role="status">
+                <strong>Screenshot unavailable</strong>
+                <span>Reload to try again.</span>
+              </span>
+            ) : (
+              <img
+                className={styles.media}
+                src={url}
+                alt={entry.title}
+                onError={() => setFailedShots((previous) => new Set(previous).add(entry))}
+              />
+            ))
 
           return (
             <article className={current ? styles.preview : styles.card} key={entry.id}>

@@ -45,6 +45,8 @@ test(
     let entries = [shot, missing, video]
     let project = 'Gallery fixture'
     let online = false
+    let imageAvailable = false
+    let imageServed = false
     let videoAvailable = false
     let exported = false
     const server = Bun.serve({
@@ -55,6 +57,11 @@ test(
 
         if (url.pathname === '/home.png') {
           if (url.search) {
+            if (!imageAvailable) {
+              return new Response(null, { status: 404 })
+            }
+
+            imageServed = true
             return new Response(Bun.file('../sandbox/public/video/poster.png'))
           }
 
@@ -86,6 +93,20 @@ test(
       online = true
       await button('Reload').tap()
       await waitFor(button('Home view'), 'reloaded catalog')
+
+      const unavailable = app.getByText('Screenshot unavailable')
+
+      await waitFor(unavailable, 'missing screenshot response')
+      await app.getByRole('textbox', { name: 'Search captures' }).fill('unavailable')
+      await waitFor(app.getByText('1 of 3'), 'unavailable screenshot filter')
+      await expect(button('Home view')).toExist()
+      await button('Clear search').tap()
+      imageAvailable = true
+      await button('Reload').tap()
+      await waitFor(app.getByText('ready'), 'restored screenshot')
+      await app.clock.settle()
+      expect(imageServed).toBe(true)
+      await expect(unavailable).toHaveCount(0)
 
       await app.clock.settle()
       await expect(app.getByText('3 captures')).toExist()
