@@ -73,7 +73,12 @@ export default function HostFixture() {
   const [pinned, setPinned] = useState(false)
 
   if (screen === 'viewer') {
-    return <SessionFixture />
+    return (
+      <>
+        <WorkspaceInputs />
+        <SessionFixture />
+      </>
+    )
   }
 
   if (screen === 'connection') {

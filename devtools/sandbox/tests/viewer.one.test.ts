@@ -115,3 +115,18 @@ test(
   },
   { targets: ['headless', 'web'] },
 )
+
+test(
+  'session menu matches the visible platform when typing with a shared project',
+  async () => {
+    const app = await open({ path: path + '?inputs=session' })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Viewer').tap()
+    await button('Connect both').tap()
+    await app.getByText('111111').tap()
+    await button('ArrowDown, W, Enter').tap()
+    await expect(app.getByTestId('active-session-id')).toHaveText('222222')
+  },
+  { targets: ['web'] },
+)

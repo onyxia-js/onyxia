@@ -6,6 +6,7 @@ import styles from './devtools.module.css'
 
 interface MenuAction {
   label: string
+  ariaLabel?: string
   run(): void
   content?: ReactNode
   current?: boolean
@@ -87,7 +88,7 @@ export function Menu({
                 role="menuitem"
                 aria-selected={undefined}
                 aria-current={action.current}
-                aria-label={action.label}
+                aria-label={action.ariaLabel ?? action.label}
                 className={cx(styles.button, styles.menuItem)}
               >
                 {action.content ?? action.label}

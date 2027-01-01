@@ -364,6 +364,16 @@ export function WorkspaceInputs() {
           Ctrl+{name}
         </button>
       ))}
+      {inputs === 'session' && (
+        <button
+          onClick={() => {
+            document.querySelector<HTMLButtonElement>('button[aria-label="App session"]')?.focus()
+            void choiceKeys('ArrowDown', 'w', 'Enter')
+          }}
+        >
+          ArrowDown, W, Enter
+        </button>
+      )}
       {inputs === 'log-keys' && (
         <>
           <button onClick={() => key('ArrowDown', 'shift')}>Shift+Down</button>

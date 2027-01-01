@@ -93,19 +93,22 @@ export function SessionViewer({
           <Menu
             label="App session"
             align="start"
-            actions={sessions.map((session) => ({
-              label: sessionName(session),
-              current: session === current,
-              run: () => setSelected(sessionKey(session)),
-              content: (
-                <>
-                  <SessionIcon label={session.label} />
-                  <span className={styles.fill}>
-                    {sharedProject ? sessionLabel(session) : sessionName(session)}
-                  </span>
-                </>
-              ),
-            }))}
+            actions={sessions.map((session) => {
+              const label = sharedProject ? sessionLabel(session) : sessionName(session)
+
+              return {
+                label,
+                ariaLabel: sessionName(session),
+                current: session === current,
+                run: () => setSelected(sessionKey(session)),
+                content: (
+                  <>
+                    <SessionIcon label={session.label} />
+                    <span className={styles.fill}>{label}</span>
+                  </>
+                ),
+              }
+            })}
           >
             <SessionIcon label={current.label} />
             <span className={styles.projectName}>
