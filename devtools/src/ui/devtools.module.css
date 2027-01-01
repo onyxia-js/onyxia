@@ -32,30 +32,30 @@
 .tabTooltip {
   color-scheme: light dark;
   --dt-color-surface: light-dark(#ffffff, #1f1f22);
-  --dt-color-surface-raised: light-dark(#fafafa, #27272b);
+  --dt-color-surface-raised: light-dark(#f7f8fb, #27272b);
   --dt-color-surface-hover: light-dark(#f0f0f0, #36363c);
   --dt-color-text: light-dark(#1a1a1a, #ededf0);
   --dt-color-platform-icon: light-dark(#1a1a1a, #ffffff);
   --dt-color-text-secondary: light-dark(#555555, #c5c5cb);
   --dt-color-text-muted: light-dark(#666666, #b7b7bf);
-  --dt-color-text-subtle: light-dark(#999999, #a4a4ae);
-  --dt-color-text-heading: light-dark(#888888, #b7b7bf);
+  --dt-color-text-subtle: light-dark(#606774, #a4a4ae);
+  --dt-color-text-heading: light-dark(#606774, #b7b7bf);
   --dt-color-text-code: light-dark(#444444, #d8d8de);
   --dt-color-border: light-dark(#e3e3e3, #414148);
   --dt-color-border-control: light-dark(#d4d4d4, #53535d);
   --dt-color-border-row: light-dark(#f1f1f1, #35353b);
   --dt-color-border-log: light-dark(#f6f6f6, #303036);
-  --dt-color-tab-active: light-dark(#3b82f6, #6ba5ff);
+  --dt-color-tab-active: light-dark(#2865da, #6ba5ff);
   --dt-color-success-text: light-dark(#2c7a33, #9ed9a8);
   --dt-color-warning-surface: light-dark(#fdf3d7, #45381d);
   --dt-color-error-text: light-dark(#c92a2a, #ffaab0);
   --dt-color-error-surface: light-dark(#f6e2e2, #49292e);
-  --dt-color-chip-surface: light-dark(#eef2ff, #2c3354);
-  --dt-color-chip-text: light-dark(#3b5bdb, #bcc9ff);
+  --dt-color-chip-surface: light-dark(#e7eeff, #2c3354);
+  --dt-color-chip-text: light-dark(#234fca, #bcc9ff);
   --dt-color-switch-off-track: light-dark(rgba(10, 19, 23, 0.2), #626e82);
   --dt-color-switch-off-thumb: light-dark(#ffffff, #edf2fa);
-  --dt-color-log-warning-text: light-dark(#b07800, #efbf62);
-  --dt-color-primary: light-dark(#0064e0, #2694fe);
+  --dt-color-log-warning-text: light-dark(#8c5b00, #efbf62);
+  --dt-color-primary: light-dark(#0064e0, #126ad9);
   --dt-color-onprimary: light-dark(#ffffff, #ffffff);
   --dt-color-control-text: light-dark(#0a1317, #dfe2e5);
   --dt-color-control-hover: light-dark(
@@ -146,8 +146,19 @@
   padding: 5px 9px;
 }
 
+.badge {
+  padding: 1px 7px;
+  border-radius: 10px;
+  color: var(--dt-color-chip-text);
+  background-color: var(--dt-color-chip-surface);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .projectFeedback {
   flex: 1;
+  text-align: right;
   font-size: 11px;
   color: var(--dt-color-text-muted);
 }
@@ -316,6 +327,8 @@
 }
 
 .sessionMenu {
+  max-width: 94vw;
+  overflow-wrap: anywhere;
   max-height: 280px;
   overflow-y: auto;
 }
@@ -416,10 +429,48 @@
   text-align: center;
 }
 
-.centered {
+.connection {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 24px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--dt-color-text-secondary);
+}
+
+.connection h2 {
+  font-size: 16px;
+  color: var(--dt-color-text);
+}
+
+.connection > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--dt-color-chip-text);
+}
+
+.connection .button {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--dt-color-surface-raised);
+  border: 1px solid var(--dt-color-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.connection .button:hover {
+  border-color: var(--dt-color-tab-active);
+}
+
+.connectionScroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 
 .previewShell .heading,
@@ -472,6 +523,7 @@
 }
 
 .actionRow {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -484,6 +536,15 @@
   font-weight: 500;
   line-height: 20px;
   text-align: left;
+}
+
+.actionRow > .meta {
+  max-width: 50%;
+  color: var(--dt-color-chip-text);
+  background-color: var(--dt-color-chip-surface);
+  border-radius: 5px;
+  padding: 2px 7px;
+  flex-shrink: 0;
 }
 
 .actionRow + .actionRow {
@@ -615,6 +676,10 @@
   background-color: var(--dt-color-surface-hover);
 }
 
+.logInfo:hover {
+  background-color: var(--dt-color-surface-hover);
+}
+
 .logWarn {
   background-color: var(--dt-color-warning-surface);
 }
@@ -665,7 +730,8 @@
 }
 
 .editorRow {
-  min-height: 30px;
+  overflow-wrap: anywhere;
+  min-height: 34px;
   padding-left: 6px;
   border-left: 2px solid transparent;
 }
@@ -779,6 +845,7 @@
 }
 
 .elementSummary {
+  overflow-wrap: anywhere;
   width: 100%;
   min-height: 36px;
   justify-content: space-between;

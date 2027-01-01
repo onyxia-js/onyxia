@@ -45,14 +45,14 @@ export function LiveDevtools({
           supportsKeepOnTop ? (pinned) => setLevel(pinned ? 'floating' : 'normal') : undefined
         }
       >
-        {sessions.length > 1 || (selected && !current && soleSession) ? (
+        {current && sessions.length > 1 ? (
           <Menu.Root>
             <Menu.Trigger
               className={cx(styles.button, styles.sessionTrigger)}
               aria-label="App session"
             >
-              {current && <SessionIcon label={current.label} />}
-              <span className={styles.projectName}>{current?.project ?? 'Choose a session'}</span>
+              <SessionIcon label={current.label} />
+              <span className={styles.projectName}>{current.project}</span>
               <Icon name="down" />
             </Menu.Trigger>
             <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
@@ -95,16 +95,43 @@ export function LiveDevtools({
           send={(command) => send(current, command)}
         />
       ) : (
-        <div className={cx(styles.panel, styles.centered)}>
-          <p className={styles.empty} role="status">
-            {sessions.length > 0
-              ? 'Choose an app session to open its DevTools.'
-              : selected
-                ? 'App disconnected. Waiting to reconnect.'
-                : relayReady
-                  ? 'Waiting for the app to connect.'
-                  : 'Start the sandbox with bun run sandbox.'}
-          </p>
+        <div className={styles.connectionScroll}>
+          <section className={styles.connection}>
+            <Icon name="sessions" />
+            {soleSession && !selected ? (
+              <p role="status">Opening session…</p>
+            ) : sessions.length ? (
+              <>
+                <h2>Choose an app session</h2>
+                {sessions.map((session) => (
+                  <button
+                    type="button"
+                    className={styles.button}
+                    key={sessionKey(session)}
+                    onClick={() => setSelected(sessionKey(session))}
+                  >
+                    <SessionIcon label={session.label} />
+                    <span className={styles.fill}>{session.project}</span>
+                    <span>{session.label}</span>
+                    <code>{session.id.slice(0, 6)}</code>
+                    <Icon name="right" />
+                  </button>
+                ))}
+              </>
+            ) : (
+              <>
+                <h2>{selected ? 'App disconnected' : 'Connect an app'}</h2>
+                <p role="status">
+                  {relayReady
+                    ? 'Open or reload the paired app to connect.'
+                    : 'Start the sandbox with bun run sandbox.'}
+                </p>
+                {!relayReady && (
+                  <p className={styles.meta}>Run the command from the devtools directory.</p>
+                )}
+              </>
+            )}
+          </section>
         </div>
       )}
     </main>

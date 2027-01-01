@@ -2,7 +2,7 @@ import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
 import { One } from 'one'
 import { Menu } from './menu.js'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Icon } from './Icon.js'
 
 export function ProjectBar({
@@ -17,6 +17,25 @@ export function ProjectBar({
   const [pinned, setPinned] = useState(false)
   const [feedback, setFeedback] = useState('')
 
+  useEffect(() => {
+    if (!feedback) {
+      return
+    }
+
+    const timer = setTimeout(() => setFeedback(''), 2500)
+
+    return () => clearTimeout(timer)
+  }, [feedback])
+
+  async function copyPath(value: string) {
+    setFeedback('')
+    try {
+      setFeedback((await One.Clipboard.setString(value)) ? 'Path copied' : 'Could not copy path')
+    } catch {
+      setFeedback('Could not copy path')
+    }
+  }
+
   return (
     <header className={styles.projectBar}>
       {children}
@@ -29,14 +48,7 @@ export function ProjectBar({
             <Icon name="dots" />
           </Menu.Trigger>
           <Menu.Popup className={styles.menu} align="start">
-            <Menu.Item
-              className={styles.menuItem}
-              onClick={async () =>
-                setFeedback(
-                  (await One.Clipboard.setString(path)) ? 'Path copied' : 'Could not copy path',
-                )
-              }
-            >
+            <Menu.Item className={styles.menuItem} onClick={() => copyPath(path)}>
               <Icon name="copy" /> Copy project path
             </Menu.Item>
           </Menu.Popup>

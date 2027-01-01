@@ -146,6 +146,17 @@ test(
       }
 
       await expect(app.getByRole('button', { name: 'Run Test action, Succeeded' })).toExist()
+
+      connected.close()
+      for (let attempt = 0; attempt < 50; attempt++) {
+        if (await app.getByText('App disconnected').count()) {
+          break
+        }
+
+        await Bun.sleep(100)
+      }
+
+      expect((await app.getByText('App disconnected').count()) > 0).toEqual(true)
     } finally {
       socket?.close()
       await unlink(path).catch(() => {})
