@@ -36,6 +36,17 @@ bun run preview
 bun run build && bun run test:preview
 ```
 
+The preview inspector includes the live viewer’s color, XY, easing and spring editors. Add a [tweak](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to try the color picker in a preview.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function Label() {
+  const color = useTweak('#2563eb', { name: 'Accent', input: { type: 'color' } })
+  return <span style={{ color }}>Draft</span>
+}
+```
+
 [Review DevTools in Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#review-devtools-in-gallery). Capture a failed export and a successful retry with the same settings. Filter the results, open a screenshot and choose **Fit width** to read it at the window’s width.
 
 ```sh

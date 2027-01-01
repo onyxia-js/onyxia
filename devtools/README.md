@@ -223,7 +223,29 @@ export const Primary = button({ variant: 'primary', disabled: false, children: '
 export const Disabled = button({ variant: 'primary', disabled: true, children: 'Save' })
 ```
 
-Use `useTweak` from `onyxia/tweaks` anywhere in the tree. Primitive tweaks appear alongside the props. For comparison-safe actions and logs, call `const scope = usePreview()` from `@onyxia-js/devtools/preview`, then use `scope.log(message)` and register a handler in an effect that returns the cleanup from `scope.register(name, handler)`. See [Counter](sandbox/components/Counter.preview.tsx) and [SaveButton](sandbox/components/SaveButton.preview.tsx).
+Use [`useTweak`](../src/tweaks/README.md) anywhere in the tree. Each card gets its own controls for primitive values, colors, XY coordinates, easing curves and springs. Try changing **Accent** or dragging **Offset** in one card, then choose **Revert Offset** to restore the original position.
+
+```tsx
+import { useTweak } from 'onyxia/tweaks'
+
+export function Dot() {
+  const accent = useTweak('#2563eb', { name: 'Accent', input: { type: 'color' } })
+  const axis = { min: -40, max: 40, step: 1 }
+  const offset = useTweak({ x: 0, y: 0 }, {
+    name: 'Offset',
+    input: { type: 'xy', xAxis: axis, yAxis: axis },
+  })
+
+  return (
+    <div style={{
+      width: 24, height: 24, borderRadius: 12, backgroundColor: accent,
+      transform: `translate(${offset.x}px, ${offset.y}px)`,
+    }} />
+  )
+}
+```
+
+For comparison-safe actions and logs, call `const scope = usePreview()` from `@onyxia-js/devtools/preview`, then use `scope.log(message)` and register a handler in an effect that returns the cleanup from `scope.register(name, handler)`. See [Counter](sandbox/components/Counter.preview.tsx) and [SaveButton](sandbox/components/SaveButton.preview.tsx).
 
 Single-example mode lists window-wide Onyxia commands and Panda style calls recorded since you entered that example. After leaving a comparison, a cached component may show no styles until a style call runs again. In the Counter example, change **tone** to record the current class. Choose **Classes** on a style call to see the generated names. The inspector also shows console messages. In the sandbox, select **Counter → Interactive**. Choose **Set starting value**, enter `7` in **start** and choose **Run action**. Commands with inputs show required fields and defaults. Other commands run immediately. A disabled command shows its reason. The log pairs each command name with its outcome.
 

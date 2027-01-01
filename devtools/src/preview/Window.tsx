@@ -1,3 +1,4 @@
+import { TweakEditor } from '../workspace/LiveTweaks.js'
 import { wordFilter } from '../ui/wordFilter.js'
 import { focusSearch } from '../ui/focusSearch.js'
 import {
@@ -158,26 +159,49 @@ function Tweaks({ store }: { store: TweakStore }) {
     return store.subscribe(update)
   }, [store])
 
-  const fields = entries.filter(({ override, value }) => editable(override ?? value))
-
   return (
     <>
-      {fields.length > 0 && (
+      {entries.length > 0 && (
         <h2 data-testid="preview-heading-tweaks" className={styles.heading}>
           Tweaks
         </h2>
       )}
-      {fields.map(({ id, name, value, override, input }) => (
-        <Field
-          key={id}
-          name={name}
-          value={override ?? value}
-          dirty={override !== null}
-          revert={() => store.revert(id)}
-          change={(v) => store.set(id, v)}
-          {...input}
-        />
-      ))}
+      {entries.map((tweak) => {
+        const { id, name, value, override, input } = tweak
+
+        if (
+          input.type === 'color' ||
+          input.type === 'xy' ||
+          input.type === 'easing' ||
+          input.type === 'spring'
+        ) {
+          return (
+            <TweakEditor
+              key={id}
+              tweak={tweak}
+              visible
+              pending={false}
+              set={async (next) => store.set(id, next)}
+              revert={async () => {
+                store.revert(id)
+                return true
+              }}
+            />
+          )
+        }
+
+        return (
+          <Field
+            key={id}
+            name={name}
+            value={override ?? value}
+            dirty={override !== null}
+            revert={() => store.revert(id)}
+            change={(v) => store.set(id, v)}
+            {...input}
+          />
+        )
+      })}
     </>
   )
 }

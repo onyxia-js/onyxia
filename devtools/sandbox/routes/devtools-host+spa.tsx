@@ -1,3 +1,4 @@
+import { useTweak } from 'onyxia/tweaks'
 import { SessionFixture } from '../components/SessionFixture'
 import type { SaveResult } from 'onyxia/files'
 import { useAppCommand } from 'onyxia/app-commands'
@@ -37,6 +38,32 @@ function createExamples() {
       return { [name]: sample({ size: name === 'Working' ? 'medium' : 'small' }) }
     },
   }))
+}
+
+function InspectorTweaks({ children }: { children?: React.ReactNode }) {
+  const accent = useTweak('#2563eb', { name: 'Accent', input: { type: 'color' } })
+  const offset = useTweak(
+    { x: 0, y: 0 },
+    {
+      name: 'Offset',
+      input: { type: 'xy', xAxis: { min: -10, max: 10 }, yAxis: { min: -10, max: 10 } },
+    },
+  )
+
+  const curve = useTweak([0.25, 0.1, 0.25, 1], { name: 'Curve', input: { type: 'easing' } })
+  const spring = useTweak(
+    { stiffness: 170, damping: 18 },
+    { name: 'Bounce', input: { type: 'spring' } },
+  )
+
+  return (
+    <>
+      {children}
+      <output data-testid="tweak-values">
+        {[accent, offset.x, offset.y, ...curve, spring.stiffness, spring.damping].join(' ')}
+      </output>
+    </>
+  )
 }
 
 function RenameCommand() {
@@ -125,7 +152,7 @@ export default function HostFixture() {
         <PreviewWindow
           onKeepOnTopChange={setPinned}
           previews={screen === 'empty' ? [] : entries}
-          Setup={Fragment}
+          Setup={screen === 'tweaks' ? InspectorTweaks : Fragment}
           endpoint="https://preview.invalid"
         />
       </>
@@ -139,6 +166,7 @@ export default function HostFixture() {
       <button onClick={() => setScreen('catalog')}>Catalog</button>
       <button onClick={() => setScreen('empty')}>Empty previews</button>
       <button onClick={() => setScreen('rename')}>Rename example</button>
+      <button onClick={() => setScreen('tweaks')}>Tweak example</button>
       <button onClick={() => setScreen('examples')}>Examples</button>
     </main>
   )

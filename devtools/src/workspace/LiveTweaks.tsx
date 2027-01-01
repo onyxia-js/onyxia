@@ -176,7 +176,7 @@ function renderReplay(label: string, replay: () => void) {
   )
 }
 
-function TweakEditor({
+export function TweakEditor({
   visible,
   tweak,
   pending,

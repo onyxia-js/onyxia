@@ -257,3 +257,67 @@ if (origin) {
     { targets: ['web'] },
   )
 }
+
+test(
+  'component previews edit and revert color, XY, curve and spring tweaks',
+  async () => {
+    const app = await open({ path: '/devtools-host', width: 960, height: 680 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const values = app.getByTestId('tweak-values')
+    const baseline = '#2563eb 0 0 0.25 0.1 0.25 1 170 18'
+
+    await button('Tweak example').tap()
+    await button('Working').tap()
+    await app.clock.settle()
+    await expect(values).toHaveText(baseline)
+    if (!origin) {
+      await expect(app.getByTestId('preview-heading-tweaks')).toHaveCount(0)
+      return
+    }
+
+    await expect(app.getByRole('group', { name: 'Offset' })).toExist()
+    await button('Edit Accent, #2563eb').tap()
+    await field('Color value').fill('#123456')
+    await button('Close color picker').tap()
+    await field('X').fill('4')
+    await field('Y').tap()
+    await expect(values).toHaveText('#123456 4 0 0.25 0.1 0.25 1 170 18')
+    await app.getByRole('combobox', { name: 'Curve preset' }).tap()
+    await app.getByRole('option', { name: 'Ease in out' }).tap()
+    await button('Replay Curve').tap()
+    await field('Damping').fill('27')
+    await field('Stiffness').tap()
+    await button('Replay Bounce').tap()
+    await expect(values).toHaveText('#123456 4 0 0.42 0 0.58 1 170 27')
+
+    for (const name of ['Bounce', 'Curve', 'Offset', 'Accent']) {
+      await button('Revert ' + name).tap()
+    }
+
+    await expect(values).toHaveText(baseline)
+
+    await field('X').fill('7')
+    await field('Y').tap()
+
+    const moved = app.getByText('#2563eb 7 0 0.25 0.1 0.25 1 170 18')
+
+    await expect(moved).toExist()
+    await button('Samples · Compare').tap()
+    await button('Inspect Removed').tap()
+    await app.clock.settle()
+    await expect(moved).toExist()
+    await expect(app.getByText(baseline)).toExist()
+    await field('Damping').fill('22')
+    await field('Stiffness').tap()
+    await expect(app.getByText('#2563eb 0 0 0.25 0.1 0.25 1 170 22')).toExist()
+    await button('Reset Removed').tap()
+    await app.clock.settle()
+    await expect(moved).toExist()
+    await expect(app.getByText(baseline)).toExist()
+    await button('Inspect Working').tap()
+    await button('Revert Offset').tap()
+    await expect(app.getByText(baseline)).toHaveCount(2)
+  },
+  { targets: ['web'] },
+)
