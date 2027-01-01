@@ -62,12 +62,17 @@ function confirmation(name: string, command: TweakCommand) {
   return `Updated ${name}`
 }
 
+// A mounted component can change editor type while keeping the same tweak ID.
+function editorKey(tweak: TweakEntry) {
+  return tweak.id + ':' + tweak.input.type
+}
+
 export function useTweakCommands(
   send: (command: Command) => Promise<Outcome>,
   entries: readonly TweakEntry[],
 ) {
   const [status, setStatus] = useState<{
-    id: string
+    key: string
     feedback: string
     phase: 'pending' | 'success' | 'error'
   }>()
@@ -84,12 +89,14 @@ export function useTweakCommands(
     return () => clearTimeout(timer)
   }, [status])
 
-  if (status && !entries.some(({ id }) => id === status.id)) {
+  if (status && !entries.some((entry) => editorKey(entry) === status.key)) {
     setStatus(undefined)
   }
 
-  async function submit(name: string, command: TweakCommand) {
-    const request = { id: command.id, phase: 'pending' as const, feedback: `Updating ${name}…` }
+  async function submit(tweak: TweakEntry, command: TweakCommand) {
+    const { name } = tweak
+    const key = editorKey(tweak)
+    const request = { key, phase: 'pending' as const, feedback: `Updating ${name}…` }
 
     setStatus(request)
 
@@ -104,9 +111,7 @@ export function useTweakCommands(
     const feedback = outcome.ok ? confirmation(name, command) : outcome.message
 
     setStatus((current) =>
-      current === request
-        ? { id: command.id, phase: outcome.ok ? 'success' : 'error', feedback }
-        : current,
+      current === request ? { key, phase: outcome.ok ? 'success' : 'error', feedback } : current,
     )
 
     return outcome.ok
@@ -147,12 +152,12 @@ export function LiveTweaks({
           )}
           {tweaks.map((tweak) => (
             <TweakEditor
-              key={tweak.id}
+              key={editorKey(tweak)}
               visible={visible.has(tweak)}
               tweak={tweak}
               pending={pending}
-              set={(value) => submit(tweak.name, { type: 'tweak.set', id: tweak.id, value })}
-              revert={() => submit(tweak.name, { type: 'tweak.revert', id: tweak.id })}
+              set={(value) => submit(tweak, { type: 'tweak.set', id: tweak.id, value })}
+              revert={() => submit(tweak, { type: 'tweak.revert', id: tweak.id })}
             />
           ))}
         </section>

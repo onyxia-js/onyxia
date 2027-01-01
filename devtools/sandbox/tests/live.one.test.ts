@@ -538,6 +538,30 @@ test(
 )
 
 test(
+  'a changed tweak input type drops numeric drafts and ignores a late rejection',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=tweak-type', width: 420, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const step = app.getByRole('textbox', { name: 'Step' })
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await step.fill('3')
+    await button('Hold next update').tap()
+    await button('Apply Step').tap()
+    await expect(app.getByText('Updating Step…')).toExist()
+    await button('Change step to text').tap()
+    await expect(button('Discard Step draft')).toHaveCount(0)
+    await expect(app.getByText('Updating Step…')).toHaveCount(0)
+    await step.fill('Medium')
+    await button('Reject update').tap()
+    await expect(app.getByText('Update rejected.')).toHaveCount(0)
+    await button('Apply Step').tap()
+    await expect(app.getByTestId('overrides')).toHaveText('{"step":"Medium"}')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'unmounting a tweak clears its feedback and releases the replacement editor',
   async () => {
     const { app, button, field, overrides } = await live('Tweaks')

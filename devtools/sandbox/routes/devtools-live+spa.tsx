@@ -7,6 +7,7 @@ import type {
 } from '@onyxia-js/devtools/protocol'
 
 import { WorkspaceTabs } from '@onyxia-js/devtools/ui'
+import { useParams } from 'one'
 import { useState } from 'react'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import styles from './live.module.css'
@@ -214,6 +215,7 @@ const records: LogRecord[] = [
 
 // Exercise real live panels against deterministic replies without a desktop relay.
 export default function LiveWorkspaceFixture() {
+  const { inputs } = useParams<{ inputs?: string }>()
   const [mounted, setMounted] = useState(true)
   const [showArguments, setShowArguments] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -308,6 +310,21 @@ export default function LiveWorkspaceFixture() {
           ) : (
             <button type="button" disabled={reply === 'hold'} onClick={() => setReply('hold')}>
               Hold next update
+            </button>
+          )}
+          {inputs === 'tweak-type' && (
+            <button
+              onClick={() =>
+                setTweaks(
+                  tweaks.map((entry) =>
+                    entry.id === 'step'
+                      ? { ...entry, value: 'Small', override: null, input: { type: 'string' } }
+                      : entry,
+                  ),
+                )
+              }
+            >
+              Change step to text
             </button>
           )}
           <BrowserPick onPick={setInspection} />
