@@ -947,6 +947,31 @@ test(
 )
 
 test(
+  'live text tweaks return focus on Apply and Revert without waiting for a reply',
+  async () => {
+    const { app, tab, tap } = await workspace()
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const focus = app.getByTestId('focus')
+
+    await tab('Tweaks')
+    await tap('Hold next update')
+    await field('Title').fill('Edited')
+    await tap('Apply Title')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Title')
+    await tap('Accept update')
+    await expect(app.getByTestId('overrides')).toHaveText('{"title":"Edited"}')
+    await tap('Read focus')
+    await expect(focus).toHaveText('')
+    await tap('Revert Title')
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Title')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'discarding an unapplied tweak returns focus and leaves the next app request untouched',
   async () => {
     const { app, tab, tap } = await workspace()
@@ -958,6 +983,8 @@ test(
     await field('Step').fill('9')
     await tap('Apply Step')
     await expect(app.getByRole('alert')).toExist()
+    await tap('Read focus')
+    await expect(focus).toHaveText('Step')
     await tap('Hold next update')
     await tap('Discard Step draft')
     await tap('Read focus')
@@ -973,6 +1000,8 @@ test(
     await expect(values).toHaveText('{"step":3}')
     await tap('Revert Step')
     await expect(values).toHaveText('{}')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Step')
   },
   { targets: ['web'] },
 )

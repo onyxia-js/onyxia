@@ -343,6 +343,7 @@ export function TweakEditor({
                   aria-label={`Apply ${name}`}
                   onClick={() => {
                     if (draft !== undefined) {
+                      field.current?.focus()
                       saveText(draft.text)
                     }
                   }}
@@ -359,9 +360,9 @@ export function TweakEditor({
           aria-label={localDraft ? `Discard ${name} draft` : `Revert ${name}`}
           disabled={pending || !dirty}
           onClick={() => {
+            field.current?.focus()
             if (localDraft) {
               setDraft(undefined)
-              field.current?.focus()
             } else {
               void finish(revert())
             }
