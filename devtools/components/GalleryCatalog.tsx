@@ -2,6 +2,7 @@ import { wordFilter } from '../dist/ui/wordFilter.js'
 import { Menu } from '../dist/ui/menu.js'
 import { focusSearch } from '../dist/ui/focusSearch.js'
 import { type } from 'arktype'
+import { useWindowSize } from 'one'
 import type { JSX } from 'one/jsx-runtime'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
@@ -211,12 +212,22 @@ export function GalleryCatalog({
 
   const matchesQuery = wordFilter(query)
   const titles = new Map<string, number>()
+  const { width } = useWindowSize()
   const groups = new Set<string>()
 
   for (const entry of entries) {
     groups.add(entry.group)
     titles.set(entry.title, (titles.get(entry.title) ?? 0) + 1)
   }
+
+  // Estimate a single row at the toolbar font size, including button padding and gaps.
+  const groupOptions = ['', ...groups]
+  const groupWidth = groupOptions.reduce(
+    (total, group) => total + 24 + 7 * (group || 'All captures').length,
+    0,
+  )
+
+  const compactGroups = groups.size > 3 || groupWidth > width - 40
 
   const matches = entries.filter((entry) => {
     if (filter && entry.group !== filter) {
@@ -401,11 +412,11 @@ export function GalleryCatalog({
       {catalog && !busy && !entries.length && <p role="status">No captures in this catalog.</p>}
       {!current && groups.size > 1 && (
         <nav className={styles.bar}>
-          {groups.size > 3 ? (
+          {compactGroups ? (
             <Menu
               align="start"
               label={'Capture group, ' + (filter || 'All captures')}
-              actions={['', ...groups].map((group) => ({
+              actions={groupOptions.map((group) => ({
                 label: group || 'All captures',
                 current: group === filter,
                 run: () => setFilter(group),
@@ -415,7 +426,7 @@ export function GalleryCatalog({
               <Icon name="down" />
             </Menu>
           ) : (
-            ['', ...groups].map((group) => (
+            groupOptions.map((group) => (
               <button key={group} aria-pressed={filter === group} onClick={() => setFilter(group)}>
                 {group || 'All captures'}
               </button>

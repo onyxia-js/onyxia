@@ -689,3 +689,42 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery keeps long group names out of the way in a short window',
+  async () => {
+    const groups = [
+      'Account creation and verification',
+      'Payment methods and checkout',
+      'Order tracking and returns',
+    ]
+
+    const entries = groups.map((group, index) => ({
+      ...shot,
+      group,
+      title: 'Report ' + index,
+      id: 'report-' + index,
+    }))
+
+    const app = await open({
+      path,
+      width: 380,
+      height: 340,
+      fetch: {
+        ...reportCaptures(),
+        'https://gallery.invalid/': { body: JSON.stringify({ project: 'Store', entries }) },
+      },
+    })
+
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await tap('Catalog')
+    await expect(app.getByRole('button', { name: 'Report 0' })).toExist()
+    await tap('Capture group, All captures')
+    await app.getByRole('menuitem', { name: groups[1] }).tap()
+    await expect(app.getByText('1 of 3')).toExist()
+    await tap('Report 1')
+    await expect(app.getByRole('button', { name: 'Next capture' })).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
