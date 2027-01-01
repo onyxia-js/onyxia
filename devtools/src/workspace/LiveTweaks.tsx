@@ -13,6 +13,7 @@ import type { TweakEntry, TweakValue } from 'onyxia/tweaks'
 import type { Command, Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import styles from '../ui/devtools.module.css'
+import { parseTweakNumber } from './tweak-number.js'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
@@ -134,7 +135,7 @@ function TweakEditor({
 }) {
   const current = tweak.override ?? tweak.value
   const [draft, setDraft] = useState<string>()
-  const [invalid, setInvalid] = useState(false)
+  const [error, setError] = useState<string>()
   const { input, name } = tweak
   const number = input.type === 'number'
   const bounds =
@@ -147,17 +148,29 @@ function TweakEditor({
       ? { min: input.min, max: input.max }
       : undefined
 
-  const saveText = (text: string) => {
-    const value = number ? Number(text) : text
-    const rejected = number && (!text.trim() || !Number.isFinite(value))
+  function resetDraft() {
+    setDraft(undefined)
+    setError(undefined)
+  }
 
-    setInvalid(rejected)
-    if (rejected) {
+  function commit(value: TweakValue) {
+    resetDraft()
+    void set(value)
+  }
+
+  function saveText(text: string) {
+    if (input.type !== 'number') {
+      commit(text)
       return
     }
 
-    setDraft(undefined)
-    void set(value)
+    const parsed = parseTweakNumber(text, input)
+
+    if (parsed.value !== undefined) {
+      commit(parsed.value)
+    } else {
+      setError(parsed.error)
+    }
   }
 
   return (
@@ -209,18 +222,24 @@ function TweakEditor({
                   value={current}
                   input={input}
                   disabled={pending}
-                  set={set}
+                  set={commit}
                 />
               )}
               <input
-                key={String(current)}
                 className={styles.input}
                 aria-label={name}
-                aria-invalid={invalid}
+                aria-invalid={Boolean(error)}
                 inputMode={number ? 'decimal' : 'text'}
-                defaultValue={String(current)}
-                onInput={(event) => setDraft(event.currentTarget.value)}
+                value={draft ?? String(current)}
+                onInput={(event) => {
+                  setDraft(event.currentTarget.value)
+                  setError(undefined)
+                }}
                 onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    resetDraft()
+                  }
+
                   if (event.key === 'Enter' && !pending && draft !== undefined) {
                     saveText(draft)
                   }
@@ -248,8 +267,7 @@ function TweakEditor({
           aria-label={`Revert ${name}`}
           disabled={pending || tweak.override === null}
           onClick={() => {
-            setInvalid(false)
-            setDraft(undefined)
+            resetDraft()
             void revert()
           }}
         >
@@ -293,16 +311,12 @@ function TweakEditor({
           max={bounds.max}
           step={input.step}
           disabled={pending}
-          commit={(value) => {
-            setDraft(undefined)
-            setInvalid(false)
-            void set(value)
-          }}
+          commit={commit}
         />
       )}
-      {invalid && (
+      {error && (
         <p className={styles.error} role="alert">
-          Enter a number.
+          {error}
         </p>
       )}
     </div>
@@ -415,7 +429,7 @@ function NumberStep({
   value: number
   input: Extract<TweakEntry['input'], { type: 'number' }>
   disabled: boolean
-  set(value: number): Promise<void>
+  set(value: number): void
 }) {
   const step = input.step && input.step > 0 ? input.step : 1
   const up = value + step
