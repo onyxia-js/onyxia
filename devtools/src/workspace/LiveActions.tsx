@@ -21,7 +21,32 @@ import type { DevtoolsTabProps } from '../ui/contributions.js'
 import { Icon } from '../ui/Icon.js'
 
 type ActionDraft = { input: ArgumentsDraft; submitted: boolean }
-type LiveCommand = AppCommandInfo & { editorKey: string }
+type LiveCommand = AppCommandInfo & { editorKey: string; rowTitle: string }
+
+function liveCommands(items: readonly AppCommandInfo[]) {
+  const commands = items.map((item) => ({
+    ...item,
+    group: (typeof item.group === 'string' && item.group.trim()) || 'General',
+    editorKey: actionEditorKey(item),
+  }))
+
+  const byTitle = Map.groupBy(commands, (item) => item.title)
+
+  return commands.map((item) => {
+    const { title, group, id } = item
+    const matches = byTitle.get(title)!
+
+    if (matches.length === 1) {
+      return { ...item, rowTitle: title }
+    }
+
+    // The list already has group headings. Menus and editors stand alone.
+    const sameGroup = matches.some((other) => other !== item && other.group === group)
+    const label = title + ' · ' + (sameGroup ? id : group)
+
+    return { ...item, title: label, rowTitle: sameGroup ? label : title }
+  })
+}
 
 export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const [open, setOpen] = useState<string>()
@@ -36,15 +61,8 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   const running = pending?.editorKey
   const [input, setInput] = useState<ArgumentsDraft>({})
   const [error, setError] = useState<FieldIssue>()
-  const actions = useMemo(
-    () => session.snapshot.actions.map((item) => ({ ...item, editorKey: actionEditorKey(item) })),
-    [session.snapshot.actions],
-  )
-
-  const groups = Map.groupBy(
-    actions,
-    ({ group }) => (typeof group === 'string' && group.trim()) || 'General',
-  )
+  const actions = useMemo(() => liveCommands(session.snapshot.actions), [session.snapshot.actions])
+  const groups = Map.groupBy(actions, (item) => item.group)
 
   const filtered = useActionFilter(Array.from(groups, ([title, actions]) => ({ title, actions })))
 
@@ -323,7 +341,8 @@ function ActionList({
               <ActionRow
                 key={item.editorKey}
                 rowRef={rowRef(item.id)}
-                title={item.title}
+                title={item.rowTitle}
+                label={item.title}
                 configure={config}
                 status={status}
                 disabled={!item.availability.ready || (pending && running !== item.editorKey)}

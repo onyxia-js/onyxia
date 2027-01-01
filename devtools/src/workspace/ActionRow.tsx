@@ -6,6 +6,7 @@ import styles from '../ui/devtools.module.css'
 export function ActionRow({
   rowRef,
   title,
+  label = title,
   configure,
   status,
   running,
@@ -14,6 +15,7 @@ export function ActionRow({
 }: {
   rowRef: Ref<HTMLButtonElement>
   title: string
+  label?: string
   configure: boolean
   status?: string
   running?: boolean
@@ -27,7 +29,7 @@ export function ActionRow({
       ref={rowRef}
       type="button"
       className={styles.actionRow}
-      aria-label={intent + ' ' + title + (status ? ', ' + status : '')}
+      aria-label={intent + ' ' + label + (status ? ', ' + status : '')}
       disabled={disabled}
       aria-disabled={running || undefined}
       onClick={running ? undefined : onClick}

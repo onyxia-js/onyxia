@@ -144,6 +144,9 @@ const expandedActions: Snapshot['actions'] = [
   ),
   createProfiles,
   metadata,
+  { ...action, id: 'profiles.refresh', group: 'Profiles', title: 'Refresh' },
+  { ...action, id: 'cache.clear', group: 'Cache', title: 'Clear' },
+  { ...action, id: 'history.clear', group: 'Cache', title: 'Clear' },
   {
     ...action,
     id: 'profiles.rebuild',

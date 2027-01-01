@@ -667,3 +667,25 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'actions with the same title stay distinct in the list and results',
+  async () => {
+    const { app, button, field } = await live('Actions')
+
+    await button('Show argument example').tap()
+    await button('Run Refresh · General').tap()
+    await expect(app.getByText('Network offline')).toExist()
+    await button('Dismiss').tap()
+    await field('Filter actions').fill('profiles refresh')
+    await button('Run Refresh · Profiles').tap()
+    await expect(app.getByText('Refresh · Profiles · Succeeded')).toExist()
+    await button('Results').tap()
+    await app.getByRole('menuitem', { name: 'Refresh · General' }).tap()
+    await expect(app.getByText('Network offline')).toExist()
+    await button('Clear filter').tap()
+    await expect(button('Run Clear · cache.clear')).toExist()
+    await expect(button('Run Clear · history.clear')).toExist()
+  },
+  { targets: ['web'] },
+)

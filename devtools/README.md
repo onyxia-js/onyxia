@@ -98,7 +98,7 @@ Use **Back to actions** or Escape to return to the same row with the filter inta
 
 If the app changes a text, number, switch or menu default while you edit, your form keeps its values. **Discard draft** applies the latest defaults. Changes to field types or available options reset the editor.
 
-When an action returns data, open **Details** and choose **Copy result**. This copies just the returned data. Open **Results** to revisit the latest result for an action.
+When an action returns data, open **Details** and choose **Copy result**. This copies just the returned data. Open **Results** to revisit the latest result for an action. When actions share a name, the menu shows the group or, within the same group, the command ID.
 
 In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `check warn DevTools`. Each word can match the time, level or message in any order. Reload the paired tab to reconnect to its session with fresh app state.
 
