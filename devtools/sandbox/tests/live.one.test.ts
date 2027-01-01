@@ -173,7 +173,7 @@ test(
     await button('Dismiss').tap()
     await button('Configure Save').tap()
     await run.tap()
-    await expect(app.getByRole('alert')).toHaveText('Enter a value for title.')
+    await expect(app.getByRole('alert')).toHaveText('Enter text.')
 
     const args = field('title')
 
@@ -204,7 +204,7 @@ test(
     await args.fill('')
     await expect(button('Hide details')).toHaveCount(0)
     await button('Run Save').tap()
-    await expect(app.getByRole('alert')).toHaveText('Enter a value for title.')
+    await expect(app.getByRole('alert')).toHaveText('Enter text.')
     await expect(app.getByText('Succeeded')).toHaveCount(0)
     await button('Back to actions').tap()
     await button('Results').tap()
@@ -614,7 +614,7 @@ test(
     await button('Configure Create profiles, Draft').tap()
     await button('Discard draft').tap()
     await button('Run Create profiles').tap()
-    await expect(app.getByText('Enter a value for Profile.name.')).toExist()
+    await expect(app.getByText('Enter text.')).toExist()
     await button('Back to actions').tap()
     await expect(button('Configure Create profiles')).toExist()
   },
@@ -634,7 +634,7 @@ test(
     await save.tap()
     await expect(field('revision')).toExist()
     await button('Run Save').tap()
-    await expect(app.getByText('Enter a value for title.')).toExist()
+    await expect(app.getByText('Enter text.')).toExist()
     await field('title').fill('Revision')
     await button('Hold next update').tap()
     await button('Run Save').tap()

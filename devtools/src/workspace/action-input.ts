@@ -222,7 +222,11 @@ export function parseArguments(
     const numeric = draft.numeric
 
     if (text === undefined || (numeric ? !text.trim() : text === '' && !draft.hasDefault)) {
-      return invalid(`Enter a value for ${path}.`)
+      if (!numeric) {
+        return invalid('Enter text.')
+      }
+
+      return invalid(field.type === 'integer' ? 'Enter a whole number.' : 'Enter a number.')
     }
 
     if (numeric) {

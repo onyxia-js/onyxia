@@ -348,7 +348,7 @@ test(
     await app.clock.settle()
     await button('Configure Set starting value').tap()
     await button('Run Set starting value').tap()
-    await expect(app.getByText('Enter a value for start.')).toExist()
+    await expect(app.getByText('Enter a whole number.')).toExist()
     await args.fill('7.5')
     await button('Run Set starting value').tap()
     await app.clock.settle()

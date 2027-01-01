@@ -411,7 +411,7 @@ test(
       await button('Configure Export').tap()
       await app.clock.settle()
       await button('Run Export').tap()
-      await expect(app.getByText('Enter a value for Folder.')).toExist()
+      await expect(app.getByText('Enter text.')).toExist()
       await field('Folder').fill('Drafts')
       await field('Copies').fill('3')
       await button('Add Labels').tap()
