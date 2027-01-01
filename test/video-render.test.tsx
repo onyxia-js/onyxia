@@ -1,9 +1,12 @@
-import { expect, test } from 'bun:test'
+import { expect, spyOn, test } from 'bun:test'
+import * as skin from 'one/skin'
 import { useLayoutEffect } from 'react'
 import { act, create } from 'react-test-renderer'
 import { snapshot, useSnapshot } from 'onyxia/valtio'
 import {
   useVideo,
+  Video,
+  VideoControls,
   type VideoController,
   type VideoSurfaceProps,
   type VideoState,
@@ -142,6 +145,94 @@ test('video updates only subscribers to changed fields and retires old surfaces'
     expect(updates).toHaveLength(2)
   } finally {
     await act(async () => root?.unmount())
+    realm.IS_REACT_ACT_ENVIRONMENT = previous
+  }
+})
+
+test('video icons follow playback and mute state while retaining button names and text fallbacks', async () => {
+  const realm = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  const previous = realm.IS_REACT_ACT_ENVIRONMENT
+
+  realm.IS_REACT_ACT_ENVIRONMENT = true
+
+  // One's seek slider uses its own React dispatcher outside the test renderer.
+  const slider = spyOn(skin, 'SkinProvider').mockImplementation(() => <input type="range" />)
+
+  let report!: VideoSurfaceProps['report']
+  let root!: ReturnType<typeof create>
+  function Host(props: VideoSurfaceProps) {
+    report = props.report
+    return null
+  }
+
+  const adapter = {
+    Host,
+    capabilities: { mute: true, playback: true, fill: true, nativeControls: false },
+  }
+
+  function Player() {
+    return (
+      <Video
+        src="clip"
+        adapter={adapter}
+        controls={(player) => (
+          <VideoControls
+            player={player}
+            labels={{ play: 'Start clip', pause: 'Pause clip', mute: 'Mute clip' }}
+            icons={{
+              play: <img src="/play.svg" alt="" />,
+              pause: <img src="/pause.svg" alt="" />,
+              mute: <img src="/volume.svg" alt="" />,
+              muted: <img src="/silent.svg" alt="" />,
+              back: <img src="/back.svg" alt="" />,
+              retry: <img src="/retry.svg" alt="" />,
+            }}
+          />
+        )}
+      />
+    )
+  }
+
+  const control = (name: string) => root.root.findByProps({ 'data-video-control': name })
+  const icon = (name: string) => control(name).findByType('img').props.src
+
+  try {
+    await act(async () => {
+      root = create(<Player />)
+    })
+
+    expect(control('playback').props['aria-label']).toBe('Start clip')
+    expect(icon('playback')).toBe('/play.svg')
+    expect(control('back').props.disabled).toBe(true)
+    expect(control('back').props['aria-label']).toBe('Back 5 seconds')
+    expect(icon('back')).toBe('/back.svg')
+    expect(control('forward').children).toEqual(['Forward 5 seconds'])
+    expect(icon('mute')).toBe('/volume.svg')
+    await act(async () => {
+      report({ ready: true, playing: true, position: 5000, duration: 20000 })
+      control('mute').props.onClick()
+    })
+
+    expect(control('playback').props['aria-label']).toBe('Pause clip')
+    expect(icon('playback')).toBe('/pause.svg')
+    expect(control('back').props.disabled).toBe(false)
+    expect(control('mute').props['aria-label']).toBe('Mute clip')
+    expect(control('mute').props['aria-pressed']).toBe(true)
+    expect(icon('mute')).toBe('/silent.svg')
+    await act(async () => {
+      report({ playing: false, error: 'Network error' })
+    })
+
+    expect(control('retry').props['aria-label']).toBe('Retry')
+    expect(icon('retry')).toBe('/retry.svg')
+    await act(async () => {
+      control('retry').props.onClick()
+    })
+
+    expect(root.root.findAllByProps({ 'data-video-control': 'retry' })).toHaveLength(0)
+  } finally {
+    await act(async () => root?.unmount())
+    slider.mockRestore()
     realm.IS_REACT_ACT_ENVIRONMENT = previous
   }
 })

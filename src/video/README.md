@@ -299,6 +299,33 @@ function PreviewInSpanish({ src }: { src: string }) {
 }
 ```
 
+### ![](../../assets/readme-icons/player-play.svg)Use icons on playback buttons
+
+Pass decorative React elements in `icons` to replace individual button captions. Each button keeps its accessible name from `labels`. Omitted icons leave the text visible. The mute toggle shows `mute` while sound is on and `muted` while sound is off. Its accessible name stays the same and `aria-pressed` reports the muted state. This example uses [Onyxia’s icon plugin](../icons/README.md#setup).
+
+```tsx
+import Play from 'icons:heroicons/play'
+import Pause from 'icons:heroicons/pause'
+import Speaker from 'icons:heroicons/speaker-wave'
+import Silent from 'icons:heroicons/speaker-x-mark'
+import { VideoControls, type VideoController } from 'onyxia/video'
+
+function CompactControls({ player }: { player: VideoController }) {
+  return (
+    <VideoControls
+      player={player}
+      labels={{ play: 'Play clip', pause: 'Pause clip', mute: 'Mute clip' }}
+      icons={{
+        play: <Play width={18} height={18} aria-hidden />,
+        pause: <Pause width={18} height={18} aria-hidden />,
+        mute: <Speaker width={18} height={18} aria-hidden />,
+        muted: <Silent width={18} height={18} aria-hidden />,
+      }}
+    />
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/palette.svg)Style the seek slider
 
 `VideoControls` accepts classes for the seek track, fill, and thumb. On web and desktop those classes style the shared slider. iOS and Android retain the host slider appearance.
@@ -692,6 +719,7 @@ export function VideoControls({
   style,
   classNames,
   labels,
+  icons,
   formatTime,
 }: VideoControlsProps): import('one/jsx').JSX.Element
 ```
@@ -862,6 +890,9 @@ export interface VideoControlsProps {
   classNames?: Partial<Record<VideoControlsPart, string>>
   style?: CSSProperties
   labels?: Partial<VideoControlLabels>
+  icons?: Partial<
+    Record<'play' | 'pause' | 'back' | 'forward' | 'mute' | 'muted' | 'retry', ReactNode>
+  >
   formatTime?: (milliseconds: number) => string
 }
 ```
@@ -882,6 +913,9 @@ export interface VideoControlsProps {
 
 - `labels`
   Override individual visible and accessible labels.
+
+- `icons`
+  Replace button text with icons while retaining accessible labels. Use muted when sound is off.
 
 - `formatTime`
   Format elapsed time, duration, and supported slider value text from milliseconds.

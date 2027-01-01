@@ -473,6 +473,10 @@ export interface VideoControlsProps {
   style?: CSSProperties
   /** Override individual visible and accessible labels. */
   labels?: Partial<VideoControlLabels>
+  /** Replace button text with icons while retaining accessible labels. Use muted when sound is off. */
+  icons?: Partial<
+    Record<'play' | 'pause' | 'back' | 'forward' | 'mute' | 'muted' | 'retry', ReactNode>
+  >
   /** Format elapsed time, duration, and supported slider value text from milliseconds. */
   formatTime?: (milliseconds: number) => string
 }
@@ -594,9 +598,10 @@ export function useVideoControlVisibility({
 function VideoTimeline({
   player,
   text,
+  icons,
   formatTime,
   classNames,
-}: Pick<VideoControlsProps, 'player' | 'formatTime' | 'classNames'> & {
+}: Pick<VideoControlsProps, 'player' | 'formatTime' | 'classNames' | 'icons'> & {
   text: VideoControlLabels
 }) {
   const state = useSnapshot(player.state$)
@@ -608,10 +613,11 @@ function VideoTimeline({
       <button
         type="button"
         data-video-control="back"
+        aria-label={text.back}
         disabled={!canSeek || state.position <= 0}
         onClick={() => player.seekTo(player.currentTime() - 5000)}
       >
-        {text.back}
+        {icons?.back ?? text.back}
       </button>
       <VideoSeekSlider
         seek={player.getSeekProps(state, formatTime)}
@@ -621,10 +627,11 @@ function VideoTimeline({
       <button
         type="button"
         data-video-control="forward"
+        aria-label={text.forward}
         disabled={!canSeek || state.position >= state.duration}
         onClick={() => player.seekTo(player.currentTime() + 5000)}
       >
-        {text.forward}
+        {icons?.forward ?? text.forward}
       </button>
       <span data-video-control="time">
         {displayTime(state.position)} /{' '}
@@ -645,10 +652,12 @@ export function VideoControls({
   style,
   classNames,
   labels,
+  icons,
   formatTime,
 }: VideoControlsProps) {
   const state = useSnapshot(player.state$)
   const text = { ...defaultLabels, ...labels }
+  const playback = state.playing ? 'pause' : 'play'
   const canPlay = player.capabilities.playback && (state.loading || state.ready)
 
   return (
@@ -669,20 +678,28 @@ export function VideoControls({
       <button
         type="button"
         data-video-control="playback"
+        aria-label={text[playback]}
         disabled={!canPlay}
         onClick={state.playing ? player.pause : player.play}
       >
-        {state.playing ? text.pause : text.play}
+        {icons?.[playback] ?? text[playback]}
       </button>
-      <VideoTimeline player={player} text={text} formatTime={formatTime} classNames={classNames} />
+      <VideoTimeline
+        player={player}
+        text={text}
+        icons={icons}
+        formatTime={formatTime}
+        classNames={classNames}
+      />
       {player.capabilities.mute && (
         <button
           type="button"
           data-video-control="mute"
+          aria-label={text.mute}
           aria-pressed={state.muted}
           onClick={() => player.setMuted(!player.state$.muted)}
         >
-          {text.mute}
+          {icons?.[state.muted ? 'muted' : 'mute'] ?? text.mute}
         </button>
       )}
       {state.error && (
@@ -691,8 +708,13 @@ export function VideoControls({
         </span>
       )}
       {state.error && player.capabilities.playback && (
-        <button type="button" data-video-control="retry" onClick={player.reload}>
-          {text.retry}
+        <button
+          type="button"
+          data-video-control="retry"
+          aria-label={text.retry}
+          onClick={player.reload}
+        >
+          {icons?.retry ?? text.retry}
         </button>
       )}
     </fieldset>
